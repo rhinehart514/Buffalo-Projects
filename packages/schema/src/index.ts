@@ -389,3 +389,5 @@ export * from "./jobPay";
 export * from "./mcpResponses";
 
 export * from "./discoverySearch";
+
+export * from "./projectRecord";

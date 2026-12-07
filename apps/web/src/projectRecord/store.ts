@@ -1,0 +1,863 @@
+import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+
+import {
+  agentKeySchema,
+  recordEventSchema,
+  recordLoopSchema,
+  recordProjectSchema,
+  recordSourceSchema,
+  type Actor,
+  type AgentKey,
+  type EventInput,
+  type LoopAction,
+  type RecordEvent,
+  type RecordLoop,
+  type RecordProject,
+  type RecordSource,
+  type SourceKind,
+} from "@buffalo/schema";
+import type {
+  DocumentReference,
+  Firestore,
+  Transaction,
+} from "firebase-admin/firestore";
+
+import {
+  authorize,
+  changeMembers,
+  claimLoop,
+  closeLoop,
+  contentHash,
+  foldState,
+  planEvent,
+  RecordRuleBroken,
+  releaseLoop,
+  sha256,
+  sourceKey,
+  storedEventId,
+  type ActorGrant,
+  type ProjectState,
+} from "./core";
+
+/**
+ * The only module that touches project-record storage. Collection names are
+ * prefixed so collection-group queries elsewhere (projects, events) never
+ * pick these documents up.
+ */
+export const RECORD_COLLECTIONS = Object.freeze({
+  projects: "projectRecords",
+  sources: "recordSources",
+  events: "recordEvents",
+  loops: "recordLoops",
+  latest: "recordLatest",
+  state: "recordState",
+  sourceKeys: "recordSourceKeys",
+  agentKeys: "recordAgentKeys",
+});
+
+const STATE_FRESH_MS = 30_000;
+const RECENT_EVENTS = 200;
+
+function projectRef(db: Firestore, projectId: string) {
+  return db.collection(RECORD_COLLECTIONS.projects).doc(projectId);
+}
+function child(
+  db: Firestore,
+  projectId: string,
+  collection: string,
+  id: string,
+) {
+  return projectRef(db, projectId).collection(collection).doc(id);
+}
+
+async function loadProject(
+  reader: Transaction | Firestore,
+  db: Firestore,
+  projectId: string,
+): Promise<RecordProject> {
+  const ref = projectRef(db, projectId);
+  const snap =
+    "runTransaction" in reader ? await ref.get() : await reader.get(ref);
+  if (!snap.exists) {
+    throw new RecordRuleBroken("not-found", "Project is unavailable");
+  }
+  return recordProjectSchema.parse(snap.data());
+}
+
+export async function createProject(
+  db: Firestore,
+  grant: ActorGrant,
+  input: { name: string; line: string; status: RecordProject["status"] },
+  now: Date,
+): Promise<RecordProject> {
+  if (grant.scopes !== "person" && !grant.scopes.includes("manage")) {
+    throw new RecordRuleBroken("forbidden", "This key cannot create projects");
+  }
+  const project: RecordProject = recordProjectSchema.parse({
+    id: randomUUID().replace(/-/gu, ""),
+    name: input.name,
+    line: input.line,
+    status: input.status,
+    visibility: "private",
+    members: { [grant.principalId]: "owner" },
+    memberIds: [grant.principalId],
+    createdAt: now.toISOString(),
+    createdBy: grant.actor,
+    updatedAt: now.toISOString(),
+    revision: 1,
+  });
+  await projectRef(db, project.id).create(project);
+  return project;
+}
+
+export async function updateProject(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  patch: {
+    expectedRevision: number;
+    name?: string;
+    line?: string;
+    status?: RecordProject["status"];
+    visibility?: RecordProject["visibility"];
+  },
+  now: Date,
+): Promise<RecordProject> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(
+      grant,
+      project,
+      patch.visibility !== undefined ? "publish" : "manage",
+    );
+    if (project.revision !== patch.expectedRevision) {
+      throw new RecordRuleBroken(
+        "conflict",
+        "The project changed; read it again",
+      );
+    }
+    const { expectedRevision: _, ...fields } = patch;
+    const next = recordProjectSchema.parse({
+      ...project,
+      ...Object.fromEntries(
+        Object.entries(fields).filter(([, v]) => v !== undefined),
+      ),
+      updatedAt: now.toISOString(),
+      revision: project.revision + 1,
+    });
+    tx.set(projectRef(db, projectId), next);
+    writeInternalEvent(
+      tx,
+      db,
+      project.id,
+      grant.actor,
+      now,
+      "project",
+      `Updated ${Object.keys(fields).join(", ")}`,
+      `rev${next.revision}`,
+    );
+    return next;
+  });
+}
+
+export async function changeProjectMembers(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  change: { add?: Record<string, "owner" | "viewer">; remove?: string[] },
+  now: Date,
+): Promise<RecordProject> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(grant, project, "members");
+    const members = changeMembers(project, change);
+    const next = recordProjectSchema.parse({
+      ...project,
+      members,
+      memberIds: Object.keys(members),
+      updatedAt: now.toISOString(),
+      revision: project.revision + 1,
+    });
+    tx.set(projectRef(db, projectId), next);
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      grant.actor,
+      now,
+      "project",
+      "Changed who is on this project",
+      `rev${next.revision}`,
+    );
+    return next;
+  });
+}
+
+function writeInternalEvent(
+  tx: Transaction,
+  db: Firestore,
+  projectId: string,
+  actor: Actor,
+  now: Date,
+  kind: "project" | "source" | "loop",
+  title: string,
+  discriminator: string,
+  extra: { loopId?: string; sourceId?: string } = {},
+): void {
+  const id = sha256(`${projectId}\n${kind}\n${discriminator}`).slice(0, 40);
+  const event: RecordEvent = {
+    id,
+    projectId,
+    kind,
+    title,
+    body: null,
+    at: now.toISOString(),
+    recordedAt: now.toISOString(),
+    actor,
+    holderId:
+      actor.kind === "person"
+        ? actor.id
+        : actor.kind === "agent"
+          ? actor.holderId
+          : null,
+    sourceId: extra.sourceId ?? null,
+    url: null,
+    data: null,
+    contentHash: sha256(`${kind}\n${title}\n${discriminator}`),
+    supersedeKey: null,
+    loopId: extra.loopId ?? null,
+    expiresAt: null,
+    published: false,
+  };
+  tx.set(child(db, projectId, RECORD_COLLECTIONS.events, id), event);
+}
+
+export async function attachSource(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  input: {
+    kind: SourceKind;
+    ref: string;
+    label?: string;
+    countsPublicly: boolean;
+  },
+  now: Date,
+): Promise<RecordSource> {
+  const key = sourceKey(input.kind, input.ref);
+  const keyRef = db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(key));
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(grant, project, "sources");
+    const claimed = await tx.get(keyRef);
+    if (claimed.exists) {
+      const owner = String(claimed.get("projectId"));
+      if (owner === projectId) {
+        const existing = await tx.get(
+          child(
+            db,
+            projectId,
+            RECORD_COLLECTIONS.sources,
+            String(claimed.get("sourceId")),
+          ),
+        );
+        return recordSourceSchema.parse(existing.data());
+      }
+      // Never reveal another Project's id to someone outside it.
+      throw new RecordRuleBroken(
+        "taken",
+        "That source already belongs to another project",
+      );
+    }
+    const source = recordSourceSchema.parse({
+      id: sha256(key).slice(0, 32),
+      projectId,
+      kind: input.kind,
+      key,
+      label: input.label?.trim() || input.ref.trim().slice(0, 120),
+      url: /^https?:\/\//u.test(input.ref.trim()) ? input.ref.trim() : null,
+      countsPublicly: input.countsPublicly,
+      attachedBy: grant.actor,
+      attachedAt: now.toISOString(),
+    });
+    tx.create(keyRef, { key, projectId, sourceId: source.id });
+    tx.set(child(db, projectId, RECORD_COLLECTIONS.sources, source.id), source);
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      grant.actor,
+      now,
+      "source",
+      `Attached ${source.label}`,
+      `attach:${source.id}:${now.getTime()}`,
+      { sourceId: source.id },
+    );
+    return source;
+  });
+}
+
+export async function detachSource(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  sourceId: string,
+  now: Date,
+): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(grant, project, "sources");
+    const ref = child(db, projectId, RECORD_COLLECTIONS.sources, sourceId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      return;
+    }
+    const source = recordSourceSchema.parse(snap.data());
+    tx.delete(
+      db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
+    );
+    tx.delete(ref);
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      grant.actor,
+      now,
+      "source",
+      `Detached ${source.label}`,
+      `detach:${sourceId}:${now.getTime()}`,
+      { sourceId },
+    );
+  });
+}
+
+export interface RecordResult {
+  readonly id: string;
+  readonly clientId: string;
+  readonly outcome: "recorded" | "duplicate";
+  readonly loopId: string | null;
+}
+
+/**
+ * Append events in one transaction. A retry with the same clientId and the
+ * same content is a no-op; the same clientId with different content is a
+ * conflict. Loops open and close atomically with the events that cause them.
+ */
+export async function recordEvents(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  inputs: readonly EventInput[],
+  now: Date,
+): Promise<RecordResult[]> {
+  const seen = new Set<string>();
+  for (const input of inputs) {
+    if (seen.has(input.clientId)) {
+      throw new RecordRuleBroken(
+        "invalid",
+        "Each event in a write needs its own clientId",
+      );
+    }
+    seen.add(input.clientId);
+  }
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(grant, project, "record");
+    if (project.status === "archived") {
+      throw new RecordRuleBroken("conflict", "This project is archived");
+    }
+    const sourceIds = [
+      ...new Set(
+        inputs.map((i) => i.sourceId).filter((v): v is string => Boolean(v)),
+      ),
+    ];
+    const loopIds = [
+      ...new Set(
+        inputs.map((i) => i.resolves).filter((v): v is string => Boolean(v)),
+      ),
+    ];
+    const reads: DocumentReference[] = [
+      ...sourceIds.map((id) =>
+        child(db, projectId, RECORD_COLLECTIONS.sources, id),
+      ),
+      ...loopIds.map((id) =>
+        child(db, projectId, RECORD_COLLECTIONS.loops, id),
+      ),
+    ];
+    const readSnaps = reads.length ? await tx.getAll(...reads) : [];
+    const sources = new Map<string, RecordSource>();
+    const loops = new Map<string, RecordLoop>();
+    for (const snap of readSnaps) {
+      if (!snap.exists) {
+        continue;
+      }
+      if (snap.ref.parent.id === RECORD_COLLECTIONS.sources) {
+        sources.set(snap.id, recordSourceSchema.parse(snap.data()));
+      } else {
+        loops.set(snap.id, recordLoopSchema.parse(snap.data()));
+      }
+    }
+    if (loopIds.length) {
+      authorize(grant, project, "loops");
+    }
+    // Look for retries first: a retry of an event that already closed its
+    // loop must come back as a duplicate, not as a conflict.
+    const ids = inputs.map((input) =>
+      storedEventId(projectId, grant.actor, input.clientId),
+    );
+    const existing = await tx.getAll(
+      ...ids.map((id) => child(db, projectId, RECORD_COLLECTIONS.events, id)),
+    );
+    const fresh = inputs.flatMap((input, index) => {
+      const prior = existing[index]!;
+      if (!prior.exists) {
+        return [input];
+      }
+      if (prior.get("contentHash") !== contentHash(input)) {
+        throw new RecordRuleBroken(
+          "conflict",
+          `clientId ${input.clientId} was already used for different content`,
+        );
+      }
+      return [];
+    });
+    const plans = fresh.map((input) =>
+      planEvent({
+        projectId,
+        actor: grant.actor,
+        event: input,
+        now,
+        sources,
+        resolvable: input.resolves ? (loops.get(input.resolves) ?? null) : null,
+      }),
+    );
+    const latestRefs = plans
+      .filter((p) => p.event.supersedeKey)
+      .map((p) =>
+        child(
+          db,
+          projectId,
+          RECORD_COLLECTIONS.latest,
+          sha256(p.event.supersedeKey!).slice(0, 40),
+        ),
+      );
+    const latestSnaps = latestRefs.length ? await tx.getAll(...latestRefs) : [];
+    const latestAt = new Map(
+      latestSnaps.map((snap) => [
+        snap.id,
+        snap.exists ? String(snap.get("at")) : "",
+      ]),
+    );
+
+    const closing = new Set<string>();
+    const recorded = new Map<string, RecordResult>();
+    for (const plan of plans) {
+      tx.create(
+        child(db, projectId, RECORD_COLLECTIONS.events, plan.event.id),
+        recordEventSchema.parse(plan.event),
+      );
+      if (plan.opens) {
+        tx.create(
+          child(db, projectId, RECORD_COLLECTIONS.loops, plan.opens.id),
+          recordLoopSchema.parse(plan.opens),
+        );
+      }
+      if (plan.closes) {
+        if (closing.has(plan.closes.loopId)) {
+          throw new RecordRuleBroken(
+            "conflict",
+            "Two events in one write close the same loop",
+          );
+        }
+        closing.add(plan.closes.loopId);
+        const loop = loops.get(plan.closes.loopId)!;
+        tx.set(
+          child(db, projectId, RECORD_COLLECTIONS.loops, loop.id),
+          closeLoop(loop, grant.actor, now, "done", [plan.event.id]),
+        );
+      }
+      if (plan.event.supersedeKey) {
+        const ref = child(
+          db,
+          projectId,
+          RECORD_COLLECTIONS.latest,
+          sha256(plan.event.supersedeKey).slice(0, 40),
+        );
+        if ((latestAt.get(ref.id) ?? "") < plan.event.at) {
+          tx.set(ref, plan.event);
+          latestAt.set(ref.id, plan.event.at);
+        }
+      }
+      recorded.set(plan.event.id, {
+        id: plan.event.id,
+        clientId: "",
+        outcome: "recorded",
+        loopId: plan.event.loopId,
+      });
+    }
+    const results: RecordResult[] = inputs.map((input, index) => {
+      const id = ids[index]!;
+      const prior = existing[index]!;
+      return prior.exists
+        ? {
+            id,
+            clientId: input.clientId,
+            outcome: "duplicate",
+            loopId: (prior.get("loopId") as string | null) ?? null,
+          }
+        : { ...recorded.get(id)!, clientId: input.clientId };
+    });
+    return results;
+  });
+}
+
+export async function actOnLoop(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  loopId: string,
+  action: LoopAction,
+  now: Date,
+): Promise<RecordLoop> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(grant, project, "loops");
+    const ref = child(db, projectId, RECORD_COLLECTIONS.loops, loopId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new RecordRuleBroken("not-found", "That loop is unavailable");
+    }
+    const loop = recordLoopSchema.parse(snap.data());
+    const next =
+      action.action === "claim"
+        ? claimLoop(loop, grant.actor, now, action.minutes)
+        : action.action === "release"
+          ? releaseLoop(loop, grant.actor, now)
+          : closeLoop(loop, grant.actor, now, action.outcome, action.evidence);
+    tx.set(ref, recordLoopSchema.parse(next));
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      grant.actor,
+      now,
+      "loop",
+      `${action.action === "close" ? `Closed (${action.outcome})` : action.action === "claim" ? "Claimed" : "Released"}: ${loop.title}`.slice(
+        0,
+        280,
+      ),
+      `${loopId}:${next.revision}`,
+      { loopId },
+    );
+    return next;
+  });
+}
+
+export interface ProjectBrief {
+  readonly project: RecordProject;
+  readonly sources: readonly RecordSource[];
+  readonly state: ProjectState;
+  readonly openLoops: readonly RecordLoop[];
+  readonly recent: readonly RecordEvent[];
+}
+
+async function readParts(db: Firestore, project: RecordProject, now: Date) {
+  const base = projectRef(db, project.id);
+  const [sources, loops, recent, latest] = await Promise.all([
+    base.collection(RECORD_COLLECTIONS.sources).get(),
+    base
+      .collection(RECORD_COLLECTIONS.loops)
+      .where("state", "in", ["open", "claimed"])
+      .limit(500)
+      .get(),
+    base
+      .collection(RECORD_COLLECTIONS.events)
+      .orderBy("recordedAt", "desc")
+      .limit(RECENT_EVENTS)
+      .get(),
+    base.collection(RECORD_COLLECTIONS.latest).limit(500).get(),
+  ]);
+  const parsedSources = sources.docs.map((d) =>
+    recordSourceSchema.parse(d.data()),
+  );
+  const openLoops = loops.docs.map((d) => recordLoopSchema.parse(d.data()));
+  const recentEvents = recent.docs.map((d) =>
+    recordEventSchema.parse(d.data()),
+  );
+  const recentIds = new Set(recentEvents.map((e) => e.id));
+  const latestEvents = latest.docs
+    .map((d) => recordEventSchema.parse(d.data()))
+    .filter((e) => !recentIds.has(e.id));
+  const state = foldState({
+    project,
+    sources: parsedSources,
+    events: [...recentEvents, ...latestEvents],
+    openLoops,
+    now,
+  });
+  return { sources: parsedSources, openLoops, recent: recentEvents, state };
+}
+
+export async function readBrief(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  now: Date,
+): Promise<ProjectBrief> {
+  const project = await loadProject(db, db, projectId);
+  authorize(grant, project, "read");
+  const parts = await readParts(db, project, now);
+  void projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.state)
+    .doc("current")
+    .set({
+      state: parts.state,
+      foldedAt: now.toISOString(),
+      revision: project.revision,
+    })
+    .catch(() => undefined);
+  return { project, ...parts };
+}
+
+export async function listEvents(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  options: { before?: string; limit: number },
+): Promise<{ events: RecordEvent[]; next: string | null }> {
+  const project = await loadProject(db, db, projectId);
+  authorize(grant, project, "read");
+  let query = projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .orderBy("recordedAt", "desc")
+    .orderBy("__name__", "desc")
+    .limit(options.limit + 1);
+  if (options.before) {
+    const [at, id] = options.before.split("~");
+    query = query.startAfter(at, id);
+  }
+  const snap = await query.get();
+  const events = snap.docs
+    .slice(0, options.limit)
+    .map((d) => recordEventSchema.parse(d.data()));
+  const last = events.at(-1);
+  return {
+    events,
+    next:
+      snap.docs.length > options.limit && last
+        ? `${last.recordedAt}~${last.id}`
+        : null,
+  };
+}
+
+export interface PortfolioRow {
+  readonly project: Pick<
+    RecordProject,
+    "id" | "name" | "line" | "status" | "visibility" | "revision"
+  >;
+  readonly state: ProjectState;
+}
+
+/** Every project an actor can reach, each with its cached state (at most 30 s old). */
+export async function readPortfolio(
+  db: Firestore,
+  grant: ActorGrant,
+  now: Date,
+): Promise<PortfolioRow[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", grant.principalId)
+    .limit(1000)
+    .get();
+  const projects = snap.docs
+    .map((d) => recordProjectSchema.parse(d.data()))
+    .filter(
+      (p) => grant.projectIds === null || grant.projectIds.includes(p.id),
+    );
+  const rows: PortfolioRow[] = [];
+  const queue = [...projects];
+  const worker = async () => {
+    for (let project = queue.shift(); project; project = queue.shift()) {
+      const cacheRef = projectRef(db, project.id)
+        .collection(RECORD_COLLECTIONS.state)
+        .doc("current");
+      const cached = await cacheRef.get();
+      const fresh =
+        cached.exists &&
+        Date.parse(String(cached.get("foldedAt"))) >
+          now.getTime() - STATE_FRESH_MS &&
+        cached.get("revision") === project.revision;
+      let state = fresh ? (cached.get("state") as ProjectState) : null;
+      if (!state) {
+        state = (await readParts(db, project, now)).state;
+        await cacheRef
+          .set({
+            state,
+            foldedAt: now.toISOString(),
+            revision: project.revision,
+          })
+          .catch(() => undefined);
+      }
+      rows.push({
+        project: {
+          id: project.id,
+          name: project.name,
+          line: project.line,
+          status: project.status,
+          visibility: project.visibility,
+          revision: project.revision,
+        },
+        state,
+      });
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(8, projects.length) }, worker),
+  );
+  const weight = (row: PortfolioRow) =>
+    row.project.status === "active"
+      ? 0
+      : row.project.status === "paused"
+        ? 1
+        : 2;
+  return rows.sort(
+    (a, b) =>
+      weight(a) - weight(b) ||
+      b.state.attention.length - a.state.attention.length ||
+      a.project.name.localeCompare(b.project.name),
+  );
+}
+
+/* Agent keys: one per agent, labeled and scoped, revocable alone. */
+
+const KEY_PREFIX = "bpk_";
+
+export async function mintAgentKey(
+  db: Firestore,
+  holderId: string,
+  input: {
+    label: string;
+    scopes: AgentKey["scopes"];
+    projectIds: string[] | null;
+  },
+  now: Date,
+): Promise<{ key: Omit<AgentKey, "secretHash">; token: string }> {
+  const live = await db
+    .collection(RECORD_COLLECTIONS.agentKeys)
+    .where("holderId", "==", holderId)
+    .where("revokedAt", "==", null)
+    .count()
+    .get();
+  if (live.data().count >= 50) {
+    throw new RecordRuleBroken("invalid", "Revoke a key before adding another");
+  }
+  const id = randomBytes(9)
+    .toString("base64url")
+    .replace(/[^A-Za-z0-9]/gu, "x");
+  const secret = randomBytes(24).toString("base64url");
+  const key = agentKeySchema.parse({
+    id,
+    holderId,
+    label: input.label,
+    scopes: [...new Set(input.scopes)],
+    projectIds: input.projectIds,
+    secretHash: sha256(secret),
+    createdAt: now.toISOString(),
+    lastUsedAt: null,
+    revokedAt: null,
+  });
+  await db.collection(RECORD_COLLECTIONS.agentKeys).doc(id).create(key);
+  const { secretHash: _, ...shown } = key;
+  return { key: shown, token: `${KEY_PREFIX}${id}.${secret}` };
+}
+
+export async function listAgentKeys(
+  db: Firestore,
+  holderId: string,
+): Promise<Omit<AgentKey, "secretHash">[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.agentKeys)
+    .where("holderId", "==", holderId)
+    .limit(200)
+    .get();
+  return snap.docs.map((d) => {
+    const { secretHash: _, ...shown } = agentKeySchema.parse(d.data());
+    return shown;
+  });
+}
+
+export async function revokeAgentKey(
+  db: Firestore,
+  holderId: string,
+  keyId: string,
+  now: Date,
+): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    const ref = db.collection(RECORD_COLLECTIONS.agentKeys).doc(keyId);
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.get("holderId") !== holderId) {
+      throw new RecordRuleBroken("not-found", "That key is unavailable");
+    }
+    if (!snap.get("revokedAt")) {
+      tx.update(ref, { revokedAt: now.toISOString() });
+    }
+  });
+}
+
+/** Resolve a bearer token to a grant. Looks up by id, compares in constant time. */
+export async function verifyAgentKey(
+  db: Firestore,
+  token: string,
+  now: Date,
+): Promise<ActorGrant | null> {
+  const match = /^bpk_([A-Za-z0-9]{6,32})\.([A-Za-z0-9_-]{20,64})$/u.exec(
+    token,
+  );
+  if (!match) {
+    return null;
+  }
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.agentKeys)
+    .doc(match[1]!)
+    .get();
+  if (!snap.exists) {
+    return null;
+  }
+  const key = agentKeySchema.safeParse(snap.data());
+  if (!key.success || key.data.revokedAt) {
+    return null;
+  }
+  const expected = Buffer.from(key.data.secretHash, "hex");
+  const actual = Buffer.from(sha256(match[2]!), "hex");
+  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+    return null;
+  }
+  if (
+    !key.data.lastUsedAt ||
+    Date.parse(key.data.lastUsedAt) < now.getTime() - 3_600_000
+  ) {
+    void snap.ref
+      .update({ lastUsedAt: now.toISOString() })
+      .catch(() => undefined);
+  }
+  return {
+    actor: {
+      kind: "agent",
+      keyId: key.data.id,
+      holderId: key.data.holderId,
+      label: key.data.label,
+    },
+    principalId: key.data.holderId,
+    scopes: key.data.scopes,
+    projectIds: key.data.projectIds,
+  };
+}
+
+export function personGrant(uid: string): ActorGrant {
+  return {
+    actor: { kind: "person", id: uid },
+    principalId: uid,
+    scopes: "person",
+    projectIds: null,
+  };
+}

@@ -1,0 +1,138 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+
+import { RecordRuleBroken, type ActorGrant } from "./core";
+import {
+  authenticateRecord,
+  projectRecordEnabledFor,
+  recordRoute,
+  type RecordCredentialPorts,
+} from "./http";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+const koda: ActorGrant = {
+  actor: { kind: "agent", keyId: "koda01", holderId: "ana", label: "koda" },
+  principalId: "ana",
+  scopes: ["read"],
+  projectIds: null,
+};
+const ports: RecordCredentialPorts = {
+  agentKey: async (token) => (token === "bpk_koda01.secret" ? koda : null),
+  legacyKey: async (request) =>
+    request.headers.get("Authorization") === "Bearer bp_old"
+      ? { uid: "ana" }
+      : null,
+  session: async (request) =>
+    request.headers.get("Cookie") === "session=ok" ? { uid: "ben" } : null,
+};
+const request = (headers: Record<string, string>) =>
+  new Request("https://buffaloprojects.com/api/projects", { headers });
+
+describe("authenticateRecord", () => {
+  it("resolves a scoped key, the old account key and a session to one grant shape", async () => {
+    expect(
+      await authenticateRecord(
+        request({ Authorization: "Bearer bpk_koda01.secret" }),
+        ports,
+      ),
+    ).toBe(koda);
+    expect(
+      await authenticateRecord(
+        request({ Authorization: "Bearer bp_old" }),
+        ports,
+      ),
+    ).toMatchObject({
+      actor: { kind: "agent", holderId: "ana", label: "Account key" },
+      scopes: ["read", "record", "loops", "sources"],
+    });
+    expect(
+      await authenticateRecord(request({ Cookie: "session=ok" }), ports),
+    ).toMatchObject({
+      actor: { kind: "person", id: "ben" },
+      scopes: "person",
+    });
+  });
+
+  it("never falls back to a session when a bad key is presented", async () => {
+    expect(
+      await authenticateRecord(
+        request({
+          Authorization: "Bearer bpk_wrong.secret",
+          Cookie: "session=ok",
+        }),
+        ports,
+      ),
+    ).toBeNull();
+    expect(await authenticateRecord(request({}), ports)).toBeNull();
+  });
+});
+
+describe("projectRecordEnabledFor", () => {
+  it("is closed unless the builder is named", () => {
+    expect(projectRecordEnabledFor("ana", {})).toBe(false);
+    expect(
+      projectRecordEnabledFor("ana", {
+        PROJECT_RECORD_BUILDER_IDS: " ben , ana",
+      }),
+    ).toBe(true);
+    expect(
+      projectRecordEnabledFor("cleo", {
+        PROJECT_RECORD_BUILDER_IDS: "ben,ana",
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("recordRoute", () => {
+  const signedIn = { ...ports, session: async () => ({ uid: "ana" }) };
+  const run = (error: Error) => {
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
+    return recordRoute(request({}), () => Promise.reject(error), {
+      ports: signedIn,
+    });
+  };
+
+  it("maps each broken rule to its status and hides unexpected failures", async () => {
+    expect((await run(new RecordRuleBroken("forbidden", "no"))).status).toBe(
+      403,
+    );
+    expect((await run(new RecordRuleBroken("not-found", "no"))).status).toBe(
+      404,
+    );
+    expect((await run(new RecordRuleBroken("taken", "no"))).status).toBe(409);
+    expect(
+      (await run(Object.assign(new Error("aborted"), { code: 10 }))).status,
+    ).toBe(409);
+    expect((await run(z.string().safeParse(1).error!)).status).toBe(400);
+    const hidden = await run(new Error("secret detail"));
+    expect(hidden.status).toBe(503);
+    expect(await hidden.text()).not.toContain("secret detail");
+  });
+
+  it("stays closed to anyone not named, and keeps keys out of person-only routes", async () => {
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ben");
+    expect(
+      (
+        await recordRoute(request({}), async () => new Response("ok"), {
+          ports: signedIn,
+        })
+      ).status,
+    ).toBe(403);
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
+    const keyRequest = request({ Authorization: "Bearer bpk_koda01.secret" });
+    expect(
+      (
+        await recordRoute(keyRequest, async () => new Response("ok"), {
+          ports,
+          personOnly: true,
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (await recordRoute(request({}), async () => new Response("ok"))).status,
+    ).toBe(401);
+  });
+});

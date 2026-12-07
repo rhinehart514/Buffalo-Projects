@@ -18,6 +18,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 | Record                    | `record/`                                                                                                                  | Computes Statements from evidence, stores nothing                                                                   |
 | Work                      | `projects/`, `projects/skills/`, `packages/schema/src/index.ts`                                                            | Projects and WorkEntries stay under their owners' control                                                           |
 | Project model             | `projectModel/`                                                                                                            | Private live picture of a Project: goals, parts, next moves, Brief                                                  |
+| Project record            | `projectRecord/`, `/api/projects`, `/api/agent-keys`, `apps/mcp/src/recordTools.ts`                                         | One Project id shared by people and agents: Sources, Events, Loops, scoped agent keys. Storage only in `store.ts`   |
 | Project asks              | `projectAsks/`                                                                                                             | An ask is its own record on a Project, public only by exact approved words                                          |
 | Grid                      | `projectImport/`, `/app/sources`, `/grid/[token]`                                                                          | GitHub and address evidence, nightly checks, sharing, Stage                                                         |
 | Exchanges                 | `exchanges/`                                                                                                               | Dated two-party moves. Responses to asks live on the Project                                                        |
@@ -83,6 +84,17 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - Pictures are fetched server-side and served from our origin; `projectImport/picture.ts` refuses any address that is not public https, on every redirect hop.
 - Project model: a goal's number changes only from an observation or an owner's report. Owners and co-owners change anything; collaborators only propose next moves.
 - Shown skills (`projects/skills/`): a person confirms a skill from an exact line in their own WorkEntry. The `skillLedger` is an index, never evidence or authorization. A non-owner needs the chosen audience and a public WorkEntry on a visible Project. A skills failure leaves the rest of the record available.
+
+### Project record
+
+- One Project id, top-level in `projectRecords`, with no storage owner. Every owner is equal; viewers read. A project keeps at least one owner; when its last owner's account goes, it turns private and archived instead of disappearing.
+- Repos, deploys, sites, devices, stores, businesses, docs and tools are Sources. `recordSourceKeys` holds one normalized key per Source, so one thing belongs to one Project.
+- Everything that happens is an Event. Its id is a hash of the project, the actor and the caller's `clientId`, so a retry never duplicates; the same `clientId` with different content is a conflict. Every Event starts private.
+- Kinds share storage, not behavior (`EVENT_KIND_RULES`): who may write a kind, whether it opens a Loop, whether a newer one supersedes it (`recordLatest`), whether it expires, whether it can ever be published. A key's decision is a proposal only a person closes.
+- A Loop is anything open (finding, task, question, decision): `open → claimed → closed`. A claim is a lease that lapses. `needs: person` loops never close from a key.
+- An agent key (`recordAgentKeys`, token `bpk_<id>.<secret>`) belongs to a person, carries a label and scopes, can be limited to projects, and is revoked alone. It reaches only projects its holder is on, the moment they are on them. Publishing and membership are never scopes. The old account key still works as one unlabeled agent.
+- `authorize()` in `core.ts` is the one rule for private project data. State, stage, attention and the portfolio are folded from Events and Loops (`foldState`) and cached for 30 seconds; public Stage counts only Sources the owner marked as counting publicly.
+- `scripts/project-record-backfill.ts` maps today's records onto the record without writing, and fails unless every row lands in exactly one bucket.
 
 ### Asks, Exchanges, Credits
 
@@ -179,6 +191,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 | Public records refresh                                                     | `PUBLIC_RECORDS_REFRESH=1`                                                                                                            | `publicRecords/refresh.ts`                                                      |
 | Profiles and `/app`                                                        | `PUBLIC_PROFILES_OPEN`, `PROFILES_BETA_EMAILS`, `PROFILES_BETA_OPEN`, `PROFILES_BETA_CODES` (room codes, read by `waitlist/store.ts`) | `domain/profilesBeta.ts`                                                        |
 | Project model                                                              | builder ids in `PROJECT_MODEL_BUILDER_IDS`                                                                                            | `projectModel/`                                                                 |
+| Project record (beta)                                                      | builder ids in `PROJECT_RECORD_BUILDER_IDS`; builder MCP tools need `BUFFALO_PROJECT_RECORD=1`                                       | `projectRecord/`, `/api/projects`, `/api/agent-keys`                            |
 | Frozen: Exhibit, Weekly output, Ship log, Vouch, Brief/Delivery/Acceptance | no new work; off the public site                                                                                                      | `exhibits/`, `weeklyProduction/`, `shipped/`, `vouches/`, `projectEngagements/` |
 | Retired: Opportunity-to-Action                                             | retired 11/29; code still serves `/start` and `/admin/actions` until removed                                                          | `opportunityActions/`                                                           |
 

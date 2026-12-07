@@ -45,6 +45,7 @@
     "//2": "—— Tests ——",
     "test": "pnpm mcp:build:discovery && vitest run --coverage",
     "test:rules": "node scripts/test-rules-isolated.mjs",
+    "test:record": "node scripts/test-project-record-isolated.mjs",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",

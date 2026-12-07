@@ -135,6 +135,21 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 }
 ```
 
+## Project record tools (builder MCP, beta)
+
+`apps/mcp` registers six more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer only for builders in `PROJECT_RECORD_BUILDER_IDS`. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+
+| Tool                | What it does                                                             |
+| ------------------- | ------------------------------------------------------------------------ |
+| `buffalo.portfolio` | Every reachable project with state, open loops and what needs a person   |
+| `buffalo.project`   | One project's brief: sources, open loops, measures, latest events        |
+| `buffalo.record`    | Append up to 50 events, idempotent by `clientId`, private and attributed |
+| `buffalo.loop`      | Claim (a lapsing lease), release or close a loop with evidence           |
+| `buffalo.attach`    | Attach a source; fails if another project holds it                       |
+| `buffalo.update`    | Name, line or status, checked against the project's revision             |
+
+These are not on the public `/mcp` endpoint.
+
 ## Changing MCP
 
 1. A new public read ships to MCP in the same change, registered where its endpoint composes tools (`apps/web/app/mcp/publicServer.ts`).
