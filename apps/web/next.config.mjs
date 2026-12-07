@@ -1,4 +1,5 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
+import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -108,13 +109,22 @@ const securityHeaders = [
   },
 ];
 
-// The commit this build serves. .github/workflows/deploy.yml and the refresh
-// write it to the repository root before uploading the source, so
-// /api/health and the deploy-lag alarm can say what is live.
-const buildShaFile = new URL("../../.build-sha", import.meta.url);
-const BUILD_SHA = existsSync(buildShaFile)
-  ? readFileSync(buildShaFile, "utf8").trim()
-  : "";
+// The commit this build serves, for /api/health and the deploy-lag alarm:
+// .build-sha when the refresh wrote one before uploading source, else the
+// build's own git checkout, else unknown.
+function buildSha() {
+  const file = new URL("../../.build-sha", import.meta.url);
+  if (existsSync(file)) return readFileSync(file, "utf8").trim();
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+}
+const BUILD_SHA = buildSha();
 
 const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 

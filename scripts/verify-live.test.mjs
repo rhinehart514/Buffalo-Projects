@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runSmoke, waitForSha } from "./verify-live.mjs";
+import { runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
 
 const BASE = "https://example.test";
 
@@ -78,4 +78,39 @@ test("waits until health reports the deployed commit, and gives up at the deadli
     log: () => {},
   });
   assert.equal(stuck, "old");
+});
+
+test("waits for App Hosting's rollout of the commit and reports how it ended", async () => {
+  const build = "projects/p/locations/l/backends/web/builds/build-1";
+  let polls = 0;
+  const fetcher = async (url) => {
+    if (url.includes("/builds")) {
+      polls += 1;
+      return new Response(
+        JSON.stringify({
+          builds:
+            polls < 2
+              ? []
+              : [{ name: build, state: "READY", source: { codebase: { hash: "abc" } } }],
+        }),
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        rollouts: [{ build, state: polls < 3 ? "PROGRESSING" : "SUCCEEDED" }],
+      }),
+    );
+  };
+  const quiet = { sleep: async () => {}, log: () => {}, token: "t", minutes: 5 };
+  assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher }), "SUCCEEDED");
+
+  const failed = async (url) =>
+    new Response(
+      JSON.stringify(
+        url.includes("/builds")
+          ? { builds: [{ name: build, state: "FAILED", source: { codebase: { hash: "abc" } } }] }
+          : { rollouts: [] },
+      ),
+    );
+  assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher: failed }), "FAILED");
 });
