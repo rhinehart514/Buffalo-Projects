@@ -1,0 +1,49 @@
+/*
+ * The halftone sits in the lower part of the page and fades up into the
+ * canvas, so the question and the field stand on clear ground.
+ */
+
+.plate {
+  --plate-drift: 60s;
+
+  position: absolute;
+  z-index: 0;
+  inset: 40% 0 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 8%,
+    var(--color-black) 42%
+  );
+  pointer-events: none;
+}
+
+.dots {
+  width: 100%;
+  height: 100%;
+  animation: drift var(--plate-drift) var(--ease-out) infinite alternate;
+  transform-origin: 50% 70%;
+}
+
+/* A slow push in, as if the picture were breathing. */
+@keyframes drift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scale(1.06) translateX(-1.5%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots {
+    animation: none;
+  }
+}
+
+/* A phone: wider than the screen, so the elevators stay tall. */
+@media (max-width: 640px) {
+  .plate {
+    inset: 50% -60% 0;
+  }
+}

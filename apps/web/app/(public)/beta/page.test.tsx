@@ -10,7 +10,7 @@ describe("/beta metadata", () => {
   it("is indexable, with its own title, description and canonical", () => {
     expect(betaMetadata.robots).toMatchObject({ index: true, follow: true });
     expect(betaMetadata.title).toEqual({
-      absolute: "Join the builders beta · Buffalo Projects",
+      absolute: "Builder profiles · Buffalo Projects",
     });
     expect(betaMetadata.description).toMatch(
       /^Buffalo Projects keeps the record of what you're making/,
@@ -19,7 +19,7 @@ describe("/beta metadata", () => {
       "https://buffaloprojects.com/beta",
     );
     expect(betaMetadata.openGraph).toMatchObject({
-      title: "What you're making, kept true in one place.",
+      title: "What are you building?",
       url: "https://buffaloprojects.com/beta",
     });
   });

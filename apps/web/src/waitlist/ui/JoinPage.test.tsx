@@ -82,36 +82,30 @@ describe("JoinScreen", () => {
     window.localStorage.clear();
   });
 
-  it("says what it is, with the three answers, to everyone", () => {
+  it("asks one question and nothing else, with the picture credited", () => {
     show({ kind: "signed-out" }, fakeApi());
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "What you’re making, kept true in one place.",
+      screen.getByRole("heading", { level: 1, name: "What are you building?" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Builder profiles · Opening in batches/u),
+    ).toBeVisible();
+    expect(screen.getByText("Free. Private until you publish.")).toBeVisible();
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(
+      screen.getByRole("link", {
+        name: "Buffalo grain elevators, 1990 · HAER NY-239-1",
       }),
-    ).toBeVisible();
+    ).toHaveAttribute(
+      "href",
+      "https://www.loc.gov/pictures/item/ny1667.photos.350072p",
+    );
     expect(
-      screen.getByText(/keeps the record of what you’re making/),
-    ).toBeVisible();
-    expect(screen.queryByText(/get hired|competitions/u)).toBeNull();
-    expect(screen.getByText("It’s free and in beta.")).toBeVisible();
-    expect(
-      screen.getByText(
-        "Haven’t made anything yet? Join anyway. An idea counts.",
-      ),
-    ).toBeVisible();
-    expect(screen.queryByRole("link", { name: "Start here." })).toBeNull();
-    for (const name of ["What you get", "When you get in", "What it costs"]) {
-      expect(screen.getByRole("heading", { name })).toBeVisible();
-    }
-    expect(
-      screen.getByText(
-        "Right away with a code from one of our events. Otherwise we let people in by hand, a few at a time, and people who signed up earlier go first.",
-      ),
+      screen.getByText("Library of Congress · public domain"),
     ).toBeVisible();
   });
 
-  it("asks only for an email, with no line, code or count, once the beta is open", async () => {
+  it("asks only for an email, with no line, code or count, once the beta is open", () => {
     const api = fakeApi({ count: vi.fn().mockResolvedValue(1240) });
     render(
       <JoinScreen
@@ -122,23 +116,13 @@ describe("JoinScreen", () => {
         api={api}
       />,
     );
+    expect(screen.getByText(/Builder profiles · Open$/u)).toBeVisible();
     expect(
       screen.getAllByRole("button", { name: "Get started" })[0],
     ).toBeVisible();
     expect(screen.queryByText(/waitlist|waiting|while you wait/iu)).toBeNull();
     expect(screen.queryByRole("button", { name: "Have a code?" })).toBeNull();
-    expect(
-      screen.getByText(
-        "Right away. Open the link we email you and your projects are ready.",
-      ),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Haven’t made anything yet? Start anyway. An idea counts.",
-      ),
-    ).toBeVisible();
-    await waitFor(() => expect(api.count).not.toHaveBeenCalled());
-    expect(screen.queryByTestId("waitlist-count")).toBeNull();
+    expect(api.count).not.toHaveBeenCalled();
   });
 
   it("shows no player until the film is set", () => {
@@ -162,27 +146,11 @@ describe("JoinScreen", () => {
     );
   });
 
-  it("shows the count of people waiting only when the API gives a number", async () => {
-    const { unmount } = show(
-      { kind: "signed-out" },
-      fakeApi({ count: vi.fn().mockResolvedValue(1240) }),
-    );
-    expect(await screen.findByTestId("waitlist-count")).toHaveTextContent(
-      "1,240 people are waiting.",
-    );
-    unmount();
-
-    const api = fakeApi({ count: vi.fn().mockResolvedValue(null) });
+  it("never shows how many people are waiting", () => {
+    const api = fakeApi({ count: vi.fn().mockResolvedValue(1240) });
     show({ kind: "signed-out" }, api);
-    await waitFor(() => expect(api.count).toHaveBeenCalled());
-    expect(screen.queryByTestId("waitlist-count")).toBeNull();
-  });
-
-  it("hides the count when the count can't be read", async () => {
-    const api = fakeApi({ count: vi.fn().mockRejectedValue(new Error("x")) });
-    show({ kind: "signed-out" }, api);
-    await waitFor(() => expect(api.count).toHaveBeenCalled());
-    expect(screen.queryByTestId("waitlist-count")).toBeNull();
+    expect(api.count).not.toHaveBeenCalled();
+    expect(screen.queryByText(/1,240/u)).toBeNull();
   });
 
   it("signed out: the email field joins with where they came from", async () => {

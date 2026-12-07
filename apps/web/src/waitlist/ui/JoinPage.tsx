@@ -14,6 +14,7 @@ import {
 import local from "./JoinPage.module.css";
 import { MakingAnswer } from "./MakingAnswer";
 import { problemFrom } from "./MakingSheet";
+import { SILO_PHOTO, SiloPlate } from "./SiloPlate";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import { Link } from "@/components/common/Link";
@@ -78,10 +79,6 @@ export interface JoinFilm {
 }
 
 const WHOLE = new Intl.NumberFormat("en-US");
-
-const WHAT_YOU_GET =
-  "Your projects in one place: what’s live, what broke, what shipped this week. One link a program, employer or customer can trust, every line showing where it came from. An ask on a project when you need a hand.";
-const WHILE_YOU_WAIT = "Jobs and events stay open to you while you wait.";
 
 /** The public page a launch film sends people to: what it is, and the way in. */
 export function JoinPage({
@@ -164,108 +161,61 @@ export function JoinScreen({
   open?: boolean;
   api: JoinApi;
 }) {
-  const [count, setCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (open) {
-      return;
-    }
-    let active = true;
-    api
-      .count()
-      .then((value) => {
-        if (active) {
-          setCount(value);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [api, open]);
-
   return (
-    <FormPage align="top">
-      <div className={cn(styles["screen"], local["page"])} data-instrument="">
-        <div className={local["grid"]}>
-          <div className={local["lead"]}>
-            <p className={local["mark"]}>Builders beta</p>
-            <h1 className={local["title"]}>
-              What you’re making, kept true in one place.
-            </h1>
-            <p className={local["what"]}>
-              Buffalo Projects keeps the record of what you’re making: where it
-              stands, read from what you already use and checked every night,
-              and what you need. Private until you publish it.
-            </p>
-            {film ? (
-              <figure className={local["film"]}>
-                <video
-                  className={local["video"]}
-                  src={film.src}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label="The Buffalo Projects film"
-                >
-                  <track
-                    kind="captions"
-                    src={film.captions}
-                    srcLang="en"
-                    label="English"
-                    default
-                  />
-                </video>
-              </figure>
-            ) : null}
-            <div className={local["step"]}>
-              <Step
-                key={code}
-                account={account}
-                source={source}
-                code={code}
-                returnTo={returnTo}
-                open={open}
-                api={api}
-              />
-            </div>
-            <div className={local["notes"]}>
-              <p className={local["firstTime"]}>
-                {open
-                  ? "Haven’t made anything yet? Start anyway. An idea counts."
-                  : "Haven’t made anything yet? Join anyway. An idea counts."}
-              </p>
-              <p className={local["status"]}>It’s free and in beta.</p>
-              {!open && count !== null ? (
-                <p className={local["count"]} data-testid="waitlist-count">
-                  <span className={local["figure"]}>{WHOLE.format(count)}</span>{" "}
-                  {count === 1 ? "person is" : "people are"} waiting.
-                </p>
-              ) : null}
-            </div>
+    <div className={local["page"]}>
+      <FormPage align="top" width="wide">
+        <SiloPlate />
+        <div className={local["ask"]}>
+          <p className={local["dateline"]}>
+            Buffalo, N.Y. · Builder profiles ·{" "}
+            {open ? "Open" : "Opening in batches"}
+          </p>
+          <h1 className={local["title"]}>What are you building?</h1>
+          <div
+            className={cn(styles["screen"], local["step"])}
+            data-instrument=""
+          >
+            <Step
+              key={code}
+              account={account}
+              source={source}
+              code={code}
+              returnTo={returnTo}
+              open={open}
+              api={api}
+            />
           </div>
-          <section className={local["answers"]} aria-label="Before you join">
-            <Answer title="What you get">
-              {open ? WHAT_YOU_GET : `${WHAT_YOU_GET} ${WHILE_YOU_WAIT}`}
-            </Answer>
-            <Answer title="When you get in">
-              {open
-                ? "Right away. Open the link we email you and your projects are ready."
-                : "Right away with a code from one of our events. Otherwise we let people in by hand, a few at a time, and people who signed up earlier go first."}
-            </Answer>
-            <Answer title="What it costs">Nothing. It’s free.</Answer>
-          </section>
+          {account.kind === "signed-out" ? (
+            <p className={local["fine"]}>Free. Private until you publish.</p>
+          ) : null}
+          {film ? (
+            <figure className={local["film"]}>
+              <video
+                className={local["video"]}
+                src={film.src}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="The Buffalo Projects film"
+              >
+                <track
+                  kind="captions"
+                  src={film.captions}
+                  srcLang="en"
+                  label="English"
+                  default
+                />
+              </video>
+            </figure>
+          ) : null}
         </div>
-      </div>
-    </FormPage>
-  );
-}
-
-function Answer({ title, children }: { title: string; children: string }) {
-  return (
-    <div className={local["answer"]}>
-      <h2 className={local["answerTitle"]}>{title}</h2>
-      <p className={local["answerWords"]}>{children}</p>
+      </FormPage>
+      <p className={local["credit"]}>
+        <a href={SILO_PHOTO.href} rel="noreferrer" target="_blank">
+          {SILO_PHOTO.credit}
+        </a>
+        <span>{SILO_PHOTO.source}</span>
+      </p>
     </div>
   );
 }
@@ -323,6 +273,7 @@ function Step({
           className={local["door"]}
           startOpen
           {...(returnTo ? { returnTo } : {})}
+          size="lg"
           actionLabel="Get started"
           submitLabel="Get started"
           intent={{ kind: "account", payload: null }}
@@ -342,6 +293,7 @@ function Step({
         {given ? codeField : null}
         <EmailDoorField
           className={local["door"]}
+          size="lg"
           startOpen
           {...(returnTo ? { returnTo } : {})}
           actionLabel={typed ? "Get in" : "Join the waitlist"}
