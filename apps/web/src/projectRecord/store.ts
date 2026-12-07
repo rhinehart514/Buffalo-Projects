@@ -1107,3 +1107,198 @@ export async function setPublished(
     return changed;
   });
 }
+
+/*
+ * Migration from the legacy builder records. Only the migration calls these:
+ * a read of what it already wrote, membership for projects it created, and
+ * an undo that removes only its own documents.
+ */
+
+export interface MigrationFootprint {
+  readonly project: RecordProject | null;
+  readonly sourceKeys: ReadonlySet<string>;
+  readonly eventIds: ReadonlySet<string>;
+  readonly closedLoopIds: ReadonlySet<string>;
+}
+
+const NO_FOOTPRINT: MigrationFootprint = {
+  project: null,
+  sourceKeys: new Set(),
+  eventIds: new Set(),
+  closedLoopIds: new Set(),
+};
+
+async function footprintOf(
+  db: Firestore,
+  projectId: string,
+): Promise<MigrationFootprint> {
+  const snap = await projectRef(db, projectId).get();
+  if (!snap.exists) {
+    return NO_FOOTPRINT;
+  }
+  const base = projectRef(db, projectId);
+  const [sources, events, closed] = await Promise.all([
+    base.collection(RECORD_COLLECTIONS.sources).get(),
+    base.collection(RECORD_COLLECTIONS.events).select().get(),
+    base
+      .collection(RECORD_COLLECTIONS.loops)
+      .where("state", "==", "closed")
+      .select()
+      .get(),
+  ]);
+  return {
+    project: recordProjectSchema.parse(snap.data()),
+    sourceKeys: new Set(
+      sources.docs.map((d) => recordSourceSchema.parse(d.data()).key),
+    ),
+    eventIds: new Set(events.docs.map((d) => d.id)),
+    closedLoopIds: new Set(closed.docs.map((d) => d.id)),
+  };
+}
+
+/** What already exists for each project id. Reads only. */
+export async function readMigrationFootprint(
+  db: Firestore,
+  projectIds: readonly string[],
+): Promise<Map<string, MigrationFootprint>> {
+  const out = new Map<string, MigrationFootprint>();
+  const queue = [...projectIds];
+  const worker = async () => {
+    for (let id = queue.shift(); id; id = queue.shift()) {
+      out.set(id, await footprintOf(db, id));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, worker));
+  return out;
+}
+
+function createdByJob(project: RecordProject, job: string): boolean {
+  return project.createdBy.kind === "system" && project.createdBy.job === job;
+}
+
+/**
+ * Adds the people a legacy project already had. Only on a project this job
+ * created, never removes anyone and never lowers an owner to a viewer.
+ */
+export async function importProjectMembers(
+  db: Firestore,
+  job: string,
+  projectId: string,
+  members: Readonly<Record<string, "owner" | "viewer">>,
+  now: Date,
+): Promise<RecordProject> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    if (!createdByJob(project, job)) {
+      throw new RecordRuleBroken(
+        "forbidden",
+        "Only the import that created a project adds its people",
+      );
+    }
+    const add = Object.fromEntries(
+      Object.entries(members).filter(([uid]) => !project.members[uid]),
+    );
+    if (Object.keys(add).length === 0) {
+      return project;
+    }
+    const merged = changeMembers(project, { add });
+    const next = recordProjectSchema.parse({
+      ...project,
+      members: merged,
+      memberIds: Object.keys(merged),
+      updatedAt: now.toISOString(),
+      revision: project.revision + 1,
+    });
+    tx.set(projectRef(db, projectId), next);
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      { kind: "system", job },
+      now,
+      "project",
+      "Brought over who was on this project",
+      `rev${next.revision}`,
+    );
+    return next;
+  });
+}
+
+export type RollbackOutcome =
+  | { readonly outcome: "deleted"; readonly documents: number }
+  | { readonly outcome: "absent" }
+  | { readonly outcome: "kept"; readonly reason: string };
+
+/**
+ * Deletes a project this job created, but only while everything in it is
+ * still the job's own: its events (by id, or internal ones it wrote), the
+ * loops those events opened, and the sources it attached. Anything a person
+ * or agent added since keeps the whole project in place.
+ */
+export async function rollbackMigratedProject(
+  db: Firestore,
+  job: string,
+  projectId: string,
+  ownEventIds: ReadonlySet<string>,
+): Promise<RollbackOutcome> {
+  const base = projectRef(db, projectId);
+  const snap = await base.get();
+  if (!snap.exists) {
+    return { outcome: "absent" };
+  }
+  const project = recordProjectSchema.parse(snap.data());
+  if (!createdByJob(project, job)) {
+    return { outcome: "kept", reason: "not created by the migration" };
+  }
+  const [events, loops, sources, latest, state, cursors] = await Promise.all(
+    [
+      RECORD_COLLECTIONS.events,
+      RECORD_COLLECTIONS.loops,
+      RECORD_COLLECTIONS.sources,
+      RECORD_COLLECTIONS.latest,
+      RECORD_COLLECTIONS.state,
+      RECORD_COLLECTIONS.cursors,
+    ].map((name) => base.collection(name).get()),
+  );
+  const isJob = (actor: Actor) => actor.kind === "system" && actor.job === job;
+  const ownEvent = (event: RecordEvent) =>
+    ownEventIds.has(event.id) ||
+    (EVENT_KIND_RULES[event.kind].internal === true && isJob(event.actor));
+  const foreign =
+    events!.docs.some((d) => !ownEvent(recordEventSchema.parse(d.data()))) ||
+    loops!.docs.some(
+      (d) => !ownEventIds.has(recordLoopSchema.parse(d.data()).openEventId),
+    ) ||
+    sources!.docs.some(
+      (d) => !isJob(recordSourceSchema.parse(d.data()).attachedBy),
+    ) ||
+    latest!.docs.some((d) => !ownEventIds.has(String(d.get("id")))) ||
+    !cursors!.empty;
+  if (foreign) {
+    return { outcome: "kept", reason: "changed by someone since the move" };
+  }
+  const keyRefs = sources!.docs.map((d) =>
+    db
+      .collection(RECORD_COLLECTIONS.sourceKeys)
+      .doc(sha256(recordSourceSchema.parse(d.data()).key)),
+  );
+  const keySnaps = keyRefs.length ? await db.getAll(...keyRefs) : [];
+  // Keys first and the project last, so an interrupted undo can run again.
+  const refs = [
+    ...keySnaps
+      .filter((k) => k.exists && k.get("projectId") === projectId)
+      .map((k) => k.ref),
+    ...[events!, loops!, sources!, latest!, state!].flatMap((q) =>
+      q.docs.map((d) => d.ref),
+    ),
+  ];
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = db.batch();
+    for (const ref of refs.slice(i, i + 400)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+  await base.delete();
+  return { outcome: "deleted", documents: refs.length + 1 };
+}

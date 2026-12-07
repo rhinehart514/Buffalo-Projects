@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { RecordRuleBroken, type ActorGrant } from "./core";
+import { accountKeyActor, RecordRuleBroken, type ActorGrant } from "./core";
 import { personGrant, verifyAgentKey } from "./store";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
@@ -56,12 +56,7 @@ export async function authenticateRecord(
     const legacy = await ports.legacyKey(request);
     return legacy
       ? {
-          actor: {
-            kind: "agent",
-            keyId: `legacy${legacy.uid.slice(0, 20)}`,
-            holderId: legacy.uid,
-            label: "Account key",
-          },
+          actor: accountKeyActor(legacy.uid),
           principalId: legacy.uid,
           scopes: ["read", "record", "loops", "sources"],
           projectIds: null,

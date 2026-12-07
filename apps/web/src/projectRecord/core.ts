@@ -165,6 +165,16 @@ export function contentHash(input: EventInput): string {
   return sha256(canonical);
 }
 
+/** The old account key (`bp_`) as an actor: one unlabeled agent per person. */
+export function accountKeyActor(uid: string): Actor {
+  return {
+    kind: "agent",
+    keyId: `legacy${uid.slice(0, 20)}`,
+    holderId: uid,
+    label: "Account key",
+  };
+}
+
 export function holderOf(actor: Actor): string | null {
   if (actor.kind === "person") {
     return actor.id;

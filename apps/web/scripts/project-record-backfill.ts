@@ -7,69 +7,15 @@
 // Uses your gcloud application-default credentials.
 
 import { initializeApp } from "firebase-admin/app";
-import { getFirestore, Timestamp } from "firebase-admin/firestore";
-import { z } from "zod";
+import { getFirestore } from "firebase-admin/firestore";
 
-import {
-  ledgerBalances,
-  planBackfill,
-  type LegacyInput,
-} from "../src/projectRecord/backfill";
+import { ledgerBalances, planBackfill } from "../src/projectRecord/backfill";
+import { readLegacyInput } from "../src/projectRecord/legacy";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(name);
   return index === -1 ? undefined : process.argv[index + 1];
 }
-
-// Legacy documents are read through schemas that tolerate their history:
-// anything missing or malformed becomes null instead of a guess.
-const text = z.string().min(1).nullable().catch(null).default(null);
-const ids = z.array(z.string()).catch([]).default([]);
-const when = z
-  .union([
-    z.instanceof(Timestamp).transform((t) => t.toDate().toISOString()),
-    z.string(),
-  ])
-  .nullable()
-  .catch(null)
-  .default(null);
-const projectDoc = z.object({
-  title: z.string().min(1).catch("(untitled)").default("(untitled)"),
-  githubRepoUrl: text,
-  projectUrl: text,
-  coOwnerIds: ids,
-  collaboratorIds: ids,
-  privacy: text,
-  createdAt: when,
-});
-const repoDoc = z.object({ fullName: z.string(), liveUrl: text });
-const gridDoc = z.object({
-  projects: z.array(z.unknown()).catch([]).default([]),
-  linked: z.array(z.unknown()).catch([]).default([]),
-  workProjectIds: z.record(z.string(), z.string()).catch({}).default({}),
-});
-const entryDoc = z.object({
-  projectId: text,
-  source: z.string().catch("manual").default("manual"),
-  title: z.string().catch("").default(""),
-  visibility: text,
-  githubData: z.object({ repoName: text }).nullable().catch(null).default(null),
-  occurredAt: when,
-});
-const checkDoc = z.object({
-  repo: z.string().catch("").default(""),
-  analysis: z.string().catch("").default(""),
-  verdict: z.string().catch("").default(""),
-  tone: z.string().catch("").default(""),
-  simulated: z.boolean().catch(false).default(false),
-  runAt: text,
-});
-const handoffDoc = z.object({
-  repo: z.string().catch("").default(""),
-  kind: z.string().catch("").default(""),
-  status: z.string().catch("").default(""),
-  title: text,
-});
 
 async function main() {
   const projectId = arg("--project");
@@ -77,69 +23,7 @@ async function main() {
     throw new Error("Pass --project <gcp project id>");
   }
   const db = getFirestore(initializeApp({ projectId }, "record-backfill"));
-  const ownerOf = (path: string) => path.split("/")[1] ?? "";
-
-  const [projects, grids, entries, checks, handoffs] = await Promise.all([
-    db.collectionGroup("projects").get(),
-    db.collectionGroup("projectImport").get(),
-    db
-      .collectionGroup("workEntries")
-      .select(
-        "projectId",
-        "source",
-        "title",
-        "visibility",
-        "githubData",
-        "occurredAt",
-      )
-      .get(),
-    db.collectionGroup("projectChecks").get(),
-    db.collectionGroup("handoffs").get(),
-  ]);
-  const input: LegacyInput = {
-    projects: projects.docs
-      .filter((d) => d.ref.path.startsWith("builders/"))
-      .map((d) => ({
-        id: d.id,
-        storageOwnerId: ownerOf(d.ref.path),
-        ...projectDoc.parse(d.data()),
-      })),
-    grids: grids.docs
-      .filter((d) => d.id === "state")
-      .map((d) => {
-        const grid = gridDoc.parse(d.data());
-        return {
-          ownerId: ownerOf(d.ref.path),
-          repos: [...grid.projects, ...grid.linked].flatMap((repo) => {
-            const parsed = repoDoc.safeParse(repo);
-            return parsed.success ? [parsed.data] : [];
-          }),
-          ties: grid.workProjectIds,
-        };
-      }),
-    workEntries: entries.docs.map((d) => {
-      const entry = entryDoc.parse(d.data());
-      return {
-        id: d.id,
-        ownerId: ownerOf(d.ref.path),
-        projectId: entry.projectId,
-        source: entry.source,
-        title: entry.title,
-        visibility: entry.visibility,
-        repoName: entry.githubData?.repoName ?? null,
-        occurredAt: entry.occurredAt,
-      };
-    }),
-    checks: checks.docs.map((d) => ({
-      ownerId: ownerOf(d.ref.path),
-      ...checkDoc.parse(d.data()),
-    })),
-    handoffs: handoffs.docs.map((d) => ({
-      id: d.id,
-      ownerId: ownerOf(d.ref.path),
-      ...handoffDoc.parse(d.data()),
-    })),
-  };
+  const input = await readLegacyInput(db);
   const plan = planBackfill(input);
   const balanced = ledgerBalances(plan, input);
   if (process.argv.includes("--json")) {
