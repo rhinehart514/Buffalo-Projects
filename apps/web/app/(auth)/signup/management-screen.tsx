@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
-import { FocusShell } from "@/components/auth/FocusShell";
+import { FormPage } from "@/components/patterns/FormPage";
 import { DoorMoment } from "@/emailDoor/DoorMoment";
 import { DoorTextAction, EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { authContext } from "@/lib/authContext";
@@ -32,12 +32,12 @@ export function ManagementSignUpScreen({
   // A password account that never verified its address finishes verifying.
   if (user && !user.emailVerified) {
     return (
-      <FocusShell>
+      <FormPage width="narrow">
         <EmailVerificationPrompt
           email={user.email}
           onVerified={() => router.push(destination)}
         />
-      </FocusShell>
+      </FormPage>
     );
   }
 
@@ -55,6 +55,7 @@ export function ManagementSignUpScreen({
     >
       <EmailDoorField
         startOpen
+        showLabel
         returnTo={destination}
         actionLabel="Continue with email"
       />

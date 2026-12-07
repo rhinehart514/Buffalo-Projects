@@ -1,87 +1,73 @@
 /*
- * /beta: the page a launch film sends people to. One ground, near-white;
- * the lead (what it is and the one thing to do) down the leading side, and
- * the three answers beside it on a desk, under it on a phone. Tokens
- * (--fi-*) come from the Instrument `.screen` this sits inside.
+ * /beta: a sign-up and nothing else. The question and the field sit high on
+ * clear canvas; the halftone of the elevators (SiloPlate) rises under them,
+ * with its credit in the corner.
  */
 
-/* The public layout already gives the nav and footer; this is the middle.
-   Doubled so it outranks the Instrument screen's own padding rules. */
-.page.page {
-  min-height: auto;
-  padding: 72px 64px 96px;
+.page {
+  position: relative;
+  isolation: isolate;
 }
 
-.grid {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 56px;
-}
-
-/* A desk: the lead takes the larger share, the answers sit beside it and
-   start on the title's line. A wider window widens both, never margin. */
-@container (min-width: 1040px) {
-  .grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
-    gap: 72px;
-  }
-
-  .answers {
-    padding-top: 36px;
-  }
-}
-
-@container (min-width: 1680px) {
-  .grid {
-    gap: 120px;
-  }
-}
-
-/* ── The lead ───────────────────────────────────────────────────────── */
-
-.lead {
+/* The question, the field and whatever the step shows, centred above the
+   picture. */
+.ask {
+  position: relative;
+  z-index: 1;
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  padding-top: clamp(48px, 11vh, 120px);
+  text-align: center;
 }
 
-.mark {
-  margin: 0 0 16px;
-  color: var(--color-link);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
+.dateline {
+  margin: 0 0 22px;
+  color: var(--color-ink-3);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--text-micro);
   letter-spacing: var(--tracking-micro);
+  line-height: var(--leading-ui);
   text-transform: uppercase;
 }
 
-/* The largest thing on the page: a public moment, so it goes past display
-   size on a wide screen, and stays two or three lines. */
 .page .title {
-  max-width: 16ch;
   margin: 0;
-  font-size: clamp(var(--text-hero), 5.4cqi, 88px);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-hero), 6.4vw, 92px);
+  font-weight: var(--font-weight-normal);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
   text-wrap: balance;
 }
 
-.what {
-  max-width: 46ch;
-  margin: 20px 0 0;
-  color: var(--color-ink-2);
-  font-size: clamp(var(--text-body), 1.25cqi, 20px);
-  line-height: var(--leading-body);
-  text-wrap: pretty;
+/* The step keeps the Instrument scope for its states, without its page
+   padding or ground. Doubled to outrank the screen's own rules. */
+.step.step {
+  width: 100%;
+  max-width: 460px;
+  min-height: 0;
+  margin-top: 36px;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+
+.door {
+  max-width: none;
+}
+
+.fine {
+  margin: 14px 0 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
 }
 
 .film {
   width: 100%;
   max-width: 880px;
-  margin: 40px 0 0;
+  margin: 48px 0 0;
 }
 
 .video {
@@ -95,17 +81,7 @@
 }
 
 /* The one thing to do. Wide enough for the email field and its pill. */
-.step {
-  width: 100%;
-  max-width: 560px;
-  margin-top: 40px;
-}
 
-.door {
-  max-width: 480px;
-}
-
-/* Signed out: the room code (when there is one) sits over the email field. */
 .signIn,
 .line {
   display: flex;
@@ -300,116 +276,46 @@
   line-height: var(--leading-body);
 }
 
-/* ── The lines under the step ───────────────────────────────────────── */
+/* ── The picture's credit, always in view ───────────────────────────── */
 
-.notes {
+.credit {
+  position: absolute;
+  z-index: 1;
+  right: var(--page-gutter);
+  bottom: 18px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 28px;
-}
-
-.firstTime,
-.status,
-.count {
   margin: 0;
+  padding: 6px 9px;
+  border-radius: var(--radius-tag);
+  background: color-mix(in oklab, var(--color-canvas) 92%, transparent);
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  text-align: right;
 }
 
-.firstTime {
-  color: var(--color-ink-2);
-}
-
-.figure {
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
-}
-
-.inline {
-  color: var(--color-link);
-  font-weight: var(--font-weight-medium);
+.credit a {
+  color: inherit;
   text-decoration: none;
 }
 
 @media (hover: hover) {
-  .inline:hover {
+  .credit a:hover {
     text-decoration: underline;
   }
 }
 
-.inline:focus-visible {
+.credit a:focus-visible {
   border-radius: var(--radius-tag);
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
-/* ── The three answers ──────────────────────────────────────────────── */
-
-/* One plate, each answer a section of it, set apart by room. */
-.answers {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 28px;
-  padding: 28px;
-  border: 1px solid var(--color-line, transparent);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.answer {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.page .answerTitle {
-  margin: 0;
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-snug);
-}
-
-.answerWords {
-  max-width: 48ch;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  text-wrap: pretty;
-}
-
-/* A tablet: the three answers side by side under the lead. */
-@container (min-width: 720px) and (max-width: 1039px) {
-  .answers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
-  }
-}
-
-/* A phone: 16 at the sides, the title at display size. */
-@media (max-width: 720px) {
-  .page.page {
-    padding: 40px 16px 64px;
-  }
-
-  .page .title {
-    font-size: var(--text-hero);
-  }
-
-  .step {
-    margin-top: 32px;
-  }
-
-  .answers {
-    gap: 24px;
-    padding: 24px 20px;
-    border-radius: var(--radius-card);
+@media (max-width: 640px) {
+  .credit {
+    left: var(--page-gutter);
+    text-align: left;
   }
 }

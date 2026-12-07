@@ -1,9 +1,7 @@
-import Link from "next/link";
-
-import { HubTableScroller } from "../../_components/HubPage";
-
 import styles from "./RoleFindings.module.css";
 
+import { Link } from "@/components/common/Link";
+import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   formatPostedAmount,
@@ -32,7 +30,7 @@ export function PostedPayTable({
   caption: string;
 }) {
   return (
-    <HubTableScroller label={caption}>
+    <IndexTableScroller label={caption}>
       <table className={styles["table"]}>
         <caption>{caption}</caption>
         <thead>
@@ -71,7 +69,7 @@ export function PostedPayTable({
           ))}
         </tbody>
       </table>
-    </HubTableScroller>
+    </IndexTableScroller>
   );
 }
 

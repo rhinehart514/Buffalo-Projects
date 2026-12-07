@@ -20,6 +20,7 @@ import {
   DetailSection,
   DetailWord,
 } from "@/components/patterns/Detail";
+import { BuffaloMark } from "@/components/ui/BuffaloMark";
 
 /** What the owner can do on their page. Absent for a visitor. */
 export interface OwnerControls {
@@ -111,11 +112,14 @@ export function RecordPage({
   nowMs,
   owner,
   rail,
+  agentHref,
 }: {
   view: RecordView;
   nowMs: number;
   owner?: OwnerControls | undefined;
   rail?: ReactNode;
+  /** The same page as data, for any agent: `/b/[handle]/json`. */
+  agentHref?: string | undefined;
 }) {
   const wants = view.wants;
   const roles = view.roles;
@@ -229,8 +233,8 @@ export function RecordPage({
         {owner && owner.hiddenProjects > 0 ? (
           <p className={styles["quiet"]}>
             {owner.hiddenProjects === 1
-              ? "1 more project is only yours."
-              : `${owner.hiddenProjects} more projects are only yours.`}{" "}
+              ? "1 more project isn’t on your page."
+              : `${owner.hiddenProjects} more projects aren’t on your page.`}{" "}
             <a href="/app">
               {owner.hiddenProjects === 1
                 ? "Change who sees it in Projects"
@@ -320,7 +324,7 @@ export function RecordPage({
     ) : null;
 
   const who =
-    view.links.length > 0 || afterShort || lastActive ? (
+    view.links.length > 0 || afterShort || lastActive || agentHref ? (
       <DetailProperties>
         {view.links.map((link) => (
           <DetailProperty key={link.href} label={link.label}>
@@ -334,6 +338,14 @@ export function RecordPage({
         ) : null}
         {lastActive ? (
           <DetailProperty label="Last active">{lastActive}</DetailProperty>
+        ) : null}
+        {agentHref ? (
+          <DetailProperty label="For agents">
+            <a href={agentHref} className={styles["agentRead"]}>
+              <BuffaloMark size="sm" />
+              Any agent can read this page
+            </a>
+          </DetailProperty>
         ) : null}
       </DetailProperties>
     ) : null;

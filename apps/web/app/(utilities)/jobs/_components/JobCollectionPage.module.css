@@ -1,4 +1,4 @@
-/* Job-only parts of a hub; the frame and rows come from HubPage. */
+/* Job-only parts of a hub; the frame and rows come from IndexPage. */
 .openings {
   display: grid;
   gap: 32px;

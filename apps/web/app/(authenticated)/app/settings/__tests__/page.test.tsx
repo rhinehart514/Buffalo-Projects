@@ -14,7 +14,6 @@ vi.mock("@/stores/authStore", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: state.replace }),
-  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: async () => "token" }));
 const builder = {
@@ -26,6 +25,8 @@ const builder = {
 };
 beforeEach(() => {
   vi.clearAllMocks();
+  // jsdom lays nothing out, so it has no scrolling to a section.
+  Element.prototype.scrollIntoView = vi.fn();
   window.history.replaceState(null, "", "/app/settings");
   vi.stubGlobal(
     "fetch",
@@ -36,17 +37,24 @@ beforeEach(() => {
     ),
   );
 });
-it("keeps credentials in settings beside who you are", async () => {
+it("lays Account, Alerts and Delete account down one column, with no tabs", async () => {
   render(<SettingsPage />);
   expect(await screen.findByText("owner@test.local")).toBeVisible();
   expect(
-    screen.queryByRole("button", { name: "Profile", exact: true }),
-  ).not.toBeInTheDocument();
+    screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent),
+  ).toEqual(["Account", "Alerts", "Delete account"]);
+  expect(
+    screen.queryByRole("navigation", { name: "Settings sections" }),
+  ).toBeNull();
   expect(screen.queryByText("Vouch policy")).not.toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole("button", { name: "Delete account", exact: true }),
-  );
-  expect(window.location.hash).toBe("#danger");
+});
+it("sends old links to Connections on to Sources", async () => {
+  window.history.replaceState(null, "", "/app/settings#sources");
+  render(<SettingsPage />);
+  await screen.findByText("owner@test.local");
+  expect(state.replace).toHaveBeenCalledWith("/app/sources");
 });
 it.each(["profile", "privacy"])(
   "opens Account for old #%s links",
@@ -56,18 +64,25 @@ it.each(["profile", "privacy"])(
     expect(await screen.findByText("owner@test.local")).toBeVisible();
     expect(state.replace).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#account");
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   },
 );
-it("reads back your name and one line, and sends you to your page to edit them", async () => {
+it("edits your name and one line right here, never on the closed page", async () => {
+  const user = userEvent.setup();
   render(<SettingsPage />);
-  expect(await screen.findByText("Owner")).toBeVisible();
-  expect(screen.getByText("Makes maps")).toBeVisible();
-  expect(
-    screen.getByRole("link", { name: "Edit on your page" }),
-  ).toHaveAttribute("href", "/b/owner");
-  expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
-  expect(screen.getByRole("textbox", { name: "Handle" })).toHaveValue("owner");
+  const line = await screen.findByRole("textbox", { name: "One line" });
+  expect(line).toHaveValue("Makes maps");
+  expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Owner");
+  expect(screen.queryByRole("link", { name: "Edit on your page" })).toBeNull();
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  await user.clear(line);
+  await user.type(line, "Makes maps of Buffalo");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  const bodies = vi
+    .mocked(fetch)
+    .mock.calls.filter(([, init]) => init?.method === "PUT")
+    .map(([, init]) => JSON.parse(String(init?.body)));
+  expect(bodies).toEqual([{ oneLiner: "Makes maps of Buffalo" }]);
 });
 it("saves a new handle on its own", async () => {
   const user = userEvent.setup();
@@ -82,11 +97,41 @@ it("saves a new handle on its own", async () => {
     .map(([, init]) => JSON.parse(String(init?.body)));
   expect(bodies).toEqual([{ handle: "ada" }]);
 });
-it("keeps vouches reachable from Settings", async () => {
+it("shows no Vouches to someone with nothing to manage", async () => {
   render(<SettingsPage />);
   await screen.findByText("owner@test.local");
-  await userEvent.click(screen.getByRole("button", { name: "Vouches" }));
-  expect(window.location.hash).toBe("#vouches");
+  expect(
+    screen.queryByRole("heading", { name: "Vouches" }),
+  ).not.toBeInTheDocument();
+});
+it("keeps vouches reachable for someone who has one", async () => {
+  vi.mocked(fetch).mockImplementation(async (path) =>
+    String(path).includes("vouch")
+      ? Response.json({
+          tokens: [],
+          vouches: [],
+          ...(String(path).includes("vouch-tokens")
+            ? {
+                tokens: [
+                  {
+                    id: "link-1",
+                    token: null,
+                    projectId: null,
+                    note: null,
+                    createdAt: null,
+                    expiresAt: null,
+                    redeemed: false,
+                    revoked: false,
+                  },
+                ],
+              }
+            : null),
+        })
+      : Response.json({ builder }),
+  );
+  render(<SettingsPage />);
+  await screen.findByText("owner@test.local");
+  expect(await screen.findByRole("heading", { name: "Vouches" })).toBeVisible();
 });
 it("only offers to pull back what is already let out", async () => {
   vi.mocked(fetch).mockImplementation(async () =>

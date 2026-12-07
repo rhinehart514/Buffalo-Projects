@@ -1,510 +1,624 @@
 /*
- * One project, composed. The name leads, with what it is under it, then its
- * steps and one row of moves: Send, the one blue, then the quiet tools on
- * the same line. Its picture sits beside, at its own shape, when it has one;
- * without one, a small tile asks for it. Below, side by side: who it went to
- * and who opened it, and who to send it to next.
+ * One project, condensed. The head: a small picture tile, the name on one
+ * line with its line under it, and on the right who can see it, Share and
+ * a menu. Under it one line for where it is, the one field, then sections
+ * that each read as a small label, a count and a hairline over their rows.
  */
+
+.page {
+  display: flex;
+  width: 100%;
+  /* The project lies on the canvas, edge to edge with its pane; the page
+     frame's own limit stops it on the widest screens. */
+  max-width: var(--page-max);
+  flex-direction: column;
+  gap: 32px;
+  padding-top: var(--page-top);
+}
+
+/* The project's own column, and the rail beside it: who opened it and
+   what it fits. One column until the pane can hold both. */
+.main,
+.side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* The rail is its own container, so what sits in it lays out as narrow. */
+.side {
+  container-type: inline-size;
+}
+
+.side:empty {
+  display: none;
+}
+
+@container (min-width: 1120px) {
+  .page {
+    display: grid;
+    align-items: start;
+    column-gap: var(--page-rail-gap);
+    grid-template-columns: minmax(0, 1fr) var(--page-rail);
+  }
+}
 
 .head {
   display: grid;
   align-items: start;
-  column-gap: 64px;
-  grid-template-columns: minmax(0, 1fr) 280px;
-}
-
-/* With a picture, the picture earns its half, less the room the row of
-   actions needs to stay on one line. */
-.head[data-picture] {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  column-gap: 12px;
+  grid-template-areas: "thumb title actions";
+  grid-template-columns: 44px minmax(0, 1fr) auto;
 }
 
 .title {
   display: flex;
   min-width: 0;
+  grid-area: title;
   flex-direction: column;
-  align-items: flex-start;
-}
-
-.domain {
-  margin-bottom: 12px;
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  font-variant-numeric: tabular-nums;
+  gap: 4px;
 }
 
 .name {
+  overflow: hidden;
   margin: 0;
   color: var(--color-ink);
+  font-family: var(--font-display);
   font-size: var(--text-page);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
   letter-spacing: var(--text-page--letter-spacing);
   line-height: var(--text-page--line-height);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Edited in place, the words' own button cuts them short instead. */
+.name:has(> button) {
+  overflow: visible;
 }
 
 .line {
-  max-width: 52ch;
-  margin: 16px 0 0;
+  max-width: 68ch;
+  margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   text-wrap: pretty;
+  /* Up to its measure, not shrunk to the words: the edit button sits inside. */
+  align-self: stretch;
 }
 
 .brought {
-  margin: 8px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
 }
 
-/* Send, then the quiet tools on its line, all one height. */
-.act {
-  position: relative;
+.actions {
   display: flex;
-  flex-wrap: wrap;
+  grid-area: actions;
   align-items: center;
-  gap: 8px 4px;
-  margin-top: 32px;
+  gap: 4px;
 }
 
-.act > :first-child {
-  margin-inline-end: 8px;
-}
-
-.tool {
-  display: inline-flex;
-  height: 40px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--color-ink-2);
+/* Its picture as a tile beside the name: the page's picture, else its
+   site's mark, else its letter. Pressing it puts the owner's own up. */
+.thumb {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+  grid-area: thumb;
+  place-items: center;
+  border-radius: var(--radius-control);
   cursor: pointer;
-  font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color var(--duration-micro) ease-out,
-    color var(--duration-micro) ease-out;
 }
 
-.tool > svg {
-  color: var(--color-ink-2);
-}
-
-@media (hover: hover) {
-  .tool:hover {
-    background: var(--color-well);
-    color: var(--color-ink);
-  }
-}
-
-.tool[aria-expanded="true"] {
-  background: var(--color-well);
-}
-
-@media (pointer: coarse) {
-  .tool {
-    height: 44px;
-  }
-}
-
-.tool:disabled {
+.thumb[data-still] {
   cursor: default;
 }
 
-.tool:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
+.thumb > [data-slot="thumb"] {
+  font-size: var(--text-title);
 }
 
-/* Nobody opened it yet: one quiet line under Send, not a section. */
-.nobody {
-  margin: 14px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-}
-
-/* ── Its picture ──────────────────────────────────────────────────── */
-
-.picture {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 1200 / 750;
-  border-radius: var(--radius-card);
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}
-
-.picture img {
+/* The way to change it waits under the pointer or the keyboard. */
+.thumbEdit {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Changing it is quiet until the picture is pointed at. */
-.replace {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  inset-inline-end: 12px;
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-ink);
-  cursor: pointer;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
   opacity: 0;
   transition: opacity var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
-  .picture:hover .replace {
+  .thumb:hover .thumbEdit {
     opacity: 1;
   }
 }
 
-@media (hover: none) {
-  .replace {
-    opacity: 1;
-  }
-}
-
-.replace:focus-within {
+.thumb:has(input:focus-visible) .thumbEdit {
   opacity: 1;
 }
 
-.replace input,
-.addPicture input {
+.thumb[data-busy] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.thumb input {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
 }
 
-.replace:has(input:focus-visible),
-.addPicture:has(input:focus-visible) {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
+.thumb:has(input:focus-visible) {
+  box-shadow: var(--shadow-focus);
 }
 
-/* No picture yet: a small tile that asks for one, never an empty frame. */
-.addPicture {
-  position: relative;
-  display: flex;
-  aspect-ratio: 1200 / 750;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius-card);
-  background: var(--color-well);
-  cursor: pointer;
+/* A phone: the tile and the moves share the top line; the name gets the width. */
+@media (max-width: 640px) {
+  /* The back link sets the left edge; the project starts on it too. */
+  .page {
+    gap: 24px;
+    padding: 20px 0 24px;
+  }
+
+  .head {
+    row-gap: 12px;
+    grid-template-areas:
+      "thumb actions"
+      "title title";
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+}
+
+/* The name and its line are edited where they read: the words are a button
+   that wears the type around it, and a field in the same type replaces it. */
+.edit {
+  display: inline;
+  max-width: 100%;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: none;
+  color: inherit;
+  cursor: text;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  text-align: start;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
-  .addPicture:hover {
-    background: var(--color-hover);
+  .edit:hover {
+    background: var(--color-well);
   }
 }
 
-.addPicture[data-busy] {
-  cursor: progress;
+.edit:focus-visible {
+  box-shadow: var(--shadow-focus);
+  /* Kept for forced colors, where the shadow is not drawn. */
+  outline: 2px solid transparent;
 }
 
-.addIcon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  margin-bottom: auto;
-  border-radius: 50%;
+/* The name: one line, cut short with an ellipsis. */
+.editOneLine {
+  display: block;
+  overflow: hidden;
+  max-width: calc(100% + 12px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No line yet: the ask for one, quiet. */
+.blank {
+  color: var(--color-ink-3);
+}
+
+.editField {
+  width: 100%;
+  min-width: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-tag);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
-  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
 }
 
-.addPicture > span:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.editField:focus-visible {
+  box-shadow: var(--shadow-focus);
+  /* Kept for forced colors, where the shadow is not drawn. */
+  outline: 2px solid transparent;
 }
 
-.addPicture b {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
+.editField::placeholder {
+  color: var(--color-ink-3);
 }
 
-.addPicture b + span {
-  color: var(--color-ink-2);
+.editProblem {
+  margin: 8px 0 0;
+  color: var(--color-error-ink);
   font-size: var(--text-control);
-  line-height: var(--leading-body);
 }
 
-/* Removing sits at the foot as a quiet line of text: it is never the move. */
-.foot {
+/* One field under the stage: an address to read, or what it needs. */
+.composer {
   display: flex;
-  margin-top: -40px;
+  width: 100%;
+  max-width: 640px;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.foot :is(button:not([data-tone="bad"])) {
-  padding-inline: 0;
-  background: none;
-  color: var(--color-ink-2);
-  font-weight: var(--font-weight-normal);
+.composerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.composerField {
+  min-width: 0;
+  flex: 1;
+}
+
+/* With words in the field, its move reads as the thing Enter does. */
+.composerRow .composerReady {
+  background: var(--color-live-tint);
+  color: var(--color-link);
 }
 
 @media (hover: hover) {
-  .foot :is(button:not([data-tone="bad"])):hover {
-    background: none;
-    color: var(--color-ink);
+  .composerRow .composerReady:hover {
+    background: var(--color-live-tint);
+    box-shadow: inset 0 0 0 1px var(--color-line-active);
+  }
+}
+
+.composerSaid {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.composerSaid[data-tone="failed"] {
+  color: var(--color-error-ink);
+}
+
+.composerSaid a {
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.composerSaid a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.composerSaid a:focus-visible {
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-focus);
+  /* Kept for forced colors, where the shadow is not drawn. */
+  outline: 2px solid transparent;
+}
+
+/* ── Sections: a label, a count, a hairline, then rows ─────────────── */
+
+.section {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionHead {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A section with nothing under its head is one quiet line: its label, what
+   it has (nothing yet) and its one move beside them, no hairline. */
+.section:not(:has(> :nth-child(2))) .sectionHead::after {
+  display: none;
+}
+
+/* Waiting on its read: the label, and lines shaped like its rows. */
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+/* The hairline runs from the label to the section's one move. */
+.sectionHead::after {
+  min-width: 16px;
+  height: 1px;
+  flex: 1;
+  order: 1;
+  background: var(--color-line);
+  content: "";
+}
+
+.sectionLabel {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-micro--letter-spacing);
+  line-height: var(--text-micro--line-height);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sectionCount {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sectionAction {
+  order: 2;
+  white-space: nowrap;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A hairline between rows, none above the first: the head has its own. */
+.rows > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+/* One row in aligned columns: what it is, its name and where it is from,
+   its status in a column of its own, then its moves. */
+.row {
+  display: flex;
+  min-width: 0;
+  min-height: var(--size-cta);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.row:focus-visible,
+summary.row:focus-visible {
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-focus);
+  outline: 2px solid transparent;
+}
+
+@media (hover: hover) {
+  :is(a, summary).row:hover .rowName {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 }
 
-@media (max-width: 1000px) {
-  .head,
-  .head[data-picture] {
-    row-gap: 32px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The picture comes after the moves, so the name leads. */
-  .addPicture {
-    width: 100%;
-    max-width: 520px;
-    aspect-ratio: auto;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 12px;
-  }
-
-  .addIcon {
-    margin-bottom: 0;
-  }
+.rowKind {
+  overflow: hidden;
+  width: 96px;
+  flex: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
 }
 
-/* ── Drag to send ─────────────────────────────────────────────────── */
-
-.dragWrap {
-  position: relative;
+.rowName {
+  overflow: hidden;
   min-width: 0;
-}
-
-.dragSource {
-  cursor: grab;
-  touch-action: none;
-  transition:
-    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 200ms ease-out;
-  user-select: none;
-}
-
-.dragSource[data-held] {
-  cursor: grabbing;
-  opacity: 0.55;
-  scale: 0.985;
-}
-
-/* On touch the picture scrolls the page like everything else; Send sends. */
-@media (pointer: coarse) {
-  .dragSource {
-    cursor: auto;
-    touch-action: auto;
-    user-select: auto;
-  }
-}
-
-.dragSource img {
-  -webkit-user-drag: none;
-  pointer-events: none;
-}
-
-.fan {
-  position: absolute;
-  z-index: 20;
-  inset-inline: 0;
-  top: calc(100% + 16px);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 0;
-  padding: 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-float);
-  list-style: none;
-}
-
-.fan > li {
-  display: flex;
-  width: 76px;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 4px 8px;
-  border-radius: var(--radius-control);
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  transition: background-color var(--duration-micro) ease-out;
-}
-
-.fan > li[data-over] {
-  background: var(--color-live-tint);
-  color: var(--color-link);
-  font-weight: var(--font-weight-medium);
-}
-
-.inHand {
-  position: fixed;
-  z-index: 70;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px 6px 6px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--color-ink);
-  box-shadow: var(--shadow-float);
-  color: var(--color-inverse);
+  flex: 0 1 auto;
+  color: var(--color-ink);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  pointer-events: none;
-  rotate: -2deg;
-  translate: 12px 12px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.inHand[data-over] {
-  background: var(--color-action);
-  rotate: 0deg;
+.rowMeta {
+  overflow: hidden;
+  min-width: 0;
+  flex: 0 1 auto;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ── Below the head: who it went to, and who to send it to next ───────── */
-
-/* Two plates side by side when there are both; one fills the width alone. */
-.lower {
-  display: grid;
-  align-items: start;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
+.rowStatus {
+  min-width: 144px;
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
 }
 
-@media (min-width: 1100px) {
-  .lower[data-pair] {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+.rowStatus:is([data-tone="good"], [data-tone="open"]) {
+  color: var(--color-link);
+}
+
+.rowStatus[data-tone="bad"] {
+  color: var(--color-error-ink);
+}
+
+.rowMoves {
+  display: flex;
+  width: 112px;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* With no status before them, the moves still close the row. */
+.rowName + .rowMoves,
+.rowMeta + .rowMoves {
+  margin-inline-start: auto;
+}
+
+/* The menu waits for the row: it shows on hover or when focus is inside.
+   The one move that matters now (Publish, Reply) stays in view. */
+@media (hover: hover) {
+  .rowMore {
+    opacity: 0;
+    transition: opacity var(--duration-micro) ease-out;
+  }
+
+  li:hover .rowMore,
+  li:focus-within .rowMore,
+  .rowMore[aria-expanded="true"] {
+    opacity: 1;
   }
 }
 
-.lower > section {
-  padding: 24px 24px 20px;
-  border: 1px solid var(--color-line, transparent);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
+/* Under the rows: the section's own move, at the start of the line. */
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
-@media (max-width: 640px) {
-  .lower > section {
-    padding: 20px 16px 16px;
+/* A line under a row, for what only some rows carry. */
+/* What they wrote sits under them, from their face on. */
+.rowNote {
+  margin: -4px 0 4px;
+  padding-inline-start: 108px;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
+}
+
+/* Each public buyer is one row; its papers open under it. */
+.rule > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.rule > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rule > summary > svg {
+  flex: none;
+  color: var(--color-ink-3);
+  transition: rotate var(--duration-micro) ease-out;
+}
+
+.rule[open] > summary > svg {
+  rotate: 180deg;
+}
+
+.rule[open] {
+  padding-bottom: 12px;
+}
+
+/* A phone or the rail: a row's moves keep their place; its name wraps under
+   its kind, and the status goes back to sitting beside it. */
+@container (max-width: 640px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .rowName {
+    flex: 1 1 60%;
+  }
+
+  .rowKind {
+    width: auto;
+  }
+
+  .rowNote {
+    padding-inline-start: 0;
+  }
+
+  .rowStatus {
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+
+  .rowMoves {
+    width: auto;
+    margin-inline-start: auto;
   }
 }
 
 /* One line per person: face, who and when, whether they opened it, their link. */
-.sends,
-.hosts {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 -8px;
-  padding: 0;
-  list-style: none;
-}
-
-.sends > li,
-.hosts > li {
+.sends > li {
   display: grid;
-  min-height: 56px;
+  min-height: 40px;
   align-items: center;
-  padding: 8px;
-  border-radius: var(--radius-control);
+  padding: 4px 0;
   column-gap: 12px;
-  grid-template-columns: 28px minmax(0, 1fr) auto auto;
-  transition: background-color var(--duration-micro) ease-out;
-}
-
-.hosts > li {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-}
-
-@media (hover: hover) {
-  .sends > li:hover,
-  .hosts > li:hover {
-    background: var(--color-well);
-  }
+  grid-template-columns: 22px minmax(0, auto) auto minmax(0, 1fr) auto;
 }
 
 .sendWho {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.sendWho > b {
   overflow: hidden;
+  min-width: 0;
   color: var(--color-ink);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sendWho > :is(span, a) {
+.sendWhen {
   overflow: hidden;
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  text-decoration: none;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.sendWho > a:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.sendWho > a:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
 }
 
 .sendState {
   color: var(--color-ink-2);
-  font-size: var(--text-body);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -513,102 +627,43 @@
   color: var(--color-ink);
 }
 
-.sends .tool,
-.hosts .tool {
-  height: 32px;
-  font-size: var(--text-control);
+.sends > li > :last-child {
+  grid-column: 5;
 }
 
-/* A phone: what they did goes under who they are; the link stays at the end. */
-@media (max-width: 640px) {
+/* A phone or the rail: when and whether they opened it go under who they are. */
+@container (max-width: 640px) {
   .sends > li {
     row-gap: 2px;
-    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
   }
 
   .sends > li > :first-child {
     grid-row: 1 / span 2;
   }
 
+  .sends .sendWhen {
+    display: none;
+  }
+
   .sends .sendState {
     grid-column: 2;
     grid-row: 2;
-    font-size: var(--text-control);
-    white-space: normal;
   }
 
   .sends > li > :last-child {
     grid-column: 3;
     grid-row: 1 / span 2;
   }
-
-  /* A host and their event wrap whole rather than lose their ends. */
-  .hosts .sendWho > :is(b, a) {
-    white-space: normal;
-  }
-
-  .lower .openedHead {
-    flex-direction: column;
-    gap: 4px;
-  }
-}
-
-.all {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-}
-
-.all:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.all:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
 }
 
 /* ── Opened it: faces on days ──────────────────────────────────────── */
 
-.opened {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.openedHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.openedHead > h2 {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.openedHead > span {
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  font-variant-numeric: tabular-nums;
-}
-
 .lane {
   display: grid;
-  min-height: 112px;
+  min-height: 56px;
   align-items: end;
-  margin: 0;
+  margin: 4px 0 0;
   padding: 0;
   grid-template-columns: repeat(var(--days), minmax(0, 1fr));
   list-style: none;
@@ -618,12 +673,12 @@
   position: relative;
   display: flex;
   height: 100%;
-  min-height: 112px;
+  min-height: 56px;
   flex-direction: column-reverse;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
-  padding-bottom: 10px;
+  gap: 2px;
+  padding-bottom: 8px;
 }
 
 /* Every day sits on the line; a day with nobody is only its tick. */
@@ -678,9 +733,8 @@
 .laneAxis {
   position: relative;
   height: 16px;
-  margin-top: -8px;
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -701,28 +755,10 @@
   .laneFace {
     animation: none;
   }
-
-  .dragSource {
-    transition: none;
-  }
 }
 
-.fan > li > span:last-child {
-  display: -webkit-box;
-  overflow: hidden;
-  max-width: 100%;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-height: var(--leading-snug);
-  text-align: center;
-}
-
-.fan > li {
-  width: 92px;
-}
-
-/* A phone keeps the last ten days, so a face has room on its day. */
-@media (max-width: 720px) {
+/* A phone or the rail keeps the last ten days, so a face has room on its day. */
+@container (max-width: 720px) {
   .lane {
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
@@ -736,9 +772,22 @@
   }
 }
 
-/* A section's name, a step above its rows. */
-.openedHead > h2 {
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
+/* The question an agent or a check left for the owner, in its own words. */
+.needs {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* The project's own address, under its line: what the Stage reads. */
+.domain {
+  margin-top: 4px;
+  color: var(--color-link);
+  font-size: var(--text-meta);
+  text-decoration: none;
+}
+
+.domain:hover {
+  text-decoration: underline;
 }

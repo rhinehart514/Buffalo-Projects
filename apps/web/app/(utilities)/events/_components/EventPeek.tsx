@@ -1,10 +1,9 @@
-import Link from "next/link";
-
 import { longEventDate, sourceDescription } from "../[eventId]/eventPageMeta";
 
-import { eventRowAction } from "./EventGrid";
+import { eventRowAction } from "./eventRowAction";
 import { hostSlugLookup } from "./topicData";
 
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import {
   Peek,

@@ -8,7 +8,6 @@ import {
 } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   memo,
@@ -62,6 +61,7 @@ import { useSearchDemandBeacon } from "./useSearchDemandBeacon";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
+import { Link } from "@/components/common/Link";
 import {
   Field,
   Frame,
@@ -978,9 +978,7 @@ function Inspector({
               rel="noreferrer nofollow"
               className={styles["sourceAction"]}
             >
-              <span>
-                {item.kind === "job" ? "Apply at source" : "Continue to host"}
-              </span>
+              <span>{item.kind === "job" ? "Apply" : "Continue to host"}</span>
               <ArrowSquareOut aria-hidden />
             </ButtonLink>
           ) : null}
@@ -1008,6 +1006,7 @@ function Inspector({
 
 export function PublicMapShell({
   field,
+  builders = false,
   nowIso = new Date().toISOString(),
   liveClock = false,
   browseLinks = [],
@@ -1015,6 +1014,8 @@ export function PublicMapShell({
   questions = [],
 }: {
   field: PublicMapFieldProjection;
+  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
+  builders?: boolean;
   nowIso?: string;
   liveClock?: boolean;
   /** Crawlable links listed after the results, such as event topic pages. */
@@ -1832,6 +1833,7 @@ export function PublicMapShell({
       </a>
 
       <PublicShellNav
+        builders={builders}
         search={
           <form
             ref={searchFormRef}

@@ -7,6 +7,7 @@ import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
@@ -23,14 +24,20 @@ export default function PublicUtilitiesLayout({
       <SurfaceProviders>
         <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
           <PublicMeasurement />
-          <PublicShell builders={publicProfilesOpen()}>
-          <div id="main-content" className="flex-1">
-            {children}
-          </div>
-          <PublicShellFooter />
+          <PublicShell builders={publicProfilesOpen()} counts={shellCounts()}>
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <PublicShellFooter />
           </PublicShell>
         </div>
       </SurfaceProviders>
     </NuqsAdapter>
   );
+}
+
+/** Open jobs and upcoming events, beside their places in the sidebar. */
+function shellCounts() {
+  const { counts } = getBuffaloNowProjection().data;
+  return { jobs: counts.currentOpenings, events: counts.upcomingEvents };
 }

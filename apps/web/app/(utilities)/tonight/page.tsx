@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { HubNote, HubPage } from "../_components/HubPage";
 import { EventGrid } from "../events/_components/EventGrid";
 import { hostSlugLookup } from "../events/_components/topicData";
 
+import { Link } from "@/components/common/Link";
+import { IndexNote, IndexPage } from "@/components/patterns/IndexPage";
 import { readEventContext } from "@/events/readContext";
 import { selectTonight } from "@/events/tonight";
 import { toRow } from "@/events/topicPages";
@@ -47,7 +47,7 @@ export default async function TonightPage() {
     return event ? [toRow({ event, date: entry.date }, hostSlug)] : [];
   });
   return (
-    <HubPage
+    <IndexPage
       crumbs={[{ label: "Events", href: "/events" }]}
       title={title}
       summary={
@@ -59,12 +59,12 @@ export default async function TonightPage() {
       }
       actions={<Link href="/events">All Buffalo events</Link>}
       more={
-        <HubNote>
+        <IndexNote>
           Check the time and place on the organizer’s page before you go.
-        </HubNote>
+        </IndexNote>
       }
     >
       {rows.length ? <EventGrid label="Events" rows={rows} /> : null}
-    </HubPage>
+    </IndexPage>
   );
 }

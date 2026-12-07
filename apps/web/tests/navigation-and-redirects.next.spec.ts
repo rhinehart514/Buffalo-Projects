@@ -13,9 +13,12 @@ test.describe("Navigation", () => {
   test("brand links to home", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
-    const brand = page.locator('header a[href="/"]').first();
+    // The sidebar carries the brand on a wide screen.
+    const brand = page
+      .locator("[data-public-sidebar]")
+      .getByRole("link", { name: "Buffalo Projects home" });
     await expect(brand).toBeVisible();
-    await expect(brand).toHaveAccessibleName(/buffalo projects/i);
+    await expect(brand).toHaveAttribute("href", "/");
   });
 
   test("the Map wears the one site bar every public page wears", async ({
@@ -38,20 +41,23 @@ test.describe("Navigation", () => {
     ).toHaveCount(0);
   });
 
-  test("a reading page wears the same bar, and its search opens the Map", async ({
+  test("a reading page offers the same places, and Search opens on the whole site", async ({
     page,
   }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
-    const bar = page.locator("header[data-public-shell-nav]");
+    const sidebar = page.locator("[data-public-sidebar]");
     await expect(
-      bar.getByRole("link", { name: "Buffalo Projects home" }),
+      sidebar.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
-    const search = bar.getByRole("searchbox", {
-      name: "Search Buffalo jobs, events and organizations",
-    });
-    await search.fill("nurse");
-    await search.press("Enter");
-    await expect(page).toHaveURL(/\/\?q=nurse/);
+    for (const place of ["Jobs", "Events", "Organizations", "Reports"]) {
+      await expect(sidebar.getByRole("link", { name: place })).toBeVisible();
+    }
+    await sidebar.getByRole("button", { name: "Search Buffalo" }).click();
+    await expect(
+      page.getByRole("combobox", {
+        name: "Search pages, jobs, events and organizations",
+      }),
+    ).toBeFocused();
   });
 });
 
@@ -124,23 +130,15 @@ test.describe("Auth Pages", () => {
     ).toBeVisible();
   });
 
-  test("/signup lands on the same email door", async ({ page }) => {
+  test("/signup lands on the one door for builders", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
-    await expect(page).toHaveURL(/\/join\?start=account$/);
-
-    await expect(
-      page.getByRole("heading", { name: "Start with your email." }),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(/\/beta$/);
     await expect(
       page.getByRole("textbox", { name: "Email address" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send link" })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Have a password? Sign in" }),
-    ).toHaveAttribute("href", "/signin");
+    ).toBeVisible({ timeout: 15_000 });
     // No password or handle is asked for up front.
-    await expect(page.locator("#join-password")).toHaveCount(0);
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
     await expect(
       page.getByRole("textbox", { name: "Your handle" }),
     ).toHaveCount(0);
@@ -159,7 +157,7 @@ test.describe("Mobile Navigation", () => {
       page.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
     const bar = page.locator("header[data-public-shell-nav]");
-    for (const place of ["Explore Buffalo", "Builders"]) {
+    for (const place of ["Jobs", "Events", "Organizations", "Reports"]) {
       await expect(bar.getByRole("link", { name: place })).toBeVisible();
     }
     await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();

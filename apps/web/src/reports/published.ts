@@ -20,7 +20,7 @@ export interface PublishedReport {
 const JOBS_REPORTS: readonly PublishedReport[] = JOBS_EDITION_INDEX.map(
   (edition) => ({
     path: jobsEditionPath(edition.edition),
-    title: `Buffalo and WNY jobs snapshot, ${edition.monthLabel}`,
+    title: `Buffalo jobs report, ${edition.monthLabel}`,
     publishedOn: edition.publishedOn,
     summary: `${edition.openings.toLocaleString("en-US")} current openings across Buffalo and Western New York employers in ${edition.monthLabel}: employer concentration, sectors, listing age, and published pay.`,
     csvPath: `/reports/${edition.slug}.csv`,

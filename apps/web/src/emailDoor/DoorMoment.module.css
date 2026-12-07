@@ -1,45 +1,4 @@
-/* Sits under the 56 px fixed auth header. On a phone the field is the page;
-   from 720 px the door is one white plate set a little above centre, so the
-   eye lands on the address field, not on an empty page. */
-.moment {
-  display: flex;
-  min-height: 100dvh;
-  justify-content: center;
-  padding: 56px 24px 0;
-  color: var(--color-ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-.column {
-  display: flex;
-  width: 100%;
-  max-width: 400px;
-  flex-direction: column;
-  justify-content: center;
-  padding-bottom: 6vh;
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-page);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-normal);
-  text-wrap: balance;
-}
-
-.lead {
-  margin: 12px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  text-wrap: pretty;
-}
-
-.door {
-  margin-top: 32px;
-}
-
+/* What sits under the door inside the Form layout (FormPage). */
 .aside {
   display: flex;
   flex-wrap: wrap;
@@ -50,30 +9,4 @@
 
 .below {
   margin-top: 24px;
-}
-
-@media (min-width: 720px) {
-  .moment {
-    align-items: flex-start;
-    padding-top: calc(56px + 18vh);
-  }
-
-  .column {
-    max-width: 520px;
-    padding: 48px 56px 40px;
-    border-radius: 24px;
-    background: var(--color-card);
-    box-shadow:
-      0 0 0 1px var(--color-line),
-      0 0 transparent;
-  }
-
-  .title {
-    font-size: var(--text-page);
-    letter-spacing: var(--tracking-display);
-  }
-
-  .door {
-    margin-top: 36px;
-  }
 }

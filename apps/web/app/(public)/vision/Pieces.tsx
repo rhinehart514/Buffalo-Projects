@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import styles from "./BuildSeason.module.css";
@@ -13,6 +12,7 @@ import {
   type BuildSeasonPieceId,
   type BuildSeasonStage,
 } from "@/buildSeason/pieces";
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";

@@ -135,7 +135,7 @@
 
 /* A link inside a sentence is underlined, so it never reads as the words around it. */
 .inlineLink {
-  color: var(--color-link, currentColor);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

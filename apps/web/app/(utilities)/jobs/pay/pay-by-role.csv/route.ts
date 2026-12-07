@@ -6,7 +6,9 @@ import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { payByRole } from "@/queries/jobRoles";
 import { todayIso } from "@/time/buffaloDate";
 
-export const revalidate = 3600;
+// A day: jobs come from the deploy's snapshot, and an Organization's edit
+// clears every job page (organizationProjectionPaths).
+export const revalidate = 86400;
 
 // The CC BY 4.0 credit for the O*NET titles and codes in each row.
 const OCCUPATION_SOURCE = `${ONET_RELEASE} by USDOL/ETA, CC BY 4.0, modified by Buffalo Projects`;

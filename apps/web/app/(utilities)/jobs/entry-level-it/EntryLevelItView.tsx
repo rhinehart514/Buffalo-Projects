@@ -1,17 +1,15 @@
-import Link from "next/link";
-
-import {
-  HubFacts,
-  HubGroup,
-  HubLinks,
-  HubNote,
-  HubPage,
-  HubRow,
-  HubRows,
-} from "../../_components/HubPage";
-
 import local from "./EntryLevelItView.module.css";
 
+import { Link } from "@/components/common/Link";
+import {
+  IndexFacts,
+  IndexGroup,
+  IndexLinks,
+  IndexNote,
+  IndexPage,
+  IndexRow,
+  IndexRows,
+} from "@/components/patterns/IndexPage";
 import { CREDENTIALS } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { MAX_TRAINEE_EXPERIENCE_YEARS } from "@/jobs/traineeReady";
@@ -98,7 +96,7 @@ export function EntryLevelItView({
   };
 
   return (
-    <HubPage
+    <IndexPage
       crumbs={[{ label: "Jobs", href: "/jobs" }]}
       title={title}
       summary={`${plural(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""} · ${plural(employers.length, "employer")} · refreshed ${formatBuffaloDate(checkedAt)}`}
@@ -109,7 +107,7 @@ export function EntryLevelItView({
       aside={
         <>
           <p>{description}</p>
-          <HubFacts title="What counts as entry-level IT" facts={[]}>
+          <IndexFacts title="What counts as entry-level IT" facts={[]}>
             <ul className={local["rule"]}>
               <li>The level is intern, entry, or not stated.</li>
               <li>A degree is not required, only preferred, or not stated.</li>
@@ -128,7 +126,7 @@ export function EntryLevelItView({
               and shown only when it is confident. Last refreshed{" "}
               {formatBuffaloDate(checkedAt)}.
             </p>
-          </HubFacts>
+          </IndexFacts>
         </>
       }
       more={
@@ -199,14 +197,14 @@ export function EntryLevelItView({
               </tbody>
             </table>
           )}
-          <HubNote>
+          <IndexNote>
             Applications go to the employer&apos;s own listing. Check the
             current requirements there.
-          </HubNote>
+          </IndexNote>
         </section>
       }
     >
-      <HubLinks
+      <IndexLinks
         title="Filter by credential"
         hideTitle
         current={
@@ -227,7 +225,7 @@ export function EntryLevelItView({
           })),
         ]}
       />
-      <HubGroup
+      <IndexGroup
         id="openings"
         title={`${plural(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""}`}
         rows={[]}
@@ -249,9 +247,9 @@ export function EntryLevelItView({
                 every local employer.
               </p>
             ) : null}
-            <HubRows label="Openings">
+            <IndexRows label="Openings">
               {openings.map((opening) => (
-                <HubRow
+                <IndexRow
                   key={opening.id}
                   href={opening.detailPath}
                   meta={[opening.employer, listedAt(opening)]
@@ -279,10 +277,10 @@ export function EntryLevelItView({
                   }
                 />
               ))}
-            </HubRows>
+            </IndexRows>
           </>
         )}
-      </HubGroup>
-    </HubPage>
+      </IndexGroup>
+    </IndexPage>
   );
 }

@@ -5,6 +5,7 @@ import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   // The ViewTransitions provider now lives once at the root layout (the journey
@@ -17,7 +18,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <PublicMeasurement />
       {/* The shell clears its own bar at every width. Pages that want full-bleed
           under the bar opt out locally with -mt-[var(--layout-nav-offset)]. */}
-      <PublicShell builders={publicProfilesOpen()}>
+      <PublicShell builders={publicProfilesOpen()} counts={shellCounts()}>
         <main
           id="main-content"
           data-public-layout-main
@@ -29,4 +30,10 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </PublicShell>
     </PublicThemeProvider>
   );
+}
+
+/** Open jobs and upcoming events, beside their places in the sidebar. */
+function shellCounts() {
+  const { counts } = getBuffaloNowProjection().data;
+  return { jobs: counts.currentOpenings, events: counts.upcomingEvents };
 }

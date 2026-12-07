@@ -4,6 +4,7 @@ import {
   jobsEditionMetadata,
 } from "../_components/JobsEditionReport";
 
+import { ReadPage } from "@/components/patterns/ReadPage";
 import {
   incomparablePreviousEdition,
   JOBS_EDITIONS,
@@ -18,16 +19,18 @@ export const metadata = jobsEditionMetadata(LATEST_JOBS_EDITION, {
 
 export default function BuffaloJobsReport() {
   return (
-    <JobsEditionReport
-      edition={LATEST_JOBS_EDITION}
-      notComparableWith={incomparablePreviousEdition(LATEST_JOBS_EDITION)}
-      latest
-      after={
-        <JobsEditionArchive
-          editions={JOBS_EDITIONS}
-          current={LATEST_JOBS_EDITION.edition}
-        />
-      }
-    />
+    <ReadPage>
+      <JobsEditionReport
+        edition={LATEST_JOBS_EDITION}
+        notComparableWith={incomparablePreviousEdition(LATEST_JOBS_EDITION)}
+        latest
+        after={
+          <JobsEditionArchive
+            editions={JOBS_EDITIONS}
+            current={LATEST_JOBS_EDITION.edition}
+          />
+        }
+      />
+    </ReadPage>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   useEffect,
+  useId,
   useState,
   useSyncExternalStore,
   type ComponentType,
@@ -16,6 +16,7 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
+  YOUR_PLACES,
   type ShellPlace,
   type ShellPlaceKey,
 } from "./publicNavigation";
@@ -23,21 +24,22 @@ import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
+import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Key } from "@/components/ui/Key";
-import { Tooltip } from "@/components/ui/Tooltip";
 import {
-  BookmarkSimple,
   Briefcase,
   Buildings,
-  CalendarDots,
+  Calendar,
+  CaretUpDown,
   FileText,
-  FolderOpen,
+  Folder,
   MagnifyingGlass,
   Menu,
-  MessageSquare,
-  PanelRightOpen,
+  Rss,
+  Settings,
+  UserCheck,
   Users,
 } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -48,60 +50,18 @@ const PLACE_ICONS: Record<
   ComponentType<{ size?: number; "aria-hidden"?: boolean }>
 > = {
   jobs: Briefcase,
-  events: CalendarDots,
-  organizations: Buildings,
-  asks: MessageSquare,
+  events: Calendar,
   builders: Users,
+  organizations: Buildings,
   reports: FileText,
-  projects: FolderOpen,
+  projects: Folder,
+  team: UserCheck,
+  sources: Rss,
+  settings: Settings,
 };
 
-// ── The rail choice, remembered per browser ─────────────────────────────
-
-export const SIDEBAR_STORAGE_KEY = "bp:sidebar";
-const railListeners = new Set<() => void>();
-// Where the choice lives when storage is blocked: it lasts the visit.
-let railInMemory = false;
-
-function readRail(): boolean {
-  try {
-    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "rail";
-  } catch {
-    return railInMemory;
-  }
-}
-
-function writeRail(rail: boolean) {
-  railInMemory = rail;
-  try {
-    if (rail) {
-      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, "rail");
-    } else {
-      window.localStorage.removeItem(SIDEBAR_STORAGE_KEY);
-    }
-  } catch {
-    // Storage is blocked (a private window): readRail falls back to memory.
-    railInMemory = rail;
-  }
-  for (const listener of railListeners) {
-    listener();
-  }
-}
-
-function subscribeRail(listener: () => void) {
-  railListeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    railListeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-/** Whether the sidebar is folded to its icon rail; expanded on the server. */
-function useRail(): [boolean, (rail: boolean) => void] {
-  const rail = useSyncExternalStore(subscribeRail, readRail, () => false);
-  return [rail, writeRail];
-}
+/** How many of each place's records are open now, beside its name. */
+export type ShellCounts = Partial<Record<ShellPlaceKey, number>>;
 
 // ── The shortcut's name on this keyboard ───────────────────────────────
 
@@ -123,61 +83,103 @@ function useShortcutLabel(): string {
 function PlaceLink({
   place,
   current,
-  rail,
+  count,
   onNavigate,
 }: {
   place: ShellPlace;
   current: boolean;
-  rail: boolean;
+  count?: number | undefined;
   onNavigate?: () => void;
 }) {
   const PlaceIcon = PLACE_ICONS[place.key];
   return (
-    <Tooltip label={place.label} side="right" disabled={!rail}>
-      <Link
-        href={place.href}
-        aria-current={current ? "page" : undefined}
-        className={styles["place"]}
-        onClick={onNavigate}
-      >
-        <PlaceIcon size={18} aria-hidden />
-        <span className={styles["word"]}>{place.label}</span>
-      </Link>
-    </Tooltip>
+    <Link
+      href={place.href}
+      aria-current={current ? "page" : undefined}
+      className={styles["place"]}
+      onClick={onNavigate}
+    >
+      <PlaceIcon size={16} aria-hidden />
+      <span className={styles["word"]}>{place.label}</span>
+      {count === undefined ? null : (
+        <span className={styles["count"]}>{count.toLocaleString("en-US")}</span>
+      )}
+    </Link>
   );
 }
 
-function SearchTrigger({
-  rail,
-  onOpen,
+/** The places as a list, then a signed-in builder's own under "Yours". */
+function PlaceList({
+  places,
+  yours,
+  current,
+  counts,
+  onNavigate,
 }: {
-  rail: boolean;
-  onOpen: () => void;
+  places: readonly ShellPlace[];
+  yours: readonly ShellPlace[];
+  current: (place: ShellPlace) => boolean;
+  counts: ShellCounts;
+  onNavigate?: () => void;
 }) {
+  const yoursId = useId();
+  const item = (place: ShellPlace) => (
+    <li key={place.key}>
+      <PlaceLink
+        place={place}
+        current={current(place)}
+        count={counts[place.key]}
+        onNavigate={onNavigate}
+      />
+    </li>
+  );
+  return (
+    <>
+      <ul>{places.map(item)}</ul>
+      {yours.length > 0 ? (
+        <div
+          role="group"
+          aria-labelledby={yoursId}
+          className="mt-4 border-t border-line pt-3"
+        >
+          <p
+            id={yoursId}
+            className={cn(
+              styles["word"],
+              "px-2 pb-1 text-micro text-ink-3 uppercase",
+            )}
+          >
+            Yours
+          </p>
+          <ul>{yours.map(item)}</ul>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function JumpTrigger({ onOpen }: { onOpen: () => void }) {
   const shortcut = useShortcutLabel();
   return (
-    <Tooltip label={`Search ${shortcut}`} side="right" disabled={!rail}>
-      <Button
-        variant="ghost"
-        size="content"
-        className={styles["search"]}
-        aria-label="Search Buffalo"
-        aria-keyshortcuts="Meta+K Control+K"
-        data-shell-control
-        onClick={onOpen}
-      >
-        <MagnifyingGlass size={18} aria-hidden />
-        <span className={styles["word"]}>Search</span>
-        <span className={styles["word"]}>
-          <Key>{shortcut}</Key>
-        </span>
-      </Button>
-    </Tooltip>
+    <Button
+      variant="ghost"
+      size="content"
+      className={styles["jump"]}
+      aria-label="Search Buffalo"
+      aria-keyshortcuts="Meta+K Control+K"
+      data-shell-control
+      onClick={onOpen}
+    >
+      <MagnifyingGlass size={14} aria-hidden />
+      <span className={styles["word"]}>Jump to…</span>
+      <Key>{shortcut}</Key>
+    </Button>
   );
 }
 
-function Account() {
+function Account({ row = false }: { row?: boolean }) {
   const [open, setOpen] = useState(false);
+  const name = useAuthStore((state) => state.user?.displayName ?? null);
   return (
     <YouMenu
       open={open}
@@ -192,48 +194,36 @@ function Account() {
         />
       }
     >
-      <YouTrigger />
+      <YouTrigger avatarSize={row ? 24 : 32} />
+      {row && name ? <span className={styles["word"]}>{name}</span> : null}
+      {row ? <CaretUpDown size={14} aria-hidden /> : null}
     </YouMenu>
   );
 }
 
-function SavedLink({ rail }: { rail: boolean }) {
-  return (
-    <Tooltip label="Saved" side="right" disabled={!rail}>
-      <ButtonLink
-        render={<Link href="/?saved=1" />}
-        variant="ghost"
-        size="content"
-        data-shell-control
-        aria-label="Saved"
-      >
-        <BookmarkSimple size={18} aria-hidden />
-        <span className={styles["word"]}>Saved</span>
-      </ButtonLink>
-    </Tooltip>
-  );
-}
-
 /**
- * The public site's frame. At 1024px and wider a left sidebar holds the
- * brand, search (Cmd/Ctrl+K), the places and your account, and folds to a
- * 48px icon rail that this browser remembers. Narrower, a compact top bar
- * opens the same places in a sheet. Art-directed pages keep the top bar.
+ * The public site's frame, as the Library's sidebar draws it. At 1024px and
+ * wider a 232px sidebar holds the brand, Jump to (Cmd/Ctrl+K), the places
+ * with their counts, and your account at its foot. Narrower, a compact top
+ * bar opens the same places in a sheet. Art-directed pages keep the top bar.
  */
 export function PublicShell({
   builders,
+  counts = {},
   children,
 }: {
   /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
   builders: boolean;
+  /** Open records per place, from the published snapshots. */
+  counts?: ShellCounts;
   children: ReactNode;
 }) {
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
   const signedIn = useAuthStore((state) => state.user !== null);
-  const places = shellPlaces({ builders, signedIn });
-  const [rail, setRail] = useRail();
+  const places = shellPlaces({ builders });
+  const yours = signedIn ? YOUR_PLACES : [];
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -255,7 +245,7 @@ export function PublicShell({
   if (ownChrome) {
     return (
       <div className={styles["shell"]} data-chrome="top">
-        <PublicShellNav />
+        <PublicShellNav builders={builders} />
         <div className={styles["body"]}>{children}</div>
       </div>
     );
@@ -263,11 +253,7 @@ export function PublicShell({
 
   const current = (place: ShellPlace) => isShellPlaceCurrent(place, pathname);
   return (
-    <div
-      className={styles["shell"]}
-      data-chrome="side"
-      data-rail={rail || undefined}
-    >
+    <div className={styles["shell"]} data-chrome="side">
       <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
@@ -281,36 +267,18 @@ export function PublicShell({
             <BuffaloProjectsMark />
             <span className={styles["word"]}>Buffalo Projects</span>
           </Link>
-          <Tooltip
-            label={rail ? "Expand sidebar" : "Collapse sidebar"}
-            side="right"
-          >
-            <Button
-              variant="ghost"
-              size="content"
-              data-shell-control
-              data-fold
-              aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
-              aria-expanded={!rail}
-              onClick={() => setRail(!rail)}
-            >
-              <PanelRightOpen size={18} aria-hidden />
-            </Button>
-          </Tooltip>
         </div>
-        <SearchTrigger rail={rail} onOpen={() => setPalette(true)} />
+        <JumpTrigger onOpen={() => setPalette(true)} />
         <nav aria-label="Main navigation" className={styles["places"]}>
-          <ul>
-            {places.map((place) => (
-              <li key={place.key}>
-                <PlaceLink place={place} current={current(place)} rail={rail} />
-              </li>
-            ))}
-          </ul>
+          <PlaceList
+            places={places}
+            yours={yours}
+            current={current}
+            counts={counts}
+          />
         </nav>
         <div className={styles["foot"]}>
-          <SavedLink rail={rail} />
-          <Account />
+          <Account row />
         </div>
       </aside>
 
@@ -353,33 +321,21 @@ export function PublicShell({
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
         {palette ? (
-          <CommandPalette places={places} onClose={() => setPalette(false)} />
+          <CommandPalette
+            places={[...places, ...yours]}
+            onClose={() => setPalette(false)}
+          />
         ) : null}
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             <nav aria-label="Main navigation" className={styles["menu"]}>
-              <ul>
-                {places.map((place) => (
-                  <li key={place.key}>
-                    <PlaceLink
-                      place={place}
-                      current={current(place)}
-                      rail={false}
-                      onNavigate={() => setMenu(false)}
-                    />
-                  </li>
-                ))}
-                <li>
-                  <Link
-                    href="/?saved=1"
-                    className={styles["place"]}
-                    onClick={() => setMenu(false)}
-                  >
-                    <BookmarkSimple size={18} aria-hidden />
-                    <span className={styles["word"]}>Saved</span>
-                  </Link>
-                </li>
-              </ul>
+              <PlaceList
+                places={places}
+                yours={yours}
+                current={current}
+                counts={counts}
+                onNavigate={() => setMenu(false)}
+              />
             </nav>
           </Sheet>
         ) : null}

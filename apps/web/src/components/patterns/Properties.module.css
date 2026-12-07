@@ -1,0 +1,55 @@
+.properties {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+.properties > p {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+}
+.list {
+  display: grid;
+  margin: 0;
+}
+.property {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 22) minmax(0, 1fr);
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  min-height: var(--size-control);
+  padding-block: calc(var(--spacing) * 1.5);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+}
+.property dt {
+  color: var(--color-ink-2);
+}
+.property dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.property dd a {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-overflow: ellipsis;
+  text-underline-offset: 0.2em;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .property dd a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* A word about the value (confirmed, not confirmed) sits under it. */
+.property dd > [data-slot="detail-word"]:not(:first-child) {
+  display: block;
+  font-size: var(--text-meta);
+}

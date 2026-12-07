@@ -1,17 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import {
-  isPublicNavigationCurrent,
-  PUBLIC_UTILITY_LINKS,
-} from "./publicNavigation";
+import { isShellPlaceCurrent, shellPlaces } from "./publicNavigation";
 import styles from "./PublicShellNav.module.css";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
+import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { BookmarkSimple, MagnifyingGlass } from "@/icons";
@@ -67,16 +64,19 @@ function SavedLink() {
 }
 
 /**
- * The one top bar on every public page: brand, the three places, search,
- * Saved and You, always in that order. The Map passes its own live search
+ * The top bar on the Map, sign-in and the art-directed pages: brand, the
+ * same places as the sidebar, search, Saved and You, always in that order. The Map passes its own live search
  * and Saved toggle into the same slots; every other page gets a search that
  * opens the Map's results and a Saved link into the Map.
  */
 export function PublicShellNav({
+  builders,
   position = "fixed",
   search,
   saved,
 }: {
+  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
+  builders: boolean;
   position?: "fixed" | "sticky";
   /** The Map's live search. `false` leaves search out (sign-in). */
   search?: ReactNode | false;
@@ -110,18 +110,16 @@ export function PublicShellNav({
           <span>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>
-          {PUBLIC_UTILITY_LINKS.map((tab) => (
+          {shellPlaces({ builders }).map((place) => (
             <Link
-              key={tab.href}
-              href={tab.href}
+              key={place.key}
+              href={place.href}
               aria-current={
-                isPublicNavigationCurrent(tab.href, pathname)
-                  ? "page"
-                  : undefined
+                isShellPlaceCurrent(place, pathname) ? "page" : undefined
               }
               className={styles["link"]}
             >
-              {tab.label}
+              {place.label}
             </Link>
           ))}
         </div>

@@ -586,3 +586,11 @@ textarea.editorField,
     transition: none;
   }
 }
+
+/* The page as data, for any agent: the agent's own mark beside the words.
+   Scoped so it outranks the Detail property's own link rule. */
+.scope .agentRead {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}

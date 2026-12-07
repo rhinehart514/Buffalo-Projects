@@ -1,17 +1,16 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Link } from "@/components/common/Link";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import {
   formatGuideDate,
   guideModifiedAt,
 } from "@/components/public/guides/guideDates";
-import reading from "@/components/public/PublicReading.module.css";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
   serializeJsonLd,
 } from "@/lib/jsonLd";
-import { cn } from "@/lib/utils";
 
 interface GuideFaq {
   question: string;
@@ -87,93 +86,88 @@ export function GuidePage({
   };
 
   return (
-    <article className={cn("bp-system", reading["page"])}>
+    <DetailPage
+      trail={[{ label: "Buffalo Projects", href: "/" }, { label: title }]}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header className={reading["header"]}>
-        <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className={reading["title"]}>{title}</h1>
-          <p className={reading["introduction"]}>{answer}</p>
-        </div>
-        <div className="border-t border-line-strong pt-4 lg:border-t-0 lg:pt-0">
-          <p className="eyebrow">Last reviewed</p>
-          <p className="mt-3 text-control text-ink">{reviewed}</p>
-          {listingsCheckedAt ? (
-            <>
-              <p className="eyebrow mt-4">Listings checked</p>
-              <p className="mt-3 text-control text-ink">
-                {formatGuideDate(listingsCheckedAt)}
-              </p>
-            </>
-          ) : null}
-          <p className="mt-4 text-meta leading-body text-ink-2">
+      <article>
+        <p className="eyebrow mb-3">{eyebrow}</p>
+        <DetailHead title={title} lede={answer}>
+          <dl className="grid gap-x-8 gap-y-1 border-t border-line pt-3 text-control sm:grid-cols-[auto_auto_1fr]">
+            <div>
+              <dt className="eyebrow">Last reviewed</dt>
+              <dd className="mt-1 text-ink">{reviewed}</dd>
+            </div>
+            {listingsCheckedAt ? (
+              <div>
+                <dt className="eyebrow">Listings checked</dt>
+                <dd className="mt-1 text-ink">
+                  {formatGuideDate(listingsCheckedAt)}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+          <p className="text-meta leading-body text-ink-2">
             Published by Buffalo Projects. Source-linked guidance for Buffalo
             and Western New York.
           </p>
-        </div>
-      </header>
+        </DetailHead>
 
-      <div className="mt-16 max-w-[68ch] space-y-12 text-body leading-snug text-ink-2">
-        {children}
-      </div>
+        <div className="space-y-12 text-ink-2">{children}</div>
 
-      <section
-        className="mt-16 max-w-[68ch] border-t border-line pt-8"
-        aria-labelledby="guide-faq"
-      >
-        <h2
-          id="guide-faq"
-          className="text-number font-medium tracking-display text-ink"
+        <section
+          className="mt-12 border-t border-line pt-8"
+          aria-labelledby="guide-faq"
         >
-          Direct answers
-        </h2>
-        <dl className="mt-5">
-          {faqs.map((faq) => (
-            <div key={faq.question} className="border-b border-line py-5">
-              <dt className="text-body font-medium text-ink">{faq.question}</dt>
-              <dd className="mt-2 text-body leading-body text-ink-2">
-                {faq.answer}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+          <h2 id="guide-faq" className="text-body font-medium text-ink">
+            Direct answers
+          </h2>
+          <dl className="mt-3">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="border-b border-line py-5">
+                <dt className="font-medium text-ink">{faq.question}</dt>
+                <dd className="mt-2 text-ink-2">{faq.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <section
-        className="mt-12 max-w-[68ch] border-t border-line pt-8"
-        aria-labelledby="guide-sources"
-      >
-        <h2 id="guide-sources" className="text-title font-medium text-ink">
-          Sources and useful next steps
-        </h2>
-        <ul className="mt-4 space-y-3 text-body leading-body text-ink-2">
-          {sources.map((source) => (
-            <li key={source.href}>
-              {source.href.startsWith("/") ? (
-                <Link
-                  href={source.href}
-                  className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
-                >
-                  {source.label}
-                </Link>
-              ) : (
-                <a
-                  href={source.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
-                >
-                  {source.label} ↗
-                </a>
-              )}
-              : {source.note}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </article>
+        <section
+          className="mt-12 border-t border-line pt-8"
+          aria-labelledby="guide-sources"
+        >
+          <h2 id="guide-sources" className="text-body font-medium text-ink">
+            Sources and useful next steps
+          </h2>
+          <ul className="mt-3 space-y-3 text-ink-2">
+            {sources.map((source) => (
+              <li key={source.href}>
+                {source.href.startsWith("/") ? (
+                  <Link
+                    href={source.href}
+                    className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
+                  >
+                    {source.label}
+                  </Link>
+                ) : (
+                  <a
+                    href={source.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
+                  >
+                    {source.label} ↗
+                  </a>
+                )}
+                : {source.note}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
+    </DetailPage>
   );
 }

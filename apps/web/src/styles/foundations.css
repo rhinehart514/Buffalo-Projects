@@ -25,6 +25,11 @@
   --color-ink-3: oklch(55.2% 0.014 286); /* #71717A handles, times, counts */
   --color-inverse: oklch(100% 0 0); /* text on blue and ink fills */
 
+  --color-brand: oklch(
+    71.9% 0.139 247
+  ); /* #51ABF6 the rocket and its tile; never a UI color */
+  --color-brand-on: oklch(96.7% 0.007 97); /* #F5F4EF dots on the brand tile */
+
   --color-line: oklch(0% 0 0 / 7%); /* cards, inputs, rows */
   --color-line-strong: oklch(
     0% 0 0 / 13%
@@ -85,6 +90,7 @@
   --text-page: 2rem; /* 32 Cal Sans page titles */
   --text-page--line-height: 1.1;
   --text-page--letter-spacing: -0.01em;
+  --text-lede: 1.125rem; /* 18 the lede under a display heading */
   --text-hero: 2.5rem; /* 40 Cal Sans display */
   --text-hero--line-height: 1.08;
   --text-hero--letter-spacing: -0.01em;
@@ -231,6 +237,17 @@
   --size-touch: 44px;
 
   --layout-nav-height: 3.5rem; /* public top bar */
+
+  /* The page frame every layout (Index, Detail, Read, Form, Workspace) sits
+     in: one side margin, one top, one rail, one reading measure. Decided
+     2026-12-03: every page title starts on the gutter, never centred. */
+  --page-gutter: clamp(1rem, 4vw, 3rem); /* 16 on a phone, 48 from 1200 */
+  --page-top: clamp(1.5rem, 3vw, 3rem); /* above the page head */
+  --page-bottom: 7.5rem; /* below the last section */
+  --page-rail: var(--container-rail); /* 320 side column, from 1024 */
+  --page-rail-gap: 3rem; /* between the column and the rail */
+  --page-measure: 70ch; /* longest line of running text */
+  --page-max: var(--container-page); /* the frame stops growing */
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;

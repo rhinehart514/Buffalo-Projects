@@ -37,6 +37,11 @@ const TABLE = buildRetiredJobRedirectTable({
       occupation: { code: "29-1141.00" },
     }),
     posting({ title: "Office Manager", occupation: { code: "11-3012.00" } }),
+    posting({
+      employer: "Gone Co",
+      title: "Nurse",
+      occupation: { code: "29-1141.00" },
+    }),
     posting({ employer: "Gone Co", title: "Welder", sector: "manufacturing" }),
     posting({ employer: "Gone Co", title: "Painter", sector: "nonexistent" }),
     // Two postings share a readable slug: the later one decides.
@@ -73,17 +78,21 @@ describe("retired job redirects", () => {
     ).toBe(`/jobs/${LIVE}`);
   });
 
-  it("sends a closed posting to its role, else employer, else field", () => {
+  it("sends a closed posting to its employer, else role, else field", () => {
+    // Its employer still has openings, so it goes there before its role.
     expect(
       retiredJobDestination(
         "acme-nursing-registered-nurse-6-west-8bxjmz",
         TABLE,
       ),
-    ).toBe("/jobs/role/registered-nurses");
-    // Its role page is not indexable, so the employer page is next.
+    ).toBe("/jobs/employer/acme-nursing");
     expect(
       retiredJobDestination("acme-nursing-office-manager-zz9", TABLE),
     ).toBe("/jobs/employer/acme-nursing");
+    // Its employer has no page left, so its role page is next.
+    expect(retiredJobDestination("gone-co-nurse-abc", TABLE)).toBe(
+      "/jobs/role/registered-nurses",
+    );
     expect(retiredJobDestination("gone-co-welder-abc", TABLE)).toBe(
       "/jobs/sector/manufacturing",
     );

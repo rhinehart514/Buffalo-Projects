@@ -1,13 +1,10 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CallDetail, stateWord } from "./CallDetail";
-import { DragToSend } from "./DragToSend";
-import enter from "./Enter.module.css";
+import { CommitStrip, hasCommits } from "./CommitStrip";
 import styles from "./Instrument.module.css";
 import { shortcutAllowed } from "./keys";
 import { recentDays } from "./modelShared";
@@ -15,35 +12,40 @@ import { OpensTimeline } from "./OpensTimeline";
 import { pictureMorph } from "./paths";
 import { ProjectAsksSection } from "./ProjectAsksSection";
 import bold from "./ProjectBold.module.css";
+import { ProjectComposer } from "./ProjectComposer";
 import { ProjectIncomingSection } from "./ProjectIncoming";
 import { ProjectModelSection } from "./ProjectModelSection";
-import { RenameSheet } from "./ProjectNaming";
+import { EditableText, LINE_MAX, NAME_MAX } from "./ProjectNaming";
 import { ProjectParticipationSection } from "./ProjectParticipation";
-import { hostsToSend, projectSends } from "./projectSends";
+import { projectSends } from "./projectSends";
 import { ProjectStage } from "./ProjectStage";
 import { usePublicPage } from "./PublicPageLink";
-import { SendPanel } from "./SendPanel";
-import { SendToHosts } from "./SendToHosts";
-import { SharingMenu } from "./SharingMenu";
+import { Reply } from "./Reply";
+import { LevelMenu, SharePopover } from "./SharePopover";
 import { broughtWords, type ProjectRow, type TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { Icon } from "@/components/ui/Icon";
-import { Key } from "@/components/ui/Key";
-import { OwnPicture } from "@/components/ui/OwnPicture";
-import { cn } from "@/lib/utils";
-import { todayIso } from "@/time/buffaloDate";
+import { Thumb } from "@/components/ui/Thumb";
 
 /**
  * One project, held, and the one place it is edited: its public page reads
- * the same for everyone and only links here. The plate is the project: its
- * name, how far it is let out beside the page that reaches, the one move
- * (share it) and the picture they see. Below it, its asks, what came in and
- * who took part, who it went to and who opened it, who to send it to next,
- * and what it fits.
+ * the same for everyone and only links here. The head is the project: its
+ * picture as a small tile (its page's picture, else its site's mark, else
+ * its letter; hovering it offers a picture of the owner's own), its name and line edited where they read, who can
+ * see it and the one move, Share. Under it, one line for where it is, the
+ * one field that takes its address or what it needs, then compact sections:
+ * its asks, what came in, who took part, who opened it, and what it fits.
  */
 export function ProjectScreen(props: {
   row: ProjectRow;
@@ -66,30 +68,39 @@ function CoOwnedProject({ row }: { row: ProjectRow }) {
   const { workProjectId, coOwnerOf } = row;
   return (
     <div className={styles["holder"]}>
-      <article className={styles["held"]}>
-        <header className={bold["head"]}>
-          <div className={bold["title"]}>
-            {row.domain ? (
-              <span className={bold["domain"]}>{row.domain}</span>
-            ) : null}
-            <h1 className={bold["name"]}>{row.name}</h1>
-            {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
-            <p className={bold["brought"]}>{row.next.text}</p>
-          </div>
-        </header>
-        {workProjectId && coOwnerOf ? (
-          <>
-            <ProjectIncomingSection
-              projectId={workProjectId}
-              ownerId={coOwnerOf}
-            />
-            <ProjectParticipationSection
-              projectId={workProjectId}
-              ownerId={coOwnerOf}
-              isPublic={row.sharing.level === "public"}
-            />
-          </>
-        ) : null}
+      <article className={bold["page"]}>
+        <div className={bold["main"]}>
+          <header className={bold["head"]}>
+            <span className={bold["thumb"]} data-still="">
+              <Thumb
+                name={row.name}
+                picture={row.picture}
+                mark={row.icon}
+                size="tile"
+              />
+            </span>
+            <div className={bold["title"]}>
+              <h1 className={bold["name"]} title={row.name}>
+                {row.name}
+              </h1>
+              {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+              <p className={bold["brought"]}>{row.next.text}</p>
+            </div>
+          </header>
+          {row.product ? <ProjectStage product={row.product} /> : null}
+          {workProjectId && coOwnerOf ? (
+            <>
+              <ProjectIncomingSection
+                projectId={workProjectId}
+                ownerId={coOwnerOf}
+              />
+              <ProjectParticipationSection
+                projectId={workProjectId}
+                ownerId={coOwnerOf}
+              />
+            </>
+          ) : null}
+        </div>
       </article>
     </div>
   );
@@ -105,45 +116,39 @@ function OwnProjectScreen({
   actions: ProfileActions;
 }) {
   const router = useRouter();
-  // Who can see it and the page they see sit side by side: Public is the
-  // project's page, opened once public pages are.
+  // Public is the project's page, opened once public pages are.
   const publicPage = usePublicPage();
   const pageHref =
     publicPage.href && row.workProjectId && row.sharing.level === "public"
       ? `${publicPage.href}/${encodeURIComponent(row.workProjectId)}`
       : null;
-  const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [working, setWorking] = useState(false);
+  const [copying, setCopying] = useState<"idle" | "working" | "copied">("idle");
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [naming, setNaming] = useState(false);
-  const [sendTo, setSendTo] = useState("");
-  // Who it can go to by hand: people you know who don't have it yet.
-  const sendable = model.people.filter(
-    (person) =>
-      !row.people.some((has) => has.name === person.name) &&
-      !row.waiting.some((has) => has.name === person.name),
-  );
-  // "Copied" is a moment: the button goes back to "Copy link" after it.
-  const [flash, setFlash] = useState(false);
+  const [asked, setAsked] = useState(false);
+  // Words written in the composer, open in the new-ask sheet until it closes.
+  const [askDraft, setAskDraft] = useState<string | null>(null);
+  // A saved draft empties the composer: it starts again, blank.
+  const [composed, setComposed] = useState(0);
+  // "Copied" is a moment: the move goes back to "Copy link" after it.
   useEffect(() => {
-    if (!flash) {
+    if (copying !== "copied") {
       return undefined;
     }
-    const timer = window.setTimeout(() => setFlash(false), 1500);
+    const timer = window.setTimeout(() => setCopying("idle"), 1500);
     return () => window.clearTimeout(timer);
-  }, [flash]);
+  }, [copying]);
 
   async function copy() {
-    setWorking(true);
+    setCopying("working");
     // A link anyone can open widens a private or team project; Undo narrows it again.
     const was = row.sharing;
     const widened = was.level === "private" || was.level === "team";
     try {
       const url = await actions.copyLink(row);
-      setFlash(true);
       await navigator.clipboard.writeText(url);
+      setCopying("copied");
       say(
         widened && was.level && row.projectId
           ? {
@@ -166,19 +171,19 @@ function OwnProjectScreen({
             },
       );
     } catch {
+      setCopying("idle");
       say({
         text: "The link couldn’t be copied.",
         keep: true,
         irreversible: true,
       });
-    } finally {
-      setWorking(false);
     }
   }
 
-  const keys = useRef({ copy, open: sending || sharing || naming });
+  const shareable = Boolean(row.projectId && row.sharing.level);
+  const keys = useRef({ copy, open: sharing || asked, shareable });
   useEffect(() => {
-    keys.current = { copy, open: sending || sharing || naming };
+    keys.current = { copy, open: sharing || asked, shareable };
   });
   // Looking at the project is what marks its news as seen.
   const unseen = row.unseen.join(" ");
@@ -200,21 +205,27 @@ function OwnProjectScreen({
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        // Escape closes what is open, and with nothing open goes back.
+        // Escape closes what is open. With nothing open it goes back to the
+        // list, but only where the list is a page of its own: beside the list,
+        // /app would open this same project again.
         if (keys.current.open) {
-          setSending(false);
           setSharing(false);
-          setNaming(false);
-        } else if (shortcutAllowed(event)) {
+        } else if (
+          shortcutAllowed(event) &&
+          !window.matchMedia("(min-width: 1024px)").matches
+        ) {
           router.push("/app");
         }
       } else if (!shortcutAllowed(event)) {
         // A key on a focused control is that control's: Enter on a link follows it.
         return;
-      } else if (event.key === "s" || event.key === "Enter") {
+      } else if (
+        (event.key === "s" || event.key === "Enter") &&
+        keys.current.shareable
+      ) {
         event.preventDefault();
-        setSending(true);
-      } else if (event.key === "c") {
+        setSharing(true);
+      } else if (event.key === "c" && keys.current.shareable) {
         void keys.current.copy();
       }
     }
@@ -233,16 +244,10 @@ function OwnProjectScreen({
     (call) => call.state.tone === "good",
   ).length;
 
-  const opened = row.openers.length > 0 || row.waiting.length > 0;
   const sends = projectSends(row);
-  // Your own project goes out; a teammate's is theirs to send.
-  const hosts = row.owner
-    ? []
-    : hostsToSend(
-        model.calls,
-        todayIso(new Date(model.nowMs)),
-        [...row.people, ...row.waiting].map((person) => person.name),
-      );
+  // Your own words for it are edited in place; a teammate's are theirs.
+  const repo = row.owner ? undefined : row.projectId;
+  const asksFor = row.workProjectId && !row.owner ? row.workProjectId : null;
   async function copyTheirs(exchangeId: string) {
     try {
       const url = await actions.link(exchangeId);
@@ -261,344 +266,339 @@ function OwnProjectScreen({
     }
   }
   const brought = broughtWords(row);
-  const pictureField = (
-    <input
-      type="file"
-      aria-label={row.picture ? "Change the picture" : "Add a picture"}
-      accept="image/png,image/jpeg,image/webp"
-      disabled={uploading}
-      onChange={(event) => {
-        const [file] = event.target.files ?? [];
-        event.target.value = "";
-        if (!file) {
-          return;
-        }
-        setUploading(true);
-        actions
-          .setPicture(row, file)
-          .then(
-            () =>
-              say({
-                text: "That’s the picture people will see.",
-                irreversible: true,
-              }),
-            () =>
-              say({
-                text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
-                keep: true,
-                irreversible: true,
-              }),
-          )
-          .finally(() => setUploading(false));
-      }}
-    />
-  );
+  const removable = Boolean(row.linked && row.projectId);
+
+  function remove() {
+    const id = row.projectId;
+    if (!id) {
+      return;
+    }
+    setRemoving(true);
+    actions.removeLink(id).then(
+      () => {
+        setAsked(false);
+        say({ text: `${row.name} removed.`, irreversible: true });
+        router.push("/app");
+      },
+      () => {
+        setRemoving(false);
+        say({
+          text: `Couldn’t remove ${row.name}. Try again.`,
+          keep: true,
+          irreversible: true,
+        });
+      },
+    );
+  }
 
   return (
     <div className={styles["holder"]}>
-      <article className={styles["held"]}>
-        <header
-          className={bold["head"]}
-          data-picture={row.picture ? "" : undefined}
-        >
-          <div className={bold["title"]}>
-            {row.domain ? (
-              <span className={bold["domain"]}>{row.domain}</span>
-            ) : null}
-            <h1 className={bold["name"]}>{row.name}</h1>
-            {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
-            {brought ? <p className={bold["brought"]}>{brought}</p> : null}
-            {row.product ? <ProjectStage product={row.product} /> : null}
-            <div className={bold["act"]}>
-              <Button variant="move" hint="↵" onClick={() => setSending(true)}>
-                Send to someone
-              </Button>
-              {row.projectId && row.sharing.level ? (
-                <button
-                  type="button"
-                  className={bold["tool"]}
-                  aria-haspopup="dialog"
-                  aria-expanded={sharing}
-                  aria-label={`Who can see it: ${row.sharing.word}. Change`}
-                  onClick={() => setSharing(true)}
-                >
-                  {row.sharing.level === "private" ? (
-                    <Icon name="lock" size={14} />
-                  ) : null}
-                  {row.sharing.word}
-                  <Icon name="chevronDown" size={14} />
-                </button>
-              ) : null}
-              {pageHref ? (
-                <a href={pageHref} className={bold["tool"]}>
-                  <Icon name="out" size={14} />
-                  See its page
-                </a>
-              ) : null}
-              <button
-                type="button"
-                className={bold["tool"]}
-                disabled={working}
-                onClick={() => void copy()}
-              >
-                <Icon name="link" size={14} />
-                {flash ? "Copied" : working ? "Copying" : "Copy link"}
-                <Key>c</Key>
-              </button>
-              {row.liveUrl ? (
-                <a
-                  href={row.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={bold["tool"]}
-                >
-                  <Icon name="external" size={14} />
-                  Open the site
-                </a>
-              ) : null}
-              {row.projectId ? (
-                <button
-                  type="button"
-                  className={bold["tool"]}
-                  onClick={() => setNaming(true)}
-                >
-                  Rename
-                </button>
-              ) : null}
-              <AnimatePresence>
-                {sending ? (
-                  <SendPanel
-                    key="send"
-                    rows={[row]}
-                    known={model.people}
-                    to={sendTo}
-                    actions={actions}
-                    onClose={() => {
-                      setSending(false);
-                      setSendTo("");
-                    }}
-                  />
-                ) : null}
-              </AnimatePresence>
-            </div>
-            {opened ? null : (
-              <p className={bold["nobody"]}>
-                Nobody has opened it yet. Send it, and you’ll see here who does.
-              </p>
-            )}
-          </div>
-
-          {row.picture ? (
-            <DragToSend
-              name={row.name}
-              picture={row.picture}
-              mark={row.icon}
-              people={sendable}
-              onDrop={(person) => {
-                setSendTo(person.name);
-                setSending(true);
-              }}
-            >
-              <div
-                className={bold["picture"]}
-                style={{ viewTransitionName: pictureMorph(row) }}
-              >
-                <OwnPicture
-                  path={row.picture}
-                  alt={`${row.name}, as its page shows it`}
-                />
-                <label className={bold["replace"]}>
-                  {pictureField}
-                  {uploading ? "Putting it up" : "Change picture"}
-                </label>
-              </div>
-            </DragToSend>
-          ) : (
+      <article className={bold["page"]}>
+        <div className={bold["main"]}>
+          <header className={bold["head"]}>
             <label
-              className={bold["addPicture"]}
+              className={bold["thumb"]}
               style={{ viewTransitionName: pictureMorph(row) }}
               data-busy={uploading ? "" : undefined}
             >
-              {pictureField}
-              <span className={bold["addIcon"]}>
-                <Icon name="plus" size={18} />
-              </span>
-              <span>
-                <b>{uploading ? "Putting it up" : "Add a picture"}</b>
-                <span>
-                  {row.domain
-                    ? "Its site has none. People see it when you send it."
-                    : "People see it when you send it."}
-                </span>
-              </span>
-            </label>
-          )}
-        </header>
-
-        {row.workProjectId && !row.owner ? (
-          <>
-            <ProjectAsksSection
-              projectId={row.workProjectId}
-              isPublic={row.sharing.level === "public"}
-            />
-            <ProjectIncomingSection projectId={row.workProjectId} />
-            <ProjectParticipationSection
-              projectId={row.workProjectId}
-              isPublic={row.sharing.level === "public"}
-            />
-          </>
-        ) : null}
-
-        {opened || hosts.length > 0 ? (
-          <div
-            className={cn(bold["lower"], enter["staged"])}
-            data-pair={opened && hosts.length > 0 ? "" : undefined}
-          >
-            {opened ? (
-              <OpensTimeline
-                openers={row.openers}
-                sends={sends}
-                days={opensWindow.length}
-                nowMs={model.nowMs}
-                onCopy={copyTheirs}
-              />
-            ) : null}
-            {hosts.length > 0 ? (
-              <SendToHosts
-                hosts={hosts}
-                onSend={(host) => {
-                  setSendTo(host);
-                  setSending(true);
+              <input
+                type="file"
+                aria-label={
+                  row.picture ? "Change the picture" : "Add a picture"
+                }
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploading}
+                onChange={(event) => {
+                  const [file] = event.target.files ?? [];
+                  event.target.value = "";
+                  if (!file) {
+                    return;
+                  }
+                  setUploading(true);
+                  actions
+                    .setPicture(row, file)
+                    .then(
+                      () =>
+                        say({
+                          text: "That’s the picture people will see.",
+                          irreversible: true,
+                        }),
+                      () =>
+                        say({
+                          text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
+                          keep: true,
+                          irreversible: true,
+                        }),
+                    )
+                    .finally(() => setUploading(false));
                 }}
               />
-            ) : null}
-          </div>
-        ) : null}
-
-        {row.projectId && !row.owner ? <ProjectModelSection row={row} /> : null}
-
-        {row.fits.length > 0 ? (
-          <section className={styles["section"]} aria-label="Jobs it fits">
-            <div className={styles["sectionHead"]}>
-              <span className={styles["label"]}>Jobs it fits</span>
-              <span className={styles["label"]}>
-                matched by name and by the skills your work shows
+              <Thumb
+                name={row.name}
+                picture={row.picture}
+                mark={row.icon}
+                size="tile"
+              />
+              {/* The picture is the project's; changing it is a quiet hover. */}
+              <span className={bold["thumbEdit"]} aria-hidden>
+                <Icon name="plus" size={16} />
               </span>
-            </div>
-            <div className={styles["heldRows"]}>
-              {row.fits.slice(0, 5).map((fit) => (
-                <Link
-                  key={fit.id}
-                  href={fit.href}
-                  className={styles["heldRow"]}
-                >
-                  <span>
-                    <span className={styles["heldRowName"]}>{fit.name}</span>{" "}
-                    <span className={styles["label"]}>{fit.from}</span>
-                  </span>
-                  {fit.score ? (
-                    <span className={styles["heldRowWord"]}>
-                      meets {fit.score.met} of {fit.score.of}
-                    </span>
-                  ) : null}
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
+            </label>
 
-        {selling.length > 0 ? (
-          <section
-            id="selling"
-            className={styles["section"]}
-            aria-label="Selling to government"
-          >
-            <div className={styles["sectionHead"]}>
-              <span className={styles["label"]}>Selling to government</span>
-              <span className={styles["label"]}>
-                {sellingReady} of {selling.length} ready
-              </span>
-            </div>
-            <div className={styles["heldRows"]}>
-              {selling.map((call) => (
-                <details key={call.id} className={styles["heldRule"]}>
-                  <summary className={styles["heldRow"]}>
-                    <span>
-                      <span className={styles["heldRowName"]}>{call.name}</span>{" "}
-                      <span className={styles["label"]}>
-                        {call.from.split(" · ")[0]}
-                      </span>
-                    </span>
-                    <span
-                      className={styles["heldRowWord"]}
-                      data-tone={call.state.tone}
-                    >
-                      {stateWord(call.state.word)}
-                      <Icon name="chevronDown" size={14} />
-                    </span>
-                  </summary>
-                  <CallDetail
-                    call={call}
-                    model={model}
-                    actions={actions}
-                    facts={false}
+            <div className={bold["title"]}>
+              {repo ? (
+                <>
+                  <EditableText
+                    as="h1"
+                    oneLine
+                    className={bold["name"]}
+                    value={row.name}
+                    label="Edit name"
+                    max={NAME_MAX}
+                    onSave={(title) => actions.rename(repo, { title })}
                   />
-                </details>
-              ))}
+                  <EditableText
+                    as="p"
+                    className={bold["line"]}
+                    value={row.line ?? ""}
+                    label="Edit its one line"
+                    blank="Add one line about it"
+                    max={LINE_MAX}
+                    onSave={(description) =>
+                      actions.rename(repo, { title: row.name, description })
+                    }
+                  />
+                </>
+              ) : (
+                <>
+                  <h1 className={bold["name"]} title={row.name}>
+                    {row.name}
+                  </h1>
+                  {row.line ? <p className={bold["line"]}>{row.line}</p> : null}
+                </>
+              )}
+              {row.domain && row.liveUrl ? (
+                // The address its Stage reads, where the owner can see it.
+                <a
+                  className={bold["domain"]}
+                  href={row.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {row.domain}
+                </a>
+              ) : null}
+              {brought ? <p className={bold["brought"]}>{brought}</p> : null}
             </div>
-          </section>
-        ) : null}
 
-        {row.linked && row.projectId ? (
-          // Removing drops the project and what it gathered, so it is asked twice.
-          <div className={bold["foot"]}>
-            <ConfirmButton
-              label="Remove this project"
-              confirm={`Remove ${row.name}`}
-              keep="Keep it"
-              busy={removing}
-              onConfirm={() => {
-                const id = row.projectId;
-                if (!id) {
-                  return;
-                }
-                setRemoving(true);
-                actions.removeLink(id).then(
-                  () => {
-                    say({ text: `${row.name} removed.`, irreversible: true });
-                    router.push("/app");
-                  },
-                  () => {
-                    setRemoving(false);
-                    say({
-                      text: `Couldn’t remove ${row.name}. Try again.`,
-                      keep: true,
-                      irreversible: true,
-                    });
-                  },
-                );
-              }}
+            <div className={bold["actions"]}>
+              <LevelMenu row={row} actions={actions} />
+              <SharePopover
+                row={row}
+                actions={actions}
+                you={model.you}
+                known={model.people}
+                open={sharing}
+                onOpenChange={setSharing}
+                copying={copying}
+                onCopy={() => void copy()}
+              />
+              {pageHref || row.liveUrl || removable ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label="More for this project"
+                      />
+                    }
+                  >
+                    ···
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {pageHref ? (
+                      <DropdownMenuItem render={<a href={pageHref} />}>
+                        <Icon name="out" size={14} />
+                        See its page
+                      </DropdownMenuItem>
+                    ) : null}
+                    {row.liveUrl ? (
+                      <DropdownMenuItem
+                        render={
+                          <a
+                            href={row.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          />
+                        }
+                      >
+                        <Icon name="external" size={14} />
+                        Open the site
+                      </DropdownMenuItem>
+                    ) : null}
+                    {removable ? (
+                      <DropdownMenuItem
+                        destructive
+                        onClick={() => setAsked(true)}
+                      >
+                        Remove project
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+            </div>
+          </header>
+
+          {row.product ? (
+            <ProjectStage
+              product={row.product}
+              activity={
+                hasCommits(row.commitsDaily) ? (
+                  <CommitStrip days={row.commitsDaily} nowMs={model.nowMs} />
+                ) : null
+              }
             />
-          </div>
-        ) : null}
+          ) : null}
+          {repo ? (
+            <ProjectComposer
+              key={composed}
+              attach={(url) => actions.attachAddress(repo, url)}
+              onAsk={asksFor ? setAskDraft : undefined}
+            />
+          ) : null}
 
-        {sharing ? (
-          <SharingMenu
-            row={row}
-            actions={actions}
-            you={model.you}
-            onClose={() => setSharing(false)}
-          />
-        ) : null}
-        {naming && row.projectId ? (
-          <RenameSheet
-            projectId={row.projectId}
-            name={row.name}
-            line={row.line}
-            actions={actions}
-            onDone={() => setNaming(false)}
-          />
-        ) : null}
+          {row.next.question ? (
+            <section className={bold["section"]} aria-label="Needs you">
+              <div className={bold["sectionHead"]}>
+                <h2 className={bold["sectionLabel"]}>Needs you</h2>
+              </div>
+              <p className={bold["needs"]}>{row.next.text}</p>
+              <Reply
+                key={row.next.question.id}
+                question={row.next.question}
+                onAnswer={actions.answer}
+              />
+            </section>
+          ) : null}
+
+          {asksFor ? (
+            <>
+              <ProjectAsksSection
+                projectId={asksFor}
+                isPublic={row.sharing.level === "public"}
+                draft={askDraft}
+                onDraftSaved={() => setComposed((count) => count + 1)}
+                onDraftClosed={() => setAskDraft(null)}
+              />
+              <ProjectIncomingSection projectId={asksFor} />
+              <ProjectParticipationSection projectId={asksFor} />
+            </>
+          ) : null}
+
+          {row.projectId && !row.owner ? (
+            <ProjectModelSection row={row} />
+          ) : null}
+        </div>
+
+        <div className={bold["side"]}>
+          {shareable || sends.length > 0 || row.openers.length > 0 ? (
+            <OpensTimeline
+              openers={row.openers}
+              sends={sends}
+              days={opensWindow.length}
+              nowMs={model.nowMs}
+              closed={row.sharing.level === "private"}
+              onCopy={copyTheirs}
+            />
+          ) : null}
+
+          {row.fits.length > 0 ? (
+            <section className={bold["section"]} aria-label="Jobs it fits">
+              <div className={bold["sectionHead"]}>
+                <h2 className={bold["sectionLabel"]}>Jobs it fits</h2>
+                <span className={bold["sectionCount"]}>
+                  {Math.min(row.fits.length, 5)}
+                </span>
+              </div>
+              <ul className={bold["rows"]}>
+                {row.fits.slice(0, 5).map((fit) => (
+                  <li key={fit.id}>
+                    <Link href={fit.href} className={bold["row"]}>
+                      <span className={bold["rowName"]}>{fit.name}</span>
+                      <span className={bold["rowMeta"]}>{fit.from}</span>
+                      {fit.score ? (
+                        <span className={bold["rowStatus"]}>
+                          meets {fit.score.met} of {fit.score.of}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {selling.length > 0 ? (
+            <section
+              id="selling"
+              className={bold["section"]}
+              aria-label="Selling to government"
+            >
+              <div className={bold["sectionHead"]}>
+                <h2 className={bold["sectionLabel"]}>Selling to government</h2>
+                <span className={bold["sectionCount"]}>
+                  {sellingReady} of {selling.length} ready
+                </span>
+              </div>
+              <ul className={bold["rows"]}>
+                {selling.map((call) => (
+                  <li key={call.id}>
+                    <details className={bold["rule"]}>
+                      <summary className={bold["row"]}>
+                        <span className={bold["rowName"]}>{call.name}</span>
+                        <span className={bold["rowMeta"]}>
+                          {call.from.split(" · ")[0]}
+                        </span>
+                        <span
+                          className={bold["rowStatus"]}
+                          data-tone={call.state.tone}
+                        >
+                          {stateWord(call.state.word)}
+                        </span>
+                        <Icon name="chevronDown" size={14} />
+                      </summary>
+                      <CallDetail
+                        call={call}
+                        model={model}
+                        actions={actions}
+                        facts={false}
+                      />
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+
+        {/* Removing drops the project and what it gathered, so it is asked twice. */}
+        <ConfirmDialog
+          open={asked}
+          onOpenChange={(open) => {
+            if (!removing) {
+              setAsked(open);
+            }
+          }}
+          title="Remove this project?"
+          description="What it gathered goes with it."
+          confirmLabel="Remove it"
+          cancelLabel="Keep it"
+          destructive
+          loading={removing}
+          onConfirm={remove}
+        />
       </article>
     </div>
   );

@@ -201,7 +201,6 @@ export function listEmployerLocationPages(
   );
 }
 
-
 export interface Store {
   readonly key: string;
   readonly label: string;
@@ -335,7 +334,6 @@ function mostCommon(values: readonly (string | null)[]): string | null {
   );
 }
 
-
 export interface PostedPayRange {
   readonly period: "hour" | "year";
   readonly min: number;
@@ -394,7 +392,6 @@ export function formatPayRange(range: PostedPayRange): string {
   });
 }
 
-
 export interface ApplyRoute {
   /** The employer's own careers page, when every listing came from it. */
   readonly careersUrl: string | null;
@@ -441,7 +438,6 @@ export function applyRoute(
 export function careersHost(route: ApplyRoute): string | null {
   return hostOf(route.careersUrl);
 }
-
 
 function fits(title: string): boolean {
   return title.length <= TITLE_LIMIT;
@@ -605,7 +601,7 @@ export function hiringAnswers(
   answers.push({
     question: `How do I apply to ${facts.employer}?`,
     answer: [
-      `Pick an opening below and choose Apply at source. It opens the application on ${applicationHost ?? "the employer's hiring site"}.`,
+      `Pick an opening below and choose Apply. It opens the application on ${applicationHost ?? "the employer's hiring site"}.`,
       careersUrl && host
         ? `${possessive(facts.employer)} own careers page is ${host}${new URL(careersUrl).pathname.replace(/\/$/u, "")}.`
         : null,

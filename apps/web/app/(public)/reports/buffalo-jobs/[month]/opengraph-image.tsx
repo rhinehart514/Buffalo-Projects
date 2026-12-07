@@ -5,7 +5,7 @@ import {
 
 import { findJobsEdition, LATEST_JOBS_EDITION } from "@/reports/editions";
 
-export const alt = "Buffalo and WNY jobs snapshot";
+export const alt = "Buffalo jobs report";
 export const size = JOBS_EDITION_IMAGE_SIZE;
 export const contentType = "image/png";
 

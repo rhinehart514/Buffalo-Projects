@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import type { JobsEdition } from "@/reports/jobsEdition";
 import {
   JOBS_EDITIONS_PATH,
@@ -18,13 +17,13 @@ export function JobsEditionArchive({
 }) {
   return (
     <section
-      className="mt-16 max-w-[72ch] border-t border-line pt-8"
+      className="mt-16 border-t border-line pt-8"
       aria-labelledby="jobs-edition-archive"
     >
       <h2 id="jobs-edition-archive" className="text-title font-medium text-ink">
         Every edition
       </h2>
-      <p className="mt-3 text-body leading-body text-ink-2">
+      <p className="mt-3 text-ink-2">
         A new edition is published early each month from the last snapshot of
         the month before.{" "}
         <Link

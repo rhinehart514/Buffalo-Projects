@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import o from "./TeamOrganization.module.css";
 
+import { Link } from "@/components/common/Link";
 import type { TeamOrganization } from "@/teams/contracts";
 
 /** Who stands behind the public page, in a word. */

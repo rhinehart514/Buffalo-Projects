@@ -1,42 +1,9 @@
-/* The organization directory: search and the list, then one short word to organizations. */
-.page {
-  min-height: 100%;
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-.frame {
-  width: calc(100% - 96px);
-  margin-inline: auto;
-}
-
-/* Directory */
+/* The organization directory: search and the grid, then one short word to
+   organizations. IndexPage draws the frame and the heading. */
 .directory {
   display: grid;
   gap: 24px;
-  padding-block: 40px 48px;
   scroll-margin-top: 80px;
-}
-.directory > nav {
-  justify-self: start;
-}
-.head {
-  display: grid;
-  gap: 8px;
-}
-.title {
-  margin: 0;
-  font-size: var(--text-page);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
-}
-.lede {
-  max-width: 56ch;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  text-wrap: pretty;
 }
 .toolbar {
   display: flex;
@@ -134,18 +101,20 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
-.page a:focus-visible,
+.directory a:focus-visible,
+.yours a:focus-visible,
 .directory:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
-/* One word to organizations: three moves, one link. */
+/* One word to organizations: three moves, one link, the full width of the
+   space after the listings. */
 .yours {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 32px 64px;
-  margin-bottom: 80px;
   padding: 40px;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -194,22 +163,9 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 1023px) {
-  .frame {
-    width: calc(100% - 64px);
-  }
-}
 @media (max-width: 767px) {
-  .frame {
-    width: calc(100% - 32px);
-  }
   .directory {
     gap: 16px;
-    padding-block: 24px 32px;
-  }
-  .title {
-    font-size: var(--text-page);
-    line-height: var(--leading-snug);
   }
   .toolbar {
     flex-wrap: wrap;
@@ -224,7 +180,6 @@
   }
   .yours {
     padding: 24px 20px;
-    margin-bottom: 48px;
   }
   .yoursSteps {
     grid-template-columns: 1fr;

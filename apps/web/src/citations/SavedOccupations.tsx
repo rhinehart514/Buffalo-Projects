@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { CopyText } from "./CopyText";
 import { CITATION_KIT_PATH } from "./kit";
 import {
@@ -9,6 +7,7 @@ import {
   type SavedOccupationsState,
 } from "./useSavedOccupations";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { formatBuffaloDate } from "@/time/buffaloDate";

@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import type { UpcomingTechEvents as Upcoming } from "@/components/public/guides/guideDates";
 
 /** The next few tech and AI events, read from the live calendar. */
@@ -12,9 +11,7 @@ export function UpcomingTechEvents({
 }) {
   return (
     <section>
-      <h2 className="text-number font-medium tracking-display text-ink">
-        {heading}
-      </h2>
+      <h2 className="text-body font-medium text-ink">{heading}</h2>
       {upcoming.rows.length ? (
         <>
           <p className="mt-4">

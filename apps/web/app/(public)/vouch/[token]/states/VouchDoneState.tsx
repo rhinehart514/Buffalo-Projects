@@ -1,18 +1,16 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
+import { Link } from "@/components/common/Link";
 import { useClipboard } from "@/components/common/useClipboard";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CheckCircle2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface Props {
-  glow: ReactNode;
   builderName: string | null;
   projectName: string | null;
   publicPageUrl: string | null;
@@ -21,7 +19,6 @@ interface Props {
 }
 
 export function VouchDoneState({
-  glow,
   builderName,
   projectName,
   publicPageUrl,
@@ -31,7 +28,7 @@ export function VouchDoneState({
   const { copied, copy } = useClipboard();
 
   return (
-    <Shell glow={glow}>
+    <Shell>
       <m.div
         role="status"
         aria-live="assertive"

@@ -1,3 +1,6 @@
+import { isString } from "@buffalo/schema";
+import type { PostHog } from "posthog-js";
+
 import { isProduction } from "../utils/env";
 import { logger } from "../utils/logger";
 
@@ -14,6 +17,9 @@ import {
   analyticsPrivacySignal,
   isAnalyticsHostAllowed,
 } from "./analyticsPolicy";
+
+const POSTHOG_KEY = "phc_yhS7WgakLxAq6aPNw2pwSuSJzWPCYD5KveqS4ikp2URB";
+const POSTHOG_HOST = "https://us.i.posthog.com";
 
 type AnalyticsProperties = Record<string, unknown>;
 interface AnalyticsEvent {
@@ -40,6 +46,7 @@ class AnalyticsService {
   private static queue: AnalyticsEvent[] = [];
   private static consentDenied = false;
   private static lastPageView: string | null = null;
+  private static posthog: Promise<PostHog> | null = null;
 
   private static canCollect() {
     return (
@@ -62,12 +69,56 @@ class AnalyticsService {
       if (getAnalyticsConfig().analyticsId) {
         this.initializeGA();
       }
+      this.initializePostHog();
       this.initialized = true;
       this.flushQueue();
     } catch (error) {
       logger.error("Failed to initialize analytics:", error);
     }
     return Promise.resolve();
+  }
+
+  // PostHog loads only from here, so it waits for the same consent as GA.
+  private static initializePostHog() {
+    this.posthog ??= import("posthog-js").then(({ default: posthog }) => {
+      posthog.init(POSTHOG_KEY, {
+        api_host: POSTHOG_HOST,
+        autocapture: false,
+        capture_pageview: false,
+      });
+      return posthog;
+    });
+    void this.posthog
+      .then((posthog) => posthog.opt_in_capturing())
+      .catch((error) => {
+        logger.error("Failed to initialize PostHog:", error);
+      });
+  }
+
+  private static sendPostHogPageView(properties?: AnalyticsProperties) {
+    const location = properties?.["page_location"];
+    const ref =
+      analyticsWindow && isString(location)
+        ? new URL(location, analyticsWindow.location.origin).searchParams.get(
+            "ref",
+          )
+        : null;
+    void this.posthog
+      ?.then((posthog) => {
+        if (!this.canCollect()) {
+          return;
+        }
+        if (ref) {
+          posthog.register({ ref });
+        }
+        posthog.capture(
+          "$pageview",
+          ref ? { $current_url: location, ref } : { $current_url: location },
+        );
+      })
+      .catch((error) => {
+        logger.error("Failed to send PostHog page view:", error);
+      });
   }
 
   private static initializeGA() {
@@ -165,6 +216,9 @@ class AnalyticsService {
       return;
     }
     try {
+      if (event.name === "page_view") {
+        this.sendPostHogPageView(event.properties);
+      }
       if (analyticsWindow?.gtag) {
         analyticsWindow.gtag("event", event.name, event.properties);
       }
@@ -253,6 +307,9 @@ class AnalyticsService {
       });
     } else {
       this.initialized = false;
+      void this.posthog
+        ?.then((posthog) => posthog.opt_out_capturing())
+        .catch(() => undefined);
       const id = getAnalyticsConfig().analyticsId;
       if (analyticsWindow) {
         Reflect.set(analyticsWindow, `ga-disable-${id}`, true);

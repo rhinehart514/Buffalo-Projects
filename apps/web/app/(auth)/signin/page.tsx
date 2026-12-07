@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { SignInScreen } from "./screen";
 
-import { FocusShell } from "@/components/auth/FocusShell";
+import { FormPage } from "@/components/patterns/FormPage";
 import { Loader2 } from "@/icons";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default function SignInPage() {
   return (
     <Suspense
       fallback={
-        <FocusShell>
+        <FormPage width="narrow">
           <div
             className="flex items-center justify-center py-8"
             role="status"
@@ -27,7 +27,7 @@ export default function SignInPage() {
           >
             <Loader2 className="size-5 text-ink-2" />
           </div>
-        </FocusShell>
+        </FormPage>
       }
     >
       <SignInScreen />

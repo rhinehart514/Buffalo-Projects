@@ -158,9 +158,11 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
     // Use the process-local write budget instead of the .env.test Redis host.
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-    vi.mocked(createManualWorkEntry).mockResolvedValue({
-      id: "work-1",
-    } as never);
+    vi.mocked(createManualWorkEntry).mockImplementation(
+      async (_uid, data) =>
+        // SAFETY: the route reads only the saved entry's text fields and echoes it back.
+        ({ id: "work-1", occurredAt: new Date(), ...data }) as never,
+    );
     vi.mocked(getBuilder).mockResolvedValue({ handle: "ada" } as never);
   });
 
@@ -223,6 +225,19 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
     await POST(request({ title: "Wired the sensor with Python" }));
 
     expect(scheduleSkillRefresh).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("skips re-reading every entry when the new line can show no skill", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
+    // SAFETY: this fixture predates the authenticated read model; the route only needs its uid.
+    vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
+
+    const res = await POST(
+      request({ title: "feat(workspace): projects take the whole pane" }),
+    );
+
+    expect(res.status).toBe(201);
+    expect(scheduleSkillRefresh).not.toHaveBeenCalled();
   });
 
   it("honors source 'mcp' from an API-key caller", async () => {

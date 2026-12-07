@@ -119,6 +119,7 @@ export {
   BookmarkSimpleIcon as Bookmark,
   BriefcaseIcon as Briefcase,
   BuildingsIcon as Buildings,
+  CaretUpDownIcon as CaretUpDown,
   CalendarDotsIcon as CalendarDots,
   CaretLeftIcon as CaretLeft,
   CaretRightIcon as CaretRight,

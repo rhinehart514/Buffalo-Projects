@@ -6,12 +6,9 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 
 import { LinkedInClaimForm } from "./LinkedInClaimForm";
 
-import {
-  AuthHeader,
-  AuthTextLink,
-  FocusShell,
-} from "@/components/auth/FocusShell";
+import { AuthHeader, AuthTextLink } from "@/components/auth/FocusShell";
 import { type HandleStatus } from "@/components/auth/HandleInput";
+import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
@@ -196,7 +193,7 @@ function LinkedInCompleteInner() {
 
   if (error) {
     return (
-      <FocusShell>
+      <FormPage width="narrow">
         <AuthHeader title="Sign-in failed." description={error} />
         <AuthTextLink
           href={`/signin?redirect=${encodeURIComponent(destination)}`}
@@ -204,23 +201,24 @@ function LinkedInCompleteInner() {
         >
           Back to sign in &rarr;
         </AuthTextLink>
-      </FocusShell>
+      </FormPage>
     );
   }
 
   if (!tokenExchangeDone || profileLoading || !user) {
     return (
-      <FocusShell>
+      <FormPage width="narrow">
         <div className="flex flex-col items-center justify-center gap-4 py-8">
           <Loader2 className="size-5 text-ink-2" />
           <p className="text-control text-ink-2">Completing sign-in…</p>
         </div>
-      </FocusShell>
+      </FormPage>
     );
   }
 
   return (
-    <FocusShell
+    <FormPage
+      width="narrow"
       fineprint={
         <p className="text-meta text-ink-2">
           You can change any of this in settings.
@@ -245,7 +243,7 @@ function LinkedInCompleteInner() {
         canSubmit={canSubmit}
         onSubmit={() => void handleSubmit()}
       />
-    </FocusShell>
+    </FormPage>
   );
 }
 
@@ -253,11 +251,11 @@ export default function LinkedInCompletePage() {
   return (
     <Suspense
       fallback={
-        <FocusShell>
+        <FormPage width="narrow">
           <div className="flex items-center justify-center py-8">
             <Loader2 className="size-5 text-ink-2" />
           </div>
-        </FocusShell>
+        </FormPage>
       }
     >
       <LinkedInCompleteInner />

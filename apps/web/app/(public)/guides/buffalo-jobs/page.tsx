@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { GuidePage } from "../_components/GuidePage";
 import { GUIDE_PATHS } from "../publicPages";
 
+import { Link } from "@/components/common/Link";
 import {
   formatPublicJobValue,
   readPublicJobPublication,
@@ -111,7 +111,7 @@ export default function BuffaloJobsGuide() {
       ]}
     >
       <section>
-        <h2 className="text-number font-medium tracking-display text-ink">
+        <h2 className="text-body font-medium text-ink">
           Search broadly, verify narrowly
         </h2>
         <p className="mt-4">
@@ -122,10 +122,7 @@ export default function BuffaloJobsGuide() {
         </p>
       </section>
       <section aria-labelledby="browse-current-jobs">
-        <h2
-          id="browse-current-jobs"
-          className="text-number font-medium tracking-display text-ink"
-        >
+        <h2 id="browse-current-jobs" className="text-body font-medium text-ink">
           Browse current openings
         </h2>
         <p className="mt-4">
@@ -155,7 +152,7 @@ export default function BuffaloJobsGuide() {
         <p className="mt-8">
           <Link
             href="/jobs/pay"
-            className="focus-blue inline-flex min-h-8 items-center underline decoration-[var(--color-line-strong)] underline-offset-4"
+            className="focus-blue inline-flex min-h-8 items-center underline decoration-line-strong underline-offset-4"
           >
             See the pay Buffalo employers posted, by role
           </Link>

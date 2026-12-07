@@ -92,7 +92,7 @@ export function Stage({
   }, [view?.canHost, eventId, setView]);
 
   return (
-    <main className={styles["stage"]} aria-live="polite">
+    <div className={styles["stage"]} aria-live="polite">
       <p className={styles["event"]}>
         {name} <span className={styles["host"]}>· {host}</span>
       </p>
@@ -133,6 +133,6 @@ export function Stage({
           </ol>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

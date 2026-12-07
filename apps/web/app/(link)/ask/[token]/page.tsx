@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { openEmployerRead } from "@/organizations/employerReadComposition";
 import { EmployerReadScreen } from "@/organizations/ui/EmployerReadScreen";
 
@@ -24,5 +25,9 @@ export default async function EmployerReadPage({
   if (!view) {
     notFound();
   }
-  return <EmployerReadScreen token={token} initial={view} />;
+  return (
+    <FormPage wide>
+      <EmployerReadScreen token={token} initial={view} />
+    </FormPage>
+  );
 }

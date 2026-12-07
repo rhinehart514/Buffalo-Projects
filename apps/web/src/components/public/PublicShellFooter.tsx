@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { PUBLIC_FOOTER_LINKS } from "./publicNavigation";
 
+import { Link } from "@/components/common/Link";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";

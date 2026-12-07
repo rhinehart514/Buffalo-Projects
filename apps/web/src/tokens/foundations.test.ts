@@ -80,6 +80,8 @@ const CSS_NAME: Record<keyof typeof FOUNDATIONS, string> = {
   action: "action",
   actionHover: "action-hover",
   actionPressed: "action-pressed",
+  brand: "brand",
+  brandOn: "brand-on",
   link: "link",
   live: "live",
   liveTint: "live-tint",

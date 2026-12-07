@@ -1,16 +1,10 @@
 /* The employer's reply: a few roles, three answers each, one Publish. Plain
    space and type; the only blue is the Publish button. */
 
-.page {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 3vw, 4rem) 0;
-}
-
 .head h1 {
   max-width: 22ch;
   margin: 0;
-  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);

@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { AlertEmailVerification } from "./AlertEmailVerification";
 import { MANAGE_ALERTS_PATH } from "./contracts";
 import { EmailAlertForm } from "./EmailAlertForm";
@@ -13,6 +11,7 @@ import {
   type SaveSearchDependencies,
 } from "./saveSearchState";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { BellSimple } from "@/icons";
 import type { PublicMapLayer } from "@/map/types";

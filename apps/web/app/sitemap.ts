@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
 import { publicPage as betaPage } from "./(public)/beta/publicPage";
 import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
+import { publicPage as checkPage } from "./(public)/check/publicPage";
 import {
   cohortIndexPages,
   cohortPublicPages,
@@ -34,7 +35,6 @@ import {
   organizationPublicPages,
 } from "@/organizations/publicPages";
 import { builderPublicPages } from "@/profile/public/publicPages";
-import { asksIndexPage } from "@/projectAsks/publicPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
@@ -55,9 +55,9 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     organizationIndexPage(),
     spaceIndexPage,
     openCohort!,
-    asksIndexPage(),
     visionPage,
     betaPage,
+    checkPage,
     weeklyNight!,
     whyNight!,
     ...guidePublicPages(context),

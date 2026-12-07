@@ -1,0 +1,141 @@
+/* Checking a project by its address: the field, then one result. FormPage
+   sets the column, its width and its gutters. */
+.form {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.row > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.notice {
+  margin: 24px 0 0;
+  color: var(--color-ink-2);
+}
+
+.result {
+  display: grid;
+  gap: 32px;
+  margin-top: 40px;
+}
+
+.result h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+}
+
+.head {
+  display: grid;
+  gap: 4px;
+}
+
+.head p,
+.proof,
+.next,
+.fine {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.head a {
+  color: inherit;
+}
+
+.stage {
+  display: grid;
+  gap: 8px;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-3);
+}
+
+.path li[data-reached] {
+  color: var(--color-ink);
+}
+
+.path li[aria-current] {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-link);
+}
+
+.lines {
+  display: grid;
+  gap: 12px;
+}
+
+.lines ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tone {
+  font-size: var(--text-control);
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  grid-column: 2;
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.keep {
+  display: grid;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-line);
+}
+
+.keep p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.fine {
+  font-size: var(--text-control);
+}

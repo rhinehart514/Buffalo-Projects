@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { HubAnswers } from "../../../_components/HubPage";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
@@ -9,6 +8,7 @@ import {
   topEmployers,
 } from "../../_lib/collections";
 
+import { IndexAnswers } from "@/components/patterns/IndexPage";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -20,7 +20,9 @@ interface Props {
   params: Promise<{ sector: string }>;
 }
 
-export const revalidate = 3600;
+// A day: jobs come from the deploy's snapshot, and an Organization's edit
+// clears every job page (organizationProjectionPaths).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return listJobCollectionSlugs("sector", getBuffaloNowProjection()).map(
@@ -75,7 +77,7 @@ export default async function SectorJobsPage({ params }: Props) {
       projection={projection}
       canonicalPath={canonicalPath}
       more={
-        <HubAnswers
+        <IndexAnswers
           title={`${label} jobs: common questions`}
           answers={answers}
         />

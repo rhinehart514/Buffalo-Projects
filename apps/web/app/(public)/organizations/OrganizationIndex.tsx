@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
 import styles from "./Organizations.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   Grid,
   type GridColumn,

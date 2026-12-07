@@ -184,7 +184,7 @@ describe("builder profile path", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("never reads or requires a Builder at /admin, and gives it a way home", () => {
+  it("never reads or requires a Builder at /admin, and leaves its frame to the admin layout's sidebar", () => {
     Object.assign(getAuth().currentUser!, { emailVerified: true });
     const fetchMock = stubBuilderRead(Response.json({ builder: null }));
     stubTeams(0);
@@ -193,9 +193,10 @@ describe("builder profile path", () => {
     const replace = vi.fn();
     renderAt("/admin", <p>Operator tools</p>, replace);
     expect(screen.getByText("Operator tools")).toBeVisible();
+    // admin/layout.tsx draws the site's sidebar; no second, bare bar here.
     expect(
-      screen.getByRole("link", { name: "Buffalo Projects home" }),
-    ).toHaveAttribute("href", "/app");
+      screen.queryByRole("link", { name: "Buffalo Projects home" }),
+    ).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
   });
@@ -244,7 +245,7 @@ describe("profiles and organizations beta", () => {
   it("shows a person waiting in line their place on every part of the profile", async () => {
     for (const [path, page] of [
       ["/app", "Owner home probe"],
-      ["/app/import", "Import probe"],
+      ["/app/sources", "Sources probe"],
       ["/app/team", "Team probe"],
       ["/app/project/mara/shop", "Project probe"],
     ] as const) {

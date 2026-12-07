@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -9,6 +8,7 @@ import { isClosed } from "../core";
 
 import styles from "./AskAboutJob.module.css";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
@@ -103,6 +103,7 @@ export function AskAboutJob({
         <EmailDoorField
           quiet
           actionLabel="Ask if it’s still open"
+          submitLabel="Email me a link"
           intent={{
             kind: "jobAsk",
             payload: { jobId, title, employer, organizationSlug },

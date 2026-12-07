@@ -118,7 +118,7 @@ export function jobsQuestions(
     {
       question: "How do I apply?",
       answer:
-        "Open a listing and choose Apply at source. The application happens on the employer's own hiring site, never on Buffalo Projects.",
+        "Open a listing and choose Apply. The application happens on the employer's own hiring site, never on Buffalo Projects.",
     },
   );
   return answers;

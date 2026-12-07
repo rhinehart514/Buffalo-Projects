@@ -104,11 +104,6 @@
 }
 
 /* Ticks and tiny labels beside a figure: the 11 px floor. */
-.mono10 {
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-}
 
 .label {
   font-size: var(--text-control);
@@ -120,33 +115,11 @@
   color: var(--color-ink-2);
 }
 
-.faint {
-  color: var(--color-ink-2);
-}
-
-.hero,
-.display,
 .title,
 .statement,
 .lead {
   margin: 0;
   color: var(--color-ink);
-}
-
-.hero {
-  font-size: var(--text-hero);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-.display {
-  font-size: var(--text-hero);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
 }
 
 .title {
@@ -214,50 +187,11 @@ h1.statement {
 }
 
 /* A number and its unit: the value in ink, the unit smaller beside it. */
-.readoutPair {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--leading-tight);
-}
-
-.readoutPair > :first-child {
-  font-size: var(--text-title);
-  color: var(--color-ink);
-}
-
-.readoutPair > :last-child {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  color: var(--color-ink-2);
-}
-
-.readoutPair[data-size="small"] > :first-child {
-  font-size: var(--text-body);
-  color: var(--color-ink-2);
-}
-
-.readoutPair[data-size="small"] > :last-child {
-  font-size: var(--text-control);
-}
 
 /* ── Media: show the thing, not its description ─────────────────────── */
 
-.shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* A picture keeps its edge on a light ground: pure black at 10 %, inset.
    A site's mark is transparent artwork and goes without. */
-.shot img {
-  border-radius: inherit;
-  outline: 1px solid var(--color-line);
-  outline-offset: -1px;
-}
 
 .faces {
   display: inline-flex;
@@ -275,50 +209,36 @@ h1.statement {
 
 /* ── Keys, checks, buttons ──────────────────────────────────────────── */
 
-.rowHover [data-slot="check"] {
-  background: var(--color-hover);
-}
-
-.checkHit {
-  display: inline-flex;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-/* The one move. Six states: rest, hover, focus, pressed, working, done. */
+/* The one move, as the Library's Button (primary, sm): 32 high, the
+   control radius. Six states: rest, hover, focus, pressed, working, done. */
 :is(.primary, [data-variant="move"]),
 :is(.quiet, [data-variant="move-quiet"]) {
   display: inline-flex;
-  height: 40px;
+  height: var(--size-control);
   flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   border: 0;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-body);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
 }
 
 :is(.primary, [data-variant="move"]) {
-  padding: 0 8px 0 16px;
+  padding: 0 6px 0 12px;
   background: var(--color-action);
   color: var(--color-inverse);
 }
 
 :is(.primary, [data-variant="move"]):not(:has([data-slot="key"])) {
-  padding: 0 16px;
+  padding: 0 12px;
 }
 
 @media (hover: hover) {
   :is(.primary, [data-variant="move"]):hover {
-    background: var(--color-link);
+    background: var(--color-action-hover);
   }
 }
 
@@ -329,22 +249,22 @@ h1.statement {
 .screen :is(.primary, [data-variant="move"]):focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   box-shadow: 0 0 0 2px var(--color-card);
 }
 
-/* A key inside a pill is a pill: 40 high, 8 in, so 20 − 8 = 12 on a 24 key. */
+/* A key inside a move takes the tag radius, nested in the control's. */
 :is(
     :is(.primary, [data-variant="move"]),
     :is(.quiet, [data-variant="move-quiet"])
   )
   [data-slot="key"] {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-tag);
 }
 
 :is(.primary, [data-variant="move"]) [data-slot="key"] {
-  height: 24px;
-  padding: 0 7px;
+  height: 20px;
+  padding: 0 6px;
   background: var(--color-action-pressed);
   color: var(--color-inverse);
   font-size: var(--text-control);
@@ -376,28 +296,28 @@ h1.statement {
 
 :is(.primary, [data-variant="move"])[data-size="small"],
 :is(.quiet, [data-variant="move-quiet"])[data-size="small"] {
-  height: 32px;
-  gap: 8px;
-  font-size: var(--text-body);
+  height: var(--size-tag);
+  gap: 6px;
+  font-size: var(--text-meta);
 }
 
 :is(.primary, [data-variant="move"])[data-size="small"] {
-  padding: 0 6px 0 12px;
+  padding: 0 4px 0 8px;
 }
 
-/* A quiet move still reads as a control at rest: a sunk pill, never bare
-   words that look like a label beside the text they act on. */
+/* A quiet move is the Library's secondary Button: the hover fill at rest,
+   never bare words that look like a label beside the text they act on. */
 :is(.quiet, [data-variant="move-quiet"]) {
-  gap: 10px;
+  gap: 8px;
   padding: 0 12px;
-  background: var(--color-well);
+  background: var(--color-hover);
   color: var(--color-ink);
   transition: background-color var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
   :is(.quiet, [data-variant="move-quiet"]):hover {
-    background: var(--color-hover);
+    background: var(--color-line-strong);
   }
 }
 
@@ -408,24 +328,6 @@ h1.statement {
 :is(.quiet, [data-variant="move-quiet"]):disabled {
   color: var(--color-ink-2);
   cursor: default;
-}
-
-.done {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-link);
-}
-
-.textMove {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-link);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
 }
 
 .actions {
@@ -477,12 +379,6 @@ h1.statement {
   color: var(--color-ink-2);
 }
 
-.screen .linkField {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-meta);
-  color: var(--color-ink-2);
-}
-
 /* ── Header and tools ───────────────────────────────────────────────── */
 
 .header {
@@ -500,58 +396,12 @@ h1.statement {
   min-width: 0;
 }
 
-.readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-meta);
-  line-height: var(--leading-body);
-  color: var(--color-ink-2);
-}
-
-.readout > [aria-hidden] {
-  color: var(--color-ink-2);
-}
-
 /* A line of facts, and the two that can be changed in place, in the same
    plain words: a hover shows which are controls. */
-.readout :is(a, button) {
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-tag);
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  transition: color var(--duration-micro) ease-out;
-}
-
-@media (hover: hover) {
-  .readout :is(a, button):hover {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-decoration-color: var(--color-ink-2);
-    text-underline-offset: 3px;
-  }
-}
-
-.readout :is(a, button):active {
-  opacity: 0.7;
-}
-
-.tools {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
 .search {
   display: flex;
-  width: 360px;
+  width: 100%;
   height: 40px;
   align-items: center;
   gap: 10px;
@@ -581,15 +431,6 @@ h1.statement {
 
 .search input::-webkit-search-cancel-button {
   display: none;
-}
-
-.newProject {
-  gap: 8px;
-  font-size: var(--text-body);
-}
-
-.newProject svg {
-  color: var(--color-ink);
 }
 
 /* ── The table ──────────────────────────────────────────────────────── */
@@ -625,11 +466,6 @@ h1.statement {
     minmax(260px, 1fr);
 }
 
-.table[data-empty-people] :is(.peopleCell, .peopleHead),
-.table[data-empty-fits] :is(.fitsCell, .fitsHead) {
-  display: none;
-}
-
 /* Another layout is showing: the table stays mounted but takes no room. */
 .table[data-offstage] {
   position: absolute;
@@ -640,14 +476,8 @@ h1.statement {
 }
 
 /* "Your project" is wide enough for "Going? Pick a project" uncut. */
-.callsTable {
-  --cols: minmax(280px, 1.5fr) minmax(184px, 1fr) 120px 120px minmax(176px, 1fr);
-}
 
 /* No row is scored against what it asks: the "You meet" column goes. */
-.callsTable[data-meets="false"] {
-  --cols: minmax(280px, 1.5fr) minmax(184px, 1fr) 120px minmax(176px, 1fr);
-}
 
 .columns,
 .row {
@@ -667,13 +497,8 @@ h1.statement {
   padding: 0 8px;
 }
 
-.columns > :last-child,
-.row > .next {
+.columns > :last-child {
   padding-inline-start: 24px;
-}
-
-.columns .checkHit {
-  height: 32px;
 }
 
 .row {
@@ -691,16 +516,12 @@ h1.statement {
 }
 
 /* A form inside a dialog panel lays out as the panel's own children. */
-.formContents {
-  display: contents;
-}
 
 /* The cell that holds what floats under a row: no box of its own, so a panel still hangs from the row. */
 .row > .floats {
   display: contents;
 }
 
-.row > .selectCell,
 .row > .sharedCell {
   padding: 0;
 }
@@ -737,11 +558,6 @@ h1.statement {
   background: var(--color-hover);
 }
 
-.row[data-cursor="true"]:not([data-lift]) .next > [data-slot="key"] {
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
 @media (hover: hover) {
   .row:hover::before {
     opacity: 1;
@@ -749,11 +565,6 @@ h1.statement {
 
   .row:hover:not([data-lift]) [data-slot="check"]:not([data-state="on"]) {
     background: var(--color-hover);
-  }
-
-  .row:hover:not([data-lift]) .next > [data-slot="key"] {
-    background: var(--color-card);
-    box-shadow: 0 0 transparent;
   }
 }
 
@@ -823,29 +634,12 @@ h1.statement {
   }
 }
 
-.nameStack {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
 /*
  * A call's name takes two lines before it is cut, at every width. Names
  * break only between words, never inside one and never hyphenated: a word
  * longer than the line is cut with an ellipsis. The full name is in its
  * title and on the opened page.
  */
-.callsTable .row .name {
-  display: -webkit-box;
-  overflow-wrap: normal;
-  hyphens: none;
-  text-overflow: ellipsis;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
 
 /* A cell you can act on is a 32-high control, 8 in from its column. */
 .cell {
@@ -927,112 +721,30 @@ h1.statement {
   padding-inline: 8px;
 }
 
-.fit {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-}
-
-.fit > span:nth-child(2) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* The move wraps to a second line before it is cut; its meta follows. */
-.next {
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 2px 8px;
-}
-
-.nextText {
-  display: -webkit-box;
-  min-width: 0;
-  overflow: hidden;
-  border: 0;
-  padding: 0;
-  background: none;
-  text-align: start;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  cursor: pointer;
-}
-
-span.nextText {
-  cursor: default;
-}
 
 /* Unread is weight as well as blue, so it never rests on hue alone. */
-.nextText[data-unread="true"] {
-  font-weight: var(--font-weight-medium);
-}
 
 /* The move, its key beside it, then one quiet line under both. The line is
    cut, never wrapped: its full value is in its title and in the opened row. */
-.next [data-slot="key"] {
-  order: 1;
-}
-
-.next .mono {
-  overflow: hidden;
-  min-width: 0;
-  flex: 1 1 100%;
-  order: 2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /*
  * On the projects table the move and its key share one line, and the meta
  * takes the next: the key can never wrap alone, and with a meta line the
  * move is one line, so every row is the same 52.
  */
-.table:not(.callsTable) .row > .next {
-  display: grid;
-  align-content: center;
-  justify-content: start;
-  gap: 2px 8px;
-  /* The last track takes what is left, so the meta never widens the key. */
-  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr);
-}
-
-.table:not(.callsTable) .row > .next > .nextText {
-  grid-area: 1 / 1;
-}
-
-.table:not(.callsTable) .row > .next > [data-slot="key"] {
-  grid-area: 1 / 2;
-  justify-self: start;
-}
-
-.table:not(.callsTable) .row > .next > .mono {
-  grid-area: 2 / 1 / 3 / -1;
-}
-
-.table:not(.callsTable) .row > .next:has(> .mono) > .nextText {
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-}
 
 /*
  * What a row lets you press has all four states: rest, hover, pressed and a
  * focus ring. Words underline, faces and covers lift, nothing moves layout.
  */
-.nextText:is(button, a),
 .faces,
-.fit,
 .name {
   border-radius: var(--radius-tag);
 }
 
 @media (hover: hover) {
-  :is(button, a).nextText:hover,
-  a.name:hover,
-  .fit:hover > span:nth-child(2) {
+  a.name:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -1042,59 +754,23 @@ span.nextText {
   }
 }
 
-:is(button, a).nextText:active,
 a.name:active,
-.fit:active,
 .faces:active {
   opacity: 0.7;
 }
 
-:is(button, a).nextText:focus-visible,
 a.name:focus-visible,
-.fit:focus-visible,
 .faces:focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
 /* Twelve weeks as bars. Height and tone are the count; the last is now. */
-.bars {
-  display: inline-flex;
-  height: 24px;
-  align-items: flex-end;
-  gap: 3px;
-}
-
-.bars > span {
-  width: 7px;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--color-hover);
-  /* Arrives with the table; a new count snaps, a new tone fades. */
-  transition: background-color var(--duration-micro) ease-out;
-}
-
-.bars > [data-level="1"],
-.bars > [data-level="2"],
-.bars > [data-level="3"],
-.bars > [data-now="true"]:not([data-level="0"]) {
-  border-radius: 2.5px 2.5px 1px 1px;
-}
 
 /* Height carries the count; every level bar holds 3:1 on the field (3.56). */
-.bars > [data-level="1"],
-.bars > [data-level="2"],
-.bars > [data-level="3"] {
-  background: var(--color-live);
-}
-
-.bars > [data-now="true"]:not([data-level="0"]) {
-  background: var(--color-action);
-}
 
 /* ── Float: menus and the dark capsule ──────────────────────────────── */
 
-.menu,
 .panel {
   position: absolute;
   z-index: 20;
@@ -1109,10 +785,6 @@ a.name:focus-visible,
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
-}
-
-.menu {
-  width: 272px;
 }
 
 .panel,
@@ -1132,157 +804,6 @@ a.name:focus-visible,
 .panel[data-flip="true"] {
   top: auto;
   bottom: calc(100% + 8px);
-}
-
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.option {
-  display: flex;
-  width: 100%;
-  height: 36px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  text-align: start;
-  cursor: pointer;
-}
-
-.option > span:first-of-type {
-  flex: 1;
-}
-
-@media (hover: hover) {
-  .option:hover {
-    background: var(--color-well);
-  }
-
-  .option:hover [data-slot="key"] {
-    background: var(--color-card);
-  }
-}
-
-.option[aria-pressed="true"] {
-  background: var(--color-live-tint);
-  color: var(--color-link);
-}
-
-.option[aria-pressed="true"] svg {
-  color: var(--color-link);
-}
-
-.option[aria-pressed="true"] [data-slot="key"] {
-  background: var(--color-card);
-}
-
-.preview {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px 0 0;
-}
-
-.preview > .label {
-  padding: 0 8px 4px;
-}
-
-.preview > .note {
-  padding: 6px 8px 0;
-}
-
-.member {
-  display: flex;
-  height: 32px;
-  align-items: center;
-  gap: 10px;
-  padding: 0 8px;
-}
-
-.member > span:nth-child(2) {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.member button {
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .member button:hover {
-    color: var(--color-error-ink);
-  }
-}
-
-.add {
-  display: flex;
-  height: 32px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  margin-block: 4px;
-  border: 1px solid transparent; /* the edge forced colours keep */
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line-strong),
-    0 0 transparent;
-  color: var(--color-ink-2);
-}
-
-.add input {
-  min-width: 0;
-  flex: 1;
-  border: 0;
-  padding: 0;
-  background: none;
-  font-size: var(--text-body);
-  color: var(--color-ink);
-}
-
-.screen .add input:focus-visible {
-  outline: none;
-}
-
-.add:focus-within {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
-.note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 2px 0;
-  font-size: var(--text-control);
-  color: var(--color-ink-2);
-}
-
-.foot {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 2px 8px 4px;
-  font-size: var(--text-control);
-  color: var(--color-ink-2);
-}
-
-.foot > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* The dark capsule: what can be done to what is selected. */
@@ -1384,9 +905,6 @@ a.name:focus-visible,
 }
 
 /* A capsule action's short label is for phones only. */
-.capsule .short {
-  display: none;
-}
 
 /* What just happened, said at the foot of the screen. */
 .sayHolder {
@@ -1427,23 +945,12 @@ a.name:focus-visible,
 }
 
 /* On People the person's work follows their name by one beat. */
-.split.swap {
-  animation-delay: 100ms;
-}
 
 @keyframes settle {
   from {
     opacity: 0;
     transform: translateY(4px);
   }
-}
-
-.screen:not([data-entered]) :is(.askInner, .callsTable, .held > :nth-child(2)) {
-  animation-delay: 100ms;
-}
-
-.screen:not([data-entered]) :is(.layoutBar, .held > :nth-child(3)) {
-  animation-delay: 200ms;
 }
 
 @keyframes fiEnterFade {
@@ -1466,10 +973,6 @@ a.name:focus-visible,
   }
 }
 
-.opener[data-waiting="true"] [data-slot="face"] {
-  opacity: 0.45;
-}
-
 /*
  * Press: one rule for everything you press. It sinks to 96 % over 150 ms,
  * ease-out, and never while disabled or working. Colour changes under it
@@ -1479,13 +982,10 @@ a.name:focus-visible,
 :is(.quiet, [data-variant="move-quiet"]),
 .chip,
 .result,
-.option,
 .cell,
 .segment,
 .capsule > button,
-.people button,
-.choice,
-.tile {
+.choice {
   transition-property: scale, background-color, color, box-shadow;
   transition-duration: var(--duration-micro);
   transition-timing-function: ease-out;
@@ -1493,23 +993,10 @@ a.name:focus-visible,
 
 @media (prefers-reduced-motion: no-preference) {
   :is(
-      :is(.primary, [data-variant="move"]),
-      :is(.quiet, [data-variant="move-quiet"]),
-      button.chip,
-      .result,
-      .option,
-      .cell,
-      .segment,
-      .capsule > button,
-      .people button,
-      .choice,
-      .tile
-    ):not(
-      :disabled,
-      :is([data-state="working"], [data-pending]),
-      [aria-disabled="true"]
-    ):active,
-  :is(.checkHit, .paperHit):not(:disabled):active [data-slot="check"] {
+    :is(.primary, [data-variant="move"]),
+    :is([data-state="working"], [data-pending]),
+    [aria-disabled="true"]
+  ):active {
     scale: 0.98;
   }
 }
@@ -1523,30 +1010,6 @@ a.name:focus-visible,
 }
 
 /* ── The question above the table ───────────────────────────────────── */
-
-.askInner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin: 2px 0 20px;
-  /* Asymmetric, so it and its pill Move are separate surfaces: plate r16. */
-  padding: 15px 19px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.askInner > .chips {
-  flex: 1;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 
 .chip {
   display: inline-flex;
@@ -1585,34 +1048,6 @@ a.name:focus-visible,
 }
 
 /* A native select keeps its keyboard and picker, and wears our chevron. */
-.chipSelect {
-  position: relative;
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  flex: none;
-  align-items: center;
-}
-
-.chipSelect > select {
-  min-width: 0;
-  flex: 1 1 auto;
-  max-width: 100%;
-  appearance: none;
-  padding-inline: 12px 32px;
-  /* The edge every field wears (3:1 on every plane), over its well. */
-  box-shadow:
-    inset 0 0 0 1px var(--color-line-strong),
-    0 0 transparent;
-  text-overflow: ellipsis;
-}
-
-.chipSelect > svg {
-  position: absolute;
-  inset-inline-end: 12px;
-  color: var(--color-ink-2);
-  pointer-events: none;
-}
 
 /* ── One project, held ──────────────────────────────────────────────── */
 
@@ -1622,493 +1057,38 @@ a.name:focus-visible,
   padding: 24px 0 48px;
 }
 
-.held {
-  display: flex;
-  width: 100%;
-  max-width: 1200px;
-  flex-direction: column;
-  gap: 72px;
-  padding: 56px 64px 64px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.heldTop {
-  display: flex;
-  gap: 64px;
-}
-
-.heldLead {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 28px;
-  padding-top: 24px;
-}
-
 /* The project's name, the owner's one line, and the way to change them. */
-.naming {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.naming .note {
-  max-width: 60ch;
-  padding: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
 
 /* Who can see it: a labelled line you press to change, not a headline. */
-.heldLead > .sharedCell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-.heldLead > .sharedCell > .textMove {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.heldLead .stateWord {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.moves {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding-top: 12px;
-}
 
 /* Remove sits at the far end of the row, muted: it is never the move. */
 /* Removing sits at the foot of the sheet, away from what you do every day. */
-.removeMove {
-  display: flex;
-  margin-top: 48px;
-}
-
-.removeMove :is(.quiet, [data-variant="move-quiet"]):not([data-tone="bad"]) {
-  color: var(--color-ink-2);
-  font-weight: var(--font-weight-normal);
-}
 
 /* The focused move wears the ring even at rest: it is what Enter does. */
-.ring {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: var(--radius-pill); /* around a pill Move */
-  box-shadow: inset 0 0 0 2px var(--color-action);
-}
-
-.ring > :is(.primary, [data-variant="move"]) {
-  margin: 2px;
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.section[data-gap="tight"] {
-  gap: 12px;
-}
-
-.section[data-gap="loose"] {
-  gap: 20px;
-}
 
 /* The link just copied, under the sharing line. */
-.copied {
-  padding-top: 12px;
-  overflow-wrap: anywhere;
-}
-
-.sectionHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.openers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 40px;
-  padding-top: 0;
-}
-
-.opener {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.opener > span:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: var(--text-control);
-  white-space: nowrap;
-}
-
-.opener > span:last-child > b {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.opener > span:last-child > span {
-  color: var(--color-ink-2);
-}
-
-.opener > span:last-child > span[data-tone="yours"] {
-  color: var(--color-link);
-}
-
-.sees {
-  display: flex;
-  width: 520px;
-  max-width: 100%;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-}
-
-.shot {
-  width: 100%;
-  /* 7 + the edge = 8 in: the r12 picture nests, 12 + 8 = 20. */
-  padding: 7px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.shot > div {
-  display: flex;
-  height: 320px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  overflow: hidden;
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-}
-
-.sees {
-  position: relative;
-}
 
 /* Putting up your own picture: quiet until the picture is pointed at. */
-.replace {
-  position: absolute;
-  z-index: 2;
-  top: 20px;
-  inset-inline-end: 20px;
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  padding: 0 12px;
-  border: 1px solid transparent; /* the edge forced colours keep */
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--duration-micro) ease-out;
-}
 
-.replace:focus-within {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .sees:hover .replace {
-    opacity: 1;
-  }
-}
-
-/* The file field is invisible, so its focus ring is drawn on the label. */
-.replace:has(input:focus-visible) {
-  opacity: 1;
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
-.replace input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
+/* No hover on a touch screen, so the control would be tappable but unseen. */
 @media (hover: none) {
   .replace {
     opacity: 1;
   }
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.tile {
-  display: flex;
-  min-height: 96px;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  /* 8 in at the top corner, so the r4 badge nests: 4 + 8 = 12. */
-  padding: 8px 8px 12px 14px;
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-  box-shadow: 0 0 transparent;
-  color: var(--color-ink);
-}
-
-.tile > div > :first-child {
-  padding-top: 4px; /* the words keep their 12 px top */
-}
-
-@media (hover: hover) {
-  .tile:hover {
-    background: var(--color-hover);
-  }
-}
-
-.tile > div {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.badge {
-  display: inline-flex;
-  height: 22px;
-  flex: none;
-  align-items: center;
-  padding: 0 7px;
-  border-radius: var(--radius-tag);
-  background: var(--color-card);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  color: var(--color-link);
-}
-
-.opensHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 8px;
-}
-
-.opensHead > div {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-}
+/* The file field is invisible, so its focus ring is drawn on the label. */
 
 /* Eighty-four days. Every bar is a day; today is the solid blue one. */
-.days {
-  position: relative;
-  display: flex;
-  height: 72px;
-  align-items: flex-end;
-}
-
-.days > span {
-  display: flex;
-  height: 100%;
-  flex: 1;
-  align-items: flex-end;
-  padding: 0 1.5px;
-  border-radius: var(--radius-tag);
-}
-
-.days > span > i {
-  width: 100%;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--color-hover);
-}
-
-.days > span[data-level]:not([data-level="0"]) > i {
-  border-radius: 3px 3px 1.5px 1.5px;
-}
 
 /* Height carries the count; every level holds 3:1 on the field. */
-.days > [data-level="1"] > i,
-.days > [data-level="2"] > i,
-.days > [data-level="3"] > i,
-.days > [data-level="4"] > i {
-  background: var(--color-live);
-}
-
-.days > [data-now="true"]:not([data-level="0"]) > i {
-  background: var(--color-action);
-}
-
-@media (hover: hover) {
-  .days > span:hover {
-    background: var(--color-well);
-  }
-
-  .days > span:hover > i {
-    background: var(--color-ink);
-  }
-}
-
-.days > span {
-  position: relative;
-}
-
-@media (hover: hover) {
-  .days > span:hover::after {
-    position: absolute;
-    top: 0;
-    inset-inline-end: calc(100% + 8px);
-    font-size: var(--text-control);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--leading-ui);
-    white-space: nowrap;
-    color: var(--color-ink);
-    content: attr(data-read);
-    pointer-events: none;
-  }
-
-  .days > span:nth-child(-n + 16):hover::after {
-    inset-inline: calc(100% + 8px) auto;
-  }
-}
-
-.axis {
-  position: relative;
-  height: 16px;
-  margin-top: 12px;
-}
-
-.axis > span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-}
-
-.axis > span:last-child {
-  right: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-control);
-  color: var(--color-link);
-  transform: none;
-}
-
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.weekDay {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.weekDay > div:first-child {
-  display: flex;
-  height: 44px;
-  align-items: center;
-}
-
-.weekDay > div:first-child > * + * {
-  margin-inline-start: -8px;
-}
-
-.weekDay > div:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: var(--text-control);
-}
-
-.weekDay[data-today="true"] .label {
-  color: var(--color-link);
-}
 
 /* ── People ─────────────────────────────────────────────────────────── */
 
-.personHead {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 28px 0 24px;
-}
-
-.people {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0 -8px;
-}
-
-.people button {
-  display: inline-flex;
-  height: 40px;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px 0 8px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--color-ink-2);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .people button:hover {
-    background: var(--color-well);
-  }
-}
-
 /* The person in view is pressed in; the plate is kept for their question. */
-.people button[aria-pressed="true"] {
-  background: var(--color-well);
-  box-shadow: 0 0 transparent;
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
 
 /* One flow: what passed between you, then what you have with them, side by
    side where they fit. Nothing waits on a taller column beside it. */
-.split {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding-top: 24px;
-}
-
-.split > .block {
-  max-width: 760px;
-}
 
 .block {
   display: flex;
@@ -2116,69 +1096,7 @@ a.name:focus-visible,
   gap: 16px;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 23px; /* + the edge = 24 */
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.spread {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.readouts {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: flex-start;
-  gap: 32px 64px;
-  padding: 0 24px 8px;
-}
-
-.readouts > .block {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.sent {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.sent > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: var(--font-weight-medium);
-}
-
-.line {
-  display: flex;
-  min-height: 52px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 6px 0;
-}
-
 /* ── Arrival and standing states ────────────────────────────────────── */
-
-.column {
-  display: flex;
-  max-width: 640px;
-  flex-direction: column;
-  gap: 56px;
-  /* 28 on top, like every head, so the title hangs from the same 40 line. */
-  padding: 28px 0 56px;
-}
 
 .choices {
   display: flex;
@@ -2286,41 +1204,8 @@ a.name:focus-visible,
 }
 
 /* Hints lead; the two controls trail, and stay trailing when the line wraps. */
-.footnote {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 24px 0 0;
-}
 
 /* ── What the other side opens ──────────────────────────────────────── */
-
-.outside {
-  display: flex;
-  max-width: 760px;
-  flex-direction: column;
-  gap: 24px;
-  margin: 0 auto;
-  padding: 48px 0 64px;
-}
-
-.facts {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li {
-  display: flex;
-  min-height: 44px;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 10px 0;
-  font-size: var(--text-body);
-}
 
 .field {
   display: flex;
@@ -2431,75 +1316,19 @@ a.name:focus-visible,
   }
 }
 
-.anchor {
-  position: relative;
-}
-
 /* A panel opens below what it came from; the page grows to hold it. */
 .screen:has(.panel) {
   padding-bottom: 720px;
 }
 
 /* Two wells side by side; one under the other when the panel is narrow. */
-.pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
 
 /* A date field's own width would push past the panel's edge; the slot decides. */
-.pair > .well,
-.pair .well input {
-  min-width: 0;
-}
-
-.contents {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: var(--text-control);
-  color: var(--color-ink-2);
-}
 
 /* ── Narrow ─────────────────────────────────────────────────────────── */
 
 @container (max-width: 1180px) {
   /* Results keeps its own columns; only Work narrows here. */
-  .table:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px 88px
-      minmax(110px, 0.8fr) minmax(180px, 1fr);
-  }
-
-  .table[data-empty-people]:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px
-      minmax(110px, 0.8fr) minmax(180px, 1fr);
-  }
-
-  .table[data-empty-fits]:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px 88px
-      minmax(180px, 1fr);
-  }
-
-  .table[data-empty-people][data-empty-fits]:not(.callsTable, .resultsTable) {
-    --cols: 40px minmax(160px, 1.2fr) 124px minmax(124px, 148px) 132px
-      minmax(180px, 1fr);
-  }
-
-  .search {
-    width: 280px;
-  }
-
-  .heldTop {
-    flex-direction: column;
-  }
-
-  .sees {
-    width: 100%;
-  }
-
-  .held {
-    padding: 40px;
-  }
 }
 
 @container (max-width: 860px) {
@@ -2512,54 +1341,8 @@ a.name:focus-visible,
   }
 
   /* A phone has no hover to select with: the row is the project and its next move. */
-  .table:not(.callsTable) .columns,
-  .table:not(.callsTable) .row > .selectCell {
-    display: none;
-  }
-
-  .table:not(.callsTable) .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "project shared"
-      "next next";
-    padding: 6px 0;
-  }
-
-  .table:not(.callsTable)
-    .row
-    > :is(.opensCell, .peopleCell, .fitsCell, .stageCell) {
-    display: none;
-  }
 
   /* Areas are scoped per table: Calls names its own below. */
-  .table:not(.callsTable) .row > .selectCell {
-    grid-area: select;
-  }
-
-  .table:not(.callsTable) .row > .project {
-    grid-area: project;
-    height: 40px;
-  }
-
-  .table:not(.callsTable) .row > .sharedCell {
-    grid-area: shared;
-    height: 40px;
-  }
-
-  .row > .next {
-    grid-area: next;
-    height: auto;
-    min-height: 32px;
-    padding-inline-start: 64px;
-  }
-
-  .row > .next:empty {
-    display: none;
-  }
-
-  .menu {
-    inset-inline: auto 0;
-  }
 
   .capsule:not([data-size="small"]) {
     position: fixed;
@@ -2573,93 +1356,13 @@ a.name:focus-visible,
    * you're going) with how many asks you meet; then its move. Only a dash
    * goes: the picker is the one way to say you're going.
    */
-  .callsTable .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "project state"
-      "with with"
-      "from from"
-      "next next";
-    row-gap: 2px;
-    padding: 8px;
-  }
-
-  .callsTable .row > .withCell {
-    grid-area: with;
-    height: auto;
-    min-height: 40px;
-    padding-inline-start: 64px;
-  }
-
-  .callsTable .row > .fromCell {
-    grid-area: from;
-    height: auto;
-    padding-inline-start: 64px;
-  }
-
-  .callsTable .row > :is(.withCell, .fromCell):has(> .faint:only-child) {
-    display: none;
-  }
-
-  .callsTable .row > .project {
-    grid-area: project;
-    min-height: 40px;
-  }
-
-  .callsTable .row > .stateCell {
-    grid-area: state;
-    height: 40px;
-  }
 
   /* The move starts under the call's name: 8 in, the 44 tile, then 12. */
-  .callsTable .row > .next {
-    grid-area: next;
-    padding-inline-start: 64px;
-  }
-
-  .split,
-  .tiles {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .week {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 24px;
-  }
-
-  .hero {
-    font-size: var(--text-page);
-  }
-
-  .display {
-    font-size: var(--text-page);
-  }
-
-  .held {
-    gap: 48px;
-    padding: 24px 20px 32px;
-  }
-
-  .shot > div {
-    height: 220px;
-  }
-
-  .days > span {
-    padding: 0 0.5px;
-  }
 }
 
 @media (max-width: 720px) {
   .screen {
     padding: 0 16px calc(32px + env(safe-area-inset-bottom));
-  }
-
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .readouts {
-    padding-inline: 0;
   }
 
   .header {
@@ -2668,9 +1371,6 @@ a.name:focus-visible,
   }
 
   /* Search and New project share a line while both fit, then stack. */
-  .tools {
-    flex-wrap: wrap;
-  }
 
   .search {
     width: auto;
@@ -2683,13 +1383,6 @@ a.name:focus-visible,
   }
 
   /* A wrapped line never ends on a dot: the facts just sit apart. */
-  .readout {
-    gap: 2px 16px;
-  }
-
-  .readout [aria-hidden] {
-    display: none;
-  }
 
   /*
    * The foot of a phone stacks, never overlapping: the selection capsule
@@ -2721,21 +1414,8 @@ a.name:focus-visible,
     padding-inline: 8px 4px;
   }
 
-  .capsule:not([data-size="small"]) :is([data-slot="key"], .long) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .capsule:not([data-size="small"]) [data-slot="key"] {
     display: none;
-  }
-
-  .capsule:not([data-size="small"]) .short {
-    display: inline-flex;
   }
 
   .sayHolder {
@@ -2748,22 +1428,8 @@ a.name:focus-visible,
   }
 
   /* The question leads its own line, the answers wrap under it, Save last. */
-  .askInner > :is(.lead, .chips) {
-    flex-basis: 100%;
-  }
 
   /* A move with nothing to say adds no line. */
-  .row > .next:has(> .faint:only-child) {
-    display: none;
-  }
-
-  .barLeft {
-    gap: 16px;
-  }
-
-  .nav {
-    gap: 16px;
-  }
 }
 
 /*
@@ -2783,13 +1449,6 @@ a.name:focus-visible,
 /* Hover comes in at once and leaves over 150 ms: the resting rule carries the
    transition, and a hovered, unpressed element drops it. Press keeps its own
    150 ms; a toggle keeps its slide. */
-@media (hover: hover) {
-  .screen :hover:not(:active, .switch, .switch *),
-  .screen :hover:not(:active, .switch, .switch *)::before,
-  .screen :hover:not(:active, .switch, .switch *)::after {
-    transition-duration: 0s;
-  }
-}
 
 /*
  * Results as columns. One cell per check: the number in mono, which way it
@@ -2797,8 +1456,36 @@ a.name:focus-visible,
  * presses into the field on hover and opens its result under the row.
  */
 .resultsTable {
-  --cols: 32px minmax(180px, 280px) 112px minmax(120px, 160px)
-    repeat(var(--results, 0), minmax(128px, 168px)) 44px minmax(240px, 1fr);
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
+    repeat(var(--results), minmax(128px, 168px)) minmax(44px, 1fr);
+}
+
+/* Commits by day, the strip alone: the column head names it. */
+.activityCell {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+}
+
+/* One hairline between projects; the plus column takes what is left. */
+.resultsTable > .row + .row {
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+.resultsTable > .columns {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Stage on one line: the steps, the word, then what proves it, cut short. */
+.resultsTable .stageCell > span {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.resultsTable .stageCell > span > span:last-child {
+  min-width: 0;
 }
 
 /* A result head is two lines (the check, who ran it): every head sits on the
@@ -2813,13 +1500,15 @@ a.name:focus-visible,
 }
 
 .resultsTable > .columns > .addColumn {
+  justify-content: flex-start;
   padding-block-end: 0;
+  padding-inline: 8px 0;
 }
 
-/* No check has posted yet: no result columns, just the plus and Next. */
+/* No check has posted yet: no result columns, and the plus says what it adds. */
 .resultsTable[data-empty-results] {
-  --cols: 32px minmax(180px, 280px) 112px minmax(148px, 192px) 44px
-    minmax(160px, 1fr);
+  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
+    minmax(44px, 1fr);
 }
 
 .result {
@@ -3031,14 +1720,6 @@ a.name:focus-visible,
 }
 
 /* The switch is a plane, so it sits on the page edge with the row planes. */
-.layoutBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 0 0 12px;
-}
 
 .segmented {
   display: inline-flex;
@@ -3175,7 +1856,6 @@ a.name:focus-visible,
 }
 
 /* Rows with no face still start their name where a member's name starts. */
-.teamRules .teamRow,
 .teamGroup:last-child .teamRow {
   padding-inline-start: 52px;
   grid-template-columns: 200px minmax(0, 1fr) 184px;
@@ -3201,7 +1881,6 @@ a.name:focus-visible,
   line-height: var(--leading-body);
 }
 
-.teamInvite,
 .teamStart {
   display: flex;
   flex-wrap: wrap;
@@ -3215,84 +1894,17 @@ a.name:focus-visible,
   padding-inline: 0;
 }
 
-.teamInvite .field,
 .teamStart .field {
   min-width: min(280px, 100%);
   flex: 1;
 }
 
 /* The link once made: the address, then the one way to take it. */
-.inviteMade {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0;
-}
-
-.inviteMade > .mono {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
 
 /* Inviting is occasional: a quiet 40px field, no edge, no blue. */
-.teamInvite .field {
-  height: 40px;
-  box-shadow: none;
-}
-
-.teamInvite > .mono {
-  width: 100%;
-  overflow-wrap: anywhere;
-}
 
 :is(.quiet, [data-variant="move-quiet"])[data-tone="bad"] {
   color: var(--color-error-ink);
-}
-
-.switch {
-  position: relative;
-  width: 36px;
-  height: 20px;
-  flex: none;
-  padding: 2px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--color-hover);
-  box-shadow: inset 0 0 0 1px var(--color-line-strong);
-  cursor: pointer;
-  transition: background-color 160ms var(--ease-out);
-}
-
-.switch > span {
-  display: block;
-  width: 16px;
-  height: 16px;
-  border-radius: 8px;
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-  transition: translate 160ms var(--ease-out);
-}
-
-.switch[aria-checked="true"] {
-  background: var(--color-action);
-  box-shadow: none;
-}
-
-.switch[aria-checked="true"] > span {
-  translate: 16px 0;
-}
-
-.switch:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-
-.switch:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
 }
 
 /* Narrow: a row stacks its name, its fact and its description in one column
@@ -3330,23 +1942,19 @@ a.name:focus-visible,
     grid-row: 1;
   }
 
-  .teamRules .teamRow,
   .teamGroup:last-child .teamRow {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .teamRules .teamRow > .teamName,
   .teamGroup:last-child .teamRow > .teamName {
     grid-column: 1;
   }
 
-  .teamRules .teamRow > .teamWork,
   .teamGroup:last-child .teamRow > .teamWork {
     grid-column: 1;
     grid-row: 2;
   }
 
-  .teamRules .teamRow > :last-child,
   .teamGroup:last-child .teamRow > :last-child {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -3392,6 +2000,37 @@ a.name:focus-visible,
   .resultsTable .row > .resultSpacer {
     display: none;
   }
+
+  /* A phone: the project on its own line, its stage and who can see it
+     under it, then each result. */
+  .resultsTable,
+  .resultsTable[data-empty-results] {
+    --cols: minmax(0, 1fr) auto;
+  }
+
+  .resultsTable .row > .project {
+    grid-column: 1 / -1;
+    padding-block: 8px 0;
+  }
+
+  .resultsTable .row > .resultCell {
+    grid-column: 1 / -1;
+  }
+
+  /* The strip takes its own line under the stage. */
+  .resultsTable .row > .activityCell {
+    grid-column: 1 / -1;
+    padding-block: 0 8px;
+  }
+
+  .resultsTable .row > .activityCell:empty {
+    display: none;
+  }
+
+  .resultsTable > .columns > .addColumn {
+    display: flex;
+    margin-inline-start: auto;
+  }
 }
 
 @container (max-width: 860px) {
@@ -3402,19 +2041,10 @@ a.name:focus-visible,
 
 /* Phones: anything you type into is 16 px, so iOS never zooms on focus.
    :is() lifts this over .well inputs and .linkField. */
-@media (max-width: 720px) {
-  .screen :is(input, textarea, select, .linkField, .dateField) {
-    font-size: var(--text-body);
-  }
-}
 
 /* No keyboard: no key hints. The capsule's clear shows its icon instead, and
    a menu's foot, which only lists keys, goes with them. */
 @media (hover: none) and (pointer: coarse) {
-  .foot {
-    display: none;
-  }
-
   :is(.primary, [data-variant="move"]):has([data-slot="key"]) {
     padding: 0 16px;
   }
@@ -3447,23 +2077,6 @@ a.name:focus-visible,
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-}
-
-.trackFacts {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0;
-}
-
-.trackError {
-  max-height: 9em;
-  overflow: auto;
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
 /* Find: the list under the find field, over the page and never pushing it. */
@@ -3539,43 +2152,9 @@ a.name:focus-visible,
   white-space: nowrap;
 }
 
-.findNone {
-  margin: 0;
-  padding: 8px;
-  color: var(--color-ink-2);
-}
-
-.findNone > span {
-  display: block;
-  font-size: var(--text-control);
-}
-
 /* Settings: one column on the same head as every screen, tabs, then the section. */
-.settingsPage {
-  display: flex;
-  /* A form reads best at a form's width; it sits centred, never on an edge. */
-  max-width: 760px;
-  margin-inline: auto;
-  flex-direction: column;
-  gap: 24px;
-  padding: 28px 0 64px;
-}
-
-.settingsPage .segmented {
-  align-self: flex-start;
-  max-width: 100%;
-  overflow-x: auto;
-}
 
 /* Narrow: the tabs wrap onto a second row, so every one is on screen. */
-@media (max-width: 560px) {
-  .settingsPage .segmented {
-    height: auto;
-    flex-wrap: wrap;
-    overflow: visible;
-    padding: 3px;
-  }
-}
 
 /*
  * Settings speaks in the profile's ramp: a name or an action is 14 at 520, a
@@ -3600,37 +2179,24 @@ a.name:focus-visible,
   line-height: var(--leading-body);
 }
 
-.setNote {
-  font-size: var(--text-control);
-  line-height: var(--leading-ui);
-}
-
 .setStrong {
   font-weight: var(--font-weight-medium);
 }
 
 /* An action is the profile's 14 at 520, and its disabled state is one fade:
    a neutral fill and a muted word, never the site's second 50 %. */
-.settingsPage button:not(.segment),
 .setAction {
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
 }
 
-.settingsPage button:disabled:not(.segment),
 .setAction:disabled {
   color: var(--color-ink-2);
   cursor: default;
   opacity: 1;
 }
 
-.settingsPage
-  button[data-variant]:disabled:not(
-    [data-variant="ghost"],
-    [data-variant="link"],
-    .segment
-  ),
 .setAction[data-variant]:disabled:not(
     [data-variant="ghost"],
     [data-variant="link"]
@@ -3765,26 +2331,8 @@ a.name:focus-visible,
  * Selecting is a second thing a row does: its box shows on hover, on focus,
  * and on every row once anything is picked, the way a mail list does.
  */
-@media (hover: hover) {
-  .table:not(
-      :has([data-slot="check"]:is([data-state="on"], [data-state="some"]))
-    )
-    .checkHit:not(:focus-visible)
-    [data-slot="check"] {
-    opacity: 0;
-    transition: opacity var(--duration-micro) ease-out;
-  }
-
-  .table .row:hover .checkHit [data-slot="check"],
-  .table .columns:hover .checkHit [data-slot="check"] {
-    opacity: 1;
-  }
-}
 
 /* The opens line keeps air before the faces that follow it. */
-.row > .opensCell {
-  padding-inline-end: 20px;
-}
 
 /*
  * Wide: each Team section reads like settings people know, the section's
@@ -3842,7 +2390,6 @@ a.name:focus-visible,
     grid-template-columns: 200px minmax(120px, 0.6fr) minmax(0, 1fr) 184px;
   }
 
-  .teamRules .teamRow,
   .teamGroup:last-child .teamRow {
     padding-inline-start: 8px;
     grid-template-columns: 200px minmax(0, 1fr) 184px;
@@ -3876,7 +2423,6 @@ a.name:focus-visible,
     width: 40px;
   }
 
-  .teamInvite,
   .teamGroup > .mono,
   .teamGroup > .emptyLine {
     padding-inline: 0;
@@ -3888,56 +2434,10 @@ a.name:focus-visible,
  * the move in ink (it is what is new), the settings-like cells quieter than
  * the names, people as an overlapping stack of circles.
  */
-.table:not(.callsTable) .row > .next > .nextText {
-  color: var(--color-ink);
-}
-
-.table:not(.callsTable) .row > .next > .label {
-  grid-area: 2 / 1 / 3 / -1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.table:not(.callsTable) .row > .sharedCell .word {
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-}
 
 /* Stage is the word; its proof is the Opens column's job. */
-.table:not(.callsTable)
-  .row
-  > .stageCell
-  > span
-  > span:last-child:not(:first-child) {
-  display: none;
-}
-
-.opensCount {
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums;
-}
-
-.peopleCell .faces > .label {
-  margin-inline-start: 2px;
-}
-
-.footnote {
-  justify-content: flex-start;
-}
-
-.table:not(.callsTable) .row > .next:has(> .label) > .nextText {
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-}
 
 /* Narrow: the rows' own 8 px ground hangs outside, so names start on the title's edge. */
-@media (max-width: 860px) {
-  .table:not(.callsTable) {
-    margin-inline: -8px;
-  }
-}
 
 /* A figure and its unit stay on one line ("4.1 s"); the delta's word is a word. */
 .resultValue {
@@ -3950,22 +2450,8 @@ a.name:focus-visible,
 }
 
 /* "Keys ?" is a button with its own 8 px: it hangs out so its word starts on the edge. */
-.footnote {
-  margin-inline-start: -8px;
-}
 
 /* Where it went: a small stack of faces on each day, the size of a row's. */
-.weekDay > div:first-child {
-  height: 28px;
-}
-
-.weekDay > div:first-child > * + * {
-  margin-inline-start: -6px;
-}
-
-.weekDay > div:first-child > [data-slot="face"]:not([data-ring="true"]) {
-  box-shadow: 0 0 0 2px var(--color-card);
-}
 
 /* Results needs the name whole: where the project is going waits for Work. */
 .resultsTable .row > .project > .label {
@@ -3973,17 +2459,6 @@ a.name:focus-visible,
 }
 
 /* A phone can't hold seven days of faces: it shows the days someone was there, and today. */
-@media (max-width: 720px) {
-  .week {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 32px;
-  }
-
-  .weekDay:not(:has([data-slot="face"])):not([data-today="true"]) {
-    display: none;
-  }
-}
 
 /* Switching views moves focus to the title so a screen reader hears where it
    is; the title is not a control, so it wears no ring for it. */
@@ -4000,209 +2475,29 @@ a.name:focus-visible,
 }
 
 /* A phone row's "who can see" never runs past the edge the rest end on. */
-@media (max-width: 860px) {
-  .table:not(.callsTable) .row > .sharedCell {
-    padding-inline-end: 8px;
-  }
-}
 
 /* ── Third pass ─────────────────────────────────────────────────────── */
 
 /* A project's sheet starts with its domain, not with a gap. */
-.held {
-  padding-top: 40px;
-}
-
-.heldLead {
-  padding-top: 0;
-}
 
 /* The picture sits on the sheet itself: one frame, not a frame in a frame. */
-.held .shot {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
 
 /* Rename is a quiet word under the name; the sheet's one blue is Send. */
-.naming > .textMove {
-  color: var(--color-ink-2);
-  font-weight: var(--font-weight-normal);
-}
-
-@media (hover: hover) {
-  .naming > .textMove:hover {
-    color: var(--color-ink);
-  }
-}
 
 /* A phone: the header's tools hang their own padding, so Find starts on the edge. */
-@media (max-width: 720px) {
-  .tools {
-    margin-inline-start: -12px;
-  }
-}
 
 /* A project's lists (jobs it fits, selling to government): rows, not tiles. */
-.heldRows {
-  display: flex;
-  flex-direction: column;
-  margin-inline: -8px;
-}
-
-.heldRow {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px;
-  border-radius: var(--radius-control);
-  color: inherit;
-  text-decoration: none;
-}
-
-a.heldRow:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  a.heldRow:hover {
-    background: var(--color-well);
-  }
-}
-
-.heldRowName {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  margin-inline-end: 8px;
-}
-
-.heldRowWord {
-  flex: none;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-}
-
-.heldRowWord[data-tone="good"] {
-  color: var(--color-link);
-}
-
-.heldRule {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 12px;
-}
-
-.heldRule > :last-child {
-  padding-inline: 8px;
-}
 
 /* ── Project page, beauty pass ──────────────────────────────────────── */
 
 /* The project sits on the field like the rest of the app: no sheet around
    the whole page. The picture and the name carry it. */
-.held {
-  /* Centred in its pane: one object, not a column on an edge. */
-  max-width: 1280px;
-  margin-inline: auto;
-  gap: 80px;
-  padding: 16px 0 64px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.heldTop {
-  gap: 72px;
-  align-items: flex-start;
-}
-
-.held .hero {
-  font-size: clamp(40px, 4.2vw, 56px);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
-}
 
 /* The picture is the project's own: shown whole, at its own shape. */
-.held .sees {
-  position: static;
-  width: 100%;
-}
-
-.held .shot > div {
-  height: auto;
-  aspect-ratio: 1200 / 750;
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}
 
 /* Section names read as names, a step under the project's own. */
-.held .sectionHead > .label:first-child {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
 
 /* Each public buyer is one line; its papers open under it. */
-details.heldRule {
-  padding-bottom: 0;
-}
-
-details.heldRule > summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-details.heldRule > summary::-webkit-details-marker {
-  display: none;
-}
-
-details.heldRule > summary .heldRowWord {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-details.heldRule > summary .heldRowWord > svg {
-  color: var(--color-ink-2);
-  transition: rotate var(--duration-micro) ease-out;
-}
-
-details.heldRule[open] > summary .heldRowWord > svg {
-  rotate: 180deg;
-}
-
-details.heldRule[open] {
-  padding-bottom: 16px;
-}
-
-details.heldRule > summary:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  details.heldRule > summary:hover {
-    background: var(--color-well);
-  }
-}
-
-@media (max-width: 1000px) {
-  .held .sees {
-    position: static;
-    width: 100%;
-  }
-}
-
-.held > .section > .label:first-child {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
 
 /* ── Empty states: a named moment, one line, one way forward ─────────── */
 
@@ -4231,33 +2526,6 @@ details.heldRule > summary:focus-visible {
 }
 
 /* What you're after, asked as a line of the page, not a card above it. */
-.askInner {
-  margin: 0 0 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.askInner .chip {
-  background: none;
-  box-shadow: none;
-  color: var(--color-ink-2);
-  font-weight: var(--font-weight-normal);
-}
-
-@media (hover: hover) {
-  .askInner .chip:hover {
-    background: var(--color-well);
-    color: var(--color-ink);
-  }
-}
-
-.askInner .chip[aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-card);
-  font-weight: var(--font-weight-medium);
-}
 
 /* ── Component craft ────────────────────────────────────────────────── */
 
@@ -4284,7 +2552,7 @@ details.heldRule > summary:focus-visible {
     :is(.quiet, [data-variant="move-quiet"])
   )
   [data-slot="key"] {
-  height: 22px;
+  height: 20px;
 }
 
 /* Stacked faces overlap by a third and cut out of the page, not out of white. */
@@ -4297,83 +2565,14 @@ details.heldRule > summary:focus-visible {
 }
 
 /* Pictures are set into their plate: light along the top, shade at the foot. */
-.shot img {
-  outline: 0;
-}
-
-.held .shot > div::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--color-white) 35%, transparent),
-    inset 0 -1px 0 color-mix(in oklab, var(--color-black) 12%, transparent),
-    inset 0 0 0 1px var(--color-line);
-  content: "";
-  pointer-events: none;
-}
-
-.held .shot > div {
-  position: relative;
-}
 
 /* Opens per day: a zero day is a tick, a live day a bar with a rounded top;
    today is the blue one, the rest ink at 40 %, lifted to full on hover. */
-.days > span > i {
-  height: 2px;
-  border-radius: 1px;
-}
-
-.days > [data-level="1"] > i,
-.days > [data-level="2"] > i,
-.days > [data-level="3"] > i,
-.days > [data-level="4"] > i {
-  border-radius: 2px 2px 0 0;
-  background: color-mix(in oklch, var(--color-ink) 70%, transparent);
-}
-
-.days > [data-now="true"]:not([data-level="0"]) > i {
-  background: var(--color-action);
-}
-
-@media (hover: hover) {
-  .days > span:hover {
-    background: none;
-  }
-
-  .days > span:hover > i {
-    background: var(--color-ink);
-  }
-}
 
 /* Switches: ink when on (blue stays the one move); the knob lands with a
    small overshoot. */
-.switch[aria-checked="true"] {
-  background: var(--color-ink);
-}
-
-.switch > span {
-  width: 14px;
-  height: 14px;
-  margin: 1px;
-  box-shadow: var(--shadow-knob);
-  transition: translate 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
 
 /* Fields are a line you write on: an edge at the foot that thickens to ink. */
-.teamInvite .field {
-  height: 44px;
-  padding: 0 4px;
-  border-radius: 0;
-  background: none;
-  box-shadow: inset 0 -1px 0 var(--color-hover);
-  transition: box-shadow var(--duration-micro) ease-out;
-}
-
-.teamInvite .field:focus-within {
-  outline: none;
-  box-shadow: inset 0 -2px 0 var(--color-ink);
-}
 
 /* What just happened: an ink capsule with its time running out along the foot. */
 .capsule[data-said] {
@@ -4407,20 +2606,9 @@ details.heldRule > summary:focus-visible {
   .capsule[data-said]::after {
     animation: none;
   }
-
-  .switch > span {
-    transition: none;
-  }
 }
 
 /* A switch keeps its drawn size but takes a finger's reach on touch. */
-@media (pointer: coarse) {
-  .switch::before {
-    position: absolute;
-    inset: -12px -6px;
-    content: "";
-  }
-}
 
 /* Narrow: a skill's run sits at the end of its name line, the column it fills
    under it at the end; the trend line waits for a wider screen. */
@@ -4459,17 +2647,6 @@ details.heldRule > summary:focus-visible {
 }
 
 /* A word that acts keeps its drawn size but takes a finger's reach on touch. */
-@media (pointer: coarse) {
-  .textMove {
-    position: relative;
-  }
-
-  .textMove::after {
-    position: absolute;
-    inset: -12px -6px;
-    content: "";
-  }
-}
 
 /* A phone: the team switcher goes under the team's name, the screen's width,
    and scrolls sideways when the teams' names run past it. */
@@ -4529,7 +2706,6 @@ details.heldRule > summary:focus-visible {
   }
 
   .teamRow,
-  .teamRules .teamRow,
   .teamGroup:last-child .teamRow {
     grid-template-columns: 160px minmax(0, 1fr) auto;
   }
@@ -4573,16 +2749,11 @@ details.heldRule > summary:focus-visible {
 }
 
 /* The question above the views is a filter, not a heading. */
-.askInner > .lead {
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-normal);
-}
 
 /* A Team section is an object: its own plate on the field. */
 .teamGroup {
   padding: 20px 24px 16px;
-  border: 1px solid var(--color-line, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;
@@ -4599,29 +2770,6 @@ details.heldRule > summary:focus-visible {
 
 /* The question above the views reads as a control: its answers are pills
    you press, kept together, and Save shows up once there is one to save. */
-.askInner {
-  gap: 8px 12px;
-  margin: 4px 0 24px;
-}
-
-.askInner > .chips {
-  flex: 0 1 auto;
-}
-
-.askInner .chip {
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-  color: var(--color-ink-2);
-}
-
-.askInner .chip[aria-pressed="true"] {
-  box-shadow: none;
-}
-
-.askInner > .actions > :disabled {
-  display: none;
-}
 
 /* Team: its sections are one stack of plates, 16 apart, filling the page. */
 .teamPage {
@@ -4705,7 +2853,6 @@ details.heldRule > summary:focus-visible {
   }
 
   .teamRow,
-  .teamRules .teamRow,
   .teamGroup:last-child .teamRow {
     grid-template-columns: 148px minmax(0, 1fr) auto;
   }
@@ -4737,15 +2884,10 @@ details.heldRule > summary:focus-visible {
 }
 
 /* Inviting stays the quiet line it was. */
-.teamInvite .field {
-  background: none;
-  box-shadow: none;
-}
 
 /* A setting's name keeps one line beside what it does. */
 @media (min-width: 1320px) {
   .teamRow,
-  .teamRules .teamRow,
   .teamGroup:last-child .teamRow {
     grid-template-columns: 176px minmax(0, 1fr) auto;
   }
@@ -4756,63 +2898,8 @@ details.heldRule > summary:focus-visible {
  * the leading side, the one in view on a plate beside them. Narrow, the
  * sections go back to a row of tabs above it.
  */
-.settingsPage {
-  max-width: none;
-  margin-inline: 0;
-}
-
-.settingsPage > div:has(> nav) > nav + div {
-  max-width: 760px;
-  padding: 24px 28px 28px;
-  border: 1px solid var(--color-line, transparent);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-
-.settingsPage > div:has(> nav) > nav {
-  margin-bottom: 16px;
-}
-
-@media (min-width: 960px) {
-  .settingsPage > div:has(> nav) {
-    display: grid;
-    align-items: start;
-    column-gap: 32px;
-    grid-template-columns: 184px minmax(0, 760px);
-  }
-
-  .settingsPage > div:has(> nav) > nav {
-    position: sticky;
-    top: 24px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    margin-bottom: 0;
-  }
-
-  .settingsPage > div:has(> nav) > nav > button {
-    height: 36px;
-    justify-items: start;
-  }
-}
-
-@media (max-width: 560px) {
-  .settingsPage > div:has(> nav) > nav + div {
-    padding: 16px;
-  }
-}
 
 /* The site's inputs, inside Settings, are the same white field. */
-.settingsPage
-  :is(input, textarea, select):not(
-    [type="checkbox"],
-    [type="radio"],
-    [type="file"]
-  ) {
-  background: var(--color-card);
-  box-shadow: none;
-}
 
 /* Waiting: a sheet and three rows where the page will be, breathing once
    every two seconds. Still when motion is reduced. */
@@ -4897,46 +2984,17 @@ details.heldRule > summary:focus-visible {
  * three columns are not drawn; the name and its stage take their room and
  * Next says what would move each project on.
  */
-.table[data-empty-opens][data-empty-people][data-empty-fits]:not(
-    .callsTable,
-    .resultsTable
-  ) {
-  --cols: 32px minmax(220px, 360px) 120px minmax(160px, 200px)
-    minmax(280px, 1fr);
-}
-
-.table[data-empty-opens] :is(.opensCell, .opensHead) {
-  display: none;
-}
 
 /* Stage is a control-less read: the marks, then the word. */
-.table:not(.callsTable) .row > .stageCell > span > span:first-child {
-  align-items: center;
-  gap: 10px;
-}
 
 /* The whole name cell opens the project, not only its letters. */
-.table:not(.callsTable) .row > .project {
-  position: relative;
-}
-
-.table:not(.callsTable) .row > .project > a.name::after {
-  position: absolute;
-  content: "";
-  inset: 0;
-}
 
 /* ── Workspace: the list beside the open project ────────────────────── */
 
-/* Wide, with a pointer: the select box hangs in the page's gutter so names
-   start on the title's edge. */
+/* Wide, with a pointer: the page keeps its wider leading gutter. */
 @media (hover: hover) and (min-width: 861px) {
   .screen {
     padding-inline: 56px 32px;
-  }
-
-  .table:not(.callsTable, [data-compact]) {
-    margin-inline-start: -48px;
   }
 }
 
@@ -4951,58 +3009,12 @@ details.heldRule > summary:focus-visible {
   }
 }
 
-/* Beside an open project the list is picture, name and Stage, no head. */
-.table[data-compact] > .columns,
-.table[data-compact]
-  .row
-  > :is(
-    .selectCell,
-    .sharedCell,
-    .opensCell,
-    .peopleCell,
-    .fitsCell,
-    .resultCell,
-    .resultSpacer,
-    .next
-  ) {
-  display: none;
-}
-
-.table[data-compact] > .row {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.table[data-compact] .row > .stageCell {
-  justify-content: flex-end;
-}
-
-/* The word for the Stage is enough here; its ticks give the name room. */
-.table[data-compact] .row > .stageCell [aria-hidden] {
-  display: none;
-}
-
-/* The open project's row keeps its ground pressed in. */
-.table[data-compact] .row[data-current]::before {
-  opacity: 1;
-}
-
-.table[data-compact] .row[data-current] .name {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.header[data-compact] {
-  align-items: center;
-  padding: 16px 0 8px 8px;
-}
-
-.header[data-compact] .title {
-  font-size: var(--text-title);
-}
-
-/* Narrow: the project has the page, and a way back to the list. */
-.workspaceList {
-  display: none;
+/* Narrow: /app is the list; an open project has the page, and a way back. */
+@media (max-width: 1023px) {
+  .workspace[data-open] > .workspaceList,
+  .workspace:not([data-open]) > .workspaceItem {
+    display: none;
+  }
 }
 
 .workspaceBack {
@@ -5019,14 +3031,18 @@ details.heldRule > summary:focus-visible {
     padding: 0;
   }
 
+  /* The list is as wide as its names need and no wider; its edge drags
+     (WorkspaceDivider), and the open project takes every pixel left. */
   .workspace {
+    --workspace-list: 288px;
+
     display: grid;
+    position: relative;
     height: 100dvh;
-    grid-template-columns: 344px minmax(0, 1fr);
+    grid-template-columns: var(--workspace-list) minmax(0, 1fr);
   }
 
   .workspaceList {
-    display: block;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0 8px 24px;
@@ -5034,17 +3050,54 @@ details.heldRule > summary:focus-visible {
   }
 
   .workspaceItem {
+    /* The open project lays out by the room its pane has, not the window's. */
+    container-type: inline-size;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 32px 32px;
+    padding: 0 var(--page-gutter) var(--page-bottom);
   }
 
   .workspaceBack {
     display: none;
   }
+}
 
-  /* Beside the list, the project starts on the pane's edge, not centred. */
-  .workspaceItem .held {
-    margin-inline: 0;
+/* The list's edge: drag it, or focus it and use the arrow keys. Invisible
+   until the pointer finds it; a 2px blue edge while it moves. */
+.workspaceDivider {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .workspaceDivider {
+    display: block;
+    position: absolute;
+    z-index: var(--z-rail);
+    top: 0;
+    bottom: 0;
+    left: calc(var(--workspace-list) - 4px);
+    width: 8px;
+    border: 0;
+    background: none;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .workspaceDivider::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: var(--color-action);
+    content: "";
+    opacity: 0;
+    transition: opacity var(--duration-micro) ease-out;
+  }
+
+  .workspaceDivider:hover::after,
+  .workspaceDivider:focus-visible::after,
+  .workspaceDivider[data-dragging]::after {
+    opacity: 1;
   }
 }

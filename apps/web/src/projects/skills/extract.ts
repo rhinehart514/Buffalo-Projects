@@ -160,12 +160,30 @@ export function extractSkillEvidence(
   const listedByProject = new Map(
     projects.map((project) => [project.id, projectListedSkills(project)]),
   );
+  return evidenceLines(entries, (projectId) => listedByProject.get(projectId));
+}
+
+const LISTS_EVERY_SKILL: Pick<ReadonlySet<string>, "has"> = { has: () => true };
+
+/**
+ * Whether this entry could add a line of evidence under any Project listing.
+ * One that cannot leaves every Skill, and so the derived ledger, unchanged,
+ * which spares re-reading the Builder's whole history after each new entry.
+ */
+export function entryCouldShowSkill(entry: EntryForSkills): boolean {
+  return evidenceLines([entry], () => LISTS_EVERY_SKILL).length > 0;
+}
+
+function evidenceLines(
+  entries: readonly EntryForSkills[],
+  listedFor: (
+    projectId: string,
+  ) => Pick<ReadonlySet<string>, "has"> | undefined,
+): SkillEvidenceLine[] {
   const found: SkillEvidenceLine[] = [];
   const sorted = [...entries].sort((a, b) => a.id.localeCompare(b.id));
   for (const entry of sorted) {
-    const listed = entry.projectId
-      ? listedByProject.get(entry.projectId)
-      : undefined;
+    const listed = entry.projectId ? listedFor(entry.projectId) : undefined;
     const seen = new Set<string>();
     for (const { field, text } of fieldsOf(entry)) {
       for (const line of linesOf(text)) {

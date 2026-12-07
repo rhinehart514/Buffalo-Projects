@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import { correctionsFor } from "@/reports/corrections";
 
 function formatDay(day: string): string {
@@ -19,7 +18,7 @@ export function ReportCorrections({ publishedOn }: { publishedOn: string }) {
   }
   return (
     <aside
-      className="mt-10 max-w-[72ch] border-l-4 border-action bg-hover px-5 py-4 text-body leading-body text-ink"
+      className="mt-10 border-l-4 border-action bg-hover px-5 py-4 text-ink"
       aria-label="Corrections"
     >
       {corrections.map((correction) => (

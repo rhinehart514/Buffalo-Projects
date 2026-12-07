@@ -2,14 +2,22 @@
 
 import { useEffect, useState } from "react";
 
-import styles from "./Instrument.module.css";
+import { initials } from "./modelShared";
 import local from "./ProjectAsks.module.css";
+import bold from "./ProjectBold.module.css";
 
 import { FLOAT } from "@/components/motion/float";
 import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
+import { Face } from "@/components/ui/Face";
 import { Textarea } from "@/components/ui/Textarea";
 import type {
   PendingInviteView,
@@ -25,7 +33,7 @@ const STATE: Record<
   ResponseView["status"],
   { word: string; tone: "good" | "quiet" }
 > = {
-  sent: { word: "Waiting for a reply", tone: "good" },
+  sent: { word: "Waiting for you", tone: "good" },
   replied: { word: "Replied", tone: "quiet" },
   closed: { word: "Closed", tone: "quiet" },
   withdrawn: { word: "Taken back", tone: "quiet" },
@@ -77,7 +85,7 @@ export function ProjectIncomingSection({
 
   if (failed) {
     return (
-      <p className={styles["muted"]} role="status">
+      <p className={bold["problem"]} role="status">
         Couldn’t load what came in. Reload to try again.
       </p>
     );
@@ -89,14 +97,14 @@ export function ProjectIncomingSection({
     (response) => response.status === "sent",
   ).length;
   return (
-    <section className={styles["section"]} aria-label="Coming in">
-      <div className={styles["sectionHead"]}>
-        <h2 className={local["title"]}>Coming in</h2>
-        <span className={styles["label"]}>
-          {waiting > 0 ? `${waiting} waiting for a reply` : "Nothing waiting"}
+    <section className={bold["section"]} aria-label="Coming in">
+      <div className={bold["sectionHead"]}>
+        <h2 className={bold["sectionLabel"]}>Coming in</h2>
+        <span className={bold["sectionCount"]}>
+          {waiting > 0 ? `${waiting} waiting` : null}
         </span>
       </div>
-      <ul className={local["list"]}>
+      <ul className={bold["rows"]}>
         {incoming.responses.map((response) => (
           <ResponseRow key={response.id} response={response} onChanged={put} />
         ))}
@@ -117,6 +125,7 @@ function ResponseRow({
 }) {
   const state = STATE[response.status];
   const [replying, setReplying] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -148,39 +157,80 @@ function ResponseRow({
   }
 
   return (
-    <li className={local["ask"]}>
-      <div className={local["head"]}>
-        <span className={local["name"]}>
-          <span className={local["kind"]}>Responded to {response.subject}</span>
-          {response.senderName}
+    <li>
+      <div className={bold["row"]}>
+        <span className={bold["rowKind"]}>Response</span>
+        <Face
+          person={{
+            name: response.senderName,
+            initials: initials(response.senderName),
+            photo: null,
+          }}
+          size={22}
+        />
+        <span className={bold["rowName"]}>{response.senderName}</span>
+        <span className={bold["rowMeta"]} title={response.subject}>
+          to {response.subject}
         </span>
-        <span className={local["state"]} data-tone={state.tone}>
+        <span className={bold["rowStatus"]} data-tone={state.tone}>
           {state.word}
         </span>
+        {response.status === "sent" ? (
+          <span className={bold["rowMoves"]}>
+            <Button variant="ghost" size="xs" onClick={() => setReplying(true)}>
+              Reply
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    className={bold["rowMore"]}
+                    aria-label={`More for ${response.senderName}’s response`}
+                  />
+                }
+              >
+                ···
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  destructive
+                  disabled={busy}
+                  onClick={() => setClosing(true)}
+                >
+                  Close without replying
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {/* They are told it closed, which can't be taken back: asked twice. */}
+            <ConfirmDialog
+              open={closing}
+              onOpenChange={(open) => {
+                if (!busy) {
+                  setClosing(open);
+                }
+              }}
+              title="Close without replying?"
+              description={`${response.senderName} is told it closed.`}
+              confirmLabel="Close it"
+              cancelLabel="Keep it open"
+              destructive
+              loading={busy}
+              onConfirm={() =>
+                void act({ action: "close" }, "Closed. They are told.").then(
+                  () => setClosing(false),
+                )
+              }
+            />
+          </span>
+        ) : (
+          <span className={bold["rowMoves"]} aria-hidden />
+        )}
       </div>
-      <p className={local["text"]}>{response.message}</p>
+      <p className={bold["rowNote"]}>{response.message}</p>
       {response.reply ? (
-        <p className={local["resolution"]}>You replied: {response.reply}</p>
-      ) : null}
-      {response.status === "sent" ? (
-        <div className={local["moves"]}>
-          <Button
-            variant="move-quiet"
-            size="sm"
-            onClick={() => setReplying(true)}
-          >
-            Reply
-          </Button>
-          <ConfirmButton
-            label="Close"
-            confirm="Close without replying"
-            keep="Keep it open"
-            busy={busy}
-            onConfirm={() =>
-              void act({ action: "close" }, "Closed. They are told.")
-            }
-          />
-        </div>
+        <p className={bold["rowNote"]}>You replied: {response.reply}</p>
       ) : null}
       {replying ? (
         <Panel
@@ -241,19 +291,34 @@ function ResponseRow({
 
 function InviteRow({ invite }: { invite: PendingInviteView }) {
   return (
-    <li className={local["ask"]}>
-      <div className={local["head"]}>
-        <span className={local["name"]}>
-          <span className={local["kind"]}>
-            Invited as{" "}
-            {invite.kind === "co_owner" ? "co-owner" : "collaborator"}
-          </span>
-          {invite.inviteeEmail ?? "Anyone with the link"}
-        </span>
-        <span className={local["state"]} data-tone="quiet">
-          Waiting until {day(invite.expiresAt)}
-        </span>
-      </div>
+    <li className={bold["row"]}>
+      <span className={bold["rowKind"]}>
+        {invite.kind === "co_owner" ? "Co-owner" : "Collaborator"}
+      </span>
+      <Face
+        person={
+          invite.inviteeEmail
+            ? {
+                name: invite.inviteeEmail,
+                initials: invite.inviteeEmail.slice(0, 1).toUpperCase(),
+                photo: null,
+              }
+            : {
+                name: "Anyone with the link",
+                initials: "",
+                photo: null,
+                anyone: true,
+              }
+        }
+        size={22}
+      />
+      <span className={bold["rowName"]}>
+        {invite.inviteeEmail ?? "Anyone with the link"}
+      </span>
+      <span className={bold["rowStatus"]}>
+        Invited, until {day(invite.expiresAt)}
+      </span>
+      <span className={bold["rowMoves"]} aria-hidden />
     </li>
   );
 }

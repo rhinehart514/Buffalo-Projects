@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Choice } from "./Choice";
@@ -16,6 +15,7 @@ import type { ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { useTeamAgentSkills } from "@/agentSkills/useTeamAgentSkills";
+import { Link } from "@/components/common/Link";
 import { FLOAT } from "@/components/motion/float";
 import { Panel } from "@/components/patterns/Panel";
 import { say } from "@/components/patterns/Say/say";
@@ -266,7 +266,7 @@ export function ResultPanel({
           ) : null}
           {column.connection ? (
             // Outside systems are read from Connections, not by your agent.
-            <Link href="/app/settings#sources" className={styles["quiet"]}>
+            <Link href="/app/sources" className={styles["quiet"]}>
               Read now
             </Link>
           ) : (
@@ -413,7 +413,7 @@ export function AddCheck({
       <p className={styles["mono"]}>
         your agent runs it on each project and posts a result · any script or
         agent with your key can post one ·{" "}
-        <Link href="/app/settings#sources" className={styles["quiet"]}>
+        <Link href="/app/sources" className={styles["quiet"]}>
           How
         </Link>
       </p>

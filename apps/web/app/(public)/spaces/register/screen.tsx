@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 
 import styles from "./styles.module.css";
 
+import { Link } from "@/components/common/Link";
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
@@ -158,25 +159,25 @@ function Received() {
 export function SpaceRegistration() {
   const [received, setReceived] = useState(false);
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <div className={styles["plate"]}>
-        <Link href="/spaces" className={styles["back"]}>
-          ← Spaces
-        </Link>
-        <h1>{received ? "Space registered" : "Register your space"}</h1>
-        {received ? (
-          <Received />
-        ) : (
-          <>
-            <p className={styles["lead"]}>{LEAD}</p>
-            <RegistrationBody
-              returnTo="/spaces/register"
-              onReceived={() => setReceived(true)}
-            />
-          </>
-        )}
-      </div>
-    </article>
+    <FormPage align="top" width="narrow">
+      <Link href="/spaces" className={styles["back"]}>
+        ← Spaces
+      </Link>
+      <h1 className={styles["title"]}>
+        {received ? "Space registered" : "Register your space"}
+      </h1>
+      {received ? (
+        <Received />
+      ) : (
+        <>
+          <p className={styles["lead"]}>{LEAD}</p>
+          <RegistrationBody
+            returnTo="/spaces/register"
+            onReceived={() => setReceived(true)}
+          />
+        </>
+      )}
+    </FormPage>
   );
 }
 

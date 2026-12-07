@@ -3,15 +3,15 @@ import "server-only";
 import type { Metadata } from "next";
 import { cache } from "react";
 
-import {
-  HubAnswers,
-  type HubLink,
-  HubLinks,
-  HubNote,
-} from "../../_components/HubPage";
 import { JobCollectionPage } from "../_components/JobCollectionPage";
 import { jobCollectionMetadata } from "../_lib/collections";
 
+import {
+  IndexAnswers,
+  type IndexLink,
+  IndexLinks,
+  IndexNote,
+} from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -49,7 +49,7 @@ export const getFullTimeTown = cache((town: string) =>
 
 /** Required wherever O*NET occupation titles are shown. */
 export function OnetAttribution() {
-  return <HubNote>{ONET_ATTRIBUTION}</HubNote>;
+  return <IndexNote>{ONET_ATTRIBUTION}</IndexNote>;
 }
 
 const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
@@ -62,7 +62,7 @@ const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
 
 export function indexableFacetLinks(
   except: JobFacet | null = null,
-): readonly HubLink[] {
+): readonly IndexLink[] {
   return listIndexableJobFacetPages(getBuffaloNow())
     .filter((page) => page.town === null && page.facet !== except)
     .map((page) => ({
@@ -93,7 +93,7 @@ export function FacetJobsPage({
   trail = [],
 }: {
   page: JobFacetPage;
-  links: readonly HubLink[];
+  links: readonly IndexLink[];
   linksTitle: string;
   trail?: readonly BreadcrumbStep[];
 }) {
@@ -110,15 +110,15 @@ export function FacetJobsPage({
       trail={trail}
       more={
         <>
-          <HubAnswers
+          <IndexAnswers
             title={`${heading}: common questions`}
             answers={answers}
           />
-          <HubLinks
+          <IndexLinks
             title="Employers with the most openings"
             links={collectionEmployerLinks(page.projection.data.jobs)}
           />
-          <HubLinks title={linksTitle} links={links} />
+          <IndexLinks title={linksTitle} links={links} />
           {namesRoles ? <OnetAttribution /> : null}
         </>
       }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Board } from "../Board";
@@ -10,6 +9,7 @@ import { October13Motion } from "../October13Motion";
 import { ESSAY, MOMENTS, NUMERALS, isBeat, readingMinutes } from "./essay";
 import styles from "./Essay.module.css";
 
+import { Link } from "@/components/common/Link";
 import { ButtonLink } from "@/components/ui/Button";
 import {
   WEEKLY_COHORT_NIGHT,

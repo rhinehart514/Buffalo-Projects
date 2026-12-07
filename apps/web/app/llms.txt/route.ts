@@ -1,4 +1,5 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { publicPage as checkPage } from "../(public)/check/publicPage";
 import { cohortIndexPages } from "../(public)/cohorts/publicPages";
 import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
@@ -62,6 +63,10 @@ ${llmsPageLinks([eventIndexPage()])}
 ${llmsPageLinks([methodologyPage])}
 ${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}
+
+## Builders
+
+${llmsPageLinks([checkPage])}
 
 ## Organizations
 

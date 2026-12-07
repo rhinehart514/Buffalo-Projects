@@ -2,7 +2,7 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
 
-The code registers **28 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **29 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
@@ -91,6 +91,7 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 | `get_project_ask`      | Recheck one ask                                                                          | `id`                                          |
 | `list_project_credits` | Credits both sides kept on one public Project                                            | `handle`, `project`                           |
 | `list_builder_credits` | A builder's public credits                                                               | `handle`                                      |
+| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`) | `address`                                     |
 
 ### Funding (`src/funding/mcp.ts`)
 

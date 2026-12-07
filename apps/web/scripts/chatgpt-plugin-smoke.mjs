@@ -37,6 +37,7 @@ export const publicToolNames = [
   "check_funding_fit",
   "find_funding_calls",
   "list_federal_buyers",
+  "check_project_address",
 ].sort();
 
 export function assertToolContract(tools, intelligence = false) {

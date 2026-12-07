@@ -1,16 +1,19 @@
-import Link from "next/link";
 import * as React from "react";
 import type { ReactNode } from "react";
 
 import styles from "./PublicDetail.module.css";
 
-import { Inset } from "@/components/composition/SystemComposition";
+import {
+  DetailHead,
+  DetailPage,
+  DetailSection,
+} from "@/components/patterns/Detail";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { cn } from "@/lib/utils";
 
 interface PublicDetailProps {
   kind?: "job" | "event";
   structuredData: readonly unknown[];
+  /** The list this record belongs to: the first step of the trail. */
   backHref: string;
   backLabel: string;
   eyebrow: string;
@@ -48,14 +51,13 @@ const ViewTransition: typeof React.ViewTransition | undefined =
 
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
-  "nav-back": "nav-back",
   default: "none",
 } as const;
 
 /**
- * A role or event slides in from the right when opened from a list and back
- * out to the right on its own back link. Browser back/forward and refreshes
- * carry no type, so they keep the root crossfade only.
+ * A role or event slides in from the right when opened from a list. Browser
+ * back/forward and refreshes carry no type, so they keep the root crossfade
+ * only.
  */
 export function DetailTransition({ children }: { children: ReactNode }) {
   if (!ViewTransition) {
@@ -69,9 +71,9 @@ export function DetailTransition({ children }: { children: ReactNode }) {
 }
 
 /**
- * One role or one event. The title and the actions share the first screen,
- * the facts follow the title, and a wide window sets the posting's own text
- * beside the facts instead of under them.
+ * One role or one event on the Detail layout: the trail back to its list,
+ * the title and what it is, the facts and the posting's own text in the
+ * reading column, and the actions down the side.
  */
 export function PublicDetail({
   kind = "job",
@@ -87,9 +89,31 @@ export function PublicDetail({
   section,
   aside,
 }: PublicDetailProps) {
+  const picture = media.src ? (
+    <figure className={styles["figure"]} data-kind={kind}>
+      <div
+        className={styles["media"]}
+        data-contain={String(Boolean(media.contain))}
+      >
+        <img
+          src={media.src}
+          alt={media.alt ?? ""}
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
+      {media.credit ? (
+        <figcaption className={styles["credit"]}>{media.credit}</figcaption>
+      ) : null}
+    </figure>
+  ) : null;
   return (
     <DetailTransition>
-      <main className={styles["page"]} data-kind={kind}>
+      <DetailPage
+        trail={[{ label: backLabel, href: backHref }, { label: title }]}
+        side={aside}
+        sideFirst
+      >
         {structuredData.map((value, index) => (
           <script
             key={index}
@@ -97,78 +121,35 @@ export function PublicDetail({
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
           />
         ))}
-        <div className={styles["wrap"]}>
-          <Link
-            href={backHref}
-            className={styles["back"]}
-            transitionTypes={["nav-back"]}
-          >
-            ← {backLabel}
-          </Link>
-          <div className={styles["hero"]} data-has-media={Boolean(media.src)}>
-            <Inset as="header" className={cn(styles["card"], styles["copy"])}>
-              <p className={styles["eyebrow"]}>{eyebrow}</p>
-              <h1
-                className={styles["title"]}
-                data-long-title={title.length > 52 || undefined}
-              >
-                {title}
-              </h1>
-              <p className={styles["subtitle"]}>{subtitle}</p>
-              <p className={styles["summary"]}>{summary}</p>
-            </Inset>
-            {media.src ? (
-              <figure className={styles["figure"]}>
-                <div
-                  className={cn(styles["card"], styles["media"])}
-                  data-contain={String(Boolean(media.contain))}
-                >
-                  <img
-                    src={media.src}
-                    alt={media.alt ?? ""}
-                    fetchPriority="high"
-                    decoding="async"
-                  />
-                </div>
-                {media.credit ? (
-                  <figcaption className={styles["credit"]}>
-                    {media.credit}
-                  </figcaption>
-                ) : null}
-              </figure>
-            ) : null}
-          </div>
-          <div className={styles["body"]} data-first={first ? "" : undefined}>
-            <div className={styles["main"]}>
-              {first}
-              <section
-                className={cn(styles["card"], styles["section"])}
-                aria-labelledby={section.id}
-              >
-                <h2 id={section.id}>{section.title}</h2>
-                {section.lead ? (
-                  <p className={styles["sectionLead"]}>{section.lead}</p>
-                ) : null}
-                <dl className={styles["facts"]}>
-                  {section.facts.map(([label, value]) => (
-                    <div key={label} className={styles["fact"]}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {section.notices.map((notice, index) => (
-                  <div key={index} className={styles["notice"]}>
-                    {notice}
-                  </div>
-                ))}
-                {section.details}
-              </section>
-            </div>
-            {aside}
-          </div>
+        <div className={styles["top"]}>
+          {kind === "job" ? picture : null}
+          <p className={styles["eyebrow"]}>{eyebrow}</p>
         </div>
-      </main>
+        <DetailHead title={title} lede={subtitle}>
+          <p className={styles["summary"]}>{summary}</p>
+        </DetailHead>
+        {kind === "event" ? picture : null}
+        {first}
+        <DetailSection id={section.id} title={section.title}>
+          {section.lead ? (
+            <p className={styles["sectionLead"]}>{section.lead}</p>
+          ) : null}
+          <dl className={styles["facts"]}>
+            {section.facts.map(([label, value]) => (
+              <div key={label} className={styles["fact"]}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {section.notices.map((notice, index) => (
+            <div key={index} className={styles["notice"]}>
+              {notice}
+            </div>
+          ))}
+          {section.details}
+        </DetailSection>
+      </DetailPage>
     </DetailTransition>
   );
 }

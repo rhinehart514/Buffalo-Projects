@@ -1,0 +1,526 @@
+/*
+ * /app/sources: GitHub and the repositories it read, one row each, the share
+ * link and your agents, in the profile's own language (root DESIGN.md).
+ */
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+}
+
+.readout :is(a, button) {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  transition: color var(--duration-micro) ease-out;
+}
+
+@media (hover: hover) {
+  .readout :is(a, button):hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-hover);
+    text-underline-offset: 3px;
+  }
+}
+
+.readout button:disabled {
+  cursor: default;
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-body);
+}
+
+/* ── Groups and rows ────────────────────────────────────────────────── */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  /* On the title's edge, like every first word on the page. */
+  padding: 0 0 8px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-control);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--color-well);
+  }
+}
+
+.row {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  padding: 0 8px;
+  column-gap: 16px;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 200px) 96px;
+}
+
+.open {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: none;
+  cursor: pointer;
+  text-align: start;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub[data-mobile-tone] {
+  display: none;
+}
+
+.sub[data-mobile-tone="bad"] {
+  color: var(--color-error-ink);
+}
+
+.state {
+  overflow: hidden;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state[data-tone="quiet"] {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+}
+
+.state[data-tone="good"] {
+  color: var(--color-link);
+}
+
+.state[data-tone="bad"] {
+  color: var(--color-error-ink);
+}
+
+.state[data-tone="warn"] {
+  color: var(--color-warn-ink);
+}
+
+/* Add and Added are one control with two words. Hovering Added offers the way back. */
+.add {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  justify-self: end;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  transition:
+    background-color var(--duration-micro) ease-out,
+    color var(--duration-micro) ease-out,
+    scale var(--duration-micro) ease-out;
+}
+
+.add svg {
+  color: var(--color-ink-2);
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: var(--color-card);
+    box-shadow: 0 0 transparent;
+  }
+}
+
+.add:active {
+  scale: 0.98;
+}
+
+.add[aria-pressed="true"] {
+  color: var(--color-link);
+}
+
+.add[aria-pressed="true"] svg {
+  color: inherit;
+}
+
+.add [data-when="hover"] {
+  display: none;
+}
+
+@media (hover: hover) {
+  .add[aria-pressed="true"]:hover {
+    color: var(--color-ink);
+  }
+
+  .add[aria-pressed="true"]:hover [data-when="rest"] {
+    display: none;
+  }
+
+  .add[aria-pressed="true"]:hover [data-when="hover"] {
+    display: inline;
+  }
+}
+
+.add:disabled {
+  color: var(--color-ink-2);
+  cursor: default;
+}
+
+.more {
+  align-self: flex-start;
+  margin-inline-start: 4px;
+}
+
+/* ── One repository, opened ─────────────────────────────────────────── */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 8px 20px 64px;
+  animation: enter 200ms var(--ease-out) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail {
+    animation: none;
+  }
+}
+
+.detail p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.detail a {
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  list-style: none;
+}
+
+/* Deploys, newest first: a bar each, failed in red. */
+.strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.strip i {
+  width: 4px;
+  height: 14px;
+  border-radius: var(--radius-tag);
+  background: var(--color-hover);
+}
+
+.strip i[data-mark="s"] {
+  background: var(--color-link);
+}
+
+.strip i[data-mark="f"] {
+  background: var(--color-error-ink);
+}
+
+.strip i[data-mark="p"] {
+  background: var(--color-line-strong);
+}
+
+/* ── Handoffs, agents and sharing ───────────────────────────────────── */
+
+.handoff {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.command {
+  display: block;
+  max-width: 100%;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+}
+
+.setup {
+  margin: 0;
+  max-width: 100%;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+  white-space: pre-wrap;
+}
+
+.line {
+  display: grid;
+  min-height: var(--size-touch);
+  align-items: center;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  column-gap: 16px;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto;
+}
+
+@media (hover: hover) {
+  .line:hover {
+    background: var(--color-well);
+  }
+}
+
+.lineName {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-display);
+}
+
+.lineNote {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+code.lineNote {
+  padding: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+}
+
+.link {
+  display: flex;
+  min-width: 0;
+  height: 32px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
+}
+
+.link input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+}
+
+.link:focus-within {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+.link input:focus-visible {
+  outline: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 8px 0;
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--color-well);
+}
+
+.chip {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  font-size: var(--text-body);
+  transition:
+    background-color var(--duration-micro) ease-out,
+    color var(--duration-micro) ease-out;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--color-ink);
+  }
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+}
+
+.field input {
+  width: min(420px, 100%);
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 0 transparent;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+}
+
+@media (max-width: 720px) {
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .row > .state {
+    display: none;
+  }
+
+  .sub[data-mobile-tone] {
+    display: block;
+  }
+
+  .detail {
+    padding-inline-start: 8px;
+  }
+
+  .line {
+    row-gap: 4px;
+    padding-block: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .line > .lineNote {
+    order: 3;
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}

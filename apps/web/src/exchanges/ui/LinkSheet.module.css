@@ -1,9 +1,8 @@
-/* One floating Plate, centred, read top to bottom: who, what, what happened,
+/* One floating Plate in the Form column, read top to bottom: who, what, what happened,
    what now. The Plate sets the stack, inset and curve. */
 
+/* FormPage sets the column and its width. */
 .sheet {
-  width: min(44rem, 100%);
-  margin: 48px auto;
   container-type: inline-size;
 }
 
@@ -15,7 +14,7 @@
 }
 
 .subject {
-  font-size: clamp(2rem, 9cqi, 3.5rem);
+  font-size: clamp(var(--text-page), 9cqi, var(--text-hero));
   font-weight: var(--font-weight-normal);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
@@ -54,10 +53,4 @@
   font-size: var(--text-control);
   line-height: var(--leading-ui);
   color: var(--color-ink-2);
-}
-
-@media (max-width: 600px) {
-  .sheet {
-    margin: 16px auto;
-  }
 }

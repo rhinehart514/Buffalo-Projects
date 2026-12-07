@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import type {
   ComponentPropsWithoutRef,
   InputHTMLAttributes,
   ReactNode,
 } from "react";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -18,73 +18,7 @@ import {
   PlateTitle,
 } from "@/components/ui/Plate";
 import { ANIMATIONS } from "@/lib/animations";
-import { vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
-
-export function FocusShell({
-  children,
-  fineprint,
-  cardClassName,
-  align = "center",
-  maxWidth = 400,
-  variant = "card",
-  vtName,
-}: {
-  children: ReactNode;
-  fineprint?: ReactNode;
-  cardClassName?: string;
-  align?: "center" | "top";
-  maxWidth?: number;
-  /**
-   * "card" — the focused single-purpose column (auth forms). It sits on the
-   * field with no box around it; `cardClassName` styles that column.
-   * "band" — a wider open layout for working surfaces like the join work step.
-   */
-  variant?: "card" | "band";
-  /**
-   * CONTINUITY: the shared view-transition name this shell carries on the
-   * RECEIVING side. The join screen passes `VT_RECORD` so the landing's record
-   * preview morphs into this shell instead of hard-cutting. Leave undefined on
-   * signin/signup — only one element per page may claim a given name.
-   */
-  vtName?: string;
-}) {
-  const vt = vtName ? vtStyle(vtName) : undefined;
-  return (
-    <div
-      className={cn(
-        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-canvas px-6 text-ink",
-        align === "top"
-          ? "justify-start pb-6 pt-6"
-          : "justify-center pb-6 pt-6",
-      )}
-    >
-      {/* Brand wordmark lives in the (auth) nav header — no duplicate here. */}
-      {variant === "band" ? (
-        <div className="relative z-10 w-full" style={{ maxWidth, ...vt }}>
-          {children}
-        </div>
-      ) : (
-        <div
-          data-slot="auth-column"
-          className={cn("relative z-10 w-full", cardClassName)}
-          style={{ maxWidth, ...vt }}
-        >
-          {children}
-        </div>
-      )}
-
-      {fineprint && (
-        <div
-          className="relative z-10 mt-4 w-full text-center"
-          style={{ maxWidth }}
-        >
-          {fineprint}
-        </div>
-      )}
-    </div>
-  );
-}
 
 /** Sentence-case context line above the title; no tracked caps. */
 function AuthEyebrow({

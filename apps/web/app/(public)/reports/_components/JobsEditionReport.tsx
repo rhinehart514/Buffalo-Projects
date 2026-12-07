@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { CopyCitation } from "./CopyCitation";
@@ -8,6 +7,9 @@ import post from "./JobsEditionPost.module.css";
 import { ReportCorrections } from "./ReportCorrections";
 import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
+import { Link } from "@/components/common/Link";
+import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { ButtonLink } from "@/components/ui/Button";
 import type { Sector, SourceTier } from "@/jobs/schema";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -238,15 +240,16 @@ function Bar({
 }: {
   value: number;
   max: number;
-  tone?: "ink" | "accent" | "muted";
+  /** Greys only: blue on this site means an action or something live. */
+  tone?: "ink" | "ink-2" | "ink-3";
 }) {
   const width =
     max > 0 ? Math.max((value / max) * 100, value > 0 ? 0.6 : 0) : 0;
   const className =
-    tone === "accent"
-      ? post["barAccent"]
-      : tone === "muted"
-        ? post["barMuted"]
+    tone === "ink-2"
+      ? post["barInk2"]
+      : tone === "ink-3"
+        ? post["barInk3"]
         : post["bar"];
   return <span className={className} style={{ width: `${width}%` }} />;
 }
@@ -312,9 +315,9 @@ function EditionsFigure({
       title="Openings counted in each monthly edition"
       caption={
         <>
-          Each bar is one frozen edition. In {edition.monthLabel}, the navy
+          Each bar is one frozen edition. In {edition.monthLabel}, the dark
           segment is openings at the {growth.matched.length} sources the{" "}
-          {growth.previous.monthLabel} edition also read; the blue segment is
+          {growth.previous.monthLabel} edition also read; the lighter segment is
           openings at {growth.added.length} sources added since. Coverage is
           each edition&rsquo;s openings against the same BLS benchmark.
         </>
@@ -325,10 +328,10 @@ function EditionsFigure({
           <span className={post["swatch"]} /> Sources read in both months
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchAccent"]} /> Sources added this month
+          <span className={post["swatchInk3"]} /> Sources added this month
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchMuted"]} /> Earlier editions
+          <span className={post["swatchInk2"]} /> Earlier editions
         </span>
       </div>
       <table className={post["chart"]}>
@@ -362,17 +365,21 @@ function EditionsFigure({
                         <Bar
                           value={growth.addedOpenings}
                           max={max}
-                          tone="accent"
+                          tone="ink-3"
                         />
                       </>
                     ) : (
-                      <Bar value={entry.openings} max={max} tone="muted" />
+                      <Bar value={entry.openings} max={max} tone="ink-2" />
                     )}
                   </span>
                 </td>
                 <td className={post["valueCell"]}>
                   {number(entry.openings)}
-                  <span className={post["valueSub"]}>{percent(coverage)}</span>
+                  <span className={post["valueSub"]}>
+                    {current
+                      ? `${number(growth.addedOpenings)} at new sources`
+                      : percent(coverage)}
+                  </span>
                 </td>
               </tr>
             );
@@ -421,10 +428,10 @@ function CoverageFigure({
     >
       <div className={post["legend"]} aria-hidden="true">
         <span className={post["legendKey"]}>
-          <span className={post["swatchMuted"]} /> {previousLabel}
+          <span className={post["swatchInk3"]} /> {previousLabel} (upper bar)
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchAccent"]} /> {monthLabel}
+          <span className={post["swatch"]} /> {monthLabel} (lower bar)
         </span>
       </div>
       <table className={post["chart"]}>
@@ -450,10 +457,10 @@ function CoverageFigure({
               <td className={post["barCell"]}>
                 <span className={post["pair"]}>
                   <span className={post["track"]}>
-                    <Bar value={row.before} max={max} tone="muted" />
+                    <Bar value={row.before} max={max} tone="ink-3" />
                   </span>
                   <span className={post["track"]}>
-                    <Bar value={row.coverage ?? 0} max={max} tone="accent" />
+                    <Bar value={row.coverage ?? 0} max={max} />
                   </span>
                 </span>
               </td>
@@ -486,9 +493,10 @@ function LikeForLikeFigure({
       title={`Openings at the ${growth.matched.length} sources read in both editions`}
       caption={
         <>
-          Each row is one source, {growth.previous.monthLabel} (light blue)
-          against {monthLabel} (blue), largest now first. Together they went
-          from {number(growth.matchedBefore)} to {number(growth.matchedAfter)}.
+          Each row is one source, {growth.previous.monthLabel} (upper, grey bar)
+          against {monthLabel} (lower, dark bar), largest now first. Together
+          they went from {number(growth.matchedBefore)} to{" "}
+          {number(growth.matchedAfter)}.
           <Footnote n={2} />
         </>
       }
@@ -515,10 +523,10 @@ function LikeForLikeFigure({
                 <td className={post["barCell"]}>
                   <span className={post["pair"]}>
                     <span className={post["track"]}>
-                      <Bar value={row.before} max={max} tone="muted" />
+                      <Bar value={row.before} max={max} tone="ink-3" />
                     </span>
                     <span className={post["track"]}>
-                      <Bar value={row.after} max={max} tone="accent" />
+                      <Bar value={row.after} max={max} />
                     </span>
                   </span>
                 </td>
@@ -547,12 +555,10 @@ function SimpleBars({
   rows,
   total,
   caption,
-  tone = "ink",
 }: {
   rows: readonly { label: string; count: number }[];
   total: number;
   caption: string;
-  tone?: "ink" | "accent";
 }) {
   const max = Math.max(...rows.map((row) => row.count));
   return (
@@ -566,7 +572,7 @@ function SimpleBars({
             </th>
             <td className={post["barCell"]}>
               <span className={post["track"]}>
-                <Bar value={row.count} max={max} tone={tone} />
+                <Bar value={row.count} max={max} />
               </span>
             </td>
             <td className={post["valueCell"]}>
@@ -613,9 +619,7 @@ function PayFigure({ n, edition }: { n: number; edition: JobsEdition }) {
                   <Bar
                     value={shares[index]!}
                     max={max}
-                    tone={
-                      entry.edition === edition.edition ? "accent" : "muted"
-                    }
+                    tone={entry.edition === edition.edition ? "ink" : "ink-2"}
                   />
                 </span>
               </td>
@@ -640,20 +644,17 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
     {
       label: "A week or newer",
       count: age.withinWeek,
-      color: "var(--color-hover)",
-      text: "var(--paper)",
+      color: "var(--color-ink)",
     },
     {
       label: "8 to 30 days",
       count: age.withinMonth,
-      color: "var(--sky)",
-      text: "var(--ink)",
+      color: "var(--color-ink-2)",
     },
     {
       label: "Over 30 days",
       count: age.overMonth,
-      color: "var(--navy)",
-      text: "var(--paper)",
+      color: "var(--color-ink-3)",
     },
   ];
   return (
@@ -675,7 +676,7 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
               className={post["swatch"]}
               style={{ background: part.color }}
             />
-            {part.label}
+            {part.label} {share(part.count, dated)}
           </span>
         ))}
       </div>
@@ -693,7 +694,6 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
               ...stagger(index),
               width: `${(part.count / Math.max(dated, 1)) * 100}%`,
               background: part.color,
-              color: part.text,
             }}
           >
             {share(part.count, dated)}
@@ -798,8 +798,8 @@ function findingsFor(
     findings.push(
       <>
         <strong>
-          The index grew {times(edition.openings, growth.previous.openings)} in
-          a month.
+          Openings counted grew{" "}
+          {times(edition.openings, growth.previous.openings)} in a month.
         </strong>{" "}
         This edition counts {number(edition.openings)} openings at{" "}
         {edition.employerCount} employers, against{" "}
@@ -1218,510 +1218,514 @@ export function JobsEditionReport({
   const openings = number(edition.openings);
 
   return (
-    <article className={post["paper"]} data-report suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
-      <ReportMotion />
-      <div className={post["progress"]} aria-hidden="true" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-      />
-      <header className={post["masthead"]}>
-        <div className={post["mastInner"]}>
-          <p className={post["kicker"]}>
-            <Link href={JOBS_EDITIONS_PATH} className={post["kickerTag"]}>
-              Buffalo jobs report
-            </Link>
-            <span>Labor market</span>
-            <span aria-hidden="true">·</span>
-            <span>Edition {edition.edition}</span>
-          </p>
-          <h1 className={post["title"]}>
-            Buffalo jobs report: {edition.monthLabel}
-          </h1>
-          <div className={post["bigRow"]}>
-            <p className={post["bigNumber"]}>
-              <span className={post["srOnly"]}>{openings}</span>
-              <span className={post["digits"]} aria-hidden="true">
-                {[...openings].map((char, index) => (
-                  <span key={index} style={stagger(index)}>
-                    {char}
+    <DetailPage
+      trail={[
+        { label: "Buffalo Projects", href: "/" },
+        { label: "Reports", href: "/reports" },
+        { label: `Buffalo jobs report, ${edition.monthLabel}` },
+      ]}
+    >
+      <article className={post["paper"]} data-report suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
+        <ReportMotion />
+        <div className={post["progress"]} aria-hidden="true" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+        />
+        <div className={post["masthead"]}>
+          <div className={post["mastInner"]}>
+            <p className={post["kicker"]}>
+              <Link href={JOBS_EDITIONS_PATH} className={post["kickerTag"]}>
+                Buffalo jobs report
+              </Link>
+              <span>Labor market</span>
+              <span aria-hidden="true">·</span>
+              <span>Edition {edition.edition}</span>
+            </p>
+            <DetailHead title={`Buffalo jobs report: ${edition.monthLabel}`}>
+              <div className={post["bigRow"]}>
+                <p className={post["bigNumber"]}>
+                  <span className={post["srOnly"]}>{openings}</span>
+                  <span className={post["digits"]} aria-hidden="true">
+                    {[...openings].map((char, index) => (
+                      <span key={index} style={stagger(index)}>
+                        {char}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-            </p>
-            <div className={post["bigCaption"]}>
-              <p className={post["bigLabel"]}>
-                open jobs in Western New York, checked at the source{" "}
-                {checkedWindow(edition)}
-              </p>
-            </div>
-          </div>
-          <div className={post["dekRow"]}>
-            <p className={post["dek"]}>{dek}</p>
-            <div className={post["metaColumn"]}>
-              <dl className={post["byline"]}>
-                <div className={post["bylineItem"]}>
-                  <dt>Published</dt>
-                  <dd>
-                    <time dateTime={edition.publishedOn}>
-                      {formatReportDay(edition.publishedOn)}
-                    </time>
-                  </dd>
+                </p>
+                <div className={post["bigCaption"]}>
+                  <p className={post["bigLabel"]}>
+                    open jobs in Western New York, checked at the source{" "}
+                    {checkedWindow(edition)}
+                  </p>
                 </div>
-                <div className={post["bylineItem"]}>
-                  <dt>Data as of</dt>
-                  <dd>{formatReportDay(edition.snapshotGeneratedAt)}</dd>
-                </div>
-                <div className={post["bylineItem"]}>
-                  <dt>Author</dt>
-                  <dd>Buffalo Projects</dd>
-                </div>
-                <div className={post["bylineItem"]}>
-                  <dt>License</dt>
-                  <dd>
-                    <a href={JOBS_DATA_LICENSE_URL} rel="license">
-                      CC BY 4.0
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-              <div className={post["actions"]}>
-                <a className={post["button"]} href={csvPath(edition)} download>
-                  Download all {openings} rows as CSV
-                </a>
-                <a
-                  className={post["buttonQuiet"]}
-                  href={`#${SECTION_IDS.cite}`}
-                >
-                  Cite this report
-                </a>
               </div>
-            </div>
+              <div className={post["dekRow"]}>
+                <p className={post["dek"]}>{dek}</p>
+                <div className={post["metaColumn"]}>
+                  <dl className={post["byline"]}>
+                    <div className={post["bylineItem"]}>
+                      <dt>Published</dt>
+                      <dd>
+                        <time dateTime={edition.publishedOn}>
+                          {formatReportDay(edition.publishedOn)}
+                        </time>
+                      </dd>
+                    </div>
+                    <div className={post["bylineItem"]}>
+                      <dt>Data as of</dt>
+                      <dd>{formatReportDay(edition.snapshotGeneratedAt)}</dd>
+                    </div>
+                    <div className={post["bylineItem"]}>
+                      <dt>Author</dt>
+                      <dd>Buffalo Projects</dd>
+                    </div>
+                    <div className={post["bylineItem"]}>
+                      <dt>License</dt>
+                      <dd>
+                        <a href={JOBS_DATA_LICENSE_URL} rel="license">
+                          CC BY 4.0
+                        </a>
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className={post["actions"]}>
+                    <ButtonLink href={csvPath(edition)} download>
+                      Download all {openings} rows as CSV
+                    </ButtonLink>
+                    <ButtonLink
+                      variant="secondary"
+                      href={`#${SECTION_IDS.cite}`}
+                    >
+                      Cite this report
+                    </ButtonLink>
+                  </div>
+                </div>
+              </div>
+            </DetailHead>
           </div>
         </div>
-      </header>
 
-      <section className={post["hero"]} aria-label="Edition totals">
-        <div className={post["heroGrid"]}>
-          {hero.map((stat) => (
-            <div key={stat.label} className={post["heroStat"]}>
-              <span className={post["heroValue"]}>{stat.value}</span>
-              <span className={post["heroLabel"]}>{stat.label}</span>
-              {stat.delta ? (
-                <span className={post["heroDelta"]}>{stat.delta}</span>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section
-        className={post["findingsBand"]}
-        aria-labelledby={SECTION_IDS.findings}
-      >
-        <div className={post["findingsInner"]}>
-          <h2 id={SECTION_IDS.findings} className={post["findingsTitle"]}>
-            Key findings
-          </h2>
-          <ol className={post["findingsList"]}>
-            {findings.map((finding, index) => (
-              <li key={index}>
-                <span className={post["findingNumber"]} aria-hidden="true">
-                  {index + 1}
-                </span>
-                <p>{finding}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <div className={post["layout"]}>
-        <nav className={post["toc"]} aria-label="Contents" data-toc>
-          <p className={post["tocTitle"]}>Contents</p>
-          <ol>
-            {toc.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`}>{label}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        <div className={post["body"]}>
-          <ReportCorrections publishedOn={edition.publishedOn} />
-
-          <EditionScope
-            edition={edition}
-            notComparableWith={notComparableWith ?? undefined}
-            growth={growth}
-          />
-
-          {growth && coverageBefore ? (
-            <>
-              <section aria-labelledby={SECTION_IDS.coverage}>
-                <h2 id={SECTION_IDS.coverage}>
-                  <span className={post["sectionNumber"]}>{nextSection()}</span>
-                  How much of the market we see
-                </h2>
-                <p>
-                  We compare each edition with the openings federal statistics
-                  imply for Erie, Niagara, and the six surrounding counties:
-                  about {number(coverageNow.total.expectedOpenings)} at any
-                  moment.
-                  <Footnote n={1} /> In {edition.monthLabel} we counted{" "}
-                  {number(edition.openings)} of them, or{" "}
-                  {percent(coverageNow.total.coverage)}. In{" "}
-                  {growth.previous.monthLabel} it was{" "}
-                  {percent(coverageBefore.total.coverage)}.
-                </p>
-                <p>
-                  Almost all of that growth is new sources.{" "}
-                  {growth.added.length} employers and boards we did not read in{" "}
-                  {growth.previous.monthLabel} added{" "}
-                  {number(growth.addedOpenings)} openings this month
-                  {growth.added.length > 0
-                    ? `, led by ${listPhrase(
-                        growth.added
-                          .slice(0, 4)
-                          .map((row) => `${row.key} (${number(row.count)})`),
-                      )}`
-                    : ""}
-                  .
-                  {growth.dropped.length > 0
-                    ? ` ${growth.dropped.length} sources from ${growth.previous.monthLabel} are missing this month, with ${number(growth.droppedOpenings)} openings.`
-                    : ` No source from ${growth.previous.monthLabel} dropped out.`}
-                </p>
-                <EditionsFigure
-                  n={nextFigure()}
-                  edition={edition}
-                  growth={growth}
-                />
-                <p>
-                  The gain is uneven by industry. Where we added large
-                  employers, coverage moved by many points; where we still read
-                  no source, it stays at zero, and those are the gaps the next
-                  editions target.
-                </p>
-                <CoverageFigure
-                  n={nextFigure()}
-                  now={coverageNow}
-                  before={coverageBefore}
-                  previousLabel={growth.previous.monthLabel}
-                  monthLabel={edition.monthLabel}
-                />
-              </section>
-
-              <section aria-labelledby={SECTION_IDS.likeForLike}>
-                <h2 id={SECTION_IDS.likeForLike}>
-                  <span className={post["sectionNumber"]}>{nextSection()}</span>
-                  Like for like: the sources read in both months
-                </h2>
-                <p>
-                  Because the headline count grows with every source we add, it
-                  cannot say whether employers are hiring more. The{" "}
-                  {growth.matched.length} sources read in both{" "}
-                  {growth.previous.monthLabel} and {edition.monthLabel} can.
-                  They listed {number(growth.matchedAfter)} openings, against{" "}
-                  {number(growth.matchedBefore)} a month earlier (
-                  {signedPercent(
-                    change(growth.matchedBefore, growth.matchedAfter),
-                  )}
-                  ). {growth.grew} of them rose, {growth.held} held, and{" "}
-                  {growth.fell} fell.
-                </p>
-                <LikeForLikeFigure
-                  n={nextFigure()}
-                  growth={growth}
-                  monthLabel={edition.monthLabel}
-                />
-                <p>
-                  A single source can move this figure. Job boards that list
-                  several employers swing more than one employer&rsquo;s career
-                  site, and the CSV lets anyone recompute the comparison with or
-                  without them.
-                </p>
-              </section>
-              <ShiftBand now={coverageNow} before={coverageBefore} />
-            </>
-          ) : null}
-
-          <section aria-labelledby={SECTION_IDS.employers}>
-            <h2 id={SECTION_IDS.employers}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              Who is hiring
-            </h2>
-            <p>
-              {first && second
-                ? `${first.key} and ${second.key} together posted ${number(leadingPair)} openings, ${share(leadingPair, edition.openings)} of the edition. `
-                : null}
-              The ten largest employers account for{" "}
-              {share(topTen, edition.openings)}. That describes the collected
-              inventory, not all hiring in the regional economy: a large
-              employer with its own career site is easier to check completely
-              than many small ones.
-            </p>
-            <table
-              className={post["table"]}
-              aria-label="Largest employers by openings"
-            >
-              <thead>
-                <tr>
-                  <th scope="col" className={post["rank"]}>
-                    #
-                  </th>
-                  <th scope="col">Employer</th>
-                  <th scope="col" className={post["num"]}>
-                    Openings
-                  </th>
-                  <th scope="col" className={post["num"]}>
-                    Share
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {edition.employers.map((row, index) => (
-                  <tr key={row.key} style={stagger(index)}>
-                    <td className={post["rank"]}>{index + 1}</td>
-                    <td>{row.key}</td>
-                    <td className={post["num"]}>{number(row.count)}</td>
-                    <td className={post["num"]}>
-                      {share(row.count, edition.openings)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <Figure
-              n={nextFigure()}
-              title="Openings by sector"
-              caption="Each source is assigned the sector of its employer or board."
-            >
-              <SimpleBars
-                caption="Openings by sector"
-                total={edition.openings}
-                rows={edition.sectors.map((row) => ({
-                  label: sectorLabel(row.key),
-                  count: row.count,
-                }))}
-              />
-            </Figure>
-          </section>
-
-          <section aria-labelledby={SECTION_IDS.pay}>
-            <h2 id={SECTION_IDS.pay}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              Published pay
-            </h2>
-            <p>
-              {number(edition.pay.listed)} listings (
-              {share(edition.pay.listed, edition.openings)}) published pay.
-              {edition.pay.sources !== undefined &&
-              edition.pay.sources < edition.sourceCount
-                ? ` All of them came from ${edition.pay.sources} of the ${edition.sourceCount} sources; postings from the other sources were collected without pay, so the share measures our collection more than employer practice.`
-                : null}
-              {salaried.count > 0
-                ? ` Across ${number(salaried.count)} salaried ranges, the median low end was ${dollars(salaried.medianLow)} and the median high end was ${dollars(salaried.medianHigh)} a year.`
-                : null}
-              {hourly.count > 0
-                ? ` Across ${number(hourly.count)} hourly ranges, the medians were ${dollars(hourly.medianLow, true)} and ${dollars(hourly.medianHigh, true)} an hour.`
-                : null}
-            </p>
-            <PayFigure n={nextFigure()} edition={edition} />
-            <p>
-              The medians cover only listings that published pay. New York has
-              required a pay range on most job postings since September 2023, so
-              a low share mostly means we do not yet read pay from every source.
-            </p>
-          </section>
-
-          <section aria-labelledby={SECTION_IDS.age}>
-            <h2 id={SECTION_IDS.age}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              How long listings had been up
-            </h2>
-            <p>
-              {number(dated)} listings stated when they were posted. Of those,{" "}
-              {number(age.withinWeek)} ({share(age.withinWeek, dated)}) were a
-              week old or newer, {number(age.withinMonth)} (
-              {share(age.withinMonth, dated)}) were 8 to 30 days old, and{" "}
-              {number(age.overMonth)} ({share(age.overMonth, dated)}) had been
-              up more than 30 days when checked. A long-running listing can be a
-              hard-to-fill role, a standing requisition, or a posting the
-              employer has not taken down.
-            </p>
-            <AgeFigure n={nextFigure()} edition={edition} />
-          </section>
-
-          <section aria-labelledby={SECTION_IDS.unstated}>
-            <h2 id={SECTION_IDS.unstated}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              What listings leave unsaid
-            </h2>
-            <p>
-              Work arrangement was stated for {number(knownWorkMode)} listings (
-              {share(knownWorkMode, edition.openings)}):{" "}
-              {number(countOf(edition.workModes, "onsite"))} on-site,{" "}
-              {number(countOf(edition.workModes, "hybrid"))} hybrid, and{" "}
-              {number(countOf(edition.workModes, "remote"))} remote. Employment
-              type was stated for {number(knownEmploymentType)} (
-              {share(knownEmploymentType, edition.openings)}), of which{" "}
-              {number(countOf(edition.employmentTypes, "full_time"))} were
-              full-time
-              {countOf(edition.employmentTypes, "part_time") > 0
-                ? ` and ${number(countOf(edition.employmentTypes, "part_time"))} part-time`
-                : ""}
-              . Buffalo Projects leaves the rest unknown instead of estimating.
-            </p>
-          </section>
-
-          <section aria-labelledby={SECTION_IDS.sources}>
-            <h2 id={SECTION_IDS.sources}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              Where the listings came from
-            </h2>
-            <p>
-              Every opening is read from a source we credit by name.{" "}
-              {share(
-                edition.sourceTiers.find(
-                  (row) => row.key === "canonical-employer",
-                )?.count ?? 0,
-                edition.openings,
-              )}{" "}
-              came straight from employers&rsquo; own career sites.
-            </p>
-            <Figure
-              n={nextFigure()}
-              title="Openings by source type"
-              caption="Employer career sites are read directly; boards list several employers."
-            >
-              <SimpleBars
-                caption="Openings by source type"
-                total={edition.openings}
-                tone="accent"
-                rows={edition.sourceTiers.map((row) => ({
-                  label: SOURCE_TIER_LABELS.get(row.key) ?? row.key,
-                  count: row.count,
-                }))}
-              />
-            </Figure>
-            {edition.carriedForward > 0 ? (
-              <p>
-                {number(edition.carriedForward)} listings came from sources
-                whose final check failed. They are included because the same
-                source had confirmed them within the checking window, and each
-                row in the CSV marks this as <code>retained-after-failure</code>
-                .
-              </p>
-            ) : null}
-          </section>
-
-          <section aria-labelledby={SECTION_IDS.method}>
-            <h2 id={SECTION_IDS.method}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              Method and limits
-            </h2>
-            <p>
-              Each edition is frozen from one daily snapshot of the Buffalo
-              Projects jobs index. This one uses the snapshot generated{" "}
-              {formatReportDay(edition.snapshotGeneratedAt)}, rebuilt on{" "}
-              {formatReportDay(edition.rebuiltOn)} and published{" "}
-              {formatReportDay(edition.publishedOn)}. Its figures do not change
-              as the live index updates. An opening counts when it is current,
-              names its employer, has a way to apply, and is located in Western
-              New York; remote roles at local companies that can be done from
-              anywhere in the US are left out.
-            </p>
-            <p>
-              Listings can change after checking, sources can fail, and this is
-              not a complete census of regional hiring. Read the{" "}
-              <Link href="/methodology/jobs-and-events">
-                jobs and events methodology
-              </Link>{" "}
-              for how sources are chosen and checked, or search{" "}
-              <Link href="/jobs">current openings</Link>.
-            </p>
-          </section>
-
-          <section aria-labelledby={SECTION_IDS.cite}>
-            <h2 id={SECTION_IDS.cite}>
-              <span className={post["sectionNumber"]}>{nextSection()}</span>
-              Data and citation
-            </h2>
-            <p>
-              The figures and the{" "}
-              <a href={csvPath(edition)} download>
-                full CSV of {number(edition.openings)} rows
-              </a>{" "}
-              are free to reuse under{" "}
-              <a href={JOBS_DATA_LICENSE_URL} rel="license">
-                CC BY 4.0
-              </a>
-              , with credit to Buffalo Projects and a link to this edition. Cite
-              the edition&rsquo;s fixed address, not the page that always shows
-              the newest month.
-            </p>
-            <div className={post["cite"]}>
-              <p className={post["citeLabel"]}>Suggested citation</p>
-              <p className={post["citeText"]}>{cite.apa}</p>
-              <pre className={post["bibtex"]} aria-label="BibTeX">
-                {cite.bibtex}
-              </pre>
-              <div className={post["actions"]}>
-                <CopyCitation
-                  className={post["buttonQuiet"]}
-                  text={cite.apa}
-                  label="Copy citation"
-                />
-                <CopyCitation
-                  className={post["buttonQuiet"]}
-                  text={cite.bibtex}
-                  label="Copy BibTeX"
-                />
+        <section className={post["hero"]} aria-label="Edition totals">
+          <div className={post["heroGrid"]}>
+            {hero.map((stat) => (
+              <div key={stat.label} className={post["heroStat"]}>
+                <span className={post["heroValue"]}>{stat.value}</span>
+                <span className={post["heroLabel"]}>{stat.label}</span>
+                {stat.delta ? (
+                  <span className={post["heroDelta"]}>{stat.delta}</span>
+                ) : null}
               </div>
-            </div>
-          </section>
+            ))}
+          </div>
+        </section>
 
-          <section className={post["footnotes"]} aria-label="Notes">
-            <ol>
-              <li id="fn-1" value={1}>
-                Expected openings are implied from Bureau of Labor Statistics
-                employment (Quarterly Census of Employment and Wages,{" "}
-                {coverageNow.employmentPeriod}, eight WNY counties) and the
-                national job openings rate for each industry (JOLTS,{" "}
-                {coverageNow.openingsPeriod}), as openings = jobs × rate ÷ (1 −
-                rate). National rates stand in for regional ones, and some
-                groups borrow a broader industry&rsquo;s rate. Every edition is
-                read against the same benchmark, so coverage is comparable
-                across editions even though it is an estimate.
-              </li>
-              {growth ? (
-                <li id="fn-2" value={2}>
-                  Sources are matched by the organization named in each
-                  edition&rsquo;s CSV. A change is the difference between that
-                  source&rsquo;s current listings in the two snapshots, not
-                  openings created or filled during the month.
+        <section
+          className={post["findingsBand"]}
+          aria-labelledby={SECTION_IDS.findings}
+        >
+          <div className={post["findingsInner"]}>
+            <h2 id={SECTION_IDS.findings} className={post["findingsTitle"]}>
+              Key findings
+            </h2>
+            <ol className={post["findingsList"]}>
+              {findings.map((finding, index) => (
+                <li key={index}>
+                  <span className={post["findingNumber"]} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <p>{finding}</p>
                 </li>
-              ) : null}
-              <li id="fn-3" value={3}>
-                Pay counts only ranges the employer stated. Salaried and hourly
-                medians are taken separately over the low and high ends of each
-                range.
-              </li>
-              <li id="fn-4" value={4}>
-                Age runs from the posted date the listing states to the moment
-                we checked it. Relative dates such as &ldquo;Posted 30+ days
-                ago&rdquo; count at their lower bound.
-              </li>
+              ))}
             </ol>
-          </section>
+          </div>
+        </section>
 
-          <div className={post["archive"]}>{after}</div>
+        <div className={post["layout"]}>
+          <nav className={post["toc"]} aria-label="Contents" data-toc>
+            <p className={post["tocTitle"]}>Contents</p>
+            <ol>
+              {toc.map(([id, label]) => (
+                <li key={id}>
+                  <a href={`#${id}`}>{label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div className={post["body"]}>
+            <ReportCorrections publishedOn={edition.publishedOn} />
+
+            <EditionScope
+              edition={edition}
+              notComparableWith={notComparableWith ?? undefined}
+              growth={growth}
+            />
+
+            {growth && coverageBefore ? (
+              <>
+                <section aria-labelledby={SECTION_IDS.coverage}>
+                  <h2 id={SECTION_IDS.coverage}>
+                    <span className={post["sectionNumber"]}>
+                      {nextSection()}
+                    </span>
+                    How much of the market we see
+                  </h2>
+                  <p>
+                    We compare each edition with the openings federal statistics
+                    imply for Erie, Niagara, and the six surrounding counties:
+                    about {number(coverageNow.total.expectedOpenings)} at any
+                    moment.
+                    <Footnote n={1} /> In {edition.monthLabel} we counted{" "}
+                    {number(edition.openings)} of them, or{" "}
+                    {percent(coverageNow.total.coverage)}. In{" "}
+                    {growth.previous.monthLabel} it was{" "}
+                    {percent(coverageBefore.total.coverage)}.
+                  </p>
+                  <p>
+                    Almost all of that growth is new sources.{" "}
+                    {growth.added.length} employers and boards we did not read
+                    in {growth.previous.monthLabel} added{" "}
+                    {number(growth.addedOpenings)} openings this month
+                    {growth.added.length > 0
+                      ? `, led by ${listPhrase(
+                          growth.added
+                            .slice(0, 4)
+                            .map((row) => `${row.key} (${number(row.count)})`),
+                        )}`
+                      : ""}
+                    .
+                    {growth.dropped.length > 0
+                      ? ` ${growth.dropped.length} sources from ${growth.previous.monthLabel} are missing this month, with ${number(growth.droppedOpenings)} openings.`
+                      : ` No source from ${growth.previous.monthLabel} dropped out.`}
+                  </p>
+                  <EditionsFigure
+                    n={nextFigure()}
+                    edition={edition}
+                    growth={growth}
+                  />
+                  <p>
+                    The gain is uneven by industry. Where we added large
+                    employers, coverage moved by many points; where we still
+                    read no source, it stays at zero, and those are the gaps the
+                    next editions target.
+                  </p>
+                  <CoverageFigure
+                    n={nextFigure()}
+                    now={coverageNow}
+                    before={coverageBefore}
+                    previousLabel={growth.previous.monthLabel}
+                    monthLabel={edition.monthLabel}
+                  />
+                </section>
+
+                <section aria-labelledby={SECTION_IDS.likeForLike}>
+                  <h2 id={SECTION_IDS.likeForLike}>
+                    <span className={post["sectionNumber"]}>
+                      {nextSection()}
+                    </span>
+                    Like for like: the sources read in both months
+                  </h2>
+                  <p>
+                    Because the headline count grows with every source we add,
+                    it cannot say whether employers are hiring more. The{" "}
+                    {growth.matched.length} sources read in both{" "}
+                    {growth.previous.monthLabel} and {edition.monthLabel} can.
+                    They listed {number(growth.matchedAfter)} openings, against{" "}
+                    {number(growth.matchedBefore)} a month earlier (
+                    {signedPercent(
+                      change(growth.matchedBefore, growth.matchedAfter),
+                    )}
+                    ). {growth.grew} of them rose, {growth.held} held, and{" "}
+                    {growth.fell} fell.
+                  </p>
+                  <LikeForLikeFigure
+                    n={nextFigure()}
+                    growth={growth}
+                    monthLabel={edition.monthLabel}
+                  />
+                  <p>
+                    A single source can move this figure. Job boards that list
+                    several employers swing more than one employer&rsquo;s
+                    career site, and the CSV lets anyone recompute the
+                    comparison with or without them.
+                  </p>
+                </section>
+                <ShiftBand now={coverageNow} before={coverageBefore} />
+              </>
+            ) : null}
+
+            <section aria-labelledby={SECTION_IDS.employers}>
+              <h2 id={SECTION_IDS.employers}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                Who is hiring
+              </h2>
+              <p>
+                {first && second
+                  ? `${first.key} and ${second.key} together posted ${number(leadingPair)} openings, ${share(leadingPair, edition.openings)} of the edition. `
+                  : null}
+                The ten largest employers account for{" "}
+                {share(topTen, edition.openings)}. That describes the collected
+                inventory, not all hiring in the regional economy: a large
+                employer with its own career site is easier to check completely
+                than many small ones.
+              </p>
+              <table
+                className={post["table"]}
+                aria-label="Largest employers by openings"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col" className={post["rank"]}>
+                      #
+                    </th>
+                    <th scope="col">Employer</th>
+                    <th scope="col" className={post["num"]}>
+                      Openings
+                    </th>
+                    <th scope="col" className={post["num"]}>
+                      Share
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {edition.employers.map((row, index) => (
+                    <tr key={row.key} style={stagger(index)}>
+                      <td className={post["rank"]}>{index + 1}</td>
+                      <td>{row.key}</td>
+                      <td className={post["num"]}>{number(row.count)}</td>
+                      <td className={post["num"]}>
+                        {share(row.count, edition.openings)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <Figure
+                n={nextFigure()}
+                title="Openings by sector"
+                caption="Each source is assigned the sector of its employer or board."
+              >
+                <SimpleBars
+                  caption="Openings by sector"
+                  total={edition.openings}
+                  rows={edition.sectors.map((row) => ({
+                    label: sectorLabel(row.key),
+                    count: row.count,
+                  }))}
+                />
+              </Figure>
+            </section>
+
+            <section aria-labelledby={SECTION_IDS.pay}>
+              <h2 id={SECTION_IDS.pay}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                Published pay
+              </h2>
+              <p>
+                {number(edition.pay.listed)} listings (
+                {share(edition.pay.listed, edition.openings)}) published pay.
+                {edition.pay.sources !== undefined &&
+                edition.pay.sources < edition.sourceCount
+                  ? ` All of them came from ${edition.pay.sources} of the ${edition.sourceCount} sources; postings from the other sources were collected without pay, so the share measures our collection more than employer practice.`
+                  : null}
+                {salaried.count > 0
+                  ? ` Across ${number(salaried.count)} salaried ranges, the median low end was ${dollars(salaried.medianLow)} and the median high end was ${dollars(salaried.medianHigh)} a year.`
+                  : null}
+                {hourly.count > 0
+                  ? ` Across ${number(hourly.count)} hourly ranges, the medians were ${dollars(hourly.medianLow, true)} and ${dollars(hourly.medianHigh, true)} an hour.`
+                  : null}
+              </p>
+              <PayFigure n={nextFigure()} edition={edition} />
+              <p>
+                The medians cover only listings that published pay. New York has
+                required a pay range on most job postings since September 2023,
+                so a low share mostly means we do not yet read pay from every
+                source.
+              </p>
+            </section>
+
+            <section aria-labelledby={SECTION_IDS.age}>
+              <h2 id={SECTION_IDS.age}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                How long listings had been up
+              </h2>
+              <p>
+                {number(dated)} listings stated when they were posted. Of those,{" "}
+                {number(age.withinWeek)} ({share(age.withinWeek, dated)}) were a
+                week old or newer, {number(age.withinMonth)} (
+                {share(age.withinMonth, dated)}) were 8 to 30 days old, and{" "}
+                {number(age.overMonth)} ({share(age.overMonth, dated)}) had been
+                up more than 30 days when checked. A long-running listing can be
+                a hard-to-fill role, a standing requisition, or a posting the
+                employer has not taken down.
+              </p>
+              <AgeFigure n={nextFigure()} edition={edition} />
+            </section>
+
+            <section aria-labelledby={SECTION_IDS.unstated}>
+              <h2 id={SECTION_IDS.unstated}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                What listings leave unsaid
+              </h2>
+              <p>
+                Work arrangement was stated for {number(knownWorkMode)} listings
+                ({share(knownWorkMode, edition.openings)}):{" "}
+                {number(countOf(edition.workModes, "onsite"))} on-site,{" "}
+                {number(countOf(edition.workModes, "hybrid"))} hybrid, and{" "}
+                {number(countOf(edition.workModes, "remote"))} remote.
+                Employment type was stated for {number(knownEmploymentType)} (
+                {share(knownEmploymentType, edition.openings)}), of which{" "}
+                {number(countOf(edition.employmentTypes, "full_time"))} were
+                full-time
+                {countOf(edition.employmentTypes, "part_time") > 0
+                  ? ` and ${number(countOf(edition.employmentTypes, "part_time"))} part-time`
+                  : ""}
+                . Buffalo Projects leaves the rest unknown instead of
+                estimating.
+              </p>
+            </section>
+
+            <section aria-labelledby={SECTION_IDS.sources}>
+              <h2 id={SECTION_IDS.sources}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                Where the listings came from
+              </h2>
+              <p>
+                Every opening is read from a source we credit by name.{" "}
+                {share(
+                  edition.sourceTiers.find(
+                    (row) => row.key === "canonical-employer",
+                  )?.count ?? 0,
+                  edition.openings,
+                )}{" "}
+                came straight from employers&rsquo; own career sites.
+              </p>
+              <Figure
+                n={nextFigure()}
+                title="Openings by source type"
+                caption="Employer career sites are read directly; boards list several employers."
+              >
+                <SimpleBars
+                  caption="Openings by source type"
+                  total={edition.openings}
+                  rows={edition.sourceTiers.map((row) => ({
+                    label: SOURCE_TIER_LABELS.get(row.key) ?? row.key,
+                    count: row.count,
+                  }))}
+                />
+              </Figure>
+              {edition.carriedForward > 0 ? (
+                <p>
+                  {number(edition.carriedForward)} listings came from sources
+                  whose final check failed. They are included because the same
+                  source had confirmed them within the checking window, and each
+                  row in the CSV marks this as{" "}
+                  <code>retained-after-failure</code>.
+                </p>
+              ) : null}
+            </section>
+
+            <section aria-labelledby={SECTION_IDS.method}>
+              <h2 id={SECTION_IDS.method}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                Method and limits
+              </h2>
+              <p>
+                Each edition is frozen from one daily snapshot of the job
+                listings on Buffalo Projects. This one uses the snapshot
+                generated {formatReportDay(edition.snapshotGeneratedAt)},
+                rebuilt on {formatReportDay(edition.rebuiltOn)} and published{" "}
+                {formatReportDay(edition.publishedOn)}. Its figures do not
+                change as the live listings update. An opening counts when it is
+                current, names its employer, has a way to apply, and is located
+                in Western New York; remote roles at local companies that can be
+                done from anywhere in the US are left out.
+              </p>
+              <p>
+                Listings can change after checking, sources can fail, and this
+                is not a complete census of regional hiring. Read the{" "}
+                <Link href="/methodology/jobs-and-events">
+                  jobs and events methodology
+                </Link>{" "}
+                for how sources are chosen and checked, or search{" "}
+                <Link href="/jobs">current openings</Link>.
+              </p>
+            </section>
+
+            <section aria-labelledby={SECTION_IDS.cite}>
+              <h2 id={SECTION_IDS.cite}>
+                <span className={post["sectionNumber"]}>{nextSection()}</span>
+                Data and citation
+              </h2>
+              <p>
+                The figures and the{" "}
+                <a href={csvPath(edition)} download>
+                  full CSV of {number(edition.openings)} rows
+                </a>{" "}
+                are free to reuse under{" "}
+                <a href={JOBS_DATA_LICENSE_URL} rel="license">
+                  CC BY 4.0
+                </a>
+                , with credit to Buffalo Projects and a link to this edition.
+                Cite the edition&rsquo;s fixed address, not the page that always
+                shows the newest month.
+              </p>
+              <div className={post["cite"]}>
+                <p className={post["citeLabel"]}>Suggested citation</p>
+                <p className={post["citeText"]}>{cite.apa}</p>
+                <pre className={post["bibtex"]} aria-label="BibTeX">
+                  {cite.bibtex}
+                </pre>
+                <div className={post["actions"]}>
+                  <CopyCitation text={cite.apa} label="Copy citation" />
+                  <CopyCitation text={cite.bibtex} label="Copy BibTeX" />
+                </div>
+              </div>
+            </section>
+
+            <section className={post["footnotes"]} aria-label="Notes">
+              <ol>
+                <li id="fn-1" value={1}>
+                  Expected openings are implied from Bureau of Labor Statistics
+                  employment (Quarterly Census of Employment and Wages,{" "}
+                  {coverageNow.employmentPeriod}, eight WNY counties) and the
+                  national job openings rate for each industry (JOLTS,{" "}
+                  {coverageNow.openingsPeriod}), as openings = jobs × rate ÷ (1
+                  − rate). National rates stand in for regional ones, and some
+                  groups borrow a broader industry&rsquo;s rate. Every edition
+                  is read against the same benchmark, so coverage is comparable
+                  across editions even though it is an estimate.
+                </li>
+                {growth ? (
+                  <li id="fn-2" value={2}>
+                    Sources are matched by the organization named in each
+                    edition&rsquo;s CSV. A change is the difference between that
+                    source&rsquo;s current listings in the two snapshots, not
+                    openings created or filled during the month.
+                  </li>
+                ) : null}
+                <li id="fn-3" value={3}>
+                  Pay counts only ranges the employer stated. Salaried and
+                  hourly medians are taken separately over the low and high ends
+                  of each range.
+                </li>
+                <li id="fn-4" value={4}>
+                  Age runs from the posted date the listing states to the moment
+                  we checked it. Relative dates such as &ldquo;Posted 30+ days
+                  ago&rdquo; count at their lower bound.
+                </li>
+              </ol>
+            </section>
+
+            <div className={post["archive"]}>{after}</div>
+          </div>
         </div>
-      </div>
 
-      <EditionsBand edition={edition} likeForLike={growth !== null} />
-    </article>
+        <EditionsBand edition={edition} likeForLike={growth !== null} />
+      </article>
+    </DetailPage>
   );
 }

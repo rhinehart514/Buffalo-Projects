@@ -8,6 +8,17 @@ export const metadata: Metadata = {
   title: "Projects",
 };
 
-export default function AppHomePage() {
-  return <ProfileRoute publicOpen={publicProfilesOpen()} />;
+export default async function AppHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { display, new: asked } = await searchParams;
+  return (
+    <ProfileRoute
+      display={display === "results" ? "results" : undefined}
+      startNew={asked === "1"}
+      publicOpen={publicProfilesOpen()}
+    />
+  );
 }

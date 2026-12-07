@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/common/Link";
 import type { AccuracyErrorType } from "@/jobs/accuracy/schema";
 import {
   latestPublishedWeek,
@@ -50,9 +49,9 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
     <section
       id="accuracy"
       aria-labelledby="accuracy-heading"
-      className="mt-12 max-w-[68ch] text-body leading-body text-ink-2"
+      className="mt-12 text-ink-2"
     >
-      <h2 id="accuracy-heading" className="text-number font-medium text-ink">
+      <h2 id="accuracy-heading" className="text-body font-medium text-ink">
         Accuracy
       </h2>
       <p className="mt-4">

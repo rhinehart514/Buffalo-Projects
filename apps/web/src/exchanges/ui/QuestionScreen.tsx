@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import styles from "./LinkSheet.module.css";
 
+import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Plate } from "@/components/ui/Plate";
@@ -53,13 +54,13 @@ export function QuestionScreen({ token }: { token: string }) {
 
   if (load.status === "loading" || load.status === "gone") {
     return (
-      <main style={{ padding: 48 }}>
+      <FormPage width="narrow">
         {load.status === "loading" ? (
           <p aria-busy="true">Opening…</p>
         ) : (
           <p role="alert">This link no longer works. Ask them for a new one.</p>
         )}
-      </main>
+      </FormPage>
     );
   }
 
@@ -100,64 +101,66 @@ export function QuestionScreen({ token }: { token: string }) {
   }
 
   return (
-    <Plate variant="floating" as="main" className={styles["sheet"]}>
-      <p className={styles["label"]}>A question for {load.name}</p>
-      {load.status === "asked" ? (
-        <>
-          <h1 className={styles["subject"]}>Asked.</h1>
-          <div className={styles["act"]}>
-            <p>
-              Keep this link. {load.name}’s answer appears there, with the date
-              and what it rests on.
-            </p>
-            <Input
-              readOnly
-              value={load.url}
-              aria-label="Your link to the answer"
-              onFocus={(event) => event.currentTarget.select()}
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <h1 className={styles["subject"]}>What do you want to know?</h1>
-          <form
-            className={styles["act"]}
-            onSubmit={(event) => void submit(event)}
-          >
-            <label className={styles["field"]} htmlFor={`${id}-from`}>
-              <span className={styles["label"]}>Who’s asking</span>
+    <FormPage>
+      <Plate variant="floating" as="section" className={styles["sheet"]}>
+        <p className={styles["label"]}>A question for {load.name}</p>
+        {load.status === "asked" ? (
+          <>
+            <h1 className={styles["subject"]}>Asked.</h1>
+            <div className={styles["act"]}>
+              <p>
+                Keep this link. {load.name}’s answer appears there, with the
+                date and what it rests on.
+              </p>
               <Input
-                id={`${id}-from`}
-                name="from"
-                required
-                maxLength={160}
-                placeholder="Your name, or your company’s"
+                readOnly
+                value={load.url}
+                aria-label="Your link to the answer"
+                onFocus={(event) => event.currentTarget.select()}
               />
-            </label>
-            <label className={styles["field"]} htmlFor={`${id}-question`}>
-              <span className={styles["label"]}>Your question</span>
-              <Textarea
-                id={`${id}-question`}
-                name="question"
-                required
-                rows={3}
-                maxLength={300}
-              />
-            </label>
-            <div className={styles["actions"]}>
-              <Button type="submit" size="lg" disabled={busy}>
-                Ask
-              </Button>
             </div>
-            {problem ? <p role="alert">{problem}</p> : null}
-          </form>
-        </>
-      )}
-      <p className={styles["foot"]}>
-        Sent through Buffalo Projects. You don’t need an account. {load.name}{" "}
-        sees your name and your question, and decides what to answer.
-      </p>
-    </Plate>
+          </>
+        ) : (
+          <>
+            <h1 className={styles["subject"]}>What do you want to know?</h1>
+            <form
+              className={styles["act"]}
+              onSubmit={(event) => void submit(event)}
+            >
+              <label className={styles["field"]} htmlFor={`${id}-from`}>
+                <span className={styles["label"]}>Who’s asking</span>
+                <Input
+                  id={`${id}-from`}
+                  name="from"
+                  required
+                  maxLength={160}
+                  placeholder="Your name, or your company’s"
+                />
+              </label>
+              <label className={styles["field"]} htmlFor={`${id}-question`}>
+                <span className={styles["label"]}>Your question</span>
+                <Textarea
+                  id={`${id}-question`}
+                  name="question"
+                  required
+                  rows={3}
+                  maxLength={300}
+                />
+              </label>
+              <div className={styles["actions"]}>
+                <Button type="submit" size="lg" disabled={busy}>
+                  Ask
+                </Button>
+              </div>
+              {problem ? <p role="alert">{problem}</p> : null}
+            </form>
+          </>
+        )}
+        <p className={styles["foot"]}>
+          Sent through Buffalo Projects. You don’t need an account. {load.name}{" "}
+          sees your name and your question, and decides what to answer.
+        </p>
+      </Plate>
+    </FormPage>
   );
 }

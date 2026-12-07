@@ -48,7 +48,8 @@ export function GET(request: Request) {
 
 const patchSchema = z.object({
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-  choice: projectChoiceSchema,
+  // The address is the server's to keep: PUT /api/project-import/links sets it.
+  choice: projectChoiceSchema.omit({ site: true }),
 });
 
 /**

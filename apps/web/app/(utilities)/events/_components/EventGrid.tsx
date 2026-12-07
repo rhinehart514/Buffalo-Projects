@@ -1,17 +1,15 @@
-import Link from "next/link";
-
 import styles from "./EventGrid.module.css";
+import { eventRowAction } from "./eventRowAction";
 import { peekEvent } from "./peekEvent";
 
+import { Link } from "@/components/common/Link";
 import {
   Grid,
-  type GridAction,
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
 import { CoverImage } from "@/components/ui/CoverImage";
 import type { EventListRow } from "@/events/topicPages";
-import { outboundPathForDetail } from "@/lib/outboundLinks";
 
 type EventColumn =
   | "date"
@@ -55,23 +53,6 @@ const EVENT_COLUMNS: readonly GridColumn<EventColumn>[] = [
     phone: "hide",
   },
 ];
-
-/**
- * The organizer's page, counted through `/go/`. Called "Event page", never
- * RSVP: most sources publish a page about the event, not a ticket.
- */
-export function eventRowAction(row: {
-  readonly path: string;
-  readonly organizerUrl: string | null;
-}): (GridAction & { outbound: { goPath: string | null } }) | null {
-  return row.organizerUrl
-    ? {
-        label: "Event page ↗",
-        href: row.organizerUrl,
-        outbound: { goPath: outboundPathForDetail(row.path) },
-      }
-    : null;
-}
 
 const ADMISSION = { free: "Free", paid: "Paid" } as const;
 

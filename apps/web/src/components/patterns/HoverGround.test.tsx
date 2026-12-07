@@ -51,4 +51,15 @@ describe("HoverGround", () => {
     fireEvent.pointerOver(screen.getByText("One"), { pointerType: "touch" });
     expect(root().hasAttribute("data-grounded")).toBe(false);
   });
+
+  it("glides between rows under the pointer but lands on keyboard focus", () => {
+    render(<List />);
+    fireEvent.pointerOver(screen.getByText("One"), { pointerType: "mouse" });
+    expect(root().hasAttribute("data-glide")).toBe(false);
+    fireEvent.pointerOver(screen.getByText("Two"), { pointerType: "mouse" });
+    expect(root().hasAttribute("data-glide")).toBe(true);
+    screen.getByText("One").focus();
+    expect(root().hasAttribute("data-glide")).toBe(false);
+    expect(root().hasAttribute("data-grounded")).toBe(true);
+  });
 });

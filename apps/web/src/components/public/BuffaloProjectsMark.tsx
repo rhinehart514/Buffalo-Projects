@@ -1,17 +1,9 @@
 import styles from "./BuffaloProjectsMark.module.css";
 
+import { BuffaloMark } from "@/components/ui/BuffaloMark";
 import { cn } from "@/lib/utils";
 
+/** The brand in a top bar or footer: the dot rocket on its tile. */
 export function BuffaloProjectsMark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="320 230 420 450"
-      data-slot="buffalo-projects-mark"
-      className={cn(styles["rocket"], className)}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <use href="/brand/buffalo-projects-rocket.svg#buffalo-projects-rocket" />
-    </svg>
-  );
+  return <BuffaloMark className={cn(styles["rocket"], className)} />;
 }

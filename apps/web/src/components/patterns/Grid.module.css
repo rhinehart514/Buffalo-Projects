@@ -49,10 +49,11 @@
 }
 
 /* Header */
+/* Sticks under the page's crumbs row (PageCrumbs, --size-touch high). */
 .table thead th {
   position: sticky;
   z-index: var(--z-rail);
-  top: var(--layout-nav-offset, 56px);
+  top: calc(var(--layout-nav-offset) + var(--size-touch));
   height: var(--size-control);
   border-bottom: 1px solid var(--color-line);
   background: var(--color-card);
@@ -195,6 +196,20 @@
   justify-content: flex-end;
 }
 
+/* A row's actions show where the pointer or focus is, or on the picked row
+   (Library: Record Row). A touch screen keeps them, having no hover. */
+@media (hover: hover) {
+  .row .actionList {
+    opacity: 0;
+    transition: opacity var(--duration-micro) var(--ease-out);
+  }
+  .row:hover .actionList,
+  .row:focus-within .actionList,
+  .row[data-selected] .actionList {
+    opacity: 1;
+  }
+}
+
 .skeleton {
   width: 72%;
 }
@@ -255,17 +270,12 @@
   line-height: var(--leading-ui);
   font-variant-numeric: tabular-nums;
 }
-.keys {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
 
 /* The record beside the grid. */
 .peek {
   position: fixed;
   z-index: var(--z-drawer);
-  top: var(--layout-nav-offset, 56px);
+  top: var(--layout-nav-offset);
   right: 0;
   bottom: 0;
   display: flex;
@@ -322,6 +332,22 @@
   }
 }
 
+/* A touch screen wide enough for the table (a tablet, a touch laptop): the
+   dense 32px row is too small a target, so rows and their small controls grow
+   to a fingertip. Widths stay as they are, so no column moves. */
+@media (pointer: coarse) and (min-width: 768px) {
+  .row,
+  .row > td {
+    height: var(--size-touch);
+  }
+  .fold {
+    width: var(--size-touch);
+    min-width: var(--size-touch);
+    height: var(--size-touch);
+    padding: calc(var(--spacing) * 2.5);
+  }
+}
+
 /* A phone: each row is two lines, the name and a figure, then the rest. */
 @media (max-width: 767px) {
   .table,
@@ -330,8 +356,7 @@
   }
   .table thead,
   .select,
-  .number,
-  .status .keys {
+  .number {
     display: none;
   }
   .row {

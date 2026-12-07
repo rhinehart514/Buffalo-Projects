@@ -1005,23 +1005,9 @@ function GridView<Key extends string>({
           </span>
         </div>
       ) : null}
-      {summary || state.kind === "ready" ? (
+      {summary ? (
         <div className={styles["status"]}>
           <span>{summary}</span>
-          {rows.length && state.kind === "ready" ? (
-            <span className={styles["keys"]} aria-hidden>
-              <Key>J</Key>
-              <Key>K</Key> move
-              {selectable ? (
-                <>
-                  {" · "}
-                  <Key>X</Key> select
-                </>
-              ) : null}
-              {" · "}
-              <Key>Space</Key> open
-            </span>
-          ) : null}
         </div>
       ) : null}
       {peek ? (

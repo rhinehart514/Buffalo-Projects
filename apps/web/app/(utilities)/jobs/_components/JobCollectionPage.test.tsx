@@ -323,7 +323,7 @@ describe("JobCollectionPage", () => {
     ).toHaveTextContent("$40 an hour");
 
     const apply = screen.getByRole("link", {
-      name: "Apply at source ↗",
+      name: "Apply ↗",
       hidden: true,
     });
     expect(apply).toHaveAttribute("href", "/go/job/nurse-1");

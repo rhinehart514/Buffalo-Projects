@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SourceConfirmationLine } from "../_components/JobTrust";
@@ -13,9 +12,11 @@ import {
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
 import { buffaloDaysSince } from "@/changes/listingTenure";
+import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   findComposedJob,
   findComposedOrganization,
@@ -28,7 +29,11 @@ import { jobOccupation } from "@/jobs/facts";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
-import { confirmationPlace, isAlwaysHiring } from "@/jobs/listingTrust";
+import {
+  applyLabel,
+  confirmationPlace,
+  isAlwaysHiring,
+} from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   organizationNote,
@@ -88,11 +93,16 @@ import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-// Job pages render on first request and stay cached for an hour. Prebuilding
-// all of them (3,178 on 11/8) took the build to Vercel's 8 GB ceiling and
-// about ten minutes; unknown slugs still 404 through notFound() below.
+// Job pages render on first request; prebuilding all of them (3,178 on 11/8)
+// ran the build out of memory. Unknown slugs still 404 through notFound().
+//
+// A page stays cached for a day. Its jobs come from the deploy's snapshot and
+// production deploys at least daily, so an hourly render redrew the same page:
+// crawlers reading ~3,700 pages made 1.27M cache writes by 11/19. What an
+// Organization says (a closed role, an answer) clears every job page through
+// invalidateOrganizationProjection, so it still shows at once.
 export const dynamicParams = true;
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 interface Props {
   params: Promise<{ jobId: string }>;
@@ -202,7 +212,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       });
     }
     return publicPageMetadata({
-      title: "Opening not found",
+      title: "Job not found",
       robots: { index: false, follow: false },
     });
   }
@@ -256,7 +266,7 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
       structuredData={[]}
       backHref="/jobs"
       kind="job"
-      backLabel="All jobs"
+      backLabel="Jobs"
       eyebrow="Closed by the employer"
       title={job.title ?? "Job listing"}
       subtitle={employerName(job)}
@@ -276,15 +286,15 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
           : [],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <p className={styles["trust"]}>
             Browse openings employers still list.
           </p>
-          <Link href="/jobs" className={styles["primary"]}>
+          <ButtonLink render={<Link href="/jobs" />} className="mt-3">
             View current jobs
-          </Link>
-        </aside>
+          </ButtonLink>
+        </div>
       }
     />
   );
@@ -304,7 +314,7 @@ function PausedJobListing({
       structuredData={[]}
       backHref="/jobs"
       kind="job"
-      backLabel="All jobs"
+      backLabel="Jobs"
       eyebrow="Listing paused"
       title={job.title ?? "Job listing"}
       subtitle={employerName(job)}
@@ -323,14 +333,14 @@ function PausedJobListing({
         ],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>Keep looking</h2>
           <p className={styles["trust"]}>
             Browse listings with current source checks.
           </p>
-          <Link href="/jobs" className={styles["primary"]}>
+          <ButtonLink render={<Link href="/jobs" />} className="mt-3">
             View current jobs
-          </Link>
+          </ButtonLink>
           <InterestControl
             target={{
               kind: "job",
@@ -353,7 +363,7 @@ function PausedJobListing({
             ]}
           />
           <JobReportButton jobId={slug} />
-        </aside>
+        </div>
       }
     />
   );
@@ -507,7 +517,9 @@ export default async function JobDetailPage({ params }: Props) {
       : ([["Level", compiledJob.seniority]] as const)),
     ["Sector", compiledJob.sector],
     ...(occupation
-      ? ([["Occupation (O*NET)", `${occupation.title} (classified)`]] as const)
+      ? ([
+          ["Occupation (O*NET)", `${occupation.title} (read by model)`],
+        ] as const)
       : []),
     ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
     ["Deadline", formatDate(compiledJob.deadline)],
@@ -530,7 +542,7 @@ export default async function JobDetailPage({ params }: Props) {
       ]}
       backHref="/jobs"
       kind="job"
-      backLabel="All jobs"
+      backLabel="Jobs"
       eyebrow="Job opening"
       title={compiledJob.title}
       subtitle={[
@@ -569,7 +581,7 @@ export default async function JobDetailPage({ params }: Props) {
         id: "known-facts",
         title: "About this role",
         lead: occupation
-          ? "From the published listing. A value marked classified was read by a model with high confidence, not quoted from the posting."
+          ? "From the published listing. A value marked read by model was read from the posting by a model and shown only when it is confident."
           : "From the published listing.",
         facts,
         details: (
@@ -645,16 +657,22 @@ export default async function JobDetailPage({ params }: Props) {
         ],
       }}
       aside={
-        <aside className={styles["aside"]}>
+        <div className={styles["aside"]}>
           {applyAt ? (
             <>
-              <OutboundLink
-                url={applyAt}
-                goPath={outboundPathForDetail(compiledJob.detailPath)}
-                className={styles["primary"]}
+              <ButtonLink
+                className="mt-3"
+                render={
+                  <OutboundLink
+                    url={applyAt}
+                    goPath={outboundPathForDetail(compiledJob.detailPath)}
+                  >
+                    {applyLabel(confirmation.sourceIsEmployer)}
+                  </OutboundLink>
+                }
               >
-                Apply at source ↗
-              </OutboundLink>
+                {applyLabel(confirmation.sourceIsEmployer)}
+              </ButtonLink>
               <p className={styles["destination"]}>
                 Opens {confirmationPlace(confirmation)}
               </p>
@@ -750,7 +768,7 @@ export default async function JobDetailPage({ params }: Props) {
             </nav>
           ) : null}
           <JobReportButton jobId={jobId} />
-        </aside>
+        </div>
       }
     />
   );
