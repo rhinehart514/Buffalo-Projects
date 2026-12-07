@@ -456,14 +456,30 @@ describe("foldState", () => {
     expect(state.publicStage).toBe("idea");
   });
 
-  it("puts only what needs a person, stale work and failures in front of people", () => {
+  it("puts only what needs a person, serious work nobody took and failures in front of people", () => {
     const fresh = plan(koda, {
       clientId: "a",
       kind: "finding",
       title: "Fresh",
+      data: { severity: "high" },
     }).opens!;
     const stale = {
-      ...plan(koda, { clientId: "b", kind: "finding", title: "Stale" }).opens!,
+      ...plan(koda, {
+        clientId: "b",
+        kind: "finding",
+        title: "Stale",
+        data: { severity: "high" },
+      }).opens!,
+      openedAt: "2026-11-20T00:00:00.000Z",
+    };
+    // Old but minor: agent exhaust stays in the work list, never in front of a person.
+    const minor = {
+      ...plan(koda, {
+        clientId: "m",
+        kind: "finding",
+        title: "Minor",
+        data: { severity: "low" },
+      }).opens!,
       openedAt: "2026-11-20T00:00:00.000Z",
     };
     const ask = plan(koda, {
@@ -490,7 +506,7 @@ describe("foldState", () => {
       project: project(),
       sources: [],
       events: [failing, fixed],
-      openLoops: [fresh, stale, ask],
+      openLoops: [fresh, stale, minor, ask],
       now,
     });
     expect(state.attention.map((a) => a.why).sort()).toEqual([
@@ -499,7 +515,7 @@ describe("foldState", () => {
       "unclaimed",
     ]);
     expect(state.failingChecks).toEqual([]);
-    expect(state.open).toEqual({ any: 2, person: 1, claimed: 0 });
+    expect(state.open).toEqual({ any: 3, person: 1, claimed: 0 });
   });
 
   it("never raises an alarm for a simulated check, and names short checks as acronyms", () => {

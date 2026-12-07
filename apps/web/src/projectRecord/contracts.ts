@@ -128,6 +128,8 @@ export type BriefView = z.infer<typeof briefResponseSchema>;
 export const todayResponseSchema = z.object({
   you: z.string(),
   portfolio: z.array(portfolioRowSchema),
+  /** When you last opened each project; null for never. */
+  seen: z.record(z.string(), z.string().nullable()),
   /** Others' work across the portfolio since the start of yesterday. */
   lately: z.array(feedItemSchema),
   /** Decisions across the portfolio, newest first: what was settled and why. */

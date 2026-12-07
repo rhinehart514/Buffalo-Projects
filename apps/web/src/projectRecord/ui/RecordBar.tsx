@@ -17,45 +17,24 @@ import {
 import { Empty } from "@/components/patterns/Empty";
 import { Input } from "@/components/ui/Input";
 
-const PLACES = [
-  { key: "today", href: "/app/today", label: "Today" },
-  { key: "portfolio", href: "/app/portfolio", label: "Portfolio" },
-] as const;
-
-/** Today and Portfolio, and one search over everything every project has recorded. */
-export function RecordBar({
-  current,
+/** One search over everything every project has recorded. */
+export function SearchField({
   query,
   onQuery,
 }: {
-  current: "today" | "portfolio" | "project";
   query: string;
   onQuery: (query: string) => void;
 }) {
   return (
-    <nav className={styles["bar"]} aria-label="Projects">
-      <div className={styles["places"]}>
-        {PLACES.map((place) => (
-          <Link
-            key={place.key}
-            href={place.href}
-            className={styles["place"]}
-            aria-current={current === place.key ? "page" : undefined}
-          >
-            {place.label}
-          </Link>
-        ))}
-      </div>
-      <div className={styles["search"]}>
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder="Search every decision, finding and update"
-          aria-label="Search every project"
-        />
-      </div>
-    </nav>
+    <div className={styles["search"]}>
+      <Input
+        type="search"
+        value={query}
+        onChange={(event) => onQuery(event.target.value)}
+        placeholder="Search every project"
+        aria-label="Search every project"
+      />
+    </div>
   );
 }
 
@@ -110,7 +89,7 @@ export function SearchResults({ query }: { query: string }) {
     return (
       <Empty
         variant="error"
-        title="Search didn’t finish"
+        title="Search failed"
         description={result.message}
         size="sm"
       />
@@ -128,11 +107,7 @@ export function SearchResults({ query }: { query: string }) {
       count={result.kind === "ready" ? items.length : undefined}
     >
       {result.kind === "ready" && items.length === 0 ? (
-        <Empty
-          title="Nothing recorded says that"
-          description="Search reads titles and detail of every update, decision, finding and task."
-          size="sm"
-        />
+        <Empty title="No matches" size="sm" />
       ) : (
         <DetailFeed>
           {items.map((item) => (

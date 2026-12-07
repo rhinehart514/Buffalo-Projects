@@ -1,14 +1,31 @@
 "use client";
 
-import type { RecordEvent, RecordLoop, SourceKind } from "@buffalo/schema";
-import { useEffect, useState, type FormEvent } from "react";
+// One project, read in thirty seconds: the same marks as its row on the board,
+// then the calls only a person can make, open work by severity, what was
+// decided, and the history with agents' bursts folded into one line each.
+// Everything for reference (checks in full, links, people, the public page)
+// sits in the side.
 
-import { checkName, type BriefView } from "../contracts";
+import type { RecordEvent, RecordLoop, SourceKind } from "@buffalo/schema";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+
+import { checkName, type BriefView, type PortfolioRowView } from "../contracts";
 
 import { Composer } from "./Composer";
 import styles from "./Record.module.css";
-import { RecordBar, SearchResults } from "./RecordBar";
+import { SearchField, SearchResults } from "./RecordBar";
 import { recordClient, useRecordRead } from "./recordClient";
+import {
+  ChangeMark,
+  changeOf,
+  ConditionMark,
+  conditionOf,
+  HealthMark,
+  PulseMark,
+  SEVERITY_RANK,
+  StageMark,
+  WorkMark,
+} from "./signals";
 import {
   ago,
   detailBeyond,
@@ -29,45 +46,41 @@ import {
   DetailRow,
   DetailRows,
   DetailSection,
-  DetailWord,
 } from "@/components/patterns/Detail";
 import { Empty } from "@/components/patterns/Empty";
 import { say } from "@/components/patterns/Say/say";
+import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { StatusWord } from "@/components/ui/StatusWord";
 import { Switch } from "@/components/ui/Switch";
 
-type Who = "all" | "people" | "agents" | "sources";
+type Who = "all" | "people" | "agents";
 
-const SOURCE_KINDS: readonly {
+const LINK_KINDS: readonly {
   value: SourceKind;
   label: string;
   placeholder: string;
 }[] = [
-  { value: "repo", label: "Repo", placeholder: "owner/name or a GitHub URL" },
+  { value: "repo", label: "Repo", placeholder: "owner/name" },
   { value: "site", label: "Site", placeholder: "example.com" },
-  {
-    value: "deploy",
-    label: "Deploy",
-    placeholder: "vercel project or service name",
-  },
+  { value: "deploy", label: "Deploy", placeholder: "service name" },
   { value: "device", label: "Device", placeholder: "unit or fleet id" },
   { value: "store", label: "Store", placeholder: "Stripe account or shop" },
   { value: "business", label: "Business", placeholder: "registered name" },
-  { value: "doc", label: "Doc", placeholder: "a link to the doc" },
+  { value: "doc", label: "Doc", placeholder: "link" },
   { value: "tool", label: "Tool", placeholder: "tool/name" },
 ];
 
-/** The record's own entries (claims, sources, renames) read as their sentence alone. */
-const INTERNAL = new Set(["loop", "source", "project"]);
-
-/** How much of the timeline shows at a time. */
-const TIMELINE_PAGE = 40;
+/** Open work shown before the rest folds away. */
+const WORK_SHOWN = 6;
+/** History rows shown at a time. */
+const HISTORY_PAGE = 30;
+/** An actor's events this close together read as one burst. */
+const BURST_MS = 30 * 60_000;
 
 const PUBLISHABLE = new Set([
   "note",
@@ -76,6 +89,8 @@ const PUBLISHABLE = new Set([
   "release",
   "deploy",
 ]);
+/** The record's own bookkeeping never reaches the history. */
+const BOOKKEEPING = new Set(["focus", "loop", "source", "project"]);
 
 async function act(
   work: () => Promise<Response>,
@@ -96,7 +111,6 @@ async function act(
   await after();
 }
 
-/** The full report behind an open item: the body of the event that opened it. */
 function reportOf(loop: RecordLoop, brief: BriefView): string | null {
   return (
     brief.recent.find((event) => event.id === loop.openEventId)?.body ?? null
@@ -110,7 +124,89 @@ function holderOf(loop: RecordLoop, brief: BriefView): string | null {
   return whoDid(loop.claim.actor, brief.people);
 }
 
-function Attach({
+function actorKey(event: RecordEvent): string {
+  switch (event.actor.kind) {
+    case "person":
+      return `person:${event.actor.id}`;
+    case "agent":
+      return `agent:${event.actor.holderId}:${event.actor.label}`;
+    case "source":
+      return `source:${event.actor.sourceId}`;
+    default:
+      return `system:${event.actor.job}`;
+  }
+}
+
+/** A run of one non-person actor's events, or one event on its own. */
+interface Burst {
+  readonly key: string;
+  readonly events: readonly RecordEvent[];
+}
+
+/** People's entries stand alone; an agent's run of three or more folds into one. */
+function burstsOf(events: readonly RecordEvent[]): Burst[] {
+  const bursts: RecordEvent[][] = [];
+  for (const event of events) {
+    const last = bursts.at(-1);
+    const head = last?.[0];
+    const tail = last?.at(-1);
+    if (
+      last &&
+      head &&
+      tail &&
+      event.actor.kind !== "person" &&
+      actorKey(event) === actorKey(head) &&
+      Math.abs(Date.parse(tail.recordedAt) - Date.parse(event.recordedAt)) <
+        BURST_MS
+    ) {
+      last.push(event);
+    } else {
+      bursts.push([event]);
+    }
+  }
+  return bursts.flatMap((run) =>
+    run.length >= 3
+      ? [{ key: `burst:${run[0]?.id ?? ""}`, events: run }]
+      : run.map((event) => ({ key: event.id, events: [event] })),
+  );
+}
+
+function burstLine(events: readonly RecordEvent[]): string {
+  const counts = new Map<string, number>();
+  for (const event of events) {
+    const word = kindWord(event.kind).toLowerCase();
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([word, n]) => plural(n, word))
+    .join(", ");
+}
+
+/** An agent's report, cut to its first lines; a person's words in full. */
+function quoteOf(event: RecordEvent): string | undefined {
+  const body = detailBeyond(event.title, event.body);
+  if (!body || event.actor.kind === "person") {
+    return body;
+  }
+  return body.length > 200
+    ? `${body.slice(0, 200).replace(/\s+\S*$/u, "")}…`
+    : body;
+}
+
+function matches(event: RecordEvent, who: Who): boolean {
+  if (who === "people") {
+    return event.actor.kind === "person";
+  }
+  if (who === "agents") {
+    return event.actor.kind !== "person";
+  }
+  return true;
+}
+
+/* Side: linking a repo, site, device or anything else. */
+
+function LinkSource({
   projectId,
   onDone,
 }: {
@@ -128,79 +224,108 @@ function Attach({
     setWorking(true);
     await act(
       () => recordClient.attach(projectId, kind, ref.trim()),
-      "Attached",
+      "Linked",
       onDone,
     );
     setRef("");
     setWorking(false);
   }
   return (
-    <form className={styles["form"]} onSubmit={(event) => void submit(event)}>
-      <div className={styles["row"]}>
-        <NativeSelect
-          aria-label="Kind of source"
-          value={kind}
-          onChange={(event) =>
-            setKind(
-              SOURCE_KINDS.find((k) => k.value === event.target.value)?.value ??
-                "repo",
-            )
-          }
-        >
-          {SOURCE_KINDS.map((k) => (
-            <option key={k.value} value={k.value}>
-              {k.label}
-            </option>
-          ))}
-        </NativeSelect>
-        <Input
-          aria-label="Where it is"
-          value={ref}
-          onChange={(event) => setRef(event.target.value)}
-          placeholder={SOURCE_KINDS.find((k) => k.value === kind)?.placeholder}
-        />
-      </div>
+    <form
+      className={styles["linkForm"]}
+      onSubmit={(event) => void submit(event)}
+    >
+      <NativeSelect
+        aria-label="Kind"
+        value={kind}
+        onChange={(event) =>
+          setKind(
+            LINK_KINDS.find((k) => k.value === event.target.value)?.value ??
+              "repo",
+          )
+        }
+      >
+        {LINK_KINDS.map((k) => (
+          <option key={k.value} value={k.value}>
+            {k.label}
+          </option>
+        ))}
+      </NativeSelect>
+      <Input
+        aria-label="Address"
+        value={ref}
+        onChange={(event) => setRef(event.target.value)}
+        placeholder={LINK_KINDS.find((k) => k.value === kind)?.placeholder}
+      />
       <Button
         type="submit"
         size="sm"
         variant="secondary"
         status={working ? "pending" : "idle"}
-        working="Attaching"
+        working="Linking"
         disabled={!ref.trim()}
       >
-        Attach
+        Link
       </Button>
     </form>
   );
 }
 
-/**
- * What a timeline row quotes: a decision or update in full, anything longer
- * (an agent's report) cut to its first lines, with the whole of it a click away
- * on the item it belongs to.
- */
-function quoteOf(event: RecordEvent): string | undefined {
-  const body = detailBeyond(event.title, event.body);
-  if (!body || event.kind === "decision" || event.kind === "note") {
-    return body;
-  }
-  return body.length > 280
-    ? `${body.slice(0, 280).replace(/\s+\S*$/u, "")}…`
-    : body;
+/* Side: what shows on the public page, chosen one entry at a time. */
+
+function PublicSheet({
+  brief,
+  onClose,
+  onChange,
+}: {
+  brief: BriefView;
+  onClose: () => void;
+  onChange: () => Promise<void>;
+}) {
+  const entries = brief.recent
+    .filter((event) => PUBLISHABLE.has(event.kind))
+    .slice(0, 20);
+  return (
+    <Sheet title="Public page" onClose={onClose}>
+      <div className={styles["agents"]}>
+        <p className={styles["hint"]}>
+          {brief.project.visibility === "public"
+            ? "Only what you switch on shows. Agents can’t."
+            : "Private. What you switch on shows once it goes public."}
+        </p>
+        {entries.length === 0 ? (
+          <p className={styles["hint"]}>Nothing to show yet.</p>
+        ) : (
+          <ul className={styles["list"]}>
+            {entries.map((event) => (
+              <li key={event.id} className={styles["item"]}>
+                <span className={styles["itemName"]}>{event.title}</span>
+                <Switch
+                  label={event.title}
+                  checked={event.published}
+                  onChange={(next) =>
+                    void act(
+                      () =>
+                        recordClient.publish(
+                          brief.project.id,
+                          [event.id],
+                          next,
+                        ),
+                      next ? "Shown" : "Hidden",
+                      onChange,
+                    )
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Sheet>
+  );
 }
 
-function matches(event: RecordEvent, who: Who): boolean {
-  if (who === "people") {
-    return event.actor.kind === "person";
-  }
-  if (who === "agents") {
-    return event.actor.kind === "agent";
-  }
-  if (who === "sources") {
-    return event.actor.kind === "source" || event.actor.kind === "system";
-  }
-  return true;
-}
+/* The screen. */
 
 export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const { state, reload } = useRecordRead(
@@ -211,30 +336,47 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [who, setWho] = useState<Who>("all");
-  const [shown, setShown] = useState(TIMELINE_PAGE);
-  const [newAtOpen, setNewAtOpen] = useState<number | null>(null);
+  const [shown, setShown] = useState(HISTORY_PAGE);
+  const [allWork, setAllWork] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const [publicSheet, setPublicSheet] = useState(false);
+  const [sinceOpen, setSinceOpen] = useState<string | null | undefined>(
+    undefined,
+  );
 
-  // "Since you looked" is said once per visit, then this visit counts as looking.
+  // "Since you looked" is measured once per visit, then this visit counts as looking.
   const ready = state.kind === "ready";
   useEffect(() => {
-    if (!ready || newAtOpen !== null || state.kind !== "ready") {
+    if (!ready || sinceOpen !== undefined || state.kind !== "ready") {
       return undefined;
     }
-    setNewAtOpen(state.data.seen?.newByOthers ?? 0);
+    setSinceOpen(state.data.seen?.at ?? null);
     const timer = window.setTimeout(
       () => void recordClient.seen(projectId).catch(() => undefined),
       2500,
     );
     return () => window.clearTimeout(timer);
-  }, [ready, newAtOpen, projectId, state]);
+  }, [ready, sinceOpen, projectId, state]);
+
+  const brief = state.kind === "ready" ? state.data : null;
+  const history = useMemo(
+    () =>
+      brief
+        ? burstsOf(
+            brief.recent.filter(
+              (event) => !BOOKKEEPING.has(event.kind) && matches(event, who),
+            ),
+          )
+        : [],
+    [brief, who],
+  );
 
   if (state.kind === "closed") {
     return (
       <Empty
         variant="gated"
-        title="This project isn’t on your record"
-        description="It may be someone else’s, or the record isn’t on for this account yet."
-        action={{ label: "Back to Portfolio", href: "/app/portfolio" }}
+        title="Not one of your projects"
+        action={{ label: "Projects", href: "/app/portfolio" }}
       />
     );
   }
@@ -242,7 +384,7 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
     return (
       <Empty
         variant="error"
-        title="This project didn’t load"
+        title="Didn’t load"
         description={state.message}
         action={
           <Button size="sm" onClick={() => void reload()}>
@@ -252,530 +394,536 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
       />
     );
   }
-  if (state.kind === "loading") {
+  if (!brief) {
     return (
-      <>
-        <RecordBar current="project" query={query} onQuery={setQuery} />
-        <DetailPage
-          trail={[
-            { label: "Portfolio", href: "/app/portfolio" },
-            { label: "Project" },
-          ]}
-        >
-          <DetailHead
-            title={<Skeleton className="h-8 w-64" />}
-            lede="Reading the project"
-          />
-          <Skeleton className="h-64 w-full" />
-        </DetailPage>
-      </>
+      <DetailPage
+        trail={[
+          { label: "Projects", href: "/app/portfolio" },
+          { label: "Project" },
+        ]}
+      >
+        <DetailHead title={<Skeleton className="h-8 w-64" />} />
+        <Skeleton className="h-64 w-full" />
+      </DetailPage>
     );
   }
 
-  const brief = state.data;
   const { project, people } = brief;
+  const row: PortfolioRowView = { project, state: brief.state };
   const asks = brief.openLoops.filter((loop) => loop.needs === "person");
-  const work = brief.openLoops.filter((loop) => loop.needs === "any");
+  const work = brief.openLoops
+    .filter((loop) => loop.needs === "any")
+    .sort(
+      (a, b) =>
+        SEVERITY_RANK[a.severity ?? "unrated"] -
+          SEVERITY_RANK[b.severity ?? "unrated"] ||
+        b.openedAt.localeCompare(a.openedAt),
+    );
+  const visibleWork = allWork ? work : work.slice(0, WORK_SHOWN);
+  const foldedWork = work.length - visibleWork.length;
   const decisions = brief.recent.filter((event) => event.kind === "decision");
-  const timeline = brief.recent.filter(
-    (event) => event.kind !== "focus" && matches(event, who),
+  const fresh = brief.recent.filter(
+    (event) =>
+      !BOOKKEEPING.has(event.kind) &&
+      sinceOpen !== undefined &&
+      (sinceOpen === null || event.recordedAt > sinceOpen) &&
+      event.actor.kind !== "person",
   );
-  const shareable = brief.recent
-    .filter((event) => PUBLISHABLE.has(event.kind))
-    .slice(0, 12);
   const owners = project.memberIds.filter(
     (uid) => project.members[uid] === "owner",
   );
+  const realChecks = brief.state.checks.filter((check) => !check.simulated);
+  const opinions = brief.state.checks.filter((check) => check.simulated);
+  const shownPublicly = brief.recent.filter((event) => event.published).length;
   const reloadNow = async () => {
     await reload();
   };
 
+  const loopAction = (
+    loop: RecordLoop,
+    change: Parameters<typeof recordClient.loop>[2],
+    done: string,
+  ) =>
+    void act(
+      () => recordClient.loop(project.id, loop.id, change),
+      done,
+      reloadNow,
+    );
+
   return (
-    <>
-      <RecordBar current="project" query={query} onQuery={setQuery} />
-      <DetailPage
-        trail={[
-          { label: "Portfolio", href: "/app/portfolio" },
-          { label: project.name },
-        ]}
-        side={
-          <>
-            <DetailProperties title="Where it stands">
-              <DetailProperty label="Stage">
-                <DetailWord
-                  tone={brief.state.stage === "idea" ? "quiet" : "live"}
+    <DetailPage
+      trail={[
+        { label: "Projects", href: "/app/portfolio" },
+        { label: project.name },
+      ]}
+      actions={<SearchField query={query} onQuery={setQuery} />}
+      side={
+        <>
+          <DetailProperties title="Checks">
+            {realChecks.length === 0 && opinions.length === 0 ? (
+              <p className={styles["hint"]}>None yet.</p>
+            ) : null}
+            {realChecks.map((check) => (
+              <DetailProperty key={check.name} label={checkName(check.name)}>
+                <span
+                  className={styles["checkLine"]}
+                  data-result={check.result}
                 >
-                  {STAGE_WORD[brief.state.stage]}
-                </DetailWord>
+                  {check.title.split(": ").slice(1).join(": ") || check.result}
+                </span>
+                <span className={styles["itemMeta"]}> {ago(check.at)}</span>
               </DetailProperty>
-              <DetailProperty label="Shown publicly as">
-                {project.visibility === "public"
-                  ? STAGE_WORD[brief.state.publicStage]
-                  : "Private"}
-              </DetailProperty>
-              <DetailProperty label="Last moved">
-                {brief.state.quiet ? (
-                  <StatusWord status="idle">
-                    Quiet since {ago(brief.state.lastMovementAt)}
-                  </StatusWord>
-                ) : (
-                  ago(brief.state.lastMovementAt)
-                )}
-              </DetailProperty>
-              <DetailProperty label="Status">
-                <SegmentedControl
-                  label="Status"
-                  options={[
-                    { value: "active", label: "Active" },
-                    { value: "paused", label: "Paused" },
-                    { value: "archived", label: "Archived" },
-                  ]}
-                  value={project.status}
-                  onValueChange={(status) =>
-                    void act(
-                      () =>
-                        recordClient.update(project.id, {
-                          expectedRevision: project.revision,
-                          status,
-                        }),
-                      `Marked ${status}`,
-                      reloadNow,
-                    )
-                  }
-                />
-              </DetailProperty>
-            </DetailProperties>
-            <DetailProperties title="On it">
-              <div className={styles["people"]}>
-                {owners.map((uid) => (
-                  <span key={uid} className={styles["person"]}>
-                    <Face
-                      person={
-                        people[uid] ?? {
-                          name: "Someone",
-                          initials: "?",
-                          photo: null,
-                        }
-                      }
-                      size={22}
-                    />
-                    {people[uid]?.name ?? "Someone"}
-                  </span>
-                ))}
-              </div>
-              {brief.state.activeAgents.length ? (
+            ))}
+            {opinions.length ? (
+              <details className={styles["opinions"]}>
+                <summary>{plural(opinions.length, "opinion")}</summary>
                 <ul className={styles["list"]}>
-                  {brief.state.activeAgents.map((agent) => (
-                    <li
-                      key={`${agent.holderId}:${agent.label}`}
-                      className={styles["item"]}
-                    >
-                      <span className={styles["itemName"]}>{agent.label}</span>
-                      <span className={styles["itemMeta"]}>
-                        {people[agent.holderId]?.name.split(" ")[0] ?? ""} ·{" "}
-                        {ago(agent.at)}
-                      </span>
+                  {opinions.map((check) => (
+                    <li key={check.name} className={styles["opinion"]}>
+                      {check.title}
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className={styles["hint"]}>
-                  No agent has worked here today.
-                </p>
-              )}
+              </details>
+            ) : null}
+          </DetailProperties>
+          {brief.state.measures.length ? (
+            <DetailProperties title="Numbers">
+              {brief.state.measures.map((measure) => (
+                <DetailProperty key={measure.name} label={measure.name}>
+                  {measure.value}
+                  {measure.unit ? ` ${measure.unit}` : ""}
+                  {measure.target !== null ? ` / ${measure.target}` : ""}
+                </DetailProperty>
+              ))}
             </DetailProperties>
-            <DetailProperties title="Sources">
-              <ul className={styles["list"]}>
-                {brief.sources.map((source) => (
-                  <li key={source.id} className={styles["item"]}>
-                    <span className={styles["itemName"]}>
-                      {source.url ? (
-                        <a href={source.url} rel="noreferrer" target="_blank">
-                          {source.label}
-                        </a>
-                      ) : (
-                        source.label
-                      )}
-                    </span>
-                    <span className={styles["metaLine"]}>
-                      <span className={styles["itemMeta"]}>{source.kind}</span>
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        aria-label={`Detach ${source.label}`}
-                        onClick={() =>
-                          void act(
-                            () => recordClient.detach(project.id, source.id),
-                            `Detached ${source.label}`,
-                            reloadNow,
-                          )
-                        }
-                      >
-                        Detach
-                      </Button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <Attach projectId={project.id} onDone={reloadNow} />
-            </DetailProperties>
-            {brief.state.measures.length || brief.state.failingChecks.length ? (
-              <DetailProperties title="Numbers and checks">
-                {brief.state.measures.map((measure) => (
-                  <DetailProperty key={measure.name} label={measure.name}>
-                    {measure.value}
-                    {measure.unit ? ` ${measure.unit}` : ""}
-                    {measure.target !== null ? ` of ${measure.target}` : ""}
-                  </DetailProperty>
-                ))}
-                {brief.state.failingChecks.map((check) => (
-                  <DetailProperty
-                    key={check.name}
-                    label={checkName(check.name)}
+          ) : null}
+          <DetailProperties title="Linked">
+            <ul className={styles["list"]}>
+              {brief.sources.map((source) => (
+                <li key={source.id} className={styles["item"]}>
+                  <span className={styles["itemName"]}>
+                    {source.url ? (
+                      <a href={source.url} rel="noreferrer" target="_blank">
+                        {source.label.replace(/^https?:\/\//u, "")}
+                      </a>
+                    ) : (
+                      source.label
+                    )}
+                  </span>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    aria-label={`Unlink ${source.label}`}
+                    onClick={() =>
+                      void act(
+                        () => recordClient.detach(project.id, source.id),
+                        "Unlinked",
+                        reloadNow,
+                      )
+                    }
                   >
-                    <StatusWord status="failed">
-                      Failing {ago(check.at)}
-                    </StatusWord>
-                  </DetailProperty>
-                ))}
-              </DetailProperties>
-            ) : null}
-          </>
-        }
-      >
-        <DetailHead
-          title={project.name}
-          lede={[
-            project.line && !/[.!?]$/u.test(project.line)
-              ? `${project.line}.`
-              : project.line,
-            newAtOpen
-              ? `${plural(newAtOpen, "thing")} happened since you last looked.`
-              : null,
-            asks.length
-              ? `${plural(asks.length, "question")} for a person, ${plural(work.length, "piece")} of open work.`
-              : `Nothing waits on a person; ${plural(work.length, "piece")} of open work.`,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-        {state.stale ? (
-          <p className={styles["stale"]} role="status">
-            {state.stale} Showing what was last read.
-          </p>
-        ) : null}
-        {query.trim().length >= 2 ? (
-          <SearchResults query={query} />
-        ) : (
-          <>
-            <Composer projectId={project.id} onDone={() => void reload()} />
-
-            {asks.length ? (
-              <DetailSection
-                id="asks"
-                title="Needs a person"
-                count={asks.length}
+                    Unlink
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            {linking ? (
+              <LinkSource projectId={project.id} onDone={reloadNow} />
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setLinking(true)}
               >
-                {asks.length === 0 ? (
-                  <Empty
-                    title="No open questions"
-                    description="When an agent needs a call only a person can make, it waits here and in Today."
-                    size="sm"
+                Link a repo, site or device
+              </Button>
+            )}
+          </DetailProperties>
+          <DetailProperties title="People">
+            <div className={styles["people"]}>
+              {owners.map((uid) => (
+                <span key={uid} className={styles["person"]}>
+                  <Face
+                    person={
+                      people[uid] ?? {
+                        name: "Someone",
+                        initials: "?",
+                        photo: null,
+                      }
+                    }
+                    size={22}
                   />
-                ) : (
-                  <DetailRows>
-                    {asks.map((loop) => (
-                      <DetailRow
-                        key={loop.id}
-                        state="open"
-                        title={loop.title}
-                        onToggle={() =>
-                          setOpen(open === loop.id ? null : loop.id)
-                        }
-                        open={open === loop.id}
-                        controls={`${loop.id}-body`}
-                        meta={
-                          <span className={styles["metaLine"]}>
-                            <span>
-                              {loop.kind === "decision" ? "Proposed" : "Asked"}{" "}
-                              by {whoDid(loop.openedBy, people)}
-                            </span>
-                            <span>{ago(loop.openedAt)}</span>
-                          </span>
-                        }
-                      >
-                        {open === loop.id ? (
-                          <>
-                            <Composer
-                              projectId={project.id}
-                              resolves={{ id: loop.id, title: loop.title }}
-                              autoFocus
-                              onDone={() => {
-                                setOpen(null);
-                                void reload();
-                              }}
-                            />
-                            <div className={styles["actions"]}>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() =>
-                                  void act(
-                                    () =>
-                                      recordClient.loop(project.id, loop.id, {
-                                        action: "close",
-                                        outcome: "dropped",
-                                        evidence: [],
-                                      }),
-                                    "Dropped",
-                                    reloadNow,
-                                  )
-                                }
-                              >
-                                Drop it
-                              </Button>
-                            </div>
-                          </>
-                        ) : null}
-                      </DetailRow>
-                    ))}
-                  </DetailRows>
-                )}
-              </DetailSection>
-            ) : null}
-
-            <DetailSection id="work" title="Open work" count={work.length}>
-              {work.length === 0 ? (
-                <Empty
-                  title="Nothing open"
-                  description="Findings and tasks land here for any person or agent to take."
-                  size="sm"
-                />
-              ) : (
-                <DetailRows>
-                  {work.map((loop) => {
-                    const holder = holderOf(loop, brief);
-                    return (
-                      <DetailRow
-                        key={loop.id}
-                        state={holder ? "open" : "plain"}
-                        title={loop.title}
-                        onToggle={() =>
-                          setOpen(open === loop.id ? null : loop.id)
-                        }
-                        open={open === loop.id}
-                        controls={`${loop.id}-body`}
-                        meta={
-                          <span className={styles["metaLine"]}>
-                            <span>
-                              {loop.kind === "finding" ? "Finding" : "Task"}
-                            </span>
-                            <span>
-                              {holder
-                                ? `${holder} has it`
-                                : `open ${ago(loop.openedAt)}`}
-                            </span>
-                          </span>
-                        }
-                      >
-                        {open === loop.id ? (
-                          <>
-                            {reportOf(loop, brief) ? (
-                              <p className={styles["body"]}>
-                                {reportOf(loop, brief)}
-                              </p>
-                            ) : null}
-                            <div className={styles["actions"]}>
-                              <span className={styles["hint"]}>
-                                Raised by {whoDid(loop.openedBy, people)}
-                              </span>
-                              {holder ? null : (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() =>
-                                    void act(
-                                      () =>
-                                        recordClient.loop(project.id, loop.id, {
-                                          action: "claim",
-                                          minutes: 120,
-                                        }),
-                                      "Yours for two hours",
-                                      reloadNow,
-                                    )
-                                  }
-                                >
-                                  Take it
-                                </Button>
-                              )}
-                              <Button
-                                size="sm"
-                                onClick={() =>
-                                  void act(
-                                    () =>
-                                      recordClient.loop(project.id, loop.id, {
-                                        action: "close",
-                                        outcome: "done",
-                                        evidence: [],
-                                      }),
-                                    "Done",
-                                    reloadNow,
-                                  )
-                                }
-                              >
-                                Done
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() =>
-                                  void act(
-                                    () =>
-                                      recordClient.loop(project.id, loop.id, {
-                                        action: "close",
-                                        outcome: "dropped",
-                                        evidence: [],
-                                      }),
-                                    "Dropped",
-                                    reloadNow,
-                                  )
-                                }
-                              >
-                                Drop
-                              </Button>
-                            </div>
-                          </>
-                        ) : null}
-                      </DetailRow>
-                    );
-                  })}
-                </DetailRows>
-              )}
-            </DetailSection>
-
-            {decisions.length ? (
-              <DetailSection
-                id="decisions"
-                title="Decided"
-                count={decisions.length}
+                  {people[uid]?.name ?? "Someone"}
+                </span>
+              ))}
+            </div>
+            {brief.state.activeAgents.map((agent) => (
+              <DetailProperty
+                key={`${agent.holderId}:${agent.label}`}
+                label={agent.label}
               >
-                <DetailFeed>
-                  {decisions.map((event) => (
-                    <DetailEvent
-                      key={event.id}
-                      mark={markOf(event.actor, people)}
-                      line={event.title}
-                      when={ago(event.at)}
-                      note={whoDid(event.actor, people)}
-                      quote={detailBeyond(event.title, event.body)}
-                    />
-                  ))}
-                </DetailFeed>
-              </DetailSection>
-            ) : null}
+                {ago(agent.at)}
+              </DetailProperty>
+            ))}
+          </DetailProperties>
+          <DetailProperties title="Status">
+            <SegmentedControl
+              label="Status"
+              options={[
+                { value: "active", label: "Active" },
+                { value: "paused", label: "Paused" },
+                { value: "archived", label: "Archived" },
+              ]}
+              value={project.status}
+              onValueChange={(status) =>
+                void act(
+                  () =>
+                    recordClient.update(project.id, {
+                      expectedRevision: project.revision,
+                      status,
+                    }),
+                  status === "active"
+                    ? "Active"
+                    : status === "paused"
+                      ? "Paused"
+                      : "Archived",
+                  reloadNow,
+                )
+              }
+            />
+            <DetailProperty label="Public">
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => setPublicSheet(true)}
+              >
+                {project.visibility === "public"
+                  ? `${STAGE_WORD[brief.state.publicStage]} · ${shownPublicly} shown`
+                  : "Private"}
+              </Button>
+            </DetailProperty>
+          </DetailProperties>
+        </>
+      }
+    >
+      <DetailHead title={project.name} lede={project.line || undefined} />
+      <div className={styles["situation"]} aria-label="Where it stands">
+        <ConditionMark condition={conditionOf(row)} />
+        <StageMark stage={brief.state.stage} />
+        <HealthMark state={brief.state} />
+        <WorkMark state={brief.state} />
+        <PulseMark state={brief.state} />
+        {fresh.length ? <ChangeMark change={changeOf(fresh)} /> : null}
+      </div>
+      {state.kind === "ready" && state.stale ? (
+        <p className={styles["stale"]} role="status">
+          {state.stale} Showing the last read.
+        </p>
+      ) : null}
 
+      {query.trim().length >= 2 ? (
+        <SearchResults query={query} />
+      ) : (
+        <>
+          <Composer
+            projectId={project.id}
+            compact
+            onDone={() => void reload()}
+          />
+
+          {asks.length ? (
+            <DetailSection id="calls" title="Your call" count={asks.length}>
+              <DetailRows>
+                {asks.map((loop) => (
+                  <DetailRow
+                    key={loop.id}
+                    state="open"
+                    title={loop.title}
+                    onToggle={() => setOpen(open === loop.id ? null : loop.id)}
+                    open={open === loop.id}
+                    controls={`${loop.id}-body`}
+                    meta={
+                      <span className={styles["metaLine"]}>
+                        <span>
+                          {whoDid(loop.openedBy, people).split(",")[0]}
+                        </span>
+                        <span>{ago(loop.openedAt)}</span>
+                      </span>
+                    }
+                  >
+                    {open === loop.id ? (
+                      <>
+                        {reportOf(loop, brief) ? (
+                          <p className={styles["body"]}>
+                            {reportOf(loop, brief)}
+                          </p>
+                        ) : null}
+                        <Composer
+                          projectId={project.id}
+                          resolves={{ id: loop.id, title: loop.title }}
+                          autoFocus
+                          onDone={() => {
+                            setOpen(null);
+                            void reload();
+                          }}
+                        />
+                        <div className={styles["actions"]}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              loopAction(
+                                loop,
+                                {
+                                  action: "close",
+                                  outcome: "dropped",
+                                  evidence: [],
+                                },
+                                "Dropped",
+                              )
+                            }
+                          >
+                            Drop
+                          </Button>
+                        </div>
+                      </>
+                    ) : null}
+                  </DetailRow>
+                ))}
+              </DetailRows>
+            </DetailSection>
+          ) : null}
+
+          <DetailSection id="work" title="Open work" count={work.length}>
+            {work.length === 0 ? (
+              <p className={styles["hint"]}>Clear.</p>
+            ) : (
+              <DetailRows>
+                {visibleWork.map((loop) => {
+                  const holder = holderOf(loop, brief);
+                  return (
+                    <DetailRow
+                      key={loop.id}
+                      state={holder ? "open" : "plain"}
+                      title={
+                        <span className={styles["workTitle"]}>
+                          <span
+                            className={styles["severity"]}
+                            data-severity={loop.severity ?? "unrated"}
+                          >
+                            {loop.severity ??
+                              (loop.kind === "task" ? "task" : "")}
+                          </span>
+                          {loop.title}
+                        </span>
+                      }
+                      onToggle={() =>
+                        setOpen(open === loop.id ? null : loop.id)
+                      }
+                      open={open === loop.id}
+                      controls={`${loop.id}-body`}
+                      meta={
+                        <span className={styles["metaLine"]}>
+                          <span>{holder ?? ago(loop.openedAt)}</span>
+                        </span>
+                      }
+                    >
+                      {open === loop.id ? (
+                        <>
+                          {reportOf(loop, brief) ? (
+                            <p className={styles["body"]}>
+                              {reportOf(loop, brief)}
+                            </p>
+                          ) : null}
+                          <div className={styles["actions"]}>
+                            <span className={styles["hint"]}>
+                              {whoDid(loop.openedBy, people)}
+                            </span>
+                            {holder ? null : (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  loopAction(
+                                    loop,
+                                    { action: "claim", minutes: 120 },
+                                    "Yours for two hours",
+                                  )
+                                }
+                              >
+                                Take
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              onClick={() =>
+                                loopAction(
+                                  loop,
+                                  {
+                                    action: "close",
+                                    outcome: "done",
+                                    evidence: [],
+                                  },
+                                  "Done",
+                                )
+                              }
+                            >
+                              Done
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                loopAction(
+                                  loop,
+                                  {
+                                    action: "close",
+                                    outcome: "dropped",
+                                    evidence: [],
+                                  },
+                                  "Dropped",
+                                )
+                              }
+                            >
+                              Drop
+                            </Button>
+                          </div>
+                        </>
+                      ) : null}
+                    </DetailRow>
+                  );
+                })}
+              </DetailRows>
+            )}
+            {foldedWork > 0 ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setAllWork(true)}
+              >
+                {foldedWork} more
+              </Button>
+            ) : null}
+          </DetailSection>
+
+          {decisions.length ? (
             <DetailSection
-              id="timeline"
-              title="Everything that happened"
-              count={timeline.length}
+              id="decided"
+              title="Decided"
+              count={decisions.length}
             >
+              <DetailFeed>
+                {decisions.map((event) => (
+                  <DetailEvent
+                    key={event.id}
+                    mark={markOf(event.actor, people)}
+                    line={event.title}
+                    when={ago(event.at)}
+                    note={whoDid(event.actor, people)}
+                    quote={detailBeyond(event.title, event.body)}
+                  />
+                ))}
+              </DetailFeed>
+            </DetailSection>
+          ) : null}
+
+          <DetailSection
+            id="history"
+            title="History"
+            aside={
               <SegmentedControl
                 label="Whose"
                 options={[
                   { value: "all", label: "All" },
                   { value: "people", label: "People" },
                   { value: "agents", label: "Agents" },
-                  { value: "sources", label: "Sources" },
                 ]}
                 value={who}
                 onValueChange={(next) => {
                   setWho(next);
-                  setShown(TIMELINE_PAGE);
+                  setShown(HISTORY_PAGE);
                 }}
               />
-              {timeline.length === 0 ? (
-                <Empty
-                  title="Nothing recorded here yet"
-                  description="Write the first update above, or give an agent a key and it records as it works."
-                  size="sm"
-                />
-              ) : (
-                <DetailFeed>
-                  {timeline.slice(0, shown).map((event) => (
-                    <DetailEvent
-                      key={event.id}
-                      mark={markOf(event.actor, people)}
-                      line={
-                        INTERNAL.has(event.kind)
-                          ? event.title
-                          : `${kindWord(event.kind)}: ${event.title}`
-                      }
-                      when={ago(event.recordedAt)}
-                      note={`${whoDid(event.actor, people)}${event.published ? " · public" : ""}`}
-                      quote={quoteOf(event)}
-                    />
-                  ))}
-                </DetailFeed>
-              )}
-              {timeline.length > shown ? (
-                <div className={styles["actions"]}>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setShown((n) => n + TIMELINE_PAGE)}
-                  >
-                    Show {Math.min(TIMELINE_PAGE, timeline.length - shown)} more
-                  </Button>
-                </div>
-              ) : null}
-            </DetailSection>
-
-            {shareable.length ? (
-              <DetailSection
-                id="public"
-                title="On the public page"
-                count={shareable.filter((e) => e.published).length}
-              >
-                <p className={styles["hint"]}>
-                  {project.visibility === "public"
-                    ? "Only what you switch on shows on the project’s public page. Agents can’t switch anything on."
-                    : "This project is private, so nothing shows publicly yet. What you switch on here will show when it goes public."}
-                </p>
-                <ul className={styles["list"]}>
-                  {shareable.map((event) => (
-                    <li key={event.id} className={styles["item"]}>
-                      <span className={styles["itemName"]}>
-                        {kindWord(event.kind)}: {event.title}
-                      </span>
-                      <Switch
-                        label={`${kindWord(event.kind)}: ${event.title}`}
-                        checked={event.published}
-                        onChange={(next) =>
-                          void act(
-                            () =>
-                              recordClient.publish(
-                                project.id,
-                                [event.id],
-                                next,
-                              ),
-                            next
-                              ? "Shown publicly"
-                              : "Taken off the public page",
-                            reloadNow,
-                          )
-                        }
+            }
+          >
+            {history.length === 0 ? (
+              <p className={styles["hint"]}>Nothing yet.</p>
+            ) : (
+              <DetailFeed>
+                {history.slice(0, shown).map((burst) => {
+                  const [first] = burst.events;
+                  if (!first) {
+                    return null;
+                  }
+                  if (burst.events.length === 1) {
+                    return (
+                      <DetailEvent
+                        key={burst.key}
+                        mark={markOf(first.actor, people)}
+                        line={`${kindWord(first.kind)}: ${first.title}`}
+                        when={ago(first.at)}
+                        note={`${whoDid(first.actor, people)}${first.published ? " · public" : ""}`}
+                        quote={quoteOf(first)}
                       />
-                      <span className={styles["itemMeta"]}>
-                        {ago(event.at)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </DetailSection>
+                    );
+                  }
+                  const isOpen = open === burst.key;
+                  return (
+                    <DetailEvent
+                      key={burst.key}
+                      mark={markOf(first.actor, people)}
+                      line={
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          className={styles["burst"]}
+                          aria-expanded={isOpen}
+                          onClick={() => setOpen(isOpen ? null : burst.key)}
+                        >
+                          {burstLine(burst.events)}
+                        </Button>
+                      }
+                      when={ago(first.recordedAt)}
+                      note={whoDid(first.actor, people)}
+                      quote={
+                        isOpen ? (
+                          <ul className={styles["burstList"]}>
+                            {burst.events.map((event) => (
+                              <li key={event.id}>
+                                <span className={styles["itemMeta"]}>
+                                  {kindWord(event.kind)}
+                                </span>{" "}
+                                {event.title}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : undefined
+                      }
+                    />
+                  );
+                })}
+              </DetailFeed>
+            )}
+            {history.length > shown ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setShown((n) => n + HISTORY_PAGE)}
+              >
+                {Math.min(HISTORY_PAGE, history.length - shown)} more
+              </Button>
             ) : null}
-          </>
-        )}
-      </DetailPage>
-    </>
+          </DetailSection>
+        </>
+      )}
+      {publicSheet ? (
+        <PublicSheet
+          brief={brief}
+          onClose={() => setPublicSheet(false)}
+          onChange={reloadNow}
+        />
+      ) : null}
+    </DetailPage>
   );
 }

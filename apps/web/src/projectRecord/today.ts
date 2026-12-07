@@ -5,7 +5,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { todayResponseSchema, type TodayView } from "./contracts";
 import type { ActorGrant } from "./core";
 import { readPeople } from "./people";
-import { readFeed, readPortfolio } from "./store";
+import { readFeed, readPortfolio, readSeen } from "./store";
 
 const DAY = 86_400_000;
 
@@ -23,6 +23,11 @@ export async function readToday(
     readFeed(db, grant, { limit: 2000, perProject: 40 }),
     readFeed(db, grant, { kinds: ["decision"], limit: 12, perProject: 60 }),
   ]);
+  const seen = await readSeen(
+    db,
+    grant,
+    portfolio.map((row) => row.project.id),
+  );
   const since = new Date(now.getTime() - 2 * DAY).toISOString();
   const lately = recent.filter(
     (item) =>
@@ -48,6 +53,7 @@ export async function readToday(
   return todayResponseSchema.parse({
     you: grant.principalId,
     portfolio,
+    seen,
     lately,
     decisions,
     people: await readPeople(uids),

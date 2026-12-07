@@ -59,7 +59,7 @@ export const RECORD_COLLECTIONS = Object.freeze({
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 3;
+const FOLD_VERSION = 4;
 const RECENT_EVENTS = 200;
 
 function projectRef(db: Firestore, projectId: string) {
@@ -696,6 +696,27 @@ export async function markSeen(
       seenAt: now.toISOString(),
     },
   );
+}
+
+/** When this person last looked at each project; null for never. */
+export async function readSeen(
+  db: Firestore,
+  grant: ActorGrant,
+  projectIds: readonly string[],
+): Promise<Record<string, string | null>> {
+  const seen: Record<string, string | null> = {};
+  if (grant.actor.kind !== "person" || projectIds.length === 0) {
+    return seen;
+  }
+  const refs = projectIds.map((projectId) =>
+    child(db, projectId, RECORD_COLLECTIONS.cursors, grant.principalId),
+  );
+  const snaps = await db.getAll(...refs);
+  projectIds.forEach((projectId, index) => {
+    const snap = snaps[index];
+    seen[projectId] = snap?.exists ? String(snap.get("seenAt")) : null;
+  });
+  return seen;
 }
 
 export async function listEvents(

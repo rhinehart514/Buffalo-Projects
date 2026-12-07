@@ -684,8 +684,11 @@ export function foldState(input: {
         since: loop.openedAt,
       });
     } else if (
+      // Agents raise far more than people should read: only serious work
+      // nobody has picked up in a day reaches a person.
+      (loop.severity === "critical" || loop.severity === "high") &&
       !isHeld(loop) &&
-      Date.parse(loop.openedAt) < now.getTime() - 3 * DAY
+      Date.parse(loop.openedAt) < now.getTime() - DAY
     ) {
       attention.push({
         why: "unclaimed",

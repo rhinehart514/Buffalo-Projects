@@ -6,7 +6,6 @@ import styles from "./Record.module.css";
 import { recordClient, useRecordRead } from "./recordClient";
 import { ago } from "./words";
 
-import { DetailProperties } from "@/components/patterns/Detail";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -16,11 +15,11 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 
 const SCOPES = [
-  { value: "read", label: "Read every project you are on" },
-  { value: "record", label: "Record updates, findings and checks" },
-  { value: "loops", label: "Take and close open work" },
-  { value: "sources", label: "Attach repos, sites and devices" },
-  { value: "manage", label: "Create projects and change their status" },
+  { value: "read", label: "Read your projects" },
+  { value: "record", label: "Record work and checks" },
+  { value: "loops", label: "Take and close work" },
+  { value: "sources", label: "Link repos, sites and devices" },
+  { value: "manage", label: "Create and pause projects" },
 ] as const;
 
 /**
@@ -44,7 +43,7 @@ export function AgentKeys({
     try {
       await recordClient.revokeKey(id);
       say({
-        text: `${label} can’t reach the record any more`,
+        text: `${label} switched off`,
         irreversible: true,
       });
       await reload();
@@ -60,7 +59,7 @@ export function AgentKeys({
   }
 
   return (
-    <DetailProperties title="Your agents">
+    <div className={styles["agents"]}>
       <ul className={styles["list"]}>
         {keys.map((key) => (
           <li key={key.id} className={styles["item"]}>
@@ -80,10 +79,7 @@ export function AgentKeys({
           </li>
         ))}
         {state.kind === "ready" && keys.length === 0 ? (
-          <li className={styles["hint"]}>
-            No agent keys yet. Give each agent its own, so you can tell them
-            apart and switch one off alone.
-          </li>
+          <li className={styles["hint"]}>None yet. One key per agent.</li>
         ) : null}
       </ul>
       <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
@@ -98,7 +94,7 @@ export function AgentKeys({
           }}
         />
       ) : null}
-    </DetailProperties>
+    </div>
   );
 }
 
@@ -132,7 +128,7 @@ function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
 
   return (
     <Sheet
-      title={token ? `${label} can reach the record` : "Add an agent"}
+      title={token ? `${label} is connected` : "Add an agent"}
       locked={working}
       onClose={onClose}
     >
@@ -140,8 +136,7 @@ function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
         <div className={sheet["composer"]}>
           <div className={sheet["body"]}>
             <p className={styles["body"]}>
-              Put this in the agent’s environment as BUFFALO_TOKEN. It is shown
-              once; if it is lost, switch it off and add another.
+              Set it as BUFFALO_TOKEN where the agent runs. Shown once.
             </p>
             <code className={styles["secret"]}>{token}</code>
           </div>
@@ -176,12 +171,9 @@ function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
                 maxLength={60}
-                placeholder="koda, swarm, critic, Claude on my laptop"
+                placeholder="koda, Claude on my laptop"
                 autoFocus
               />
-              <Field.Description>
-                Everything it records says this name next to yours.
-              </Field.Description>
             </Field.Root>
             <fieldset className={styles["form"]}>
               <legend className={styles["hint"]}>It may</legend>
@@ -203,8 +195,7 @@ function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
           </div>
           <div className={sheet["foot"]}>
             <p className={sheet["promise"]}>
-              It reaches the {count} projects you are on, and any you join
-              later. It can never publish.
+              Reaches your {count} projects. Never publishes.
             </p>
             <Button
               type="submit"

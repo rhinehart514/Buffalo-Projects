@@ -1,11 +1,9 @@
 "use client";
 
-// The portfolio as a workbench: one row per project, every column a small
-// picture of one side of it (stage, what needs someone, the next step, open
-// work by severity, every check, two weeks of activity), sortable, and each
-// row opens in place to the whole of it.
+// Every project as one row of marks: condition, stage, health, open work, what
+// changed since you looked, the next step and momentum. Sortable by any of
+// them; a row opens in place to what a person would act on.
 
-import type { Severity } from "@buffalo/schema";
 import {
   Fragment,
   useEffect,
@@ -15,79 +13,51 @@ import {
   type ReactNode,
 } from "react";
 
-import { checkName, type People, type PortfolioRowView } from "../contracts";
+import type { People, PortfolioRowView } from "../contracts";
+import { checkName } from "../contracts";
 
 import { recordClient, useRecordRead } from "./recordClient";
-import { ago, kindWord, plural, STAGE_WORD, whoDid } from "./words";
+import {
+  ChangeMark,
+  CONDITIONS,
+  ConditionMark,
+  conditionOf,
+  HealthMark,
+  NO_CHANGE,
+  openCount,
+  PulseMark,
+  realChecks,
+  SEVERITY_RANK,
+  seriousCount,
+  StageMark,
+  stageRank,
+  WorkMark,
+  type Change,
+} from "./signals";
+import { ago, plural, whoDid } from "./words";
 import styles from "./Workbench.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
-import { Face } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 type ColumnKey =
   | "project"
+  | "condition"
   | "stage"
-  | "attention"
-  | "next"
+  | "health"
   | "work"
-  | "checks"
-  | "activity"
-  | "moved"
-  | "agents"
-  | "people"
-  | "sources";
+  | "change"
+  | "next"
+  | "pulse";
 
 interface Column {
   readonly key: ColumnKey;
   readonly header: string;
-  /** What a header says to a screen reader when the header is short. */
-  readonly full?: string;
-  /** Sorts high to low first: counts, dates, severity. */
+  /** Sorts high to low first. */
   readonly desc?: boolean;
-  readonly sort: (row: PortfolioRowView) => string | number | null;
-}
-
-const STAGES = ["idea", "building", "live", "used", "paid"] as const;
-const SEVERITIES: readonly (Severity | "unrated")[] = [
-  "critical",
-  "high",
-  "medium",
-  "low",
-  "info",
-  "unrated",
-];
-const SEVERITY_WORD: Readonly<Record<Severity | "unrated", string>> = {
-  critical: "critical",
-  high: "high",
-  medium: "medium",
-  low: "low",
-  info: "info",
-  unrated: "unrated",
-};
-
-function openTotal(row: PortfolioRowView): number {
-  return SEVERITIES.reduce(
-    (sum, s) => sum + (row.state.openBySeverity[s] ?? 0),
-    0,
-  );
-}
-
-/** Critical and high count most, then medium; the rest only break ties. */
-function workWeight(row: PortfolioRowView): number {
-  const by = row.state.openBySeverity;
-  return (
-    (by.critical ?? 0) * 10_000 +
-    (by.high ?? 0) * 1_000 +
-    (by.medium ?? 0) * 100 +
-    openTotal(row)
-  );
-}
-
-function urgent(row: PortfolioRowView) {
-  return row.state.attention.filter((a) => a.why !== "quiet");
+  readonly sort: (row: PortfolioRowView, change: Change) => string | number;
 }
 
 const COLUMNS: readonly Column[] = [
@@ -97,64 +67,48 @@ const COLUMNS: readonly Column[] = [
     sort: (r) => r.project.name.toLowerCase(),
   },
   {
+    key: "condition",
+    header: "Condition",
+    sort: (r) => CONDITIONS.indexOf(conditionOf(r)),
+  },
+  {
     key: "stage",
     header: "Stage",
     desc: true,
-    sort: (r) => STAGES.indexOf(r.state.stage),
+    sort: (r) => stageRank(r.state.stage),
   },
   {
-    key: "attention",
-    header: "Needs someone",
+    key: "health",
+    header: "Health",
+    sort: (r) => {
+      const checks = realChecks(r.state);
+      return checks.length
+        ? 100 - checks.filter((c) => c.result === "fail").length * 10
+        : 1000;
+    },
+  },
+  {
+    key: "work",
+    header: "Open work",
     desc: true,
-    sort: (r) => urgent(r).length,
+    sort: (r) => seriousCount(r.state) * 1000 + openCount(r.state),
+  },
+  {
+    key: "change",
+    header: "Since you looked",
+    desc: true,
+    sort: (_, c) => (c.failed + c.serious) * 1000 + c.total,
   },
   {
     key: "next",
-    header: "Next step",
-    sort: (r) => r.state.next?.title.toLowerCase() ?? null,
-  },
-  { key: "work", header: "Open work", desc: true, sort: workWeight },
-  {
-    key: "checks",
-    header: "Checks",
-    desc: true,
-    sort: (r) =>
-      r.state.checks.filter((c) => !c.simulated && c.result === "fail").length *
-        100 +
-      r.state.checks.length,
+    header: "Next",
+    sort: (r) => r.state.next?.title.toLowerCase() ?? "~",
   },
   {
-    key: "activity",
-    header: "14 days",
-    full: "Activity over the last 14 days",
+    key: "pulse",
+    header: "Momentum",
     desc: true,
     sort: (r) => r.state.activity.reduce((a, b) => a + b, 0),
-  },
-  {
-    key: "moved",
-    header: "Moved",
-    full: "Last moved",
-    desc: true,
-    sort: (r) => r.state.lastMovementAt,
-  },
-  {
-    key: "agents",
-    header: "Agents",
-    full: "Agents at work today",
-    desc: true,
-    sort: (r) => r.state.activeAgents.length,
-  },
-  {
-    key: "people",
-    header: "People",
-    desc: true,
-    sort: (r) => r.project.memberIds.length,
-  },
-  {
-    key: "sources",
-    header: "Sources",
-    desc: true,
-    sort: (r) => r.state.sources.length,
   },
 ];
 
@@ -163,290 +117,14 @@ interface Sort {
   readonly desc: boolean;
 }
 
-function compare(
-  left: string | number | null,
-  right: string | number | null,
-): number {
-  if (left === right) {
-    return 0;
-  }
-  if (left === null) {
-    return 1;
-  }
-  if (right === null) {
-    return -1;
-  }
-  // Every sort value is a word or a whole number, so numeric collation orders both.
-  return String(left).localeCompare(String(right), "en-US", { numeric: true });
-}
+/* One project opened in place: what to act on, its checks, what is next. */
 
-/* Cells. Each one is a small, complete answer, never a bare count. */
+const OPENED_ITEMS = 7;
 
-function StageCell({ row }: { row: PortfolioRowView }) {
-  const reached = STAGES.indexOf(row.state.stage);
-  return (
-    <div className={styles["stage"]}>
-      <span className={styles["ladder"]} aria-hidden>
-        {STAGES.map((stage, index) => (
-          <span
-            key={stage}
-            className={styles["rung"]}
-            data-on={index <= reached ? "" : undefined}
-          />
-        ))}
-      </span>
-      <span>{STAGE_WORD[row.state.stage]}</span>
-      {row.project.status === "active" ? null : (
-        <span className={styles["muted"]}>
-          {row.project.status === "paused" ? "Paused" : "Archived"}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function AttentionCell({ row, now }: { row: PortfolioRowView; now: number }) {
-  const items = urgent(row);
-  const first = items[0];
-  if (!first) {
-    return row.state.quiet ? (
-      <span className={styles["muted"]}>
-        Quiet since {ago(row.state.lastMovementAt, now)}
-      </span>
-    ) : (
-      <span className={styles["muted"]}>Nothing</span>
-    );
-  }
-  return (
-    <div className={styles["stack"]}>
-      <span
-        className={styles["clamp"]}
-        data-tone={first.why === "failing" ? "fail" : "ask"}
-      >
-        {first.title}
-      </span>
-      {items.length > 1 ? (
-        <span className={styles["muted"]}>and {items.length - 1} more</span>
-      ) : null}
-    </div>
-  );
-}
-
-function NextCell({ row, people }: { row: PortfolioRowView; people: People }) {
-  const next = row.state.next;
-  if (!next) {
-    return <span className={styles["muted"]}>None set</span>;
-  }
-  return (
-    <div className={styles["stack"]}>
-      <span className={styles["clamp"]}>{next.title}</span>
-      <span className={styles["muted"]}>
-        {next.claimedBy ? `Taken by ${whoDid(next.claimedBy, people)}` : "Open"}
-      </span>
-    </div>
-  );
-}
-
-function WorkCell({ row }: { row: PortfolioRowView }) {
-  const total = openTotal(row);
-  if (!total) {
-    return <span className={styles["muted"]}>Clear</span>;
-  }
-  const by = row.state.openBySeverity;
-  const serious = (by.critical ?? 0) + (by.high ?? 0);
-  const said = SEVERITIES.filter((s) => (by[s] ?? 0) > 0)
-    .map((s) => `${by[s]} ${SEVERITY_WORD[s]}`)
-    .join(", ");
-  return (
-    <div className={styles["stack"]} aria-label={`${total} open: ${said}`}>
-      <span className={styles["bar"]} aria-hidden>
-        {SEVERITIES.map((s) =>
-          by[s] ? (
-            <span
-              key={s}
-              className={styles["barPart"]}
-              data-severity={s}
-              style={{ flexGrow: by[s] }}
-            />
-          ) : null,
-        )}
-      </span>
-      <span className={styles["workLine"]}>
-        <span className={styles["figure"]}>{total}</span>
-        {serious ? (
-          <span data-tone="fail">
-            {by.critical ? `${by.critical} critical` : ""}
-            {by.critical && by.high ? ", " : ""}
-            {by.high ? `${by.high} high` : ""}
-          </span>
-        ) : (
-          <span className={styles["muted"]}>none serious</span>
-        )}
-      </span>
-    </div>
-  );
-}
-
-/** A score or a mark ("92", "✓") fits on the chip; a sentence waits for the hover. */
-function checkValue(title: string): string {
-  const value = title.split(": ").slice(1).join(": ").trim();
-  return value.length <= 6 ? value : "";
-}
-
-function ChecksCell({ row }: { row: PortfolioRowView }) {
-  if (!row.state.checks.length) {
-    return <span className={styles["muted"]}>None yet</span>;
-  }
-  const real = row.state.checks.filter((check) => !check.simulated);
-  const opinions = row.state.checks.filter((check) => check.simulated);
-  return (
-    <ul className={styles["chips"]} aria-label="Checks">
-      {real.map((check) => {
-        const value = checkValue(check.title);
-        return (
-          <li
-            key={check.name}
-            className={styles["chip"]}
-            data-result={check.result}
-            title={check.title}
-          >
-            {checkName(check.name)}
-            {value ? (
-              <span className={styles["chipValue"]}>{value}</span>
-            ) : null}
-            <span className={styles["srOnly"]}>, {check.result}</span>
-          </li>
-        );
-      })}
-      {opinions.length ? (
-        <li
-          className={styles["chip"]}
-          data-result="opinion"
-          title={opinions.map((check) => check.title).join("\n")}
-        >
-          {plural(opinions.length, "opinion")}
-        </li>
-      ) : null}
-    </ul>
-  );
-}
-
-function ActivityCell({ row }: { row: PortfolioRowView }) {
-  const days = row.state.activity;
-  const total = days.reduce((a, b) => a + b, 0);
-  const peak = Math.max(1, ...days);
-  return (
-    <div className={styles["activity"]} aria-label={`${total} in 14 days`}>
-      <svg
-        className={styles["spark"]}
-        viewBox="0 0 56 16"
-        aria-hidden
-        preserveAspectRatio="none"
-      >
-        {days.map((count, index) => {
-          const height = count ? Math.max(2, (count / peak) * 16) : 1;
-          return (
-            <rect
-              // Days have no id of their own; their place is their identity.
-
-              key={index}
-              x={index * 4}
-              y={16 - height}
-              width={3}
-              height={height}
-              data-empty={count ? undefined : ""}
-            />
-          );
-        })}
-      </svg>
-      <span className={styles["figure"]}>{total}</span>
-    </div>
-  );
-}
-
-function AgentsCell({ row }: { row: PortfolioRowView }) {
-  const agents = row.state.activeAgents;
-  if (!agents.length) {
-    return <span className={styles["muted"]}>None today</span>;
-  }
-  return (
-    <div className={styles["stack"]}>
-      <span className={styles["clamp"]}>{agents[0]?.label}</span>
-      {agents.length > 1 ? (
-        <span className={styles["muted"]}>and {agents.length - 1} more</span>
-      ) : null}
-    </div>
-  );
-}
-
-function PeopleCell({
-  row,
-  people,
-}: {
-  row: PortfolioRowView;
-  people: People;
-}) {
-  return (
-    <span className={styles["faces"]}>
-      {row.project.memberIds.slice(0, 4).map((uid) => (
-        <Face
-          key={uid}
-          size={22}
-          person={
-            people[uid] ?? { name: "Someone", initials: "?", photo: null }
-          }
-        />
-      ))}
-      <span className={styles["srOnly"]}>
-        {row.project.memberIds
-          .map((uid) => people[uid]?.name ?? "Someone")
-          .join(", ")}
-      </span>
-    </span>
-  );
-}
-
-function SourcesCell({ row }: { row: PortfolioRowView }) {
-  const sources = row.state.sources;
-  if (!sources.length) {
-    return <span className={styles["muted"]}>None</span>;
-  }
-  const site = sources.find((s) => s.kind === "site");
-  const lead = site ?? sources[0];
-  const shown = lead
-    ? lead.kind === "site"
-      ? lead.label.replace(/^https?:\/\//u, "").replace(/\/$/u, "")
-      : lead.label
-    : "";
-  return (
-    <div className={styles["stack"]}>
-      <span className={styles["clamp"]}>{shown}</span>
-      {sources.length > 1 ? (
-        <span className={styles["muted"]}>
-          {sources
-            .filter((s) => s !== lead)
-            .map((s) => s.kind)
-            .join(", ")}
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-/* The whole of one project, opened in place under its row. */
-
-const SEVERITY_RANK: Readonly<Record<Severity | "unrated", number>> = {
-  critical: 0,
-  high: 1,
-  medium: 2,
-  low: 3,
-  info: 4,
-  unrated: 5,
-};
-
-function Opened({ projectId, now }: { projectId: string; now: number }) {
+function Opened({ row, people }: { row: PortfolioRowView; people: People }) {
+  const projectId = row.project.id;
   const read = useMemo(() => () => recordClient.brief(projectId), [projectId]);
-  const { state } = useRecordRead(read, `workbench-${projectId}`);
+  const { state } = useRecordRead(read, `board-${projectId}`);
   if (state.kind === "loading") {
     return (
       <div className={styles["opened"]} aria-busy="true">
@@ -457,14 +135,13 @@ function Opened({ projectId, now }: { projectId: string; now: number }) {
   if (state.kind !== "ready") {
     return (
       <div className={styles["opened"]}>
-        <p className={styles["muted"]}>
-          This project didn’t load. Open its page.
-        </p>
+        <p className={styles["muted"]}>Didn’t load. Open the project.</p>
       </div>
     );
   }
   const brief = state.data;
-  const work = [...brief.openLoops]
+  const asks = brief.openLoops.filter((loop) => loop.needs === "person");
+  const work = brief.openLoops
     .filter((loop) => loop.needs === "any")
     .sort(
       (a, b) =>
@@ -472,98 +149,90 @@ function Opened({ projectId, now }: { projectId: string; now: number }) {
           SEVERITY_RANK[b.severity ?? "unrated"] ||
         b.openedAt.localeCompare(a.openedAt),
     );
-  const asks = brief.openLoops.filter((loop) => loop.needs === "person");
-  const latest = brief.recent
-    .filter(
-      (e) => !["loop", "focus", "source", "project", "check"].includes(e.kind),
-    )
-    .slice(0, 6);
+  const room = Math.max(0, OPENED_ITEMS - asks.length);
+  const hidden = work.length - Math.min(room, work.length);
+  const checks = brief.state.checks.filter((check) => !check.simulated);
+  const opinions = brief.state.checks.filter((check) => check.simulated);
   return (
     <div className={styles["opened"]}>
-      <section className={styles["pane"]}>
-        <h3 className={styles["paneTitle"]}>
-          Open work · {work.length}
-          {asks.length
-            ? ` · ${plural(asks.length, "question")} for a person`
-            : ""}
-        </h3>
+      <section className={styles["pane"]} aria-label="Open work">
         <ul className={styles["paneList"]}>
-          {[...asks, ...work].slice(0, 8).map((loop) => (
+          {asks.map((loop) => (
             <li key={loop.id} className={styles["paneItem"]}>
-              <span
-                className={styles["severity"]}
-                data-severity={
-                  loop.needs === "person" ? "ask" : (loop.severity ?? "unrated")
-                }
-              >
-                {loop.needs === "person"
-                  ? "Ask"
-                  : loop.severity
-                    ? SEVERITY_WORD[loop.severity]
-                    : kindWord(loop.kind === "task" ? "task" : "finding")}
+              <span className={styles["tag"]} data-severity="ask">
+                Your call
               </span>
               <span className={styles["clamp"]}>{loop.title}</span>
             </li>
           ))}
-          {work.length + asks.length === 0 ? (
+          {work.slice(0, room).map((loop) => (
+            <li key={loop.id} className={styles["paneItem"]}>
+              <span
+                className={styles["tag"]}
+                data-severity={loop.severity ?? "unrated"}
+              >
+                {loop.severity ?? (loop.kind === "task" ? "task" : "open")}
+              </span>
+              <span className={styles["clamp"]}>{loop.title}</span>
+            </li>
+          ))}
+          {asks.length + work.length === 0 ? (
             <li className={styles["muted"]}>Nothing open.</li>
           ) : null}
         </ul>
+        {hidden > 0 ? (
+          <p className={styles["muted"]}>{hidden} more on the project</p>
+        ) : null}
       </section>
-      <section className={styles["pane"]}>
-        <h3 className={styles["paneTitle"]}>
-          Checks · {brief.state.checks.length}
-        </h3>
+      <section className={styles["pane"]} aria-label="Checks">
         <ul className={styles["paneList"]}>
-          {brief.state.checks.map((check) => (
+          {checks.map((check) => (
             <li key={check.name} className={styles["paneItem"]}>
-              <span
-                className={styles["severity"]}
-                data-severity={
-                  check.simulated
-                    ? "unrated"
-                    : check.result === "fail"
-                      ? "critical"
-                      : check.result === "warn"
-                        ? "medium"
-                        : "pass"
-                }
-              >
-                {check.simulated
-                  ? "Opinion"
-                  : check.result === "pass"
-                    ? "Pass"
-                    : check.result === "warn"
-                      ? "Warn"
-                      : "Fail"}
+              <span className={styles["tag"]} data-result={check.result}>
+                {check.result}
               </span>
               <span className={styles["clamp"]}>{check.title}</span>
-              <span className={styles["muted"]}>{ago(check.at, now)}</span>
+              <span className={styles["muted"]}>{ago(check.at)}</span>
             </li>
           ))}
+          {opinions.length ? (
+            <li
+              className={styles["paneItem"]}
+              title={opinions.map((c) => c.title).join("\n")}
+            >
+              <span className={styles["tag"]}>opinion</span>
+              <span className={styles["clamp"]}>
+                {opinions.map((c) => checkName(c.name)).join(", ")}
+              </span>
+            </li>
+          ) : null}
           {brief.state.checks.length === 0 ? (
-            <li className={styles["muted"]}>No checks recorded.</li>
+            <li className={styles["muted"]}>No checks.</li>
           ) : null}
         </ul>
       </section>
-      <section className={styles["pane"]}>
-        <h3 className={styles["paneTitle"]}>Latest</h3>
-        <ul className={styles["paneList"]}>
-          {latest.map((event) => (
-            <li key={event.id} className={styles["paneItem"]}>
-              <span className={styles["kind"]}>{kindWord(event.kind)}</span>
-              <span className={styles["clamp"]}>{event.title}</span>
-              <span className={styles["muted"]}>{ago(event.at, now)}</span>
-            </li>
-          ))}
-        </ul>
+      <section className={styles["pane"]} aria-label="Next">
+        {brief.state.next ? (
+          <p className={styles["nextLine"]}>
+            <span className={styles["tag"]}>next</span>
+            <span>
+              {brief.state.next.title}
+              {brief.state.next.claimedBy ? (
+                <span className={styles["muted"]}>
+                  {" "}
+                  · {whoDid(brief.state.next.claimedBy, people)}
+                </span>
+              ) : null}
+            </span>
+          </p>
+        ) : null}
         <div className={styles["paneFoot"]}>
           {brief.sources
-            .filter((s) => s.kind === "site")
+            .filter((s) => s.kind === "site" && s.url)
             .map((s) => (
               <a
                 key={s.id}
-                href={s.label}
+                href={s.url ?? undefined}
                 className={styles["paneLink"]}
                 target="_blank"
                 rel="noreferrer"
@@ -572,7 +241,7 @@ function Opened({ projectId, now }: { projectId: string; now: number }) {
               </a>
             ))}
           <Link href={`/app/p/${projectId}`} className={styles["paneLink"]}>
-            Open the whole project
+            Open {row.project.name}
           </Link>
         </div>
       </section>
@@ -585,11 +254,13 @@ function Opened({ projectId, now }: { projectId: string; now: number }) {
 export function Workbench({
   rows,
   people,
+  changes,
   loading,
   empty,
 }: {
   rows: readonly PortfolioRowView[];
   people: People;
+  changes: ReadonlyMap<string, Change>;
   loading: boolean;
   empty: ReactNode;
 }) {
@@ -608,26 +279,22 @@ export function Workbench({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const now = Date.now();
 
   const sorted = useMemo(() => {
-    if (!sort) {
+    const column = sort ? COLUMNS.find((c) => c.key === sort.key) : null;
+    if (!sort || !column) {
       return rows;
     }
-    const column = COLUMNS.find((c) => c.key === sort.key);
-    if (!column) {
-      return rows;
-    }
+    const valueOf = (row: PortfolioRowView) =>
+      String(column.sort(row, changes.get(row.project.id) ?? NO_CHANGE));
     return [...rows].sort((a, b) => {
-      const left = column.sort(a);
-      const right = column.sort(b);
-      // Empty values sort last either way.
-      if (left === null || right === null) {
-        return compare(left, right);
-      }
-      return sort.desc ? compare(right, left) : compare(left, right);
+      // Every sort value is a word or a whole number; numeric collation orders both.
+      const order = valueOf(a).localeCompare(valueOf(b), "en-US", {
+        numeric: true,
+      });
+      return sort.desc ? -order : order;
     });
-  }, [rows, sort]);
+  }, [rows, sort, changes]);
 
   function toggleSort(column: Column) {
     setSort((current) => {
@@ -651,36 +318,32 @@ export function Workbench({
     });
   }
 
-  const cell = (key: ColumnKey, row: PortfolioRowView): ReactNode => {
+  function cell(key: ColumnKey, row: PortfolioRowView): ReactNode {
     switch (key) {
       case "project":
         return null;
+      case "condition":
+        return <ConditionMark condition={conditionOf(row)} />;
       case "stage":
-        return <StageCell row={row} />;
-      case "attention":
-        return <AttentionCell row={row} now={now} />;
-      case "next":
-        return <NextCell row={row} people={people} />;
+        return <StageMark stage={row.state.stage} />;
+      case "health":
+        return <HealthMark state={row.state} />;
       case "work":
-        return <WorkCell row={row} />;
-      case "checks":
-        return <ChecksCell row={row} />;
-      case "activity":
-        return <ActivityCell row={row} />;
-      case "moved":
-        return (
-          <span data-tone={row.state.quiet ? "quiet" : undefined}>
-            {ago(row.state.lastMovementAt, now)}
+        return <WorkMark state={row.state} />;
+      case "change":
+        return <ChangeMark change={changes.get(row.project.id) ?? NO_CHANGE} />;
+      case "next":
+        return row.state.next ? (
+          <span className={styles["clamp"]} title={row.state.next.title}>
+            {row.state.next.title}
           </span>
+        ) : (
+          <span className={styles["muted"]}>None</span>
         );
-      case "agents":
-        return <AgentsCell row={row} />;
-      case "people":
-        return <PeopleCell row={row} people={people} />;
-      case "sources":
-        return <SourcesCell row={row} />;
+      case "pulse":
+        return <PulseMark state={row.state} />;
     }
-  };
+  }
 
   return (
     <div ref={frame} className={styles["frame"]}>
@@ -710,7 +373,6 @@ export function Workbench({
                   size="xs"
                   className={styles["sort"]}
                   onClick={() => toggleSort(column)}
-                  aria-label={`Sort by ${column.full ?? column.header}`}
                 >
                   {column.header}
                   {sort?.key === column.key ? (
@@ -727,8 +389,8 @@ export function Workbench({
         </thead>
         <tbody>
           {loading
-            ? Array.from({ length: 8 }, (_, index) => (
-                <tr key={index} className={styles["row"]}>
+            ? ["a", "b", "c", "d", "e", "f"].map((slot) => (
+                <tr key={slot} className={styles["row"]}>
                   {COLUMNS.map((column) => (
                     <td
                       key={column.key}
@@ -742,11 +404,14 @@ export function Workbench({
               ))
             : sorted.map((row) => {
                 const isOpen = opened.has(row.project.id);
+                const fresh =
+                  (changes.get(row.project.id) ?? NO_CHANGE).total > 0;
                 return (
                   <Fragment key={row.project.id}>
                     <tr
                       className={styles["row"]}
                       data-open={isOpen ? "" : undefined}
+                      data-fresh={fresh ? "" : undefined}
                     >
                       <th
                         scope="row"
@@ -767,7 +432,7 @@ export function Workbench({
                               size={14}
                             />
                           </Button>
-                          <div className={styles["stack"]}>
+                          <span className={styles["names"]}>
                             <Link
                               href={`/app/p/${row.project.id}`}
                               className={styles["name"]}
@@ -779,7 +444,7 @@ export function Workbench({
                                 {row.project.line}
                               </span>
                             ) : null}
-                          </div>
+                          </span>
                         </div>
                       </th>
                       {COLUMNS.filter((c) => c.key !== "project").map(
@@ -800,7 +465,7 @@ export function Workbench({
                           colSpan={COLUMNS.length}
                           className={styles["openedCell"]}
                         >
-                          <Opened projectId={row.project.id} now={now} />
+                          <Opened row={row} people={people} />
                         </td>
                       </tr>
                     ) : null}
@@ -811,6 +476,9 @@ export function Workbench({
       </table>
       {!loading && rows.length === 0 ? (
         <div className={styles["empty"]}>{empty}</div>
+      ) : null}
+      {!loading && rows.length > 0 ? (
+        <p className={styles["foot"]}>{plural(rows.length, "project")}</p>
       ) : null}
     </div>
   );

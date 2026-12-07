@@ -21,11 +21,10 @@ const KINDS: readonly { value: Kind; label: string }[] = [
 ];
 
 const HINT: Readonly<Record<Kind, string>> = {
-  note: "What changed. Everyone on the project and their agents read it.",
-  decision: "What was settled and why, so nobody asks again.",
-  question:
-    "Something only a person can answer. It waits in Today until someone does.",
-  task: "Work anyone, person or agent, can pick up.",
+  note: "Everyone on it sees this, agents too.",
+  decision: "Settled. Agents follow it.",
+  question: "Waits for a person.",
+  task: "Anyone, person or agent, can take it.",
 };
 
 /**
@@ -38,17 +37,22 @@ export function Composer({
   onDone,
   initialKind = "note",
   autoFocus = false,
+  compact = false,
 }: {
   projectId: string;
   resolves?: { readonly id: string; readonly title: string };
   onDone: () => void;
   initialKind?: Kind;
   autoFocus?: boolean;
+  /** One quiet line until someone starts writing. */
+  compact?: boolean;
 }) {
   const [kind, setKind] = useState<Kind>(resolves ? "decision" : initialKind);
   const [text, setText] = useState("");
   const [working, setWorking] = useState(false);
   const [clientId, setClientId] = useState(newClientId);
+  const [engaged, setEngaged] = useState(false);
+  const quiet = compact && !engaged && !text;
   const label = useId();
 
   async function submit(event: FormEvent) {
@@ -101,13 +105,14 @@ export function Composer({
   return (
     <form
       className={styles["composer"]}
+      data-quiet={quiet ? "" : undefined}
       onSubmit={(event) => void submit(event)}
       aria-labelledby={label}
     >
       <span id={label} hidden>
         {resolves ? `Answer: ${resolves.title}` : "Write on this project"}
       </span>
-      {resolves ? null : (
+      {resolves || quiet ? null : (
         <SegmentedControl
           label="What you are writing"
           options={KINDS}
@@ -123,35 +128,43 @@ export function Composer({
         onChange={(event) => setText(event.target.value)}
         placeholder={
           resolves
-            ? "Your answer. The first line is what everyone sees."
-            : "First line is the headline. Anything after it is the detail."
+            ? "Your answer"
+            : quiet
+              ? "Write an update, decision, question or task"
+              : "Headline, then detail on the next lines"
         }
-        rows={3}
+        rows={quiet ? 1 : 3}
         autoFocus={autoFocus}
+        onFocus={() => setEngaged(true)}
+        onBlur={(event) => {
+          // Moving to the kind or the button keeps it open.
+          if (!event.currentTarget.form?.contains(event.relatedTarget)) {
+            setEngaged(false);
+          }
+        }}
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             void submit(event);
           }
         }}
       />
-      <div className={styles["composerFoot"]}>
-        <p className={styles["hint"]}>
-          {resolves
-            ? "Recorded as a decision; the question closes."
-            : HINT[kind]}{" "}
-          Private to the project.
-        </p>
-        <Button
-          type="submit"
-          size="sm"
-          status={working ? "pending" : "idle"}
-          working="Saving"
-          hint="⌘↵"
-          disabled={!text.trim()}
-        >
-          {resolves ? "Answer" : "Record"}
-        </Button>
-      </div>
+      {quiet ? null : (
+        <div className={styles["composerFoot"]}>
+          <p className={styles["hint"]}>
+            {resolves ? "Answers and closes it." : HINT[kind]}
+          </p>
+          <Button
+            type="submit"
+            size="sm"
+            status={working ? "pending" : "idle"}
+            working="Saving"
+            hint="⌘↵"
+            disabled={!text.trim()}
+          >
+            {resolves ? "Answer" : "Record"}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }
