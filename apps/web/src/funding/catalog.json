@@ -1,0 +1,1454 @@
+[
+  {
+    "id": "buffalo-angels",
+    "name": "Buffalo Angels",
+    "organizer": {
+      "name": "Western New York Venture Association",
+      "url": "https://www.wnyventure.com/"
+    },
+    "kind": "investment",
+    "summary": "An angel investor network and division of the Western New York Venture Association whose members and seed funds invest in local early-stage startups.",
+    "sourceUrl": "https://www.wnyventure.com/buffalo-angels",
+    "applyUrl": "https://www.wnyventure.com/buffalo-angels",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Usually considers companies after they have presented at a WNYVA forum.",
+        "quote": "Buffalo Angels typically consider investment opportunities after they have presented to the WNYVA."
+      },
+      {
+        "field": "eligibility",
+        "text": "Also reviews applications submitted directly.",
+        "quote": "We will, however, review applications directly."
+      },
+      {
+        "field": "format",
+        "text": "Its member-managed seed funds invest in local startups alongside the Buffalo Angels.",
+        "quote": "Member-managed seed investment funds that investment in local startups in collaboration with the Buffalo Angels."
+      },
+      {
+        "field": "format",
+        "text": "Members consider pre-screened early-stage investment opportunities at invitation-only meetings.",
+        "quote": "Attend regular invitation-only meetings to consider pre-screened early-stage investment opportunities"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "Usually invests after a company presents at a WNYVA forum.",
+        "quote": "Buffalo Angels typically consider investment opportunities after they have presented to the WNYVA."
+      }
+    ]
+  },
+  {
+    "id": "ccida-al-tech-revolving-loan-fund",
+    "name": "AL Tech Revolving Loan Fund",
+    "organizer": {
+      "name": "County of Chautauqua Industrial Development Agency (CCIDA)",
+      "url": "https://www.choosechq.com/agencies/ccida/"
+    },
+    "kind": "loan",
+    "summary": "CCIDA loan of up to 40% of project costs, maximum $1 million, for manufacturing, technology and similar businesses in Chautauqua County.",
+    "sourceUrl": "https://www.choosechq.com/agencies/ccida/business-loans/",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Up to 40% of eligible project costs, maximum $1 million, 7 to 20 year maturity.",
+        "quote": "The loan limit is 40% of eligible project costs with a maximum of $1 million"
+      },
+      {
+        "field": "eligibility",
+        "text": "Manufacturing, industrial, warehousing and distribution, technology and agribusiness companies in Chautauqua County.",
+        "quote": "manufacturing, industrial, warehousing/distribution, technology, and agri-business concerns in Chautauqua County"
+      },
+      {
+        "field": "format",
+        "text": "CCIDA loans are 4.00% APR fixed and fully amortized.",
+        "quote": "4.00% A.P.R. Fixed and Fully Amortized"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["chautauqua"],
+        "line": "Only for Chautauqua County.",
+        "quote": "manufacturing, industrial, warehousing/distribution, technology, and agri-business concerns in Chautauqua County"
+      },
+      {
+        "kind": "sector",
+        "sectors": [
+          "manufacturing",
+          "food-agriculture",
+          "software",
+          "cleantech",
+          "photonics"
+        ],
+        "line": "Manufacturing, industrial, distribution, technology and agribusiness only.",
+        "quote": "manufacturing, industrial, warehousing/distribution, technology, and agri-business concerns in Chautauqua County"
+      }
+    ]
+  },
+  {
+    "id": "ccida-chautauqua-revolving-loan-fund",
+    "name": "Chautauqua Revolving Loan Fund (CRLF)",
+    "organizer": {
+      "name": "County of Chautauqua Industrial Development Agency (CCIDA)",
+      "url": "https://www.choosechq.com/agencies/ccida/"
+    },
+    "kind": "loan",
+    "summary": "Low-interest CCIDA loan, typically up to $75,000 over 5 years, for Chautauqua County businesses for real estate, equipment, working capital and renovations.",
+    "sourceUrl": "https://www.choosechq.com/agencies/ccida/business-loans/",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Loan limit typically $75,000, 5-year maturity; must create or retain jobs.",
+        "quote": "The loan limit is typically $75,000, maturing in 5 years, and must result in job creation and/or retention."
+      },
+      {
+        "field": "eligibility",
+        "text": "For businesses, although other projects may qualify.",
+        "quote": "Eligibility for the Chautauqua Revolving Loan Fund is for businesses, although other projects may be eligible."
+      },
+      {
+        "field": "location",
+        "text": "Aims to create or retain jobs in Chautauqua County.",
+        "quote": "with the goal of creating or retaining jobs within Chautauqua County"
+      },
+      {
+        "field": "format",
+        "text": "CCIDA loans are 4.00% APR fixed and fully amortized.",
+        "quote": "4.00% A.P.R. Fixed and Fully Amortized"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["chautauqua"],
+        "line": "Only for jobs in Chautauqua County.",
+        "quote": "with the goal of creating or retaining jobs within Chautauqua County"
+      },
+      {
+        "kind": "note",
+        "line": "The loan must create or keep jobs.",
+        "quote": "The loan limit is typically $75,000, maturing in 5 years, and must result in job creation and/or retention."
+      }
+    ]
+  },
+  {
+    "id": "ecida-rdc-business-expansion-loans",
+    "name": "RDC Small Business Expansion Loans",
+    "organizer": {
+      "name": "Erie County Industrial Development Agency (ECIDA) / Regional Development Corporation",
+      "url": "https://www.ecidany.com/"
+    },
+    "kind": "loan",
+    "summary": "Fixed-rate 4% business expansion loans from ECIDA's lending arm for Erie County businesses, for working capital, supplies and equipment.",
+    "sourceUrl": "https://www.ecidany.com/loans",
+    "applyUrl": "https://www.ecidany.com/documents//RDCLoans010126.pdf",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Business expansion loans up to $3,000,000.",
+        "quote": "The RDC offers business expansion loans up to $3,000,000."
+      },
+      {
+        "field": "format",
+        "text": "4% fixed-rate loans for working capital and equipment.",
+        "quote": "4% fixed-rate business expansion loans for working capital and equipment."
+      },
+      {
+        "field": "location",
+        "text": "Only businesses operating in Erie County can borrow.",
+        "quote": "Loans are available only to businesses operating in Erie County"
+      },
+      {
+        "field": "eligibility",
+        "text": "The program also serves borrowers with little or no credit history, low-income borrowers, and minority and women entrepreneurs.",
+        "quote": "borrowers with little to no credit history, low income borrowers, and minority and women entrepreneurs"
+      },
+      {
+        "field": "format",
+        "text": "Special terms for MWBEs and veteran-owned businesses.",
+        "quote": "Special terms are available for Minority and Women-owned Business Enterprises (MWBEs) and veteran-owned businesses."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["erie"],
+        "line": "Only for businesses operating in Erie County.",
+        "quote": "Loans are available only to businesses operating in Erie County"
+      }
+    ]
+  },
+  {
+    "id": "ecida-rdc-small-business-line-of-credit",
+    "name": "RDC Small Business Line of Credit",
+    "organizer": {
+      "name": "Erie County Industrial Development Agency (ECIDA) / Regional Development Corporation",
+      "url": "https://www.ecidany.com/"
+    },
+    "kind": "loan",
+    "summary": "Line of credit up to $100,000 from ECIDA's lending arm for businesses in four industry categories, for working capital, inventory and supplies.",
+    "sourceUrl": "https://www.ecidany.com/loans",
+    "applyUrl": "https://www.ecidany.com/documents//RDCLineofCredit010126.pdf",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Line of credit up to $100,000, with special terms for MWBEs.",
+        "quote": "Line of Credit up to $100,000, with special terms for MWBEs"
+      },
+      {
+        "field": "eligibility",
+        "text": "Only four categories: commercial construction contractors, commercial building trades, NYS licensed stand-alone day care centers, non-cannabis agribusiness.",
+        "quote": "Qualified businesses in one of four industry categories"
+      },
+      {
+        "field": "format",
+        "text": "Can be used for working capital, inventory and supplies.",
+        "quote": "Lines of Credit qualified uses include working capital, inventory and supplies."
+      },
+      {
+        "field": "location",
+        "text": "Only for businesses operating in Erie County.",
+        "quote": "Loans are available only to businesses operating in Erie County"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["erie"],
+        "line": "Only for businesses operating in Erie County.",
+        "quote": "Loans are available only to businesses operating in Erie County"
+      },
+      {
+        "kind": "note",
+        "line": "Only four industry categories; their page lists them.",
+        "quote": "Qualified businesses in one of four industry categories"
+      }
+    ]
+  },
+  {
+    "id": "erie-county-microenterprise-loan-grant",
+    "name": "Microenterprise Loan/Grant Funding",
+    "organizer": {
+      "name": "Erie County Department of Environment and Planning",
+      "url": "https://www3.erie.gov/economicdevelopment/"
+    },
+    "kind": "loan",
+    "summary": "Erie County fund that provides a 50% low-interest loan and 50% grant to help microenterprises with start-up costs or equipment purchases.",
+    "sourceUrl": "https://www3.erie.gov/economicdevelopment/community-development-block-grant-programs",
+    "applyUrl": "https://www3.erie.gov/economicdevelopment/form/erie-county-microenterprise-loan",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Half low-interest loan, half grant, for start-up costs or equipment purchases.",
+        "quote": "provides a 50% low-interest loan / 50% grant to assist small businesses with start-up costs or the purchase of equipment"
+      },
+      {
+        "field": "eligibility",
+        "text": "Businesses with five or fewer full-time equivalent employees, including at least one owner.",
+        "quote": "a commercial business that has five or fewer full-time equivalent employees, one or more of which is the business owner"
+      },
+      {
+        "field": "eligibility",
+        "text": "Owners must meet federal income eligibility limits.",
+        "quote": "Business owners are subject to federal income eligibility requirements"
+      },
+      {
+        "field": "location",
+        "text": "The business must be in one of Erie County's designated Community Development Block Grant communities.",
+        "quote": "the business must be located in one of the green-shaded Community Development Block Grant Communities"
+      },
+      {
+        "field": "location",
+        "text": "Funded through the Erie County Community Development Consortium.",
+        "quote": "The funding for the program is through the Erie County Community Development Consortium"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "max-team",
+        "max": 5,
+        "line": "Five or fewer full-time employees, owner included.",
+        "quote": "a commercial business that has five or fewer full-time equivalent employees, one or more of which is the business owner"
+      },
+      {
+        "kind": "note",
+        "line": "Owners must meet federal income limits.",
+        "quote": "Business owners are subject to federal income eligibility requirements"
+      },
+      {
+        "kind": "place",
+        "places": ["erie"],
+        "line": "Only in Erie County.",
+        "quote": "The funding for the program is through the Erie County Community Development Consortium"
+      },
+      {
+        "kind": "note",
+        "line": "Only in certain Erie County communities; check the map on their page.",
+        "quote": "the business must be located in one of the green-shaded Community Development Block Grant Communities"
+      }
+    ]
+  },
+  {
+    "id": "fuzehub-manufacturing-grants-2027-round-1",
+    "name": "2027 Manufacturing Grants, Round 1: Early Stage Companies (Jeff Lawrence Innovation Fund)",
+    "organizer": {
+      "name": "FuzeHub",
+      "url": "https://fuzehub.com/"
+    },
+    "kind": "grant",
+    "summary": "Grants up to $70,000 to New York not-for-profits that partner with early-stage NY manufacturers or technology companies; Round 1 opens January 11, 2027.",
+    "sourceUrl": "https://fuzehub.com/2027-manufacturing-grants/",
+    "applyUrl": null,
+    "status": "upcoming",
+    "deadline": null,
+    "opensAt": "2027-01-11",
+    "facts": [
+      {
+        "field": "award",
+        "text": "Individual grants will not exceed $70,000.",
+        "quote": "Individual grants will not exceed $70,000."
+      },
+      {
+        "field": "eligibility",
+        "text": "Applicant is a NY not-for-profit partnered with at least one early-stage NY manufacturer or technology company.",
+        "quote": "New York State not-for-profit organizations that partner with at least one early-stage New York State manufacturer or technology company."
+      },
+      {
+        "field": "eligibility",
+        "text": "Industry partners must have raised under $2M in investment, excluding grants, and be physically established in NYS.",
+        "quote": "have received less than $2M in investments to date, excluding grants"
+      },
+      {
+        "field": "deadline",
+        "text": "Round 1 application period opens January 11, 2027.",
+        "quote": "ROUND 1 APPLICATION PERIOD OPENS JANUARY 11, 2027"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["new-york"],
+        "line": "Your company must be in New York State.",
+        "quote": "New York State not-for-profit organizations that partner with at least one early-stage New York State manufacturer or technology company."
+      },
+      {
+        "kind": "sector",
+        "sectors": ["manufacturing", "software", "cleantech", "photonics"],
+        "line": "Manufacturers and technology companies.",
+        "quote": "New York State not-for-profit organizations that partner with at least one early-stage New York State manufacturer or technology company."
+      },
+      {
+        "kind": "max-raised",
+        "usd": 2000000,
+        "line": "Raised less than $2 million, grants not counted.",
+        "quote": "have received less than $2M in investments to date, excluding grants"
+      },
+      {
+        "kind": "note",
+        "line": "A New York nonprofit applies, with your company as its partner.",
+        "quote": "New York State not-for-profit organizations that partner with at least one early-stage New York State manufacturer or technology company."
+      }
+    ]
+  },
+  {
+    "id": "intersect-buffalo-ic-growth",
+    "name": "IC Growth",
+    "organizer": {
+      "name": "Intersect Buffalo",
+      "url": "https://intersectbuffalo.org/"
+    },
+    "kind": "program",
+    "summary": "An Intersect Buffalo program for intermediate-level entrepreneurs from underserved communities with mentorship, peer learning, coaching and market connections to scale.",
+    "sourceUrl": "https://intersectbuffalo.org/service/ic-growth/",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Intermediate-level entrepreneurs from underserved communities looking to grow.",
+        "quote": "equips intermediate-level entrepreneurs from underserved communities with the tools, mentorship, and resources to grow and scale their businesses"
+      },
+      {
+        "field": "format",
+        "text": "Monthly group and one-on-one mentorship sessions with industry experts.",
+        "quote": "Monthly group and one-on-one sessions with industry experts."
+      },
+      {
+        "field": "award",
+        "text": "Includes financial resources for expansion; no amount is stated.",
+        "quote": "Financial resources to fuel expansion."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "For entrepreneurs from underserved communities.",
+        "quote": "equips intermediate-level entrepreneurs from underserved communities with the tools, mentorship, and resources to grow and scale their businesses"
+      }
+    ]
+  },
+  {
+    "id": "intersect-buffalo-ic-success",
+    "name": "IC Success",
+    "organizer": {
+      "name": "Intersect Buffalo",
+      "url": "https://intersectbuffalo.org/"
+    },
+    "kind": "program",
+    "summary": "A free, year-long program connecting early-stage entrepreneurs from historically underserved communities with mentors, marketplaces and resources.",
+    "sourceUrl": "https://intersectbuffalo.org/service/ic-success/",
+    "applyUrl": "https://forms.office.com/pages/responsepage.aspx?id=2OY3G2xEQkWWAXUdHVzDrkdpDQr-KCtNvpJWD7vM6PVURUJOS0RSOU9LUDFHQUw0QVAzNUlWWllHOC4u",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Early-stage entrepreneurs from marginalized and historically underserved communities.",
+        "quote": "empowering early-stage entrepreneurs from marginalized and historically underserved communities"
+      },
+      {
+        "field": "cost",
+        "text": "Free.",
+        "quote": "Free access to year-long program support."
+      },
+      {
+        "field": "length",
+        "text": "Year-long program connecting founders with mentors, marketplaces and resources.",
+        "quote": "a free, year-long initiative to connect entrepreneurs with mentors, marketplaces, and essential resources"
+      },
+      {
+        "field": "location",
+        "text": "Intersect Buffalo is at 1001 E Delavan Ave, Buffalo.",
+        "quote": "Our Address: 1001 E Delavan Ave"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "For early-stage entrepreneurs from historically underserved communities.",
+        "quote": "empowering early-stage entrepreneurs from marginalized and historically underserved communities"
+      }
+    ]
+  },
+  {
+    "id": "launch-ny-eco-incubator",
+    "name": "Emerging Cleantech Opportunity (ECO) 2.0 Incubator",
+    "organizer": {
+      "name": "Launch NY",
+      "url": "https://launchny.org/"
+    },
+    "kind": "incubator",
+    "summary": "Launch NY incubator, initially funded by NYSERDA, for Upstate NY cleantech startups, with mentoring, workshops and connections to capital.",
+    "sourceUrl": "https://launchny.org/eco-incubator/",
+    "applyUrl": "https://launchny.org/entrepreneurs/apply-now/",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Cleantech startups based in Upstate NY developing clean energy, efficiency or resilience solutions.",
+        "quote": "The ECO 2.0 Incubator is designed for: Cleantech startups based in Upstate NY."
+      },
+      {
+        "field": "eligibility",
+        "text": "Companies from prototype stage through commercialization and scale-up.",
+        "quote": "Companies ranging from the prototype stage through commercialization and scale-up."
+      },
+      {
+        "field": "format",
+        "text": "Pro bono one-on-one mentoring and progress reviews with a program manager.",
+        "quote": "Personalized pro bono 1:1 mentoring tailored to your schedule."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["upstate-ny"],
+        "line": "Startups based in Upstate New York.",
+        "quote": "The ECO 2.0 Incubator is designed for: Cleantech startups based in Upstate NY."
+      },
+      {
+        "kind": "sector",
+        "sectors": ["cleantech"],
+        "line": "Clean energy startups only.",
+        "quote": "The ECO 2.0 Incubator is designed for: Cleantech startups based in Upstate NY."
+      }
+    ]
+  },
+  {
+    "id": "launch-ny-founders-go-big",
+    "name": "Founders Go Big",
+    "organizer": {
+      "name": "Launch NY",
+      "url": "https://launchny.org/"
+    },
+    "kind": "program",
+    "summary": "A Launch NY program helping early-stage, under-resourced founders turn ideas into investable businesses through mentoring, resources and capital connections.",
+    "sourceUrl": "https://launchny.org/entrepreneurs/founders-go-big/",
+    "applyUrl": "https://launchny.org/entrepreneurs/apply-now/",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Under-resourced founders building a high-growth, scalable business, from idea through early revenue stage.",
+        "quote": "Currently at the idea, validation, early traction, or early revenue stage"
+      },
+      {
+        "field": "format",
+        "text": "Pro bono one-on-one mentoring, group workshops and progress reviews with a program manager.",
+        "quote": "Personalized pro bono 1:1 mentoring tailored to your schedule"
+      },
+      {
+        "field": "award",
+        "text": "Connections to minimum viable product funding sources; no amount stated.",
+        "quote": "Connections to Minimum Viable Product funding sources"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "From idea through early revenue.",
+        "quote": "Currently at the idea, validation, early traction, or early revenue stage"
+      }
+    ]
+  },
+  {
+    "id": "launch-ny-mentorship-seed",
+    "name": "Launch NY mentorship and seed capital",
+    "organizer": {
+      "name": "Launch NY",
+      "url": "https://launchny.org/"
+    },
+    "kind": "program",
+    "summary": "Buffalo-headquartered nonprofit that gives high-growth Upstate NY startups free pro bono mentoring from Entrepreneurs-in-Residence and access to its InvestLocal seed funding.",
+    "sourceUrl": "https://launchny.org/about-us/",
+    "applyUrl": "https://launchny.org/entrepreneurs/apply-now/",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "High-growth potential startups across 36 counties of Upstate NY.",
+        "quote": "supporting high-growth potential startup businesses across 36 counties of Upstate NY"
+      },
+      {
+        "field": "cost",
+        "text": "Mentorship is free and pro bono.",
+        "quote": "Our Entrepreneurs-in-Residence provide free, hands-on pro bono mentorship augmented by a national network of 400,000+ experts."
+      },
+      {
+        "field": "location",
+        "text": "Headquartered in Buffalo with partner sites across Upstate NY.",
+        "quote": "With headquarters in Buffalo and partner sites in Rochester, Ithaca, Syracuse, Binghamton, and Albany"
+      },
+      {
+        "field": "award",
+        "text": "Mentored startups can access Launch NY's InvestLocal financing programs; no amount stated here.",
+        "quote": "helps mentored startups access our InvestLocal Financing programs"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["upstate-ny"],
+        "line": "Startups in Upstate New York.",
+        "quote": "supporting high-growth potential startup businesses across 36 counties of Upstate NY"
+      }
+    ]
+  },
+  {
+    "id": "launch-ny-ssbci-technical-assistance",
+    "name": "Launch NY Technical Assistance (TA) Program",
+    "organizer": {
+      "name": "Launch NY",
+      "url": "https://launchny.org/"
+    },
+    "kind": "program",
+    "summary": "No-cost legal, accounting and financial advising for eligible startups and small businesses preparing to raise equity capital, funded through SSBCI.",
+    "sourceUrl": "https://launchny.org/ssbci-ta/",
+    "applyUrl": "https://launchny.org/ssbci-ta/",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "cost",
+        "text": "Services are no-cost.",
+        "quote": "the TA Program offers no-cost services to help entrepreneurs navigate legal, accounting, and financial challenges"
+      },
+      {
+        "field": "eligibility",
+        "text": "Very small businesses with fewer than 10 employees, or businesses owned by socially and economically disadvantaged individuals.",
+        "quote": "A business with fewer than 10 employees (includes independent contractors and sole proprietors)."
+      },
+      {
+        "field": "eligibility",
+        "text": "Focus on pre-seed and seed-stage companies across industries.",
+        "quote": "Focus areas include pre-seed or seed-stage companies in a range of industries"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "Fewer than 10 employees is one way to qualify; their page lists the others.",
+        "quote": "A business with fewer than 10 employees (includes independent contractors and sole proprietors)."
+      }
+    ]
+  },
+  {
+    "id": "luminate-ny-cohort-10",
+    "name": "Luminate",
+    "organizer": {
+      "name": "Luminate",
+      "url": "https://luminate.org/"
+    },
+    "kind": "accelerator",
+    "summary": "A Rochester accelerator and investment fund for startups whose technology uses optics, photonics, imaging or lasers, now taking applications for cohort 10.",
+    "sourceUrl": "https://luminate.org/apply/",
+    "applyUrl": "https://luminate.org/apply/",
+    "status": "deadline",
+    "deadline": "2027-01-11",
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "deadline",
+        "text": "Cohort 10 applications close January 11, 2027.",
+        "quote": "Applications close January 11, 2027."
+      },
+      {
+        "field": "award",
+        "text": "$100K at program start and a chance at $1 million in follow-on funding at the end of the program.",
+        "quote": "$100K at program start, and a chance to receive $1 million in follow-on funding at the end of the program"
+      },
+      {
+        "field": "eligibility",
+        "text": "Technology must use optics, photonics, imaging or lasers and be proven at least at lab scale.",
+        "quote": "You must have proven your optics, photonics, or imaging enabled technology at least at the lab scale."
+      },
+      {
+        "field": "eligibility",
+        "text": "Team must have at least two members working on the business full-time.",
+        "quote": "You must have a team of at least two members working on the business full-time."
+      },
+      {
+        "field": "location",
+        "text": "Cohort members are expected in Rochester, NY in person one week per month.",
+        "quote": "Cohort members are expected to participate in-person for one week per month throughout the course of the program for meetings in Rochester, NY"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "sector",
+        "sectors": ["photonics"],
+        "line": "Optics, photonics or imaging technology, proven at lab scale.",
+        "quote": "You must have proven your optics, photonics, or imaging enabled technology at least at the lab scale."
+      },
+      {
+        "kind": "note",
+        "line": "At least two people working on it full-time.",
+        "quote": "You must have a team of at least two members working on the business full-time."
+      },
+      {
+        "kind": "note",
+        "line": "One week a month in person in Rochester.",
+        "quote": "Cohort members are expected to participate in-person for one week per month throughout the course of the program for meetings in Rochester, NY"
+      }
+    ]
+  },
+  {
+    "id": "niagara-county-microenterprise-grant",
+    "name": "Niagara County Microenterprise Program",
+    "organizer": {
+      "name": "Niagara County Center for Economic Development / Niagara County IDA",
+      "url": "https://www.niagaracountybusiness.com/"
+    },
+    "kind": "grant",
+    "summary": "Reimbursable grants of up to $25,000 for microbusinesses in Niagara County towns and villages, paired with required free SBDC entrepreneurial training.",
+    "sourceUrl": "https://www.niagaracountybusiness.com/microenterprise",
+    "applyUrl": "https://www.niagaracountybusiness.com/file-library/100026/Microenterprise_Grant_Fund_Application.pdf",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Grants of up to $25,000 per business.",
+        "quote": "Awards to individual businesses will range up to $25,000."
+      },
+      {
+        "field": "eligibility",
+        "text": "New start-ups (under 6 months) or expanding businesses with five or fewer employees.",
+        "quote": "A new start-up business (operating less than 6 months) or an existing business that is expanding and has five or fewer employees"
+      },
+      {
+        "field": "location",
+        "text": "Towns and villages in Niagara County; the Cities of Niagara Falls, Lockport and North Tonawanda are not eligible.",
+        "quote": "Be located or intend to locate their business in towns or villages within Niagara County."
+      },
+      {
+        "field": "cost",
+        "text": "Applicants contribute at least 10% of project cost in cash equity.",
+        "quote": "Contribute at least 10%, in cash equity, of the cost of the project."
+      },
+      {
+        "field": "format",
+        "text": "Reimbursable grant; an owner must complete free SBDC training.",
+        "quote": "This is a reimbursable Grant."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["niagara"],
+        "line": "Only towns and villages in Niagara County.",
+        "quote": "Be located or intend to locate their business in towns or villages within Niagara County."
+      },
+      {
+        "kind": "max-team",
+        "max": 5,
+        "line": "Five or fewer employees.",
+        "quote": "A new start-up business (operating less than 6 months) or an existing business that is expanding and has five or fewer employees"
+      }
+    ]
+  },
+  {
+    "id": "niagara-county-revolving-loan-fund",
+    "name": "Niagara County Revolving Loan Fund (RLF)",
+    "organizer": {
+      "name": "Niagara County Center for Economic Development",
+      "url": "https://www.niagaracountybusiness.com/"
+    },
+    "kind": "loan",
+    "summary": "Direct gap-financing loan program in Niagara County covering up to one third of project costs, to a maximum of $200,000, at a below-market rate.",
+    "sourceUrl": "https://www.niagaracountybusiness.com/loan-programs",
+    "applyUrl": "https://www.niagaracountybusiness.com/loan-programs",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Up to one third of total project costs, maximum $200,000.",
+        "quote": "Will provide up to one third (1/3) of total project costs with a maximum RLF amount of $200,000."
+      },
+      {
+        "field": "eligibility",
+        "text": "Loan amount is based on jobs created or retained; most manufacturing, R&D and business-services firms are eligible.",
+        "quote": "Loan amount is based on number of jobs created and/or retained."
+      },
+      {
+        "field": "length",
+        "text": "Terms of 3 to 15 years depending on use of proceeds.",
+        "quote": "Loan terms are 3 to 15 years based on the use of proceeds."
+      },
+      {
+        "field": "format",
+        "text": "For fixed asset financing at a below-market rate.",
+        "quote": "Loan proceeds can be used for fixed asset financing and bear a below-market rate."
+      },
+      {
+        "field": "location",
+        "text": "Niagara County's own direct loan program.",
+        "quote": "Niagara County Revolving Loan Fund (RLF) Direct loan program designed to promote economic development"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["niagara"],
+        "line": "Niagara County's own loan fund.",
+        "quote": "Niagara County Revolving Loan Fund (RLF) Direct loan program designed to promote economic development"
+      },
+      {
+        "kind": "note",
+        "line": "The loan size depends on jobs created or kept.",
+        "quote": "Loan amount is based on number of jobs created and/or retained."
+      }
+    ]
+  },
+  {
+    "id": "ny-ventures-pre-seed-seed-matching-fund",
+    "name": "Pre-Seed and Seed Matching Fund Program",
+    "organizer": {
+      "name": "NY Ventures, Empire State Development",
+      "url": "https://esd.ny.gov/venture-capital"
+    },
+    "kind": "investment",
+    "summary": "NY Ventures makes equity investments of $50,000 to $250,000 in pre-seed and seed-stage New York companies, matched by private investment.",
+    "sourceUrl": "https://esd.ny.gov/pre-seed-and-seed-matching-fund-program",
+    "applyUrl": "https://nyventuresapply.esd.ny.gov/submit/8ed31c5f-99e0-46b3-8d69-6ac3cb59fd91/ny-ventures-pre-seed-seed-fund",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Equity investments from $50,000 up to $250,000, matched by the private sector.",
+        "quote": "The Program offers early-stage businesses equity investments from $50,000 up to $250,000 with matching from the private sector"
+      },
+      {
+        "field": "equity",
+        "text": "At least $1 of qualified private investment is required for every $1 NY Ventures invests.",
+        "quote": "there must be at least $1 of qualified private sector investment for every $1 NY Ventures invests"
+      },
+      {
+        "field": "eligibility",
+        "text": "Company has raised $2M or less of dilutive funding before the current round.",
+        "quote": "Company has raised $2M or less of dilutive funding prior to current round"
+      },
+      {
+        "field": "location",
+        "text": "Company must keep its headquarters and at least one C-suite employee in New York State.",
+        "quote": "Company agrees to create economic impact in NYS by having its headquarters and at least one C-suite employee in NYS"
+      },
+      {
+        "field": "format",
+        "text": "Selection is through a competitive application process.",
+        "quote": "This program is administered via a competitive application process"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["new-york"],
+        "line": "Headquarters and one C-suite employee in New York State.",
+        "quote": "Company agrees to create economic impact in NYS by having its headquarters and at least one C-suite employee in NYS"
+      },
+      {
+        "kind": "max-raised",
+        "usd": 2000000,
+        "line": "Raised $2 million or less in equity before this round.",
+        "quote": "Company has raised $2M or less of dilutive funding prior to current round"
+      },
+      {
+        "kind": "note",
+        "line": "Needs at least $1 of private investment for every $1 they put in.",
+        "quote": "there must be at least $1 of qualified private sector investment for every $1 NY Ventures invests"
+      }
+    ]
+  },
+  {
+    "id": "nys-bridge-to-success-loan-program",
+    "name": "Bridge to Success Loan Program",
+    "organizer": {
+      "name": "Empire State Development",
+      "url": "https://esd.ny.gov/"
+    },
+    "kind": "loan",
+    "summary": "Short-term bridge loans through participating lenders for NYS-certified minority- and women-owned businesses to carry out state contracting opportunities.",
+    "sourceUrl": "https://esd.ny.gov/bridge-success-loan-program",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Loans typically range from $75,000 to $200,000.",
+        "quote": "Loans typically range from $75,000 to $200,000"
+      },
+      {
+        "field": "eligibility",
+        "text": "Only New York State-certified minority- and/or women-owned business enterprises are eligible.",
+        "quote": "and/or women-owned business enterprises (MWBEs) are eligible"
+      },
+      {
+        "field": "location",
+        "text": "A participating lender serves Western NY among other regions.",
+        "quote": "Western NY, Finger Lakes, Southern Tier, Central NY, Mohawk Valley, Capital District"
+      },
+      {
+        "field": "format",
+        "text": "Participating lenders make credit decisions and set rates and fees.",
+        "quote": "Participating lenders make credit decisions and determine interest rates and applicable fees"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "mwbe",
+        "line": "Only New York State-certified minority- or women-owned businesses.",
+        "quote": "and/or women-owned business enterprises (MWBEs) are eligible"
+      },
+      {
+        "kind": "place",
+        "places": ["upstate-ny"],
+        "line": "Lenders serve Western New York and other Upstate regions.",
+        "quote": "Western NY, Finger Lakes, Southern Tier, Central NY, Mohawk Valley, Capital District"
+      }
+    ]
+  },
+  {
+    "id": "nys-capital-project-loan-fund",
+    "name": "Capital Project Loan Fund (CPLF)",
+    "organizer": {
+      "name": "Empire State Development",
+      "url": "https://esd.ny.gov/"
+    },
+    "kind": "loan",
+    "summary": "SSBCI-funded direct state loans that finance part of real estate or machinery and equipment projects for manufacturing and other eligible New York businesses.",
+    "sourceUrl": "https://esd.ny.gov/capital-project-loan-fund",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Combined with a bank loan, CPLF allows up to 90% financing of a project; up to 60% CPLF in distressed areas.",
+        "quote": "A combined bank loan and CPLF loan allows up to 90% financing of a project."
+      },
+      {
+        "field": "eligibility",
+        "text": "Facilities for manufacturing, distribution, warehousing and certain service businesses; not retail, hotel or residential.",
+        "quote": "Facilities to be used for manufacturing, distribution, warehousing and certain service businesses are eligible for CPLF loans."
+      },
+      {
+        "field": "cost",
+        "text": "Borrower provides at least 10% equity and needs a bank commitment letter for 50% of the project.",
+        "quote": "The borrower must provide at least 10% of the project cost as an equity contribution to the project."
+      },
+      {
+        "field": "location",
+        "text": "For businesses within New York State.",
+        "quote": "growth of manufacturing and other eligible businesses within New York State"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["new-york"],
+        "line": "Businesses in New York State.",
+        "quote": "growth of manufacturing and other eligible businesses within New York State"
+      },
+      {
+        "kind": "note",
+        "line": "For manufacturing, distribution, warehousing and certain service businesses.",
+        "quote": "Facilities to be used for manufacturing, distribution, warehousing and certain service businesses are eligible for CPLF loans."
+      }
+    ]
+  },
+  {
+    "id": "nys-innovation-venture-capital-fund",
+    "name": "New York State Innovation Venture Capital Fund",
+    "organizer": {
+      "name": "NY Ventures, Empire State Development",
+      "url": "https://esd.ny.gov/venture-capital"
+    },
+    "kind": "investment",
+    "summary": "A state direct investment fund for Seed through Series B technology companies across New York State, co-investing alongside a lead investor.",
+    "sourceUrl": "https://esd.ny.gov/new-york-state-innovation-venture-capital-fund",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Invests in Seed through Series B technology companies across New York State.",
+        "quote": "a direct investment fund for Seed through Series B technology companies across New York State"
+      },
+      {
+        "field": "eligibility",
+        "text": "Invests primarily in Seed and Series A rounds.",
+        "quote": "Primarily Seed and Series A rounds"
+      },
+      {
+        "field": "format",
+        "text": "Co-invests alongside a lead institutional or strategic investor and does not lead rounds.",
+        "quote": "We invest alongside your lead institutional or strategic investor but do not lead rounds ourselves."
+      },
+      {
+        "field": "location",
+        "text": "Also considers companies willing to relocate to New York.",
+        "quote": "We also consider companies willing to relocate to New York."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "sector",
+        "sectors": ["software", "cleantech", "photonics"],
+        "line": "Technology companies.",
+        "quote": "a direct investment fund for Seed through Series B technology companies across New York State"
+      },
+      {
+        "kind": "note",
+        "line": "New York companies, or ones willing to move here.",
+        "quote": "We also consider companies willing to relocate to New York."
+      }
+    ]
+  },
+  {
+    "id": "nys-main-street-capital-loan-fund",
+    "name": "Main Street Capital Loan Fund (MSCLF)",
+    "organizer": {
+      "name": "Empire State Development, with Pursuit",
+      "url": "https://esd.ny.gov/"
+    },
+    "kind": "loan",
+    "summary": "State fund, lent through Pursuit, that makes term loans of $100,000 or less to New York start-ups and early-stage businesses, with interest-only payments in year one.",
+    "sourceUrl": "https://esd.ny.gov/main-street-capital-loan-fund",
+    "applyUrl": "https://pursuitlending.com/business-loans/products/main-street-capital-loan-fund/",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Term loans of $100,000 or less for start-ups and early-stage businesses.",
+        "quote": "makes term loans of $100,000 or less available for start ups and early-stage businesses"
+      },
+      {
+        "field": "eligibility",
+        "text": "Business must be in operation fewer than 4 years.",
+        "quote": "Be a startup or early-stage business in operation for fewer than 4 years"
+      },
+      {
+        "field": "eligibility",
+        "text": "Owned by a New York State resident, 100 or fewer full-time employees, and under $5 million in annual revenue.",
+        "quote": "Be owned by a New York State resident"
+      },
+      {
+        "field": "format",
+        "text": "Fixed interest rate, with interest-only payments for the first year.",
+        "quote": "fixed interest rate and require only interest payments for the first year"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "max-age",
+        "under": "4y",
+        "line": "In business fewer than 4 years.",
+        "quote": "Be a startup or early-stage business in operation for fewer than 4 years"
+      },
+      {
+        "kind": "note",
+        "line": "Owned by a New York State resident.",
+        "quote": "Be owned by a New York State resident"
+      }
+    ]
+  },
+  {
+    "id": "nys-regional-revolving-loan-trust-fund-wny",
+    "name": "Regional Revolving Loan Trust Fund Program (RRLTF)",
+    "organizer": {
+      "name": "Empire State Development",
+      "url": "https://esd.ny.gov/"
+    },
+    "kind": "loan",
+    "summary": "State-capitalized working capital loans for small businesses, made in WNY through the Western Region Corporation in Buffalo and STEDO in Salamanca.",
+    "sourceUrl": "https://esd.ny.gov/regional-revolving-loan-trust-fund-program",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Working capital loans up to $100,000 or 90% of project cost, whichever is less.",
+        "quote": "The RRLTF offers working capital loans to small businesses of up to $100,000 or 90% of the total project cost, whichever is less."
+      },
+      {
+        "field": "eligibility",
+        "text": "For small businesses in New York that cannot get adequate credit or terms from commercial lenders.",
+        "quote": "are unable to obtain adequate credit or adequate terms from commercial lenders"
+      },
+      {
+        "field": "location",
+        "text": "In Western New York the fund is administered by The Western Region Corporation (Buffalo) and Southern Tier Enterprise Development Organization (Salamanca).",
+        "quote": "The Western Region Corporation"
+      },
+      {
+        "field": "format",
+        "text": "Applicants must provide a business plan, business and personal financial statements, and projections.",
+        "quote": "A written business plan, business and personal financial statements and financial projections are required of all applicants."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "For businesses that can't get fair terms from a bank.",
+        "quote": "are unable to obtain adequate credit or adequate terms from commercial lenders"
+      }
+    ]
+  },
+  {
+    "id": "nys-small-business-revolving-loan-fund-round-2",
+    "name": "New York State Small Business Revolving Loan Fund Round 2",
+    "organizer": {
+      "name": "Empire State Development",
+      "url": "https://esd.ny.gov/"
+    },
+    "kind": "loan",
+    "summary": "SSBCI-funded microloans and loans for New York small businesses, made through community-based lenders, including lenders serving Erie and Niagara counties.",
+    "sourceUrl": "https://esd.ny.gov/nys-small-business-revolving-loan-fund-round-2",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Microloans of $500 to $25,000, and larger regular loans.",
+        "quote": "microloans (loans between $500 and $25,000); and regular loans"
+      },
+      {
+        "field": "eligibility",
+        "text": "Independently owned New York businesses with 100 or fewer full-time employees.",
+        "quote": "employs one hundred or fewer persons on a full-time basis"
+      },
+      {
+        "field": "format",
+        "text": "Loans are made by Community Based Lending Organizations, each with its own application.",
+        "quote": "Program loans shall be provided via Community Based Lending Organizations (CBLOs)."
+      },
+      {
+        "field": "location",
+        "text": "Participating lenders include Grow America, serving Erie and Niagara counties, plus several statewide lenders.",
+        "quote": "Erie, Niagara, Onandaga, Broome, Ulster, Westchester"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "max-team",
+        "max": 100,
+        "line": "100 or fewer full-time employees.",
+        "quote": "employs one hundred or fewer persons on a full-time basis"
+      }
+    ]
+  },
+  {
+    "id": "radial-ventures",
+    "name": "Radial Ventures",
+    "organizer": {
+      "name": "Radial Ventures",
+      "url": "https://www.radialventures.com/"
+    },
+    "kind": "accelerator",
+    "summary": "A Buffalo venture studio, anchored by the 43North Foundation, that partners with founders to build high-growth companies and takes applications.",
+    "sourceUrl": "https://www.radialventures.com/",
+    "applyUrl": "https://www.radialventures.com/apply",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Prefers vertical AI, B2B SaaS and marketplace companies with venture-scale potential, but considers other areas.",
+        "quote": "We hold preference for Vertical AI, B2B SaaS, and marketplace companies that can achieve venture scale returns."
+      },
+      {
+        "field": "eligibility",
+        "text": "Open to first-time and experienced founders, developers, designers, product people and investors.",
+        "quote": "Aspiring first-time founders, experienced founders, software developers, designers, product people and investors."
+      },
+      {
+        "field": "location",
+        "text": "Builds companies in Buffalo, NY.",
+        "quote": "Create and scale successful companies in Buffalo, NY."
+      },
+      {
+        "field": "format",
+        "text": "A venture studio that partners with founders to turn ideas into high-growth companies.",
+        "quote": "Radial is a venture studio that partners with founders to turn transformational ideas into high-growth companies."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "Prefers vertical AI, B2B SaaS and marketplaces.",
+        "quote": "We hold preference for Vertical AI, B2B SaaS, and marketplace companies that can achieve venture scale returns."
+      },
+      {
+        "kind": "note",
+        "line": "Builds companies in Buffalo.",
+        "quote": "Create and scale successful companies in Buffalo, NY."
+      }
+    ]
+  },
+  {
+    "id": "reach-east-marketing-accelerator-spring-2027",
+    "name": "Reach East Marketing Accelerator",
+    "organizer": {
+      "name": "Reach East (The Exchange at Beverly Gray and The Foundry)",
+      "url": "https://reacheastbuffalo.com/"
+    },
+    "kind": "accelerator",
+    "summary": "A three-month marketing program for active, revenue-generating businesses on Buffalo's East Side with six workshops, a matched mentor and up to $5,000 in marketing funding.",
+    "sourceUrl": "https://reacheastbuffalo.com/marketing-accelerator/",
+    "applyUrl": "https://reacheastbuffalo.com/apply/",
+    "status": "deadline",
+    "deadline": "2027-01-15",
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Up to $5,000 in funding for marketing on completion.",
+        "quote": "secure up to $5,000 in funding to jumpstart your marketing strategies"
+      },
+      {
+        "field": "eligibility",
+        "text": "Business must be located in, or majority owned by residents of, Buffalo's East Side neighborhoods, within City of Buffalo limits.",
+        "quote": "applicants must be a business located in or majority owned by residents of Buffalo"
+      },
+      {
+        "field": "eligibility",
+        "text": "Only applicants inside City of Buffalo boundaries are considered. MWBE status is not required.",
+        "quote": "only applicants within the City of Buffalo boundaries will be considered"
+      },
+      {
+        "field": "deadline",
+        "text": "Spring 2027 applications close Friday, January 15, 2027.",
+        "quote": "Applications close Friday, January 15, 2027."
+      },
+      {
+        "field": "format",
+        "text": "Eight businesses per cohort; bi-monthly full-day Saturday workshops, February to May for the spring cohort.",
+        "quote": "must commit to attending bi-monthly, full-day Saturday workshops from February to May"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["buffalo-city"],
+        "line": "Only inside City of Buffalo limits.",
+        "quote": "only applicants within the City of Buffalo boundaries will be considered"
+      },
+      {
+        "kind": "note",
+        "line": "Located in, or majority owned by residents of, Buffalo.",
+        "quote": "applicants must be a business located in or majority owned by residents of Buffalo"
+      }
+    ]
+  },
+  {
+    "id": "wedi-microloans",
+    "name": "Microloans",
+    "organizer": {
+      "name": "Westminster Economic Development Initiative (WEDI)",
+      "url": "https://www.wedibuffalo.org/"
+    },
+    "kind": "loan",
+    "summary": "WEDI, a Buffalo CDFI, makes microloans of $500 to $20,000 to entrepreneurs without access to traditional lenders, with pre-loan assistance and coaching.",
+    "sourceUrl": "https://www.wedibuffalo.org/microloans",
+    "applyUrl": "https://www.wedibuffalo.org/microloans",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "award",
+        "text": "Microloans of $500 to $20,000.",
+        "quote": "seeking small amounts of capital ($500-$20,000)"
+      },
+      {
+        "field": "eligibility",
+        "text": "For entrepreneurs who lack access to traditional financial institutions.",
+        "quote": "who lack access to traditional financial institutions"
+      },
+      {
+        "field": "format",
+        "text": "Includes pre-loan assistance and financial education and coaching.",
+        "quote": "WEDI provides extensive pre-loan assistance and financial education/coaching to entrepreneurs"
+      },
+      {
+        "field": "format",
+        "text": "Apply by filling out WEDI's form; staff then contact you about the loan program and application.",
+        "quote": "Fill out our form and you will be contacted by a staff member to discuss our loan program and application process."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "For people without access to a bank loan.",
+        "quote": "who lack access to traditional financial institutions"
+      }
+    ]
+  },
+  {
+    "id": "wedi-west-side-bazaar-incubator",
+    "name": "West Side Bazaar business incubator",
+    "organizer": {
+      "name": "Westminster Economic Development Initiative (WEDI)",
+      "url": "https://www.wedibuffalo.org/"
+    },
+    "kind": "incubator",
+    "summary": "WEDI's small business incubator and community space on Niagara Street in Buffalo, where early-stage entrepreneurs incubate retail and food concepts with coaching.",
+    "sourceUrl": "https://www.wedibuffalo.org/economic-development",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Available to small business owners in Erie and Niagara counties.",
+        "quote": "ED offers two programs available to small business owners of Erie and Niagara County, NY"
+      },
+      {
+        "field": "format",
+        "text": "Interested businesses fill out a form and WEDI staff schedule a tour.",
+        "quote": "A WEDI staff member will contact you to schedule a tour."
+      },
+      {
+        "field": "format",
+        "text": "Staff and volunteer mentors provide ongoing coaching to clients.",
+        "quote": "WEDI's staff and volunteer professional mentors provide ongoing coaching and support to clients."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "place",
+        "places": ["erie", "niagara"],
+        "line": "Erie and Niagara counties.",
+        "quote": "ED offers two programs available to small business owners of Erie and Niagara County, NY"
+      }
+    ]
+  },
+  {
+    "id": "wny-power-proceeds-economic-development-fund",
+    "name": "Western New York Economic Development Fund (Western NY Power Proceeds Allocation Board)",
+    "organizer": {
+      "name": "New York Power Authority (NYPA)",
+      "url": "https://www.nypa.gov/"
+    },
+    "kind": "program",
+    "summary": "NYPA fund, from Niagara Power Project power sales, that supports economic development projects within 30 miles of the plant; a state board reviews applications.",
+    "sourceUrl": "https://services.nypa.gov/Services/Incentives/Economic-Development-Funding-Programs/wnyppab",
+    "applyUrl": null,
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "location",
+        "text": "Supports economic development in the 30-mile zone around the Niagara Power Project.",
+        "quote": "a fund to support economic development in the 30-mile zone surrounding the generation plant"
+      },
+      {
+        "field": "eligibility",
+        "text": "Funded projects support business growth in the region and create or keep jobs and tax revenue.",
+        "quote": "Funded projects support the growth of business in the region, leading to the creation or maintenance of jobs and tax revenues."
+      },
+      {
+        "field": "format",
+        "text": "The board reviews applications and recommends funding to the NYPA Board of Trustees.",
+        "quote": "The Board solicits and reviews applications makes funding recommendations to the NYPA Board of Trustees."
+      },
+      {
+        "field": "format",
+        "text": "Start by contacting WNYPPAB staff, then submit a Preliminary Project Information Worksheet.",
+        "quote": "Contact WNYPPAB staff for important program details and guidance on the application process."
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "Within 30 miles of the power plant.",
+        "quote": "a fund to support economic development in the 30-mile zone surrounding the generation plant"
+      }
+    ]
+  },
+  {
+    "id": "wnyva-venture-forum",
+    "name": "WNYVA Venture Forum",
+    "organizer": {
+      "name": "Western New York Venture Association",
+      "url": "https://www.wnyventure.com/"
+    },
+    "kind": "investment",
+    "summary": "The WNYVA selects companies from submitted business plans to present their investment opportunity to angel investors at its venture forums in Buffalo.",
+    "sourceUrl": "https://www.wnyventure.com/how-to-present",
+    "applyUrl": "https://www.wnyventure.com/how-to-present",
+    "status": "rolling",
+    "deadline": null,
+    "opensAt": null,
+    "facts": [
+      {
+        "field": "eligibility",
+        "text": "Seeks qualified companies to present an investment opportunity at future forums.",
+        "quote": "The WNYVA is seeking qualified companies to present their investment opportunity at future WNYVA forums."
+      },
+      {
+        "field": "eligibility",
+        "text": "Every potential presenter must first submit a complete business plan.",
+        "quote": "All potential presenters must submit a complete business plan to WNYVA."
+      },
+      {
+        "field": "format",
+        "text": "Presenters give a 10-15 minute presentation followed by 5-10 minutes of audience questions.",
+        "quote": "Presenters make a 10-15 minute presentation"
+      },
+      {
+        "field": "format",
+        "text": "A selection committee picks two business plans for each forum.",
+        "quote": "chooses two that it believes will be of most interest to the audience at the next WNYVA forum"
+      }
+    ],
+    "checkedAt": "2026-12-07",
+    "rules": [
+      {
+        "kind": "note",
+        "line": "Send a complete business plan first.",
+        "quote": "All potential presenters must submit a complete business plan to WNYVA."
+      }
+    ]
+  }
+]

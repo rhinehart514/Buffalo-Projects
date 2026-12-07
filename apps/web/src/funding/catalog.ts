@@ -1,0 +1,126 @@
+import catalogJson from "./catalog.json";
+import {
+  fundingCatalogSchema,
+  type FundingKind,
+  type FundingProgram,
+} from "./contracts";
+
+import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import { todayIso } from "@/time/buffaloDate";
+
+/** Parsed once; a catalog that breaks its contract fails the build and tests. */
+const CATALOG: readonly FundingProgram[] =
+  fundingCatalogSchema.parse(catalogJson);
+
+export const FUNDING_PATH = "/funding";
+
+export function fundingProgramPath(id: string): string {
+  return `${FUNDING_PATH}/${encodeURIComponent(id)}`;
+}
+
+/** The newest day a program's quotes were found on its page. */
+export function fundingCheckedAt(
+  programs: readonly FundingProgram[] = CATALOG,
+): string | null {
+  return programs.reduce<string | null>(
+    (newest, program) =>
+      !newest || program.checkedAt > newest ? program.checkedAt : newest,
+    null,
+  );
+}
+
+/**
+ * Whether a program is open to applications today, or announced to open.
+ * A passed deadline closes it: it leaves every public surface that day, and
+ * the source check flags it for the next round.
+ */
+export function isFundingOpen(program: FundingProgram, today: string): boolean {
+  return program.status !== "deadline" || (program.deadline ?? "") >= today;
+}
+
+/** Soonest deadline first, then rolling, then what opens later; names break ties. */
+function byUrgency(left: FundingProgram, right: FundingProgram): number {
+  const rank = (program: FundingProgram) =>
+    program.status === "deadline" ? 0 : program.status === "rolling" ? 1 : 2;
+  return (
+    rank(left) - rank(right) ||
+    (left.deadline ?? left.opensAt ?? "").localeCompare(
+      right.deadline ?? right.opensAt ?? "",
+    ) ||
+    left.name.localeCompare(right.name)
+  );
+}
+
+/** Every program open or announced today, from organizers who haven't opted out. */
+export function listOpenFunding(
+  today: string = todayIso(),
+  programs: readonly FundingProgram[] = CATALOG,
+): FundingProgram[] {
+  return programs
+    .filter(
+      (program) =>
+        isFundingOpen(program, today) &&
+        !isEmployerNameOptedOut(program.organizer.name),
+    )
+    .sort(byUrgency);
+}
+
+export function getOpenFunding(
+  id: string,
+  today: string = todayIso(),
+  programs: readonly FundingProgram[] = CATALOG,
+): FundingProgram | null {
+  return listOpenFunding(today, programs).find((p) => p.id === id) ?? null;
+}
+
+export interface FundingSearch {
+  readonly query?: string | undefined;
+  readonly kind?: FundingKind | undefined;
+  /** Only programs whose deadline is on or before this day; rolling ones are left out. */
+  readonly deadlineBefore?: string | undefined;
+  /** Only programs whose page says no equity is taken. */
+  readonly noEquity?: boolean | undefined;
+}
+
+function searchText(program: FundingProgram): string {
+  return [
+    program.name,
+    program.organizer.name,
+    program.kind,
+    program.summary,
+    ...program.facts.map((fact) => `${fact.text} ${fact.quote}`),
+  ]
+    .join(" ")
+    .toLocaleLowerCase();
+}
+
+/** Says no equity only where its own words do: an equity fact that reads as none. */
+export function takesNoEquity(program: FundingProgram): boolean {
+  return program.facts.some(
+    (fact) =>
+      fact.field === "equity" &&
+      /\b(no|zero|0%|without|non-dilutive|does not take)\b/iu.test(fact.text),
+  );
+}
+
+export function searchFunding(
+  search: FundingSearch,
+  today: string = todayIso(),
+  programs: readonly FundingProgram[] = CATALOG,
+): FundingProgram[] {
+  const words = (search.query ?? "")
+    .toLocaleLowerCase()
+    .split(/\s+/u)
+    .filter(Boolean);
+  return listOpenFunding(today, programs).filter((program) => {
+    const text = searchText(program);
+    return (
+      words.every((word) => text.includes(word)) &&
+      (!search.kind || program.kind === search.kind) &&
+      (!search.deadlineBefore ||
+        (program.deadline !== null &&
+          program.deadline <= search.deadlineBefore)) &&
+      (!search.noEquity || takesNoEquity(program))
+    );
+  });
+}

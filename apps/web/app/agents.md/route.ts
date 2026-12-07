@@ -1,5 +1,6 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
 import { cohortIndexPages } from "../(public)/cohorts/publicPages";
+import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
@@ -64,6 +65,7 @@ ${agentPageLinks([organizationIndexPage()])}
 ${agentPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
+${agentPageLinks(fundingPublicPages().slice(0, 1))}
 - Public network MCP: ${SITE_URL}/mcp
 - Embed client loader: ${SITE_URL}/embed/client.js
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}

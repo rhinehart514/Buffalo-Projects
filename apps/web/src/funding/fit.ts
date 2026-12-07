@@ -1,0 +1,278 @@
+import { z } from "zod";
+
+import {
+  FUNDING_SECTORS,
+  type FundingRule,
+  type FundingSector,
+} from "./contracts";
+
+/**
+ * What a founder says about their company to see which programs are open to
+ * them. Every answer is optional; nothing here names a person. On the site it
+ * stays in the browser; over MCP it is a request, never stored.
+ */
+export const FUNDING_PLACES = [
+  "buffalo-city",
+  "erie",
+  "niagara",
+  "chautauqua",
+  "cattaraugus",
+  "allegany",
+  "genesee",
+  "orleans",
+  "wyoming",
+  "other-ny",
+  "outside-ny",
+] as const;
+export type FundingPlace = (typeof FUNDING_PLACES)[number];
+
+export const FUNDING_PLACE_LABELS: Record<FundingPlace, string> = {
+  "buffalo-city": "City of Buffalo",
+  erie: "Erie County, outside Buffalo",
+  niagara: "Niagara County",
+  chautauqua: "Chautauqua County",
+  cattaraugus: "Cattaraugus County",
+  allegany: "Allegany County",
+  genesee: "Genesee County",
+  orleans: "Orleans County",
+  wyoming: "Wyoming County",
+  "other-ny": "Elsewhere in New York",
+  "outside-ny": "Outside New York",
+};
+
+export const FUNDING_AGES = [
+  "not-started",
+  "under-6m",
+  "under-4y",
+  "4y-plus",
+] as const;
+export const FUNDING_AGE_LABELS: Record<(typeof FUNDING_AGES)[number], string> =
+  {
+    "not-started": "Not operating yet",
+    "under-6m": "Under 6 months",
+    "under-4y": "6 months to 4 years",
+    "4y-plus": "4 years or more",
+  };
+
+export const FUNDING_TEAMS = ["up-to-5", "6-9", "10-100", "over-100"] as const;
+const TEAM_RANGES: Record<
+  (typeof FUNDING_TEAMS)[number],
+  { low: number; high: number }
+> = {
+  "up-to-5": { low: 1, high: 5 },
+  "6-9": { low: 6, high: 9 },
+  "10-100": { low: 10, high: 100 },
+  "over-100": { low: 101, high: Number.POSITIVE_INFINITY },
+};
+
+export const FUNDING_TEAM_LABELS: Record<
+  (typeof FUNDING_TEAMS)[number],
+  string
+> = {
+  "up-to-5": "5 or fewer",
+  "6-9": "6 to 9",
+  "10-100": "10 to 100",
+  "over-100": "More than 100",
+};
+
+export const FUNDING_RAISED = ["none", "under-2m", "2m-plus"] as const;
+export const FUNDING_RAISED_LABELS: Record<
+  (typeof FUNDING_RAISED)[number],
+  string
+> = {
+  none: "Nothing yet",
+  "under-2m": "Under $2 million",
+  "2m-plus": "$2 million or more",
+};
+
+export const FUNDING_SECTOR_LABELS: Record<FundingSector, string> = {
+  software: "Software or AI",
+  cleantech: "Clean energy",
+  manufacturing: "Manufacturing",
+  photonics: "Optics, photonics or imaging",
+  "food-agriculture": "Food or agriculture",
+  "retail-services": "Retail or services",
+  other: "Something else",
+};
+
+export const fundingAnswersSchema = z
+  .object({
+    place: z.enum(FUNDING_PLACES).optional(),
+    age: z.enum(FUNDING_AGES).optional(),
+    team: z.enum(FUNDING_TEAMS).optional(),
+    raised: z.enum(FUNDING_RAISED).optional(),
+    sector: z.enum(FUNDING_SECTORS).optional(),
+    mwbeCertified: z.boolean().optional(),
+  })
+  .strict();
+export type FundingAnswers = z.infer<typeof fundingAnswersSchema>;
+
+export type FundingCheckState = "pass" | "fail" | "unknown";
+
+export interface FundingCheck {
+  readonly state: FundingCheckState;
+  /** Said to the founder: "Only for Chautauqua County." */
+  readonly line: string;
+  readonly quote: string;
+}
+
+export type FundingFitState = "open" | "unknown" | "not-for-you";
+
+export interface FundingFit {
+  readonly state: FundingFitState;
+  readonly checks: readonly FundingCheck[];
+  /** What the page also says to read before applying; never decides fit. */
+  readonly notes: readonly { readonly line: string; readonly quote: string }[];
+}
+
+const WNY: readonly FundingPlace[] = [
+  "buffalo-city",
+  "erie",
+  "niagara",
+  "chautauqua",
+  "cattaraugus",
+  "allegany",
+  "genesee",
+  "orleans",
+  "wyoming",
+];
+
+function placeState(
+  allowed: readonly string[],
+  place: FundingPlace | undefined,
+): FundingCheckState {
+  if (!place) {
+    return "unknown";
+  }
+  const covers = (value: string) =>
+    value === place ||
+    (value === "erie" && place === "buffalo-city") ||
+    (value === "new-york" && place !== "outside-ny") ||
+    (value === "upstate-ny" && WNY.includes(place));
+  if (allowed.some(covers)) {
+    return "pass";
+  }
+  // Upstate covers more than WNY; elsewhere in New York may or may not be in it.
+  return allowed.includes("upstate-ny") && place === "other-ny"
+    ? "unknown"
+    : "fail";
+}
+
+/** Whether one stated rule holds for these answers. */
+export function checkFundingRule(
+  rule: FundingRule,
+  answers: FundingAnswers,
+): FundingCheckState {
+  switch (rule.kind) {
+    case "place":
+      return placeState(rule.places, answers.place);
+    case "max-age":
+      if (!answers.age) {
+        return "unknown";
+      }
+      if (answers.age === "4y-plus") {
+        return "fail";
+      }
+      return rule.under === "6m" && answers.age === "under-4y"
+        ? "fail"
+        : "pass";
+    case "max-team": {
+      if (!answers.team) {
+        return "unknown";
+      }
+      const { low, high } = TEAM_RANGES[answers.team];
+      return high <= rule.max ? "pass" : low > rule.max ? "fail" : "unknown";
+    }
+    case "max-raised":
+      if (!answers.raised) {
+        return "unknown";
+      }
+      return answers.raised === "2m-plus" ? "fail" : "pass";
+    case "sector":
+      if (!answers.sector) {
+        return "unknown";
+      }
+      return rule.sectors.includes(answers.sector) ? "pass" : "fail";
+    case "mwbe":
+      if (answers.mwbeCertified === undefined) {
+        return "unknown";
+      }
+      return answers.mwbeCertified ? "pass" : "fail";
+    case "note":
+      return "unknown";
+  }
+}
+
+/**
+ * Which of a program's stated rules these answers meet. A failed rule rules
+ * it out; an unanswered one leaves it open to check; notes are shown, never
+ * decided. With no rules stated, nothing rules a founder out.
+ */
+export function fundingFit(
+  program: { readonly rules: readonly FundingRule[] },
+  answers: FundingAnswers,
+): FundingFit {
+  const checks = program.rules
+    .filter((rule) => rule.kind !== "note")
+    .map((rule) => ({
+      state: checkFundingRule(rule, answers),
+      line: rule.line,
+      quote: rule.quote,
+    }));
+  return {
+    state: checks.some((check) => check.state === "fail")
+      ? "not-for-you"
+      : checks.some((check) => check.state === "unknown")
+        ? "unknown"
+        : "open",
+    checks,
+    notes: program.rules
+      .filter((rule) => rule.kind === "note")
+      .map((rule) => ({ line: rule.line, quote: rule.quote })),
+  };
+}
+
+export const FUNDING_FIT_LABELS: Record<FundingFitState, string> = {
+  open: "Open to you",
+  unknown: "Needs an answer",
+  "not-for-you": "Not for you",
+};
+
+/** Whether any answer is given at all. */
+export function hasFundingAnswers(answers: FundingAnswers): boolean {
+  return Object.values(answers).some((value) => value !== undefined);
+}
+
+const FIT_ORDER: Record<FundingFitState, number> = {
+  open: 0,
+  unknown: 1,
+  "not-for-you": 2,
+};
+
+/**
+ * Programs in the order a founder should look at them: open to them first,
+ * then those needing fewest answers, then the rest; each group keeps the
+ * list's soonest-deadline order. Orders programs for one founder, never people.
+ */
+export function sortFundingByFit<
+  T extends { readonly rules: readonly FundingRule[] },
+>(
+  programs: readonly T[],
+  answers: FundingAnswers,
+): { program: T; fit: FundingFit }[] {
+  return programs
+    .map((program, index) => ({
+      program,
+      fit: fundingFit(program, answers),
+      index,
+    }))
+    .sort(
+      (left, right) =>
+        FIT_ORDER[left.fit.state] - FIT_ORDER[right.fit.state] ||
+        left.fit.checks.filter((check) => check.state === "unknown").length -
+          right.fit.checks.filter((check) => check.state === "unknown")
+            .length ||
+        left.index - right.index,
+    )
+    .map(({ program, fit }) => ({ program, fit }));
+}

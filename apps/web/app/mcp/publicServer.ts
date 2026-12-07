@@ -19,6 +19,11 @@ import {
   type EventsMcpServerOptions,
 } from "@/events/mcp";
 import {
+  registerFederalFundingMcpTools,
+  type FederalFundingMcpOptions,
+} from "@/funding/federal/mcp";
+import { registerFundingMcpTools } from "@/funding/mcp";
+import {
   registerIntelligenceTools,
   type IntelligenceMcpOptions,
 } from "@/intelligence/mcp";
@@ -37,6 +42,7 @@ export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly building?: PublicBuildReader;
   readonly projects?: PublicProjectReader;
   readonly intelligence?: IntelligenceMcpOptions;
+  readonly federalFunding?: FederalFundingMcpOptions;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
 }
@@ -49,6 +55,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     projects,
     intelligence,
     discoveryApp,
+    federalFunding,
     projectCheck,
     ...networkOptions
   } = options;
@@ -63,6 +70,8 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerPublicProjectTools(server, projects);
   registerPublicBuildTools(server, building);
   registerVisionMcpTool(server, { today: events?.today });
+  registerFundingMcpTools(server, { today: events?.today });
+  registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
   registerIntelligenceTools(
     server,

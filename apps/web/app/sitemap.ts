@@ -11,6 +11,7 @@ import {
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
 import { dataPublicPage } from "./(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "./(public)/developers/publicPage";
+import { fundingPublicPages } from "./(public)/funding/publicPage";
 import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
@@ -60,6 +61,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     weeklyNight!,
     whyNight!,
     ...guidePublicPages(context),
+    ...fundingPublicPages(context.today),
     aboutPage,
     chatgptPage,
     methodologyPage,
