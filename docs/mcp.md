@@ -83,15 +83,15 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 
 ### Build records (`src/composition/publicProjectsMcp.ts`, `src/building/publicMcp.ts`)
 
-| Tool                    | What it does                                                                                                                                  | Key args                                      |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `list_projects`         | Public Projects, newest activity first, twenty a page: computed Stage, site, open asks                                                        | `query`, `stage`, `offset`                    |
-| `get_project`           | One public Project as its page shows it: proof lines, every approved ask, latest updates                                                      | `handle`, `project`                           |
-| `list_project_asks`     | Owner-approved asks and offers with status                                                                                                    | `query`, `status` (`open` or `all`), `cursor` |
-| `get_project_ask`       | Recheck one ask                                                                                                                               | `id`                                          |
-| `list_project_credits`  | Credits both sides kept on one public Project                                                                                                 | `handle`, `project`                           |
-| `list_builder_credits`  | A builder's public credits                                                                                                                    | `handle`                                      |
-| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`) | `address`                                     |
+| Tool                    | What it does                                                                                                                                                                                                                              | Key args                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `list_projects`         | Public Projects, newest activity first, twenty a page: computed Stage, site, open asks                                                                                                                                                    | `query`, `stage`, `offset`                    |
+| `get_project`           | One public Project as its page shows it: proof lines, every approved ask, latest updates                                                                                                                                                  | `handle`, `project`                           |
+| `list_project_asks`     | Owner-approved asks and offers with status                                                                                                                                                                                                | `query`, `status` (`open` or `all`), `cursor` |
+| `get_project_ask`       | Recheck one ask                                                                                                                                                                                                                           | `id`                                          |
+| `list_project_credits`  | Credits both sides kept on one public Project                                                                                                                                                                                             | `handle`, `project`                           |
+| `list_builder_credits`  | A builder's public credits                                                                                                                                                                                                                | `handle`                                      |
+| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`)                                                                                             | `address`                                     |
 | `verify_project`        | A public Project's proof: the Stage public evidence supports, each piece with its source, date and how to recheck it, and a sha256 over the statement. Simulated checks and private sources never count (`src/projectRecord/proofMcp.ts`) | `projectId` or `address`                      |
 
 ### Funding (`src/funding/mcp.ts`)
@@ -106,10 +106,10 @@ Every fact carries the organizer's own words in `quote` and the day it was found
 
 ### Federal money (`src/funding/federal/mcp.ts`)
 
-| Tool                  | What it does                                                                                                                                              | Key args                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Tool                  | What it does                                                                                                                                                  | Key args                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `find_funding_calls`  | Grants.gov calls open or forecast to small businesses, each with what its Assistance Listings paid WNY recipients (USAspending). SBIR/STTR-titled calls first | `query`, `agency`, `wnyRecord` (default `wny-wins`), `status`, `closingBy`, `limit` (max 25) |
-| `list_federal_buyers` | Agencies or NAICS industries that paid WNY small businesses through contracts, with SAM.gov open-solicitation links and the largest matching awards        | `by` (`agency` or `industry`), `query`, `limit` (max 25)                      |
+| `list_federal_buyers` | Agencies or NAICS industries that paid WNY small businesses through contracts, with SAM.gov open-solicitation links and the largest matching awards           | `by` (`agency` or `industry`), `query`, `limit` (max 25)                                     |
 
 Both read the same twice-daily cached snapshot as the federal section of `/funding` and return a `coverage` block naming which source answered.
 
@@ -157,37 +157,37 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers twenty-seven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer only for builders in `PROJECT_RECORD_BUILDER_IDS`. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers twenty-seven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
-| Tool                | What it does                                                             |
-| ------------------- | ------------------------------------------------------------------------ |
-| `buffalo.portfolio` | Every reachable project with state, open loops and what needs a person   |
-| `buffalo.project`   | The project's brief first (Markdown and version), then its record        |
-| `buffalo.record`    | Append up to 50 events, idempotent by `clientId`, private and attributed |
-| `buffalo.loop`      | Claim (a lapsing lease), release or close a loop with evidence           |
-| `buffalo.attach`    | Attach a source; fails if another project holds it                       |
-| `buffalo.update`    | Name or line, checked against the project's revision                     |
-| `buffalo.inbox`     | Open items handed to this agent or its person, across every project      |
-| `buffalo.hand`      | Hand an open item to a person or one of their agents, or take it back    |
-| `buffalo.run`       | Run one skill with one runner on all projects, a group or a list         |
-| `buffalo.runs`      | Recent skill runs and where each stands per project                      |
-| `buffalo.skills`    | Report this agent's skills (name and one line, never the instructions)   |
-| `buffalo.propose`   | Propose a line for a brief section; it waits for a person to accept it   |
-| `buffalo.ask`       | Ask before crossing an Ask-first boundary; check the answer by `loopId`  |
-| `buffalo.wait`      | Block up to 25 seconds until something changes for this agent             |
-| `buffalo.recipes`   | Fixes that closed the same problem on another of your projects           |
-| `buffalo.apply_recipe` | Turn a recipe into a task here; only the fix text crosses              |
-| `buffalo.watch`     | Rerun a check nightly: the site itself, or the agent's skill              |
-| `buffalo.unwatch`   | Stop a watch and its nightly run                                          |
-| `buffalo.pipeline_start` | Pass one piece of work along a chain of hands                        |
-| `buffalo.pipeline`  | Read a pipeline or a project's list                                       |
-| `buffalo.fanout`    | Send one skill or question to every project in a target                   |
-| `buffalo.fanout_result` | The run as one comparison table, summarized on the caller's model    |
-| `buffalo.what_worked` | What moved after each ship: before and after, never why                |
-| `buffalo.board`     | Every project as one board inside the chat (an MCP App)                   |
-| `buffalo.board_project` | App only: one board row's open work                                   |
-| `buffalo.draft_ask` | Draft an ask for outside help from an open item; a person publishes it    |
-| `buffalo.proof`     | What the project's public proof shows, and what it leaves out             |
+| Tool                     | What it does                                                             |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `buffalo.portfolio`      | Every reachable project with state, open loops and what needs a person   |
+| `buffalo.project`        | The project's brief first (Markdown and version), then its record        |
+| `buffalo.record`         | Append up to 50 events, idempotent by `clientId`, private and attributed |
+| `buffalo.loop`           | Claim (a lapsing lease), release or close a loop with evidence           |
+| `buffalo.attach`         | Attach a source; fails if another project holds it                       |
+| `buffalo.update`         | Name or line, checked against the project's revision                     |
+| `buffalo.inbox`          | Open items handed to this agent or its person, across every project      |
+| `buffalo.hand`           | Hand an open item to a person or one of their agents, or take it back    |
+| `buffalo.run`            | Run one skill with one runner on all projects, a group or a list         |
+| `buffalo.runs`           | Recent skill runs and where each stands per project                      |
+| `buffalo.skills`         | Report this agent's skills (name and one line, never the instructions)   |
+| `buffalo.propose`        | Propose a line for a brief section; it waits for a person to accept it   |
+| `buffalo.ask`            | Ask before crossing an Ask-first boundary; check the answer by `loopId`  |
+| `buffalo.wait`           | Block up to 25 seconds until something changes for this agent            |
+| `buffalo.recipes`        | Fixes that closed the same problem on another of your projects           |
+| `buffalo.apply_recipe`   | Turn a recipe into a task here; only the fix text crosses                |
+| `buffalo.watch`          | Rerun a check nightly: the site itself, or the agent's skill             |
+| `buffalo.unwatch`        | Stop a watch and its nightly run                                         |
+| `buffalo.pipeline_start` | Pass one piece of work along a chain of hands                            |
+| `buffalo.pipeline`       | Read a pipeline or a project's list                                      |
+| `buffalo.fanout`         | Send one skill or question to every project in a target                  |
+| `buffalo.fanout_result`  | The run as one comparison table, summarized on the caller's model        |
+| `buffalo.what_worked`    | What moved after each ship: before and after, never why                  |
+| `buffalo.board`          | Every project as one board inside the chat (an MCP App)                  |
+| `buffalo.board_project`  | App only: one board row's open work                                      |
+| `buffalo.draft_ask`      | Draft an ask for outside help from an open item; a person publishes it   |
+| `buffalo.proof`          | What the project's public proof shows, and what it leaves out            |
 
 ### The brief and boundaries
 
@@ -227,7 +227,6 @@ A recipe is kept whenever a finding or task closes as done with evidence or a no
 ### Proof and asks
 
 `buffalo.proof` shows the owners' agents what the project's public proof contains and what it leaves out; outsiders read it with the public `verify_project`, only for a project its owners made public and only while public pages are open. `buffalo.draft_ask` drafts an ask for outside help from an open item in the one Ask system, on the project's page under the key holder's own account; only a person publishes it. A reply comes back to the project as work handed to the ask's owner.
-
 
 ## Changing MCP
 

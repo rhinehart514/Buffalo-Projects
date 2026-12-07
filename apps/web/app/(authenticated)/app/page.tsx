@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ProfileRoute } from "./ProfileRoute";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { projectRecordOpenToAnyone } from "@/projectRecord/core";
 import { RecordHome } from "@/projectRecord/ui/RecordHome";
 
 export const metadata: Metadata = {
@@ -23,10 +24,7 @@ export default async function AppHomePage({
     />
   );
   // While the record is open to nobody, nobody waits on asking whether it's open to them.
-  const recordOpenToAnyone = Boolean(
-    process.env["PROJECT_RECORD_BUILDER_IDS"]?.trim(),
-  );
-  return display || asked || !recordOpenToAnyone ? (
+  return display || asked || !projectRecordOpenToAnyone() ? (
     screen
   ) : (
     <RecordHome>{screen}</RecordHome>

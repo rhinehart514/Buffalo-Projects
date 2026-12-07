@@ -390,7 +390,7 @@ GRID_URL=http://<grid-host>:8093 BUFFALO_API_URL=https://buffaloprojects.com BUF
 ```
 
 - Without `--apply` it writes nothing. `--verbose` lists each project, `--json` prints the whole plan.
-- `BUFFALO_TOKEN` is an agent key with `read`, `record`, `loops`, `sources` and `manage`, minted at `POST /api/agent-keys` by a builder in `PROJECT_RECORD_BUILDER_IDS`. Keep one key for the sync: event ids are namespaced by key, so a new key would record everything again.
+- `BUFFALO_TOKEN` is an agent key with `read`, `record`, `loops`, `sources` and `manage`, minted at `POST /api/agent-keys` by a builder the record is open to. Keep one key for the sync: event ids are namespaced by key, so a new key would record everything again.
 - Each Grid project is one record project holding the `tool` source `automation-grid/<slug>`; the Grid's url becomes a `site` source unless another project holds it. Stage changes write one note and set status (paused, historical to archived, else active) only when the stage changes, so an owner's choice in between stands. The next step is one open task; a new step closes the old one (dropped, or done when the stage moved). Open findings are `finding` events (`grid-finding-<id>`); a finding done upstream closes its loop (wontfix: dropped). Founder analyses are `check` events; smoke, SEO, competitors and distribution are real, the board, panels, pricing, CFO and critic are simulated. Grid text never sets Stage.
 - A rerun with nothing new on the Grid writes nothing. A partial failure exits 1 and lists what remains; rerun it, the same clientIds land once.
 - Tests: `src/projectRecord/gridSync*.test.ts` (synthetic fixtures) and `tests/projectRecord/gridSync.integration.test.ts` under `pnpm --filter @buffalo/web test:record`.

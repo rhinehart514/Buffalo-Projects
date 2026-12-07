@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { RecordRuleBroken, type ActorGrant } from "./core";
+import {
+  projectRecordOpenToAnyone,
+  RecordRuleBroken,
+  type ActorGrant,
+} from "./core";
 import {
   authenticateRecord,
   projectRecordEnabledFor,
@@ -83,6 +87,25 @@ describe("projectRecordEnabledFor", () => {
         PROJECT_RECORD_BUILDER_IDS: "ben,ana",
       }),
     ).toBe(false);
+  });
+
+  it("opens to every signed-in builder only when PROJECT_RECORD_OPEN is exactly true", () => {
+    expect(
+      projectRecordEnabledFor("cleo", { PROJECT_RECORD_OPEN: "true" }),
+    ).toBe(true);
+    expect(projectRecordEnabledFor("", { PROJECT_RECORD_OPEN: "true" })).toBe(
+      false,
+    );
+    expect(projectRecordEnabledFor("cleo", { PROJECT_RECORD_OPEN: "1" })).toBe(
+      false,
+    );
+    expect(projectRecordOpenToAnyone({})).toBe(false);
+    expect(projectRecordOpenToAnyone({ PROJECT_RECORD_OPEN: "true" })).toBe(
+      true,
+    );
+    expect(
+      projectRecordOpenToAnyone({ PROJECT_RECORD_BUILDER_IDS: "ana" }),
+    ).toBe(true);
   });
 });
 
