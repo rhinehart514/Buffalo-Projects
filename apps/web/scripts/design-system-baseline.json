@@ -1,11 +1,10 @@
 {
   "layout-only-classname": {
     "app/(auth)/linkedin-complete/LinkedInClaimForm.tsx": 1,
-    "app/(authenticated)/admin/components/AdminAtoms.tsx": 2,
-    "app/(authenticated)/admin/tabs/EventsTab.tsx": 2,
+    "app/(authenticated)/admin/components/AdminAtoms.tsx": 1,
+    "app/(authenticated)/admin/tabs/EventsTab.tsx": 1,
     "app/(authenticated)/admin/tabs/InboxQueue.tsx": 1,
     "app/(authenticated)/admin/tabs/LogsTab.tsx": 1,
-    "app/(authenticated)/admin/tabs/OrganizationClaimsTab.tsx": 1,
     "app/(authenticated)/admin/tabs/VouchesTab.tsx": 2,
     "app/(authenticated)/app/settings/components/AvatarUpload.tsx": 1,
     "app/(authenticated)/app/settings/components/SettingsAtoms.tsx": 1,

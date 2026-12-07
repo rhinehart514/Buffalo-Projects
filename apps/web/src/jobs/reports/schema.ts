@@ -103,5 +103,9 @@ export const JobReportSummarySchema = z.object({
   reasons: reasonCounts,
   groups: z.array(JobReportGroupSchema),
   recent: z.array(JobReportListItemSchema),
+  /** Reports per Buffalo calendar day across the window, oldest first. */
+  byDay: z
+    .array(z.object({ date: z.string(), total: z.number().int().min(0) }))
+    .optional(),
 });
 export type JobReportSummary = z.infer<typeof JobReportSummarySchema>;

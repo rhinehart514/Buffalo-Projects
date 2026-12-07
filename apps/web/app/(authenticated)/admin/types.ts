@@ -1,4 +1,5 @@
 export type Tab =
+  | "overview"
   | "users"
   | "access"
   | "stewardship"
@@ -29,6 +30,8 @@ export interface BuilderItem {
   showInDirectory?: boolean;
   logVisible?: boolean;
   openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
+  avatarUrl?: string;
+  githubUsername?: string;
   createdAt?: string | Date | { seconds?: number; _seconds?: number };
   lastActiveAt?: string | Date | { seconds?: number; _seconds?: number };
 }

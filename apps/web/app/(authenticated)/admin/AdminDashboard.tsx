@@ -1,18 +1,17 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AdminFrame } from "./components/AdminFrame";
+import { tabFromParam } from "./sections";
 import { CohortsTab } from "./tabs/CohortsTab";
-import type { BuilderItem, Tab } from "./types";
+import type { BuilderItem } from "./types";
 
+import { PageHead } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { PageHeader, PageShell } from "@/components/ui/PageShell";
-import { Plate } from "@/components/ui/Plate";
-import { Toggle } from "@/components/ui/toggle";
-import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -53,6 +52,9 @@ const UsersTab = dynamic(() =>
 const VouchesTab = dynamic(() =>
   import("./tabs/VouchesTab").then((mod) => mod.VouchesTab),
 );
+const OverviewTab = dynamic(() =>
+  import("./tabs/OverviewTab").then((mod) => mod.OverviewTab),
+);
 const AdminWaitlist = dynamic(() =>
   import("@/waitlist/ui/AdminWaitlist").then((mod) => mod.AdminWaitlist),
 );
@@ -65,25 +67,10 @@ interface DestructiveAction {
   run: () => Promise<void> | void;
 }
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: "waitlist", label: "Waitlist" },
-  { key: "cohort", label: "Cohort" },
-  { key: "users", label: "Users" },
-  { key: "access", label: "Access" },
-  { key: "stewardship", label: "Stewardship" },
-  { key: "discovery", label: "Discovery" },
-  { key: "events", label: "Events" },
-  { key: "demand", label: "Demand" },
-  { key: "clicks", label: "Clicks" },
-  { key: "employer-reads", label: "Employer replies" },
-  { key: "job-reports", label: "Job reports" },
-  { key: "vouches", label: "Vouches" },
-  { key: "logs", label: "Logs" },
-];
-
 export function AdminDashboard() {
   const uid = useAuthStore((state) => state.user?.uid);
-  const [tab, setTab] = useState<Tab>("cohort");
+  // The open section lives in the address (`?tab=`), so it can be linked.
+  const tab = tabFromParam(useSearchParams().get("tab"));
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   // Pending destructive action — only routes through ConfirmDialog.
@@ -94,6 +81,7 @@ export function AdminDashboard() {
   const [builders, setBuilders] = useState<BuilderItem[]>([]);
   const [buildersLoading, setBuildersLoading] = useState(false);
   const [buildersError, setBuildersError] = useState<string | null>(null);
+  const [buildersSkipped, setBuildersSkipped] = useState(0);
 
   useEffect(() => {
     if (!uid) {
@@ -141,6 +129,7 @@ export function AdminDashboard() {
       if (res.ok) {
         const data = (await res.json()) as BuilderItem[];
         setBuilders(data);
+        setBuildersSkipped(Number(res.headers.get("x-skipped-records") ?? 0));
       } else {
         setBuildersError("Could not load builder access records.");
       }
@@ -253,7 +242,7 @@ export function AdminDashboard() {
   if (isAdmin === null) {
     return (
       <div
-        className="flex min-h-[50dvh] items-center justify-center bg-canvas px-6 text-ink"
+        className="px-(--page-gutter) pt-(--page-top) text-ink"
         role="status"
         aria-busy="true"
       >
@@ -264,135 +253,84 @@ export function AdminDashboard() {
 
   if (!isAdmin) {
     return (
-      <div className="flex min-h-[50dvh] items-center justify-center bg-canvas px-6 text-ink">
-        <div className="max-w-md text-center" role="alert">
-          <h1 className="text-title font-medium">Access denied</h1>
-          <p className="mt-3 text-body leading-body text-ink-2">
-            This page is restricted to program operators.
-          </p>
-        </div>
+      <div className="px-(--page-gutter) pt-(--page-top) text-ink" role="alert">
+        <PageHead
+          title="Access denied"
+          summary="This page is restricted to program operators."
+        />
       </div>
     );
   }
 
   return (
-    <PageShell
-      contentClassName="mx-0 max-w-page px-(--page-gutter) py-(--page-top)"
-      header={
-        <PageHeader
-          eyebrow="Operations"
-          title="Admin"
-          className="mb-8"
-          description="Account and cohort operations"
-        />
-      }
-    >
-      <div className="pb-1">
-        <Plate
-          as="div"
-          padding="sm"
-          radius="lg"
-          role="tablist"
-          aria-label="Admin sections"
-          className="flex flex-wrap gap-2"
-        >
-          {TABS.map((t) => {
-            const active = tab === t.key;
-            return (
-              <Toggle
-                variant="filter"
-                key={t.key}
-                id={`admin-tab-${t.key}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls={`admin-panel-${t.key}`}
-                pressed={active}
-                onPressedChange={() => setTab(t.key)}
-              >
-                {t.label}
-              </Toggle>
-            );
-          })}
-        </Plate>
+    <AdminFrame current={tab}>
+      <div id={`admin-panel-${tab}`} className="grid min-w-0 gap-10">
+        {tab === "overview" && <OverviewTab />}
+
+        {tab === "users" && (
+          <UsersTab
+            builders={builders}
+            buildersLoading={buildersLoading}
+            buildersError={buildersError}
+            buildersSkipped={buildersSkipped}
+            onRetry={() => void reloadBuilders()}
+            onSuspendBuilder={(b) => {
+              const isSuspended = b.status === "suspended";
+              setPendingDestructive({
+                title: isSuspended
+                  ? `Reinstate ${b.name}?`
+                  : `Suspend ${b.name}?`,
+                description: isSuspended
+                  ? "They will be able to sign in again."
+                  : "They will not be able to sign in until you reinstate their account.",
+                confirmLabel: isSuspended ? "Reinstate" : "Suspend",
+                destructive: !isSuspended,
+                run: () => suspendBuilder(b),
+              });
+            }}
+            onDeleteBuilder={(b) =>
+              setPendingDestructive({
+                title: `Delete ${b.name}?`,
+                description:
+                  "This permanently removes the builder profile and all linked content.",
+                confirmLabel: "Delete builder",
+                destructive: true,
+                run: () => deleteBuilder(b),
+              })
+            }
+          />
+        )}
+
+        {tab === "access" && (
+          <AccessBoundariesTab
+            builders={builders}
+            buildersLoading={buildersLoading}
+            buildersError={buildersError}
+            buildersSkipped={buildersSkipped}
+            onRetry={() => void reloadBuilders()}
+          />
+        )}
+
+        {tab === "stewardship" && <OrganizationClaimsTab />}
+
+        {tab === "vouches" && <VouchesTab />}
+
+        {tab === "cohort" && <CohortsTab />}
+
+        {tab === "discovery" && <DiscoveryOrgsTab />}
+
+        {tab === "events" && <EventsTab />}
+
+        {tab === "demand" && <DemandTab />}
+        {tab === "clicks" && <ClicksTab />}
+        {tab === "employer-reads" && <EmployerReadsTab />}
+
+        {tab === "job-reports" && <JobReportsTab />}
+
+        {tab === "logs" && <LogsTab />}
+
+        {tab === "waitlist" && <AdminWaitlist />}
       </div>
-
-      <AnimatePresence mode="wait">
-        <m.div
-          key={tab}
-          variants={enter.variants}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={enter.transition}
-          id={`admin-panel-${tab}`}
-          role="tabpanel"
-          aria-labelledby={`admin-tab-${tab}`}
-          className="mt-6 min-w-0"
-        >
-          {tab === "users" && (
-            <UsersTab
-              builders={builders}
-              buildersLoading={buildersLoading}
-              buildersError={buildersError}
-              onRetry={() => void reloadBuilders()}
-              onSuspendBuilder={(b) => {
-                const isSuspended = b.status === "suspended";
-                setPendingDestructive({
-                  title: isSuspended
-                    ? `Reinstate ${b.name}?`
-                    : `Suspend ${b.name}?`,
-                  description: isSuspended
-                    ? "They will be able to sign in again."
-                    : "They will not be able to sign in until you reinstate their account.",
-                  confirmLabel: isSuspended ? "Reinstate" : "Suspend",
-                  destructive: !isSuspended,
-                  run: () => suspendBuilder(b),
-                });
-              }}
-              onDeleteBuilder={(b) =>
-                setPendingDestructive({
-                  title: `Delete ${b.name}?`,
-                  description:
-                    "This permanently removes the builder profile and all linked content.",
-                  confirmLabel: "Delete builder",
-                  destructive: true,
-                  run: () => deleteBuilder(b),
-                })
-              }
-            />
-          )}
-
-          {tab === "access" && (
-            <AccessBoundariesTab
-              builders={builders}
-              buildersLoading={buildersLoading}
-              buildersError={buildersError}
-              onRetry={() => void reloadBuilders()}
-            />
-          )}
-
-          {tab === "stewardship" && <OrganizationClaimsTab />}
-
-          {tab === "vouches" && <VouchesTab />}
-
-          {tab === "cohort" && <CohortsTab />}
-
-          {tab === "discovery" && <DiscoveryOrgsTab />}
-
-          {tab === "events" && <EventsTab />}
-
-          {tab === "demand" && <DemandTab />}
-          {tab === "clicks" && <ClicksTab />}
-          {tab === "employer-reads" && <EmployerReadsTab />}
-
-          {tab === "job-reports" && <JobReportsTab />}
-
-          {tab === "logs" && <LogsTab />}
-
-          {tab === "waitlist" && <AdminWaitlist />}
-        </m.div>
-      </AnimatePresence>
 
       <ConfirmDialog
         open={pendingDestructive !== null}
@@ -408,6 +346,6 @@ export function AdminDashboard() {
         loading={destructiveLoading}
         onConfirm={() => void onConfirmDestructive()}
       />
-    </PageShell>
+    </AdminFrame>
   );
 }

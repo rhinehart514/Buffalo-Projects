@@ -3,16 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
+import { AdminSection, AdminStatus } from "../components/AdminAtoms";
 
 import { AdminEventForm } from "./AdminEventForm";
 import { InboxQueue } from "./InboxQueue";
 
-import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/Textarea";
 import {
   EventSourceRecordSchema,
@@ -100,7 +98,7 @@ function SourceRow({
   }
 
   return (
-    <li className="border-b border-line py-6 last:border-b-0">
+    <li className="border-b border-line py-4">
       <h3 className="font-medium text-ink">{source.feed.organization}</h3>
       <p className="mt-1 text-meta text-ink-3">
         {READER_LABEL[source.feed.format]} ·{" "}
@@ -136,7 +134,7 @@ function SourceRow({
             : `Jev screening: public event listing ${percent(source.screening.publicCalendar)} · Western New York ${percent(source.screening.westernNewYork)} · spam ${percent(source.screening.spam)}`}
         </li>
       </ul>
-      <Field.Root className="mt-5">
+      <Field.Root className="mt-3 max-w-(--page-measure)">
         <Field.Label>Review reason</Field.Label>
         <Textarea
           value={reason}
@@ -151,7 +149,7 @@ function SourceRow({
           {error}
         </p>
       ) : null}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button
           type="button"
           status={pending === "approve" ? "pending" : undefined}
@@ -244,38 +242,27 @@ export function EventsTab() {
   }
 
   if (state === "loading") {
-    return <Skeleton className="h-64 rounded-card border border-line" />;
+    return <AdminStatus kind="loading">Loading events…</AdminStatus>;
   }
   if (state === "error") {
     return (
-      <Empty
-        variant="error"
-        title="Could not load events"
-        description="No review decision was made."
-        action={<Button onClick={() => void load()}>Retry</Button>}
-      />
+      <AdminStatus kind="error" onRetry={() => void load()}>
+        Could not load events. No review decision was made.
+      </AdminStatus>
     );
   }
 
   return (
-    <div className="grid gap-6">
+    <>
       <InboxQueue onApproved={() => void load()} />
-      <section
-        className={ADMIN_PANEL_CLASS}
-        aria-labelledby="event-sources-heading"
+      <AdminSection
+        id="event-sources-heading"
+        title="Sources to review"
+        count={sources.length}
+        note="Organizers submit these from their organization page. Approved sources are read by every daily refresh."
       >
-        <h2
-          id="event-sources-heading"
-          className="text-title font-medium text-ink"
-        >
-          Event sources to review
-        </h2>
-        <p className="mt-2 text-body leading-body text-ink-2">
-          Organizers submit these from their organization page. Approved sources
-          are read by every daily refresh.
-        </p>
         {sources.length > 0 ? (
-          <ul className="mt-4 border-t border-line">
+          <ul className="border-t border-line">
             {sources.map((source) => (
               <SourceRow
                 key={source.feed.id}
@@ -285,42 +272,34 @@ export function EventsTab() {
             ))}
           </ul>
         ) : (
-          <p className="mt-6 text-body text-ink-2">
-            No sources waiting for review.
-          </p>
+          <AdminStatus kind="empty">No sources waiting for review.</AdminStatus>
         )}
-      </section>
+      </AdminSection>
 
-      <section
-        className={ADMIN_PANEL_CLASS}
-        aria-labelledby="admin-events-heading"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2
-              id="admin-events-heading"
-              className="text-title font-medium text-ink"
+      <AdminSection
+        id="admin-events-heading"
+        title="One-off events"
+        count={events.length}
+        note="For events with no feed or page to read."
+        aside={
+          editing === null ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setEditing("new")}
             >
-              One-off events
-            </h2>
-            <p className="mt-2 text-body leading-body text-ink-2">
-              For events with no feed or page to read. Published by the next
-              daily refresh.
-            </p>
-          </div>
-          {editing === null ? (
-            <Button variant="secondary" onClick={() => setEditing("new")}>
               Add an event
             </Button>
-          ) : null}
-        </div>
+          ) : null
+        }
+      >
         {notice ? (
-          <p className="mt-4 text-body text-ink-2" role="status">
+          <p className="mb-3 text-body text-ink-2" role="status">
             {notice}
           </p>
         ) : null}
         {editing !== null ? (
-          <div className="mt-6 border-t border-line pt-6">
+          <div className="mb-6 max-w-4xl border-y border-line py-6">
             <AdminEventForm
               key={editing === "new" ? "new" : editing.id}
               initial={editing === "new" ? null : editing}
@@ -330,15 +309,15 @@ export function EventsTab() {
           </div>
         ) : null}
         {events.length > 0 ? (
-          <ul className="mt-6 divide-y divide-line border-y border-line">
+          <ul className="border-t border-line">
             {events.map((record) => (
               <li
                 key={record.id}
-                className="flex flex-wrap items-start justify-between gap-3 py-3"
+                className="flex items-center justify-between gap-3 border-b border-line py-2"
               >
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{record.name}</p>
-                  <p className="text-body text-ink-2">
+                  <p className="text-meta text-ink-3">
                     {record.dateOrCadence} · {record.host}
                   </p>
                 </div>
@@ -362,8 +341,10 @@ export function EventsTab() {
               </li>
             ))}
           </ul>
-        ) : null}
-      </section>
+        ) : (
+          <AdminStatus kind="empty">No one-off events.</AdminStatus>
+        )}
+      </AdminSection>
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => {
@@ -382,6 +363,6 @@ export function EventsTab() {
           setRemoving(null);
         }}
       />
-    </div>
+    </>
   );
 }

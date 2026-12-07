@@ -1,10 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
-vi.mock("@/builders/service", () => ({ listBuilders: vi.fn() }));
 
 import { verifyAdmin } from "@/lib/http/adminAuth";
-import { listBuilders } from "@/builders/service";
+import * as builderService from "@/builders/service";
 import type { Builder } from "@/domain/builderContract";
 import { GET } from "../../admin/builders/route";
 
@@ -42,6 +41,7 @@ function request(): Request {
 
 describe("GET /api/admin/builders", () => {
   beforeEach(() => vi.clearAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it("requires admin authority", async () => {
     vi.mocked(verifyAdmin).mockResolvedValue(null);
@@ -50,9 +50,12 @@ describe("GET /api/admin/builders", () => {
 
   it("returns the deliberate account-operations projection", async () => {
     vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
-    vi.mocked(listBuilders).mockResolvedValue([
-      { ...mockBuilder, apiKeyHash: "private-hash", shareToken: "secret" },
-    ]);
+    vi.spyOn(builderService, "listBuildersForAdmin").mockResolvedValue({
+      builders: [
+        { ...mockBuilder, apiKeyHash: "private-hash", shareToken: "secret" },
+      ],
+      skipped: 0,
+    });
 
     const response = await GET(request());
     const data = await response.json();
@@ -79,7 +82,9 @@ describe("GET /api/admin/builders", () => {
 
   it("returns a bounded failure when persistence fails", async () => {
     vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
-    vi.mocked(listBuilders).mockRejectedValue(new Error("DB error"));
+    vi.spyOn(builderService, "listBuildersForAdmin").mockRejectedValue(
+      new Error("DB error"),
+    );
 
     const response = await GET(request());
     expect(response.status).toBe(500);

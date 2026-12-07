@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
+import {
+  AdminStatus,
+  AdminToolbar,
+  formatTimestamp,
+  relativeTime,
+} from "../components/AdminAtoms";
 
-import { Button } from "@/components/ui/Button";
 import { FilterToggleGroup } from "@/components/ui/Filter";
-import { Tag } from "@/components/ui/Tag";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Toggle } from "@/components/ui/toggle";
-import { ScrollText } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
-import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 interface AdminLog {
@@ -23,14 +25,14 @@ interface AdminLog {
 
 type LogCategory = "auth" | "cron" | "webhook" | "error";
 
-function levelTone(level: string): "danger" | "warning" | "muted" {
+function levelTone(level: string): "failed" | "building" | "idle" {
   if (level === "error") {
-    return "danger";
+    return "failed";
   }
   if (level === "warn" || level === "warning") {
-    return "warning";
+    return "building";
   }
-  return "muted";
+  return "idle";
 }
 
 export function LogsTab() {
@@ -77,84 +79,84 @@ export function LogsTab() {
   const categories: LogCategory[] = ["auth", "cron", "webhook", "error"];
 
   return (
-    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy={loading}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-body font-medium text-ink">Admin activity log</h2>
-        <FilterToggleGroup
-          value={category ?? "all"}
-          onValueChange={(next) => setCategory(next === "all" ? null : next)}
-        >
-          <Toggle variant="filter" value="all" type="button" size="sm">
-            All
-          </Toggle>
-          {categories.map((c) => (
-            <Toggle
-              variant="filter"
-              key={c}
-              value={c}
-              type="button"
-              size="sm"
-              className="capitalize"
-            >
-              {c}
+    <div
+      className="grid min-w-0 gap-2 font-sans"
+      aria-busy={loading || undefined}
+    >
+      <AdminToolbar
+        controls={
+          <FilterToggleGroup
+            value={category ?? "all"}
+            onValueChange={(next) => setCategory(next === "all" ? null : next)}
+          >
+            <Toggle variant="filter" value="all" type="button" size="sm">
+              All
             </Toggle>
-          ))}
-        </FilterToggleGroup>
-      </div>
+            {categories.map((c) => (
+              <Toggle
+                variant="filter"
+                key={c}
+                value={c}
+                type="button"
+                size="sm"
+                className="capitalize"
+              >
+                {c}
+              </Toggle>
+            ))}
+          </FilterToggleGroup>
+        }
+      >
+        {loading
+          ? ""
+          : logs[0]?.createdAt
+            ? `${logs.length} entries, newest ${relativeTime(logs[0].createdAt)}`
+            : `${logs.length} entries`}
+      </AdminToolbar>
 
       {loading ? (
-        <p role="status" className="py-10 text-center text-body text-ink-2">
-          Loading activity…
-        </p>
+        <AdminStatus kind="loading">Loading activity…</AdminStatus>
       ) : error ? (
-        <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-body text-error-ink">
-            {error}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => void load()}
-          >
-            Try again
-          </Button>
-        </div>
+        <AdminStatus kind="error" onRetry={() => void load()}>
+          {error}
+        </AdminStatus>
       ) : logs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-          <ScrollText
-            size={32}
-            strokeWidth={1.5}
-            className="text-ink-2"
-            aria-hidden
-          />
-          <p className="text-body text-ink-2">
-            No log entries match your filters.
-          </p>
-        </div>
+        <AdminStatus kind="empty">
+          {category
+            ? `Nothing logged under ${category} yet.`
+            : "Nothing logged yet. Sign-ins, scheduled runs and webhooks write here."}
+        </AdminStatus>
       ) : (
-        <ul className="divide-y divide-line/60">
+        <ul className="border-t border-line">
           {logs.map((log) => {
             return (
               <li
                 key={log.id}
-                className="flex flex-wrap items-start gap-3 py-3 text-body"
+                className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-line py-2 text-body sm:grid-cols-[3.5rem_5rem_minmax(0,1fr)_auto]"
               >
-                <Tag tone={levelTone(log.level)} size="sm">
-                  {log.level}
-                </Tag>
-                {log.category && <Tag size="sm">{log.category}</Tag>}
-                <p className="min-w-0 flex-1 truncate text-ink">
-                  {log.message}
-                </p>
-                <span className="shrink-0 text-meta text-ink-2 sm:ml-auto">
-                  {formatTimestamp(log.createdAt)}
+                <span className="text-meta">
+                  <StatusWord status={levelTone(log.level)}>
+                    {log.level.charAt(0).toUpperCase() + log.level.slice(1)}
+                  </StatusWord>
                 </span>
+                <span className="hidden text-meta text-ink-3 capitalize sm:block">
+                  {log.category ?? ""}
+                </span>
+                <p className="min-w-0 truncate text-ink">{log.message}</p>
+                <time
+                  dateTime={log.createdAt ?? undefined}
+                  className="shrink-0 text-meta whitespace-nowrap text-ink-3 tabular-nums"
+                >
+                  {relativeTime(log.createdAt)}
+                  <span className="sr-only">
+                    , {formatTimestamp(log.createdAt)}
+                  </span>
+                </time>
               </li>
             );
           })}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

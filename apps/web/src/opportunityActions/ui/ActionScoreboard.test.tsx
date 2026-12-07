@@ -35,6 +35,12 @@ const scoreboard = {
   thingsCreated: 1,
   realOutcomes: 0,
   selfReportedOutcomes: 4,
+  recent: {
+    windowDays: 30,
+    buildersActivated: 1,
+    thingsCreated: 0,
+    realOutcomes: 0,
+  },
   definitions: {
     verifiedOpportunities: "Current source evidence checked.",
     buildersActivated: "People recording meaningful work.",
@@ -52,26 +58,36 @@ afterEach(() => {
   setActor("admin-one");
 });
 describe("administrator opportunity scoreboard", () => {
-  it("shows service-provided measures and definitions without inventing verified outcomes", async () => {
+  it("shows each measure as state, its movement, and the service's definitions behind a disclosure", async () => {
     const send: typeof buildingRequest = async (_path, schema) =>
       schema.parse({ scoreboard });
     render(<ActionScoreboard send={send} />);
-    expect(await screen.findByRole("table")).toHaveTextContent(
-      "Verified opportunities",
+    const [measure] = await screen.findAllByText("Builders activated");
+    expect(measure?.parentElement).toHaveTextContent(
+      "Builders activated2+1 in 30 days",
     );
     expect(
-      screen.getByRole("row", {
-        name: "Real outcomes 0 Independently reviewed results.",
-      }),
+      screen.getByText("Moves when you verify an outcome a builder reported."),
     ).toBeVisible();
+    expect(screen.getAllByText("None in 30 days")).toHaveLength(2);
     expect(
       screen.getByText(
         /Self-reported outcomes awaiting independent verification: 4/,
       ),
     ).toBeVisible();
     expect(
+      screen.getByText("Independently reviewed results."),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText(/Admin and fixture activity is excluded/),
-    ).toBeVisible();
+    ).toBeInTheDocument();
+  });
+  it("shows no movement it was not given", async () => {
+    const send: typeof buildingRequest = async (_path, schema) =>
+      schema.parse({ scoreboard: { ...scoreboard, recent: undefined } });
+    render(<ActionScoreboard send={send} />);
+    await screen.findAllByText("Things created");
+    expect(screen.queryByText(/in 30 days/)).not.toBeInTheDocument();
   });
   it.each([
     "Administrator access required",
@@ -82,7 +98,7 @@ describe("administrator opportunity scoreboard", () => {
     };
     render(<ActionScoreboard send={send} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText("Builders activated")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Try loading the scoreboard again" }),
     ).toBeVisible();
@@ -101,9 +117,7 @@ describe("administrator opportunity scoreboard", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Try loading the scoreboard again" }),
     );
-    expect(await screen.findByRole("table")).toHaveTextContent(
-      "Builders activated",
-    );
+    expect((await screen.findAllByText("Builders activated"))[0]).toBeVisible();
   });
   it("requests an administrator sign-in before showing data", () => {
     setActor();
@@ -112,6 +126,6 @@ describe("administrator opportunity scoreboard", () => {
       "href",
       "/signin?redirect=%2Fmanage%2Fopportunities",
     );
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText("Builders activated")).not.toBeInTheDocument();
   });
 });
