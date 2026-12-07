@@ -108,7 +108,7 @@ function main() {
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   process.stdout.write(
-    `\npre-push: all checks passed in ${seconds}s. Run \`pnpm verify\` before merging to main.\n`,
+    `\npre-push: all checks passed in ${seconds}s. CI gates the PR; \`pnpm ship\` opens it with auto-merge.\n`,
   );
 }
 
