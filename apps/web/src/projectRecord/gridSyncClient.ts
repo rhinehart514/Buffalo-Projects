@@ -1,4 +1,5 @@
 import {
+  actorSchema,
   RECORD_LIMITS,
   recordEventSchema,
   recordLoopSchema,
@@ -44,6 +45,8 @@ export class GridSyncHttpError extends Error {
 const errorBodySchema = z
   .object({ error: z.string().optional(), code: z.string().optional() })
   .catch({});
+
+const selfSchema = z.object({ actor: actorSchema });
 
 const RETRY_DELAYS_MS = [250, 1000, 3000];
 const MAX_THROTTLED_WAITS = 20;
@@ -454,6 +457,12 @@ export async function runGridSync(options: {
     fetch: options.fetch,
     sleep: options.sleep,
   });
+  const self = await api.call("GET", "/api/agent-keys/self", selfSchema);
+  if (self.actor.kind !== "agent") {
+    throw new Error(
+      "BUFFALO_TOKEN must be an agent key, not a person's session",
+    );
+  }
   const grid = await readGrid(options.gridUrl, options.gridFetch ?? fetch);
   const { record, siteHolders } = await readRecord(api);
   const plan = planGridSync({
@@ -462,7 +471,7 @@ export async function runGridSync(options: {
     rejectedFindings: grid.rejected,
     record,
     siteHolders,
-    keyId: api.keyId,
+    self: self.actor,
     now: options.now ?? new Date(),
   });
   return {

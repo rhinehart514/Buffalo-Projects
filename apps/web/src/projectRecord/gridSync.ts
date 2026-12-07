@@ -164,8 +164,11 @@ export interface GridSyncInput {
   readonly record: ReadonlyMap<string, GridRecordState>;
   /** By normalized site key (`site:<host>`): the visible project that already holds it. */
   readonly siteHolders: ReadonlyMap<string, string>;
-  /** The sync's own key id (`bpk_<id>.…`): its events and loops are the ones it manages. */
-  readonly keyId: string;
+  /**
+   * Who the sync acts as, from GET /api/agent-keys/self: its events and loops
+   * are the ones it manages, and its stored event ids follow from it.
+   */
+  readonly self: Extract<Actor, { kind: "agent" }>;
   readonly now: Date;
 }
 
@@ -302,8 +305,13 @@ export function gridVerdict(cell: GridCell): "pass" | "warn" | "fail" {
   }
 }
 
-function mine(actor: Actor, keyId: string): boolean {
-  return actor.kind === "agent" && actor.keyId === keyId;
+/** An agent is its holder and name, so a rotated key still owns its past work. */
+function mine(actor: Actor, self: Extract<Actor, { kind: "agent" }>): boolean {
+  return (
+    actor.kind === "agent" &&
+    actor.holderId === self.holderId &&
+    actor.label.trim().toLowerCase() === self.label.trim().toLowerCase()
+  );
 }
 
 function byTime(left: RecordEvent, right: RecordEvent): number {
@@ -338,24 +346,18 @@ interface ProjectContext {
 
 function planProject(context: ProjectContext): GridProjectPlan {
   const { grid, state, input, notices } = context;
-  const agent: Actor = {
-    kind: "agent",
-    keyId: input.keyId,
-    // The stored id depends on the key alone; these two never reach it.
-    holderId: input.keyId,
-    label: "Automation Grid",
-  };
+  const agent: Actor = input.self;
   const eventId = (clientId: string) =>
     state ? storedEventId(state.project.id, agent, clientId) : null;
   const known = new Set(state?.events.map((event) => event.id) ?? []);
   const myEvents = (state?.events ?? [])
-    .filter((event) => mine(event.actor, input.keyId))
+    .filter((event) => mine(event.actor, input.self))
     .sort(byTime);
   const openLoops = new Map(
     (state?.openLoops ?? []).map((loop) => [loop.id, loop]),
   );
   const myOpenLoops = (state?.openLoops ?? []).filter((loop) =>
-    mine(loop.openedBy, input.keyId),
+    mine(loop.openedBy, input.self),
   );
 
   const events: EventInput[] = [];

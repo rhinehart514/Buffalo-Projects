@@ -78,7 +78,12 @@ beforeAll(async () => {
   const loops =
     await import("../../app/api/projects/[projectId]/loops/[loopId]/route");
   const lookup = await import("../../app/api/projects/lookup/route");
+  const self = await import("../../app/api/agent-keys/self/route");
   routes = [
+    {
+      pattern: /^\/api\/agent-keys\/self$/u,
+      methods: { GET: (r) => self.GET(r) },
+    },
     {
       pattern: /^\/api\/projects$/u,
       methods: { GET: (r) => projects.GET(r), POST: (r) => projects.POST(r) },

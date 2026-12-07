@@ -49,7 +49,7 @@ function plan(grid: FixtureGrid, record: Record, rejected = 0): GridSyncPlan {
     rejectedFindings: parsed.rejected + rejected,
     record,
     siteHolders,
-    keyId,
+    self: agent,
     now,
   });
 }

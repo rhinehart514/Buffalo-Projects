@@ -1188,7 +1188,7 @@ export async function importProjectMembers(
   now: Date,
 ): Promise<RecordProject> {
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     if (!createdByJob(project, job)) {
       throw new RecordRuleBroken(
         "forbidden",
