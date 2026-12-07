@@ -53,32 +53,30 @@ function behindSince(committedAt: string) {
 }
 
 describe("checkDeployLag", () => {
-  it("is unchecked outside production, without a commit, or without a token", async () => {
+  it("is unchecked without a deployed commit", async () => {
     expect(await checkDeployLag(deps({ env: {} }))).toEqual({
       status: "unchecked",
-      reason: "the host does not expose the deployed commit",
+      reason: expect.stringContaining("BUILD_SHA"),
     });
-    expect(
-      await checkDeployLag(
-        deps({ env: { ...PROD_ENV, VERCEL_ENV: "preview" } }),
-      ),
-    ).toMatchObject({ status: "unchecked" });
+    const preview = deps({ env: { ...PROD_ENV, VERCEL_ENV: "preview" } });
+    expect(await checkDeployLag(preview)).toMatchObject({
+      status: "unchecked",
+    });
     expect(
       await checkDeployLag(
         deps({ env: { ...PROD_ENV, VERCEL_GIT_COMMIT_SHA: "" } }),
       ),
-    ).toMatchObject({
-      status: "unchecked",
-      reason: expect.stringContaining("VERCEL_GIT_COMMIT_SHA"),
+    ).toMatchObject({ status: "unchecked" });
+    expect(preview.fetchMain).not.toHaveBeenCalled();
+  });
+
+  it("reads App Hosting's baked BUILD_SHA and needs no token for the public repository", async () => {
+    const d = deps({ env: { BUILD_SHA: DEPLOYED } });
+    expect(await checkDeployLag(d)).toEqual({
+      status: "current",
+      deployedSha: DEPLOYED,
     });
-    const noToken = deps({
-      env: { VERCEL_ENV: "production", VERCEL_GIT_COMMIT_SHA: DEPLOYED },
-    });
-    expect(await checkDeployLag(noToken)).toMatchObject({
-      status: "unchecked",
-      reason: expect.stringContaining("DEPLOY_WATCH_GITHUB_TOKEN"),
-    });
-    expect(noToken.fetchMain).not.toHaveBeenCalled();
+    expect(d.fetchMain).toHaveBeenCalledWith(DEPLOYED, null);
   });
 
   it("falls back to the refresh runner's GitHub token", async () => {

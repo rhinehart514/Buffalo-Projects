@@ -26,15 +26,33 @@ test("deep checks retain the release obligations without duplicate web typecheck
     "verify:launch-surface",
     "verify:design-system",
     "lint:design-system",
-    "knip",
     "cycles",
-    "depcheck",
-    "test",
     "test:rules",
   ]) {
     assert.ok(commands.includes(`--filter @buffalo/web ${required}`), required);
   }
   assert.ok(!commands.some((command) => command.includes("check:deep")));
+  const units = steps.find((step) => step.name === "web unit tests");
+  assert.ok(units.run[1].includes("--fileParallelism"));
+  assert.ok(!units.run[1].includes("--coverage"));
+  assert.ok(!commands.includes("--filter @buffalo/web test"));
+  // Dead-code and dependency hygiene run nightly, never in the release gate.
+  for (const nightly of ["knip", "depcheck"]) {
+    assert.ok(!commands.includes(`--filter @buffalo/web ${nightly}`), nightly);
+  }
+});
+
+test("pre-push only typechecks; the PR's CI runs the rest", () => {
+  const steps = checkPlan("push", { relatedTo: "base", changed: ["apps/web/x.ts"] });
+  assert.deepEqual(steps.map((step) => step.name), ["typecheck"]);
+});
+
+test("hygiene runs dead code and dependency checks", () => {
+  const commands = checkPlan("hygiene").map((step) => step.run[1].join(" "));
+  assert.deepEqual(commands, [
+    "--filter @buffalo/web knip",
+    "--filter @buffalo/web depcheck",
+  ]);
 });
 
 test("deploy test processes retain isolation and preview test selection", () => {

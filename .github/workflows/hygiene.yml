@@ -1,0 +1,23 @@
+# Dead code and unused dependencies, nightly. They never hold a release, so
+# they left the PR gate (scripts/check-plan.mjs "hygiene"). A red run here is
+# cleanup to schedule, not an outage.
+name: hygiene
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:hygiene

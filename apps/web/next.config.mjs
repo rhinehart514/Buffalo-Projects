@@ -1,5 +1,6 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -108,11 +109,29 @@ const securityHeaders = [
   },
 ];
 
+// The commit this build serves, for /api/health and the deploy-lag alarm:
+// .build-sha when the refresh wrote one before uploading source, else the
+// build's own git checkout, else unknown.
+function buildSha() {
+  const file = new URL("../../.build-sha", import.meta.url);
+  if (existsSync(file)) return readFileSync(file, "utf8").trim();
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+}
+const BUILD_SHA = buildSha();
+
 const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: { BUILD_SHA },
   experimental: {
     webpackMemoryOptimizations: true,
   },
