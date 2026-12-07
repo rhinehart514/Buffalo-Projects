@@ -1,0 +1,123 @@
+// What the record's routes send to a screen. Client-safe: zod and the shared
+// record contracts only, so screens decode every response instead of trusting it.
+
+import {
+  agentKeySchema,
+  recordEventSchema,
+  recordLoopSchema,
+  recordProjectSchema,
+  recordSourceSchema,
+} from "@buffalo/schema";
+import { z } from "zod";
+
+export const stageSchema = z.enum(["idea", "building", "live", "used", "paid"]);
+export type Stage = z.infer<typeof stageSchema>;
+
+export const attentionSchema = z.object({
+  why: z.enum(["needs-person", "unclaimed", "failing", "quiet"]),
+  title: z.string(),
+  loopId: z.string().nullable(),
+  since: z.string(),
+});
+export type Attention = z.infer<typeof attentionSchema>;
+
+export const projectStateSchema = z.object({
+  stage: stageSchema,
+  publicStage: stageSchema,
+  lastMovementAt: z.string().nullable(),
+  quiet: z.boolean(),
+  measures: z.array(
+    z.object({
+      name: z.string(),
+      value: z.number(),
+      unit: z.string(),
+      target: z.number().nullable(),
+      at: z.string(),
+    }),
+  ),
+  failingChecks: z.array(
+    z.object({
+      name: z.string(),
+      at: z.string(),
+      sourceId: z.string().nullable(),
+    }),
+  ),
+  open: z.object({ any: z.number(), person: z.number(), claimed: z.number() }),
+  attention: z.array(attentionSchema),
+  activeAgents: z.array(
+    z.object({ label: z.string(), holderId: z.string(), at: z.string() }),
+  ),
+});
+export type ProjectStateView = z.infer<typeof projectStateSchema>;
+
+/** Who a uid is, for a face and a name beside what they did. */
+export const personSchema = z.object({
+  name: z.string(),
+  initials: z.string(),
+  photo: z.string().nullable(),
+});
+export type PersonView = z.infer<typeof personSchema>;
+export const peopleSchema = z.record(z.string(), personSchema);
+export type People = z.infer<typeof peopleSchema>;
+
+export const portfolioRowSchema = z.object({
+  project: recordProjectSchema.pick({
+    id: true,
+    name: true,
+    line: true,
+    status: true,
+    visibility: true,
+    revision: true,
+    memberIds: true,
+  }),
+  state: projectStateSchema,
+});
+export type PortfolioRowView = z.infer<typeof portfolioRowSchema>;
+
+export const portfolioResponseSchema = z.object({
+  projects: z.array(portfolioRowSchema),
+  people: peopleSchema,
+});
+
+export const feedItemSchema = z.object({
+  project: z.object({ id: z.string(), name: z.string() }),
+  event: recordEventSchema,
+});
+export type FeedItemView = z.infer<typeof feedItemSchema>;
+
+export const feedResponseSchema = z.object({
+  items: z.array(feedItemSchema),
+  people: peopleSchema,
+});
+
+export const briefResponseSchema = z.object({
+  project: recordProjectSchema,
+  sources: z.array(recordSourceSchema),
+  state: projectStateSchema,
+  openLoops: z.array(recordLoopSchema),
+  recent: z.array(recordEventSchema),
+  seen: z
+    .object({ at: z.string().nullable(), newByOthers: z.number() })
+    .nullable(),
+  people: peopleSchema,
+});
+export type BriefView = z.infer<typeof briefResponseSchema>;
+
+export const todayResponseSchema = z.object({
+  you: z.string(),
+  portfolio: z.array(portfolioRowSchema),
+  /** Others' work across the portfolio since the start of yesterday. */
+  lately: z.array(feedItemSchema),
+  /** Decisions across the portfolio, newest first: what was settled and why. */
+  decisions: z.array(feedItemSchema),
+  people: peopleSchema,
+});
+export type TodayView = z.infer<typeof todayResponseSchema>;
+
+export const agentKeysResponseSchema = z.object({
+  keys: z.array(agentKeySchema.omit({ secretHash: true })),
+});
+export const mintedKeySchema = z.object({
+  key: agentKeySchema.omit({ secretHash: true }),
+  token: z.string(),
+});

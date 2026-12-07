@@ -140,9 +140,14 @@ export async function recordRoute(
       // Firestore ABORTED after its own retries: too much contention right now.
       return buildJson({ error: "Busy; retry with the same clientId" }, 409);
     }
+    // Production logs the kind of failure only; development shows the whole error.
     console.error(
       "[project-record] operation failed",
-      error instanceof Error ? error.name : "UnknownError",
+      process.env.NODE_ENV === "production" || !(error instanceof Error)
+        ? error instanceof Error
+          ? error.name
+          : "UnknownError"
+        : error,
     );
     return buildJson({ error: "Unable to complete this operation." }, 503);
   }

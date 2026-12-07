@@ -11,6 +11,7 @@ import {
   personGrant,
   readBrief,
   readFeed,
+  readPortfolio,
   recordEvents,
   setPublished,
   systemGrant,
@@ -213,6 +214,105 @@ describe("shared memory", () => {
         "automation-grid/lookup-demo",
       ),
     ).toBeNull();
+  });
+
+  it("shows a founder's answer in the portfolio at once, not after the cache lapses", async () => {
+    const project = await createProject(
+      db,
+      ana,
+      { name: "Fresh", line: "", status: "active" },
+      at(0),
+    );
+    const [asked] = await recordEvents(
+      db,
+      ana,
+      project.id,
+      [{ clientId: "q", kind: "question", title: "Price it at $49?" }],
+      at(1),
+    );
+    const before = await readPortfolio(db, ana, at(2));
+    expect(
+      before.find((row) => row.project.id === project.id)?.state.open.person,
+    ).toBe(1);
+    await recordEvents(
+      db,
+      ana,
+      project.id,
+      [
+        {
+          clientId: "a",
+          kind: "decision",
+          title: "Yes, $49",
+          resolves: asked!.loopId!,
+        },
+      ],
+      at(3),
+    );
+    const after = await readPortfolio(db, ana, at(3));
+    expect(
+      after.find((row) => row.project.id === project.id)?.state.open.person,
+    ).toBe(0);
+  });
+
+  it("reads through the app's lazy Firestore proxy, not only a plain client", async () => {
+    // The app hands the store a Proxy that answers no `in` checks (it resolves
+    // Firestore on first use); a read path that duck-types it breaks in production.
+    const lazy = new Proxy(db, { has: () => false });
+    const project = await createProject(
+      lazy,
+      ana,
+      { name: "Proxied", line: "", status: "active" },
+      at(0),
+    );
+    await recordEvents(
+      lazy,
+      ana,
+      project.id,
+      [{ clientId: "n", kind: "note", title: "Through the proxy" }],
+      at(1),
+    );
+    await markSeen(lazy, ana, project.id, at(2));
+    const brief = await readBrief(lazy, ana, project.id, at(3));
+    expect(brief.recent.map((e) => e.title)).toContain("Through the proxy");
+    expect(brief.seen?.at).toBe(at(2).toISOString());
+  });
+
+  it("creates a project once per caller id, and never across holders", async () => {
+    const first = await createProject(
+      db,
+      ana,
+      {
+        clientId: "grid-rodentradar",
+        name: "RodentRadar",
+        line: "",
+        status: "active",
+      },
+      at(0),
+    );
+    const retry = await createProject(
+      db,
+      ana,
+      {
+        clientId: "grid-rodentradar",
+        name: "RodentRadar",
+        line: "",
+        status: "active",
+      },
+      at(1),
+    );
+    const theirs = await createProject(
+      db,
+      outsider,
+      {
+        clientId: "grid-rodentradar",
+        name: "Squatter",
+        line: "",
+        status: "active",
+      },
+      at(1),
+    );
+    expect(retry.id).toBe(first.id);
+    expect(theirs.id).not.toBe(first.id);
   });
 
   it("lets an import create a project with a stable id exactly once", async () => {

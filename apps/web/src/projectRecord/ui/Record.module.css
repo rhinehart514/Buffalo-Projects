@@ -1,0 +1,165 @@
+/*
+ * The record's own screens: Today, Portfolio and one project. They sit inside
+ * the Detail and Index layouts; this file holds only what those layouts don't
+ * already draw: the bar across the three, the composer, inline actions under a
+ * row, and the search results. Every value is a foundations token.
+ */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  max-width: var(--page-max);
+  padding: var(--page-top) var(--page-gutter) 0;
+}
+
+.places {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+.place {
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.place:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.place[aria-current="page"] {
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.search {
+  flex: 1 1 calc(var(--spacing) * 60);
+  max-width: calc(var(--spacing) * 120);
+  margin-left: auto;
+}
+
+.stale {
+  margin: 0;
+  color: var(--color-warn-ink);
+  font-size: var(--text-meta);
+}
+
+.composer {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.composerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 1);
+}
+
+.where {
+  color: var(--color-ink-3);
+}
+
+.body {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.metaLine {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  white-space: nowrap;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  font-size: var(--text-meta);
+}
+
+.secret {
+  display: block;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-meta);
+}
+
+.itemName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemMeta {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+.form {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}

@@ -176,6 +176,13 @@ describe("event ids", () => {
     );
   });
 
+  it("survive a key rotation: an agent is its holder and name, not its key", () => {
+    const rotated: Actor = { ...koda, keyId: "koda02" };
+    expect(storedEventId("p1", rotated, "run-1")).toBe(
+      storedEventId("p1", koda, "run-1"),
+    );
+  });
+
   it("hash content so a reused clientId with new words is caught", () => {
     const base = { clientId: "a", kind: "note" as const, title: "Shipped" };
     expect(contentHash(base)).toBe(contentHash({ ...base }));

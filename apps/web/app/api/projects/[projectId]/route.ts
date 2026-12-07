@@ -2,6 +2,7 @@ import { projectPatchSchema, recordIdSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
+import { readPeople } from "@/projectRecord/people";
 import { readBrief, updateProject } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -16,7 +17,21 @@ interface RouteContext {
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
-    return buildJson(await readBrief(adminDb, grant, projectId, new Date()));
+    const brief = await readBrief(adminDb, grant, projectId, new Date());
+    const people = await readPeople([
+      ...brief.project.memberIds,
+      ...brief.recent.flatMap((event) =>
+        event.holderId ? [event.holderId] : [],
+      ),
+      ...brief.openLoops.flatMap((loop) =>
+        loop.openedBy.kind === "person"
+          ? [loop.openedBy.id]
+          : loop.openedBy.kind === "agent"
+            ? [loop.openedBy.holderId]
+            : [],
+      ),
+    ]);
+    return buildJson({ ...brief, people });
   });
 }
 

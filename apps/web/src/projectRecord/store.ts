@@ -57,7 +57,7 @@ export const RECORD_COLLECTIONS = Object.freeze({
   cursors: "recordCursors",
 });
 
-const STATE_FRESH_MS = 30_000;
+const STATE_FRESH_MS = 5 * 60_000;
 const RECENT_EVENTS = 200;
 
 function projectRef(db: Firestore, projectId: string) {
@@ -72,14 +72,15 @@ function child(
   return projectRef(db, projectId).collection(collection).doc(id);
 }
 
+/** Reads a project, inside `tx` when one is given. (No duck-typing: the app's
+ * Firestore is a lazy proxy that answers no `in` checks.) */
 async function loadProject(
-  reader: Transaction | Firestore,
   db: Firestore,
   projectId: string,
+  tx?: Transaction,
 ): Promise<RecordProject> {
   const ref = projectRef(db, projectId);
-  const snap =
-    "runTransaction" in reader ? await ref.get() : await reader.get(ref);
+  const snap = tx ? await tx.get(ref) : await ref.get();
   if (!snap.exists) {
     throw new RecordRuleBroken("not-found", "Project is unavailable");
   }
@@ -95,14 +96,21 @@ export async function createProject(
     status: RecordProject["status"];
     /** A stable id (an import's legacy id): creating it twice returns the first. */
     id?: string;
+    /** A caller's own id, scoped to its holder so nobody can claim another's. */
+    clientId?: string;
   },
   now: Date,
 ): Promise<RecordProject> {
   if (grant.scopes !== "person" && !grant.scopes.includes("manage")) {
     throw new RecordRuleBroken("forbidden", "This key cannot create projects");
   }
-  if (input.id) {
-    const existing = await projectRef(db, input.id).get();
+  const stableId =
+    input.id ??
+    (input.clientId
+      ? `p${sha256(`${grant.principalId}\n${input.clientId}`).slice(0, 31)}`
+      : undefined);
+  if (stableId) {
+    const existing = await projectRef(db, stableId).get();
     if (existing.exists) {
       const project = recordProjectSchema.parse(existing.data());
       authorize(grant, project, "read");
@@ -110,7 +118,7 @@ export async function createProject(
     }
   }
   const project: RecordProject = recordProjectSchema.parse({
-    id: input.id ?? randomUUID().replace(/-/gu, ""),
+    id: stableId ?? randomUUID().replace(/-/gu, ""),
     name: input.name,
     line: input.line,
     status: input.status,
@@ -140,7 +148,7 @@ export async function updateProject(
   now: Date,
 ): Promise<RecordProject> {
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(
       grant,
       project,
@@ -184,7 +192,7 @@ export async function changeProjectMembers(
   now: Date,
 ): Promise<RecordProject> {
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "members");
     const members = changeMembers(project, change);
     const next = recordProjectSchema.parse({
@@ -263,7 +271,7 @@ export async function attachSource(
   const key = sourceKey(input.kind, input.ref);
   const keyRef = db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(key));
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "sources");
     const claimed = await tx.get(keyRef);
     if (claimed.exists) {
@@ -321,7 +329,7 @@ export async function detachSource(
   now: Date,
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "sources");
     const ref = child(db, projectId, RECORD_COLLECTIONS.sources, sourceId);
     const snap = await tx.get(ref);
@@ -366,6 +374,9 @@ export async function recordEvents(
   inputs: readonly EventInput[],
   now: Date,
 ): Promise<RecordResult[]> {
+  if (inputs.length === 0) {
+    return [];
+  }
   const seen = new Set<string>();
   for (const input of inputs) {
     if (seen.has(input.clientId)) {
@@ -377,7 +388,7 @@ export async function recordEvents(
     seen.add(input.clientId);
   }
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "record");
     if (project.status === "archived") {
       throw new RecordRuleBroken("conflict", "This project is archived");
@@ -536,7 +547,7 @@ export async function actOnLoop(
   now: Date,
 ): Promise<RecordLoop> {
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "loops");
     const ref = child(db, projectId, RECORD_COLLECTIONS.loops, loopId);
     const snap = await tx.get(ref);
@@ -625,7 +636,7 @@ export async function readBrief(
   projectId: string,
   now: Date,
 ): Promise<ProjectBrief> {
-  const project = await loadProject(db, db, projectId);
+  const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   const [parts, cursor] = await Promise.all([
     readParts(db, project, now),
@@ -672,7 +683,7 @@ export async function markSeen(
   if (grant.actor.kind !== "person") {
     return;
   }
-  const project = await loadProject(db, db, projectId);
+  const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   await child(db, projectId, RECORD_COLLECTIONS.cursors, grant.principalId).set(
     {
@@ -687,7 +698,7 @@ export async function listEvents(
   projectId: string,
   options: { before?: string; limit: number },
 ): Promise<{ events: RecordEvent[]; next: string | null }> {
-  const project = await loadProject(db, db, projectId);
+  const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   let query = projectRef(db, projectId)
     .collection(RECORD_COLLECTIONS.events)
@@ -743,12 +754,27 @@ export async function readPortfolio(
       const cacheRef = projectRef(db, project.id)
         .collection(RECORD_COLLECTIONS.state)
         .doc("current");
-      const cached = await cacheRef.get();
+      // A cached state is good until anything is recorded after it was folded
+      // (every write, loop change included, appends an event), and for a few
+      // minutes at most, since claims lapse and projects go quiet with time.
+      const [cached, newest] = await Promise.all([
+        cacheRef.get(),
+        projectRef(db, project.id)
+          .collection(RECORD_COLLECTIONS.events)
+          .orderBy("recordedAt", "desc")
+          .limit(1)
+          .select("recordedAt")
+          .get(),
+      ]);
+      const foldedAt = cached.exists ? String(cached.get("foldedAt")) : "";
+      const lastWrite = newest.docs[0]
+        ? String(newest.docs[0].get("recordedAt"))
+        : "";
       const fresh =
         cached.exists &&
-        Date.parse(String(cached.get("foldedAt"))) >
-          now.getTime() - STATE_FRESH_MS &&
-        cached.get("revision") === project.revision;
+        Date.parse(foldedAt) > now.getTime() - STATE_FRESH_MS &&
+        cached.get("revision") === project.revision &&
+        lastWrite < foldedAt;
       let state = fresh ? (cached.get("state") as ProjectState) : null;
       if (!state) {
         state = (await readParts(db, project, now)).state;
@@ -951,7 +977,7 @@ export async function findProjectBySource(
     return null;
   }
   const projectId = String(claimed.get("projectId"));
-  const project = await loadProject(db, db, projectId).catch(() => null);
+  const project = await loadProject(db, projectId).catch(() => null);
   if (!project || !project.members[grant.principalId]) {
     return null;
   }
@@ -1045,7 +1071,7 @@ export async function setPublished(
   now: Date,
 ): Promise<number> {
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(tx, db, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "publish");
     const refs = eventIds.map((id) =>
       child(db, projectId, RECORD_COLLECTIONS.events, id),

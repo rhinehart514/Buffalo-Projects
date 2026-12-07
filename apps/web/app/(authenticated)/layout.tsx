@@ -28,7 +28,7 @@ import { WaitingScreen } from "@/waitlist/ui/WaitingScreen";
 
 /** /app, /app/team, /app/settings, /app/import and one project: Home, which draws its own navigation. */
 const PROFILE_SCREEN =
-  /^\/app(?:\/(?:people|calls|settings|sources|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
+  /^\/app(?:\/(?:people|calls|settings|sources|today|portfolio|p\/[\w-]+|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
 
 const builderReadSchema = z.object({ builder: z.unknown().optional() });
 

@@ -386,6 +386,8 @@ export const agentKeyInputSchema = z
 
 export const projectCreateSchema = z
   .object({
+    /** The caller's id for this project. Creating it again returns the first. */
+    clientId: trimmed(RECORD_LIMITS.clientId).optional(),
     name: trimmed(RECORD_LIMITS.nameLength),
     line: z.string().trim().max(RECORD_LIMITS.lineLength).default(""),
     status: projectStatusSchema.default("active"),

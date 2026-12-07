@@ -124,13 +124,14 @@ export function sourceKey(kind: SourceKind, ref: string): string {
   return `${kind}:${lower.replace(/\s+/gu, " ")}`;
 }
 
-/** Whose retries collapse together. A key is its own namespace. */
+/** Whose retries collapse together: a person, an agent by holder and name, a source, a job. */
 function actorNamespace(actor: Actor): string {
   switch (actor.kind) {
     case "person":
       return `person:${actor.id}`;
     case "agent":
-      return `agent:${actor.keyId}`;
+      // Holder and name, not the key: a rotated key retries onto the same ids.
+      return `agent:${actor.holderId}:${actor.label.trim().toLowerCase()}`;
     case "source":
       return `source:${actor.sourceId}`;
     default:
@@ -651,7 +652,7 @@ export function foldState(input: {
   for (const check of failingChecks) {
     attention.push({
       why: "failing",
-      title: `${check.name} is failing`,
+      title: `${check.name.charAt(0).toUpperCase()}${check.name.slice(1)} check is failing`,
       loopId: null,
       since: check.at,
     });

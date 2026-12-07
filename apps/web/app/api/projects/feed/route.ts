@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { buildJson } from "@/lib/http/response";
 import { recordRoute } from "@/projectRecord/http";
+import { readPeople } from "@/projectRecord/people";
 import { readFeed } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -30,12 +31,16 @@ export function GET(request: Request) {
       q: url.searchParams.get("q") ?? undefined,
       limit: url.searchParams.get("limit") ?? undefined,
     });
-    return buildJson({
-      items: await readFeed(adminDb, grant, {
-        kinds: input.kinds,
-        query: input.q,
-        limit: input.limit,
-      }),
+    const items = await readFeed(adminDb, grant, {
+      kinds: input.kinds,
+      query: input.q,
+      limit: input.limit,
     });
+    const people = await readPeople(
+      items.flatMap((item) =>
+        item.event.holderId ? [item.event.holderId] : [],
+      ),
+    );
+    return buildJson({ items, people });
   });
 }
