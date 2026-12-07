@@ -4,32 +4,31 @@ import type { ReactNode } from "react";
 
 import s from "./Settings.module.css";
 
+import { SectionHead } from "@/components/patterns/PageHead";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
-import fi from "@/profile/Instrument.module.css";
 
 interface SectionCardProps {
-  /** Its anchor: #account, #vouches, #alerts, #danger. */
+  /** Its anchor: #profile, #account, #vouches, #alerts, #danger. */
   id: string;
   title: string;
-  danger?: boolean;
+  /** A word or link at the heading's far end. */
+  aside?: ReactNode;
   children: ReactNode;
 }
 
-/** One part of Settings: a hairline, its label, then its rows. */
-export function SectionCard({ id, title, danger, children }: SectionCardProps) {
+/**
+ * One part of Settings: its title, then its rows together on one card, a
+ * hairline between each. The heading sits on the page's left edge, the rows
+ * on the card's.
+ */
+export function SectionCard({ id, title, aside, children }: SectionCardProps) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-heading`}
-      className="scroll-mt-24 border-t border-line pt-4"
-      data-tone={danger ? "danger" : undefined}
-    >
-      <h2 id={`${id}-heading`} className="text-micro text-ink-3 uppercase">
-        {title}
-      </h2>
-      <div className="flex flex-col font-sans">{children}</div>
+    <section id={id} aria-labelledby={`${id}-heading`} className={s["section"]}>
+      <SectionHead id={`${id}-heading`} title={title} aside={aside} />
+      <div className={s["group"]}>{children}</div>
     </section>
   );
 }
@@ -39,33 +38,47 @@ interface SettingsRowProps {
   children: ReactNode;
 }
 
+/** A row on a card that is not a label, a value and an action. */
 export function SettingsRow({ className, children }: SettingsRowProps) {
-  return <div className={cn("py-2.5", className)}>{children}</div>;
+  return <div className={cn(s["block"], className)}>{children}</div>;
 }
 
-/** One line of settings: what it is, what it says, and its action at the right. */
+/**
+ * One line of settings, in three columns that line up down the card: what it
+ * is, what it says now, and its one action or switch at the right.
+ */
 export function SettingsLine({
   name,
   says,
+  wide = false,
   children,
 }: {
   name: ReactNode;
   says?: ReactNode;
+  /** A control too wide to sit beside the words on a phone goes under them. */
+  wide?: boolean;
   /** The action, or a switch. */
   children?: ReactNode;
 }) {
   return (
-    <div className={s["row"]}>
-      <div className={s["rowText"]}>
-        <p className={s["name"]}>{name}</p>
-        {says ? <p className={s["says"]}>{says}</p> : null}
-      </div>
+    <div className={s["row"]} data-wide={wide ? "" : undefined}>
+      <p className={s["name"]}>{name}</p>
+      <div className={s["says"]}>{says}</div>
+      <div className={s["act"]}>{children}</div>
+    </div>
+  );
+}
+
+/** What opens under a line while it is being changed, on the same card. */
+export function SettingsUnder({ children }: { children: ReactNode }) {
+  return (
+    <div data-under className={s["under"]}>
       {children}
     </div>
   );
 }
 
-/** A form field: its label on the left edge, then the well. */
+/** A form field: its label in the name column, then the well. */
 export function SettingsField({
   id,
   label,
@@ -100,8 +113,8 @@ export function SettingsWaiting({
     <div role="status" aria-label={`Loading ${what}`} className={s["waiting"]}>
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className={s["waitingRow"]}>
-          <Skeleton className="h-3.5 w-44" />
-          <Skeleton className="h-3 w-80 max-w-full" />
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-3 w-64 max-w-full" />
         </div>
       ))}
     </div>
@@ -139,7 +152,6 @@ export function SettingsInput({
       maxLength={maxLength}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className={cn("h-10 px-3 py-0 font-sans", fi["setName"])}
     />
   );
 }
@@ -148,26 +160,25 @@ interface SettingsInlineActionProps {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
-  /** "bad" reads as danger: a word in the danger colour. */
-  tone?: "bad";
 }
 
+/**
+ * Every row's action, in the one style rows use: the quiet button. Even
+ * deleting the account: the sheet it opens is where the danger is said.
+ */
 export function SettingsInlineAction({
   children,
   onClick,
   disabled,
-  tone,
 }: SettingsInlineActionProps) {
   return (
-    <button
+    <Button
       type="button"
-      className={fi["quiet"]}
-      data-size="small"
-      data-tone={tone}
+      variant="move-quiet"
       onClick={onClick}
       disabled={disabled}
     >
       {children}
-    </button>
+    </Button>
   );
 }

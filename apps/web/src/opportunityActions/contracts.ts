@@ -198,6 +198,17 @@ export interface ActionScoreboard {
   thingsCreated: number;
   realOutcomes: number;
   selfReportedOutcomes: number;
+  /**
+   * The same measures counted only from events recorded in the last
+   * `windowDays`, so a reader sees movement. Verified opportunities are a
+   * current check with no history, so they have no window count.
+   */
+  recent?: {
+    windowDays: number;
+    buildersActivated: number;
+    thingsCreated: number;
+    realOutcomes: number;
+  };
   definitions: Record<string, string>;
   measuredAt: string;
 }

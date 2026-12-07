@@ -194,7 +194,7 @@ Weights: `font-normal` (400) and `font-medium` (500). Leading: `leading-tight` 1
 
 ## Space and size
 
-Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440.
+Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440. A line measure is `calc(60 * var(--ch))` (Geist) or `calc(16 * var(--ch-display))` (Cal Sans), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
 
 ## Shape and depth
 

@@ -44,6 +44,18 @@ describe("map questions", () => {
     expect(hiring?.answer.startsWith(`${top![0]} (`)).toBe(true);
   });
 
+  it("never answers with 0 of 0, and agrees with a count of one", () => {
+    const pay = (list: typeof jobs) =>
+      jobsQuestions({
+        ...projection,
+        data: { ...projection.data, jobs: list },
+      }).find((entry) => entry.question.includes("pay"))?.answer;
+    expect(pay([])).toBe(
+      "Only when the employer posted it. Buffalo Projects never estimates pay.",
+    );
+    expect(pay(jobs.slice(0, 1))).toMatch(/^[01] of 1 listing shows the pay/);
+  });
+
   it("repeats the shown words in FAQPage structured data", () => {
     const questions = eventsQuestions(projection);
     const faq = mapFaqPage(questions, "https://buffaloprojects.com/events");

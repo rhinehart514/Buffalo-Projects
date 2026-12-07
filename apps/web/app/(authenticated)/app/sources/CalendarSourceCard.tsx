@@ -90,21 +90,21 @@ export function CalendarSourceCard({
 
   return (
     <SourceRow
+      mark={{ glyph: "calendar" }}
       name="Google Calendar"
       detail={status?.email ?? "saved connection"}
-      status={{ word: "Import paused" }}
+      status={{ word: "Paused" }}
       says="Paused. Kept only so you can disconnect it."
       collapsible={collapsible}
       action={
         <Button
           type="button"
-          variant="ghost"
-          size="md"
+          variant="move-quiet"
           disabled={working}
-          status={working ? "pending" : undefined}
+          working={working ? "Working" : undefined}
           onClick={() => void disconnect()}
         >
-          {working ? "Working…" : "Disconnect"}
+          Disconnect
         </Button>
       }
     />

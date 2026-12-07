@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
 vi.mock("@/builders/service", () => ({
-  listBuilders: vi.fn(),
+  listBuildersForAdmin: vi.fn(),
 }));
 
 import { verifyAdmin } from "@/lib/http/adminAuth";
-import { listBuilders } from "@/builders/service";
+import { listBuildersForAdmin } from "@/builders/service";
 import { GET } from "./route";
 
 const secretBearingBuilder = {
@@ -17,7 +17,7 @@ const secretBearingBuilder = {
   track: "builder" as const,
   role: "builder" as const,
   mode: "solo" as const,
-  status: "active",
+  status: "active" as const,
   tags: ["typescript"],
   oneLiner: "Building useful things",
   privacy: "public" as const,
@@ -41,7 +41,10 @@ describe("/api/admin/builders", () => {
   });
 
   it("returns only the operational Builder projection", async () => {
-    vi.mocked(listBuilders).mockResolvedValue([secretBearingBuilder] as never);
+    vi.mocked(listBuildersForAdmin).mockResolvedValue({
+      builders: [secretBearingBuilder],
+      skipped: 0,
+    });
 
     const response = await GET(
       new Request("https://example.com/api/admin/builders"),
@@ -74,5 +77,20 @@ describe("/api/admin/builders", () => {
     expect(JSON.stringify(payload)).not.toContain(
       "PROFILE_SHARE_TOKEN_SENTINEL",
     );
+  });
+
+  it("lists the readable builders and says how many it skipped", async () => {
+    vi.mocked(listBuildersForAdmin).mockResolvedValue({
+      builders: [secretBearingBuilder],
+      skipped: 2,
+    });
+
+    const response = await GET(
+      new Request("https://example.com/api/admin/builders"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-skipped-records")).toBe("2");
+    expect(await response.json()).toHaveLength(1);
   });
 });

@@ -78,6 +78,11 @@ interface ButtonProps extends Omit<
    * `data-pending`.
    */
   working?: string | undefined;
+  /**
+   * The longest label this button swaps to ("Copied", "Copy link"). The
+   * button keeps room for it, so a swap never moves what sits beside it.
+   */
+  widest?: string | undefined;
 }
 
 interface ButtonLinkProps extends Omit<
@@ -94,12 +99,36 @@ function isTextLabel(children: ReactNode): children is string {
   return typeof children === "string";
 }
 
+/**
+ * Every label the button can show, stacked in one cell; only `shown` is
+ * visible, so the button is always as wide as the widest of them.
+ */
+function HeldLabel({
+  shown,
+  held,
+}: {
+  shown: ReactNode;
+  held: ReadonlyArray<ReactNode>;
+}) {
+  return (
+    <span className="ui-held-label">
+      <span>{shown}</span>
+      {held.map((label, index) => (
+        <span key={index} aria-hidden="true" data-held>
+          {label}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function Button({
   variant = "primary",
   size = "md",
   status,
   hint,
   working,
+  widest,
   children,
   className,
   disabled,
@@ -116,6 +145,7 @@ export function Button({
         small={size === "sm"}
         hint={hint}
         working={working}
+        widest={widest}
         className={className}
         disabled={disabled}
         type={type}
@@ -132,11 +162,17 @@ export function Button({
     variant === "surface"
       ? className
       : cn(buttonVariants({ variant, size }), className);
+  const label =
+    widest === undefined ? (
+      children
+    ) : (
+      <HeldLabel shown={children} held={[widest]} />
+    );
 
   // Keep the caller's label readable while the indicator enters its own slot.
   const statusContent = (
     <>
-      <span className="ui-action-label">{children}</span>
+      <span className="ui-action-label">{label}</span>
       <span className="ui-action-status" aria-hidden="true">
         {resolvedStatus ? (
           <AnimatedActionStatusIcon
@@ -164,7 +200,7 @@ export function Button({
       (isTextLabel(children) &&
         (variant === "primary" || variant === "continuation"))
         ? statusContent
-        : children}
+        : label}
     </ButtonPrimitive>
   );
 }
@@ -179,6 +215,7 @@ function MoveButton({
   small,
   hint,
   working,
+  widest,
   children,
   disabled,
   type,
@@ -196,7 +233,18 @@ function MoveButton({
       data-pending={working ? "" : undefined}
       disabled={disabled === true || Boolean(working)}
     >
-      {working ?? children}
+      {working === undefined && widest === undefined ? (
+        children
+      ) : (
+        // The working word takes the label's place without resizing it.
+        <HeldLabel
+          shown={working ?? children}
+          held={[
+            ...(working === undefined ? [] : [children]),
+            ...(widest === undefined ? [] : [widest]),
+          ]}
+        />
+      )}
       {hint && !working ? (
         <Key on={quiet ? undefined : "blue"}>{hint}</Key>
       ) : null}

@@ -8,7 +8,7 @@
 import { LazyMotion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 
-import { EASE } from "@/lib/animations";
+import { DURATION, EASE } from "@/lib/animations";
 
 const TWEEN_EASE = EASE.out as [number, number, number, number];
 
@@ -26,7 +26,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
   // The default is a critically damped spring, not a tween: interrupted mid-flight
   // (hover out early, a panel closed while opening) it carries its velocity into
   // the new target instead of restarting from rest. `visualDuration` keeps it
-  // timed like the 0.3s tween it replaces. Opacity and colour keep the eased
+  // timed like the enter tween it replaces. Opacity and colour keep the eased
   // tween, since a spring there only reads as a slower fade.
   return (
     <LazyMotion features={loadFeatures} strict>
@@ -34,7 +34,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
         reducedMotion="user"
         transition={{
           type: "spring",
-          visualDuration: 0.3,
+          visualDuration: DURATION.enter,
           bounce: 0,
           opacity: { duration: 0.2, ease: TWEEN_EASE },
           backgroundColor: { duration: 0.2, ease: TWEEN_EASE },

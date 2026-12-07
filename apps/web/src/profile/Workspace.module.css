@@ -107,9 +107,14 @@
   transition: background var(--duration-micro) var(--ease-out);
 }
 
-.row:hover,
 .row[aria-current="true"] {
   background: var(--color-hover);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-hover);
+  }
 }
 
 @media (max-width: 900px) {

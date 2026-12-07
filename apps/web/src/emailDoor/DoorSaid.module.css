@@ -1,6 +1,6 @@
 .wrap {
   position: fixed;
-  inset: auto 0 24px;
+  inset: auto 0 calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 80;
   display: flex;
   justify-content: center;

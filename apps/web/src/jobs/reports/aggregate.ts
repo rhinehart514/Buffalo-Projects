@@ -6,6 +6,8 @@ import {
   type JobReportSummary,
 } from "./schema";
 
+import { addDays, todayIso } from "@/time/buffaloDate";
+
 export const JOB_REPORT_RECENT_LIMIT = 100;
 
 function emptyReasons(): Record<JobReportReason, number> {
@@ -59,10 +61,23 @@ export function summarizeJobReports(
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
     .slice(0, JOB_REPORT_RECENT_LIMIT)
     .map(({ ipHash: _ipHash, ...report }) => report);
+  // Every Buffalo day in the window, zero days included, so a quiet day reads
+  // as quiet rather than missing.
+  const perDay = new Map<string, number>();
+  for (const report of reports) {
+    const day = todayIso(new Date(report.createdAt));
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+  }
+  const first = todayIso(new Date(window.since));
+  const byDay = Array.from({ length: window.days + 1 }, (_, index) => {
+    const date = addDays(first, index);
+    return { date, total: perDay.get(date) ?? 0 };
+  });
   return {
     since: window.since,
     days: window.days,
     total: reports.length,
+    byDay,
     truncated: window.truncated,
     reasons,
     groups: [...groups.values()]

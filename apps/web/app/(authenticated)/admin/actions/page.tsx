@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { AdminFrame } from "../components/AdminFrame";
+
 import { ActionScoreboard } from "@/opportunityActions/ui/ActionScoreboard";
 
 export const metadata: Metadata = {
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default function ActionScoreboardPage() {
-  return <ActionScoreboard />;
+  return (
+    <AdminFrame current="outcomes">
+      <ActionScoreboard />
+    </AdminFrame>
+  );
 }

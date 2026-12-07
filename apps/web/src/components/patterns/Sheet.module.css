@@ -44,14 +44,14 @@
   }
 
   .backdrop {
-    animation: sheet-dim 240ms ease-out both;
+    animation: sheet-dim var(--duration-settle) var(--ease-out) both;
   }
 }
 
 /* Leaving is shorter and smaller than arriving: it fades back a step. */
 .modal[data-ending-style],
 .backdrop[data-ending-style] {
-  animation: sheet-fade-out 150ms ease-out both;
+  animation: sheet-fade-out var(--duration-exit) var(--ease-exit) both;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -640,7 +640,7 @@
      low enough or closed. The bar at the top is where to take hold. */
   .held {
     transform: translateY(var(--drawer-swipe-movement-y, 0px));
-    transition: transform var(--duration-settle) cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--duration-settle) var(--ease-drawer);
   }
 
   .held .modalHead::before {
@@ -671,7 +671,7 @@
     transform: translateY(100%);
     transition: transform
       calc(var(--duration-snap) * var(--drawer-swipe-strength, 1))
-      cubic-bezier(0.32, 0.72, 0, 1);
+      var(--ease-drawer);
   }
 
   .foot {
@@ -701,22 +701,22 @@
   }
 }
 
-/* Pressed, a control sinks at once; let go, it springs back past its size
-   and settles. */
+/* Pressed, a control sinks at once; let go, it comes back on the house
+   press spring, a touch past its size and settled within the snap beat. */
 .day,
 .chip,
 .unit {
   transition:
     background-color var(--duration-micro) ease-out,
     color var(--duration-micro) ease-out,
-    scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    scale var(--duration-snap) var(--ease-snap);
 }
 
 .day:active,
 .chip:active,
 .unit:active {
   scale: 0.96;
-  transition-duration: var(--duration-micro), var(--duration-micro), 70ms;
+  transition-duration: var(--duration-micro);
 }
 
 @media (prefers-reduced-motion: reduce) {

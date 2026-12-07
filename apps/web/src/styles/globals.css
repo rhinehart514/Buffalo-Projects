@@ -25,6 +25,10 @@
     box-sizing: border-box;
   }
 
+  /* The root keeps the reader's own size (16px by default): every rem token
+     in foundations.css is written against it, so --text-body is 14px and
+     p-4 is 16px. The root once read var(--text-body), which made the root
+     14px and shrank every type and space token by an eighth. */
   html {
     color-scheme: light;
     -webkit-font-smoothing: antialiased;
@@ -37,6 +41,11 @@
        ::-webkit-scrollbar-thumb (bg-well) treatment cross-browser. */
     scrollbar-width: thin;
     scrollbar-color: var(--color-well) transparent;
+    /* No gray flash over whatever was tapped; controls carry their own
+       :active press. No font inflation when a phone turns sideways. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     /* Reserve the scrollbar's room on every page, so moving between a short
        page and a long one never slides the layout sideways. Base UI's scroll
        lock sees this and keeps the gutter while a dialog is open. A no-op with
@@ -50,10 +59,15 @@
     }
   }
 
+  /* svh, not dvh: a document's floor must not grow as the URL bar
+     collapses mid-scroll. The inline padding is 0 except beside a notch in
+     landscape, which viewport-fit=cover would otherwise put content under. */
   body {
     @apply bg-canvas font-sans text-body text-ink;
     overflow-x: hidden;
-    min-height: 100dvh;
+    min-height: 100svh;
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
   }
 
   h1,
@@ -118,9 +132,24 @@
     box-shadow: var(--shadow-focus);
   }
 
+  /* Controls fire on the tap, not 300ms later, and a long press on one
+     never selects its label. Content text stays selectable. */
+  a,
   button,
-  label {
-    -webkit-tap-highlight-color: transparent;
+  label,
+  summary,
+  select,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  label,
+  summary,
+  [role="button"],
+  [role="tab"] {
     -webkit-user-select: none;
     user-select: none;
   }
@@ -134,6 +163,19 @@
   textarea,
   select {
     @apply text-ink;
+  }
+
+  /* iOS zooms into any field under 16px and never zooms back out. Fields
+     read their size from the small type tokens, so on a touch screen those
+     tokens floor at 16px inside a field; larger field type is untouched and
+     zoom stays enabled. */
+  @media (pointer: coarse) {
+    :where(input, textarea, select) {
+      --text-micro: var(--text-field-touch);
+      --text-meta: var(--text-field-touch);
+      --text-control: var(--text-field-touch);
+      --text-body: var(--text-field-touch);
+    }
   }
 
   input::placeholder,
@@ -223,14 +265,20 @@
     outline: none;
   }
 
+  /* Reduced motion drops travel and keeps fades. Whatever a rule
+     transitions, only these properties may move here: opacity and color
+     still ease, while transform, translate, scale, size and position
+     land at once. Movement keyframes get opacity-only twins below, and
+     every module's own keyframes carry their own reduce answer. Nothing
+     zeroes durations, so state that waits on a transition still ends. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+      transition-property:
+        opacity, color, background-color, border-color, outline-color,
+        text-decoration-color, fill, stroke, box-shadow !important;
     }
   }
 
@@ -289,10 +337,11 @@
   }
 }
 
+/* Reduced motion keeps the crossfade and drops the travel: shared
+   elements swap in place, and the enter and slide keyframes below lose
+   their offset. */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-group(*) {
     animation: none !important;
   }
 }
@@ -301,7 +350,7 @@
    List → detail links carry transitionTypes={["nav-forward"]}. PublicDetail
    maps that type to this class, so a role or event slides in from the
    right. Untyped navigations (browser back/forward, refresh, crumbs) map to
-   "none". The reduced-motion rule above turns all of it off. */
+   "none". With reduced motion they fade without sliding. */
 ::view-transition-old(.nav-forward) {
   animation:
     var(--duration-exit) var(--ease-exit) both bp-nav-fade reverse,
@@ -370,27 +419,27 @@
   display: contents;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Opacity only: reading pages can own fixed and sticky descendants. */
-  .bp-page-arrival > :not(script, style) {
-    animation: bp-page-fade var(--duration-settle) var(--ease-out);
-  }
+/* These run with reduced motion too: there the keyframes below are
+   redefined as fades, so an arrival still reads as one. */
+/* Opacity only: reading pages can own fixed and sticky descendants. */
+.bp-page-arrival > :not(script, style) {
+  animation: bp-page-fade var(--duration-settle) var(--ease-out);
+}
 
-  [data-slot="tabs-content"]:not([hidden]) {
-    animation: bp-disclosure-in var(--duration-exit) var(--ease-out);
-  }
+[data-slot="tabs-content"]:not([hidden]) {
+  animation: bp-disclosure-in var(--duration-exit) var(--ease-out);
+}
 
-  [data-slot="checkbox-indicator"][data-checked] {
-    animation: bp-check-in var(--duration-micro) var(--ease-out);
-  }
+[data-slot="checkbox-indicator"][data-checked] {
+  animation: bp-check-in var(--duration-micro) var(--ease-out);
+}
 
-  [data-bp-enter] {
-    animation: bp-settle-in var(--duration-settle) var(--ease-out) both;
-  }
+[data-bp-enter] {
+  animation: bp-settle-in var(--duration-settle) var(--ease-out) both;
+}
 
-  details[open] [data-bp-disclosure-content] {
-    animation: bp-disclosure-in var(--duration-settle) var(--ease-out) both;
-  }
+details[open] [data-bp-disclosure-content] {
+  animation: bp-disclosure-in var(--duration-settle) var(--ease-out) both;
 }
 
 @keyframes bp-page-fade {
@@ -432,6 +481,36 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* The same names, travel removed. A later @keyframes of one name replaces
+   the earlier one wherever this media query matches. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes bp-route-enter {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes bp-nav-slide {
+    from {
+      translate: 0;
+    }
+  }
+  @keyframes bp-check-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes bp-settle-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes bp-disclosure-in {
+    from {
+      opacity: 0;
+    }
   }
 }
 

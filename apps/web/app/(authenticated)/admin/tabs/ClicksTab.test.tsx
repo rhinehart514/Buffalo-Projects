@@ -44,7 +44,10 @@ beforeEach(() => {
 
 it("reads back clicks per day and the most-followed listings", async () => {
   render(<ClicksTab />);
-  expect(await screen.findByText(/4 clicks from 2026-10-16/u)).toBeVisible();
+  expect(await screen.findByText(/clicks from 2026-10-16/u)).toHaveTextContent(
+    "4 clicks from 2026-10-16",
+  );
+  expect(screen.getByText("2026-10-17: 1 click")).toBeInTheDocument();
   expect(screen.getByRole("cell", { name: "2026-10-18" })).toBeVisible();
   expect(screen.getByRole("link", { name: "acme-engineer" })).toHaveAttribute(
     "href",

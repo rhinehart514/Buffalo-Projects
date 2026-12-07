@@ -15,11 +15,13 @@ import { valueOf } from "@/building/ui/Fields";
 import { Link } from "@/components/common/Link";
 import { DetailRow, DetailWord } from "@/components/patterns/Detail";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { ResponseView } from "@/exchanges/projectContracts";
 import { readMyResponse, runResponse } from "@/exchanges/ui/responseClient";
+import { initials } from "@/profile/modelShared";
 import type { PublicAsk } from "@/projectAsks/core";
 import { publicAskState } from "@/projectAsks/ui/askWords";
 import { AskTakePartForm } from "@/projectEngagements/ui/AskTakePartForm";
@@ -31,14 +33,22 @@ import { useAuthStore } from "@/stores/authStore";
  * the owner's words and the way to answer in place under it. An ask that
  * ended stays, saying how.
  */
+/** A person as a Face draws them. */
+function personOf(name: string, photo: string | null | undefined) {
+  return { name, initials: initials(name) || "?", photo: photo ?? null };
+}
+
 export function AskRow({
   ask,
   makerName,
+  makerPhoto = null,
   focused = false,
 }: {
   ask: PublicAsk;
   /** Who reads an answer: the project's maker. */
   makerName: string;
+  /** The maker's own picture, when their page holds one. */
+  makerPhoto?: string | null;
   /** The page was opened for this ask: it starts open. */
   focused?: boolean;
 }) {
@@ -82,6 +92,10 @@ export function AskRow({
         <div className={styles["askBody"]}>
           <p className={styles["askText"]}>{ask.text}</p>
           <p className={styles["askFacts"]}>
+            <span className={styles["asker"]}>
+              <Face person={personOf(makerName, makerPhoto)} size={18} />
+              {makerName}
+            </span>
             <span>For {ask.reach ?? "anyone"}</span>
             <Link href={`/asks/${ask.id}`}>Its own link</Link>
           </p>
@@ -92,6 +106,7 @@ export function AskRow({
             <AskAnswer
               askId={ask.id}
               makerName={makerName}
+              makerPhoto={makerPhoto}
               takeFocus={pressed}
               anchor={focused}
             />
@@ -116,11 +131,13 @@ const SAID: Record<ResponseView["status"], string> = {
 function AskAnswer({
   askId,
   makerName,
+  makerPhoto,
   takeFocus,
   anchor,
 }: {
   askId: string;
   makerName: string;
+  makerPhoto: string | null;
   /** Move focus into the answer once it can be typed in. */
   takeFocus: boolean;
   /** The ask this page was opened for: its answer is what #respond names. */
@@ -211,6 +228,7 @@ function AskAnswer({
 
   const firstName = makerName.split(/\s+/u)[0] ?? makerName;
   const live = mine && mine.status !== "withdrawn" ? mine : null;
+  const knownName = user?.displayName?.trim() || null;
 
   return (
     <div
@@ -219,19 +237,14 @@ function AskAnswer({
       tabIndex={-1}
       id={anchor ? "respond" : undefined}
     >
-      <p className={styles["answerTo"]}>
-        To <strong>{makerName}</strong> and the people who run this project
-      </p>
-
       {!initialized ? (
         <p className={styles["said"]} role="status">
           Checking whether you’re signed in
         </p>
       ) : !user ? (
         <>
-          <p className={styles["said"]}>
-            Answers come from a signed-in account, so {firstName} knows who is
-            offering.
+          <p className={styles["answerTo"]}>
+            Sign in to answer, so {firstName} knows who is offering.
           </p>
           <EmailDoorField
             startOpen
@@ -242,14 +255,23 @@ function AskAnswer({
         </>
       ) : live ? (
         <div role="status" className={styles["form"]}>
-          <p className={styles["said"]}>{SAID[live.status]}</p>
-          <p className={styles["said"]}>
-            <strong>You:</strong> {live.message}
-          </p>
-          {live.reply ? (
-            <p className={styles["said"]}>
-              <strong>{firstName}:</strong> {live.reply}
+          <p className={styles["answerTo"]}>{SAID[live.status]}</p>
+          <div className={styles["said"]}>
+            <Face
+              person={personOf(knownName ?? "You", user.photoURL)}
+              size={24}
+            />
+            <p>
+              <strong>You</strong> {live.message}
             </p>
+          </div>
+          {live.reply ? (
+            <div className={styles["said"]}>
+              <Face person={personOf(makerName, makerPhoto)} size={24} />
+              <p>
+                <strong>{firstName}</strong> {live.reply}
+              </p>
+            </div>
           ) : null}
           {live.status === "sent" ? (
             <div className={styles["actions"]}>
@@ -273,19 +295,22 @@ function AskAnswer({
         </div>
       ) : (
         <form className={styles["form"]} onSubmit={send}>
-          <div>
-            <label className={styles["fieldLabel"]} htmlFor={nameId}>
-              Your name
-            </label>
-            <Input
-              id={nameId}
-              name="name"
-              required
-              maxLength={100}
-              defaultValue={user.displayName ?? ""}
-              autoComplete="name"
-            />
-          </div>
+          {knownName ? (
+            <input type="hidden" name="name" value={knownName} />
+          ) : (
+            <div>
+              <label className={styles["fieldLabel"]} htmlFor={nameId}>
+                Your name
+              </label>
+              <Input
+                id={nameId}
+                name="name"
+                required
+                maxLength={100}
+                autoComplete="name"
+              />
+            </div>
+          )}
           <div>
             <label className={styles["fieldLabel"]} htmlFor={messageId}>
               How you can help
@@ -300,8 +325,13 @@ function AskAnswer({
           </div>
           <div className={styles["actions"]}>
             <p className={styles["fine"]}>
-              Only {firstName} and the people who run this project read it. It
-              grants no access and sends no email.
+              {knownName ? (
+                <span className={styles["asker"]}>
+                  <Face person={personOf(knownName, user.photoURL)} size={18} />
+                  As {knownName}.
+                </span>
+              ) : null}{" "}
+              Only {firstName} and the people who run this project read it.
             </p>
             <Button type="submit" status={busy ? "pending" : "idle"}>
               Send to {firstName}
@@ -318,7 +348,7 @@ function AskAnswer({
         crediting ? (
           <AskTakePartForm askId={askId} />
         ) : (
-          <p className={styles["said"]}>
+          <p className={styles["fine"]}>
             Already took part?{" "}
             <Button variant="link" size="sm" onClick={() => setCrediting(true)}>
               Ask {firstName} to credit you

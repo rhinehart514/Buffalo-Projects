@@ -31,7 +31,7 @@
   z-index: 30;
   display: flex;
   min-width: 220px;
-  max-height: min(360px, calc(100vh - 32px));
+  max-height: min(360px, calc(100dvh - 32px));
   flex-direction: column;
   overflow-y: auto;
   /* 7 + the 1 px edge = 8 in, so rows (r12) nest: 12 + 8 = 20. */

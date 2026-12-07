@@ -12,6 +12,8 @@
   z-index: 60;
   inset: 0 0 auto;
   height: var(--nav-row);
+  /* Clear of the notch when a phone turns sideways (viewport-fit=cover). */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   background: var(--color-card);
   color: var(--color-ink);
 }
@@ -19,6 +21,8 @@
 .header[data-position="sticky"] {
   position: sticky;
   top: 0;
+  /* In flow, the body's own inset already clears the notch. */
+  padding-inline: 0;
 }
 
 /* At the top of a page the bar sits flush with it. Once the page moves under

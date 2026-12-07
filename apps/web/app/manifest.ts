@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: FOUNDATIONS.canvas,
-    theme_color: FOUNDATIONS.canvas,
+    theme_color: FOUNDATIONS.card,
     orientation: "portrait-primary",
     categories: ["productivity", "business"],
     icons: [

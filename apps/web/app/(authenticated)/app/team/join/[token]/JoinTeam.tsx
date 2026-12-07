@@ -40,27 +40,20 @@ export function JoinTeam({
   return (
     // Nothing above this screen draws a main landmark, so it draws its own.
     <main id="main-content">
-      <FormPage width="narrow">
-        <div data-instrument className="flex flex-col gap-6">
-          {from ? (
-            <>
-              <h1 className={styles["title"]}>
-                {from.invitedBy} asked you onto {from.team}
-              </h1>
-              <p className={styles["statement"]}>
-                The team will see your projects shared at Team or wider. Private
-                ones stay yours.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className={styles["title"]}>This invite has ended</h1>
-              <p className={styles["statement"]}>
-                Someone already used it, or it ran out after {TEAM_INVITE_DAYS}{" "}
-                days. Ask whoever sent it for a new one.
-              </p>
-            </>
-          )}
+      <FormPage
+        width="narrow"
+        title={
+          from
+            ? `${from.invitedBy} asked you onto ${from.team}`
+            : "This invite has ended"
+        }
+        summary={
+          from
+            ? "The team will see your projects shared at Team or wider. Private ones stay yours."
+            : `Someone already used it, or it ran out after ${TEAM_INVITE_DAYS} days. Ask whoever sent it for a new one.`
+        }
+      >
+        <div data-instrument className="flex flex-col gap-4">
           <div className={styles["teamStart"]}>
             {from ? (
               <>

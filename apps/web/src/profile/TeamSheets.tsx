@@ -226,7 +226,12 @@ export function InviteSheet({
           >
             {made ? "Done" : "Cancel"}
           </Button>
-          <Button variant="move" type="submit" working={working}>
+          <Button
+            variant="move"
+            type="submit"
+            working={working}
+            widest="Make the link"
+          >
             {made ? (copied ? "Copied" : "Copy link") : "Make the link"}
           </Button>
         </div>

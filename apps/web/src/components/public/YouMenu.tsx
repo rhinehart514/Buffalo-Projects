@@ -9,6 +9,7 @@ import styles from "./YouMenu.module.css";
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import {
@@ -72,10 +73,16 @@ export function YouTrigger({ avatarSize = 32 }: { avatarSize?: number }) {
       />
     );
   }
+  // "Sign in" holds its room while auth starts (seconds on a slow phone), so
+  // the bar never widens under a pointer when it resolves to signed out.
   return (
     <>
       <UserRound aria-hidden />
-      {initialized && !user ? <span>Sign in</span> : null}
+      {user ? null : (
+        <span className={initialized ? undefined : styles["triggerPending"]}>
+          Sign in
+        </span>
+      )}
     </>
   );
 }
@@ -137,12 +144,7 @@ function Identity({
 }) {
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const name = user.displayName?.trim() || user.email || "Your account";
-  const initials = name
-    .split(/[\s@.]+/u)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const letters = initials(name.replace(/[@.]+/gu, " "));
   return (
     <div className={styles["identity"]}>
       <Link
@@ -162,7 +164,7 @@ function Identity({
           />
         ) : (
           <span className={styles["avatar"]} aria-hidden>
-            {initials}
+            {letters}
           </span>
         )}
         <span className={styles["name"]}>

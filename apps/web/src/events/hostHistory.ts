@@ -103,17 +103,13 @@ export function seriesHistory(
 
 const hostKey = (host: string) => host.trim().toLowerCase();
 
-/**
- * Everything on record for one host, matched by the host name as sources
- * wrote it. Past dates the ledger holds without a host (folded before hosts
- * were kept) count only through one of the host's current series.
- */
-export function hostHistory(
+/** Every past and upcoming date on record for one host, matched by name. */
+function hostRecordDates(
   host: string,
   events: readonly PublishedEvent[],
   today: string,
   past: readonly PastEventEntry[],
-): HostHistory | null {
+) {
   const key = hostKey(host);
   const all = listEventSeries(events, today);
   const current = all.filter((series) =>
@@ -134,6 +130,26 @@ export function hostHistory(
   const upcoming = events
     .filter((event) => hostKey(event.host) === key)
     .flatMap((event) => upcomingDates(event, today));
+  return { all, current, seriesPast, pastById, upcoming };
+}
+
+/**
+ * Everything on record for one host, matched by the host name as sources
+ * wrote it. Past dates the ledger holds without a host (folded before hosts
+ * were kept) count only through one of the host's current series.
+ */
+export function hostHistory(
+  host: string,
+  events: readonly PublishedEvent[],
+  today: string,
+  past: readonly PastEventEntry[],
+): HostHistory | null {
+  const { current, seriesPast, pastById, upcoming } = hostRecordDates(
+    host,
+    events,
+    today,
+    past,
+  );
   if (pastById.size === 0 && upcoming.length === 0) {
     return null;
   }
@@ -285,4 +301,63 @@ export function historySentence(
     );
   }
   return sentences.join(" ");
+}
+
+/** One calendar month of a host's record: dates on record, past and listed. */
+export interface EventMonth {
+  /** YYYY-MM. */
+  readonly month: string;
+  readonly past: number;
+  readonly upcoming: number;
+}
+
+const monthKey = (index: number) =>
+  `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+
+/**
+ * An Organization's events on record by month, for the host its listed
+ * events name with the most past dates: every month from the first date on
+ * record through the last listed one (at most `limit`, the latest kept),
+ * empty months included so a gap reads as a gap. Empty when nothing is past:
+ * one month of listings is not a record.
+ */
+export function organizationEventMonths(
+  organizationId: string,
+  events: readonly PublishedEvent[],
+  today: string,
+  past: readonly PastEventEntry[],
+  limit = 12,
+): readonly EventMonth[] {
+  const hosts = new Set(
+    events
+      .filter((event) => event.organization.id === organizationId)
+      .map((event) => event.host.trim()),
+  );
+  const best = [...hosts]
+    .map((host) => hostRecordDates(host, events, today, past))
+    .sort((a, b) => b.pastById.size - a.pastById.size)[0];
+  if (!best || best.pastById.size === 0) {
+    return [];
+  }
+  const counts = new Map<number, { past: number; upcoming: number }>();
+  const add = (date: string, kind: "past" | "upcoming") => {
+    const index = monthIndex(date);
+    const month = counts.get(index) ?? { past: 0, upcoming: 0 };
+    counts.set(index, { ...month, [kind]: month[kind] + 1 });
+  };
+  for (const entry of best.pastById.values()) {
+    add(entry.date, "past");
+  }
+  for (const date of best.upcoming) {
+    add(date, "upcoming");
+  }
+  const indexes = [...counts.keys()];
+  const last = Math.max(...indexes);
+  const first = Math.max(Math.min(...indexes), last - limit + 1);
+  const months: EventMonth[] = [];
+  for (let index = first; index <= last; index += 1) {
+    const month = counts.get(index) ?? { past: 0, upcoming: 0 };
+    months.push({ month: monthKey(index), ...month });
+  }
+  return months;
 }

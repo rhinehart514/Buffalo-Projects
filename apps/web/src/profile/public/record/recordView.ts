@@ -70,6 +70,24 @@ export interface WorkFact {
   readonly team?: readonly string[] | undefined;
   /** Hidden by Buffalo Projects, so only Buffalo Projects can show it again. */
   readonly held?: true | undefined;
+  /** A picture the owner put up for it, at an address anyone can open. */
+  readonly picture?: string | null | undefined;
+  /** Its own site, as the owner or its repository gave it. */
+  readonly site?: string | null | undefined;
+  /** Commits in the last 30 days, as GitHub counted them. */
+  readonly activity?: Activity | null | undefined;
+}
+
+/**
+ * What GitHub counted for a repository over the last 30 days: the total and,
+ * on imports that hold it, one count a day, oldest first. Never estimated.
+ */
+export interface Activity {
+  readonly commits: number;
+  /** GitHub stopped counting: there were more. */
+  readonly capped: boolean;
+  /** Up to 30 daily counts, oldest first; empty when the import predates it. */
+  readonly byDay: readonly number[];
 }
 
 /**
@@ -166,6 +184,16 @@ export const recordFactsSchema: z.ZodType<RecordFacts> = z.object({
       stage: z.string().nullable().optional(),
       team: z.array(z.string()).optional(),
       held: z.literal(true).optional(),
+      picture: z.string().nullable().optional(),
+      site: z.string().nullable().optional(),
+      activity: z
+        .object({
+          commits: z.number().int().min(0),
+          capped: z.boolean(),
+          byDay: z.array(z.number().int().min(0)).max(30),
+        })
+        .nullable()
+        .optional(),
     }),
   ),
   credits: z.array(
@@ -208,6 +236,13 @@ export interface WorkRow {
   readonly reach?: Reach | undefined;
   /** A credit is shown by both sides, so the owner cannot hide it here. */
   readonly fixed?: true | undefined;
+  /** Its picture, its site's mark, both or neither: Thumb draws the letter. */
+  readonly picture?: string | null | undefined;
+  readonly mark?: string | null | undefined;
+  /** Its own site, when it is not where the row's name already leads. */
+  readonly site?: string | null | undefined;
+  /** What GitHub counted over the last 30 days. */
+  readonly activity?: Activity | null | undefined;
 }
 
 export interface WitnessRow {
@@ -252,12 +287,16 @@ export function pageReachesVisitors(facts: RecordFacts): boolean {
   return facts.privacy === "public" && facts.profilesOpen;
 }
 
+/** First and last word's first letters, whole characters; "?" with none. */
 function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/u).filter(Boolean);
+  const words = name
+    .trim()
+    .split(/\s+/u)
+    .filter((word) => /^[\p{L}\p{N}]/u.test(word));
+  const first = Array.from(words[0] ?? "");
+  const last = Array.from(words.at(-1) ?? "");
   const letters =
-    words.length > 1
-      ? `${words[0]?.[0] ?? ""}${words[words.length - 1]?.[0] ?? ""}`
-      : (words[0]?.slice(0, 2) ?? "");
+    words.length > 1 ? `${first[0]}${last[0]}` : first.slice(0, 2).join("");
   return letters.toUpperCase() || "?";
 }
 
@@ -316,6 +355,19 @@ function whoWord(facts: RecordFacts, audience: Audience, fact: WorkFact) {
     : `Said by ${personWord(facts, audience)}`;
 }
 
+/** The site's mark, served from our own origin; null without a site. */
+export function siteMark(site: string | null | undefined): string | null {
+  if (!site) {
+    return null;
+  }
+  try {
+    const { hostname } = new URL(site);
+    return `/api/project-import/icon?host=${encodeURIComponent(hostname)}`;
+  } catch {
+    return null;
+  }
+}
+
 function reachOf(isPublic: boolean, audience: Audience): Reach | undefined {
   return audience === "owner" ? (isPublic ? "Public" : "Only you") : undefined;
 }
@@ -325,11 +377,14 @@ function workRow(
   facts: RecordFacts,
   audience: Audience,
 ): WorkRow {
+  const site = fact.site ?? null;
+  const activity = fact.activity ?? null;
   return {
     id: `${fact.kind}:${fact.id}`,
     title: fact.title,
     line: fact.line,
-    detail: fact.detail ?? null,
+    // The count reads as its own column once there is one.
+    detail: activity ? null : (fact.detail ?? null),
     stage: fact.stage ?? null,
     href: fact.href,
     part: "Makes it",
@@ -340,6 +395,10 @@ function workRow(
       at: fact.at,
     },
     reach: reachOf(fact.isPublic, audience),
+    picture: fact.picture ?? null,
+    mark: siteMark(site),
+    site: site && site !== fact.href ? site : null,
+    activity,
   };
 }
 

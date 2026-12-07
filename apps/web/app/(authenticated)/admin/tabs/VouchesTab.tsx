@@ -2,14 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
+import {
+  AdminStatus,
+  AdminToolbar,
+  SkippedNote,
+  adminFace,
+  formatTimestamp,
+  relativeTime,
+} from "../components/AdminAtoms";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Tag } from "@/components/ui/Tag";
 import { Toggle } from "@/components/ui/toggle";
-import { Eye, EyeOff, ShieldCheck } from "@/icons";
+import { Eye, EyeOff } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
@@ -33,6 +41,7 @@ export function VouchesTab() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<VouchFilter>("all");
   const [pending, setPending] = useState<Set<string>>(() => new Set());
+  const [unreadableBuilders, setUnreadableBuilders] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,9 +60,10 @@ export function VouchesTab() {
       }
       const json = (await res.json()) as {
         ok: boolean;
-        data?: { vouches: AdminVouch[] };
+        data?: { vouches: AdminVouch[]; unreadableBuilders?: number };
       };
       setVouches(json.data?.vouches ?? []);
+      setUnreadableBuilders(json.data?.unreadableBuilders ?? 0);
     } catch (err) {
       logger.error("Failed to load admin/vouches:", err);
       setError("Failed to load vouches");
@@ -127,65 +137,61 @@ export function VouchesTab() {
   }, [vouches, filter]);
 
   return (
-    <section className={cn(ADMIN_PANEL_CLASS, "font-sans")} aria-busy={loading}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-body font-medium text-ink">Vouches</h2>
-        <FilterToggleGroup value={filter} onValueChange={setFilter}>
-          {(["all", "visible", "hidden"] as const).map((f) => (
-            <Toggle
-              variant="filter"
-              key={f}
-              value={f}
-              type="button"
-              size="sm"
-              className="capitalize"
-            >
-              {f}
-            </Toggle>
-          ))}
-        </FilterToggleGroup>
-      </div>
+    <div
+      className="grid min-w-0 gap-2 font-sans"
+      aria-busy={loading || undefined}
+    >
+      <AdminToolbar
+        controls={
+          <FilterToggleGroup value={filter} onValueChange={setFilter}>
+            {(["all", "visible", "hidden"] as const).map((f) => (
+              <Toggle
+                variant="filter"
+                key={f}
+                value={f}
+                type="button"
+                size="sm"
+                className="capitalize"
+              >
+                {f}
+              </Toggle>
+            ))}
+          </FilterToggleGroup>
+        }
+      >
+        {loading ? "" : `${filtered.length} of ${vouches.length} vouches`}
+      </AdminToolbar>
+      {loading ? null : (
+        <SkippedNote
+          count={unreadableBuilders}
+          what={["builder record", "builder records"]}
+          consequence="their vouches still show, marked unreadable"
+        />
+      )}
 
       {loading ? (
-        <p role="status" className="py-10 text-center text-body text-ink-2">
-          Loading vouches…
-        </p>
+        <AdminStatus kind="loading">Loading vouches…</AdminStatus>
       ) : error ? (
-        <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <p role="alert" className="text-body text-error-ink">
-            {error}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => void load()}
-          >
-            Try again
-          </Button>
-        </div>
+        <AdminStatus kind="error" onRetry={() => void load()}>
+          {error}
+        </AdminStatus>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-          <ShieldCheck
-            size={32}
-            strokeWidth={1.5}
-            className="text-ink-2"
-            aria-hidden
-          />
-          <p className="text-body text-ink-2">No vouches match this filter.</p>
-        </div>
+        <AdminStatus kind="empty">No vouches match this filter.</AdminStatus>
       ) : (
-        <ul className="divide-y divide-line/60">
+        <ul className="border-t border-line">
           {filtered.map((v) => {
             const isPending = pending.has(v.id);
             return (
               <li
                 key={v.id}
                 className={cn(
-                  "flex flex-wrap items-start gap-4 py-4",
+                  "flex items-start gap-3 border-b border-line py-2.5",
                   !v.visible && "opacity-70",
                 )}
               >
+                <span className="pt-0.5">
+                  <Face person={adminFace(v.authorName ?? "Unknown")} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-body font-medium text-ink">
@@ -196,23 +202,33 @@ export function VouchesTab() {
                         · {v.authorRole}
                       </span>
                     )}
-                    {v.builderHandle && (
+                    {v.builderHandle ? (
                       <Tag size="sm">for @{v.builderHandle}</Tag>
-                    )}
+                    ) : v.builderId ? (
+                      <Tag tone="warning" size="sm">
+                        builder record unreadable
+                      </Tag>
+                    ) : null}
                     {!v.visible && (
                       <Tag tone="muted" size="sm">
                         Hidden
                       </Tag>
                     )}
+                    <time
+                      dateTime={v.createdAt ?? undefined}
+                      className="ml-auto text-meta text-ink-3 tabular-nums"
+                    >
+                      {relativeTime(v.createdAt)}
+                      <span className="sr-only">
+                        , {formatTimestamp(v.createdAt)}
+                      </span>
+                    </time>
                   </div>
                   {v.text && (
-                    <p className="mt-1.5 line-clamp-2 text-body text-ink-2">
+                    <p className="mt-0.5 line-clamp-2 text-body text-ink-2">
                       {v.text}
                     </p>
                   )}
-                  <p className="mt-1.5 text-meta text-ink-2">
-                    {formatTimestamp(v.createdAt)}
-                  </p>
                 </div>
                 <Button
                   type="button"
@@ -236,6 +252,6 @@ export function VouchesTab() {
           })}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

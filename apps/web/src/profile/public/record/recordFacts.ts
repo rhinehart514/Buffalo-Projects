@@ -57,6 +57,16 @@ export function gridWork(
         ? null
         : commitsWords(project.commits30d, project.commitsCapped),
       team: choiceFor(state, project).team ?? [],
+      picture: choiceFor(state, project).picture ?? null,
+      site: project.liveUrl,
+      activity:
+        byPerson || project.commits30d === 0
+          ? null
+          : {
+              commits: project.commits30d,
+              capped: project.commitsCapped,
+              byDay: (project.commitsByDay ?? []).slice(-30),
+            },
     } satisfies WorkFact;
   });
 }
@@ -80,6 +90,8 @@ export function recordWork(
       source: { by: "you" },
       at: project.lastActiveAt ?? null,
       stage: project.stageWords ?? null,
+      picture: project.coverImageUrl ?? null,
+      site: project.projectUrl ?? null,
     }),
   );
   const vouches = projection.vouches.flatMap((vouch): WorkFact[] =>
@@ -171,6 +183,8 @@ export function pageWork(
             ...fact,
             href: projectHref(handle, project),
             stage: project.stageWords ?? null,
+            picture: fact.picture ?? project.coverImageUrl ?? null,
+            site: fact.site ?? project.projectUrl ?? null,
           }
         : fact;
     }),

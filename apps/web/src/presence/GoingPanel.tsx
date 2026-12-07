@@ -14,6 +14,7 @@ import {
 } from "./model";
 
 import styles from "@/components/public/PublicDetail.module.css";
+import { initials } from "@/components/ui/initials";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { cn } from "@/lib/utils";
 
@@ -28,14 +29,6 @@ interface Props {
 }
 
 const idToken = currentIdToken;
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
-}
 
 export function GoingPanel({
   eventId,

@@ -65,7 +65,8 @@ const REACH_MEANS: Record<Reach, string> = {
   Hidden: "it's hidden from your public page",
 };
 
-/** The visibility word. A toggle when the owner can change it, else a label. */
+/** The visibility word, small beside what it is about. A toggle when the
+ * owner can change it, else a label. */
 export function ReachWord({
   reach,
   about,
@@ -78,9 +79,9 @@ export function ReachWord({
 }) {
   const open = reach === "Public" || reach === "Shown";
   const glyph = open ? (
-    <Globe aria-hidden="true" size={16} />
+    <Globe aria-hidden="true" size={12} />
   ) : (
-    <Lock aria-hidden="true" size={16} />
+    <Lock aria-hidden="true" size={12} />
   );
   if (!onToggle) {
     return (
@@ -100,7 +101,7 @@ export function ReachWord({
       variant="secondary"
       size="sm"
       className={styles["pill"]}
-      aria-label={`${about}: ${REACH_MEANS[reach]}. ${open ? "Make it only yours" : "Put it on your page"}`}
+      aria-label={`${about}: ${REACH_MEANS[reach]}. ${open ? "Take it off your page" : "Put it on your page"}`}
       onClick={onToggle}
     >
       {glyph}
@@ -149,7 +150,9 @@ export function Statement({
   nowMs: number;
   /** What it is about, for the visibility word's name. */
   about?: string;
-  /** The one-liner under a name: larger, no ground of its own. */
+  /** The one-liner under a name: larger, no ground of its own, and no
+   * signer or visibility word: it is plainly theirs, and the page says once
+   * who can read it. */
   lead?: boolean;
   /** Nothing said yet: the text asks for it, and no one stands behind it. */
   prompt?: boolean;
@@ -224,7 +227,7 @@ export function Statement({
       {leading}
       <div className={styles["body"]}>
         {text}
-        {prompt && !editing ? null : (
+        {(prompt || lead) && !editing ? null : (
           <SignerLine
             statement={statement}
             nowMs={nowMs}
@@ -233,7 +236,7 @@ export function Statement({
           />
         )}
       </div>
-      {statement.reach && !prompt && !plateReach ? (
+      {statement.reach && !prompt && !plateReach && !lead ? (
         <ReachWord
           reach={statement.reach}
           about={about ?? statement.text}
@@ -483,6 +486,51 @@ export function RecordHead({
         />
       ) : null}
     </DetailHead>
+  );
+}
+
+/** A part of the owner's page that says nothing yet. */
+export interface EmptyPart {
+  readonly key: string;
+  /** What the button adds: "What you're after". */
+  readonly label: string;
+  readonly edit: StatementEdit;
+}
+
+/**
+ * The owner's empty parts as one quiet line of ways to add them, instead of a
+ * heading over a prompt for each. Pressing one opens its editor under the
+ * line; saving it turns it into its own section.
+ */
+export function AddParts({ parts }: { parts: readonly EmptyPart[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const opened = parts.find((part) => part.key === open);
+  if (parts.length === 0) {
+    return null;
+  }
+  return (
+    <div className={styles["addParts"]}>
+      <p className={styles["addLine"]}>
+        <span>Add to your page:</span>
+        {parts.map((part) => (
+          <Button
+            key={part.key}
+            type="button"
+            variant="link"
+            size="sm"
+            aria-expanded={open === part.key}
+            onClick={() => setOpen(open === part.key ? null : part.key)}
+          >
+            {part.label}
+          </Button>
+        ))}
+      </p>
+      {opened ? (
+        <div className={styles["statement"]} data-state="editing">
+          {opened.edit.render(() => setOpen(null))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

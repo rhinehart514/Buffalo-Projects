@@ -1,17 +1,24 @@
 import { useMemo } from "react";
 
 import {
-  ADMIN_MUTED_TAG_CLASS,
-  ADMIN_PANEL_CLASS,
-  ADMIN_ROW_CLASS,
-  CountTile,
+  ADMIN_HEAD_ROW_CLASS,
+  ADMIN_TABLE_CLASS,
+  ADMIN_TD_CLASS,
+  ADMIN_TH_CLASS,
+  ADMIN_TR_CLASS,
+  AdminSection,
+  AdminStats,
+  AdminStatus,
+  SkippedNote,
+  adminFace,
+  builderStatusWord,
   builderVisibilityLabel,
   builderVouchPolicy,
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Tag";
+import { Face } from "@/components/ui/Face";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Eye, ShieldCheck, UserCheck, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +26,7 @@ interface AccessBoundariesTabProps {
   builders: BuilderItem[];
   buildersLoading: boolean;
   buildersError?: string | null;
+  buildersSkipped?: number;
   onRetry?: () => void;
 }
 
@@ -26,6 +34,7 @@ export function AccessBoundariesTab({
   builders,
   buildersLoading,
   buildersError = null,
+  buildersSkipped = 0,
   onRetry,
 }: AccessBoundariesTabProps) {
   const stats = useMemo(
@@ -45,124 +54,126 @@ export function AccessBoundariesTab({
   const boundaryRows = [
     {
       title: "Owner",
-      icon: <UserCheck size={18} strokeWidth={1.5} />,
+      icon: <UserCheck size={16} strokeWidth={1.5} />,
       detail:
         "Can edit their account, profile, visibility, vouch policy, collaborator invites, integrations, and deletion flow.",
     },
     {
       title: "Collaborator",
-      icon: <Users size={18} strokeWidth={1.5} />,
+      icon: <Users size={16} strokeWidth={1.5} />,
       detail:
         "Project-scoped access only. Collaborators do not receive account ownership or settings access.",
     },
     {
       title: "Public viewer",
-      icon: <Eye size={18} strokeWidth={1.5} />,
+      icon: <Eye size={16} strokeWidth={1.5} />,
       detail:
         "Can view published public or link-only projects according to the builder and project visibility settings.",
     },
     {
       title: "Admin operator",
-      icon: <ShieldCheck size={18} strokeWidth={1.5} />,
+      icon: <ShieldCheck size={16} strokeWidth={1.5} />,
       detail:
         "Can moderate builder and vouch records and inspect the logs exposed on this admin surface.",
     },
   ];
 
   return (
-    <div className="flex flex-col gap-6 font-sans">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <CountTile label="Public" value={stats.publicProfiles} />
-        <CountTile label="Link-only" value={stats.linkOnlyProfiles} />
-        <CountTile label="Private" value={stats.privateProfiles} />
-        <CountTile label="Open vouches" value={stats.openVouches} />
-      </div>
+    <>
+      <AdminStats
+        stats={[
+          ["Public", stats.publicProfiles],
+          ["Link-only", stats.linkOnlyProfiles],
+          ["Private", stats.privateProfiles],
+          ["Open vouches", stats.openVouches],
+        ]}
+      />
 
-      <section className={ADMIN_PANEL_CLASS}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-body font-medium text-ink">Access boundaries</h2>
-          <span className="text-meta text-ink-2">Explicit role limits</span>
-        </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <AdminSection id="access-roles" title="Roles">
+        <dl className="border-t border-line">
           {boundaryRows.map((row) => (
-            <div key={row.title} className={cn(ADMIN_ROW_CLASS, "p-4")}>
-              <div className="flex items-center gap-2 text-ink">
-                <span className="text-ink-2">{row.icon}</span>
-                <h3 className="text-body font-medium">{row.title}</h3>
-              </div>
-              <p className="mt-2 text-body leading-body text-ink-2">
-                {row.detail}
-              </p>
+            <div
+              key={row.title}
+              className="grid gap-1 border-b border-line py-2 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-4"
+            >
+              <dt className="flex items-center gap-2 font-medium text-ink">
+                <span className="text-ink-3">{row.icon}</span>
+                {row.title}
+              </dt>
+              <dd className="text-ink-2">{row.detail}</dd>
             </div>
           ))}
-        </div>
-      </section>
+        </dl>
+      </AdminSection>
 
-      <section className={ADMIN_PANEL_CLASS} aria-busy={buildersLoading}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-body font-medium text-ink">
-            Builder access states
-          </h2>
-          <span className="text-meta text-ink-2">
-            {buildersLoading ? "Loading…" : `${builders.length} builders`}
-          </span>
-        </div>
+      <AdminSection
+        id="access-builders"
+        title="Builders"
+        count={buildersLoading || buildersError ? undefined : builders.length}
+        busy={buildersLoading}
+      >
+        <SkippedNote
+          count={buildersLoading ? 0 : buildersSkipped}
+          what={["builder record", "builder records"]}
+        />
         {buildersLoading ? (
-          <p role="status" className="py-10 text-center text-body text-ink-2">
+          <AdminStatus kind="loading">
             Loading builder access records…
-          </p>
+          </AdminStatus>
         ) : buildersError ? (
-          <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <p role="alert" className="text-body text-error-ink">
-              {buildersError}
-            </p>
-            {onRetry ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={onRetry}
-              >
-                Try again
-              </Button>
-            ) : null}
-          </div>
+          <AdminStatus kind="error" onRetry={onRetry}>
+            {buildersError}
+          </AdminStatus>
         ) : builders.length === 0 ? (
-          <p className="py-10 text-center text-body text-ink-2">
-            No builder access records yet.
-          </p>
+          <AdminStatus kind="empty">No builder access records yet.</AdminStatus>
         ) : (
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-            {builders.map((builder) => (
-              <div key={builder.uid} className={ADMIN_ROW_CLASS}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-body font-medium text-ink">
-                      @{builder.handle}
-                    </p>
-                    <p className="mt-0.5 text-meta text-ink-2">
+          <div className="overflow-x-auto">
+            <table className={cn(ADMIN_TABLE_CLASS, "min-w-max")}>
+              <thead>
+                <tr className={ADMIN_HEAD_ROW_CLASS}>
+                  <th className={ADMIN_TH_CLASS}>Builder</th>
+                  <th className={ADMIN_TH_CLASS}>Email</th>
+                  <th className={ADMIN_TH_CLASS}>Visibility</th>
+                  <th className={ADMIN_TH_CLASS}>Vouches</th>
+                  <th className={ADMIN_TH_CLASS}>Work log</th>
+                  <th className={ADMIN_TH_CLASS}>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {builders.map((builder) => (
+                  <tr key={builder.uid} className={ADMIN_TR_CLASS}>
+                    <td className={ADMIN_TD_CLASS}>
+                      <span className="flex items-center gap-2">
+                        <Face person={adminFace(builder.name, builder)} />
+                        <span className="font-medium text-ink">
+                          @{builder.handle}
+                        </span>
+                      </span>
+                    </td>
+                    <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
                       {builder.email}
-                    </p>
-                  </div>
-                  <Tag size="sm">{builder.status ?? "active"}</Tag>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-meta text-ink-2">
-                  <span className={ADMIN_MUTED_TAG_CLASS}>
-                    {builderVisibilityLabel(builder)}
-                  </span>
-                  <span className={ADMIN_MUTED_TAG_CLASS}>
-                    Vouches: {builderVouchPolicy(builder)}
-                  </span>
-                  <span className={ADMIN_MUTED_TAG_CLASS}>
-                    Work log{" "}
-                    {builder.logVisible === false ? "hidden" : "visible"}
-                  </span>
-                </div>
-              </div>
-            ))}
+                    </td>
+                    <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
+                      {builderVisibilityLabel(builder)}
+                    </td>
+                    <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
+                      {builderVouchPolicy(builder)}
+                    </td>
+                    <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
+                      {builder.logVisible === false ? "Hidden" : "Visible"}
+                    </td>
+                    <td className={ADMIN_TD_CLASS}>
+                      <StatusWord status={builderStatusWord(builder.status)}>
+                        {builder.status ?? "active"}
+                      </StatusWord>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-      </section>
-    </div>
+      </AdminSection>
+    </>
   );
 }
