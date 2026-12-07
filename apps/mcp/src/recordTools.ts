@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { content } from "./format.js";
 import { hostedFetch } from "./hosted.js";
+import { registerRecordToolGroups } from "./recordToolGroups.js";
 
 /**
  * The project record for agents: thirteen tools over one shared record. Every
@@ -514,4 +515,5 @@ export function registerRecordTools(server: McpServer): void {
         body: JSON.stringify({ skills }),
       }),
   });
+  registerRecordToolGroups(server);
 }

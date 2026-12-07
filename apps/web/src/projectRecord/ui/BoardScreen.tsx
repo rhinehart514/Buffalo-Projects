@@ -12,6 +12,7 @@ import type { PortfolioRowView, TodayView } from "../contracts";
 
 import { Composer } from "./Composer";
 import { CrewSheet, RunSheet, RunsList, useCrew } from "./Coordination";
+import { BoardExtras } from "./Extras";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
 import { recordClient, useRecordRead } from "./recordClient";
@@ -542,6 +543,14 @@ export function BoardScreen() {
                 onChange={() => void runs.reload()}
               />
             </section>
+          ) : null}
+          {view ? (
+            <BoardExtras
+              view={view}
+              reload={async () => {
+                await reload();
+              }}
+            />
           ) : null}
           <div className={styles["boardTools"]}>
             <div

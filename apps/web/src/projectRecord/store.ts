@@ -32,6 +32,7 @@ import type {
   Transaction,
 } from "firebase-admin/firestore";
 
+import { afterLoopClosed } from "./afterClose";
 import { trendSchema } from "./contracts";
 import {
   applyBriefOp,
@@ -75,6 +76,14 @@ export const RECORD_COLLECTIONS = Object.freeze({
   runs: "recordRuns",
   /** Which brief version each agent key last read, per project. */
   briefReads: "recordBriefReads",
+  /** A fix that worked, kept so it can be applied to every project with the same finding. */
+  recipes: "recordRecipes",
+  /** Checks the record reruns on a schedule, reopening work when they fail again. */
+  watches: "recordWatches",
+  /** What changed for whom, one document per person or agent per change, for event-driven agents. */
+  signals: "recordSignals",
+  /** What a shipped change moved, measured before and after. */
+  outcomes: "recordOutcomes",
 });
 
 const STATE_FRESH_MS = 5 * 60_000;
@@ -82,10 +91,11 @@ const STATE_FRESH_MS = 5 * 60_000;
 const FOLD_VERSION = 8;
 const RECENT_EVENTS = 200;
 
-function projectRef(db: Firestore, projectId: string) {
+/** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */
+export function projectRef(db: Firestore, projectId: string) {
   return db.collection(RECORD_COLLECTIONS.projects).doc(projectId);
 }
-function child(
+export function child(
   db: Firestore,
   projectId: string,
   collection: string,
@@ -96,7 +106,7 @@ function child(
 
 /** Reads a project, inside `tx` when one is given. (No duck-typing: the app's
  * Firestore is a lazy proxy that answers no `in` checks.) */
-async function loadProject(
+export async function loadProject(
   db: Firestore,
   projectId: string,
   tx?: Transaction,
@@ -247,7 +257,7 @@ export async function changeProjectMembers(
   });
 }
 
-function writeInternalEvent(
+export function writeInternalEvent(
   tx: Transaction,
   db: Firestore,
   projectId: string,
@@ -598,6 +608,23 @@ export async function recordEvents(
 }
 
 export async function actOnLoop(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  loopId: string,
+  action: LoopAction,
+  now: Date,
+): Promise<RecordLoop> {
+  const next = await actOnLoopOnce(db, grant, projectId, loopId, action, now);
+  if (action.action === "close") {
+    // What follows a close (a recipe kept, the next hop of a pipeline) runs
+    // once it's committed; each follow-up is idempotent and never undoes it.
+    await afterLoopClosed(db, { grant, projectId, loop: next, now });
+  }
+  return next;
+}
+
+async function actOnLoopOnce(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,

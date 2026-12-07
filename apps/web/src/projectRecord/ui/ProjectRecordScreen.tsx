@@ -35,6 +35,7 @@ import {
   RunSheet,
   useCrew,
 } from "./Coordination";
+import { ProjectExtras } from "./Extras";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
 import { newClientId, recordClient, useRecordRead } from "./recordClient";
@@ -940,6 +941,7 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
           />
           <Brief view={brief} brief={shownBrief} change={briefChanges.change} />
           <Shipped ships={ships} people={people} onUndo={undo} />
+          <ProjectExtras view={brief} reload={reloadNow} />
 
           {runsHere.length ? (
             <p className={styles["runsHere"]}>
