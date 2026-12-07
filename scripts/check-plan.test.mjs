@@ -27,12 +27,15 @@ test("deep checks retain the release obligations without duplicate web typecheck
     "verify:design-system",
     "lint:design-system",
     "cycles",
-    "test",
     "test:rules",
   ]) {
     assert.ok(commands.includes(`--filter @buffalo/web ${required}`), required);
   }
   assert.ok(!commands.some((command) => command.includes("check:deep")));
+  const units = steps.find((step) => step.name === "web unit tests");
+  assert.ok(units.run[1].includes("--fileParallelism"));
+  assert.ok(!units.run[1].includes("--coverage"));
+  assert.ok(!commands.includes("--filter @buffalo/web test"));
   // Dead-code and dependency hygiene run nightly, never in the release gate.
   for (const nightly of ["knip", "depcheck"]) {
     assert.ok(!commands.includes(`--filter @buffalo/web ${nightly}`), nightly);

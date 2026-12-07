@@ -42,6 +42,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Runs the unit tests with coverage, then the changed-file floors.
+      # Report-only: not a required check.
       - run: pnpm test:coverage:changed
         env:
           COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

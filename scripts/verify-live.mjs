@@ -7,6 +7,9 @@
 //   node scripts/verify-live.mjs --sha <sha> --wait 40
 //                                                    wait up to 40 minutes for
 //                                                    /api/health to report <sha>
+//   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --rollout <sha> --wait 45
+//                                                    wait for App Hosting's git
+//                                                    rollout of <sha> to succeed
 //
 // BASE_URL overrides https://buffaloprojects.com.
 
@@ -44,6 +47,54 @@ export async function waitForSha({
     if (seen === sha) return seen;
     if (Date.now() >= deadline) return seen;
     log(`live: serving ${seen ?? "(no sha)"}, waiting for ${sha.slice(0, 9)}…`);
+    await sleep(intervalMs);
+  }
+}
+
+const BACKEND =
+  "https://firebaseapphosting.googleapis.com/v1beta/projects/buffalo-projects-4ca32/locations/us-central1/backends/web";
+
+/**
+ * Waits for App Hosting's automatic rollout of `sha` (the backend follows
+ * main through its GitHub connection). Returns "SUCCEEDED", a failure state,
+ * or "TIMEOUT".
+ */
+export async function waitForRollout({
+  sha,
+  minutes,
+  token,
+  fetcher = fetch,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  log = console.log,
+  intervalMs = 30_000,
+}) {
+  const api = async (path) => {
+    const response = await fetcher(`${BACKEND}/${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      throw new Error(`App Hosting ${path} answered ${response.status}`);
+    }
+    return response.json();
+  };
+  const deadline = Date.now() + minutes * 60_000;
+  for (;;) {
+    const builds = (await api("builds?pageSize=20")).builds ?? [];
+    const build = builds.find((b) => b.source?.codebase?.hash === sha);
+    if (build) {
+      const rollouts = (await api("rollouts?pageSize=20")).rollouts ?? [];
+      const rollout = rollouts.find((r) => r.build === build.name);
+      const state =
+        rollout?.state ?? (build.state === "FAILED" ? "FAILED" : null);
+      if (state && ["SUCCEEDED", "FAILED", "CANCELLED", "PAUSED"].includes(state)) {
+        return state;
+      }
+      log(`live: build ${build.name.split("/").at(-1)} is ${build.state}, rollout ${state ?? "not started"}...`);
+    } else {
+      log(`live: App Hosting has not started a build of ${sha.slice(0, 9)} yet...`);
+    }
+    if (Date.now() >= deadline) return "TIMEOUT";
     await sleep(intervalMs);
   }
 }
@@ -130,6 +181,24 @@ async function main() {
     /\/$/u,
     "",
   );
+  const rolloutSha = flag("--rollout");
+  if (rolloutSha) {
+    const token = process.env.GCP_ACCESS_TOKEN;
+    if (!token) {
+      console.error("verify-live: --rollout needs GCP_ACCESS_TOKEN.");
+      process.exit(1);
+    }
+    const state = await waitForRollout({
+      sha: rolloutSha,
+      minutes: Number(flag("--wait") ?? 0),
+      token,
+    });
+    if (state !== "SUCCEEDED") {
+      console.error(`verify-live: the App Hosting rollout of ${rolloutSha} ended ${state}.`);
+      process.exit(1);
+    }
+    console.log(`verify-live: App Hosting rolled out ${rolloutSha}.`);
+  }
   const sha = flag("--sha");
   if (sha) {
     const seen = await waitForSha({

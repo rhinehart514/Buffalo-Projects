@@ -80,7 +80,10 @@ export function checkPlan(
     web("verify:design-system"),
     web("lint:design-system"),
     ...(profile === "deep"
-      ? [web("cycles"), web("test"), web("test:rules")]
+      ? // Unit tests in parallel and without coverage: the serial run with
+        // coverage (vitest.config's default) passed CI's 30-minute limit.
+        // Coverage has its own CI job (ci.yml "changed-file coverage").
+        [web("cycles"), webUnits, web("test:rules")]
       : []),
   ];
 }
