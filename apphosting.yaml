@@ -48,6 +48,9 @@ env:
     value: "buffalo-projects-4ca32.firebasestorage.app"
   - variable: NEXT_PUBLIC_SITE_URL
     value: "https://buffaloprojects.com"
+  # The builders beta (/app, Teams, organization claims) is open to everyone.
+  - variable: PROFILES_BETA_OPEN
+    value: "true"
   - variable: RATE_LIMIT_MAX_REQUESTS
     value: "10"
   - variable: RATE_LIMIT_PREFIX

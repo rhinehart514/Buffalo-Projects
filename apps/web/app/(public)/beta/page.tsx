@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { FILM } from "./film";
 import { betaMetadata } from "./metadata";
 
+import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { JoinPage } from "@/waitlist/ui/JoinPage";
@@ -22,7 +23,7 @@ export default function BetaPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <JoinPage film={FILM} />
+      <JoinPage film={FILM} open={profilesBetaOpen()} />
     </>
   );
 }

@@ -8,13 +8,40 @@
 .page {
   display: flex;
   width: 100%;
-  max-width: 1200px;
+  /* The project lies on the canvas, edge to edge with its pane; the page
+     frame's own limit stops it on the widest screens. */
+  max-width: var(--page-max);
   flex-direction: column;
-  gap: 24px;
-  padding: 32px 40px 40px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
+  gap: 32px;
+  padding-top: var(--page-top);
+}
+
+/* The project's own column, and the rail beside it: who opened it and
+   what it fits. One column until the pane can hold both. */
+.main,
+.side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* The rail is its own container, so what sits in it lays out as narrow. */
+.side {
+  container-type: inline-size;
+}
+
+.side:empty {
+  display: none;
+}
+
+@container (min-width: 1120px) {
+  .page {
+    display: grid;
+    align-items: start;
+    column-gap: var(--page-rail-gap);
+    grid-template-columns: minmax(0, 1fr) var(--page-rail);
+  }
 }
 
 .head {
@@ -22,7 +49,7 @@
   align-items: start;
   column-gap: 12px;
   grid-template-areas: "thumb title actions";
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
 }
 
 .title {
@@ -75,37 +102,50 @@
   gap: 4px;
 }
 
-/* Its picture, as a tile beside the name: pressing it puts one up. */
+/* Its picture as a tile beside the name: the page's picture, else its
+   site's mark, else its letter. Pressing it puts the owner's own up. */
 .thumb {
   position: relative;
   display: grid;
   overflow: hidden;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   grid-area: thumb;
   place-items: center;
-  margin-top: 2px;
   border-radius: var(--radius-control);
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-  color: var(--color-ink-3);
   cursor: pointer;
-  transition: background-color var(--duration-micro) ease-out;
 }
 
-.thumb img {
+.thumb[data-still] {
+  cursor: default;
+}
+
+.thumb > [data-slot="thumb"] {
+  font-size: var(--text-title);
+}
+
+/* The way to change it waits under the pointer or the keyboard. */
+.thumbEdit {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  opacity: 0;
+  transition: opacity var(--duration-micro) ease-out;
 }
 
 @media (hover: hover) {
-  .thumb[data-empty]:hover {
-    background: var(--color-hover);
-    color: var(--color-ink);
+  .thumb:hover .thumbEdit {
+    opacity: 1;
   }
+}
+
+.thumb:has(input:focus-visible) .thumbEdit {
+  opacity: 1;
 }
 
 .thumb[data-busy] {
@@ -126,9 +166,10 @@
 
 /* A phone: the tile and the moves share the top line; the name gets the width. */
 @media (max-width: 640px) {
+  /* The back link sets the left edge; the project starts on it too. */
   .page {
-    gap: 20px;
-    padding: 20px 16px 24px;
+    gap: 24px;
+    padding: 20px 0 24px;
   }
 
   .head {
@@ -136,7 +177,7 @@
     grid-template-areas:
       "thumb actions"
       "title title";
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
   }
 
   .actions {
@@ -301,6 +342,20 @@
   gap: 8px;
 }
 
+/* A section with nothing under its head is one quiet line: its label, what
+   it has (nothing yet) and its one move beside them, no hairline. */
+.section:not(:has(> :nth-child(2))) .sectionHead::after {
+  display: none;
+}
+
+/* Waiting on its read: the label, and lines shaped like its rows. */
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0;
+}
+
 /* The hairline runs from the label to the section's one move. */
 .sectionHead::after {
   min-width: 16px;
@@ -332,6 +387,7 @@
 
 .sectionAction {
   order: 2;
+  white-space: nowrap;
 }
 
 .rows {
@@ -342,11 +398,17 @@
   list-style: none;
 }
 
-/* One row: what it is, its name, its status beside it, then its moves. */
+/* A hairline between rows, none above the first: the head has its own. */
+.rows > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+/* One row in aligned columns: what it is, its name and where it is from,
+   its status in a column of its own, then its moves. */
 .row {
   display: flex;
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--size-cta);
   align-items: center;
   gap: 4px 12px;
   padding: 4px 0;
@@ -369,7 +431,11 @@ summary.row:focus-visible {
 }
 
 .rowKind {
+  overflow: hidden;
+  width: 96px;
   flex: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
@@ -396,7 +462,10 @@ summary.row:focus-visible {
 }
 
 .rowStatus {
+  min-width: 144px;
   flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
@@ -413,10 +482,32 @@ summary.row:focus-visible {
 
 .rowMoves {
   display: flex;
+  width: 112px;
   flex: none;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px;
+}
+
+/* With no status before them, the moves still close the row. */
+.rowName + .rowMoves,
+.rowMeta + .rowMoves {
   margin-inline-start: auto;
+}
+
+/* The menu waits for the row: it shows on hover or when focus is inside.
+   The one move that matters now (Publish, Reply) stays in view. */
+@media (hover: hover) {
+  .rowMore {
+    opacity: 0;
+    transition: opacity var(--duration-micro) ease-out;
+  }
+
+  li:hover .rowMore,
+  li:focus-within .rowMore,
+  .rowMore[aria-expanded="true"] {
+    opacity: 1;
+  }
 }
 
 /* Under the rows: the section's own move, at the start of the line. */
@@ -428,8 +519,10 @@ summary.row:focus-visible {
 }
 
 /* A line under a row, for what only some rows carry. */
+/* What they wrote sits under them, from their face on. */
 .rowNote {
   margin: -4px 0 4px;
+  padding-inline-start: 108px;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
   overflow-wrap: anywhere;
@@ -465,14 +558,33 @@ summary.row:focus-visible {
   padding-bottom: 12px;
 }
 
-/* A phone: a row's moves keep their place; its name wraps under its kind. */
-@media (max-width: 640px) {
+/* A phone or the rail: a row's moves keep their place; its name wraps under
+   its kind, and the status goes back to sitting beside it. */
+@container (max-width: 640px) {
   .row {
     flex-wrap: wrap;
   }
 
   .rowName {
     flex: 1 1 60%;
+  }
+
+  .rowKind {
+    width: auto;
+  }
+
+  .rowNote {
+    padding-inline-start: 0;
+  }
+
+  .rowStatus {
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+
+  .rowMoves {
+    width: auto;
+    margin-inline-start: auto;
   }
 }
 
@@ -519,8 +631,8 @@ summary.row:focus-visible {
   grid-column: 5;
 }
 
-/* A phone: when and whether they opened it go under who they are. */
-@media (max-width: 640px) {
+/* A phone or the rail: when and whether they opened it go under who they are. */
+@container (max-width: 640px) {
   .sends > li {
     row-gap: 2px;
     grid-template-columns: 22px minmax(0, 1fr) auto;
@@ -645,8 +757,8 @@ summary.row:focus-visible {
   }
 }
 
-/* A phone keeps the last ten days, so a face has room on its day. */
-@media (max-width: 720px) {
+/* A phone or the rail keeps the last ten days, so a face has room on its day. */
+@container (max-width: 720px) {
   .lane {
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }

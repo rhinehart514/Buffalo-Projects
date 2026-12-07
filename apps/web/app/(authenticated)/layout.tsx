@@ -30,6 +30,9 @@ import { WaitingScreen } from "@/waitlist/ui/WaitingScreen";
 const PROFILE_SCREEN =
   /^\/app(?:\/(?:people|calls|settings|sources|team(?:\/join\/[\w-]+)?|project\/[\w.-]+\/[\w.-]+))?\/?$/u;
 
+/** Admin draws the site's sidebar from its own layout. */
+const OWN_FRAME = /^\/admin(?:\/|$)/u;
+
 const builderReadSchema = z.object({ builder: z.unknown().optional() });
 
 export default function AuthenticatedLayout({
@@ -133,7 +136,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
       emailVerified={user.emailVerified}
     >
       {/* The profile's own screens carry their own bar; they take the whole page. */}
-      {PROFILE_SCREEN.test(pathname) ? (
+      {PROFILE_SCREEN.test(pathname) || OWN_FRAME.test(pathname) ? (
         children
       ) : (
         <StandaloneFrame>{children}</StandaloneFrame>
@@ -142,7 +145,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   );
 }
 
-/** The few signed-in pages outside the profile app (/admin, connecting a project) get a bare bar home. */
+/** The few signed-in pages outside the profile app (connecting a project) get a bare bar home. */
 function StandaloneFrame({ children }: { children: ReactNode }) {
   return (
     <>
