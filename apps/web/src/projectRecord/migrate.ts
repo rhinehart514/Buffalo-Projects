@@ -112,7 +112,7 @@ export interface MigrationPlan {
   readonly planned: Readonly<Record<LedgerRow, number>>;
 }
 
-const MIGRATION_AGENT_KEY = "migration";
+export const MIGRATION_AGENT_KEY = "migration";
 
 function grantFor(writer: Writer, projectId: string): ActorGrant {
   switch (writer.as) {

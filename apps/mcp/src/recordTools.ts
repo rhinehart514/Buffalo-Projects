@@ -16,6 +16,7 @@ import { z } from "zod";
 import { content } from "./format.js";
 import { hostedFetch } from "./hosted.js";
 import { registerRecordToolGroups } from "./recordToolGroups.js";
+import { holdForAnswer } from "./signalTools.js";
 
 /**
  * The project record for agents: thirteen tools over one shared record. Every
@@ -436,7 +437,7 @@ export function registerRecordTools(server: McpServer): void {
     name: "buffalo.ask",
     title: "Ask a person before crossing a boundary",
     readOnly: false,
-    description: `When the brief says Ask first for what you are about to touch (repo, site, users, money, outreach, public), ask here instead of doing it: give a title saying exactly what you will do, the surface, and a preview link where the person can see the result. It shows in the owner's "Your call"; you get a loopId back. Call again with just projectId and loopId to see whether it is pending, approved or declined, and only go ahead once approved. A Never surface is refused: don't ask, don't do it. ${RECORD_RULE}`,
+    description: `When the brief says Ask first for what you are about to touch (repo, site, users, money, outreach, public), ask here instead of doing it: give a title saying exactly what you will do, the surface, and a preview link where the person can see the result. It shows in the owner's "Your call"; you get a loopId back. Give wait (seconds, up to 600) to hold this call open until a person answers; if your client can open a link, its person is offered the project page to answer there. Call again with projectId and loopId (and wait) to see whether it is pending, approved or declined, and only go ahead once approved. You can never approve your own request. A Never surface is refused: don't ask, don't do it. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdSchema,
@@ -446,6 +447,7 @@ export function registerRecordTools(server: McpServer): void {
         preview: z.string().url().max(2048).optional(),
         body: z.string().max(4000).optional(),
         clientId: z.string().min(1).max(200).optional(),
+        wait: z.number().int().min(0).max(600).default(0),
       })
       .strict(),
     handler: async ({
@@ -456,9 +458,18 @@ export function registerRecordTools(server: McpServer): void {
       preview,
       body,
       clientId,
+      wait,
     }) => {
+      const hold = (asked: string, what: string) =>
+        holdForAnswer(server, {
+          projectId,
+          loopId: asked,
+          title: what,
+          seconds: wait,
+          status: () => requestStatus(projectId, asked),
+        });
       if (loopId) {
-        return requestStatus(projectId, loopId);
+        return wait ? hold(loopId, title ?? "the request") : requestStatus(projectId, loopId);
       }
       if (!title || !surface) {
         throw new Error(
@@ -494,6 +505,9 @@ export function registerRecordTools(server: McpServer): void {
       const asked = recorded.success
         ? recorded.data.results[0]?.loopId
         : undefined;
+      if (asked && wait) {
+        return hold(asked, title);
+      }
       return asked
         ? {
             loopId: asked,

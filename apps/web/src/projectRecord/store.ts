@@ -55,6 +55,7 @@ import {
   type ActorGrant,
   type ProjectState,
 } from "./core";
+import { signalBriefChanged, signalChanged, signalOpened } from "./signalStore";
 
 /**
  * The only module that touches project-record storage. Collection names are
@@ -84,11 +85,13 @@ export const RECORD_COLLECTIONS = Object.freeze({
   signals: "recordSignals",
   /** What a shipped change moved, measured before and after. */
   outcomes: "recordOutcomes",
+  /** One piece of work passed along a chain of hands, per project. */
+  pipelines: "recordPipelines",
 });
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 8;
+const FOLD_VERSION = 9;
 const RECENT_EVENTS = 200;
 
 /** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */
@@ -177,6 +180,7 @@ export async function updateProject(
     status?: RecordProject["status"];
     visibility?: RecordProject["visibility"];
     groups?: RecordProject["groups"];
+    shareOutcomes?: boolean;
   },
   now: Date,
 ): Promise<RecordProject> {
@@ -185,7 +189,10 @@ export async function updateProject(
     authorize(
       grant,
       project,
-      patch.visibility !== undefined ? "publish" : "manage",
+      // Sharing outside the project, even without names, is a person's call.
+      patch.visibility !== undefined || patch.shareOutcomes !== undefined
+        ? "publish"
+        : "manage",
     );
     // Pausing or archiving changes what agents may touch: a person's call.
     if (patch.status !== undefined && grant.actor.kind === "agent") {
@@ -557,6 +564,7 @@ export async function recordEvents(
             inboxEntry(project, plan.opens, plan.opens.assignee, now),
           );
         }
+        signalOpened(tx, db, project, plan.opens, grant.actor, now);
       }
       if (plan.closes) {
         if (closing.has(plan.closes.loopId)) {
@@ -667,6 +675,7 @@ async function actOnLoopOnce(
                 action.evidence,
               );
     tx.set(ref, recordLoopSchema.parse(next));
+    signalChanged(tx, db, project, loop, next, grant.actor, now);
     const inbox = inboxRef(db, projectId, loopId);
     if (next.state === "closed" || !next.assignee) {
       tx.delete(inbox);
@@ -750,6 +759,7 @@ export async function changeBrief(
       revision: project.revision + 1,
     });
     tx.set(projectRef(db, projectId), next);
+    signalBriefChanged(tx, db, next, summary, grant.actor, now);
     if (summary) {
       writeInternalEvent(
         tx,
@@ -1643,13 +1653,22 @@ export async function readInbox(
     return [];
   }
   await runDueSchedules(db, grant, now).catch(() => undefined);
-  const snap = await db
-    .collection(RECORD_COLLECTIONS.inbox)
-    .where("holderId", "==", grant.principalId)
-    .limit(500)
-    .get();
   const label = grant.actor.kind === "agent" ? grant.actor.label : null;
-  return snap.docs
+  // Read only what's handed to this agent by name, and to its person: a busy
+  // person's other agents never crowd its own work out of the window.
+  const labels = label === null ? [null] : [label, null];
+  const snaps = await Promise.all(
+    labels.map((wanted) =>
+      db
+        .collection(RECORD_COLLECTIONS.inbox)
+        .where("holderId", "==", grant.principalId)
+        .where("label", "==", wanted)
+        .limit(500)
+        .get(),
+    ),
+  );
+  return snaps
+    .flatMap((snap) => snap.docs)
     .map((doc) => ({
       projectId: String(doc.get("projectId")),
       projectName: String(doc.get("projectName")),
@@ -1768,7 +1787,12 @@ export async function createRun(
           {
             clientId: `run-${runId}`,
             kind: "task",
-            title: `Run ${input.skill}`.slice(0, 280),
+            // A question run carries the question; the answer comes back as
+            // a check named after the run's skill.
+            title: (input.ask ?? `Run ${input.skill}`).slice(0, 280),
+            body: input.ask
+              ? `Answer in one line (RESULT: pass|warn|fail: <answer>). Recorded as the check "${input.skill}".`
+              : undefined,
             data: {
               run: { id: runId, skill: input.skill },
               assignee: {
@@ -1810,8 +1834,10 @@ export async function createRun(
         : null,
     scheduleId,
   });
-  await db.collection(RECORD_COLLECTIONS.runs).doc(runId).set(run);
-  return run;
+  // A question run keeps its question; a skill run has none to store.
+  const stored = input.ask ? { ...run, ask: input.ask } : run;
+  await db.collection(RECORD_COLLECTIONS.runs).doc(runId).set(stored);
+  return stored;
 }
 
 /** Repeat every schedule that is due, once each, as the person who set it. */

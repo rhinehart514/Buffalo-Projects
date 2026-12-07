@@ -292,6 +292,8 @@ export const recordProjectSchema = z
     updatedAt: iso,
     revision: z.number().int().min(1),
     groups: z.array(groupNameSchema).max(12).default([]),
+    /** Owners let what moved after a ship join the pool other builders read, without names. */
+    shareOutcomes: z.boolean().default(false),
     brief: recordBriefSchema.default(EMPTY_BRIEF),
   })
   .strict();
@@ -683,6 +685,7 @@ export const projectPatchSchema = z
     status: projectStatusSchema.optional(),
     visibility: projectVisibilitySchema.optional(),
     groups: z.array(groupNameSchema).max(12).optional(),
+    shareOutcomes: z.boolean().optional(),
   })
   .strict();
 
@@ -728,6 +731,8 @@ export const runInputSchema = z
     target: runTargetSchema,
     every: runScheduleSchema.nullable().default(null),
     clientId: trimmed(RECORD_LIMITS.clientId).optional(),
+    /** A plain question each project's runner answers, instead of a named skill. */
+    ask: z.string().trim().min(1).max(500).optional(),
   })
   .strict();
 export type RunInput = z.infer<typeof runInputSchema>;
@@ -753,6 +758,7 @@ export const recordRunSchema = z
     nextAt: iso.nullable(),
     /** A repeat names the schedule it came from. */
     scheduleId: id.nullable(),
+    ask: z.string().max(500).optional(),
   })
   .strict();
 export type RecordRun = z.infer<typeof recordRunSchema>;

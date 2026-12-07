@@ -26,13 +26,6 @@
 .agentList,
 .chips,
 .runs,
-.runItems {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .crew {
   gap: calc(var(--spacing) * 4);
 }
@@ -193,35 +186,6 @@
 .runCount {
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-medium);
-}
-
-.runItems {
-  gap: calc(var(--spacing) * 1);
-  padding-left: calc(var(--spacing) * 2);
-}
-
-.runItem {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  font-size: var(--text-meta);
-}
-
-.runStatus {
-  min-width: calc(var(--spacing) * 14);
-  color: var(--color-ink-3);
-}
-
-.runStatus[data-part="done"] {
-  color: var(--color-live);
-}
-
-.runStatus[data-part="running"] {
-  color: var(--color-action);
-}
-
-.runStatus[data-part="dropped"] {
-  color: var(--color-error-ink);
 }
 
 @media (max-width: 767px) {

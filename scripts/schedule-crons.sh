@@ -20,6 +20,7 @@ JOBS=(
   "data-freshness|0 15 * * *|/api/cron/data-freshness|60s"
   "project-import|30 9 * * *|/api/cron/project-import|320s"
   "record-notices|7 * * * *|/api/cron/record-notices|140s"
+  "record-watches|17 4 * * *|/api/cron/record-watches|240s"
 )
 
 mode="${1:-}"

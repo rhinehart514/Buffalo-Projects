@@ -1,0 +1,90 @@
+.pipelines {
+  display: grid;
+  margin: 0 0 calc(var(--spacing) * 2);
+  padding: 0;
+  list-style: none;
+}
+
+.pipeline {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.pipeline:last-child {
+  border-bottom: 0;
+}
+
+.title {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  overflow-wrap: anywhere;
+}
+
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.hop + .hop::before {
+  content: " → ";
+  color: var(--color-ink-3);
+  white-space: pre;
+}
+
+.hop[data-done="true"] {
+  color: var(--color-ink-2);
+}
+
+.hop[data-now="true"] {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.progress {
+  white-space: pre;
+}
+
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-warn-ink);
+  font-size: var(--text-meta);
+}
+
+.actions {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+.builder {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  max-width: calc(var(--spacing) * 120);
+}
+
+.hands {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hand {
+  display: block;
+}
+
+.builderActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 1);
+}

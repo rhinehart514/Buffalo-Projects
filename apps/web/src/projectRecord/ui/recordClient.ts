@@ -118,6 +118,7 @@ export const recordClient = {
       line?: string;
       status?: "active" | "paused" | "archived";
       groups?: string[];
+      shareOutcomes?: boolean;
     },
   ) =>
     inOrder(projectId, async () => {

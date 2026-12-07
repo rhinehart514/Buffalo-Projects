@@ -7,6 +7,7 @@ import {
   boundarySettingSchema,
   boundarySurfaceSchema,
   briefSectionSchema,
+  loopKindSchema,
   recordEventSchema,
   recordStageSchema,
   recordLoopSchema,
@@ -25,6 +26,7 @@ export const attentionSchema = z.object({
   title: z.string(),
   loopId: z.string().nullable(),
   since: z.string(),
+  kind: loopKindSchema.nullable().catch(null),
 });
 export type Attention = z.infer<typeof attentionSchema>;
 

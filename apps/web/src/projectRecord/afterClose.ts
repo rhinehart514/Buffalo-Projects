@@ -2,6 +2,8 @@ import type { RecordLoop } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import type { ActorGrant } from "./core";
+import { onPipelineHopClosed } from "./pipelineStore";
+import { keepRecipe } from "./recipeStore";
 
 /**
  * What happens once an open item is closed and committed. Each capability
@@ -18,7 +20,10 @@ export interface ClosedLoop {
 type FollowUp = (db: Firestore, closed: ClosedLoop) => Promise<void>;
 
 const FOLLOW_UPS: readonly { readonly name: string; readonly run: FollowUp }[] =
-  [];
+  [
+    { name: "pipeline", run: (db, closed) => onPipelineHopClosed(db, closed) },
+    { name: "recipe", run: (db, closed) => keepRecipe(db, closed) },
+  ];
 
 export async function afterLoopClosed(
   db: Firestore,

@@ -36,6 +36,7 @@ import {
   useCrew,
 } from "./Coordination";
 import { ProjectExtras } from "./Extras";
+import { ThenHandTo } from "./Pipeline";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
 import { newClientId, recordClient, useRecordRead } from "./recordClient";
@@ -417,6 +418,7 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   );
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [chainFor, setChainFor] = useState<string | null>(null);
   const [who, setWho] = useState<Who>("all");
   const [shown, setShown] = useState(HISTORY_PAGE);
   const [allWork, setAllWork] = useState(false);
@@ -1069,7 +1071,31 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                             >
                               Drop
                             </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-expanded={chainFor === loop.id}
+                              onClick={() =>
+                                setChainFor(
+                                  chainFor === loop.id ? null : loop.id,
+                                )
+                              }
+                            >
+                              Pass along a chain
+                            </Button>
                           </div>
+                          {chainFor === loop.id ? (
+                            <ThenHandTo
+                              projectId={project.id}
+                              memberIds={project.memberIds}
+                              crew={crewData}
+                              loops={[{ id: loop.id, title: loop.title }]}
+                              onStarted={async () => {
+                                setChainFor(null);
+                                await reload();
+                              }}
+                            />
+                          ) : null}
                         </>
                       ) : null}
                     </DetailRow>

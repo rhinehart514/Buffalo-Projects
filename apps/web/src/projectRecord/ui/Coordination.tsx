@@ -16,10 +16,10 @@ import type {
 
 import { AgentKeys } from "./AgentKeys";
 import styles from "./Coordination.module.css";
+import { RunResults } from "./Outcomes";
 import { newClientId, recordClient, useRecordRead } from "./recordClient";
 import { ago, plural } from "./words";
 
-import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -181,6 +181,38 @@ export function CrewSheet({
 
 /* Handing an item to a person or one of their agents. */
 
+/**
+ * Who work can go to on a project: its people, and (unless only a person may
+ * answer) their agents. `value` is `holder|label`; parse it with `handOf`.
+ */
+export function handOptions(
+  memberIds: readonly string[],
+  crew: CrewView | null,
+  kind: "person-only" | "any",
+): { value: string; label: string }[] {
+  const people = crew?.people ?? {};
+  return [
+    ...memberIds.map((uid) => ({
+      value: `${uid}|`,
+      label: people[uid]?.name ?? "Someone",
+    })),
+    ...(kind === "any"
+      ? (crew?.agents ?? [])
+          .filter((agent) => memberIds.includes(agent.holderId))
+          .map((agent) => ({
+            value: `${agent.holderId}|${agent.label}`,
+            label: agentName(agent, people),
+          }))
+      : []),
+  ];
+}
+
+/** A hand option's value back to who it names; null for none. */
+export function handOf(value: string): Assignee | null {
+  const [holderId = "", label = ""] = value.split("|");
+  return holderId ? { holderId, label: label || null } : null;
+}
+
 export function HandControl({
   memberIds,
   crew,
@@ -195,31 +227,14 @@ export function HandControl({
   kind: "person-only" | "any";
   onHand: (to: Assignee | null) => void;
 }) {
-  const people = crew?.people ?? {};
-  const options = [
-    ...memberIds.map((uid) => ({
-      value: `${uid}|`,
-      label: people[uid]?.name ?? "Someone",
-    })),
-    ...(kind === "any"
-      ? (crew?.agents ?? [])
-          .filter((agent) => memberIds.includes(agent.holderId))
-          .map((agent) => ({
-            value: `${agent.holderId}|${agent.label}`,
-            label: agentName(agent, people),
-          }))
-      : []),
-  ];
+  const options = handOptions(memberIds, crew, kind);
   const value = current ? `${current.holderId}|${current.label ?? ""}` : "";
   return (
     <NativeSelect
       aria-label="Give to"
       className={styles["hand"]}
       value={value}
-      onChange={(event) => {
-        const [holderId = "", label = ""] = event.target.value.split("|");
-        onHand(holderId ? { holderId, label: label || null } : null);
-      }}
+      onChange={(event) => onHand(handOf(event.target.value))}
     >
       <option value="">{current ? "Take back" : "Give to…"}</option>
       {options.map((option) => (
@@ -448,13 +463,6 @@ export function RunSheet({
 /* Runs: where each skill run stands, per project. */
 
 const RUN_PARTS = ["done", "running", "waiting", "dropped", "skipped"] as const;
-const RUN_WORD: Readonly<Record<(typeof RUN_PARTS)[number], string>> = {
-  done: "done",
-  running: "running",
-  waiting: "waiting",
-  dropped: "couldn’t",
-  skipped: "skipped",
-};
 
 export function RunsList({
   runs,
@@ -527,26 +535,7 @@ export function RunsList({
                 </>
               ) : null}
             </div>
-            {isOpen ? (
-              <ul className={styles["runItems"]}>
-                {items.map((item) => (
-                  <li key={item.projectId} className={styles["runItem"]}>
-                    <span
-                      className={styles["runStatus"]}
-                      data-part={item.status}
-                    >
-                      {RUN_WORD[item.status]}
-                    </span>
-                    <Link href={`/app/p/${item.projectId}`}>
-                      {item.projectName}
-                    </Link>
-                    {item.note ? (
-                      <span className={styles["muted"]}>{item.note}</span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {isOpen ? <RunResults runId={run.id} fallback={items} /> : null}
           </li>
         );
       })}

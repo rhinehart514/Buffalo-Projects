@@ -1,5 +1,8 @@
 // @vitest-environment node
 
+import { createHash } from "node:crypto";
+
+import { canonicalJson } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import { handlePublicMcpRequest } from "./handler";
@@ -13,6 +16,7 @@ import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { createEventsMcpServer } from "@/events/mcp";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
+import { buildProof } from "@/projectRecord/proof";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";
@@ -93,6 +97,69 @@ const projectCheck = {
   certificateDaysLeft: async () => 40,
   now: () => new Date("2026-12-06T15:00:00.000Z"),
 };
+const owner = { kind: "person" as const, id: "ana" };
+const publicSite = {
+  id: "s1",
+  projectId: "p1",
+  kind: "site" as const,
+  key: "site:tool.example",
+  label: "tool.example",
+  url: "https://tool.example/",
+  countsPublicly: true,
+  attachedBy: owner,
+  attachedAt: "2026-11-01T00:00:00.000Z",
+};
+const recorded = {
+  projectId: "p1",
+  body: null,
+  recordedAt: "2026-12-05T10:00:00.000Z",
+  holderId: "ana",
+  contentHash: "0".repeat(64),
+  supersedeKey: null,
+  loopId: null,
+  expiresAt: null,
+  published: false,
+};
+const publicProof = buildProof({
+  project: {
+    id: "p1",
+    name: "RodentRadar",
+    line: "Home kit",
+    updatedAt: "2026-11-01T00:00:00.000Z",
+  },
+  publicStage: "live",
+  sources: [publicSite],
+  events: [
+    {
+      ...recorded,
+      id: "e1",
+      kind: "deploy",
+      title: "v1 live",
+      at: "2026-12-05T10:00:00.000Z",
+      actor: { kind: "source", sourceId: "s1", adapter: "vercel" },
+      sourceId: "s1",
+      url: "https://tool.example/",
+      data: null,
+    },
+    {
+      ...recorded,
+      id: "e2",
+      kind: "check",
+      title: "Competitors",
+      at: "2026-12-05T11:00:00.000Z",
+      actor: { kind: "agent", keyId: "k1", holderId: "ana", label: "koda" },
+      sourceId: "s1",
+      url: null,
+      data: { name: "competitors", result: "pass", simulated: true },
+    },
+  ],
+  now: new Date("2026-12-06T15:00:00.000Z"),
+}).proof;
+const proof = {
+  proofById: async (id: string) => (id === "p1" ? publicProof : null),
+  projectByAddress: async (address: string) =>
+    address.includes("claimed.example") ? "p1" : null,
+};
 
 async function post(
   method: string,
@@ -116,6 +183,7 @@ async function post(
             publicReader,
             events: eventOptions,
             projectCheck,
+            proof,
           }),
         jobs: () => createJobsMcpServer(),
         events: () => createEventsMcpServer(eventOptions),
@@ -149,10 +217,11 @@ const expectedTools = [
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
   "check_project_address",
+  "verify_project",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-four read tools without authentication or private mutation", async () => {
+  it("exposes twenty-five read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -476,5 +545,58 @@ describe("checking a project by its address", () => {
       status: "refused",
       lines: [],
     });
+  });
+});
+
+describe("verifying a project's evidence", () => {
+  it("returns a public project's proof, whose hash a verifier recomputes, and never a simulated check", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "verify_project",
+        arguments: { project: "p1" },
+      })
+    ).json();
+    const result = body.result.structuredContent;
+    expect(result.status).toBe("verified");
+    const statement = result.proof.statement;
+    expect(statement).toMatchObject({ stage: "live", project: { id: "p1" } });
+    expect(statement.evidence).toEqual([
+      expect.objectContaining({
+        kind: "deploy",
+        from: "source",
+        reaches: "live",
+        recheck: {
+          url: "https://tool.example/",
+          expect: "It answers, serving what was deployed on 2026-12-05.",
+        },
+      }),
+    ]);
+    const recomputed = createHash("sha256")
+      .update(canonicalJson(JSON.parse(JSON.stringify(statement))))
+      .digest("hex");
+    expect(recomputed).toBe(result.proof.hash);
+  });
+
+  it("finds a claimed address's proof, says nothing of a private project, and checks an unclaimed address", async () => {
+    const call = async (args: Record<string, string>) =>
+      (
+        await (
+          await post("tools/call", { name: "verify_project", arguments: args })
+        ).json()
+      ).result.structuredContent;
+    expect((await call({ address: "https://claimed.example" })).status).toBe(
+      "verified",
+    );
+    expect(await call({ project: "secret" })).toMatchObject({
+      status: "not-public",
+      proof: null,
+      addressCheck: null,
+    });
+    const unclaimed = await call({ address: "tool.example" });
+    expect(unclaimed.status).toBe("address-checked");
+    expect(unclaimed.addressCheck.stage.word).toBe("Live");
+    expect(
+      (await call({ project: "p1", address: "tool.example" })).status,
+    ).toBe("refused");
   });
 });

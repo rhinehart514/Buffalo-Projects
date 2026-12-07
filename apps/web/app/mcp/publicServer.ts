@@ -30,6 +30,10 @@ import {
 } from "@/networkMcp/publicServer";
 import type { AddressCheckDeps } from "@/projectImport/addressCheck";
 import { registerProjectCheckMcpTool } from "@/projectImport/checkMcp";
+import {
+  registerProofMcpTool,
+  type ProofMcpDeps,
+} from "@/projectRecord/proofMcp";
 
 export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly events?: EventsMcpServerOptions;
@@ -39,6 +43,8 @@ export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly intelligence?: IntelligenceMcpOptions;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
+  /** Where verify_project reads public proof; tests pass fakes. */
+  readonly proof?: ProofMcpDeps;
 }
 
 /** One public endpoint, composed from the owning modules' approved read projections. */
@@ -50,6 +56,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     intelligence,
     discoveryApp,
     projectCheck,
+    proof,
     ...networkOptions
   } = options;
   const server = createPublicNetworkMcpServer(networkOptions);
@@ -64,6 +71,10 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerPublicBuildTools(server, building);
   registerVisionMcpTool(server, { today: events?.today });
   registerProjectCheckMcpTool(server, projectCheck);
+  registerProofMcpTool(server, {
+    ...proof,
+    addressCheck: proof?.addressCheck ?? projectCheck,
+  });
   registerIntelligenceTools(
     server,
     intelligence ?? { enabled: intelligenceEnabled() },

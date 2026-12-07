@@ -503,6 +503,96 @@ await step(
   },
 );
 
+await step(
+  "wake: handing work to an agent wakes its long read at once",
+  async () => {
+    const start = await api(
+      "GET",
+      "/api/projects/signals?wait=0",
+      runner.token,
+    );
+    const cursor = start.data.cursor;
+    const waiting = api(
+      "GET",
+      `/api/projects/signals?since=${encodeURIComponent(cursor)}&wait=20`,
+      runner.token,
+    );
+    const begun = Date.now();
+    await api("POST", `/api/projects/${project.id}/events`, me, {
+      events: [
+        {
+          clientId: `wake-${stamp}`,
+          kind: "task",
+          title: "Check robots.txt",
+          data: {
+            assignee: { holderId: runner.holderId, label: runner.label },
+          },
+        },
+      ],
+    });
+    const woke = await waiting;
+    const kinds = (woke.data.signals ?? []).map((signal) => signal.kind);
+    if (!kinds.includes("handed"))
+      throw new Error(`woke with ${JSON.stringify(woke.data).slice(0, 200)}`);
+    if (Date.now() - begun > 15_000)
+      throw new Error("the read waited out its timeout instead of waking");
+  },
+);
+
+await step(
+  "chain: an agent's finished hop hands the next hop the result",
+  async () => {
+    const started = await api(
+      "POST",
+      `/api/projects/${project.id}/pipelines`,
+      me,
+      {
+        title: "Draft the pilot email",
+        clientId: `chain-${stamp}`,
+        hops: [
+          { to: { holderId: runner.holderId, label: runner.label } },
+          { to: { holderId: runner.holderId, label: null } },
+        ],
+      },
+    );
+    expectEqual(started.status, 200, "start a chain");
+    let brief = await api("GET", `/api/projects/${project.id}`);
+    const first = brief.data.openLoops.find(
+      (l) =>
+        l.assignee?.label === runner.label &&
+        /Draft the pilot email/u.test(l.title),
+    );
+    if (!first) throw new Error("hop 1 was not handed to the agent");
+    await api("POST", `/api/projects/${project.id}/events`, runner.token, {
+      events: [
+        {
+          clientId: `draft-${stamp}`,
+          kind: "note",
+          title: "Draft: three lines, one ask",
+        },
+      ],
+    });
+    const closed = await api(
+      "POST",
+      `/api/projects/${project.id}/loops/${first.id}`,
+      runner.token,
+      {
+        action: "close",
+        outcome: "done",
+      },
+    );
+    expectEqual(closed.status, 200, "agent closes its hop");
+    brief = await api("GET", `/api/projects/${project.id}`);
+    const second = brief.data.openLoops.find(
+      (l) =>
+        l.assignee?.holderId === runner.holderId &&
+        l.assignee?.label === null &&
+        l.id !== first.id,
+    );
+    if (!second) throw new Error("hop 2 never reached the person");
+  },
+);
+
 // Tidy: the agent goes, the project is archived.
 await api("DELETE", `/api/agent-keys?id=${minted.data.key.id}`);
 for (const id of made) {

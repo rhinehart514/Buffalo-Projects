@@ -189,6 +189,8 @@ interface Call {
   readonly since: string;
   /** Handed to you to do, rather than a question to answer. */
   readonly handed: boolean;
+  /** An agent asking to cross a line: approved or declined, not answered. */
+  readonly request: boolean;
 }
 
 function callsOf(rows: readonly PortfolioRowView[], you: string): Call[] {
@@ -204,6 +206,7 @@ function callsOf(rows: readonly PortfolioRowView[], you: string): Call[] {
               title: attention.title,
               since: attention.since,
               handed: false,
+              request: attention.kind === "request",
             },
           ]
         : [],
@@ -221,6 +224,7 @@ function callsOf(rows: readonly PortfolioRowView[], you: string): Call[] {
               title: item.title,
               since: "",
               handed: true,
+              request: false,
             },
           ]
         : [],
@@ -245,7 +249,13 @@ function Calls({
         evidence: [],
       });
       say({
-        text: outcome === "done" ? "Done" : "Dropped",
+        text: call.request
+          ? outcome === "done"
+            ? "Approved"
+            : "Declined"
+          : outcome === "done"
+            ? "Done"
+            : "Dropped",
         irreversible: true,
       });
       onChange();
@@ -280,9 +290,9 @@ function Calls({
                   {call.handed ? "Handed to you" : ago(call.since)}
                 </span>
                 <span className={styles["callActions"]}>
-                  {call.handed ? (
+                  {call.handed || call.request ? (
                     <Button size="xs" onClick={() => void close(call, "done")}>
-                      Done
+                      {call.request ? "Approve" : "Done"}
                     </Button>
                   ) : (
                     <Button
@@ -299,7 +309,7 @@ function Calls({
                     variant="ghost"
                     onClick={() => void close(call, "dropped")}
                   >
-                    Drop
+                    {call.request ? "Decline" : "Drop"}
                   </Button>
                 </span>
               </div>

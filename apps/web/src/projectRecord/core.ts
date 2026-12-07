@@ -667,6 +667,8 @@ export interface AttentionItem {
   readonly title: string;
   readonly loopId: string | null;
   readonly since: string;
+  /** What kind of open item it is: a request is approved, a question answered. */
+  readonly kind: RecordLoop["kind"] | null;
 }
 
 const DAY = 86_400_000;
@@ -819,6 +821,7 @@ export function foldState(input: {
         title: loop.title,
         loopId: loop.id,
         since: loop.openedAt,
+        kind: loop.kind,
       });
     } else if (
       // Agents raise far more than people should read: only serious work
@@ -832,6 +835,7 @@ export function foldState(input: {
         title: loop.title,
         loopId: loop.id,
         since: loop.openedAt,
+        kind: loop.kind,
       });
     }
   }
@@ -841,6 +845,7 @@ export function foldState(input: {
       title: `${checkName(check.name)} check is failing`,
       loopId: null,
       since: check.at,
+      kind: null,
     });
   }
   if (quiet) {
@@ -849,6 +854,7 @@ export function foldState(input: {
       title: "Nothing has moved in two weeks",
       loopId: null,
       since: movement ?? input.project.createdAt,
+      kind: null,
     });
   }
   attention.sort((a, b) => a.since.localeCompare(b.since));
@@ -1116,7 +1122,8 @@ export function applyBriefOp(
             by: actor,
             at,
             state: "proposed",
-            reason: op.reason,
+            // Firestore refuses an undefined field: a line without a reason has none.
+            reason: op.reason ?? "",
           },
         ],
       },
