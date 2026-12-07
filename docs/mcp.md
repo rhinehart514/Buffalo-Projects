@@ -176,7 +176,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 | `buffalo.ask`       | Ask before crossing an Ask-first boundary; check the answer by `loopId`  |
 | `buffalo.wait`      | Block up to 25 seconds until something changes for this agent             |
 | `buffalo.recipes`   | Fixes that closed the same problem on another of your projects           |
-| `buffalo.apply_recipe` | Turn a recipe into a task here, handed to whoever fixed it before      |
+| `buffalo.apply_recipe` | Turn a recipe into a task here; only the fix text crosses              |
 | `buffalo.watch`     | Rerun a check nightly: the site itself, or the agent's skill              |
 | `buffalo.unwatch`   | Stop a watch and its nightly run                                          |
 | `buffalo.pipeline_start` | Pass one piece of work along a chain of hands                        |
@@ -210,7 +210,7 @@ Agents don't poll. `buffalo.wait` blocks up to 25 seconds until something change
 
 ### Recipes and watches
 
-A recipe is kept whenever a finding or task closes as done with evidence or a note from its closer. `buffalo.recipes` lists recipes that fit open work on your other projects; `buffalo.apply_recipe` turns one into a task handed to whoever fixed it before (or `to`); applying twice is one task. `buffalo.watch` keeps a check true every night: `site: true` has the record read the project's own linked site (it answers, security headers, directory listing, response time) with plain GETs to public addresses only and a short timeout; `check` reruns the skill of the agent that recorded that check. When a watched check fails after passing, one high-severity "Came back" task opens, handed to whoever fixed it last. HTTP: `GET/POST /api/projects/recipes`, `GET/POST/DELETE /api/projects/:id/watches`, and `GET /api/cron/record-watches` for the scheduler.
+A recipe is kept whenever a finding or task closes as done with evidence or a note from its closer. `buffalo.recipes` lists recipes that fit open work on your other projects; `buffalo.apply_recipe` turns one into a task carrying only the fix text, never the other project's name or evidence. You must still be on the project the fix came from; when this project has people who aren't, a person applies it, not an agent key. It goes to whoever fixed it only when everyone here is also on that project (or to `to`); applying twice is one task. `buffalo.watch` keeps a check true every night: `site: true` has the record read the project's own linked site (it answers, security headers, directory listing, response time) with plain GETs to public addresses only and a short timeout; `check` reruns the skill of the agent that recorded that check. When a watched check fails after passing, one high-severity "Came back" task opens, handed to whoever fixed it last. HTTP: `GET/POST /api/projects/recipes`, `GET/POST/DELETE /api/projects/:id/watches`, and `GET /api/cron/record-watches` for the scheduler.
 
 ### Pipelines
 

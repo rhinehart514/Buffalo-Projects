@@ -182,4 +182,53 @@ describe("recordRoute", () => {
     }
     expect(statuses.filter((status) => status === 429)).toEqual([]);
   });
+
+  it("never gives a made-up key a budget of its own", async () => {
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
+    const verified = vi.fn(ports.agentKey);
+    const forged = (i: number) =>
+      new Request("https://buffaloprojects.com/api/projects/forged-keys", {
+        headers: {
+          Authorization: `Bearer bpk_fake${String(i).padStart(4, "0")}.secret`,
+          "X-Forwarded-For": "203.0.113.10",
+        },
+      });
+    const statuses: number[] = [];
+    for (let i = 0; i < 700; i += 1) {
+      statuses.push(
+        (
+          await recordRoute(forged(i), async () => new Response("ok"), {
+            ports: { ...ports, agentKey: verified },
+          })
+        ).status,
+      );
+    }
+    expect(statuses.filter((status) => status === 429).length).toBeGreaterThan(
+      0,
+    );
+    // Turned away before any key is looked up.
+    expect(verified.mock.calls.length).toBeLessThan(700);
+  });
+
+  it("gives a real key its own budget once it checks out", async () => {
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
+    const statuses: number[] = [];
+    for (let i = 0; i < 70; i += 1) {
+      const keyed = new Request(
+        "https://buffaloprojects.com/api/projects/one-key",
+        {
+          headers: {
+            Authorization: "Bearer bpk_koda01.secret",
+            "X-Forwarded-For": `203.0.113.${(i % 50) + 20}`,
+          },
+        },
+      );
+      statuses.push(
+        (await recordRoute(keyed, async () => new Response("ok"), { ports }))
+          .status,
+      );
+    }
+    expect(statuses.slice(0, 60).every((status) => status === 200)).toBe(true);
+    expect(statuses.slice(60).every((status) => status === 429)).toBe(true);
+  });
 });

@@ -218,6 +218,8 @@ export interface GridProjectPlan {
   readonly projectId: string | null;
   readonly revision: number | null;
   readonly create: {
+    /** Makes the create safe to repeat: a retry returns the first project. */
+    readonly clientId: string;
     readonly name: string;
     readonly line: string;
     readonly status: ProjectStatus;
@@ -562,6 +564,7 @@ function planProject(context: ProjectContext): GridProjectPlan {
     create: state
       ? null
       : {
+          clientId: `grid-project-${grid.slug.toLowerCase()}`,
           name: clip(grid.display, RECORD_LIMITS.nameLength),
           line: oneLine(grid.stage_note, RECORD_LIMITS.lineLength),
           status: target === "archived" ? "active" : target,

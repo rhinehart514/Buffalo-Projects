@@ -16,12 +16,22 @@ import {
   type RecordProject,
   type RecordRun,
 } from "@buffalo/schema";
-import type { Firestore } from "firebase-admin/firestore";
+import type {
+  Firestore,
+  QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
 
 import { trendSchema } from "./contracts";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import { fanoutRows, type FanoutProject } from "./fanout";
-import { outcomeOf, poolOf, sameOutcome, shipsFrom } from "./outcomes";
+import {
+  outcomeOf,
+  poolOf,
+  readNewestFirst,
+  sameOutcome,
+  shipsFrom,
+  shipsInCoverage,
+} from "./outcomes";
 import { child, createRun, projectRef, RECORD_COLLECTIONS } from "./store";
 
 /**
@@ -37,6 +47,9 @@ const SHIP_DAYS = 90;
 const OUTCOMES_FRESH_MS = 60 * 60_000;
 /** Projects refreshed in one read, so one call stays bounded. */
 const REFRESH_PER_READ = 25;
+/** Events read per project per refresh, newest first: 6 pages of 1000. */
+const EVENT_PAGE = 1000;
+const EVENT_PAGES = 6;
 
 /* Fan-out */
 
@@ -179,13 +192,31 @@ export async function refreshOutcomes(
     return;
   }
   const since = new Date(now.getTime() - (SHIP_DAYS + 14) * DAY).toISOString();
-  const [eventsSnap, trendSnap, stage, existingSnap] = await Promise.all([
-    base
-      .collection(RECORD_COLLECTIONS.events)
-      .where("at", ">=", since)
-      .orderBy("at", "asc")
-      .limit(3000)
-      .get(),
+  const eventsRef = base.collection(RECORD_COLLECTIONS.events);
+  const [read, trendSnap, stage, existingSnap] = await Promise.all([
+    // Newest first, so a busy project keeps the readings after its recent
+    // ships; whatever the budget cuts off is old, and reported as such.
+    readNewestFirst<RecordEvent, QueryDocumentSnapshot>(
+      async (after, size) => {
+        let query = eventsRef
+          .where("at", ">=", since)
+          .orderBy("at", "desc")
+          .limit(size);
+        if (after) {
+          query = query.startAfter(after);
+        }
+        const snap = await query.get();
+        return {
+          events: snap.docs.flatMap((doc) => {
+            const event = recordEventSchema.safeParse(doc.data()).data;
+            return event ? [event] : [];
+          }),
+          // A short page is the last one.
+          cursor: snap.docs.length < size ? null : (snap.docs.at(-1) ?? null),
+        };
+      },
+      { pageSize: EVENT_PAGE, maxPages: EVENT_PAGES },
+    ),
     base.collection(RECORD_COLLECTIONS.state).doc("trend").get(),
     stageOf(db, project.id),
     db
@@ -194,10 +225,7 @@ export async function refreshOutcomes(
       .limit(500)
       .get(),
   ]);
-  const events = eventsSnap.docs.flatMap((doc) => {
-    const event = recordEventSchema.safeParse(doc.data()).data;
-    return event ? [event] : [];
-  });
+  const events = [...read.events].sort((a, b) => a.at.localeCompare(b.at));
   const closedIds = [
     ...new Set(
       events
@@ -217,8 +245,11 @@ export async function refreshOutcomes(
     return loop ? [loop] : [];
   });
   const shipSince = now.getTime() - SHIP_DAYS * DAY;
-  const ships = shipsFrom(events, closed).filter(
-    (ship) => Date.parse(ship.at) >= shipSince,
+  const ships = shipsInCoverage(
+    shipsFrom(events, closed).filter(
+      (ship) => Date.parse(ship.at) >= shipSince,
+    ),
+    read.coveredFrom,
   );
   const trend = trendSchema.parse(trendSnap.get("days"));
   const existing = new Map(
@@ -231,12 +262,18 @@ export async function refreshOutcomes(
   let writes = 0;
   for (const ship of ships) {
     const held = existing.get(`${project.id}_${ship.eventId}`);
-    // A settled outcome from the same sharing choice never changes again.
-    if (held?.settled && held.shared === project.shareOutcomes) {
-      continue;
-    }
+    // Every ship whose whole window was read is recomputed, settled or not,
+    // so one frozen from half its readings heals; unchanged ones aren't
+    // written. A settled ship keeps the stage it shipped at.
     const outcome = recordOutcomeSchema.parse(
-      outcomeOf({ project, stage, ship, events, trend, now }),
+      outcomeOf({
+        project,
+        stage: held?.settled ? held.stage : stage,
+        ship,
+        events,
+        trend,
+        now,
+      }),
     );
     if (!held || !sameOutcome(held, outcome)) {
       batch.set(
@@ -329,8 +366,9 @@ export function sharedOutcomesOpen(
 
 /**
  * What moved for other builders' projects, pooled: only to someone who shares
- * their own, only from projects whose owners still share, and only lines
- * enough ships from more than one project make.
+ * their own, only from projects whose owners still share, never counting the
+ * reader's own projects, and only lines enough ships from enough other
+ * projects make (see poolOf).
  */
 export async function readSharedOutcomes(
   db: Firestore,
@@ -349,9 +387,11 @@ export async function readSharedOutcomes(
     .where("memberIds", "array-contains", grant.principalId)
     .limit(500)
     .get();
-  const sharing = mine.docs.some(
-    (doc) => recordProjectSchema.safeParse(doc.data()).data?.shareOutcomes,
-  );
+  const own = mine.docs.flatMap((doc) => {
+    const project = recordProjectSchema.safeParse(doc.data()).data;
+    return project ? [project] : [];
+  });
+  const sharing = own.some((project) => project.shareOutcomes);
   if (!sharing) {
     return { open: true, sharing: false, lines: [] };
   }
@@ -382,6 +422,15 @@ export async function readSharedOutcomes(
   return {
     open: true,
     sharing: true,
-    lines: poolOf(outcomes.filter((o) => still.has(o.projectId))),
+    // The reader's own projects never count toward what they read.
+    lines: poolOf(
+      outcomes.filter((o) => still.has(o.projectId)),
+      {
+        projectIds: new Set(
+          mine.docs.map((doc) => doc.id).concat(own.map((p) => p.id)),
+        ),
+        principalId: grant.principalId,
+      },
+    ),
   };
 }

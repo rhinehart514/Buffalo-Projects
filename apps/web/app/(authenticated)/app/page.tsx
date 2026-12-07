@@ -22,5 +22,13 @@ export default async function AppHomePage({
       publicOpen={publicProfilesOpen()}
     />
   );
-  return display || asked ? screen : <RecordHome>{screen}</RecordHome>;
+  // While the record is open to nobody, nobody waits on asking whether it's open to them.
+  const recordOpenToAnyone = Boolean(
+    process.env["PROJECT_RECORD_BUILDER_IDS"]?.trim(),
+  );
+  return display || asked || !recordOpenToAnyone ? (
+    screen
+  ) : (
+    <RecordHome>{screen}</RecordHome>
+  );
 }

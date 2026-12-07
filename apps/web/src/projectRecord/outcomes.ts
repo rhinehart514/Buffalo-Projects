@@ -235,6 +235,65 @@ export function outcomeOf(input: {
   };
 }
 
+/**
+ * Events read newest first, a page at a time, down to `since` or until the
+ * page budget runs out. `coveredFrom` is the oldest instant every event at or
+ * after it was read (null when everything back to `since` was): a busy
+ * project loses its oldest ships, never the readings after its newest ones.
+ */
+export async function readNewestFirst<
+  Event extends { readonly at: string },
+  Cursor,
+>(
+  fetchPage: (
+    after: Cursor | null,
+    size: number,
+  ) => Promise<{
+    readonly events: readonly Event[];
+    readonly cursor: Cursor | null;
+  }>,
+  budget: { readonly pageSize: number; readonly maxPages: number },
+): Promise<{ readonly events: Event[]; readonly coveredFrom: string | null }> {
+  const events: Event[] = [];
+  let cursor: Cursor | null = null;
+  for (let page = 0; page < budget.maxPages; page += 1) {
+    const next = await fetchPage(cursor, budget.pageSize);
+    events.push(...next.events);
+    // The reader returns no cursor once a page comes back short.
+    if (next.cursor === null) {
+      return { events, coveredFrom: null };
+    }
+    cursor = next.cursor;
+  }
+  // The oldest event read may share its instant with ones not read yet.
+  const oldest = events.reduce<string | null>(
+    (min, event) => (min === null || event.at < min ? event.at : min),
+    null,
+  );
+  return {
+    events: events.filter((event) => oldest === null || event.at > oldest),
+    coveredFrom: oldest,
+  };
+}
+
+/**
+ * Ships whose whole window was read: the week before (so "before" is the
+ * real last reading) and the week after (so "after" is too). An outcome
+ * outside what was read is left alone, never computed from half its readings.
+ */
+export function shipsInCoverage(
+  ships: readonly Ship[],
+  coveredFrom: string | null,
+): Ship[] {
+  if (coveredFrom === null) {
+    return [...ships];
+  }
+  const from = Date.parse(coveredFrom);
+  return ships.filter(
+    (ship) => Date.parse(ship.at) - OUTCOME_WINDOW_DAYS * DAY > from,
+  );
+}
+
 /** True when nothing but the time it was computed changed. */
 export function sameOutcome(a: RecordOutcome, b: RecordOutcome): boolean {
   const { computedAt: _a, ...left } = a;
@@ -250,23 +309,47 @@ function median(values: readonly number[]): number {
     : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
+/** Whose pool it is: their own projects never count toward what they read. */
+export interface PoolReader {
+  /** Projects the reader is a member of now. */
+  readonly projectIds: ReadonlySet<string>;
+  /** Also drops outcomes whose member copy names them (left since). */
+  readonly principalId: string;
+}
+
 /**
  * The pool other builders read: settled ships from projects whose owners
- * share, grouped by stage, ship kind and the kind of number. A line shows
- * only once enough ships from more than one project share it, and carries no
- * name, id, title, date or raw value.
+ * share, grouped by stage, ship kind and the kind of number. Carries no name,
+ * id, title, date or raw value.
+ *
+ * Small-cell rules, all counted after the reader's own projects are taken out
+ * (otherwise a reader with two ships of their own could back out a third
+ * project's single ship from the median):
+ * - a ship counts once per line, its change the median of its measures there;
+ * - a line needs at least POOL_MINIMUM ships from at least two projects;
+ * - when one project holds more than half a line's ships, the median mostly
+ *   describes that project, so the line needs at least two other projects
+ *   contributing as well.
  */
-export function poolOf(outcomes: readonly RecordOutcome[]): PooledOutcome[] {
+export function poolOf(
+  outcomes: readonly RecordOutcome[],
+  reader: PoolReader,
+): PooledOutcome[] {
   const groups = new Map<
     string,
     {
       readonly line: Pick<PooledOutcome, "stage" | "shipKind" | "category">;
-      readonly changes: number[];
-      readonly projects: Set<string>;
+      /** One entry per ship: every change its measures in this line saw. */
+      readonly ships: Map<string, { project: string; changes: number[] }>;
     }
   >();
   for (const outcome of outcomes) {
-    if (!outcome.settled || !outcome.shared) {
+    if (
+      !outcome.settled ||
+      !outcome.shared ||
+      reader.projectIds.has(outcome.projectId) ||
+      outcome.memberIds.includes(reader.principalId)
+    ) {
       continue;
     }
     for (const measure of outcome.measures) {
@@ -282,26 +365,39 @@ export function poolOf(outcomes: readonly RecordOutcome[]): PooledOutcome[] {
       const key = `${outcome.stage}|${outcome.ship.kind}|${category}`;
       const group = groups.get(key) ?? {
         line: { stage: outcome.stage, shipKind: outcome.ship.kind, category },
-        changes: [],
-        projects: new Set<string>(),
+        ships: new Map<string, { project: string; changes: number[] }>(),
       };
-      group.changes.push(
-        (measure.delta / Math.abs(measure.before.value)) * 100,
-      );
-      group.projects.add(outcome.projectId);
+      const shipKey = `${outcome.projectId}|${outcome.ship.eventId}`;
+      const ship = group.ships.get(shipKey) ?? {
+        project: outcome.projectId,
+        changes: [],
+      };
+      ship.changes.push((measure.delta / Math.abs(measure.before.value)) * 100);
+      group.ships.set(shipKey, ship);
       groups.set(key, group);
     }
   }
   return [...groups.values()]
-    .filter(
-      (group) =>
-        group.changes.length >= POOL_MINIMUM && group.projects.size >= 2,
-    )
-    .map((group) => ({
-      ...group.line,
-      ships: group.changes.length,
-      rose: group.changes.filter((change) => change > 0).length,
-      medianChange: Math.round(median(group.changes) / 5) * 5 || 0,
-    }))
+    .flatMap((group) => {
+      const ships = [...group.ships.values()];
+      const perProject = new Map<string, number>();
+      for (const ship of ships) {
+        perProject.set(ship.project, (perProject.get(ship.project) ?? 0) + 1);
+      }
+      const largest = Math.max(0, ...perProject.values());
+      const projectsNeeded = largest * 2 > ships.length ? 3 : 2;
+      if (ships.length < POOL_MINIMUM || perProject.size < projectsNeeded) {
+        return [];
+      }
+      const changes = ships.map((ship) => median(ship.changes));
+      return [
+        {
+          ...group.line,
+          ships: ships.length,
+          rose: changes.filter((change) => change > 0).length,
+          medianChange: Math.round(median(changes) / 5) * 5 || 0,
+        },
+      ];
+    })
     .sort((a, b) => b.ships - a.ships);
 }

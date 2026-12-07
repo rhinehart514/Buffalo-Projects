@@ -10,13 +10,21 @@ import {
   type ProbeTest,
   type RecordEvent,
   type RecordProject,
+  type RecordSource,
   type Watch,
   type WatchInput,
   type WatchesView,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
+import {
+  authorize,
+  projectRecordEnabledFor,
+  RecordRuleBroken,
+  sha256,
+  type ActorGrant,
+} from "./core";
+import { WATCH_JOB } from "./proof";
 import { assigneeOf, lastFixerOf } from "./recipeStore";
 import {
   defaultProbePorts,
@@ -41,7 +49,51 @@ import {
  * fails after passing, work opens once, handed to whoever fixed it last.
  */
 
-const DAY_MS = 86_400_000;
+/**
+ * Due again a little under a day later: a once-nightly cron that runs a few
+ * minutes early or late still finds it due, so no night is skipped.
+ */
+const NEXT_RUN_MS = 20 * 3_600_000;
+/** Watches read at once: a few slow sites can't hold up everyone else's. */
+const CONCURRENCY = 5;
+/**
+ * How long a run keeps taking new watches. The nightly route may run 240s; a
+ * watch already started can take ~35s (four 8s hops and its writes), so new
+ * ones stop well before the cap. Whatever is left stays due for the next run.
+ */
+const RUN_BUDGET_MS = 200_000;
+
+export function nextRunAt(now: Date): string {
+  return new Date(now.getTime() + NEXT_RUN_MS).toISOString();
+}
+
+/**
+ * Run `work` over `items`, at most `concurrency` at once, starting nothing
+ * once `stillTime()` says no. Each result is in its item's place; an item
+ * never started is "unstarted".
+ */
+export async function runBounded<T, R>(
+  items: readonly T[],
+  work: (item: T) => Promise<R>,
+  options: { concurrency: number; stillTime: () => boolean },
+): Promise<(R | "unstarted")[]> {
+  const results: (R | "unstarted")[] = items.map(() => "unstarted");
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length && options.stillTime()) {
+      const index = next;
+      next += 1;
+      results[index] = await work(items[index]!);
+    }
+  };
+  await Promise.all(
+    Array.from(
+      { length: Math.max(1, Math.min(options.concurrency, items.length)) },
+      lane,
+    ),
+  );
+  return results;
+}
 const PROBES: readonly ProbeTest[] = probeTestSchema.options;
 const PROBE_NAMES = new Set(Object.values(PROBE_CHECK_NAME));
 
@@ -54,10 +106,10 @@ function watchId(projectId: string, name: string): string {
 }
 
 /** The project's first linked site: the only address a probe may read. */
-async function siteOf(
+async function siteSourceOf(
   db: Firestore,
   projectId: string,
-): Promise<string | null> {
+): Promise<RecordSource | null> {
   const snap = await projectRef(db, projectId)
     .collection(RECORD_COLLECTIONS.sources)
     .limit(100)
@@ -66,7 +118,14 @@ async function siteOf(
     .map((doc) => recordSourceSchema.parse(doc.data()))
     .filter((source) => source.kind === "site" && source.url)
     .sort((a, b) => a.attachedAt.localeCompare(b.attachedAt))[0];
-  return site?.url ?? null;
+  return site ?? null;
+}
+
+async function siteOf(
+  db: Firestore,
+  projectId: string,
+): Promise<string | null> {
+  return (await siteSourceOf(db, projectId))?.url ?? null;
 }
 
 async function recentChecks(
@@ -110,12 +169,21 @@ function view(watch: Watch) {
   return shown;
 }
 
-/** A grant for the record's own nightly job, acting for a person still on the project. */
-function jobGrant(watch: Watch, project: RecordProject): ActorGrant | null {
+/**
+ * A grant for the record's own nightly job, acting for a person still on the
+ * project, and only while the project record is open to them.
+ */
+export function jobGrant(
+  watch: Pick<Watch, "ownerId">,
+  project: Pick<RecordProject, "members" | "memberIds">,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): ActorGrant | null {
   const owner = project.members[watch.ownerId]
     ? watch.ownerId
     : project.memberIds.find((uid) => project.members[uid] === "owner");
-  return owner ? systemGrant("watch", owner) : null;
+  return owner && projectRecordEnabledFor(owner, env)
+    ? systemGrant(WATCH_JOB, owner)
+    : null;
 }
 
 /** Who gets the work when a watched check comes back failing. */
@@ -196,14 +264,18 @@ async function runWatch(
   if (!project || project.status !== "active") {
     return "skipped";
   }
+  // Closed to its people: the record does nothing for them, nightly included.
+  const grant = jobGrant(watch, project);
+  if (!grant) {
+    return "skipped";
+  }
   let result: "pass" | "warn" | "fail" | null = null;
   if (watch.kind === "probe" && watch.probe) {
-    const site = await siteOf(db, project.id);
-    const grant = jobGrant(watch, project);
-    if (!site || !grant) {
+    const site = await siteSourceOf(db, project.id);
+    if (!site?.url) {
       return "skipped";
     }
-    const judged = judge(watch.probe, await readSite(site, ports));
+    const judged = judge(watch.probe, await readSite(site.url, ports));
     await recordEvents(
       db,
       grant,
@@ -213,6 +285,8 @@ async function runWatch(
           clientId: `watch-${watch.id}-${now.toISOString().slice(0, 13)}`,
           kind: "check",
           title: `${watch.name}: ${judged.detail}`.slice(0, 280),
+          // The record read this site itself: the proof shows it as its check.
+          sourceId: site.id,
           data: { name: watch.name, result: judged.result, simulated: false },
         },
       ],
@@ -247,7 +321,7 @@ async function claim(
     if (Date.parse(watch.nextAt) > now.getTime()) {
       return null;
     }
-    const nextAt = new Date(now.getTime() + DAY_MS).toISOString();
+    const nextAt = nextRunAt(now);
     tx.update(ref, { nextAt });
     return { ...watch, nextAt };
   });
@@ -260,9 +334,18 @@ async function claim(
 export async function runDueWatches(
   db: Firestore,
   now: Date,
-  options: { projectId?: string; limit?: number; ports?: ProbePorts } = {},
+  options: {
+    projectId?: string;
+    limit?: number;
+    ports?: ProbePorts;
+    /** How long to keep taking new watches, in ms of the ports' clock. */
+    budgetMs?: number;
+  } = {},
 ): Promise<{ ran: number; skipped: number }> {
   const limit = options.limit ?? 50;
+  const ports = options.ports ?? defaultProbePorts;
+  const started = ports.clock();
+  const budget = options.budgetMs ?? RUN_BUDGET_MS;
   const due = options.projectId
     ? (
         await watchesRef(db)
@@ -279,29 +362,27 @@ export async function runDueWatches(
           .limit(limit)
           .get()
       ).docs.map((doc) => watchSchema.parse(doc.data()));
-  let ran = 0;
-  let skipped = 0;
-  for (const candidate of due.slice(0, limit)) {
-    const watch = await claim(db, candidate.id, now);
-    if (!watch) {
-      continue;
-    }
-    const outcome = await runWatch(
-      db,
-      watch,
-      now,
-      options.ports ?? defaultProbePorts,
-    ).catch((error) => {
-      console.error("[project-record] watch failed", error);
-      return "skipped" as const;
-    });
-    if (outcome === "ran") {
-      ran += 1;
-    } else {
-      skipped += 1;
-    }
-  }
-  return { ran, skipped };
+  const outcomes = await runBounded(
+    due.slice(0, limit),
+    async (candidate) => {
+      const watch = await claim(db, candidate.id, now);
+      if (!watch) {
+        return "taken" as const;
+      }
+      return runWatch(db, watch, now, ports).catch((error) => {
+        console.error("[project-record] watch failed", error);
+        return "skipped" as const;
+      });
+    },
+    {
+      concurrency: CONCURRENCY,
+      stillTime: () => ports.clock() - started < budget,
+    },
+  );
+  return {
+    ran: outcomes.filter((outcome) => outcome === "ran").length,
+    skipped: outcomes.filter((outcome) => outcome === "skipped").length,
+  };
 }
 
 /** A project's watches, what else could be watched, and whether there's a site. */
@@ -314,9 +395,12 @@ export async function readWatches(
 ): Promise<WatchesView> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
-  await runDueWatches(db, now, { projectId, limit: 10, ports }).catch(
-    () => undefined,
-  );
+  await runDueWatches(db, now, {
+    projectId,
+    limit: 10,
+    ports,
+    budgetMs: 10_000,
+  }).catch(() => undefined);
   const [snap, checks, site] = await Promise.all([
     watchesRef(db).where("projectId", "==", projectId).limit(50).get(),
     recentChecks(db, projectId),
@@ -443,7 +527,7 @@ export async function watch(
         runner,
         scheduleId: run.id,
         // The run just went out: read its result tomorrow night.
-        nextAt: new Date(now.getTime() + DAY_MS).toISOString(),
+        nextAt: nextRunAt(now),
         lastResult: latest.result,
         lastPassAt: latest.result === "pass" ? latest.at : null,
       }),

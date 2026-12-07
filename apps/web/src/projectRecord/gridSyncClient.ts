@@ -301,7 +301,7 @@ async function applyProject(
   let projectId = plan.projectId;
   let revision = plan.revision;
   if (plan.create) {
-    // Not retried: a create has no clientId, and a repeat would duplicate the project.
+    // The plan's clientId makes a retried or rerun create return the first project.
     const created = await api
       .call("POST", "/api/projects", projectResponseSchema, plan.create)
       .catch((error: Error) => {

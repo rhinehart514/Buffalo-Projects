@@ -58,7 +58,7 @@ export function registerRecipeTools(server: McpServer): void {
     {
       title: "Fixes that worked elsewhere",
       description:
-        "Fixes that closed the same problem on another of your projects and fit open work here: what fixed it, who did, and where. Give a projectId for one project, or leave it out for every project you can reach. Read this before fixing a finding from scratch; apply one with buffalo.apply_recipe.",
+        "Fixes that closed the same problem on another of your projects and fit open work here: what fixed it, who did, and where. Only recipes from projects you (and this key) can read now. Give a projectId for one project, or leave it out for every project you can reach. Read this before fixing a finding from scratch; apply one with buffalo.apply_recipe.",
       inputSchema: { projectId: idSchema.optional() },
       annotations: { readOnlyHint: true },
     },
@@ -77,7 +77,7 @@ export function registerRecipeTools(server: McpServer): void {
     {
       title: "Apply a fix from another project",
       description:
-        "Turn a recipe into a task on this project's open item, handed to whoever fixed it before (or `to`, a person or one of their agents on this project), with what worked and where. Applying the same recipe to the same item twice is one task.",
+        "Turn a recipe into a task on this project's open item, saying what worked. Only the fix text crosses: not the other project's name, evidence or who fixed it. It's handed to `to` (a person or one of their agents on this project), or to whoever fixed it before when everyone here is on that project too. You must be on the project the fix came from, and when this project has people who aren't, a person applies it, not a key. Applying the same recipe to the same item twice is one task.",
       inputSchema: {
         recipeId: idSchema,
         projectId: idSchema,

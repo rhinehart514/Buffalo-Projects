@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import {
   canonicalJson,
+  proofEvidenceSchema,
   type RecordEvent,
   type RecordSource,
 } from "@buffalo/schema";
@@ -10,6 +11,16 @@ import { describe, expect, it } from "vitest";
 import { buildProof, proofHash } from "./proof";
 
 const ana = { kind: "person" as const, id: "ana" };
+const anasAgent = {
+  kind: "agent" as const,
+  keyId: "k1",
+  holderId: "ana",
+  label: "claude",
+};
+const watchJob = { kind: "system" as const, job: "watch" };
+function adapter(sourceId: string) {
+  return { kind: "source" as const, sourceId, adapter: sourceId };
+}
 const now = new Date("2026-12-07T12:00:00.000Z");
 
 function source(
@@ -72,8 +83,18 @@ describe("buildProof", () => {
       publicStage: "paid",
       sources: [site, repo, stripe],
       events: [
-        event({ kind: "deploy", title: "v1 live", sourceId: "site" }),
-        event({ kind: "commit", title: "Fix checkout", sourceId: "repo" }),
+        event({
+          kind: "deploy",
+          title: "v1 live",
+          sourceId: "site",
+          actor: adapter("site"),
+        }),
+        event({
+          kind: "commit",
+          title: "Fix checkout",
+          sourceId: "repo",
+          actor: adapter("repo"),
+        }),
         event({
           kind: "check",
           title: "Competitors",
@@ -84,6 +105,7 @@ describe("buildProof", () => {
           kind: "order",
           title: "First order",
           sourceId: "stripe",
+          actor: adapter("stripe"),
           data: { amount: 195, currency: "USD", live: true },
         }),
         event({ kind: "note", title: "We shipped the kit", published: true }),
@@ -135,6 +157,7 @@ describe("buildProof", () => {
           title: "Smoke",
           at: "2026-12-01T10:00:00.000Z",
           sourceId: "site",
+          actor: watchJob,
           supersedeKey: "check:smoke",
           data: { name: "smoke", result: "fail", simulated: false },
         }),
@@ -143,6 +166,7 @@ describe("buildProof", () => {
           title: "Smoke",
           at: "2026-12-05T10:00:00.000Z",
           sourceId: "site",
+          actor: watchJob,
           supersedeKey: "check:smoke",
           data: { name: "smoke", result: "pass", simulated: false },
         }),
@@ -197,6 +221,7 @@ describe("buildProof", () => {
         event({
           kind: "deploy",
           sourceId: "site",
+          actor: adapter("site"),
           expiresAt: "2026-12-06T00:00:00.000Z",
         }),
       ],
@@ -204,5 +229,97 @@ describe("buildProof", () => {
     });
     expect(built.proof.statement.evidence).toEqual([]);
     expect(built.withheld).toEqual([]);
+  });
+
+  it("never shows what a person or agent wrote as the source's word, nor lets it raise the stage", () => {
+    const built = buildProof({
+      project: {
+        id: "p1",
+        name: "RodentRadar",
+        line: "",
+        updatedAt: "2026-11-01T00:00:00.000Z",
+      },
+      // What a fold that trusts any sourceId would claim.
+      publicStage: "paid",
+      sources: [site, stripe],
+      events: [
+        // An agent names the public site on a private note and a made-up measure.
+        event({
+          kind: "note",
+          title: "Secret plan",
+          sourceId: "site",
+          actor: anasAgent,
+        }),
+        event({
+          kind: "measure",
+          title: "Users",
+          sourceId: "site",
+          actor: anasAgent,
+          data: { name: "users", value: 5000, unit: null },
+        }),
+        // A passing check an agent typed is not the record's own check.
+        event({
+          kind: "check",
+          title: "Smoke",
+          sourceId: "site",
+          actor: anasAgent,
+          data: { name: "smoke", result: "pass", simulated: false },
+        }),
+        // Another source's adapter cannot speak for this one.
+        event({
+          kind: "deploy",
+          title: "Borrowed deploy",
+          sourceId: "site",
+          actor: adapter("stripe"),
+        }),
+        // A person typing a measure and publishing it: the owners' word, no stage.
+        event({
+          kind: "measure",
+          title: "Customers",
+          sourceId: "stripe",
+          actor: ana,
+          published: true,
+          data: { name: "customers", value: 40, unit: null },
+        }),
+        // Owners publishing a deploy: shown as theirs, reaching nothing.
+        event({
+          kind: "deploy",
+          title: "We deployed",
+          actor: anasAgent,
+          published: true,
+        }),
+      ],
+      now,
+    });
+    const { statement } = built.proof;
+    expect(statement.evidence.map((e) => e.title).sort()).toEqual([
+      "Customers",
+      "We deployed",
+    ]);
+    for (const item of statement.evidence) {
+      expect(item).toMatchObject({
+        from: "owners",
+        source: null,
+        reaches: null,
+      });
+    }
+    expect(statement.stage).toBe("idea");
+    expect(built.withheld).toEqual([{ reason: "unpublished", count: 4 }]);
+    expect(JSON.stringify(statement)).not.toContain("Secret plan");
+  });
+
+  it("refuses an evidence item where the owners' word reaches a stage", () => {
+    expect(
+      proofEvidenceSchema.safeParse({
+        id: "e1",
+        kind: "deploy",
+        title: "We deployed",
+        at: "2026-12-01T10:00:00.000Z",
+        source: null,
+        from: "owners",
+        reaches: "live",
+        recheck: { url: null, expect: "Theirs." },
+      }).success,
+    ).toBe(false);
   });
 });

@@ -14,11 +14,14 @@ import {
   type RecordEvent,
   type RecordProject,
   type RecordSource,
+  recordStageSchema,
   type RecordStage,
   type SignedProof,
 } from "@buffalo/schema";
 
-import { sha256 } from "./core";
+import { sha256, sourceStandsBehind, WATCH_JOB } from "./core";
+
+export { sourceStandsBehind, WATCH_JOB };
 
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
@@ -119,6 +122,16 @@ function reaches(
   return null;
 }
 
+const STAGES = recordStageSchema.options;
+
+function higher(a: RecordStage, b: RecordStage | null): RecordStage {
+  return b !== null && STAGES.indexOf(b) > STAGES.indexOf(a) ? b : a;
+}
+
+function lower(a: RecordStage, b: RecordStage): RecordStage {
+  return STAGES.indexOf(b) < STAGES.indexOf(a) ? b : a;
+}
+
 /** How a verifier looks again for itself, or why only the owner's account can show it. */
 function recheckOf(
   event: RecordEvent,
@@ -180,6 +193,12 @@ export function buildProof(parts: ProofParts): BuiltProof {
   const evidence: ProofEvidence[] = [];
   let newest = parts.project.updatedAt;
   const withheld = { "private-source": 0, simulated: 0, unpublished: 0 };
+  // What the shown sources alone support: never more than the evidence below.
+  let supported: RecordStage = parts.sources.some(
+    (s) => s.countsPublicly && s.kind === "repo",
+  )
+    ? "building"
+    : "idea";
   for (const event of current(parts.events, parts.now)) {
     if (!EVIDENCE_KINDS.has(event.kind)) {
       continue;
@@ -191,18 +210,21 @@ export function buildProof(parts: ProofParts): BuiltProof {
     const source = event.sourceId
       ? (sourceById.get(event.sourceId) ?? null)
       : null;
-    const fromPublicSource = source?.countsPublicly === true;
+    const standsBehind = sourceStandsBehind(event, source);
     const publishedByOwners =
       event.published && EVENT_KIND_RULES[event.kind].publishable;
-    if (!fromPublicSource && !publishedByOwners) {
-      if (source) {
+    if (!standsBehind && !publishedByOwners) {
+      if (source && !source.countsPublicly) {
         withheld["private-source"] += 1;
       } else {
         withheld.unpublished += 1;
       }
       continue;
     }
-    const shownSource = fromPublicSource ? source : null;
+    const shownSource = standsBehind ? source : null;
+    // Only what a source said reaches a stage; the owners' own words never do.
+    const reached = shownSource ? reaches(event, shownSource) : null;
+    supported = higher(supported, reached);
     if (event.recordedAt > newest) {
       newest = event.recordedAt;
     }
@@ -218,12 +240,8 @@ export function buildProof(parts: ProofParts): BuiltProof {
             url: shownSource.url,
           }
         : null,
-      from: !shownSource
-        ? "owners"
-        : event.kind === "check"
-          ? "check"
-          : "source",
-      reaches: reaches(event, shownSource),
+      from: standsBehind ?? "owners",
+      reaches: reached,
       recheck: recheckOf(event, shownSource),
     });
   }
@@ -235,7 +253,7 @@ export function buildProof(parts: ProofParts): BuiltProof {
       name: parts.project.name,
       line: parts.project.line,
     },
-    stage: parts.publicStage,
+    stage: lower(parts.publicStage, supported),
     evidence: evidence.slice(0, MAX_EVIDENCE),
     // The newest thing it includes, not the read: the same evidence gives the
     // same hash, so a verifier knows whether anything changed since it looked.

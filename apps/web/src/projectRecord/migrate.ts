@@ -26,6 +26,7 @@ import {
   createProject,
   importProjectMembers,
   personGrant,
+  RECORD_COLLECTIONS,
   readMigrationFootprint,
   recordEvents,
   rollbackMigratedProject,
@@ -740,7 +741,14 @@ async function applyStep(
     problems.push(`${step.id}: exists and was not made by the migration`);
     return;
   }
-  if (Object.keys(step.members).some((uid) => !project!.members[uid])) {
+  // Once a person has changed who is on the project or its status, a rerun
+  // leaves both alone: it never brings back someone an owner removed or
+  // archives a project an owner brought back.
+  const ownedByPeople = await changedByPeople(db, step.id);
+  if (
+    !ownedByPeople &&
+    Object.keys(step.members).some((uid) => !project!.members[uid])
+  ) {
     spend();
     project = await importProjectMembers(
       db,
@@ -754,6 +762,9 @@ async function applyStep(
     // Archiving is the last write, so everything else is already here.
     return;
   }
+  // A source another project already holds can't take this project's events:
+  // they stay out and are reported, so the rest of the run still lands.
+  const taken = new Set<string>();
   for (const source of step.sources) {
     if (fp.sourceKeys.has(source.key)) {
       continue;
@@ -771,16 +782,28 @@ async function applyStep(
       if (!(error instanceof RecordRuleBroken) || error.code !== "taken") {
         throw error;
       }
+      taken.add(sourceIdOf(source.key));
       problems.push(`${step.id}: ${source.key} is already on another project`);
     }
   }
+  const onTaken = (e: PlannedEvent) =>
+    (e.input.sourceId != null && taken.has(e.input.sourceId)) ||
+    (e.writer.as === "source" && taken.has(e.writer.sourceId));
+  const skipped = step.events.filter(
+    (e) => !fp.eventIds.has(e.id) && onTaken(e),
+  ).length;
+  if (skipped > 0) {
+    problems.push(
+      `${step.id}: ${skipped} events left out with the source another project holds`,
+    );
+  }
   for (const second of [false, true]) {
     const pending = step.events.filter(
-      (e) => e.second === second && !fp.eventIds.has(e.id),
+      (e) => e.second === second && !fp.eventIds.has(e.id) && !onTaken(e),
     );
     await recordInGroups(db, step.id, pending, now, spend);
   }
-  if (step.archive) {
+  if (step.archive && !ownedByPeople) {
     spend();
     await updateProject(
       db,
@@ -790,6 +813,24 @@ async function applyStep(
       now,
     );
   }
+}
+
+const migrationActorSchema = z.object({
+  kind: z.literal("system"),
+  job: z.literal(MIGRATION_JOB),
+});
+
+/** Whether anyone but this migration has written a project-level change. */
+async function changedByPeople(db: Firestore, projectId: string) {
+  const changes = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .doc(projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .where("kind", "==", "project")
+    .get();
+  return changes.docs.some(
+    (doc) => !migrationActorSchema.safeParse(doc.get("actor")).success,
+  );
 }
 
 async function recordInGroups(

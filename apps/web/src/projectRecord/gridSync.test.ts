@@ -170,6 +170,10 @@ describe("planGridSync", () => {
     expect(counts.sources).toBe(18 + 18 - 4 - 1 - 1);
     expect(projectPlan(first, "sample-17").archiveAfter).toBe(false);
     expect(projectPlan(first, "sample-17").create?.status).toBe("active");
+    // A stable clientId: a retried or repeated create returns the first project.
+    expect(projectPlan(first, "sample-17").create?.clientId).toBe(
+      "grid-project-sample-17",
+    );
     expect(
       projectPlan(first, "sample-17").events.filter(
         (e) => e.kind === "question",

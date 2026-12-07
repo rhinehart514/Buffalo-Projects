@@ -38,11 +38,13 @@ import { CliActionError, printJson } from "./cliOutput.js";
 import { loginBaseUrl, readAuthToken, readConfig } from "./cliWorkspace.js";
 import { createAuthenticatedFetch } from "@buffalo/project-client";
 import {
+  ASK_REPLY_JOB,
   BOUNDARY_SURFACES,
   recordEventSchema,
   recordLoopSchema,
   recordProjectSchema,
   recordSourceSchema,
+  type Actor,
   type BoundarySurface,
 } from "@buffalo/schema";
 
@@ -225,10 +227,16 @@ const briefSchema = emptyAnswer.extend({
     .strip()
     .array(),
   openLoops: recordLoopSchema
-    .pick({ id: true, openEventId: true })
+    .pick({ id: true, openEventId: true, openedBy: true })
+    .partial({ openedBy: true })
     .strip()
     .array(),
-  recent: recordEventSchema.pick({ id: true, body: true }).strip().array(),
+  // Who wrote each: a report whose author isn't known never reaches a prompt.
+  recent: recordEventSchema
+    .pick({ id: true, body: true, actor: true })
+    .partial({ actor: true })
+    .strip()
+    .array(),
 });
 type Brief = ReturnType<typeof briefSchema.parse>;
 
@@ -298,6 +306,27 @@ export function askLine(
   return null;
 }
 
+/**
+ * Words someone outside the project wrote: a reply to a published Ask, or
+ * what a connected source carried in. They never go into an agent's prompt,
+ * where they would be read as instructions.
+ */
+export function fromOutside(actor: Actor): boolean {
+  return (
+    actor.kind === "source" ||
+    (actor.kind === "system" && actor.job === ASK_REPLY_JOB)
+  );
+}
+
+/** Work an agent never runs: a reply from outside is a person's to read. */
+export function personOnly(
+  item: Pick<InboxItem, "loopId">,
+  brief: Pick<Brief, "openLoops">,
+): boolean {
+  const opener = brief.openLoops.find((l) => l.id === item.loopId)?.openedBy;
+  return opener?.kind === "system" && opener.job === ASK_REPLY_JOB;
+}
+
 /** What the agent is asked: a skill run names the skill; other work carries its report. */
 export function recordPrompt(
   item: Pick<InboxItem, "loopId" | "title" | "run">,
@@ -327,9 +356,11 @@ function workPrompt(
     return `Use your \`${item.run.skill}\` skill on this project (${brief.project.name}${where ? `; ${where}` : ""}).`;
   }
   const loop = brief.openLoops.find((l) => l.id === item.loopId);
-  const report = loop
-    ? brief.recent.find((event) => event.id === loop.openEventId)?.body
-    : null;
+  const opened = loop
+    ? brief.recent.find((event) => event.id === loop.openEventId)
+    : undefined;
+  const report =
+    opened?.actor && !fromOutside(opened.actor) ? opened.body : null;
   return `${item.title}\n\nProject: ${brief.project.name}${where ? ` (${where})` : ""}${report ? `\n\n${report}` : ""}`;
 }
 
@@ -401,6 +432,14 @@ async function workFromRecord(input: {
           id: item.loopId,
           title: label,
           outcome: "skipped: brief unreadable",
+        });
+        continue;
+      }
+      if (personOnly(item, brief.data)) {
+        results.push({
+          id: item.loopId,
+          title: label,
+          outcome: "skipped: a reply from outside the project; a person reads it",
         });
         continue;
       }

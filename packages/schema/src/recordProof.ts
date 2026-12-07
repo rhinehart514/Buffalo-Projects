@@ -38,13 +38,22 @@ export const proofEvidenceSchema = z
       })
       .strict()
       .nullable(),
-    /** Who stands behind it: a connected source, an agent's check, or the owners. */
+    /**
+     * Who stands behind it: the connected source's own adapter, the record's
+     * own check of the site, or the owners (their published words, never a
+     * stage). Writes by people or agents that merely name a source are owners'
+     * words at most, and only when published.
+     */
     from: z.enum(["source", "check", "owners"]),
-    /** The stage this piece of evidence reaches on its own, if any. */
+    /** The stage this piece of evidence reaches on its own; always null for the owners' words. */
     reaches: recordStageSchema.nullable(),
     recheck: proofRecheckSchema,
   })
-  .strict();
+  .strict()
+  .refine((item) => item.from !== "owners" || item.reaches === null, {
+    message: "The owners' own words never reach a stage",
+    path: ["reaches"],
+  });
 export type ProofEvidence = z.infer<typeof proofEvidenceSchema>;
 
 export const proofStatementSchema = z
@@ -136,6 +145,13 @@ export function canonicalJson(value: CanonicalValue): string {
 
 export const PROOF_HOW_TO_VERIFY =
   "Recompute sha256 over the statement serialized with sorted object keys and no whitespace; it must equal `hash`. Then open each evidence item's recheck.url and confirm what recheck.expect says. Simulated checks are never included, and only sources the owners chose to count publicly are.";
+
+/**
+ * The record's job that files a reply to a published Ask. What it files was
+ * written by someone outside the project: a person reads it, and no agent's
+ * prompt ever carries it.
+ */
+export const ASK_REPLY_JOB = "ask-replies";
 
 /** An owner or their agent asking for outside help on one open item. */
 export const recordAskDraftSchema = z

@@ -7,6 +7,7 @@ import {
   type Firestore,
 } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { readLegacyInput } from "@/projectRecord/legacy";
 import {
@@ -18,10 +19,12 @@ import {
   type MigrationPlan,
 } from "@/projectRecord/migrate";
 import {
+  changeProjectMembers,
   listEvents,
   personGrant,
   readBrief,
   recordEvents,
+  updateProject,
 } from "@/projectRecord/store";
 
 /**
@@ -500,5 +503,41 @@ describe("legacy migration", () => {
       ),
     ).toBe(true);
     expect(after.legacy).toEqual(legacyBefore);
+  });
+
+  it("never undoes an owner on a rerun: removed people stay removed, unarchived stays active", async () => {
+    const decisions = { archive: ["p-placeholder"] };
+    const decided = () => planMigration(legacyInput, decisions, now);
+    expect((await applyMigration(db, decided(), now)).interrupted).toBe(false);
+    const read = async (id: string) =>
+      z
+        .object({
+          members: z.record(z.string(), z.string()),
+          status: z.string(),
+          revision: z.number(),
+        })
+        .parse((await db.doc(`projectRecords/${id}`).get()).data());
+
+    expect((await read("p-radar")).members[GUEST]).toBe("viewer");
+    await changeProjectMembers(
+      db,
+      personGrant(ANA),
+      "p-radar",
+      { remove: [GUEST] },
+      now,
+    );
+    const placeholder = await read("p-placeholder");
+    expect(placeholder.status).toBe("archived");
+    await updateProject(
+      db,
+      personGrant(ANA),
+      "p-placeholder",
+      { expectedRevision: placeholder.revision, status: "active" },
+      now,
+    );
+
+    await applyMigration(db, decided(), now);
+    expect((await read("p-radar")).members[GUEST]).toBeUndefined();
+    expect((await read("p-placeholder")).status).toBe("active");
   });
 });

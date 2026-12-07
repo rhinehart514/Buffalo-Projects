@@ -2,7 +2,12 @@ import "server-only";
 
 import { z } from "zod";
 
-import { accountKeyActor, RecordRuleBroken, type ActorGrant } from "./core";
+import {
+  accountKeyActor,
+  projectRecordEnabledFor,
+  RecordRuleBroken,
+  type ActorGrant,
+} from "./core";
 import { personGrant, verifyAgentKey } from "./store";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
@@ -13,20 +18,7 @@ import { buildJson } from "@/lib/http/response";
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 
-/**
- * Closed until the maintainer names who may use it. PROJECT_RECORD_BUILDER_IDS is a
- * comma list of builder uids; unset means nobody.
- */
-export function projectRecordEnabledFor(
-  uid: string,
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  return (env["PROJECT_RECORD_BUILDER_IDS"] ?? "")
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-    .includes(uid);
-}
+export { projectRecordEnabledFor } from "./core";
 
 export interface RecordCredentialPorts {
   readonly agentKey: (token: string) => Promise<ActorGrant | null>;
@@ -75,37 +67,59 @@ const STATUS: Readonly<Record<RecordRuleBroken["code"], number>> = {
   taken: 409,
 };
 
-/** Requests a minute, per path: per agent key, and per address for people. */
+/**
+ * Requests a minute, per path. Every request first spends from its address,
+ * before any credential is looked up, so made-up keys can't each buy a fresh
+ * budget. Requests carrying an agent key share a wider address budget (many
+ * agents can sit behind one office address); a key that checks out then
+ * spends from its own budget too.
+ */
 const RECORD_KEY_BUDGET = 60;
+const RECORD_AGENT_ADDRESS_BUDGET = 600;
 const RECORD_SCREEN_BUDGET = 180;
 
 /** The header an agent sends with the brief version it last read. */
 export const BRIEF_HEADER = "x-buffalo-brief";
+
+function rateLimited(limit: Awaited<ReturnType<typeof enforceApiRateLimit>>) {
+  return limit.allowed
+    ? null
+    : (limit.response ?? buildJson({ error: "Rate limit exceeded" }, 429));
+}
 
 export async function recordRoute(
   request: Request,
   operation: (grant: ActorGrant) => Promise<Response>,
   options: { personOnly?: boolean; ports?: RecordCredentialPorts } = {},
 ): Promise<Response> {
-  // Each agent key gets its own budget, so 100 agents behind one address
-  // never throttle each other; everyone else is limited by address.
-  const keyId = /^Bearer bpk_([A-Za-z0-9]{6,32})\./u.exec(
-    request.headers.get("Authorization") ?? "",
-  )?.[1];
   // A screen polls and a person clicks through it, and founders share an
   // office address: the site-wide ten a minute would throttle a normal
   // morning. Agents get a working budget of their own too.
-  const limit = await enforceApiRateLimit(
-    request,
-    keyId ? `record-key:${keyId}` : undefined,
-    { limit: keyId ? RECORD_KEY_BUDGET : RECORD_SCREEN_BUDGET },
+  const presentsKey = (request.headers.get("Authorization") ?? "").startsWith(
+    "Bearer bpk_",
   );
-  if (!limit.allowed) {
-    return limit.response ?? buildJson({ error: "Rate limit exceeded" }, 429);
+  const byAddress = rateLimited(
+    await enforceApiRateLimit(request, undefined, {
+      limit: presentsKey ? RECORD_AGENT_ADDRESS_BUDGET : RECORD_SCREEN_BUDGET,
+    }),
+  );
+  if (byAddress) {
+    return byAddress;
   }
   const signedIn = await authenticateRecord(request, options.ports).catch(
     () => null,
   );
+  // Only a key that checked out gets a budget named after it.
+  if (presentsKey && signedIn?.actor.kind === "agent") {
+    const byKey = rateLimited(
+      await enforceApiRateLimit(request, `record-key:${signedIn.actor.keyId}`, {
+        limit: RECORD_KEY_BUDGET,
+      }),
+    );
+    if (byKey) {
+      return byKey;
+    }
+  }
   // An agent says which brief it worked from; a newer one turns its writes away.
   const cited = Number(request.headers.get(BRIEF_HEADER));
   const grant =

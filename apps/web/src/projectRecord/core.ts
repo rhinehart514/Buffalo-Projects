@@ -53,6 +53,22 @@ export type RecordAction =
   | "members"
   | "publish";
 
+/**
+ * Closed until the maintainer names who may use it. PROJECT_RECORD_BUILDER_IDS is a
+ * comma list of builder uids; unset means nobody. Lives here so a scheduled
+ * repeat checks the same gate a request does.
+ */
+export function projectRecordEnabledFor(
+  uid: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return (env["PROJECT_RECORD_BUILDER_IDS"] ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .includes(uid);
+}
+
 /** The credential behind an Actor. A person has none. */
 export interface ActorGrant {
   readonly actor: Actor;
@@ -234,11 +250,16 @@ export function contentHash(input: EventInput): string {
   return sha256(canonical);
 }
 
+/** The id the old account key acts under; no key document has it. */
+export function accountKeyId(uid: string): string {
+  return `legacy${uid.slice(0, 20)}`;
+}
+
 /** The old account key (`bp_`) as an actor: one unlabeled agent per person. */
 export function accountKeyActor(uid: string): Actor {
   return {
     kind: "agent",
-    keyId: `legacy${uid.slice(0, 20)}`,
+    keyId: accountKeyId(uid),
     holderId: uid,
     label: "Account key",
   };
@@ -736,6 +757,37 @@ function stageFrom(
  * Everything a person or agent needs to understand a Project at a glance,
  * computed from sources, recent events and open loops. Stores nothing.
  */
+/** The record's own nightly job, the only system writer whose checks are evidence. */
+export const WATCH_JOB = "watch";
+
+/**
+ * Whether a source itself stands behind this event: the source's own adapter
+ * wrote it, or the record's nightly watch read the site itself. Anyone with
+ * access can set `sourceId` on a note or a typed measure, so naming a source
+ * proves nothing; only who wrote it does.
+ */
+export function sourceStandsBehind(
+  event: RecordEvent,
+  source: RecordSource | null,
+): "source" | "check" | null {
+  if (!source?.countsPublicly || event.sourceId !== source.id) {
+    return null;
+  }
+  const { actor } = event;
+  if (actor.kind === "source" && actor.sourceId === source.id) {
+    return event.kind === "check" ? "check" : "source";
+  }
+  if (
+    actor.kind === "system" &&
+    actor.job === WATCH_JOB &&
+    event.kind === "check" &&
+    source.kind === "site"
+  ) {
+    return "check";
+  }
+  return null;
+}
+
 export function foldState(input: {
   readonly project: RecordProject;
   readonly sources: readonly RecordSource[];
@@ -760,12 +812,20 @@ export function foldState(input: {
     }
   }
   const current = [...plain, ...latest.values()];
+  const sourceById = new Map(input.sources.map((s) => [s.id, s]));
   const publicSources = new Set(
     input.sources.filter((s) => s.countsPublicly).map((s) => s.id),
   );
   const stage = stageFrom(current, input.sources);
   const publicStage = stageFrom(
-    current.filter((e) => e.sourceId !== null && publicSources.has(e.sourceId)),
+    // Only what a public source itself wrote, or the record's own nightly
+    // read of the site: anyone can name a source on a note or a typed number.
+    current.filter(
+      (e) =>
+        e.sourceId !== null &&
+        publicSources.has(e.sourceId) &&
+        sourceStandsBehind(e, sourceById.get(e.sourceId) ?? null) !== null,
+    ),
     input.sources.filter((s) => s.countsPublicly),
   );
   const movement =

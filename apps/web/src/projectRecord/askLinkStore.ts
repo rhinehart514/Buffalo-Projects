@@ -1,4 +1,5 @@
 import {
+  ASK_REPLY_JOB,
   recordLoopSchema,
   RECORD_LIMITS,
   type ProjectReference,
@@ -195,9 +196,11 @@ export interface AskReply {
 }
 
 /**
- * A reply to an ask the record drafted comes back to that project as work
- * handed to the ask's owner. Asks made elsewhere are left alone; writing it
- * twice is the same write.
+ * A reply to an ask the record drafted comes back to that project as a
+ * question only a person answers: no agent claims it and none finds it in its
+ * inbox. The stranger's words stay in the Ask, read on the project's page; the
+ * record carries only the owner's own ask title. Asks made elsewhere are left
+ * alone; writing it twice is the same write.
  */
 export async function bringBackAskReply(
   db: Firestore,
@@ -216,26 +219,37 @@ export async function bringBackAskReply(
   if (!project || project.members[ask.ownerId] !== "owner") {
     return false;
   }
+  const page = await pageFor(db, project, ask.ownerId);
   await recordEvents(
     db,
-    systemGrant("ask-replies", ask.ownerId),
+    systemGrant(ASK_REPLY_JOB, ask.ownerId),
     projectId,
-    [
-      {
-        clientId: `ask-reply-${reply.id}-${reply.createdAt}`,
-        kind: "task",
-        title: `${reply.senderName} answered your ask: ${reply.subject}`.slice(
-          0,
-          RECORD_LIMITS.title,
-        ),
-        body: `${reply.message.slice(0, 3000)}\n\nReply from the project's page.`,
-        data: {
-          severity: "high",
-          assignee: { holderId: ask.ownerId, label: null },
-        },
-      },
-    ],
+    [askReplyEvent(reply, ask.title, page)],
     now,
   );
   return true;
+}
+
+/**
+ * What the record files for one reply: a question (needs a person, handed to
+ * nobody, so it sits in Your call and never in an agent's inbox), worded from
+ * the owner's own ask. Nothing the replier wrote, not even their name.
+ */
+export function askReplyEvent(
+  reply: Pick<AskReply, "id" | "createdAt">,
+  askTitle: string,
+  page: ProjectReference | null,
+) {
+  const where = page
+    ? `/app/${encodeURIComponent(page.projectId)}`
+    : "the project's page";
+  return {
+    clientId: `ask-reply-${reply.id}-${reply.createdAt}`,
+    kind: "question" as const,
+    title: `Someone answered your ask: ${askTitle}`.slice(
+      0,
+      RECORD_LIMITS.title,
+    ),
+    body: `Read the reply and answer it in person at ${where}. It came from outside the project, so agents don't see it.`,
+  };
 }

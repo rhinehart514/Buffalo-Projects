@@ -7,7 +7,15 @@ import type {
 import { describe, expect, it } from "vitest";
 
 import { closeLoop, planEvent, type TrendDay } from "./core";
-import { outcomeOf, poolOf, shipsFrom, sizeOf } from "./outcomes";
+import {
+  outcomeOf,
+  poolOf,
+  readNewestFirst,
+  shipsFrom,
+  shipsInCoverage,
+  sizeOf,
+  type Ship,
+} from "./outcomes";
 
 const koda: Actor = {
   kind: "agent",
@@ -258,11 +266,14 @@ describe("the shared pool", () => {
     ...extra,
   });
 
+  const outsider = { projectIds: new Set<string>(), principalId: "zoe" };
+  const pool = (outcomes: RecordOutcome[]) => poolOf(outcomes, outsider);
+
   it("pools by stage, ship kind and kind of number, with no name, title, date or raw value", () => {
-    const lines = poolOf([
+    const lines = pool([
       settled("p1", "a", 10, 12),
       settled("p2", "b", 20, 30),
-      settled("p2", "c", 10, 9),
+      settled("p3", "c", 10, 9),
     ]);
     expect(lines).toEqual([
       {
@@ -282,28 +293,156 @@ describe("the shared pool", () => {
 
   it("shows nothing until three ships from more than one project share a line", () => {
     expect(
-      poolOf([settled("p1", "a", 10, 12), settled("p2", "b", 20, 30)]),
+      pool([settled("p1", "a", 10, 12), settled("p2", "b", 20, 30)]),
     ).toEqual([]);
     expect(
-      poolOf([
+      pool([
         settled("p1", "a", 10, 12),
         settled("p1", "b", 20, 30),
         settled("p1", "c", 10, 11),
       ]),
     ).toEqual([]);
     expect(
-      poolOf([
+      pool([
         settled("p1", "a", 10, 12),
         settled("p2", "b", 20, 30),
         settled("p3", "c", 10, 11, { shared: false }),
       ]),
     ).toEqual([]);
     expect(
-      poolOf([
+      pool([
         settled("p1", "a", 10, 12),
         settled("p2", "b", 20, 30),
         settled("p3", "c", 10, 11, { settled: false }),
       ]),
     ).toEqual([]);
+  });
+  it("never counts the reader's own ships toward a line they read", () => {
+    // ana is on p1 and p2; p3 has one ship. Counting her own two would show
+    // a line whose median she could solve for p3's single change.
+    const ana = { projectIds: new Set(["p1", "p2"]), principalId: "ana" };
+    const outcomes = [
+      settled("p1", "a", 10, 10, { memberIds: ["ana"] }),
+      settled("p2", "b", 10, 10, { memberIds: ["ana"] }),
+      settled("p3", "c", 10, 37, { memberIds: ["bo"] }),
+    ];
+    expect(poolOf(outcomes, ana)).toEqual([]);
+    // Left p1 since: the copy on the outcome still names her.
+    const left = { projectIds: new Set(["p2"]), principalId: "ana" };
+    expect(poolOf(outcomes, left)).toEqual([]);
+  });
+
+  it("counts a ship once per line, however many of its measures fit", () => {
+    const three = (projectId: string, shipId: string) =>
+      settled(projectId, shipId, 10, 20, {
+        memberIds: [projectId],
+        measures: ["Paying customers", "Active users", "Members"].map(
+          (name) => ({
+            name,
+            unit: "",
+            before: { value: 10, at: daysAgo(22) },
+            after: { value: 20, at: daysAgo(15) },
+            delta: 10,
+          }),
+        ),
+      });
+    // Two ships, six measures: not enough ships for a line.
+    expect(pool([three("p1", "a"), three("p2", "b")])).toEqual([]);
+    const lines = pool([three("p1", "a"), three("p2", "b"), three("p3", "c")]);
+    expect(lines).toEqual([
+      expect.objectContaining({ category: "users", ships: 3, rose: 3 }),
+    ]);
+  });
+
+  it("needs two more projects when one project holds most of a line", () => {
+    const own = (projectId: string, shipId: string, after: number) =>
+      settled(projectId, shipId, 10, after, { memberIds: [projectId] });
+    expect(
+      pool([own("p1", "a", 20), own("p1", "b", 20), own("p2", "c", 5)]),
+    ).toEqual([]);
+    expect(
+      pool([
+        own("p1", "a", 20),
+        own("p1", "b", 20),
+        own("p1", "c", 20),
+        own("p2", "d", 5),
+      ]),
+    ).toEqual([]);
+    expect(
+      pool([
+        own("p1", "a", 20),
+        own("p1", "b", 20),
+        own("p2", "c", 5),
+        own("p2", "d", 5),
+      ]),
+    ).toHaveLength(1);
+    expect(
+      pool([
+        own("p1", "a", 20),
+        own("p1", "b", 20),
+        own("p1", "c", 20),
+        own("p2", "d", 5),
+        own("p3", "e", 5),
+      ]),
+    ).toHaveLength(1);
+  });
+});
+
+describe("reading a busy project", () => {
+  // 30 events a day for 100 days: far more than one read's budget.
+  const busy = Array.from({ length: 3000 }, (_, i) => ({
+    id: `e${i}`,
+    at: new Date(now.getTime() - (100 * DAY * (3000 - i)) / 3000).toISOString(),
+  }));
+  const newestFirst = [...busy].sort((a, b) => b.at.localeCompare(a.at));
+  const fetchPage = async (after: number | null, size: number) => {
+    const start = after ?? 0;
+    const events = newestFirst.slice(start, start + size);
+    return {
+      events,
+      cursor: events.length < size ? null : start + events.length,
+    };
+  };
+
+  it("keeps the newest events and says how far back it read", async () => {
+    const read = await readNewestFirst(fetchPage, {
+      pageSize: 500,
+      maxPages: 3,
+    });
+    expect(read.events.map((e) => e.id)).toContain("e2999");
+    expect(read.coveredFrom).not.toBeNull();
+    expect(read.events.every((e) => e.at > (read.coveredFrom ?? ""))).toBe(
+      true,
+    );
+    const all = await readNewestFirst(fetchPage, {
+      pageSize: 500,
+      maxPages: 7,
+    });
+    expect(all.coveredFrom).toBeNull();
+    expect(all.events).toHaveLength(3000);
+  });
+
+  it("computes only ships whose week before and after were both read", async () => {
+    const read = await readNewestFirst(fetchPage, {
+      pageSize: 500,
+      maxPages: 3,
+    });
+    const covered = Date.parse(read.coveredFrom ?? "");
+    const ship = (eventId: string, at: number): Ship => ({
+      eventId,
+      kind: "deploy",
+      title: "Deploy",
+      at: new Date(at).toISOString(),
+      by: null,
+    });
+    const recent = ship("recent", now.getTime() - 10 * DAY);
+    const edge = ship("edge", covered + 3 * DAY);
+    const old = ship("old", covered - DAY);
+    expect(
+      shipsInCoverage([old, edge, recent], read.coveredFrom).map(
+        (s) => s.eventId,
+      ),
+    ).toEqual(["recent"]);
+    expect(shipsInCoverage([old, recent], null)).toHaveLength(2);
   });
 });

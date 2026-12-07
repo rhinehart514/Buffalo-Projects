@@ -464,6 +464,33 @@ describe("foldState", () => {
     expect(state.publicStage).toBe("idea");
   });
 
+  it("raises the public stage only on what a public source itself wrote", () => {
+    const shown = { ...repo, countsPublicly: true };
+    const typed = plan(
+      koda,
+      { clientId: "t", kind: "deploy", title: "v1 live", sourceId: "s1" },
+      null,
+      new Map([["s1", shown]]),
+    ).event;
+    const fold = (events: (typeof typed)[]) =>
+      foldState({
+        project: project(),
+        sources: [shown],
+        events,
+        openLoops: [],
+        now,
+      }).publicStage;
+    const attachedOnly = fold([]);
+    expect(fold([typed])).toBe(attachedOnly);
+    const fromSource = plan(
+      { kind: "source", sourceId: "s1", adapter: "github" },
+      { clientId: "s", kind: "deploy", title: "v1 live", sourceId: "s1" },
+      null,
+      new Map([["s1", shown]]),
+    ).event;
+    expect(fold([fromSource])).not.toBe(attachedOnly);
+  });
+
   it("puts only what needs a person, serious work nobody took and failures in front of people", () => {
     const fresh = plan(koda, {
       clientId: "a",

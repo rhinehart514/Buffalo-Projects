@@ -58,8 +58,13 @@ async function agentOf(holder: string, label: string) {
 }
 
 /** Users 4 a week before a deploy, `after` a few days after it. */
-async function shipped(projectId: string, after: number, tag: string) {
-  const koda = await agentOf("o-ana", `koda-${tag}`);
+async function shipped(
+  projectId: string,
+  after: number,
+  tag: string,
+  holder = "o-ana",
+) {
+  const koda = await agentOf(holder, `koda-${tag}`);
   await recordEvents(
     db,
     koda,
@@ -265,36 +270,60 @@ describe("the shared pool", () => {
         now,
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
-    const sharing = [];
-    for (const [index, each] of projects.entries()) {
-      await shipped(each.id, 6 + index * 2, `pool${index}`);
-      sharing.push(
-        await updateProject(
-          db,
-          ana,
-          each.id,
-          { expectedRevision: each.revision, shareOutcomes: true },
-          now,
-        ),
+    const share = async (
+      owner: typeof ana,
+      each: Awaited<ReturnType<typeof project>>,
+      after: number,
+      tag: string,
+    ) => {
+      await shipped(each.id, after, tag, owner.principalId);
+      return updateProject(
+        db,
+        owner,
+        each.id,
+        { expectedRevision: each.revision, shareOutcomes: true },
+        now,
       );
+    };
+    for (const [index, each] of projects.entries()) {
+      await share(ana, each, 6 + index * 2, `pool${index}`);
     }
     await readOutcomes(db, ana, { limit: 100 }, now);
-    const pool = await readSharedOutcomes(db, ana, OPEN);
-    expect(pool.lines).toContainEqual(
-      expect.objectContaining({
-        shipKind: "deploy",
-        category: "users",
-        ships: 3,
-        rose: 3,
-      }),
+    const deployUsers = (
+      lines: readonly { category: string; shipKind: string }[],
+    ) => lines.filter((l) => l.category === "users" && l.shipKind === "deploy");
+    // Ana shares, but her own three ships are never what she reads back.
+    const alone = await readSharedOutcomes(db, ana, OPEN);
+    expect(alone).toMatchObject({ open: true, sharing: true });
+    expect(deployUsers(alone.lines)).toEqual([]);
+    // Three ships from three other projects, owned by someone else.
+    const others = await Promise.all(
+      ["Pool D", "Pool E", "Pool F"].map((name) => project(name, ben)),
     );
+    const sharing = [];
+    for (const [index, each] of others.entries()) {
+      sharing.push(await share(ben, each, 7 + index * 2, `pool-ben${index}`));
+    }
+    await readOutcomes(db, ben, { limit: 100 }, now);
+    const pool = await readSharedOutcomes(db, ana, OPEN);
+    // Only Ben's three: Ana's own three would make it six.
+    expect(deployUsers(pool.lines)).toEqual([
+      expect.objectContaining({ ships: 3, rose: 3 }),
+    ]);
+    // Ben reads the mirror image: Ana's three, never his own.
+    expect(
+      deployUsers((await readSharedOutcomes(db, ben, OPEN)).lines),
+    ).toEqual([expect.objectContaining({ ships: 3, rose: 3 })]);
     const text = JSON.stringify(pool);
     for (const secret of [
       "Pool A",
+      "Pool D",
       "New onboarding",
       "Paying",
       "koda",
+      "o-ben",
       projects[0]!.id,
+      others[0]!.id,
     ]) {
       expect(text).not.toContain(secret);
     }
@@ -302,17 +331,13 @@ describe("the shared pool", () => {
     for (const each of sharing.slice(0, 2)) {
       await updateProject(
         db,
-        ana,
+        ben,
         each.id,
         { expectedRevision: each.revision, shareOutcomes: false },
         now,
       );
     }
     const after = await readSharedOutcomes(db, ana, OPEN);
-    expect(
-      after.lines.filter(
-        (l) => l.category === "users" && l.shipKind === "deploy",
-      ),
-    ).toEqual([]);
+    expect(deployUsers(after.lines)).toEqual([]);
   });
 });

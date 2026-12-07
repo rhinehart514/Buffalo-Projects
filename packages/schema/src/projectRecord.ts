@@ -393,7 +393,8 @@ export const EVENT_KIND_RULES: Readonly<Record<EventKind, EventKindRule>> = {
     publishable: false,
   },
   question: {
-    writers: ["person", "agent"],
+    // The system files a reply from outside (an answered Ask) as one: only a person reads it.
+    writers: ["person", "agent", "system"],
     opens: { kind: "question", needs: "person" },
     publishable: false,
   },

@@ -10,6 +10,7 @@ import {
   type Actor,
   type ApplyRecipeInput,
   type Assignee,
+  type EventInput,
   type Recipe,
   type RecipeOffer,
   type RecordEvent,
@@ -20,7 +21,7 @@ import {
 import type { Firestore } from "firebase-admin/firestore";
 
 import type { ClosedLoop } from "./afterClose";
-import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
+import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import {
   child,
   loadProject,
@@ -203,6 +204,58 @@ async function reachableProjects(
     });
 }
 
+/** Can this grant read the project a recipe came from, as it stands now? */
+function readsOrigin(
+  grant: ActorGrant,
+  origin: RecordProject | undefined,
+): origin is RecordProject {
+  if (!origin) {
+    return false;
+  }
+  try {
+    authorize(grant, origin, "read");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Recipes this grant may see. The member copy on a recipe is only a way to
+ * find candidates; each is shown only while the grant can read its origin
+ * project now: the person is still a member, and an agent key is scoped to
+ * that project and can read. A key scoped to B never sees A's recipes.
+ */
+export function recipesVisibleTo(
+  grant: ActorGrant,
+  recipes: readonly Recipe[],
+  origins: ReadonlyMap<string, RecordProject>,
+): Recipe[] {
+  return recipes
+    .filter((recipe) => readsOrigin(grant, origins.get(recipe.projectId)))
+    .sort((a, b) => b.closedAt.localeCompare(a.closedAt));
+}
+
+async function projectsById(
+  db: Firestore,
+  ids: readonly string[],
+): Promise<Map<string, RecordProject>> {
+  const unique = [...new Set(ids)];
+  const projects = new Map<string, RecordProject>();
+  for (let i = 0; i < unique.length; i += 100) {
+    const snaps = await db.getAll(
+      ...unique.slice(i, i + 100).map((id) => projectRef(db, id)),
+    );
+    for (const snap of snaps) {
+      const project = recordProjectSchema.safeParse(snap.data()).data;
+      if (project) {
+        projects.set(project.id, project);
+      }
+    }
+  }
+  return projects;
+}
+
 async function visibleRecipes(
   db: Firestore,
   grant: ActorGrant,
@@ -211,9 +264,12 @@ async function visibleRecipes(
     .where("memberIds", "array-contains", grant.principalId)
     .limit(500)
     .get();
-  return snap.docs
-    .map((doc) => recipeSchema.parse(doc.data()))
-    .sort((a, b) => b.closedAt.localeCompare(a.closedAt));
+  const recipes = snap.docs.map((doc) => recipeSchema.parse(doc.data()));
+  const origins = await projectsById(
+    db,
+    recipes.map((recipe) => recipe.projectId),
+  );
+  return recipesVisibleTo(grant, recipes, origins);
 }
 
 const SEVERITY_ORDER: Readonly<Record<Severity, number>> = {
@@ -315,21 +371,82 @@ export async function readRecipeOffers(
   );
 }
 
+/** What the caller sees of a recipe: never its member list or where else it went. */
+export type RecipeView = Omit<Recipe, "memberIds" | "words" | "applied">;
+
+function viewOf(recipe: Recipe): RecipeView {
+  const { memberIds: _m, words: _w, applied: _a, ...view } = recipe;
+  return view;
+}
+
 /**
- * Apply a recipe to an open item on another project: a task there, handed
- * to whoever fixed it before (or whoever the caller names), saying what
- * worked and where. Applying twice is the same task.
+ * The task a recipe becomes on another project, or why it can't. The caller
+ * must be able to read the origin project now. When the target has people
+ * who aren't on the origin, moving the fix across is a person's act, not a
+ * key's, and nothing but the fix text crosses: no origin name, evidence ids
+ * or who closed it (the closer is the default assignee only when everyone on
+ * the target is on the origin too).
+ */
+export function recipeTask(input: {
+  readonly grant: ActorGrant;
+  readonly recipe: Recipe;
+  readonly origin: RecordProject | undefined;
+  readonly project: RecordProject;
+  readonly target: RecordLoop;
+  readonly to: Assignee | undefined;
+}): EventInput {
+  const { grant, recipe, origin, project, target } = input;
+  if (!readsOrigin(grant, origin)) {
+    throw new RecordRuleBroken("not-found", "That recipe is unavailable");
+  }
+  const outsiders = Object.keys(project.members).some(
+    (id) => !origin.members[id],
+  );
+  if (outsiders && grant.actor.kind !== "person") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "This project has people who aren't on the one the fix came from; a person applies it",
+    );
+  }
+  const named = input.to ?? (outsiders ? null : assigneeOf(recipe.closedBy));
+  // Hand it only to someone on this project; otherwise it waits unhanded.
+  const assignee = named && project.members[named.holderId] ? named : null;
+  const data = Object.fromEntries(
+    Object.entries({ severity: target.severity, assignee }).filter(
+      ([, value]) => value !== undefined && value !== null,
+    ),
+  );
+  return {
+    // Stable per recipe and item, without the origin's ids in it.
+    clientId: `recipe-${sha256(`${recipe.id}|${target.id}`).slice(0, 40)}`,
+    kind: "task",
+    title: `${APPLY_PREFIX}${target.title}`.slice(0, 280),
+    body: `What fixed the same problem on another project: ${recipe.fix}`.slice(
+      0,
+      4000,
+    ),
+    data,
+  };
+}
+
+/**
+ * Apply a recipe to an open item on another project: a task there saying
+ * what worked, handed to whoever the caller names (or whoever fixed it
+ * before, when that crosses nothing). Applying twice is the same task.
  */
 export async function applyRecipe(
   db: Firestore,
   grant: ActorGrant,
   input: ApplyRecipeInput,
   now: Date,
-): Promise<{ readonly taskLoopId: string | null; readonly recipe: Recipe }> {
+): Promise<{
+  readonly taskLoopId: string | null;
+  readonly recipe: RecipeView;
+}> {
   const ref = recipesRef(db).doc(input.recipeId);
   const snap = await ref.get();
   const recipe = snap.exists ? recipeSchema.parse(snap.data()) : null;
-  if (!recipe || !recipe.memberIds.includes(grant.principalId)) {
+  if (!recipe) {
     throw new RecordRuleBroken("not-found", "That recipe is unavailable");
   }
   if (recipe.projectId === input.projectId) {
@@ -337,6 +454,11 @@ export async function applyRecipe(
       "invalid",
       "That fix is already on this project",
     );
+  }
+  const projects = await projectsById(db, [recipe.projectId, input.projectId]);
+  const origin = projects.get(recipe.projectId);
+  if (!readsOrigin(grant, origin)) {
+    throw new RecordRuleBroken("not-found", "That recipe is unavailable");
   }
   const project = await loadProject(db, input.projectId);
   authorize(grant, project, "record");
@@ -352,29 +474,15 @@ export async function applyRecipe(
   if (!target || target.state === "closed" || !fixable(target)) {
     throw new RecordRuleBroken("conflict", "That item isn't open any more");
   }
-  const named = input.to ?? assigneeOf(recipe.closedBy);
-  // Hand it only to someone on this project; otherwise it waits unhanded.
-  const assignee = named && project.members[named.holderId] ? named : null;
-  const data = Object.fromEntries(
-    Object.entries({ severity: target.severity, assignee }).filter(
-      ([, value]) => value !== undefined && value !== null,
-    ),
-  );
-  const [result] = await recordEvents(
-    db,
+  const task = recipeTask({
     grant,
-    input.projectId,
-    [
-      {
-        clientId: `recipe-${recipe.id}-${target.id}`.slice(0, 200),
-        kind: "task",
-        title: `${APPLY_PREFIX}${target.title}`.slice(0, 280),
-        body: `Fixed on ${recipe.projectName}: ${recipe.fix}`.slice(0, 4000),
-        data,
-      },
-    ],
-    now,
-  );
+    recipe,
+    origin,
+    project,
+    target,
+    to: input.to,
+  });
+  const [result] = await recordEvents(db, grant, input.projectId, [task], now);
   const key = `${input.projectId}_${target.id}`;
   const applied = {
     projectId: input.projectId,
@@ -384,10 +492,7 @@ export async function applyRecipe(
     by: grant.actor,
   };
   await ref.update({ [`applied.${key}`]: applied });
-  return {
-    taskLoopId: applied.taskLoopId,
-    recipe: { ...recipe, applied: { ...recipe.applied, [key]: applied } },
-  };
+  return { taskLoopId: applied.taskLoopId, recipe: viewOf(recipe) };
 }
 
 /** The newest recipe on a project whose fix a check proves: who fixed it last. */

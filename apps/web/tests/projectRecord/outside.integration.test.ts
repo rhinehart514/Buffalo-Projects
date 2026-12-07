@@ -1,10 +1,12 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import type { ActorGrant } from "@/projectRecord/core";
+
 /**
  * People outside the team: proof any agent can verify without asking, and
  * asks for help drafted from the record into the one Ask system, with replies
- * coming back as work for the ask's owner. Real emulator, real stores.
+ * filed as a question only a person answers. Real emulator, real stores.
  */
 
 let db: Firestore;
@@ -98,7 +100,13 @@ describe("proof", () => {
       koda,
       project.id,
       [
-        { clientId: "d", kind: "deploy", title: "v1 live", sourceId: site.id },
+        // An agent naming the public site is still only the agent's word.
+        {
+          clientId: "d",
+          kind: "deploy",
+          title: "Agent says v1 live",
+          sourceId: site.id,
+        },
         {
           clientId: "c",
           kind: "commit",
@@ -131,7 +139,8 @@ describe("proof", () => {
       withheld: [
         { reason: "private-source", count: 1 },
         { reason: "simulated", count: 1 },
-        { reason: "unpublished", count: 1 },
+        // The note, and the agent's deploy naming the public site.
+        { reason: "unpublished", count: 2 },
       ],
     });
 
@@ -142,6 +151,25 @@ describe("proof", () => {
       project.id,
       { expectedRevision: fresh.project.revision, visibility: "public" },
       at(4),
+    );
+    // Public now, but only the agent has claimed a deploy: no stage from it.
+    const claimed = await proofStore.readPublicProof(db, project.id, at(5));
+    expect(claimed?.statement.stage).toBe("idea");
+    expect(claimed?.statement.evidence).toEqual([]);
+
+    // The site's own adapter reports the deploy: that one counts.
+    const siteAdapter: ActorGrant = {
+      actor: { kind: "source", sourceId: site.id, adapter: "site" },
+      principalId: ANA,
+      scopes: ["record"],
+      projectIds: null,
+    };
+    await store.recordEvents(
+      db,
+      siteAdapter,
+      project.id,
+      [{ clientId: "sd", kind: "deploy", title: "v1 live", sourceId: site.id }],
+      at(5),
     );
     const proof = await proofStore.readPublicProof(db, project.id, at(5));
     expect(proof?.statement.stage).toBe("live");
@@ -179,7 +207,7 @@ describe("proof", () => {
 });
 
 describe("asks from the record", () => {
-  it("drafts an ask on the owner's page from an open item, once, and brings a reply back as work for its owner", async () => {
+  it("drafts an ask on the owner's page from an open item, once, and files a reply as a question only a person answers, with none of the replier's words", async () => {
     const id = `ask-${Date.now().toString(36)}`;
     const project = await kit(id);
     await db.doc(`builders/${ANA}`).set({ displayName: "Ana" });
@@ -244,15 +272,29 @@ describe("asks from the record", () => {
     expect(await asks.bringBackAskReply(db, reply, at(6))).toBe(true);
     expect(await asks.bringBackAskReply(db, reply, at(7))).toBe(true);
     const after = await store.readBrief(db, ana, project.id, at(8));
-    const handed = after.openLoops.filter((loop) =>
-      loop.title.startsWith("Dana answered your ask"),
+    // One question for a person, worded from Ana's own ask, handed to nobody.
+    const filed = after.openLoops.filter((loop) =>
+      loop.title.includes("answered your ask"),
     );
-    expect(handed).toHaveLength(1);
-    expect(handed[0]).toMatchObject({
-      kind: "task",
-      severity: "high",
-      assignee: { holderId: ANA, label: null },
+    expect(filed).toHaveLength(1);
+    expect(filed[0]).toMatchObject({
+      kind: "question",
+      needs: "person",
+      title: "Someone answered your ask: Find a pilot family",
     });
+    expect(filed[0]?.assignee ?? null).toBeNull();
+    // Nothing the replier wrote, not even their name, reaches the record.
+    const filedEvent = after.recent.find((e) => e.id === filed[0]?.openEventId);
+    expect(filedEvent?.body).toContain(`/app/${id}`);
+    const written = JSON.stringify([filed, filedEvent]);
+    expect(written).not.toContain("Dana");
+    expect(written).not.toContain("My mother");
+    // No agent's inbox, and not Ana's own, carries it.
+    const inbox = [
+      ...(await store.readInbox(db, koda, at(8))),
+      ...(await store.readInbox(db, ana, at(8))),
+    ];
+    expect(inbox.filter((i) => i.loopId === filed[0]?.id)).toEqual([]);
     expect(
       await asks.bringBackAskReply(db, { ...reply, askId: "not-ours" }, at(9)),
     ).toBe(false);
