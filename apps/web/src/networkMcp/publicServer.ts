@@ -46,7 +46,7 @@ export function createPublicNetworkMcpServer(
     });
   const server = new McpServer(PUBLIC_NETWORK_MCP_IDENTITY, {
     instructions:
-      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
+      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
   });
 
   registerPublicNetworkReads(server, publicReader);

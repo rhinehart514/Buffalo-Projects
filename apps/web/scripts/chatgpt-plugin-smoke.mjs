@@ -35,6 +35,8 @@ export const publicToolNames = [
   "search_funding",
   "get_funding_program",
   "check_funding_fit",
+  "find_funding_calls",
+  "list_federal_buyers",
 ].sort();
 
 export function assertToolContract(tools, intelligence = false) {
@@ -69,6 +71,8 @@ export function assertToolContract(tools, intelligence = false) {
         "list_event_sources",
         "show_buffalo_opportunities",
         "get_buffalo_projects_vision",
+        "find_funding_calls",
+        "list_federal_buyers",
       ].includes(tool.name)
     ) {
       assert(tool.outputSchema, `${tool.name} needs a declared output schema`);
