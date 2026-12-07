@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // oxlint-disable anti-slop/no-module-mocking -- isolate auth, project ownership, and token persistence boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

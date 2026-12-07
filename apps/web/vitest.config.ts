@@ -47,7 +47,27 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
-      environment: "jsdom",
+      // Most tests are plain logic and don't need a DOM, so they run in Node.
+      // Component tests (*.test.tsx) get jsdom. A .test.ts file that needs the
+      // DOM opts in with a `// @vitest-environment jsdom` first line.
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: "node",
+            environment: "node",
+            include: ["**/*.test.ts"],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: "dom",
+            environment: "jsdom",
+            include: ["**/*.test.tsx"],
+          },
+        },
+      ],
       // Coverage instrumentation and module isolation can push integration-heavy
       // tests beyond Vitest's 5-second default on constrained CI runners.
       testTimeout: 30_000,
@@ -136,7 +156,6 @@ export default defineConfig(({ mode }) => {
           statements: 70,
         },
       },
-      fileParallelism: false,
     },
   };
 });

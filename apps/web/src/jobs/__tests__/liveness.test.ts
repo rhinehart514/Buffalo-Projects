@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
