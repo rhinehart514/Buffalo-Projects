@@ -4,7 +4,7 @@ How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (
 
 ## Release
 
-There is no hosted CI. The gate runs locally, and Firebase App Hosting deploys `main` the moment it moves. Branch, merge, deploy and public verification are separate steps; a commit alone never makes a capability live.
+CI (`.github/workflows/ci.yml`) runs the release gate on GitHub's runners for every PR and every push to `main`, as three parallel jobs: `check:deep`, changed-file coverage, and production build plus E2E. A green PR is the gate; nobody needs to run `pnpm verify` on a laptop before merging. Deploying is still a separate step (see Deploy), and a commit alone never makes a capability live.
 
 ### Gate
 
@@ -14,10 +14,11 @@ There is no hosted CI. The gate runs locally, and Firebase App Hosting deploys `
 | pre-push (`scripts/pre-push.mjs`) | typecheck, workspace lint, the ratchet, and unit tests related to files changed since the remote branch                                                            |
 | `scripts/check`                   | the fast gate: ratchets, design-system lint, architecture boundaries, script tests (`--full` adds `pnpm verify:quick`)                                             |
 | `pnpm verify:quick`               | typecheck, lint, script and unit tests, no coverage and no build. The working loop                                                                                 |
-| `pnpm verify`                     | the release gate: production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, production build, public and analytics Chromium E2E |
+| CI / `pnpm verify`                | the release gate: production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, production build, public and analytics Chromium E2E |
 
-- `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
-- Narrow or continue a run with `--no-audit`, `--no-build`, `--no-e2e`, `--keep-going`.
+- CI runs `node scripts/verify.mjs --no-audit --no-deep --no-coverage --strict` for build and E2E, where `--strict` turns any `SKIP` into a failure. The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
+- Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
+- Narrow or continue a run with `--no-audit`, `--no-deep`, `--no-coverage`, `--no-build`, `--no-e2e`, `--keep-going`, `--strict`.
 - `LEFTHOOK=0` skips the hooks in an emergency. It never skips `pnpm verify`.
 - Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms. A public MCP addition needs a protocol test and a production tool-list check after deploy.
 - Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.

@@ -5,7 +5,8 @@
 //                      production build, public and analytics E2E
 //   pnpm verify:quick  typecheck, lint, unit tests (no coverage)
 //
-// Flags: --no-audit, --no-build, --no-e2e, --keep-going.
+// Flags: --no-audit, --no-deep, --no-coverage, --no-build, --no-e2e,
+// --keep-going, --strict (a SKIP fails the run; CI uses it).
 // Steps whose infrastructure is missing (network, Java, Playwright Chromium)
 // are reported as SKIP with the reason; anything else that fails is FAIL and
 // the command exits non-zero.
@@ -22,6 +23,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
 const quick = args.has("--quick");
 const keepGoing = args.has("--keep-going");
+const strict = args.has("--strict");
 
 // Synthetic public Firebase configuration keeps verification independent of live keys.
 const SYNTHETIC_PUBLIC_ENV = {
@@ -90,7 +92,9 @@ function coverageBase() {
 function chromiumSkipReason() {
   const cache =
     process.env["PLAYWRIGHT_BROWSERS_PATH"] ??
-    join(homedir(), "Library", "Caches", "ms-playwright");
+    (process.platform === "darwin"
+      ? join(homedir(), "Library", "Caches", "ms-playwright")
+      : join(homedir(), ".cache", "ms-playwright"));
   const installed =
     existsSync(cache) &&
     readdirSync(cache).some((entry) => entry.startsWith("chromium"));
@@ -125,9 +129,14 @@ const FULL_STEPS = [
     skipOnOutput:
       /ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ERR_PNPM_AUDIT_BAD_RESPONSE/u,
   },
-  { name: "deep release gate (check:deep)", run: pnpm("check:deep") },
+  {
+    name: "deep release gate (check:deep)",
+    enabled: !args.has("--no-deep"),
+    run: pnpm("check:deep"),
+  },
   {
     name: "changed-file coverage",
+    enabled: !args.has("--no-coverage"),
     run: pnpm("test:coverage:changed"),
     env: () => ({ COVERAGE_BASE_SHA: coverageBase() ?? "" }),
   },
@@ -255,8 +264,13 @@ for (const step of steps) {
     `  ${status.padEnd(7)} ${step.name.padEnd(width)} ${time}${note}\n`,
   );
 }
-const failed = results.some((entry) => entry.status === "FAIL");
 const skipped = results.filter((entry) => entry.status === "SKIP").length;
+const infraSkips = results.filter(
+  (entry) => entry.status === "SKIP" && entry.note !== "disabled by flag",
+).length;
+const failed =
+  results.some((entry) => entry.status === "FAIL") ||
+  (strict && infraSkips > 0);
 process.stdout.write(
   `\n${failed ? "FAILED" : "PASSED"} in ${format(Date.now() - started)}${skipped ? ` (${skipped} skipped; see notes)` : ""}.\n`,
 );
