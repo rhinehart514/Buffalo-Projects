@@ -15,12 +15,13 @@ const createdAt = () => Promise.resolve("2026-11-19T00:00:00.000Z");
 // SAFETY: the door reads nothing from an entry; its shape is the store's concern.
 const entry = {} as WaitlistEntry;
 
-function deps(joinedNow: boolean, codes: readonly string[] = []) {
+function deps(joinedNow: boolean, codes: readonly string[] = [], open = false) {
   return {
     join: vi.fn(() => Promise.resolve({ entry, joined: joinedNow })),
     admit: vi.fn(() => Promise.resolve(entry)),
     createdAt,
     codes: () => codes,
+    open: () => open,
   };
 }
 
@@ -43,6 +44,21 @@ describe("joining the waitlist from the sign-in link", () => {
     expect(
       await finishWaitlistDoor({ source: "direct" }, context, deps(false)),
     ).toBeUndefined();
+  });
+
+  it("puts no one in a line once the beta is open", async () => {
+    const door = deps(true, ["tuesday-1201"], true);
+    for (const payload of [{ source: "film" }, { code: "nope" }]) {
+      expect(
+        await finishWaitlistDoor(
+          waitlistDoorPayloadSchema.parse(payload),
+          context,
+          door,
+        ),
+      ).toEqual({ said: "You're in." });
+    }
+    expect(door.join).not.toHaveBeenCalled();
+    expect(door.admit).not.toHaveBeenCalled();
   });
 
   it("lets someone in with a room code they typed before asking for the link", async () => {

@@ -111,6 +111,36 @@ describe("JoinScreen", () => {
     ).toBeVisible();
   });
 
+  it("asks only for an email, with no line, code or count, once the beta is open", async () => {
+    const api = fakeApi({ count: vi.fn().mockResolvedValue(1240) });
+    render(
+      <JoinScreen
+        account={{ kind: "signed-out" }}
+        source="direct"
+        film={null}
+        open
+        api={api}
+      />,
+    );
+    expect(
+      screen.getAllByRole("button", { name: "Get started" })[0],
+    ).toBeVisible();
+    expect(screen.queryByText(/waitlist|waiting|while you wait/iu)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Have a code?" })).toBeNull();
+    expect(
+      screen.getByText(
+        "Right away. Open the link we email you and your projects are ready.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        "Haven’t made anything yet? Start anyway. An idea counts.",
+      ),
+    ).toBeVisible();
+    await waitFor(() => expect(api.count).not.toHaveBeenCalled());
+    expect(screen.queryByTestId("waitlist-count")).toBeNull();
+  });
+
   it("shows no player until the film is set", () => {
     const { container, rerender } = show({ kind: "signed-out" }, fakeApi());
     expect(container.querySelector("video")).toBeNull();

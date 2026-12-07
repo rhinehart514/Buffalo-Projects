@@ -11,6 +11,7 @@ import {
   waitlistCodes,
 } from "./store";
 
+import { profilesBetaOpen } from "@/domain/profilesBeta";
 import type {
   DoorIntentContext,
   DoorIntentHandler,
@@ -32,6 +33,8 @@ export interface WaitlistDoorDependencies {
   readonly admit: typeof admitWithCode;
   readonly createdAt: typeof accountCreatedAt;
   readonly codes: () => readonly string[];
+  /** Whether the beta is open to everyone, so there is no line to join. */
+  readonly open: () => boolean;
 }
 
 const live: WaitlistDoorDependencies = {
@@ -39,18 +42,23 @@ const live: WaitlistDoorDependencies = {
   admit: admitWithCode,
   createdAt: accountCreatedAt,
   codes: waitlistCodes,
+  open: profilesBetaOpen,
 };
 
 /**
  * Finish after the person opened their sign-in link: a working room code
  * lets them in, anything else puts them in the line. Opening the link twice
- * joins once and says nothing the second time.
+ * joins once and says nothing the second time. Once the beta is open there is
+ * no line: a link sent before it opened just signs them in.
  */
 export async function finishWaitlistDoor(
   payload: z.output<typeof waitlistDoorPayloadSchema>,
   { uid, email }: DoorIntentContext,
   deps: WaitlistDoorDependencies = live,
 ): Promise<{ said: string } | undefined> {
+  if (deps.open()) {
+    return { said: "You're in." };
+  }
   const account = {
     uid,
     email,
