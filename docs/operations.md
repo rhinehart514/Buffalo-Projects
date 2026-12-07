@@ -128,6 +128,25 @@ One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BAS
 3. Add the `INDEXNOW_KEY` to production (Secret Manager, named in `apphosting.yaml`), roll out, and confirm `/indexnow-key.txt` returns it.
 4. Check with `pnpm --filter @buffalo/web search:notify --dry-run`, then a first real run.
 
+## Project record migration
+
+`apps/web/scripts/project-record-migrate.ts` moves the legacy builder records (Projects, Grid ties, work entries, checks, hand-offs) into the project record through `projectRecord/store.ts`. Logic in `projectRecord/migrate.ts`; emulator journey in `tests/projectRecord/migration.integration.test.ts` (`pnpm --filter @buffalo/web test:record`).
+
+- Without `--apply` it only reads and prints the plan against what the record holds. It never publishes anything: entries that were public arrive private for their owner to publish again.
+- It decides nothing a person should: placeholder names, job titles and a source on two projects become question loops. Pass `--decisions <file>` with `{"archive": ["<project id>"]}` to bring a project over archived instead. Rows with no project land in each owner's "Unsorted activity".
+- Every write has a stable id, so a second run writes nothing and an interrupted run finishes where it stopped. After applying it reads the record back and exits 1 unless every ledger row matches the plan.
+- `--rollback` deletes only projects the migration created, and keeps any project someone has added to since. Legacy collections are never written.
+
+Production apply is Jacob's call. Export first, then pass the export path:
+
+```sh
+gcloud firestore export gs://<bucket>/record-migration-<date> --project buffalo-projects-4ca32
+cd apps/web
+mise exec -- pnpm exec tsx scripts/project-record-migrate.ts --target production            # read-only plan
+mise exec -- pnpm exec tsx scripts/project-record-migrate.ts --target production --apply \
+  --i-have-a-firestore-export gs://<bucket>/record-migration-<date> [--decisions decisions.json]
+```
+
 ## Status
 
 `pnpm status` answers "is anything broken, and what is waiting on me?" It is read-only apart from `git fetch origin main` and exits 1 when anything is red. Code in `scripts/status/`; tests with `pnpm test:status`.

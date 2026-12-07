@@ -35,6 +35,9 @@ export interface LegacyWorkEntry {
   readonly visibility?: string | null;
   readonly repoName?: string | null;
   readonly occurredAt?: string | null;
+  /** The entry's own words beyond its title (annotation, narrative). */
+  readonly body?: string | null;
+  readonly url?: string | null;
 }
 
 export interface LegacyCheck {
@@ -45,6 +48,9 @@ export interface LegacyCheck {
   readonly tone: string;
   readonly simulated?: boolean;
   readonly runAt?: string | null;
+  readonly detail?: string | null;
+  /** Who posted it, as the server recorded: user, key, agent or connection. */
+  readonly postedBy?: string | null;
 }
 
 export interface LegacyHandoff {
@@ -54,6 +60,10 @@ export interface LegacyHandoff {
   readonly kind: string;
   readonly status: string;
   readonly title?: string | null;
+  readonly brief?: string | null;
+  readonly createdAt?: string | null;
+  readonly resultSummary?: string | null;
+  readonly finishedAt?: string | null;
 }
 
 export interface LegacyInput {
@@ -76,8 +86,20 @@ export interface PlannedProject {
   readonly flags: readonly string[];
 }
 
+/** Where one row goes: a project, the owner's Unsorted activity, or nowhere. */
+export type Placement =
+  | { readonly to: "project"; readonly projectId: string }
+  | { readonly to: "unsorted" }
+  | { readonly to: "skip" };
+
 export interface BackfillPlan {
   readonly projects: readonly PlannedProject[];
+  /** Aligned with the input arrays, index for index. */
+  readonly placements: {
+    readonly workEntries: readonly Placement[];
+    readonly checks: readonly Placement[];
+    readonly handoffs: readonly Placement[];
+  };
   readonly ledger: Readonly<
     Record<keyof LegacyInput | "gridRepos", Readonly<Record<Bucket, number>>>
   >;
@@ -186,6 +208,8 @@ export function planBackfill(input: LegacyInput): BackfillPlan {
   const byKey = new Map<string, string[]>();
   const projectOfRepo = new Map<string, string>();
   const legacyToRecord = new Map<string, string>();
+  const ownersOf = new Map<string, ReadonlySet<string>>();
+  const legacyIds = new Map<string, string[]>();
   for (const legacy of input.projects) {
     const id = recordIdFor(legacy, (idCounts.get(legacy.id) ?? 0) > 1);
     legacyToRecord.set(`${legacy.storageOwnerId}/${legacy.id}`, id);
@@ -218,13 +242,16 @@ export function planBackfill(input: LegacyInput): BackfillPlan {
     }
     for (const source of sources) {
       byKey.set(source.key, [...(byKey.get(source.key) ?? []), id]);
-      if (source.kind === "repo") {
+      // The first project to name a repo keeps it; the others get a question.
+      if (source.kind === "repo" && !projectOfRepo.has(source.key)) {
         projectOfRepo.set(source.key, id);
       }
     }
     const owners = [
       ...new Set([legacy.storageOwnerId, ...(legacy.coOwnerIds ?? [])]),
     ];
+    ownersOf.set(id, new Set(owners));
+    legacyIds.set(legacy.id, [...(legacyIds.get(legacy.id) ?? []), id]);
     const viewers = [...new Set(legacy.collaboratorIds ?? [])].filter(
       (uid) => !owners.includes(uid),
     );
@@ -260,58 +287,90 @@ export function planBackfill(input: LegacyInput): BackfillPlan {
     });
   }
 
+  // A row reaches a project only through someone who owns it: their own
+  // project, one they co-own, or a repo attached to one they own.
+  const route = (
+    ownerId: string,
+    projectId: string | null | undefined,
+    repo: string | null | undefined,
+  ): Placement => {
+    const direct = projectId
+      ? (legacyToRecord.get(`${ownerId}/${projectId}`) ??
+        (legacyIds.get(projectId) ?? []).find((id) =>
+          ownersOf.get(id)?.has(ownerId),
+        ))
+      : undefined;
+    const viaRepo = repo
+      ? projectOfRepo.get(safeKey("repo", repo) ?? "")
+      : undefined;
+    const target =
+      direct ??
+      (viaRepo && ownersOf.get(viaRepo)?.has(ownerId) ? viaRepo : undefined);
+    return target ? { to: "project", projectId: target } : { to: "unsorted" };
+  };
+
   let previouslyPublicEntries = 0;
-  for (const entry of input.workEntries) {
+  const entryPlacements = input.workEntries.map((entry) => {
     if (entry.visibility === "public") {
       previouslyPublicEntries += 1;
     }
-    const direct = entry.projectId
-      ? legacyToRecord.get(`${entry.ownerId}/${entry.projectId}`)
-      : undefined;
-    const viaRepo = entry.repoName
-      ? projectOfRepo.get(safeKey("repo", entry.repoName) ?? "")
-      : undefined;
-    if (direct || viaRepo) {
+    const placement = route(entry.ownerId, entry.projectId, entry.repoName);
+    if (placement.to === "project") {
       note("workEntries", entry.id, "mapped", "");
     } else {
       note(
         "workEntries",
         entry.id,
         "unattached",
-        "No project; kept in the owner's own log for one triage pass",
+        "No project; kept in the owner's Unsorted activity for one triage pass",
       );
     }
-  }
-  for (const check of input.checks) {
-    const target = projectOfRepo.get(safeKey("repo", check.repo) ?? "");
-    if (target) {
+    return placement;
+  });
+  const checkPlacements = input.checks.map((check) => {
+    const placement = route(check.ownerId, null, check.repo);
+    if (placement.to === "project") {
       note("checks", `${check.repo}~${check.analysis}`, "mapped", "");
     } else {
       note(
         "checks",
         `${check.repo}~${check.analysis}`,
         "unattached",
-        "Repo is on no project",
+        "Repo is on no project its owner owns",
       );
     }
-  }
-  for (const handoff of input.handoffs) {
-    const target = projectOfRepo.get(safeKey("repo", handoff.repo) ?? "");
-    if (!target) {
-      note("handoffs", handoff.id, "unattached", "Repo is on no project");
-    } else if (handoff.status === "cancelled") {
+    return placement;
+  });
+  const handoffPlacements = input.handoffs.map((handoff): Placement => {
+    if (handoff.status === "cancelled") {
       note(
         "handoffs",
         handoff.id,
         "skipped",
         "Cancelled; nothing open to carry",
       );
-    } else {
-      note("handoffs", handoff.id, "mapped", "");
+      return { to: "skip" };
     }
-  }
+    const placement = route(handoff.ownerId, null, handoff.repo);
+    if (placement.to === "project") {
+      note("handoffs", handoff.id, "mapped", "");
+    } else {
+      note(
+        "handoffs",
+        handoff.id,
+        "unattached",
+        "Repo is on no project its owner owns",
+      );
+    }
+    return placement;
+  });
   return {
     projects,
+    placements: {
+      workEntries: entryPlacements,
+      checks: checkPlacements,
+      handoffs: handoffPlacements,
+    },
     ledger,
     reasons,
     previouslyPublicEntries,

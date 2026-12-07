@@ -95,6 +95,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - An agent key (`recordAgentKeys`, token `bpk_<id>.<secret>`) belongs to a person, carries a label and scopes, can be limited to projects, and is revoked alone. It reaches only projects its holder is on, the moment they are on them. Publishing and membership are never scopes. The old account key still works as one unlabeled agent.
 - `authorize()` in `core.ts` is the one rule for private project data. State, stage, attention and the portfolio are folded from Events and Loops (`foldState`) and cached for 30 seconds; public Stage counts only Sources the owner marked as counting publicly.
 - `scripts/project-record-backfill.ts` maps today's records onto the record without writing, and fails unless every row lands in exactly one bucket.
+- `projectRecord/migrate.ts` applies that plan through the store: idempotent by stable ids, attributed to where each row came from (a person, the account key, the repo source, the migration system job), private, and undone only for projects nobody has touched since. Procedure in [operations](operations.md#project-record-migration).
 
 ### Asks, Exchanges, Credits
 
