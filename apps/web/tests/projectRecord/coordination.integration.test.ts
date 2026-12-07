@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import {
   actOnLoop,
+  changeBrief,
   changeProjectMembers,
   createProject,
   createRun,
@@ -13,6 +14,7 @@ import {
   personGrant,
   readCrew,
   readInbox,
+  readBrief,
   readPortfolio,
   recordEvents,
   setAgentSkills,
@@ -111,7 +113,7 @@ describe("handoffs", () => {
         at(4),
       ),
     ).rejects.toBeInstanceOf(RecordRuleBroken);
-    // koda can close it at the default Report level: it was handed to it.
+    // koda can close it: it was handed to it.
     await actOnLoop(
       db,
       niaKoda,
@@ -128,21 +130,31 @@ describe("handoffs", () => {
     expect(row?.trend.at(-1)).toMatchObject({ day: "2026-12-07", closed: 1 });
   });
 
-  it("keeps an agent from setting its own ceiling or handing on work below Work", async () => {
+  it("keeps an agent from changing status or the brief, from a person's unhanded work, and from an old brief", async () => {
     const project = await sharedProject("Ceiling");
     const niaKoda = await agentOf("c-nia", "koda");
+    const manager = {
+      ...niaKoda,
+      scopes: ["read", "record", "loops", "manage"] as const,
+    };
     await expect(
       updateProject(
         db,
-        { ...niaKoda, scopes: ["read", "record", "loops", "manage"] },
+        { ...manager, scopes: [...manager.scopes] },
         project.id,
-        {
-          expectedRevision: project.revision,
-          agents: { level: "act", people: {} },
-        },
+        { expectedRevision: project.revision, status: "paused" },
         at(1),
       ),
-    ).rejects.toBeInstanceOf(RecordRuleBroken);
+    ).rejects.toMatchObject({ code: "forbidden" });
+    await expect(
+      changeBrief(
+        db,
+        { ...manager, scopes: [...manager.scopes] },
+        project.id,
+        { op: "boundary", surface: "money", setting: "free" },
+        at(1),
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
     const [opened] = await recordEvents(
       db,
       jo,
@@ -156,15 +168,132 @@ describe("handoffs", () => {
         niaKoda,
         project.id,
         opened!.loopId!,
-        { action: "assign", to: { holderId: "c-jo", label: null } },
+        { action: "claim", minutes: 30 },
         at(3),
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
+    // A person changes the brief; an agent still on the old one is turned away.
+    const written = await changeBrief(
+      db,
+      jo,
+      project.id,
+      { op: "write", section: "problem", text: "Pricing confuses people" },
+      at(4),
+    );
+    expect(written.brief.version).toBe(2);
+    await expect(
+      recordEvents(
+        db,
+        { ...niaKoda, briefVersion: 1 },
+        project.id,
+        [{ clientId: "n", kind: "note", title: "Saw it" }],
+        at(5),
+      ),
+    ).rejects.toMatchObject({ code: "conflict" });
+    await recordEvents(
+      db,
+      { ...niaKoda, briefVersion: 2 },
+      project.id,
+      [{ clientId: "n", kind: "note", title: "Saw it" }],
+      at(5),
+    );
+  });
+
+  it("lets agents propose lines a person accepts, ask before crossing a line, and never ask for what's Never", async () => {
+    const project = await sharedProject("Asks");
+    const niaKoda = await agentOf("c-nia", "koda");
+    const proposed = await changeBrief(
+      db,
+      niaKoda,
+      project.id,
+      {
+        op: "propose",
+        section: "who",
+        text: "Carers of older parents",
+        reason: "Three interviews",
+      },
+      at(1),
+    );
+    expect(proposed.brief.version).toBe(1);
+    const line = proposed.brief.lines[0]!;
+    const accepted = await changeBrief(
+      db,
+      jo,
+      project.id,
+      { op: "accept", lineId: line.id },
+      at(2),
+    );
+    expect(accepted.brief).toMatchObject({
+      version: 2,
+      lines: [{ state: "kept", text: "Carers of older parents" }],
+    });
+    // Users are Never at every stage by default: nothing to ask.
+    await expect(
+      recordEvents(
+        db,
+        niaKoda,
+        project.id,
+        [
+          {
+            clientId: "u",
+            kind: "request",
+            title: "Email every user",
+            data: { surface: "users" },
+          },
+        ],
+        at(3),
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    const [asked] = await recordEvents(
+      db,
+      niaKoda,
+      project.id,
+      [
+        {
+          clientId: "o",
+          kind: "request",
+          title: "Email the pilot family about the new dispenser",
+          data: {
+            surface: "outreach",
+            preview: "https://preview.example.com/email",
+          },
+        },
+      ],
+      at(3),
+    );
+    await expect(
+      actOnLoop(
+        db,
+        niaKoda,
+        project.id,
+        asked!.loopId!,
+        { action: "close", outcome: "done", evidence: [] },
+        at(4),
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    await actOnLoop(
+      db,
+      jo,
+      project.id,
+      asked!.loopId!,
+      { action: "close", outcome: "done", evidence: [] },
+      at(5),
+    );
+    const read = await readBrief(db, jo, project.id, at(6));
+    expect(read.recent.map((e) => e.title)).toContain(
+      "Approved: Email the pilot family about the new dispenser",
+    );
+    // The agent read the brief; the person sees which version.
+    await readBrief(db, niaKoda, project.id, at(7));
+    const again = await readBrief(db, jo, project.id, at(8));
+    expect(again.briefReads).toEqual([
+      expect.objectContaining({ label: "koda", version: 2 }),
+    ]);
   });
 });
 
 describe("skill runs", () => {
-  it("hands one skill to one runner across a group, skipping what policy forbids", async () => {
+  it("hands one skill to one runner across a group, leaving a paused one alone", async () => {
     const web = await sharedProject("Web A", ["Web"]);
     const watched = await sharedProject("Web B", ["Web"]);
     await sharedProject("Hardware", ["Hardware"]);
@@ -174,7 +303,7 @@ describe("skill runs", () => {
       watched.id,
       {
         expectedRevision: watched.revision,
-        agents: { level: "watch", people: {} },
+        status: "paused",
       },
       at(1),
     );
@@ -204,10 +333,8 @@ describe("skill runs", () => {
       },
       at(2),
     );
-    expect(Object.keys(run.items).sort()).toEqual([web.id, watched.id].sort());
-    expect(run.items[watched.id]).toEqual({
-      skipped: "Agents may only watch here",
-    });
+    // A paused project isn't sent work at all.
+    expect(Object.keys(run.items)).toEqual([web.id]);
     const inbox = await readInbox(db, runner, at(3));
     expect(inbox.map((i) => [i.projectName, i.run?.skill])).toEqual([
       ["Web A", "seo"],

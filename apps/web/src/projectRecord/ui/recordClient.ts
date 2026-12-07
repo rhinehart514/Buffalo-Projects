@@ -4,8 +4,8 @@
 // its contract; a failure keeps what was last read and says so.
 
 import type {
-  AgentPolicy,
   Assignee,
+  BriefOp,
   EventInput,
   LoopAction,
   RunInput,
@@ -118,7 +118,6 @@ export const recordClient = {
       line?: string;
       status?: "active" | "paused" | "archived";
       groups?: string[];
-      agents?: AgentPolicy;
     },
   ) =>
     inOrder(projectId, async () => {
@@ -179,6 +178,25 @@ export const recordClient = {
       "POST",
       JSON.stringify({ action: "assign", to }),
     ),
+  /**
+   * One change to the brief, in the same line as the project's other changes:
+   * a kept change moves the revision, and a status change after it builds on it.
+   */
+  briefOp: (projectId: string, op: BriefOp) =>
+    inOrder(projectId, async () => {
+      const response = await send(
+        `/api/projects/${encodeURIComponent(projectId)}/brief`,
+        "POST",
+        JSON.stringify(op),
+      );
+      const saved = savedProjectSchema.safeParse(
+        await response.clone().json(),
+      ).data;
+      if (saved) {
+        revisions.set(projectId, saved.project.revision);
+      }
+      return response;
+    }),
   seen: (projectId: string) =>
     send(`/api/projects/${encodeURIComponent(projectId)}/seen`, "POST"),
   publish: (

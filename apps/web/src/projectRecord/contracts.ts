@@ -4,7 +4,11 @@
 import {
   actorSchema,
   agentKeySchema,
+  boundarySettingSchema,
+  boundarySurfaceSchema,
+  briefSectionSchema,
   recordEventSchema,
+  recordStageSchema,
   recordLoopSchema,
   recordProjectSchema,
   recordRunSchema,
@@ -13,7 +17,7 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
-export const stageSchema = z.enum(["idea", "building", "live", "used", "paid"]);
+export const stageSchema = recordStageSchema;
 export type Stage = z.infer<typeof stageSchema>;
 
 export const attentionSchema = z.object({
@@ -82,6 +86,21 @@ export const projectStateSchema = z.object({
     }),
   ),
   sources: z.array(z.object({ kind: sourceKindSchema, label: z.string() })),
+  boundaries: z.record(boundarySurfaceSchema, boundarySettingSchema),
+  nextStage: z
+    .object({
+      to: stageSchema,
+      items: z.array(
+        z.object({
+          label: z.string(),
+          done: z.boolean(),
+          who: z.enum(["you", "agents"]),
+          section: briefSectionSchema.nullable().catch(null),
+          loopId: z.string().nullable(),
+        }),
+      ),
+    })
+    .nullable(),
 });
 
 /** One recorded day of a project. */
@@ -118,7 +137,6 @@ export const portfolioRowSchema = z.object({
     revision: true,
     memberIds: true,
     groups: true,
-    agents: true,
   }),
   state: projectStateSchema,
   trend: z.array(trendDaySchema),
@@ -141,6 +159,14 @@ export const feedResponseSchema = z.object({
   people: peopleSchema,
 });
 
+export const briefReadSchema = z.object({
+  holderId: z.string(),
+  label: z.string(),
+  version: z.number(),
+  at: z.string(),
+});
+export type BriefRead = z.infer<typeof briefReadSchema>;
+
 export const briefResponseSchema = z.object({
   project: recordProjectSchema,
   sources: z.array(recordSourceSchema),
@@ -152,6 +178,8 @@ export const briefResponseSchema = z.object({
     .nullable(),
   trend: z.array(trendDaySchema),
   people: peopleSchema,
+  /** Which agents last read the brief, and which version: stale ones show. */
+  briefReads: z.array(briefReadSchema),
 });
 export type BriefView = z.infer<typeof briefResponseSchema>;
 

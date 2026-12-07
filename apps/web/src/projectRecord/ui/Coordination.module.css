@@ -24,7 +24,6 @@
 /* People and agents */
 .crew,
 .agentList,
-.policyPeople,
 .chips,
 .runs,
 .runItems {
@@ -108,24 +107,6 @@
 /* Handing on */
 .hand {
   max-width: calc(var(--spacing) * 56);
-}
-
-/* Policy */
-.policy {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
-}
-
-.policyPeople {
-  gap: calc(var(--spacing) * 1.5);
-}
-
-.policyPerson {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 2);
-  font-size: var(--text-meta);
 }
 
 /* Groups */

@@ -319,11 +319,48 @@ await step("project: link a site and unlink it", async () => {
 });
 
 await step(
-  "project: set what agents may do, for everyone and one person",
+  "project: write the brief, edit a line in place, and remove it",
   async () => {
-    await page.getByRole("radio", { name: "Work" }).click();
-    await page.getByText("Saved").first().waitFor();
-    await page.getByText(/Also take, close and hand on/u).waitFor();
+    const add = page.getByRole("textbox", { name: "Add to The problem" });
+    await add.fill("Kilns crack");
+    await add.press("Enter");
+    await page.getByRole("button", { name: "Edit: Kilns crack" }).click();
+    const edit = page.getByRole("textbox", { name: "Edit: The problem" });
+    await edit.fill("Kilns crack when they cool too fast");
+    await edit.press("Enter");
+    const line = page.getByRole("button", {
+      name: "Edit: Kilns crack when they cool too fast",
+    });
+    await line.waitFor();
+    // What's left before Building counts the line at once.
+    await page.getByText(/1 of 4/u).waitFor();
+    await line.click();
+    await edit.fill("");
+    await edit.press("Enter");
+    await line.waitFor({ state: "detached" });
+  },
+);
+
+await step(
+  "project: loosen a boundary, then put it back to the stage's default",
+  async () => {
+    const money = page.getByRole("radiogroup", { name: "Agents and Money" });
+    await money.getByRole("radio", { name: "Ask first" }).click();
+    const back = page.getByRole("button", { name: "Back to default" });
+    await back.waitFor();
+    await page.reload();
+    await page
+      .getByRole("radiogroup", { name: "Agents and Money" })
+      .getByRole("radio", { name: "Ask first", checked: true })
+      .waitFor();
+    await page.getByRole("button", { name: "Back to default" }).click();
+    await page
+      .getByRole("button", { name: "Back to default" })
+      .waitFor({ state: "detached" });
+    await page
+      .getByRole("radiogroup", { name: "Agents and Money" })
+      .getByRole("radio", { name: "Never", checked: true })
+      .waitFor();
   },
 );
 

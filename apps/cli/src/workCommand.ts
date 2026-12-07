@@ -19,9 +19,12 @@ import {
 // agent runs here, on your plan; Buffalo Projects only stores the result.
 //
 // With an agent's own key (`bpk_…`) it works from the project record: what
-// was handed to this agent, including its share of skill runs. Each result
-// comes back as a check named after the skill (or a note), and the item
-// closes with it as evidence.
+// was handed to this agent, including its share of skill runs. The agent gets
+// the project's brief (what it is, what it may touch) with the work, and every
+// write says which brief version it was made under. Each result comes back as
+// a check named after the skill (or a note), and the item closes with it as
+// evidence. When the work needs something the brief marks Ask first, the
+// agent says so with an ASK line and a request goes to the owner instead.
 
 import { execFile, spawn } from "node:child_process";
 import { mkdtemp, readdir, stat } from "node:fs/promises";
@@ -35,10 +38,12 @@ import { CliActionError, printJson } from "./cliOutput.js";
 import { loginBaseUrl, readAuthToken, readConfig } from "./cliWorkspace.js";
 import { createAuthenticatedFetch } from "@buffalo/project-client";
 import {
+  BOUNDARY_SURFACES,
   recordEventSchema,
   recordLoopSchema,
   recordProjectSchema,
   recordSourceSchema,
+  type BoundarySurface,
 } from "@buffalo/schema";
 
 const run = promisify(execFile);
@@ -139,8 +144,13 @@ async function api<T>(
   path: string,
   /** JSON request body, already serialized with JSON.stringify. */
   body?: string,
+  /** The brief version this write was made under. */
+  brief?: number,
 ): Promise<{ status: number; data: T | null }> {
   const headers = new Headers({ authorization: `Bearer ${session.token}` });
+  if (brief !== undefined) {
+    headers.set("x-buffalo-brief", String(brief));
+  }
   const init: RequestInit = { method, headers };
   if (body) {
     headers.set("content-type", "application/json");
@@ -260,8 +270,48 @@ export function resultLine(
 const RESULT_NOTE =
   "\n\nEnd your reply with one line: RESULT: pass|warn|fail: <one sentence>.";
 
+const BOUNDARY_NOTE = `\n\nStay inside "What you may touch" in the brief above. If finishing needs something marked Ask first, don't do that part: end with one line instead, ASK: <${BOUNDARY_SURFACES.join("|")}>: <exactly what you would do> <a preview link, if you made one>. Never touch what is marked Never; say so in your RESULT line.`;
+
+/** The project's brief as the record words it, and its version. */
+export interface RecordBriefText {
+  readonly version: number;
+  readonly markdown: string;
+}
+
+/** The agent's last `ASK: surface: what [link]` line, when it stopped to ask. */
+export function askLine(
+  output: string,
+): { surface: BoundarySurface; what: string; preview: string | null } | null {
+  const surfaces: readonly string[] = BOUNDARY_SURFACES;
+  for (const line of output.split("\n").reverse()) {
+    const match = /^\s*\**ASK:?\**\s*([a-z]+)\s*:\s*(.+)$/iu.exec(line);
+    const surface = match?.[1]?.toLowerCase();
+    const isSurface = (value: string | undefined): value is BoundarySurface =>
+      value !== undefined && surfaces.includes(value);
+    if (match && isSurface(surface)) {
+      const rest = (match[2] ?? "").trim();
+      const preview = /https?:\/\/\S+/u.exec(rest)?.[0] ?? null;
+      const what = (preview ? rest.replace(preview, "") : rest).trim();
+      return { surface, what: what || `Change ${surface}`, preview };
+    }
+  }
+  return null;
+}
+
 /** What the agent is asked: a skill run names the skill; other work carries its report. */
 export function recordPrompt(
+  item: Pick<InboxItem, "loopId" | "title" | "run">,
+  brief: Brief,
+  context: RecordBriefText | null = null,
+): string {
+  const rules = context
+    ? `Project brief (v${context.version}):\n\n${context.markdown.trim()}\n\n---\n\n`
+    : "";
+  const note = context ? `${BOUNDARY_NOTE}${RESULT_NOTE}` : RESULT_NOTE;
+  return `${rules}${workPrompt(item, brief)}${note}`;
+}
+
+function workPrompt(
   item: Pick<InboxItem, "loopId" | "title" | "run">,
   brief: Brief,
 ): string {
@@ -274,13 +324,29 @@ export function recordPrompt(
     .filter(Boolean)
     .join("; ");
   if (item.run) {
-    return `Use your \`${item.run.skill}\` skill on this project (${brief.project.name}${where ? `; ${where}` : ""}).${RESULT_NOTE}`;
+    return `Use your \`${item.run.skill}\` skill on this project (${brief.project.name}${where ? `; ${where}` : ""}).`;
   }
   const loop = brief.openLoops.find((l) => l.id === item.loopId);
   const report = loop
     ? brief.recent.find((event) => event.id === loop.openEventId)?.body
     : null;
-  return `${item.title}\n\nProject: ${brief.project.name}${where ? ` (${where})` : ""}${report ? `\n\n${report}` : ""}${RESULT_NOTE}`;
+  return `${item.title}\n\nProject: ${brief.project.name}${where ? ` (${where})` : ""}${report ? `\n\n${report}` : ""}`;
+}
+
+/** The brief as Markdown, with its version, or null when it can't be read. */
+async function readRecordBrief(
+  session: Api,
+  projectId: string,
+): Promise<RecordBriefText | null> {
+  const response = await createAuthenticatedFetch(session)(
+    `/api/projects/${projectId}/brief?format=md`,
+    { method: "GET", headers: { authorization: `Bearer ${session.token}` } },
+  ).catch(() => null);
+  const version = Number(response?.headers.get("x-buffalo-brief"));
+  if (!response?.ok || !Number.isInteger(version) || version < 1) {
+    return null;
+  }
+  return { version, markdown: await response.text() };
 }
 
 async function workFromRecord(input: {
@@ -351,6 +417,8 @@ async function workFromRecord(input: {
         say(`· ${label}: would run in ${checkout ?? "a fresh folder"}`);
         continue;
       }
+      const context = await readRecordBrief(session, item.projectId);
+      const version = context?.version;
       const loopPath = `/api/projects/${item.projectId}/loops/${item.loopId}`;
       const claim = await api(
         emptyAnswer,
@@ -358,6 +426,7 @@ async function workFromRecord(input: {
         "POST",
         loopPath,
         JSON.stringify({ action: "claim", minutes: input.timeoutMinutes + 5 }),
+        version,
       );
       if (claim.status >= 400) {
         results.push({
@@ -370,15 +439,59 @@ async function workFromRecord(input: {
       }
       const dir = checkout ?? (await mkdtemp(join(tmpdir(), "buffalo-work-")));
       say(`\n→ ${label}\n  in ${dir}\n`);
-      const prompt = recordPrompt(item, brief.data);
+      const prompt = recordPrompt(item, brief.data, context);
       const outcome = await runAgent(
         agentCommand(input.template, prompt),
         dir,
         prompt,
         input.timeoutMinutes * 60_000,
       );
-      const { result, sentence } = resultLine(outcome.output, outcome.code);
       const tail = outcome.output.trim().slice(-3_500) || undefined;
+      const ask = outcome.code === 0 ? askLine(outcome.output) : null;
+      if (ask) {
+        // The work needs a person's yes: ask, and leave the item open.
+        const asked = await api(
+          recordedSchema,
+          session,
+          "POST",
+          `/api/projects/${item.projectId}/events`,
+          JSON.stringify({
+            events: [
+              {
+                clientId: `ask-${item.loopId}`,
+                kind: "request",
+                title: ask.what.slice(0, 280),
+                body: tail,
+                data: {
+                  surface: ask.surface,
+                  preview: ask.preview ?? undefined,
+                },
+              },
+            ],
+          }),
+          version,
+        );
+        await api(
+          emptyAnswer,
+          session,
+          "POST",
+          loopPath,
+          JSON.stringify({ action: "release" }),
+          version,
+        );
+        const outcomeWord =
+          asked.status === 403
+            ? `skipped: needs ${ask.surface}, which agents never touch here`
+            : asked.status === 409
+              ? "failed: the brief changed while it worked; run again"
+              : asked.status < 400
+                ? `asked: ${ask.surface}: ${ask.what}`
+                : `failed: the request wasn't saved (${asked.status})`;
+        results.push({ id: item.loopId, title: label, outcome: outcomeWord });
+        say(`\n? ${label}: ${outcomeWord}`);
+        continue;
+      }
+      const { result, sentence } = resultLine(outcome.output, outcome.code);
       const event = item.run
         ? {
             clientId: `run-result-${item.loopId}`,
@@ -399,6 +512,7 @@ async function workFromRecord(input: {
         "POST",
         `/api/projects/${item.projectId}/events`,
         JSON.stringify({ events: [event] }),
+        version,
       );
       const evidence = recorded.data?.results.map((r) => r.id) ?? [];
       const closed = await api(
@@ -411,17 +525,20 @@ async function workFromRecord(input: {
           outcome: outcome.code === 0 ? "done" : "dropped",
           evidence,
         }),
+        version,
       );
       const word = `${result}${outcome.code === 0 ? "" : ` (exit ${outcome.code})`}`;
       results.push({
         id: item.loopId,
         title: label,
         outcome:
-          recorded.status < 400 && closed.status < 400
-            ? outcome.code === 0
-              ? word
-              : `failed: ${word}`
-            : `failed: ${word}, not saved`,
+          recorded.status === 409 || closed.status === 409
+            ? `failed: ${word}, not saved: the brief changed while it worked; run again`
+            : recorded.status < 400 && closed.status < 400
+              ? outcome.code === 0
+                ? word
+                : `failed: ${word}`
+              : `failed: ${word}, not saved`,
       });
       say(`\n${result === "fail" ? "✗" : "✓"} ${label}: ${sentence}`);
     }

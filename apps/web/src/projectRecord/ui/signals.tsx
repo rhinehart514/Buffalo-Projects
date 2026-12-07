@@ -106,8 +106,16 @@ export function stageRank(stage: Stage): number {
   return STAGES.indexOf(stage);
 }
 
-export function StageMark({ stage }: { stage: Stage }) {
+export function StageMark({
+  stage,
+  next,
+}: {
+  stage: Stage;
+  /** When given, what's left to the next stage shows beside it. */
+  next?: State["nextStage"];
+}) {
   const reached = stageRank(stage);
+  const left = next ? next.items.filter((item) => !item.done).length : 0;
   return (
     <span className={styles["stage"]} title={`Stage: ${STAGE_WORD[stage]}`}>
       <span className={styles["rungs"]} aria-hidden>
@@ -120,6 +128,11 @@ export function StageMark({ stage }: { stage: Stage }) {
         ))}
       </span>
       {STAGE_WORD[stage]}
+      {next && left ? (
+        <span className={styles["toNext"]}>
+          {left} to {STAGE_WORD[next.to]}
+        </span>
+      ) : null}
     </span>
   );
 }

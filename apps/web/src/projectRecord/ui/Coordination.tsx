@@ -4,7 +4,7 @@
 // how much on a project, handing an item to someone's agent, and running one
 // skill across many projects.
 
-import type { AgentLevel, AgentPolicy, Assignee } from "@buffalo/schema";
+import type { Assignee } from "@buffalo/schema";
 import { useMemo, useState, type FormEvent } from "react";
 
 import type {
@@ -228,78 +228,6 @@ export function HandControl({
         </option>
       ))}
     </NativeSelect>
-  );
-}
-
-/* How far agents may go on a project, for everyone and per person. */
-
-const LEVEL_OPTIONS: readonly { value: AgentLevel; label: string }[] = [
-  { value: "watch", label: "Watch" },
-  { value: "report", label: "Report" },
-  { value: "work", label: "Work" },
-  { value: "act", label: "Act" },
-];
-
-const LEVEL_MEANS: Readonly<Record<AgentLevel, string>> = {
-  watch: "Read only",
-  report: "Record what they find; close their own reports",
-  work: "Also take, close and hand on anyone’s work; start runs",
-  act: "Also change the project and run skills that write elsewhere",
-};
-
-export function PolicyControl({
-  policy,
-  memberIds,
-  people,
-  onChange,
-}: {
-  policy: AgentPolicy;
-  memberIds: readonly string[];
-  people: People;
-  onChange: (next: AgentPolicy) => void;
-}) {
-  return (
-    <div className={styles["policy"]}>
-      <SegmentedControl
-        label="Agents may"
-        options={LEVEL_OPTIONS}
-        value={policy.level}
-        onValueChange={(level) => onChange({ ...policy, level })}
-      />
-      <p className={styles["muted"]}>{LEVEL_MEANS[policy.level]}</p>
-      {memberIds.length > 1 ? (
-        <ul className={styles["policyPeople"]}>
-          {memberIds.map((uid) => (
-            <li key={uid} className={styles["policyPerson"]}>
-              <span>{firstName(uid, people)}’s agents</span>
-              <NativeSelect
-                aria-label={`${firstName(uid, people)}’s agents may`}
-                value={policy.people[uid] ?? ""}
-                onChange={(event) => {
-                  const level = LEVEL_OPTIONS.find(
-                    (o) => o.value === event.target.value,
-                  )?.value;
-                  const next = { ...policy.people };
-                  if (level) {
-                    next[uid] = level;
-                  } else {
-                    delete next[uid];
-                  }
-                  onChange({ ...policy, people: next });
-                }}
-              >
-                <option value="">Same</option>
-                {LEVEL_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
   );
 }
 

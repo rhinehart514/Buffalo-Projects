@@ -21,6 +21,10 @@ import {
   type RecordSource,
   type RunInput,
   type SourceKind,
+  boundariesFor,
+  recordStageSchema,
+  requestDataSchema,
+  type BriefOp,
 } from "@buffalo/schema";
 import type {
   DocumentReference,
@@ -30,13 +34,12 @@ import type {
 
 import { trendSchema } from "./contracts";
 import {
-  agentLevelOn,
+  applyBriefOp,
   assignLoop,
   authorize,
   authorizeLoopAction,
   changeMembers,
   claimLoop,
-  levelAtLeast,
   trendWith,
   type TrendDay,
   closeLoop,
@@ -70,11 +73,13 @@ export const RECORD_COLLECTIONS = Object.freeze({
   /** What is handed to whom, one document per open item, for one-query inboxes. */
   inbox: "recordInbox",
   runs: "recordRuns",
+  /** Which brief version each agent key last read, per project. */
+  briefReads: "recordBriefReads",
 });
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 7;
+const FOLD_VERSION = 8;
 const RECENT_EVENTS = 200;
 
 function projectRef(db: Firestore, projectId: string) {
@@ -162,7 +167,6 @@ export async function updateProject(
     status?: RecordProject["status"];
     visibility?: RecordProject["visibility"];
     groups?: RecordProject["groups"];
-    agents?: RecordProject["agents"];
   },
   now: Date,
 ): Promise<RecordProject> {
@@ -173,11 +177,11 @@ export async function updateProject(
       project,
       patch.visibility !== undefined ? "publish" : "manage",
     );
-    // How far agents may go is an owner's call, never an agent's.
-    if (patch.agents !== undefined && grant.actor.kind !== "person") {
+    // Pausing or archiving changes what agents may touch: a person's call.
+    if (patch.status !== undefined && grant.actor.kind === "agent") {
       throw new RecordRuleBroken(
         "forbidden",
-        "Only a person sets what agents may do",
+        "Only a person changes a project's status; ask with a question",
       );
     }
     if (project.revision !== patch.expectedRevision) {
@@ -419,6 +423,23 @@ export async function recordEvents(
     if (project.status === "archived") {
       throw new RecordRuleBroken("conflict", "This project is archived");
     }
+    const requests = inputs.filter((input) => input.kind === "request");
+    if (requests.length) {
+      const boundaries = boundariesFor(
+        await stageOf(db, projectId, tx),
+        project.status,
+        project.brief.boundaries,
+      );
+      for (const request of requests) {
+        const data = requestDataSchema.safeParse(request.data).data;
+        if (data && boundaries[data.surface] === "never") {
+          throw new RecordRuleBroken(
+            "forbidden",
+            `Agents never touch ${data.surface} on this project; nothing to ask`,
+          );
+        }
+      }
+    }
     const sourceIds = [
       ...new Set(
         inputs.map((i) => i.sourceId).filter((v): v is string => Boolean(v)),
@@ -593,7 +614,7 @@ export async function actOnLoop(
       throw new RecordRuleBroken("not-found", "That loop is unavailable");
     }
     const loop = recordLoopSchema.parse(snap.data());
-    authorizeLoopAction(project, grant.actor, loop, action.action);
+    authorizeLoopAction(grant.actor, loop);
     if (
       action.action === "assign" &&
       action.to &&
@@ -639,8 +660,123 @@ export async function actOnLoop(
       `${loopId}:${next.revision}`,
       { loopId },
     );
+    // An answered request is a decision: the next time, it's already made.
+    if (loop.kind === "request" && action.action === "close") {
+      writeInternalEvent(
+        tx,
+        db,
+        projectId,
+        grant.actor,
+        now,
+        "project",
+        `${action.outcome === "done" ? "Approved" : "Declined"}: ${loop.title}`.slice(
+          0,
+          280,
+        ),
+        `answer:${loopId}`,
+        { loopId },
+      );
+    }
     return next;
   });
+}
+
+/** The stage the last fold saw; a project never folded counts as an idea. */
+async function stageOf(db: Firestore, projectId: string, tx: Transaction) {
+  const snap = await tx.get(
+    projectRef(db, projectId)
+      .collection(RECORD_COLLECTIONS.state)
+      .doc("current"),
+  );
+  return recordStageSchema.catch("idea").parse(snap.get("state.stage"));
+}
+
+/**
+ * Change a project's brief. People write, accept and set boundaries; agents
+ * only propose. A kept change moves the version, and agents that cite an
+ * older one are turned away until they read it again.
+ */
+export async function changeBrief(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  op: BriefOp,
+  now: Date,
+): Promise<RecordProject> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(db, projectId, tx);
+    authorize(grant, project, op.op === "propose" ? "record" : "manage");
+    const { brief, summary } = applyBriefOp(
+      project.brief,
+      op,
+      grant.actor,
+      now,
+      () => randomUUID().replace(/-/gu, "").slice(0, 20),
+    );
+    if (brief === project.brief) {
+      return project;
+    }
+    const next = recordProjectSchema.parse({
+      ...project,
+      brief,
+      updatedAt: now.toISOString(),
+      revision: project.revision + 1,
+    });
+    tx.set(projectRef(db, projectId), next);
+    if (summary) {
+      writeInternalEvent(
+        tx,
+        db,
+        projectId,
+        grant.actor,
+        now,
+        "project",
+        `${summary}`.slice(0, 280),
+        `brief${brief.version}`,
+      );
+    }
+    return next;
+  });
+}
+
+/** Remember which brief an agent read, at most once an hour per version. */
+async function rememberBriefRead(
+  db: Firestore,
+  grant: ActorGrant,
+  project: RecordProject,
+  now: Date,
+): Promise<void> {
+  if (grant.actor.kind !== "agent") {
+    return;
+  }
+  const ref = child(
+    db,
+    project.id,
+    RECORD_COLLECTIONS.briefReads,
+    grant.actor.keyId,
+  );
+  const held = await ref.get();
+  const version = project.brief.version;
+  if (
+    held.exists &&
+    held.get("version") === version &&
+    now.getTime() - Date.parse(String(held.get("at"))) < 3_600_000
+  ) {
+    return;
+  }
+  await ref.set({
+    holderId: grant.actor.holderId,
+    label: grant.actor.label,
+    version,
+    at: now.toISOString(),
+  });
+}
+
+export interface BriefRead {
+  readonly holderId: string;
+  readonly label: string;
+  readonly version: number;
+  readonly at: string;
 }
 
 export interface ProjectBrief {
@@ -656,6 +792,8 @@ export interface ProjectBrief {
     readonly at: string | null;
     readonly newByOthers: number;
   } | null;
+  /** For a person: which agents read the brief lately, and which version. */
+  readonly briefReads: readonly BriefRead[];
 }
 
 async function readParts(db: Firestore, project: RecordProject, now: Date) {
@@ -703,8 +841,15 @@ export async function readBrief(
 ): Promise<ProjectBrief> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
-  const [parts, cursor] = await Promise.all([
+  const [parts, reads, cursor] = await Promise.all([
     readParts(db, project, now),
+    grant.actor.kind === "person"
+      ? projectRef(db, projectId)
+          .collection(RECORD_COLLECTIONS.briefReads)
+          .orderBy("at", "desc")
+          .limit(20)
+          .get()
+      : null,
     grant.actor.kind === "person"
       ? child(
           db,
@@ -741,7 +886,14 @@ export async function readBrief(
       fold: FOLD_VERSION,
     })
     .catch(() => undefined);
-  return { project, ...parts, seen, trend };
+  await rememberBriefRead(db, grant, project, now).catch(() => undefined);
+  const briefReads: BriefRead[] = (reads?.docs ?? []).map((d) => ({
+    holderId: String(d.get("holderId")),
+    label: String(d.get("label")),
+    version: Number(d.get("version")),
+    at: String(d.get("at")),
+  }));
+  return { project, ...parts, seen, trend, briefReads };
 }
 
 /** A person marks a project read; their "since you looked" starts again. */
@@ -826,7 +978,6 @@ export interface PortfolioRow {
     | "revision"
     | "memberIds"
     | "groups"
-    | "agents"
   >;
   readonly state: ProjectState;
   /** Recorded days, oldest first; a quiet day has none. */
@@ -903,7 +1054,6 @@ export async function readPortfolio(
           revision: project.revision,
           memberIds: project.memberIds,
           groups: project.groups,
-          agents: project.agents,
         },
         state,
         trend: trend.slice(-60),
@@ -1572,12 +1722,6 @@ export async function createRun(
   if (projects.length === 0) {
     throw new RecordRuleBroken("invalid", "No active project matches");
   }
-  const runnerActor: Actor = {
-    kind: "agent",
-    keyId: "runner",
-    holderId: input.runner.holderId,
-    label: input.runner.label,
-  };
   const items: RecordRun["items"] = {};
   for (const project of projects) {
     try {
@@ -1585,17 +1729,9 @@ export async function createRun(
         items[project.id] = { skipped: "The runner's person isn't on it" };
         continue;
       }
-      const runnerLevel = agentLevelOn(project, runnerActor);
-      if (runnerLevel && !levelAtLeast(runnerLevel, "report")) {
-        items[project.id] = { skipped: "Agents may only watch here" };
+      if (project.status !== "active") {
+        items[project.id] = { skipped: "It's paused: agents touch nothing" };
         continue;
-      }
-      if (grant.actor.kind === "agent") {
-        const level = agentLevelOn(project, grant.actor);
-        if (level && !levelAtLeast(level, "work")) {
-          items[project.id] = { skipped: "Starting runs here needs Work" };
-          continue;
-        }
       }
       const [recorded] = await recordEvents(
         db,

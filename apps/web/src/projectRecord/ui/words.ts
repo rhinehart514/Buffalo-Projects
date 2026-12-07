@@ -47,6 +47,7 @@ const KIND_WORD: Readonly<Record<EventKind, string>> = {
   order: "Order",
   reading: "Reading",
   focus: "Working on",
+  request: "Request",
   loop: "Follow-up",
   source: "Source",
   project: "Project",

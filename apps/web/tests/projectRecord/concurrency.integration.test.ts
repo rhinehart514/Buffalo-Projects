@@ -16,7 +16,6 @@ import {
   recordEvents,
   RECORD_COLLECTIONS,
   revokeAgentKey,
-  updateProject,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
@@ -47,7 +46,7 @@ function agent(n: number, holder = "ana"): ActorGrant {
   };
 }
 
-async function shared(name: string, level?: "work" | "act") {
+async function shared(name: string) {
   const project = await createProject(
     db,
     ana,
@@ -61,16 +60,6 @@ async function shared(name: string, level?: "work" | "act") {
     { add: { ben: "owner", cleo: "owner" } },
     now(),
   );
-  if (level) {
-    // Taking someone else's work is Work; owners raise agents to it.
-    await updateProject(
-      db,
-      ana,
-      project.id,
-      { expectedRevision: joined.revision, agents: { level, people: {} } },
-      now(),
-    );
-  }
   return project;
 }
 
@@ -179,7 +168,7 @@ describe("concurrent writes", () => {
   });
 
   it("gives a loop to exactly one of 50 agents racing to claim it", async () => {
-    const project = await shared("Claims", "work");
+    const project = await shared("Claims");
     const [opened] = await recordEvents(
       db,
       agent(1),

@@ -136,6 +136,37 @@ describe("recordRoute", () => {
     ).toBe(401);
   });
 
+  it("carries the brief version an agent cites, and only an agent's", async () => {
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana,ben");
+    const seen: (number | undefined)[] = [];
+    const op = async (grant: ActorGrant) => {
+      seen.push(grant.briefVersion);
+      return new Response("ok");
+    };
+    await recordRoute(
+      request({
+        Authorization: "Bearer bpk_koda01.secret",
+        "x-buffalo-brief": "7",
+      }),
+      op,
+      { ports },
+    );
+    await recordRoute(
+      request({
+        Authorization: "Bearer bpk_koda01.secret",
+        "x-buffalo-brief": "nope",
+      }),
+      op,
+      { ports },
+    );
+    await recordRoute(
+      request({ Cookie: "session=ok", "x-buffalo-brief": "7" }),
+      op,
+      { ports },
+    );
+    expect(seen).toEqual([7, undefined, undefined]);
+  });
+
   it("lets a person click through a screen faster than the site-wide limit", async () => {
     vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ben");
     const page = () =>

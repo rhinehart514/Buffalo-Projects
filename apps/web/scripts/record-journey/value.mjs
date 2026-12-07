@@ -33,12 +33,13 @@ async function signIn() {
   return (await response.json()).idToken;
 }
 const me = await signIn();
-async function api(method, path, token = me, body) {
+async function api(method, path, token = me, body, extra = {}) {
   const response = await fetch(`${BASE}${path}`, {
     method,
     headers: {
       authorization: `Bearer ${token}`,
       "content-type": "application/json",
+      ...extra,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -72,10 +73,6 @@ const created = await api("POST", "/api/projects", me, {
 });
 const project = created.data.project;
 made.push(project.id);
-await api("PATCH", `/api/projects/${project.id}`, me, {
-  expectedRevision: project.revision,
-  agents: { level: "report", people: {} },
-});
 const minted = await api("POST", "/api/agent-keys", me, {
   label: `runner-${stamp}`,
   scopes: ["read", "record", "loops"],
@@ -338,6 +335,171 @@ await step(
     const change = await row.locator("td[data-col=change]").innerText();
     if (!/Nothing new/u.test(change))
       throw new Error(`after looking: ${change}`);
+  },
+);
+
+let briefVersion = 0;
+await step(
+  "rules: an agent reads the brief, proposes a line, and only a person keeps it",
+  async () => {
+    const md = await fetch(
+      `${BASE}/api/projects/${project.id}/brief?format=md`,
+      {
+        headers: { authorization: `Bearer ${runner.token}` },
+      },
+    );
+    briefVersion = Number(md.headers.get("x-buffalo-brief"));
+    const text = await md.text();
+    if (!/## What you may touch/u.test(text))
+      throw new Error(`no boundaries in: ${text.slice(0, 200)}`);
+    const proposed = await api(
+      "POST",
+      `/api/projects/${project.id}/brief`,
+      runner.token,
+      {
+        op: "propose",
+        section: "problem",
+        text: "Owners can't see what agents may touch",
+        reason: "From the journey",
+      },
+    );
+    expectEqual(proposed.status, 200, "propose");
+    const kept = await api(
+      "POST",
+      `/api/projects/${project.id}/brief`,
+      runner.token,
+      {
+        op: "write",
+        section: "problem",
+        text: "An agent writing its own rules",
+      },
+    );
+    expectEqual(kept.status, 403, "agent write");
+    const line = proposed.data.project.brief.lines.find(
+      (l) => l.state === "proposed",
+    );
+    const accepted = await api(
+      "POST",
+      `/api/projects/${project.id}/brief`,
+      me,
+      {
+        op: "accept",
+        lineId: line.id,
+      },
+    );
+    expectEqual(
+      accepted.data.project.brief.version,
+      briefVersion + 1,
+      "version after accept",
+    );
+  },
+);
+
+await step(
+  "rules: an agent on an older brief is turned away until it reads again",
+  async () => {
+    const note = (id) => ({
+      events: [
+        { clientId: `${id}-${stamp}`, kind: "note", title: "Checked headers" },
+      ],
+    });
+    const stale = await api(
+      "POST",
+      `/api/projects/${project.id}/events`,
+      runner.token,
+      note("old"),
+      {
+        "x-buffalo-brief": String(briefVersion),
+      },
+    );
+    expectEqual(stale.status, 409, "write from the old brief");
+    const fresh = await api(
+      "POST",
+      `/api/projects/${project.id}/events`,
+      runner.token,
+      note("new"),
+      {
+        "x-buffalo-brief": String(briefVersion + 1),
+      },
+    );
+    expectEqual(fresh.status, 200, "write from the current brief");
+  },
+);
+
+await step(
+  "rules: Never can't even be asked for; Ask first waits for a person",
+  async () => {
+    const never = await api(
+      "POST",
+      `/api/projects/${project.id}/events`,
+      runner.token,
+      {
+        events: [
+          {
+            clientId: `users-${stamp}`,
+            kind: "request",
+            title: "Export every user",
+            data: { surface: "users" },
+          },
+        ],
+      },
+    );
+    expectEqual(never.status, 403, "asking for a Never surface");
+    const asked = await api(
+      "POST",
+      `/api/projects/${project.id}/events`,
+      runner.token,
+      {
+        events: [
+          {
+            clientId: `outreach-${stamp}`,
+            kind: "request",
+            title: "Email the pilot family about the fix",
+            data: {
+              surface: "outreach",
+              preview: "https://example.com/preview",
+            },
+          },
+        ],
+      },
+    );
+    expectEqual(asked.status, 200, "asking for an Ask-first surface");
+    const loopId = asked.data.results[0].loopId;
+    const self = await api(
+      "POST",
+      `/api/projects/${project.id}/loops/${loopId}`,
+      runner.token,
+      {
+        action: "close",
+        outcome: "done",
+      },
+    );
+    expectEqual(self.status, 403, "an agent approving itself");
+    await page.goto(`${BASE}/app/p/${project.id}`);
+    const ask = page
+      .locator("main")
+      .getByText("Email the pilot family about the fix");
+    await ask.waitFor();
+    await page
+      .locator("main")
+      .getByRole("button", { name: "Approve" })
+      .first()
+      .click();
+    await page
+      .locator("main")
+      .getByText("Email the pilot family about the fix")
+      .waitFor({ state: "detached" })
+      .catch(() => undefined);
+    const brief = await api("GET", `/api/projects/${project.id}`);
+    if (brief.data.openLoops.some((l) => l.id === loopId))
+      throw new Error("the request is still open after Approve");
+    if (
+      !brief.data.recent.some(
+        (e) => e.title === "Approved: Email the pilot family about the fix",
+      )
+    ) {
+      throw new Error("no Approved decision in History");
+    }
   },
 );
 

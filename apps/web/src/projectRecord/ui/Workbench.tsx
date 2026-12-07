@@ -455,7 +455,7 @@ export function Workbench({
       case "condition":
         return <ConditionMark condition={conditionOf(row)} />;
       case "stage":
-        return <StageMark stage={row.state.stage} />;
+        return <StageMark stage={row.state.stage} next={row.state.nextStage} />;
       case "health":
         return <HealthMark state={row.state} />;
       case "work":

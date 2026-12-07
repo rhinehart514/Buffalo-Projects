@@ -1,14 +1,13 @@
 "use client";
 
 // One project, read in thirty seconds: the same marks as its row on the board,
-// then the calls only a person can make, open work by severity, what was
-// decided, and the history with agents' bursts folded into one line each.
-// Everything for reference (checks in full, links, people, the public page)
-// sits in the side.
+// then the calls only a person can make (agents asking to cross a line, and
+// questions), what's left to the next stage, the brief agents work from and
+// what they may touch, then open work and history. Everything for reference
+// (checks in full, links, people, the public page) sits in the side.
 
 import {
   taskDataSchema,
-  type AgentPolicy,
   type Assignee,
   type RecordEvent,
   type RecordLoop,
@@ -18,18 +17,27 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { checkName, type BriefView, type PortfolioRowView } from "../contracts";
 
+import {
+  Boundaries,
+  Brief,
+  NextStage,
+  Requests,
+  Shipped,
+  shipsOf,
+  useBriefChanges,
+  type Ship,
+} from "./Brief";
 import { Composer } from "./Composer";
 import {
   assigneeName,
   GroupsControl,
   HandControl,
-  PolicyControl,
   RunSheet,
   useCrew,
 } from "./Coordination";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
-import { recordClient, useRecordRead } from "./recordClient";
+import { newClientId, recordClient, useRecordRead } from "./recordClient";
 import {
   ChangeArrow,
   ChangeMark,
@@ -220,6 +228,40 @@ function isRunJob(event: RecordEvent): boolean {
   );
 }
 
+/** Skill runs waiting here, one line per skill and runner, however many. */
+function runGroups(
+  loops: readonly RecordLoop[],
+  whoOf: (loop: RecordLoop) => string,
+) {
+  const groups = new Map<
+    string,
+    { key: string; skill: string; who: string; count: number; running: boolean }
+  >();
+  for (const loop of loops) {
+    if (!loop.run) {
+      continue;
+    }
+    const who = whoOf(loop);
+    const key = `${loop.run.skill}:${who}`;
+    const held =
+      loop.claim !== null && Date.parse(loop.claim.until) > Date.now();
+    const group = groups.get(key);
+    if (group) {
+      group.count += 1;
+      group.running ||= held;
+    } else {
+      groups.set(key, {
+        key,
+        skill: loop.run.skill,
+        who,
+        count: 1,
+        running: held,
+      });
+    }
+  }
+  return [...groups.values()];
+}
+
 function matches(event: RecordEvent, who: Who): boolean {
   if (who === "people") {
     return event.actor.kind === "person";
@@ -383,7 +425,6 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   // Changes to the project show at once; the next read replaces them.
   const [draft, setDraft] = useState<{
     status?: "active" | "paused" | "archived";
-    agents?: AgentPolicy;
     groups?: string[];
   }>({});
   const crew = useCrew();
@@ -427,6 +468,13 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   }, [ready, sinceOpen, projectId, state]);
 
   const brief = state.kind === "ready" ? state.data : null;
+  const briefChanges = useBriefChanges(
+    brief,
+    (op) => recordClient.briefOp(projectId, op),
+    async () => {
+      await reload();
+    },
+  );
   const history = useMemo(
     () =>
       brief
@@ -493,7 +541,13 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
       reloadNow,
     );
   const asks = brief.openLoops.filter((loop) => loop.needs === "person");
-  const runsHere = brief.openLoops.filter((loop) => loop.run);
+  const requests = asks.filter((loop) => loop.kind === "request");
+  const questions = asks.filter((loop) => loop.kind !== "request");
+  const runsHere = runGroups(brief.openLoops, (loop) =>
+    loop.assignee ? assigneeName(loop.assignee, crewPeople) : "anyone",
+  );
+  const ships = shipsOf(brief, Date.now());
+  const shownBrief = briefChanges.brief ?? project.brief;
   const work = brief.openLoops
     .filter((loop) => loop.needs === "any" && !loop.run)
     .sort(
@@ -524,7 +578,6 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const change = (
     patch: {
       status?: "active" | "paused" | "archived";
-      agents?: AgentPolicy;
       groups?: string[];
     },
     done: string,
@@ -541,7 +594,6 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
         await reload();
         setDraft((current) => ({
           status: patch.status === undefined ? current.status : undefined,
-          agents: patch.agents === undefined ? current.agents : undefined,
           groups: patch.groups === undefined ? current.groups : undefined,
         }));
       },
@@ -558,6 +610,54 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
       done,
       reloadNow,
     );
+
+  const answer = (loop: RecordLoop, approve: boolean) =>
+    loopAction(
+      loop,
+      {
+        action: "close",
+        outcome: approve ? "done" : "dropped",
+        evidence: [],
+      },
+      approve ? "Approved" : "Declined",
+    );
+
+  // Point at a work item from the next stage: unfold it, open it, bring it in.
+  const showWork = (loopId: string) => {
+    setAllWork(true);
+    setOpen(loopId);
+    window.requestAnimationFrame(() =>
+      document
+        .getElementById(`work-${loopId}`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+    );
+  };
+  const writeIn = (section: string) => {
+    const field = document.getElementById(`brief-add-${section}`);
+    field?.scrollIntoView({ block: "center", behavior: "smooth" });
+    field?.focus({ preventScroll: true });
+  };
+  // Taking back a ship is a task for the agent that shipped it.
+  const undo = (ship: Ship) => {
+    if (ship.event.actor.kind !== "agent") {
+      return;
+    }
+    const { holderId, label } = ship.event.actor;
+    void act(
+      () =>
+        recordClient.record(project.id, [
+          {
+            clientId: newClientId(),
+            kind: "task",
+            title: `Undo: ${ship.event.title}`.slice(0, 280),
+            body: ship.undo,
+            data: { severity: "high", assignee: { holderId, label } },
+          },
+        ]),
+      `Handed back to ${label}`,
+      reloadNow,
+    );
+  };
 
   return (
     <DetailPage
@@ -683,14 +783,6 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
               </DetailProperty>
             ))}
           </DetailProperties>
-          <DetailProperties title="Agents may">
-            <PolicyControl
-              policy={draft.agents ?? project.agents}
-              memberIds={project.memberIds}
-              people={crewPeople}
-              onChange={(agents) => change({ agents }, "Saved")}
-            />
-          </DetailProperties>
           <DetailProperties title="Groups">
             <GroupsControl
               groups={draft.groups ?? project.groups}
@@ -763,100 +855,113 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
         <SearchResults query={query} />
       ) : (
         <>
+          {asks.length ? (
+            <DetailSection id="calls" title="Your call" count={asks.length}>
+              {requests.length ? (
+                <Requests loops={requests} view={brief} onAnswer={answer} />
+              ) : null}
+              {questions.length ? (
+                <DetailRows>
+                  {questions.map((loop) => (
+                    <DetailRow
+                      key={loop.id}
+                      state="open"
+                      title={loop.title}
+                      onToggle={() =>
+                        setOpen(open === loop.id ? null : loop.id)
+                      }
+                      open={open === loop.id}
+                      controls={`${loop.id}-body`}
+                      meta={
+                        <span className={styles["metaLine"]}>
+                          <span>
+                            {whoDid(loop.openedBy, people).split(",")[0]}
+                          </span>
+                          <span>{ago(loop.openedAt)}</span>
+                        </span>
+                      }
+                    >
+                      {open === loop.id ? (
+                        <>
+                          <HandControl
+                            memberIds={project.memberIds}
+                            crew={crewData}
+                            current={loop.assignee}
+                            kind="person-only"
+                            onHand={(to) => handOn(loop, to)}
+                          />
+                          {reportOf(loop, brief) ? (
+                            <p className={styles["body"]}>
+                              {reportOf(loop, brief)}
+                            </p>
+                          ) : null}
+                          <Composer
+                            projectId={project.id}
+                            resolves={{ id: loop.id, title: loop.title }}
+                            autoFocus
+                            onDone={() => {
+                              setOpen(null);
+                              void reload();
+                            }}
+                          />
+                          <div className={styles["actions"]}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                loopAction(
+                                  loop,
+                                  {
+                                    action: "close",
+                                    outcome: "dropped",
+                                    evidence: [],
+                                  },
+                                  "Dropped",
+                                )
+                              }
+                            >
+                              Drop
+                            </Button>
+                          </div>
+                        </>
+                      ) : null}
+                    </DetailRow>
+                  ))}
+                </DetailRows>
+              ) : null}
+            </DetailSection>
+          ) : null}
+
+          <NextStage
+            view={brief}
+            brief={shownBrief}
+            onYours={writeIn}
+            onWork={showWork}
+          />
+          <Brief view={brief} brief={shownBrief} change={briefChanges.change} />
+          <Shipped ships={ships} people={people} onUndo={undo} />
+
+          {runsHere.length ? (
+            <p className={styles["runsHere"]}>
+              <span className={styles["itemMeta"]}>Runs here</span>
+              {runsHere.map((group) => (
+                <span key={group.key} className={styles["runHere"]}>
+                  {group.skill}
+                  {group.count > 1 ? ` ×${group.count}` : ""}
+                  <span className={styles["itemMeta"]}>
+                    {` ${group.running ? "running on" : "waiting on"} ${group.who}`}
+                  </span>
+                </span>
+              ))}
+            </p>
+          ) : null}
+
           <Composer
             projectId={project.id}
             compact
             onDone={() => void reload()}
           />
 
-          {asks.length ? (
-            <DetailSection id="calls" title="Your call" count={asks.length}>
-              <DetailRows>
-                {asks.map((loop) => (
-                  <DetailRow
-                    key={loop.id}
-                    state="open"
-                    title={loop.title}
-                    onToggle={() => setOpen(open === loop.id ? null : loop.id)}
-                    open={open === loop.id}
-                    controls={`${loop.id}-body`}
-                    meta={
-                      <span className={styles["metaLine"]}>
-                        <span>
-                          {whoDid(loop.openedBy, people).split(",")[0]}
-                        </span>
-                        <span>{ago(loop.openedAt)}</span>
-                      </span>
-                    }
-                  >
-                    {open === loop.id ? (
-                      <>
-                        <HandControl
-                          memberIds={project.memberIds}
-                          crew={crewData}
-                          current={loop.assignee}
-                          kind="person-only"
-                          onHand={(to) => handOn(loop, to)}
-                        />
-                        {reportOf(loop, brief) ? (
-                          <p className={styles["body"]}>
-                            {reportOf(loop, brief)}
-                          </p>
-                        ) : null}
-                        <Composer
-                          projectId={project.id}
-                          resolves={{ id: loop.id, title: loop.title }}
-                          autoFocus
-                          onDone={() => {
-                            setOpen(null);
-                            void reload();
-                          }}
-                        />
-                        <div className={styles["actions"]}>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() =>
-                              loopAction(
-                                loop,
-                                {
-                                  action: "close",
-                                  outcome: "dropped",
-                                  evidence: [],
-                                },
-                                "Dropped",
-                              )
-                            }
-                          >
-                            Drop
-                          </Button>
-                        </div>
-                      </>
-                    ) : null}
-                  </DetailRow>
-                ))}
-              </DetailRows>
-            </DetailSection>
-          ) : null}
-
-          {runsHere.length ? (
-            <p className={styles["runsHere"]}>
-              <span className={styles["itemMeta"]}>Runs here</span>
-              {runsHere.map((loop) => (
-                <span key={loop.id} className={styles["runHere"]}>
-                  {loop.run?.skill}
-                  <span className={styles["itemMeta"]}>
-                    {" · "}
-                    {loop.assignee
-                      ? assigneeName(loop.assignee, crewPeople)
-                      : "anyone"}
-                    {" · "}
-                    {holderOf(loop, brief) ? "running" : "waiting"}
-                  </span>
-                </span>
-              ))}
-            </p>
-          ) : null}
           <DetailSection id="work" title="Open work" count={work.length}>
             {work.length === 0 ? (
               <p className={styles["hint"]}>Clear.</p>
@@ -867,6 +972,7 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                   return (
                     <DetailRow
                       key={loop.id}
+                      id={`work-${loop.id}`}
                       state={holder ? "open" : "plain"}
                       title={
                         <span className={styles["workTitle"]}>
@@ -979,6 +1085,13 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
               </Button>
             ) : null}
           </DetailSection>
+
+          {/* Set rarely, read by every agent: below the work, above the past. */}
+          <Boundaries
+            view={brief}
+            brief={shownBrief}
+            change={briefChanges.change}
+          />
 
           {decisions.length ? (
             <DetailSection

@@ -79,6 +79,9 @@ const STATUS: Readonly<Record<RecordRuleBroken["code"], number>> = {
 const RECORD_KEY_BUDGET = 60;
 const RECORD_SCREEN_BUDGET = 180;
 
+/** The header an agent sends with the brief version it last read. */
+export const BRIEF_HEADER = "x-buffalo-brief";
+
 export async function recordRoute(
   request: Request,
   operation: (grant: ActorGrant) => Promise<Response>,
@@ -100,9 +103,15 @@ export async function recordRoute(
   if (!limit.allowed) {
     return limit.response ?? buildJson({ error: "Rate limit exceeded" }, 429);
   }
-  const grant = await authenticateRecord(request, options.ports).catch(
+  const signedIn = await authenticateRecord(request, options.ports).catch(
     () => null,
   );
+  // An agent says which brief it worked from; a newer one turns its writes away.
+  const cited = Number(request.headers.get(BRIEF_HEADER));
+  const grant =
+    signedIn?.actor.kind === "agent" && Number.isInteger(cited) && cited > 0
+      ? { ...signedIn, briefVersion: cited }
+      : signedIn;
   if (!grant) {
     return buildJson({ error: "Sign in or use an agent key" }, 401);
   }

@@ -391,3 +391,4 @@ export * from "./mcpResponses";
 export * from "./discoverySearch";
 
 export * from "./projectRecord";
+export * from "./recordBriefText";

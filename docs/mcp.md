@@ -137,23 +137,34 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers eleven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer only for builders in `PROJECT_RECORD_BUILDER_IDS`. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers thirteen more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer only for builders in `PROJECT_RECORD_BUILDER_IDS`. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
 | Tool                | What it does                                                             |
 | ------------------- | ------------------------------------------------------------------------ |
 | `buffalo.portfolio` | Every reachable project with state, open loops and what needs a person   |
-| `buffalo.project`   | One project's brief: sources, open loops, measures, latest events        |
+| `buffalo.project`   | The project's brief first (Markdown and version), then its record        |
 | `buffalo.record`    | Append up to 50 events, idempotent by `clientId`, private and attributed |
 | `buffalo.loop`      | Claim (a lapsing lease), release or close a loop with evidence           |
 | `buffalo.attach`    | Attach a source; fails if another project holds it                       |
-| `buffalo.update`    | Name, line or status, checked against the project's revision             |
+| `buffalo.update`    | Name or line, checked against the project's revision                     |
 | `buffalo.inbox`     | Open items handed to this agent or its person, across every project      |
 | `buffalo.hand`      | Hand an open item to a person or one of their agents, or take it back    |
 | `buffalo.run`       | Run one skill with one runner on all projects, a group or a list         |
 | `buffalo.runs`      | Recent skill runs and where each stands per project                      |
 | `buffalo.skills`    | Report this agent's skills (name and one line, never the instructions)   |
+| `buffalo.propose`   | Propose a line for a brief section; it waits for a person to accept it   |
+| `buffalo.ask`       | Ask before crossing an Ask-first boundary; check the answer by `loopId`  |
 
-Owners set how far agents may go on each project (watch, report, work, act); an action above that level is refused. With an agent key, `buffalo work` takes what is handed to the agent, runs it in the repository's checkout (or a fresh folder), records the result as a check named after the skill, and closes the item with it. `buffalo skills sync` puts the agent's skills on the record.
+### The brief and boundaries
+
+Each project has a brief: short lines owners write (agents only propose them), with sections that follow the stage. Its boundaries say what agents may touch: the repo, the site, users and their data, money, messages to people and the public page, each Free, Free with undo, Ask first or Never. The stage sets the defaults and owners override one surface at a time; a paused or archived project lets nothing be touched. `GET /api/projects/:id/brief` answers with the brief, its boundaries, what's left before the next stage and the same text as Markdown (`?format=md`, version in the `x-buffalo-brief` header). The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same rules.
+
+- **Version on every write.** A kept line or boundary change moves the brief's version. Agents send `x-buffalo-brief: <version>` with each write; a write under an older version is refused with 409 until the agent reads the brief again. The MCP tools keep the version this session read per project, send it, and on a refusal return the new brief instead of retrying.
+- **Asking.** `buffalo.ask` records a `request` event with `{ surface, preview? }`. It opens an item only a person answers: approved closes it done, declined closes it dropped, and the answer is written as a decision. A request for a Never surface is refused.
+- **Shipping with undo.** A `deploy` or `release` may carry `{ surface, undo }`, saying how to take it back.
+- **Agents and open work.** An agent may take its own items, items handed to it, and work another agent or a source raised. A person's own work reaches an agent only when someone hands it over. Only a person changes a project's status.
+
+With an agent key, `buffalo brief` writes the brief to `.buffalo/context.md` (version on its first line, secrets scrubbed). `buffalo work` takes what is handed to the agent, gives the agent the brief with the work, runs it in the repository's checkout (or a fresh folder), sends the brief version with every write, records the result as a check named after the skill (or a note), and closes the item with it. When the agent ends with `ASK: <surface>: <what> <preview link>`, `buffalo work` records a request instead and leaves the item open. `buffalo skills sync` puts the agent's skills on the record.
 
 These are not on the public `/mcp` endpoint.
 

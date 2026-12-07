@@ -228,20 +228,6 @@ describe("Automation Grid sync", () => {
   });
 
   it("follows the Grid as it changes, and settles again", async () => {
-    // An owner lets the Grid act on 03; 04 stays at Report.
-    const three = (await gridProjects()).find(
-      (b) => b.project.name === "Sample Venture 03",
-    )!;
-    await store.updateProject(
-      adminDb,
-      store.personGrant(HOLDER),
-      three.project.id,
-      {
-        expectedRevision: three.project.revision,
-        agents: { level: "act", people: {} },
-      },
-      new Date(),
-    );
     grid = fixtureGrid();
     grid.findings.find((f) => f.fid === 101)!.status = "done";
     grid.findings.find((f) => f.fid === 102)!.status = "wontfix";
@@ -251,11 +237,11 @@ describe("Automation Grid sync", () => {
     const changed = await sync(true);
     expect(changed.applied).toMatchObject({
       created: 0,
-      statusChanges: 1,
+      statusChanges: 0,
       // 01's two findings and 02's old step close; 03 and 04 each get a
-      // stage note, 02 a new step, and 04 a question instead of a pause.
+      // stage note and a question instead of a pause, and 02 a new step.
       loopsClosed: 2 + 1,
-      recorded: 1 + 1 + 1 + 1,
+      recorded: 1 + 1 + 1 + 1 + 1,
       remaining: [],
     });
     const briefs = await gridProjects();
@@ -271,7 +257,7 @@ describe("Automation Grid sync", () => {
     expect(
       briefs.find((b) => b.project.name === "Sample Venture 03")?.project
         .status,
-    ).toBe("paused");
+    ).toBe("active");
     expect(
       briefs
         .find((b) => b.project.name === "Sample Venture 01")

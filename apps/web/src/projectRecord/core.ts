@@ -9,12 +9,17 @@ import {
   orderDataSchema,
   severityDataSchema,
   taskDataSchema,
+  boundariesFor,
+  RECORD_BRIEF_LIMITS,
   type Actor,
-  type AgentLevel,
   type Assignee,
+  type Boundaries,
+  type BriefOp,
+  type BriefSection,
+  type RecordBrief,
+  type RecordStage,
   type AgentScope,
   type EventInput,
-  type LoopAction,
   type RecordEvent,
   type RecordLoop,
   type RecordProject,
@@ -55,6 +60,8 @@ export interface ActorGrant {
   readonly principalId: string;
   readonly scopes: readonly AgentScope[] | "person";
   readonly projectIds: readonly string[] | null;
+  /** The brief version an agent says it worked from, when it says. */
+  readonly briefVersion?: number;
 }
 
 const ACTION_SCOPE: Readonly<Record<RecordAction, AgentScope | null>> = {
@@ -67,55 +74,6 @@ const ACTION_SCOPE: Readonly<Record<RecordAction, AgentScope | null>> = {
   members: null,
   publish: null,
 };
-
-const LEVELS: readonly AgentLevel[] = ["watch", "report", "work", "act"];
-
-/** The least an agent's level must be for each action on a project. */
-const ACTION_LEVEL: Readonly<Record<RecordAction, AgentLevel | null>> = {
-  read: "watch",
-  record: "report",
-  sources: "report",
-  loops: "report",
-  manage: "act",
-  members: null,
-  publish: null,
-};
-
-const LEVEL_WORD: Readonly<Record<AgentLevel, string>> = {
-  watch: "watch",
-  report: "report",
-  work: "work",
-  act: "act",
-};
-
-/** How far this agent may go on this project; null for anyone who isn't an agent. */
-export function agentLevelOn(
-  project: Pick<RecordProject, "agents">,
-  actor: Actor,
-): AgentLevel | null {
-  if (actor.kind !== "agent") {
-    return null;
-  }
-  return project.agents.people[actor.holderId] ?? project.agents.level;
-}
-
-export function levelAtLeast(level: AgentLevel, need: AgentLevel): boolean {
-  return LEVELS.indexOf(level) >= LEVELS.indexOf(need);
-}
-
-function requireLevel(
-  project: Pick<RecordProject, "agents">,
-  actor: Actor,
-  need: AgentLevel,
-): void {
-  const level = agentLevelOn(project, actor);
-  if (level !== null && !levelAtLeast(level, need)) {
-    throw new RecordRuleBroken(
-      "forbidden",
-      `Agents may only ${LEVEL_WORD[level]} on this project; this needs ${LEVEL_WORD[need]}`,
-    );
-  }
-}
 
 /** Is this agent the one an item was handed to (or one of that person's agents)? */
 export function isAssignedTo(
@@ -138,29 +96,32 @@ export function isAssignedTo(
 }
 
 /**
- * What an agent may do to one open item. Its own reports, and anything handed
- * to it, need only Report; anyone else's work needs Work.
+ * What an agent may do to one open item: its own, anything handed to it, and
+ * any unhanded work another agent or a source raised. A person's own work
+ * reaches an agent only when someone hands it over.
  */
-export function authorizeLoopAction(
-  project: Pick<RecordProject, "agents">,
-  actor: Actor,
-  loop: RecordLoop,
-  action: LoopAction["action"],
-): void {
+export function authorizeLoopAction(actor: Actor, loop: RecordLoop): void {
   if (actor.kind !== "agent") {
     return;
   }
-  const own =
-    sameActor(loop.openedBy, actor) || isAssignedTo(loop.assignee, actor);
-  if (action === "assign" || !own) {
-    requireLevel(project, actor, "work");
+  if (sameActor(loop.openedBy, actor) || isAssignedTo(loop.assignee, actor)) {
+    return;
+  }
+  if (loop.assignee) {
+    throw new RecordRuleBroken("taken", "This was handed to someone else");
+  }
+  if (loop.openedBy.kind === "person") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "A person wrote this; it reaches an agent only when someone hands it over",
+    );
   }
 }
 
 /** The one authorization rule for private project data. */
 export function authorize(
   grant: ActorGrant,
-  project: Pick<RecordProject, "id" | "members" | "agents">,
+  project: Pick<RecordProject, "id" | "members" | "brief">,
   action: RecordAction,
 ): void {
   const role = project.members[grant.principalId];
@@ -179,9 +140,16 @@ export function authorize(
   if (role === "viewer" && action !== "read") {
     throw new RecordRuleBroken("forbidden", "Viewers can only read");
   }
-  const need = ACTION_LEVEL[action];
-  if (need) {
-    requireLevel(project, grant.actor, need);
+  // An agent that worked from an older brief may be breaking a newer rule.
+  if (
+    action !== "read" &&
+    grant.briefVersion !== undefined &&
+    grant.briefVersion < project.brief.version
+  ) {
+    throw new RecordRuleBroken(
+      "conflict",
+      `The brief changed (v${grant.briefVersion} to v${project.brief.version}); read it again`,
+    );
   }
 }
 
@@ -604,7 +572,7 @@ export function withoutPerson(
     : kept;
 }
 
-export type Stage = "idea" | "building" | "live" | "used" | "paid";
+export type Stage = RecordStage;
 const STAGE_ORDER: readonly Stage[] = [
   "idea",
   "building",
@@ -673,6 +641,25 @@ export interface ProjectState {
     run: string | null;
   }[];
   readonly sources: readonly { kind: SourceKind; label: string }[];
+  /** What agents may touch now: the stage's defaults with owners' overrides. */
+  readonly boundaries: Boundaries;
+  /** What stands between this project and its next stage. */
+  readonly nextStage: NextStage | null;
+}
+
+export interface NextStageItem {
+  readonly label: string;
+  readonly done: boolean;
+  /** Who can close it: only a person, or agents and the evidence they bring. */
+  readonly who: "you" | "agents";
+  /** The brief section a person fills to close it. */
+  readonly section: BriefSection | null;
+  readonly loopId: string | null;
+}
+
+export interface NextStage {
+  readonly to: Stage;
+  readonly items: readonly NextStageItem[];
 }
 
 export interface AttentionItem {
@@ -977,6 +964,17 @@ export function foldState(input: {
     flow,
     assigned,
     sources: input.sources.map((s) => ({ kind: s.kind, label: s.label })),
+    boundaries: boundariesFor(
+      stage,
+      input.project.status,
+      input.project.brief.boundaries,
+    ),
+    nextStage: nextStageOf(
+      input.project,
+      stage,
+      input.sources,
+      input.openLoops,
+    ),
     stage,
     publicStage,
     lastMovementAt: movement,
@@ -987,6 +985,245 @@ export function foldState(input: {
     attention,
     activeAgents: [...agents.values()].sort((a, b) => b.at.localeCompare(a.at)),
   };
+}
+
+/**
+ * The finish line for the next stage: the evidence the stage itself counts,
+ * plus the lines only an owner can write. Agents can see exactly what's left.
+ */
+export function nextStageOf(
+  project: Pick<RecordProject, "status" | "brief">,
+  stage: Stage,
+  sources: readonly Pick<RecordSource, "kind">[],
+  openLoops: readonly RecordLoop[],
+): NextStage | null {
+  if (project.status !== "active" || stage === "paid") {
+    return null;
+  }
+  const written = (section: string) =>
+    project.brief.lines.some(
+      (line) => line.state === "kept" && line.section === section,
+    );
+  const you = (label: string, section: BriefSection): NextStageItem => ({
+    label,
+    done: written(section),
+    who: "you",
+    section,
+    loopId: null,
+  });
+  const agents = (label: string, done: boolean): NextStageItem => ({
+    label,
+    done,
+    who: "agents",
+    section: null,
+    loopId: null,
+  });
+  const critical = openLoops.find(
+    (loop) => loop.severity === "critical" && !loop.run,
+  );
+  const noCritical: NextStageItem = {
+    label: critical ? `Critical: ${critical.title}` : "Nothing critical open",
+    done: !critical,
+    who: "agents",
+    section: null,
+    loopId: critical?.id ?? null,
+  };
+  if (stage === "idea") {
+    return {
+      to: "building",
+      items: [
+        you("The problem", "problem"),
+        you("Who it's for", "who"),
+        you("What would prove it", "proof"),
+        agents("A repo linked", false),
+      ],
+    };
+  }
+  if (stage === "building") {
+    return {
+      to: "live",
+      items: [
+        you("What you're making", "making"),
+        you("What you promise users", "promise"),
+        agents(
+          "A site linked",
+          sources.some((s) => s.kind === "site"),
+        ),
+        agents("The site passes a real check", false),
+        noCritical,
+      ],
+    };
+  }
+  if (stage === "live") {
+    return {
+      to: "used",
+      items: [
+        you("Who uses it", "users"),
+        you("What must not break", "mustNotBreak"),
+        agents("A user count recorded", false),
+        noCritical,
+      ],
+    };
+  }
+  return {
+    to: "paid",
+    items: [
+      you("The price", "price"),
+      agents("A live payment recorded", false),
+      noCritical,
+    ],
+  };
+}
+
+/** One change to a brief, applied. Writing, accepting and boundaries are a person's. */
+export function applyBriefOp(
+  brief: RecordBrief,
+  op: BriefOp,
+  actor: Actor,
+  now: Date,
+  newId: () => string,
+): { readonly brief: RecordBrief; readonly summary: string | null } {
+  const at = now.toISOString();
+  if (op.op === "propose") {
+    if (actor.kind !== "agent") {
+      throw new RecordRuleBroken(
+        "invalid",
+        "People write lines; agents propose them",
+      );
+    }
+    const same = brief.lines.some(
+      (line) => line.section === op.section && line.text === op.text,
+    );
+    if (same) {
+      return { brief, summary: null };
+    }
+    const waiting = brief.lines.filter((line) => line.state === "proposed");
+    if (waiting.length >= RECORD_BRIEF_LIMITS.proposals) {
+      throw new RecordRuleBroken(
+        "invalid",
+        "Too many proposals are waiting; a person has to answer some first",
+      );
+    }
+    return {
+      brief: {
+        ...brief,
+        lines: [
+          ...brief.lines,
+          {
+            id: newId(),
+            section: op.section,
+            text: op.text,
+            by: actor,
+            at,
+            state: "proposed",
+            reason: op.reason,
+          },
+        ],
+      },
+      summary: null,
+    };
+  }
+  if (actor.kind !== "person") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only a person changes the brief; propose a line instead",
+    );
+  }
+  const bump = (lines: RecordBrief["lines"], summary: string) => ({
+    brief: { ...brief, lines, version: brief.version + 1 },
+    summary,
+  });
+  if (op.op === "boundary") {
+    const { [op.surface]: _, ...rest } = brief.boundaries;
+    const boundaries =
+      op.setting === null ? rest : { ...rest, [op.surface]: op.setting };
+    return {
+      brief: { ...brief, boundaries, version: brief.version + 1 },
+      summary: `Boundary: ${op.surface} ${op.setting ?? "back to the stage's default"}`,
+    };
+  }
+  const found =
+    "lineId" in op && op.lineId
+      ? brief.lines.find((line) => line.id === op.lineId)
+      : undefined;
+  if ("lineId" in op && op.lineId && !found) {
+    throw new RecordRuleBroken("not-found", "That line is gone");
+  }
+  if (op.op === "dismiss") {
+    if (found?.state !== "proposed") {
+      throw new RecordRuleBroken(
+        "invalid",
+        "Only a proposed line can be dismissed",
+      );
+    }
+    return {
+      brief: { ...brief, lines: brief.lines.filter((l) => l.id !== op.lineId) },
+      summary: null,
+    };
+  }
+  if (op.op === "accept") {
+    if (found?.state !== "proposed") {
+      throw new RecordRuleBroken(
+        "invalid",
+        "Only a proposed line can be accepted",
+      );
+    }
+    return bump(
+      brief.lines.map((line) =>
+        line.id === op.lineId
+          ? { ...line, state: "kept", by: actor, at, proposedBy: line.by }
+          : line,
+      ),
+      `Accepted: ${found.text}`,
+    );
+  }
+  if (found) {
+    if (op.text === "") {
+      return bump(
+        brief.lines.filter((line) => line.id !== found.id),
+        `Removed: ${found.text}`,
+      );
+    }
+    return bump(
+      brief.lines.map((line) =>
+        line.id === found.id
+          ? {
+              ...line,
+              section: op.section,
+              text: op.text,
+              by: actor,
+              at,
+              state: "kept",
+            }
+          : line,
+      ),
+      `Brief: ${op.text}`,
+    );
+  }
+  if (op.text === "") {
+    throw new RecordRuleBroken("invalid", "Write something");
+  }
+  const kept = brief.lines.filter((line) => line.state === "kept");
+  if (kept.length >= RECORD_BRIEF_LIMITS.lines) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "The brief is full; remove a line first",
+    );
+  }
+  return bump(
+    [
+      ...brief.lines,
+      {
+        id: newId(),
+        section: op.section,
+        text: op.text,
+        by: actor,
+        at,
+        state: "kept",
+      },
+    ],
+    `Brief: ${op.text}`,
+  );
 }
 
 /** What the world may see: only published events, only from a public Project. */

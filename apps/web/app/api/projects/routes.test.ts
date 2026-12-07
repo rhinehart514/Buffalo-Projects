@@ -171,6 +171,7 @@ const inbox = await import("./inbox/route");
 const crew = await import("./crew/route");
 const runs = await import("./runs/route");
 const run = await import("./runs/[runId]/route");
+const briefRoute = await import("./[projectId]/brief/route");
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => {
@@ -258,6 +259,87 @@ describe("project record routes", () => {
       { expectedRevision: 1, status: "paused" },
       expect.any(Date),
     );
+  });
+
+  it("reads the brief as data or as the Markdown an agent's context file holds, and changes it one op at a time", async () => {
+    const brief = {
+      version: 3,
+      lines: [
+        {
+          id: "b1",
+          section: "problem" as const,
+          text: "Pills get missed",
+          by: { kind: "person" as const, id: "builder-1" },
+          at: "2026-12-01T00:00:00.000Z",
+          state: "kept" as const,
+        },
+      ],
+      boundaries: { money: "never" as const },
+    };
+    spies.brief.mockResolvedValueOnce({
+      project: { ...project, brief },
+      sources: [],
+      state: {
+        ...state,
+        boundaries: {
+          repo: "free",
+          site: "free",
+          users: "never",
+          money: "never",
+          outreach: "ask",
+          public: "ask",
+        },
+        nextStage: {
+          to: "building",
+          items: [
+            { label: "Who it's for", done: false, who: "you", loopId: null },
+          ],
+        },
+      },
+      openLoops: [],
+      recent: [],
+      seen: null,
+      trend: [],
+      briefReads: [],
+    });
+    const md = await briefRoute.GET(
+      new Request(`${base}/projects/p1/brief?format=md`),
+      params({ projectId: "p1" }),
+    );
+    expect(md.status).toBe(200);
+    expect(md.headers.get("x-buffalo-brief")).toBe("3");
+    const text = await md.text();
+    expect(text).toContain("Brief v3 · Idea");
+    expect(text).toContain("- Pills get missed");
+    expect(text).toContain("- Money: Never. do not touch it.");
+    expect(text).toContain("- Who it's for (a person writes this)");
+
+    const change = vi
+      .spyOn(store, "changeBrief")
+      .mockResolvedValue({ ...project, groups: [], brief });
+    const posted = await briefRoute.POST(
+      jsonRequest(
+        `${base}/projects/p1/brief`,
+        JSON.stringify({ op: "boundary", surface: "repo", setting: "ask" }),
+      ),
+      params({ projectId: "p1" }),
+    );
+    expect(posted.status).toBe(200);
+    expect(change).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      "p1",
+      { op: "boundary", surface: "repo", setting: "ask" },
+      expect.any(Date),
+    );
+    const bad = await briefRoute.POST(
+      jsonRequest(
+        `${base}/projects/p1/brief`,
+        JSON.stringify({ op: "boundary", surface: "moon", setting: "ask" }),
+      ),
+      params({ projectId: "p1" }),
+    );
+    expect(bad.status).toBe(400);
   });
 
   it("maps a broken rule to its status", async () => {

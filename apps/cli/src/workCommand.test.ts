@@ -9,6 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { parseOptions } from "./cliOptions";
 import {
   agentCommand,
+  askLine,
   findCheckouts,
   prUrlIn,
   recordPrompt,
@@ -134,6 +135,23 @@ describe("recordPrompt", () => {
     expect(prompt).toContain("RESULT: pass|warn|fail");
   });
 
+  it("puts the brief and its boundaries ahead of the work", () => {
+    const prompt = recordPrompt(
+      { loopId: "l1", title: "Fix pricing", run: null },
+      brief,
+      {
+        version: 6,
+        markdown: "# Kiln\n\n## What you may touch\n- Money: Ask first.",
+      },
+    );
+    expect(prompt.startsWith("Project brief (v6)")).toBe(true);
+    expect(prompt.indexOf("Money: Ask first")).toBeLessThan(
+      prompt.indexOf("Fix pricing"),
+    );
+    expect(prompt).toContain("ASK: <repo|site|users|money|outreach|public>");
+    expect(prompt).toContain("RESULT: pass|warn|fail");
+  });
+
   it("carries the report behind handed-on work", () => {
     const prompt = recordPrompt(
       { loopId: "l1", title: "Fix pricing", run: null },
@@ -141,6 +159,25 @@ describe("recordPrompt", () => {
     );
     expect(prompt).toContain("Fix pricing");
     expect(prompt).toContain("The pricing page 404s.");
+  });
+});
+
+describe("askLine", () => {
+  it("reads the agent's request to cross a boundary, with its preview", () => {
+    expect(
+      askLine(
+        "Built it.\nASK: money: Turn on the $9 price https://preview.kiln.dev/p\n",
+      ),
+    ).toEqual({
+      surface: "money",
+      what: "Turn on the $9 price",
+      preview: "https://preview.kiln.dev/p",
+    });
+  });
+
+  it("ignores anything that isn't a boundary", () => {
+    expect(askLine("ASK: everything: please")).toBeNull();
+    expect(askLine("RESULT: pass: done")).toBeNull();
   });
 });
 
@@ -231,5 +268,94 @@ describe("buffalo work with an agent's key", () => {
       outcome: "done",
       evidence: ["ev1"],
     });
+  });
+
+  it("asks the owner instead of crossing an Ask-first boundary, and leaves the item open", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    const empty = await mkdtemp(join(tmpdir(), "bp-work-roots-"));
+    const calls: {
+      method: string;
+      path: string;
+      body: string;
+      brief: string | null;
+    }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        const path = new URL(request.url).pathname;
+        calls.push({
+          method: request.method,
+          path,
+          body: await request.text(),
+          brief: request.headers.get("x-buffalo-brief"),
+        });
+        if (path === "/api/projects/inbox") {
+          return Response.json({
+            items: [
+              {
+                projectId: "p1",
+                projectName: "Kiln",
+                loopId: "l1",
+                title: "Add a price",
+                run: null,
+                kind: "task",
+              },
+            ],
+          });
+        }
+        if (path === "/api/projects/p1/brief") {
+          return new Response(
+            "# Kiln\n\n## What you may touch\n- Money: Ask first.",
+            {
+              headers: { "x-buffalo-brief": "9" },
+            },
+          );
+        }
+        if (path === "/api/projects/p1" && request.method === "GET") {
+          return Response.json({
+            project: { name: "Kiln", id: "p1" },
+            sources: [],
+            openLoops: [{ id: "l1", openEventId: "e0" }],
+            recent: [],
+          });
+        }
+        if (path === "/api/projects/p1/events") {
+          return Response.json({ results: [{ id: "r1", clientId: "ask-l1" }] });
+        }
+        return Response.json({ loop: { id: "l1" } });
+      }),
+    );
+    const code = await workCommand(
+      [
+        "work",
+        "--roots",
+        empty,
+        "--agent",
+        "echo 'ASK: money: Turn on the $9 price https://preview.kiln.dev/p'",
+      ],
+      parseOptions([]),
+    );
+    expect(code).toBe(0);
+    const writes = calls.filter((call) => call.method === "POST");
+    expect(writes.map((call) => call.path)).toEqual([
+      "/api/projects/p1/loops/l1",
+      "/api/projects/p1/events",
+      "/api/projects/p1/loops/l1",
+    ]);
+    expect(writes.every((call) => call.brief === "9")).toBe(true);
+    expect(JSON.parse(writes[1]?.body ?? "{}")).toMatchObject({
+      events: [
+        {
+          clientId: "ask-l1",
+          kind: "request",
+          title: "Turn on the $9 price",
+          data: { surface: "money", preview: "https://preview.kiln.dev/p" },
+        },
+      ],
+    });
+    expect(JSON.parse(writes[2]?.body ?? "{}")).toEqual({ action: "release" });
   });
 });

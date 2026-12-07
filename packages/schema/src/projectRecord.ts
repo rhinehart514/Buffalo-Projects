@@ -56,30 +56,219 @@ export type MemberRole = z.infer<typeof memberRoleSchema>;
 export const projectStatusSchema = z.enum(["active", "paused", "archived"]);
 export type ProjectStatus = z.infer<typeof projectStatusSchema>;
 
-/**
- * How far agents may go on a Project, set by its owners. Each level includes
- * the ones before it. A key's own scopes still apply; this is a ceiling.
- *   watch:  read only
- *   report: record what they found, link sources, close their own reports
- *   work:   take, close and hand on anyone's open work, start skill runs
- *   act:    change the project itself and run skills that write elsewhere
- */
-export const agentLevelSchema = z.enum(["watch", "report", "work", "act"]);
-export type AgentLevel = z.infer<typeof agentLevelSchema>;
+/** How far a Project has come, computed from evidence. Never written by hand. */
+export const recordStageSchema = z.enum([
+  "idea",
+  "building",
+  "live",
+  "used",
+  "paid",
+]);
+export type RecordStage = z.infer<typeof recordStageSchema>;
 
-/** One level for every agent, and a different one for a person's agents when set. */
-export const agentPolicySchema = z
+/**
+ * Boundaries: what agents may touch in the world on a Project. Each surface is
+ * free, free with undo (an agent may ship it if it can be rolled back, and
+ * says how), ask first (a person approves a request), or never. The stage
+ * sets the defaults; owners override one surface at a time.
+ */
+export const boundarySurfaceSchema = z.enum([
+  "repo",
+  "site",
+  "users",
+  "money",
+  "outreach",
+  "public",
+]);
+export type BoundarySurface = z.infer<typeof boundarySurfaceSchema>;
+export const BOUNDARY_SURFACES = boundarySurfaceSchema.options;
+
+export const boundarySettingSchema = z.enum(["free", "undo", "ask", "never"]);
+export type BoundarySetting = z.infer<typeof boundarySettingSchema>;
+
+export type Boundaries = Readonly<Record<BoundarySurface, BoundarySetting>>;
+
+/** Only what owners changed; everything else follows the stage. */
+export const boundaryOverridesSchema = z.partialRecord(
+  boundarySurfaceSchema,
+  boundarySettingSchema,
+);
+export type BoundaryOverrides = z.infer<typeof boundaryOverridesSchema>;
+
+const EARLY_BOUNDARIES: Boundaries = {
+  repo: "free",
+  site: "free",
+  users: "never",
+  money: "never",
+  outreach: "ask",
+  public: "ask",
+};
+const LIVE_BOUNDARIES: Boundaries = {
+  repo: "undo",
+  site: "undo",
+  users: "never",
+  money: "ask",
+  outreach: "ask",
+  public: "ask",
+};
+const STILL_BOUNDARIES: Boundaries = {
+  repo: "never",
+  site: "never",
+  users: "never",
+  money: "never",
+  outreach: "never",
+  public: "never",
+};
+
+/** What the stage alone allows, before any owner's override. */
+export function stageBoundaries(
+  stage: RecordStage,
+  status: "active" | "paused" | "archived",
+): Boundaries {
+  if (status !== "active") {
+    return STILL_BOUNDARIES;
+  }
+  return stage === "idea" || stage === "building"
+    ? EARLY_BOUNDARIES
+    : LIVE_BOUNDARIES;
+}
+
+/** The boundaries in force: a paused or archived Project lets nothing be touched. */
+export function boundariesFor(
+  stage: RecordStage,
+  status: "active" | "paused" | "archived",
+  overrides: BoundaryOverrides,
+): Boundaries {
+  const base = stageBoundaries(stage, status);
+  return status === "active" ? { ...base, ...overrides } : base;
+}
+
+/**
+ * The brief: what a Project is and where it's going, in short owned lines.
+ * Which sections it asks for depends on the stage. People write lines; agents
+ * only propose them, and a person accepts or dismisses each one.
+ */
+export const briefSectionSchema = z.enum([
+  "problem",
+  "who",
+  "proof",
+  "drop",
+  "making",
+  "scope",
+  "out",
+  "milestone",
+  "users",
+  "promise",
+  "price",
+  "mustNotBreak",
+  "why",
+  "restart",
+]);
+export type BriefSection = z.infer<typeof briefSectionSchema>;
+
+/** The sections a brief asks for, by stage; a paused Project asks why. */
+export function briefSectionsFor(
+  stage: RecordStage,
+  status: "active" | "paused" | "archived",
+): readonly BriefSection[] {
+  if (status !== "active") {
+    return ["why", "restart"];
+  }
+  if (stage === "idea") {
+    return ["problem", "who", "proof", "drop"];
+  }
+  if (stage === "building") {
+    return ["making", "scope", "out", "milestone"];
+  }
+  return ["users", "promise", "price", "mustNotBreak"];
+}
+
+export const RECORD_BRIEF_LIMITS = Object.freeze({
+  line: 400,
+  lines: 80,
+  proposals: 40,
+});
+
+export const briefLineSchema = z
   .object({
-    level: agentLevelSchema,
-    people: z.record(id, agentLevelSchema),
+    id,
+    section: briefSectionSchema,
+    text: z.string().trim().min(1).max(RECORD_BRIEF_LIMITS.line),
+    /** Who stands behind it: the person who wrote or accepted it. */
+    by: actorSchema,
+    at: iso,
+    /** An agent's line waits for a person; it is never a rule until accepted. */
+    state: z.enum(["kept", "proposed"]),
+    /** The agent that first proposed a kept line, when one did. */
+    proposedBy: actorSchema.optional(),
+    reason: z.string().trim().max(RECORD_BRIEF_LIMITS.line).optional(),
   })
   .strict();
-export type AgentPolicy = z.infer<typeof agentPolicySchema>;
+export type BriefLine = z.infer<typeof briefLineSchema>;
 
-export const DEFAULT_AGENT_POLICY: AgentPolicy = Object.freeze({
-  level: "report",
-  people: {},
+export const recordBriefSchema = z
+  .object({
+    /** Goes up whenever a kept line or a boundary changes. Agents cite it. */
+    version: z.number().int().min(1),
+    lines: z.array(briefLineSchema).max(RECORD_BRIEF_LIMITS.lines + RECORD_BRIEF_LIMITS.proposals),
+    boundaries: boundaryOverridesSchema,
+  })
+  .strict();
+export type RecordBrief = z.infer<typeof recordBriefSchema>;
+
+export const EMPTY_BRIEF: RecordBrief = Object.freeze({
+  version: 1,
+  lines: [],
+  boundaries: {},
 });
+
+/** One change to a brief. Writing, accepting and boundaries are a person's. */
+export const briefOpSchema = z.discriminatedUnion("op", [
+  z
+    .object({
+      op: z.literal("write"),
+      section: briefSectionSchema,
+      text: z.string().trim().max(RECORD_BRIEF_LIMITS.line),
+      /** Replaces this line; empty text removes it. */
+      lineId: id.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal("propose"),
+      section: briefSectionSchema,
+      text: z.string().trim().min(1).max(RECORD_BRIEF_LIMITS.line),
+      reason: z.string().trim().max(RECORD_BRIEF_LIMITS.line).optional(),
+    })
+    .strict(),
+  z.object({ op: z.literal("accept"), lineId: id }).strict(),
+  z.object({ op: z.literal("dismiss"), lineId: id }).strict(),
+  z
+    .object({
+      op: z.literal("boundary"),
+      surface: boundarySurfaceSchema,
+      /** null returns the surface to what the stage allows. */
+      setting: boundarySettingSchema.nullable(),
+    })
+    .strict(),
+]);
+export type BriefOp = z.infer<typeof briefOpSchema>;
+
+/** An agent asking to cross a boundary, or saying what it shipped. */
+export const requestDataSchema = z
+  .object({
+    surface: boundarySurfaceSchema,
+    /** Where a person can see the result before saying yes. */
+    preview: z.string().url().max(2048).optional(),
+  })
+  .strict();
+export const shipDataSchema = z
+  .object({
+    surface: boundarySurfaceSchema.optional(),
+    /** How to take it back, for whoever does: a command, a deploy to restore. */
+    undo: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict();
 
 /** A name owners give to a set of Projects: Web, Hardware, Marshall's. */
 export const groupNameSchema = z.string().trim().min(1).max(40);
@@ -103,7 +292,7 @@ export const recordProjectSchema = z
     updatedAt: iso,
     revision: z.number().int().min(1),
     groups: z.array(groupNameSchema).max(12).default([]),
-    agents: agentPolicySchema.default(DEFAULT_AGENT_POLICY),
+    brief: recordBriefSchema.default(EMPTY_BRIEF),
   })
   .strict();
 export type RecordProject = z.infer<typeof recordProjectSchema>;
@@ -151,6 +340,7 @@ export const eventKindSchema = z.enum([
   "order",
   "reading",
   "focus",
+  "request",
   "loop",
   "source",
   "project",
@@ -162,6 +352,7 @@ export const loopKindSchema = z.enum([
   "task",
   "question",
   "decision",
+  "request",
 ]);
 export type LoopKind = z.infer<typeof loopKindSchema>;
 
@@ -202,6 +393,12 @@ export const EVENT_KIND_RULES: Readonly<Record<EventKind, EventKindRule>> = {
   question: {
     writers: ["person", "agent"],
     opens: { kind: "question", needs: "person" },
+    publishable: false,
+  },
+  // An agent asking to cross an Ask-first boundary: only a person answers.
+  request: {
+    writers: ["agent"],
+    opens: { kind: "request", needs: "person" },
     publishable: false,
   },
   check: {
@@ -318,6 +515,9 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventKind, z.ZodType>> = {
   order: orderDataSchema,
   finding: severityDataSchema.optional(),
   task: taskDataSchema.optional(),
+  request: requestDataSchema,
+  deploy: shipDataSchema.optional(),
+  release: shipDataSchema.optional(),
 };
 
 /** What a caller sends. The record assigns the stored id, actor and times. */
@@ -483,7 +683,6 @@ export const projectPatchSchema = z
     status: projectStatusSchema.optional(),
     visibility: projectVisibilitySchema.optional(),
     groups: z.array(groupNameSchema).max(12).optional(),
-    agents: agentPolicySchema.optional(),
   })
   .strict();
 

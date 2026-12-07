@@ -35,7 +35,12 @@ const agent: Actor = {
 
 type Record = Map<string, GridRecordState>;
 
-function plan(grid: FixtureGrid, record: Record, rejected = 0): GridSyncPlan {
+function plan(
+  grid: FixtureGrid,
+  record: Record,
+  rejected = 0,
+  self: Actor = agent,
+): GridSyncPlan {
   const parsed = parseGridFindings(gridFindingsHtml(grid));
   const siteHolders = new Map<string, string>();
   for (const state of record.values()) {
@@ -49,7 +54,7 @@ function plan(grid: FixtureGrid, record: Record, rejected = 0): GridSyncPlan {
     rejectedFindings: parsed.rejected + rejected,
     record,
     siteHolders,
-    self: agent,
+    self,
     now,
   });
 }
@@ -72,7 +77,6 @@ function apply(result: GridSyncPlan, record: Record): void {
           name: step.create.name,
           status: step.create.status,
           revision: 1,
-          agents: { level: "act", people: {} },
         },
         sources: [],
         openLoops: [],
@@ -155,12 +159,12 @@ describe("planGridSync", () => {
       stageNotes: 18,
       loopCloses: 0,
     });
-    // A new project starts at Report, so archiving one waits on a person.
+    // Only a person changes status, so archiving one waits on a person.
     expect(counts.notices).toEqual({
       "finding-unknown-slug": 1,
       "site-taken": 1,
       "site-invalid": 1,
-      "status-needs-act": 1,
+      "status-asked": 1,
     });
     // 18 tool sources plus 12 sites (4 without one, one invalid, one taken).
     expect(counts.sources).toBe(18 + 18 - 4 - 1 - 1);
@@ -217,34 +221,48 @@ describe("planGridSync", () => {
     expect(writes(plan(grid, record))).toBe(0);
   });
 
-  it("closes the next step as done when the stage moved, and follows the stage once", () => {
+  it("closes the next step as done when the stage moved, and asks a person before following it", () => {
     const grid = fixtureGrid();
     const record: Record = new Map();
     apply(plan(grid, record), record);
     grid.projects[1]!.stage = "paused";
     grid.projects[1]!.next_step = "Wait for the pilot";
-    const moved = projectPlan(plan(grid, record), "sample-02");
-    expect(moved.statusBefore).toBe("paused");
-    expect(moved.closeLoops[0]?.outcome).toBe("done");
-    expect(moved.events.map((e) => e.title)).toEqual([
-      "Stage: paused (Automation Grid)",
-      "Wait for the pilot",
-    ]);
-    apply(plan(grid, record), record);
+    const moved = plan(grid, record);
+    const step = projectPlan(moved, "sample-02");
+    // As an agent the Grid never changes status: it asks, once.
+    expect(step.statusBefore).toBeNull();
+    expect(step.closeLoops[0]?.outcome).toBe("done");
+    expect(step.events).toContainEqual(
+      expect.objectContaining({ kind: "task", title: "Wait for the pilot" }),
+    );
+    expect(step.events).toContainEqual(
+      expect.objectContaining({
+        kind: "question",
+        title: expect.stringMatching(
+          /paused\? The Grid's stage is now paused\.$/u,
+        ),
+      }),
+    );
+    expect(moved.notices).toContainEqual({
+      kind: "status-asked",
+      slug: "sample-02",
+      status: "paused",
+    });
+    apply(moved, record);
     expect(writes(plan(grid, record))).toBe(0);
 
-    // An owner's own status stands until the Grid's stage changes again.
-    record.get("sample-02")!.project.status = "active";
-    expect(writes(plan(grid, record))).toBe(0);
+    // Run by a person, the sync follows the stage once, and an owner's own
+    // status stands until the Grid's stage changes again.
+    const person: Actor = { kind: "person", id: "ana" };
     grid.projects[1]!.stage = "building";
-    expect(projectPlan(plan(grid, record), "sample-02").statusBefore).toBe(
-      null,
-    );
-    grid.projects[1]!.stage = "live";
-    record.get("sample-02")!.project.status = "paused";
-    expect(projectPlan(plan(grid, record), "sample-02").statusBefore).toBe(
-      "active",
-    );
+    expect(
+      projectPlan(plan(grid, record, 0, person), "sample-02").statusBefore,
+    ).toBeNull();
+    grid.projects[1]!.stage = "paused";
+    record.get("sample-02")!.project.status = "active";
+    expect(
+      projectPlan(plan(grid, record, 0, person), "sample-02").statusBefore,
+    ).toBe("paused");
   });
 
   it("closes a finding's loop when the Grid closes it: done, or dropped for wontfix", () => {

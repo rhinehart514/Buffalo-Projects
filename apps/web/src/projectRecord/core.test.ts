@@ -7,6 +7,7 @@ import type {
 import { describe, expect, it } from "vitest";
 
 import {
+  applyBriefOp,
   assignLoop,
   authorize,
   authorizeLoopAction,
@@ -15,6 +16,7 @@ import {
   closeLoop,
   contentHash,
   foldState,
+  nextStageOf,
   planEvent,
   publicView,
   RecordRuleBroken,
@@ -62,7 +64,7 @@ function project(overrides: Partial<RecordProject> = {}): RecordProject {
     revision: 1,
     groups: [],
     // Scope tests below see every action; the levels have their own tests.
-    agents: { level: "act", people: {} },
+    brief: { version: 1, lines: [], boundaries: {} },
     ...overrides,
   };
 }
@@ -751,26 +753,27 @@ describe("publicView", () => {
   });
 });
 
-describe("how far agents may go", () => {
-  const reportOnly = project({ agents: { level: "report", people: {} } });
+const site: RecordSource = {
+  id: "s9",
+  projectId: "p1",
+  kind: "site",
+  key: "site:example.com",
+  label: "https://example.com",
+  url: "https://example.com",
+  countsPublicly: false,
+  attachedBy: ana,
+  attachedAt: "2026-11-01T00:00:00.000Z",
+};
+const deployEvent = plan(koda, {
+  clientId: "d",
+  kind: "deploy",
+  title: "v1 live",
+}).event;
+
+describe("what agents may do", () => {
   const all = key(["read", "record", "loops", "sources", "manage"]);
 
-  it("lets an owner cap every agent, and raise one person's agents above it", () => {
-    authorize(all, reportOnly, "record");
-    authorize(all, reportOnly, "sources");
-    expectRule(() => authorize(all, reportOnly, "manage"), "forbidden");
-    const watch = project({ agents: { level: "watch", people: {} } });
-    authorize(all, watch, "read");
-    expectRule(() => authorize(all, watch, "record"), "forbidden");
-    // Ana's agents may act; everyone else's still only report.
-    const anaActs = project({
-      agents: { level: "report", people: { ana: "act" } },
-    });
-    authorize(all, anaActs, "manage");
-    authorize(person("ben"), reportOnly, "manage");
-  });
-
-  it("lets an agent close its own reports and what it was handed, but not others' work, at Report", () => {
+  it("lets an agent take its own work, what it was handed and other agents' work, never a person's unhanded work", () => {
     const mine = plan(koda, {
       clientId: "a",
       kind: "finding",
@@ -781,20 +784,284 @@ describe("how far agents may go", () => {
       kind: "finding",
       title: "Theirs",
     }).opens!;
-    authorizeLoopAction(reportOnly, koda, mine, "close");
+    const persons = plan(ana, {
+      clientId: "c",
+      kind: "task",
+      title: "Ana's",
+    }).opens!;
+    authorizeLoopAction(koda, mine);
+    authorizeLoopAction(koda, theirs);
+    expectRule(() => authorizeLoopAction(koda, persons), "forbidden");
+    // Handed over, it's the agent's to do.
+    authorizeLoopAction(
+      koda,
+      assignLoop(persons, { holderId: "ana", label: "koda" }),
+    );
+    // Handed to someone else, it stays theirs.
     expectRule(
-      () => authorizeLoopAction(reportOnly, koda, theirs, "close"),
+      () =>
+        authorizeLoopAction(
+          koda,
+          assignLoop(theirs, { holderId: "ben", label: "swarm" }),
+        ),
+      "taken",
+    );
+    authorizeLoopAction(ana, persons);
+  });
+
+  it("turns away an agent's write from an older brief, never a read", () => {
+    const newer = project({ brief: { version: 4, lines: [], boundaries: {} } });
+    authorize({ ...all, briefVersion: 4 }, newer, "record");
+    authorize({ ...all, briefVersion: 2 }, newer, "read");
+    expectRule(
+      () => authorize({ ...all, briefVersion: 2 }, newer, "record"),
+      "conflict",
+    );
+    // Not citing a version is allowed; the page shows which version it read.
+    authorize(all, newer, "record");
+  });
+});
+
+describe("the brief", () => {
+  const empty = { version: 1, lines: [], boundaries: {} } as const;
+  let n = 0;
+  const id = () => `l${(n += 1)}`;
+
+  it("lets people write and agents only propose, and moves the version only for kept changes", () => {
+    const written = applyBriefOp(
+      empty,
+      { op: "write", section: "problem", text: "Pills get missed" },
+      ana,
+      now,
+      id,
+    );
+    expect(written.brief.version).toBe(2);
+    expect(written.brief.lines[0]).toMatchObject({
+      section: "problem",
+      state: "kept",
+      by: ana,
+    });
+    expectRule(
+      () =>
+        applyBriefOp(
+          written.brief,
+          { op: "write", section: "who", text: "Carers" },
+          koda,
+          now,
+          id,
+        ),
       "forbidden",
     );
-    const handed = assignLoop(theirs, { holderId: "ana", label: "koda" });
-    authorizeLoopAction(reportOnly, koda, handed, "close");
-    authorizeLoopAction(reportOnly, koda, handed, "claim");
-    // Handing work on is Work, whoever's it is.
+    const proposed = applyBriefOp(
+      written.brief,
+      {
+        op: "propose",
+        section: "who",
+        text: "Adult children",
+        reason: "From 3 interviews",
+      },
+      koda,
+      now,
+      id,
+    );
+    expect(proposed.brief.version).toBe(2);
+    const line = proposed.brief.lines.find((l) => l.state === "proposed")!;
+    expect(line).toMatchObject({ by: koda, reason: "From 3 interviews" });
+    // The same proposal twice is one.
+    expect(
+      applyBriefOp(
+        proposed.brief,
+        { op: "propose", section: "who", text: "Adult children" },
+        koda,
+        now,
+        id,
+      ).brief,
+    ).toBe(proposed.brief);
+    const accepted = applyBriefOp(
+      proposed.brief,
+      { op: "accept", lineId: line.id },
+      ana,
+      now,
+      id,
+    );
+    expect(accepted.brief.version).toBe(3);
+    expect(accepted.brief.lines.find((l) => l.id === line.id)).toMatchObject({
+      state: "kept",
+      by: ana,
+      proposedBy: koda,
+    });
     expectRule(
-      () => authorizeLoopAction(reportOnly, koda, mine, "assign"),
+      () =>
+        applyBriefOp(
+          accepted.brief,
+          { op: "accept", lineId: line.id },
+          ana,
+          now,
+          id,
+        ),
+      "invalid",
+    );
+    const dismissed = applyBriefOp(
+      proposed.brief,
+      { op: "dismiss", lineId: line.id },
+      ana,
+      now,
+      id,
+    );
+    expect(dismissed.brief.lines).toHaveLength(1);
+    expect(dismissed.brief.version).toBe(2);
+  });
+
+  it("edits and removes a line in place", () => {
+    const one = applyBriefOp(
+      empty,
+      { op: "write", section: "price", text: "$10" },
+      ana,
+      now,
+      id,
+    ).brief;
+    const lineId = one.lines[0]!.id;
+    const edited = applyBriefOp(
+      one,
+      { op: "write", section: "price", text: "$12/mo", lineId },
+      ben,
+      now,
+      id,
+    ).brief;
+    expect(edited.lines).toEqual([
+      expect.objectContaining({ id: lineId, text: "$12/mo", by: ben }),
+    ]);
+    expect(
+      applyBriefOp(
+        edited,
+        { op: "write", section: "price", text: "", lineId },
+        ana,
+        now,
+        id,
+      ).brief.lines,
+    ).toEqual([]);
+    expectRule(
+      () =>
+        applyBriefOp(
+          edited,
+          { op: "write", section: "price", text: "x", lineId: "gone" },
+          ana,
+          now,
+          id,
+        ),
+      "not-found",
+    );
+  });
+
+  it("lets only a person set a boundary, and returns it to the stage's default", () => {
+    const tight = applyBriefOp(
+      empty,
+      { op: "boundary", surface: "repo", setting: "ask" },
+      ana,
+      now,
+      id,
+    ).brief;
+    expect(tight).toMatchObject({ version: 2, boundaries: { repo: "ask" } });
+    expectRule(
+      () =>
+        applyBriefOp(
+          tight,
+          { op: "boundary", surface: "repo", setting: "free" },
+          koda,
+          now,
+          id,
+        ),
       "forbidden",
     );
-    authorizeLoopAction(project(), koda, mine, "assign");
+    expect(
+      applyBriefOp(
+        tight,
+        { op: "boundary", surface: "repo", setting: null },
+        ana,
+        now,
+        id,
+      ).brief.boundaries,
+    ).toEqual({});
+  });
+
+  it("sets boundaries by stage, and a paused project lets nothing be touched", () => {
+    const at = (
+      stage: "idea" | "live",
+      status: "active" | "paused" = "active",
+      boundaries = {},
+    ) =>
+      foldState({
+        project: project({
+          status,
+          brief: { version: 1, lines: [], boundaries },
+        }),
+        sources: stage === "live" ? [site] : [],
+        events: stage === "live" ? [deployEvent] : [],
+        openLoops: [],
+        now,
+      }).boundaries;
+    expect(at("idea")).toMatchObject({
+      repo: "free",
+      money: "never",
+      outreach: "ask",
+    });
+    expect(at("live")).toMatchObject({
+      repo: "undo",
+      site: "undo",
+      money: "ask",
+      users: "never",
+    });
+    expect(at("live", "active", { money: "never" }).money).toBe("never");
+    expect(Object.values(at("live", "paused", { repo: "free" }))).toEqual(
+      Array(6).fill("never"),
+    );
+  });
+});
+
+describe("the next stage", () => {
+  it("lists what's left: lines only a person writes, and the evidence agents bring", () => {
+    const brief = {
+      version: 2,
+      lines: [
+        {
+          id: "x",
+          section: "making" as const,
+          text: "A pill clicker",
+          by: ana,
+          at: now.toISOString(),
+          state: "kept" as const,
+        },
+      ],
+      boundaries: {},
+    };
+    const critical = {
+      ...plan(koda, {
+        clientId: "c",
+        kind: "finding",
+        title: "Docroot lists files",
+        data: { severity: "critical" },
+      }).opens!,
+      severity: "critical" as const,
+    };
+    const next = nextStageOf(
+      project({ brief }),
+      "building",
+      [site],
+      [critical],
+    )!;
+    expect(next.to).toBe("live");
+    expect(next.items.map((i) => [i.label, i.done, i.who])).toEqual([
+      ["What you're making", true, "you"],
+      ["What you promise users", false, "you"],
+      ["A site linked", true, "agents"],
+      ["The site passes a real check", false, "agents"],
+      ["Critical: Docroot lists files", false, "agents"],
+    ]);
+    expect(next.items[4]!.loopId).toBe(critical.id);
+    expect(
+      nextStageOf(project({ status: "paused" }), "building", [], []),
+    ).toBeNull();
+    expect(nextStageOf(project(), "paid", [], [])).toBeNull();
   });
 });
 
