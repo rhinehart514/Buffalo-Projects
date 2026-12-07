@@ -2,7 +2,7 @@ const pnpm = (name, ...args) => ({ name, run: ["pnpm", args] });
 
 export function checkPlan(
   profile,
-  { workers, relatedTo = null, changed = null } = {},
+  { workers, relatedTo = null } = {},
 ) {
   const related = relatedTo
     ? ["--changed", relatedTo, "--passWithNoTests"]
@@ -50,27 +50,20 @@ export function checkPlan(
     }));
   }
   if (profile === "push") {
-    const touches = (prefix) =>
-      !changed || changed.some((file) => file.startsWith(prefix));
-    return [
-      typecheck,
-      workspaceLint,
-      antiSlop,
-      ...(touches("apps/web/") || touches("packages/") ? [webUnits] : []),
-      ...(touches("packages/") || touches("apps/cli/") || touches("apps/mcp/")
-        ? [
-            {
-              ...packageUnits,
-              run: ["pnpm", [...packageUnits.run[1], ...related]],
-            },
-          ]
-        : []),
-    ];
+    // The fastest catch before a PR. Tests, lint and the build run in CI on
+    // the PR (ci.yml), so the hook no longer repeats them. The anti-slop
+    // ratchet and lint already ran on staged files at commit.
+    return [typecheck];
+  }
+  const web = (command) =>
+    pnpm(`web ${command}`, "--filter", "@buffalo/web", command);
+  if (profile === "hygiene") {
+    // Dead code and unused dependencies: worth a nightly look, never a
+    // reason to hold a release (.github/workflows/hygiene.yml).
+    return [web("knip"), web("depcheck")];
   }
   if (profile !== "check" && profile !== "deep")
     throw new Error(`Unknown check profile: ${profile}`);
-  const web = (command) =>
-    pnpm(`web ${command}`, "--filter", "@buffalo/web", command);
   return [
     scripts,
     antiSlop,
@@ -87,13 +80,7 @@ export function checkPlan(
     web("verify:design-system"),
     web("lint:design-system"),
     ...(profile === "deep"
-      ? [
-          web("knip"),
-          web("cycles"),
-          web("depcheck"),
-          web("test"),
-          web("test:rules"),
-        ]
+      ? [web("cycles"), web("test"), web("test:rules")]
       : []),
   ];
 }

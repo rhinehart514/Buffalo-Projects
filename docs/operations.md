@@ -4,17 +4,20 @@ How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (
 
 ## Release
 
-CI (`.github/workflows/ci.yml`) runs the release gate on GitHub's runners for every PR and every push to `main`, as three parallel jobs: `check:deep`, changed-file coverage, and production build plus E2E. A green PR is the gate; nobody needs to run `pnpm verify` on a laptop before merging. Deploying is still a separate step (see Deploy), and a commit alone never makes a capability live.
+CI (`.github/workflows/ci.yml`) runs the release gate on GitHub's runners for every PR and every push to `main`, as three parallel jobs: `check:deep`, changed-file coverage, and production build plus E2E. A green PR is the gate; nobody needs to run `pnpm verify` on a laptop before merging. The `main` ruleset requires a PR and the `check:deep` and `build and E2E` checks, so auto-merge waits for them.
+
+`mise exec -- pnpm ship -m "type(scope): what" -- <paths>` is the whole path: it commits only those paths, pushes (pre-push typechecks), opens the PR with a privacy scan of its text and turns on auto-merge. When CI passes GitHub merges, and `.github/workflows/deploy.yml` deploys that commit, waits until `/api/health` reports it and smoke-tests the live site. Nobody runs `firebase deploy` or waits on a rollout by hand.
 
 ### Gate
 
 | Step                              | What runs                                                                                                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | pre-commit (`lefthook.yml`)       | ESLint, design-system lint, the anti-slop ratchet and Prettier, on staged files                                                                                    |
-| pre-push (`scripts/pre-push.mjs`) | typecheck, workspace lint, the ratchet, and unit tests related to files changed since the remote branch                                                            |
+| pre-push (`scripts/pre-push.mjs`) | typecheck only; CI runs lint and tests on the PR                                                                                                                   |
 | `scripts/check`                   | the fast gate: ratchets, design-system lint, architecture boundaries, script tests (`--full` adds `pnpm verify:quick`)                                             |
 | `pnpm verify:quick`               | typecheck, lint, script and unit tests, no coverage and no build. The working loop                                                                                 |
 | CI / `pnpm verify`                | the release gate: production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, production build, public and analytics Chromium E2E |
+| nightly (`hygiene.yml`)           | `pnpm check:hygiene`: knip and depcheck. Dead code and unused dependencies never hold a release                                                                    |
 
 - CI runs `node scripts/verify.mjs --no-audit --no-deep --no-coverage --strict` for build and E2E, where `--strict` turns any `SKIP` into a failure. The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
@@ -29,21 +32,21 @@ Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffa
 
 - `apphosting.yaml` at the repository root is the App Hosting config. The backend's root is the repository, because the Next.js adapter wants a lockfile beside the app; the build is `pnpm run build` and the server is Next's standalone output via `apps/web/scripts/start-standalone.mjs`.
 - Every value lives in Secret Manager under its env name; `apphosting.yaml` only names it. To change one: `gcloud secrets versions add NAME --data-file=-`, then roll out. A new secret also needs `firebase apphosting:secrets:grantaccess NAME --backend web`.
-- The backend has no connected repository, so every rollout uploads source: from a clean checkout of `main`, `firebase deploy --only apphosting:web --project buffalo-projects-4ca32`. It uploads what is checked out, minus `.gitignore`. The daily refresh does the same after it publishes a snapshot, because jobs are baked into the build.
+- The backend has no connected repository, so every rollout uploads source. `deploy.yml` does it when CI passes on `main`: it writes the commit to `.build-sha`, runs `firebase deploy --only apphosting:web`, then `scripts/verify-live.mjs --sha <commit> --wait 40`. It authenticates keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as `github-deploy@`. A run whose commit is no longer `main`'s head skips; the newer commit's run deploys. Rerun or force one with "Run workflow" on `main`. The upload is what is checked out, minus `.gitignore`, so `.build-sha` must never be ignored. The daily refresh does the same after it publishes a snapshot, because jobs are baked into the build.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
-- The build runs no tests; the pre-push hook already did. A `--no-verify` push therefore deploys untested code.
+- The App Hosting build runs no tests; CI already did. `deploy.yml` only deploys a commit whose CI passed on `main`.
 - Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
 
 ### Deploy alarm
 
-Off. The daily `/api/cron/data-freshness` check (`ops/deployLag.ts`) would compare the deployed commit with `main` on GitHub and email `ADMIN_EMAILS` when `main` carries undeployed commits for more than 3 hours, but it reads the commit from `VERCEL_GIT_COMMIT_SHA`, which App Hosting does not set. Until the deployed SHA is exposed to the runtime, the response says `deploy: unchecked` with the reason "the host does not expose the deployed commit".
+On. Every build bakes the deployed commit in from `.build-sha` (`next.config.mjs`), `/api/health` reports it as `sha`, and the daily `/api/cron/data-freshness` check (`ops/deployLag.ts`) compares it with `main` on GitHub and emails `ADMIN_EMAILS` when `main` carries undeployed commits for more than 3 hours. A build deployed without `.build-sha` reports `deploy: unchecked`.
 
 The refresh is the alarm that works: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
 
 ### Verify after deploy
 
-Merged is not shipped. Confirm the App Hosting rollout for the merge commit succeeded (Firebase console, App Hosting, backend `web`), then check the route, API and MCP output the change touched, not just the homepage. Always load `/api/jobs?limit=1` and one `/jobs/<slug>`.
+Merged is not shipped until `deploy.yml` is green for the merge commit: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
 
 Record the SHA you verified and whether it was preview or production. A release report says what changed, what passed, what failed, what is unavailable, and which public behavior was checked.
 

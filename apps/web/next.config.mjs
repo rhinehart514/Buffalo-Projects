@@ -1,5 +1,5 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -108,11 +108,20 @@ const securityHeaders = [
   },
 ];
 
+// The commit this build serves. .github/workflows/deploy.yml and the refresh
+// write it to the repository root before uploading the source, so
+// /api/health and the deploy-lag alarm can say what is live.
+const buildShaFile = new URL("../../.build-sha", import.meta.url);
+const BUILD_SHA = existsSync(buildShaFile)
+  ? readFileSync(buildShaFile, "utf8").trim()
+  : "";
+
 const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: { BUILD_SHA },
   experimental: {
     webpackMemoryOptimizations: true,
   },

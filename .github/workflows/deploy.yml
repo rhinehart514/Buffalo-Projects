@@ -1,0 +1,67 @@
+# Deploys main to App Hosting once CI passes on it, then waits until
+# buffaloprojects.com serves that commit and smoke-tests it. Nobody runs
+# `firebase deploy` by hand. The backend has no connected repository, so this
+# uploads the checked-out source, exactly as the refresh does.
+#
+# Auth is keyless: GitHub's OIDC token is exchanged through the `github`
+# workload identity pool, whose provider only trusts this repository's main
+# branch, for the github-deploy service account.
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: https://buffaloprojects.com
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - name: Skip if main has moved on
+        id: latest
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" != "$SHA" ]; then
+            echo "main is at $head; that commit's own run deploys it."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: google-github-actions/auth@v2
+        if: steps.latest.outputs.skip != 'true'
+        with:
+          workload_identity_provider: projects/743505028738/locations/global/workloadIdentityPools/github/providers/buffalo-projects
+          service_account: github-deploy@buffalo-projects-4ca32.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        if: steps.latest.outputs.skip != 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Deploy to App Hosting
+        if: steps.latest.outputs.skip != 'true'
+        run: |
+          # next.config.mjs bakes this into /api/health. It must stay out of
+          # .gitignore, which the upload honors.
+          echo "$SHA" > .build-sha
+          npx -y firebase-tools@15.37.0 deploy --only apphosting:web \
+            --project buffalo-projects-4ca32 --non-interactive --force
+      - name: Wait for the commit to go live, then smoke-test it
+        if: steps.latest.outputs.skip != 'true'
+        run: node scripts/verify-live.mjs --sha "$SHA" --wait 40

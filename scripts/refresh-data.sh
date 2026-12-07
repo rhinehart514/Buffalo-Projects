@@ -403,11 +403,15 @@ publish_to_store() {
 # has no connected repository, so this uploads the checkout, which
 # refresh_main reset to origin/main (firebase.json "apphosting" names the
 # root; .gitignore keeps the rest out). Runs with the runner's Firebase login.
-# Output stays in the log so a failed rollout says why.
+# Output stays in the log so a failed rollout says why. .build-sha names the
+# commit for /api/health and the deploy-lag alarm (next.config.mjs); it must
+# stay out of .gitignore, which the upload honors.
 deploy_snapshot() {
-  (cd "$REPO_ROOT" && npx -y firebase-tools@15.37.0 deploy \
-    --only "apphosting:$APPHOSTING_BACKEND" \
-    --project buffalo-projects-4ca32 --non-interactive --force)
+  (cd "$REPO_ROOT" && git rev-parse HEAD > .build-sha &&
+    npx -y firebase-tools@15.37.0 deploy \
+      --only "apphosting:$APPHOSTING_BACKEND" \
+      --project buffalo-projects-4ca32 --non-interactive --force;
+    status=$?; rm -f .build-sha; exit $status)
 }
 
 # Events read the store at request time (apps/web/src/events/syncLiveEvents.ts), so

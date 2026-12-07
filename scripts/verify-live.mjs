@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+// Is production serving this commit, and do the surfaces people and agents
+// depend on answer? deploy.yml runs it after every rollout; run it by hand
+// after any deploy.
+//
+//   node scripts/verify-live.mjs                     smoke the live site now
+//   node scripts/verify-live.mjs --sha <sha> --wait 40
+//                                                    wait up to 40 minutes for
+//                                                    /api/health to report <sha>
+//
+// BASE_URL overrides https://buffaloprojects.com.
+
+import { pathToFileURL } from "node:url";
+
+const TIMEOUT_MS = 20_000;
+
+async function get(fetcher, url, init) {
+  return fetcher(url, {
+    ...init,
+    cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+}
+
+/** Polls /api/health until it reports `sha`. Returns the last sha seen. */
+export async function waitForSha({
+  base,
+  sha,
+  minutes,
+  fetcher = fetch,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  log = console.log,
+  intervalMs = 20_000,
+}) {
+  const deadline = Date.now() + minutes * 60_000;
+  let seen = null;
+  for (;;) {
+    try {
+      const response = await get(fetcher, `${base}/api/health?at=${Date.now()}`);
+      seen = response.ok ? ((await response.json()).sha ?? null) : null;
+    } catch {
+      seen = null;
+    }
+    if (seen === sha) return seen;
+    if (Date.now() >= deadline) return seen;
+    log(`live: serving ${seen ?? "(no sha)"}, waiting for ${sha.slice(0, 9)}…`);
+    await sleep(intervalMs);
+  }
+}
+
+/** The surfaces a release must not break. Each returns null or a failure. */
+export function smokeChecks(base) {
+  return [
+    {
+      name: "GET /api/jobs?limit=1 has jobs and coverage",
+      async run(fetcher) {
+        const response = await get(fetcher, `${base}/api/jobs?limit=1`);
+        if (!response.ok) return `answered ${response.status}`;
+        const body = await response.json();
+        if (!Array.isArray(body.jobs) || body.jobs.length === 0)
+          return "no jobs";
+        if (!body.coverage) return "no coverage";
+        return null;
+      },
+    },
+    {
+      name: "GET /jobs",
+      async run(fetcher) {
+        const response = await get(fetcher, `${base}/jobs`);
+        return response.ok ? null : `answered ${response.status}`;
+      },
+    },
+    {
+      name: "a /jobs/* page from the sitemap",
+      async run(fetcher) {
+        const sitemap = await get(fetcher, `${base}/sitemap.xml`);
+        if (!sitemap.ok) return `sitemap answered ${sitemap.status}`;
+        const match = (await sitemap.text()).match(
+          /<loc>(https?:\/\/[^<]+\/jobs\/[^<]+)<\/loc>/u,
+        );
+        if (!match) return "sitemap lists no /jobs/* page";
+        const page = new URL(match[1]);
+        const response = await get(fetcher, `${base}${page.pathname}`);
+        return response.ok ? null : `${page.pathname} answered ${response.status}`;
+      },
+    },
+    {
+      name: "POST /mcp tools/list",
+      async run(fetcher) {
+        const response = await get(fetcher, `${base}/mcp`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+          },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+        });
+        if (!response.ok) return `answered ${response.status}`;
+        const text = await response.text();
+        const json = JSON.parse(text.replace(/^[\s\S]*?data: /u, ""));
+        const count = json.result?.tools?.length ?? 0;
+        return count > 0 ? null : "listed no tools";
+      },
+    },
+  ];
+}
+
+export async function runSmoke({ base, fetcher = fetch, log = console.log }) {
+  let failed = 0;
+  for (const check of smokeChecks(base)) {
+    let failure;
+    try {
+      failure = await check.run(fetcher);
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+    }
+    if (failure) failed += 1;
+    log(`  ${failure ? "FAIL" : "PASS"}  ${check.name}${failure ? `: ${failure}` : ""}`);
+  }
+  return failed;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const flag = (name) => {
+    const index = args.indexOf(name);
+    return index === -1 ? undefined : args[index + 1];
+  };
+  const base = (process.env.BASE_URL ?? "https://buffaloprojects.com").replace(
+    /\/$/u,
+    "",
+  );
+  const sha = flag("--sha");
+  if (sha) {
+    const seen = await waitForSha({
+      base,
+      sha,
+      minutes: Number(flag("--wait") ?? 0),
+    });
+    if (seen !== sha) {
+      console.error(
+        `verify-live: ${base} serves ${seen ?? "(no sha)"}, not ${sha}.`,
+      );
+      process.exit(1);
+    }
+    console.log(`verify-live: ${base} serves ${sha}.`);
+  }
+  const failed = await runSmoke({ base });
+  if (failed > 0) {
+    console.error(`verify-live: ${failed} check(s) failed on ${base}.`);
+    process.exit(1);
+  }
+  console.log(`verify-live: ${base} passed.`);
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await main();
+}

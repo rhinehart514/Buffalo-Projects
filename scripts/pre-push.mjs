@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Lefthook pre-push gate. Git writes one line per pushed ref on stdin:
 //   <local ref> <local sha> <remote ref> <remote sha>
-// Pushes that only delete refs skip every check. Otherwise this runs the
-// typecheck, workspace lint, and only the unit tests related to what changed
-// since the remote (or origin/main for a new branch). The full gate is
-// `pnpm verify`; set LEFTHOOK=0 to bypass in an emergency.
+// Pushes that only delete refs skip every check. Otherwise this typechecks
+// when anything changed since the remote (or origin/main for a new branch).
+// CI runs lint, tests and the build on the PR; set LEFTHOOK=0 to bypass in
+// an emergency.
 
 import { checkPlan } from "./check-plan.mjs";
 import { spawnSync } from "node:child_process";

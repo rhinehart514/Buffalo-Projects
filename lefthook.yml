@@ -1,8 +1,8 @@
 # Local quality gate (GitHub Actions is retired).
 #   pre-commit: staged files only, a few seconds.
-#   pre-push:   typecheck + lint + tests related to the change (scripts/pre-push.mjs).
-#   merge:      run `pnpm verify` before merging to main; App Hosting deploys main.
-# LEFTHOOK=0 skips hooks in an emergency; `pnpm verify` is still required.
+#   pre-push:   typecheck (scripts/pre-push.mjs); CI runs lint and tests on the PR.
+#   merge:      `pnpm ship` opens the PR with auto-merge; CI gates it, deploy.yml deploys.
+# LEFTHOOK=0 skips hooks in an emergency; CI still gates the merge.
 pre-commit:
   parallel: true
   commands:
