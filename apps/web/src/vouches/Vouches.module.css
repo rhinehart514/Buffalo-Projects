@@ -16,15 +16,28 @@
   color: var(--color-error-ink);
 }
 .panel {
+  position: relative;
   display: grid;
-  gap: 40px;
+  gap: 32px;
   max-width: 760px;
-  padding-block: 16px 80px;
+}
+/* Its own room comes from wherever it sits; it adds none at the foot. An
+   empty notice stays in the page for screen readers but takes no row. */
+.panel > .meta:empty {
+  position: absolute;
 }
 .panel h2 {
-  font-size: var(--text-title);
-  line-height: 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   font-weight: var(--font-weight-medium);
+}
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-normal);
 }
 .list {
   display: grid;
@@ -48,6 +61,11 @@
   font-size: var(--text-meta);
   line-height: 16px;
   color: var(--color-ink-2);
+}
+.author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .outcome,
 .note,

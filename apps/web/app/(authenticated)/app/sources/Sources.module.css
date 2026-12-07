@@ -73,9 +73,13 @@
   list-style: none;
 }
 
+/* A repository lines up with the source rows on the card: its picture under
+   their marks, its state under their state, Add under their action. The
+   hover ground reaches a little past the edge. */
 .item {
   display: flex;
   flex-direction: column;
+  margin-inline: calc(var(--spacing) * -2);
   border-radius: var(--radius-control);
 }
 
@@ -89,9 +93,11 @@
   display: grid;
   min-height: 56px;
   align-items: center;
-  padding: 0 8px;
-  column-gap: 16px;
-  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 200px) 96px;
+  padding: 0 0 0 calc(var(--spacing) * 2);
+  column-gap: calc(var(--spacing) * 3);
+  grid-template-columns:
+    40px minmax(0, 1fr) calc(var(--spacing) * 32) calc(var(--spacing) * 32)
+    var(--size-control);
 }
 
 .open {
