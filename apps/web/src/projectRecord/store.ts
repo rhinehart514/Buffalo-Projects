@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import {
+  EVENT_KIND_RULES,
   agentKeySchema,
   recordEventSchema,
   recordLoopSchema,
@@ -53,6 +54,7 @@ export const RECORD_COLLECTIONS = Object.freeze({
   state: "recordState",
   sourceKeys: "recordSourceKeys",
   agentKeys: "recordAgentKeys",
+  cursors: "recordCursors",
 });
 
 const STATE_FRESH_MS = 30_000;
@@ -87,14 +89,28 @@ async function loadProject(
 export async function createProject(
   db: Firestore,
   grant: ActorGrant,
-  input: { name: string; line: string; status: RecordProject["status"] },
+  input: {
+    name: string;
+    line: string;
+    status: RecordProject["status"];
+    /** A stable id (an import's legacy id): creating it twice returns the first. */
+    id?: string;
+  },
   now: Date,
 ): Promise<RecordProject> {
   if (grant.scopes !== "person" && !grant.scopes.includes("manage")) {
     throw new RecordRuleBroken("forbidden", "This key cannot create projects");
   }
+  if (input.id) {
+    const existing = await projectRef(db, input.id).get();
+    if (existing.exists) {
+      const project = recordProjectSchema.parse(existing.data());
+      authorize(grant, project, "read");
+      return project;
+    }
+  }
   const project: RecordProject = recordProjectSchema.parse({
-    id: randomUUID().replace(/-/gu, ""),
+    id: input.id ?? randomUUID().replace(/-/gu, ""),
     name: input.name,
     line: input.line,
     status: input.status,
@@ -559,6 +575,11 @@ export interface ProjectBrief {
   readonly state: ProjectState;
   readonly openLoops: readonly RecordLoop[];
   readonly recent: readonly RecordEvent[];
+  /** For a person: when they last looked, and how much others did since. */
+  readonly seen: {
+    readonly at: string | null;
+    readonly newByOthers: number;
+  } | null;
 }
 
 async function readParts(db: Firestore, project: RecordProject, now: Date) {
@@ -606,7 +627,29 @@ export async function readBrief(
 ): Promise<ProjectBrief> {
   const project = await loadProject(db, db, projectId);
   authorize(grant, project, "read");
-  const parts = await readParts(db, project, now);
+  const [parts, cursor] = await Promise.all([
+    readParts(db, project, now),
+    grant.actor.kind === "person"
+      ? child(
+          db,
+          projectId,
+          RECORD_COLLECTIONS.cursors,
+          grant.principalId,
+        ).get()
+      : null,
+  ]);
+  const seenAt = cursor?.exists ? String(cursor.get("seenAt")) : null;
+  const seen =
+    grant.actor.kind === "person"
+      ? {
+          at: seenAt,
+          newByOthers: parts.recent.filter(
+            (event) =>
+              (seenAt === null || event.recordedAt > seenAt) &&
+              event.holderId !== grant.principalId,
+          ).length,
+        }
+      : null;
   void projectRef(db, projectId)
     .collection(RECORD_COLLECTIONS.state)
     .doc("current")
@@ -616,7 +659,26 @@ export async function readBrief(
       revision: project.revision,
     })
     .catch(() => undefined);
-  return { project, ...parts };
+  return { project, ...parts, seen };
+}
+
+/** A person marks a project read; their "since you looked" starts again. */
+export async function markSeen(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  now: Date,
+): Promise<void> {
+  if (grant.actor.kind !== "person") {
+    return;
+  }
+  const project = await loadProject(db, db, projectId);
+  authorize(grant, project, "read");
+  await child(db, projectId, RECORD_COLLECTIONS.cursors, grant.principalId).set(
+    {
+      seenAt: now.toISOString(),
+    },
+  );
 }
 
 export async function listEvents(
@@ -653,7 +715,7 @@ export async function listEvents(
 export interface PortfolioRow {
   readonly project: Pick<
     RecordProject,
-    "id" | "name" | "line" | "status" | "visibility" | "revision"
+    "id" | "name" | "line" | "status" | "visibility" | "revision" | "memberIds"
   >;
   readonly state: ProjectState;
 }
@@ -706,6 +768,7 @@ export async function readPortfolio(
           status: project.status,
           visibility: project.visibility,
           revision: project.revision,
+          memberIds: project.memberIds,
         },
         state,
       });
@@ -860,4 +923,161 @@ export function personGrant(uid: string): ActorGrant {
     scopes: "person",
     projectIds: null,
   };
+}
+
+/** A system job (an import, a connector) acting for one owner. */
+export function systemGrant(job: string, onBehalfOf: string): ActorGrant {
+  return {
+    actor: { kind: "system", job },
+    principalId: onBehalfOf,
+    scopes: ["read", "record", "loops", "sources", "manage"],
+    projectIds: null,
+  };
+}
+
+/** The project a source belongs to, if the caller can see it. */
+export async function findProjectBySource(
+  db: Firestore,
+  grant: ActorGrant,
+  kind: SourceKind,
+  ref: string,
+): Promise<{ project: RecordProject; source: RecordSource } | null> {
+  const key = sourceKey(kind, ref);
+  const claimed = await db
+    .collection(RECORD_COLLECTIONS.sourceKeys)
+    .doc(sha256(key))
+    .get();
+  if (!claimed.exists) {
+    return null;
+  }
+  const projectId = String(claimed.get("projectId"));
+  const project = await loadProject(db, db, projectId).catch(() => null);
+  if (!project || !project.members[grant.principalId]) {
+    return null;
+  }
+  authorize(grant, project, "read");
+  const source = await child(
+    db,
+    projectId,
+    RECORD_COLLECTIONS.sources,
+    String(claimed.get("sourceId")),
+  ).get();
+  return source.exists
+    ? { project, source: recordSourceSchema.parse(source.data()) }
+    : null;
+}
+
+export interface FeedItem {
+  readonly project: { readonly id: string; readonly name: string };
+  readonly event: RecordEvent;
+}
+
+/**
+ * What happened across every reachable project, newest first: the shared
+ * memory three founders and their agents read instead of asking each other.
+ */
+export async function readFeed(
+  db: Firestore,
+  grant: ActorGrant,
+  options: {
+    kinds?: readonly RecordEvent["kind"][];
+    query?: string;
+    limit: number;
+    perProject?: number;
+  },
+): Promise<FeedItem[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", grant.principalId)
+    .limit(1000)
+    .get();
+  const projects = snap.docs
+    .map((d) => recordProjectSchema.parse(d.data()))
+    .filter(
+      (p) => grant.projectIds === null || grant.projectIds.includes(p.id),
+    );
+  const terms = (options.query ?? "")
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter(Boolean);
+  const perProject = options.perProject ?? 100;
+  const items: FeedItem[] = [];
+  const queue = [...projects];
+  const worker = async () => {
+    for (let project = queue.shift(); project; project = queue.shift()) {
+      const events = await projectRef(db, project.id)
+        .collection(RECORD_COLLECTIONS.events)
+        .orderBy("recordedAt", "desc")
+        .limit(perProject)
+        .get();
+      for (const doc of events.docs) {
+        const event = recordEventSchema.parse(doc.data());
+        if (options.kinds && !options.kinds.includes(event.kind)) {
+          continue;
+        }
+        const text =
+          `${event.title} ${event.body ?? ""} ${project.name}`.toLowerCase();
+        if (terms.some((term) => !text.includes(term))) {
+          continue;
+        }
+        items.push({ project: { id: project.id, name: project.name }, event });
+      }
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(8, projects.length) }, worker),
+  );
+  return items
+    .sort((a, b) => b.event.recordedAt.localeCompare(a.event.recordedAt))
+    .slice(0, options.limit);
+}
+
+/**
+ * A person chooses what the world may see, one event at a time. Only kinds
+ * that can ever be public flip; everything else stays private.
+ */
+export async function setPublished(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  eventIds: readonly string[],
+  published: boolean,
+  now: Date,
+): Promise<number> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(tx, db, projectId);
+    authorize(grant, project, "publish");
+    const refs = eventIds.map((id) =>
+      child(db, projectId, RECORD_COLLECTIONS.events, id),
+    );
+    const snaps = refs.length ? await tx.getAll(...refs) : [];
+    let changed = 0;
+    for (const snap of snaps) {
+      if (!snap.exists) {
+        continue;
+      }
+      const event = recordEventSchema.parse(snap.data());
+      if (
+        !EVENT_KIND_RULES[event.kind].publishable ||
+        event.published === published
+      ) {
+        continue;
+      }
+      tx.update(snap.ref, { published });
+      changed += 1;
+    }
+    if (changed > 0) {
+      writeInternalEvent(
+        tx,
+        db,
+        projectId,
+        grant.actor,
+        now,
+        "project",
+        `${published ? "Published" : "Unpublished"} ${changed} update${changed === 1 ? "" : "s"}`,
+        `publish:${eventIds.join(",")}:${published}:${now.getTime()}`,
+      );
+    }
+    return changed;
+  });
 }
