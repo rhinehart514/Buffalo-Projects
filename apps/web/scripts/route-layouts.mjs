@@ -73,10 +73,7 @@ export const OUTSIDE_LIBRARY = {
 /** Art-directed routes that stay off the four layouts on purpose. They are
  * not debt, so they never enter the baseline. */
 export const EXEMPT = [
-  "/cohorts/[slug]", // cohort page
-  "/cohorts/october-13", // essay, art-directed
-  "/cohorts/october-13/why",
-  "/open-cohort",
+  "/tuesdays", // Tuesday nights, art-directed
   "/vision", // the Vision art palette
   "/vision/[piece]",
   "/events/[eventId]/stage", // projection screen for the room

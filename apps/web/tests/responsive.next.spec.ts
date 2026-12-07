@@ -25,8 +25,8 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("room explanation is readable on mobile", async ({ page }) => {
-    await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
+  test("Tuesday nights are readable on mobile", async ({ page }) => {
+    await page.goto("/tuesdays", { waitUntil: "domcontentloaded" });
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();

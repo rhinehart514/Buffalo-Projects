@@ -5,7 +5,7 @@ const WEEKLY_DAY = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 }).format(new Date(`${FIRST_NIGHT}T12:00:00Z`));
 
-/** Public facts for the weekly cohort night that opens on October 13, 2026. */
+/** Public facts for Tuesday nights, held weekly since October 13, 2026. */
 export const WEEKLY_COHORT_NIGHT = {
   firstNight: FIRST_NIGHT,
   day: WEEKLY_DAY,
@@ -16,12 +16,13 @@ export const WEEKLY_COHORT_NIGHT = {
   timeZone: BUFFALO_TIME_ZONE,
   place: "469 Franklin",
   address: "469 Franklin Street, Buffalo, NY",
-  spacePath: "/spaces/469-franklin",
+  /** 469 Franklin is independently operated; its own site is its page. */
+  placeUrl: "https://469franklin.com/",
   cost: "Free",
-  path: "/cohorts/october-13",
+  path: "/tuesdays",
   calendarDescription: `Every ${WEEKLY_DAY}, come build. Startup people and business leaders in one room. Free.`,
-  calendarPath: "/cohorts/october-13/calendar.ics",
-  joinPath: "/cohorts/interest",
+  calendarPath: "/tuesdays/calendar.ics",
+  joinPath: "/tuesdays#interest",
 } as const;
 
 /** "Tuesdays, 6–9 pm" — the confirmed meeting time, for public copy. */

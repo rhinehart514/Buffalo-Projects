@@ -11,10 +11,5 @@
     "/field",
     "/funding"
   ],
-  "ownTitle": [
-    "/cohorts/interest",
-    "/organizations/[slug]/corrections",
-    "/start",
-    "/start/[id]"
-  ]
+  "ownTitle": ["/organizations/[slug]/corrections", "/start", "/start/[id]"]
 }

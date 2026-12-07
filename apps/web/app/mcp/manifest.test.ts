@@ -16,20 +16,10 @@ const network: PublicNetworkMcpReader = {
   findOrganizations: async () => [],
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({
-    contractVersion: "1.0.0",
+    contractVersion: "2.0.0",
     organizationId: input.organizationId,
     jobs: [],
     events: [],
-    spaces: [],
-    cohorts: [],
-  }),
-  getSpace: async () => null,
-  listPublicCohorts: async () => [],
-  getPublicCohort: async () => null,
-  resolveCanonicalIdentity: async () => ({
-    canonical: null,
-    detailsUrl: null,
-    correctionUrl: null,
   }),
 };
 function building(): PublicBuildReader {
@@ -48,10 +38,10 @@ function factory(reader = building()) {
 }
 
 describe("actual public capability registration", () => {
-  it("reflects thirty read tools without invoking private or public record readers", async () => {
+  it("reflects twenty-six read tools without invoking private or public record readers", async () => {
     const reader = building();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(30);
+    expect(manifest.tools).toHaveLength(26);
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
     expect(manifest.tools.map((tool) => tool.name)).toContain(
@@ -113,7 +103,7 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(30);
+      expect(manifest.tools).toHaveLength(26);
       const result = await client.callTool({
         name: "get_project_ask",
         arguments: { id: "missing" },

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rhinehart514/buffalo-projects",
+  "title": "Buffalo Projects",
+  "description": "Free, sourced Buffalo and Western New York jobs, events, startup funding and projects. No key.",
+  "websiteUrl": "https://buffaloprojects.com/developers",
+  "repository": {
+    "url": "https://github.com/rhinehart514/Buffalo-Projects",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://buffaloprojects.com/mcp?via=registry"
+    }
+  ]
+}

@@ -66,7 +66,6 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 import { GoingPanel } from "@/presence/GoingPanel";
-import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 import { addDays, formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 // Events published since the build render on first visit (readEventContext);
@@ -476,7 +475,6 @@ export default async function EventDetailPage({ params }: Props) {
   const { record, view } = composed;
   const venue = eventVenueLabel(view.venue, view.name);
   const topics = eventTopicsFor(record);
-  const space = getPublicSpaceForEvent(record);
   // A native event: people take a spot on this page, not the organizer's.
   const [hostOrganization, native] = await Promise.all([
     findComposedOrganization(record.organization.id).catch(() => null),
@@ -792,11 +790,6 @@ export default async function EventDetailPage({ params }: Props) {
               {topic.heading}
             </Link>
           ))}
-          {space ? (
-            <Link href={space.links.detail} className={styles["secondary"]}>
-              {space.displayName} · {space.statusLabel}
-            </Link>
-          ) : null}
           {hostOrganization ? (
             <Link
               href={organizationPath(

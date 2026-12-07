@@ -165,11 +165,13 @@ test.describe("Mobile Navigation", () => {
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
-  test("Spaces stays one link from the Map", async ({ page }) => {
+  test("Organizations stays one link from the Map", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
       page.locator('[data-bp-map-shell][data-hydrated="true"]'),
     ).toBeVisible();
-    await expect(page.locator('a[href="/spaces"]').first()).toBeAttached();
+    await expect(
+      page.locator('a[href="/organizations"]').first(),
+    ).toBeAttached();
   });
 });

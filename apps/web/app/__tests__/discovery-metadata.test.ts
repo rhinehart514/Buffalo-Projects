@@ -10,7 +10,6 @@ import {
 } from "@/components/public/publicNavigation";
 import * as builderDirectory from "@/composition/publicBuilderDirectory";
 import { adminDb } from "@/services/firebaseAdmin";
-import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -33,15 +32,18 @@ const machineManifest = (await getPublicFacts().json()) as {
   description: string;
   current_status: {
     jobs: string;
-    open_cohort: string;
+    tuesday_nights: string;
     outcomes: string;
-    spaces: string;
+    spaces?: string;
+    cohorts?: string;
+    open_cohort?: string;
   };
   current_actions: {
     events_mcp: string;
-    explore_spaces: string;
-    space_469_planning: string;
-    planned_flagship_space?: string;
+    tuesday_nights: string;
+    register_interest: string;
+    explore_spaces?: string;
+    space_469_planning?: string;
   };
   trust_boundaries: string[];
   machine_context: { record_schemas: Record<string, string> };
@@ -61,16 +63,17 @@ describe("public discovery metadata", () => {
 
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
     expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
-    expect(entries.some((entry) => entry.url.endsWith("/open-cohort"))).toBe(
-      true,
-    );
-    expect(entries.some((entry) => entry.url.endsWith("/spaces"))).toBe(true);
+    expect(entries.some((entry) => entry.url.endsWith("/tuesdays"))).toBe(true);
     expect(
-      entries.some((entry) => entry.url.endsWith("/spaces/469-franklin")),
+      entries.find((entry) => entry.url.endsWith("/tuesdays"))?.lastModified,
+    ).toBe("2026-12-07");
+    expect(
+      entries.some((entry) =>
+        /\/(?:spaces|cohorts|open-cohort)(?:\/|$)/u.test(
+          new URL(entry.url).pathname,
+        ),
+      ),
     ).toBe(false);
-    expect(
-      entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
-    ).toBe("2026-10-14");
     expect(
       entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
     ).toBe(false);
@@ -219,75 +222,6 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
   });
 
-  it("discovers only published cohort URLs and avoids duplicate static pages", async () => {
-    const fixture = createFirestoreFixture();
-    const records = [
-      {
-        id: "founders",
-        slug: "founders",
-        visibility: "public-summary",
-        lifecycle: "active",
-      },
-      {
-        id: "private",
-        slug: "private",
-        visibility: "private",
-        lifecycle: "active",
-      },
-      {
-        id: "closed",
-        slug: "closed",
-        visibility: "public-summary",
-        lifecycle: "closed",
-      },
-      {
-        id: "unpublished",
-        slug: null,
-        visibility: "public-summary",
-        lifecycle: "active",
-      },
-      {
-        id: "flagship",
-        slug: "october-13",
-        visibility: "public-summary",
-        lifecycle: "active",
-      },
-    ];
-    for (const record of records) {
-      fixture.seed(`cohortsV2/${record.id}`, {
-        schemaVersion: 1,
-        ...record,
-        name: `${record.id} cohort`,
-        convenerOrganizationId: null,
-        purpose: "Build together",
-        cadence: null,
-        nextMeeting: null,
-        acceptedSpaceIds: [],
-        createdAt: "2026-09-25T12:00:00.000Z",
-        updatedAt: "2026-09-25T12:00:00.000Z",
-        revision: 1,
-      });
-    }
-    Object.defineProperty(adminDb, "collection", {
-      configurable: true,
-      value: fixture.db.collection.bind(fixture.db),
-    });
-    const entries = await sitemap();
-    const cohortPaths = entries
-      .map(({ url }) => new URL(url).pathname)
-      .filter((path) => path.startsWith("/cohorts/"));
-    expect(cohortPaths.sort()).toEqual([
-      "/cohorts/founders",
-      "/cohorts/october-13",
-      "/cohorts/october-13/why",
-    ]);
-    const dynamicEntry = entries.find(({ url }) =>
-      url.endsWith("/cohorts/founders"),
-    );
-    // A generated projection timestamp is not a content modification date.
-    expect(dynamicEntry?.lastModified).toBeUndefined();
-  });
-
   it("uses the public homepage and current discovery shortcuts", () => {
     const metadata = manifest();
 
@@ -300,12 +234,12 @@ describe("public discovery metadata", () => {
     expect(metadata.shortcuts?.map((shortcut) => shortcut.url)).toEqual([
       "/events",
       "/jobs",
-      "/spaces",
+      "/organizations",
     ]);
     expect(metadata.shortcuts?.map((shortcut) => shortcut.name)).toEqual([
       "Events",
       "Jobs",
-      "Spaces",
+      "Organizations",
     ]);
     expect(metadata.description).not.toMatch(/record|MCP/i);
   });
@@ -317,13 +251,10 @@ describe("public discovery metadata", () => {
     expect(body).toContain("https://buffaloprojects.com/events");
     expect(body).toContain("https://buffaloprojects.com/jobs");
     expect(body).not.toContain("https://buffaloprojects.com/jobs/hiring-beta");
-    expect(body).toContain("https://buffaloprojects.com/open-cohort");
+    expect(body).toContain("https://buffaloprojects.com/tuesdays");
     expect(body).toContain(
       "https://buffaloprojects.com/reports/buffalo-jobs/2026-09",
     );
-    expect(body).toContain("no Cohort has published a public summary");
-    expect(body).toContain("free, in-person cohorts");
-    expect(body).not.toContain("No cohort is active");
     expect(body).toContain("469 Franklin Makerspace");
     expect(body).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
@@ -338,7 +269,7 @@ describe("public discovery metadata", () => {
       agentsText,
       llmsText,
       machineManifest.description,
-      machineManifest.current_status.open_cohort,
+      machineManifest.current_status.tuesday_nights,
       ...machineManifest.trust_boundaries,
     ].join(" ");
 
@@ -370,55 +301,39 @@ describe("public discovery metadata", () => {
     );
   });
 
-  it("describes planned Spaces consistently without claiming operation or outcomes", async () => {
+  it("names Tuesday nights at 469 Franklin without Spaces, Cohorts or ownership claims", async () => {
     const agentsText = await getAgentsGuide().text();
     const manifestText = [
       machineManifest.description,
-      machineManifest.current_status.spaces,
-      machineManifest.current_status.open_cohort,
+      machineManifest.current_status.tuesday_nights,
       machineManifest.current_status.outcomes,
       ...machineManifest.trust_boundaries,
     ].join(" ");
 
     for (const machineText of [agentsText, llmsText, manifestText]) {
-      expect(machineText).toContain("Spaces");
+      expect(machineText).toContain("Tuesday nights");
       expect(machineText).toContain("469 Franklin Makerspace");
-      expect(machineText).toContain("separate initiative");
-      expect(machineText).toContain("independently owned and operated");
-      expect(machineText).toContain(
-        "initial flagship Space for Buffalo Projects",
-      );
-      expect(machineText).toContain(
-        "No operator-approved active Space is currently published",
-      );
-      expect(machineText).toMatch(/Events remain source-neutral/i);
+      expect(machineText).toContain("independently operated");
       expect(machineText).not.toMatch(
-        /\b(?:an|the) active Space\b|recurring Sessions/i,
+        /\bSpaces?\b|\bCohorts?\b|canonical identit/u,
       );
       expect(machineText).not.toMatch(
-        /Buffalo Projects at 469|planned first and flagship Space/i,
+        /Buffalo Projects at 469|flagship Space/i,
       );
     }
 
-    expect(agentsText).toMatch(/technology and (?:other )?Capability/i);
-    expect(llmsText).toMatch(/technology and (?:other )?Capability/i);
-    expect(machineManifest.description).toMatch(/technology/i);
-    expect(agentsText).toContain("no Session is active");
-    expect(llmsText).toContain("no Session is active");
-
-    expect(agentsText).toContain("https://buffaloprojects.com/spaces");
-    expect(llmsText).toContain(
-      "https://buffaloprojects.com/spaces/469-franklin",
+    expect(agentsText).toContain("https://buffaloprojects.com/tuesdays");
+    expect(llmsText).toContain("https://buffaloprojects.com/tuesdays");
+    expect(machineManifest.current_actions.tuesday_nights).toBe(
+      "https://buffaloprojects.com/tuesdays",
     );
-    expect(machineManifest.current_actions.explore_spaces).toBe(
-      "https://buffaloprojects.com/spaces",
+    expect(machineManifest.current_actions.register_interest).toBe(
+      "https://buffaloprojects.com/tuesdays#interest",
     );
-    expect(machineManifest.current_actions.space_469_planning).toBe(
-      "https://buffaloprojects.com/spaces/469-franklin",
-    );
-    expect(
-      machineManifest.current_actions.planned_flagship_space,
-    ).toBeUndefined();
+    expect(machineManifest.current_actions.explore_spaces).toBeUndefined();
+    expect(machineManifest.current_actions.space_469_planning).toBeUndefined();
+    expect(machineManifest.current_status.spaces).toBeUndefined();
+    expect(machineManifest.current_status.cohorts).toBeUndefined();
   });
 
   it("keeps public machine freshness tied to the published jobs snapshot", async () => {

@@ -125,8 +125,10 @@ test.describe("Edge Cases — Mobile Viewport", () => {
 });
 
 test.describe("Edge Cases — Images and Links", () => {
-  test("all Open Cohort images expose alternative text", async ({ page }) => {
-    await page.goto("/open-cohort");
+  test("all Tuesday nights images expose alternative text", async ({
+    page,
+  }) => {
+    await page.goto("/tuesdays");
     await page.waitForLoadState("networkidle");
 
     const images = page.locator("img");

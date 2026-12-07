@@ -3,9 +3,11 @@ import { test } from "node:test";
 
 import {
   cloudEntriesToLines,
+  dedupeEvents,
   parseUsageLines,
   SELF_CHECK_CLIENT,
   summarize,
+  weekOf,
 } from "./mcp-usage.mjs";
 
 const line = (timestamp, event) =>
@@ -181,4 +183,80 @@ test("summarize counts our own tools as yours, not as outside usage", () => {
   const summary = summarize(events);
   assert.equal(summary.others.toolCalls, 1);
   assert.equal(summary.you.toolCalls, 2);
+});
+
+test("summarize separates probes from agents and real reads from connect calls", () => {
+  const events = [
+    // A scanner: connects, never lists or calls.
+    {
+      ...base,
+      timestamp: "2026-12-07T18:00:00Z",
+      caller: "scan",
+      method: "initialize",
+    },
+    {
+      ...base,
+      timestamp: "2026-12-07T18:00:01Z",
+      caller: "scan",
+      method: "server/discover",
+    },
+    // A directory: connects and calls the vision tool only.
+    {
+      ...base,
+      timestamp: "2026-12-07T18:00:00Z",
+      caller: "dir",
+      method: "tools/call",
+      tool: "get_buffalo_projects_vision",
+      via: "registry",
+    },
+    // A real agent, two days, two weeks.
+    {
+      ...base,
+      timestamp: "2026-12-06T18:00:00Z",
+      caller: "real",
+      method: "tools/call",
+      tool: "search_jobs",
+      via: "claude",
+    },
+    {
+      ...base,
+      timestamp: "2026-12-08T18:00:00Z",
+      caller: "real",
+      method: "tools/call",
+      tool: "get_job",
+      via: "claude",
+    },
+  ];
+  const { others, topCallers } = summarize(events);
+  assert.equal(others.probes, 1);
+  assert.equal(others.agents, 2);
+  assert.equal(others.readers, 1);
+  assert.equal(others.returningReaders, 1);
+  assert.equal(others.realReads, 2);
+  assert.deepEqual(others.byVia, { registry: 1, claude: 2 });
+  assert.deepEqual(others.weekly, {
+    "2026-11-30": { realReads: 1, readers: 1 },
+    "2026-12-07": { realReads: 1, readers: 1 },
+  });
+  assert.equal(topCallers[0].caller, "real");
+});
+
+test("dedupeEvents drops a line read from both buckets", () => {
+  const one = {
+    ...base,
+    timestamp: "2026-12-07T18:00:00Z",
+    caller: "a",
+    method: "tools/list",
+    insertId: "x1",
+  };
+  assert.equal(
+    dedupeEvents([one, { ...one }, { ...one, insertId: "x2" }]).length,
+    2,
+  );
+});
+
+test("weekOf returns the Monday of the UTC week", () => {
+  assert.equal(weekOf("2026-12-07T23:59:59Z"), "2026-12-07");
+  assert.equal(weekOf("2026-12-13T12:00:00Z"), "2026-12-07");
+  assert.equal(weekOf("2026-12-06T12:00:00Z"), "2026-11-30");
 });

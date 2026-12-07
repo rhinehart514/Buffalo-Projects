@@ -50,20 +50,10 @@ const publicReader: PublicNetworkMcpReader = {
   findOrganizations: async () => [],
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({
-    contractVersion: "1.0.0",
+    contractVersion: "2.0.0",
     organizationId: input.organizationId,
     jobs: [],
     events: [],
-    spaces: [],
-    cohorts: [],
-  }),
-  getSpace: async () => null,
-  listPublicCohorts: async () => [],
-  getPublicCohort: async () => null,
-  resolveCanonicalIdentity: async () => ({
-    canonical: null,
-    detailsUrl: null,
-    correctionUrl: null,
   }),
 };
 
@@ -201,13 +191,9 @@ async function post(
 
 const expectedTools = [
   "find_what_matters",
-  "network_find_organization",
-  "network_get_organization",
-  "network_list_organization_activity",
-  "network_get_space",
-  "network_list_public_cohorts",
-  "network_get_public_cohort",
-  "network_resolve_canonical_identity",
+  "find_organizations",
+  "get_organization",
+  "list_organization_activity",
   "search_jobs",
   "get_job",
   "list_job_sources",
@@ -233,7 +219,7 @@ const expectedTools = [
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes thirty read tools without authentication or private mutation", async () => {
+  it("exposes twenty-six read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -355,14 +341,33 @@ describe("public MCP domain composition", () => {
     ).json();
     expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
   });
-  it("does not require private storage to list public Cohorts", async () => {
+  it.each([
+    "network_find_organization",
+    "network_get_organization",
+    "network_list_organization_activity",
+    "network_get_space",
+    "network_list_public_cohorts",
+    "network_get_public_cohort",
+    "network_resolve_canonical_identity",
+  ])("no longer answers the retired tool %s", async (name) => {
+    const body = await (
+      await post("tools/call", { name, arguments: {} })
+    ).json();
+    expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
+  });
+  it("lists Organization activity as Jobs and Events only", async () => {
     const body = await (
       await post("tools/call", {
-        name: "network_list_public_cohorts",
-        arguments: {},
+        name: "list_organization_activity",
+        arguments: { organizationId: "organization:example" },
       })
     ).json();
-    expect(body.result.structuredContent.results).toEqual([]);
+    expect(body.result.structuredContent).toEqual({
+      contractVersion: "2.0.0",
+      organizationId: "organization:example",
+      jobs: [],
+      events: [],
+    });
   });
 });
 

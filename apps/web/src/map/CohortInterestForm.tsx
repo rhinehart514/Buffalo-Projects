@@ -251,7 +251,7 @@ export function CohortInterestForm({
             </legend>
             <p className="mt-1 text-meta leading-body text-ink-2">
               {isCohortSignup
-                ? `Choose any that may work. The first cohorts meet ${WEEKLY_MEETING_TIME}; this helps us plan groups on other days.`
+                ? `Choose any that may work. We meet ${WEEKLY_MEETING_TIME}; this helps us plan groups on other days.`
                 : "Choose any that may work. It helps us plan groups on other evenings."}
             </p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -303,7 +303,7 @@ export function CohortInterestForm({
         onCheckedChange={setCommunicationConsent}
         label={
           isCohortSignup
-            ? "Email me about these cohorts. Unsubscribe anytime."
+            ? "Email me about Tuesday nights. Unsubscribe anytime."
             : "Email me about the planned working room. I can unsubscribe at any time."
         }
         className={compact ? "mt-3 text-body text-ink-2" : "mt-5 text-ink-2"}
@@ -321,7 +321,7 @@ export function CohortInterestForm({
           <EmailDoorField
             actionLabel="Sign up with email"
             intent={{ kind: "cohortInterest", payload }}
-            sentNote={`Open the link and you’re signed up for the cohorts. Cohorts meet ${WEEKLY_MEETING_TIME}; participation is confirmed separately.`}
+            sentNote={`Open the link and you’re signed up for Tuesday night updates. We meet ${WEEKLY_MEETING_TIME}; just come.`}
             onSent={() => {
               forgetCohortMembership();
               if (AnalyticsService.getConsentState() === "granted") {
@@ -340,7 +340,7 @@ export function CohortInterestForm({
             </Button>
             <p className="mt-2 text-meta leading-body text-ink-3" role="status">
               {isCohortSignup && groups.length === 0
-                ? "Choose a cohort, then tick the box to continue."
+                ? "Choose a group, then tick the box to continue."
                 : "Tick the box to continue."}
             </p>
           </>

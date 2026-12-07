@@ -27,12 +27,12 @@ const CohortInterestForm = dynamic(
 
 const updates = [
   {
-    title: "Introducing Cohorts.",
+    title: "Tuesday nights.",
     description:
-      "Interest is open for startup and business leader cohorts at 469 Franklin.",
+      "Startup people and business leaders meet every Tuesday at 469 Franklin.",
     href: "/?cohorts",
-    label: "Cohorts",
-    action: "Explore cohorts",
+    label: "Tuesday nights",
+    action: "Explore Tuesday nights",
   },
   {
     title: "Keep what you find.",
@@ -135,7 +135,9 @@ export function MapIntroduction({
               </div>
               <div className={styles["cohortCopy"]}>
                 <h2 ref={cohortHeadingRef} tabIndex={-1}>
-                  {signupOpen ? "Sign up for cohorts." : "Introducing Cohorts."}
+                  {signupOpen
+                    ? "Get Tuesday night updates."
+                    : "Tuesday nights."}
                 </h2>
                 <p>
                   {signupOpen
@@ -157,8 +159,7 @@ export function MapIntroduction({
                     a business with peers. No selling.
                   </p>
                   <p>
-                    Cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free;
-                    just come.
+                    Every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.
                     <NextNightDate />
                   </p>
                   <p>
@@ -166,7 +167,7 @@ export function MapIntroduction({
                     days too.
                   </p>
                   <Button variant="ghost" size="content" onClick={onCohorts}>
-                    Explore cohorts on the map <ArrowRight aria-hidden />
+                    See Tuesday nights on the map <ArrowRight aria-hidden />
                   </Button>
                 </details>
                 {signupOpen ? (
@@ -177,7 +178,7 @@ export function MapIntroduction({
                       className={styles["signupAction"]}
                       onClick={() => setSignupOpen(true)}
                     >
-                      Sign up for cohorts <ArrowRight aria-hidden />
+                      Sign up for updates <ArrowRight aria-hidden />
                     </Button>
                     <p className={styles["signupNote"]}>
                       Every Tuesday, 6–9 pm. Other days are being planned.

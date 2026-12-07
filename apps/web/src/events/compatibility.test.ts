@@ -116,7 +116,7 @@ describe("event wire compatibility", () => {
       "8d24ca59e365aa08672dba14343c14db6342269990196e3501f441adb3da83ad",
     );
     expect(hashText(buildWeeklyNightCalendar())).toBe(
-      "09dd399f9e0bc979dd72a5db6772e7981ccbdff7a06eeeb52942ea44c2f07cbd",
+      "df4e40e13009d1e8e543df9c4d1abe8734df3c0d0e9bb24170fb46aa50ce387f",
     );
     expect(hashText(buildOpeningNightCalendar())).toBe(
       "f39625327639607ba8d02b78646dd7efb669e89db30c4d6a54d1926045f04727",

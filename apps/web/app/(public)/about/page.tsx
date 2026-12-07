@@ -75,8 +75,8 @@ export default function AboutPage() {
             <p className="eyebrow">Built here. For people here.</p>
             <p className="mt-2 text-control leading-body text-ink-2">
               Everything Buffalo Projects provides to an individual is free.
-              Your work stays yours. Organizations and Space operators keep
-              control of what they offer.
+              Your work stays yours. Organizations keep control of what they
+              offer.
             </p>
           </div>
         </DetailHead>
@@ -93,8 +93,8 @@ export default function AboutPage() {
             </p>
             <p className="mt-4">
               Now we’re bringing much more of that work into Buffalo Projects:
-              Spaces, tools for Organizations, personal profiles, and better
-              ways to develop and share your projects. Organizations can
+              Tuesday nights, tools for Organizations, personal profiles, and
+              better ways to develop and share your projects. Organizations can
               maintain their own information and use supported embeds on their
               own websites.
             </p>
@@ -104,8 +104,8 @@ export default function AboutPage() {
             </p>
           </section>
           <nav className={styles["releaseNav"]} aria-label="In this release">
-            <a href="#spaces">
-              <span>01</span>Spaces<span aria-hidden="true">↘</span>
+            <a href="#tuesday-nights">
+              <span>01</span>Tuesday nights<span aria-hidden="true">↘</span>
             </a>
             <a href="#organizations">
               <span>02</span>Organizations<span aria-hidden="true">↘</span>
@@ -117,25 +117,21 @@ export default function AboutPage() {
               <span>04</span>Jobs + Events<span aria-hidden="true">↘</span>
             </a>
           </nav>
-          <section id="spaces">
-            <p className="eyebrow">01 / Spaces</p>
-            <h2>469 Franklin, our initial flagship Space</h2>
+          <section id="tuesday-nights">
+            <p className="eyebrow">01 / Tuesday nights</p>
+            <h2>Every Tuesday at 469 Franklin</h2>
             <p className="mt-4">
-              469 Franklin Makerspace is independently owned and operated. It is
-              the initial flagship for Buffalo Projects Spaces. Its operator
-              decides what happens there, who can participate, and what to
-              publish about equipment, access, and availability.
+              Startup people and business leaders meet every Tuesday, 6–9 pm, at
+              469 Franklin Makerspace. It’s free; just come.
             </p>
             <p className="mt-4">
-              Startup and business leader cohorts meet there every Tuesday, 6–9
-              pm. They’re free; just come.
+              469 Franklin Makerspace is independently owned and operated. Its
+              operator decides what happens there, who can participate, and what
+              to publish about equipment, access, and availability.
             </p>
             <p className="mt-5">
-              <Link
-                className="underline underline-offset-4"
-                href="/spaces/469-franklin"
-              >
-                Meet 469 Franklin
+              <Link className="underline underline-offset-4" href="/tuesdays">
+                About Tuesday nights
               </Link>
             </p>
           </section>

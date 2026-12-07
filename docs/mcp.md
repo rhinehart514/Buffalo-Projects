@@ -2,13 +2,13 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
 
-The code registers **30 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **26 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
 | Endpoint                                        | Use                                                                                | Auth                                        |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | Canonical. Network, Jobs, Events, build records, vision                            | None. Rate-limited, public projections only |
+| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, Events, funding, build records, vision             | None. Rate-limited, public projections only |
 | `/api/jobs/mcp`                                 | Jobs only. Compatible single-domain endpoint                                       | None. Optional org key                      |
 | `/api/events/mcp`                               | Events only. Compatible single-domain endpoint                                     | None. Optional org key                      |
 | `/api/mcp`                                      | Organization Discovery service                                                     | Organization bearer key required            |
@@ -37,6 +37,12 @@ Partners can add an organization key for usage attribution and a managed fair-us
 Authorization: Bearer bd_live_your_key
 ```
 
+## Listings
+
+`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`, authenticated by GitHub OIDC. The registry refuses a version it already has, so bump `version` with any change. Directories that copy from the registry (PulseMCP, Glama, GitHub's MCP listing) follow from it.
+
+Every listing points at `/mcp?via=<listing>` (`registry`, `glama`, `mcpso`, `smithery`, `claude`, `chatgpt`), so `pnpm mcp:usage` credits callers to the listing that sent them.
+
 ## Transport
 
 - `POST` carries protocol requests. Responses are not cached.
@@ -48,18 +54,16 @@ Authorization: Bearer bd_live_your_key
 
 Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 
-### Network
+### Organizations
 
-| Tool                                 | What it does                                                                                                                           | Key args                                                   |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `find_what_matters`                  | Plain-language search across jobs and events. Returns the filters it understood, per-criterion checks, at most one clarifying question | `request`, `kinds`, `clarified`, `limit` (1-12, default 6) |
-| `network_find_organization`          | Find Organizations                                                                                                                     | `query`, `limit` (max 50)                                  |
-| `network_get_organization`           | One Organization with its activity, Spaces and public Cohort summaries                                                                 | `idOrSlug`                                                 |
-| `network_list_organization_activity` | Current Jobs, Events, Spaces and public Cohorts tied to an Organization                                                                | `organizationId`, `include`, `limit` (max 100)             |
-| `network_get_space`                  | A Space's approved public facts                                                                                                        | `idOrSlug`                                                 |
-| `network_list_public_cohorts`        | Cohorts that publish a summary                                                                                                         | `query`, `limit` (max 50)                                  |
-| `network_get_public_cohort`          | One public Cohort summary, never a roster                                                                                              | `idOrSlug`                                                 |
-| `network_resolve_canonical_identity` | Resolve an Organization, Space or Cohort id without merging ambiguous ones                                                             | `kind`, `idOrSlug`                                         |
+| Tool                         | What it does                                                                                                                           | Key args                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `find_what_matters`          | Plain-language search across jobs and events. Returns the filters it understood, per-criterion checks, at most one clarifying question | `request`, `kinds`, `clarified`, `limit` (1-12, default 6)        |
+| `find_organizations`         | Find Organizations                                                                                                                     | `query`, `limit` (max 50)                                         |
+| `get_organization`           | One Organization with its current Jobs and Events                                                                                      | `idOrSlug`                                                        |
+| `list_organization_activity` | Current Jobs and Events tied to an Organization                                                                                        | `organizationId`, `include` (`jobs`, `events`), `limit` (max 100) |
+
+Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://organizations/{id}` resource template is the one resource template.
 
 ### Jobs (`src/jobs/jobsMcpService.ts`)
 
@@ -159,6 +163,24 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 `apps/mcp` registers twenty-seven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
+### Hosted, for a team
+
+`https://buffaloprojects.com/api/agent/mcp` serves the same tools with no install (`apps/web/app/api/agent/mcp`). It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error, and nothing is served anonymously.
+
+- An agent key (`bpk_…`, from Add an agent) gets the record tools, acting as that key. It gets 403 while the record isn't open for its owner.
+- An account key (`bp_…`, from Sources) gets the account tools, plus the record tools while the record is open.
+- Tools that read the server's own disk are never served.
+- Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
+
+Each teammate makes their own key, so every action is attributed and can be revoked alone.
+
+```bash
+claude mcp add --transport http buffalo https://buffaloprojects.com/api/agent/mcp \
+  --header "Authorization: Bearer bpk_your_agent_key"
+```
+
+Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`. Claude.ai and ChatGPT custom connectors have no header field, so they need OAuth on this endpoint first. The npx server still works for clients that only run local commands: set `BUFFALO_PROJECT_RECORD=1` and pass the key as `BUFFALO_TOKEN`. npm's `latest` tag is behind until the package is published again.
+
 | Tool                     | What it does                                                             |
 | ------------------------ | ------------------------------------------------------------------------ |
 | `buffalo.portfolio`      | Every reachable project with state, open loops and what needs a person   |
@@ -235,3 +257,6 @@ A recipe is kept whenever a finding or task closes as done with evidence or a no
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
 5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/lib/publicMcp.mjs`) and are counted as yours, never as outside use.
+   - Quote readers and real reads, not callers. A probe only connects (scanners, directories checking we're up). An agent lists or calls tools. A real read is any tool call except `get_buffalo_projects_vision`, which directories call on connect. Readers back another day is the retention number.
+   - Each listing points at `/mcp?via=<listing>`, and the report credits callers to it under "by listing". `via` is a lowercase slug of up to 40 characters, and anything else is dropped.
+   - Usage lines are kept ten years in the `mcp-usage` log bucket, filled by the `mcp-usage` sink from 12/7/2026. The default bucket keeps 30 days. The report reads both and removes duplicates. Lines before 11/30/2026 were never collected.

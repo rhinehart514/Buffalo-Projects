@@ -138,20 +138,10 @@ const publicReader: PublicNetworkMcpReader = {
   findOrganizations: async () => [],
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({
-    contractVersion: "1.0.0",
+    contractVersion: "2.0.0",
     organizationId: input.organizationId,
     jobs: [],
     events: [],
-    spaces: [],
-    cohorts: [],
-  }),
-  getSpace: async () => null,
-  listPublicCohorts: async () => [],
-  getPublicCohort: async () => null,
-  resolveCanonicalIdentity: async () => ({
-    canonical: null,
-    detailsUrl: null,
-    correctionUrl: null,
   }),
 };
 const fixtureNow = new Date();
@@ -217,7 +207,7 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     const { client, methods } = await connect();
     const receipt = await runPluginAcceptance(client);
     expect(receipt).toMatchObject({
-      toolCount: 30,
+      toolCount: 26,
       resourceUri: discoveryAppResourceUri,
       protocolAcceptance: "passed",
       hostInstallation: "not observed",

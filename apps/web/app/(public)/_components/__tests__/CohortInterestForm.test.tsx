@@ -36,12 +36,12 @@ describe("CohortInterestForm", () => {
     const user = userEvent.setup();
     render(<CohortInterestForm cohortGroups={[]} />);
     expect(signUp()).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent("Choose a cohort");
+    expect(screen.getByRole("status")).toHaveTextContent("Choose a group");
     await user.click(screen.getByRole("checkbox", { name: "Startup people" }));
     expect(signUp()).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Tick the box");
     await user.click(
-      screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
+      screen.getByRole("checkbox", { name: /Email me about Tuesday nights/ }),
     );
     expect(signUp()).toBeEnabled();
   });

@@ -37,7 +37,9 @@ test.describe("Public Pages — Home", () => {
     await expect(
       page.getByRole("combobox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
-    await expect(page.locator('a[href="/spaces"]').first()).toBeAttached();
+    await expect(
+      page.locator('a[href="/organizations"]').first(),
+    ).toBeAttached();
     expect(errors).toEqual([]);
   });
 
@@ -128,7 +130,7 @@ test.describe("Public Pages — About", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "469 Franklin, our initial flagship Space",
+        name: "Every Tuesday at 469 Franklin",
       }),
     ).toBeVisible();
     await expect(
@@ -140,74 +142,9 @@ test.describe("Public Pages — About", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        `Startup and business leader cohorts meet there every ${WEEKLY_COHORT_NIGHT.day}, ${WEEKLY_COHORT_NIGHT.hours}`,
+        `Startup people and business leaders meet every ${WEEKLY_COHORT_NIGHT.day}, ${WEEKLY_COHORT_NIGHT.hours}`,
       ),
     ).toBeVisible();
-  });
-});
-
-test.describe("Public Pages — Spaces", () => {
-  test("shows only operator-approved active Spaces", async ({ page }) => {
-    await page.goto("/spaces", { waitUntil: "domcontentloaded" });
-
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "Spaces in Buffalo",
-      }),
-    ).toBeVisible();
-    const currentSpaces = page.locator(
-      'section[aria-labelledby="current-spaces"], section[aria-labelledby="planned-space"]',
-    );
-    await expect(currentSpaces.first()).toBeVisible();
-    await expect(
-      currentSpaces.getByText("Planning reference", { exact: false }),
-    ).toHaveCount(0);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload({ waitUntil: "domcontentloaded" });
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-
-  test("makes proposed technology and independent operation explicit for 469", async ({
-    page,
-  }) => {
-    await page.goto("/spaces/469-franklin", {
-      waitUntil: "domcontentloaded",
-    });
-
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "469 Franklin",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Spaces · Beta", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page
-        .getByText("Planned Buffalo Projects cohorts · In person", {
-          exact: true,
-        })
-        .first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", {
-        name: "Cohort interest",
-        exact: true,
-      }),
-    ).toHaveAttribute("href", "/cohorts/interest");
-    await expect(
-      page
-        .getByRole("link", { name: "Visit 469 Franklin ↗", exact: true })
-        .first(),
-    ).toHaveAttribute("href", "https://469franklin.com/");
   });
 });
 

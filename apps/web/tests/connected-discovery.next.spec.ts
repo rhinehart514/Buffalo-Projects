@@ -25,30 +25,15 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await expect(page).toHaveURL(
       /\/organizations\/integration-review-organization$/,
     );
-    await page.goto("/spaces", { waitUntil: "domcontentloaded" });
-    await page
-      .getByRole("listitem")
-      .filter({ hasText: "Integration Review Space (local only)" })
-      .getByRole("link", {
-        name: "Explore Integration Review Space (local only)",
-      })
-      .click();
-    await expect(page).toHaveURL(/\/spaces\/integration-review-space$/, {
-      timeout: 30_000,
-    });
   });
 
   for (const width of [1440, 390]) {
-    test(`published Organization and Space remain usable at ${width}px`, async ({
+    test(`a published Organization remains usable at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       for (const [path, title] of [
-        [
-          "/spaces/integration-review-space",
-          "Integration Review Space (local only)",
-        ],
         [
           "/organizations/integration-review-organization",
           "Integration Review Organization (local only)",
@@ -84,10 +69,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     page,
     request,
   }) => {
-    for (const path of [
-      "/spaces/jacob-design-sandbox-space",
-      "/organizations/jacob-design-sandbox",
-    ]) {
+    for (const path of ["/organizations/jacob-design-sandbox"]) {
       const response = await request.get(path);
       const body = await response.text();
       if (response.status() === 200) {

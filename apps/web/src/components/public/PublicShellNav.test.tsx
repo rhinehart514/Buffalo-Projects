@@ -88,7 +88,7 @@ describe("PublicShellNav account", () => {
     ).toBeVisible();
     // Signed out, the door is the one thing this menu asks for.
     expect(
-      screen.queryByRole("link", { name: /Join the cohort/u }),
+      screen.queryByRole("link", { name: /Join Tuesday nights/u }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Home" }),
@@ -144,13 +144,13 @@ describe("PublicShellNav account", () => {
     expect(ticket).toHaveTextContent("You’re on");
     expect(
       screen.getByRole("link", { name: "Add to calendar" }),
-    ).toHaveAttribute("href", "/cohorts/october-13/calendar.ics");
+    ).toHaveAttribute("href", "/tuesdays/calendar.ics");
     expect(screen.getByRole("link", { name: "Directions" })).toHaveAttribute(
       "href",
       expect.stringContaining("google.com/maps"),
     );
     expect(
-      screen.queryByRole("link", { name: /Join the cohort/u }),
+      screen.queryByRole("link", { name: /Join Tuesday nights/u }),
     ).not.toBeInTheDocument();
   });
 

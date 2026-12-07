@@ -51,7 +51,7 @@ describe("public Spaces index", () => {
     expect(space?.sources).toEqual([
       expect.objectContaining({
         ownerName: "Buffalo Projects",
-        href: "/open-cohort",
+        href: "/tuesdays",
         observedAt: expect.any(String),
       }),
     ]);

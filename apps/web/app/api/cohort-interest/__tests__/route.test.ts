@@ -106,8 +106,7 @@ describe("POST /api/cohort-interest", () => {
       expect(response.status).toBe(503);
       expect(response.headers.get("cache-control")).toBe("no-store");
       await expect(response.json()).resolves.toEqual({
-        error:
-          "Cohort signup is temporarily unavailable. Please check back later.",
+        error: "Signup is temporarily unavailable. Please check back later.",
       });
       expect(submitSpy).not.toHaveBeenCalled();
       expect(savePlanningSpy).not.toHaveBeenCalled();

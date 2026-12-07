@@ -129,6 +129,13 @@ const nextConfig = {
       test: /[\\/]src[\\/]icons[\\/]index\.ts$/,
       sideEffects: false,
     });
+    // apps/mcp and the packages it reads write Node ESM imports ("./x.js")
+    // for files that are really ./x.ts. Only their own imports get the alias,
+    // so nothing else in the build resolves differently.
+    config.module.rules.push({
+      test: /[\\/](?:apps[\\/]mcp|packages[\\/][^\\/]+)[\\/]src[\\/].+\.ts$/,
+      resolve: { extensionAlias: { ".js": [".ts", ".js"] } },
+    });
     return config;
   },
   // Turbopack is the default in Next.js 16. This app builds and serves with

@@ -31,12 +31,12 @@ export const metadata: Metadata = publicPageMetadata({
 const faqs = [
   {
     question: "Is there a free in-person AI group for beginners in Buffalo?",
-    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects runs free startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. ${OPEN_COHORT_INTEREST.planningWindow}; these are not scheduled AI classes.`,
+    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects runs free Tuesday nights for startup people and business leaders at ${OPEN_COHORT_INTEREST.place}. ${OPEN_COHORT_INTEREST.planningWindow}; these are not scheduled AI classes.`,
   },
   {
     question: "Do I need coding experience to register interest?",
     answer:
-      "No coding experience is required to register interest in the startup or business leader cohorts. For AI events, check the requirements published by each organizer.",
+      "No coding experience is required to come on Tuesday nights or register interest. For AI events, check the requirements published by each organizer.",
   },
   {
     question: "Are other Buffalo AI groups operated by Buffalo Projects?",
@@ -53,7 +53,7 @@ export default async function LearnAiBuffaloGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
-      answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has weekly cohorts for startup people and business leaders; they are not scheduled AI classes.`}
+      answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has free Tuesday nights for startup people and business leaders; they are not scheduled AI classes.`}
       path={PATH}
       reviewed={formatGuideDate(reviewedAt)}
       reviewedAt={reviewedAt}
@@ -62,8 +62,8 @@ export default async function LearnAiBuffaloGuide() {
       faqs={faqs}
       sources={[
         {
-          label: "Buffalo Projects cohort interest",
-          href: "/cohorts/interest",
+          label: "Buffalo Projects Tuesday nights",
+          href: "/tuesdays",
           note: "startup and business leader groups meeting every Tuesday",
         },
         {
@@ -93,9 +93,9 @@ export default async function LearnAiBuffaloGuide() {
           Start with the kind of room you want
         </h2>
         <p className="mt-4">
-          Buffalo Projects runs free in-person cohorts at 469 Franklin for
-          startup people and business leaders to work through challenges
-          together. Cohorts meet {WEEKLY_MEETING_TIME}; just come.
+          Buffalo Projects runs free Tuesday nights at 469 Franklin for startup
+          people and business leaders to work through challenges together. We
+          meet {WEEKLY_MEETING_TIME}; just come.
         </p>
         <p className="mt-4">
           Independently hosted meetups and university events may offer talks,

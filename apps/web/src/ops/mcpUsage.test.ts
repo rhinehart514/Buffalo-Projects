@@ -5,13 +5,33 @@ import {
   hashMcpCaller,
   logMcpUsage,
   MCP_USAGE_LOG_PREFIX,
+  mcpUsageVia,
 } from "./mcpUsage";
+
+describe("mcpUsageVia", () => {
+  it("keeps a listing slug and drops anything else", () => {
+    expect(mcpUsageVia("https://buffaloprojects.com/mcp?via=registry")).toBe(
+      "registry",
+    );
+    expect(mcpUsageVia("https://buffaloprojects.com/mcp?via=Claude")).toBe(
+      "claude",
+    );
+    expect(mcpUsageVia("https://buffaloprojects.com/mcp")).toBeNull();
+    expect(
+      mcpUsageVia("https://buffaloprojects.com/mcp?via=<script>"),
+    ).toBeNull();
+    expect(
+      mcpUsageVia(`https://buffaloprojects.com/mcp?via=${"a".repeat(41)}`),
+    ).toBeNull();
+  });
+});
 
 const context = {
   endpoint: "/mcp",
   userAgent: "codex-mcp-client/0.164.0",
   caller: "abc123abc123",
   firstParty: null,
+  via: null,
 };
 
 describe("describeMcpMessages", () => {
@@ -128,6 +148,22 @@ describe("logMcpUsage", () => {
     await logMcpUsage(request, "/mcp");
     expect(JSON.parse(String(info.mock.calls[0]?.[1]))).toMatchObject({
       firstParty: "buffalo-slack-jobs",
+    });
+  });
+
+  it("credits the listing named in ?via=", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const request = new Request(
+      "https://buffaloprojects.com/mcp?via=registry",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      },
+    );
+    await logMcpUsage(request, "/mcp");
+    expect(JSON.parse(String(info.mock.calls[0]?.[1]))).toMatchObject({
+      via: "registry",
     });
   });
 

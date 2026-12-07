@@ -4,10 +4,6 @@ import { publicPage as aboutPage } from "./(public)/about/publicPage";
 import { publicPage as betaPage } from "./(public)/beta/publicPage";
 import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
 import { publicPage as checkPage } from "./(public)/check/publicPage";
-import {
-  cohortIndexPages,
-  cohortPublicPages,
-} from "./(public)/cohorts/publicPages";
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
 import { dataPublicPage } from "./(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "./(public)/developers/publicPage";
@@ -16,10 +12,7 @@ import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
 import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
-import {
-  spaceIndexPage,
-  spacePublicPages,
-} from "./(public)/spaces/publicPages";
+import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 import { publicPage as visionPage } from "./(public)/vision/publicPage";
 import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
 
@@ -45,7 +38,6 @@ import { reportPublicPages } from "@/reports/publicPages";
 export const revalidate = 3600;
 
 function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
-  const [openCohort, weeklyNight, whyNight] = cohortIndexPages();
   const [reports, jobsReport] = reportPublicPages();
   return [
     mapIndexPage(),
@@ -53,13 +45,10 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     jobIndexPage(),
     newThisWeekPage(),
     organizationIndexPage(),
-    spaceIndexPage,
-    openCohort!,
+    tuesdaysPage,
     visionPage,
     betaPage,
     checkPage,
-    weeklyNight!,
-    whyNight!,
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     aboutPage,
@@ -76,15 +65,11 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [context, cohorts, organizations, spaces, builders] = await Promise.all(
-    [
-      readEventContext(),
-      cohortPublicPages(),
-      organizationPublicPages(),
-      spacePublicPages(),
-      builderPublicPages(),
-    ],
-  );
+  const [context, organizations, builders] = await Promise.all([
+    readEventContext(),
+    organizationPublicPages(),
+    builderPublicPages(),
+  ]);
   const events = await eventPublicPages(context);
   const projection = getBuffaloNowProjection(
     context.today,
@@ -96,9 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return sitemapEntries([
     ...staticPublicPages(context),
     ...reportPublicPages().slice(2),
-    ...cohorts,
     ...organizations,
-    ...spaces,
     ...builders,
     ...jobPublicPages({
       employerLocations: listEmployerLocationPages(projection),

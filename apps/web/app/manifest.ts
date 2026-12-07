@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Buffalo Projects helps people build more in Buffalo and Western New York. Explore local Spaces, Organizations, Jobs, and Events.",
+      "Buffalo Projects helps people build more in Buffalo and Western New York. Explore local Organizations, Jobs, and Events.",
     start_url: "/",
     display: "standalone",
     background_color: FOUNDATIONS.canvas,
@@ -38,9 +38,9 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Spaces",
-        short_name: "Spaces",
-        url: "/spaces",
+        name: "Organizations",
+        short_name: "Organizations",
+        url: "/organizations",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },
     ],

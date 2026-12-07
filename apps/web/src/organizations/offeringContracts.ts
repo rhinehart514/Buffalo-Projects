@@ -143,7 +143,7 @@ export const offeringKindLabels: Record<OrganizationOffering["kind"], string> =
     job: "Job",
     event: "Event",
     program: "Program",
-    space: "Space",
+    space: "Workspace",
     equipment: "Equipment",
     volunteer: "Volunteering",
     project: "Project",

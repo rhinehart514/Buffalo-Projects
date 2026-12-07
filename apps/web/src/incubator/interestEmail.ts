@@ -33,7 +33,7 @@ async function send(
   try {
     await mailer.send({
       to: email,
-      subject: rendered.subject ?? "Buffalo cohort interest",
+      subject: rendered.subject ?? "Buffalo Projects Tuesday nights",
       html: rendered.html,
       text: rendered.text,
     });

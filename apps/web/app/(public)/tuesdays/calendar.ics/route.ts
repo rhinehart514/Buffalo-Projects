@@ -5,7 +5,7 @@ export function GET() {
     headers: {
       "Cache-Control": "public, max-age=3600",
       "Content-Disposition":
-        'attachment; filename="buffalo-projects-cohorts.ics"',
+        'attachment; filename="buffalo-projects-tuesday-nights.ics"',
       "Content-Type": "text/calendar; charset=utf-8",
     },
   });

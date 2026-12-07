@@ -19,16 +19,16 @@ const checks = [
     includes: ["Buffalo Projects | Startup Community, Jobs &amp; Events"],
   },
   {
-    name: "Open Cohort",
-    path: "/open-cohort",
+    name: "Tuesday nights",
+    path: "/tuesdays",
     status: 200,
     includes: [
       "Find your people.",
-      "Cohorts start October 13, 2026",
-      "meet Tuesdays, 6–9 pm",
-      "Participation will be confirmed separately.",
+      "Every Tuesday, 6–9 pm",
+      "469 Franklin is independently operated.",
+      "/tuesdays/calendar.ics",
       ...(cohortInterestEnabled
-        ? ["Which cohort interests you?", 'name="email"', "Sign up"]
+        ? ["Who would you like to meet?", 'name="email"', "Sign up"]
         : [
             "Signup is temporarily unavailable.",
             "We are not accepting new signups while confirmation email is unavailable.",
@@ -39,31 +39,26 @@ const checks = [
       : ['name="email"', "Sign up"],
   },
   {
-    name: "October 13 cohort night",
-    path: "/cohorts/october-13",
-    status: 200,
-    includes: [
-      "Every Tuesday,",
-      "Upcoming Tuesdays",
-      "come build.",
-      "/cohorts/october-13/calendar.ics",
-    ],
-  },
-  {
-    name: "October 13 essay",
-    path: "/cohorts/october-13/why",
-    status: 200,
-    includes: [
-      "What exists on Wednesday",
-      "I was born in Buffalo in 2003.",
-      "/cohorts/interest",
-    ],
-  },
-  {
-    name: "October 13 calendar feed",
-    path: "/cohorts/october-13/calendar.ics",
+    name: "Tuesday nights calendar feed",
+    path: "/tuesdays/calendar.ics",
     status: 200,
     includes: ["BEGIN:VCALENDAR", "RRULE:FREQ=WEEKLY;BYDAY=TU"],
+  },
+  {
+    name: "open cohort lands on Tuesday nights",
+    path: "/open-cohort",
+    init: { redirect: "manual" },
+    status: 301,
+    redirectTo: "/tuesdays",
+    includes: [],
+  },
+  {
+    name: "old calendar feed follows Tuesday nights",
+    path: "/cohorts/october-13/calendar.ics",
+    init: { redirect: "manual" },
+    status: 301,
+    redirectTo: "/tuesdays/calendar.ics",
+    includes: [],
   },
   {
     name: "retired targets route is gone",
@@ -103,16 +98,12 @@ const checks = [
     ],
   },
   {
-    name: "Spaces",
-    path: "/spaces",
-    status: 200,
-    includes: ["Spaces in Buffalo", "Explore 469 Franklin"],
-  },
-  {
-    name: "469 Franklin",
+    name: "Spaces land on Organizations",
     path: "/spaces/469-franklin",
-    status: 200,
-    includes: ["469 Franklin", 'href="https://469franklin.com/"'],
+    init: { redirect: "manual" },
+    status: 301,
+    redirectTo: "/organizations",
+    includes: [],
   },
   {
     name: "retired management address lands on the team page",

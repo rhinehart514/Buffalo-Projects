@@ -15,6 +15,10 @@ const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
  * and a keyed hash of the caller's rate-limit bucket. Tool arguments and the
  * raw address are never logged. `pnpm mcp:usage` reads these lines back.
  *
+ * `via` is the listing that sent the caller: each directory entry points at
+ * `/mcp?via=<listing>`, so usage can be credited to the listing it came from.
+ * Only short lowercase slugs are kept; anything else is recorded as null.
+ *
  * `firstParty` is the name our own tools send in FIRST_PARTY_CLIENT_HEADER,
  * so their traffic (the Slack bot polls every ten minutes) is never read as
  * outside usage. App Hosting replaces every user agent with "Google", so the
@@ -31,6 +35,7 @@ export interface McpUsageEvent {
   userAgent: string | null;
   caller: string;
   firstParty: string | null;
+  via: string | null;
 }
 
 type McpUsageContext = Omit<
@@ -65,6 +70,18 @@ const BodySchema = z.union([z.array(z.unknown()), z.unknown()]);
 
 function clip(value: string | null, max: number): string | null {
   return value ? value.slice(0, max) : null;
+}
+
+const VIA_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+/** The `?via=` listing slug on a request URL, or null when absent or malformed. */
+export function mcpUsageVia(url: string): string | null {
+  try {
+    const via = new URL(url).searchParams.get("via")?.trim().toLowerCase();
+    return via && VIA_PATTERN.test(via) ? via : null;
+  } catch {
+    return null;
+  }
 }
 
 /** A short keyed hash: stable for one caller, never reversible to an address. */
@@ -116,6 +133,7 @@ export async function logMcpUsage(
       userAgent: clip(request.headers.get("user-agent"), 120),
       caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
       firstParty: clip(request.headers.get(FIRST_PARTY_CLIENT_HEADER), 40),
+      via: mcpUsageVia(request.url),
     });
     for (const event of events) {
       // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.

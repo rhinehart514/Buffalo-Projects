@@ -83,7 +83,6 @@ import {
   ArrowRight,
   ArrowSquareOut,
   BookmarkSimple,
-  Buildings,
   CaretLeft,
   CaretRight,
   Check,
@@ -122,7 +121,7 @@ const CohortsIntroduction = dynamic(
   {
     loading: () => (
       <p className={styles["panelLoading"]} role="status">
-        Loading cohorts…
+        Loading Tuesday nights…
       </p>
     ),
   },
@@ -143,7 +142,7 @@ const MAP_LENSES = [
     value: id,
     label,
   })),
-  { value: "cohorts", label: "Cohorts" },
+  { value: "cohorts", label: "Tuesday nights" },
 ] as const;
 
 interface GuestImportOutcome {
@@ -956,24 +955,6 @@ function Inspector({
           <div className={styles["locationDisclosure"]}>{locationDetails}</div>
         )}
 
-        {item.kind === "event" && item.space ? (
-          <Link
-            href={item.space.href}
-            className={styles["locationDisclosure"]}
-            aria-label={item.space.name}
-          >
-            <Buildings aria-hidden weight="regular" />
-            <span>
-              <strong>{item.space.name}</strong>
-              <small>
-                {item.space.statusLabel}. This Event remains independently
-                hosted.
-              </small>
-            </span>
-            <ArrowRight aria-hidden />
-          </Link>
-        ) : null}
-
         {item.kind === "job" && item.openings ? (
           <section
             className={styles["openingPreview"]}
@@ -1610,7 +1591,7 @@ export function PublicMapShell({
                 : [
                     openingCount ? countLabel(openingCount, "job") : null,
                     eventCount ? countLabel(eventCount, "event") : null,
-                    "2 cohorts",
+                    "Tuesday nights",
                   ]
                     .filter((value): value is string => Boolean(value))
                     .join(" · ");
@@ -2193,7 +2174,7 @@ export function PublicMapShell({
                         ? "Find your next reason to get out and meet people."
                         : activeLens === "place"
                           ? "Find somewhere to make, learn, and work."
-                          : "Find local jobs, events, and cohorts."}
+                          : "Find local jobs, events, and Tuesday nights."}
                 </p>
               </header>
               <p className={styles["srOnly"]} aria-live="polite">

@@ -9,7 +9,7 @@ test.describe("Buffalo Projects experience architecture", () => {
       );
     });
   });
-  test("connects discovery and Spaces while keeping the working-room interest path accessible", async ({
+  test("connects discovery to Tuesday nights while keeping the interest path accessible", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -20,9 +20,11 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toHaveCount(0);
-    // Cohorts are a lens of the Map, not a promotion in the bar.
-    await expect(page.getByRole("radio", { name: "Cohorts" })).toBeVisible();
-    await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
+    // Tuesday nights are a lens of the Map, not a promotion in the bar.
+    await expect(
+      page.getByRole("radio", { name: "Tuesday nights" }),
+    ).toBeVisible();
+    await page.goto("/tuesdays", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
         name: "Find your people.",
@@ -44,8 +46,8 @@ test.describe("Buffalo Projects experience architecture", () => {
       "/jobs",
     );
     await expect(
-      page.getByRole("link", { name: "Meet 469 Franklin" }),
-    ).toHaveAttribute("href", "/spaces/469-franklin");
+      page.getByRole("link", { name: "About Tuesday nights" }),
+    ).toHaveAttribute("href", "/tuesdays");
   });
 
   test("the account menu opens and closes without losing discovery", async ({

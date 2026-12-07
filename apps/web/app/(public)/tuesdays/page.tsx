@@ -1,23 +1,28 @@
+import type { CohortGroup } from "@buffalo/schema";
 import type { Metadata } from "next";
 
 import { Link } from "@/components/common/Link";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
-import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
+import {
+  WEEKLY_COHORT_NIGHT,
+  WEEKLY_MEETING_TIME,
+} from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { CohortInterestForm } from "@/map/CohortInterestForm";
 
 const SITE_URL = PUBLIC_SITE_URL;
-const TITLE = "Buffalo Startup & Business Cohorts | Buffalo Projects";
+const PATH = WEEKLY_COHORT_NIGHT.path;
+const TITLE = "Tuesday Nights for Buffalo Builders | Buffalo Projects";
 const DESCRIPTION =
-  "Buffalo cohorts for startup founders and business leaders meet every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.";
+  "Startup people and business leaders meet every Tuesday, 6–9 pm, at 469 Franklin in Buffalo. Free; just come.";
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  path: "/open-cohort",
+  path: PATH,
   share: {
     title: TITLE,
     description: DESCRIPTION,
@@ -25,31 +30,31 @@ export const metadata: Metadata = publicPageMetadata({
       url: `${SITE_URL}/og-image.png`,
       width: 1200,
       height: 630,
-      alt: "Startup and business leader cohorts from Buffalo Projects",
+      alt: "Tuesday nights for Buffalo builders",
     },
     locale: "en_US",
   },
 });
 
-const workingRoomQuestions = [
+const questions = [
   {
-    question: "What are the cohorts?",
+    question: "What happens on Tuesday nights?",
     answer:
-      "Weekly in-person groups at 469 Franklin: startup people and business leaders. Bring a challenge to work through together. No selling.",
+      "Startup people and business leaders meet in person at 469 Franklin. Bring what you’re building or a challenge to work through together. No selling.",
   },
   {
-    question: "When do cohorts meet?",
-    answer: `${OPEN_COHORT_INTEREST.planningWindow}, at ${OPEN_COHORT_INTEREST.place}. Free; just come. 469 Franklin is independently operated.`,
+    question: "When and where?",
+    answer: `${OPEN_COHORT_INTEREST.planningWindow}, at ${WEEKLY_COHORT_NIGHT.address}. Holiday weeks are skipped. Free; just come. 469 Franklin is independently operated.`,
   },
   {
     question: "Which group should I choose?",
     answer:
-      "Choose startup people, business leaders, or both. Registering interest helps us organize the groups and keep you informed.",
+      "Choose startup people, business leaders, or both. It helps us organize the room and send you the right updates.",
   },
   {
     question: "Do I need to register to come?",
     answer:
-      "No. Just come. Registering interest lets Buffalo Projects send updates about the groups you select.",
+      "No. Just come. Registering interest lets Buffalo Projects email you updates about Tuesday nights.",
   },
 ] as const;
 
@@ -58,20 +63,20 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": `${SITE_URL}/open-cohort#webpage`,
-      url: `${SITE_URL}/open-cohort`,
+      "@id": `${SITE_URL}${PATH}#webpage`,
+      url: `${SITE_URL}${PATH}`,
       name: TITLE,
       description: DESCRIPTION,
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-09-09",
+      dateModified: "2026-12-07",
     },
     {
       "@type": "FAQPage",
-      "@id": `${SITE_URL}/open-cohort#faq`,
-      url: `${SITE_URL}/open-cohort`,
-      mainEntity: workingRoomQuestions.map(({ question, answer }) => ({
+      "@id": `${SITE_URL}${PATH}#faq`,
+      url: `${SITE_URL}${PATH}`,
+      mainEntity: questions.map(({ question, answer }) => ({
         "@type": "Question",
         name: question,
         acceptedAnswer: { "@type": "Answer", text: answer },
@@ -80,12 +85,16 @@ const jsonLd = {
   ],
 };
 
-export default async function OpenCohortPage({
+export default async function TuesdayNightsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; q?: string }>;
+  searchParams: Promise<{ from?: string; q?: string; group?: string }>;
 }) {
   const params = await searchParams;
+  const groups: CohortGroup[] =
+    params.group === "startup" || params.group === "business"
+      ? [params.group]
+      : [];
   const intakeEnabled = isCohortInterestEnabled();
   const fromMap = params.from === "map";
   const initialExploration = fromMap ? (params.q ?? "").slice(0, 240) : "";
@@ -98,43 +107,51 @@ export default async function OpenCohortPage({
       />
 
       <header className="mx-auto w-full max-w-295 px-5 pb-12 pt-12 sm:px-8 sm:pt-20">
-        <Link
-          href={OPEN_COHORT_INTEREST.spacePath}
+        <a
+          href={OPEN_COHORT_INTEREST.operatorSite}
+          target="_blank"
+          rel="noreferrer"
           className="text-body text-ink-2 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-live"
         >
           {OPEN_COHORT_INTEREST.place}
-        </Link>
+        </a>
         <p className="mt-8 text-body text-link">
-          Cohorts · {intakeEnabled ? "Register interest" : "Signup unavailable"}
+          Tuesday nights ·{" "}
+          {intakeEnabled ? "Register interest" : "Signup unavailable"}
         </p>
         <h1 className="mt-4 max-w-215 text-hero font-medium leading-tight tracking-display sm:text-hero">
           Find your people.
         </h1>
         <p className="mt-6 max-w-170 text-title leading-snug text-ink-2">
-          Cohorts for startup people and business leaders. Bring a challenge to
-          work through together in person. No selling.
+          Startup people and business leaders in one room. Bring what you’re
+          building or a challenge to work through together. No selling.
         </p>
         <div className="mt-8 max-w-170 border-l-2 border-action pl-5 text-body leading-body text-ink-2">
           {OPEN_COHORT_INTEREST.planningWindow}, at {OPEN_COHORT_INTEREST.place}
-          . Free; just come.
-          <NextNightDate />
-          {intakeEnabled &&
-            " This form is for updates from Buffalo Projects about the cohorts you select."}
+          . Free; just come. 469 Franklin is independently operated.
+          <NextNightDate />{" "}
+          <a
+            className="text-link underline underline-offset-4"
+            href={WEEKLY_COHORT_NIGHT.calendarPath}
+          >
+            Add Tuesdays to your calendar
+          </a>
+          .
         </div>
       </header>
 
       <section id="interest" className="scroll-mt-24 border-t border-line">
         <div className="mx-auto grid w-full max-w-295 gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
           <div className="scroll-reveal">
-            <h2 className="max-w-[480px] text-hero font-medium leading-tight tracking-display sm:text-hero">
+            <h2 className="max-w-120 text-hero font-medium leading-tight tracking-display sm:text-hero">
               {intakeEnabled
-                ? "Which cohort interests you?"
+                ? "Who would you like to meet?"
                 : "Signup is temporarily unavailable."}
             </h2>
             <p className="mt-6 max-w-[44ch] text-body leading-body text-ink-2">
               {intakeEnabled
-                ? `Choose one or both groups. Cohorts meet ${WEEKLY_MEETING_TIME}. You don’t need to register to come; this gets you updates.`
-                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. Participation is not confirmed."}
+                ? `Choose one or both groups. We meet ${WEEKLY_MEETING_TIME}. You don’t need to register to come; this gets you updates.`
+                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. You can still just come."}
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-control text-link">
               <Link className="underline underline-offset-4" href="/">
@@ -148,14 +165,14 @@ export default async function OpenCohortPage({
           <div className="scroll-reveal border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-action [&_button[type=submit]]:text-inverse [&_button[type=submit]]:shadow-[0 0 transparent] [&_button[type=submit]]:hover:bg-live">
             {intakeEnabled ? (
               <CohortInterestForm
-                cohortGroups={[]}
+                key={params.group ?? "all"}
+                cohortGroups={groups}
                 source={fromMap ? "map" : "landing"}
                 initialExploration={initialExploration}
               />
             ) : (
               <p className="text-body leading-body text-ink-2">
-                You can still explore local jobs, events, organizations, and
-                spaces.
+                You can still explore local jobs, events and organizations.
               </p>
             )}
           </div>
@@ -165,10 +182,10 @@ export default async function OpenCohortPage({
       <section className="border-t border-line">
         <div className="mx-auto w-full max-w-225 px-5 py-16 sm:px-8 sm:py-20">
           <h2 className="text-page font-medium tracking-display sm:text-hero">
-            About the planned cohorts.
+            About Tuesday nights.
           </h2>
           <div className="mt-8 border-t border-line">
-            {workingRoomQuestions.map(({ question, answer }) => (
+            {questions.map(({ question, answer }) => (
               <details key={question} className="group border-b border-line">
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-body font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-live [&::-webkit-details-marker]:hidden">
                   {question}
