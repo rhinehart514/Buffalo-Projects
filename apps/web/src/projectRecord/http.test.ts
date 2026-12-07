@@ -135,4 +135,20 @@ describe("recordRoute", () => {
       (await recordRoute(request({}), async () => new Response("ok"))).status,
     ).toBe(401);
   });
+
+  it("lets a person click through a screen faster than the site-wide limit", async () => {
+    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ben");
+    const page = () =>
+      new Request("https://buffaloprojects.com/api/projects/burst-check", {
+        headers: { Cookie: "session=ok", "X-Forwarded-For": "203.0.113.9" },
+      });
+    const statuses: number[] = [];
+    for (let i = 0; i < 30; i += 1) {
+      statuses.push(
+        (await recordRoute(page(), async () => new Response("ok"), { ports }))
+          .status,
+      );
+    }
+    expect(statuses.filter((status) => status === 429)).toEqual([]);
+  });
 });

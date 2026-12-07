@@ -349,6 +349,39 @@ export function Workbench({
   }
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const frame = useRef<HTMLDivElement>(null);
+  // Keys while the table has focus: j/k (or arrows) move between projects,
+  // x opens the focused one in place, Enter goes to it.
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) {
+      return undefined;
+    }
+    const onKey = (event: KeyboardEvent) => {
+      const links = [
+        ...node.querySelectorAll<HTMLAnchorElement>("a[data-row-link]"),
+      ];
+      const at = links.findIndex((link) => link === document.activeElement);
+      const move = (by: number) => {
+        event.preventDefault();
+        const next = links[Math.min(links.length - 1, Math.max(0, at + by))];
+        next?.focus();
+        next?.scrollIntoView({ block: "nearest" });
+      };
+      if (event.key === "j" || event.key === "ArrowDown") {
+        move(at < 0 ? 0 : 1);
+      } else if (event.key === "k" || event.key === "ArrowUp") {
+        move(at < 0 ? 0 : -1);
+      } else if (event.key === "x" && at >= 0) {
+        event.preventDefault();
+        const id = links[at]?.dataset["rowLink"];
+        if (id) {
+          toggleOpen(id);
+        }
+      }
+    };
+    node.addEventListener("keydown", onKey);
+    return () => node.removeEventListener("keydown", onKey);
+  }, []);
   // An opened project spans what the frame shows, not the table's full width.
   useEffect(() => {
     const node = frame.current;
@@ -486,6 +519,7 @@ export function Workbench({
                 <Link
                   href={`/app/p/${row.project.id}`}
                   className={styles["name"]}
+                  data-row-link={row.project.id}
                 >
                   {row.project.name}
                 </Link>
@@ -599,7 +633,13 @@ export function Workbench({
         <div className={styles["empty"]}>{empty}</div>
       ) : null}
       {!loading && rows.length > 0 ? (
-        <p className={styles["foot"]}>{plural(rows.length, "project")}</p>
+        <p className={styles["foot"]}>
+          {plural(rows.length, "project")}
+          <span className={styles["keys"]}>
+            <kbd>j</kbd> <kbd>k</kbd> move · <kbd>x</kbd> open here ·{" "}
+            <kbd>Enter</kbd> open · <kbd>/</kbd> search
+          </span>
+        </p>
       ) : null}
     </div>
   );

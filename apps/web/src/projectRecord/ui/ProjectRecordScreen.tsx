@@ -6,11 +6,13 @@
 // Everything for reference (checks in full, links, people, the public page)
 // sits in the side.
 
-import type {
-  Assignee,
-  RecordEvent,
-  RecordLoop,
-  SourceKind,
+import {
+  taskDataSchema,
+  type AgentPolicy,
+  type Assignee,
+  type RecordEvent,
+  type RecordLoop,
+  type SourceKind,
 } from "@buffalo/schema";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
@@ -213,6 +215,14 @@ function quoteOf(event: RecordEvent): string | undefined {
     : body;
 }
 
+/** A skill run's task: a job for its runner, whose result arrives as a check. */
+function isRunJob(event: RecordEvent): boolean {
+  return (
+    event.kind === "task" &&
+    taskDataSchema.safeParse(event.data).data?.run !== undefined
+  );
+}
+
 function matches(event: RecordEvent, who: Who): boolean {
   if (who === "people") {
     return event.actor.kind === "person";
@@ -304,9 +314,12 @@ function PublicSheet({
   const entries = brief.recent
     .filter((event) => PUBLISHABLE.has(event.kind))
     .slice(0, 20);
+  // A switch moves the moment it is pressed; a failure moves it back.
+  const [moved, setMoved] = useState<Readonly<Record<string, boolean>>>({});
   return (
     <Sheet title="Public page" onClose={onClose}>
-      <div className={styles["agents"]}>
+      {/* A switch is a span to the drawer's swipe; this keeps taps on it. */}
+      <div className={styles["agents"]} data-base-ui-swipe-ignore="">
         <p className={styles["hint"]}>
           {brief.project.visibility === "public"
             ? "Only what you switch on shows. Agents can’t."
@@ -321,8 +334,9 @@ function PublicSheet({
                 <span className={styles["itemName"]}>{event.title}</span>
                 <Switch
                   label={event.title}
-                  checked={event.published}
-                  onChange={(next) =>
+                  checked={moved[event.id] ?? event.published}
+                  onChange={(next) => {
+                    setMoved((current) => ({ ...current, [event.id]: next }));
                     void act(
                       () =>
                         recordClient.publish(
@@ -331,9 +345,18 @@ function PublicSheet({
                           next,
                         ),
                       next ? "Shown" : "Hidden",
-                      onChange,
-                    )
-                  }
+                      async () => {
+                        await onChange();
+                        setMoved((current) =>
+                          Object.fromEntries(
+                            Object.entries(current).filter(
+                              ([id]) => id !== event.id,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }}
                 />
               </li>
             ))}
@@ -360,6 +383,12 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const [linking, setLinking] = useState(false);
   const [publicSheet, setPublicSheet] = useState(false);
   const [running, setRunning] = useState(false);
+  // Changes to the project show at once; the next read replaces them.
+  const [draft, setDraft] = useState<{
+    status?: "active" | "paused" | "archived";
+    agents?: AgentPolicy;
+    groups?: string[];
+  }>({});
   const crew = useCrew();
   const portfolio = useRecordRead(recordClient.portfolio, "groups", 120_000);
   const crewData = crew.state.kind === "ready" ? crew.state.data : null;
@@ -374,6 +403,28 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const [sinceOpen, setSinceOpen] = useState<string | null | undefined>(
     undefined,
   );
+
+  // "c" outside a text box puts the cursor in the composer.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (event.key === "c" && !typing && !event.metaKey && !event.ctrlKey) {
+        const box = document.querySelector<HTMLTextAreaElement>(
+          "textarea[data-composer]",
+        );
+        if (box) {
+          event.preventDefault();
+          box.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // "Since you looked" is measured once per visit, then this visit counts as looking.
   const ready = state.kind === "ready";
@@ -395,7 +446,10 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
       brief
         ? burstsOf(
             brief.recent.filter(
-              (event) => !BOOKKEEPING.has(event.kind) && matches(event, who),
+              (event) =>
+                !BOOKKEEPING.has(event.kind) &&
+                !isRunJob(event) &&
+                matches(event, who),
             ),
           )
         : [],
@@ -480,6 +534,32 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const shownPublicly = brief.recent.filter((event) => event.published).length;
   const reloadNow = async () => {
     await reload();
+  };
+  const change = (
+    patch: {
+      status?: "active" | "paused" | "archived";
+      agents?: AgentPolicy;
+      groups?: string[];
+    },
+    done: string,
+  ) => {
+    setDraft((current) => ({ ...current, ...patch }));
+    void act(
+      () =>
+        recordClient.update(project.id, {
+          expectedRevision: project.revision,
+          ...patch,
+        }),
+      done,
+      async () => {
+        await reload();
+        setDraft((current) => ({
+          status: patch.status === undefined ? current.status : undefined,
+          agents: patch.agents === undefined ? current.agents : undefined,
+          groups: patch.groups === undefined ? current.groups : undefined,
+        }));
+      },
+    );
   };
 
   const loopAction = (
@@ -648,37 +728,17 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
           </DetailProperties>
           <DetailProperties title="Agents may">
             <PolicyControl
-              policy={project.agents}
+              policy={draft.agents ?? project.agents}
               memberIds={project.memberIds}
               people={crewPeople}
-              onChange={(agents) =>
-                void act(
-                  () =>
-                    recordClient.update(project.id, {
-                      expectedRevision: project.revision,
-                      agents,
-                    }),
-                  "Saved",
-                  reloadNow,
-                )
-              }
+              onChange={(agents) => change({ agents }, "Saved")}
             />
           </DetailProperties>
           <DetailProperties title="Groups">
             <GroupsControl
-              groups={project.groups}
+              groups={draft.groups ?? project.groups}
               known={knownGroups}
-              onChange={(groups) =>
-                void act(
-                  () =>
-                    recordClient.update(project.id, {
-                      expectedRevision: project.revision,
-                      groups,
-                    }),
-                  "Saved",
-                  reloadNow,
-                )
-              }
+              onChange={(groups) => change({ groups }, "Saved")}
             />
           </DetailProperties>
           <DetailProperties title="Status">
@@ -689,20 +749,15 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                 { value: "paused", label: "Paused" },
                 { value: "archived", label: "Archived" },
               ]}
-              value={project.status}
+              value={draft.status ?? project.status}
               onValueChange={(status) =>
-                void act(
-                  () =>
-                    recordClient.update(project.id, {
-                      expectedRevision: project.revision,
-                      status,
-                    }),
+                change(
+                  { status },
                   status === "active"
                     ? "Active"
                     : status === "paused"
                       ? "Paused"
                       : "Archived",
-                  reloadNow,
                 )
               }
             />

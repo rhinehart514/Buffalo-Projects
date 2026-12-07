@@ -335,3 +335,28 @@
   width: calc(var(--spacing) * 32);
   margin-left: auto;
 }
+
+.keys {
+  margin-left: calc(var(--spacing) * 4);
+  color: var(--color-ink-3);
+}
+
+.keys kbd {
+  padding: 0 calc(var(--spacing) * 1);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tag);
+  font-family: inherit;
+  font-size: var(--text-meta);
+}
+
+.name:focus-visible {
+  outline: 2px solid var(--color-line-active);
+  outline-offset: 2px;
+  border-radius: var(--radius-tag);
+}
+
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}

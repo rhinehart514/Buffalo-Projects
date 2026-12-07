@@ -54,6 +54,8 @@ export function Composer({
   const [engaged, setEngaged] = useState(false);
   const quiet = compact && !engaged && !text;
   const label = useId();
+  // Until someone picks a kind, a first line ending in "?" is a question.
+  const [picked, setPicked] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -75,11 +77,17 @@ export function Composer({
     }
     if (resolves) {
       input.resolves = resolves.id;
+      // The answer keeps its question, so a decision reads on its own later.
+      input.body = [`Answers: ${resolves.title}`, input.body]
+        .filter(Boolean)
+        .join("\n")
+        .slice(0, 4000);
     }
     setWorking(true);
     try {
       await recordClient.record(projectId, [input]);
       setText("");
+      setPicked(false);
       setClientId(newClientId());
       say({
         text: resolves
@@ -117,7 +125,10 @@ export function Composer({
           label="What you are writing"
           options={KINDS}
           value={kind}
-          onValueChange={setKind}
+          onValueChange={(next) => {
+            setPicked(true);
+            setKind(next);
+          }}
         />
       )}
       <Textarea
@@ -125,7 +136,21 @@ export function Composer({
           resolves ? `Answer: ${resolves.title}` : "Write on this project"
         }
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        data-composer=""
+        onChange={(event) => {
+          const next = event.target.value;
+          setText(next);
+          if (!picked && !resolves) {
+            const asks = next.split("\n")[0]?.trim().endsWith("?") ?? false;
+            setKind((current) =>
+              asks
+                ? "question"
+                : current === "question"
+                  ? initialKind
+                  : current,
+            );
+          }
+        }}
         placeholder={
           resolves
             ? "Your answer"

@@ -518,6 +518,10 @@ export function BoardScreen() {
           )}
           {calls.length && !filter ? (
             <Calls calls={calls} onChange={() => void reload()} />
+          ) : view && !filter ? (
+            <p className={styles["allClear"]} role="status">
+              Nothing needs you.
+            </p>
           ) : null}
           {runList.length && !filter ? (
             <section className={styles["calls"]} aria-labelledby="runs-title">

@@ -75,6 +75,10 @@ const STATUS: Readonly<Record<RecordRuleBroken["code"], number>> = {
   taken: 409,
 };
 
+/** Requests a minute, per path: per agent key, and per address for people. */
+export const RECORD_KEY_BUDGET = 60;
+export const RECORD_SCREEN_BUDGET = 180;
+
 export async function recordRoute(
   request: Request,
   operation: (grant: ActorGrant) => Promise<Response>,
@@ -85,9 +89,13 @@ export async function recordRoute(
   const keyId = /^Bearer bpk_([A-Za-z0-9]{6,32})\./u.exec(
     request.headers.get("Authorization") ?? "",
   )?.[1];
+  // A screen polls and a person clicks through it, and founders share an
+  // office address: the site-wide ten a minute would throttle a normal
+  // morning. Agents get a working budget of their own too.
   const limit = await enforceApiRateLimit(
     request,
     keyId ? `record-key:${keyId}` : undefined,
+    { limit: keyId ? RECORD_KEY_BUDGET : RECORD_SCREEN_BUDGET },
   );
   if (!limit.allowed) {
     return limit.response ?? buildJson({ error: "Rate limit exceeded" }, 429);

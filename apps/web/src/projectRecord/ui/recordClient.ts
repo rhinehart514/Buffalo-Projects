@@ -12,7 +12,7 @@ import type {
   SourceKind,
 } from "@buffalo/schema";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { z } from "zod";
+import { z } from "zod";
 
 import {
   agentKeysResponseSchema,
@@ -55,6 +55,22 @@ function send(
   });
 }
 
+/**
+ * One project's changes go out one after another, in the order they were
+ * made, so the last click is the one that stands.
+ */
+const queues = new Map<string, Promise<unknown>>();
+const revisions = new Map<string, number>();
+const savedProjectSchema = z.object({
+  project: z.object({ revision: z.number() }),
+});
+function inOrder<T>(key: string, work: () => Promise<T>): Promise<T> {
+  const before = queues.get(key) ?? Promise.resolve();
+  const next = before.catch(() => undefined).then(work);
+  queues.set(key, next);
+  return next;
+}
+
 export const recordClient = {
   today: () => read("/api/projects/today", todayResponseSchema),
   portfolio: () => read("/api/projects", portfolioResponseSchema),
@@ -90,6 +106,10 @@ export const recordClient = {
       "POST",
       JSON.stringify(change),
     ),
+  /**
+   * Change a project. Two quick changes in a row would race on the revision;
+   * a conflict reads the project again and applies the same change once more.
+   */
   update: (
     projectId: string,
     patch: {
@@ -101,11 +121,38 @@ export const recordClient = {
       agents?: AgentPolicy;
     },
   ) =>
-    send(
-      `/api/projects/${encodeURIComponent(projectId)}`,
-      "PATCH",
-      JSON.stringify(patch),
-    ),
+    inOrder(projectId, async () => {
+      const path = `/api/projects/${encodeURIComponent(projectId)}`;
+      // A change queued behind another builds on the revision that one made.
+      const expectedRevision = Math.max(
+        patch.expectedRevision,
+        revisions.get(projectId) ?? 0,
+      );
+      const save = async (revision: number) => {
+        const response = await send(
+          path,
+          "PATCH",
+          JSON.stringify({ ...patch, expectedRevision: revision }),
+        );
+        const saved = savedProjectSchema.safeParse(
+          await response.clone().json(),
+        ).data;
+        if (saved) {
+          revisions.set(projectId, saved.project.revision);
+        }
+        return response;
+      };
+      try {
+        return await save(expectedRevision);
+      } catch (error) {
+        if (!(error instanceof ClientRequestError) || error.status !== 409) {
+          throw error;
+        }
+        // Someone else changed it meanwhile: read it and apply this once more.
+        const fresh = await read(path, briefResponseSchema);
+        return save(fresh.project.revision);
+      }
+    }),
   attach: (projectId: string, kind: SourceKind, ref: string) =>
     send(
       `/api/projects/${encodeURIComponent(projectId)}/sources`,

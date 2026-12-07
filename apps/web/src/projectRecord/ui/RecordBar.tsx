@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { FeedItemView, People } from "../contracts";
 
@@ -25,9 +25,32 @@ export function SearchField({
   query: string;
   onQuery: (query: string) => void;
 }) {
+  const field = useRef<HTMLInputElement>(null);
+  // "/" anywhere outside a text box jumps to search; Escape clears it.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        field.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <div className={styles["search"]}>
       <Input
+        ref={field}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            onQuery("");
+          }
+        }}
         type="search"
         value={query}
         onChange={(event) => onQuery(event.target.value)}
