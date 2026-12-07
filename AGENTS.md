@@ -18,7 +18,7 @@ The live, verified record of every startup, builder and opportunity in Buffalo a
 
 Every one of these happened.
 
-1. **Merging to `main` deploys.** Merges, deploys, secrets, production data, outside messages and partner commitments need Jacob's explicit say. Merged is not shipped: confirm the App Hosting rollout succeeded and smoke-test the live site ([release](docs/operations.md#release)).
+1. **Merging to `main` deploys.** When Jacob says ship, merge or push, open the PR, turn on auto-merge (`gh pr merge --auto --squash`) and end the turn: CI (`.github/workflows/ci.yml`) is the gate and merges it when green. Don't run `pnpm verify` locally or wait on the rollout inside the turn. Secrets, production data, outside messages and partner commitments still need his explicit say. Merged is not shipped: confirm the App Hosting rollout succeeded and smoke-test the live site ([release](docs/operations.md#release)).
 2. **This repo is public.** No secrets, env values, personal emails, home paths, private logs or customer data in commits, fixtures, issues or PR text. Run `pnpm test:pr-privacy` on PR text; nothing runs it for you.
 3. **Publish only what a source said.** Estimated salaries once showed as employer pay for two months. Employers in `apps/web/src/jobs/employerOptOuts.ts` stay out until they consent.
 4. **`src/data/*.json` isn't live.** Production reads Cloud Storage (`SNAPSHOT_SOURCE=storage`). Check `/api/jobs?limit=1` and its `coverage`. Tests never assert counts from the live corpus: that stopped the daily refresh twice.
