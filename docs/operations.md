@@ -185,11 +185,9 @@ GA4 is the only client-side analytics, and it loads only after a visitor accepts
 
 Discovery output is a candidate, not an approved source. Keep the source URL, tenant identity, location evidence, observation time and policy evidence. A search snippet discovers; the live feed verifies.
 
-The registry and p0 records live in `gtm/jobs-research/`; the runtime definition is `apps/web/src/jobs/sourceDefinitions.json`.
+The registry and p0 records live in `gtm/jobs-research/`; the runtime definition is `apps/web/src/jobs/sourceDefinitions.json`. `jobs/collectorConfigs.ts` parses it at load against each adapter's schema, so a bad key fails the first test run or build, not a refresh.
 
 ```sh
-node apps/web/scripts/generate-job-collector-configs.mjs
-pnpm --filter @buffalo/web exec prettier --write src/jobs/collectorConfigs.ts
 pnpm jobs:robots                                                         # every active source against robots.txt
 pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --source=<source-id>
 pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline-dir=<dir> --source=<ids>
@@ -200,7 +198,7 @@ pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline
 - A partial or capped read is an incomplete inventory, not evidence that missing jobs closed. Unknown costs are null, not zero.
 - A source that moves to the employer's own career site keeps its `sourceId`, so job ids, slugs and first-seen dates carry over and nothing lists twice.
 - Pay is shown only when the posting states it.
-- To retire a source, set its `paused` entry in `sourceDefinitions.json` (`{ "pausedOn": "YYYY-MM-DD", "reason": "..." }`), rerun the generator, and commit both together. Paused postings leave public reads.
+- To retire a source, set its `paused` entry in `sourceDefinitions.json` (`{ "pausedOn": "YYYY-MM-DD", "reason": "..." }`). Paused postings leave public reads.
 
 Not wired: the Workable global feed (HTTP 429, no authoritative closure evidence), `haley-rss` candidates and SUNY campus-directory discovery stay manual until identity, current worksite and publication scope are reviewed. Oracle recruiting (CE) endpoints are internal-use per Oracle's docs, so the Oracle collector is not dispatched.
 

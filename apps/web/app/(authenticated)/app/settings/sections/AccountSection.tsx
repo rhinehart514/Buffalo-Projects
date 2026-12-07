@@ -7,6 +7,7 @@ import {
   SettingsInlineAction,
   SettingsInput,
   SettingsLine,
+  SettingsUnder,
 } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui/Button";
@@ -132,60 +133,61 @@ export function AccountSection({
         </SettingsInlineAction>
       </SettingsLine>
       {emailEdit ? (
-        <div className="flex flex-col gap-2 pb-4" aria-live="polite">
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <SettingsUnder>
+          <div className="flex flex-col gap-2" aria-live="polite">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              <SettingsInput
+                id="settings-new-email"
+                ariaLabel="New email"
+                type="email"
+                value={newEmail}
+                onChange={setNewEmail}
+                placeholder="New email"
+              />
+              <SettingsInput
+                id="settings-confirm-email"
+                ariaLabel="Confirm new email"
+                type="email"
+                value={confirmEmail}
+                onChange={setConfirmEmail}
+                placeholder="Confirm new email"
+              />
+            </div>
             <SettingsInput
-              id="settings-new-email"
-              ariaLabel="New email"
-              type="email"
-              value={newEmail}
-              onChange={setNewEmail}
-              placeholder="New email"
+              id="settings-email-current-pwd"
+              ariaLabel="Current password for email change"
+              type="password"
+              value={emailCurrentPwd}
+              onChange={setEmailCurrentPwd}
+              placeholder="Current password"
             />
-            <SettingsInput
-              id="settings-confirm-email"
-              ariaLabel="Confirm new email"
-              type="email"
-              value={confirmEmail}
-              onChange={setConfirmEmail}
-              placeholder="Confirm new email"
-            />
+            {emailError ? (
+              <p role="alert" className={s["errorText"]}>
+                {emailError}
+              </p>
+            ) : null}
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                disabled={savingEmail}
+                working={savingEmail ? "Updating" : undefined}
+                onClick={() => void submitEmail()}
+                variant="move"
+              >
+                Update email
+              </Button>
+            </div>
           </div>
-          <SettingsInput
-            id="settings-email-current-pwd"
-            ariaLabel="Current password for email change"
-            type="password"
-            value={emailCurrentPwd}
-            onChange={setEmailCurrentPwd}
-            placeholder="Current password"
-          />
-          {emailError ? (
-            <p role="alert" className={s["errorText"]}>
-              {emailError}
-            </p>
-          ) : null}
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              disabled={savingEmail}
-              status={savingEmail ? "pending" : undefined}
-              onClick={() => void submitEmail()}
-              variant="secondary"
-              size="md"
-            >
-              {savingEmail ? "Updating…" : "Update email"}
-            </Button>
-          </div>
-        </div>
+        </SettingsUnder>
       ) : null}
 
       <SettingsLine name="Password" says="••••••••••">
         <SettingsInlineAction onClick={() => setPwdEdit((value) => !value)}>
-          {pwdEdit ? "Cancel" : "Update password"}
+          {pwdEdit ? "Cancel" : "Change"}
         </SettingsInlineAction>
       </SettingsLine>
       {pwdEdit ? (
-        <div className="flex flex-col gap-2 pb-4">
+        <SettingsUnder>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             <SettingsInput
               id="settings-current-pwd"
@@ -222,15 +224,14 @@ export function AccountSection({
             <Button
               type="button"
               disabled={savingPwd}
-              status={savingPwd ? "pending" : undefined}
+              working={savingPwd ? "Updating" : undefined}
               onClick={() => void submitPassword()}
-              variant="secondary"
-              size="md"
+              variant="move"
             >
-              {savingPwd ? "Updating…" : "Update password"}
+              Update password
             </Button>
           </div>
-        </div>
+        </SettingsUnder>
       ) : null}
 
       {onSignOut ? (
@@ -251,9 +252,11 @@ export function AccountSection({
             </SettingsInlineAction>
           </SettingsLine>
           {signOutFailed ? (
-            <p role="alert" className={s["errorText"]}>
-              Couldn&rsquo;t sign out. Check your connection and try again.
-            </p>
+            <SettingsUnder>
+              <p role="alert" className={s["errorText"]}>
+                Couldn&rsquo;t sign out. Check your connection and try again.
+              </p>
+            </SettingsUnder>
           ) : null}
         </>
       ) : null}

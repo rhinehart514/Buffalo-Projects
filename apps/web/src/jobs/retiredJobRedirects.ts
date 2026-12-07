@@ -7,7 +7,7 @@ import { parseJobSlug, readableJobSlug, slugify, stableHash } from "./jobSlugs";
  * are prebuilt from the snapshot, so a closed posting's URL would 404 and
  * lose the search traffic and links it earned. Instead it answers 301 to the
  * most specific page that is still there: the posting itself under a new
- * title, its role page, its employer's page, its field's page, or all jobs.
+ * title, its employer's page, its role page, its field's page, or all jobs.
  *
  * The edge middleware cannot load the jobs snapshot or history (both are
  * megabytes), so `apps/web/scripts/build-job-redirects.ts` folds them into the small
@@ -76,15 +76,17 @@ function destinationFor(
   employers: ReadonlySet<string>,
   sectors: ReadonlySet<string>,
 ): string {
+  // Most searches that find a job page name its employer ("tops careers",
+  // "roswell park jobs"), so the employer's page comes before the role's.
+  const employer = posting.employer ? slugify(posting.employer) : null;
+  if (employer && employers.has(employer)) {
+    return `/jobs/employer/${employer}`;
+  }
   const role = posting.occupation
     ? inputs.rolePaths.get(posting.occupation.code)
     : undefined;
   if (role) {
     return role;
-  }
-  const employer = posting.employer ? slugify(posting.employer) : null;
-  if (employer && employers.has(employer)) {
-    return `/jobs/employer/${employer}`;
   }
   const sector = slugify(posting.sector);
   return sectors.has(sector) ? `/jobs/sector/${sector}` : "/jobs";

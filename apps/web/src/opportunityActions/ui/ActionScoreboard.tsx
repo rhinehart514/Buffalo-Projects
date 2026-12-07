@@ -5,20 +5,54 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActionScoreboard as ActionScoreboardData } from "../contracts";
 
 import { scoreboardResponse } from "./data";
-import styles from "./OpportunityActions.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
+// Each measure as state: its count, how it moved, one plain line. The
+// service's full definitions sit behind "What counts".
 const measures = [
-  { key: "verifiedOpportunities", label: "Verified opportunities" },
-  { key: "buildersActivated", label: "Builders activated" },
-  { key: "thingsCreated", label: "Things created" },
-  { key: "realOutcomes", label: "Real outcomes" },
+  {
+    key: "verifiedOpportunities",
+    label: "Verified opportunities",
+    line: "Published offers confirmed at their source right now.",
+    moves: "Moves when a published offer checks out at its source.",
+  },
+  {
+    key: "buildersActivated",
+    label: "Builders activated",
+    line: "Builders who recorded work, not just started.",
+    moves: "Moves when a builder records work on an opportunity.",
+  },
+  {
+    key: "thingsCreated",
+    label: "Things created",
+    line: "Working public links builders made.",
+    moves: "Moves when a builder adds a link that loads.",
+  },
+  {
+    key: "realOutcomes",
+    label: "Real outcomes",
+    line: "Results an operator checked.",
+    moves: "Moves when you verify an outcome a builder reported.",
+  },
 ] as const;
+
+function movement(
+  scoreboard: ActionScoreboardData,
+  key: (typeof measures)[number]["key"],
+): string | null {
+  const recent = scoreboard.recent;
+  if (!recent || key === "verifiedOpportunities") {
+    return null;
+  }
+  const value = recent[key];
+  return value > 0
+    ? `+${value.toLocaleString("en-US")} in ${recent.windowDays} days`
+    : `None in ${recent.windowDays} days`;
+}
 export function ActionScoreboard({
   send = buildingRequest,
 }: {
@@ -78,32 +112,29 @@ function ScoreboardSession({
     };
   }, [reload]);
   return (
-    <article className={cn(styles["page"], styles["workspace"])}>
-      <Link className={styles["back"]} href="/start">
-        View opportunities
-      </Link>
-      <header className={styles["intro"]}>
-        <h1>What is the work leading to?</h1>
-        <p>
-          This internal scoreboard tracks evidence-backed opportunities,
-          meaningful builder actions, created work and reviewed outcomes.
-        </p>
-      </header>
+    <div className="grid min-w-0 gap-6 font-sans text-ink">
       {!uid ? (
-        <div className={styles["notice"]}>
-          <p>Sign in with an administrator account to view these measures.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-body text-ink-2">
+            Sign in with an administrator account to view these measures.
+          </p>
           <ButtonLink href="/signin?redirect=%2Fmanage%2Fopportunities">
             Sign in
           </ButtonLink>
         </div>
       ) : loading ? (
-        <p role="status">Loading the outcome measures…</p>
+        <p role="status" className="text-body text-ink-2">
+          Loading the outcome measures…
+        </p>
       ) : error ? (
-        <div role="alert">
-          <p className={styles["error"]}>{error}</p>
-          <p>The measures are unavailable. No replacement counts are shown.</p>
+        <div role="alert" className="grid justify-items-start gap-2">
+          <p className="text-body text-error-ink">{error}</p>
+          <p className="text-body text-ink-2">
+            The measures are unavailable. No replacement counts are shown.
+          </p>
           <Button
-            variant="outline"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               void reload();
             }}
@@ -113,55 +144,102 @@ function ScoreboardSession({
         </div>
       ) : scoreboard ? (
         <>
-          <table className={styles["scoreboard"]}>
-            <caption>Opportunity-to-action measures</caption>
-            <thead>
-              <tr>
-                <th scope="col">Measure</th>
-                <th scope="col">Count</th>
-                <th scope="col">What counts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {measures.map((measure) => (
-                <tr key={measure.key}>
-                  <th scope="row">{measure.label}</th>
-                  <td>{scoreboard[measure.key].toLocaleString()}</td>
-                  <td>
-                    {scoreboard.definitions[measure.key] ??
-                      "Definition not supplied by the measurement service."}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className={styles["sectionNote"]}>
-            {scoreboard.definitions["excluded"] ??
-              "Admin, synthetic and unknown-identity activity is excluded."}{" "}
-            Agent drafts, downloaded starters and unreviewed outcome claims are
-            not verified real outcomes.
-          </p>
-          <p className={styles["sectionNote"]}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-ink-3">
+            <p>
+              Measured{" "}
+              {new Date(scoreboard.measuredAt).toLocaleString("en-US", {
+                timeZone: "America/New_York",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              })}{" "}
+              Eastern
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void reload();
+              }}
+            >
+              Refresh measures
+            </Button>
+            <Link
+              className="text-control font-medium text-link hover:underline"
+              href="/start"
+            >
+              View opportunities
+            </Link>
+          </div>
+          <dl className="grid grid-cols-1 border-t border-line sm:grid-cols-2 2xl:grid-cols-4">
+            {measures.map((measure) => {
+              const value = scoreboard[measure.key];
+              const moved = movement(scoreboard, measure.key);
+              return (
+                <div
+                  key={measure.key}
+                  className="grid content-start gap-1 border-b border-line py-4 sm:pr-6"
+                >
+                  <dt className="text-body font-medium text-ink">
+                    {measure.label}
+                  </dt>
+                  <dd className="flex items-baseline gap-3">
+                    <span className="font-display text-number text-ink tabular-nums">
+                      {value.toLocaleString("en-US")}
+                    </span>
+                    {moved ? (
+                      <span
+                        className={
+                          moved.startsWith("+")
+                            ? "text-meta font-medium text-ink"
+                            : "text-meta text-ink-3"
+                        }
+                      >
+                        {moved}
+                      </span>
+                    ) : (
+                      <span className="text-meta text-ink-3">Current</span>
+                    )}
+                  </dd>
+                  <dd className="text-meta text-ink-2">
+                    {value === 0 ? measure.moves : measure.line}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <p className="text-body text-ink-2 tabular-nums">
             Self-reported outcomes awaiting independent verification:{" "}
             {scoreboard.selfReportedOutcomes.toLocaleString()}.
           </p>
-          <p className={styles["updated"]}>
-            Measured{" "}
-            {new Date(scoreboard.measuredAt).toLocaleString("en-US", {
-              timeZone: "America/New_York",
-            })}{" "}
-            Eastern.
-          </p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              void reload();
-            }}
-          >
-            Refresh measures
-          </Button>
+          <details className="group max-w-(--page-measure) text-meta text-ink-2">
+            <summary className="w-max cursor-pointer text-control font-medium text-ink-2 hover:text-ink">
+              What counts
+            </summary>
+            <dl className="mt-2 grid gap-2">
+              {measures.map((measure) => (
+                <div key={measure.key}>
+                  <dt className="font-medium text-ink">{measure.label}</dt>
+                  <dd>
+                    {scoreboard.definitions[measure.key] ??
+                      "Definition not supplied by the measurement service."}
+                  </dd>
+                </div>
+              ))}
+              <div>
+                <dt className="font-medium text-ink">Left out</dt>
+                <dd>
+                  {scoreboard.definitions["excluded"] ??
+                    "Admin, synthetic and unknown-identity activity is excluded."}{" "}
+                  Agent drafts, downloaded starters and unreviewed outcome
+                  claims are not verified real outcomes.
+                </dd>
+              </div>
+            </dl>
+          </details>
         </>
       ) : null}
-    </article>
+    </div>
   );
 }

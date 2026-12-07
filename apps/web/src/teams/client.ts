@@ -4,9 +4,11 @@ import { z } from "zod";
 
 import {
   agentRulesSchema,
+  pendingInviteSchema,
   teamRoleSchema,
   teamSchema,
   type AgentRules,
+  type PendingInvite,
   type TeamView,
 } from "./contracts";
 
@@ -74,6 +76,9 @@ const sharedSchema = z.object({
   ),
 });
 const inviteSchema = z.object({ url: z.string(), expiresAt: z.string() });
+const pendingInvitesSchema = z.object({
+  invites: z.array(pendingInviteSchema),
+});
 const joinedSchema = z.object({ team: teamSchema });
 
 export type MyTeam = z.infer<typeof myTeamsSchema>["teams"][number];
@@ -159,6 +164,14 @@ export const teamClient = {
         },
       ),
     ).url;
+  },
+  async invites(teamId: string): Promise<PendingInvite[]> {
+    return pendingInvitesSchema.parse(
+      await clientRequest<unknown>(
+        `/api/teams/${encodeURIComponent(teamId)}/invites`,
+        { cache: "no-store" },
+      ),
+    ).invites;
   },
   async remove(teamId: string, uid: string): Promise<void> {
     forgetMine();

@@ -1,7 +1,7 @@
 /* Settle on glass: the answer rises in place; while the next one loads, it
    leaves. Blue marks only focus, selection and the one primary action. */
 .answer {
-  --search-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --search-ease: var(--ease-out);
   --glass-panel: color-mix(in srgb, var(--color-card) 72%, transparent);
   --glass-edge: color-mix(in srgb, var(--color-card) 90%, transparent);
   --glass-shadow:
@@ -26,7 +26,7 @@
 .answer[data-state="loading"] .answerBody {
   position: absolute;
   inset: 0 0 auto;
-  animation: leave var(--duration-micro) ease-in both;
+  animation: leave var(--duration-micro) var(--ease-out) both;
   pointer-events: none;
 }
 .loading {
@@ -88,10 +88,16 @@
   color: var(--color-ink-2);
   cursor: pointer;
 }
-.chip button:hover,
 .chip button:focus-visible {
   background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .chip button:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
+  }
 }
 .chip svg {
   width: 12px;
@@ -182,9 +188,11 @@
 .posting {
   border-top: 1px solid var(--hairline);
 }
-.row:hover,
-.posting:hover {
-  background: color-mix(in srgb, var(--color-card) 60%, transparent);
+@media (hover: hover) {
+  .row:hover,
+  .posting:hover {
+    background: color-mix(in srgb, var(--color-card) 60%, transparent);
+  }
 }
 .row[data-selected] {
   background: var(--signal-tint);
@@ -308,8 +316,10 @@
     transform var(--duration-snap) var(--search-ease),
     box-shadow var(--duration-snap) var(--search-ease);
 }
-.lead:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .lead:hover {
+    transform: translateY(-2px);
+  }
 }
 .lead:focus-visible {
   outline: 2px solid var(--signal);
@@ -518,19 +528,23 @@
   width: 15px;
   height: 15px;
 }
-.wayOut:hover {
-  background: color-mix(in srgb, var(--color-card) 60%, transparent);
+@media (hover: hover) {
+  .wayOut:hover {
+    background: color-mix(in srgb, var(--color-card) 60%, transparent);
+  }
 }
 
 .answer[data-state="ready"] .chip {
+  --index: 0; /* each chip sets its own inline */
   animation: rise var(--duration-micro) var(--search-ease) both;
-  animation-delay: calc(var(--index, 0) * var(--duration-micro));
+  animation-delay: calc(min(var(--index), 5) * var(--duration-stagger));
 }
 .answer[data-state="ready"] .lead,
 .answer[data-state="ready"] .row,
 .answer[data-state="ready"] .employer {
+  --index: 0; /* rows set their own inline; the lead has none */
   animation: settle var(--duration-settle) var(--search-ease) both;
-  animation-delay: calc(min(var(--index, 0), 5) * var(--duration-micro));
+  animation-delay: calc(min(var(--index), 5) * var(--duration-stagger));
 }
 
 @keyframes leave {

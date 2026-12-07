@@ -35,6 +35,8 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 | Email door                | `emailDoor/`                                                                                                               | The only way in: one email, intents in `emailDoor/intents.ts`                                                       |
 | Alerts                    | `alerts/`, `searchNotifications/`, `services/mailer.ts`                                                                    | Saved searches and the daily digest                                                                                 |
 | Citation kit              | `citations/`                                                                                                               | One occupation as a pasteable paragraph                                                                             |
+| Funding                   | `funding/` (`catalog.json`, `fit.ts`, `sourceCheck.ts`, `mcp.ts`), `/funding`, `scripts/check-funding-sources.ts`                 | Reviewed programs for founders; every fact and eligibility rule a verbatim quote from the organizer's page, re-read by `pnpm funding:check`. Fit answers stay in the browser; nothing applies for anyone |
+| Federal money             | `funding/federal/`, the federal section of `/funding`                                                                            | Grants.gov open calls joined to USAspending awards in the eight WNY counties, read live and cached twice a day; source figures only, opt-outs hold |
 | Places                    | `places/`, `apps/web/public/places/`                                                                                       | One licensed photo per town, credit always shown; none when the photos are weak                                     |
 | Marks                     | `organizations/marks.ts`, `organizations/markPicker.ts`, `apps/web/scripts/fetch-organization-marks.ts`, `apps/web/public/marks/` | A logo from the organization's own homepage, fetched by hand; never an opted-out employer's |
 | Public records            | `publicRecords/`                                                                                                           | Records that precede listings, counts only                                                                          |
@@ -129,6 +131,12 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - A Connection holds a read-only key sealed with `encryptField` (AES-256-GCM, bound to the uid), never returned, logged or put in a Result. Stripe takes restricted `rk_` keys only. It posts Results through the Grid's write path, visible only to the owner and team unless the owner shared that column. Disconnecting deletes the credential and what it posted.
 - Agent skills: only name, description and result keys are sent; instructions stay on the machine. Last run and pass rate are derived from Results and hand-offs, never stored.
 - Agent delegation is the one place Buffalo acts outward for someone, through a connection they made. Only the connection's owner starts, accepts or rejects work. The agent is told to open a draft pull request, never merge, deploy, send, publish, spend or touch production data. We never run an agent or pay for compute.
+
+### Federal money
+
+- Read live from Grants.gov and USAspending (`funding/federal/fetchers.ts`), cached twelve hours (`funding/federal/cachedRead.ts`), and streamed into `/funding` below the programs so a cold read never holds the page. A source that fails empties its part and says so; nothing from an earlier read stands in for it. A total outage is never cached.
+- A call's WNY track record is what its own Assistance Listings paid WNY recipients in the window, and how much of that went to recipients USAspending classes as small businesses. It ranks calls; it never says anyone qualifies.
+- Recipient names are as the federal government publishes them; an opted-out employer's awards are dropped.
 
 ### Public records, Alerts, Email door
 

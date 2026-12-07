@@ -165,22 +165,26 @@ describe("createOutboundClickRecorder", () => {
   ) {
     const tasks: Array<() => Promise<void>> = [];
     const warn = vi.fn();
+    const note = vi.fn();
     const record = createOutboundClickRecorder({
       configured: () => true,
-      schedule: (task) => tasks.push(task),
+      schedule: (task) => {
+        tasks.push(task);
+      },
       identify: () => "ip:203.0.113.9",
       admit,
       write,
       warn,
+      note,
       today: () => "2026-10-16",
     });
-    return { record, tasks, warn, admit };
+    return { record, tasks, warn, admit, note };
   }
 
-  it("writes one aggregate increment per listing per day after the response", async () => {
+  it("writes one aggregate increment per listing per day", async () => {
     const write = vi.fn().mockResolvedValue(undefined);
-    const { record, tasks, admit } = setup(write);
-    record(destination, request);
+    const { record, tasks, admit, note } = setup(write);
+    void record(destination, request);
     expect(write).not.toHaveBeenCalled();
     await tasks[0]?.();
     expect(admit).toHaveBeenCalledWith(
@@ -196,24 +200,42 @@ describe("createOutboundClickRecorder", () => {
       sourceId: "acme-careers",
       date: "2026-10-16",
     });
+    expect(note).toHaveBeenCalledWith("counted");
   });
 
   it("skips the write when the visitor already counted or is over budget", async () => {
     const write = vi.fn().mockResolvedValue(undefined);
-    const { record, tasks } = setup(
+    const { record, tasks, note } = setup(
       write,
       vi.fn(async () => false),
     );
-    record(destination, request);
+    void record(destination, request);
     await tasks[0]?.();
     expect(write).not.toHaveBeenCalled();
+    expect(note).toHaveBeenCalledWith("refused");
+  });
+
+  it("hands the redirect the count to wait on when the schedule runs it now", async () => {
+    const write = vi.fn().mockResolvedValue(undefined);
+    const record = createOutboundClickRecorder({
+      configured: () => true,
+      schedule: (task) => task(),
+      identify: () => "ip:203.0.113.9",
+      admit: vi.fn(async () => true),
+      write,
+      warn: vi.fn(),
+      note: vi.fn(),
+      today: () => "2026-10-16",
+    });
+    await record(destination, request);
+    expect(write).toHaveBeenCalledTimes(1);
   });
 
   it("contains write and admission failures", async () => {
     const { record, tasks, warn } = setup(() =>
       Promise.reject(new Error("down")),
     );
-    record(destination, request);
+    void record(destination, request);
     await expect(tasks[0]?.()).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith("down");
 
@@ -223,20 +245,21 @@ describe("createOutboundClickRecorder", () => {
         throw new Error("limiter unavailable");
       }),
     );
-    failing.record(destination, request);
+    void failing.record(destination, request);
     await expect(failing.tasks[0]?.()).resolves.toBeUndefined();
     expect(failing.warn).toHaveBeenCalledWith("limiter unavailable");
   });
 
   it("does nothing without Firebase Admin configuration", () => {
     const schedule = vi.fn();
-    createOutboundClickRecorder({
+    void createOutboundClickRecorder({
       configured: () => false,
       schedule,
       identify: () => "ip:x",
       admit: vi.fn(),
       write: vi.fn(),
       warn: vi.fn(),
+      note: vi.fn(),
       today: () => "2026-10-16",
     })(destination, request);
     expect(schedule).not.toHaveBeenCalled();

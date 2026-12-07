@@ -2,7 +2,7 @@
    rail beside them from 1024px. Every edge is a page-frame token. */
 .page {
   max-width: var(--page-max);
-  min-height: calc(100dvh - var(--layout-nav-offset));
+  min-height: calc(100svh - var(--layout-nav-offset));
   padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
   background: var(--color-canvas);

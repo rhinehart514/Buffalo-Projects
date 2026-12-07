@@ -6,9 +6,9 @@
     "/admin/intelligence",
     "/app/[projectId]",
     "/app/profile-preview",
-    "/app/sources",
     "/chat",
-    "/field"
+    "/field",
+    "/funding"
   ],
   "ownTitle": [
     "/cohorts/interest",

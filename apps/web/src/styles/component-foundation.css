@@ -20,10 +20,6 @@
 .ui-text-muted {
   color: var(--color-ink-2);
 }
-::selection {
-  background: var(--color-action);
-  color: var(--color-inverse);
-}
 
 /* ── Shared base ─────────────────────────────────────────────────────── */
 .ui-action,
@@ -185,8 +181,13 @@
   }
 }
 .ui-action:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
   transition-duration: 80ms;
+}
+/* A whole row is a button too: 4% of a 540px row is a 22px lurch, so a
+   wide press settles by 1%, the same felt depth as a 32px button's 4%. */
+.ui-action.ui-action-content:active:not(:disabled) {
+  transform: scale(0.99);
 }
 .ui-action[data-status="pending"] {
   cursor: progress;
@@ -203,6 +204,21 @@
   gap: 8px;
   min-width: 0;
 }
+/* A label that swaps (Copy, Copied) keeps the room of its widest form:
+   every form shares one grid cell and only the current one is visible. */
+.ui-held-label {
+  display: inline-grid;
+  justify-items: center;
+}
+.ui-held-label > * {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: inherit;
+}
+.ui-held-label > [data-held] {
+  visibility: hidden;
+}
 .ui-action-status {
   display: inline-grid;
   place-items: center;
@@ -210,10 +226,12 @@
   overflow: hidden;
   opacity: 0;
   margin-inline-start: -8px;
+  /* Width, not transform: the label makes room for the mark. 16px over
+     one snap, so the slide stays short. */
   transition:
-    width 320ms var(--ease-out),
-    margin 320ms var(--ease-out),
-    opacity 160ms ease;
+    width var(--duration-snap) var(--ease-out),
+    margin var(--duration-snap) var(--ease-out),
+    opacity var(--duration-snap) var(--ease-out);
 }
 .ui-action[data-status] .ui-action-status {
   width: 16px;
@@ -221,14 +239,20 @@
   opacity: 1;
 }
 .ui-action[data-status="success"] .ui-action-status {
-  animation: ui-confirm 360ms var(--ease-out);
+  animation: ui-confirm 300ms var(--ease-out);
 }
+/* The check arrives from small, clear and blurred, so it reads as appearing
+   rather than popping. */
 @keyframes ui-confirm {
   from {
-    transform: scale(0.65);
+    transform: scale(0.25);
+    opacity: 0;
+    filter: blur(4px);
   }
   to {
     transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
   }
 }
 .ui-text-morph {
@@ -317,7 +341,7 @@
   text-align: left;
 }
 [data-slot="select-icon"] {
-  transition: rotate 320ms var(--ease-out);
+  transition: rotate var(--duration-snap) var(--ease-out);
 }
 [data-slot="select-trigger"][data-popup-open] [data-slot="select-icon"] {
   rotate: 180deg;
@@ -358,9 +382,11 @@
     background: var(--color-hover);
   }
 }
+/* Chosen reads as a neutral field with a 2px blue edge, never a blue tint. */
 .ui-selection[data-pressed] {
-  background: var(--color-live-tint);
-  color: var(--color-link);
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-action);
 }
 .ui-selection:active:not(:disabled) {
   transform: scale(0.96);
@@ -413,7 +439,8 @@
   justify-content: space-between;
 }
 .ui-choice[data-checked] {
-  background: var(--color-live-tint);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 2px var(--color-action);
 }
 .ui-choice-indicator {
   display: flex;
@@ -517,8 +544,11 @@
   box-shadow: 0 0 transparent;
 }
 .ui-surface-selected {
-  border-color: var(--color-line-active);
-  background: var(--color-live-tint);
+  /* The plate's 1px line turns blue and an inset 1px doubles it: a 2px
+     edge that moves nothing. */
+  border-color: var(--color-action);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-action);
 }
 .ui-surface[data-padding="none"] {
   padding: 0;
@@ -657,10 +687,18 @@
 ) {
   border-radius: var(--radius-menu);
   transform-origin: var(--transform-origin, top center);
+  /* Opens on the snap beat, closes on the shorter exit beat. */
   transition:
-    opacity var(--duration-exit) var(--ease-out),
-    scale var(--duration-exit) var(--ease-out),
-    translate var(--duration-exit) var(--ease-out);
+    opacity var(--duration-snap) var(--ease-out),
+    scale var(--duration-snap) var(--ease-out),
+    translate var(--duration-snap) var(--ease-out);
+}
+:is(
+  [data-slot="popover-popup"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-popup"]
+)[data-ending-style] {
+  transition-duration: var(--duration-exit);
 }
 :is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
   padding: 8px;
@@ -677,7 +715,7 @@
 [data-slot="popover-popup"][data-morph="true"] {
   scale: 1;
   translate: none;
-  transition: opacity 180ms ease;
+  transition: opacity var(--duration-snap) var(--ease-out);
 }
 .ui-popover-origin {
   position: relative;
@@ -844,31 +882,33 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ui-action,
+  /* Colors still ease; what moves lands at once. */
   .ui-action-status,
-  .ui-selection,
-  .ui-input,
-  .ui-choice,
-  .ui-surface,
-  .ui-switch,
   .ui-switch-thumb,
-  [data-slot="select-icon"],
-  [data-slot="popover-popup"],
-  [data-slot="dropdown-menu-content"],
-  [data-slot="select-popup"] {
+  [data-slot="select-icon"] {
     transition: none;
     animation: none;
   }
   .ui-action:active:not(:disabled),
+  .ui-action.ui-action-content:active:not(:disabled),
   .ui-selection:active:not(:disabled) {
     transform: none;
+  }
+  /* Popups fade in place: no grow, no drop. */
+  :is(
+    [data-slot="popover-popup"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="select-popup"]
+  ):is([data-starting-style], [data-ending-style]) {
+    scale: 1;
+    translate: none;
   }
 }
 /* Frequent filter changes move only for pointer input; keyboard stays immediate. */
 @media (prefers-reduced-motion: no-preference) {
   .ui-segment[data-pointer-motion] .ui-segment-thumb,
   .ui-segment[data-pointer-motion] .ui-segment-mask {
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform var(--duration-snap) var(--ease-out);
   }
 }
 
@@ -985,7 +1025,7 @@
 }
 
 [data-slot="check"] svg {
-  animation: ui-check-fade 150ms ease-out backwards;
+  animation: ui-check-fade var(--duration-micro) var(--ease-out) backwards;
 }
 
 @keyframes ui-check-fade {
@@ -1005,7 +1045,7 @@
 [data-slot="check"] {
   transition-property: scale, background-color, color, box-shadow;
   transition-duration: var(--duration-micro);
-  transition-timing-function: ease-out;
+  transition-timing-function: var(--ease-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1021,7 +1061,7 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 260ms ease-out;
+  transition: opacity var(--duration-settle) var(--ease-out);
   font-family: inherit; /* not the [data-slot] face: it inherits, as before */
 }
 
@@ -1032,18 +1072,12 @@
 /* A face or a thumb that is coming, or whose picture failed, fades its
    initial in, never pops. */
 :is([data-slot="face"], [data-slot="thumb"]) {
-  animation: ui-picture-appear 180ms ease-out both;
+  animation: ui-picture-appear var(--duration-snap) var(--ease-out) both;
 }
 
 @keyframes ui-picture-appear {
   from {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :is([data-slot="face"], [data-slot="thumb"]) {
-    animation: none;
   }
 }
 
@@ -1463,8 +1497,8 @@
   pointer-events: none;
   transform-origin: var(--transform-origin, bottom center);
   transition:
-    opacity 120ms var(--ease-out),
-    scale 120ms var(--ease-out);
+    opacity var(--duration-micro) var(--ease-out),
+    scale var(--duration-micro) var(--ease-out);
 }
 [data-slot="tooltip-popup"]:is([data-starting-style], [data-ending-style]) {
   opacity: 0;
@@ -1527,7 +1561,6 @@ body:has(.bp-system[data-material="workspace"]) {
 .bp-hover-control:not(:disabled, [aria-disabled="true"]):active,
 .bp-hover-surface:not(:disabled, [aria-disabled="true"]):active {
   scale: 0.98;
-  transition-duration: 0ms;
 }
 
 /* ── Freshness ───────────────────────────────────────────────────────── */

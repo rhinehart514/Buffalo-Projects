@@ -1,0 +1,15 @@
+/* A name with its picture before it, on one line. */
+.party {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.party > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

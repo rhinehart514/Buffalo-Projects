@@ -19,6 +19,18 @@ function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
+/** "Hiring for 2 roles, hosting 1 event", or that nothing is open. */
+function openLine(roles: number, events: number): string {
+  const parts = [
+    ...(roles > 0 ? [`hiring for ${plural(roles, "role", "roles")}`] : []),
+    ...(events > 0 ? [`hosting ${plural(events, "event", "events")}`] : []),
+  ];
+  const line = parts.join(", ");
+  return line
+    ? `${line.charAt(0).toUpperCase()}${line.slice(1)}`
+    : "Nothing open right now";
+}
+
 /**
  * An Organization as it opens beside the directory: what it has open, where,
  * and when a source last confirmed it, with its first roles and events. Only
@@ -53,21 +65,18 @@ export async function OrganizationPeek({ slug }: { slug: string }) {
     <Peek
       title={organization.displayName}
       mark={<Mark name={organization.displayName} src={item.mark} />}
-      subtitle={
-        organization.stewardship === "stewarded"
-          ? `Managed by the ${organization.displayName} team.`
-          : `Built from public listings. ${organization.displayName} has not confirmed this page yet.`
-      }
+      subtitle={openLine(item.jobCount, item.eventCount)}
     >
+      {/* What it has open is the line under its name and the lists below;
+          the facts are only what neither says. */}
       <PeekFacts
         facts={[
           {
-            label: "Open roles",
-            value: plural(item.jobCount, "role", "roles"),
-          },
-          {
-            label: "Upcoming events",
-            value: plural(item.eventCount, "event", "events"),
+            label: "This page",
+            value:
+              organization.stewardship === "stewarded"
+                ? "Kept by its team"
+                : "Built from public listings, not yet confirmed",
           },
           {
             label: "Where its listings are",

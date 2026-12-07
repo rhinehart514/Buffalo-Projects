@@ -123,8 +123,10 @@
   color: var(--color-inverse);
 }
 
-.primary:hover {
-  background: var(--color-action-pressed);
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--color-action-pressed);
+  }
 }
 
 .quiet {
@@ -155,8 +157,10 @@
   text-decoration: none;
 }
 
-.aside a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .aside a:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

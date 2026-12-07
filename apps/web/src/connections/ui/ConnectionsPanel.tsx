@@ -7,7 +7,14 @@ import {
   type ConnectionProvider,
   type ConnectionView,
 } from "@buffalo/schema";
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 
 import {
   connectionsApi,
@@ -20,12 +27,10 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Input } from "@/components/ui/Input";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { checkCredential } from "@/connections/credential";
 import { AnimatedDisclosureIcon } from "@/icons";
 import { ChromeMenu } from "@/profile/chrome/ChromeMenu";
 import fi from "@/profile/Instrument.module.css";
-import { ago } from "@/profile/modelShared";
 
 /** What each provider reads and how a person makes the key, in a line each. */
 const WORDS: Record<
@@ -302,22 +307,52 @@ function VercelMapping({
   );
 }
 
+/** What each provider is for, under its name. */
+const DOES: Record<ConnectionProvider, string> = {
+  vercel: "Deploys and visitors",
+  stripe: "Sales and customers",
+};
+
+/**
+ * The row a source takes on Sources, handed in by the page so every source
+ * there has the one shape: its mark, name, state, last read and one action,
+ * with what is under it behind a slot.
+ */
+export interface ConnectionRowProps {
+  mark: { letters: string };
+  name: string;
+  detail?: string | undefined;
+  status?: { word: string; good?: boolean; failed?: boolean } | undefined;
+  lastRead?: string | null | undefined;
+  action?: ReactNode;
+  says?: ReactNode;
+  collapsible?: boolean;
+  open?: boolean | undefined;
+  children?: ReactNode;
+}
+export type ConnectionRowComponent = ComponentType<ConnectionRowProps>;
+
 function ConnectionRow({
+  Row,
   connection,
   projects,
   onChange,
   onGone,
+  more,
 }: {
+  Row: ConnectionRowComponent;
   connection: ConnectionView;
   projects: readonly MyProject[];
   onChange: (next: ConnectionView) => void;
   onGone: () => void;
+  /** The way to connect another account, under the last one. */
+  more?: ReactNode;
 }) {
   const [reading, setReading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const name = CONNECTION_NAMES[connection.provider];
   const mapped = connection.mappings[0]?.repo ?? null;
-  const now = Date.now();
+  const unmapped = connection.mappings.length === 0;
 
   const read = async () => {
     setReading(true);
@@ -379,22 +414,42 @@ function ConnectionRow({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p className="text-body font-medium text-ink">
-          {name} <span className={fi["mono"]}>{connection.hint}</span>
-        </p>
-        <p className={fi["mono"]}>
-          {connection.lastReadAt
-            ? `Read ${ago(connection.lastReadAt, now)} · ${connection.lastResultCount} ${connection.lastResultCount === 1 ? "result" : "results"}`
-            : "Not read yet"}
-        </p>
-      </div>
-      {connection.lastError ? (
-        <p role="alert" className="text-body text-error-ink">
-          {connection.lastError.message}
-        </p>
-      ) : null}
+    <Row
+      mark={{ letters: name }}
+      name={name}
+      detail={
+        connection.lastReadAt
+          ? `${connection.hint} · ${connection.lastResultCount} ${connection.lastResultCount === 1 ? "result" : "results"}`
+          : connection.hint
+      }
+      status={
+        connection.lastError
+          ? { word: "Failed", failed: true }
+          : { word: "Connected", good: true }
+      }
+      lastRead={connection.lastReadAt}
+      says={
+        connection.lastError ? (
+          <span role="alert" className="text-error-ink">
+            {connection.lastError.message}
+          </span>
+        ) : unmapped ? (
+          "Choose which of your projects it posts into, then read it."
+        ) : undefined
+      }
+      collapsible
+      open={unmapped ? true : undefined}
+      action={
+        <Button
+          variant="move-quiet"
+          working={reading ? "Reading" : undefined}
+          disabled={unmapped}
+          onClick={() => void read()}
+        >
+          Read now
+        </Button>
+      }
+    >
       {connection.provider === "stripe" ? (
         <div className="flex flex-wrap items-center gap-2 text-body text-ink-2">
           <span>Posts into</span>
@@ -428,25 +483,6 @@ function ConnectionRow({
         />
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          className={fi["quiet"]}
-          disabled={reading || connection.mappings.length === 0}
-          title={
-            connection.mappings.length === 0
-              ? "Choose a project first"
-              : undefined
-          }
-          onClick={() => void read()}
-        >
-          {reading ? "Reading…" : "Read now"}
-        </button>
-        <ConfirmButton
-          label="Disconnect"
-          confirm={`Disconnect ${name} and remove what it posted`}
-          busy={removing}
-          onConfirm={() => void remove()}
-        />
         <Link
           href="/app?display=results"
           className={fi["quiet"]}
@@ -454,8 +490,15 @@ function ConnectionRow({
         >
           See in Results
         </Link>
+        <ConfirmButton
+          label="Disconnect"
+          confirm={`Disconnect ${name} and remove what it posted`}
+          busy={removing}
+          onConfirm={() => void remove()}
+        />
+        {more}
       </div>
-    </div>
+    </Row>
   );
 }
 
@@ -583,6 +626,7 @@ function ConnectForm({
 }
 
 function ProviderBlock({
+  Row,
   provider,
   connections,
   projects,
@@ -590,6 +634,7 @@ function ProviderBlock({
   onGone,
   onConnected,
 }: {
+  Row: ConnectionRowComponent;
   provider: ConnectionProvider;
   connections: readonly ConnectionView[];
   projects: readonly MyProject[];
@@ -599,74 +644,86 @@ function ProviderBlock({
 }) {
   const [adding, setAdding] = useState(false);
   const name = CONNECTION_NAMES[provider];
+  const form = (
+    <ConnectForm
+      provider={provider}
+      onCancel={() => setAdding(false)}
+      onConnected={(next) => {
+        setAdding(false);
+        onConnected(next);
+        say({
+          look: "toast",
+          tone: "done",
+          text: `${name} connected. Choose where it posts.`,
+          irreversible: true,
+        });
+      }}
+    />
+  );
+  if (connections.length === 0) {
+    return (
+      <Row
+        mark={{ letters: name }}
+        name={name}
+        detail={DOES[provider]}
+        status={{ word: "Not connected" }}
+        open={adding}
+        action={
+          adding ? null : (
+            <Button variant="move-quiet" onClick={() => setAdding(true)}>
+              Connect
+            </Button>
+          )
+        }
+      >
+        {adding ? form : null}
+      </Row>
+    );
+  }
   return (
-    <div className="flex flex-col gap-3 py-3">
-      {connections.map((connection) => (
+    <>
+      {connections.map((connection, index) => (
         <ConnectionRow
           key={connection.id}
+          Row={Row}
           connection={connection}
           projects={projects}
           onChange={onChange}
           onGone={() => onGone(connection.id)}
+          more={
+            index === connections.length - 1 && !adding ? (
+              <button
+                type="button"
+                className={fi["quiet"]}
+                data-size="small"
+                onClick={() => setAdding(true)}
+              >
+                Connect another {provider === "stripe" ? "account" : "token"}
+              </button>
+            ) : null
+          }
         />
       ))}
-      {adding || connections.length === 0 ? (
-        connections.length === 0 && !adding ? (
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-body text-ink">
-              {name}{" "}
-              <span className="text-ink-2">
-                {provider === "stripe"
-                  ? "sales and customers"
-                  : "deploys and visitors"}
-              </span>
-            </p>
-            <button
-              type="button"
-              className={fi["quiet"]}
-              onClick={() => setAdding(true)}
-            >
-              Connect
-            </button>
-          </div>
-        ) : (
-          <ConnectForm
-            provider={provider}
-            onCancel={() => setAdding(false)}
-            onConnected={(next) => {
-              setAdding(false);
-              onConnected(next);
-              say({
-                look: "toast",
-                tone: "done",
-                text: `${name} connected. Choose where it posts.`,
-                irreversible: true,
-              });
-            }}
-          />
-        )
-      ) : (
-        <div>
-          <button
-            type="button"
-            className={fi["quiet"]}
-            data-size="small"
-            onClick={() => setAdding(true)}
-          >
-            Connect another {name} {provider === "stripe" ? "account" : "token"}
-          </button>
-        </div>
-      )}
-    </div>
+      {adding ? (
+        <Row
+          mark={{ letters: name }}
+          name={`Another ${name} ${provider === "stripe" ? "account" : "token"}`}
+          detail={DOES[provider]}
+          open
+        >
+          {form}
+        </Row>
+      ) : null}
+    </>
   );
 }
 
 /**
- * Outside systems that post true numbers into projects: Vercel and Stripe.
- * GitHub has its own place on Sources. A key is pasted once, kept encrypted
- * and never shown again.
+ * Outside systems that post true numbers into projects: Vercel and Stripe,
+ * one row each in the shape the page hands in. GitHub has its own place on
+ * Sources. A key is pasted once, kept encrypted and never shown again.
  */
-export function ConnectionsPanel() {
+export function ConnectionsPanel({ Row }: { Row: ConnectionRowComponent }) {
   const [list, setList] = useState<ConnectionsList | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -694,37 +751,40 @@ export function ConnectionsPanel() {
         : now,
     );
 
-  if (failed) {
-    return (
-      <p role="alert" className="text-body text-error-ink">
-        Couldn’t load your connections.{" "}
-        <button
-          type="button"
-          className={fi["quiet"]}
-          onClick={() => void load()}
-        >
-          Try again
-        </button>
-      </p>
-    );
-  }
+  const providers = ["vercel", "stripe"] as const;
   if (!list) {
+    // Each row in its place while it loads, or with the way to try again.
     return (
-      <div role="status" aria-label="Loading connections">
-        {[0, 1, 2].map((row) => (
-          <div key={row} className="flex flex-col gap-2 py-3">
-            <Skeleton className="h-3.5 w-44" />
-            <Skeleton className="h-3 w-80 max-w-full" />
-          </div>
+      <>
+        {providers.map((provider) => (
+          <Row
+            key={provider}
+            mark={{ letters: CONNECTION_NAMES[provider] }}
+            name={CONNECTION_NAMES[provider]}
+            detail={DOES[provider]}
+            says={
+              failed ? (
+                <span role="alert">Couldn’t load your connections.</span>
+              ) : undefined
+            }
+            action={
+              failed ? (
+                <Button variant="move-quiet" onClick={() => void load()}>
+                  Try again
+                </Button>
+              ) : null
+            }
+          />
         ))}
-      </div>
+      </>
     );
   }
   return (
-    <div className="flex flex-col" data-connections>
-      {(["vercel", "stripe"] as const).map((provider) => (
+    <>
+      {providers.map((provider) => (
         <ProviderBlock
           key={provider}
+          Row={Row}
           provider={provider}
           connections={list.connections.filter(
             (item) => item.provider === provider,
@@ -750,6 +810,6 @@ export function ConnectionsPanel() {
           }
         />
       ))}
-    </div>
+    </>
   );
 }

@@ -217,7 +217,7 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     const { client, methods } = await connect();
     const receipt = await runPluginAcceptance(client);
     expect(receipt).toMatchObject({
-      toolCount: 25,
+      toolCount: 30,
       resourceUri: discoveryAppResourceUri,
       protocolAcceptance: "passed",
       hostInstallation: "not observed",

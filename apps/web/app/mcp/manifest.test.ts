@@ -48,10 +48,10 @@ function factory(reader = building()) {
 }
 
 describe("actual public capability registration", () => {
-  it("reflects twenty-five read tools without invoking private or public record readers", async () => {
+  it("reflects thirty read tools without invoking private or public record readers", async () => {
     const reader = building();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(25);
+    expect(manifest.tools).toHaveLength(30);
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
     expect(manifest.tools.map((tool) => tool.name)).toContain(
@@ -113,7 +113,7 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(25);
+      expect(manifest.tools).toHaveLength(30);
       const result = await client.callTool({
         name: "get_project_ask",
         arguments: { id: "missing" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { SectionCard } from "../components/SettingsAtoms";
+import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
 
 import { VouchesPanel } from "@/vouches/VouchesPanel";
 
@@ -8,7 +8,9 @@ import { VouchesPanel } from "@/vouches/VouchesPanel";
 export function VouchesSection() {
   return (
     <SectionCard id="vouches" title="Vouches">
-      <VouchesPanel />
+      <SettingsRow>
+        <VouchesPanel />
+      </SettingsRow>
     </SectionCard>
   );
 }

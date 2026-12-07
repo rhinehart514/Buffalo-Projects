@@ -20,7 +20,7 @@
   font-weight: var(--font-weight-medium);
 }
 .summary {
-  max-width: 60ch;
+  max-width: calc(60 * var(--ch));
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -34,8 +34,10 @@
   color: var(--color-link);
   text-decoration: none;
 }
-.employerLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .employerLink:hover {
+    text-decoration: underline;
+  }
 }
 .figure {
   display: grid;

@@ -44,6 +44,8 @@ import styles from "./PublicMapShell.module.css";
 import { RotatingSearchHint } from "./RotatingSearchHint";
 import type { PublicSearchResponse } from "./searchContract";
 import { SearchSuggestions, suggestionText } from "./SearchSuggestions";
+import { stressField, stressInspector } from "./stressData";
+import { StressDataToggle, useStressDataset } from "./StressDataToggle";
 import { searchSuggestions, type SearchSuggestion } from "./suggestSearches";
 import type {
   PublicMapBounds,
@@ -73,6 +75,7 @@ import { RocketLoader } from "@/components/status/RocketLoader";
 import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { monogram } from "@/components/ui/Mark";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -94,6 +97,7 @@ import { boardDate } from "@/incubator/night";
 import { OPENING_NIGHT, openingNightPhase } from "@/incubator/openingNight";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
+import { DURATION, EASE } from "@/tokens/foundations";
 
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
@@ -149,8 +153,13 @@ interface GuestImportOutcome {
   failed: number;
 }
 
-function countLabel(count: number, singular: string): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : `${singular}s`}`;
+/** "1 event", "1,284 events": every count on the Map reads through this. */
+function countLabel(
+  count: number,
+  singular: string,
+  plural = `${singular}s`,
+): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
 }
 
 function guestImportOutcomeCopy(outcome: GuestImportOutcome): string {
@@ -319,14 +328,21 @@ function sentenceCase(value: string): string {
     : `${value[0]?.toUpperCase()}${value.slice(1)}`;
 }
 
-function emptyCopy(layers: readonly PublicMapLayer[]): string {
+function emptyCopy(layers: readonly PublicMapLayer[], query: string): string {
+  const searched = query.trim().length > 0;
   if (layers.length === 1 && layers[0] === "job") {
-    return "No openings match this search.";
+    return searched
+      ? "No openings match this search."
+      : "No openings are listed right now.";
   }
   if (layers.length === 1 && layers[0] === "event") {
-    return "No events match this search.";
+    return searched
+      ? "No events match this search."
+      : "No events are listed right now.";
   }
-  return "Nothing on the map matches this search yet.";
+  return searched
+    ? "Nothing on the map matches this search yet."
+    : "Nothing is listed on the map right now.";
 }
 
 function pausedJobsCopy(checkedAt: string | null): string {
@@ -351,7 +367,7 @@ function savedEmptyCopy(layers: readonly PublicMapLayer[]): string {
   return "Nothing saved in these layers yet.";
 }
 
-function eventScopeEmptyCopy(scope: EventTimeScope) {
+function eventScopeEmptyCopy(scope: EventTimeScope, query: string) {
   switch (scope) {
     case "now":
       return {
@@ -369,10 +385,15 @@ function eventScopeEmptyCopy(scope: EventTimeScope) {
         detail: "Try Upcoming to see later dates and recurring events.",
       };
     case "upcoming":
-      return {
-        title: "No upcoming events match this search.",
-        detail: "Try a broader phrase or clear the search.",
-      };
+      return query.trim()
+        ? {
+            title: "No upcoming events match this search.",
+            detail: "Try a broader phrase or clear the search.",
+          }
+        : {
+            title: "No upcoming events are listed right now.",
+            detail: "Sources are checked every day.",
+          };
   }
 }
 
@@ -545,6 +566,18 @@ const ResultRow = memo(function ResultRow({
   const reduce = useReducedMotion();
   // Server-rendered rows paint at once; only rows that arrive later animate.
   const [arrives] = useState(hydrated);
+  // A logo or flyer that fails to load never shows as a broken image.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const markerImage =
+    item.markerImage && item.markerImage.src !== failedImage
+      ? item.markerImage
+      : null;
+  // An employer without a logo keeps its column with its letters, and so
+  // does a row whose image failed: dropping the column would slide the
+  // row's text 64px left after it had painted.
+  const lettered =
+    !markerImage &&
+    (item.objectType === "organization" || Boolean(item.markerImage));
   const geometries = itemGeometries(item);
   const hasAddress = geometries.some(
     (geometry) => geometry.precision === "address",
@@ -564,24 +597,34 @@ const ResultRow = memo(function ResultRow({
     },
     onBlur: () => onHover(false),
     "data-map-item-id": item.id,
-    "data-has-image": Boolean(item.markerImage),
+    "data-has-image": Boolean(markerImage) || lettered,
     "aria-current": active ? ("true" as const) : undefined,
   };
   const rowContent = (
     <>
-      {item.markerImage ? (
+      {markerImage ? (
         <span
           className={styles["resultIdentity"]}
           data-kind={item.kind}
           aria-hidden="true"
         >
           <Image
-            src={item.markerImage.src}
+            src={markerImage.src}
             alt=""
             width={42}
             height={42}
             sizes="42px"
+            onError={() => setFailedImage(markerImage.src)}
           />
+        </span>
+      ) : lettered ? (
+        <span
+          className={styles["resultIdentity"]}
+          data-kind={item.kind}
+          data-letters
+          aria-hidden="true"
+        >
+          {monogram(item.title)}
         </span>
       ) : null}
       <span className={styles["resultCopy"]}>
@@ -600,6 +643,7 @@ const ResultRow = memo(function ResultRow({
               : `map-result-title-${item.id}`
           }
           transition={TITLE_SPRING}
+          dir="auto"
         >
           {item.title}
         </m.strong>
@@ -625,11 +669,15 @@ const ResultRow = memo(function ResultRow({
             <ArrowRight aria-hidden />
           </span>
         ) : null}
-        <span className={styles["resultLocation"]}>
-          <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
-          {item.locationLabel}
-          {hasOnlyAreaGeography ? <small>Approximate</small> : null}
-        </span>
+        {item.locationLabel ? (
+          <span className={styles["resultLocation"]}>
+            <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
+            <span>
+              {item.locationLabel}
+              {hasOnlyAreaGeography ? <small> Approximate</small> : null}
+            </span>
+          </span>
+        ) : null}
       </span>
     </>
   );
@@ -769,10 +817,21 @@ function Inspector({
       layoutId={reduce ? undefined : "map-inspector-surface"}
       initial={reduce ? false : { opacity: 0, scale: 0.96, y: 16 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 12 }}
+      // Closing is a response: it leaves on the short exit beat, not on the
+      // opening spring's long tail.
+      exit={
+        reduce
+          ? { opacity: 0 }
+          : {
+              opacity: 0,
+              scale: 0.98,
+              y: 12,
+              transition: { duration: DURATION.exit, ease: EASE.out },
+            }
+      }
       transition={
         reduce
-          ? { duration: 0 }
+          ? { duration: DURATION.micro }
           : { type: "spring", stiffness: 360, damping: 38, mass: 0.8 }
       }
       style={{ borderRadius: 24 }}
@@ -866,6 +925,7 @@ function Inspector({
         <m.h2
           layoutId={reduce ? undefined : `map-result-title-${item.id}`}
           transition={TITLE_SPRING}
+          dir="auto"
         >
           {item.title}
         </m.h2>
@@ -1005,7 +1065,7 @@ function Inspector({
 }
 
 export function PublicMapShell({
-  field,
+  field: liveField,
   builders = false,
   nowIso = new Date().toISOString(),
   liveClock = false,
@@ -1024,6 +1084,21 @@ export function PublicMapShell({
   /** Answers the page's FAQPage structured data repeats word for word. */
   questions?: readonly MapQuestion[];
 }) {
+  // Development only: `?data=worst|empty|one|huge` swaps in stressData.ts.
+  const stress = useStressDataset();
+  const field = useMemo(
+    () =>
+      // The NODE_ENV check is replaced at build time, so production bundles
+      // drop the fixtures entirely.
+      process.env.NODE_ENV !== "production" && stress
+        ? stressField(liveField, stress)
+        : liveField,
+    [stress, liveField],
+  );
+  const stressRef = useRef({ stress, field });
+  useEffect(() => {
+    stressRef.current = { stress, field };
+  }, [stress, field]);
   const items = field.data.items;
   const pathname = usePathname();
   const mapUrl = usePublicMapUrl(pathname);
@@ -1097,6 +1172,14 @@ export function PublicMapShell({
     const pending = inspectorRequestsRef.current.get(id);
     if (pending) {
       return pending;
+    }
+    const fixture =
+      process.env.NODE_ENV !== "production" && stressRef.current.stress
+        ? stressInspector(stressRef.current.field, stressRef.current.stress, id)
+        : null;
+    if (fixture) {
+      inspectorCacheRef.current.set(id, fixture);
+      return Promise.resolve(fixture);
     }
     const request = fetch(`/api/map/objects/${encodeURIComponent(id)}`, {
       headers: { Accept: "application/json" },
@@ -1517,20 +1600,16 @@ export function PublicMapShell({
         : layers.length === 1 && layers[0] === "job" && query.trim()
           ? // Matching is by employer until the question is asked, so an
             // opening count would claim every opening an employer has.
-            `${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"} match`
+            `${countLabel(resultItems.length, "organization")} match`
           : layers.length === 1 && layers[0] === "job"
-            ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
+            ? `${countLabel(openingCount, "opening")} · ${countLabel(resultItems.length, "organization")}`
             : layers.length === 1 && layers[0] === "event"
-              ? `${eventCount.toLocaleString("en-US")} events`
+              ? countLabel(eventCount, "event")
               : layers.length === 1 && layers[0] === "place"
-                ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
+                ? countLabel(placeCount, "verified place")
                 : [
-                    openingCount
-                      ? `${openingCount.toLocaleString("en-US")} jobs`
-                      : null,
-                    eventCount
-                      ? `${eventCount.toLocaleString("en-US")} events`
-                      : null,
+                    openingCount ? countLabel(openingCount, "job") : null,
+                    eventCount ? countLabel(eventCount, "event") : null,
                     "2 cohorts",
                   ]
                     .filter((value): value is string => Boolean(value))
@@ -1927,7 +2006,7 @@ export function PublicMapShell({
               size="content"
               data-nav-control
               aria-pressed={savedOnly}
-              aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
+              aria-label={`Saved, ${countLabel(saved.size, "item")}`}
               onClick={() => {
                 introduction.dismiss();
                 setSaveNotice(null);
@@ -2340,8 +2419,8 @@ export function PublicMapShell({
                       : jobsEvidenceExpired
                         ? "Job source checks are out of date."
                         : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).title
-                          : emptyCopy(layers)}
+                          ? eventScopeEmptyCopy(eventTimeScope, query).title
+                          : emptyCopy(layers, query)}
                   </strong>
                   <p>
                     {savedOnly
@@ -2349,10 +2428,10 @@ export function PublicMapShell({
                       : jobsEvidenceExpired
                         ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
                         : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).detail
-                          : query
+                          ? eventScopeEmptyCopy(eventTimeScope, query).detail
+                          : query.trim()
                             ? "Try a shorter phrase or clear the search."
-                            : "Turn on another layer."}
+                            : "Sources are checked every day."}
                   </p>
                 </div>
               )}
@@ -2520,6 +2599,7 @@ export function PublicMapShell({
           </div>
         </SystemInspector>
       ) : null}
+      <StressDataToggle />
     </Field>
   );
 }

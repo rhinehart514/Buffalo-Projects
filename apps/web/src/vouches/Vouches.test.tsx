@@ -82,7 +82,7 @@ describe("VouchesPanel", () => {
     render(<VouchesPanel api={api} nowMs={nowMs} />);
 
     const received = await screen.findByRole("region", {
-      name: "Received (3)",
+      name: "Received 3",
     });
     expect(within(received).getByText("Shown with Shelter map")).toBeVisible();
     expect(
@@ -93,7 +93,7 @@ describe("VouchesPanel", () => {
     ).toBeVisible();
 
     const waiting = screen.getByRole("region", {
-      name: "Waiting for a witness (1)",
+      name: "Waiting for a witness 1",
     });
     expect(within(waiting).getByText("Speak to the demo.")).toBeVisible();
     expect(within(waiting).getAllByRole("listitem")).toHaveLength(1);
@@ -115,7 +115,7 @@ describe("VouchesPanel", () => {
     expect(api.revokeLink).toHaveBeenCalledWith("open");
     await waitFor(() =>
       expect(
-        screen.getByRole("region", { name: "Waiting for a witness (0)" }),
+        screen.getByRole("region", { name: "Waiting for a witness 0" }),
       ).toBeVisible(),
     );
     expect(
@@ -137,7 +137,7 @@ describe("VouchesPanel", () => {
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(
-      await screen.findByRole("region", { name: "Received (1)" }),
+      await screen.findByRole("region", { name: "Received 1" }),
     ).toBeVisible();
   });
 });

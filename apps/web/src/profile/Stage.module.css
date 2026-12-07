@@ -91,10 +91,18 @@
   }
 }
 
-.stage:is(:hover, :focus-visible) .proof {
+.stage:focus-visible .proof {
   opacity: 1;
   transform: none;
   visibility: visible;
+}
+
+@media (hover: hover) {
+  .stage:hover .proof {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,7 +184,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .bar {
-    animation: arrive 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: arrive var(--duration-settle) var(--ease-out) both;
   }
 
   .step:nth-child(2) .bar {

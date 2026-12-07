@@ -1,5 +1,5 @@
-/* The organization directory: search and the grid, then one short word to
-   organizations. IndexPage draws the frame and the heading. */
+/* The organization directory: search, the grid and one quiet line to the
+   people who run them. IndexPage draws the frame and the heading. */
 .directory {
   display: grid;
   gap: 24px;
@@ -18,39 +18,65 @@
 .search input {
   background: var(--color-card);
 }
-.filters {
+/* The Index list's filter chips, drawn the same way: a link per filter,
+   sized to its words, its count after it, the current one on a blue edge.
+   (IndexPage.module.css .chip; one shared chip would retire this copy.) */
+.filters ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
 }
-.filter {
-  color: var(--color-ink-2);
+.filters ul::-webkit-scrollbar {
+  display: none;
 }
-.filter[aria-pressed="true"] {
+.chip {
+  display: inline-flex;
+  height: calc(var(--spacing) * 7);
+  align-items: center;
+  gap: calc(var(--spacing) * 1.25);
+  padding: 0 calc(var(--spacing) * 2.5);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
   background: var(--color-card);
-  color: var(--color-ink);
-  box-shadow: 0 0 transparent;
-}
-@media (pointer: coarse) {
-  .filter {
-    min-height: 44px;
-  }
-}
-.count {
-  margin: 0 0 0 auto;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+.chip span {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-ink-3);
+    color: var(--color-ink);
+  }
+}
+.chip[aria-current="page"] {
+  border-color: var(--color-action);
+  color: var(--color-ink);
+}
+/* Nothing open reads as quiet, not as a figure. */
+.quiet {
+  color: var(--color-ink-3);
+}
+/* The source check: its mark, then the day. */
+.confirmed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 /* A contested name says so beside it, quieter than the name. */
 .review {
   color: var(--color-ink-3);
-}
-/* A count's noun: the column heading says it, except on a phone. */
-.phoneWord {
-  display: none;
 }
 .notListed {
   margin: 0;
@@ -66,9 +92,11 @@
   text-decoration-color: var(--color-line-strong);
   text-underline-offset: 0.25em;
 }
-.notListed a:hover,
-.emptyLink:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .notListed a:hover,
+  .emptyLink:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .empty {
   display: grid;
@@ -102,67 +130,11 @@
   line-height: var(--leading-body);
 }
 .directory a:focus-visible,
-.yours a:focus-visible,
 .directory:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
-/* One word to organizations: three moves, one link, the full width of the
-   space after the listings. */
-.yours {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 32px 64px;
-  padding: 40px;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-}
-.yoursHead h2 {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-}
-.yoursHead p {
-  max-width: 46ch;
-  margin: 8px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.yoursSteps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.yoursSteps h3 {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
-}
-.yoursSteps p {
-  margin: 4px 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.yoursLink {
-  margin-top: 16px;
-}
-
-@media (max-width: 1100px) {
-  .yours {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 767px) {
   .directory {
     gap: 16px;
@@ -174,15 +146,5 @@
   .search {
     flex-basis: 100%;
     max-width: none;
-  }
-  .phoneWord {
-    display: inline;
-  }
-  .yours {
-    padding: 24px 20px;
-  }
-  .yoursSteps {
-    grid-template-columns: 1fr;
-    gap: 20px;
   }
 }

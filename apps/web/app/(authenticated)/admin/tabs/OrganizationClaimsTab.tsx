@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
+import {
+  AdminSection,
+  AdminStatus,
+  relativeTime,
+} from "../components/AdminAtoms";
 
-import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { Mark } from "@/components/ui/Mark";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/http/getIdToken";
 
@@ -80,20 +84,31 @@ function ClaimRow({
   }
 
   return (
-    <li className="border-b border-line py-6 last:border-b-0">
+    <li className="border-b border-line py-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h3 className="font-medium text-ink">{claim.organizationSlug}</h3>
-          <p className="mt-1 text-meta text-ink-3">
-            {claim.claimantEmail ?? "Verified account"} ·{" "}
-            {claim.createdAt.slice(0, 10)}
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <Mark name={claim.organizationSlug.replace(/-/gu, " ")} />
+          <div className="min-w-0">
+            <h3 className="font-medium text-ink">
+              <a
+                href={`/organizations/${encodeURIComponent(claim.organizationSlug)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline-offset-4 hover:underline"
+              >
+                {claim.organizationSlug}
+              </a>
+            </h3>
+            <p className="text-meta text-ink-3">
+              {claim.claimantEmail ?? "Verified account"}
+            </p>
+          </div>
         </div>
-        <span className="text-meta font-medium uppercase tracking-micro text-ink-2">
-          Pending
-        </span>
+        <StatusWord status="queued">
+          Asked {relativeTime(claim.createdAt)}
+        </StatusWord>
       </div>
-      <p className="mt-4 max-w-2xl text-body leading-body text-ink-2">
+      <p className="mt-2 max-w-(--page-measure) text-body leading-body text-ink-2">
         {claim.reason}
       </p>
       {claim.evidenceUrls.length > 0 ? (
@@ -112,7 +127,7 @@ function ClaimRow({
           ))}
         </ul>
       ) : null}
-      <Field.Root className="mt-5">
+      <Field.Root className="mt-3 max-w-(--page-measure)">
         <Field.Label>Review reason</Field.Label>
         <Textarea
           value={reviewReason}
@@ -127,7 +142,7 @@ function ClaimRow({
           {error}
         </p>
       ) : null}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button
           type="button"
           status={pending === "approve" ? "pending" : undefined}
@@ -181,49 +196,38 @@ export function OrganizationClaimsTab() {
   }, [load]);
 
   if (state === "loading") {
-    return <Skeleton className="h-64 rounded-card border border-line" />;
+    return (
+      <AdminStatus kind="loading">Loading stewardship requests…</AdminStatus>
+    );
   }
   if (state === "error") {
     return (
-      <Empty
-        variant="error"
-        title="Could not load stewardship requests"
-        description="No review decision was made."
-        action={<Button onClick={() => void load()}>Retry</Button>}
-      />
+      <AdminStatus kind="error" onRetry={() => void load()}>
+        Could not load stewardship requests. No review decision was made.
+      </AdminStatus>
+    );
+  }
+  if (claims.length === 0) {
+    return (
+      <AdminStatus kind="empty">No pending stewardship requests.</AdminStatus>
     );
   }
 
   return (
-    <section
-      className={ADMIN_PANEL_CLASS}
-      aria-labelledby="stewardship-review-heading"
+    <AdminSection
+      id="stewardship-review-heading"
+      title="Pending"
+      count={claims.length}
     >
-      <h2
-        id="stewardship-review-heading"
-        className="text-title font-medium text-ink"
-      >
-        Organization stewardship
-      </h2>
-      <p className="mt-2 text-body leading-body text-ink-2">
-        Approval creates a revocable steward grant. Rejection grants nothing.
-        Every decision records the reviewing admin and reason.
-      </p>
-      {claims.length > 0 ? (
-        <ul className="mt-4 border-t border-line">
-          {claims.map((claim) => (
-            <ClaimRow
-              key={claim.id}
-              claim={claim}
-              onReviewed={() => void load()}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-6 text-body text-ink-2">
-          No pending stewardship requests.
-        </p>
-      )}
-    </section>
+      <ul className="border-t border-line">
+        {claims.map((claim) => (
+          <ClaimRow
+            key={claim.id}
+            claim={claim}
+            onReviewed={() => void load()}
+          />
+        ))}
+      </ul>
+    </AdminSection>
   );
 }

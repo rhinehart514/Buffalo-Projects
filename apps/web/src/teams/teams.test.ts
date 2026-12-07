@@ -6,6 +6,7 @@ import {
   acceptInvite,
   createInvite,
   createTeam,
+  pendingInvites,
   removeMember,
   requireMember,
   teamMembers,
@@ -119,6 +120,36 @@ describe("teams", () => {
     await acceptInvite(invite.token, "jamal", { db, now });
     expect(await describeInvite(invite.token, { db, now, name })).toBe(null);
     expect(await describeInvite("nope", { db, now, name })).toBe(null);
+  });
+
+  it("lists a team's waiting invites to its members, without their links, until spent or run out", async () => {
+    const { db } = createFirestoreFixture();
+    const team = await createTeam("jacob", "T", { db, now });
+    const other = await createTeam("dev", "Other", { db, now });
+    const spent = await createInvite(team.id, "jacob", "Tasha", { db, now });
+    const later = new Date(now.getTime() + 60_000);
+    await createInvite(team.id, "jacob", "Sam", { db, now: later });
+    await createInvite(other.id, "dev", "Not ours", { db, now });
+    await acceptInvite(spent.token, "tasha", { db, now });
+
+    const waiting = await pendingInvites(team.id, "tasha", { db, now: later });
+    expect(waiting).toEqual([
+      {
+        label: "Sam",
+        invitedBy: "jacob",
+        createdAt: later.toISOString(),
+        expiresAt: expect.any(String),
+      },
+    ]);
+    expect(JSON.stringify(waiting)).not.toContain("token");
+
+    const ended = new Date(now.getTime() + 15 * 86_400_000);
+    expect(await pendingInvites(team.id, "jacob", { db, now: ended })).toEqual(
+      [],
+    );
+    await expect(
+      pendingInvites(team.id, "stranger", { db, now }),
+    ).rejects.toThrow("You're not on this team.");
   });
 
   it("refuses an invite past its days and anyone who isn't on the team", async () => {

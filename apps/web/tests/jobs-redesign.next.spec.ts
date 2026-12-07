@@ -44,13 +44,13 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
     .first();
   await expect(firstResult).toBeVisible();
   await firstResult.click();
-  await expect(
-    page.getByRole("complementary", { name: "Moog details" }),
-  ).toBeVisible();
-  await page
-    .getByRole("link", {
-      name: /Manufacturing Production Supervisor - Military Aircraft Group - 2nd Shift/,
-    })
+  const details = page.getByRole("complementary", { name: "Moog details" });
+  await expect(details).toBeVisible();
+  // The inspector previews the first few openings; any of them leads to its posting.
+  await details
+    .getByRole("list", { name: "Current openings" })
+    .getByRole("link")
+    .first()
     .click();
   await expect(page.getByRole("link", { name: /^Apply\b/ })).toBeVisible();
 

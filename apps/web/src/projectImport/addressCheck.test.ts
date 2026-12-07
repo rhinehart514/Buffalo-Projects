@@ -132,9 +132,7 @@ describe("what a page shows", () => {
   });
 
   it("says nothing it did not see", () => {
-    expect(
-      pageSignals("<html><body>Free for everyone, $0</body></html>"),
-    ).toEqual({
+    expect(pageSignals("<html><body>Always free, $0</body></html>")).toEqual({
       title: null,
       description: null,
       picture: false,

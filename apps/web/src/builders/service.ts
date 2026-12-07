@@ -35,7 +35,6 @@ import type { Project } from "@/domain/projectContract";
 import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
-
 function getTimestamp(d: unknown): number {
   if (d instanceof Date) {
     return d.getTime();
@@ -74,7 +73,6 @@ export function toClientSafeBuilder(
     hasApiKey: Boolean(source["apiKeyHash"] ?? builder.hasApiKey),
   };
 }
-
 
 /**
  * Read a builder for ordinary application use. Provider credentials are
@@ -503,6 +501,45 @@ export async function listBuilders(): Promise<BuilderReadModel[]> {
   return snap.docs.map((document) =>
     hydrateBuilderDocument(document.id, document.data()),
   );
+}
+
+/**
+ * Every Builder an operator can read, and how many stored documents could not
+ * be read. One malformed document is skipped and counted rather than failing
+ * the whole list, so admin still shows everyone else and says what it left out.
+ */
+export async function listBuildersForAdmin(): Promise<{
+  readonly builders: BuilderReadModel[];
+  readonly skipped: number;
+}> {
+  const snap = await adminDb.collection("builders").get();
+  const builders: BuilderReadModel[] = [];
+  let skipped = 0;
+  for (const document of snap.docs) {
+    try {
+      builders.push(hydrateBuilderDocument(document.id, document.data()));
+    } catch (error) {
+      if (!(error instanceof BuilderHydrationError)) {
+        throw error;
+      }
+      skipped += 1;
+    }
+  }
+  return { builders, skipped };
+}
+
+/** One Builder for an operator's join: null when missing, "unreadable" when malformed. */
+export async function getBuilderIfReadable(
+  uid: string,
+): Promise<BuilderReadModel | null | "unreadable"> {
+  try {
+    return await getBuilder(uid);
+  } catch (error) {
+    if (error instanceof BuilderHydrationError) {
+      return "unreadable";
+    }
+    throw error;
+  }
 }
 
 export async function listPublicBuilders(): Promise<BuilderReadModel[]> {

@@ -10,7 +10,7 @@
   --d-row: 40px;
 
   max-width: var(--page-max);
-  min-height: calc(100dvh - var(--layout-nav-offset));
+  min-height: calc(100svh - var(--layout-nav-offset));
   padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -116,9 +116,14 @@
   border-radius: var(--radius-tag);
 }
 
-.row[data-open] .rowLine,
-.rowLine:hover {
+.row[data-open] .rowLine {
   background: var(--color-hover);
+}
+
+@media (hover: hover) {
+  .rowLine:hover {
+    background: var(--color-hover);
+  }
 }
 
 .rowTitle {
@@ -144,8 +149,10 @@
   cursor: pointer;
 }
 
-.rowTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .rowTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .rowMeta {

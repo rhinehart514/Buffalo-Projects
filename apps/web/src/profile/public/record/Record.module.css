@@ -1,28 +1,21 @@
 /*
  * What a person's page adds to the Detail pattern: the owner's parts (the
- * one-liner and each statement editable where it sits, a shelf, a bar at the
- * foot) in the same lake roles. The layout itself, the bar, the column, the
+ * one-liner and each statement editable where it sits, the projects not on
+ * the page, the moves at the end of the crumbs) in the same roles. The
+ * layout itself, the crumbs, the column, the
  * rows and the properties, is components/patterns/Detail. Sizes and weights
  * are the ones DESIGN.md declares, two weights.
  */
 
 .scope,
-.bar,
 .sayHolder {
   --rp-body: 16px;
   --rp-label: 14px;
   --rp-meta: 13px;
   --rp-small: 12px;
-  --rp-name: 15px;
   --rp-title: 20px;
   --rp-edge: var(--color-line);
   --rp-dark-2: color-mix(in srgb, var(--color-inverse) 14%, var(--color-ink));
-  --rp-on-dark-muted: color-mix(
-    in srgb,
-    var(--color-inverse) 70%,
-    var(--color-ink)
-  );
-  --record-r-plate: 24px;
   --record-r-statement: 16px;
   --record-r-control: 12px;
 }
@@ -40,10 +33,12 @@
   cursor: text;
 }
 
-.editName:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--color-ink-3);
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .editName:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink-3);
+    text-underline-offset: 4px;
+  }
 }
 
 /* A shelf project held over Work tints it. */
@@ -54,48 +49,203 @@
   background: var(--color-live-tint);
 }
 
-/* What a piece of work is, under its row. */
-.rowText {
-  margin: 0;
-  max-width: 72ch;
-  color: var(--color-ink-2);
-  font-size: var(--rp-meta);
-  line-height: var(--leading-body);
-  overflow-wrap: anywhere;
-}
+/* ---------- Head ---------- */
 
-/* ---------- Plates ---------- */
-
-.plate {
+/* Their face beside their name, on its top line. */
+.head {
   display: grid;
-  gap: 4px;
-  min-width: 0;
-  padding: 16px 8px 12px;
-  border-radius: var(--record-r-plate);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 5);
 }
 
-.plateHead {
+.headText {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 4);
+  }
+}
+
+/* ---------- Work ---------- */
+
+/* One row per piece of work, its columns lined up down the list: picture,
+   name and what it is, the last 30 days, who says so. */
+.workRows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workRows[data-activity] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.workRow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: var(--radius-tag);
+}
+
+.workRow:last-child {
+  border-bottom: 0;
+}
+
+.workRow:hover {
+  background: var(--color-hover);
+}
+
+.workMain {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+.workName {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 0 12px 8px;
-}
-
-.plateTitle {
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  min-width: 0;
   margin: 0;
-  font-size: var(--rp-body);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
 }
 
-.plateNote {
+.workName > :first-child {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.workName a:hover {
+  text-decoration: underline;
+}
+
+.workName > :not(:first-child) {
+  font-size: var(--text-meta);
+}
+
+.workOf {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+}
+
+.workLine {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--rp-meta);
+  line-height: var(--leading-body);
+}
+
+.workSite {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+  text-decoration: none;
+}
+
+.workSite:hover {
+  text-decoration: underline;
+}
+
+/* What it is, in two lines at most. */
+.workSaid {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.workActivity {
+  min-width: 0;
+}
+
+.workMeta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .workRows,
+  .workRows[data-activity] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .workRow {
+    align-items: start;
+    row-gap: calc(var(--spacing) * 2);
+  }
+
+  .workActivity,
+  .workMeta {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .workActivity:empty {
+    display: none;
+  }
+}
+
+/* Thirty days of commits: a bar a day on the hairline, the count beside. */
+.activity {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2.5);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.strip {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.strip i {
+  width: 3px;
+  height: 0;
+  border-radius: 1px 1px 0 0;
+}
+
+.strip i[data-on] {
+  background: var(--color-ink-3);
+}
+
+.workRow:hover .strip i[data-on] {
+  background: var(--color-ink);
+}
+
+.commits b {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
 }
 
 .statements {
@@ -120,9 +270,11 @@
   text-decoration: none;
 }
 
-.quiet a:hover,
-.textLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .quiet a:hover,
+  .textLink:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ---------- Statement ---------- */
@@ -216,8 +368,10 @@ a.text {
   text-decoration: none;
 }
 
-a.text:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  a.text:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The owner's text is the way into editing it. */
@@ -235,14 +389,15 @@ a.text:hover {
   box-sizing: content-box;
 }
 
-.editText:hover {
-  background: var(--color-canvas);
+@media (hover: hover) {
+  .editText:hover {
+    background: var(--color-canvas);
+  }
 }
 
 .editText:focus-visible,
 .pill:focus-visible,
-.shelfItem:focus-visible,
-.barMove:focus-visible {
+.shelfItem:focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
@@ -263,15 +418,15 @@ a.text:hover {
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 14px;
+  gap: calc(var(--spacing) * 1);
+  height: var(--size-tag);
+  padding: 0 calc(var(--spacing) * 2);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-well);
-  color: var(--color-ink);
+  color: var(--color-ink-2);
   font: inherit;
-  font-size: var(--rp-label);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-normal);
   white-space: nowrap;
 }
@@ -280,8 +435,10 @@ button.pill {
   cursor: pointer;
 }
 
-button.pill:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  button.pill:hover {
+    background: var(--color-hover);
+  }
 }
 
 /* ---------- Editors ---------- */
@@ -401,8 +558,10 @@ textarea.editorField,
   cursor: pointer;
 }
 
-.textMove:hover:not(:disabled) {
-  text-decoration: underline;
+@media (hover: hover) {
+  .textMove:hover:not(:disabled) {
+    text-decoration: underline;
+  }
 }
 
 .textMove:focus-visible {
@@ -416,28 +575,35 @@ textarea.editorField,
   opacity: 0.6;
 }
 
+/* The owner's projects not on the page: a titled list down the side, each
+   one a line you can drag onto Work or show with one press. */
 .shelf {
   display: grid;
-  gap: 8px;
-  padding: 24px 16px 16px;
-  border-radius: var(--record-r-plate);
-  background: var(--color-well);
+  gap: calc(var(--spacing) * 2);
 }
 
-.shelf .plateHead {
-  padding: 0 8px 8px;
+.shelfTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
 }
 
 .shelfItem {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
-  padding: 12px 12px 12px 8px;
-  border-radius: var(--record-r-statement);
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  min-height: var(--size-cta);
+  padding-inline: calc(var(--spacing) * 1);
+  border-bottom: 1px solid var(--color-line);
   cursor: grab;
+}
+
+.shelfItem:last-child {
+  border-bottom: 0;
 }
 
 .shelfItem[data-dragging] {
@@ -449,111 +615,80 @@ textarea.editorField,
 }
 
 .repo {
-  margin: 0;
   overflow: hidden;
   color: var(--color-ink);
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--rp-meta);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--text-control);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.shelfMeta {
-  grid-column: 2;
+/* Where the owner's page stands and their moves, at the end of the crumbs. */
+.moves {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+}
+
+.state {
   color: var(--color-ink-2);
-  font-size: var(--rp-meta);
+  font-size: var(--text-meta);
+  white-space: nowrap;
 }
 
-/* ---------- The owner's bar ---------- */
-
-.bar {
-  position: fixed;
-  inset-inline: 16px;
-  bottom: 16px;
-  z-index: 40;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  max-width: 760px;
-  margin-inline: auto;
-  padding: 12px 12px 12px 20px;
-  border-radius: 20px;
-  background: var(--color-ink);
-  box-shadow: var(--shadow-float);
-  color: var(--color-inverse);
+/* On a phone the crumbs keep their room; the line under the head says it. */
+@media (max-width: 639px) {
+  .state {
+    display: none;
+  }
 }
 
-.barWords {
+/* One quiet line under the head: what the owner's page is waiting on. */
+.notice {
+  margin: calc(var(--spacing) * -4) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+/* The parts the owner hasn't said yet: one line of ways to add them. */
+.addParts {
   display: grid;
-  flex: 1 1 260px;
-  gap: 2px;
-  min-width: 0;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 8);
 }
 
-.barTitle {
-  margin: 0;
-  color: var(--color-inverse);
-  font-size: var(--rp-name);
-  font-weight: var(--font-weight-medium);
-}
-
-.barDetail {
-  margin: 0;
-  color: var(--rp-on-dark-muted);
-  font-size: var(--rp-meta);
-  line-height: var(--leading-body);
-}
-
-.barMoves {
+.addLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
-.barMove {
-  height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-inverse);
-  font: inherit;
-  font-size: var(--rp-name);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-.barMove:hover {
-  background: var(--rp-dark-2);
-}
-
-.publish {
-  border-radius: 999px;
-}
-
-/* What just happened, with Undo: a dark line above the bar. The holder is
-   always there so screen readers hear each new line. */
+/* What just happened, with Undo: a dark line at the foot of the screen,
+   there only for a few seconds. The holder is always there so screen readers
+   hear each new line. */
 .sayHolder {
   position: fixed;
   inset-inline: 16px;
-  bottom: 120px;
+  bottom: 16px;
   z-index: 41;
   display: flex;
   justify-content: center;
   pointer-events: none;
 }
 
-@media (min-width: 640px) {
-  .sayHolder {
-    bottom: 100px;
+/* Undo on the dark line. */
+.barMove {
+  color: var(--color-inverse);
+}
+
+@media (hover: hover) {
+  .barMove:hover {
+    background: var(--rp-dark-2);
   }
 }
 

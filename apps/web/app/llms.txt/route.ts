@@ -4,6 +4,7 @@ import { cohortIndexPages } from "../(public)/cohorts/publicPages";
 import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "../(public)/developers/publicPage";
+import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
@@ -53,6 +54,7 @@ ${llmsPageLinks([visionPage])}
 ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 ${llmsPageLinks([jobIndexPage()])}
+${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks([eventIndexPage()])}
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.

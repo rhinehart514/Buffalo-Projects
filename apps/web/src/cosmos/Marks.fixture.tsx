@@ -65,7 +65,7 @@ function Marks() {
         </div>
       </FixtureSection>
 
-      <FixtureSection title="Count: counts up, then steps to a new figure">
+      <FixtureSection title="Count: the true figure, formatted">
         <div className="flex items-center gap-4 text-title font-medium">
           <span>
             <Count to={openRoles} /> open roles

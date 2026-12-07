@@ -68,7 +68,7 @@ describe("AccountSection", () => {
       onChangePassword: vi.fn(async () => "Incorrect current password."),
     });
 
-    await user.click(screen.getByRole("button", { name: "Update password" }));
+    await user.click(screen.getAllByRole("button", { name: "Change" })[1]!);
     await user.type(screen.getByLabelText("Current password"), "wrong");
     await user.type(screen.getByLabelText("New password"), "StrongPass1");
     await user.type(

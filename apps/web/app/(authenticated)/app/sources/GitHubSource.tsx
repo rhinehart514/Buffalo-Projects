@@ -11,6 +11,7 @@ import {
 
 import { call, HandoffBox, ShareBar } from "./AgentPanels";
 import { SourceRow } from "./SourceRow";
+import rows from "./SourceRow.module.css";
 import styles from "./Sources.module.css";
 
 import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
@@ -21,7 +22,6 @@ import { Thumb } from "@/components/ui/Thumb";
 import fi from "@/profile/Instrument.module.css";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
 import {
-  ago,
   choiceFor,
   type ImportState,
   needsYou,
@@ -213,59 +213,93 @@ export function GitHubSource({
   // A read that found nothing is the same as not having read.
   const state =
     data.state && data.state.projects.length > 0 ? data.state : null;
-  const action = !data.connected ? (
-    <Button variant="move" size="sm" onClick={() => void source.connect()}>
-      Connect GitHub
-    </Button>
-  ) : (
-    <Button
-      variant="move-quiet"
-      size="sm"
-      working={source.reading ? "Reading" : undefined}
-      onClick={() => void source.read()}
-    >
-      {state ? "Read again" : "Read my repositories"}
-    </Button>
-  );
+  // One reading of where GitHub stands, from what the data holds: a sign-in
+  // we can read with; a read kept from before with no sign-in to read again
+  // (reads need the stored token); repositories pushed from your machine; or
+  // nothing yet. Only the last asks for the page's one blue move.
+  const github = githubState(data.connected, state);
+  const action =
+    github.kind === "connected" ? (
+      <Button
+        variant="move-quiet"
+        working={source.reading ? "Reading" : undefined}
+        onClick={() => void source.read()}
+      >
+        {state ? "Read again" : "Read my repositories"}
+      </Button>
+    ) : (
+      <Button
+        variant={github.kind === "none" ? "move" : "move-quiet"}
+        onClick={() => void source.connect()}
+      >
+        {github.kind === "none"
+          ? "Connect GitHub"
+          : github.kind === "pushed"
+            ? "Read on GitHub too"
+            : "Sign in to read again"}
+      </Button>
+    );
   return (
     <>
       <SourceRow
+        mark={{ logo: "github" }}
         name="GitHub"
-        {...(state?.login ? { detail: `@${state.login}` } : {})}
-        status={
-          data.connected
-            ? { word: "Connected", good: true }
-            : { word: "Not connected" }
+        detail={state?.login ? `@${state.login}` : "Reads your repositories"}
+        status={github.status}
+        lastRead={
+          data.connected || state ? (state?.importedAt ?? null) : undefined
         }
         action={action}
       />
-      {source.error ? (
-        <p className={styles["problem"]} role="alert">
-          {source.error}
-        </p>
-      ) : null}
-      {state ? (
-        <Repositories
-          state={state}
-          checks={data.checks}
-          connected={data.connected}
-          onDisconnect={() => void source.disconnect()}
-          onChoose={(repo, choice) => void source.choose(repo, choice)}
-          extras={{
-            handoffs: data.handoffs,
-            agents: data.agents,
-            reload: () => void source.load(),
-          }}
-        />
-      ) : null}
-      {state && data.shareOpen ? (
-        <ShareBar
-          shareUrl={data.shareUrl}
-          onChange={() => void source.load()}
-        />
-      ) : null}
+      <div className={rows["inset"]}>
+        {source.error ? (
+          <p className={styles["problem"]} role="alert">
+            {source.error}
+          </p>
+        ) : null}
+        {state ? (
+          <Repositories
+            state={state}
+            checks={data.checks}
+            connected={data.connected}
+            onDisconnect={() => void source.disconnect()}
+            onChoose={(repo, choice) => void source.choose(repo, choice)}
+            extras={{
+              handoffs: data.handoffs,
+              agents: data.agents,
+              reload: () => void source.load(),
+            }}
+          />
+        ) : null}
+        {state && data.shareOpen ? (
+          <ShareBar
+            shareUrl={data.shareUrl}
+            onChange={() => void source.load()}
+          />
+        ) : null}
+      </div>
     </>
   );
+}
+
+/** Where GitHub stands, said as one word. */
+function githubState(
+  connected: boolean,
+  state: ImportState | null,
+): {
+  kind: "connected" | "pushed" | "kept" | "none";
+  status: { word: string; good?: boolean };
+} {
+  if (connected) {
+    return { kind: "connected", status: { word: "Connected", good: true } };
+  }
+  if (state?.source === "push") {
+    return { kind: "pushed", status: { word: "From your machine" } };
+  }
+  if (state) {
+    return { kind: "kept", status: { word: "Signed out" } };
+  }
+  return { kind: "none", status: { word: "Not connected" } };
 }
 
 function Repositories(props: {
@@ -323,11 +357,6 @@ function Repositories(props: {
   return (
     <>
       <p className={styles["readout"]}>
-        <span>
-          Read {ago(state.importedAt)} ago
-          {state.source === "push" ? " from your machine" : ""}
-        </span>
-        <Sep />
         <span>
           {added.length} of {state.projects.length} added
         </span>

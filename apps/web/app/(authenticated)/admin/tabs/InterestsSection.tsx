@@ -1,18 +1,22 @@
 "use client";
 
-import { formatTimestamp } from "../components/AdminAtoms";
+import {
+  ADMIN_HEAD_ROW_CLASS,
+  ADMIN_TABLE_CLASS,
+  ADMIN_TD_CLASS,
+  ADMIN_TH_CLASS,
+  ADMIN_TR_CLASS,
+  AdminStatus,
+  AdminToolbar,
+  adminFace,
+  formatTimestamp,
+} from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
-import { Button } from "@/components/ui/Button";
-import {
-  Plate,
-  PlateContent,
-  PlateHeader,
-  PlateTitle,
-} from "@/components/ui/Plate";
+import { Face } from "@/components/ui/Face";
 import { Tag } from "@/components/ui/Tag";
-import { Inbox } from "@/icons";
+import { cn } from "@/lib/utils";
 
 interface InterestsSectionProps {
   interests: CohortInterestWire[];
@@ -46,148 +50,126 @@ export function InterestsSection({
     (interest) => interest.status === "active",
   ).length;
 
-  return (
-    <div className="flex flex-col gap-4 font-sans">
-      <Plate padding="md" radius="lg" aria-busy={loading}>
-        <PlateHeader className="flex-row items-center justify-between">
-          <PlateTitle>Cohort interest</PlateTitle>
-          <span className="text-meta text-ink-2">{activeCount} signed up</span>
-        </PlateHeader>
-        <PlateContent className="gap-3">
-          <p className="max-w-3xl text-body text-ink-2">
-            These records capture interest and availability. Dates and
-            invitations are confirmed separately. We may email these people only
-            about these cohorts. They can remove themselves anytime. Do not use
-            this list for marketing or referrals.
-          </p>
+  if (loading) {
+    return <AdminStatus kind="loading">Loading cohort interest…</AdminStatus>;
+  }
+  if (error) {
+    return (
+      <AdminStatus kind="error" onRetry={onRetry}>
+        {error}
+      </AdminStatus>
+    );
+  }
+  if (interests.length === 0) {
+    return (
+      <AdminStatus kind="empty">
+        No one has registered interest yet.
+      </AdminStatus>
+    );
+  }
 
-          {loading ? (
-            <p role="status" className="py-10 text-center text-body text-ink-2">
-              Loading cohort interest…
-            </p>
-          ) : error ? (
-            <div className="flex flex-col items-center gap-3 py-10 text-center">
-              <p role="alert" className="text-body text-error-ink">
-                {error}
-              </p>
-              {onRetry ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={onRetry}
-                >
-                  Try again
-                </Button>
-              ) : null}
-            </div>
-          ) : interests.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-              <Inbox
-                size={32}
-                strokeWidth={1.5}
-                className="text-ink-2"
-                aria-hidden
-              />
-              <p className="text-body text-ink-2">
-                No one has registered interest yet.
-              </p>
-            </div>
-          ) : (
-            <div className="-mx-1 overflow-x-auto px-1">
-              <table className="w-full min-w-max text-left text-body">
-                <thead className="whitespace-nowrap">
-                  <tr className="text-meta font-medium uppercase tracking-micro text-ink-2">
-                    <th className="py-2 pr-4">Name</th>
-                    <th className="py-2 pr-4">Email</th>
-                    <th className="py-2 pr-4">Cohorts</th>
-                    <th className="py-2 pr-4">Note</th>
-                    <th className="py-2 pr-4">Access</th>
-                    <th className="py-2 pr-4">Mode</th>
-                    <th className="py-2 pr-4">Availability</th>
-                    <th className="py-2 pr-4">Source</th>
-                    <th className="py-2 pr-4">State</th>
-                    <th className="py-2 pr-4 text-right">Created</th>
-                    <th className="py-2 pr-0 text-right">Updated</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {interests.map((interest) => (
-                    <tr key={interest.id} className="border-t border-line/60">
-                      <td className="py-3 pr-4 text-body font-medium text-ink">
-                        {interest.status !== "unsubscribed"
-                          ? interest.name || "—"
-                          : "Removed"}
-                      </td>
-                      <td className="py-3 pr-4 text-body font-medium text-ink">
-                        {interest.status !== "unsubscribed"
-                          ? interest.email
-                          : "Removed"}
-                      </td>
-                      <td className="py-3 pr-4 text-body text-ink-2">
-                        {interest.status !== "unsubscribed"
-                          ? interest.groups
-                              ?.map((group) =>
-                                group === "startup"
-                                  ? "Startup people"
-                                  : "Business leaders",
-                              )
-                              .join(", ") || "Working room"
-                          : "—"}
-                      </td>
-                      <td className="max-w-md py-3 pr-4 text-body text-ink-2">
-                        {interest.status !== "unsubscribed"
-                          ? interest.exploration || "—"
-                          : "—"}
-                      </td>
-                      <td className="max-w-md py-3 pr-4 text-body text-ink-2">
-                        {interest.status !== "unsubscribed"
-                          ? interest.accessNeeds || "—"
-                          : "—"}
-                      </td>
-                      <td className="py-3 pr-4 text-meta text-ink-2">
-                        {interest.status !== "unsubscribed"
-                          ? interest.participation?.replace("_", " ") || "—"
-                          : "—"}
-                      </td>
-                      <td className="max-w-xs py-3 pr-4 text-meta text-ink-2">
-                        {interest.status !== "unsubscribed"
-                          ? interest.availability?.join(", ") || "—"
-                          : "—"}
-                      </td>
-                      <td className="py-3 pr-4 text-meta text-ink-2">
-                        {SOURCE_LABEL[interest.source]}
-                      </td>
-                      <td className="py-3 pr-4">
-                        <span className="inline-flex">
-                          <Tag
-                            tone={
-                              interest.status === "active" ? "success" : "muted"
-                            }
-                            size="sm"
-                          >
-                            {STATE_LABEL[interest.status]}
-                          </Tag>
-                        </span>
-                      </td>
-                      <td className="py-3 pr-4 text-right text-meta text-ink-2">
-                        {formatTimestamp(interest.createdAt)}
-                      </td>
-                      <td className="py-3 pr-0 text-right text-meta text-ink-2">
-                        {formatTimestamp(
-                          interest.status === "unsubscribed"
-                            ? interest.unsubscribedAt
-                            : interest.updatedAt,
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </PlateContent>
-      </Plate>
+  return (
+    <div className="grid min-w-0 gap-2 font-sans">
+      <AdminToolbar>
+        {activeCount} signed up of {interests.length}
+      </AdminToolbar>
+      <div className="overflow-x-auto">
+        <table className={cn(ADMIN_TABLE_CLASS, "min-w-max")}>
+          <thead>
+            <tr className={ADMIN_HEAD_ROW_CLASS}>
+              <th className={ADMIN_TH_CLASS}>Name</th>
+              <th className={ADMIN_TH_CLASS}>Email</th>
+              <th className={ADMIN_TH_CLASS}>Cohorts</th>
+              <th className={ADMIN_TH_CLASS}>Note</th>
+              <th className={ADMIN_TH_CLASS}>Access</th>
+              <th className={ADMIN_TH_CLASS}>Mode</th>
+              <th className={ADMIN_TH_CLASS}>Availability</th>
+              <th className={ADMIN_TH_CLASS}>Source</th>
+              <th className={ADMIN_TH_CLASS}>State</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Created</th>
+              <th className={cn(ADMIN_TH_CLASS, "text-right")}>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {interests.map((interest) => {
+              const removed = interest.status === "unsubscribed";
+              return (
+                <tr key={interest.id} className={ADMIN_TR_CLASS}>
+                  <td className={cn(ADMIN_TD_CLASS, "font-medium text-ink")}>
+                    {removed ? (
+                      "Removed"
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <Face
+                          person={adminFace(interest.name || interest.email)}
+                        />
+                        {interest.name || "—"}
+                      </span>
+                    )}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "text-ink")}>
+                    {removed ? "Removed" : interest.email}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
+                    {removed
+                      ? "—"
+                      : interest.groups
+                          ?.map((group) =>
+                            group === "startup"
+                              ? "Startup people"
+                              : "Business leaders",
+                          )
+                          .join(", ") || "Working room"}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "max-w-md text-ink-2")}>
+                    {removed ? "—" : interest.exploration || "—"}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "max-w-md text-ink-2")}>
+                    {removed ? "—" : interest.accessNeeds || "—"}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
+                    {removed
+                      ? "—"
+                      : interest.participation?.replace("_", " ") || "—"}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "max-w-xs text-ink-2")}>
+                    {removed ? "—" : interest.availability?.join(", ") || "—"}
+                  </td>
+                  <td className={cn(ADMIN_TD_CLASS, "text-ink-2")}>
+                    {SOURCE_LABEL[interest.source]}
+                  </td>
+                  <td className={ADMIN_TD_CLASS}>
+                    <Tag
+                      tone={interest.status === "active" ? "success" : "muted"}
+                      size="sm"
+                    >
+                      {STATE_LABEL[interest.status]}
+                    </Tag>
+                  </td>
+                  <td
+                    className={cn(
+                      ADMIN_TD_CLASS,
+                      "whitespace-nowrap text-right text-ink-3",
+                    )}
+                  >
+                    {formatTimestamp(interest.createdAt)}
+                  </td>
+                  <td
+                    className={cn(
+                      ADMIN_TD_CLASS,
+                      "whitespace-nowrap text-right text-ink-3",
+                    )}
+                  >
+                    {formatTimestamp(
+                      removed ? interest.unsubscribedAt : interest.updatedAt,
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

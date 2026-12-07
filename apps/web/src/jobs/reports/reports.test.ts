@@ -157,5 +157,9 @@ describe("summarizeJobReports", () => {
     expect(summary.groups[1]).toMatchObject({ employer: "Wegmans", total: 1 });
     expect(summary.recent[0]?.id).toBe("2");
     expect(summary.recent[0]).not.toHaveProperty("ipHash");
+    // Buffalo days across the window, quiet days included as zeros.
+    expect(summary.byDay).toHaveLength(8);
+    expect(summary.byDay?.[0]).toEqual({ date: "2026-10-08", total: 0 });
+    expect(summary.byDay?.at(-1)).toEqual({ date: "2026-10-15", total: 3 });
   });
 });

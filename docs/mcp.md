@@ -2,7 +2,7 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
 
-The code registers **25 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **30 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
@@ -93,6 +93,25 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 | `list_builder_credits`  | A builder's public credits                                                                                                                    | `handle`                                      |
 | `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`) | `address`                                     |
 | `verify_project`        | A public Project's proof: the Stage public evidence supports, each piece with its source, date and how to recheck it, and a sha256 over the statement. Simulated checks and private sources never count (`src/projectRecord/proofMcp.ts`) | `projectId` or `address`                      |
+
+### Funding (`src/funding/mcp.ts`)
+
+| Tool                  | What it does                                                                                                       | Key args                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first          | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20)                                     |
+| `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit` |
+| `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                             | `id` (or a `/funding/{id}` URL)                                                                                 |
+
+Every fact carries the organizer's own words in `quote` and the day it was found there in `checkedAt`. `noEquityStated` is true only when the program's page says it takes no equity.
+
+### Federal money (`src/funding/federal/mcp.ts`)
+
+| Tool                  | What it does                                                                                                                                              | Key args                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `find_funding_calls`  | Grants.gov calls open or forecast to small businesses, each with what its Assistance Listings paid WNY recipients (USAspending). SBIR/STTR-titled calls first | `query`, `agency`, `wnyRecord` (default `wny-wins`), `status`, `closingBy`, `limit` (max 25) |
+| `list_federal_buyers` | Agencies or NAICS industries that paid WNY small businesses through contracts, with SAM.gov open-solicitation links and the largest matching awards        | `by` (`agency` or `industry`), `query`, `limit` (max 25)                      |
+
+Both read the same twice-daily cached snapshot as the federal section of `/funding` and return a `coverage` block naming which source answered.
 
 ### Other
 
@@ -216,4 +235,4 @@ A recipe is kept whenever a finding or task closes as done with evidence or a no
 2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`. It runs the real handler and SDK, and checks tool count, endpoint parity and invalid input.
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
-5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling. Needs the Vercel CLI, logged in. Flags: `--since 30d`, `--json`, `--self-check`.
+5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/lib/publicMcp.mjs`) and are counted as yours, never as outside use.

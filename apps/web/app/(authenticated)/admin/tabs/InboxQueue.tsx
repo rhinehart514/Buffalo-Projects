@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
+import { AdminSection, AdminStatus } from "../components/AdminAtoms";
 
 import { AdminEventForm } from "./AdminEventForm";
 
@@ -256,8 +256,8 @@ function MessageCard({
   }
 
   return (
-    <li className="border-b border-line py-6 last:border-b-0">
-      <p className="text-meta font-medium uppercase tracking-micro text-ink-3">
+    <li className="border-b border-line py-4">
+      <p className="text-meta text-ink-3">
         {routeLabel(message)} · {message.receivedAt.slice(0, 10)}
       </p>
       <h3 className="mt-1 font-medium text-ink">
@@ -383,26 +383,21 @@ export function InboxQueue({ onApproved }: { onApproved: () => void }) {
   }, [load]);
 
   return (
-    <section className={ADMIN_PANEL_CLASS} aria-labelledby="inbox-heading">
-      <h2 id="inbox-heading" className="text-title font-medium text-ink">
-        Inbox to review
-      </h2>
-      <p className="mt-2 text-body leading-body text-ink-2">
-        Newsletters organizations forward and tips people send. Approve only
-        public events; each is credited to its organizer and published by the
-        next daily refresh.
-      </p>
+    <AdminSection
+      id="inbox-heading"
+      title="Inbox to review"
+      count={state === "ready" ? messages.length : undefined}
+      busy={state === "loading"}
+      note="Newsletters organizations forward and tips people send. Approve only public events; each is credited to its organizer."
+    >
       {state === "error" ? (
-        <div className="mt-4 flex items-center gap-3">
-          <p className="text-body text-error-ink">Could not load the inbox.</p>
-          <Button variant="secondary" size="sm" onClick={() => void load()}>
-            Retry
-          </Button>
-        </div>
+        <AdminStatus kind="error" onRetry={() => void load()}>
+          Could not load the inbox.
+        </AdminStatus>
       ) : state === "loading" ? (
-        <p className="mt-6 text-body text-ink-2">Loading…</p>
+        <AdminStatus kind="loading">Loading…</AdminStatus>
       ) : messages.length > 0 ? (
-        <ul className="mt-4 border-t border-line">
+        <ul className="border-t border-line">
           {messages.map((message) => (
             <MessageCard
               key={message.id}
@@ -415,8 +410,8 @@ export function InboxQueue({ onApproved }: { onApproved: () => void }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-body text-ink-2">Nothing in the inbox.</p>
+        <AdminStatus kind="empty">Nothing in the inbox.</AdminStatus>
       )}
-    </section>
+    </AdminSection>
   );
 }

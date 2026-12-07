@@ -1,7 +1,13 @@
 "use client";
 
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 
 import s from "./Settings.module.css";
 import { SettingsInlineAction } from "./SettingsAtoms";
@@ -23,6 +29,8 @@ interface AvatarUploadProps {
   name: string;
   currentAvatarUrl: string;
   onUploadComplete: (url: string) => void;
+  /** Who this is, beside the face: name, handle, the page's state. */
+  children?: ReactNode;
 }
 
 export function AvatarUpload({
@@ -30,6 +38,7 @@ export function AvatarUpload({
   name,
   currentAvatarUrl,
   onUploadComplete,
+  children,
 }: AvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -171,7 +180,7 @@ export function AvatarUpload({
   };
 
   return (
-    <div className={s["picture"]} aria-busy={uploading}>
+    <div className={s["head"]} aria-busy={uploading}>
       <input
         ref={inputRef}
         type="file"
@@ -180,7 +189,6 @@ export function AvatarUpload({
         className="hidden"
         aria-label="Picture file"
       />
-
       <Button
         type="button"
         variant="surface"
@@ -190,7 +198,7 @@ export function AvatarUpload({
         className={cn("focus-blue", s["faceButton"])}
       >
         {/* Their initials sit under the picture, so a missing or slow picture
-            still shows a face. */}
+          still shows a face. */}
         <Face
           size={56}
           person={{
@@ -205,15 +213,14 @@ export function AvatarUpload({
           </span>
         ) : null}
       </Button>
-
-      <div className="min-w-0 flex-1">
+      <div className={s["who"]}>{children}</div>
+      <div className={s["act"]}>
         <SettingsInlineAction
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
         >
-          {uploading ? "Uploading…" : "Upload new picture"}
+          {uploading ? "Uploading…" : "New picture"}
         </SettingsInlineAction>
-        <p className={s["note"]}>JPG, PNG or WebP, up to 2 MB.</p>
       </div>
     </div>
   );

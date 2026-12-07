@@ -67,7 +67,7 @@
   color: var(--color-ink);
   text-align: left;
   animation: areaMarkerArrival var(--duration-exit) var(--ease-out) both;
-  animation-delay: calc(var(--area-index) * var(--duration-micro));
+  animation-delay: calc(var(--area-index) * var(--duration-stagger));
   transition:
     opacity var(--duration-snap),
     border-color var(--duration-micro),
@@ -195,7 +195,7 @@
   border-radius: 50%;
   background: var(--color-white);
   animation: markerArtworkArrival var(--duration-exit) var(--ease-out) both;
-  animation-delay: calc(var(--marker-index) * var(--duration-micro));
+  animation-delay: calc(var(--marker-index) * var(--duration-stagger));
   transition: transform var(--duration-micro) var(--ease-out);
 }
 
