@@ -3,16 +3,25 @@
 // The record's calls from a signed-in screen. Every response is decoded with
 // its contract; a failure keeps what was last read and says so.
 
-import type { EventInput, LoopAction, SourceKind } from "@buffalo/schema";
+import type {
+  AgentPolicy,
+  Assignee,
+  EventInput,
+  LoopAction,
+  RunInput,
+  SourceKind,
+} from "@buffalo/schema";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
 
 import {
   agentKeysResponseSchema,
   briefResponseSchema,
+  crewResponseSchema,
   feedResponseSchema,
   mintedKeySchema,
   portfolioResponseSchema,
+  runsResponseSchema,
   todayResponseSchema,
 } from "../contracts";
 
@@ -88,6 +97,8 @@ export const recordClient = {
       name?: string;
       line?: string;
       status?: "active" | "paused" | "archived";
+      groups?: string[];
+      agents?: AgentPolicy;
     },
   ) =>
     send(
@@ -108,6 +119,18 @@ export const recordClient = {
     send(
       `/api/projects/${encodeURIComponent(projectId)}/sources?sourceId=${encodeURIComponent(sourceId)}`,
       "DELETE",
+    ),
+  crew: () => read("/api/projects/crew", crewResponseSchema),
+  runs: () => read("/api/projects/runs", runsResponseSchema),
+  startRun: (input: RunInput) =>
+    send("/api/projects/runs", "POST", JSON.stringify(input)),
+  stopRun: (runId: string) =>
+    send(`/api/projects/runs/${encodeURIComponent(runId)}`, "DELETE"),
+  hand: (projectId: string, loopId: string, to: Assignee | null) =>
+    send(
+      `/api/projects/${encodeURIComponent(projectId)}/loops/${encodeURIComponent(loopId)}`,
+      "POST",
+      JSON.stringify({ action: "assign", to }),
     ),
   seen: (projectId: string) =>
     send(`/api/projects/${encodeURIComponent(projectId)}/seen`, "POST"),

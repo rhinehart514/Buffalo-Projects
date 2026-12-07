@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import type { PortfolioRowView } from "../contracts";
 
-import { changeOf, conditionOf } from "./signals";
+import { checkName } from "../contracts";
+
+import {
+  changeOf,
+  closedThisWeek,
+  conditionOf,
+  trendSeries,
+  weekChange,
+} from "./signals";
 
 const quietState: PortfolioRowView["state"] = {
   stage: "idea",
@@ -26,6 +34,11 @@ const quietState: PortfolioRowView["state"] = {
   },
   next: null,
   activity: Array.from({ length: 14 }, () => 0),
+  flow: {
+    opened: Array.from({ length: 14 }, () => 0),
+    closed: Array.from({ length: 14 }, () => 0),
+  },
+  assigned: [],
   sources: [],
 };
 
@@ -42,8 +55,11 @@ function row(
       visibility: "private",
       revision: 1,
       memberIds: ["ana"],
+      groups: [],
+      agents: { level: "report", people: {} },
     },
     state: { ...quietState, ...state },
+    trend: [],
   };
 }
 
@@ -141,5 +157,53 @@ describe("changeOf", () => {
       decided: 1,
       said: 1,
     });
+  });
+});
+
+describe("check names", () => {
+  it("reads acronyms and joined words the way people say them", () => {
+    expect(checkName("smoke")).toBe("Smoke");
+    expect(checkName("seo")).toBe("SEO");
+    expect(checkName("seo-audit")).toBe("SEO audit");
+    expect(checkName("security_headers")).toBe("Security headers");
+  });
+});
+
+describe("trends", () => {
+  const now = Date.parse("2026-12-10T12:00:00.000Z");
+  const line = (day: string, open: number, closed: number) => ({
+    day,
+    stage: 1,
+    open,
+    serious: 0,
+    opened: 0,
+    closed,
+    pass: 0,
+    checks: 0,
+    activity: 0,
+  });
+  const trend = [line("2026-12-02", 10, 1), line("2026-12-08", 6, 3)];
+
+  it("leaves days before recording unknown and carries levels over quiet days", () => {
+    expect(trendSeries(trend, "open", 10, now)).toEqual([
+      null,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      6,
+      6,
+      6,
+    ]);
+    // Done-counts never carry: a quiet day did nothing.
+    expect(trendSeries(trend, "closed", 3, now)).toEqual([3, 0, 0]);
+  });
+
+  it("compares with a week ago only when a week is recorded", () => {
+    expect(weekChange(trend, "open", now)).toBe(-4);
+    expect(weekChange([line("2026-12-09", 3, 0)], "open", now)).toBeNull();
+    expect(closedThisWeek(trend, now)).toBe(3);
   });
 });

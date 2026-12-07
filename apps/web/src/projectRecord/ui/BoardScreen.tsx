@@ -10,18 +10,26 @@ import { z } from "zod";
 
 import type { PortfolioRowView, TodayView } from "../contracts";
 
-import { AgentKeys } from "./AgentKeys";
 import { Composer } from "./Composer";
+import { CrewSheet, RunSheet, RunsList, useCrew } from "./Coordination";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
 import { recordClient, useRecordRead } from "./recordClient";
 import {
+  ChangeArrow,
   changeOf,
+  closedThisWeek,
   CONDITION_MEANS,
   CONDITION_WORD,
   CONDITIONS,
   conditionOf,
   NO_CHANGE,
+  seriousCount,
+  openCount,
+  sumSeries,
+  TrendLine,
+  trendSeries,
+  weekChange,
   type Change,
   type Condition,
 } from "./signals";
@@ -131,6 +139,41 @@ function Standing({
           {active}
         </span>
       </div>
+      <PortfolioTrend rows={rows} />
+    </div>
+  );
+}
+
+/** All open work across the portfolio over 30 days, and what got done this week. */
+function PortfolioTrend({ rows }: { rows: readonly PortfolioRowView[] }) {
+  const active = rows.filter((row) => row.project.status === "active");
+  const open = sumSeries(
+    active.map((row) => trendSeries(row.trend, "open", 30)),
+    30,
+  );
+  const serious = active.reduce((n, row) => n + seriousCount(row.state), 0);
+  const done = active.reduce((n, row) => n + closedThisWeek(row.trend), 0);
+  const changes = active.map((row) => weekChange(row.trend, "open"));
+  const known = changes.filter((c): c is number => c !== null);
+  const change = known.length ? known.reduce((a, b) => a + b, 0) : null;
+  return (
+    <div className={styles["portfolioTrend"]}>
+      <span className={styles["trendFact"]}>
+        <strong>
+          {active.reduce((n, row) => n + openCount(row.state), 0)}
+        </strong>{" "}
+        open
+        {serious ? (
+          <span data-tone="fail"> · {serious} serious</span>
+        ) : null}{" "}
+        <ChangeArrow change={change} goodWhen="down" />
+      </span>
+      <span className={styles["trendFact"]}>
+        <strong>{done}</strong> done this week
+      </span>
+      <span className={styles["trendChart"]}>
+        <TrendLine values={open} label="Open work across projects, 30 days" />
+      </span>
     </div>
   );
 }
@@ -143,27 +186,46 @@ interface Call {
   readonly loopId: string;
   readonly title: string;
   readonly since: string;
+  /** Handed to you to do, rather than a question to answer. */
+  readonly handed: boolean;
 }
 
-function callsOf(rows: readonly PortfolioRowView[]): Call[] {
-  return rows
-    .filter((row) => row.project.status === "active")
-    .flatMap((row) =>
-      row.state.attention.flatMap((attention) =>
-        attention.why === "needs-person" && attention.loopId
-          ? [
-              {
-                key: `${row.project.id}:${attention.loopId}`,
-                row,
-                loopId: attention.loopId,
-                title: attention.title,
-                since: attention.since,
-              },
-            ]
-          : [],
-      ),
-    )
-    .sort((a, b) => a.since.localeCompare(b.since));
+function callsOf(rows: readonly PortfolioRowView[], you: string): Call[] {
+  const active = rows.filter((row) => row.project.status === "active");
+  const asks = active.flatMap((row) =>
+    row.state.attention.flatMap((attention) =>
+      attention.why === "needs-person" && attention.loopId
+        ? [
+            {
+              key: `${row.project.id}:${attention.loopId}`,
+              row,
+              loopId: attention.loopId,
+              title: attention.title,
+              since: attention.since,
+              handed: false,
+            },
+          ]
+        : [],
+    ),
+  );
+  const asked = new Set(asks.map((call) => call.loopId));
+  const handed = active.flatMap((row) =>
+    row.state.assigned.flatMap((item) =>
+      item.holderId === you && item.label === null && !asked.has(item.loopId)
+        ? [
+            {
+              key: `${row.project.id}:${item.loopId}`,
+              row,
+              loopId: item.loopId,
+              title: item.title,
+              since: "",
+              handed: true,
+            },
+          ]
+        : [],
+    ),
+  );
+  return [...asks.sort((a, b) => a.since.localeCompare(b.since)), ...handed];
 }
 
 function Calls({
@@ -174,14 +236,17 @@ function Calls({
   onChange: () => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
-  async function drop(call: Call) {
+  async function close(call: Call, outcome: "done" | "dropped") {
     try {
       await recordClient.loop(call.row.project.id, call.loopId, {
         action: "close",
-        outcome: "dropped",
+        outcome,
         evidence: [],
       });
-      say({ text: "Dropped", irreversible: true });
+      say({
+        text: outcome === "done" ? "Done" : "Dropped",
+        irreversible: true,
+      });
       onChange();
     } catch (error) {
       say({
@@ -210,20 +275,28 @@ function Calls({
                   {call.row.project.name}
                 </Link>
                 <span className={styles["callTitle"]}>{call.title}</span>
-                <span className={styles["callWhen"]}>{ago(call.since)}</span>
+                <span className={styles["callWhen"]}>
+                  {call.handed ? "Handed to you" : ago(call.since)}
+                </span>
                 <span className={styles["callActions"]}>
-                  <Button
-                    size="xs"
-                    variant={isOpen ? "secondary" : "primary"}
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(isOpen ? null : call.key)}
-                  >
-                    Answer
-                  </Button>
+                  {call.handed ? (
+                    <Button size="xs" onClick={() => void close(call, "done")}>
+                      Done
+                    </Button>
+                  ) : (
+                    <Button
+                      size="xs"
+                      variant={isOpen ? "secondary" : "primary"}
+                      aria-expanded={isOpen}
+                      onClick={() => setOpen(isOpen ? null : call.key)}
+                    >
+                      Answer
+                    </Button>
+                  )}
                   <Button
                     size="xs"
                     variant="ghost"
-                    onClick={() => void drop(call)}
+                    onClick={() => void close(call, "dropped")}
                   >
                     Drop
                   </Button>
@@ -329,7 +402,11 @@ export function BoardScreen() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Condition | null>(null);
   const [creating, setCreating] = useState(false);
-  const [agents, setAgents] = useState(false);
+  const [crewOpen, setCrewOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [grouped, setGrouped] = useState(false);
+  const runs = useRecordRead(recordClient.runs, "runs", 20_000);
+  const crew = useCrew();
 
   const view = state.kind === "ready" ? state.data : null;
   const changes = useMemo(
@@ -355,7 +432,24 @@ export function BoardScreen() {
           a.project.name.localeCompare(b.project.name),
       );
   }, [view, filter, changes]);
-  const calls = useMemo(() => (view ? callsOf(view.portfolio) : []), [view]);
+  const calls = useMemo(
+    () => (view ? callsOf(view.portfolio, view.you) : []),
+    [view],
+  );
+  const groups = useMemo(
+    () =>
+      [
+        ...new Set(view?.portfolio.flatMap((row) => row.project.groups) ?? []),
+      ].sort(),
+    [view],
+  );
+  const runList = runs.state.kind === "ready" ? runs.state.data.runs : [];
+  const crewPeople =
+    crew.state.kind === "ready" ? crew.state.data.people : null;
+  const people =
+    crewPeople && view
+      ? { ...crewPeople, ...view.people }
+      : (view?.people ?? crewPeople ?? {});
 
   if (state.kind === "closed") {
     return (
@@ -373,8 +467,19 @@ export function BoardScreen() {
         <h1 className={styles["boardTitle"]}>Projects</h1>
         <SearchField query={query} onQuery={setQuery} />
         <div className={styles["boardActions"]}>
-          <Button size="sm" variant="secondary" onClick={() => setAgents(true)}>
-            Agents
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setCrewOpen(true)}
+          >
+            People
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setRunning(true)}
+          >
+            Run a skill
           </Button>
           <Button size="sm" onClick={() => setCreating(true)}>
             New project
@@ -414,7 +519,40 @@ export function BoardScreen() {
           {calls.length && !filter ? (
             <Calls calls={calls} onChange={() => void reload()} />
           ) : null}
+          {runList.length && !filter ? (
+            <section className={styles["calls"]} aria-labelledby="runs-title">
+              <h2 id="runs-title" className={styles["callsTitle"]}>
+                Runs <span className={styles["count"]}>{runList.length}</span>
+              </h2>
+              <RunsList
+                runs={runList.slice(0, 5)}
+                people={people}
+                onChange={() => void runs.reload()}
+              />
+            </section>
+          ) : null}
+          <div className={styles["boardTools"]}>
+            <div
+              className={styles["standingKeys"]}
+              role="group"
+              aria-label="Show"
+            >
+              {(["projects", "groups"] as const).map((mode) => (
+                <Button
+                  key={mode}
+                  variant="ghost"
+                  size="xs"
+                  className={styles["standingKey"]}
+                  aria-pressed={grouped === (mode === "groups")}
+                  onClick={() => setGrouped(mode === "groups")}
+                >
+                  {mode === "groups" ? "By group" : "All projects"}
+                </Button>
+              ))}
+            </div>
+          </div>
           <Workbench
+            grouped={grouped}
             rows={rows}
             people={view?.people ?? {}}
             changes={changes}
@@ -461,12 +599,21 @@ export function BoardScreen() {
           }}
         />
       ) : null}
-      {agents ? (
-        <Sheet title="Agents" onClose={() => setAgents(false)}>
-          <AgentKeys
-            projects={view?.portfolio.map((row) => row.project) ?? []}
-          />
-        </Sheet>
+      {crewOpen ? (
+        <CrewSheet
+          projects={view?.portfolio.map((row) => row.project) ?? []}
+          onClose={() => setCrewOpen(false)}
+        />
+      ) : null}
+      {running ? (
+        <RunSheet
+          groups={groups}
+          onClose={() => {
+            setRunning(false);
+            void runs.reload();
+            void reload();
+          }}
+        />
       ) : null}
     </div>
   );

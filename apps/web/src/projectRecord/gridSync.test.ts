@@ -72,6 +72,7 @@ function apply(result: GridSyncPlan, record: Record): void {
           name: step.create.name,
           status: step.create.status,
           revision: 1,
+          agents: { level: "act", people: {} },
         },
         sources: [],
         openLoops: [],
@@ -154,22 +155,34 @@ describe("planGridSync", () => {
       stageNotes: 18,
       loopCloses: 0,
     });
+    // A new project starts at Report, so archiving one waits on a person.
     expect(counts.notices).toEqual({
       "finding-unknown-slug": 1,
       "site-taken": 1,
       "site-invalid": 1,
+      "status-needs-act": 1,
     });
     // 18 tool sources plus 12 sites (4 without one, one invalid, one taken).
     expect(counts.sources).toBe(18 + 18 - 4 - 1 - 1);
-    expect(projectPlan(first, "sample-17").archiveAfter).toBe(true);
+    expect(projectPlan(first, "sample-17").archiveAfter).toBe(false);
     expect(projectPlan(first, "sample-17").create?.status).toBe("active");
+    expect(
+      projectPlan(first, "sample-17").events.filter(
+        (e) => e.kind === "question",
+      ),
+    ).toHaveLength(1);
     expect(projectPlan(first, "sample-16").create?.status).toBe("paused");
 
     apply(first, record);
     const second = plan(grid, record);
     expect(writes(second)).toBe(0);
-    expect(countGridPlan(second).notices).toEqual(counts.notices);
-    expect(record.get("sample-17")?.project.status).toBe("archived");
+    // Asked once: the rerun is quiet.
+    expect(countGridPlan(second).notices).toEqual({
+      "finding-unknown-slug": 1,
+      "site-taken": 1,
+      "site-invalid": 1,
+    });
+    expect(record.get("sample-17")?.project.status).toBe("active");
   });
 
   it("closes the old next step as dropped and opens the new one, once", () => {
@@ -360,6 +373,12 @@ describe("planGridSync", () => {
     const grid = fixtureGrid();
     const record: Record = new Map();
     apply(plan(grid, record), record);
+    // The owner answered the Grid's question and archived it.
+    const seventeen = record.get("sample-17")!;
+    record.set("sample-17", {
+      ...seventeen,
+      project: { ...seventeen.project, status: "archived" },
+    });
     grid.findings.push({
       fid: 400,
       severity: "low",

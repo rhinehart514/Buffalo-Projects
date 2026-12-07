@@ -34,14 +34,14 @@ describe("project record tools", () => {
     expect(names).not.toContain("buffalo.portfolio");
   });
 
-  it("list six tools with honest annotations when turned on", async () => {
+  it("list eleven tools with honest annotations when turned on", async () => {
     vi.stubEnv("BUFFALO_PROJECT_RECORD", "1");
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
     const names: readonly string[] = RECORD_TOOL_NAMES;
     const record = tools.filter((tool) => names.includes(tool.name));
-    expect(record).toHaveLength(6);
+    expect(record).toHaveLength(11);
     expect(
       record.find((t) => t.name === "buffalo.portfolio")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -52,8 +52,13 @@ describe("project record tools", () => {
       destructiveHint: false,
       idempotentHint: true,
     });
-    for (const tool of record)
+    for (const tool of record) {
       expect(tool.description).toContain("cannot publish");
+      expect(tool.description).toContain("watch, report, work, act");
+    }
+    expect(
+      record.find((t) => t.name === "buffalo.inbox")?.annotations,
+    ).toMatchObject({ readOnlyHint: true });
   });
 
   it("send a write to the record with the agent's key and return the per-event outcome", async () => {
@@ -114,6 +119,84 @@ describe("project record tools", () => {
           projectId: "p1",
           events: [{ kind: "note", title: "no client id" }],
         },
+      }),
+    );
+    expect(result.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("hand an open item to a person's agent as an assign action", async () => {
+    vi.stubEnv("BUFFALO_PROJECT_RECORD", "1");
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const fetchMock = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        expect(request.method).toBe("POST");
+        expect(new URL(request.url).pathname).toBe("/api/projects/p1/loops/l1");
+        expect(await request.json()).toEqual({
+          action: "assign",
+          to: { holderId: "noah", label: "koda" },
+        });
+        return Response.json({ loop: { id: "l1" } });
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.hand",
+        arguments: {
+          projectId: "p1",
+          loopId: "l1",
+          to: { holderId: "noah", label: "koda" },
+        },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("start a skill run on a group with a schedule", async () => {
+    vi.stubEnv("BUFFALO_PROJECT_RECORD", "1");
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const fetchMock = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        expect(new URL(request.url).pathname).toBe("/api/projects/runs");
+        expect(await request.json()).toEqual({
+          skill: "seo",
+          runner: { holderId: "jacob", label: "koda" },
+          target: { group: "Web" },
+          every: "day",
+        });
+        return Response.json({ run: { id: "r1" } }, { status: 201 });
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.run",
+        arguments: {
+          skill: "seo",
+          runner: { holderId: "jacob", label: "koda" },
+          target: { group: "Web" },
+          every: "day",
+        },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(JSON.stringify(result.content)).toContain("r1");
+  });
+
+  it("refuse a run with no target before anything leaves the machine", async () => {
+    vi.stubEnv("BUFFALO_PROJECT_RECORD", "1");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.run",
+        arguments: { skill: "seo", runner: { holderId: "j", label: "k" } },
       }),
     );
     expect(result.isError).toBe(true);

@@ -8,9 +8,13 @@ import {
   namedDataSchema,
   orderDataSchema,
   severityDataSchema,
+  taskDataSchema,
   type Actor,
+  type AgentLevel,
+  type Assignee,
   type AgentScope,
   type EventInput,
+  type LoopAction,
   type RecordEvent,
   type RecordLoop,
   type RecordProject,
@@ -64,10 +68,99 @@ const ACTION_SCOPE: Readonly<Record<RecordAction, AgentScope | null>> = {
   publish: null,
 };
 
+const LEVELS: readonly AgentLevel[] = ["watch", "report", "work", "act"];
+
+/** The least an agent's level must be for each action on a project. */
+const ACTION_LEVEL: Readonly<Record<RecordAction, AgentLevel | null>> = {
+  read: "watch",
+  record: "report",
+  sources: "report",
+  loops: "report",
+  manage: "act",
+  members: null,
+  publish: null,
+};
+
+export const LEVEL_WORD: Readonly<Record<AgentLevel, string>> = {
+  watch: "watch",
+  report: "report",
+  work: "work",
+  act: "act",
+};
+
+/** How far this agent may go on this project; null for anyone who isn't an agent. */
+export function agentLevelOn(
+  project: Pick<RecordProject, "agents">,
+  actor: Actor,
+): AgentLevel | null {
+  if (actor.kind !== "agent") {
+    return null;
+  }
+  return project.agents.people[actor.holderId] ?? project.agents.level;
+}
+
+export function levelAtLeast(level: AgentLevel, need: AgentLevel): boolean {
+  return LEVELS.indexOf(level) >= LEVELS.indexOf(need);
+}
+
+function requireLevel(
+  project: Pick<RecordProject, "agents">,
+  actor: Actor,
+  need: AgentLevel,
+): void {
+  const level = agentLevelOn(project, actor);
+  if (level !== null && !levelAtLeast(level, need)) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      `Agents may only ${LEVEL_WORD[level]} on this project; this needs ${LEVEL_WORD[need]}`,
+    );
+  }
+}
+
+/** Is this agent the one an item was handed to (or one of that person's agents)? */
+export function isAssignedTo(
+  assignee: Assignee | null | undefined,
+  actor: Actor,
+): boolean {
+  if (!assignee) {
+    return false;
+  }
+  if (actor.kind === "person") {
+    return assignee.holderId === actor.id;
+  }
+  if (actor.kind !== "agent") {
+    return false;
+  }
+  return (
+    assignee.holderId === actor.holderId &&
+    (assignee.label === null || assignee.label === actor.label)
+  );
+}
+
+/**
+ * What an agent may do to one open item. Its own reports, and anything handed
+ * to it, need only Report; anyone else's work needs Work.
+ */
+export function authorizeLoopAction(
+  project: Pick<RecordProject, "agents">,
+  actor: Actor,
+  loop: RecordLoop,
+  action: LoopAction["action"],
+): void {
+  if (actor.kind !== "agent") {
+    return;
+  }
+  const own =
+    sameActor(loop.openedBy, actor) || isAssignedTo(loop.assignee, actor);
+  if (action === "assign" || !own) {
+    requireLevel(project, actor, "work");
+  }
+}
+
 /** The one authorization rule for private project data. */
 export function authorize(
   grant: ActorGrant,
-  project: Pick<RecordProject, "id" | "members">,
+  project: Pick<RecordProject, "id" | "members" | "agents">,
   action: RecordAction,
 ): void {
   const role = project.members[grant.principalId];
@@ -85,6 +178,10 @@ export function authorize(
   }
   if (role === "viewer" && action !== "read") {
     throw new RecordRuleBroken("forbidden", "Viewers can only read");
+  }
+  const need = ACTION_LEVEL[action];
+  if (need) {
+    requireLevel(project, grant.actor, need);
   }
 }
 
@@ -323,10 +420,21 @@ export function planEvent(input: {
         revision: 1,
       }
     : null;
-  // The loop keeps a severity only when the event that opened it gave one.
+  // The loop keeps a severity, a run and a hand only when the event gave them.
   const severity = severityDataSchema.safeParse(data).data?.severity;
   if (opens && severity) {
     opens.severity = severity;
+  }
+  const task =
+    event.kind === "task" ? taskDataSchema.safeParse(data).data : null;
+  if (opens && task?.severity) {
+    opens.severity = task.severity;
+  }
+  if (opens && task?.run) {
+    opens.run = task.run;
+  }
+  if (opens && task?.assignee) {
+    opens.assignee = task.assignee;
   }
   return { event: stored, opens, closes };
 }
@@ -347,6 +455,14 @@ export function claimLoop(
   }
   if (loop.needs === "person" && actor.kind !== "person") {
     throw new RecordRuleBroken("forbidden", "Only a person can take this loop");
+  }
+  // Handed to someone: only they (or a person) take it.
+  if (
+    loop.assignee &&
+    actor.kind !== "person" &&
+    !isAssignedTo(loop.assignee, actor)
+  ) {
+    throw new RecordRuleBroken("taken", "This was handed to someone else");
   }
   const held = loop.claim && Date.parse(loop.claim.until) > now.getTime();
   if (held && loop.claim && !sameActor(loop.claim.actor, actor)) {
@@ -377,6 +493,27 @@ export function releaseLoop(
     throw new RecordRuleBroken("conflict", "You do not hold this loop");
   }
   return { ...loop, state: "open", claim: null, revision: loop.revision + 1 };
+}
+
+/** Hand an open item to a person or one of their agents, or take it back (null). */
+export function assignLoop(loop: RecordLoop, to: Assignee | null): RecordLoop {
+  if (loop.state === "closed") {
+    throw new RecordRuleBroken("conflict", "This loop is closed");
+  }
+  if (loop.needs === "person" && to?.label) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "Only a person can answer this; hand it to a person",
+    );
+  }
+  return {
+    ...loop,
+    assignee: to,
+    // A new hand starts fresh: an old lease never blocks it.
+    state: "open",
+    claim: null,
+    revision: loop.revision + 1,
+  };
 }
 
 /**
@@ -522,6 +659,19 @@ export interface ProjectState {
   } | null;
   /** Things recorded on each of the last 14 days, oldest first. */
   readonly activity: readonly number[];
+  /** Work opened and closed on each of the last 14 days, oldest first. */
+  readonly flow: {
+    readonly opened: readonly number[];
+    readonly closed: readonly number[];
+  };
+  /** Open items handed to someone, and to whom. */
+  readonly assigned: readonly {
+    loopId: string;
+    title: string;
+    holderId: string;
+    label: string | null;
+    run: string | null;
+  }[];
   readonly sources: readonly { kind: SourceKind; label: string }[];
 }
 
@@ -764,12 +914,14 @@ export function foldState(input: {
     unrated: 0,
   };
   for (const loop of input.openLoops) {
-    if (loop.kind === "finding" || loop.kind === "task") {
+    // A skill run's share is a job for its runner, not the project's open work.
+    if ((loop.kind === "finding" || loop.kind === "task") && !loop.run) {
       openBySeverity[loop.severity ?? "unrated"] += 1;
     }
   }
+  // A skill run's task is machine work, never the project's next step.
   const nextTask = input.openLoops
-    .filter((loop) => loop.kind === "task")
+    .filter((loop) => loop.kind === "task" && !loop.run)
     .sort((a, b) => b.openedAt.localeCompare(a.openedAt))[0];
   const today = Math.floor(now.getTime() / DAY);
   const perDay = new Map<number, number>();
@@ -784,6 +936,33 @@ export function foldState(input: {
     { length: 14 },
     (_, index) => perDay.get(13 - index) ?? 0,
   );
+  const openedPerDay = new Map<number, number>();
+  const closedPerDay = new Map<number, number>();
+  for (const event of live) {
+    const daysAgo = today - Math.floor(Date.parse(event.recordedAt) / DAY);
+    if (event.loopId === event.id) {
+      openedPerDay.set(daysAgo, (openedPerDay.get(daysAgo) ?? 0) + 1);
+    } else if (event.kind === "loop" && event.title.startsWith("Closed")) {
+      closedPerDay.set(daysAgo, (closedPerDay.get(daysAgo) ?? 0) + 1);
+    }
+  }
+  const flow = {
+    opened: Array.from({ length: 14 }, (_, i) => openedPerDay.get(13 - i) ?? 0),
+    closed: Array.from({ length: 14 }, (_, i) => closedPerDay.get(13 - i) ?? 0),
+  };
+  const assigned = input.openLoops.flatMap((loop) =>
+    loop.assignee
+      ? [
+          {
+            loopId: loop.id,
+            title: loop.title,
+            holderId: loop.assignee.holderId,
+            label: loop.assignee.label,
+            run: loop.run?.skill ?? null,
+          },
+        ]
+      : [],
+  );
   return {
     checks,
     openBySeverity,
@@ -795,6 +974,8 @@ export function foldState(input: {
         }
       : null,
     activity,
+    flow,
+    assigned,
     sources: input.sources.map((s) => ({ kind: s.kind, label: s.label })),
     stage,
     publicStage,
@@ -833,4 +1014,48 @@ export function publicView(input: {
         url: event.url,
       })),
   };
+}
+
+/** One day of a project, kept so trends are recorded, not reconstructed. */
+export interface TrendDay {
+  readonly day: string;
+  readonly stage: number;
+  readonly open: number;
+  readonly serious: number;
+  readonly opened: number;
+  readonly closed: number;
+  readonly pass: number;
+  readonly checks: number;
+  readonly activity: number;
+}
+
+/** How many days of trend a project keeps. */
+export const TREND_DAYS = 120;
+
+/**
+ * Today's line written over the last one for today, older days kept as they
+ * were. A quiet day has no line; readers carry the day before forward.
+ */
+export function trendWith(
+  before: readonly TrendDay[],
+  state: ProjectState,
+  now: Date,
+): TrendDay[] {
+  const day = now.toISOString().slice(0, 10);
+  const real = state.checks.filter((check) => !check.simulated);
+  const by = state.openBySeverity;
+  const line: TrendDay = {
+    day,
+    stage: STAGE_ORDER.indexOf(state.stage),
+    open: Object.values(by).reduce((a, b) => a + b, 0),
+    serious: by.critical + by.high,
+    opened: state.flow.opened.at(-1) ?? 0,
+    closed: state.flow.closed.at(-1) ?? 0,
+    pass: real.filter((check) => check.result === "pass").length,
+    checks: real.length,
+    activity: state.activity.at(-1) ?? 0,
+  };
+  return [...before.filter((d) => d.day !== day), line]
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .slice(-TREND_DAYS);
 }

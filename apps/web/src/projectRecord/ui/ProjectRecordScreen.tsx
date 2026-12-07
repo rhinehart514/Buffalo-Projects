@@ -6,18 +6,37 @@
 // Everything for reference (checks in full, links, people, the public page)
 // sits in the side.
 
-import type { RecordEvent, RecordLoop, SourceKind } from "@buffalo/schema";
+import type {
+  Assignee,
+  RecordEvent,
+  RecordLoop,
+  SourceKind,
+} from "@buffalo/schema";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { checkName, type BriefView, type PortfolioRowView } from "../contracts";
 
 import { Composer } from "./Composer";
+import {
+  assigneeName,
+  GroupsControl,
+  HandControl,
+  PolicyControl,
+  RunSheet,
+  useCrew,
+} from "./Coordination";
 import styles from "./Record.module.css";
 import { SearchField, SearchResults } from "./RecordBar";
 import { recordClient, useRecordRead } from "./recordClient";
 import {
+  ChangeArrow,
   ChangeMark,
   changeOf,
+  closedThisWeek,
+  openCount,
+  TrendLine,
+  trendSeries,
+  weekChange,
   ConditionMark,
   conditionOf,
   HealthMark,
@@ -340,6 +359,18 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   const [allWork, setAllWork] = useState(false);
   const [linking, setLinking] = useState(false);
   const [publicSheet, setPublicSheet] = useState(false);
+  const [running, setRunning] = useState(false);
+  const crew = useCrew();
+  const portfolio = useRecordRead(recordClient.portfolio, "groups", 120_000);
+  const crewData = crew.state.kind === "ready" ? crew.state.data : null;
+  const knownGroups =
+    portfolio.state.kind === "ready"
+      ? [
+          ...new Set(
+            portfolio.state.data.projects.flatMap((r) => r.project.groups),
+          ),
+        ].sort()
+      : [];
   const [sinceOpen, setSinceOpen] = useState<string | null | undefined>(
     undefined,
   );
@@ -409,10 +440,22 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
   }
 
   const { project, people } = brief;
-  const row: PortfolioRowView = { project, state: brief.state };
+  const crewPeople = { ...(crewData?.people ?? {}), ...people };
+  const row: PortfolioRowView = {
+    project,
+    state: brief.state,
+    trend: brief.trend,
+  };
+  const handOn = (loop: RecordLoop, to: Assignee | null) =>
+    void act(
+      () => recordClient.hand(project.id, loop.id, to),
+      to ? `Handed to ${assigneeName(to, crewPeople)}` : "Taken back",
+      reloadNow,
+    );
   const asks = brief.openLoops.filter((loop) => loop.needs === "person");
+  const runsHere = brief.openLoops.filter((loop) => loop.run);
   const work = brief.openLoops
-    .filter((loop) => loop.needs === "any")
+    .filter((loop) => loop.needs === "any" && !loop.run)
     .sort(
       (a, b) =>
         SEVERITY_RANK[a.severity ?? "unrated"] -
@@ -459,7 +502,43 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
       actions={<SearchField query={query} onQuery={setQuery} />}
       side={
         <>
+          <DetailProperties title="Trend">
+            <TrendLine
+              values={trendSeries(brief.trend, "open", 30)}
+              label="Open work, 30 days"
+            />
+            <DetailProperty label="Open">
+              {openCount(brief.state)}{" "}
+              <ChangeArrow
+                change={weekChange(brief.trend, "open")}
+                goodWhen="down"
+              />
+            </DetailProperty>
+            <DetailProperty label="Done this week">
+              {closedThisWeek(brief.trend)}
+            </DetailProperty>
+            <DetailProperty label="Checks passing">
+              {
+                brief.state.checks.filter(
+                  (c) => !c.simulated && c.result === "pass",
+                ).length
+              }
+              {" of "}
+              {brief.state.checks.filter((c) => !c.simulated).length}{" "}
+              <ChangeArrow
+                change={weekChange(brief.trend, "pass")}
+                goodWhen="up"
+              />
+            </DetailProperty>
+          </DetailProperties>
           <DetailProperties title="Checks">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setRunning(true)}
+            >
+              Run a skill
+            </Button>
             {realChecks.length === 0 && opinions.length === 0 ? (
               <p className={styles["hint"]}>None yet.</p>
             ) : null}
@@ -567,6 +646,41 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
               </DetailProperty>
             ))}
           </DetailProperties>
+          <DetailProperties title="Agents may">
+            <PolicyControl
+              policy={project.agents}
+              memberIds={project.memberIds}
+              people={crewPeople}
+              onChange={(agents) =>
+                void act(
+                  () =>
+                    recordClient.update(project.id, {
+                      expectedRevision: project.revision,
+                      agents,
+                    }),
+                  "Saved",
+                  reloadNow,
+                )
+              }
+            />
+          </DetailProperties>
+          <DetailProperties title="Groups">
+            <GroupsControl
+              groups={project.groups}
+              known={knownGroups}
+              onChange={(groups) =>
+                void act(
+                  () =>
+                    recordClient.update(project.id, {
+                      expectedRevision: project.revision,
+                      groups,
+                    }),
+                  "Saved",
+                  reloadNow,
+                )
+              }
+            />
+          </DetailProperties>
           <DetailProperties title="Status">
             <SegmentedControl
               label="Status"
@@ -654,6 +768,13 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                   >
                     {open === loop.id ? (
                       <>
+                        <HandControl
+                          memberIds={project.memberIds}
+                          crew={crewData}
+                          current={loop.assignee}
+                          kind="person-only"
+                          onHand={(to) => handOn(loop, to)}
+                        />
                         {reportOf(loop, brief) ? (
                           <p className={styles["body"]}>
                             {reportOf(loop, brief)}
@@ -695,6 +816,24 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
             </DetailSection>
           ) : null}
 
+          {runsHere.length ? (
+            <p className={styles["runsHere"]}>
+              <span className={styles["itemMeta"]}>Runs here</span>
+              {runsHere.map((loop) => (
+                <span key={loop.id} className={styles["runHere"]}>
+                  {loop.run?.skill}
+                  <span className={styles["itemMeta"]}>
+                    {" · "}
+                    {loop.assignee
+                      ? assigneeName(loop.assignee, crewPeople)
+                      : "anyone"}
+                    {" · "}
+                    {holderOf(loop, brief) ? "running" : "waiting"}
+                  </span>
+                </span>
+              ))}
+            </p>
+          ) : null}
           <DetailSection id="work" title="Open work" count={work.length}>
             {work.length === 0 ? (
               <p className={styles["hint"]}>Clear.</p>
@@ -725,7 +864,11 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                       controls={`${loop.id}-body`}
                       meta={
                         <span className={styles["metaLine"]}>
-                          <span>{holder ?? ago(loop.openedAt)}</span>
+                          <span>
+                            {loop.assignee
+                              ? `→ ${assigneeName(loop.assignee, crewPeople)}`
+                              : (holder ?? ago(loop.openedAt))}
+                          </span>
                         </span>
                       }
                     >
@@ -740,6 +883,13 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
                             <span className={styles["hint"]}>
                               {whoDid(loop.openedBy, people)}
                             </span>
+                            <HandControl
+                              memberIds={project.memberIds}
+                              crew={crewData}
+                              current={loop.assignee}
+                              kind="any"
+                              onHand={(to) => handOn(loop, to)}
+                            />
                             {holder ? null : (
                               <Button
                                 size="sm"
@@ -917,6 +1067,16 @@ export function ProjectRecordScreen({ projectId }: { projectId: string }) {
           </DetailSection>
         </>
       )}
+      {running ? (
+        <RunSheet
+          groups={knownGroups}
+          projectId={project.id}
+          onClose={() => {
+            setRunning(false);
+            void reload();
+          }}
+        />
+      ) : null}
       {publicSheet ? (
         <PublicSheet
           brief={brief}

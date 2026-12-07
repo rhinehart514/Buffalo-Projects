@@ -3,18 +3,23 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   EVENT_KIND_RULES,
   agentKeySchema,
+  recordRunSchema,
   recordEventSchema,
   recordLoopSchema,
   recordProjectSchema,
   recordSourceSchema,
   type Actor,
   type AgentKey,
+  type AgentSkill,
+  type Assignee,
   type EventInput,
   type LoopAction,
   type RecordEvent,
   type RecordLoop,
   type RecordProject,
+  type RecordRun,
   type RecordSource,
+  type RunInput,
   type SourceKind,
 } from "@buffalo/schema";
 import type {
@@ -23,10 +28,17 @@ import type {
   Transaction,
 } from "firebase-admin/firestore";
 
+import { trendSchema } from "./contracts";
 import {
+  agentLevelOn,
+  assignLoop,
   authorize,
+  authorizeLoopAction,
   changeMembers,
   claimLoop,
+  levelAtLeast,
+  trendWith,
+  type TrendDay,
   closeLoop,
   contentHash,
   foldState,
@@ -55,11 +67,14 @@ export const RECORD_COLLECTIONS = Object.freeze({
   sourceKeys: "recordSourceKeys",
   agentKeys: "recordAgentKeys",
   cursors: "recordCursors",
+  /** What is handed to whom, one document per open item, for one-query inboxes. */
+  inbox: "recordInbox",
+  runs: "recordRuns",
 });
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 4;
+const FOLD_VERSION = 7;
 const RECENT_EVENTS = 200;
 
 function projectRef(db: Firestore, projectId: string) {
@@ -146,6 +161,8 @@ export async function updateProject(
     line?: string;
     status?: RecordProject["status"];
     visibility?: RecordProject["visibility"];
+    groups?: RecordProject["groups"];
+    agents?: RecordProject["agents"];
   },
   now: Date,
 ): Promise<RecordProject> {
@@ -156,6 +173,13 @@ export async function updateProject(
       project,
       patch.visibility !== undefined ? "publish" : "manage",
     );
+    // How far agents may go is an owner's call, never an agent's.
+    if (patch.agents !== undefined && grant.actor.kind !== "person") {
+      throw new RecordRuleBroken(
+        "forbidden",
+        "Only a person sets what agents may do",
+      );
+    }
     if (project.revision !== patch.expectedRevision) {
       throw new RecordRuleBroken(
         "conflict",
@@ -490,6 +514,18 @@ export async function recordEvents(
           child(db, projectId, RECORD_COLLECTIONS.loops, plan.opens.id),
           recordLoopSchema.parse(plan.opens),
         );
+        if (plan.opens.assignee) {
+          if (!project.members[plan.opens.assignee.holderId]) {
+            throw new RecordRuleBroken(
+              "invalid",
+              "Hand work only to someone on the project",
+            );
+          }
+          tx.set(
+            inboxRef(db, projectId, plan.opens.id),
+            inboxEntry(project, plan.opens, plan.opens.assignee, now),
+          );
+        }
       }
       if (plan.closes) {
         if (closing.has(plan.closes.loopId)) {
@@ -557,13 +593,38 @@ export async function actOnLoop(
       throw new RecordRuleBroken("not-found", "That loop is unavailable");
     }
     const loop = recordLoopSchema.parse(snap.data());
+    authorizeLoopAction(project, grant.actor, loop, action.action);
+    if (
+      action.action === "assign" &&
+      action.to &&
+      !project.members[action.to.holderId]
+    ) {
+      throw new RecordRuleBroken(
+        "invalid",
+        "Hand work only to someone on the project",
+      );
+    }
     const next =
       action.action === "claim"
         ? claimLoop(loop, grant.actor, now, action.minutes)
         : action.action === "release"
           ? releaseLoop(loop, grant.actor, now)
-          : closeLoop(loop, grant.actor, now, action.outcome, action.evidence);
+          : action.action === "assign"
+            ? assignLoop(loop, action.to)
+            : closeLoop(
+                loop,
+                grant.actor,
+                now,
+                action.outcome,
+                action.evidence,
+              );
     tx.set(ref, recordLoopSchema.parse(next));
+    const inbox = inboxRef(db, projectId, loopId);
+    if (next.state === "closed" || !next.assignee) {
+      tx.delete(inbox);
+    } else {
+      tx.set(inbox, inboxEntry(project, next, next.assignee, now));
+    }
     writeInternalEvent(
       tx,
       db,
@@ -571,7 +632,7 @@ export async function actOnLoop(
       grant.actor,
       now,
       "loop",
-      `${action.action === "close" ? `Closed (${action.outcome})` : action.action === "claim" ? "Claimed" : "Released"}: ${loop.title}`.slice(
+      `${action.action === "close" ? `Closed (${action.outcome})` : action.action === "claim" ? "Claimed" : action.action === "assign" ? (action.to ? `Handed to ${action.to.label ?? "a person"}` : "Taken back") : "Released"}: ${loop.title}`.slice(
         0,
         280,
       ),
@@ -588,6 +649,8 @@ export interface ProjectBrief {
   readonly state: ProjectState;
   readonly openLoops: readonly RecordLoop[];
   readonly recent: readonly RecordEvent[];
+  /** Recorded days, oldest first. */
+  readonly trend: readonly TrendDay[];
   /** For a person: when they last looked, and how much others did since. */
   readonly seen: {
     readonly at: string | null;
@@ -666,17 +729,19 @@ export async function readBrief(
           ).length,
         }
       : null;
+  const trend = await rememberDay(db, projectId, parts.state, now);
   void projectRef(db, projectId)
     .collection(RECORD_COLLECTIONS.state)
     .doc("current")
     .set({
       state: parts.state,
+      trend,
       foldedAt: now.toISOString(),
       revision: project.revision,
       fold: FOLD_VERSION,
     })
     .catch(() => undefined);
-  return { project, ...parts, seen };
+  return { project, ...parts, seen, trend };
 }
 
 /** A person marks a project read; their "since you looked" starts again. */
@@ -753,9 +818,19 @@ export async function listEvents(
 export interface PortfolioRow {
   readonly project: Pick<
     RecordProject,
-    "id" | "name" | "line" | "status" | "visibility" | "revision" | "memberIds"
+    | "id"
+    | "name"
+    | "line"
+    | "status"
+    | "visibility"
+    | "revision"
+    | "memberIds"
+    | "groups"
+    | "agents"
   >;
   readonly state: ProjectState;
+  /** Recorded days, oldest first; a quiet day has none. */
+  readonly trend: readonly TrendDay[];
 }
 
 /** Every project an actor can reach, each with its cached state (at most 30 s old). */
@@ -804,11 +879,14 @@ export async function readPortfolio(
         cached.get("fold") === FOLD_VERSION &&
         lastWrite < foldedAt;
       let state = fresh ? (cached.get("state") as ProjectState) : null;
+      let trend = fresh ? trendSchema.parse(cached.get("trend")) : [];
       if (!state) {
         state = (await readParts(db, project, now)).state;
+        trend = await rememberDay(db, project.id, state, now);
         await cacheRef
           .set({
             state,
+            trend,
             foldedAt: now.toISOString(),
             revision: project.revision,
             fold: FOLD_VERSION,
@@ -824,8 +902,11 @@ export async function readPortfolio(
           visibility: project.visibility,
           revision: project.revision,
           memberIds: project.memberIds,
+          groups: project.groups,
+          agents: project.agents,
         },
         state,
+        trend: trend.slice(-60),
       });
     }
   };
@@ -1330,4 +1411,508 @@ export async function rollbackMigratedProject(
   }
   await base.delete();
   return { outcome: "deleted", documents: refs.length + 1 };
+}
+
+/* Handoffs: one inbox document per item handed to someone. */
+
+function inboxRef(db: Firestore, projectId: string, loopId: string) {
+  return db.collection(RECORD_COLLECTIONS.inbox).doc(`${projectId}_${loopId}`);
+}
+
+function inboxEntry(
+  project: Pick<RecordProject, "id" | "name">,
+  loop: RecordLoop,
+  to: Assignee,
+  now: Date,
+) {
+  return {
+    holderId: to.holderId,
+    label: to.label,
+    projectId: project.id,
+    projectName: project.name,
+    loopId: loop.id,
+    kind: loop.kind,
+    title: loop.title,
+    severity: loop.severity ?? null,
+    run: loop.run ?? null,
+    state: loop.state,
+    assignedAt: now.toISOString(),
+  };
+}
+
+export interface InboxItem {
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly loopId: string;
+  readonly kind: RecordLoop["kind"];
+  readonly title: string;
+  readonly severity: RecordLoop["severity"] | null;
+  readonly run: RecordLoop["run"] | null;
+  readonly label: string | null;
+  readonly assignedAt: string;
+}
+
+/**
+ * What has been handed to this caller: for an agent, items handed to it by
+ * name or to its person; for a person, items handed to them. Scheduled runs
+ * that are due go out first, so a runner polling here keeps them moving.
+ */
+export async function readInbox(
+  db: Firestore,
+  grant: ActorGrant,
+  now: Date,
+): Promise<InboxItem[]> {
+  if (grant.actor.kind !== "person" && grant.actor.kind !== "agent") {
+    return [];
+  }
+  await runDueSchedules(db, grant, now).catch(() => undefined);
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.inbox)
+    .where("holderId", "==", grant.principalId)
+    .limit(500)
+    .get();
+  const label = grant.actor.kind === "agent" ? grant.actor.label : null;
+  return snap.docs
+    .map((doc) => ({
+      projectId: String(doc.get("projectId")),
+      projectName: String(doc.get("projectName")),
+      loopId: String(doc.get("loopId")),
+      kind: recordLoopSchema.shape.kind.parse(doc.get("kind")),
+      title: String(doc.get("title")),
+      severity:
+        recordLoopSchema.shape.severity.parse(
+          doc.get("severity") ?? undefined,
+        ) ?? null,
+      run:
+        recordLoopSchema.shape.run.parse(doc.get("run") ?? undefined) ?? null,
+      label: doc.get("label") === null ? null : String(doc.get("label")),
+      assignedAt: String(doc.get("assignedAt")),
+    }))
+    .filter((item) =>
+      grant.actor.kind === "agent"
+        ? item.label === null || item.label === label
+        : item.label === null,
+    )
+    .filter(
+      (item) =>
+        grant.projectIds === null || grant.projectIds.includes(item.projectId),
+    )
+    .sort((a, b) => a.assignedAt.localeCompare(b.assignedAt));
+}
+
+/* Trends: one line per day per project, kept beside the cached state. */
+
+async function rememberDay(
+  db: Firestore,
+  projectId: string,
+  state: ProjectState,
+  now: Date,
+): Promise<TrendDay[]> {
+  const ref = projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.state)
+    .doc("trend");
+  try {
+    const before = trendSchema.parse((await ref.get()).get("days"));
+    const days = trendWith(before, state, now);
+    // Written only when today's line moved, so a screen polling doesn't write.
+    if (JSON.stringify(days.at(-1)) !== JSON.stringify(before.at(-1))) {
+      await ref.set({ days });
+    }
+    return days;
+  } catch {
+    return [];
+  }
+}
+
+/* Skill runs: one skill, one runner, many projects. */
+
+const SCHEDULE_MS = { day: 86_400_000, week: 7 * 86_400_000 } as const;
+
+export interface RunView {
+  readonly run: RecordRun;
+  readonly items: readonly {
+    readonly projectId: string;
+    readonly projectName: string;
+    readonly status: "waiting" | "running" | "done" | "dropped" | "skipped";
+    readonly note: string | null;
+  }[];
+}
+
+export async function createRun(
+  db: Firestore,
+  grant: ActorGrant,
+  input: RunInput,
+  now: Date,
+  scheduleId: string | null = null,
+): Promise<RecordRun> {
+  const clientId = input.clientId ?? randomUUID();
+  const runId = `r${sha256(`${grant.principalId}\n${clientId}`).slice(0, 31)}`;
+  const existing = await db
+    .collection(RECORD_COLLECTIONS.runs)
+    .doc(runId)
+    .get();
+  if (existing.exists) {
+    return recordRunSchema.parse(existing.data());
+  }
+  const reachable = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", grant.principalId)
+    .limit(1000)
+    .get();
+  const projects = reachable.docs
+    .map((d) => recordProjectSchema.parse(d.data()))
+    .filter((p) => p.status === "active")
+    .filter((p) =>
+      "all" in input.target
+        ? true
+        : "group" in input.target
+          ? p.groups.includes(input.target.group)
+          : input.target.projectIds.includes(p.id),
+    );
+  if (projects.length === 0) {
+    throw new RecordRuleBroken("invalid", "No active project matches");
+  }
+  const runnerActor: Actor = {
+    kind: "agent",
+    keyId: "runner",
+    holderId: input.runner.holderId,
+    label: input.runner.label,
+  };
+  const items: RecordRun["items"] = {};
+  for (const project of projects) {
+    try {
+      if (!project.members[input.runner.holderId]) {
+        items[project.id] = { skipped: "The runner's person isn't on it" };
+        continue;
+      }
+      const runnerLevel = agentLevelOn(project, runnerActor);
+      if (runnerLevel && !levelAtLeast(runnerLevel, "report")) {
+        items[project.id] = { skipped: "Agents may only watch here" };
+        continue;
+      }
+      if (grant.actor.kind === "agent") {
+        const level = agentLevelOn(project, grant.actor);
+        if (level && !levelAtLeast(level, "work")) {
+          items[project.id] = { skipped: "Starting runs here needs Work" };
+          continue;
+        }
+      }
+      const [recorded] = await recordEvents(
+        db,
+        grant,
+        project.id,
+        [
+          {
+            clientId: `run-${runId}`,
+            kind: "task",
+            title: `Run ${input.skill}`.slice(0, 280),
+            data: {
+              run: { id: runId, skill: input.skill },
+              assignee: {
+                holderId: input.runner.holderId,
+                label: input.runner.label,
+              },
+            },
+          },
+        ],
+        now,
+      );
+      items[project.id] = recorded?.loopId
+        ? { loopId: recorded.loopId }
+        : { skipped: "Couldn't hand it out" };
+    } catch (error) {
+      items[project.id] = {
+        skipped:
+          error instanceof RecordRuleBroken
+            ? error.message.slice(0, 120)
+            : "Couldn't hand it out",
+      };
+    }
+  }
+  const run = recordRunSchema.parse({
+    id: runId,
+    skill: input.skill,
+    runner: input.runner,
+    target: input.target,
+    requestedBy: grant.actor,
+    memberIds: [
+      ...new Set([grant.principalId, ...projects.flatMap((p) => p.memberIds)]),
+    ].slice(0, 200),
+    items,
+    createdAt: now.toISOString(),
+    every: scheduleId ? null : input.every,
+    nextAt:
+      !scheduleId && input.every
+        ? new Date(now.getTime() + SCHEDULE_MS[input.every]).toISOString()
+        : null,
+    scheduleId,
+  });
+  await db.collection(RECORD_COLLECTIONS.runs).doc(runId).set(run);
+  return run;
+}
+
+/** Repeat every schedule that is due, once each, as the person who set it. */
+async function runDueSchedules(
+  db: Firestore,
+  grant: ActorGrant,
+  now: Date,
+): Promise<void> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.runs)
+    .where("memberIds", "array-contains", grant.principalId)
+    .limit(300)
+    .get();
+  const due = snap.docs
+    .map((d) => recordRunSchema.parse(d.data()))
+    .filter(
+      (run) => run.every && run.nextAt && run.nextAt <= now.toISOString(),
+    );
+  for (const schedule of due) {
+    const every = schedule.every;
+    if (!every) {
+      continue;
+    }
+    const ref = db.collection(RECORD_COLLECTIONS.runs).doc(schedule.id);
+    // Only one reader takes the turn: the one that moves nextAt.
+    const turn = await db.runTransaction(async (tx) => {
+      const current = recordRunSchema.parse((await tx.get(ref)).data());
+      if (!current.nextAt || current.nextAt > now.toISOString()) {
+        return null;
+      }
+      tx.update(ref, {
+        nextAt: new Date(now.getTime() + SCHEDULE_MS[every]).toISOString(),
+      });
+      return current.nextAt;
+    });
+    if (!turn) {
+      continue;
+    }
+    const owner =
+      schedule.requestedBy.kind === "person"
+        ? schedule.requestedBy.id
+        : schedule.requestedBy.kind === "agent"
+          ? schedule.requestedBy.holderId
+          : grant.principalId;
+    await createRun(
+      db,
+      systemGrant("schedule", owner),
+      {
+        skill: schedule.skill,
+        runner: schedule.runner,
+        target: schedule.target,
+        every: null,
+        clientId: `${schedule.id}-${turn.slice(0, 16)}`,
+      },
+      now,
+      schedule.id,
+    );
+  }
+}
+
+/** Recent runs across this person's projects, each with where it stands per project. */
+export async function listRuns(
+  db: Firestore,
+  grant: ActorGrant,
+  now: Date,
+): Promise<RunView[]> {
+  await runDueSchedules(db, grant, now).catch(() => undefined);
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.runs)
+    .where("memberIds", "array-contains", grant.principalId)
+    .limit(300)
+    .get();
+  const runs = snap.docs
+    .map((d) => recordRunSchema.parse(d.data()))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 40);
+  const views: RunView[] = [];
+  for (const run of runs) {
+    const entries = Object.entries(run.items);
+    const loopRefs = entries.flatMap(([projectId, item]) =>
+      "loopId" in item
+        ? [child(db, projectId, RECORD_COLLECTIONS.loops, item.loopId)]
+        : [],
+    );
+    const projectRefs = entries.map(([projectId]) => projectRef(db, projectId));
+    const [loops, projectSnaps] = await Promise.all([
+      loopRefs.length ? db.getAll(...loopRefs) : Promise.resolve([]),
+      projectRefs.length ? db.getAll(...projectRefs) : Promise.resolve([]),
+    ]);
+    const loopById = new Map(
+      loops.flatMap((snap) =>
+        snap.exists
+          ? [[snap.id, recordLoopSchema.parse(snap.data())] as const]
+          : [],
+      ),
+    );
+    const names = new Map(
+      projectSnaps.flatMap((snap) =>
+        snap.exists ? [[snap.id, String(snap.get("name"))] as const] : [],
+      ),
+    );
+    const visible = new Set(
+      projectSnaps.flatMap((snap) =>
+        recordProjectSchema
+          .safeParse(snap.data())
+          .data?.memberIds.includes(grant.principalId)
+          ? [snap.id]
+          : [],
+      ),
+    );
+    views.push({
+      run,
+      items: entries
+        .filter(([projectId]) => visible.has(projectId))
+        .map(([projectId, item]) => {
+          const projectName = names.get(projectId) ?? "Project";
+          if ("skipped" in item) {
+            return {
+              projectId,
+              projectName,
+              status: "skipped" as const,
+              note: item.skipped,
+            };
+          }
+          const loop = loopById.get(item.loopId);
+          const status = !loop
+            ? ("skipped" as const)
+            : loop.state === "closed"
+              ? loop.outcome === "done"
+                ? ("done" as const)
+                : ("dropped" as const)
+              : loop.claim && Date.parse(loop.claim.until) > now.getTime()
+                ? ("running" as const)
+                : ("waiting" as const);
+          return { projectId, projectName, status, note: null };
+        }),
+    });
+  }
+  return views;
+}
+
+/** A schedule stops; runs it already sent keep going. */
+export async function stopSchedule(
+  db: Firestore,
+  grant: ActorGrant,
+  runId: string,
+): Promise<void> {
+  const ref = db.collection(RECORD_COLLECTIONS.runs).doc(runId);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new RecordRuleBroken("not-found", "That run is unavailable");
+    }
+    const run = recordRunSchema.parse(snap.data());
+    if (
+      !run.memberIds.includes(grant.principalId) ||
+      grant.actor.kind !== "person"
+    ) {
+      throw new RecordRuleBroken(
+        "forbidden",
+        "Only a person on it can stop it",
+      );
+    }
+    tx.update(ref, { every: null, nextAt: null });
+  });
+}
+
+/* People and the agents they run, across every project this person shares. */
+
+export interface CrewAgent {
+  readonly holderId: string;
+  readonly label: string;
+  readonly lastUsedAt: string | null;
+  readonly skills: readonly Pick<AgentSkill, "name" | "description">[];
+  readonly queued: number;
+}
+
+export async function readCrew(
+  db: Firestore,
+  grant: ActorGrant,
+): Promise<{
+  readonly people: readonly string[];
+  readonly agents: readonly CrewAgent[];
+}> {
+  const projects = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", grant.principalId)
+    .limit(1000)
+    .get();
+  const people = [
+    ...new Set(
+      projects.docs.flatMap(
+        (d) => recordProjectSchema.parse(d.data()).memberIds,
+      ),
+    ),
+  ].sort();
+  const agents: CrewAgent[] = [];
+  for (let start = 0; start < people.length; start += 30) {
+    const chunk = people.slice(start, start + 30);
+    const [keys, inbox] = await Promise.all([
+      db
+        .collection(RECORD_COLLECTIONS.agentKeys)
+        .where("holderId", "in", chunk)
+        .limit(1000)
+        .get(),
+      db
+        .collection(RECORD_COLLECTIONS.inbox)
+        .where("holderId", "in", chunk)
+        .limit(2000)
+        .get(),
+    ]);
+    const queued = new Map<string, number>();
+    for (const doc of inbox.docs) {
+      const key = `${String(doc.get("holderId"))}:${String(doc.get("label") ?? "")}`;
+      queued.set(key, (queued.get(key) ?? 0) + 1);
+    }
+    for (const doc of keys.docs) {
+      const key = agentKeySchema.parse(doc.data());
+      if (key.revokedAt) {
+        continue;
+      }
+      agents.push({
+        holderId: key.holderId,
+        label: key.label,
+        lastUsedAt: key.lastUsedAt,
+        skills: (key.skills ?? []).map((skill) => ({
+          name: skill.name,
+          description: skill.description,
+        })),
+        queued: queued.get(`${key.holderId}:${key.label}`) ?? 0,
+      });
+    }
+  }
+  // Two keys with one name are one agent to a person: keep the latest seen.
+  const byName = new Map<string, CrewAgent>();
+  for (const agent of agents) {
+    const key = `${agent.holderId}:${agent.label}`;
+    const held = byName.get(key);
+    if (!held || (agent.lastUsedAt ?? "") > (held.lastUsedAt ?? "")) {
+      byName.set(key, {
+        ...agent,
+        skills: agent.skills.length ? agent.skills : (held?.skills ?? []),
+      });
+    }
+  }
+  return { people, agents: [...byName.values()] };
+}
+
+/** An agent says what it can do: its skills replace the ones it sent before. */
+export async function setAgentSkills(
+  db: Firestore,
+  grant: ActorGrant,
+  skills: readonly AgentSkill[],
+  now: Date,
+): Promise<number> {
+  if (grant.actor.kind !== "agent") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only an agent's key reports its skills",
+    );
+  }
+  await db
+    .collection(RECORD_COLLECTIONS.agentKeys)
+    .doc(grant.actor.keyId)
+    .update({ skills, skillsSyncedAt: now.toISOString() });
+  return skills.length;
 }

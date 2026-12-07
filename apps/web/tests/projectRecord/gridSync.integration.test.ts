@@ -174,11 +174,12 @@ describe("Automation Grid sync", () => {
 
   it("applies once, then a second run writes nothing new", async () => {
     const first = await sync(true);
+    // Agents only report by default: archiving waits on a person's answer.
     expect(first.applied).toMatchObject({
       created: 18,
       sources: 30,
-      statusChanges: 1,
-      recorded: 25 + 9 + 17 + 18,
+      statusChanges: 0,
+      recorded: 25 + 9 + 17 + 18 + 1,
       duplicates: 0,
       loopsClosed: 0,
       taken: [],
@@ -191,8 +192,15 @@ describe("Automation Grid sync", () => {
     expect(loops.filter((l) => l.kind === "finding")).toHaveLength(25);
     expect(loops.filter((l) => l.kind === "task")).toHaveLength(17);
     expect(loops.every((l) => l.openedBy.kind === "agent")).toBe(true);
-    const archived = briefs.filter((b) => b.project.status === "archived");
-    expect(archived.map((b) => b.project.name)).toEqual(["Sample Venture 17"]);
+    expect(briefs.filter((b) => b.project.status === "archived")).toEqual([]);
+    const seventeen = briefs.find(
+      (b) => b.project.name === "Sample Venture 17",
+    );
+    expect(
+      seventeen?.openLoops
+        .filter((l) => l.needs === "person")
+        .map((l) => l.title),
+    ).toEqual([expect.stringMatching(/^Mark Sample Venture 17 archived\?/u)]);
     expect(
       briefs.find((b) => b.project.name === "Sample Venture 16")?.project
         .status,
@@ -211,6 +219,7 @@ describe("Automation Grid sync", () => {
       loopsClosed: 0,
       remaining: [],
     });
+    // The question is asked once per stage change, so a rerun is quiet.
     expect(second.counts.notices).toEqual({
       "finding-unknown-slug": 1,
       "site-taken": 1,
@@ -219,20 +228,42 @@ describe("Automation Grid sync", () => {
   });
 
   it("follows the Grid as it changes, and settles again", async () => {
+    // An owner lets the Grid act on 03; 04 stays at Report.
+    const three = (await gridProjects()).find(
+      (b) => b.project.name === "Sample Venture 03",
+    )!;
+    await store.updateProject(
+      adminDb,
+      store.personGrant(HOLDER),
+      three.project.id,
+      {
+        expectedRevision: three.project.revision,
+        agents: { level: "act", people: {} },
+      },
+      new Date(),
+    );
     grid = fixtureGrid();
     grid.findings.find((f) => f.fid === 101)!.status = "done";
     grid.findings.find((f) => f.fid === 102)!.status = "wontfix";
     grid.projects[1]!.next_step = "A new synthetic next step";
     grid.projects[2]!.stage = "paused";
+    grid.projects[3]!.stage = "paused";
     const changed = await sync(true);
     expect(changed.applied).toMatchObject({
       created: 0,
       statusChanges: 1,
+      // 01's two findings and 02's old step close; 03 and 04 each get a
+      // stage note, 02 a new step, and 04 a question instead of a pause.
       loopsClosed: 2 + 1,
-      recorded: 1 + 1,
+      recorded: 1 + 1 + 1 + 1,
       remaining: [],
     });
     const briefs = await gridProjects();
+    const four = briefs.find((b) => b.project.name === "Sample Venture 04")!;
+    expect(four.project.status).toBe("active");
+    expect(
+      four.openLoops.filter((l) => l.needs === "person").map((l) => l.title),
+    ).toEqual([expect.stringMatching(/^Mark Sample Venture 04 paused\?/u)]);
     const two = briefs.find((b) => b.project.name === "Sample Venture 02")!;
     expect(
       two.openLoops.filter((l) => l.kind === "task").map((l) => l.title),

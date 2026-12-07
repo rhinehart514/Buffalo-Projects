@@ -11,7 +11,7 @@ import {
   type Severity,
 } from "@buffalo/schema";
 
-import type { PortfolioRowView, Stage } from "../contracts";
+import type { PortfolioRowView, Stage, TrendDayView } from "../contracts";
 import { checkName } from "../contracts";
 
 import styles from "./Signals.module.css";
@@ -321,5 +321,146 @@ export function ChangeMark({ change }: { change: Change }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/* Trends: recorded days, a quiet day carrying the one before it forward. */
+
+type TrendKey = "open" | "serious" | "closed" | "opened" | "pass" | "activity";
+
+const DAY_MS = 86_400_000;
+
+/**
+ * One value per day for the last `days` days, oldest first. Days before the
+ * first recorded one are null: unknown, not zero.
+ */
+export function trendSeries(
+  trend: readonly TrendDayView[],
+  key: TrendKey,
+  days: number,
+  now = Date.now(),
+): (number | null)[] {
+  const byDay = new Map(trend.map((d) => [d.day, d]));
+  // Levels carry over a quiet day; counts of things done that day don't.
+  const carries = key === "open" || key === "serious" || key === "pass";
+  const first = trend[0]?.day ?? "9999";
+  const start = new Date(now - (days - 1) * DAY_MS).toISOString().slice(0, 10);
+  // A level starts the window where the last recorded day before it left off.
+  let held = trend.filter((d) => d.day < start).at(-1)?.[key] ?? 0;
+  return Array.from({ length: days }, (_, index) => {
+    const day = new Date(now - (days - 1 - index) * DAY_MS)
+      .toISOString()
+      .slice(0, 10);
+    if (day < first) {
+      return null;
+    }
+    const line = byDay.get(day);
+    if (line) {
+      held = line[key];
+      return held;
+    }
+    return carries ? held : 0;
+  });
+}
+
+/** Several projects' series added day by day; a day nobody recorded stays null. */
+export function sumSeries(
+  all: readonly (readonly (number | null)[])[],
+  days: number,
+): (number | null)[] {
+  return Array.from({ length: days }, (_, i) => {
+    const known = all
+      .map((series) => series[i])
+      .filter((v): v is number => v !== null && v !== undefined);
+    return known.length ? known.reduce((a, b) => a + b, 0) : null;
+  });
+}
+
+/** Today's level against a week ago; null when there is no week to compare. */
+export function weekChange(
+  trend: readonly TrendDayView[],
+  key: "open" | "serious" | "pass",
+  now = Date.now(),
+): number | null {
+  const series = trendSeries(trend, key, 8, now);
+  const [then] = series;
+  const today = series.at(-1);
+  return then === null ||
+    then === undefined ||
+    today === null ||
+    today === undefined
+    ? null
+    : today - then;
+}
+
+/** Done this week: closed items summed over seven days. */
+export function closedThisWeek(
+  trend: readonly TrendDayView[],
+  now = Date.now(),
+): number {
+  return trendSeries(trend, "closed", 7, now).reduce<number>(
+    (a, b) => a + (b ?? 0),
+    0,
+  );
+}
+
+/** "↓12" is good for open work, "↑3" bad; checks passing read the other way. */
+export function ChangeArrow({
+  change,
+  goodWhen,
+}: {
+  change: number | null;
+  goodWhen: "down" | "up";
+}) {
+  if (change === null || change === 0) {
+    return null;
+  }
+  const good = goodWhen === "down" ? change < 0 : change > 0;
+  return (
+    <span
+      className={styles["arrow"]}
+      data-good={good ? "" : undefined}
+      title="Against a week ago"
+    >
+      {change < 0 ? "↓" : "↑"}
+      {Math.abs(change)}
+    </span>
+  );
+}
+
+/**
+ * A level over time, as a line from the first recorded day. With under two
+ * days recorded there is no line yet, and it says so.
+ */
+export function TrendLine({
+  values,
+  label,
+}: {
+  values: readonly (number | null)[];
+  label: string;
+}) {
+  const known = values.filter((v): v is number => v !== null);
+  if (known.length < 2) {
+    return <span className={styles["none"]}>Recording since today</span>;
+  }
+  const peak = Math.max(1, ...known);
+  const step = values.length > 1 ? 100 / (values.length - 1) : 100;
+  const points = values
+    .flatMap((v, i) =>
+      v === null
+        ? []
+        : [`${(i * step).toFixed(2)},${(24 - (v / peak) * 22).toFixed(2)}`],
+    )
+    .join(" ");
+  return (
+    <svg
+      className={styles["trendLine"]}
+      viewBox="0 0 100 24"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
+    >
+      <polyline points={points} />
+    </svg>
   );
 }

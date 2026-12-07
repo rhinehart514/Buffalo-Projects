@@ -4,9 +4,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { agentCommand, findCheckouts, prUrlIn } from "./workCommand";
+import { parseOptions } from "./cliOptions";
+import {
+  agentCommand,
+  findCheckouts,
+  prUrlIn,
+  recordPrompt,
+  repoFromSourceKey,
+  resultLine,
+  workCommand,
+} from "./workCommand";
 
 describe("repoFromRemote", () => {
   it("reads ssh and https GitHub remotes the same way", () => {
@@ -69,5 +78,158 @@ describe("prUrlIn", () => {
       prUrlIn("Opened https://github.com/me/app/pull/42 as a draft."),
     ).toBe("https://github.com/me/app/pull/42");
     expect(prUrlIn("no pr")).toBeUndefined();
+  });
+});
+
+describe("repoFromSourceKey", () => {
+  it("reads a repo source's key as owner/name, lowercase", () => {
+    expect(repoFromSourceKey("repo:github.com/Me/App")).toBe("me/app");
+    expect(repoFromSourceKey("site:example.com")).toBeNull();
+  });
+});
+
+describe("resultLine", () => {
+  it("takes the agent's last RESULT line", () => {
+    expect(
+      resultLine("work\nRESULT: warn: early\nmore\nRESULT: pass: SEO 92\n", 0),
+    ).toEqual({ result: "pass", sentence: "SEO 92" });
+    expect(resultLine("**RESULT:** fail - checkout 500", 0)).toEqual({
+      result: "fail",
+      sentence: "checkout 500",
+    });
+  });
+
+  it("falls back on the exit code when the agent said nothing", () => {
+    expect(resultLine("done", 0)).toEqual({
+      result: "warn",
+      sentence: "No result line",
+    });
+    expect(resultLine("", 2).result).toBe("fail");
+  });
+});
+
+describe("recordPrompt", () => {
+  const brief = {
+    project: { name: "Kiln" },
+    sources: [
+      {
+        kind: "site" as const,
+        key: "site:kiln.dev",
+        label: "https://kiln.dev",
+        url: "https://kiln.dev",
+      },
+    ],
+    openLoops: [{ id: "l1", openEventId: "e1" }],
+    recent: [{ id: "e1", body: "The pricing page 404s." }],
+  };
+
+  it("names the skill for a run and asks for a result line", () => {
+    const prompt = recordPrompt(
+      { loopId: "l9", title: "Run seo", run: { id: "r1", skill: "seo" } },
+      brief,
+    );
+    expect(prompt).toContain(
+      "Use your `seo` skill on this project (Kiln; site https://kiln.dev)",
+    );
+    expect(prompt).toContain("RESULT: pass|warn|fail");
+  });
+
+  it("carries the report behind handed-on work", () => {
+    const prompt = recordPrompt(
+      { loopId: "l1", title: "Fix pricing", run: null },
+      brief,
+    );
+    expect(prompt).toContain("Fix pricing");
+    expect(prompt).toContain("The pricing page 404s.");
+  });
+});
+
+describe("buffalo work with an agent's key", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("claims a run, runs the skill where it can, records a check named after it, and closes with it", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    const empty = await mkdtemp(join(tmpdir(), "bp-work-roots-"));
+    const calls: { method: string; path: string; body: string }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        const path = new URL(request.url).pathname;
+        calls.push({
+          method: request.method,
+          path,
+          body: await request.text(),
+        });
+        if (path === "/api/projects/inbox") {
+          return Response.json({
+            items: [
+              {
+                projectId: "p1",
+                projectName: "Kiln",
+                loopId: "l1",
+                title: "Run seo",
+                run: { id: "r1", skill: "seo" },
+                kind: "task",
+              },
+            ],
+          });
+        }
+        if (path === "/api/projects/p1" && request.method === "GET") {
+          return Response.json({
+            project: { name: "Kiln", id: "p1" },
+            sources: [
+              {
+                kind: "site",
+                key: "site:kiln.dev",
+                label: "kiln.dev",
+                url: "https://kiln.dev",
+              },
+            ],
+            openLoops: [{ id: "l1", openEventId: "e0" }],
+            recent: [],
+          });
+        }
+        if (path === "/api/projects/p1/events") {
+          return Response.json({ results: [{ id: "ev1", clientId: "x" }] });
+        }
+        return Response.json({ loop: { id: "l1" } });
+      }),
+    );
+    const code = await workCommand(
+      ["work", "--roots", empty, "--agent", "echo 'RESULT: pass: SEO 92'"],
+      parseOptions([]),
+    );
+    expect(code).toBe(0);
+    const writes = calls.filter((call) => call.method === "POST");
+    expect(writes.map((call) => call.path)).toEqual([
+      "/api/projects/p1/loops/l1",
+      "/api/projects/p1/events",
+      "/api/projects/p1/loops/l1",
+    ]);
+    expect(JSON.parse(writes[0]?.body ?? "{}")).toMatchObject({
+      action: "claim",
+    });
+    expect(JSON.parse(writes[1]?.body ?? "{}")).toMatchObject({
+      events: [
+        {
+          clientId: "run-result-l1",
+          kind: "check",
+          title: "seo: SEO 92",
+          data: { name: "seo", result: "pass", simulated: false },
+        },
+      ],
+    });
+    expect(JSON.parse(writes[2]?.body ?? "{}")).toEqual({
+      action: "close",
+      outcome: "done",
+      evidence: ["ev1"],
+    });
   });
 });

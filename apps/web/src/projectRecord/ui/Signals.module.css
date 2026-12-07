@@ -203,3 +203,28 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-medium);
 }
+
+/* Trends */
+.arrow {
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arrow[data-good] {
+  color: var(--color-live);
+}
+
+.trendLine {
+  width: 100%;
+  height: calc(var(--spacing) * 6);
+  overflow: visible;
+}
+
+.trendLine polyline {
+  fill: none;
+  stroke: var(--color-live);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}

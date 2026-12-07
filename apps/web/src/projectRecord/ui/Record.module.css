@@ -469,3 +469,58 @@
   padding-block: calc(var(--spacing) * 1.5);
   resize: none;
 }
+
+/* The portfolio over time, under its condition bar. */
+.portfolioTrend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  padding-top: calc(var(--spacing) * 1);
+}
+
+.trendFact {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.trendFact strong {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.trendFact [data-tone="fail"] {
+  color: var(--color-error-ink);
+}
+
+.trendChart {
+  flex: 1 1 calc(var(--spacing) * 40);
+  max-width: calc(var(--spacing) * 80);
+  margin-left: auto;
+}
+
+.boardTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--spacing) * -2);
+}
+
+.viewToggle {
+  width: calc(var(--spacing) * 56);
+}
+
+.runsHere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+  margin: 0;
+  font-size: var(--text-meta);
+}
+
+.runHere {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}

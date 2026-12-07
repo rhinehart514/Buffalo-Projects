@@ -7,6 +7,7 @@ import {
   recordEventSchema,
   recordLoopSchema,
   recordProjectSchema,
+  recordRunSchema,
   recordSourceSchema,
   sourceKindSchema,
 } from "@buffalo/schema";
@@ -70,8 +71,33 @@ export const projectStateSchema = z.object({
     })
     .nullable(),
   activity: z.array(z.number()),
+  flow: z.object({ opened: z.array(z.number()), closed: z.array(z.number()) }),
+  assigned: z.array(
+    z.object({
+      loopId: z.string(),
+      title: z.string(),
+      holderId: z.string(),
+      label: z.string().nullable(),
+      run: z.string().nullable(),
+    }),
+  ),
   sources: z.array(z.object({ kind: sourceKindSchema, label: z.string() })),
 });
+
+/** One recorded day of a project. */
+export const trendDaySchema = z.object({
+  day: z.string(),
+  stage: z.number(),
+  open: z.number(),
+  serious: z.number(),
+  opened: z.number(),
+  closed: z.number(),
+  pass: z.number(),
+  checks: z.number(),
+  activity: z.number(),
+});
+export type TrendDayView = z.infer<typeof trendDaySchema>;
+export const trendSchema = z.array(trendDaySchema).catch([]);
 
 /** Who a uid is, for a face and a name beside what they did. */
 export const personSchema = z.object({
@@ -91,8 +117,11 @@ export const portfolioRowSchema = z.object({
     visibility: true,
     revision: true,
     memberIds: true,
+    groups: true,
+    agents: true,
   }),
   state: projectStateSchema,
+  trend: z.array(trendDaySchema),
 });
 export type PortfolioRowView = z.infer<typeof portfolioRowSchema>;
 
@@ -121,6 +150,7 @@ export const briefResponseSchema = z.object({
   seen: z
     .object({ at: z.string().nullable(), newByOthers: z.number() })
     .nullable(),
+  trend: z.array(trendDaySchema),
   people: peopleSchema,
 });
 export type BriefView = z.infer<typeof briefResponseSchema>;
@@ -146,9 +176,65 @@ export const mintedKeySchema = z.object({
   token: z.string(),
 });
 
-/** "smoke" reads "Smoke"; a short name like "seo" is an acronym, "SEO". */
+/**
+ * A check's name for people: "smoke" reads "Smoke", "seo-audit" reads "SEO
+ * audit". A word of three letters or fewer is taken for an acronym.
+ */
 export function checkName(name: string): string {
-  return name.length <= 3
-    ? name.toUpperCase()
-    : `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+  return name
+    .split(/[-_\s]+/u)
+    .filter(Boolean)
+    .map((word, index) =>
+      word.length <= 3
+        ? word.toUpperCase()
+        : index === 0
+          ? `${word.charAt(0).toUpperCase()}${word.slice(1)}`
+          : word,
+    )
+    .join(" ");
 }
+
+/** A person's agent: who runs it, what it can do, what waits for it. */
+export const crewAgentSchema = z.object({
+  holderId: z.string(),
+  label: z.string(),
+  lastUsedAt: z.string().nullable(),
+  skills: z.array(z.object({ name: z.string(), description: z.string() })),
+  queued: z.number(),
+});
+export type CrewAgentView = z.infer<typeof crewAgentSchema>;
+
+export const crewResponseSchema = z.object({
+  people: peopleSchema,
+  agents: z.array(crewAgentSchema),
+});
+export type CrewView = z.infer<typeof crewResponseSchema>;
+
+export const runViewSchema = z.object({
+  run: recordRunSchema,
+  items: z.array(
+    z.object({
+      projectId: z.string(),
+      projectName: z.string(),
+      status: z.enum(["waiting", "running", "done", "dropped", "skipped"]),
+      note: z.string().nullable(),
+    }),
+  ),
+});
+export type RunViewModel = z.infer<typeof runViewSchema>;
+export const runsResponseSchema = z.object({ runs: z.array(runViewSchema) });
+
+export const inboxItemSchema = z.object({
+  projectId: z.string(),
+  projectName: z.string(),
+  loopId: z.string(),
+  kind: z.enum(["finding", "task", "question", "decision"]),
+  title: z.string(),
+  severity: z.string().nullable(),
+  run: z.object({ id: z.string(), skill: z.string() }).nullable(),
+  label: z.string().nullable(),
+  assignedAt: z.string(),
+});
+export const inboxResponseSchema = z.object({
+  items: z.array(inboxItemSchema),
+});

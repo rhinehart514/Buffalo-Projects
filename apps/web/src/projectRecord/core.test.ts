@@ -7,7 +7,9 @@ import type {
 import { describe, expect, it } from "vitest";
 
 import {
+  assignLoop,
   authorize,
+  authorizeLoopAction,
   changeMembers,
   claimLoop,
   closeLoop,
@@ -19,6 +21,7 @@ import {
   releaseLoop,
   sourceKey,
   storedEventId,
+  trendWith,
   withoutPerson,
   type ActorGrant,
 } from "./core";
@@ -57,6 +60,9 @@ function project(overrides: Partial<RecordProject> = {}): RecordProject {
     createdBy: ana,
     updatedAt: "2026-11-01T00:00:00.000Z",
     revision: 1,
+    groups: [],
+    // Scope tests below see every action; the levels have their own tests.
+    agents: { level: "act", people: {} },
     ...overrides,
   };
 }
@@ -742,5 +748,138 @@ describe("publicView", () => {
       events: [{ ...shown, published: true }, hidden, finding],
     });
     expect(view?.updates.map((u) => u.title)).toEqual(["v2"]);
+  });
+});
+
+describe("how far agents may go", () => {
+  const reportOnly = project({ agents: { level: "report", people: {} } });
+  const all = key(["read", "record", "loops", "sources", "manage"]);
+
+  it("lets an owner cap every agent, and raise one person's agents above it", () => {
+    authorize(all, reportOnly, "record");
+    authorize(all, reportOnly, "sources");
+    expectRule(() => authorize(all, reportOnly, "manage"), "forbidden");
+    const watch = project({ agents: { level: "watch", people: {} } });
+    authorize(all, watch, "read");
+    expectRule(() => authorize(all, watch, "record"), "forbidden");
+    // Ana's agents may act; everyone else's still only report.
+    const anaActs = project({
+      agents: { level: "report", people: { ana: "act" } },
+    });
+    authorize(all, anaActs, "manage");
+    authorize(person("ben"), reportOnly, "manage");
+  });
+
+  it("lets an agent close its own reports and what it was handed, but not others' work, at Report", () => {
+    const mine = plan(koda, {
+      clientId: "a",
+      kind: "finding",
+      title: "Mine",
+    }).opens!;
+    const theirs = plan(swarm, {
+      clientId: "b",
+      kind: "finding",
+      title: "Theirs",
+    }).opens!;
+    authorizeLoopAction(reportOnly, koda, mine, "close");
+    expectRule(
+      () => authorizeLoopAction(reportOnly, koda, theirs, "close"),
+      "forbidden",
+    );
+    const handed = assignLoop(theirs, { holderId: "ana", label: "koda" });
+    authorizeLoopAction(reportOnly, koda, handed, "close");
+    authorizeLoopAction(reportOnly, koda, handed, "claim");
+    // Handing work on is Work, whoever's it is.
+    expectRule(
+      () => authorizeLoopAction(reportOnly, koda, mine, "assign"),
+      "forbidden",
+    );
+    authorizeLoopAction(project(), koda, mine, "assign");
+  });
+});
+
+describe("handoffs", () => {
+  it("keeps an item handed to one agent away from every other agent", () => {
+    const loop = assignLoop(
+      plan(ana, { clientId: "t", kind: "task", title: "Fix headers" }).opens!,
+      { holderId: "ben", label: "swarm" },
+    );
+    expectRule(() => claimLoop(loop, koda, now, 30), "taken");
+    expect(claimLoop(loop, swarm, now, 30).claim?.actor).toEqual(swarm);
+    // A person can always step in.
+    expect(claimLoop(loop, ana, now, 30).state).toBe("claimed");
+    // Handed to Ben himself: any of Ben's agents may take it.
+    const toBen = assignLoop(loop, { holderId: "ben", label: null });
+    expect(claimLoop(toBen, swarm, now, 30).state).toBe("claimed");
+    expectRule(() => claimLoop(toBen, koda, now, 30), "taken");
+  });
+
+  it("starts a new hand fresh and never hands a person's question to an agent", () => {
+    const task = plan(ana, {
+      clientId: "t",
+      kind: "task",
+      title: "Ship",
+    }).opens!;
+    const held = claimLoop(task, koda, now, 30);
+    const handed = assignLoop(held, { holderId: "ben", label: "swarm" });
+    expect(handed.state).toBe("open");
+    expect(handed.claim).toBeNull();
+    const question = plan(koda, {
+      clientId: "q",
+      kind: "question",
+      title: "Price?",
+    }).opens!;
+    expectRule(
+      () => assignLoop(question, { holderId: "ben", label: "swarm" }),
+      "invalid",
+    );
+    expect(
+      assignLoop(question, { holderId: "ben", label: null }).assignee,
+    ).toEqual({
+      holderId: "ben",
+      label: null,
+    });
+  });
+
+  it("opens a skill run's task already handed to its runner", () => {
+    const opened = plan(ana, {
+      clientId: "run-r1",
+      kind: "task",
+      title: "Run seo",
+      data: {
+        run: { id: "r1", skill: "seo" },
+        assignee: { holderId: "ben", label: "swarm" },
+      },
+    }).opens!;
+    expect(opened.run).toEqual({ id: "r1", skill: "seo" });
+    expect(opened.assignee).toEqual({ holderId: "ben", label: "swarm" });
+  });
+});
+
+describe("trends", () => {
+  it("keeps one line per day, today's rewritten, and counts work opened and closed", () => {
+    const opened = plan(koda, {
+      clientId: "f",
+      kind: "finding",
+      title: "Broken",
+      data: { severity: "critical" },
+    });
+    const state = foldState({
+      project: project(),
+      sources: [],
+      events: [opened.event],
+      openLoops: [opened.opens!],
+      now,
+    });
+    expect(state.flow.opened.at(-1)).toBe(1);
+    const first = trendWith([], state, now);
+    const again = trendWith(first, state, now);
+    expect(again).toHaveLength(1);
+    expect(again[0]).toMatchObject({ day: "2026-12-06", open: 1, serious: 1 });
+    const tomorrow = new Date(now.getTime() + 86_400_000);
+    expect(trendWith(again, state, tomorrow).map((d) => d.day)).toEqual([
+      "2026-12-06",
+      "2026-12-07",
+    ]);
   });
 });

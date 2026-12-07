@@ -1,4 +1,5 @@
 import {
+  DEFAULT_AGENT_POLICY,
   RECORD_LIMITS,
   recordEventSchema,
   recordLoopSchema,
@@ -11,7 +12,13 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
-import { sha256, sourceKey, storedEventId } from "./core";
+import {
+  agentLevelOn,
+  levelAtLeast,
+  sha256,
+  sourceKey,
+  storedEventId,
+} from "./core";
 
 /**
  * The Automation Grid connector, as a pure function: a Grid snapshot plus
@@ -148,6 +155,7 @@ export const gridRecordStateSchema = z.object({
     name: true,
     status: true,
     revision: true,
+    agents: true,
   }),
   sources: z.array(recordSourceSchema.pick({ kind: true, key: true })),
   openLoops: z.array(recordLoopSchema),
@@ -198,6 +206,7 @@ export type GridNotice =
   | { kind: "site-invalid"; slug: string; url: string }
   | { kind: "archived-skipped"; slug: string; events: number }
   | { kind: "check-future"; slug: string; analysis: string }
+  | { kind: "status-needs-act"; slug: string; status: ProjectStatus }
   | {
       kind: "findings-unreliable";
       parsedOpen: number;
@@ -523,7 +532,29 @@ function planProject(context: ProjectContext): GridProjectPlan {
   // Status follows the Grid only when its stage changes, so an owner's own
   // choice in between stands.
   const current = state?.project.status ?? null;
-  const want = stageChanged ? target : current;
+  const wanted = stageChanged ? target : current;
+  // Changing a project's status is Act. Below it the Grid asks a person
+  // instead, once per stage change, and leaves the status as it is.
+  const level = agentLevelOn(
+    state?.project ?? { agents: DEFAULT_AGENT_POLICY },
+    input.self,
+  );
+  const mayAct = level === null || levelAtLeast(level, "act");
+  // A new project is created paused when the Grid says so; only archiving waits.
+  const startsAs = state ? current : target === "archived" ? "active" : target;
+  const askFor = wanted && wanted !== startsAs ? wanted : null;
+  if (!mayAct && askFor && stageChanged) {
+    notices.push({ kind: "status-needs-act", slug: grid.slug, status: askFor });
+    events.push({
+      clientId: `grid-status-${grid.slug}-${stageNotes.length}-${askFor}`,
+      kind: "question",
+      title: oneLine(
+        `Mark ${grid.display} ${askFor}? The Grid's stage is now ${grid.stage}.`,
+        RECORD_LIMITS.title,
+      ),
+    });
+  }
+  const want = mayAct ? wanted : current;
   const statusBefore =
     state && want && want !== "archived" && want !== current ? want : null;
   const archiveAfter = want === "archived" && current !== "archived";

@@ -268,3 +268,70 @@
     max-height: none;
   }
 }
+
+.withTrend {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  white-space: nowrap;
+}
+
+.done {
+  color: var(--color-live);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A group: one summing row, sticky on the left like the project column. */
+.groupRow > .groupCell {
+  padding: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  background: var(--color-well);
+  text-align: left;
+  font-weight: var(--font-weight-normal);
+}
+
+.groupLine {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  box-sizing: border-box;
+  width: var(--frame-width);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+}
+
+.groupName {
+  gap: calc(var(--spacing) * 1.5);
+  margin-left: calc(var(--spacing) * -1.5);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.groupCount {
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-normal);
+}
+
+.groupFact {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.groupFact strong {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.groupFact [data-tone="fail"] {
+  color: var(--color-error-ink);
+}
+
+.groupTrend {
+  width: calc(var(--spacing) * 32);
+  margin-left: auto;
+}

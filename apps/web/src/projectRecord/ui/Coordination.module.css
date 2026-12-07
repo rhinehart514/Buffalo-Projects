@@ -1,0 +1,254 @@
+/*
+ * People and their agents, handing work on, how far agents may go, groups and
+ * skill runs. Every value is a foundations token.
+ */
+
+.muted {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.sheetBody {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+
+.subhead {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+/* People and agents */
+.crew,
+.agentList,
+.policyPeople,
+.chips,
+.runs,
+.runItems {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crew {
+  gap: calc(var(--spacing) * 4);
+}
+
+.member {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.memberHead {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.memberName {
+  font-weight: var(--font-weight-medium);
+}
+
+.agentList {
+  gap: calc(var(--spacing) * 1.5);
+  padding-left: calc(var(--spacing) * 9);
+}
+
+.agent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  font-size: var(--text-control);
+}
+
+.presence {
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+}
+
+.presence[data-online] {
+  background: var(--color-live);
+  box-shadow: 0 0 0 3px var(--color-live-tint);
+}
+
+.agentName {
+  font-weight: var(--font-weight-medium);
+}
+
+.skills {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  padding-left: calc(var(--spacing) * 4);
+}
+
+.skill,
+.chip,
+.repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5);
+  padding: 0 calc(var(--spacing) * 1.5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tag);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: calc(var(--spacing) * 5.5);
+  white-space: nowrap;
+}
+
+/* Handing on */
+.hand {
+  max-width: calc(var(--spacing) * 56);
+}
+
+/* Policy */
+.policy {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.policyPeople {
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.policyPerson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-meta);
+}
+
+/* Groups */
+.groups {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+}
+
+.groupForm {
+  display: flex;
+}
+
+/* Runs */
+.runs {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.run {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.run:last-child {
+  border-bottom: 0;
+}
+
+.runLine {
+  display: grid;
+  grid-template-columns:
+    calc(var(--spacing) * 32) calc(var(--spacing) * 40) minmax(
+      calc(var(--spacing) * 20),
+      1fr
+    )
+    auto auto auto auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-control);
+}
+
+.runName {
+  justify-content: flex-start;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+}
+
+.runBar {
+  display: flex;
+  overflow: hidden;
+  height: calc(var(--spacing) * 1.5);
+  gap: 1px;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.runPart {
+  flex-basis: 0;
+  min-width: 2px;
+  background: var(--color-line-strong);
+}
+
+.runPart[data-part="done"] {
+  background: var(--color-live);
+}
+
+.runPart[data-part="running"] {
+  background: var(--color-action);
+}
+
+.runPart[data-part="dropped"] {
+  background: var(--color-error);
+}
+
+.runCount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.runItems {
+  gap: calc(var(--spacing) * 1);
+  padding-left: calc(var(--spacing) * 2);
+}
+
+.runItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-meta);
+}
+
+.runStatus {
+  min-width: calc(var(--spacing) * 14);
+  color: var(--color-ink-3);
+}
+
+.runStatus[data-part="done"] {
+  color: var(--color-live);
+}
+
+.runStatus[data-part="running"] {
+  color: var(--color-action);
+}
+
+.runStatus[data-part="dropped"] {
+  color: var(--color-error-ink);
+}
+
+@media (max-width: 767px) {
+  .runLine {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .runBar {
+    grid-column: 1 / -1;
+  }
+}

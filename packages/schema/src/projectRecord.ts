@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { agentSkillSchema } from "./agentSkills";
+
 /**
  * The project record: one Project id that people and agents share. Sources
  * attach to it, Events record what happened, Loops hold what is still open.
@@ -54,6 +56,34 @@ export type MemberRole = z.infer<typeof memberRoleSchema>;
 export const projectStatusSchema = z.enum(["active", "paused", "archived"]);
 export type ProjectStatus = z.infer<typeof projectStatusSchema>;
 
+/**
+ * How far agents may go on a Project, set by its owners. Each level includes
+ * the ones before it. A key's own scopes still apply; this is a ceiling.
+ *   watch:  read only
+ *   report: record what they found, link sources, close their own reports
+ *   work:   take, close and hand on anyone's open work, start skill runs
+ *   act:    change the project itself and run skills that write elsewhere
+ */
+export const agentLevelSchema = z.enum(["watch", "report", "work", "act"]);
+export type AgentLevel = z.infer<typeof agentLevelSchema>;
+
+/** One level for every agent, and a different one for a person's agents when set. */
+export const agentPolicySchema = z
+  .object({
+    level: agentLevelSchema,
+    people: z.record(id, agentLevelSchema),
+  })
+  .strict();
+export type AgentPolicy = z.infer<typeof agentPolicySchema>;
+
+export const DEFAULT_AGENT_POLICY: AgentPolicy = Object.freeze({
+  level: "report",
+  people: {},
+});
+
+/** A name owners give to a set of Projects: Web, Hardware, Marshall's. */
+export const groupNameSchema = z.string().trim().min(1).max(40);
+
 /** One switch per Project. Public still shows only what a person published. */
 export const projectVisibilitySchema = z.enum(["private", "link", "public"]);
 export type ProjectVisibility = z.infer<typeof projectVisibilitySchema>;
@@ -72,6 +102,8 @@ export const recordProjectSchema = z
     createdBy: actorSchema,
     updatedAt: iso,
     revision: z.number().int().min(1),
+    groups: z.array(groupNameSchema).max(12).default([]),
+    agents: agentPolicySchema.default(DEFAULT_AGENT_POLICY),
   })
   .strict();
 export type RecordProject = z.infer<typeof recordProjectSchema>;
@@ -162,7 +194,8 @@ export const EVENT_KIND_RULES: Readonly<Record<EventKind, EventKindRule>> = {
     publishable: false,
   },
   task: {
-    writers: ["person", "agent"],
+    // The system writes a scheduled skill run's tasks for whoever set it up.
+    writers: ["person", "agent", "system"],
     opens: { kind: "task", needs: "any" },
     publishable: false,
   },
@@ -256,6 +289,24 @@ export const severityDataSchema = z
   .object({ severity: severitySchema })
   .strict();
 
+/** Who an open item is handed to: a person, or one of their agents by name. */
+export const assigneeSchema = z
+  .object({ holderId: id, label: z.string().trim().min(1).max(60).nullable() })
+  .strict();
+export type Assignee = z.infer<typeof assigneeSchema>;
+
+/** A task can be one project's share of a skill run, handed to its runner. */
+export const taskDataSchema = z
+  .object({
+    severity: severitySchema.optional(),
+    run: z
+      .object({ id, skill: trimmed(80) })
+      .strict()
+      .optional(),
+    assignee: assigneeSchema.optional(),
+  })
+  .strict();
+
 /** Any kind's data that carries a name: the key a newer event supersedes by. */
 export const namedDataSchema = z.looseObject({ name: z.string() });
 
@@ -266,7 +317,7 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventKind, z.ZodType>> = {
   focus: focusDataSchema,
   order: orderDataSchema,
   finding: severityDataSchema.optional(),
-  task: severityDataSchema.optional(),
+  task: taskDataSchema.optional(),
 };
 
 /** What a caller sends. The record assigns the stored id, actor and times. */
@@ -337,6 +388,13 @@ export const recordLoopSchema = z
     revision: z.number().int().min(1),
     /** Carried from the event that opened it, when that said. */
     severity: severitySchema.optional(),
+    /** Handed to a person or one of their agents; anyone else leaves it be. */
+    assignee: assigneeSchema.nullable().optional(),
+    /** This project's share of a skill run. */
+    run: z
+      .object({ id, skill: trimmed(80) })
+      .strict()
+      .optional(),
   })
   .strict();
 export type RecordLoop = z.infer<typeof recordLoopSchema>;
@@ -360,6 +418,9 @@ export const loopActionSchema = z.discriminatedUnion("action", [
       outcome: z.enum(["done", "dropped"]),
       evidence: z.array(id).max(20).default([]),
     })
+    .strict(),
+  z
+    .object({ action: z.literal("assign"), to: assigneeSchema.nullable() })
     .strict(),
 ]);
 export type LoopAction = z.infer<typeof loopActionSchema>;
@@ -386,6 +447,9 @@ export const agentKeySchema = z
     createdAt: iso,
     lastUsedAt: iso.nullable(),
     revokedAt: iso.nullable(),
+    /** What the agent says it can do, from its own SKILL.md files. */
+    skills: z.array(agentSkillSchema).max(300).optional(),
+    skillsSyncedAt: iso.optional(),
   })
   .strict();
 export type AgentKey = z.infer<typeof agentKeySchema>;
@@ -418,6 +482,8 @@ export const projectPatchSchema = z
     line: z.string().trim().max(RECORD_LIMITS.lineLength).optional(),
     status: projectStatusSchema.optional(),
     visibility: projectVisibilitySchema.optional(),
+    groups: z.array(groupNameSchema).max(12).optional(),
+    agents: agentPolicySchema.optional(),
   })
   .strict();
 
@@ -435,3 +501,59 @@ export const recordEventsRequestSchema = z
     events: z.array(eventInputSchema).min(1).max(RECORD_LIMITS.eventsPerWrite),
   })
   .strict();
+
+/** What an agent sends when it says what it can do. */
+export const agentSkillsInputSchema = z
+  .object({ skills: z.array(agentSkillSchema).max(300) })
+  .strict();
+
+/**
+ * A skill run: one skill, one runner (a person's agent), many projects. Each
+ * project gets a task handed to the runner; results come back as checks named
+ * after the skill. A schedule repeats it.
+ */
+export const runScheduleSchema = z.enum(["day", "week"]);
+export type RunSchedule = z.infer<typeof runScheduleSchema>;
+
+export const runTargetSchema = z.union([
+  z.object({ all: z.literal(true) }).strict(),
+  z.object({ group: groupNameSchema }).strict(),
+  z.object({ projectIds: z.array(id).min(1).max(500) }).strict(),
+]);
+export type RunTarget = z.infer<typeof runTargetSchema>;
+
+export const runInputSchema = z
+  .object({
+    skill: trimmed(80),
+    runner: z.object({ holderId: id, label: trimmed(60) }).strict(),
+    target: runTargetSchema,
+    every: runScheduleSchema.nullable().default(null),
+    clientId: trimmed(RECORD_LIMITS.clientId).optional(),
+  })
+  .strict();
+export type RunInput = z.infer<typeof runInputSchema>;
+
+export const runItemSchema = z.union([
+  z.object({ loopId: id }).strict(),
+  z.object({ skipped: trimmed(120) }).strict(),
+]);
+
+export const recordRunSchema = z
+  .object({
+    id,
+    skill: trimmed(80),
+    runner: z.object({ holderId: id, label: trimmed(60) }).strict(),
+    target: runTargetSchema,
+    requestedBy: actorSchema,
+    /** Who may see it: the people on any project it touched. */
+    memberIds: z.array(id).max(200),
+    items: z.record(id, runItemSchema),
+    createdAt: iso,
+    every: runScheduleSchema.nullable(),
+    /** For a schedule: when it next goes out. Each repeat is its own run. */
+    nextAt: iso.nullable(),
+    /** A repeat names the schedule it came from. */
+    scheduleId: id.nullable(),
+  })
+  .strict();
+export type RecordRun = z.infer<typeof recordRunSchema>;

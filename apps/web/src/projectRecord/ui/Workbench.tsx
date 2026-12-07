@@ -18,7 +18,9 @@ import { checkName } from "../contracts";
 
 import { recordClient, useRecordRead } from "./recordClient";
 import {
+  ChangeArrow,
   ChangeMark,
+  closedThisWeek,
   CONDITIONS,
   ConditionMark,
   conditionOf,
@@ -31,6 +33,10 @@ import {
   seriousCount,
   StageMark,
   stageRank,
+  sumSeries,
+  TrendLine,
+  trendSeries,
+  weekChange,
   WorkMark,
   type Change,
 } from "./signals";
@@ -249,6 +255,67 @@ function Opened({ row, people }: { row: PortfolioRowView; people: People }) {
   );
 }
 
+/* A group's header: its projects summed into one row of marks. */
+
+function GroupRow({
+  name,
+  rows,
+  collapsed,
+  onToggle,
+}: {
+  name: string;
+  rows: readonly PortfolioRowView[];
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
+  const worst = rows
+    .map(conditionOf)
+    .sort((a, b) => CONDITIONS.indexOf(a) - CONDITIONS.indexOf(b))[0];
+  const open = rows.reduce((n, r) => n + openCount(r.state), 0);
+  const serious = rows.reduce((n, r) => n + seriousCount(r.state), 0);
+  const done = rows.reduce((n, r) => n + closedThisWeek(r.trend), 0);
+  const summed = sumSeries(
+    rows.map((r) => trendSeries(r.trend, "open", 30)),
+    30,
+  );
+  return (
+    <tr className={styles["groupRow"]}>
+      <th
+        scope="rowgroup"
+        colSpan={COLUMNS.length}
+        className={styles["groupCell"]}
+      >
+        <div className={styles["groupLine"]}>
+          <Button
+            variant="ghost"
+            size="xs"
+            className={styles["groupName"]}
+            aria-expanded={!collapsed}
+            onClick={onToggle}
+          >
+            <Icon name={collapsed ? "chevronRight" : "chevronDown"} size={14} />
+            {name}
+            <span className={styles["groupCount"]}>{rows.length}</span>
+          </Button>
+          {worst ? <ConditionMark condition={worst} /> : null}
+          <span className={styles["groupFact"]}>
+            <strong>{open}</strong> open
+            {serious ? (
+              <span data-tone="fail"> · {serious} serious</span>
+            ) : null}
+          </span>
+          <span className={styles["groupFact"]}>
+            <strong>{done}</strong> done this week
+          </span>
+          <span className={styles["groupTrend"]}>
+            <TrendLine values={summed} label={`${name}: open work, 30 days`} />
+          </span>
+        </div>
+      </th>
+    </tr>
+  );
+}
+
 /* The table. */
 
 export function Workbench({
@@ -257,14 +324,29 @@ export function Workbench({
   changes,
   loading,
   empty,
+  grouped = false,
 }: {
   rows: readonly PortfolioRowView[];
   people: People;
   changes: ReadonlyMap<string, Change>;
   loading: boolean;
   empty: ReactNode;
+  /** Rows under a header per group, each header summing its projects. */
+  grouped?: boolean;
 }) {
   const [sort, setSort] = useState<Sort | null>(null);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  function toggleFold(name: string) {
+    setFolded((current) => {
+      const next = new Set(current);
+      if (next.has(name)) {
+        next.delete(name);
+      } else {
+        next.add(name);
+      }
+      return next;
+    });
+  }
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const frame = useRef<HTMLDivElement>(null);
   // An opened project spans what the frame shows, not the table's full width.
@@ -295,6 +377,21 @@ export function Workbench({
       return sort.desc ? -order : order;
     });
   }, [rows, sort, changes]);
+
+  const sections = useMemo(() => {
+    if (!grouped) {
+      return [{ name: "all", rows: sorted }];
+    }
+    const names = [
+      ...new Set(sorted.flatMap((row) => row.project.groups)),
+    ].sort((a, b) => a.localeCompare(b));
+    const out = names.map((name) => ({
+      name,
+      rows: sorted.filter((row) => row.project.groups.includes(name)),
+    }));
+    const loose = sorted.filter((row) => row.project.groups.length === 0);
+    return loose.length ? [...out, { name: "No group", rows: loose }] : out;
+  }, [grouped, sorted]);
 
   function toggleSort(column: Column) {
     setSort((current) => {
@@ -329,7 +426,15 @@ export function Workbench({
       case "health":
         return <HealthMark state={row.state} />;
       case "work":
-        return <WorkMark state={row.state} />;
+        return (
+          <span className={styles["withTrend"]}>
+            <WorkMark state={row.state} />
+            <ChangeArrow
+              change={weekChange(row.trend, "open")}
+              goodWhen="down"
+            />
+          </span>
+        );
       case "change":
         return <ChangeMark change={changes.get(row.project.id) ?? NO_CHANGE} />;
       case "next":
@@ -340,9 +445,75 @@ export function Workbench({
         ) : (
           <span className={styles["muted"]}>None</span>
         );
-      case "pulse":
-        return <PulseMark state={row.state} />;
+      case "pulse": {
+        const done = closedThisWeek(row.trend);
+        return (
+          <span className={styles["withTrend"]}>
+            <PulseMark state={row.state} />
+            {done ? <span className={styles["done"]}>{done} done</span> : null}
+          </span>
+        );
+      }
     }
+  }
+
+  function projectRow(row: PortfolioRowView, section: string): ReactNode {
+    const isOpen = opened.has(row.project.id);
+    const fresh = (changes.get(row.project.id) ?? NO_CHANGE).total > 0;
+    return (
+      <Fragment key={`${section}:${row.project.id}`}>
+        <tr
+          className={styles["row"]}
+          data-open={isOpen ? "" : undefined}
+          data-fresh={fresh ? "" : undefined}
+        >
+          <th scope="row" className={styles["cell"]} data-col="project">
+            <div className={styles["project"]}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={styles["toggle"]}
+                aria-expanded={isOpen}
+                aria-label={`${isOpen ? "Close" : "Open"} ${row.project.name} here`}
+                onClick={() => toggleOpen(row.project.id)}
+              >
+                <Icon
+                  name={isOpen ? "chevronDown" : "chevronRight"}
+                  size={14}
+                />
+              </Button>
+              <span className={styles["names"]}>
+                <Link
+                  href={`/app/p/${row.project.id}`}
+                  className={styles["name"]}
+                >
+                  {row.project.name}
+                </Link>
+                {row.project.line ? (
+                  <span className={styles["line"]}>{row.project.line}</span>
+                ) : null}
+              </span>
+            </div>
+          </th>
+          {COLUMNS.filter((c) => c.key !== "project").map((column) => (
+            <td
+              key={column.key}
+              className={styles["cell"]}
+              data-col={column.key}
+            >
+              {cell(column.key, row)}
+            </td>
+          ))}
+        </tr>
+        {isOpen ? (
+          <tr className={styles["openedRow"]}>
+            <td colSpan={COLUMNS.length} className={styles["openedCell"]}>
+              <Opened row={row} people={people} />
+            </td>
+          </tr>
+        ) : null}
+      </Fragment>
+    );
   }
 
   return (
@@ -402,73 +573,23 @@ export function Workbench({
                   ))}
                 </tr>
               ))
-            : sorted.map((row) => {
-                const isOpen = opened.has(row.project.id);
-                const fresh =
-                  (changes.get(row.project.id) ?? NO_CHANGE).total > 0;
+            : sections.map((section) => {
+                const collapsed = folded.has(section.name);
                 return (
-                  <Fragment key={row.project.id}>
-                    <tr
-                      className={styles["row"]}
-                      data-open={isOpen ? "" : undefined}
-                      data-fresh={fresh ? "" : undefined}
-                    >
-                      <th
-                        scope="row"
-                        className={styles["cell"]}
-                        data-col="project"
-                      >
-                        <div className={styles["project"]}>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className={styles["toggle"]}
-                            aria-expanded={isOpen}
-                            aria-label={`${isOpen ? "Close" : "Open"} ${row.project.name} here`}
-                            onClick={() => toggleOpen(row.project.id)}
-                          >
-                            <Icon
-                              name={isOpen ? "chevronDown" : "chevronRight"}
-                              size={14}
-                            />
-                          </Button>
-                          <span className={styles["names"]}>
-                            <Link
-                              href={`/app/p/${row.project.id}`}
-                              className={styles["name"]}
-                            >
-                              {row.project.name}
-                            </Link>
-                            {row.project.line ? (
-                              <span className={styles["line"]}>
-                                {row.project.line}
-                              </span>
-                            ) : null}
-                          </span>
-                        </div>
-                      </th>
-                      {COLUMNS.filter((c) => c.key !== "project").map(
-                        (column) => (
-                          <td
-                            key={column.key}
-                            className={styles["cell"]}
-                            data-col={column.key}
-                          >
-                            {cell(column.key, row)}
-                          </td>
-                        ),
-                      )}
-                    </tr>
-                    {isOpen ? (
-                      <tr className={styles["openedRow"]}>
-                        <td
-                          colSpan={COLUMNS.length}
-                          className={styles["openedCell"]}
-                        >
-                          <Opened row={row} people={people} />
-                        </td>
-                      </tr>
+                  <Fragment key={section.name}>
+                    {grouped ? (
+                      <GroupRow
+                        name={section.name}
+                        rows={section.rows}
+                        collapsed={collapsed}
+                        onToggle={() => toggleFold(section.name)}
+                      />
                     ) : null}
+                    {collapsed
+                      ? null
+                      : section.rows.map((row) =>
+                          projectRow(row, section.name),
+                        )}
                   </Fragment>
                 );
               })}

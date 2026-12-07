@@ -17,10 +17,15 @@ import {
 // its GitHub remote), claims it so no other agent takes it too, runs the
 // agent in that folder with the brief, and reports the outcome back. The
 // agent runs here, on your plan; Buffalo Projects only stores the result.
+//
+// With an agent's own key (`bpk_…`) it works from the project record: what
+// was handed to this agent, including its share of skill runs. Each result
+// comes back as a check named after the skill (or a note), and the item
+// closes with it as evidence.
 
 import { execFile, spawn } from "node:child_process";
-import { readdir, stat } from "node:fs/promises";
-import { homedir, hostname } from "node:os";
+import { mkdtemp, readdir, stat } from "node:fs/promises";
+import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -29,6 +34,12 @@ import { optionValue } from "./cliOptions.js";
 import { CliActionError, printJson } from "./cliOutput.js";
 import { loginBaseUrl, readAuthToken, readConfig } from "./cliWorkspace.js";
 import { createAuthenticatedFetch } from "@buffalo/project-client";
+import {
+  recordEventSchema,
+  recordLoopSchema,
+  recordProjectSchema,
+  recordSourceSchema,
+} from "@buffalo/schema";
 
 const run = promisify(execFile);
 
@@ -178,6 +189,253 @@ function runAgent(
   });
 }
 
+/* Working from the project record, with an agent's own key. */
+
+// The CLI has no zod of its own: these read the record's answers with the
+// schemas it already shares, keeping only the fields this command uses.
+const emptyAnswer = recordProjectSchema.pick({}).strip();
+
+const inboxSchema = emptyAnswer.extend({
+  items: emptyAnswer
+    .extend({
+      projectId: recordLoopSchema.shape.projectId,
+      projectName: recordProjectSchema.shape.name,
+      loopId: recordLoopSchema.shape.id,
+      title: recordLoopSchema.shape.title,
+      run: recordLoopSchema.shape.run.unwrap().nullable(),
+    })
+    .array(),
+});
+type InboxItem = ReturnType<typeof inboxSchema.parse>["items"][number];
+
+const briefSchema = emptyAnswer.extend({
+  project: recordProjectSchema.pick({ name: true }).strip(),
+  sources: recordSourceSchema
+    .pick({ kind: true, key: true, label: true, url: true })
+    .strip()
+    .array(),
+  openLoops: recordLoopSchema
+    .pick({ id: true, openEventId: true })
+    .strip()
+    .array(),
+  recent: recordEventSchema.pick({ id: true, body: true }).strip().array(),
+});
+type Brief = ReturnType<typeof briefSchema.parse>;
+
+const recordedSchema = emptyAnswer.extend({
+  results: recordEventSchema.pick({ id: true }).strip().array().default([]),
+});
+
+export type RunResult = "pass" | "warn" | "fail";
+
+/** "repo:github.com/Owner/Name" reads "owner/name"; anything else has no checkout. */
+export function repoFromSourceKey(key: string): string | null {
+  const match = /^repo:[^/]+\/([^/]+\/[^/]+)$/u.exec(key);
+  return match?.[1]?.toLowerCase() ?? null;
+}
+
+/** The agent's last `RESULT: pass|warn|fail: …` line, or what its exit says. */
+export function resultLine(
+  output: string,
+  code: number,
+): { result: RunResult; sentence: string } {
+  const lines = output.split("\n").reverse();
+  for (const line of lines) {
+    const match = /^\s*\**RESULT:?\**\s*(pass|warn|fail)\b[:\s-]*(.*)$/iu.exec(
+      line,
+    );
+    if (match) {
+      const result = match[1]?.toLowerCase();
+      return {
+        result: result === "pass" || result === "fail" ? result : "warn",
+        sentence: (match[2] ?? "").trim() || "No detail given",
+      };
+    }
+  }
+  return code === 0
+    ? { result: "warn", sentence: "No result line" }
+    : { result: "fail", sentence: `The agent stopped (exit ${code})` };
+}
+
+const RESULT_NOTE =
+  "\n\nEnd your reply with one line: RESULT: pass|warn|fail: <one sentence>.";
+
+/** What the agent is asked: a skill run names the skill; other work carries its report. */
+export function recordPrompt(
+  item: Pick<InboxItem, "loopId" | "title" | "run">,
+  brief: Brief,
+): string {
+  const repo = brief.sources.find((s) => s.kind === "repo");
+  const site = brief.sources.find((s) => s.kind === "site");
+  const where = [
+    repo ? `repo ${repo.label}` : null,
+    site ? `site ${site.url ?? site.label}` : null,
+  ]
+    .filter(Boolean)
+    .join("; ");
+  if (item.run) {
+    return `Use your \`${item.run.skill}\` skill on this project (${brief.project.name}${where ? `; ${where}` : ""}).${RESULT_NOTE}`;
+  }
+  const loop = brief.openLoops.find((l) => l.id === item.loopId);
+  const report = loop
+    ? brief.recent.find((event) => event.id === loop.openEventId)?.body
+    : null;
+  return `${item.title}\n\nProject: ${brief.project.name}${where ? ` (${where})` : ""}${report ? `\n\n${report}` : ""}${RESULT_NOTE}`;
+}
+
+async function workFromRecord(input: {
+  session: Api;
+  options: CliOptions;
+  watch: boolean;
+  deadline: number;
+  timeoutMinutes: number;
+  template: string | undefined;
+  checkouts: Map<string, string>;
+}): Promise<number> {
+  const { session, options } = input;
+  const seen = new Set<string>();
+  const results: { id: string; title: string; outcome: string }[] = [];
+  const say = (line: string) => {
+    if (!options.json) console.log(line);
+  };
+  for (;;) {
+    const listed = await api(
+      inboxSchema,
+      session,
+      "GET",
+      "/api/projects/inbox",
+    );
+    if (listed.status === 401) {
+      throw new CliActionError({
+        error: "Buffalo Projects didn't accept this agent's key.",
+        next: "Add a new key for this agent on Projects, then set BUFFALO_TOKEN.",
+        baseUrl: session.baseUrl,
+        status: 401,
+      });
+    }
+    if (listed.status >= 400 || !listed.data) {
+      throw new CliActionError({
+        error: `The record answered ${listed.status}.`,
+        baseUrl: session.baseUrl,
+        status: listed.status,
+      });
+    }
+    for (const item of listed.data.items) {
+      if (seen.has(item.loopId)) continue;
+      seen.add(item.loopId);
+      const label = `${item.projectName}: ${item.title}`;
+      const brief = await api(
+        briefSchema,
+        session,
+        "GET",
+        `/api/projects/${item.projectId}`,
+      );
+      if (!brief.data) {
+        results.push({
+          id: item.loopId,
+          title: label,
+          outcome: "skipped: brief unreadable",
+        });
+        continue;
+      }
+      const repo = brief.data.sources
+        .map((source) => repoFromSourceKey(source.key))
+        .find((key) => key !== null);
+      const checkout = repo ? input.checkouts.get(repo) : undefined;
+      if (options.dryRun) {
+        results.push({
+          id: item.loopId,
+          title: label,
+          outcome: `would run in ${checkout ?? "a fresh folder"}`,
+        });
+        say(`· ${label}: would run in ${checkout ?? "a fresh folder"}`);
+        continue;
+      }
+      const loopPath = `/api/projects/${item.projectId}/loops/${item.loopId}`;
+      const claim = await api(
+        emptyAnswer,
+        session,
+        "POST",
+        loopPath,
+        JSON.stringify({ action: "claim", minutes: input.timeoutMinutes + 5 }),
+      );
+      if (claim.status >= 400) {
+        results.push({
+          id: item.loopId,
+          title: label,
+          outcome:
+            "skipped: someone else has it, or this agent may not take it",
+        });
+        continue;
+      }
+      const dir = checkout ?? (await mkdtemp(join(tmpdir(), "buffalo-work-")));
+      say(`\n→ ${label}\n  in ${dir}\n`);
+      const prompt = recordPrompt(item, brief.data);
+      const outcome = await runAgent(
+        agentCommand(input.template, prompt),
+        dir,
+        prompt,
+        input.timeoutMinutes * 60_000,
+      );
+      const { result, sentence } = resultLine(outcome.output, outcome.code);
+      const tail = outcome.output.trim().slice(-3_500) || undefined;
+      const event = item.run
+        ? {
+            clientId: `run-result-${item.loopId}`,
+            kind: "check",
+            title: `${item.run.skill}: ${sentence}`.slice(0, 280),
+            body: tail,
+            data: { name: item.run.skill, result, simulated: false },
+          }
+        : {
+            clientId: `work-result-${item.loopId}`,
+            kind: "note",
+            title: `${item.title}: ${sentence}`.slice(0, 280),
+            body: tail,
+          };
+      const recorded = await api(
+        recordedSchema,
+        session,
+        "POST",
+        `/api/projects/${item.projectId}/events`,
+        JSON.stringify({ events: [event] }),
+      );
+      const evidence = recorded.data?.results.map((r) => r.id) ?? [];
+      const closed = await api(
+        emptyAnswer,
+        session,
+        "POST",
+        loopPath,
+        JSON.stringify({
+          action: "close",
+          outcome: outcome.code === 0 ? "done" : "dropped",
+          evidence,
+        }),
+      );
+      const word = `${result}${outcome.code === 0 ? "" : ` (exit ${outcome.code})`}`;
+      results.push({
+        id: item.loopId,
+        title: label,
+        outcome:
+          recorded.status < 400 && closed.status < 400
+            ? outcome.code === 0
+              ? word
+              : `failed: ${word}`
+            : `failed: ${word}, not saved`,
+      });
+      say(`\n${result === "fail" ? "✗" : "✓"} ${label}: ${sentence}`);
+    }
+    if (!input.watch || Date.now() >= input.deadline) break;
+    await new Promise((wait) => setTimeout(wait, 30_000));
+  }
+  if (options.json) {
+    printJson({ ok: true, results });
+  } else if (results.length === 0) {
+    console.log("Nothing handed to this agent.");
+  }
+  return results.some((r) => r.outcome.startsWith("failed")) ? 1 : 0;
+}
+
 export async function workCommand(
   argv: string[],
   options: CliOptions,
@@ -212,6 +470,18 @@ export async function workCommand(
     console.log(`Looking for your repositories under ${roots.length} folders…`);
   const checkouts = await findCheckouts(roots);
   if (!options.json) console.log(`Found ${checkouts.size} checkouts.`);
+
+  if (token.startsWith("bpk_")) {
+    return workFromRecord({
+      session,
+      options,
+      watch,
+      deadline,
+      timeoutMinutes,
+      template,
+      checkouts,
+    });
+  }
 
   for (;;) {
     const listed = await api(

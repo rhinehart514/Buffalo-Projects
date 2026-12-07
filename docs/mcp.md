@@ -83,14 +83,14 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 
 ### Build records (`src/composition/publicProjectsMcp.ts`, `src/building/publicMcp.ts`)
 
-| Tool                   | What it does                                                                             | Key args                                      |
-| ---------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `list_projects`        | Public Projects, newest activity first, twenty a page: computed Stage, site, open asks   | `query`, `stage`, `offset`                    |
-| `get_project`          | One public Project as its page shows it: proof lines, every approved ask, latest updates | `handle`, `project`                           |
-| `list_project_asks`    | Owner-approved asks and offers with status                                               | `query`, `status` (`open` or `all`), `cursor` |
-| `get_project_ask`      | Recheck one ask                                                                          | `id`                                          |
-| `list_project_credits` | Credits both sides kept on one public Project                                            | `handle`, `project`                           |
-| `list_builder_credits` | A builder's public credits                                                               | `handle`                                      |
+| Tool                    | What it does                                                                                                                                  | Key args                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `list_projects`         | Public Projects, newest activity first, twenty a page: computed Stage, site, open asks                                                        | `query`, `stage`, `offset`                    |
+| `get_project`           | One public Project as its page shows it: proof lines, every approved ask, latest updates                                                      | `handle`, `project`                           |
+| `list_project_asks`     | Owner-approved asks and offers with status                                                                                                    | `query`, `status` (`open` or `all`), `cursor` |
+| `get_project_ask`       | Recheck one ask                                                                                                                               | `id`                                          |
+| `list_project_credits`  | Credits both sides kept on one public Project                                                                                                 | `handle`, `project`                           |
+| `list_builder_credits`  | A builder's public credits                                                                                                                    | `handle`                                      |
 | `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`) | `address`                                     |
 
 ### Other
@@ -137,7 +137,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers six more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer only for builders in `PROJECT_RECORD_BUILDER_IDS`. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers eleven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer only for builders in `PROJECT_RECORD_BUILDER_IDS`. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
 | Tool                | What it does                                                             |
 | ------------------- | ------------------------------------------------------------------------ |
@@ -147,6 +147,13 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 | `buffalo.loop`      | Claim (a lapsing lease), release or close a loop with evidence           |
 | `buffalo.attach`    | Attach a source; fails if another project holds it                       |
 | `buffalo.update`    | Name, line or status, checked against the project's revision             |
+| `buffalo.inbox`     | Open items handed to this agent or its person, across every project      |
+| `buffalo.hand`      | Hand an open item to a person or one of their agents, or take it back    |
+| `buffalo.run`       | Run one skill with one runner on all projects, a group or a list         |
+| `buffalo.runs`      | Recent skill runs and where each stands per project                      |
+| `buffalo.skills`    | Report this agent's skills (name and one line, never the instructions)   |
+
+Owners set how far agents may go on each project (watch, report, work, act); an action above that level is refused. With an agent key, `buffalo work` takes what is handed to the agent, runs it in the repository's checkout (or a fresh folder), records the result as a check named after the skill, and closes the item with it. `buffalo skills sync` puts the agent's skills on the record.
 
 These are not on the public `/mcp` endpoint.
 
