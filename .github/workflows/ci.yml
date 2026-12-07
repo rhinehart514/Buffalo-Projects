@@ -17,7 +17,8 @@ jobs:
   deep:
     name: check:deep
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Took 28 minutes on its first green run; 30 left no headroom.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
