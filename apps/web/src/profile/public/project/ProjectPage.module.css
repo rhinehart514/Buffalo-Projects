@@ -20,8 +20,9 @@
   line-height: var(--leading-body);
 }
 
+/* An empty project's activity: one quiet line, no heading. */
 .empty {
-  padding: 12px 8px;
+  margin-top: calc(var(--spacing) * 8);
 }
 
 /* ── An ask, opened ──────────────────────────────────── */
@@ -59,13 +60,15 @@
 
 /* ── Answering an ask ───────────────────────────────── */
 
+/* One calm card under the ask, signed in or out. */
 .answer {
   display: grid;
-  gap: 12px;
-  margin-top: 4px;
-  padding: 16px;
+  gap: calc(var(--spacing) * 3);
+  max-width: var(--page-measure);
+  margin-top: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 4);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   background: var(--color-card);
 }
 
@@ -75,10 +78,6 @@
 
 .answerTo {
   margin: 0;
-  color: var(--color-ink-2);
-}
-
-.answerTo strong {
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }
@@ -110,9 +109,32 @@
   line-height: var(--leading-body);
 }
 
+/* One message in the exchange: who said it, by their face, then what. */
 .said {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 2.5);
+}
+
+.said p {
   margin: 0;
   line-height: var(--leading-body);
+  white-space: pre-line;
+}
+
+p.said {
+  display: block;
+  margin: 0;
+  line-height: var(--leading-body);
+}
+
+/* A name with its face, inline in a line of facts. */
+.asker {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink);
 }
 
 .said strong {
@@ -122,4 +144,54 @@
 .alert {
   margin: 0;
   color: var(--color-error-ink);
+}
+
+/* ── What it is, first ───────────────────────────────── */
+
+/* Its Stage and its own addresses, on one line under the name. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.facts a:hover {
+  text-decoration: underline;
+}
+
+/* ── The head ────────────────────────────────────────── */
+
+/* The project's own picture beside its name, on its top line. */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 4);
+}
+
+.head > [data-slot="thumb"] {
+  margin-top: calc(var(--spacing) * 1);
+}
+
+.headText {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 3);
+  }
 }
