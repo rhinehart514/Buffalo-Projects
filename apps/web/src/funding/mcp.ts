@@ -15,6 +15,11 @@ import {
   FUNDING_KINDS,
   type FundingProgram,
 } from "./contracts";
+import {
+  FUNDING_FIT_LABELS,
+  fundingAnswersSchema,
+  sortFundingByFit,
+} from "./fit";
 
 import { todayIso } from "@/time/buffaloDate";
 
@@ -22,6 +27,7 @@ const SITE_URL = "https://buffaloprojects.com";
 
 export const SEARCH_FUNDING_TOOL = "search_funding";
 export const GET_FUNDING_TOOL = "get_funding_program";
+export const CHECK_FUNDING_FIT_TOOL = "check_funding_fit";
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -85,6 +91,48 @@ export const searchFundingMcpOutputSchema = z.object({
   guidance: z.string(),
 });
 
+export const checkFundingFitMcpInputSchema = fundingAnswersSchema
+  .extend({
+    kind: z.enum(FUNDING_KINDS).optional(),
+    includeNotForYou: z
+      .boolean()
+      .default(false)
+      .describe("Also list programs a stated rule rules out, with the reason."),
+    limit: z.number().int().min(1).max(50).default(20),
+  })
+  .strict();
+
+const fitCheckSchema = z.object({
+  state: z.enum(["pass", "fail", "unknown"]),
+  line: z.string(),
+  quote: z.string(),
+});
+
+export const checkFundingFitMcpOutputSchema = z.object({
+  programs: z.array(
+    agentProgramSchema.extend({
+      fit: z.object({
+        state: z.enum(["open", "unknown", "not-for-you"]),
+        label: z.string(),
+        checks: z.array(fitCheckSchema),
+        alsoOnTheirPage: z.array(
+          z.object({ line: z.string(), quote: z.string() }),
+        ),
+      }),
+    }),
+  ),
+  counts: z.object({
+    open: z.number().int(),
+    unknown: z.number().int(),
+    notForYou: z.number().int(),
+  }),
+  url: z.url(),
+  guidance: z.string(),
+});
+
+const FIT_GUIDANCE =
+  "Fit is decided only from rules each program's own page states, each with its quote; alsoOnTheirPage lists conditions to read but not decided here. Ask the founder for any answer a check marks unknown rather than guessing. To apply, open applyUrl with the founder; you may help them draft answers from facts they confirm, but never submit, sign or pay for them, and never claim they qualify beyond these checks. The organizer decides.";
+
 export const getFundingMcpInputSchema = z
   .object({ id: z.string().trim().min(1).max(200) })
   .strict();
@@ -116,7 +164,8 @@ function toAgentProgram(program: FundingProgram) {
 function jsonResult(
   result:
     | z.infer<typeof searchFundingMcpOutputSchema>
-    | z.infer<typeof getFundingMcpOutputSchema>,
+    | z.infer<typeof getFundingMcpOutputSchema>
+    | z.infer<typeof checkFundingFitMcpOutputSchema>,
 ) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
@@ -151,6 +200,50 @@ export function registerFundingMcpTools(
           ),
           url: `${SITE_URL}${FUNDING_PATH}`,
           guidance: GUIDANCE,
+        }),
+      );
+    },
+  );
+  server.registerTool(
+    CHECK_FUNDING_FIT_TOOL,
+    {
+      title: "Which Buffalo funding and programs fit this company",
+      description:
+        "Check a company against every open program's stated eligibility (where it is, how long it has operated, team size, money raised, sector, New York MWBE certification). Every answer is optional and nothing identifies a person. Returns programs open to it first, each rule with the quote it comes from.",
+      inputSchema: checkFundingFitMcpInputSchema,
+      outputSchema: checkFundingFitMcpOutputSchema,
+      annotations: READ_ONLY,
+    },
+    ({ kind, includeNotForYou, limit, ...answers }) => {
+      const ranked = sortFundingByFit(
+        searchFunding({ kind }, today(), options.programs),
+        answers,
+      );
+      const count = (state: string) =>
+        ranked.filter(({ fit }) => fit.state === state).length;
+      return jsonResult(
+        checkFundingFitMcpOutputSchema.parse({
+          programs: ranked
+            .filter(
+              ({ fit }) => includeNotForYou || fit.state !== "not-for-you",
+            )
+            .slice(0, limit)
+            .map(({ program, fit }) => ({
+              ...toAgentProgram(program),
+              fit: {
+                state: fit.state,
+                label: FUNDING_FIT_LABELS[fit.state],
+                checks: fit.checks,
+                alsoOnTheirPage: fit.notes,
+              },
+            })),
+          counts: {
+            open: count("open"),
+            unknown: count("unknown"),
+            notForYou: count("not-for-you"),
+          },
+          url: `${SITE_URL}${FUNDING_PATH}`,
+          guidance: FIT_GUIDANCE,
         }),
       );
     },

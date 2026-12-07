@@ -1,15 +1,17 @@
+import { FundingActions } from "./FundingActions";
+
 import { Link } from "@/components/common/Link";
 import {
   Peek,
   PeekAction,
   PeekFacts,
   PeekNote,
+  PeekSection,
 } from "@/components/patterns/Peek";
-import { ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
 import { fundingProgramPath, getOpenFunding } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
-import { fundingWhen, sourceHost } from "@/funding/display";
+import { fundingActionProps, fundingWhen, sourceHost } from "@/funding/display";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** A program as it opens beside the list: what it gives, who can apply, where to apply. */
@@ -22,17 +24,14 @@ export function FundingPeek({ id }: { id: string }) {
       </PeekNote>
     );
   }
-  const apply = program.applyUrl ?? program.sourceUrl;
   return (
     <Peek
       title={program.name}
       mark={<Mark name={program.organizer.name} />}
       subtitle={program.summary}
       action={
-        <PeekAction note={sourceHost(apply)}>
-          <ButtonLink href={apply} target="_blank" rel="noreferrer">
-            Apply
-          </ButtonLink>
+        <PeekAction>
+          <FundingActions {...fundingActionProps(program)} />
         </PeekAction>
       }
     >
@@ -59,6 +58,15 @@ export function FundingPeek({ id }: { id: string }) {
             }, []),
         ]}
       />
+      {program.rules.length ? (
+        <PeekSection title="Who it’s for">
+          <ul>
+            {program.rules.map((rule) => (
+              <li key={`${rule.kind}-${rule.line}`}>{rule.line}</li>
+            ))}
+          </ul>
+        </PeekSection>
+      ) : null}
       <PeekNote>
         Every line comes from{" "}
         <a href={program.sourceUrl} target="_blank" rel="noreferrer">

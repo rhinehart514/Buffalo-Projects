@@ -72,6 +72,84 @@ export const fundingFactSchema = z
   .strict();
 export type FundingFact = z.infer<typeof fundingFactSchema>;
 
+export const FUNDING_SECTORS = [
+  "software",
+  "cleantech",
+  "manufacturing",
+  "photonics",
+  "food-agriculture",
+  "retail-services",
+  "other",
+] as const;
+export type FundingSector = (typeof FUNDING_SECTORS)[number];
+
+/** Where a rule says a company must be: a WNY place, "upstate-ny" or "new-york". */
+export const FUNDING_RULE_PLACES = [
+  "buffalo-city",
+  "erie",
+  "niagara",
+  "chautauqua",
+  "cattaraugus",
+  "allegany",
+  "genesee",
+  "orleans",
+  "wyoming",
+  "upstate-ny",
+  "new-york",
+] as const;
+
+const ruleBase = {
+  /** Said to the founder: "Only for Chautauqua County." */
+  line: z.string().trim().min(1).max(160),
+  /** One of the program's fact quotes: the rule says no more than it. */
+  quote: z.string().trim().min(8).max(400),
+};
+
+/**
+ * One eligibility rule the program's page states, in a shape a fit check can
+ * decide. Anything the page says that can't be decided is a `note`.
+ */
+export const fundingRuleSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("place"),
+      places: z.array(z.enum(FUNDING_RULE_PLACES)).min(1),
+      ...ruleBase,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("max-age"),
+      under: z.enum(["6m", "4y"]),
+      ...ruleBase,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("max-team"),
+      max: z.number().int().min(1),
+      ...ruleBase,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("max-raised"),
+      usd: z.literal(2_000_000),
+      ...ruleBase,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("sector"),
+      sectors: z.array(z.enum(FUNDING_SECTORS)).min(1),
+      ...ruleBase,
+    })
+    .strict(),
+  z.object({ kind: z.literal("mwbe"), ...ruleBase }).strict(),
+  z.object({ kind: z.literal("note"), ...ruleBase }).strict(),
+]);
+export type FundingRule = z.infer<typeof fundingRuleSchema>;
+
 export const fundingProgramSchema = z
   .object({
     id: z
@@ -90,6 +168,7 @@ export const fundingProgramSchema = z
     deadline: isoDay.nullable(),
     opensAt: isoDay.nullable(),
     facts: z.array(fundingFactSchema).min(1).max(8),
+    rules: z.array(fundingRuleSchema).max(8).default([]),
     /** The day a person or the source check last found every quote on the page. */
     checkedAt: isoDay,
   })
@@ -116,6 +195,15 @@ export const fundingProgramSchema = z
         message: "Only an upcoming program carries an opening date.",
       });
     }
+    program.rules.forEach((rule, index) => {
+      if (!program.facts.some((fact) => fact.quote === rule.quote)) {
+        context.addIssue({
+          code: "custom",
+          path: ["rules", index, "quote"],
+          message: "A rule quotes one of the program's facts, word for word.",
+        });
+      }
+    });
     if (!program.facts.some((fact) => fact.field === "eligibility")) {
       context.addIssue({
         code: "custom",

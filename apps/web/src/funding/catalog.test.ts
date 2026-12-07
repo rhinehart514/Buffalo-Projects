@@ -16,6 +16,8 @@ import {
   type FundingProgram,
 } from "./contracts";
 import {
+  CHECK_FUNDING_FIT_TOOL,
+  checkFundingFitMcpOutputSchema,
   GET_FUNDING_TOOL,
   getFundingMcpOutputSchema,
   registerFundingMcpTools,
@@ -30,6 +32,7 @@ const base = {
   applyUrl: "https://fixture.example/apply",
   opensAt: null,
   checkedAt: "2026-12-07",
+  rules: [],
 } as const;
 
 const eligibility = {
@@ -165,11 +168,11 @@ async function connect() {
 }
 
 describe("funding MCP tools", () => {
-  it("registers two read-only tools", async () => {
+  it("registers three read-only tools", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [GET_FUNDING_TOOL, SEARCH_FUNDING_TOOL].sort(),
+      [CHECK_FUNDING_FIT_TOOL, GET_FUNDING_TOOL, SEARCH_FUNDING_TOOL].sort(),
     );
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint).toBe(true);
@@ -254,5 +257,135 @@ describe("funding source check", () => {
     expect(checkFundingQuotes(PROGRAMS[3]!, html, "2026-12-07").closed).toBe(
       true,
     );
+  });
+});
+
+describe("funding fit", () => {
+  const quote = "open to companies in Western New York";
+  const local: FundingProgram = {
+    ...PROGRAMS[1]!,
+    id: "erie-small",
+    rules: [
+      { kind: "place", places: ["erie"], line: "Erie County only.", quote },
+      { kind: "max-team", max: 5, line: "Five or fewer people.", quote },
+      { kind: "note", line: "Owners meet income limits.", quote },
+    ],
+  };
+
+  it("rejects a rule whose quote isn't one of the program's facts", () => {
+    expect(
+      fundingProgramSchema.safeParse({
+        ...local,
+        rules: [{ kind: "mwbe", line: "MWBE only.", quote: "a quote nowhere" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("is open only when every stated rule passes, and says which failed", async () => {
+    const { fundingFit } = await import("./fit");
+    expect(
+      fundingFit(local, { place: "buffalo-city", team: "up-to-5" }).state,
+    ).toBe("open");
+    expect(fundingFit(local, { place: "buffalo-city" }).state).toBe("unknown");
+    const out = fundingFit(local, { place: "niagara", team: "up-to-5" });
+    expect(out.state).toBe("not-for-you");
+    expect(out.checks.find((check) => check.state === "fail")?.line).toBe(
+      "Erie County only.",
+    );
+    expect(out.notes).toEqual([{ line: "Owners meet income limits.", quote }]);
+    // A team range that straddles the limit stays a question, never a no.
+    expect(
+      fundingFit(
+        { rules: [{ kind: "max-team", max: 9, line: "x", quote }] },
+        { team: "6-9" },
+      ).state,
+    ).toBe("open");
+    expect(
+      fundingFit(
+        { rules: [{ kind: "max-team", max: 7, line: "x", quote }] },
+        { team: "6-9" },
+      ).state,
+    ).toBe("unknown");
+  });
+
+  it("reads upstate and statewide rules against WNY places", async () => {
+    const { checkFundingRule } = await import("./fit");
+    const upstate = {
+      kind: "place",
+      places: ["upstate-ny"],
+      line: "x",
+      quote,
+    } as const;
+    const statewide = {
+      kind: "place",
+      places: ["new-york"],
+      line: "x",
+      quote,
+    } as const;
+    expect(checkFundingRule(upstate, { place: "allegany" })).toBe("pass");
+    expect(checkFundingRule(upstate, { place: "other-ny" })).toBe("unknown");
+    expect(checkFundingRule(statewide, { place: "other-ny" })).toBe("pass");
+    expect(checkFundingRule(statewide, { place: "outside-ny" })).toBe("fail");
+  });
+
+  it("puts what's open first and keeps the list's order inside each group", async () => {
+    const { sortFundingByFit } = await import("./fit");
+    const order = sortFundingByFit([PROGRAMS[0]!, local, PROGRAMS[2]!], {
+      place: "niagara",
+    }).map(({ program, fit }) => `${program.id}:${fit.state}`);
+    expect(order).toEqual([
+      "rolling-loan:open",
+      "winter-pitch:open",
+      "erie-small:not-for-you",
+    ]);
+  });
+
+  it("checks fit over MCP without listing what a rule rules out", async () => {
+    const server = new McpServer({ name: "fit-test", version: "0.0.0" });
+    registerFundingMcpTools(server, {
+      today: () => "2026-12-07",
+      programs: [...PROGRAMS, local],
+    });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "fit-client", version: "1.0.0" });
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+    const result = await client.callTool({
+      name: CHECK_FUNDING_FIT_TOOL,
+      arguments: { place: "niagara" },
+    });
+    const output = checkFundingFitMcpOutputSchema.parse(
+      result.structuredContent,
+    );
+    expect(output.counts).toEqual({ open: 4, unknown: 0, notForYou: 1 });
+    expect(output.programs.map((program) => program.id)).not.toContain(
+      "erie-small",
+    );
+    expect(output.guidance).toMatch(/never submit/u);
+    await client.close();
+  });
+});
+
+describe("funding calendar", () => {
+  it("keeps the deadline all day with a reminder a week before", async () => {
+    const { fundingCalendar } = await import("./calendar");
+    const ics = fundingCalendar(PROGRAMS[2]!, new Date("2026-12-07T15:00:00Z"));
+    expect(ics).toContain("DTSTART;VALUE=DATE:20261215");
+    expect(ics).toContain("DTEND;VALUE=DATE:20261216");
+    expect(ics).toContain("TRIGGER:-P7D");
+    expect(ics).toContain("SUMMARY:Apply by today: Winter Pitch Night");
+    expect(ics?.split("\r\n").every((line) => line.length <= 75)).toBe(true);
+    expect(fundingCalendar(PROGRAMS[0]!)).toBe(null);
+  });
+
+  it("hands the founder's own AI a prompt that stops before submitting", async () => {
+    const { fundingAgentPrompt } = await import("./agentPrompt");
+    const prompt = fundingAgentPrompt(PROGRAMS[1]!);
+    expect(prompt).toContain('get_funding_program with id "spring-grant"');
+    expect(prompt).toContain("check_funding_fit");
+    expect(prompt).toMatch(/I submit it myself/u);
   });
 });

@@ -129,10 +129,11 @@ const expectedTools = [
   "get_buffalo_projects_vision",
   "search_funding",
   "get_funding_program",
+  "check_funding_fit",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-five read tools without authentication or private mutation", async () => {
+  it("exposes twenty-six read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);

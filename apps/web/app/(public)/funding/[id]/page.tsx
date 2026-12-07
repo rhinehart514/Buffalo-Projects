@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { FundingActions } from "../FundingActions";
+
 import {
   DetailEvent,
   DetailFeed,
@@ -8,10 +10,11 @@ import {
   DetailPage,
   DetailProperties,
   DetailProperty,
+  DetailRow,
+  DetailRows,
   DetailSection,
   DetailWord,
 } from "@/components/patterns/Detail";
-import { ButtonLink } from "@/components/ui/Button";
 import {
   fundingProgramPath,
   FUNDING_PATH,
@@ -19,7 +22,12 @@ import {
   listOpenFunding,
 } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
-import { fundingDueSoon, fundingWhen, sourceHost } from "@/funding/display";
+import {
+  fundingActionProps,
+  fundingDueSoon,
+  fundingWhen,
+  sourceHost,
+} from "@/funding/display";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
@@ -75,7 +83,6 @@ export default async function FundingProgramPage({
   if (!program) {
     notFound();
   }
-  const apply = program.applyUrl ?? program.sourceUrl;
   const pageUrl = publicPageUrl(fundingProgramPath(program.id));
   const structuredData = {
     "@context": "https://schema.org",
@@ -143,15 +150,25 @@ export default async function FundingProgramPage({
         }
       >
         <DetailHead title={program.name} lede={program.summary}>
-          <ButtonLink
-            className="w-fit"
-            href={apply}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Apply on {sourceHost(apply)}
-          </ButtonLink>
+          <FundingActions {...fundingActionProps(program)} />
         </DetailHead>
+        {program.rules.length ? (
+          <DetailSection
+            id="who"
+            title="Who it’s for"
+            count={program.rules.length}
+          >
+            <DetailRows>
+              {program.rules.map((rule) => (
+                <DetailRow
+                  key={`${rule.kind}-${rule.line}`}
+                  title={rule.line}
+                  meta={rule.kind === "note" ? "Check their page" : null}
+                />
+              ))}
+            </DetailRows>
+          </DetailSection>
+        ) : null}
         <DetailSection
           id="facts"
           title="What their page says"

@@ -74,6 +74,7 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
           : `2 ${program.opensAt ?? ""}`,
     dueSoon: fundingDueSoon(program, today),
     noEquity: takesNoEquity(program),
+    rules: program.rules,
     searchText: [
       program.name,
       program.organizer.name,
