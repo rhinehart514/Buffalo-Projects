@@ -72,14 +72,17 @@ function child(
   return projectRef(db, projectId).collection(collection).doc(id);
 }
 
+/**
+ * Reads inside a transaction when given one. `tx` is explicit because the
+ * routes' Firestore is a lazy proxy that answers no `in` checks.
+ */
 async function loadProject(
-  reader: Transaction | Firestore,
+  tx: Transaction | null,
   db: Firestore,
   projectId: string,
 ): Promise<RecordProject> {
   const ref = projectRef(db, projectId);
-  const snap =
-    "runTransaction" in reader ? await ref.get() : await reader.get(ref);
+  const snap = tx ? await tx.get(ref) : await ref.get();
   if (!snap.exists) {
     throw new RecordRuleBroken("not-found", "Project is unavailable");
   }
@@ -625,7 +628,7 @@ export async function readBrief(
   projectId: string,
   now: Date,
 ): Promise<ProjectBrief> {
-  const project = await loadProject(db, db, projectId);
+  const project = await loadProject(null, db, projectId);
   authorize(grant, project, "read");
   const [parts, cursor] = await Promise.all([
     readParts(db, project, now),
@@ -672,7 +675,7 @@ export async function markSeen(
   if (grant.actor.kind !== "person") {
     return;
   }
-  const project = await loadProject(db, db, projectId);
+  const project = await loadProject(null, db, projectId);
   authorize(grant, project, "read");
   await child(db, projectId, RECORD_COLLECTIONS.cursors, grant.principalId).set(
     {
@@ -687,7 +690,7 @@ export async function listEvents(
   projectId: string,
   options: { before?: string; limit: number },
 ): Promise<{ events: RecordEvent[]; next: string | null }> {
-  const project = await loadProject(db, db, projectId);
+  const project = await loadProject(null, db, projectId);
   authorize(grant, project, "read");
   let query = projectRef(db, projectId)
     .collection(RECORD_COLLECTIONS.events)
@@ -951,7 +954,7 @@ export async function findProjectBySource(
     return null;
   }
   const projectId = String(claimed.get("projectId"));
-  const project = await loadProject(db, db, projectId).catch(() => null);
+  const project = await loadProject(null, db, projectId).catch(() => null);
   if (!project || !project.members[grant.principalId]) {
     return null;
   }
