@@ -1,0 +1,146 @@
+/* Money and programs for founders: the list, then where it comes from. */
+.page {
+  min-height: 100%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.frame {
+  width: calc(100% - 96px);
+  margin-inline: auto;
+}
+.directory {
+  display: grid;
+  gap: 24px;
+  padding-block: 40px 48px;
+}
+.head {
+  display: grid;
+  gap: 8px;
+}
+.title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+}
+.lede {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+.toolbar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.search {
+  flex: 1;
+  min-width: 0;
+  max-width: 480px;
+}
+.search input {
+  background: var(--color-card);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.filter {
+  color: var(--color-ink-2);
+}
+.filter[aria-pressed="true"] {
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+@media (pointer: coarse) {
+  .filter {
+    min-height: 44px;
+  }
+}
+.count {
+  margin: 0 0 0 auto;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+/* A value the source didn't state is quieter than one it did. */
+.unstated {
+  color: var(--color-ink-3);
+}
+/* A deadline inside two weeks is the one thing in the row that is urgent. */
+.soon {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-block: 24px;
+}
+.empty h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
+}
+.empty p,
+.how p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.how {
+  display: grid;
+  gap: 8px;
+  padding-block: 32px 64px;
+  border-top: 1px solid var(--color-line);
+}
+.how h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
+}
+.how a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.25em;
+}
+.how a:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 1023px) {
+  .frame {
+    width: calc(100% - 64px);
+  }
+}
+@media (max-width: 767px) {
+  .frame {
+    width: calc(100% - 32px);
+  }
+  .directory {
+    gap: 16px;
+    padding-block: 24px 32px;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .search {
+    max-width: none;
+  }
+  .count {
+    margin: 0;
+  }
+}

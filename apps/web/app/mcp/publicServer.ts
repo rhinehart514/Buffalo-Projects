@@ -18,6 +18,7 @@ import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/events/mcp";
+import { registerFundingMcpTools } from "@/funding/mcp";
 import {
   registerIntelligenceTools,
   type IntelligenceMcpOptions,
@@ -58,6 +59,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerPublicProjectTools(server, projects);
   registerPublicBuildTools(server, building);
   registerVisionMcpTool(server, { today: events?.today });
+  registerFundingMcpTools(server, { today: events?.today });
   registerIntelligenceTools(
     server,
     intelligence ?? { enabled: intelligenceEnabled() },

@@ -2,7 +2,7 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
 
-The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **25 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
@@ -91,6 +91,15 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 | `get_project_ask`      | Recheck one ask                                                                          | `id`                                          |
 | `list_project_credits` | Credits both sides kept on one public Project                                            | `handle`, `project`                           |
 | `list_builder_credits` | A builder's public credits                                                               | `handle`                                      |
+
+### Funding (`src/funding/mcp.ts`)
+
+| Tool                  | What it does                                                                                              | Key args                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20) |
+| `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                    | `id` (or a `/funding/{id}` URL)                       |
+
+Every fact carries the organizer's own words in `quote` and the day it was found there in `checkedAt`. `noEquityStated` is true only when the program's page says it takes no equity.
 
 ### Other
 
