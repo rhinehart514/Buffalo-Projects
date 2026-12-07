@@ -141,4 +141,4 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`. It runs the real handler and SDK, and checks tool count, endpoint parity and invalid input.
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
-5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling. Needs the Vercel CLI, logged in. Flags: `--since 30d`, `--json`, `--self-check`.
+5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/lib/publicMcp.mjs`) and are counted as yours, never as outside use.

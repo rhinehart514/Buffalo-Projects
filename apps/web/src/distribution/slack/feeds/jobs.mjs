@@ -1,5 +1,7 @@
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { URL } from "node:url";
+
+import { FIRST_PARTY_CLIENT_HEADER } from "../../../lib/publicMcp.mjs";
 const { fetch, AbortSignal } = globalThis;
 
 const ENDPOINT = "https://buffaloprojects.com/mcp";
@@ -55,6 +57,7 @@ export async function readNewJobs(since, limit = 50, fetcher = fetch) {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
+      [FIRST_PARTY_CLIENT_HEADER]: "buffalo-slack-jobs",
     },
     body: JSON.stringify({
       jsonrpc: "2.0",

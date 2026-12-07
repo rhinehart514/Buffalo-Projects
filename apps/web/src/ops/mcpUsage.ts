@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { ipIdentifier } from "@/lib/http/rateLimit";
+import { FIRST_PARTY_CLIENT_HEADER } from "@/lib/publicMcp.mjs";
 
 const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
 
@@ -13,6 +14,11 @@ const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
  * Logs the method, tool name, the client's self-reported name and version,
  * and a keyed hash of the caller's rate-limit bucket. Tool arguments and the
  * raw address are never logged. `pnpm mcp:usage` reads these lines back.
+ *
+ * `firstParty` is the name our own tools send in FIRST_PARTY_CLIENT_HEADER,
+ * so their traffic (the Slack bot polls every ten minutes) is never read as
+ * outside usage. App Hosting replaces every user agent with "Google", so the
+ * user agent can't tell callers apart there.
  */
 export const MCP_USAGE_LOG_PREFIX = "[mcp-usage]";
 
@@ -24,6 +30,7 @@ export interface McpUsageEvent {
   clientVersion: string | null;
   userAgent: string | null;
   caller: string;
+  firstParty: string | null;
 }
 
 type McpUsageContext = Omit<
@@ -108,6 +115,7 @@ export async function logMcpUsage(
       endpoint,
       userAgent: clip(request.headers.get("user-agent"), 120),
       caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
+      firstParty: clip(request.headers.get(FIRST_PARTY_CLIENT_HEADER), 40),
     });
     for (const event of events) {
       // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.
