@@ -14,7 +14,7 @@ import {
 } from "@/components/patterns/IndexPage";
 import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
 import { resolveEndedSeriesRedirect } from "@/events/pastEventRedirect";
-import { findSeries, listSeriesSummaries } from "@/events/series";
+import { findSeries } from "@/events/series";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -30,11 +30,13 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const { events, today, past } = await loadHubContext();
-  return listSeriesSummaries(events, today, past)
-    .filter((summary) => summary.indexable)
-    .map((summary) => ({ slug: summary.series.slug }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
 }
 
 async function loadPage(slug: string) {
