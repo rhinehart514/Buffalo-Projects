@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { Suspense } from "react";
 
+import { FederalFunding, FederalFundingLoading } from "./FederalFunding";
 import styles from "./Funding.module.css";
 import {
   FundingIndex,
@@ -151,6 +153,9 @@ export default function FundingPage() {
           </MotionProvider>
         </NuqsAdapter>
       </section>
+      <Suspense fallback={<FederalFundingLoading />}>
+        <FederalFunding pageUrl={pageUrl} />
+      </Suspense>
       <section
         className={cn(styles["frame"], styles["how"])}
         aria-labelledby="funding-how"
@@ -163,7 +168,8 @@ export default function FundingPage() {
           decides who gets in; we apply for no one and take no stake.
         </p>
         <p>
-          Your AI assistant can search this list too, through the{" "}
+          Your AI assistant can search this list and the federal calls too,
+          through the{" "}
           <Link href="/developers">Buffalo Projects MCP server</Link>. Run a
           program that belongs here, or see a line that&rsquo;s wrong? Tell us
           at a <Link href="/open-cohort">Tuesday night</Link> or on the

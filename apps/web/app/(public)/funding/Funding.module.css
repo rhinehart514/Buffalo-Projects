@@ -98,6 +98,18 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
+.federal {
+  display: grid;
+  gap: 24px;
+  padding-block: 32px 48px;
+  border-top: 1px solid var(--color-line);
+}
+.federalTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-medium);
+}
 .how {
   display: grid;
   gap: 8px;
