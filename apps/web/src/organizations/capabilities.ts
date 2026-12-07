@@ -46,7 +46,11 @@ export interface FindOrganizationInput {
   readonly idOrSlug: string;
 }
 
-const DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS = 1_500;
+// Long enough for a fresh instance to open Firestore and list every
+// Organization. At 1.5s, cold renders of /organizations timed out and, since a
+// failed read fails closed, crawlers got a 500 instead of the page. A cached
+// page never waits on this; only a render does.
+const DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS = 5_000;
 
 export type FindOrganizationResult =
   | {
