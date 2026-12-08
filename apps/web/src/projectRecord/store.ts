@@ -2326,6 +2326,11 @@ export async function leaveProjectRecords(
     .collection(RECORD_COLLECTIONS.inbox)
     .where("holderId", "==", uid)
     .get();
+  // Asking to work on someone's project ends with the account.
+  const asked = await db
+    .collection(RECORD_COLLECTIONS.joins)
+    .where("uid", "==", uid)
+    .get();
   const recipients = [
     `p:${uid}`,
     `a:${uid}:*`,
@@ -2339,7 +2344,11 @@ export async function leaveProjectRecords(
         .get(),
     ),
   );
-  const gone = [...handed.docs, ...news.flatMap((snap) => snap.docs)];
+  const gone = [
+    ...handed.docs,
+    ...asked.docs,
+    ...news.flatMap((snap) => snap.docs),
+  ];
   for (let i = 0; i < gone.length; i += 400) {
     const batch = db.batch();
     for (const doc of gone.slice(i, i + 400)) {
@@ -2380,6 +2389,7 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
     RECORD_COLLECTIONS.watches,
     RECORD_COLLECTIONS.recipes,
     RECORD_COLLECTIONS.outcomes,
+    RECORD_COLLECTIONS.joins,
   ]) {
     const held = await db
       .collection(name)

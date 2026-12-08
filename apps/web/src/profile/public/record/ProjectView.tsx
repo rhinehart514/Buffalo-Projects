@@ -12,6 +12,7 @@ import {
   unlinkSource,
 } from "./ownerActions";
 import { deleteProjectLater, ownerToken, publishLines } from "./ownerClient";
+import { JoinFromLink, ProjectPeople } from "./People";
 import styles from "./Record.module.css";
 import { badgeMarkdown, sourceWord, STAGE } from "./words";
 
@@ -58,11 +59,14 @@ export function ProjectView({
   page,
   owner = null,
   viaLink = false,
+  link = null,
 }: {
   page: ProjectPage;
   owner?: OwnerControls | null;
   /** Opened from a link its owner sent: the builder's page isn't reachable. */
   viaLink?: boolean;
+  /** The link it was opened from, so someone who works on it can ask to join. */
+  link?: string | null;
 }) {
   const router = useRouter();
   const { builder } = page;
@@ -237,6 +241,16 @@ export function ProjectView({
                   </span>
                 </DetailProperty>
               ))}
+            </DetailProperties>
+          ) : null}
+          {owner ? (
+            <DetailProperties title="People">
+              <ProjectPeople projectId={project.id} />
+            </DetailProperties>
+          ) : null}
+          {link ? (
+            <DetailProperties title="Work on this">
+              <JoinFromLink link={link} />
             </DetailProperties>
           ) : null}
           {owner && !owner.publicOpen ? (

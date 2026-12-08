@@ -7,6 +7,15 @@ import { verifyBuilderSubject } from "@/builders/requestAuth";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import {
+  answerJoin,
+  askToJoin,
+  joinStateByLink,
+  readJoinAsks,
+  type JoinAsk,
+  type JoinState,
+  type ProjectPerson,
+} from "@/projectRecord/joins";
+import {
   readBuilderPage,
   readContact,
   readProjectPage,
@@ -325,4 +334,64 @@ export async function relinkSource(
     );
     return true;
   });
+}
+
+const linkTokenSchema = z.string().regex(/^[\w-]{32}$/u);
+
+/** Who is on the project, and who is waiting on a yes to join it. */
+export async function projectPeople(
+  token: string,
+  projectId: string,
+): Promise<
+  OwnerResult<{
+    readonly people: readonly ProjectPerson[];
+    readonly asks: readonly JoinAsk[];
+  }>
+> {
+  return asOwner(token, "read who’s on it", (subject) =>
+    readJoinAsks(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+    ),
+  );
+}
+
+/** Yes puts them on the project as an equal owner; no clears the ask. */
+export async function answerJoinAsk(
+  token: string,
+  projectId: string,
+  uid: string,
+  yes: boolean,
+): Promise<OwnerResult<"joined" | "declined" | "gone">> {
+  return asOwner(token, "answer that", (subject) =>
+    answerJoin(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      recordIdSchema.parse(uid),
+      yes,
+      new Date(),
+    ),
+  );
+}
+
+/** Where the signed-in person stands with a project someone sent them. */
+export async function joinState(
+  token: string,
+  link: string,
+): Promise<OwnerResult<JoinState>> {
+  return asOwner(token, "open that", (subject) =>
+    joinStateByLink(adminDb, subject.uid, linkTokenSchema.parse(link)),
+  );
+}
+
+/** "I work on this": its owners get one ask to say yes to. */
+export async function askToJoinByLink(
+  token: string,
+  link: string,
+): Promise<OwnerResult<JoinState>> {
+  return asOwner(token, "ask to join", (subject) =>
+    askToJoin(adminDb, subject.uid, linkTokenSchema.parse(link), new Date()),
+  );
 }
