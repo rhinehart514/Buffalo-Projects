@@ -19,9 +19,11 @@ import {
   authenticateRecord,
   projectRecordEnabledFor,
 } from "@/projectRecord/http";
+import {
+  OAUTH_SCOPES,
+  PROTECTED_RESOURCE_METADATA_PATH,
+} from "@/projectRecord/oauth";
 import { getSiteUrl } from "@/utils/env";
-
-export const AGENT_MCP_PATH = "/api/agent/mcp";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
 const BODY_LIMIT = 300_000;
@@ -37,13 +39,20 @@ function failure(status: number, code: number, message: string): Response {
   return mcpJsonRpcError(null, code, message, status, HEADERS);
 }
 
-function unauthorized(): Response {
+/**
+ * No key: point the client at sign-in (RFC 9728), so Claude, ChatGPT, Cursor
+ * and VS Code open the browser instead of asking anyone to paste a key.
+ */
+function unauthorized(site: string): Response {
   const response = failure(
     401,
     -32001,
-    "Send your key as Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key). Make one at https://buffaloprojects.com/app/sources.",
+    `Sign in from your app, or send a key as Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key). Make one at ${site}/app/settings#agents.`,
   );
-  response.headers.set("WWW-Authenticate", 'Bearer realm="buffalo-projects"');
+  response.headers.set(
+    "WWW-Authenticate",
+    `Bearer realm="buffalo-projects", resource_metadata="${site}${PROTECTED_RESOURCE_METADATA_PATH}", scope="${OAUTH_SCOPES.join(" ")}"`,
+  );
   return response;
 }
 
@@ -142,7 +151,7 @@ export function createAgentMcpPostHandler(
       ? await dependencies.authenticate(incoming).catch(() => null)
       : null;
     if (!token || !grant || grant.actor.kind !== "agent") {
-      return unauthorized();
+      return unauthorized(dependencies.baseUrl());
     }
     const key: KeyKind = token.startsWith("bpk_") ? "agent" : "account";
     const keyLimit = await dependencies.limit(

@@ -6,7 +6,7 @@ import {
   GitHubSignInRefused,
   githubHandoffCookieOptions,
   readGitHubIdentity,
-} from "../signIn";
+} from "../../../auth/github/signIn";
 
 import {
   exchangeGitHubCode,
@@ -27,7 +27,9 @@ function failed(reason: string) {
 }
 
 /**
- * GET /api/auth/github/callback — the GitHub door's return.
+ * GET /api/github/callback/signin — the GitHub door's return. It sits under
+ * the OAuth app's registered callback (/api/github/callback), since GitHub
+ * accepts any redirect below it and nothing else.
  *
  *  1. Verify the signed, nonce-bound state (returnTo and the pasted address)
  *  2. Exchange the code, read the profile and verified primary email

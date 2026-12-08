@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { GET as callback } from "./callback/route";
+import { GET as callback } from "../../github/callback/signin/route";
 import { POST as complete } from "./complete/route";
 import { GET as start } from "./route";
 
@@ -123,7 +123,7 @@ async function roundTrip(query = "", stateOverride?: string) {
   const nonce = begun.cookies.get("github_signin_state")!.value;
   const state = stateOverride ?? authorize.searchParams.get("state")!;
   const back = new NextRequest(
-    `${SITE}/api/auth/github/callback?code=abc&state=${encodeURIComponent(state)}`,
+    `${SITE}/api/github/callback/signin?code=abc&state=${encodeURIComponent(state)}`,
     { headers: { cookie: `github_signin_state=${nonce}` } },
   );
   return { authorize, response: await callback(back) };
@@ -158,7 +158,7 @@ describe("GET /api/auth/github", () => {
       "https://github.com/login/oauth/authorize",
     );
     expect(location.searchParams.get("redirect_uri")).toBe(
-      `${SITE}/api/auth/github/callback`,
+      `${SITE}/api/github/callback/signin`,
     );
     expect(location.searchParams.get("scope")).toBe("read:user user:email");
     expect(location.searchParams.get("state")).toContain(".");
@@ -183,7 +183,7 @@ describe("GET /api/auth/github", () => {
   });
 });
 
-describe("GET /api/auth/github/callback", () => {
+describe("GET /api/github/callback/signin", () => {
   it("rejects a tampered state before talking to GitHub", async () => {
     serveGitHub({ id: 1, login: "ada" });
     const begun = start(
@@ -218,7 +218,7 @@ describe("GET /api/auth/github/callback", () => {
     )!;
     const response = await callback(
       new NextRequest(
-        `${SITE}/api/auth/github/callback?code=abc&state=${encodeURIComponent(state)}`,
+        `${SITE}/api/github/callback/signin?code=abc&state=${encodeURIComponent(state)}`,
         { headers: { cookie: "github_signin_state=someone-else" } },
       ),
     );

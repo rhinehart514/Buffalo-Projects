@@ -1,11 +1,20 @@
-# The release gate, on GitHub's runners instead of a laptop. Every PR and
-# every push to main runs the three parts of `pnpm verify` in parallel.
-# The repository is public, so standard runners cost nothing.
+# The release gate, sized to the change. `plan` reads which files a PR touches
+# (scripts/ci-tier.mjs) and picks a tier:
+#   docs   prose only: nothing runs, the gate passes in seconds.
+#   small  app code only: fast checks plus the unit tests that import what
+#          changed. A few minutes.
+#   full   dependencies, config, contracts, data, routes or a big diff: fast
+#          checks, the deep checks, every unit test in three shards, the
+#          production build and E2E, all in parallel.
+# The one required check is `gate`, which passes when every job the tier ran
+# passed. Main isn't rerun on merge: App Hosting builds it and deploy.yml
+# smoke-tests the live site. A nightly full run catches anything the fast lane
+# let through.
 name: ci
 on:
   pull_request:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "17 8 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,11 +23,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deep:
-    name: check:deep
+  plan:
     runs-on: ubuntu-latest
-    # Took 28 minutes on its first green run; 30 left no headroom.
-    timeout-minutes: 45
+    timeout-minutes: 5
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: tier
+        env:
+          # Nightly and manual runs check everything.
+          CI_TIER: ${{ github.event_name != 'pull_request' && 'full' || '' }}
+        run: node scripts/ci-tier.mjs "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+  fast:
+    name: fast checks
+    needs: plan
+    if: needs.plan.outputs.tier != 'docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,12 +52,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check:deep
+      # Typecheck, lint, anti-slop, launch surface, design system, script tests.
+      - run: pnpm check
 
-  coverage:
-    name: changed-file coverage
+  related:
+    name: related tests
+    needs: plan
+    if: needs.plan.outputs.tier == 'small'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,14 +71,55 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Runs the unit tests with coverage, then the changed-file floors.
-      # Report-only: not a required check.
-      - run: pnpm test:coverage:changed
-        env:
-          COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: pnpm build:packages
+      - run: pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web mcp:build:apps
+      # Only the tests whose import graph reaches a changed file.
+      - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --changed "${{ github.event.pull_request.base.sha }}" --passWithNoTests
+
+  tests:
+    name: unit tests (${{ matrix.shard }}/3)
+    needs: plan
+    if: needs.plan.outputs.tier == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web mcp:build:apps
+      - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --shard=${{ matrix.shard }}/3
+
+  deep:
+    name: deep checks
+    needs: plan
+    if: needs.plan.outputs.tier == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      # Adapter tools and packages, import cycles, Firebase rules.
+      - run: node scripts/check.mjs --deep-extra
 
   build-e2e:
     name: build and E2E
+    needs: plan
+    if: needs.plan.outputs.tier == 'full'
     # Playwright 1.58 can't install browser dependencies on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -78,3 +147,46 @@ jobs:
       - name: E2E (report-only)
         continue-on-error: true
         run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-build --strict
+
+  coverage:
+    name: changed-file coverage
+    needs: plan
+    if: needs.plan.outputs.tier == 'full' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Report-only: it never holds a merge.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:coverage:changed
+        env:
+          COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+  # The only required check. Skipped jobs are fine; failed or cancelled ones
+  # are not.
+  gate:
+    needs: [plan, fast, related, tests, deep, build-e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          TIER: ${{ needs.plan.outputs.tier }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "tier: $TIER; jobs: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "A $TIER-tier job ended $result."; exit 1 ;;
+            esac
+          done
+          [ -n "$TIER" ] || { echo "plan picked no tier"; exit 1; }

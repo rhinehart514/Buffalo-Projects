@@ -173,11 +173,19 @@ export function AgentKeysSection({ api = API }: { api?: AgentKeysApi }) {
           }}
         />
       ) : (
-        <SettingsLine name="Add an agent" says={AGENT_MCP_URL}>
-          <SettingsInlineAction onClick={() => setAdding(true)}>
-            Add
-          </SettingsInlineAction>
-        </SettingsLine>
+        <>
+          <SettingsRow>
+            <p className={s["note"]}>
+              In Claude, ChatGPT, Cursor or VS Code, add {AGENT_MCP_URL} as a
+              connector and sign in. No key needed.
+            </p>
+          </SettingsRow>
+          <SettingsLine name="Add an agent" says={AGENT_MCP_URL}>
+            <SettingsInlineAction onClick={() => setAdding(true)}>
+              Add
+            </SettingsInlineAction>
+          </SettingsLine>
+        </>
       )}
     </SectionCard>
   );

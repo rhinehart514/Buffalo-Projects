@@ -3,7 +3,9 @@ import { checkPlan } from "./check-plan.mjs";
 
 const profile = process.argv.includes("--deep")
   ? "deep"
-  : process.argv.includes("--hygiene")
+  : process.argv.includes("--deep-extra")
+    ? "deep-extra"
+    : process.argv.includes("--hygiene")
     ? "hygiene"
     : "check";
 for (const step of checkPlan(profile)) {
