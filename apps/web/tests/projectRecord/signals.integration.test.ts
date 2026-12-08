@@ -2,6 +2,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { askThroughLink, createAskLink } from "@/exchanges/store";
 import { sendNotices } from "@/notices/store";
 import { readSignals } from "@/projectRecord/signalStore";
 import {
@@ -30,6 +31,8 @@ beforeAll(() => {
   db = getFirestore(
     initializeApp({ projectId: "demo-buffalo-record" }, "record-signals"),
   );
+  // As production sets it (services/firebaseAdmin.ts): exchanges leave optional fields undefined.
+  db.settings({ ignoreUndefinedProperties: true });
 });
 afterAll(async () => {
   await db.terminate();
@@ -398,6 +401,56 @@ describe("signals", () => {
       at(2),
     );
     await markSeen(db, personGrant("mail-ada"), project.id, at(3));
+    await run();
+    expect(sent).toHaveLength(1);
+  });
+
+  it("never resends an open question once the record news beside it is told", async () => {
+    const project = await createProject(
+      db,
+      personGrant("mail-bo"),
+      { name: "Signals mixed", line: "", status: "active" },
+      at(0),
+    );
+    const koda = await agentOf("mail-bo", "mixer");
+    const sent: OutgoingEmail[] = [];
+    const run = () =>
+      sendNotices({
+        db,
+        mailer: {
+          send: (email) => {
+            sent.push(email);
+            return Promise.resolve();
+          },
+        },
+        tableUrl: "https://buffaloprojects.com/app",
+        now: new Date(),
+        addressFor: (uid) =>
+          Promise.resolve(uid === "mail-bo" ? "bo@example.test" : null),
+      });
+    await askThroughLink(
+      await createAskLink("mail-bo", db),
+      { from: "Priya", question: "Free in January?" },
+      { db, now: new Date() },
+    );
+    await recordEvents(
+      db,
+      koda,
+      project.id,
+      [
+        {
+          clientId: "x",
+          kind: "request",
+          title: "Ship the pricing page",
+          data: { surface: "public" },
+        },
+      ],
+      at(1),
+    );
+    await run();
+    expect(sent).toHaveLength(1);
+    // The question is still open and the record news is still within a day,
+    // but both were told: the next hour sends nothing.
     await run();
     expect(sent).toHaveLength(1);
   });

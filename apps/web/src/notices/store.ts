@@ -156,8 +156,9 @@ export async function sendNotices(input: {
       }
     });
   const results: { uid: string; outcome: NoticeOutcome }[] = [];
+  const flagged = new Set(await peopleNeedingAttention(db));
   const people = new Set([
-    ...(await peopleNeedingAttention(db)),
+    ...flagged,
     ...(await peopleWithRecordNews(db, now)),
   ]);
   for (const uid of people) {
@@ -166,10 +167,13 @@ export async function sendNotices(input: {
     );
     const setting = saved.success ? saved.data : {};
     const record = await unseenRecordNews(db, uid, setting.signalsAfter, now);
+    // Exchange news is read only for someone flagged since they were last
+    // told: record news alone must not make an old question look new again.
+    const fresh = flagged.has(uid);
     const notice = composeNotice({
-      exchanges: await listExchanges(uid, db),
-      incoming: await listIncomingResponses(uid, { db }),
-      sent: await listSentResponses(uid, { db }),
+      exchanges: fresh ? await listExchanges(uid, db) : [],
+      incoming: fresh ? await listIncomingResponses(uid, { db }) : [],
+      sent: fresh ? await listSentResponses(uid, { db }) : [],
       nowMs: now.getTime(),
       tableUrl: input.tableUrl,
       record: record.signals,
