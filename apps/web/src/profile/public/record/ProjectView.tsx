@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import type { OwnerControls } from "./BuilderView";
+import { CompanyFacts } from "./CompanyFacts";
 import {
   projectShareLink,
   relinkSource,
@@ -246,6 +247,11 @@ export function ProjectView({
           {owner ? (
             <DetailProperties title="People">
               <ProjectPeople projectId={project.id} />
+            </DetailProperties>
+          ) : null}
+          {owner ? (
+            <DetailProperties title="Company facts">
+              <CompanyFacts projectId={project.id} />
             </DetailProperties>
           ) : null}
           {link ? (

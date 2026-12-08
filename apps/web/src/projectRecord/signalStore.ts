@@ -61,53 +61,159 @@ function owners(project: RecordProject): string[] {
   return project.memberIds.filter((uid) => project.members[uid] === "owner");
 }
 
-function write(
-  tx: Transaction,
-  db: Firestore,
-  input: {
-    readonly project: RecordProject;
-    readonly recipients: readonly string[];
-    readonly kind: SignalKind;
-    readonly loopId: string | null;
-    readonly title: string;
-    readonly by: Actor;
-    readonly now: Date;
-    /** What makes this change unique, so a retried write is one signal. */
-    readonly key: string;
-  },
-): void {
+interface SignalInput {
+  readonly project: RecordProject;
+  readonly recipients: readonly string[];
+  readonly kind: SignalKind;
+  readonly loopId: string | null;
+  readonly title: string;
+  readonly by: Actor;
+  readonly now: Date;
+  /** What makes this change unique, so a retried write is one signal. */
+  readonly key: string;
+}
+
+/** A signal as written: its commit time (`seq`) is filled in by the server. */
+interface SignalWrite {
+  readonly id: string;
+  readonly recipient: string;
+  readonly kind: SignalKind;
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly loopId: string | null;
+  readonly title: string;
+  readonly by: Actor;
+  readonly at: string;
+  readonly seq: FieldValue;
+  readonly expiresAt: Timestamp;
+}
+
+/** The documents one change writes: one per recipient, never to its author. */
+function signalDocs(
+  input: SignalInput,
+): { readonly id: string; readonly data: SignalWrite }[] {
   // Moving history in isn't news: a migration's questions wait in the record.
   if (
     (input.by.kind === "system" && input.by.job === MIGRATION_JOB) ||
     (input.by.kind === "agent" && input.by.keyId === MIGRATION_AGENT_KEY)
   ) {
-    return;
+    return [];
   }
   const self = recipientOf(input.by);
-  for (const recipient of new Set(input.recipients)) {
-    // Nobody is told about their own move.
-    if (recipient === self) {
-      continue;
-    }
-    const id = sha256(
-      `${recipient}\n${input.kind}\n${input.project.id}\n${input.key}`,
-    ).slice(0, 40);
-    tx.set(signalsOf(db).doc(id), {
-      id,
-      recipient,
-      kind: input.kind,
-      projectId: input.project.id,
-      projectName: input.project.name,
-      loopId: input.loopId,
-      title: input.title.slice(0, 280),
-      by: input.by,
-      at: input.now.toISOString(),
-      seq: FieldValue.serverTimestamp(),
-      expiresAt: Timestamp.fromMillis(
-        input.now.getTime() + SIGNAL_LIMITS.keepDays * DAY_MS,
-      ),
+  // Nobody is told about their own move.
+  return [...new Set(input.recipients)]
+    .filter((recipient) => recipient !== self)
+    .map((recipient) => {
+      const id = sha256(
+        `${recipient}\n${input.kind}\n${input.project.id}\n${input.key}`,
+      ).slice(0, 40);
+      return {
+        id,
+        data: {
+          id,
+          recipient,
+          kind: input.kind,
+          projectId: input.project.id,
+          projectName: input.project.name,
+          loopId: input.loopId,
+          title: input.title.slice(0, 280),
+          by: input.by,
+          at: input.now.toISOString(),
+          seq: FieldValue.serverTimestamp(),
+          expiresAt: Timestamp.fromMillis(
+            input.now.getTime() + SIGNAL_LIMITS.keepDays * DAY_MS,
+          ),
+        },
+      };
     });
+}
+
+function write(tx: Transaction, db: Firestore, input: SignalInput): void {
+  for (const doc of signalDocs(input)) {
+    tx.set(signalsOf(db).doc(doc.id), doc.data);
   }
+}
+
+/** Everyone on a project, as people and as any of their agents. */
+function everyone(project: RecordProject): string[] {
+  return project.memberIds.flatMap((uid) => [`p:${uid}`, `a:${uid}:*`]);
+}
+
+/**
+ * Something landed that everyone on the project works from: a teammate
+ * shipped, a real check broke or came back, an application went out.
+ */
+export function signalProjectNews(
+  tx: Transaction,
+  db: Firestore,
+  project: RecordProject,
+  news: {
+    readonly kind: "shipped" | "check-failed" | "check-fixed" | "submitted";
+    readonly key: string;
+    readonly title: string;
+    readonly by: Actor;
+    readonly now: Date;
+  },
+): void {
+  write(tx, db, {
+    project,
+    loopId: null,
+    recipients: everyone(project),
+    ...news,
+  });
+}
+
+/** An agent proposed a company fact: the owners accept or dismiss it. */
+export function signalProposed(
+  tx: Transaction,
+  db: Firestore,
+  project: RecordProject,
+  proposal: { readonly lineId: string; readonly text: string },
+  by: Actor,
+  now: Date,
+): void {
+  write(tx, db, {
+    project,
+    loopId: null,
+    title: `Company fact to confirm: ${proposal.text}`,
+    by,
+    now,
+    recipients: owners(project).map((uid) => `p:${uid}`),
+    kind: "question",
+    key: `proposed:${proposal.lineId}`,
+  });
+}
+
+/**
+ * An active project went quiet: told once per quiet spell, however often the
+ * record folds it, since the spell is keyed by the last thing that moved.
+ */
+export async function signalQuiet(
+  db: Firestore,
+  project: RecordProject,
+  lastMovementAt: string | null,
+  now: Date,
+): Promise<void> {
+  const docs = signalDocs({
+    project,
+    loopId: null,
+    title: `Nothing moved on ${project.name} for 14 days`,
+    by: { kind: "system", job: "quiet" },
+    now,
+    recipients: everyone(project),
+    kind: "quiet",
+    key: `quiet:${lastMovementAt ?? project.createdAt}`,
+  });
+  await Promise.all(
+    docs.map((doc) =>
+      signalsOf(db)
+        .doc(doc.id)
+        .create(doc.data)
+        .catch(() => {
+          // Already told about this spell.
+        }),
+    ),
+  );
 }
 
 /** Who hears that an item now sits with someone: them, or any of their agents. */
@@ -275,6 +381,24 @@ export function signalJoin(
   });
 }
 
+/** A project undone (a rolled-back move) takes its news with it. */
+export async function deleteProjectSignals(
+  db: Firestore,
+  projectId: string,
+): Promise<void> {
+  const snap = await signalsOf(db)
+    .where("projectId", "==", projectId)
+    .limit(2000)
+    .get();
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = db.batch();
+    for (const doc of snap.docs.slice(i, i + 400)) {
+      batch.delete(doc.ref);
+    }
+    await batch.commit();
+  }
+}
+
 /* Reading */
 
 function cursorOf(stamp: Timestamp): string {
@@ -338,8 +462,11 @@ async function reachable(
       // Left the project, or the key no longer reaches it: the news is gone too.
     }
   }
+  // News sent to "any of a person's agents" still never tells an agent about its own move.
+  const self = recipientOf(grant.actor);
   return live
     .filter((signal) => open.has(signal.projectId))
+    .filter((signal) => recipientOf(signal.by) !== self)
     .map(({ seq, expiresAt: _, ...signal }) => ({
       ...signal,
       cursor: cursorOf(seq),
