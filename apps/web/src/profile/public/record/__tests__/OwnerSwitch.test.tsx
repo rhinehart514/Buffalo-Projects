@@ -78,6 +78,47 @@ describe("OwnerSwitch", () => {
     expect(await screen.findByText(ownerPage.builder.name)).toBeVisible();
   });
 
+  it("follows the address from the owner's page to one of their projects", async () => {
+    const owner = reads();
+    const view = (pathname: string) => (
+      <NextRouterFrame pathname={pathname}>
+        <OwnerSwitch subscribeToAuth={signedInAs("ada")} reads={owner}>
+          <p>Not found</p>
+        </OwnerSwitch>
+      </NextRouterFrame>
+    );
+    const { rerender } = render(view("/b/ada"));
+    expect(await screen.findByText(ownerPage.builder.name)).toBeVisible();
+    rerender(view("/b/ada/p1"));
+    expect(
+      await screen.findByText(projectPage(true).project.name),
+    ).toBeVisible();
+    expect(owner.project).toHaveBeenCalledWith("token", "ada", "p1");
+  });
+
+  it("says the owner's page didn't load, with a retry, instead of a 404", async () => {
+    const owner = reads({
+      page: vi.fn(async () => ({
+        ok: false as const,
+        error: "Sign in again to change your page.",
+      })),
+    });
+    render(
+      <NextRouterFrame pathname="/b/ada">
+        <OwnerSwitch
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+          pending={<p>Loading your page</p>}
+        >
+          <p>Not found</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(await screen.findByText("Your page didn’t load.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(screen.queryByText("Not found")).toBeNull();
+  });
+
   it("shows the 404 once it knows the signed-in reader isn't the owner", async () => {
     render(
       <NextRouterFrame pathname="/b/ada">
