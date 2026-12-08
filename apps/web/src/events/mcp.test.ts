@@ -38,7 +38,7 @@ describe("events MCP over the live snapshot", () => {
     const validator = z.fromJSONSchema(publicJsonSchema("event.json")!);
     const result = await client.callTool({
       name: "search_events",
-      arguments: { limit: 50 },
+      arguments: { limit: 50, detail: "full" },
     });
     const output = searchEventsMcpOutputSchema.parse(result.structuredContent);
 

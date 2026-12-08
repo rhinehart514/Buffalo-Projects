@@ -1,3 +1,4 @@
+import { cappedLimit } from "@buffalo/schema";
 import { z } from "zod";
 
 /** The versioned wire boundary for the public Organization MCP reads. */
@@ -108,14 +109,30 @@ export type PublicOrganization = z.infer<typeof publicOrganizationSchema>;
 
 export const findOrganizationInputSchema = z
   .object({
-    query: z.string().trim().min(1).max(240),
-    limit: z.number().int().min(1).max(50).default(10),
+    query: z
+      .string()
+      .trim()
+      .min(1)
+      .max(240)
+      .describe(
+        'An organization name or words from it, such as "43North" or "Kaleida".',
+      ),
+    limit: cappedLimit(50, 10),
   })
   .strict();
 export type FindOrganizationInput = z.infer<typeof findOrganizationInputSchema>;
 
 export const getOrganizationInputSchema = z
-  .object({ idOrSlug: z.string().trim().min(1).max(200) })
+  .object({
+    idOrSlug: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .describe(
+        "The id or slug find_organizations returned, or the last part of a buffaloprojects.com organization URL.",
+      ),
+  })
   .strict();
 export type GetOrganizationInput = z.infer<typeof getOrganizationInputSchema>;
 
@@ -126,8 +143,9 @@ export const listOrganizationActivityInputSchema = z
       .array(z.enum(["jobs", "events"]))
       .min(1)
       .max(2)
-      .default(["jobs", "events"]),
-    limit: z.number().int().min(1).max(100).default(25),
+      .default(["jobs", "events"])
+      .describe("Which activity to list: jobs, events, or both (default)."),
+    limit: cappedLimit(100, 25),
   })
   .strict();
 export type ListOrganizationActivityInput = z.infer<

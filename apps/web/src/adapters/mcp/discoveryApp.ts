@@ -19,7 +19,14 @@ const ids = z.array(z.string().min(1).max(512)).max(10).optional();
 
 /** Only references cross the model → renderer boundary, never invented records. */
 export const discoveryAppInputSchema = z
-  .object({ jobs: ids, events: ids })
+  .object({
+    jobs: ids.describe(
+      'Job ids exactly as search_jobs returned them in jobs[].id. The key is "jobs".',
+    ),
+    events: ids.describe(
+      'Event ids exactly as search_events returned them in events[].id. The key is "events".',
+    ),
+  })
   .strict()
   .transform((input) => ({
     jobs: [...new Set(input.jobs ?? [])],

@@ -131,7 +131,14 @@ export function registerPublicBuilderTools(
         "A builder's public page as data: name, bio, links, the one contact they chose to show, and every public project with its Stage, sources, facts and dated lines, each with the address it came from. Takes the handle from /b/{handle}. A null builder means the page is not public, not that nobody has that handle. This does not contact anyone.",
       ),
       inputSchema: z
-        .object({ handle: z.string().trim().min(1).max(100) })
+        .object({
+          handle: z
+            .string()
+            .trim()
+            .min(1)
+            .max(100)
+            .describe("The builder handle from /b/{handle}."),
+        })
         .strict(),
       annotations: readOnly,
     },
@@ -172,9 +179,21 @@ export function registerPublicBuilderTools(
       ),
       inputSchema: z
         .object({
-          query: z.string().trim().max(120).default(""),
-          stage: recordStageSchema.optional(),
-          offset: z.number().int().min(0).default(0),
+          query: z
+            .string()
+            .trim()
+            .max(120)
+            .default("")
+            .describe("Words in the project name, description or builder."),
+          stage: recordStageSchema
+            .optional()
+            .describe("Only projects at this computed Stage."),
+          offset: z
+            .number()
+            .int()
+            .min(0)
+            .default(0)
+            .describe("nextOffset from the previous page."),
         })
         .strict(),
       annotations: readOnly,
@@ -238,8 +257,18 @@ export function registerPublicBuilderTools(
       ),
       inputSchema: z
         .object({
-          handle: z.string().trim().min(1).max(100),
-          project: z.string().trim().min(1).max(200),
+          handle: z
+            .string()
+            .trim()
+            .min(1)
+            .max(100)
+            .describe("The builder handle from /b/{handle}/{project}."),
+          project: z
+            .string()
+            .trim()
+            .min(1)
+            .max(200)
+            .describe("The project id from /b/{handle}/{project}."),
         })
         .strict(),
       annotations: readOnly,

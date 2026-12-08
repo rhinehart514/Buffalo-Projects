@@ -70,7 +70,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     events: discoveryApp?.events ?? events,
   });
   registerPublicBuilderTools(server, builders);
-  registerVisionMcpTool(server, { today: events?.today });
+  registerVisionMcpTool(server, { today: events?.today, tryNext: true });
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);

@@ -22,7 +22,15 @@ import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 const isoDate = z.iso.date();
 
 const getEventMcpInputSchema = z
-  .object({ id: z.string().min(1).max(200) })
+  .object({
+    id: z
+      .string()
+      .min(1)
+      .max(200)
+      .describe(
+        "An event id from search_events (events[].id) or the last part of a buffaloprojects.com/events/{id} URL.",
+      ),
+  })
   .strict();
 
 /** A published event plus the two facts an agent needs to act on it. */
@@ -35,6 +43,73 @@ export const AgentEventSchema = PublishedEventSchema.safeExtend({
 
 export type AgentEvent = z.infer<typeof AgentEventSchema>;
 
+const SUMMARY_DESCRIPTION_CHARS = 200;
+const event = PublishedEventSchema.shape;
+
+/**
+ * What a list of events needs to choose from. Fifty full events were 85,734
+ * characters, past Claude Code's per-tool limit (aao suite, 2026-12-08), so the
+ * full record stays behind detail: "full" and get_event. Loose, so a full
+ * event validates too.
+ */
+export const AgentEventSummarySchema = z.looseObject({
+  id: event.id,
+  name: event.name,
+  type: event.type,
+  status: event.status,
+  dateOrCadence: event.dateOrCadence,
+  startDate: event.startDate,
+  isRecurring: event.isRecurring,
+  host: event.host,
+  organization: event.organization,
+  venue: event.venue,
+  place: event.place,
+  audience: event.audience,
+  admission: event.admission,
+  relevance: event.relevance,
+  description: event.description,
+  sourceUrl: event.sourceUrl,
+  checkedAt: event.checkedAt,
+  detailUrl: AgentEventSchema.shape.detailUrl,
+  nextDate: AgentEventSchema.shape.nextDate,
+  upcomingDates: z
+    .array(isoDate)
+    .optional()
+    .describe(
+      "Up to four dates the source lists from the searched start date on. Only these are listed: never infer a weekly or monthly date the source did not list. get_event_history shows a host's past pattern.",
+    ),
+});
+
+function summarizeEvent(full: AgentEvent, from: string) {
+  return AgentEventSummarySchema.parse({
+    id: full.id,
+    name: full.name,
+    type: full.type,
+    status: full.status,
+    dateOrCadence: full.dateOrCadence,
+    startDate: full.startDate,
+    isRecurring: full.isRecurring,
+    host: full.host,
+    organization: full.organization,
+    venue: full.venue,
+    place: full.place,
+    audience: full.audience,
+    admission: full.admission,
+    relevance: full.relevance,
+    description:
+      full.description && full.description.length > SUMMARY_DESCRIPTION_CHARS
+        ? `${full.description.slice(0, SUMMARY_DESCRIPTION_CHARS - 1).trimEnd()}…`
+        : full.description,
+    sourceUrl: full.sourceUrl,
+    checkedAt: full.checkedAt,
+    detailUrl: full.detailUrl,
+    nextDate: full.nextDate,
+    upcomingDates: full.occurrenceDates
+      .filter((date) => date >= from)
+      .slice(0, 4),
+  });
+}
+
 const eventsGuidanceSchema = z.object({
   organizerAuthority: z.string(),
   programming: z.string(),
@@ -42,7 +117,7 @@ const eventsGuidanceSchema = z.object({
 });
 
 export const searchEventsMcpOutputSchema = z.object({
-  events: z.array(AgentEventSchema),
+  events: z.array(AgentEventSummarySchema),
   pagination: z.object({
     offset: z.number().int().min(0),
     limit: z.number().int().min(1),
@@ -214,7 +289,7 @@ export function registerEventsMcpTools(
     {
       title: "Search Buffalo and Western New York events",
       description:
-        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by words, date range, host, or type. Returns upcoming events soonest first unless a date range is given.",
+        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by category, words, date range, host, or type. For startup, tech or maker events, pass category instead of searching word by word. Returns events soonest first; get_event has one event in full and get_event_history a host's past dates.",
       inputSchema: searchEventsMcpInputSchema,
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,
@@ -229,14 +304,16 @@ export function registerEventsMcpTools(
         to,
         host: input.host?.trim() || null,
         type: input.type?.trim() || null,
+        categories: input.category ?? null,
         offset: input.offset,
         limit: input.limit,
       });
       return jsonResult(
         searchEventsMcpOutputSchema.parse({
-          events: result.matches.map((match) =>
-            toAgentEvent(match.event, match.nextDate),
-          ),
+          events: result.matches.map((match) => {
+            const full = toAgentEvent(match.event, match.nextDate);
+            return input.detail === "full" ? full : summarizeEvent(full, from);
+          }),
           pagination: {
             offset: input.offset,
             limit: input.limit,

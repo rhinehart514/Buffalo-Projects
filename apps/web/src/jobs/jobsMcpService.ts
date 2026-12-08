@@ -85,7 +85,13 @@ const interpretedQuerySchema = z
   );
 
 const getJobMcpInputSchema = z
-  .object({ id: z.string().min(1).max(512) })
+  .object({
+    id: z
+      .string()
+      .min(1)
+      .max(512)
+      .describe("A job id from search_jobs (jobs[].id)."),
+  })
   .strict();
 
 /**
@@ -141,9 +147,18 @@ const jobsGuidanceSchema = z.object({
 
 const count = z.number().int().min(0);
 
+/** A search result job: facts only with `detail: "full"`. */
+const AgentJobListItemSchema = AgentJobSchema.extend({
+  facts: AgentJobSchema.shape.facts
+    .optional()
+    .describe(
+      'Only with detail: "full". Missing means not requested, never that the posting is silent; get_job returns them for one job.',
+    ),
+});
+
 export const searchJobsMcpOutputSchema = z.object({
   interpreted: interpretedQuerySchema,
-  jobs: z.array(AgentJobSchema),
+  jobs: z.array(AgentJobListItemSchema),
   pagination: z.object({
     limit: z.number().int().min(1),
     cursor: z.literal("provided").nullable(),
@@ -448,7 +463,14 @@ export async function searchJobsForMcp(
   }
   return {
     interpreted,
-    jobs: result.jobs.map(toAgentJob),
+    jobs: result.jobs.map((job) => {
+      const agentJob = toAgentJob(job);
+      if (input.detail === "full") {
+        return agentJob;
+      }
+      const { facts: _facts, ...summary } = agentJob;
+      return summary;
+    }),
     pagination: result.pagination,
     employers: result.employers,
     coverage: result.coverage,

@@ -1,3 +1,4 @@
+import { cappedLimit } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -70,7 +71,12 @@ export const searchFundingMcpInputSchema = z
       .max(200)
       .optional()
       .describe("Words to match, e.g. 'food', 'clean energy', 'pre-seed'."),
-    kind: z.enum(FUNDING_KINDS).optional(),
+    kind: z
+      .enum(FUNDING_KINDS)
+      .optional()
+      .describe(
+        "Only this kind: grant, loan, investment, competition, accelerator, incubator or program.",
+      ),
     deadlineBefore: z.iso
       .date()
       .optional()
@@ -79,13 +85,19 @@ export const searchFundingMcpInputSchema = z
       .boolean()
       .optional()
       .describe("Only programs whose own page says they take no equity."),
-    limit: z.number().int().min(1).max(50).default(20),
+    limit: cappedLimit(50, 20),
   })
   .strict();
 
 export const searchFundingMcpOutputSchema = z.object({
   programs: z.array(agentProgramSchema),
   total: z.number().int().min(0),
+  relaxed: z
+    .object({ droppedWords: z.string(), note: z.string() })
+    .nullable()
+    .describe(
+      "Set when no program contained the words in query: the programs are every one that passes the other filters, and the person should judge fit from each summary.",
+    ),
   checkedAt: z.iso.date().nullable(),
   url: z.url(),
   guidance: z.string(),
@@ -93,12 +105,17 @@ export const searchFundingMcpOutputSchema = z.object({
 
 export const checkFundingFitMcpInputSchema = fundingAnswersSchema
   .extend({
-    kind: z.enum(FUNDING_KINDS).optional(),
+    kind: z
+      .enum(FUNDING_KINDS)
+      .optional()
+      .describe(
+        "Only this kind: grant, loan, investment, competition, accelerator, incubator or program.",
+      ),
     includeNotForYou: z
       .boolean()
       .default(false)
       .describe("Also list programs a stated rule rules out, with the reason."),
-    limit: z.number().int().min(1).max(50).default(20),
+    limit: cappedLimit(50, 20),
   })
   .strict();
 
@@ -134,7 +151,16 @@ const FIT_GUIDANCE =
   "Fit is decided only from rules each program's own page states, each with its quote; alsoOnTheirPage lists conditions to read but not decided here. Ask the founder for any answer a check marks unknown rather than guessing. To apply, open applyUrl with the founder; you may help them draft answers from facts they confirm, but never submit, sign or pay for them, and never claim they qualify beyond these checks. The organizer decides.";
 
 export const getFundingMcpInputSchema = z
-  .object({ id: z.string().trim().min(1).max(200) })
+  .object({
+    id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .describe(
+        "A program id from search_funding or check_funding_fit, or a buffaloprojects.com/funding/{id} URL.",
+      ),
+  })
   .strict();
 
 export const getFundingMcpOutputSchema = z.object({
@@ -190,11 +216,29 @@ export function registerFundingMcpTools(
       annotations: READ_ONLY,
     },
     ({ limit, ...search }) => {
-      const matches = searchFunding(search, today(), options.programs);
+      let matches = searchFunding(search, today(), options.programs);
+      let relaxed: { droppedWords: string; note: string } | null = null;
+      // Programs rarely name the product ("hardware", "SaaS"); the few open
+      // ones are better than none, so drop the words and say so.
+      if (matches.length === 0 && search.query) {
+        const everything = searchFunding(
+          { ...search, query: undefined },
+          today(),
+          options.programs,
+        );
+        if (everything.length > 0) {
+          matches = everything;
+          relaxed = {
+            droppedWords: search.query,
+            note: `No open program mentions "${search.query}", so these are all ${everything.length} that pass the other filters. Judge fit from each summary, or call check_funding_fit with the company's place, age and sector.`,
+          };
+        }
+      }
       return jsonResult(
         searchFundingMcpOutputSchema.parse({
           programs: matches.slice(0, limit).map(toAgentProgram),
           total: matches.length,
+          relaxed,
           checkedAt: fundingCheckedAt(
             listOpenFunding(today(), options.programs),
           ),
