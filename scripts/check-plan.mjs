@@ -52,8 +52,23 @@ export function checkPlan(
   if (profile === "push") {
     // The fastest catch before a PR. Tests, lint and the build run in CI on
     // the PR (ci.yml), so the hook no longer repeats them. The anti-slop
-    // ratchet and lint already ran on staged files at commit.
-    return [typecheck];
+    // ratchet and lint already ran on staged files at commit. The launch
+    // surface and route layouts take seconds and are what most often failed
+    // a PR after a 20-minute CI run.
+    return [
+      typecheck,
+      pnpm("launch surface", "--filter", "@buffalo/web", "verify:launch-surface"),
+      pnpm(
+        "route layouts",
+        "--filter",
+        "@buffalo/web",
+        "exec",
+        "node",
+        "--test",
+        "scripts/route-layouts.test.mjs",
+      ),
+      pnpm("route layout baseline", "--filter", "@buffalo/web", "routes:layouts"),
+    ];
   }
   const web = (command) =>
     pnpm(`web ${command}`, "--filter", "@buffalo/web", command);
@@ -61,6 +76,16 @@ export function checkPlan(
     // Dead code and unused dependencies: worth a nightly look, never a
     // reason to hold a release (.github/workflows/hygiene.yml).
     return [web("knip"), web("depcheck")];
+  }
+  if (profile === "deep-extra") {
+    // What check:deep adds beside the fast checks and the unit tests, so CI
+    // can run the three in parallel (ci.yml).
+    return [
+      pnpm("adapter tools", "test:tools"),
+      pnpm("adapter packages", "verify:adapter-packages"),
+      web("cycles"),
+      web("test:rules"),
+    ];
   }
   if (profile !== "check" && profile !== "deep")
     throw new Error(`Unknown check profile: ${profile}`);
