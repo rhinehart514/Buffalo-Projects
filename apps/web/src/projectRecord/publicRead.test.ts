@@ -17,6 +17,7 @@ import {
   setPublished,
   updateProject,
   loadProject,
+  writeSourceFacts,
 } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
@@ -175,6 +176,51 @@ describe("publicRead", () => {
     ]);
     expect(JSON.stringify(page)).not.toContain("@example.test");
     expect(JSON.stringify(page)).not.toContain("memberIds");
+  });
+
+  it("shows what a public source said in words, and its picture when no event carries one", async () => {
+    const { db } = createFirestoreFixture();
+    await seedBuilder(db, "ana", "ana");
+    const shown = await seedProject(db, "ana", "lamp", { public: true });
+    await projectRef(db, shown.id)
+      .collection(RECORD_COLLECTIONS.events)
+      .doc(shown.commitId)
+      .update({ data: {} });
+    const sources = await projectRef(db, shown.id)
+      .collection(RECORD_COLLECTIONS.sources)
+      .get();
+    const sourceId = sources.docs[0]!.id;
+    await writeSourceFacts(db, personGrant("ana"), shown.id, {
+      sourceId,
+      kind: "repo",
+      readAt: T0.toISOString(),
+      lines: [
+        {
+          name: "language",
+          text: "TypeScript",
+          source: "https://github.com/ana/lamp",
+        },
+      ],
+      picture: {
+        url: "https://example.test/readme.png",
+        source: "https://github.com/ana/lamp",
+      },
+      values: {},
+    });
+
+    const page = await readProjectPage(db, "ana", shown.id, null, NOW);
+    expect(page?.project.picture).toBe("https://example.test/readme.png");
+    expect(page?.project.facts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "language",
+          value: "TypeScript",
+          url: "https://github.com/ana/lamp",
+          sourced: true,
+          published: true,
+        }),
+      ]),
+    );
   });
 
   it("shows the owner every project and line, marked as theirs", async () => {

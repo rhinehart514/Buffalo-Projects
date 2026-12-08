@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { foldState, publicView, sourceStandsBehind } from "./core";
+import { readProjectFacts, type SourceFacts } from "./store";
 
 import {
   BuilderHydrationError,
@@ -338,6 +339,8 @@ interface ProjectParts {
   readonly project: RecordProject;
   readonly sources: readonly RecordSource[];
   readonly events: readonly RecordEvent[];
+  /** What each repository or site said in words when it was last read. */
+  readonly sourceFacts: readonly SourceFacts[];
 }
 
 async function readProjectParts(
@@ -345,7 +348,7 @@ async function readProjectParts(
   project: RecordProject,
 ): Promise<ProjectParts> {
   const base = projectRef(db, project.id);
-  const [sources, recent, latest] = await Promise.all([
+  const [sources, recent, latest, sourceFacts] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
     base
       .collection(RECORD_COLLECTIONS.events)
@@ -353,6 +356,7 @@ async function readProjectParts(
       .limit(RECENT_EVENTS)
       .get(),
     base.collection(RECORD_COLLECTIONS.latest).limit(500).get(),
+    readProjectFacts(db, project.id),
   ]);
   const recentEvents = recent.docs.flatMap((d) => {
     const parsed = recordEventSchema.safeParse(d.data());
@@ -370,6 +374,7 @@ async function readProjectParts(
       return parsed.success ? [parsed.data] : [];
     }),
     events: [...recentEvents, ...latestEvents],
+    sourceFacts,
   };
 }
 
@@ -420,7 +425,7 @@ function compose(
   owner: boolean,
   now: Date,
 ): ProjectView | null {
-  const { project, sources, events } = parts;
+  const { project, sources, events, sourceFacts } = parts;
   const state = foldState({ project, sources, events, openLoops: [], now });
   // The world's view: null unless public; only published, publishable events.
   const world = publicView({ project, state, events });
@@ -483,12 +488,44 @@ function compose(
       .sort()
       .at(-1) ?? null;
   const shownSources = sources.filter((s) => owner || s.countsPublicly);
+  // What a shown source said about itself, read as a whole: public answers,
+  // each line kept with the address it came from.
+  const readFacts = sourceFacts.flatMap((facts) => {
+    const source = sourceById.get(facts.sourceId);
+    return source && (owner || source.countsPublicly)
+      ? [{ facts, source }]
+      : [];
+  });
+  for (const { facts, source } of readFacts) {
+    for (const line of facts.lines) {
+      const key = `${facts.kind}:${line.name}`;
+      if (!factsByKey.has(key)) {
+        factsByKey.set(key, {
+          id: `${facts.sourceId}:${line.name}`,
+          name: line.name,
+          value: line.text,
+          unit: "",
+          at: facts.readAt,
+          checkedAt: facts.readAt,
+          url: https(line.source),
+          source: { kind: source.kind, label: source.label },
+          sourced: true,
+          published: true,
+          publishable: false,
+        });
+      }
+    }
+  }
+  const readPicture =
+    readFacts
+      .map(({ facts }) => https(facts.picture?.url))
+      .find((url) => url !== null) ?? null;
   return {
     id: project.id,
     name: project.name,
     description: project.line,
     stage: state.publicStage,
-    picture: pictureOf(events, sourceById),
+    picture: pictureOf(events, sourceById) ?? readPicture,
     visibility: project.visibility,
     status: project.status,
     lastSourcedAt,

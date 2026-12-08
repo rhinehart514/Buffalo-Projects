@@ -186,9 +186,9 @@ export async function setContact(
           "Verify your email before you show it",
         );
       }
-      contact = readContact({ kind: "email", url: subject.email });
+      contact = readContact({ contact: { kind: "email", url: subject.email } });
     } else if (parsed.kind !== "none") {
-      contact = readContact(parsed);
+      contact = readContact({ contact: parsed });
       if (!contact) {
         throw new RecordRuleBroken("invalid", "Use an https address");
       }

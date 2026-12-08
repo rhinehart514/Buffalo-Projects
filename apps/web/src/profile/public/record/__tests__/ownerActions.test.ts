@@ -11,12 +11,14 @@ vi.mock("@/services/firebaseAdmin", () => ({ adminDb: db }));
 const read = vi.hoisted(() => ({
   readBuilderPage: vi.fn(),
   readProjectPage: vi.fn(),
-  readContact: vi.fn((value: { kind: string; url: string }) =>
-    value.kind === "email"
-      ? { kind: "email", url: `mailto:${value.url}` }
-      : value.url.startsWith("https://")
-        ? value
-        : null,
+  // Same shape as the real one: the builder document, holding `contact`.
+  readContact: vi.fn(
+    ({ contact }: { contact: { kind: string; url: string } }) =>
+      contact.kind === "email"
+        ? { kind: "email", url: `mailto:${contact.url}` }
+        : contact.url.startsWith("https://")
+          ? contact
+          : null,
   ),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- page reads query Firestore; the store's own reads are tested against the emulator

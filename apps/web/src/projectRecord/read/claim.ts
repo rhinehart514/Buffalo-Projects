@@ -445,6 +445,10 @@ export async function addAddressProject(
   now: Date,
   deps: ReadDeps = {},
 ): Promise<{ projectId: string }> {
+  // "owner/name", as the one-tap repository suggestions send it.
+  if (/^[\w.-]+\/[\w.-]+$/u.test(address.trim())) {
+    return addRepoProject(db, uid, address.trim(), now, deps);
+  }
   const url = checkableAddress(address);
   if (!url) {
     throw new RecordRuleBroken(

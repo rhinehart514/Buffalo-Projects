@@ -7,7 +7,12 @@ import {
   personGrant,
   readProjectFacts,
 } from "../store";
-import { addRepoProject, claimFromGitHub, listRepoCandidates } from "./claim";
+import {
+  addAddressProject,
+  addRepoProject,
+  claimFromGitHub,
+  listRepoCandidates,
+} from "./claim";
 import { refreshAllPublicSources, refreshProjectSources } from "./refresh";
 import { fakeWeb, json, repoAnswer, text } from "./testWeb";
 
@@ -251,6 +256,33 @@ describe("the nightly read", () => {
 });
 
 describe("deleting a project", () => {
+  it("adds a one-tap suggestion sent as owner/name", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const { projectId } = await addAddressProject(
+      fixture.db,
+      "ana",
+      "ana/live",
+      now,
+      deps,
+    );
+    const again = await addAddressProject(
+      fixture.db,
+      "ana",
+      "https://github.com/ana/live",
+      now,
+      deps,
+    );
+    expect(again.projectId).toBe(projectId);
+  });
+
   it("is the owner's alone, and frees the repository to be added again", async () => {
     const { fixture, patchBuilder } = setup();
     const w = web();
