@@ -1,7 +1,9 @@
 import { projectPatchSchema, recordIdSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
+import { RecordRuleBroken } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
+import { readJoinAsks } from "@/projectRecord/joins";
 import { readPeople } from "@/projectRecord/people";
 import { deleteProject, readBrief, updateProject } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -13,7 +15,7 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
-/** GET /api/projects/:id: the brief (state, sources, open loops, recent events). */
+/** GET /api/projects/:id: the brief (state, sources, open loops, recent events, who asked to join). */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
@@ -31,7 +33,17 @@ export function GET(request: Request, context: RouteContext) {
             : [],
       ),
     ]);
-    return buildJson({ ...brief, people });
+    // Who asked to join shows to its owners and their agents; a viewer sees none.
+    const joinAsks = await readJoinAsks(adminDb, grant, projectId).then(
+      (read) => read.asks,
+      (error: Error) => {
+        if (error instanceof RecordRuleBroken) {
+          return [];
+        }
+        throw error;
+      },
+    );
+    return buildJson({ ...brief, people, joinAsks });
   });
 }
 

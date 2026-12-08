@@ -60,6 +60,7 @@ Corrected once? Make it impossible next time: structure, then types, then a chec
 | Pattern CSS takes lengths from page-frame tokens and no CSS module keeps a `var()` fallback | `apps/web/scripts/audit-ui-drift.mjs --check` (`literal frame length`, `var fallback`) in `pnpm --filter @buffalo/web verify:design-system`; debt in `apps/web/scripts/ui-drift-baseline.json` |
 | Colors come from tokens                                                                     | ESLint `no-restricted-syntax`, `pnpm --filter @buffalo/web verify:design-system`                                                                                                               |
 | Every schema.org Dataset names its license                                                  | `anti-slop/require-dataset-license`                                                                                                                                                            |
+| Cards rise on `shadow-card`, never a white plane on a 1px line; `:hover` sits inside `@media (hover: hover)` | `apps/web/scripts/audit-ui-drift.mjs --check` (`card on a line`, `hover outside hover media`) in `pnpm --filter @buffalo/web verify:design-system` |
 | No emoji in commit messages                                                                 | lefthook `commit-msg`                                                                                                                                                                          |
 
 ## Where things live

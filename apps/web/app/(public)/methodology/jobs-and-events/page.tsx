@@ -91,8 +91,8 @@ export default function MethodologyPage() {
           ))}
         </ol>
 
-        <section id="coverage" className="mt-12 text-ink-2">
-          <h2 className="text-body font-medium text-ink">
+        <section id="coverage" className="mt-16 text-ink-2">
+          <h2 className="font-display text-title leading-snug tracking-display text-ink">
             Which jobs we cover
           </h2>
           <p className="mt-4">
@@ -168,8 +168,10 @@ export default function MethodologyPage() {
 
         <CorrectionsSection entries={correctionLog()} />
 
-        <section className="mt-12 text-ink-2">
-          <h2 className="text-body font-medium text-ink">Limits</h2>
+        <section className="mt-16 text-ink-2">
+          <h2 className="font-display text-title leading-snug tracking-display text-ink">
+            Limits
+          </h2>
           <p className="mt-4">
             A current label means the listing met the snapshot’s publication
             rules when checked; it does not guarantee that an employer or
@@ -189,7 +191,9 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mt-16 text-control text-ink-2">
-          <h2 className="text-body font-medium text-ink">Map credits</h2>
+          <h2 className="font-display text-title leading-snug tracking-display text-ink">
+            Map credits
+          </h2>
           <p className="mt-3">
             Map styles by{" "}
             <a

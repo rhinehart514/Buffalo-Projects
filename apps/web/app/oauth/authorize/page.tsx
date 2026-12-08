@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+
+import { AuthorizeScreen } from "./screen";
+
+import { FormPage } from "@/components/patterns/FormPage";
+import { Plate } from "@/components/ui/Plate";
+import {
+  OAuthError,
+  parseAuthorizeRequest,
+  redirectLabel,
+} from "@/projectRecord/oauth";
+import { clientForAuthorize } from "@/projectRecord/oauthStore";
+import { adminDb } from "@/services/firebaseAdmin";
+import { getSiteUrl } from "@/utils/env";
+
+export const metadata: Metadata = {
+  title: "Connect an agent",
+  description: "Let an AI app work on your Buffalo Projects record.",
+};
+
+export const dynamic = "force-dynamic";
+
+type Params = Record<string, string | string[] | undefined>;
+
+/**
+ * Where Claude, ChatGPT, Cursor or VS Code send a person to connect the
+ * builder MCP. The request is checked here first: a bad one is explained on
+ * this page and never sent back to an address we can't vouch for.
+ */
+export default async function AuthorizePage({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const raw = await searchParams;
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(raw)) {
+    if (value !== undefined && !Array.isArray(value)) {
+      query.set(name, value);
+    }
+  }
+  let client: { name: string; returnsTo: string } | null = null;
+  let problem: string | null = null;
+  try {
+    const request = parseAuthorizeRequest(query, getSiteUrl());
+    const registered = await clientForAuthorize(adminDb, request);
+    client = {
+      name: registered.name,
+      returnsTo: redirectLabel(request.redirectUri),
+    };
+  } catch (error) {
+    if (!(error instanceof OAuthError)) {
+      throw error;
+    }
+    problem = error.message;
+  }
+
+  // No route group wraps /oauth, so the page draws its own main landmark.
+  return (
+    <main id="main-content">
+      {client ? (
+        <AuthorizeScreen
+          clientName={client.name}
+          returnsTo={client.returnsTo}
+          query={query.toString()}
+        />
+      ) : (
+        <FormPage width="narrow" title="This connection link doesn't work">
+          <Plate radius="lg" padding="lg">
+            <p className="text-body leading-body text-ink-2">
+              {problem} Start again from the app you were connecting.
+            </p>
+          </Plate>
+        </FormPage>
+      )}
+    </main>
+  );
+}

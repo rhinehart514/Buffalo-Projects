@@ -173,7 +173,9 @@ describe("/api/agent/mcp", () => {
       const refused = await post(rpc("tools/list", undefined, headers));
       const body = await reply(refused);
       expect(refused.status).toBe(401);
-      expect(refused.headers.get("WWW-Authenticate")).toContain("Bearer");
+      expect(refused.headers.get("WWW-Authenticate")).toContain(
+        `resource_metadata="${BASE_URL}/.well-known/oauth-protected-resource/api/agent/mcp"`,
+      );
       expect(body.error?.code).toBe(-32001);
       expect(body.error?.message).toContain("bpk_");
     }

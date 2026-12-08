@@ -45,3 +45,18 @@ export async function verifyBuilderSubject(
     return null;
   }
 }
+
+/** Whether an account can still be given credentials: its Builder exists and isn't closing or disabled. */
+export async function builderAccountActive(uid: string): Promise<boolean> {
+  try {
+    const builder = await adminDb.collection("builders").doc(uid).get();
+    const data = builder.data() ?? {};
+    return (
+      builder.exists &&
+      !isBuilderAccountDisabled(data) &&
+      !isBuilderAccountDeleting(data)
+    );
+  } catch {
+    return false;
+  }
+}

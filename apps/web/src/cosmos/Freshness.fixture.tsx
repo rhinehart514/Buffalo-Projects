@@ -55,7 +55,7 @@ function FreshnessStates() {
         title="HoverGround: one ground glides between rows"
         note="Move the pointer down the list or tab through it. Long titles wrap; the ground follows each row's height."
       >
-        <HoverGround className="rounded-card border border-line bg-card p-2">
+        <HoverGround className="rounded-card border border-transparent bg-card shadow-card p-2">
           <ol className="m-0 grid list-none p-0">
             {ROWS.map((row) => (
               <li
@@ -77,7 +77,7 @@ function FreshnessStates() {
       </FixtureSection>
 
       <FixtureSection title="HoverGround: empty list">
-        <HoverGround className="rounded-card border border-line bg-card p-6">
+        <HoverGround className="rounded-card border border-transparent bg-card shadow-card p-6">
           <p className="text-control text-ink-2">
             No roles here today. We checked 6 employer sites at 06:12.
           </p>

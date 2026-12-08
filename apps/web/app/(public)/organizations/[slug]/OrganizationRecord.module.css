@@ -143,8 +143,10 @@
   text-decoration: none;
 }
 
-.outLink:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .outLink:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ── The rail: who keeps the page ─────────────────────── */
@@ -377,8 +379,10 @@
   text-underline-offset: 0.25em;
 }
 
-.sourceOut:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .sourceOut:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ── How it compares ─────────────────────────────────── */

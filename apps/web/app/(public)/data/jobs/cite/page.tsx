@@ -29,7 +29,7 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 const row = "grid gap-4 lg:grid-cols-4 lg:gap-8";
-const label = "text-body font-medium text-ink";
+const label = "font-display text-title leading-snug tracking-display text-ink";
 const muted = "text-control text-ink-2";
 
 export default function Page() {
