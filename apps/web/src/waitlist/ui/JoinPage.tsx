@@ -186,7 +186,9 @@ export function JoinScreen({
             />
           </div>
           {account.kind === "signed-out" ? (
-            <p className={local["fine"]}>Free. Private until you publish.</p>
+            <p className={local["fine"]}>
+              Free. Private: you choose who sees it.
+            </p>
           ) : null}
           {film ? (
             <figure className={local["film"]}>
@@ -348,8 +350,8 @@ function Step({
         <div className={local["state"]}>
           <p className={local["statement"]}>You’re in.</p>
           <p className={local["muted"]}>
-            Your projects are ready. Add what you’re making; it stays private
-            until you publish it.
+            Your projects are ready. Add what you’re making; it stays private,
+            and you choose who sees it.
           </p>
           <div className={local["moves"]}>
             <Link href={returnTo ?? "/app"} className={styles["primary"]}>

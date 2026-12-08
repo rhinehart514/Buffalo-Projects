@@ -16,6 +16,7 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
 
+- **12/8: a Builder is an account, not a public profile. Nothing about a builder is public right now.** For builders, Buffalo Projects is a connector: one private account that connects a person's sources (GitHub, an address, Vercel, Stripe) and their own agents (CLI, builder MCP) to their Projects. A Project goes out only by a link its owner sends, to the people it is sent to, and the owner can take it back. There is no Publish while `PUBLIC_PROFILES_OPEN` is closed, and owner screens and copy no longer promise one ("Private: you choose who sees it"). The gate, the stored privacy settings and the `/b/[handle]` routes stay as they are; opening anything public is a new decision. Chosen because a private record is worth something to one person on day one, and a public profile needs a network that doesn't exist yet.
 - **12/7: Space, Cohort and canonical identity leave every public surface, and the MCP gets listed.** None passed the noun gate. The weekly night is "Tuesday nights" at `/tuesdays`, with the same interest form and stored sign-ups. `/open-cohort`, `/cohorts/*` and `/spaces/*` answer 301 (calendar feeds follow to `/tuesdays/*.ics`), and 469 Franklin is still only "independently operated". The public MCP drops the `network_` prefix and the four Space, Cohort and identity tools (30 to 26). Organization output carries Jobs and Events only (contract 2.0.0), and `/.well-known/buffalo.json` moves to version 5. The public MCP is published to the official MCP Registry from `server.json`, so directories pick it up. Usage counts readers and returning readers, not callers or requests, kept ten years and credited to the listing that sent them. A team uses the builder MCP at `/api/agent/mcp` with each person's own key, no install. Chosen because three outside reads in a week showed the MCP worked but nobody could find it, and a teammate couldn't connect without a stale npm package.
 - **12/7: the project record is open to every builder.** Jacob set `PROJECT_RECORD_OPEN`: anyone signed in gets the board at `/app/portfolio`, one page per project, agent keys and the record's MCP tools, and `/app` opens on the board (`?classic` keeps the earlier screen). Existing builder projects were moved in by the migration first, private and unpublished. Public proof stays behind `PUBLIC_PROFILES_OPEN` and the shared outcomes pool behind `PROJECT_RECORD_SHARED_OUTCOMES`; both stay closed.
 - **12/7: agent work compounds.** A fix kept as a recipe is offered on every project with the same problem; a check can be watched nightly, and when it fails again it goes back to whoever fixed it; agents wake on what changes for them instead of polling; work passes along chains of people's agents across founders; one skill or question goes to every project as one comparison table; the record shows what moved after each ship; the board lives inside the chat as an MCP App. Approving and answering stay a person's act everywhere. Chosen because one founder's agents should make every project better, not just the one they're on.
@@ -79,7 +80,7 @@ Anyone, or any agent, finds what is open in WNY right now (a role, an event, an 
 
 One place for what a person is making, kept true from evidence (commits, sites, deploys, a shop, a page someone else wrote about them, confirmed roles) rather than self-description. Makers of every kind count: a mural is a Project as much as a repo.
 
-**What one builder gets alone, on day one.** Their work, read from evidence they already have and checked every night, private until they publish. They use it three ways:
+**What one builder gets alone, on day one.** Their work, read from evidence they already have and checked every night, private to them (12/8: nothing about a builder is public). They use it three ways:
 
 1. **Know where things stand.** What is live, what broke, what shipped this week, on the site and in their own agent (`buffalo check`, `buffalo context`, `buffalo recall`). This works with no one else on the platform.
 2. **Hand it over instead of retyping it.** One link, or one agent read, that a program, employer, customer or collaborator can trust because every line shows its source and when it was last checked.
@@ -92,7 +93,7 @@ One place for what a person is making, kept true from evidence (commits, sites, 
 3. **Other makers by confirming what's theirs.** We put together a private draft from public evidence, and the person accepts or rejects each line. Nothing is shown to anyone until they do. This needs Statements that can hold a third-party page, a URL, a partial date and an end date before any draft is shown.
 4. **Agents read people the day people are public.** The public MCP gets builder and Project reads in the same change that opens public profiles.
 
-**Opening, each step Jacob's switch.** The beta opened to everyone on 12/7. Public profiles are next, once builders have published something they chose.
+**Opening, each step Jacob's switch.** The beta opened to everyone on 12/7. Nothing public is planned (12/8); a builder hands work over by link.
 
 **What we count.** Weekly, non-admin only:
 
@@ -138,7 +139,7 @@ Two tiers. People see the first; only code and docs use the second. If you'd hav
 
 | Noun         | Meaning                                                                                                                                                                |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Builder      | A person with a profile at `/b/[handle]`. Every kind of maker counts.                                                                                                  |
+| Builder      | A person with an account who keeps Projects. Private to them and whoever they send a link to. Every kind of maker counts.                                              |
 | Organization | A named body we know through evidence.                                                                                                                                 |
 | Project      | One thing a person is making, with optional connected sources (GitHub, an address, Stripe, Vercel).                                                                    |
 | Stage        | Idea, Building, Live, Used, Paid. Computed from evidence, never typed.                                                                                                 |

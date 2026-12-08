@@ -90,7 +90,9 @@ describe("JoinScreen", () => {
     expect(
       screen.getByText(/Builder profiles · Opening in batches/u),
     ).toBeVisible();
-    expect(screen.getByText("Free. Private until you publish.")).toBeVisible();
+    expect(
+      screen.getByText("Free. Private: you choose who sees it."),
+    ).toBeVisible();
     expect(screen.getAllByRole("heading")).toHaveLength(1);
     expect(
       screen.getByRole("link", {

@@ -393,7 +393,7 @@ function NewProject({ onClose }: { onClose: () => void }) {
           </Field.Root>
         </div>
         <div className={sheet["foot"]}>
-          <p className={sheet["promise"]}>Private until you publish.</p>
+          <p className={sheet["promise"]}>Private. You choose who sees it.</p>
           <Button
             type="submit"
             status={working ? "pending" : "idle"}

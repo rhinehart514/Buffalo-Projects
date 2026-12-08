@@ -170,23 +170,28 @@ describe("recordView: what others made with them and what others saw", () => {
   });
 
   it("counts both when saying what a visitor would read", () => {
-    expect(draftBar(facts)?.detail).toContain("2 pieces of work");
-    expect(draftBar(facts)?.detail).toContain("1 person who saw it");
+    const open = { ...facts, profilesOpen: true };
+    expect(draftBar(open)?.detail).toContain("2 pieces of work");
+    expect(draftBar(open)?.detail).toContain("1 person who saw it");
   });
 });
 
 describe("draftBar", () => {
-  it("lists what publishing shows, and says profiles are closed", () => {
+  it("offers no Publish while pages are closed: nothing is public", () => {
     expect(draftBar(FACTS)).toEqual({
       title: "Only you can see this page",
-      detail:
-        "Publishing shows your name, your one-liner and 1 piece of work. Visitors can't open profiles yet; yours opens when they do.",
-      canPublish: true,
+      detail: "Pages aren't public right now. Share a project by its link.",
+      canPublish: false,
     });
+    expect(draftBar({ ...FACTS, privacy: "public" })?.canPublish).toBe(false);
   });
 
-  it("drops Publish once the page is set to public", () => {
-    expect(draftBar({ ...FACTS, privacy: "public" })?.canPublish).toBe(false);
+  it("lists what publishing shows once pages are open", () => {
+    expect(draftBar({ ...FACTS, profilesOpen: true })).toEqual({
+      title: "Only you can see this page",
+      detail: "Publishing shows your name, your one-liner and 1 piece of work.",
+      canPublish: true,
+    });
   });
 
   it("is gone once visitors can read the page", () => {

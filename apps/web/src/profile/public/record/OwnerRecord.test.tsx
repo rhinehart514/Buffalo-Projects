@@ -161,8 +161,23 @@ describe("OwnerSwitch", () => {
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
   });
 
-  it("opens the owner's page in place, with one Publish", async () => {
+  it("offers no Publish while pages are closed: nothing is public", async () => {
     serve({ owner: true, facts: FACTS });
+    renderSwitch(api());
+    const bar = await screen.findByRole("region", {
+      name: /only you see this/u,
+    });
+    expect(within(bar).getByText("Only you can see this page")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Pages aren't public right now. Share a project by its link.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(bar).queryByRole("button", { name: "Publish" })).toBeNull();
+  });
+
+  it("opens the owner's page in place, with one Publish once pages are open", async () => {
+    serve({ owner: true, facts: { ...FACTS, profilesOpen: true } });
     const writes = api();
     renderSwitch(writes);
     const bar = await screen.findByRole("region", {
@@ -172,9 +187,7 @@ describe("OwnerSwitch", () => {
     await userEvent.click(within(bar).getByRole("button", { name: "Publish" }));
     expect(writes.setPrivacy).toHaveBeenCalledWith("public");
     expect(
-      await screen.findByText(
-        /Set to public. Visitors can’t open profiles yet/u,
-      ),
+      await screen.findByText("Published. Anyone can open your page now."),
     ).toBeInTheDocument();
     expect(within(bar).queryByRole("button", { name: "Publish" })).toBeNull();
   });

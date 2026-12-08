@@ -121,6 +121,17 @@ interface Said {
   readonly undo?: (() => void) | undefined;
 }
 
+/**
+ * Who reads something the owner just put on their page. While pages are
+ * closed nothing is public and there is nothing to publish, so it says only
+ * that.
+ */
+function onlyYou(facts: RecordFacts, what: "it" | "them"): string {
+  return facts.profilesOpen
+    ? `Only you can see ${what} until you publish.`
+    : `Only you can see ${what}.`;
+}
+
 const SAID_FOR_MS = 8000;
 const DRAG_TYPE = "application/x-buffalo-project";
 
@@ -243,7 +254,7 @@ export function OwnerRecord({
           isPublic
             ? pageReachesVisitors(now)
               ? `${fact.title} is on your page.`
-              : `${fact.title} is on your page. Only you can see it until you publish.`
+              : `${fact.title} is on your page. ${onlyYou(now, "it")}`
             : `${fact.title} is back on your shelf.`,
       ).catch(() => undefined),
     [api, change],
@@ -271,7 +282,7 @@ export function OwnerRecord({
           isPublic
             ? pageReachesVisitors(now)
               ? `What ${fact.title} said is on your page.`
-              : `What ${fact.title} said is on your page. Only you can see it until you publish.`
+              : `What ${fact.title} said is on your page. ${onlyYou(now, "it")}`
             : `What ${fact.title} said is hidden from your page.`,
       ).catch(() => undefined),
     [api, change],
@@ -405,7 +416,7 @@ export function OwnerRecord({
           now.wants.shown
             ? pageReachesVisitors(now)
               ? "What you’re after is on your page."
-              : "What you’re after is on your page. Only you can see it until you publish."
+              : `What you’re after is on your page. ${onlyYou(now, "it")}`
             : "What you’re after isn’t on your page now.",
       ).catch(() => undefined);
     },
@@ -454,7 +465,7 @@ export function OwnerRecord({
           now.roles.shown
             ? pageReachesVisitors(now)
               ? "Your past roles are on your page."
-              : "Your past roles are on your page. Only you can see them until you publish."
+              : `Your past roles are on your page. ${onlyYou(now, "them")}`
             : "Your past roles are hidden from your page.",
       ).catch(() => undefined);
     },
@@ -478,10 +489,7 @@ export function OwnerRecord({
       await change(
         (now) => ({ ...now, privacy: "public" }),
         (now) => api.setPrivacy(now.privacy),
-        (now) =>
-          now.profilesOpen
-            ? "Published. Anyone can open your page now."
-            : "Set to public. Visitors can’t open profiles yet; yours opens when they do.",
+        () => "Published. Anyone can open your page now.",
       );
     } catch {
       // `change` already put the page back and said why.

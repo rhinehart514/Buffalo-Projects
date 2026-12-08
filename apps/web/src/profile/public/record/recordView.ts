@@ -561,19 +561,18 @@ export function draftBar(facts: RecordFacts): DraftBar | null {
   if (pageReachesVisitors(facts)) {
     return null;
   }
-  const closed = facts.profilesOpen
-    ? ""
-    : " Visitors can't open profiles yet; yours opens when they do.";
-  if (facts.privacy === "public") {
+  // While pages are closed nothing is public, so there is nothing to publish:
+  // a project goes out by its own link, to the people it is sent to.
+  if (!facts.profilesOpen) {
     return {
       title: "Only you can see this page",
-      detail: `It's set to public.${closed}`,
+      detail: "Pages aren't public right now. Share a project by its link.",
       canPublish: false,
     };
   }
   return {
     title: "Only you can see this page",
-    detail: `Publishing shows ${listWords(visitorReads(facts))}.${closed}`,
+    detail: `Publishing shows ${listWords(visitorReads(facts))}.`,
     canPublish: true,
   };
 }

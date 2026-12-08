@@ -162,7 +162,7 @@ function KeepIt({ betaOpen }: { betaOpen: boolean }) {
         This was one check. On your record it runs every night, the morning
         something breaks is the morning you hear about it, and the Stage moves
         on its own: Used from visitor numbers, Paid from revenue, once you
-        connect Vercel or Stripe. Private until you publish it.
+        connect Vercel or Stripe. Private: you choose who sees it.
       </p>
       <div className={styles["actions"]}>
         <ButtonLink href="/beta">

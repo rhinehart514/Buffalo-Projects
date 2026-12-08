@@ -5,7 +5,7 @@ import { publicPage } from "./publicPage";
 import { publicPageMetadata } from "@/lib/publicPages";
 
 const DESCRIPTION =
-  "Buffalo Projects keeps the record of what you're making: where it stands, checked every night, and what you need. Private until you publish it. Free; join the beta with your email.";
+  "Buffalo Projects keeps the record of what you're making: where it stands, checked every night, and what you need. Private: you choose who sees it. Free; join the beta with your email.";
 
 // Kept apart from the page so tests read it without rendering the screen.
 export const betaMetadata: Metadata = publicPageMetadata({
