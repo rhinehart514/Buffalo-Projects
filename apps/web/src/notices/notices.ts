@@ -36,6 +36,8 @@ const RECORD_SAYS: Partial<
   question: { lead: "Waiting on your answer: ", asks: true },
   handed: { lead: "Yours now: ", asks: false },
   "came-back": { lead: "", asks: false },
+  "join-asked": { lead: "Waiting on your yes: ", asks: true },
+  joined: { lead: "", asks: false },
 };
 
 /** A subject line is the item without its address. */
