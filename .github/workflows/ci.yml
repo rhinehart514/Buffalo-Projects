@@ -4,8 +4,9 @@
 #   small  app code only: fast checks plus the unit tests that import what
 #          changed. A few minutes.
 #   full   dependencies, config, contracts, data, routes or a big diff: fast
-#          checks, the deep checks, every unit test in three shards, the
-#          production build and E2E, all in parallel.
+#          checks, the deep checks, every unit test in three shards and the
+#          production build, all in parallel. E2E runs beside them but is
+#          report-only, so the gate doesn't wait for it.
 # The one required check is `gate`, which passes when every job the tier ran
 # passed. Main isn't rerun on merge: App Hosting builds it and deploy.yml
 # smoke-tests the live site. A nightly full run catches anything the fast lane
@@ -116,13 +117,34 @@ jobs:
       # Adapter tools and packages, import cycles, Firebase rules.
       - run: node scripts/check.mjs --deep-extra
 
-  build-e2e:
-    name: build and E2E
+  build:
+    name: production build
+    needs: plan
+    if: needs.plan.outputs.tier == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-e2e --strict
+
+  # Report-only until main passes its own E2E suite (8 failures when CI first
+  # ran, 2026-12-07). It builds on its own so the gate never waits on it:
+  # failing specs retry to their timeouts and the suite runs about 15 minutes.
+  # Once it is green, add it to the gate's needs and drop continue-on-error.
+  e2e:
+    name: E2E (report-only)
     needs: plan
     if: needs.plan.outputs.tier == 'full'
     # Playwright 1.58 can't install browser dependencies on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -142,10 +164,7 @@ jobs:
       - run: pnpm --filter @buffalo/web exec playwright install --with-deps chromium
       - name: Production build
         run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-e2e --strict
-      # Report-only until main passes its own E2E suite (8 failures when CI
-      # first ran, 2026-12-07). Remove continue-on-error once it is green.
-      - name: E2E (report-only)
-        continue-on-error: true
+      - name: E2E
         run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-build --strict
 
   coverage:
@@ -173,7 +192,7 @@ jobs:
   # The only required check. Skipped jobs are fine; failed or cancelled ones
   # are not.
   gate:
-    needs: [plan, fast, related, tests, deep, build-e2e]
+    needs: [plan, fast, related, tests, deep, build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
