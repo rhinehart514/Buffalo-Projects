@@ -2232,6 +2232,27 @@ export interface RecordDeparture {
 
 const DEPARTURE_JOB = "account-deletion";
 
+async function revokeHeldKeys(
+  db: Firestore,
+  uid: string,
+  now: Date,
+  labels: Set<string>,
+): Promise<number> {
+  const keys = await db
+    .collection(RECORD_COLLECTIONS.agentKeys)
+    .where("holderId", "==", uid)
+    .get();
+  let revoked = 0;
+  for (const doc of keys.docs) {
+    labels.add(String(doc.get("label")));
+    if (!doc.get("revokedAt")) {
+      await doc.ref.update({ revokedAt: now.toISOString() });
+      revoked += 1;
+    }
+  }
+  return revoked;
+}
+
 /**
  * Everything the record holds for one account, undone. Its keys stop
  * working, it leaves every project (a project left without an owner is
@@ -2244,19 +2265,14 @@ export async function leaveProjectRecords(
   uid: string,
   now: Date,
 ): Promise<RecordDeparture> {
-  const keys = await db
-    .collection(RECORD_COLLECTIONS.agentKeys)
+  // Sign-in codes not yet traded go first, so none becomes a key after this.
+  const codes = await db
+    .collection(RECORD_COLLECTIONS.oauthCodes)
     .where("holderId", "==", uid)
     .get();
+  await Promise.all(codes.docs.map((doc) => doc.ref.delete()));
   const labels = new Set<string>();
-  let keysRevoked = 0;
-  for (const doc of keys.docs) {
-    labels.add(String(doc.get("label")));
-    if (!doc.get("revokedAt")) {
-      await doc.ref.update({ revokedAt: now.toISOString() });
-      keysRevoked += 1;
-    }
-  }
+  let keysRevoked = await revokeHeldKeys(db, uid, now, labels);
 
   const runs = await db
     .collection(RECORD_COLLECTIONS.runs)
@@ -2356,6 +2372,9 @@ export async function leaveProjectRecords(
     }
     await batch.commit();
   }
+  // A code traded just before it was deleted above mints its key moments
+  // later; this last pass switches that one off too.
+  keysRevoked += await revokeHeldKeys(db, uid, now, labels);
   return {
     keysRevoked,
     projectsLeft,
