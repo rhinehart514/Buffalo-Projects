@@ -9,6 +9,7 @@
   "/ask/[token]": "Form",
   "/b/[handle]": "Detail",
   "/b/[handle]/[project]": "Detail",
+  "/s/[token]": "Detail",
   "/beta/leave/[token]": "Form",
   "/builders": "Index",
   "/chat": "Workspace",
