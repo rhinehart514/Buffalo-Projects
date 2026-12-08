@@ -102,6 +102,17 @@ test("waits for App Hosting's rollout of the commit and reports how it ended", a
     );
   };
   const quiet = { sleep: async () => {}, log: () => {}, token: "t", minutes: 5 };
+  const asked = [];
+  const recording = async (url) => {
+    asked.push(url);
+    return fetcher(url);
+  };
+  polls = 0;
+  assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher: recording }), "SUCCEEDED");
+  // The API returns lists unordered: newest builds first, the rollout by build.
+  assert.ok(asked.some((url) => url.includes("orderBy=create_time%20desc")));
+  assert.ok(asked.some((url) => url.includes(`filter=${encodeURIComponent(`build="${build}"`)}`)));
+  polls = 0;
   assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher }), "SUCCEEDED");
 
   const failed = async (url) =>

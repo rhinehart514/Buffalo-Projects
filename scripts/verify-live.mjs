@@ -80,10 +80,14 @@ export async function waitForRollout({
   };
   const deadline = Date.now() + minutes * 60_000;
   for (;;) {
-    const builds = (await api("builds?pageSize=20")).builds ?? [];
+    // Lists come back in no particular order: ask for the newest builds,
+    // and for the rollout of this build by name.
+    const builds =
+      (await api("builds?pageSize=20&orderBy=create_time%20desc")).builds ?? [];
     const build = builds.find((b) => b.source?.codebase?.hash === sha);
     if (build) {
-      const rollouts = (await api("rollouts?pageSize=20")).rollouts ?? [];
+      const filter = encodeURIComponent(`build="${build.name}"`);
+      const rollouts = (await api(`rollouts?filter=${filter}`)).rollouts ?? [];
       const rollout = rollouts.find((r) => r.build === build.name);
       const state =
         rollout?.state ?? (build.state === "FAILED" ? "FAILED" : null);
