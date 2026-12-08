@@ -50,7 +50,7 @@ export function createPublicNetworkMcpServer(
     {
       title: "Find what matters in Buffalo",
       description:
-        "Find current jobs or events in Buffalo or Western New York from a plain-language request. Returns the typed filters it understood, matching job postings grouped by employer, events, per-result checks of each criterion (met, unmet, or unknown, with its basis), and at most one clarifying question with fixed options; pass the chosen option back as `clarified` to apply it. Paths are absolute URLs. It does not perform the person's work, save the request, or make source-owned decisions.",
+        "Find current jobs or events in Buffalo or Western New York from a plain-language request. Returns the typed filters it understood, matching job postings grouped by employer, events, per-result checks of each criterion (met, unmet, or unknown, with its basis), and at most one clarifying question with fixed options; pass the chosen option back as `clarified` to apply it. Paths are absolute URLs. It does not perform the person's work, save the request, or make source-owned decisions. For jobs alone use search_jobs (more filters and an employer tally); for events alone use search_events.",
       inputSchema: findWhatMattersInputSchema,
       outputSchema: findWhatMattersOutputSchema,
       annotations: {

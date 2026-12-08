@@ -12,6 +12,8 @@ export interface EventSearchQuery {
   host: string | null;
   /** Event type text, such as "meetup" or "pitch competition". */
   type: string | null;
+  /** Any of these relevance categories; events with no classification never match. */
+  categories?: readonly string[] | null;
   offset: number;
   limit: number;
 }
@@ -64,7 +66,11 @@ export function searchEvents(
       nextDate === undefined ||
       (query.text && !matchesWords(textFields(event), query.text)) ||
       (query.host && !matchesWords(hostFields(event), query.host)) ||
-      (query.type && !matchesWords([event.type], query.type))
+      (query.type && !matchesWords([event.type], query.type)) ||
+      (query.categories?.length &&
+        !(
+          event.relevance && query.categories.includes(event.relevance.category)
+        ))
     ) {
       continue;
     }

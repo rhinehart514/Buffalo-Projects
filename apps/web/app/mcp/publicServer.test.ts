@@ -336,7 +336,7 @@ describe("public MCP domain composition", () => {
   });
   it.each([
     { from: "2026-02-30" },
-    { limit: 51 },
+    { limit: 0 },
     { from: "2026-10-20", to: "2026-10-13" },
     { resume: "private material" },
   ])("rejects invalid or unsupported Event inputs: %j", async (args) => {
@@ -594,6 +594,44 @@ describe("public builder and project reads from the record", () => {
     const { reader } = await recordWorld();
     const body = await callBuild(reader, name, {});
     expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
+  });
+});
+
+describe("the vision tool as a first call", () => {
+  it("names next calls that exist on this server with arguments it accepts", async () => {
+    const list = await (await post("tools/list")).json();
+    const tools = new Map<string, { inputSchema: { properties?: object } }>(
+      list.result.tools.map(
+        (tool: { name: string; inputSchema: { properties?: object } }) => [
+          tool.name,
+          tool,
+        ],
+      ),
+    );
+    const vision = await (
+      await post("tools/call", {
+        name: "get_buffalo_projects_vision",
+        arguments: {},
+      })
+    ).json();
+    const tryNext: {
+      tool: string;
+      arguments: ToolCallParameters["arguments"];
+    }[] = vision.result.structuredContent.tryNext;
+    expect(tryNext.length).toBeGreaterThan(0);
+    for (const next of tryNext) {
+      const properties = Object.keys(
+        tools.get(next.tool)?.inputSchema.properties ?? {},
+      );
+      expect(properties.length).toBeGreaterThan(0);
+      for (const key of Object.keys(next.arguments ?? {})) {
+        expect(properties).toContain(key);
+      }
+      const called = await (
+        await post("tools/call", { name: next.tool, arguments: next.arguments })
+      ).json();
+      expect(called.result?.isError ?? false).toBe(false);
+    }
   });
 });
 

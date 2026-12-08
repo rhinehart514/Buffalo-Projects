@@ -69,18 +69,20 @@ Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://or
 
 | Tool               | What it does                                     | Key args                                                                                                                                                                                           |
 | ------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20) |
+| `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20), `detail` (`summary` leaves out `facts`; `full`) |
 | `get_job`          | One opening                                      | `id`                                                                                                                                                                                               |
 | `list_job_sources` | Sources in the snapshot: health and counts; quality with `detail: "full"` | `detail`                                                                                                                                                                  |
 | `report_job_issue` | Report a wrong listing. Jobs endpoint only       | `jobId`, `reason`, `note`                                                                                                                                                                          |
 
 `search_jobs` has more filters than listed (`seniority`, `skill`, `shift`, `entryLevel`, `noDegreeRequired` and others). The schema in `packages/schema/src/discoverySearch.ts` is the source.
 
+A `limit` above a tool's maximum returns the maximum instead of an error (`cappedLimit` in `packages/schema/src/discoverySearch.ts`); `pagination.limit` reports the one used. List tools keep their default results small enough for clients that cap one tool result (Claude Code at about 25K tokens): per-item detail sits behind `detail: "full"` or the matching get tool.
+
 ### Events (`src/events/mcp.ts`)
 
 | Tool                 | What it does                                                  | Key args                                                                      |
 | -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `search_events`      | Upcoming events, soonest first                                | `query`, `from`, `to`, `host`, `type`, `offset`, `limit` (max 50, default 10) |
+| `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"` | `category` (any of the relevance categories), `query`, `from`, `to`, `host`, `type`, `offset`, `limit` (max 50, default 10), `detail` |
 | `get_event`          | One event                                                     | `id`                                                                          |
 | `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
 | `list_event_sources` | Source runs and the feeds and pages read                      | none                                                                          |
@@ -99,7 +101,7 @@ Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://or
 
 | Tool                  | What it does                                                                                                       | Key args                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first          | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20)                                     |
+| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first          | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20). Words no program mentions are dropped and reported in `relaxed` |
 | `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit` |
 | `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                             | `id` (or a `/funding/{id}` URL)                                                                                 |
 
@@ -119,7 +121,7 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 | Tool                          | What it does                                                                                    | Key args                          |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
 | `show_buffalo_opportunities`  | Renders a shortlist card for chosen Job and Event ids                                           | `jobs`, `events` (1-10 ids total) |
-| `get_buffalo_projects_vision` | What Buffalo Projects is building and the Tuesday nights. Also on the Jobs and Events endpoints | none                              |
+| `get_buffalo_projects_vision` | What Buffalo Projects is building and the Tuesday nights. On `/mcp` it adds `tryNext`: the calls that answer what people ask most. Also on the Jobs and Events endpoints | none                              |
 
 Intelligence tools register only when `BUFFALO_INTELLIGENCE_ENABLED=1`. They are not in the count.
 

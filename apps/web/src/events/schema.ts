@@ -1,3 +1,4 @@
+import { BUILDER_EVENT_CATEGORIES, EVENT_CATEGORIES } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -20,25 +21,9 @@ const httpsUrl = z.url({
  * Builder categories remain a subset of public-event relevance so broad
  * calendars can publish other event types without treating them as builder fits.
  */
-export const BUILDER_RELEVANCE_CATEGORIES = [
-  "startups",
-  "small-business",
-  "technology",
-  "making",
-  "careers",
-] as const;
+export const BUILDER_RELEVANCE_CATEGORIES = BUILDER_EVENT_CATEGORIES;
 
-export const RELEVANCE_CATEGORIES = [
-  ...BUILDER_RELEVANCE_CATEGORIES,
-  "music",
-  "arts-culture",
-  "family",
-  "festivals",
-  "food-drink",
-  "sports-outdoors",
-  "community",
-  "talks-learning",
-] as const;
+export const RELEVANCE_CATEGORIES = EVENT_CATEGORIES;
 
 export type RelevanceCategory = (typeof RELEVANCE_CATEGORIES)[number];
 

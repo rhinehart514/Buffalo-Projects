@@ -199,6 +199,23 @@ describe("jobs MCP output contract", () => {
     });
   });
 
+  it("leaves facts out of search results unless detail is full", async () => {
+    const summary = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ limit: 50 }),
+      noKey,
+      searchOptions,
+    );
+    expect(summary.jobs.every((job) => !("facts" in job))).toBe(true);
+    const full = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ limit: 500, detail: "full" }),
+      noKey,
+      searchOptions,
+    );
+    expect(full.pagination.limit).toBe(50);
+    expect(full.jobs.every((job) => job.facts !== undefined)).toBe(true);
+    expect(searchJobsMcpOutputSchema.safeParse(full).success).toBe(true);
+  });
+
   it("lists sources compactly by default and adds quality only on request", () => {
     const summary = listPublishedJobSources({
       ...searchOptions,

@@ -73,13 +73,57 @@ export const visionMcpOutputSchema = z.object({
     signups: z.string(),
     stages: z.string(),
   }),
+  tryNext: z
+    .array(
+      z.object({
+        ask: z.string(),
+        tool: z.string(),
+        arguments: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .optional()
+    .describe(
+      "What people ask Buffalo Projects most, each as the exact call that answers it on this server.",
+    ),
 });
+
+/**
+ * Outside callers often call this tool first and never call another (usage
+ * log, Dec 2026). Naming the calls that answer real questions gives the first
+ * call a second.
+ */
+const TRY_NEXT = [
+  {
+    ask: "Which tech jobs in Buffalo list pay?",
+    tool: "search_jobs",
+    arguments: { query: "tech jobs", payDisclosed: true },
+  },
+  {
+    ask: "Who is hiring the most in Western New York?",
+    tool: "search_jobs",
+    arguments: { limit: 1 },
+  },
+  {
+    ask: "What startup and tech events are coming up?",
+    tool: "search_events",
+    arguments: { category: ["startups", "technology", "making"] },
+  },
+  {
+    ask: "What funding fits my company?",
+    tool: "check_funding_fit",
+    arguments: { place: "buffalo-city" },
+  },
+];
 
 export type VisionMcpOutput = z.infer<typeof visionMcpOutputSchema>;
 
 /** What the vision page and the Tuesday nights say, for an assistant. */
-export function visionForAgents(today = todayIso()): VisionMcpOutput {
+export function visionForAgents(
+  today = todayIso(),
+  options: { tryNext?: boolean } = {},
+): VisionMcpOutput {
   return visionMcpOutputSchema.parse({
+    tryNext: options.tryNext ? TRY_NEXT : undefined,
     name: "Buffalo Projects vision",
     summary:
       "What Buffalo Projects is building next so more people build in Buffalo: every Western New York job as open data, a monthly report on who's hiring, and a profile that keeps what you've built.",
@@ -123,14 +167,14 @@ export function visionForAgents(today = todayIso()): VisionMcpOutput {
 /** Register the read-only vision tool on any Buffalo Projects MCP server. */
 export function registerVisionMcpTool(
   server: McpServer,
-  options: { today?: () => string } = {},
+  options: { today?: () => string; tryNext?: boolean } = {},
 ): void {
   server.registerTool(
     VISION_MCP_TOOL,
     {
       title: "What Buffalo Projects is building, and how to join in",
       description:
-        "Read what Buffalo Projects is building next (its vision page), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo.",
+        "Read what Buffalo Projects is building next (its vision page), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo; tryNext lists the calls that answer what people ask most.",
       inputSchema: z.object({}).strict(),
       outputSchema: visionMcpOutputSchema,
       annotations: {
@@ -141,7 +185,9 @@ export function registerVisionMcpTool(
       },
     },
     () => {
-      const result = visionForAgents(options.today?.());
+      const result = visionForAgents(options.today?.(), {
+        tryNext: options.tryNext ?? false,
+      });
       return {
         content: [
           { type: "text" as const, text: JSON.stringify(result, null, 2) },

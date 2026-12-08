@@ -97,12 +97,36 @@ export const FUNDING_SECTOR_LABELS: Record<FundingSector, string> = {
 
 export const fundingAnswersSchema = z
   .object({
-    place: z.enum(FUNDING_PLACES).optional(),
-    age: z.enum(FUNDING_AGES).optional(),
-    team: z.enum(FUNDING_TEAMS).optional(),
-    raised: z.enum(FUNDING_RAISED).optional(),
-    sector: z.enum(FUNDING_SECTORS).optional(),
-    mwbeCertified: z.boolean().optional(),
+    place: z
+      .enum(FUNDING_PLACES)
+      .optional()
+      .describe(
+        "Where the company is: the City of Buffalo, a WNY county, elsewhere in New York, or outside it.",
+      ),
+    age: z
+      .enum(FUNDING_AGES)
+      .optional()
+      .describe("How long the company has operated."),
+    team: z
+      .enum(FUNDING_TEAMS)
+      .optional()
+      .describe("How many people work on it."),
+    raised: z
+      .enum(FUNDING_RAISED)
+      .optional()
+      .describe("Outside money raised so far."),
+    sector: z
+      .enum(FUNDING_SECTORS)
+      .optional()
+      .describe(
+        "What the company does; hardware and devices fit manufacturing.",
+      ),
+    mwbeCertified: z
+      .boolean()
+      .optional()
+      .describe(
+        "Whether New York State certifies it as a minority- or women-owned business.",
+      ),
   })
   .strict();
 export type FundingAnswers = z.infer<typeof fundingAnswersSchema>;

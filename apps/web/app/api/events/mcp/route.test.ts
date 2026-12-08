@@ -343,8 +343,10 @@ describe("/api/events/mcp", () => {
       "to",
       "host",
       "type",
+      "category",
       "offset",
       "limit",
+      "detail",
     ]);
     expect(tools[0]!.outputSchema!.properties).toHaveProperty("events");
     expect(tools[1]!.outputSchema!.properties).toHaveProperty("event");
@@ -438,16 +440,22 @@ describe("/api/events/mcp", () => {
       { query: "meetup", attendeeName: "Private Person" },
       { from: "2026-11-01", to: "2026-10-01" },
       { from: "next week" },
-      { limit: 500 },
+      { category: ["parties"] },
     ]) {
       const result = await callTool("search_events", args);
       expect(result.isError).toBe(true);
     }
   });
 
+  it("caps an oversized limit instead of rejecting it", async () => {
+    const result = await searchTool({ from: "2026-10-01", limit: 500 });
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent.pagination.limit).toBe(50);
+  });
+
   it("returns events that satisfy the published event JSON Schema", async () => {
     const validator = z.fromJSONSchema(publicJsonSchema("event.json")!);
-    const result = await searchTool({ from: "2026-10-01" });
+    const result = await searchTool({ from: "2026-10-01", detail: "full" });
 
     expect(result.structuredContent.events).toHaveLength(3);
     for (const event of result.structuredContent.events) {

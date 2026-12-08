@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cappedLimit } from "@buffalo/schema";
 import { z } from "zod";
 
 import { createPublicMapContext } from "./data";
@@ -40,13 +41,9 @@ export const findWhatMattersInputSchema = z
     clarified: ClarificationAnswersSchema.optional().describe(
       'Answers to an earlier clarification, keyed by its id, such as {"workMode": "remote"}. Each is applied as an explicit filter.',
     ),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(12)
-      .default(6)
-      .describe("Maximum number of organizations, events, and places."),
+    limit: cappedLimit(12, 6).describe(
+      "Maximum number of organizations, events, and places: default 6, at most 12; a larger number returns 12.",
+    ),
   })
   .strict();
 

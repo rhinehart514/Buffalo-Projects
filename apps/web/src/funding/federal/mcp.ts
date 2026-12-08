@@ -1,3 +1,4 @@
+import { cappedLimit } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -109,21 +110,30 @@ export function registerFederalFundingMcpTools(
             .max(200)
             .optional()
             .describe("Words to match in the title, agency or program"),
-          agency: z.string().max(120).optional(),
+          agency: z
+            .string()
+            .max(120)
+            .optional()
+            .describe("Agency name or words from it, such as NSF or Energy."),
           wnyRecord: z
             .enum(["small-business-wins", "wny-wins", "all"])
             .default("wny-wins")
             .describe(
               "small-business-wins: programs that paid WNY small businesses; wny-wins: programs that paid anyone in WNY; all: every open call",
             ),
-          status: z.enum(["posted", "forecasted", "all"]).default("all"),
+          status: z
+            .enum(["posted", "forecasted", "all"])
+            .default("all")
+            .describe(
+              "posted: accepting applications now; forecasted: announced but not yet open.",
+            ),
           closingBy: z.iso
             .date()
             .optional()
             .describe(
               "Only calls with a stated deadline on or before this day",
             ),
-          limit: z.number().int().min(1).max(25).default(10),
+          limit: cappedLimit(25, 10),
         })
         .strict(),
       outputSchema: callsOutputSchema,
@@ -157,13 +167,16 @@ export function registerFederalFundingMcpTools(
         "List the federal agencies or industries (NAICS) that paid small businesses in Western New York through contracts in the window, from USAspending, with the largest matching awards. Each industry links to SAM.gov's open solicitations for that NAICS code. Use when someone asks about selling to the federal government from Buffalo or WNY.",
       inputSchema: z
         .object({
-          by: z.enum(["agency", "industry"]).default("industry"),
+          by: z
+            .enum(["agency", "industry"])
+            .default("industry")
+            .describe("Group awards by federal agency or by industry (NAICS)."),
           query: z
             .string()
             .max(200)
             .optional()
             .describe("Words or a NAICS code to match"),
-          limit: z.number().int().min(1).max(25).default(10),
+          limit: cappedLimit(25, 10),
         })
         .strict(),
       outputSchema: buyersOutputSchema,
