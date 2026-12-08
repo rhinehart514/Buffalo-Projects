@@ -415,32 +415,45 @@ export async function searchJobsForMcp(
     searchOptions
       ? searchPublishedJobs(query, searchOptions)
       : searchPublishedJobs(query);
-  let result = await search(searchQuery);
   // An agent's first query often repeats its filters in words ("tech jobs
   // with pay listed" plus techOnly and payDisclosed), and the leftover words
   // match no title. Rather than an empty list, keep every filter, drop the
-  // words, and say so.
-  if (
-    interpreted &&
-    result.jobs.length === 0 &&
-    searchQuery.search &&
-    !searchQuery.cursor
-  ) {
-    const relaxed = await search({ ...searchQuery, search: null });
-    if (relaxed.jobs.length > 0) {
-      result = relaxed;
-      interpreted.relaxed = {
-        droppedWords: searchQuery.search,
-        note: `No posting contained "${searchQuery.search}", so these results keep every other filter without those words.`,
-      };
+  // words, and say so. The decision is made from the whole match, not the
+  // page, so every page of a relaxed search (cursor included) runs the same
+  // query, and warnings about sources the words named are kept.
+  let effective = searchQuery;
+  let namedUnread: Awaited<ReturnType<typeof search>>["unreadSources"] = [];
+  if (interpreted && searchQuery.search) {
+    const withWords = await search({ ...searchQuery, cursor: null, limit: 1 });
+    if (withWords.pagination.totalMatching === 0) {
+      const withoutWords = { ...searchQuery, search: null };
+      const probe = await search({ ...withoutWords, cursor: null, limit: 1 });
+      if (probe.pagination.totalMatching > 0) {
+        effective = withoutWords;
+        namedUnread = withWords.unreadSources;
+        interpreted.relaxed = {
+          droppedWords: searchQuery.search,
+          note: `No posting contained "${searchQuery.search}", so these results keep every other filter without those words.`,
+        };
+      }
     }
   }
+  const result = await search(effective);
+  const unreadSources = [
+    ...namedUnread,
+    ...result.unreadSources.filter(
+      (source) =>
+        !namedUnread.some(
+          (named) => named.organization === source.organization,
+        ),
+    ),
+  ];
   return {
     interpreted,
     jobs: result.jobs.map(toAgentJob),
     pagination: result.pagination,
     coverage: result.coverage,
-    unreadSources: result.unreadSources,
+    unreadSources,
     guidance: jobsGuidance(),
   };
 }

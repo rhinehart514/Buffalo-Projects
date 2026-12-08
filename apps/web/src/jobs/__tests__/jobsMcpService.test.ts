@@ -352,6 +352,71 @@ describe("plain-language search_jobs", () => {
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
   });
 
+  it("pages through a relaxed search with the same query", async () => {
+    const run = fakeJevAnswers((request) =>
+      "goal" in request.questions
+        ? { sector_healthcare: 0.95, layer_job: 0.97 }
+        : {},
+    );
+    const jev = { run, spendBudget: async () => true };
+    const query = { query: "hospital surgeon jobs", limit: 1 };
+    const ask = (input: {
+      query: string;
+      limit: number;
+      cursor?: string | null;
+    }) =>
+      searchJobsForMcp(
+        searchJobsMcpInputSchema.parse(input),
+        jev,
+        searchOptions,
+      );
+    const first = await ask(query);
+    expect(first.jobs).toHaveLength(1);
+    expect(first.pagination.hasMore).toBe(true);
+    const nextCursor = first.pagination.nextCursor;
+    expect(nextCursor).toBeTruthy();
+    const second = await ask({ ...query, cursor: nextCursor });
+    expect(second.jobs).toHaveLength(1);
+    expect(second.interpreted?.relaxed).toBeDefined();
+    expect(second.jobs[0]?.id).not.toBe(first.jobs[0]?.id);
+  });
+
+  it("keeps the warning for a named source it could not read when it relaxes", async () => {
+    const snapshot = {
+      ...FIXTURE_SNAPSHOT,
+      sourceRuns: [
+        ...FIXTURE_SNAPSHOT.sourceRuns,
+        {
+          sourceId: "kaleida",
+          organization: "Kaleida",
+          collector: "workday-cxs",
+          status: "failed" as const,
+          attemptedAt: NOW.toISOString(),
+          lastSuccessfulAt: "2026-08-18T12:00:00.000Z",
+          observed: 0,
+          published: 0,
+          previous: 0,
+          reason: "answered with a bot challenge",
+        },
+      ],
+    };
+    const run = fakeJevAnswers((request) =>
+      "goal" in request.questions
+        ? { sector_healthcare: 0.95, layer_job: 0.97 }
+        : {},
+    );
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ query: "kaleida jobs", limit: 50 }),
+      { run, spendBudget: async () => true },
+      { now: NOW, snapshot },
+    );
+    expect(result.interpreted?.filters.words).toBe("kaleida");
+    expect(result.interpreted?.relaxed).toBeDefined();
+    expect(result.unreadSources).toEqual([
+      expect.objectContaining({ organization: "Kaleida", status: "failed" }),
+    ]);
+  });
+
   it("does not relax a search whose words matched", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ query: "hospital jobs", limit: 50 }),
