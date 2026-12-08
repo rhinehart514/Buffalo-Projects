@@ -174,9 +174,14 @@ describe("/mcp", () => {
       }),
     );
     expect(browser.status).toBe(303);
-    expect(browser.headers.get("Location")).toBe(
-      "https://buffaloprojects.com/chatgpt",
+    expect(browser.headers.get("Location")).toBe("/chatgpt");
+
+    const behindProxy = GET(
+      new Request("https://0.0.0.0:8080/mcp", {
+        headers: { Accept: "text/html" },
+      }),
     );
+    expect(behindProxy.headers.get("Location")).toBe("/chatgpt");
 
     const client = GET(
       new Request("https://buffaloprojects.com/mcp", {
