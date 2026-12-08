@@ -41,16 +41,22 @@ export default async function HolidayCard({
     context.snapshot.generatedAt,
     hostSlugLookup(),
   );
-  // The same event listed twice (two hosts, two dates) names one line.
-  const seen = new Set<string>();
+  // The same show listed by two sources ("Band" and "Band – NYE Run" on
+  // one date) names one line: a later name that extends an earlier one on
+  // the same date is the same event.
+  const kept: { date: string; name: string }[] = [];
   const first = page.rows
     .filter((row) => {
-      const key = row.name.toLowerCase();
-      if (seen.has(key)) {
-        return false;
+      const name = row.name.toLowerCase();
+      const repeat = kept.some(
+        (earlier) =>
+          earlier.date === row.date &&
+          (name.startsWith(earlier.name) || earlier.name.startsWith(name)),
+      );
+      if (!repeat) {
+        kept.push({ date: row.date, name });
       }
-      seen.add(key);
-      return true;
+      return !repeat;
     })
     .slice(0, 2)
     .map((row) => `${row.dateLabel}: ${row.name}`);
