@@ -39,6 +39,19 @@ Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffa
 - Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
 
+### Edge shield
+
+`edge/shield.mjs` is a Cloudflare Worker on `buffaloprojects.com/*`. Every request goes straight to App Hosting; a public GET that answers 200 is copied into the R2 bucket `buffalo-saved-pages` at most every six hours. When the origin answers 5xx, times out or refuses the connection, the Worker serves that saved copy: HTML with a banner naming when it was saved, JSON and assets with an `x-buffalo-saved-at` header. Only source-backed public paths (`PUBLIC_PREFIXES`, `PUBLIC_FILES`: jobs, events, organizations, the static site) are ever saved; builder, project and share-link pages are not, so a withdrawal or deletion can never come back from a copy. A request with a cookie or authorization header, or a response that sets a cookie or says `private`/`no-store`, is never saved or served from a copy, and an origin 404, 410 or 403 deletes the page's copy. It exists so a Google-side failure (billing, a bad rollout, a regional outage) leaves the public site readable instead of a bare 503.
+
+It runs on the Workers free plan (100,000 requests a day, R2 free tier). One-time setup, from `edge/`:
+
+1. `npx wrangler@4 login`, then `npx wrangler@4 r2 bucket create buffalo-saved-pages`.
+2. In Cloudflare DNS, switch the `buffaloprojects.com` record to Proxied, and set SSL/TLS to Full (strict). App Hosting's certificate stays the origin certificate.
+3. `npx wrangler@4 deploy`.
+4. In Workers Routes, set the route's request-limit failure mode to Fail open, so going over the free limit passes traffic straight to the origin instead of erroring.
+
+Check it: `curl -sI https://buffaloprojects.com/jobs` answers from the origin; a page only shows the banner while the origin is failing. Turn it off by deleting the route or switching the DNS record back to DNS only.
+
 ### Deploy alarm
 
 On. Every build bakes the deployed commit in from `.build-sha` (`next.config.mjs`), `/api/health` reports it as `sha`, and the daily `/api/cron/data-freshness` check (`ops/deployLag.ts`) compares it with `main` on GitHub and emails `ADMIN_EMAILS` when `main` carries undeployed commits for more than 3 hours. A build deployed without `.build-sha` reports `deploy: unchecked`.

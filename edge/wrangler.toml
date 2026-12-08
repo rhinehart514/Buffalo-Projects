@@ -1,0 +1,13 @@
+# The edge shield (edge/shield.mjs). Setup and deploy: docs/operations.md#edge-shield.
+name = "buffalo-edge-shield"
+main = "shield.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "buffaloprojects.com/*", zone_name = "buffaloprojects.com" },
+]
+
+[[r2_buckets]]
+binding = "SAVED"
+bucket_name = "buffalo-saved-pages"
