@@ -11,9 +11,7 @@ import {
 
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
-import { listPartTimeTowns } from "@/queries/jobFacets";
 
 interface Props {
   params: Promise<{ town: string }>;
@@ -23,11 +21,14 @@ interface Props {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-/** Towns worth prebuilding; any other town with a part-time opening renders on request. */
-export function generateStaticParams() {
-  return listPartTimeTowns(getBuffaloNowProjection())
-    .filter((town) => town.indexable)
-    .map((town) => ({ town: town.slug }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Each town page took seconds of CPU at build; with more pages in flight
+ * they passed Next's 60-second limit and failed the App Hosting build.
+ * Unknown towns still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ town: string }> {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

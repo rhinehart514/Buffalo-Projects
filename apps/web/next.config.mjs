@@ -140,10 +140,6 @@ const nextConfig = {
   },
   experimental: {
     webpackMemoryOptimizations: true,
-    // App Hosting's 2-vCPU builder runs one static-generation worker; its
-    // pages wait on Cloud Storage and Firestore reads, so let more of them
-    // wait at once (default 8) rather than adding a second worker's memory.
-    staticGenerationMaxConcurrency: 32,
   },
   // Let verification builds avoid colliding with a running `next dev` cache.
   distDir: process.env.NEXT_DIST_DIR || ".next",
