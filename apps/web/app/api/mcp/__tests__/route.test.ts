@@ -209,7 +209,7 @@ describe("/api/mcp", () => {
       "search_builders",
       { query: "react founders" },
     );
-    expect(data.result.content[0].text).toContain('"total": 1');
+    expect(data.result.content[0].text).toContain('"total":1');
     expect(reserveDiscoveryOrgQuery).toHaveBeenCalledWith("org-1");
   });
 
