@@ -32,6 +32,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   pipelines: "recordPipelines",
   /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
   shareLinks: "recordShareLinks",
+  /** Someone asking to work on a project, until an owner answers. */
+  joins: "recordJoins",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
   oauthClients: "recordOAuthClients",
   /** One-time sign-in codes, stored by hash, deleted when traded. */

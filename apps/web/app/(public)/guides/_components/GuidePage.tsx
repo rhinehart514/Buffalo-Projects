@@ -96,38 +96,36 @@ export function GuidePage({
       <article>
         <p className="eyebrow mb-3">{eyebrow}</p>
         <DetailHead title={title} lede={answer}>
-          <dl className="grid gap-x-8 gap-y-1 border-t border-line pt-3 text-control sm:grid-cols-[auto_auto_1fr]">
-            <div>
-              <dt className="eyebrow">Last reviewed</dt>
-              <dd className="mt-1 text-ink">{reviewed}</dd>
-            </div>
+          <p className="text-control text-ink-2">
+            Reviewed <span className="text-ink">{reviewed}</span>
             {listingsCheckedAt ? (
-              <div>
-                <dt className="eyebrow">Listings checked</dt>
-                <dd className="mt-1 text-ink">
+              <>
+                {" "}
+                · Listings checked{" "}
+                <span className="text-ink">
                   {formatGuideDate(listingsCheckedAt)}
-                </dd>
-              </div>
-            ) : null}
-          </dl>
-          <p className="text-meta leading-body text-ink-2">
-            Published by Buffalo Projects. Source-linked guidance for Buffalo
-            and Western New York.
+                </span>
+              </>
+            ) : null}{" "}
+            · Published by Buffalo Projects
           </p>
         </DetailHead>
 
         <div className="space-y-12 text-ink-2">{children}</div>
 
-        <section
-          className="mt-12 border-t border-line pt-8"
-          aria-labelledby="guide-faq"
-        >
-          <h2 id="guide-faq" className="text-body font-medium text-ink">
+        <section className="mt-16" aria-labelledby="guide-faq">
+          <h2
+            id="guide-faq"
+            className="font-display text-title leading-snug tracking-display text-ink"
+          >
             Direct answers
           </h2>
           <dl className="mt-3">
             {faqs.map((faq) => (
-              <div key={faq.question} className="border-b border-line py-5">
+              <div
+                key={faq.question}
+                className="border-b border-line py-5 last:border-b-0"
+              >
                 <dt className="font-medium text-ink">{faq.question}</dt>
                 <dd className="mt-2 text-ink-2">{faq.answer}</dd>
               </div>
@@ -135,14 +133,14 @@ export function GuidePage({
           </dl>
         </section>
 
-        <section
-          className="mt-12 border-t border-line pt-8"
-          aria-labelledby="guide-sources"
-        >
-          <h2 id="guide-sources" className="text-body font-medium text-ink">
+        <section className="mt-16" aria-labelledby="guide-sources">
+          <h2
+            id="guide-sources"
+            className="font-display text-title leading-snug tracking-display text-ink"
+          >
             Sources and useful next steps
           </h2>
-          <ul className="mt-3 space-y-3 text-ink-2">
+          <ul className="mt-4 space-y-3 text-ink-2">
             {sources.map((source) => (
               <li key={source.href}>
                 {source.href.startsWith("/") ? (

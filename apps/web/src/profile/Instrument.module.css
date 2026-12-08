@@ -70,9 +70,15 @@
 /* Links are ink, at rest and on hover; the site's fade stops here too.
    Zero-specificity so a class that colours a link still wins, wherever it
    is written. */
-:where(.screen) :where(a, a:hover) {
+:where(.screen) :where(a) {
   color: var(--color-ink);
   text-decoration: none;
+}
+@media (hover: hover) {
+  :where(.screen) :where(a:hover) {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
 }
 
 .screen :is(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -781,7 +787,7 @@ a.name:focus-visible,
   gap: 8px;
   /* 7 + the 1 px edge = 8 in, so options (r12) nest: 12 + 8 = 20. */
   padding: 7px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -2102,7 +2108,7 @@ a.name:focus-visible,
   overflow-y: auto;
   /* 7 + the 1 px edge = 8 in, so items (r8) nest: 8 + 8 = 16. */
   padding: 7px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -2769,10 +2775,10 @@ a.name:focus-visible,
 /* A Team section is an object: its own plate on the field. */
 .teamGroup {
   padding: 20px 24px 16px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
 }
 
 @media (min-width: 1100px) {
@@ -3111,9 +3117,14 @@ a.name:focus-visible,
     transition: opacity var(--duration-micro) ease-out;
   }
 
-  .workspaceDivider:hover::after,
   .workspaceDivider:focus-visible::after,
   .workspaceDivider[data-dragging]::after {
     opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .workspaceDivider:hover::after {
+      opacity: 1;
+    }
   }
 }

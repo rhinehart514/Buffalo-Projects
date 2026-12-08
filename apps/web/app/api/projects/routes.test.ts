@@ -2,6 +2,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordRuleBroken } from "@/projectRecord/core";
+import * as joins from "@/projectRecord/joins";
 import * as people from "@/projectRecord/people";
 import * as store from "@/projectRecord/store";
 import * as today from "@/projectRecord/today";
@@ -120,6 +121,9 @@ const spies = {
   }),
   revoke: vi.spyOn(store, "revokeAgentKey").mockResolvedValue(undefined),
   people: vi.spyOn(people, "readPeople").mockResolvedValue({}),
+  joinAsks: vi
+    .spyOn(joins, "readJoinAsks")
+    .mockResolvedValue({ people: [], asks: [] }),
   inbox: vi.spyOn(store, "readInbox").mockResolvedValue([]),
   crew: vi
     .spyOn(store, "readCrew")
@@ -235,6 +239,7 @@ describe("project record routes", () => {
     );
     expect(read.status).toBe(200);
     expect(spies.people).toHaveBeenCalledWith(["builder-1", "builder-1"]);
+    expect(await read.json()).toMatchObject({ joinAsks: [] });
     expect(
       (
         await one.GET(

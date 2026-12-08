@@ -34,6 +34,10 @@ function CollectionLinks({
   collections: readonly PublicJobCollectionSummary[];
   formatLabel?: (label: string) => string;
 }) {
+  // A heading with nothing under it reads as a broken page: skip it.
+  if (collections.length === 0) {
+    return null;
+  }
   return (
     <section>
       <h3 className="text-body font-medium text-ink">{title}</h3>
@@ -111,7 +115,7 @@ export default function BuffaloJobsGuide() {
       ]}
     >
       <section>
-        <h2 className="text-body font-medium text-ink">
+        <h2 className="font-display text-title leading-snug tracking-display text-ink">
           Search broadly, verify narrowly
         </h2>
         <p className="mt-4">
@@ -122,7 +126,10 @@ export default function BuffaloJobsGuide() {
         </p>
       </section>
       <section aria-labelledby="browse-current-jobs">
-        <h2 id="browse-current-jobs" className="text-body font-medium text-ink">
+        <h2
+          id="browse-current-jobs"
+          className="font-display text-title leading-snug tracking-display text-ink"
+        >
           Browse current openings
         </h2>
         <p className="mt-4">

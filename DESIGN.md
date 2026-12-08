@@ -139,7 +139,7 @@ components:
 
 # Buffalo Projects
 
-A record people check facts against. The interface is a precise instrument: flat surfaces, 1px lines, one blue for what you can do and what is live.
+A record people check facts against. The interface is a precise instrument: cards that rise off the canvas, lines only where they divide, one blue for what you can do and what is live.
 
 ## Source
 
@@ -148,7 +148,7 @@ A record people check facts against. The interface is a precise instrument: flat
 ## Rules
 
 1. Light only. No dark theme, no `dark:` variants.
-2. Hairline. Cards, controls and inputs are flat on a 1px `line`. A shadow (`shadow-float`) appears only on menus, popovers, drawers, modals and toasts.
+2. Elevation separates, lines divide (decided 2026-12-08). A card rises off the canvas on `shadow-card`: a 1px ring, lift and depth, over `border: 1px solid transparent` so forced-colors mode still draws its edge. A card that opens something takes `shadow-card-hover` on hover. Menus, popovers, drawers, modals and toasts float on `shadow-float`. A 1px `line` stays only for structure: dividers, rows, table cells, inputs and selected edges. Controls are flat fills.
 3. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only.
 4. `live` (#0A84FF) is for dots, lines and halos only. Live text is `link`.
 5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
@@ -198,11 +198,11 @@ Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12
 
 ## Shape and depth
 
-Radii: `rounded-tag` 6, `rounded-control` 8, `rounded-well` 10, `rounded-menu` 12, `rounded-card` 16, `rounded-pill`. A nested radius is the outer radius minus the padding between them. Shadows: `shadow-float`, `shadow-knob` (switch knob) and `shadow-focus`, and nothing else.
+Radii: `rounded-tag` 6, `rounded-control` 8, `rounded-well` 10, `rounded-menu` 12, `rounded-card` 16, `rounded-pill`. A nested radius is the outer radius minus the padding between them. Concentric: where a surface sits inside another at an even inset, the outer radius is the inner radius plus the inset (a segmented track is `rounded-well` 10 around 6px thumbs at 4px; a menu is `rounded-menu` 12 around 6px items at 6px). Shadows: `shadow-card` (cards, the raised segment), `shadow-card-hover`, `shadow-float`, `shadow-knob` (switch knob) and `shadow-focus`, and nothing else. A photo carries a 1px `outline` color edge inset by 1px; a logo or mark on transparency takes none. A `:hover` style sits inside `@media (hover: hover)`.
 
 ## Layouts
 
-Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). All of them sit in one page frame: `--page-gutter` (16 to 48) on both sides, `--page-top` above, `--page-bottom` 120 below, a `--page-rail` 320 rail `--page-rail-gap` 48 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440. The ground is `canvas`.
+Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). All of them sit in one page frame: `--page-gutter` (16 to 48) on both sides, `--page-top` above, `--page-bottom` 120 below, `--page-section` 48 between one section and the next, a `--page-rail` 320 rail `--page-rail-gap` 48 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440. The ground is `canvas`.
 
 - **Index**: a list. Crumbs, the title and a line of counts, then rows (`IndexRows` of `IndexRow`s on one white plate, each opening the record's Detail page), with facts in the rail. A list with columns is a Grid whose row opens the record in a Peek beside it.
 - **Detail**: one record, its column and a sticky side rail. Read is Detail without its rail, for reports, guides and docs.

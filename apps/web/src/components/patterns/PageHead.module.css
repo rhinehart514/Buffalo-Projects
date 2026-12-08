@@ -39,7 +39,7 @@
 .crumbs li + li::before {
   content: "/";
   padding-inline: calc(var(--spacing) * 2);
-  color: var(--color-ink-3);
+  color: var(--color-line-strong);
 }
 .crumbs a,
 .crumbs li > span {
@@ -47,7 +47,7 @@
   align-items: center;
   min-height: var(--size-control);
   color: var(--color-ink-2);
-  font-size: var(--text-body);
+  font-size: var(--text-control);
   line-height: var(--leading-ui);
 }
 @media (hover: hover) {
@@ -65,13 +65,14 @@
 /* The title */
 .head {
   display: grid;
-  gap: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 2);
   min-width: 0;
   margin-top: calc(var(--spacing) * 2);
 }
 .title {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-page);
   font-weight: var(--font-weight-normal);
   line-height: var(--leading-tight);
@@ -127,6 +128,7 @@
 .sectionTitle {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-title);
   font-weight: var(--font-weight-normal);
   line-height: var(--leading-snug);
@@ -134,7 +136,7 @@
   overflow-wrap: anywhere;
 }
 .count {
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .sectionAside {

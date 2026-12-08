@@ -243,6 +243,38 @@ export function signalBriefChanged(
   });
 }
 
+/**
+ * Someone asked to work on a project, or joined it: the owners hear the ask,
+ * and everyone on it, the newcomer included, hears the join.
+ */
+export function signalJoin(
+  tx: Transaction,
+  db: Firestore,
+  project: RecordProject,
+  change: {
+    readonly kind: "join-asked" | "joined";
+    /** Unique per ask or per join, so a retried write is one signal. */
+    readonly key: string;
+    readonly title: string;
+    readonly by: Actor;
+    readonly now: Date;
+  },
+): void {
+  write(tx, db, {
+    project,
+    loopId: null,
+    title: change.title,
+    by: change.by,
+    now: change.now,
+    recipients:
+      change.kind === "join-asked"
+        ? owners(project).map((uid) => `p:${uid}`)
+        : project.memberIds.map((uid) => `p:${uid}`),
+    kind: change.kind,
+    key: `${change.kind}:${change.key}`,
+  });
+}
+
 /* Reading */
 
 function cursorOf(stamp: Timestamp): string {

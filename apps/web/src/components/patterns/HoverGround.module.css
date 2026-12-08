@@ -5,6 +5,7 @@
   --ground-y: 0px;
   --ground-w: 0px;
   --ground-h: 0px;
+  --ground-r: var(--radius-menu);
 
   position: relative;
   isolation: isolate;
@@ -20,7 +21,7 @@
   z-index: -1;
   width: var(--ground-w);
   height: var(--ground-h);
-  border-radius: var(--radius-menu);
+  border-radius: var(--ground-r);
   background: var(--color-hover);
   opacity: 0;
   pointer-events: none;

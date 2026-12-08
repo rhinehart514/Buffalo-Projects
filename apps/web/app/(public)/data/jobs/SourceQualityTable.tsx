@@ -1,3 +1,5 @@
+import { DataSection, DataSource, DataTable } from "./DataSection";
+
 import { Link } from "@/components/common/Link";
 import {
   SOURCE_SCORECARD_PATH,
@@ -49,67 +51,59 @@ export function SourceQualityTable({
 }) {
   const { corpus } = scorecard;
   return (
-    <section aria-labelledby="source-quality">
-      <h2
-        id="source-quality"
-        className="scroll-mt-24 text-body font-medium text-ink"
-      >
-        Quality by source
-      </h2>
-      <p className="mt-1 text-control leading-body text-ink-2">
-        The share of each career site’s postings that state pay, work mode,
-        employment type, and a posted date, and what the weekly accuracy check
-        last found. A check samples one or two postings per source, so a
-        source’s result is a flag, not a rate. The first check, by hand, kept
-        totals only, not results by source.{" "}
-        {corpus.sourcesNotYetAudited > 0
-          ? `${corpus.sourcesNotYetAudited} of ${corpus.sources} sources, with ${percent(corpus.postingsFromSourcesNotYetAudited)} of postings, were added after the last check and are not yet audited.`
-          : "Every source has been sampled at least once."}
-      </p>
-      <p className="mt-3 text-meta text-ink-2 sm:hidden">
-        Scroll the table sideways for every column.
-      </p>
-      <div
-        className="mt-2 max-w-full overflow-x-auto rounded-menu border border-line bg-card sm:mt-4"
-        role="region"
-        aria-label="Source quality table"
-      >
+    <DataSection
+      id="source-quality"
+      title="Quality by source"
+      note={
+        <>
+          The share of each career site’s postings that state pay, work mode,
+          employment type, and a posted date, and what the weekly accuracy check
+          last found. A check samples one or two postings per source, so a
+          source’s result is a flag, not a rate. The first check, by hand, kept
+          totals only, not results by source.{" "}
+          {corpus.sourcesNotYetAudited > 0
+            ? `${corpus.sourcesNotYetAudited} of ${corpus.sources} sources, with ${percent(corpus.postingsFromSourcesNotYetAudited)} of postings, were added after the last check and are not yet audited.`
+            : "Every source has been sampled at least once."}
+        </>
+      }
+    >
+      <DataTable label="Source quality table">
         <table className="w-full min-w-160 border-collapse text-control leading-body">
           <caption className="sr-only">
             Completeness and accuracy check status for each job source
           </caption>
           <thead>
             <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
-              <th scope="col" className="px-3 py-2 font-normal">
+              <th scope="col" className="px-3 py-2.5 font-normal">
                 Source
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">
+              <th scope="col" className="px-3 py-2.5 text-right font-normal">
                 Postings
               </th>
               {SHARE_COLUMNS.map(([field, label]) => (
                 <th
                   key={field}
                   scope="col"
-                  className="px-3 py-2 text-right font-normal"
+                  className="px-3 py-2.5 text-right font-normal"
                 >
                   {label}
                 </th>
               ))}
-              <th scope="col" className="px-3 py-2 font-normal">
+              <th scope="col" className="px-3 py-2.5 font-normal">
                 Last check
               </th>
             </tr>
           </thead>
           <tbody>
             <tr className="border-b border-line font-medium text-ink">
-              <th scope="row" className="px-3 py-2 text-left font-medium">
+              <th scope="row" className="px-3 py-2.5 text-left font-medium">
                 All sources
               </th>
-              <td className="px-3 py-2 text-right tabular-nums">
+              <td className="px-3 py-2.5 text-right tabular-nums">
                 {corpus.postings.toLocaleString("en-US")}
               </td>
               {SHARE_COLUMNS.map(([field]) => (
-                <td key={field} className="px-3 py-2 text-right tabular-nums">
+                <td key={field} className="px-3 py-2.5 text-right tabular-nums">
                   {percent(corpus.stated[field])}
                 </td>
               ))}
@@ -126,30 +120,30 @@ export function SourceQualityTable({
               >
                 <th
                   scope="row"
-                  className="min-w-[12rem] px-3 py-2 text-left font-normal text-ink"
+                  className="min-w-48 px-3 py-2.5 text-left font-normal text-ink"
                 >
                   {source.organization ?? source.sourceId}
                 </th>
-                <td className="px-3 py-2 text-right tabular-nums text-ink">
+                <td className="px-3 py-2.5 text-right tabular-nums text-ink">
                   {source.postings.toLocaleString("en-US")}
                 </td>
                 {SHARE_COLUMNS.map(([field]) => (
                   <td
                     key={field}
-                    className="px-3 py-2 text-right tabular-nums text-ink-2"
+                    className="px-3 py-2.5 text-right tabular-nums text-ink-2"
                   >
                     {percent(source.stated[field])}
                   </td>
                 ))}
-                <td className="whitespace-nowrap px-3 py-2 text-ink-2">
+                <td className="whitespace-nowrap px-3 py-2.5 text-ink-2">
                   {auditText(source.audit)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
-      <p className="mt-2 text-meta leading-body text-ink-2">
+      </DataTable>
+      <DataSource>
         From the snapshot of {formatBuffaloDate(scorecard.snapshotGeneratedAt)}.
         Pay counts only pay the employer states, never an estimate. As JSON:{" "}
         <a
@@ -166,7 +160,7 @@ export function SourceQualityTable({
           accuracy log
         </Link>
         .
-      </p>
-    </section>
+      </DataSource>
+    </DataSection>
   );
 }

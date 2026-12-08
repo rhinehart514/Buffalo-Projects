@@ -284,9 +284,10 @@
 /* ---- Key findings band -------------------------------------------------- */
 
 .findingsBand {
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 
 .findingsInner {
@@ -440,11 +441,12 @@
 
 .shiftBand {
   margin-top: 64px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   color: var(--ink);
   font-family: var(--sans);
+  box-shadow: var(--shadow-card);
 }
 
 .shiftInner {
@@ -538,10 +540,11 @@
 /* ---- Edition history band ---------------------------------------------- */
 
 .editionsBand {
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   color: var(--ink);
+  box-shadow: var(--shadow-card);
 }
 
 .editionsInner {
