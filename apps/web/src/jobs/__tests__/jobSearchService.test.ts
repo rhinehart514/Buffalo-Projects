@@ -316,6 +316,23 @@ describe("published Jobs search", () => {
     },
   );
 
+  it("tallies employers across every matching posting, not just the page", async () => {
+    const result = await searchPublishedJobs(query({ limit: 1 }), FIXTURE);
+    const total = result.pagination.totalMatching;
+
+    expect(result.jobs).toHaveLength(1);
+    expect(
+      result.employers.reduce((sum, { openings }) => sum + openings, 0),
+    ).toBe(total);
+    expect(result.employers[0]).toMatchObject({
+      url: expect.stringMatching(
+        /^https:\/\/buffaloprojects\.com\/jobs\/employer\//u,
+      ),
+    });
+    const counts = result.employers.map(({ openings }) => openings);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  });
+
   it("lists the openings most recently added to Buffalo Projects first", async () => {
     const result = await searchPublishedJobs(query({ limit: 50 }), FIXTURE);
 

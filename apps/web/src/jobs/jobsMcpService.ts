@@ -151,6 +151,17 @@ export const searchJobsMcpOutputSchema = z.object({
     hasMore: z.boolean(),
     totalMatching: count,
   }),
+  employers: z
+    .array(
+      z.object({
+        employer: z.string(),
+        openings: count,
+        url: z.string(),
+      }),
+    )
+    .describe(
+      "The ten employers with the most postings among everything that matched (all pages, not just this one), most first, each with its jobs page. Answers who is hiring most, for any filter, in one call.",
+    ),
   coverage: z.object({
     checkedAt: z.string(),
     cacheReadStatus: z.literal("not-applicable"),
@@ -439,6 +450,7 @@ export async function searchJobsForMcp(
     interpreted,
     jobs: result.jobs.map(toAgentJob),
     pagination: result.pagination,
+    employers: result.employers,
     coverage: result.coverage,
     unreadSources: result.unreadSources,
     guidance: jobsGuidance(),
@@ -554,7 +566,7 @@ export function registerJobsMcpTools(
     {
       title: "Search Buffalo and Western New York jobs",
       description:
-        "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result's `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links. Use non-identifying criteria only.",
+        "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result's `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links, plus `employers`: who posts the most of everything that matched, so one call answers who is hiring. Use non-identifying criteria only.",
       inputSchema: searchJobsMcpInputSchema,
       outputSchema: searchJobsMcpOutputSchema,
       annotations: {

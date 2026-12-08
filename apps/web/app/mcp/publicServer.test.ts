@@ -597,6 +597,57 @@ describe("public builder and project reads from the record", () => {
   });
 });
 
+describe("builder reads while builder pages are closed", () => {
+  beforeEach(() => vi.stubEnv("PUBLIC_PROFILES_OPEN", ""));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("says pages are closed in the description and result instead of a bare null", async () => {
+    const { reader } = await recordWorld();
+    const builder = await callBuild(reader, "get_builder", { handle: "ada" });
+    expect(builder.result.structuredContent).toMatchObject({
+      builder: null,
+      public: false,
+      note: expect.stringContaining("do not retry"),
+    });
+    const listed = await callBuild(reader, "list_projects", {});
+    expect(listed.result.structuredContent).toMatchObject({
+      projects: [],
+      public: false,
+    });
+    const project = await callBuild(reader, "get_project", {
+      handle: "ada",
+      project: "tool",
+    });
+    expect(project.result.structuredContent).toMatchObject({
+      project: null,
+      public: false,
+    });
+
+    const listing = await handlePublicMcpRequest(
+      new Request("https://buffaloprojects.com/mcp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/event-stream",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+      {
+        enforceRateLimit: async () => ({ allowed: true }),
+        createServer: () =>
+          createPublicMcpServer({ publicReader, events: eventOptions }),
+      },
+    );
+    const body = await listing.json();
+    const tools: { name: string; description: string }[] = body.result.tools;
+    for (const name of ["get_builder", "list_projects", "get_project"]) {
+      expect(tools.find((tool) => tool.name === name)?.description).toMatch(
+        /^Builder and project pages are not public yet/u,
+      );
+    }
+  });
+});
+
 describe("federal funding reads", () => {
   it("puts calls whose programs paid WNY small businesses first and drops passed deadlines", async () => {
     const body = await (

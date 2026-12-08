@@ -10,6 +10,7 @@ import type {
   ProjectView,
 } from "./publicRead";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { publicPageUrl } from "@/lib/publicPages";
 
 /**
@@ -97,25 +98,47 @@ function projectDetail(project: ProjectView) {
 const HOW_TO_READ =
   "Stage (idea, building, live, used, paid) is computed from what the project's own sources wrote, never typed. Every fact and line carries the address it came from (url) and when the record read it (checkedAt); sourced means the source itself wrote it. Repeat it as the record's evidence, not your own judgment.";
 
+/**
+ * While builder pages are closed every read answers nothing, and agents spent
+ * eight or nine calls guessing handles (aao suite, 2026-12-08). Saying so in
+ * the description and the result ends the guessing on the first call.
+ */
+const CLOSED =
+  "Builder and project pages are not public yet, so this returns nothing for every builder and project; do not retry with other handles or spellings. For Buffalo companies use find_organizations, and to check any repository or site use check_project_address.";
+
+function closedResult<T extends object>(empty: T) {
+  return result({ ...empty, public: false, note: CLOSED });
+}
+
+function gated(open: boolean, description: string): string {
+  return open ? description : `${CLOSED} ${description}`;
+}
+
 /** get_builder, list_projects and get_project, from the record. */
 export function registerPublicBuilderTools(
   server: McpServer,
   reader?: PublicBuilderReader,
 ): void {
   const read = async () => reader ?? (await defaultReader());
+  const open = publicProfilesOpen();
 
   server.registerTool(
     "get_builder",
     {
       title: "Read one Buffalo builder",
-      description:
+      description: gated(
+        open,
         "A builder's public page as data: name, bio, links, the one contact they chose to show, and every public project with its Stage, sources, facts and dated lines, each with the address it came from. Takes the handle from /b/{handle}. A null builder means the page is not public, not that nobody has that handle. This does not contact anyone.",
+      ),
       inputSchema: z
         .object({ handle: z.string().trim().min(1).max(100) })
         .strict(),
       annotations: readOnly,
     },
     async ({ handle }) => {
+      if (!open) {
+        return closedResult({ builder: null, movedTo: null });
+      }
       const page = await (await read()).builder(handle);
       if (page && "movedTo" in page) {
         return result({ builder: null, movedTo: page.movedTo });
@@ -143,8 +166,10 @@ export function registerPublicBuilderTools(
     "list_projects",
     {
       title: "Find public Buffalo projects",
-      description:
+      description: gated(
+        open,
         "Public projects on builders' pages, the ones whose sources changed most recently first, twenty per page. Each carries its Stage (idea, building, live, used, paid), computed from what its repository or site wrote, never typed by the builder. Filter by words in the name, description or builder, and by stage. Follow nextOffset until it is null. Use get_project for one project in full and get_builder for a builder. This does not contact anyone.",
+      ),
       inputSchema: z
         .object({
           query: z.string().trim().max(120).default(""),
@@ -155,6 +180,9 @@ export function registerPublicBuilderTools(
       annotations: readOnly,
     },
     async ({ query, stage, offset }) => {
+      if (!open) {
+        return closedResult({ projects: [], total: 0, nextOffset: null });
+      }
       const builders = await (await read()).directory();
       const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
       const matching = builders
@@ -204,8 +232,10 @@ export function registerPublicBuilderTools(
     "get_project",
     {
       title: "Read one public Buffalo project",
-      description:
+      description: gated(
+        open,
         "One public project as its page shows it: Stage computed from its sources, the sources themselves, facts (stars, users, prices) and dated lines, each with the address it came from and when it was read, plus its README badge. Takes the builder's handle and the project id from its page (/b/{handle}/{project}). A null project means it is not public, not that it does not exist. verify_project returns a signed proof of the same record. This does not contact anyone.",
+      ),
       inputSchema: z
         .object({
           handle: z.string().trim().min(1).max(100),
@@ -215,6 +245,9 @@ export function registerPublicBuilderTools(
       annotations: readOnly,
     },
     async ({ handle, project }) => {
+      if (!open) {
+        return closedResult({ project: null });
+      }
       const page = await (await read()).project(handle, project);
       return result({
         project: page
