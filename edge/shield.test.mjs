@@ -16,6 +16,9 @@ function memoryBucket() {
       const object = objects.get(key);
       return object ? { ...object, body: new Blob([object.bytes]).stream() } : null;
     },
+    async delete(key) {
+      objects.delete(key);
+    },
     async put(key, body, options) {
       objects.set(key, {
         bytes: new Uint8Array(body),
@@ -146,7 +149,13 @@ test("nothing signed in or private is ever saved or served from a copy", () => {
   assert.equal(savedKey(new Request(`${SITE}/mcp`, { method: "POST", body: "{}" })), null);
   assert.equal(savedKey(new Request(`${SITE}/jobs`, { headers: { rsc: "1" } })), null);
   assert.equal(savedKey(new Request(`${SITE}/jobs?_rsc=abc`)), null);
-  assert.equal(savedKey(new Request(`${SITE}/applications`)), "/applications");
+  assert.equal(savedKey(new Request(`${SITE}/b/someone`)), null);
+  assert.equal(savedKey(new Request(`${SITE}/b/someone/json`)), null);
+  assert.equal(savedKey(new Request(`${SITE}/s/abc`)), null);
+  assert.equal(savedKey(new Request(`${SITE}/api/builders`)), null);
+  assert.equal(savedKey(new Request(`${SITE}/jobsearch`)), null);
+  assert.equal(savedKey(new Request(`${SITE}/jobs/nurse-123`)), "/jobs/nurse-123");
+  assert.equal(savedKey(new Request(`${SITE}/`)), "/");
   assert.equal(isSaveable(html("x", { "set-cookie": "a=b" })), false);
   assert.equal(isSaveable(html("x", { "cache-control": "private, max-age=0" })), false);
   assert.equal(isSaveable(new Response("x", { status: 404, headers: { "content-type": "text/html" } })), false);
@@ -159,5 +168,25 @@ test("a signed-in request never gets a saved copy, even when the origin is down"
   await run(new Request(`${SITE}/jobs`), bucket);
   origin = () => new Response("down", { status: 503 });
   const response = await run(new Request(`${SITE}/jobs`, { headers: { cookie: "session=1" } }), bucket);
+  assert.equal(response.status, 503);
+});
+
+test("a HEAD request never writes a copy", async () => {
+  const bucket = memoryBucket();
+  origin = () => new Response(null, { status: 200, headers: { "content-type": "text/html" } });
+  await run(new Request(`${SITE}/jobs`, { method: "HEAD" }), bucket);
+  assert.equal(bucket.objects.size, 0);
+});
+
+test("when the origin says a page is gone, its saved copy is deleted", async () => {
+  const bucket = memoryBucket();
+  origin = () => html("Org");
+  await run(new Request(`${SITE}/organizations/acme`), bucket);
+  assert.ok(bucket.objects.has("/organizations/acme"));
+  origin = () => new Response("Not found", { status: 404, headers: { "content-type": "text/html" } });
+  await run(new Request(`${SITE}/organizations/acme`), bucket);
+  assert.equal(bucket.objects.has("/organizations/acme"), false);
+  origin = () => new Response("down", { status: 503 });
+  const response = await run(new Request(`${SITE}/organizations/acme`), bucket);
   assert.equal(response.status, 503);
 });

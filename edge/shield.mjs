@@ -6,9 +6,9 @@
 // fails (5xx, timeout, connection error), the last saved copy is served
 // instead: HTML with a banner that says it is a saved copy and from when, JSON
 // and assets with an x-buffalo-saved-at header. Nothing private is ever saved:
-// requests with a cookie or authorization header, responses that set a cookie
-// or say private/no-store, and anything under PRIVATE_PREFIXES pass through
-// untouched.
+// only paths in PUBLIC_PREFIXES/PUBLIC_FILES are copied; requests with a
+// cookie or authorization header and responses that set a cookie or say
+// private/no-store pass through untouched. A 404/410/403 deletes the copy.
 //
 // Fits the Workers free plan: no CPU work on the happy path beyond one R2 head,
 // and at most one R2 write per page per SAVE_EVERY_MS. Deploy and the
@@ -18,18 +18,43 @@ export const SAVE_EVERY_MS = 6 * 60 * 60 * 1000;
 export const ORIGIN_TIMEOUT_MS = 20_000;
 const MAX_SAVED_BYTES = 10 * 1024 * 1024;
 
-export const PRIVATE_PREFIXES = [
-  "/app",
-  "/admin",
-  "/api/auth",
-  "/api/agent",
-  "/api/agent-keys",
-  "/api/oauth",
-  "/api/cron",
-  "/api/snapshots",
-  "/oauth",
-  "/.well-known/oauth",
+// Only source-backed public pages are ever saved: jobs, events, organizations
+// and the static site. Owner-controlled pages (builders, projects, share
+// links, anything an owner can withdraw) are never copied, so a withdrawal or
+// deletion can't be undone by a saved copy.
+export const PUBLIC_PREFIXES = [
+  "/jobs",
+  "/events",
+  "/field",
+  "/organizations",
+  "/tuesdays",
+  "/tonight",
+  "/new-this-week",
+  "/funding",
+  "/reports",
+  "/data",
+  "/guides",
+  "/methodology",
+  "/about",
+  "/vision",
+  "/legal",
+  "/developers",
+  "/api/jobs",
+  "/api/events",
+  "/_next/static",
+  "/fonts",
+  "/places",
+  "/marks",
 ];
+const PUBLIC_FILES = new Set([
+  "/",
+  "/llms.txt",
+  "/agents.md",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/favicon.ico",
+  "/install.webmanifest",
+]);
 
 const SAVED_TYPES = [
   "text/html",
@@ -56,9 +81,9 @@ export function savedKey(request) {
   const url = new URL(request.url);
   if (url.searchParams.has("_rsc")) return null;
   const path = url.pathname;
-  if (PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return null;
-  if (path.startsWith("/_next/image")) return null;
-  return `${path}${url.search}`;
+  const isPublic =
+    PUBLIC_FILES.has(path) || PUBLIC_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+  return isPublic ? `${path}${url.search}` : null;
 }
 
 /** Whether an origin response may be kept as the public saved copy. */
@@ -74,6 +99,11 @@ export function isSaveable(response) {
 }
 
 /** Whether the origin's answer means "use the saved copy instead". */
+/** Whether the origin says the page is gone, so its saved copy must go too. */
+export function originRemoved(response) {
+  return response.status === 404 || response.status === 410 || response.status === 403;
+}
+
 export function originFailed(response) {
   return response.status >= 500;
 }
@@ -144,8 +174,11 @@ export default {
     const key = savedKey(request);
     const response = await fromOrigin(request);
     if (response && !originFailed(response)) {
-      if (key && isSaveable(response)) {
+      // HEAD has no body to save; only a GET writes a copy.
+      if (key && request.method === "GET" && isSaveable(response)) {
         ctx.waitUntil(save(env.SAVED, key, response.clone()).catch(() => {}));
+      } else if (key && originRemoved(response)) {
+        ctx.waitUntil(env.SAVED.delete(key).catch(() => {}));
       }
       return response;
     }
