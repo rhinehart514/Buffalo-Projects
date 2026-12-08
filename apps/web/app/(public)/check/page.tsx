@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import styles from "./Check.module.css";
+import { CopyBadge } from "./CopyBadge";
 import { publicPage } from "./publicPage";
+import { checkPath } from "./shareRead";
 
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
@@ -37,7 +39,8 @@ export async function generateMetadata({
   searchParams: SearchParams;
 }): Promise<Metadata> {
   const address = addressParam(await searchParams);
-  return publicPageMetadata({
+  const host = address ? addressHost(address) : null;
+  const metadata = publicPageMetadata({
     title: { absolute: "Check a project · Buffalo Projects" },
     description: DESCRIPTION,
     path: publicPage.path,
@@ -46,6 +49,46 @@ export async function generateMetadata({
       ? { index: false, follow: false }
       : { index: true, follow: true },
   });
+  if (host) {
+    // A pasted check unfurls as that check: its stage, not the site card.
+    const title = `${host}, checked · Buffalo Projects`;
+    const card = publicPageUrl(
+      `/check/card?address=${encodeURIComponent(address)}`,
+    );
+    metadata.openGraph = {
+      title,
+      description: DESCRIPTION,
+      url: publicPageUrl(checkPath(address)),
+      siteName: "Buffalo Projects",
+      type: "website",
+      images: [
+        {
+          url: card,
+          width: 1200,
+          height: 630,
+          alt: `What a check of ${host} found`,
+        },
+      ],
+    };
+    metadata.twitter = {
+      card: "summary_large_image",
+      title,
+      description: DESCRIPTION,
+      images: [card],
+    };
+  }
+  return metadata;
+}
+
+function addressHost(address: string): string | null {
+  try {
+    const url = new URL(
+      /^https?:\/\//iu.test(address) ? address : `https://${address}`,
+    );
+    return `${url.host.replace(/^www\./u, "")}${url.pathname === "/" ? "" : url.pathname}`;
+  } catch {
+    return null;
+  }
 }
 
 export const dynamic = "force-dynamic";
@@ -151,6 +194,35 @@ function Lines({ lines }: { lines: readonly CheckLine[] }) {
 }
 
 /**
+ * The check as a README badge that links back here, so anyone who sees the
+ * repository can check their own. It reads the same public evidence.
+ */
+function ShowIt({ address }: { address: string }) {
+  const page = publicPageUrl(checkPath(address));
+  const badgePath = `/check/badge.svg?address=${encodeURIComponent(address)}`;
+  const badge = publicPageUrl(badgePath);
+  const markdown = `[![Checked by Buffalo Projects](${badge})](${page})`;
+  return (
+    <section className={styles["keep"]} aria-labelledby="check-badge">
+      <h2 id="check-badge">Show it in your README</h2>
+      <p>
+        A badge with this stage, read again every few hours from the same public
+        evidence. It links back to this check.
+      </p>
+      <img
+        src={badgePath}
+        alt="Checked by Buffalo Projects badge"
+        height={20}
+      />
+      <code className={styles["snippet"]}>{markdown}</code>
+      <div className={styles["actions"]}>
+        <CopyBadge markdown={markdown} />
+      </div>
+    </section>
+  );
+}
+
+/**
  * The reason to come back: one check is a moment; on the person's own page
  * it runs every night. GitHub is the door; email is there for everyone else.
  */
@@ -222,6 +294,7 @@ function Result({ read }: { read: PageRead }) {
       <StagePath check={check} />
       <Lines lines={check.lines} />
       <MakeItYours address={check.address} />
+      <ShowIt address={check.address} />
     </article>
   );
 }

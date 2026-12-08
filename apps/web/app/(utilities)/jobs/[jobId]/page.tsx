@@ -78,7 +78,6 @@ import {
   publicPageMetadata,
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
-import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { cn } from "@/lib/utils";
 import { answerLine } from "@/organizations/employerAnswer";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
@@ -238,8 +237,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         hasJobDescription(composed.record),
       follow: true,
     },
+    // The opengraph-image next to this page is the preview; naming an image
+    // here would replace it.
     openGraph: {
-      images: [SITE_SHARE_IMAGE],
       title,
       description,
       url,
@@ -251,7 +251,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [SITE_SHARE_IMAGE.url],
     },
   });
 }

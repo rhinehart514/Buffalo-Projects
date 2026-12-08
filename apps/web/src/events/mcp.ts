@@ -16,7 +16,7 @@ import {
 } from "@/events/schema";
 import { searchEvents } from "@/events/search";
 import type { PastEventEntry } from "@/events/series";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { agentPageUrl } from "@/lib/publicPages";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
 const isoDate = z.iso.date();
@@ -160,7 +160,7 @@ function toAgentEvent(
 ): AgentEvent {
   return {
     ...event,
-    detailUrl: `${SITE_URL}/events/${event.id}`,
+    detailUrl: agentPageUrl(`/events/${event.id}`),
     nextDate,
   };
 }
@@ -325,7 +325,7 @@ export function registerEventsMcpTools(
               summary: historySentence(record, "event", day),
               series: record.series.map(({ path, ...series }) => ({
                 ...series,
-                detailUrl: path ? `${SITE_URL}${path}` : null,
+                detailUrl: path ? agentPageUrl(path) : null,
                 summary: historySentence(series, "date", day),
               })),
             }

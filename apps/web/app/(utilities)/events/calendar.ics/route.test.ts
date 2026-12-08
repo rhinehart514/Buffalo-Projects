@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createCalendarFeedRoute } from "../_components/calendar-route";
 
+import { findHolidayTheme } from "@/events/holidays";
 import { getPublicEvents } from "@/events/publicIndex";
 import { findEventTopic } from "@/events/topics";
 
@@ -53,6 +54,37 @@ describe("GET /events/calendar.ics?topic=", () => {
     const response = await createCalendarFeedRoute(async () => [])(
       new Request(
         "https://buffaloprojects.com/events/calendar.ics?topic=kids-and-family",
+      ),
+    );
+    expect(response.status).toBe(404);
+  });
+});
+
+describe("GET /events/calendar.ics?holiday=", () => {
+  it("narrows the feed to one holiday roundup and leaves out cohort sessions", async () => {
+    const listSessions = vi.fn(async () => []);
+    const response = await createCalendarFeedRoute(listSessions)(
+      new Request(
+        "https://buffaloprojects.com/events/calendar.ics?holiday=christmas",
+      ),
+    );
+    const body = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(listSessions).not.toHaveBeenCalled();
+    expect(response.headers.get("content-disposition")).toBe(
+      'inline; filename="buffalo-christmas-events.ics"',
+    );
+    // ICS escapes the title's comma.
+    expect(body).toContain(
+      `X-WR-CALNAME:${findHolidayTheme("christmas")!.searchTitle.replaceAll(",", "\\,")}`,
+    );
+  });
+
+  it("returns 404 for a holiday that does not exist", async () => {
+    const response = await createCalendarFeedRoute(async () => [])(
+      new Request(
+        "https://buffaloprojects.com/events/calendar.ics?holiday=arbor-day",
       ),
     );
     expect(response.status).toBe(404);

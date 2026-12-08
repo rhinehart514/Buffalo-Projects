@@ -192,7 +192,7 @@ describe("funding MCP tools", () => {
     expect(output.programs[0]).toMatchObject({
       id: "spring-grant",
       noEquityStated: true,
-      url: "https://buffaloprojects.com/funding/spring-grant",
+      url: "https://buffaloprojects.com/funding/spring-grant?via=mcp",
       sourceUrl: "https://fixture.example/program",
     });
     expect(output.programs[0]?.facts[1]?.quote).toBe(

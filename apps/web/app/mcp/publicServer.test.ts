@@ -672,7 +672,7 @@ describe("checking a project by its address", () => {
       source: "https://tool.example/",
     });
     expect(result.pageUrl).toBe(
-      "https://buffaloprojects.com/check?address=https%3A%2F%2Ftool.example%2F",
+      "https://buffaloprojects.com/check?address=https%3A%2F%2Ftool.example%2F&via=mcp",
     );
     expect(result.guidance.nightly).toContain("Continue with GitHub");
   });

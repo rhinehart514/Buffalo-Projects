@@ -57,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: page.description,
     path: page.path,
     indexable: page.indexable,
+    ownImage: true,
   });
 }
 
@@ -141,6 +142,10 @@ export default async function HolidayThemePage({ params }: Props) {
             />
           </>
         }
+        calendar={{
+          httpsUrl: `/events/calendar.ics?holiday=${theme.slug}`,
+          webcalUrl: `webcal://buffaloprojects.com/events/calendar.ics?holiday=${theme.slug}`,
+        }}
         groups={page.groups}
         emptyText={`No ${theme.pluralNoun ?? `${theme.noun}s`} are listed yet.`}
         topics={EVENT_TOPICS.map(topicLink)}

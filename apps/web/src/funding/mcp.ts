@@ -21,6 +21,7 @@ import {
   sortFundingByFit,
 } from "./fit";
 
+import { agentPageUrl } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -156,7 +157,7 @@ function toAgentProgram(program: FundingProgram) {
     facts: program.facts,
     sourceUrl: program.sourceUrl,
     applyUrl: program.applyUrl,
-    url: `${SITE_URL}${fundingProgramPath(program.id)}`,
+    url: agentPageUrl(fundingProgramPath(program.id)),
     checkedAt: program.checkedAt,
   };
 }
