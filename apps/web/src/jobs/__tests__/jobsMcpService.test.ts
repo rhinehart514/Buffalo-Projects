@@ -199,6 +199,23 @@ describe("jobs MCP output contract", () => {
     });
   });
 
+  it("lists sources compactly by default and adds quality only on request", () => {
+    const summary = listPublishedJobSources({
+      ...searchOptions,
+      detail: "summary",
+    });
+    expect(summary.sources).toHaveLength(1);
+    expect(summary.sources[0]).not.toHaveProperty("quality");
+    expect(summary.sources[0]).toMatchObject({
+      organization: "Fixture employer",
+      status: "healthy",
+      publishedPostingCount: 5,
+    });
+    expect(listJobSourcesMcpOutputSchema.safeParse(summary).success).toBe(true);
+    const full = listPublishedJobSources({ ...searchOptions, detail: "full" });
+    expect(full.sources[0]?.quality).not.toBeUndefined();
+  });
+
   it("returns a valid empty result when a snapshot has no matching jobs", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ sector: "finance_insurance" }),
@@ -309,6 +326,40 @@ describe("plain-language search_jobs", () => {
       expect(job.attributes.degree?.value).not.toBe("required");
       expect(job.attributes.degree).not.toBeNull();
     }
+  });
+
+  it("drops typed words that match nothing, keeps the filters, and says so", async () => {
+    const run = fakeJevAnswers((request) =>
+      "goal" in request.questions
+        ? { sector_healthcare: 0.95, layer_job: 0.97 }
+        : {},
+    );
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({
+        query: "hospital surgeon jobs",
+        limit: 50,
+      }),
+      { run, spendBudget: async () => true },
+      searchOptions,
+    );
+    const words = result.interpreted?.filters.words;
+    expect(words).toBeTruthy();
+    expect(result.interpreted?.relaxed?.droppedWords).toBe(words);
+    expect(result.jobs.length).toBeGreaterThan(0);
+    for (const job of result.jobs) {
+      expect(job.sector).toBe("healthcare");
+    }
+    expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
+  });
+
+  it("does not relax a search whose words matched", async () => {
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ query: "hospital jobs", limit: 50 }),
+      noKey,
+      searchOptions,
+    );
+    expect(result.jobs.length).toBeGreaterThan(0);
+    expect(result.interpreted?.relaxed).toBeUndefined();
   });
 
   it("interprets locally without a key, and explicit filters win", async () => {

@@ -355,8 +355,13 @@ export function getPublishedJobById(
 }
 
 export function listPublishedJobSources(
-  options: { snapshot?: PublishedJobsSnapshot } = {},
+  options: {
+    snapshot?: PublishedJobsSnapshot;
+    /** summary leaves out each source's quality breakdown, which agents rarely need and which makes the list too large for some clients. */
+    detail?: "summary" | "full";
+  } = {},
 ) {
+  const full = (options.detail ?? "full") === "full";
   const snapshot = options.snapshot ?? currentJobsSnapshot();
   const scorecard = options.snapshot
     ? buildSourceScorecard(options.snapshot, JOBS_ACCURACY_HISTORY)
@@ -370,15 +375,19 @@ export function listPublishedJobSources(
   return {
     checkedAt: snapshot.generatedAt,
     coverage: snapshot.coverage,
-    sources: snapshot.sourceRuns.map((run) => ({
-      sourceId: run.sourceId,
-      organization: run.organization,
-      status: run.status,
-      attemptedAt: run.attemptedAt,
-      lastSuccessfulAt: run.lastSuccessfulAt,
-      publishedPostingCount: run.published,
-      reason: run.reason,
-      quality: quality.get(run.sourceId) ?? null,
-    })),
+    sources: snapshot.sourceRuns.map((run) => {
+      const source = {
+        sourceId: run.sourceId,
+        organization: run.organization,
+        status: run.status,
+        attemptedAt: run.attemptedAt,
+        lastSuccessfulAt: run.lastSuccessfulAt,
+        publishedPostingCount: run.published,
+        reason: run.reason,
+      };
+      return full
+        ? { ...source, quality: quality.get(run.sourceId) ?? null }
+        : source;
+    }),
   };
 }
