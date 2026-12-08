@@ -85,6 +85,8 @@ const CSS_NAME: Record<keyof typeof FOUNDATIONS, string> = {
   link: "link",
   live: "live",
   liveTint: "live-tint",
+  success: "success",
+  successInk: "success-ink",
   warn: "warn",
   warnInk: "warn-ink",
   error: "error",
@@ -103,6 +105,51 @@ describe("FOUNDATIONS mirrors foundations.css", () => {
         expect(Math.abs(h - eh)).toBeLessThan(1.5);
       }
       expect(Math.abs(a - ea)).toBeLessThan(0.005);
+    });
+  }
+});
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
+    number,
+    number,
+  ];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe("every text color passes WCAG AA on every ground it sits on", () => {
+  const grounds = ["canvas", "card", "well", "hover"] as const;
+  const texts = [
+    "ink",
+    "ink2",
+    "ink3",
+    "link",
+    "successInk",
+    "warnInk",
+    "errorInk",
+  ] as const;
+  for (const text of texts) {
+    for (const ground of grounds) {
+      it(`${text} on ${ground}`, () => {
+        expect(
+          contrast(FOUNDATIONS[text], FOUNDATIONS[ground]),
+        ).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+  for (const fill of ["action", "actionHover", "actionPressed"] as const) {
+    it(`inverse on ${fill}`, () => {
+      expect(
+        contrast(FOUNDATIONS.inverse, FOUNDATIONS[fill]),
+      ).toBeGreaterThanOrEqual(4.5);
     });
   }
 });

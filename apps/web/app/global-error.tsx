@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { publicSans } from "@/fonts/publicSans";
 import { AlertCircle } from "@/icons";
 import { FOUNDATIONS } from "@/tokens/foundations";
 import { logger } from "@/utils/logger";
@@ -31,14 +32,13 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
   }, [error]);
 
   return (
-    <html lang="en">
+    <html lang="en" className={publicSans.className}>
       <body
         style={{
           margin: 0,
           minHeight: "100dvh",
           background: FOUNDATIONS.canvas,
           color: FOUNDATIONS.ink,
-          fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
         <style>{`

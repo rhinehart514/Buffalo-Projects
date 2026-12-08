@@ -5,7 +5,7 @@ description: How Buffalo Projects' web design system is structured, its conventi
 
 # Design system
 
-Paths are relative to `apps/web`. The look is Hairline: a near-white canvas, white cards on a 1px line, Cal Sans for names and numbers, Geist for everything else, one blue for actions and what is live. Controls are 32px high with an 8px radius, tags 6px, wells 10px, cards 16px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
+Paths are relative to `apps/web`. The look is Hairline: a near-white canvas on hue 247, white cards on a 1px line, Archivo Narrow for names and numbers, Public Sans for everything else, one blue ramp for the brand, actions and what is live. Controls are 32px high with a 6px radius, tags 4px, wells 6px, cards 8px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
 
 ## Layers
 
@@ -47,7 +47,7 @@ The rules every layout follows (decided 2026-12-03):
 - Crumbs, title and content start on the `--page-gutter` left edge. Nothing is centred in its pane; Form is the only centred column.
 - The ground is `canvas` on every layout. The rail is a plain column on it, no fill and no line, and starts on the head's top line.
 - Crumbs are one line of links above the title (the page itself is not a crumb) that sticks under the shell at `top: var(--layout-nav-offset)`. Anything else that sticks goes under them: `calc(var(--layout-nav-offset) + var(--size-touch))`.
-- The page title is `text-page` Cal Sans at 400, `leading-tight`, `tracking-display`. A section heading is `text-title` Cal Sans at 400, with no band behind it and no inset.
+- The page title is `text-page` Archivo Narrow 600, `leading-tight`, `tracking-display`. A section heading is `text-title` Archivo Narrow 600, with no band behind it and no inset.
 - Running text stops at `--page-measure`.
 
 The shared parts, which the layouts already render; reach for them only to build a layout:
@@ -234,7 +234,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 
 `src/styles/foundations.css` is the one source. Its `@theme` resets Tailwind's palette, type scale, radii, shadows and easings, so a class names a foundations value or does not compile. `src/tokens/foundations.ts` mirrors the colors and motion for email, Open Graph images, the manifest and Motion; `foundations.test.ts` fails if the two drift. Map tile colors (`CARTOGRAPHY`) live beside them and are not product colors. The `/vision` art palette lives in `src/tokens/buildSeasonSurfaces.css` and `buildSeason.ts`, scoped to that page.
 
-- Cal Sans's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal; everything else keeps tabular figures.
+- `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal so names and dates set like words; everything else keeps tabular figures.
 - A value used in one place that is not a design decision (a map marker's size, a layout offset) is a literal or a local custom property in that module, never a new foundation token.
 
 ## Checks

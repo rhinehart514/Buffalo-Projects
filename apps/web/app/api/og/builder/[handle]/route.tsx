@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 import { getBuilderByHandle } from "@/builders/service";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { OG_THEME } from "@/lib/ogTheme";
+import { OG_THEME, ogFonts } from "@/lib/ogTheme";
 import { metaDescription } from "@/lib/searchSnippet";
 import { getBuilderProjects } from "@/projects/repository";
 import { getSiteUrl } from "@/utils/env";
@@ -30,7 +30,7 @@ export async function GET(
     ? PRIVATE_HEADERS
     : { "Cache-Control": PUBLIC_CACHE_CONTROL };
 
-  const fallback = () =>
+  const fallback = async () =>
     new ImageResponse(
       <div
         style={{
@@ -42,10 +42,18 @@ export async function GET(
           alignItems: "center",
           background: OG_THEME.background.fallback,
           color: OG_THEME.text.primary,
-          fontFamily: "General Sans, system-ui, sans-serif",
+          fontFamily: OG_THEME.font.text,
         }}
       >
-        <span style={{ fontSize: 48, fontWeight: 700 }}>Buffalo</span>
+        <span
+          style={{
+            fontSize: 48,
+            fontFamily: OG_THEME.font.title,
+            fontWeight: OG_THEME.font.titleWeight,
+          }}
+        >
+          Buffalo
+        </span>
         <span
           style={{
             fontSize: 24,
@@ -56,7 +64,7 @@ export async function GET(
           Builder Journey
         </span>
       </div>,
-      { width: 1200, height: 630, headers },
+      { width: 1200, height: 630, headers, fonts: await ogFonts() },
     );
 
   if (!handle || !publicProfilesOpen()) {
@@ -128,7 +136,7 @@ export async function GET(
           padding: "56px 64px",
           background: OG_THEME.background.profile,
           color: OG_THEME.text.primary,
-          fontFamily: "General Sans, system-ui, sans-serif",
+          fontFamily: OG_THEME.font.text,
         }}
       >
         <div
@@ -195,7 +203,8 @@ export async function GET(
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 56,
-                fontWeight: 700,
+                fontFamily: OG_THEME.font.title,
+                fontWeight: OG_THEME.font.titleWeight,
                 color: OG_THEME.surface.accentText,
               }}
             >
@@ -215,7 +224,8 @@ export async function GET(
             <h1
               style={{
                 fontSize: 64,
-                fontWeight: 700,
+                fontFamily: OG_THEME.font.title,
+                fontWeight: OG_THEME.font.titleWeight,
                 margin: 0,
                 lineHeight: 1.1,
                 color: OG_THEME.text.primary,
@@ -295,7 +305,8 @@ export async function GET(
                   <span
                     style={{
                       fontSize: 36,
-                      fontWeight: 700,
+                      fontFamily: OG_THEME.font.title,
+                      fontWeight: OG_THEME.font.titleWeight,
                       color: OG_THEME.text.primary,
                     }}
                   >
@@ -365,6 +376,7 @@ export async function GET(
       {
         width: 1200,
         height: 630,
+        fonts: await ogFonts(),
         headers: token
           ? PRIVATE_HEADERS
           : {

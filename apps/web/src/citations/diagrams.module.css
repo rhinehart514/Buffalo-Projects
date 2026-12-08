@@ -47,7 +47,7 @@
 }
 
 .onPlateInk {
-  background: hsl(var(--color-link));
+  background: var(--color-link);
 }
 
 .onPlateBlue {

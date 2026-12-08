@@ -81,8 +81,8 @@
     text-wrap: balance;
   }
 
-  /* Cal Sans carries page and section titles; smaller headings are row
-     titles and read in Geist. */
+  /* Archivo Narrow carries page and section titles; smaller headings are row
+     titles and read in Public Sans. */
   h1,
   h2 {
     @apply font-display font-normal;

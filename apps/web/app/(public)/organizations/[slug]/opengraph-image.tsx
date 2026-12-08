@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { OG_THEME } from "@/lib/ogTheme";
+import { OG_THEME, ogFonts } from "@/lib/ogTheme";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { organizationDescription } from "@/organizations/summary";
 
@@ -44,7 +44,7 @@ export default async function OrganizationImage({
         padding: "64px 72px",
         background: OG_THEME.background.profile,
         color: OG_THEME.text.primary,
-        fontFamily: "General Sans, system-ui, sans-serif",
+        fontFamily: OG_THEME.font.text,
       }}
     >
       <span
@@ -59,7 +59,13 @@ export default async function OrganizationImage({
       </span>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         <h1
-          style={{ fontSize: 76, fontWeight: 700, margin: 0, lineHeight: 1.05 }}
+          style={{
+            fontSize: 76,
+            fontFamily: OG_THEME.font.title,
+            fontWeight: OG_THEME.font.titleWeight,
+            margin: 0,
+            lineHeight: 1.05,
+          }}
         >
           {clip(projection?.organization.displayName ?? "Buffalo Projects", 48)}
         </h1>
@@ -79,7 +85,14 @@ export default async function OrganizationImage({
       <div style={{ display: "flex", gap: 40, fontSize: 28 }}>
         {counts.map(({ count, label }) => (
           <span key={label} style={{ display: "flex", gap: 12 }}>
-            <strong>{count.toLocaleString("en-US")}</strong>
+            <strong
+              style={{
+                fontFamily: OG_THEME.font.title,
+                fontWeight: OG_THEME.font.titleWeight,
+              }}
+            >
+              {count.toLocaleString("en-US")}
+            </strong>
             <span style={{ color: OG_THEME.text.tertiary }}>
               {count === 1 ? label : `${label}s`}
             </span>
@@ -87,6 +100,6 @@ export default async function OrganizationImage({
         ))}
       </div>
     </div>,
-    size,
+    { ...size, fonts: await ogFonts() },
   );
 }

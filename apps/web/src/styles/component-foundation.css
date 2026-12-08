@@ -405,8 +405,8 @@
   background: transparent;
 }
 .ui-tone-success {
-  color: var(--color-link);
-  background: var(--color-live-tint);
+  color: var(--color-success-ink);
+  background: var(--color-success-tint);
 }
 .ui-tone-warning {
   color: var(--color-warn-ink);

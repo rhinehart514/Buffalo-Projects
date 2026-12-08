@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 100;
   inset: 0;
-  background: hsl(var(--color-ink) / 72%);
+  background: color-mix(in oklab, var(--color-ink) 72%, transparent);
   backdrop-filter: blur(4px);
 }
 .introduction[data-slot="dialog-popup"] {

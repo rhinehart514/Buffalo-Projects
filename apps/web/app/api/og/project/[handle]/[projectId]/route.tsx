@@ -7,7 +7,7 @@ import {
 } from "@/domain/builderPrivacy";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { OG_THEME } from "@/lib/ogTheme";
+import { OG_THEME, ogFonts } from "@/lib/ogTheme";
 import { metaDescription } from "@/lib/searchSnippet";
 import {
   getProjectById,
@@ -79,7 +79,7 @@ export async function GET(
   const hasTokenParameter = requestUrl.searchParams.has("token");
   const token = requestUrl.searchParams.get("token") ?? undefined;
 
-  const fallback = () =>
+  const fallback = async () =>
     new ImageResponse(
       <div
         style={{
@@ -91,10 +91,18 @@ export async function GET(
           alignItems: "center",
           background: OG_THEME.background.fallback,
           color: OG_THEME.text.primary,
-          fontFamily: "General Sans, system-ui, sans-serif",
+          fontFamily: OG_THEME.font.text,
         }}
       >
-        <span style={{ fontSize: 48, fontWeight: 700 }}>Buffalo Projects</span>
+        <span
+          style={{
+            fontSize: 48,
+            fontFamily: OG_THEME.font.title,
+            fontWeight: OG_THEME.font.titleWeight,
+          }}
+        >
+          Buffalo Projects
+        </span>
         <span
           style={{
             fontSize: 24,
@@ -108,6 +116,7 @@ export async function GET(
       {
         width: 1200,
         height: 630,
+        fonts: await ogFonts(),
         headers: { "Cache-Control": PRIVATE_CACHE_CONTROL },
       },
     );
@@ -147,7 +156,7 @@ export async function GET(
           padding: "60px",
           background: OG_THEME.background.fallback,
           color: OG_THEME.text.primary,
-          fontFamily: "General Sans, system-ui, sans-serif",
+          fontFamily: OG_THEME.font.text,
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -184,7 +193,8 @@ export async function GET(
           <h1
             style={{
               fontSize: 64,
-              fontWeight: 700,
+              fontFamily: OG_THEME.font.title,
+              fontWeight: OG_THEME.font.titleWeight,
               margin: 0,
               lineHeight: 1.1,
             }}
@@ -260,6 +270,7 @@ export async function GET(
       {
         width: 1200,
         height: 630,
+        fonts: await ogFonts(),
         headers: {
           "Cache-Control": publiclyCacheable
             ? PUBLIC_CACHE_CONTROL

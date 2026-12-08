@@ -3,87 +3,89 @@ version: alpha
 name: Buffalo Projects
 description: The live, sourced record of Buffalo's builders, companies and opportunities, readable by people and agents.
 colors:
-  canvas: "#FAFAFB"
+  canvas: "#F9FAFC"
   card: "#FFFFFF"
-  well: "#F4F4F5"
-  hover: "#ECECEE"
-  ink: "#09090B"
-  ink-2: "#52525B"
-  ink-3: "#71717A"
+  well: "#F2F5F7"
+  hover: "#EAEEF1"
+  ink: "#10171D"
+  ink-2: "#46515B"
+  ink-3: "#626D78"
   inverse: "#FFFFFF"
   brand: "#51ABF6"
   brand-on: "#F5F4EF"
-  line: "rgba(0, 0, 0, 0.07)"
-  line-strong: "rgba(0, 0, 0, 0.13)"
-  line-active: "rgba(0, 112, 243, 0.30)"
-  action: "#0070F3"
-  action-hover: "#0062D1"
-  action-pressed: "#0055B8"
-  link: "#0066E0"
-  live: "#0A84FF"
-  live-tint: "rgba(10, 132, 255, 0.08)"
-  warn: "#D97706"
-  warn-ink: "#B45309"
-  error: "#DC2626"
-  error-ink: "#B91C1C"
+  line: "rgba(10, 23, 35, 0.10)"
+  line-strong: "rgba(10, 23, 35, 0.17)"
+  line-active: "rgba(4, 109, 206, 0.32)"
+  action: "#046DCE"
+  action-hover: "#0462B9"
+  action-pressed: "#0355A6"
+  link: "#0462B9"
+  live: "#0887EF"
+  live-tint: "rgba(8, 135, 239, 0.09)"
+  success: "#279F50"
+  success-ink: "#167337"
+  warn: "#C16F03"
+  warn-ink: "#8C4F02"
+  error: "#E6443D"
+  error-ink: "#AE2322"
 typography:
   hero:
-    fontFamily: "Cal Sans"
-    fontSize: 40px
-    fontWeight: 400
-    lineHeight: 1.08
+    fontFamily: "Archivo Narrow"
+    fontSize: 48px
+    fontWeight: 600
+    lineHeight: 1.0
     letterSpacing: -0.01em
   page:
-    fontFamily: "Cal Sans"
-    fontSize: 32px
-    fontWeight: 400
-    lineHeight: 1.1
+    fontFamily: "Archivo Narrow"
+    fontSize: 36px
+    fontWeight: 600
+    lineHeight: 1.05
     letterSpacing: -0.01em
   number:
-    fontFamily: "Cal Sans"
-    fontSize: 28px
-    fontWeight: 400
-    lineHeight: 1.1
+    fontFamily: "Archivo Narrow"
+    fontSize: 32px
+    fontWeight: 600
+    lineHeight: 1.0
   title:
-    fontFamily: "Cal Sans"
-    fontSize: 20px
-    fontWeight: 400
-    lineHeight: 1.2
+    fontFamily: "Archivo Narrow"
+    fontSize: 22px
+    fontWeight: 600
+    lineHeight: 1.15
     letterSpacing: -0.01em
   body:
-    fontFamily: "Geist"
-    fontSize: 14px
+    fontFamily: "Public Sans"
+    fontSize: 15px
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.55
   control:
-    fontFamily: "Geist"
+    fontFamily: "Public Sans"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.25
+  meta:
+    fontFamily: "Public Sans"
     fontSize: 13px
     fontWeight: 500
-    lineHeight: 1.3
-  meta:
-    fontFamily: "Geist"
-    fontSize: 12px
-    fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.4
   micro:
-    fontFamily: "Geist"
+    fontFamily: "Public Sans"
     fontSize: 11px
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: 0.04em
 rounded:
-  tag: 6px
-  control: 8px
-  well: 10px
-  menu: 12px
-  card: 16px
+  tag: 4px
+  control: 6px
+  well: 6px
+  menu: 8px
+  card: 8px
   pill: 9999px
 spacing:
   unit: 4px
   gutter: 16px
 elevation:
-  float: "0 12px 32px rgba(0, 0, 0, 0.10)"
-  focus: "0 0 0 1px #0070F3, 0 0 0 4px rgba(10, 132, 255, 0.25)"
+  float: "0 0 0 1px rgba(10, 23, 35, 0.10), 0 8px 24px -6px rgba(10, 23, 35, 0.16)"
+  focus: "0 0 0 1px #046DCE, 0 0 0 4px rgba(8, 135, 239, 0.25)"
 components:
   page:
     backgroundColor: "{colors.canvas}"
@@ -149,11 +151,11 @@ A record people check facts against. The interface is a precise instrument: flat
 
 1. Light only. No dark theme, no `dark:` variants.
 2. Hairline. Cards, controls and inputs are flat on a 1px `line`. A shadow (`shadow-float`) appears only on menus, popovers, drawers, modals and toasts.
-3. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only.
-4. `live` (#0A84FF) is for dots, lines and halos only. Live text is `link`.
-5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
-6. `ink-3` reads on `card` and `canvas`. Inside a `well`, metadata uses `ink-2`.
-7. Two faces. Cal Sans (`font-display`) for names, titles and numbers at weight 400, never synthesised bold. Geist (`font-sans`) at 400 and 500 for everything else. No monospace; figures are tabular.
+3. One hue. Every color sits on hue 247, the sky of the rocket tile: the neutrals are that hue at low chroma, and brand, action, link and live are one blue ramp. Blue has two jobs: `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. `brand` is the mark's color only.
+4. `live` (#0887EF) is for dots, lines and halos only. Live text is `link`.
+5. Status color is a dot and a border, and always ships with a word. Success text is `success-ink`, warning text `warn-ink`, error text `error-ink`. Success is green, never the live blue.
+6. Every text color passes WCAG AA on `canvas`, `card`, `well` and `hover` (`foundations.test.ts`). Sources and check times are `ink-2`: provenance is the product, never the faintest text. `ink-3` is for counts and times that are not evidence.
+7. Two faces. Archivo Narrow 600 (`font-display`) for names, titles and numbers, one weight, never synthesised bold. Public Sans (`font-sans`) at 400 and 500 for everything else. No monospace; figures are tabular in rows and tables.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
 9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion sets them all to 0. Nothing pulses.
 
@@ -173,32 +175,34 @@ A record people check facts against. The interface is a precise instrument: flat
 | `action` / `action-hover` / `action-pressed`        | Primary button states                                        |
 | `link`                                              | Links and live text                                          |
 | `live` / `live-tint` / `live-line`                  | Live dots and charts / live pill fill / live pill edge       |
+| `success` · `success-ink` · `success-tint` · `success-line` | Success dot, text, fill, edge                         |
 | `warn` · `warn-ink` · `warn-tint` · `warn-line`     | Warning dot, text, fill, edge                                |
 | `error` · `error-ink` · `error-tint` · `error-line` | Error dot, text, fill, edge                                  |
-| `heat-0` … `heat-4`, then `live`                    | Telemetry ramp: baseline gray, then blue at 15/35/55/75/100% |
+| `heat-0` … `heat-5`                                 | Telemetry ramp: baseline, then five solid blues light to dark |
+| `stage-idea` … `stage-paid`                         | Stage marks, always beside the Stage word                    |
 
 ## Type
 
 | Class          | Face     | Size / line height           | Use                                    |
 | -------------- | -------- | ---------------------------- | -------------------------------------- |
-| `text-hero`    | Cal Sans | 40 / 1.08                    | A person's or product's name in a hero |
-| `text-page`    | Cal Sans | 32 / 1.1                     | The one title a page is about          |
-| `text-number`  | Cal Sans | 28 / 1.1                     | Hero metrics                           |
-| `text-title`   | Cal Sans | 20 / 1.2                     | Section and card titles                |
-| `text-body`    | Geist    | 14 / 1.5                     | Reading text and row titles            |
-| `text-control` | Geist    | 13 / 1.3                     | Buttons, controls, technical strings   |
-| `text-meta`    | Geist    | 12 / 1.3                     | Metadata and tags                      |
-| `text-micro`   | Geist    | 11 / 1.2, +0.04em, uppercase | Section labels                         |
+| `text-hero`    | Archivo Narrow | 36–48 / 1.0              | A person's or product's name in a hero |
+| `text-page`    | Archivo Narrow | 30–36 / 1.05             | The one title a page is about          |
+| `text-number`  | Archivo Narrow | 32 / 1.0                 | Hero metrics                           |
+| `text-title`   | Archivo Narrow | 22 / 1.15                | Section and card titles                |
+| `text-body`    | Public Sans | 15 / 1.55                   | Reading text and row titles            |
+| `text-control` | Public Sans | 14 / 1.25                   | Buttons, controls, technical strings   |
+| `text-meta`    | Public Sans | 13 / 1.4                    | Metadata, sources and tags             |
+| `text-micro`   | Public Sans | 11 / 1.2, +0.06em, uppercase | Section labels                         |
 
-Weights: `font-normal` (400) and `font-medium` (500). Leading: `leading-tight` 1.1, `leading-snug` 1.2, `leading-ui` 1.3, `leading-body` 1.5. Tracking: `tracking-display` −0.01em, `tracking-micro` 0.04em.
+Weights: `font-normal` (400) and `font-medium` (500). Leading: `leading-tight` 1.1, `leading-snug` 1.2, `leading-ui` 1.3, `leading-body` 1.5. Tracking: `tracking-display` −0.005em, `tracking-micro` 0.06em.
 
 ## Space and size
 
-Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440. A line measure is `calc(60 * var(--ch))` (Geist) or `calc(16 * var(--ch-display))` (Cal Sans), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
+Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440. A line measure is `calc(60 * var(--ch))` or `calc(16 * var(--ch-display))`, never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
 
 ## Shape and depth
 
-Radii: `rounded-tag` 6, `rounded-control` 8, `rounded-well` 10, `rounded-menu` 12, `rounded-card` 16, `rounded-pill`. A nested radius is the outer radius minus the padding between them. Shadows: `shadow-float`, `shadow-knob` (switch knob) and `shadow-focus`, and nothing else.
+Radii: `rounded-tag` 4, `rounded-control` 6, `rounded-well` 6, `rounded-menu` 8, `rounded-card` 8, `rounded-pill`. A nested radius is the outer radius minus the padding between them. Shadows: `shadow-float`, `shadow-knob` (switch knob) and `shadow-focus`, and nothing else.
 
 ## Layouts
 

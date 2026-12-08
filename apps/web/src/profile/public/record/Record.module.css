@@ -9,15 +9,15 @@
 
 .scope,
 .sayHolder {
-  --rp-body: 16px;
-  --rp-label: 14px;
-  --rp-meta: 13px;
-  --rp-small: 12px;
-  --rp-title: 20px;
+  --rp-body: var(--text-body);
+  --rp-label: var(--text-control);
+  --rp-meta: var(--text-meta);
+  --rp-small: var(--text-meta);
+  --rp-title: var(--text-title);
   --rp-edge: var(--color-line);
   --rp-dark-2: color-mix(in srgb, var(--color-inverse) 14%, var(--color-ink));
-  --record-r-statement: 16px;
-  --record-r-control: 12px;
+  --record-r-statement: var(--radius-card);
+  --record-r-control: var(--radius-control);
 }
 
 /* The name, when the owner can press it: the heading's own type. */
@@ -728,4 +728,5 @@ textarea.editorField,
   display: inline-flex;
   gap: 8px;
   align-items: center;
+  white-space: normal;
 }

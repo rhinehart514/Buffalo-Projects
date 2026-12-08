@@ -12,6 +12,17 @@ vi.mock("next/og", () => ({
   },
 }));
 
+// The cards here never render, so their fonts stay offline: ogFonts() falls
+// back to Satori's default face.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new Error("offline");
+    }),
+  );
+});
+
 vi.mock("@/builders/service", () => ({
   getBuilderByHandle: vi.fn(),
 }));
