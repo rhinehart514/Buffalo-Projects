@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -33,39 +33,45 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string) =>
-      path.includes("vouch")
-        ? Response.json({ tokens: [], vouches: [] })
+      path.includes("agent-keys")
+        ? Response.json({ keys: [] })
         : Response.json({ builder }),
     ),
   );
 });
-it("lays Profile, Account, Alerts and Delete account down one column, with no tabs", async () => {
+it("lays Profile, Account, Agent keys, Alerts and Delete account down one column, with no tabs", async () => {
   render(<SettingsPage />);
   expect(await screen.findByText("owner@test.local")).toBeVisible();
   expect(
     screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Profile", "Account", "Alerts", "Delete account"]);
+  ).toEqual(["Profile", "Account", "Agent keys", "Alerts", "Delete account"]);
   expect(
     screen.queryByRole("navigation", { name: "Settings sections" }),
   ).toBeNull();
   expect(screen.queryByText("Vouch policy")).not.toBeInTheDocument();
 });
-it("sends old links to Connections on to Sources", async () => {
+it("lands old links to Connections and Sources on Agent keys", async () => {
   window.history.replaceState(null, "", "/app/settings#sources");
   render(<SettingsPage />);
   await screen.findByText("owner@test.local");
-  expect(state.replace).toHaveBeenCalledWith("/app/sources");
-});
-it.each(["privacy"])("opens Account for old #%s links", async (hash) => {
-  window.history.replaceState(null, "", `/app/settings#${hash}`);
-  render(<SettingsPage />);
-  expect(await screen.findByText("owner@test.local")).toBeVisible();
   expect(state.replace).not.toHaveBeenCalled();
-  expect(window.location.hash).toBe("#account");
-  expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  expect(window.location.hash).toBe("#agents");
 });
+it.each(["privacy", "vouches"])(
+  "opens Account for old #%s links",
+  async (hash) => {
+    window.history.replaceState(null, "", `/app/settings#${hash}`);
+    render(<SettingsPage />);
+    expect(await screen.findByText("owner@test.local")).toBeVisible();
+    expect(state.replace).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#account");
+    await waitFor(() =>
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled(),
+    );
+  },
+);
 it("edits your name and one line right here, never on the closed page", async () => {
   const user = userEvent.setup();
   render(<SettingsPage />);
@@ -95,42 +101,6 @@ it("saves a new handle on its own", async () => {
     .mock.calls.filter(([, init]) => init?.method === "PUT")
     .map(([, init]) => JSON.parse(String(init?.body)));
   expect(bodies).toEqual([{ handle: "ada" }]);
-});
-it("shows no Vouches to someone with nothing to manage", async () => {
-  render(<SettingsPage />);
-  await screen.findByText("owner@test.local");
-  expect(
-    screen.queryByRole("heading", { name: "Vouches" }),
-  ).not.toBeInTheDocument();
-});
-it("keeps vouches reachable for someone who has one", async () => {
-  vi.mocked(fetch).mockImplementation(async (path) =>
-    String(path).includes("vouch")
-      ? Response.json({
-          tokens: [],
-          vouches: [],
-          ...(String(path).includes("vouch-tokens")
-            ? {
-                tokens: [
-                  {
-                    id: "link-1",
-                    token: null,
-                    projectId: null,
-                    note: null,
-                    createdAt: null,
-                    expiresAt: null,
-                    redeemed: false,
-                    revoked: false,
-                  },
-                ],
-              }
-            : null),
-        })
-      : Response.json({ builder }),
-  );
-  render(<SettingsPage />);
-  await screen.findByText("owner@test.local");
-  expect(await screen.findByRole("heading", { name: "Vouches" })).toBeVisible();
 });
 it("only offers to pull back what is already let out", async () => {
   vi.mocked(fetch).mockImplementation(async () =>

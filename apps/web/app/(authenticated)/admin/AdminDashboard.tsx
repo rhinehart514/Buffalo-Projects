@@ -49,9 +49,6 @@ const OrganizationClaimsTab = dynamic(() =>
 const UsersTab = dynamic(() =>
   import("./tabs/UsersTab").then((mod) => mod.UsersTab),
 );
-const VouchesTab = dynamic(() =>
-  import("./tabs/VouchesTab").then((mod) => mod.VouchesTab),
-);
 const OverviewTab = dynamic(() =>
   import("./tabs/OverviewTab").then((mod) => mod.OverviewTab),
 );
@@ -312,8 +309,6 @@ export function AdminDashboard() {
         )}
 
         {tab === "stewardship" && <OrganizationClaimsTab />}
-
-        {tab === "vouches" && <VouchesTab />}
 
         {tab === "cohort" && <CohortsTab />}
 

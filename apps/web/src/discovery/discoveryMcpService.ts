@@ -17,7 +17,6 @@ import {
   searchBuildersInputSchema,
 } from "@/discovery/discoverySearchContract";
 import {
-  filterVouchesToDiscoveryScope,
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
 } from "@/discovery/discoverySearchService";
@@ -32,7 +31,6 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { getWorkEntries } from "@/projects/workEntries";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 const getBuilderInputSchema = z.object({
   handle: z.string().min(1),
@@ -317,17 +315,12 @@ export async function callDiscoveryMcpTool(
     }
     const { builderId, profile } = subject;
 
-    const [projects, vouches, grid] = await Promise.all([
+    const [projects, grid] = await Promise.all([
       getBuilderProjects(builderId),
-      getVouchesForBuilder(builderId),
       readGrid(builderId),
     ]);
     const publicProjects = projects.filter((project) =>
       isPublicProjectForBuilder(project, builderId),
-    );
-    const publicVouches = filterVouchesToDiscoveryScope(
-      vouches,
-      publicProjects,
     );
 
     return {
@@ -344,12 +337,6 @@ export async function callDiscoveryMcpTool(
           evidence: projectEvidence(project),
         };
       }),
-      vouches: publicVouches.map((vouch) => ({
-        relationship: vouch.relationship,
-        contribution: vouch.contribution,
-        outcome: vouch.outcome,
-        confirmed: false,
-      })),
     };
   }
 
@@ -383,17 +370,13 @@ export async function callDiscoveryMcpTool(
       throw new Error("Project not found or not public.");
     }
 
-    const [workEntries, vouches, grid] = await Promise.all([
+    const [workEntries, grid] = await Promise.all([
       getWorkEntries(builderId, {
         projectId: project.id,
         publicOnly: true,
       }),
-      getVouchesForBuilder(builderId),
       readGrid(builderId),
     ]);
-    const projectVouches = vouches.filter(
-      (vouch) => vouch.projectId === project.id,
-    );
 
     return {
       ...publicProjectPayload(project, grid),
@@ -410,12 +393,6 @@ export async function callDiscoveryMcpTool(
               : String(entry.occurredAt),
           source: entry.source ?? "manual",
         })),
-      vouches: projectVouches.map((vouch) => ({
-        relationship: vouch.relationship,
-        contribution: vouch.contribution,
-        outcome: vouch.outcome,
-        confirmed: false,
-      })),
     };
   }
 

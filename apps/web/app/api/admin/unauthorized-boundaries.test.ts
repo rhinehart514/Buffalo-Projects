@@ -20,13 +20,10 @@ import { GET as listLogs } from "./logs/route";
 import { GET as readOutboundClicks } from "./outbound-clicks/route";
 import { GET as readSearchDemand } from "./search-demand/route";
 import { GET as verifyAdmin } from "./verify/route";
-import { GET as listVouches } from "./vouches/route";
-import { PATCH as updateVouch } from "./vouches/[id]/route";
 import { GET as listWaitlist, POST as actOnWaitlist } from "./waitlist/route";
 import { POST as seedPriorWaitlist } from "./waitlist/prior/route";
 
 const builderContext = { params: Promise.resolve({ uid: "builder-1" }) };
-const vouchContext = { params: Promise.resolve({ id: "vouch-1" }) };
 
 function request(method: string): Request {
   return new Request("https://buffaloprojects.com/api/admin", {
@@ -91,8 +88,6 @@ describe("Admin authentication boundary", () => {
     const statusResponse = await verifyAdmin(request("GET"));
     expect(statusResponse.status).toBe(200);
     await expect(statusResponse.json()).resolves.toEqual({ isAdmin: false });
-    await expectUnauthorized(listVouches(request("GET")));
-    await expectUnauthorized(updateVouch(request("PATCH"), vouchContext));
     await expectUnauthorized(listWaitlist(request("GET")));
     await expectUnauthorized(actOnWaitlist(request("POST")));
     await expectUnauthorized(seedPriorWaitlist(request("POST")));

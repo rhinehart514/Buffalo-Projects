@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 
 interface SectionCardProps {
-  /** Its anchor: #profile, #account, #vouches, #alerts, #danger. */
+  /** Its anchor: #profile, #account, #agents, #vouches, #alerts, #danger. */
   id: string;
   title: string;
   /** A word or link at the heading's far end. */

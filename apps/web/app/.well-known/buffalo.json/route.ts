@@ -9,8 +9,8 @@ export const revalidate = 3600;
 
 const PUBLIC_FACTS = {
   name: "Buffalo Projects",
-  description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, and source-backed Organization pages are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
-  version: "5",
+  description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, source-backed Organization pages, and Builders with their public projects are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
+  version: "6",
   site: PUBLIC_SITE_URL,
   current_status: {
     organizations:
@@ -18,9 +18,11 @@ const PUBLIC_FACTS = {
     tuesday_nights:
       "Startup people and business leaders meet in person every Tuesday, 6–9 pm, at 469 Franklin Makerspace. 469 Franklin is independently operated; Buffalo Projects does not own or run it. Free; no registration is needed to attend. The /tuesdays form records interest for updates; it does not create a membership, application, selection decision, or confirmed seat.",
     accounts_and_management:
-      "People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. An Organization's team at /app/team works its record through grants. Organizations are not account types or shared logins. An account used to work on an Organization does not create a Builder, handle, profile, or Project.",
+      "People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types or shared logins. An account used to work on an Organization does not create a Builder, handle, profile, or Project.",
+    builders:
+      "Builders sign in with GitHub and keep a private account: their public repositories come in already read, and only they see their Projects. A Project shows its Stage (Idea, Building, Live, Used, Paid), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. A Project leaves only by an unlisted link its owner sends and can turn off. Nothing about a builder is public.",
     public_mcp:
-      "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations with their Jobs and Events. It does not expose private or management data.",
+      "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations with their Jobs and Events, and to checking any public repository or site by its address (check_project_address). Builder and Project reads (get_builder, list_projects, get_project, verify_project) answer nothing while builder pages are closed, which they are. It does not expose private or management data.",
     authenticated_network_mcp:
       "The separate /network-mcp management endpoint has strict resource and audience contracts. No OAuth provider is configured, so it fails closed and is not currently available.",
     embeds:
@@ -49,6 +51,14 @@ const PUBLIC_FACTS = {
     developer_docs: publicPageUrl("/developers"),
     embed_client: publicPageUrl("/embed/client.js"),
     read_about: publicPageUrl("/about"),
+    check_a_project: publicPageUrl("/check"),
+    browse_builders: publicPageUrl("/builders"),
+    builder_page: publicPageUrl("/b/{handle}"),
+    builder_json: publicPageUrl("/b/{handle}/json"),
+    builder_api: publicPageUrl("/api/builders/{handle}"),
+    builders_api: publicPageUrl("/api/builders/public"),
+    project_page: publicPageUrl("/b/{handle}/{projectId}"),
+    project_badge: publicPageUrl("/b/{handle}/{projectId}/badge.svg"),
   },
   trust_boundaries: [
     "Everything Buffalo Projects provides to an individual is free, and the person stays in charge of their work, identity, relationships, and consequential choices.",
@@ -66,7 +76,7 @@ const PUBLIC_FACTS = {
   ],
   inherited_developer_capabilities: {
     status:
-      "Implemented lineage for existing account holders and developers; not the current public offer.",
+      "Developer tools for builders' own projects, run locally with the builder's key. The builder and project addresses below are the same as current_actions.",
     public_record_html: publicPageUrl("/b/{handle}"),
     public_record_json: publicPageUrl("/b/{handle}/json"),
     public_builder_api: publicPageUrl("/api/builders/{handle}"),

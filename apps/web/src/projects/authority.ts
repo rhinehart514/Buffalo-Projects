@@ -6,6 +6,7 @@ import type {
   Firestore,
   Transaction,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   projectAuthoritySchema,
@@ -13,15 +14,36 @@ import {
   type ProjectAuthority,
 } from "./relationships";
 
+import {
+  builderPrivacySchema,
+  resolveBuilderPrivacy,
+} from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden } from "@/lib/operationErrors";
-import { publicCreditOwnerIsPublic } from "@/projects/publicCredits";
 import {
   isProjectVisibleOnBuilderPage,
   projectDocument,
 } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
+
+const ownerPrivacyFieldsSchema = z.object({
+  privacy: builderPrivacySchema.optional().catch(undefined),
+  profilePublic: z.boolean().optional().catch(undefined),
+});
+
+/** Whether the owner's profile is public right now. */
+function ownerIsPublic(owner: DocumentData): boolean {
+  const fields = ownerPrivacyFieldsSchema.safeParse(owner);
+  return (
+    publicProfilesOpen() &&
+    fields.success &&
+    resolveBuilderPrivacy(
+      fields.data.privacy,
+      fields.data.profilePublic === true,
+    ) === "public"
+  );
+}
 
 /**
  * One rule for "open to others": a Project is open only where its own page is
@@ -36,7 +58,7 @@ export function projectPageIsPublic(
   return (
     owner !== undefined &&
     !isBuilderAccountDisabled(owner) &&
-    publicCreditOwnerIsPublic(owner) &&
+    ownerIsPublic(owner) &&
     project.privacy === "public" &&
     isProjectVisibleOnBuilderPage(
       {

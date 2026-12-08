@@ -7,7 +7,6 @@ import { cycleRecordSchema } from "@/buildCycles/contracts";
 import { projectExchangeSchema } from "@/exchanges/projectContracts";
 import { responseView } from "@/exchanges/projectCore";
 import { exhibitRecordSchema } from "@/exhibits/contracts";
-import { askRecordSchema } from "@/projectAsks/contracts";
 import { adminDb } from "@/services/firebaseAdmin";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
@@ -40,14 +39,18 @@ export const BUILDING_ACCOUNT_LINKS = [
     ),
   ],
 }));
+// Asks were cut; the ones already stored still export as they were kept.
+const storedAskSchema = z
+  .object({ id: z.string(), ownerId: z.string() })
+  .passthrough();
 const exportRecordSchema = z.union([
   productionRecordSchema,
   cycleRecordSchema,
-  askRecordSchema,
   exhibitRecordSchema,
 ]);
 type ExportRecord =
   | z.infer<typeof exportRecordSchema>
+  | z.infer<typeof storedAskSchema>
   | ReturnType<typeof responseView>;
 
 /** Each bounded page is owner-authorized; absence of a cursor is never presented as a full export. */
@@ -86,7 +89,9 @@ export async function readBuildExport(
         records.push(responseView(response));
       }
     } else {
-      const record = exportRecordSchema.parse(document.data());
+      const record = (
+        section === "asks" ? storedAskSchema : exportRecordSchema
+      ).parse(document.data());
       if (record.id !== document.id || record.ownerId !== actorId) {
         throw new Error("Export ownership mismatch");
       }

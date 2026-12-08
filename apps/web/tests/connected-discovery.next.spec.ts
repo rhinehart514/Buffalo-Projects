@@ -83,12 +83,12 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       expect(body).not.toContain("Design Sandbox Organization (local only)");
       expect(body).not.toContain("Design Sandbox Space (local only)");
     }
-    // The old /manage workspace is retired; its addresses land on the team
-    // page, which asks for sign-in and remembers where the person was going.
+    // The old /manage workspace is retired; its addresses land on /app,
+    // which asks for sign-in and remembers where the person was going.
     await page.goto("/manage/organizations/organization%3Aintegration-review", {
       waitUntil: "domcontentloaded",
     });
     await expect(page).toHaveURL(/\/signin\?redirect=/);
-    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app/team");
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
   });
 });

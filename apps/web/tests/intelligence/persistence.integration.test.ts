@@ -10,10 +10,8 @@ import { GET as exportGet } from "../../app/api/intelligence/workspace/export/ro
 import { GET as operatorGet } from "../../app/api/intelligence/operator/route";
 import { GET as cronGet } from "../../app/api/cron/intelligence-watches/route";
 
-import { addDays, calendarDay } from "@/time/buffaloDate";
 import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
 import { BuildConflict, BuildForbidden } from "@/lib/operationErrors";
-import { discover } from "@/intelligence/discover";
 import { stateHash } from "@/intelligence/identity";
 import { createKnowledgeStore } from "@/intelligence/knowledgeStore";
 import { createIntelligenceRuntime } from "@/intelligence/runtime";
@@ -24,13 +22,10 @@ import {
   fixtureRecord,
   fixtureTime,
 } from "@/intelligence/tests/fixtures";
-import { applyDiscovery } from "@/intelligence/workspace";
 import {
   workspaceCommandSchema,
   workspaceSchema,
 } from "@/intelligence/workspaceContracts";
-import { askCommandSchema } from "@/projectAsks/contracts";
-import { executeAsk } from "@/projectAsks/service";
 import { deleteAccountData } from "@/builders/deletion";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
@@ -302,76 +297,6 @@ describe.sequential(
       expect(text).toContain(owner);
       expect(text).not.toContain(other);
       expect(text).toContain("self_reported");
-    });
-    it("suppresses a real published ask after its source Project becomes private", async () => {
-      const project = { ownerId: owner, projectId: `${prefix}-project` };
-      const ref = adminDb
-        .collection("builders")
-        .doc(owner)
-        .collection("projects")
-        .doc(project.projectId);
-      await ref.set({
-        id: project.projectId,
-        builderId: owner,
-        title: "Synthetic CAD prototype",
-        description: "Integration fixture",
-        privacy: "public",
-        collaboratorIds: [],
-        coOwnerIds: [],
-        createdAt: new Date(),
-        lastActiveAt: new Date(),
-      });
-      const draft = await executeAsk(
-        owner,
-        askCommandSchema.parse({
-          action: "save",
-          id: `${prefix}-ask`,
-          expectedRevision: 0,
-          projectId: project.projectId,
-          kind: "need",
-          title: "CAD enclosure fabrication",
-          text: "Need CAD enclosure fabrication help",
-          reach: null,
-          expiresOn: addDays(calendarDay(new Date()), 30),
-        }),
-      );
-      await executeAsk(
-        owner,
-        askCommandSchema.parse({
-          action: "publish",
-          id: draft.id,
-          expectedRevision: draft.revision,
-          approveExactContent: true,
-        }),
-      );
-      const reader = createPublicCorpusReader();
-      const record = (await reader.read(new Date())).records.find(
-        (item) => item.kind === "ask" && item.domainId === draft.id,
-      );
-      expect(record).toBeDefined();
-      const state = await store.read(owner);
-      const result = await discover(
-        { request: "CAD enclosure fabrication" },
-        { reader, mode: "baseline" },
-      );
-      expect(
-        result.matches.some((match) => match.record.domainId === draft.id),
-      ).toBe(true);
-      await store.update(owner, state.revision, (current) =>
-        applyDiscovery(current, current.intents[0]!.id, result, new Date()),
-      );
-      await ref.update({ privacy: "private" });
-      expect(await reader.revalidate(record!, new Date())).toBeNull();
-      const view = await createIntelligenceRuntime({ reader, store }).view(
-        owner,
-      );
-      expect(
-        view.items.find((item) => item.receipt.recordId === record!.id)
-          ?.availability,
-      ).toBe("unavailable");
-      expect(JSON.stringify(view)).not.toContain(
-        "Need CAD enclosure fabrication help",
-      );
     });
     it("refuses suspended/deleting accounts inside the storage transaction", async () => {
       for (const status of ["suspended", "deleting"]) {

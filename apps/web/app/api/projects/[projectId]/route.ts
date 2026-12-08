@@ -3,7 +3,7 @@ import { projectPatchSchema, recordIdSchema } from "@buffalo/schema";
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { readPeople } from "@/projectRecord/people";
-import { readBrief, updateProject } from "@/projectRecord/store";
+import { deleteProject, readBrief, updateProject } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -50,4 +50,20 @@ export function PATCH(request: Request, context: RouteContext) {
       ),
     });
   });
+}
+
+/**
+ * DELETE /api/projects/:id: an owner removes the project, its sources (so
+ * they can be attached again) and its events. A person's act, never a key's.
+ */
+export function DELETE(request: Request, context: RouteContext) {
+  return recordRoute(
+    request,
+    async (grant) => {
+      const projectId = recordIdSchema.parse((await context.params).projectId);
+      await deleteProject(adminDb, grant, projectId);
+      return buildJson({ ok: true });
+    },
+    { personOnly: true },
+  );
 }

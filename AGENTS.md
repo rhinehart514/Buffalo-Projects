@@ -11,7 +11,7 @@ The live, verified record of every startup, builder and opportunity in Buffalo a
 - **Agents are real users.** If a person can read it, an agent can reach it through MCP.
 - **Trust is the entire asset.** Only what a source said. Owners stay in control. Builders decide what to make; our agents never generate ideas, hunt leads or consult. Discovery is free.
 - **Modality is friction.** One object in many places, edited where you see it. Consent and publishing stay explicit. Run `/modality`.
-- **Simple.** Ambitious about what a builder gets, boringly simple about how it works. People see eight nouns: Builder, Organization, Project, Job, Event, Team, Ask, Credit (plus Stage, computed). Every other noun is code's and never reaches copy, navigation or public docs: [nouns](docs/product.md#nouns).
+- **Simple.** Ambitious about what a builder gets, boringly simple about how it works. People see five nouns: Builder, Organization, Project, Job, Event (plus Stage, computed). Every other noun is code's and never reaches copy, navigation or public docs: [nouns](docs/product.md#nouns).
 - **New noun gate.** A noun enters the UI or the noun table only if a non-technical Buffalo builder gets it in two seconds without a tooltip, and a real workflow is already blocked because no existing noun can hold it. A code-only noun also needs a real trust or authority boundary behind it.
 
 ## Safeguards

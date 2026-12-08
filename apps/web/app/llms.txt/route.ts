@@ -31,9 +31,9 @@ const SITE_URL = PUBLIC_SITE_URL;
  */
 const LLMS_TXT = `# Buffalo Projects
 
-> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, and Events, plus source-backed Organization pages. Public discovery is free and does not require an account.
+> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, Events and source-backed Organization pages. Public discovery is free and does not require an account.
 
-Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. Signed-in people can develop private Projects and choose how to share their profiles and work. This does not provide autonomous work execution or open-ended project support.
+Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. For builders it is a private connector: they sign in with GitHub, their public repositories come in already read, and only they see their Projects. A Project leaves only by a link its owner sends and can turn off. Nothing about a builder is public. This does not provide autonomous work execution or open-ended project support.
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming. Organization pages and the Organization API compile published Jobs and Events as source-backed views; they do not imply a partnership, customer relationship, endorsement, legal verification, or authority over the credited source.
 
@@ -63,6 +63,8 @@ ${llmsPageLinks(reportDiscoveryPages())}
 ## Builders
 
 ${llmsPageLinks([checkPage])}
+- [Builders](${SITE_URL}/builders): Public builders, newest source-backed change first. Each project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed, and every line names its source and when it was read.
+- [Public builders API](${SITE_URL}/api/builders/public): JSON, no key, cursor pagination. Each builder's page is /b/HANDLE, also as JSON at /b/HANDLE/json (schema.org ProfilePage with a Person and a SoftwareSourceCode or CreativeWork per project) and /api/builders/HANDLE. Each public project is /b/HANDLE/PROJECT with its sources, facts and dated lines, and /b/HANDLE/PROJECT/badge.svg is its README Stage badge.
 
 ## Organizations
 
@@ -74,7 +76,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, and source-backed Organizations (find_organizations, get_organization, list_organization_activity). It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, source-backed Organizations (find_organizations, get_organization, list_organization_activity), and builders and their public projects (get_builder, list_projects, get_project, verify_project, check_project_address). It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)

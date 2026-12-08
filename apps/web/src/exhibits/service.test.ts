@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { exhibitCommandSchema } from "./contracts";
-import { askFingerprint } from "@/projectAsks/core";
 import { executeExhibit, getPublicExhibit } from "./service";
 
 import {
@@ -113,79 +112,15 @@ describe("Exhibit source reads through their owners", () => {
     );
   });
 
-  it("links only one of this Project's own published asks", async () => {
-    const { fixture, save, publish: publishCommand } = setup();
+  it("no longer links a follow-up ask", async () => {
+    const { save, publish } = setup();
     if (save.action !== "save") {
       throw new Error("Expected save command");
     }
-    const ask = {
-      id: "ask-1",
-      ownerId: "owner",
-      revision: 1,
-      createdAt: "2026-10-01T12:00:00.000Z",
-      updatedAt: "2026-10-01T12:00:00.000Z",
-      project: save.project,
-      kind: "need",
-      title: "Prototype feedback",
-      text: "Feedback",
-      reach: null,
-      expiresOn: "2026-10-15",
-      publication: "draft",
-      lifecycle: "open",
-      resolution: null,
-      sourceFingerprint: "unused-until-published",
-      approvedAt: null,
-    };
-    const refused =
-      "The follow-up ask must be one of this Project's published asks";
-    // No such ask, someone else's ask, and another Project's ask are all refused.
-    await expect(
-      executeExhibit("owner", { ...save, askId: "ask-1" }),
-    ).rejects.toThrow(refused);
-    fixture.seed("projectAskPublications/ask-1", { ...ask, ownerId: "other" });
-    await expect(
-      executeExhibit("owner", { ...save, askId: "ask-1" }),
-    ).rejects.toThrow(refused);
-    fixture.seed("projectAskPublications/ask-1", {
-      ...ask,
-      project: { ownerId: "owner", projectId: "other-project" },
-    });
-    await expect(
-      executeExhibit("owner", { ...save, askId: "ask-1" }),
-    ).rejects.toThrow(refused);
-    // A draft is not an ask a reader can follow.
-    fixture.seed("projectAskPublications/ask-1", ask);
-    await expect(
-      executeExhibit("owner", { ...save, askId: "ask-1" }),
-    ).rejects.toThrow(refused);
-    const content = {
-      kind: ask.kind,
-      title: ask.title,
-      text: ask.text,
-      reach: ask.reach,
-      expiresOn: "2099-10-15",
-    };
-    const published = {
-      ...ask,
-      ...content,
-      publication: "published",
-      sourceFingerprint: askFingerprint(content),
-      approvedAt: "2026-10-01T12:00:00.000Z",
-    };
-    fixture.seed("projectAskPublications/ask-1", published);
     expect(
       (await executeExhibit("owner", { ...save, askId: "ask-1" })).askId,
-    ).toBe("ask-1");
-
-    // Once the ask stops being public the approved exhibit stays, minus the link.
-    await executeExhibit("owner", { ...publishCommand });
-    expect((await getPublicExhibit("exhibit"))?.askUrl).toBe(
-      "https://buffaloprojects.com/asks/ask-1",
-    );
-    fixture.seed("projectAskPublications/ask-1", {
-      ...published,
-      publication: "withdrawn",
-    });
+    ).toBeNull();
+    await executeExhibit("owner", publish);
     expect(await getPublicExhibit("exhibit")).toMatchObject({ askUrl: null });
   });
 

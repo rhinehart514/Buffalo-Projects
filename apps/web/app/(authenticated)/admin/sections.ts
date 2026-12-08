@@ -50,11 +50,6 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         label: "Access",
         summary: "Who can see and change what, and where each builder stands.",
       },
-      {
-        key: "vouches",
-        label: "Vouches",
-        summary: "Hide or show a vouch on a builder's profile.",
-      },
     ],
   },
   {

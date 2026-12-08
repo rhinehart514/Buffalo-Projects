@@ -24,6 +24,13 @@ const forbiddenRouteRoots = [
   "app/api/programs",
   ["app", "api", "targets"].join("/"),
   "app/api/university",
+  // Cut with the builders launch (12/2026): the old sources and project
+  // pages, Ask, Vouch and the Grid.
+  "app/(authenticated)/app/sources",
+  "app/(authenticated)/app/project",
+  "app/(public)/asks",
+  "app/(public)/vouch",
+  "app/(public)/grid",
 ];
 
 const failures = [];
@@ -58,8 +65,6 @@ const forbiddenLaunchCopy = [
 const forbiddenActiveRoutePatterns = [
   /["'`](\/dashboard(?:\/[^"'`]*)?)["'`]/,
   /["'`]\/app\/log(?:[/?#"'`]|$)/,
-  // /app/project is live again: the one-project page at
-  // app/(authenticated)/app/project/[owner]/[name] (profiles/home, 11/2026).
   // The old signed-in pages are redirects now (profile 11/2026): Settings,
   // Team and Projects hold what they did. A link to one is a stale link.
   /["'`]\/app\/(?:profile|profile-preview|actions|build|next|intelligence)(?:[/?#"'`]|$)/,
@@ -67,8 +72,10 @@ const forbiddenActiveRoutePatterns = [
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
   /["'`]\/app\/cohort(?:[/?#"'`]|$)/,
-  // /app/sources is live again: a builder's connected sources (12/2026).
-  // Public entrypoints still never link to it (below).
+  // Cut with the builders launch (12/2026): a builder's page is their
+  // workspace, and Ask, Vouch and the Grid are gone.
+  /["'`]\/app\/(?:sources|project)(?:[/?#"'`]|$)/,
+  /["'`]\/(?:asks|vouch|grid)(?:[/?#"'`]|$)/,
   /["'`]\/app\/use(?:[/?#"'`]|$)/,
   /["'`]\/app\/signals(?:[/?#"'`]|$)/,
   /["'`]\/discover\/dashboard(?:[/?#"'`]|$)/,
@@ -143,14 +150,6 @@ const deferredProgramBackendPaths = [
   "src/services/programParserService.ts",
   "src/types/program.ts",
 ];
-const joinTokenInvite = readFileSync(
-  join(appRoot, "app/(auth)/join/JoinTokenInvite.tsx"),
-  "utf8",
-);
-const signUpPage = readFileSync(
-  join(appRoot, "app/(auth)/signup/page.tsx"),
-  "utf8",
-);
 const signInPage = readFileSync(
   join(appRoot, "app/(auth)/signin/page.tsx"),
   "utf8",
@@ -201,7 +200,7 @@ for (const deferredSitemapRoute of [
 
 // The Build area (/shipped, exhibits, the science fair, production) is off
 // the public site (decided 11/29). Its pages stay deleted, the proxy sends
-// their old URLs to the open asks with a 308, and the sitemap never lists them.
+// their old URLs to /builders with a 308, and the sitemap never lists them.
 for (const path of [
   "app/(public)/shipped/page.tsx",
   "app/(public)/exhibits/page.tsx",
@@ -258,24 +257,29 @@ for (const path of deferredProgramBackendPaths) {
   }
 }
 
-if (joinTokenInvite.includes('href="/signup"')) {
-  failures.push(
-    "Expired join-token fallback should point to /beta, not /signup.",
-  );
-}
-
-// /signin still renders the sign-in screen, so it must stay noindexed. /signup
-// folded into /beta, the one door for builders (it redirects and renders no
-// indexable HTML), so assert the redirect rather than dead head metadata.
+// /signin still renders the sign-in screen, so it must stay noindexed.
+// /beta, /join and /signup are gone: the proxy sends them to /builders, where
+// the door is a paste box and Continue with GitHub (decided 12/8).
 if (!signInPage.includes("robots: { index: false")) {
   failures.push("Legacy sign-in route /signin must stay noindexed.");
 }
-if (!signUpPage.includes("/beta")) {
-  failures.push("Legacy /signup must redirect into /beta, the builder door.");
+for (const path of [
+  "app/(public)/beta",
+  "app/(auth)/join",
+  "app/(auth)/signup",
+]) {
+  if (existsSync(join(appRoot, path))) {
+    failures.push(`The beta door is retired; remove ${path}`);
+  }
 }
-
-if (signInScreen.includes(': "/signup"')) {
-  failures.push("Default sign-in account creation path must point to /beta.");
+if (
+  !proxy.includes('pathname !== "/beta"') ||
+  !proxy.includes('new URL("/builders"')
+) {
+  failures.push("The proxy must send /beta to /builders.");
+}
+if (/["'`]\/(?:signup|beta)["'`]/u.test(signInScreen)) {
+  failures.push("Sign-in must not send new builders to /signup or /beta.");
 }
 
 if (

@@ -25,12 +25,12 @@ describe("proxy", () => {
     ).toBe(false);
   });
   it.each([
-    ["/manage", "/app/team"],
-    ["/manage/", "/app/team"],
-    ["/manage/organizations/organization%3Aexample", "/app/team"],
-    ["/manage/organizations/example/invitation?invitation=one", "/app/team"],
-    ["/manage/spaces/example", "/app/team"],
-    ["/manage/cohorts/example", "/app/team"],
+    ["/manage", "/app"],
+    ["/manage/", "/app"],
+    ["/manage/organizations/organization%3Aexample", "/app"],
+    ["/manage/organizations/example/invitation?invitation=one", "/app"],
+    ["/manage/spaces/example", "/app"],
+    ["/manage/cohorts/example", "/app"],
     ["/manage/intelligence", "/admin/intelligence"],
     ["/manage/actions", "/admin/actions"],
   ])("sends the retired workspace address %s to %s for good", (path, to) => {
@@ -87,53 +87,45 @@ describe("proxy", () => {
     expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
   it.each([
-    ["/join", "https://buffaloprojects.com/beta"],
+    ["/beta", "https://buffaloprojects.com/builders"],
+    ["/beta?code=ROOM", "https://buffaloprojects.com/builders"],
+    ["/join", "https://buffaloprojects.com/builders"],
     [
       "/join?start=account&redirect=%2Fapp",
-      "https://buffaloprojects.com/beta?redirect=%2Fapp",
+      "https://buffaloprojects.com/builders",
     ],
-    [
-      "/join?code=ROOM&redirect=%2Finvite%2Fabc",
-      "https://buffaloprojects.com/beta?redirect=%2Finvite%2Fabc&code=ROOM",
-    ],
-    ["/signup", "https://buffaloprojects.com/beta"],
+    ["/join?token=invitation", "https://buffaloprojects.com/builders"],
+    ["/signup", "https://buffaloprojects.com/builders"],
     [
       "/signup?redirect=%2Fapp%2Fsettings&code=ROOM",
-      "https://buffaloprojects.com/beta?redirect=%2Fapp%2Fsettings&code=ROOM",
+      "https://buffaloprojects.com/builders",
+    ],
+    // An Organization claim signs in on /signin, without a Builder.
+    [
+      "/signup?redirect=%2Forganizations%2Fexample%2Fclaim",
+      "https://buffaloprojects.com/signin?redirect=%2Forganizations%2Fexample%2Fclaim",
     ],
     // An external escape in the return path never rides along.
-    ["/signup?redirect=%2F%5Cexample.com", "https://buffaloprojects.com/beta"],
     [
-      "/join?redirect=https%3A%2F%2Fexample.com&code=ROOM",
-      "https://buffaloprojects.com/beta?code=ROOM",
+      "/signup?redirect=%2F%5Cexample.com",
+      "https://buffaloprojects.com/builders",
     ],
     ["/grid", "https://buffaloprojects.com/builders"],
-    ["/asks", "https://buffaloprojects.com/builders?show=asks"],
-    [
-      "/asks?query=%20design%20",
-      "https://buffaloprojects.com/builders?show=asks&query=design",
-    ],
+    // Asks were cut: the index and each old ask land on /builders.
+    ["/asks", "https://buffaloprojects.com/builders"],
     [
       "/asks?query=design&cursor=abc123",
-      "https://buffaloprojects.com/builders?show=asks&query=design&cursor=abc123",
+      "https://buffaloprojects.com/builders",
     ],
-    [
-      "/asks?cursor=../bad&utm_source=x",
-      "https://buffaloprojects.com/builders?show=asks",
-    ],
+    ["/asks/abc123", "https://buffaloprojects.com/builders"],
   ])("sends the old door %s to its one home for good", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it("keeps the collaboration invite, Organization sign-up and shared views where they are", () => {
-    for (const path of [
-      "/join?token=invitation",
-      "/signup?redirect=%2Forganizations%2Fexample%2Fclaim",
-      "/grid/share-token",
-      "/beta?code=ROOM",
-    ]) {
+  it("keeps shared views and the leave link where they are", () => {
+    for (const path of ["/grid/share-token", "/beta/leave/token"]) {
       expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
   });
@@ -216,30 +208,22 @@ describe("proxy", () => {
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
   it.each([
-    ["/shipped", "https://buffaloprojects.com/builders?show=asks"],
-    [
-      "/shipped?askQuery=design&askCursor=abc123#asks",
-      "https://buffaloprojects.com/builders?show=asks&query=design&cursor=abc123",
-    ],
-    [
-      "/shipped?exhibitCursor=abc123",
-      "https://buffaloprojects.com/builders?show=asks",
-    ],
-    ["/exhibits", "https://buffaloprojects.com/builders?show=asks"],
-    ["/exhibits/abc123", "https://buffaloprojects.com/builders?show=asks"],
-    [
-      "/science-fair?cursor=abc123",
-      "https://buffaloprojects.com/builders?show=asks",
-    ],
-    ["/production", "https://buffaloprojects.com/builders?show=asks"],
-    ["/production/abc123", "https://buffaloprojects.com/builders?show=asks"],
-  ])("permanently moves the retired %s to the asks index", (path, location) => {
+    "/shipped",
+    "/shipped?askQuery=design&askCursor=abc123#asks",
+    "/exhibits",
+    "/exhibits/abc123",
+    "/science-fair?cursor=abc123",
+    "/production",
+    "/production/abc123",
+  ])("permanently moves the retired %s to /builders", (path) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe(location);
+    expect(response.headers.get("location")).toBe(
+      "https://buffaloprojects.com/builders",
+    );
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it.each(["/asks/abc123", "/asks-and-offers", "/shipped-goods", "/vision"])(
+  it.each(["/asks-and-offers", "/shipped-goods", "/vision"])(
     "leaves %s where it is",
     (path) => {
       expect(proxy(request(path)).headers.has("location")).toBe(false);
@@ -257,16 +241,16 @@ describe("proxy", () => {
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(location);
   });
-  it("opens the current project creation dialog", () => {
+  it("sends the old new-project address to your page", () => {
     expect(proxy(request("/app/projects/new")).headers.get("location")).toBe(
-      "https://buffaloprojects.com/app?new=1",
+      "https://buffaloprojects.com/app",
     );
   });
   it("answers old profile addresses before the signed-in layout mounts", () => {
     const response = proxy(request("/app/profile/vouches"));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(
-      "https://buffaloprojects.com/app/settings#vouches",
+      "https://buffaloprojects.com/app/settings#account",
     );
   });
 });

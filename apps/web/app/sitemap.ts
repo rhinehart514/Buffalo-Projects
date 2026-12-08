@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
-import { publicPage as betaPage } from "./(public)/beta/publicPage";
 import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
 import { publicPage as checkPage } from "./(public)/check/publicPage";
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
@@ -47,7 +46,6 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     organizationIndexPage(),
     tuesdaysPage,
     visionPage,
-    betaPage,
     checkPage,
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),

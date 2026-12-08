@@ -4,12 +4,10 @@
     "/admin",
     "/admin/actions",
     "/admin/intelligence",
-    "/app/[projectId]",
-    "/app/profile-preview",
-    "/app/today",
+    "/app",
     "/chat",
     "/field",
     "/funding"
   ],
-  "ownTitle": ["/organizations/[slug]/corrections", "/start", "/start/[id]"]
+  "ownTitle": ["/organizations/[slug]/corrections"]
 }

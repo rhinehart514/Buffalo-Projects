@@ -8,7 +8,6 @@ import { Providers } from "../providers";
 
 import { Link } from "@/components/common/Link";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { profilesBetaGates } from "@/domain/profilesBeta";
 import {
   type BuilderPresence,
   type OrganizationTeamAccess,
@@ -17,14 +16,11 @@ import {
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
 import { getIdToken } from "@/lib/http/getIdToken";
-import { BetaScreen } from "@/profile/BetaScreen";
 import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/Standby";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient } from "@/teams/client";
-import { betaAdmissionResponseSchema } from "@/waitlist/contracts";
-import { WaitingScreen } from "@/waitlist/ui/WaitingScreen";
 
 /** /app, /app/team, /app/settings, /app/import and one project: Home, which draws its own navigation. */
 const PROFILE_SCREEN =
@@ -61,8 +57,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const loading = useAuthStore((state) => state.loading);
   const initialized = useAuthStore((state) => state.initialized);
   const [timedOut, setTimedOut] = useState(false);
-  const gated = profilesBetaGates(pathname);
-  const beta = useProfilesBeta(gated);
   const builderPresence = useBuilderPresence(pathname);
 
   useEffect(() => {
@@ -77,7 +71,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   // Auth guard — redirect unauthenticated users to sign in
   // Only redirect after auth has fully initialized (not during hydration)
   useEffect(() => {
-    if (initialized && !loading && !user && !gated) {
+    if (initialized && !loading && !user) {
       try {
         const query = searchParams.toString();
         const destination = query ? `${pathname}?${query}` : pathname;
@@ -86,7 +80,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
         // Suppress navigation error during unmount
       }
     }
-  }, [user, loading, initialized, gated, pathname, router, searchParams]);
+  }, [user, loading, initialized, pathname, router, searchParams]);
 
   if (loading || !initialized) {
     return timedOut ? (
@@ -104,30 +98,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    if (gated) {
-      const query = searchParams.toString();
-      return (
-        <BetaScreen
-          signedIn={false}
-          destination={query ? `${pathname}?${query}` : pathname}
-        />
-      );
-    }
     return <LoadingScreen what="sign in" />;
-  }
-
-  if (gated && beta.state === "checking") {
-    return <LoadingScreen />;
-  }
-
-  if (gated && beta.state === "closed") {
-    return <BetaScreen signedIn />;
-  }
-
-  // A person waiting in line sees where they stand; the profile opens when
-  // they are let in.
-  if (gated && beta.state === "waiting") {
-    return <WaitingScreen place={beta.place} />;
   }
 
   return (
@@ -157,70 +128,6 @@ function StandaloneFrame({ children }: { children: ReactNode }) {
       {children}
     </>
   );
-}
-
-/** Where a signed-in account stands with the beta: let in, waiting in line, or neither. */
-type ProfilesBeta =
-  | { readonly state: "checking" }
-  | { readonly state: "admitted" }
-  | { readonly state: "waiting"; readonly place: number | null }
-  | { readonly state: "closed" };
-
-/**
- * Read once per signed-in account whether it is in the profiles and
- * organizations beta, or waiting for it. A failed read keeps the beta closed.
- */
-function useProfilesBeta(gated: boolean): ProfilesBeta {
-  const uid = useAuthStore((state) => state.user?.uid);
-  const [result, setResult] = useState<{
-    uid: string;
-    beta: Exclude<ProfilesBeta, { state: "checking" }>;
-  } | null>(null);
-  const settled = Boolean(uid && result?.uid === uid);
-
-  useEffect(() => {
-    if (!uid || !gated || settled) {
-      return;
-    }
-    let active = true;
-    void (async () => {
-      let beta: Exclude<ProfilesBeta, { state: "checking" }> = {
-        state: "closed",
-      };
-      try {
-        const token = await getIdToken();
-        if (token) {
-          const response = await fetch("/api/account/beta", {
-            headers: { Authorization: `Bearer ${token}` },
-            cache: "no-store",
-          });
-          if (response.ok) {
-            const payload = betaAdmissionResponseSchema.safeParse(
-              await response.json(),
-            );
-            if (payload.success && payload.data.admitted) {
-              beta = { state: "admitted" };
-            } else if (payload.success && payload.data.waiting) {
-              beta = { state: "waiting", place: payload.data.place };
-            }
-          }
-        }
-      } catch {
-        beta = { state: "closed" };
-      }
-      if (active) {
-        setResult({ uid, beta });
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [uid, gated, settled]);
-
-  if (!uid || !settled || !result) {
-    return { state: "checking" };
-  }
-  return result.beta;
 }
 
 /**

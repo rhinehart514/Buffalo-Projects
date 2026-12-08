@@ -1,35 +1,77 @@
 /**
- * Old /app addresses still in emails, bookmarks and search results. Each one
- * folded into a screen that exists now; the middleware answers them before the
- * signed-in layout mounts, so they redirect with a real status instead of a
- * streamed page. Keyed by what follows /app/.
+ * Old /app addresses still in emails, bookmarks and search results. A
+ * builder's page is their workspace now, so every old screen lands on /app,
+ * which sends the signed-in builder to /b/{handle} (and a project to
+ * /b/{handle}/{id}); signed out, it sends them to sign in first. Only the
+ * browser knows who is signed in, so the handle is read there; the
+ * middleware answers everything it can decide alone, with a real status.
+ *
+ * Live under /app: /app itself and /app/settings. Everything else is old.
  */
-const LEGACY_APP_PATHS: ReadonlyMap<
-  string,
-  { readonly to: string; readonly status: 307 | 308 }
-> = new Map([
-  // Saved items, the build workspace, intentions and opportunity projects
-  // folded into Home.
-  ["next", { to: "/app", status: 308 }],
-  ["build", { to: "/app", status: 308 }],
-  ["intelligence", { to: "/app", status: 308 }],
-  ["actions", { to: "/app", status: 308 }],
-  // Projects and its private list are Home; a project is kept private by its
-  // sharing level.
-  ["projects", { to: "/app", status: 307 }],
-  ["private", { to: "/app", status: 307 }],
-  // Home opens New project for ?new=1.
-  ["projects/new", { to: "/app?new=1", status: 307 }],
-  // People and Calls (later Jobs) were views of Home until 2 Dec 2026.
-  ["people", { to: "/app", status: 307 }],
-  ["calls", { to: "/app", status: 307 }],
-  // Name, handle, picture and vouches live in Settings.
-  ["profile", { to: "/app/settings#account", status: 308 }],
-  ["profile/vouches", { to: "/app/settings#vouches", status: 308 }],
-  // From GitHub and Settings' Connections became Sources on 2 Dec 2026. The
-  // GitHub callback's ?github= rides along.
-  ["import", { to: "/app/sources", status: 308 }],
+
+const OWN_PAGE = "/app";
+const SETTINGS = "/app/settings";
+
+/** The query /app reads to land on one project of the signed-in builder. */
+export const LEGACY_PROJECT_PARAM = "project";
+
+const LEGACY_APP_PATHS: ReadonlyMap<string, string> = new Map([
+  // Name, handle and picture live in Settings.
+  ["profile", `${SETTINGS}#account`],
+  ["profile/vouches", `${SETTINGS}#account`],
 ]);
+
+// Old screens that each became the builder's own page.
+const OWN_PAGE_PATHS = new Set([
+  "portfolio",
+  "today",
+  "sources",
+  "import",
+  "projects",
+  "projects/new",
+  "private",
+  "profile-preview",
+  "team",
+  "next",
+  "build",
+  "intelligence",
+  "actions",
+  "people",
+  "calls",
+]);
+
+const PROJECT_ID = /^[\w-]{1,128}$/u;
+
+function destination(rest: string): string | null {
+  if (rest === "settings" || rest.startsWith("settings/")) {
+    return null;
+  }
+  const named = LEGACY_APP_PATHS.get(rest);
+  if (named) {
+    return named;
+  }
+  const [first, second, ...more] = rest.split("/");
+  if (!first) {
+    return null;
+  }
+  if (OWN_PAGE_PATHS.has(rest) || OWN_PAGE_PATHS.has(first)) {
+    return OWN_PAGE;
+  }
+  // /app/connect/:org: the organization's own page holds its claim.
+  if (first === "connect" && second && more.length === 0) {
+    return `/organizations/${second}`;
+  }
+  // /app/p/:id and /app/:id were one project.
+  const projectId =
+    first === "p" && more.length === 0
+      ? second
+      : second === undefined
+        ? first
+        : undefined;
+  return projectId && PROJECT_ID.test(projectId)
+    ? `${OWN_PAGE}?${LEGACY_PROJECT_PARAM}=${encodeURIComponent(projectId)}`
+    : OWN_PAGE;
+}
 
 /**
  * Where an old /app address goes now, with the query it came with carried
@@ -39,15 +81,37 @@ export function legacyAppRedirect(
   url: URL,
 ): { readonly location: URL; readonly status: 307 | 308 } | null {
   const match = /^\/app\/(.+?)\/?$/u.exec(url.pathname);
-  const legacy = match?.[1] ? LEGACY_APP_PATHS.get(match[1]) : undefined;
-  if (!legacy) {
+  const rest = match?.[1];
+  if (!rest) {
     return null;
   }
-  const location = new URL(legacy.to, url);
+  const to = destination(rest);
+  if (!to) {
+    return null;
+  }
+  const location = new URL(to, url);
   const params = new URLSearchParams(url.search);
   for (const [key, value] of location.searchParams) {
     params.set(key, value);
   }
   location.search = params.toString();
-  return { location, status: legacy.status };
+  return { location, status: 308 };
+}
+
+/**
+ * Where /app sends someone: their own page, or one project on it; signed out,
+ * sign in first and come back here.
+ */
+export function ownPageDestination(input: {
+  readonly handle: string | null;
+  readonly project: string | null;
+  readonly here: string;
+}): string {
+  if (!input.handle) {
+    return `/signin?next=${encodeURIComponent(input.here)}`;
+  }
+  const page = `/b/${encodeURIComponent(input.handle)}`;
+  return input.project && PROJECT_ID.test(input.project)
+    ? `${page}/${encodeURIComponent(input.project)}`
+    : page;
 }

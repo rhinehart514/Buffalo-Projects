@@ -1,6 +1,6 @@
 import "server-only";
 
-// The live service over Firestore, WorkEntries, Projects and Vouches. Import
+// The live service over Firestore, WorkEntries and Projects. Import
 // pure types and helpers from "@/projects/skills" instead in client code.
 
 import { after } from "next/server";
@@ -11,7 +11,6 @@ import { getBuilderProjects } from "@/projects/repository";
 import { getWorkEntries } from "@/projects/workEntries";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 export {
   createSkillRepository,
@@ -33,8 +32,8 @@ export const skillsService = createSkillsService({
   database: adminDb,
   readEntries: getWorkEntries,
   readProjects: getBuilderProjects,
-  // Hidden Vouches still support the Builder's own view; readers see only visible ones.
-  readVouches: (uid) => getVouchesForBuilder(uid, { includeHidden: true }),
+  // Vouches are cut; stored ones no longer support a skill.
+  readVouches: () => Promise.resolve([]),
 });
 
 /**

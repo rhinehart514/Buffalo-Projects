@@ -1,17 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/discovery/discoverySearchService", () => ({
-  filterVouchesToDiscoveryScope: vi.fn(
-    (
-      vouches: Array<{ projectId?: string }>,
-      projects: Array<{ id: string }>,
-    ) => {
-      const projectIds = new Set(projects.map((project) => project.id));
-      return vouches.filter(
-        (vouch) => !vouch.projectId || projectIds.has(vouch.projectId),
-      );
-    },
-  ),
   getDiscoveryBuilderProfileByHandle: vi.fn(),
   searchBuildersForDiscovery: vi.fn(),
 }));
@@ -40,10 +29,6 @@ vi.mock("@/projects/repository", () => ({
   ),
 }));
 
-vi.mock("@/vouches/vouchService", () => ({
-  getVouchesForBuilder: vi.fn(),
-}));
-
 vi.mock("@/projects/workEntries", () => ({
   getWorkEntries: vi.fn(),
 }));
@@ -54,7 +39,6 @@ import {
 } from "@/discovery/discoverySearchService";
 import { getBuilderProjects, getProjectById } from "@/projects/repository";
 import { getBuilder } from "@/builders/service";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/projects/workEntries";
 import type { saveDiscoverySearch } from "@/discovery/discoverySavedSearchService";
 import { callDiscoveryMcpTool } from "@/discovery/discoveryMcpService";
@@ -216,36 +200,6 @@ describe("discovery MCP project responses", () => {
         ownerPageHidden: ["builder-1"],
       },
     ] as never);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([
-      {
-        id: "builder-vouch",
-        relationship: "Builder-level relationship",
-        contribution: "Builder-level contribution",
-        outcome: "Builder-level outcome",
-      },
-      {
-        id: "public-vouch",
-        projectId: "project-1",
-        relationship: "Public relationship",
-        contribution: "Public contribution",
-        outcome: "Public outcome",
-      },
-      {
-        id: "private-vouch",
-        projectId: "private-project",
-        relationship: "PRIVATE_VOUCH_SENTINEL",
-      },
-      {
-        id: "link-vouch",
-        projectId: "link-project",
-        relationship: "LINK_VOUCH_SENTINEL",
-      },
-      {
-        id: "hidden-vouch",
-        projectId: "owner-hidden-project",
-        relationship: "HIDDEN_VOUCH_SENTINEL",
-      },
-    ] as never);
 
     const result = await callDiscoveryMcpTool(identity, "get_builder", {
       handle: "alice",
@@ -261,18 +215,7 @@ describe("discovery MCP project responses", () => {
     expect(result).not.toHaveProperty("id");
     expect(result).not.toHaveProperty("major");
     expect(JSON.stringify(result)).not.toContain("Private long bio");
-    expect(result).toMatchObject({
-      projects: [{ id: "project-1" }],
-      vouches: [
-        { relationship: "Builder-level relationship", confirmed: false },
-        { relationship: "Public relationship", confirmed: false },
-      ],
-    });
-    // Testimony is listed, never tallied for an organization to sort by.
-    expect(JSON.stringify(result)).not.toMatch(/"vouches":\d/u);
-    expect(JSON.stringify(result)).not.toContain("PRIVATE_VOUCH_SENTINEL");
-    expect(JSON.stringify(result)).not.toContain("LINK_VOUCH_SENTINEL");
-    expect(JSON.stringify(result)).not.toContain("HIDDEN_VOUCH_SENTINEL");
+    expect(result).toMatchObject({ projects: [{ id: "project-1" }] });
     expect(getBuilder).not.toHaveBeenCalled();
   });
 
@@ -295,7 +238,6 @@ describe("discovery MCP project responses", () => {
       },
     } as never);
     vi.mocked(getWorkEntries).mockResolvedValue([] as never);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
 
     const result = await callDiscoveryMcpTool(identity, "get_project", {
       handle: "alice",
@@ -338,7 +280,6 @@ describe("discovery MCP project responses", () => {
       builderId: "builder-1",
       profile: { handle: "alice", name: "Alice" },
     } as never);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
     // SAFETY: Milestones read only title, narrative, occurredAt, source, and agentDrafted.
     vi.mocked(getWorkEntries).mockResolvedValue([
       {

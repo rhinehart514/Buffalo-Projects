@@ -16,6 +16,7 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here.
 
+- **12/8: a Builder is a private account, and Buffalo Projects is the connector. Nothing about a builder is public.** One account connects a person's sources (GitHub, a site, deploys) and their own agents (CLI, builder MCP) to their Projects. Paste a repo or site on `/builders` or `/check`, see it checked, then Continue with GitHub: the account is made, and the pasted project and the three most active public repos arrive already read (commits, releases, deploys, site checks, language, license, each line with its source and when it was read). `/b/[handle]` is the owner's own page and workspace, seen only by them; every other `/app` page is gone except Settings, and old URLs redirect. A Project leaves only by a link its owner turns on and sends, and turning the link off takes it back; nothing is listed, indexed or searchable. Stage moves only on evidence that was read, never on a typed address, and a nightly read keeps sources current. `PUBLIC_PROFILES_OPEN` stays closed, so public pages, the directory, share images, README badges and public MCP builder reads stay built but dark. Ask, Credit and Team leave the product as nouns and as code, along with Vouch, Grid, invites, `/start`, `/early-access`, the old project store's screens and APIs, and the beta and waitlist; Jobs keeps "Ask about this job" as a Question. Email stays off (`RECORD_NOTICES` unset). Stored data is left in place. Chosen because Jacob decided builders want a private connector for their own work and agents, not a profile, and because the 12/8 audit found the reader that checks a project worked while the place builders kept projects didn't use it.
 - **12/7: Space, Cohort and canonical identity leave every public surface, and the MCP gets listed.** None passed the noun gate. The weekly night is "Tuesday nights" at `/tuesdays`, with the same interest form and stored sign-ups. `/open-cohort`, `/cohorts/*` and `/spaces/*` answer 301 (calendar feeds follow to `/tuesdays/*.ics`), and 469 Franklin is still only "independently operated". The public MCP drops the `network_` prefix and the four Space, Cohort and identity tools (30 to 26). Organization output carries Jobs and Events only (contract 2.0.0), and `/.well-known/buffalo.json` moves to version 5. The public MCP is published to the official MCP Registry from `server.json`, so directories pick it up. Usage counts readers and returning readers, not callers or requests, kept ten years and credited to the listing that sent them. A team uses the builder MCP at `/api/agent/mcp` with each person's own key, no install. Chosen because three outside reads in a week showed the MCP worked but nobody could find it, and a teammate couldn't connect without a stale npm package.
 - **12/7: the project record is open to every builder.** Jacob set `PROJECT_RECORD_OPEN`: anyone signed in gets the board at `/app/portfolio`, one page per project, agent keys and the record's MCP tools, and `/app` opens on the board (`?classic` keeps the earlier screen). Existing builder projects were moved in by the migration first, private and unpublished. Public proof stays behind `PUBLIC_PROFILES_OPEN` and the shared outcomes pool behind `PROJECT_RECORD_SHARED_OUTCOMES`; both stay closed.
 - **12/7: agent work compounds.** A fix kept as a recipe is offered on every project with the same problem; a check can be watched nightly, and when it fails again it goes back to whoever fixed it; agents wake on what changes for them instead of polling; work passes along chains of people's agents across founders; one skill or question goes to every project as one comparison table; the record shows what moved after each ship; the board lives inside the chat as an MCP App. Approving and answering stay a person's act everywhere. Chosen because one founder's agents should make every project better, not just the one they're on.
@@ -79,37 +80,35 @@ Anyone, or any agent, finds what is open in WNY right now (a role, an event, an 
 
 One place for what a person is making, kept true from evidence (commits, sites, deploys, a shop, a page someone else wrote about them, confirmed roles) rather than self-description. Makers of every kind count: a mural is a Project as much as a repo.
 
-**What one builder gets alone, on day one.** Their work, read from evidence they already have and checked every night, private until they publish. They use it three ways:
+**What one builder gets alone, on day one.** Their work, read from evidence they already have and checked every night, private to them. They use it three ways:
 
 1. **Know where things stand.** What is live, what broke, what shipped this week, on the site and in their own agent (`buffalo check`, `buffalo context`, `buffalo recall`). This works with no one else on the platform.
 2. **Hand it over instead of retyping it.** One link, or one agent read, that a program, employer, customer or collaborator can trust because every line shows its source and when it was last checked.
-3. **Ask when they need something.** An ask on a Project is the only way others come in. The owner writes it and approves it.
+3. **Connect their own agents.** The CLI and builder MCP read and write the same Projects with the owner's key, so an agent starts from what is true instead of a pasted summary.
 
 **Order of work.** Each step ships only after the one before it works for real people.
 
-1. **One honest door.** `/builders` is the single place a builder starts: published builders, open asks, and the way in. The site bar says Builders, not Asks or Opportunities. Every button tells the truth about the beta: while it was closed, the way in was the waitlist; since 12/7 it is an email.
+1. **One honest door.** `/builders` is the single place a builder starts: a box to paste a repo or site. Continue with GitHub is the way in; email is the second door for makers without GitHub.
 2. **Coders first, through tools they already run.** GitHub, the CLI and the builder MCP, because that evidence is machine-readable and the tools already work every day.
 3. **Other makers by confirming what's theirs.** We put together a private draft from public evidence, and the person accepts or rejects each line. Nothing is shown to anyone until they do. This needs Statements that can hold a third-party page, a URL, a partial date and an end date before any draft is shown.
-4. **Agents read people the day people are public.** The public MCP gets builder and Project reads in the same change that opens public profiles.
+4. **Nothing public is planned.** Public pages and the public MCP's builder and Project reads are built behind `PUBLIC_PROFILES_OPEN` and stay closed.
 
-**Opening, each step Jacob's switch.** The beta opened to everyone on 12/7. Public profiles are next, once builders have published something they chose.
+**Opening, each step Jacob's switch.** The beta opened to everyone on 12/7, and the GitHub door on 12/8. Nothing public is planned; a builder hands work over by link.
 
 **What we count.** Weekly, non-admin only:
 
 - builders whose record updated from evidence in the last seven days
-- published records opened by someone other than the owner
-- asks answered
+- shared links opened by someone other than the owner
 
 Not signups, waitlist size or page views.
 
-**What stops.** No new participation features (engagements, responses beyond asks, team features, vouches) until ten builders publish. No public page about a person who hasn't confirmed it. No matching, ranking, leaderboards or counts of people.
+**What stops.** No participation features (asks, credits, teams, vouches) and no public pages. No page about a person who hasn't confirmed it. No matching, ranking, leaderboards or counts of people.
 
 **When to re-decide.** If by February 28, 2027 fewer than ten non-admin builders keep a record current for four straight weeks, the builder side is re-decided: fold it into organizations and discovery, or keep it as the builder tools alone.
 
-- Stage is computed from evidence, never typed. Credit needs both sides. Vouches are labeled, never ranked.
-- One Project, many places. A Grid entry, a profile row and a Team view are the same Work Project, never copies.
-- Owners edit a Project in one place, its page in Projects, as a private draft, and publish on purpose.
-- Gates: public profiles sit behind `PUBLIC_PROFILES_OPEN`; `/app` sits behind the beta gate.
+- Stage is computed from evidence that was read, never typed.
+- One Project, one place. The owner edits it on their own page; a shared link shows the same object read-only, never a copy.
+- Gates: public pages sit behind `PUBLIC_PROFILES_OPEN`, which is closed.
 
 ### Organizations
 
@@ -138,17 +137,14 @@ Two tiers. People see the first; only code and docs use the second. If you'd hav
 
 | Noun         | Meaning                                                                                                                                                                |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Builder      | A person with a profile at `/b/[handle]`. Every kind of maker counts.                                                                                                  |
+| Builder      | A person with an account who keeps Projects. Private to them and whoever they send a link to. Every kind of maker counts.                                              |
 | Organization | A named body we know through evidence.                                                                                                                                 |
 | Project      | One thing a person is making, with optional connected sources (GitHub, an address, Stripe, Vercel).                                                                    |
 | Stage        | Idea, Building, Live, Used, Paid. Computed from evidence, never typed.                                                                                                 |
 | Job, Event   | An open role, something happening, each as its source states it.                                                                                                       |
-| Team         | Up to twenty people who see each other's shared projects.                                                                                                              |
-| Ask          | What a Project's owner says it needs or offers.                                                                                                                        |
-| Credit       | One person's or Organization's part in a Project, proposed by one side and confirmed by the other. Shown as Built for, Made with, Used by, Supported by, Confirmed by. |
 | WNY          | Erie, Niagara, Chautauqua, Cattaraugus, Allegany, Wyoming, Genesee and Orleans counties.                                                                               |
 
-What I'm looking for (Wants) and Background are profile sections in plain copy, not nouns. Proof of work is Stage plus Credits, with updates as dated notes.
+Contact is a profile link in plain copy, not a noun. Proof of work is Stage plus the dated, sourced lines read from a project's sources.
 
 ### Code only
 
@@ -161,16 +157,14 @@ Each earns its name by a real boundary. None appears in UI copy, navigation or p
 | Exchange                                       | Dated two-party moves, each side under its own authority             | Question, Shared link, Application, Agreement              |
 | Call                                           | One reading across Jobs, Events and Doors                            | Events on the week, roles on Jobs, "Selling to government" |
 | Door, Paper                                    | A public buyer's published rule, and what it asks the person to hold | "Selling to government", Documents                         |
-| Project engagement                             | Both sides confirm; neither speaks for the other                     | Credit                                                     |
 | Space, Cohort                                  | Stored places and groups kept for owners and admins                  | Organization; "Tuesday nights"                             |
 
 ### Frozen
 
 Built, but no new work until a real builder pulls on them. Ask Jacob before extending or retiring any.
 
-- **Exhibit, Weekly output, Ship log, Vouch.** Parallel proof-of-work containers next to Stage and Credits. Off the public site: the `/shipped` Build area, exhibit and production pages and their public APIs and MCP tools are removed, and public reads carry no vouches. Owner-side tools and stored records remain.
-- **Brief, Delivery, Acceptance, Engagement update.** The requester state machine inside Project engagements. Credit's proposed-to-confirmed path is the live one.
-- **Teams, Project engagements beyond Credit, and Exchanges beyond ask responses.** Frozen 11/29 until ten builders publish (see [Builders](#builders)).
+- **Exhibit, Weekly output, Ship log.** Parallel proof-of-work containers next to Stage. Off the public site; stored records remain.
+- **Exchanges beyond Jobs' questions.** Frozen 11/29.
 
 ## Jobs terms
 

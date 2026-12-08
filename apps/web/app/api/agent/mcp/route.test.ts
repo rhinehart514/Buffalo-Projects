@@ -122,20 +122,16 @@ describe("/api/agent/mcp", () => {
     ]) {
       expect(names).toContain(name);
     }
-    expect(names).toHaveLength(27);
-    // Account tools call routes that refuse agent keys, so they stay off.
-    expect(names).not.toContain("buffalo.log_work");
+    expect(names).toHaveLength(26);
   });
 
-  it("serves an account key its account tools, plus the record while it is open", async () => {
+  it("serves an account key the record while it is open", async () => {
     const open = await toolNames(handler(), ACCOUNT_KEY);
-    expect(open).toContain("buffalo.log_work");
     expect(open).toContain("buffalo.portfolio");
     // Nothing here reads the server's own disk.
     expect(open).not.toContain("buffalo.scan_repo");
 
     const closed = await toolNames(handler({ recordOpen: false }), ACCOUNT_KEY);
-    expect(closed).toContain("buffalo.log_work");
     expect(closed).not.toContain("buffalo.portfolio");
   });
 
