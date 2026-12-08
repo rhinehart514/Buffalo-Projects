@@ -34,6 +34,7 @@ import {
 } from "@/jobs/searchHelpers";
 import { jobSourceUrl } from "@/jobs/sourceRegistry";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { publicPageUrl } from "@/lib/publicPages";
 import { matchesWords } from "@/lib/wordMatch";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { buildSourceScorecard } from "@/reports/sourceScorecard";
@@ -272,6 +273,32 @@ interface SnapshotOptions {
   ledger?: FirstSeenLedger;
 }
 
+const TOP_EMPLOYERS = 10;
+
+/**
+ * Who posts the most of what matched, across every matching posting, not just
+ * the page. Without it agents answered "who is hiring most" by searching
+ * employer after employer: 22 to 26 calls (aao suite, 2026-12-08).
+ */
+function topEmployers(
+  postings: readonly { posting: { employer: string | null } }[],
+) {
+  const counts = new Map<string, number>();
+  for (const { posting } of postings) {
+    if (posting.employer) {
+      counts.set(posting.employer, (counts.get(posting.employer) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .sort(([a, left], [b, right]) => right - left || a.localeCompare(b))
+    .slice(0, TOP_EMPLOYERS)
+    .map(([employer, openings]) => ({
+      employer,
+      openings,
+      url: publicPageUrl(`/jobs/employer/${collectionSlug(employer)}`),
+    }));
+}
+
 /** Search the same published, active corpus used by the public jobs page. */
 export function searchJobs(
   query: JobSearchQuery,
@@ -312,6 +339,7 @@ export function searchJobs(
       hasMore,
       totalMatching: matchingPostings.length,
     },
+    employers: topEmployers(matchingPostings),
     coverage: publicCoverage(
       snapshot,
       publicRead.evidence,
