@@ -9,6 +9,8 @@ import {
   findPatternFrameLiterals,
   findUndefinedCustomProperties,
   findVarFallbacks,
+  findUngatedHover,
+  findCardsOnALine,
   findUnreadTokenDefinitions,
   isBlueColor,
 } from "./audit-ui-drift-tokens.mjs";
@@ -270,4 +272,40 @@ test("a var() fallback fails in CSS modules and the component foundation", () =>
   ]) {
     assert.deepEqual(findVarFallbacks({ file, source }), [], file);
   }
+});
+
+test("a :hover rule outside @media (hover: hover) is found; one inside is not", () => {
+  const source = [
+    ".row:hover { background: var(--color-hover); }",
+    "@media (hover: hover) {",
+    "  .name:hover { color: var(--color-ink); }",
+    "}",
+    "@media (min-width: 640px) {",
+    "  .cell:hover { color: var(--color-ink); }",
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    findUngatedHover({ file: "src/x/X.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [
+      { name: "hover outside hover media", value: ".row:hover", line: 1 },
+      { name: "hover outside hover media", value: ".cell:hover", line: 6 },
+    ],
+  );
+});
+
+test("a white card on a line is found; a shadowed card, a divider and an input are not", () => {
+  const source = [
+    ".lined { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-card); }",
+    ".raised { border: 1px solid transparent; border-radius: var(--radius-card); background: var(--color-card); box-shadow: var(--shadow-card); }",
+    ".row { border-top: 1px solid var(--color-line); background: var(--color-card); }",
+    ".field { border: 1px solid var(--color-line); border-radius: var(--radius-menu); background: var(--color-card); }",
+  ].join("\n");
+  assert.deepEqual(
+    findCardsOnALine({ file: "src/x/X.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [{ name: "card on a line", value: ".lined", line: 1 }],
+  );
 });

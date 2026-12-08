@@ -309,6 +309,10 @@ function PausedJobListing({
   slug: string;
 }) {
   const lastChecked = formatDate(job.checkedAt);
+  const employer = employerName(job);
+  // The employer's own logo, as on the live listing; never our own mark
+  // standing in for theirs.
+  const mark = organizationMark(employer);
   return (
     <PublicDetail
       structuredData={[]}
@@ -317,30 +321,31 @@ function PausedJobListing({
       backLabel="Jobs"
       eyebrow="Listing paused"
       title={job.title ?? "Job listing"}
-      subtitle={employerName(job)}
+      subtitle={employer}
       summary={`This listing needs a new source check. The last source check was ${lastChecked}. We paused it because that evidence is out of date.`}
-      media={{ monogram: "BP" }}
+      media={{
+        src: mark?.src,
+        alt: mark ? `${employer} logo` : undefined,
+        monogram: employer.slice(0, 2).toUpperCase(),
+        contain: true,
+      }}
       section={{
         id: "listing-status",
         title: "Source check pending",
-        lead: "We cannot currently confirm that this opening is still available.",
+        // One explanation, said once: the summary says why, this says what
+        // it means for the reader.
+        lead: "We cannot currently confirm that this opening is still available. The source may still list it; it shows here again after a current source check.",
         facts: [["Last checked", lastChecked]],
-        notices: [
-          <span key="status">
-            The source may still list this role. Buffalo Projects will show it
-            again after a current source check.
-          </span>,
-        ],
+        notices: [],
       }}
       aside={
         <div className={styles["aside"]}>
-          <h2 className={styles["asideTitle"]}>Keep looking</h2>
+          {/* Hearing when it opens is the one thing to do here; browsing on
+              is the way out, so it steps down to secondary. */}
+          <h2 className={styles["asideTitle"]}>When it opens</h2>
           <p className={styles["trust"]}>
-            Browse listings with current source checks.
+            We check the source again every day.
           </p>
-          <ButtonLink render={<Link href="/jobs" />} className="mt-3">
-            View current jobs
-          </ButtonLink>
           <InterestControl
             target={{
               kind: "job",
@@ -362,6 +367,13 @@ function PausedJobListing({
               },
             ]}
           />
+          <ButtonLink
+            render={<Link href="/jobs" />}
+            variant="secondary"
+            className="mt-3"
+          >
+            View current jobs
+          </ButtonLink>
           <JobReportButton jobId={slug} />
         </div>
       }

@@ -89,7 +89,7 @@ export default async function LearnAiBuffaloGuide() {
         heading="Upcoming tech and AI events"
       />
       <section>
-        <h2 className="text-body font-medium text-ink">
+        <h2 className="font-display text-title leading-snug tracking-display text-ink">
           Start with the kind of room you want
         </h2>
         <p className="mt-4">

@@ -98,7 +98,7 @@ function Limit({ title, children }: { title: string; children: ReactNode }) {
 
 function Hero() {
   return (
-    <section className="border-b border-line pb-8">
+    <section className="pb-4">
       <p className="eyebrow mb-3">Developers</p>
       <DetailHead
         title="Build with Buffalo jobs and events."
@@ -515,11 +515,11 @@ function BuilderMcp() {
 function AccountTools() {
   return (
     <>
-      <section id="install" className="scroll-mt-24 border-b border-line">
-        <div className="py-10">
+      <section id="install" className="scroll-mt-24">
+        <div className="py-12">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
           <p className="eyebrow">Existing accounts</p>
-          <h2 className="mt-2 text-body font-medium text-ink">
+          <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
             Tools for existing accounts.
           </h2>
           <p className={cn("mt-5", prose)}>
@@ -570,11 +570,11 @@ function AccountTools() {
 
       <BuilderMcp />
 
-      <section id="boundary" className="scroll-mt-24 border-b border-line">
-        <div className="grid gap-8 py-10">
+      <section id="boundary" className="scroll-mt-24">
+        <div className="grid gap-8 py-12">
           <div>
             <p className="eyebrow">Contract</p>
-            <h2 className="mt-2 text-body font-medium text-ink">
+            <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
               Your account and your work.
             </h2>
             <p className="mt-3 text-ink-2">
@@ -602,9 +602,9 @@ function AccountTools() {
       </section>
 
       <section id="json" className="scroll-mt-24">
-        <div className="py-10">
+        <div className="py-12">
           <p className="eyebrow">Public projection</p>
-          <h2 className="mt-2 text-body font-medium text-ink">
+          <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
             Structured JSON for shared builder records.
           </h2>
           <p className={cn("mt-5", prose)}>

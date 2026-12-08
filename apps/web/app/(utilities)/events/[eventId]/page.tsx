@@ -755,45 +755,42 @@ export default async function EventDetailPage({ params }: Props) {
               </OutboundLink>
             </>
           )}
-          <Link href="/events" className={styles["secondary"]}>
-            Browse all events
-          </Link>
-          {series && series.upcoming.length >= 2 ? (
-            <Link
-              href={seriesPath(series.slug)}
-              className={styles["secondary"]}
-            >
-              All dates: {series.name}
+          {/* One action above; everything else is a way to keep looking,
+              read as links rather than a stack of equal buttons. */}
+          <nav className={styles["links"]} aria-label="More events">
+            {series && series.upcoming.length >= 2 ? (
+              <Link href={seriesPath(series.slug)} className="focus-blue">
+                All dates: {series.name}
+              </Link>
+            ) : null}
+            {venuePage ? (
+              <Link href={venuePath(venuePage.slug)} className="focus-blue">
+                More at {venuePage.name}
+              </Link>
+            ) : null}
+            {topics.map((topic) => (
+              <Link
+                key={topic.slug}
+                href={eventTopicPath(topic.slug)}
+                className="focus-blue"
+              >
+                {topic.heading}
+              </Link>
+            ))}
+            {hostOrganization ? (
+              <Link
+                href={organizationPath(
+                  hostOrganization.projection.organization.slug,
+                )}
+                className="focus-blue"
+              >
+                About {hostOrganization.projection.organization.displayName}
+              </Link>
+            ) : null}
+            <Link href="/events" className="focus-blue">
+              All Buffalo and WNY events
             </Link>
-          ) : null}
-          {venuePage ? (
-            <Link
-              href={venuePath(venuePage.slug)}
-              className={styles["secondary"]}
-            >
-              More at {venuePage.name}
-            </Link>
-          ) : null}
-          {topics.map((topic) => (
-            <Link
-              key={topic.slug}
-              href={eventTopicPath(topic.slug)}
-              className={styles["secondary"]}
-            >
-              {topic.heading}
-            </Link>
-          ))}
-          {hostOrganization ? (
-            <Link
-              href={organizationPath(
-                hostOrganization.projection.organization.slug,
-              )}
-              className={styles["secondary"]}
-            >
-              {hostOrganization.projection.organization.displayName} ·
-              Organization
-            </Link>
-          ) : null}
+          </nav>
         </div>
       }
     />

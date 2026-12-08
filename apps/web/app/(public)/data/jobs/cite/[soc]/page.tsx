@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const whole = (value: number) => value.toLocaleString("en-US");
 const row = "grid gap-4";
-const label = "text-body font-medium text-ink";
+const label = "font-display text-title leading-snug tracking-display text-ink";
 const muted = "text-control text-ink-2";
 
 export default async function Page({ params }: Props) {
@@ -348,10 +348,12 @@ export default async function Page({ params }: Props) {
                 {kit.figures.map((entry) => (
                   <div
                     key={`${entry.source}:${entry.label}`}
-                    className="col-span-full grid grid-cols-subgrid"
+                    className="col-span-full grid grid-cols-subgrid border-b border-line pb-3 last:border-b-0"
                   >
                     <dt className="text-ink-2">{entry.label}</dt>
-                    <dd className="tabular-nums text-ink">{entry.value}</dd>
+                    <dd className="text-right tabular-nums text-ink">
+                      {entry.value}
+                    </dd>
                     <dd className="col-span-full text-control text-ink-2 sm:col-span-1">
                       {sourceName.get(entry.source)}
                     </dd>

@@ -83,6 +83,11 @@ interface ButtonProps extends Omit<
    * button keeps room for it, so a swap never moves what sits beside it.
    */
   widest?: string | undefined;
+  /**
+   * The end of a labelled button that holds its icon. That side takes 2px
+   * less padding, since the glyph's own room makes equal padding look wider.
+   */
+  icon?: "start" | "end" | undefined;
 }
 
 interface ButtonLinkProps extends Omit<
@@ -93,6 +98,8 @@ interface ButtonLinkProps extends Omit<
   size?: ButtonSize;
   /** Compose a framework link without replacing its native link semantics. */
   render?: useRender.RenderProp;
+  /** As Button's `icon`: the end that holds the icon. */
+  icon?: "start" | "end" | undefined;
 }
 
 function isTextLabel(children: ReactNode): children is string {
@@ -129,6 +136,7 @@ export function Button({
   hint,
   working,
   widest,
+  icon,
   children,
   className,
   disabled,
@@ -191,6 +199,7 @@ export function Button({
       className={baseClassName}
       data-slot="button"
       data-variant={variant}
+      data-icon={icon}
       data-status={resolvedStatus}
       aria-busy={isPending || props["aria-busy"] || undefined}
       disabled={isDisabled}
@@ -264,6 +273,7 @@ export function ButtonLink({
   size = "md",
   className,
   render,
+  icon,
   ref,
   ...props
 }: ButtonLinkProps) {
@@ -276,6 +286,7 @@ export function ButtonLink({
       className: cn(buttonVariants({ variant, size }), className),
       "data-slot": "button-link",
       "data-variant": variant,
+      "data-icon": icon,
     },
   });
 }

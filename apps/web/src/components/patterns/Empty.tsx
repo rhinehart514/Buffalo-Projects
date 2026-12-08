@@ -7,7 +7,10 @@
  * - `gated`: here, but not for this reader (beta, owner-only). No promises.
  *
  * Inline, it sits in the page flow without manufacturing a card around
- * missing content. With `page`, the error fills a route's error boundary.
+ * missing content. With `surface="well"` it sits in a recessed well instead,
+ * for a section of a page whose other sections hold rows, so the empty one
+ * reads as a place to fill rather than a gap. With `page`, the error fills a
+ * route's error boundary.
  */
 "use client";
 
@@ -23,6 +26,7 @@ import { logger } from "@/utils/logger";
 
 type EmptyVariant = "nothing-yet" | "error" | "gated";
 type EmptySize = "sm" | "md";
+type EmptySurface = "flow" | "well";
 interface EmptyLinkAction {
   label: string;
   href: string;
@@ -38,6 +42,8 @@ interface InlineEmptyProps {
   icon?: ReactNode;
   /** `sm` for nested panels, `md` for full sections. */
   size?: EmptySize;
+  /** `flow` sits on the page; `well` is a recessed block for an empty section. */
+  surface?: EmptySurface;
   className?: string;
   /** Semantic heading level for the surrounding document. */
   headingAs?: Extract<ElementType, "h2" | "h3" | "p">;
@@ -85,6 +91,7 @@ export function Empty(props: EmptyProps) {
     icon,
     variant = "nothing-yet",
     size = "md",
+    surface = "flow",
     className = "",
     headingAs: Heading = "h3",
   } = props;
@@ -93,10 +100,12 @@ export function Empty(props: EmptyProps) {
       data-slot="empty"
       data-variant={variant}
       data-size={size}
+      data-surface={surface}
       role={variant === "error" ? "alert" : undefined}
       aria-live={variant === "error" ? "assertive" : "polite"}
       className={cn(
-        "flex max-w-xl flex-col items-start py-6 text-left",
+        "flex flex-col items-start text-left",
+        surface === "flow" && "max-w-xl py-6",
         className,
       )}
     >

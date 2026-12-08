@@ -49,9 +49,12 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
     <section
       id="accuracy"
       aria-labelledby="accuracy-heading"
-      className="mt-12 text-ink-2"
+      className="mt-16 text-ink-2"
     >
-      <h2 id="accuracy-heading" className="text-body font-medium text-ink">
+      <h2
+        id="accuracy-heading"
+        className="font-display text-title leading-snug tracking-display text-ink"
+      >
         Accuracy
       </h2>
       <p className="mt-4">
@@ -63,7 +66,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
       </p>
       {latest ? (
         <>
-          <p className="mt-5 text-title font-medium leading-body text-ink">
+          <p className="mt-6 font-display text-title leading-snug tracking-display text-ink">
             Last check {longDate(latest.checkedOn)}: {latest.counts.exact} of{" "}
             {latest.counts.verified} jobs exactly right.
           </p>
@@ -86,7 +89,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
                   className="flex justify-between gap-4 border-b border-line py-2 text-body"
                 >
                   <span>{ERROR_LABELS[total.type]}</span>
-                  <span className="tabular-nums text-ink">
+                  <span className="text-right tabular-nums text-ink">
                     {total.count} of {latest.counts.verified} (
                     {percent(total.count, latest.counts.verified)})
                   </span>

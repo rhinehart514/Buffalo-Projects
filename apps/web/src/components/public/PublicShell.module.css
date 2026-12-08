@@ -66,6 +66,7 @@
   gap: 8px;
   color: var(--color-ink);
   font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
   text-decoration: none;
@@ -121,10 +122,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Hover is a lighter step than where you are, so pointing at a place never
+   reads as being there. */
 @media (hover: hover) {
   .place:hover,
   .shell [data-shell-control]:hover {
-    background: var(--color-hover);
+    background: var(--color-well);
     color: var(--color-ink);
   }
 }
@@ -134,7 +137,8 @@
   color: var(--color-ink);
 }
 
-.place[aria-current="page"] svg {
+.place[aria-current="page"] svg,
+.place[aria-current="page"] .count {
   color: var(--color-ink);
 }
 

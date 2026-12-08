@@ -83,6 +83,7 @@ import {
   ArrowRight,
   ArrowSquareOut,
   BookmarkSimple,
+  Calendar,
   CaretLeft,
   CaretRight,
   Check,
@@ -571,12 +572,10 @@ const ResultRow = memo(function ResultRow({
     item.markerImage && item.markerImage.src !== failedImage
       ? item.markerImage
       : null;
-  // An employer without a logo keeps its column with its letters, and so
-  // does a row whose image failed: dropping the column would slide the
-  // row's text 64px left after it had painted.
-  const lettered =
-    !markerImage &&
-    (item.objectType === "organization" || Boolean(item.markerImage));
+  // A row without a logo or flyer keeps the column with its host's letters,
+  // so every title in the list starts on one edge, and a row whose image
+  // failed never slides its text 64px left after it had painted.
+  const lettered = !markerImage;
   const geometries = itemGeometries(item);
   const hasAddress = geometries.some(
     (geometry) => geometry.precision === "address",
@@ -623,7 +622,13 @@ const ResultRow = memo(function ResultRow({
           data-letters
           aria-hidden="true"
         >
-          {monogram(item.title)}
+          {/* An event's host line reads "Hosted by …", so its letters would
+              say nothing; it takes the calendar mark instead. */}
+          {item.kind === "event" && item.objectType !== "organization" ? (
+            <Calendar weight="light" />
+          ) : (
+            monogram(item.title)
+          )}
         </span>
       ) : null}
       <span className={styles["resultCopy"]}>
@@ -2151,9 +2156,6 @@ export function PublicMapShell({
           >
             <>
               <header className={styles["discoveryHeading"]}>
-                <div className={styles["discoveryEyebrow"]}>
-                  <MapPin aria-hidden /> Buffalo & Western New York
-                </div>
                 <h1>
                   {savedOnly
                     ? "Saved jobs & events"
@@ -2165,17 +2167,11 @@ export function PublicMapShell({
                           ? "Places to go"
                           : "Explore Buffalo"}
                 </h1>
-                <p>
-                  {savedOnly
-                    ? "Return to something that caught your eye."
-                    : activeLens === "job"
-                      ? "See who’s hiring. Find a role worth applying for."
-                      : activeLens === "event"
-                        ? "Find your next reason to get out and meet people."
-                        : activeLens === "place"
-                          ? "Find somewhere to make, learn, and work."
-                          : "Find local jobs, events, and Tuesday nights."}
-                </p>
+                {/* The live count is the title's summary, as on every Index
+                    page; an empty list says why below instead. */}
+                {visibleResults.length && !answer ? (
+                  <p>{resultCountLabel}</p>
+                ) : null}
               </header>
               <p className={styles["srOnly"]} aria-live="polite">
                 {resultCountLabel}
@@ -2219,11 +2215,11 @@ export function PublicMapShell({
                 </div>
               ) : null}
               <div className={styles["resultToolbar"]}>
-                {/* An answered search counts its own results beside its filters. */}
-                <span>{answer ? null : resultCountLabel || "No results"}</span>
+                {/* The count sits under the title; this row holds only how the
+                    list is ordered and laid out. */}
                 {/* Order is secondary to what is shown, so it is one compact
                     menu beside the count rather than another row. */}
-                {jobOnly && !answer ? (
+                {jobOnly && !answer && visibleResults.length > 0 ? (
                   <NativeSelect
                     aria-label="Order openings"
                     className={styles["orderSelect"]}
@@ -2243,7 +2239,7 @@ export function PublicMapShell({
                     ))}
                   </NativeSelect>
                 ) : null}
-                {eventOnly && !answer ? (
+                {eventOnly && !answer && visibleResults.length > 0 ? (
                   <NativeSelect
                     aria-label="Order events"
                     className={styles["orderSelect"]}
@@ -2414,6 +2410,37 @@ export function PublicMapShell({
                             ? "Try a shorter phrase or clear the search."
                             : "Sources are checked every day."}
                   </p>
+                  {/* One way forward from an empty list, never a dead end. */}
+                  {!savedOnly && query.trim() ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={clearSearch}
+                    >
+                      Clear the search
+                    </Button>
+                  ) : !savedOnly &&
+                    eventOnly &&
+                    eventTimeScope !== "upcoming" ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setEventTimeScope("upcoming")}
+                    >
+                      Show upcoming events
+                    </Button>
+                  ) : !savedOnly && jobOnly ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => showLayer("event")}
+                    >
+                      See events instead
+                    </Button>
+                  ) : null}
                 </div>
               )}
             </>
@@ -2450,8 +2477,7 @@ export function PublicMapShell({
         {!introduction.open ? (
           <div className={styles["mapContext"]}>
             <MapPin aria-hidden />
-            <span>Buffalo & WNY</span>
-            <span>Explore the map</span>
+            <span>Buffalo & Western New York</span>
           </div>
         ) : null}
         {mapState === "loading" ? (

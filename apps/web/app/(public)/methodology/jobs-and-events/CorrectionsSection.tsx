@@ -15,9 +15,12 @@ export function CorrectionsSection({
     <section
       id="corrections"
       aria-labelledby="corrections-heading"
-      className="mt-12 text-ink-2"
+      className="mt-16 text-ink-2"
     >
-      <h2 id="corrections-heading" className="text-body font-medium text-ink">
+      <h2
+        id="corrections-heading"
+        className="font-display text-title leading-snug tracking-display text-ink"
+      >
         Corrections
       </h2>
       <p className="mt-4">

@@ -92,7 +92,7 @@ export default async function WnyAiResourcesGuide() {
         heading="Upcoming tech and AI events"
       />
       <section>
-        <h2 className="text-body font-medium text-ink">
+        <h2 className="font-display text-title leading-snug tracking-display text-ink">
           Choose from observed facts
         </h2>
         <p className="mt-4">
