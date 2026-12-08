@@ -21,7 +21,8 @@ const querySchema = z.object({
 /**
  * GET /api/projects/:id/changes?since=: what was recorded after the cursor,
  * oldest first, each with who did it, its data, its source and when that
- * source last stood behind it. Without `since`, only the cursor for now.
+ * source last stood behind it. The last minute can come again (same ids), so
+ * a slow write is never skipped. Without `since`, only where to start.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
@@ -35,6 +36,7 @@ export function GET(request: Request, context: RouteContext) {
       await readChanges(adminDb, grant, projectId, {
         since: query.since,
         limit: query.limit,
+        now: new Date(),
       }),
     );
   });

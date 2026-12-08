@@ -1124,41 +1124,39 @@ export async function listEvents(
 }
 
 /**
+ * How long a write may still be committing after the time it was stamped
+ * with. A changes cursor never moves past now minus this, so a slow write is
+ * read again rather than skipped.
+ */
+const CHANGES_SETTLE_MS = 60_000;
+
+/**
  * What was recorded on a project after a cursor, oldest first: how a
  * teammate's agent catches up without anyone writing a status message.
- * Without a cursor it returns nothing but where "now" is.
+ * Changes from the last minute can come again on the next read (same ids);
+ * none is ever skipped. Without a cursor it returns only where to start.
  */
 export async function readChanges(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
-  options: { since: string | undefined; limit: number },
+  options: { since: string | undefined; limit: number; now: Date },
 ): Promise<ChangesResponse> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
-  const events = projectRef(db, projectId).collection(
-    RECORD_COLLECTIONS.events,
-  );
+  // Event ids are hex, so "0" sorts before every one stamped at that time.
+  const settled = changesCursorOf({
+    recordedAt: new Date(
+      options.now.getTime() - CHANGES_SETTLE_MS,
+    ).toISOString(),
+    id: "0",
+  });
   if (!options.since) {
-    const newest = await events
-      .orderBy("recordedAt", "desc")
-      .orderBy("__name__", "desc")
-      .limit(1)
-      .get();
-    const last = newest.docs[0];
-    return {
-      changes: [],
-      cursor: last
-        ? changesCursorOf({
-            recordedAt: String(last.get("recordedAt")),
-            id: last.id,
-          })
-        : null,
-      more: false,
-    };
+    return { changes: [], cursor: settled, more: false };
   }
   const split = options.since.lastIndexOf("~");
-  const snap = await events
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
     .orderBy("recordedAt", "asc")
     .orderBy("__name__", "asc")
     .startAfter(options.since.slice(0, split), options.since.slice(split + 1))
@@ -1167,12 +1165,18 @@ export async function readChanges(
   const page = snap.docs
     .slice(0, options.limit)
     .map((d) => recordEventSchema.parse(d.data()));
+  const more = snap.docs.length > options.limit;
   const last = page.at(-1);
-  return {
-    changes: page.map(recordChangeOf),
-    cursor: last ? changesCursorOf(last) : options.since,
-    more: snap.docs.length > options.limit,
-  };
+  // Paging through a backlog moves on page by page; once caught up, the
+  // cursor stops at the settle line so the last minute is read again.
+  const cursor =
+    more && last ? changesCursorOf(last) : laterCursor(options.since, settled);
+  return { changes: page.map(recordChangeOf), cursor, more };
+}
+
+function laterCursor(a: string, b: string): string {
+  const time = (cursor: string) => cursor.slice(0, cursor.lastIndexOf("~"));
+  return time(a) >= time(b) ? a : b;
 }
 
 /** A project's submissions, newest first: who applied where, so nobody applies twice. */

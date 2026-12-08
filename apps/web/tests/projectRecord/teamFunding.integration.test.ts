@@ -99,12 +99,14 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
     const agentA = await agentOf("tf-jo", "claude-code");
     const agentB = await agentOf("tf-nia", "cursor");
 
-    // B starts from now: a cursor and no changes.
+    // B starts from now: an empty project still gives a cursor to follow.
     const start = await readChanges(db, agentB, id, {
       since: undefined,
       limit: 100,
+      now: at(0),
     });
     expect(start.changes).toEqual([]);
+    expect(start.cursor).not.toBeNull();
 
     // A ships. B wakes on it; A never hears about its own move.
     await recordEvents(
@@ -134,6 +136,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
     const caughtUp = await readChanges(db, agentB, id, {
       since: start.cursor ?? undefined,
       limit: 100,
+      now: at(1),
     });
     const deploy = caughtUp.changes.find((change) => change.kind === "deploy");
     expect(deploy).toMatchObject({
@@ -143,12 +146,20 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       by: { kind: "agent", label: "claude-code" },
       delta: { surface: "site", undo: "redeploy v1" },
     });
-    // Nothing repeats: reading again from the new cursor is empty.
+    // A change under a minute old comes again (same id), so a write still
+    // committing is never skipped; once it settles, nothing repeats.
+    const again = await readChanges(db, agentB, id, {
+      since: caughtUp.cursor ?? undefined,
+      limit: 100,
+      now: at(3),
+    });
+    expect(again.changes.map((change) => change.id)).toContain(deploy!.id);
     expect(
       (
         await readChanges(db, agentB, id, {
-          since: caughtUp.cursor!,
+          since: again.cursor ?? undefined,
           limit: 100,
+          now: at(3),
         })
       ).changes,
     ).toEqual([]);
