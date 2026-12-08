@@ -14,9 +14,14 @@ test("discovery bundle is reproducible, self-contained, and retains dependency l
     const outputPath = join(temporary, "discovery-html.ts");
     const html = await buildWebDiscoveryApp({ outputPath });
     const generated = await readFile(outputPath, "utf8");
+    // sharp's WebP encoder is not byte-identical across platforms (macOS
+    // arm64 vs Linux x64 differ by a few bytes), so image bytes are compared
+    // by presence and order, and everything else exactly.
+    const withoutImageBytes = (source) =>
+      source.replaceAll(/data:image\/webp;base64,[A-Za-z0-9+/=]+/gu, "data:image/webp;base64,…");
     assert.equal(
-      generated,
-      await readFile(discoveryHtmlOutput, "utf8"),
+      withoutImageBytes(generated),
+      withoutImageBytes(await readFile(discoveryHtmlOutput, "utf8")),
       "Run build-discovery-app.mjs to refresh checked-in output.",
     );
     assert.ok(html.includes("data-buffalo-third-party-notices"));

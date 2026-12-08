@@ -1,0 +1,231 @@
+#!/usr/bin/env node
+// Is production serving this commit, and do the surfaces people and agents
+// depend on answer? deploy.yml runs it after every rollout; run it by hand
+// after any deploy.
+//
+//   node scripts/verify-live.mjs                     smoke the live site now
+//   node scripts/verify-live.mjs --sha <sha> --wait 40
+//                                                    wait up to 40 minutes for
+//                                                    /api/health to report <sha>
+//   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --rollout <sha> --wait 45
+//                                                    wait for App Hosting's git
+//                                                    rollout of <sha> to succeed
+//
+// BASE_URL overrides https://buffaloprojects.com.
+
+import { pathToFileURL } from "node:url";
+
+const TIMEOUT_MS = 20_000;
+
+async function get(fetcher, url, init) {
+  return fetcher(url, {
+    ...init,
+    cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+}
+
+/** Polls /api/health until it reports `sha`. Returns the last sha seen. */
+export async function waitForSha({
+  base,
+  sha,
+  minutes,
+  fetcher = fetch,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  log = console.log,
+  intervalMs = 20_000,
+}) {
+  const deadline = Date.now() + minutes * 60_000;
+  let seen = null;
+  for (;;) {
+    try {
+      const response = await get(fetcher, `${base}/api/health?at=${Date.now()}`);
+      seen = response.ok ? ((await response.json()).sha ?? null) : null;
+    } catch {
+      seen = null;
+    }
+    if (seen === sha) return seen;
+    if (Date.now() >= deadline) return seen;
+    log(`live: serving ${seen ?? "(no sha)"}, waiting for ${sha.slice(0, 9)}…`);
+    await sleep(intervalMs);
+  }
+}
+
+const BACKEND =
+  "https://firebaseapphosting.googleapis.com/v1beta/projects/buffalo-projects-4ca32/locations/us-central1/backends/web";
+
+/**
+ * Waits for App Hosting's automatic rollout of `sha` (the backend follows
+ * main through its GitHub connection). Returns "SUCCEEDED", a failure state,
+ * or "TIMEOUT".
+ */
+export async function waitForRollout({
+  sha,
+  minutes,
+  token,
+  fetcher = fetch,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  log = console.log,
+  intervalMs = 30_000,
+}) {
+  const api = async (path) => {
+    const response = await fetcher(`${BACKEND}/${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      throw new Error(`App Hosting ${path} answered ${response.status}`);
+    }
+    return response.json();
+  };
+  const deadline = Date.now() + minutes * 60_000;
+  for (;;) {
+    // Lists come back in no particular order: ask for the newest builds,
+    // and for the rollout of this build by name.
+    const builds =
+      (await api("builds?pageSize=20&orderBy=create_time%20desc")).builds ?? [];
+    const build = builds.find((b) => b.source?.codebase?.hash === sha);
+    if (build) {
+      const filter = encodeURIComponent(`build="${build.name}"`);
+      const rollouts = (await api(`rollouts?filter=${filter}`)).rollouts ?? [];
+      const rollout = rollouts.find((r) => r.build === build.name);
+      const state =
+        rollout?.state ?? (build.state === "FAILED" ? "FAILED" : null);
+      if (state && ["SUCCEEDED", "FAILED", "CANCELLED", "PAUSED"].includes(state)) {
+        return state;
+      }
+      log(`live: build ${build.name.split("/").at(-1)} is ${build.state}, rollout ${state ?? "not started"}...`);
+    } else {
+      log(`live: App Hosting has not started a build of ${sha.slice(0, 9)} yet...`);
+    }
+    if (Date.now() >= deadline) return "TIMEOUT";
+    await sleep(intervalMs);
+  }
+}
+
+/** The surfaces a release must not break. Each returns null or a failure. */
+export function smokeChecks(base) {
+  return [
+    {
+      name: "GET /api/jobs?limit=1 has jobs and coverage",
+      async run(fetcher) {
+        const response = await get(fetcher, `${base}/api/jobs?limit=1`);
+        if (!response.ok) return `answered ${response.status}`;
+        const body = await response.json();
+        if (!Array.isArray(body.jobs) || body.jobs.length === 0)
+          return "no jobs";
+        if (!body.coverage) return "no coverage";
+        return null;
+      },
+    },
+    {
+      name: "GET /jobs",
+      async run(fetcher) {
+        const response = await get(fetcher, `${base}/jobs`);
+        return response.ok ? null : `answered ${response.status}`;
+      },
+    },
+    {
+      name: "a /jobs/* page from the sitemap",
+      async run(fetcher) {
+        const sitemap = await get(fetcher, `${base}/sitemap.xml`);
+        if (!sitemap.ok) return `sitemap answered ${sitemap.status}`;
+        const match = (await sitemap.text()).match(
+          /<loc>(https?:\/\/[^<]+\/jobs\/[^<]+)<\/loc>/u,
+        );
+        if (!match) return "sitemap lists no /jobs/* page";
+        const page = new URL(match[1]);
+        const response = await get(fetcher, `${base}${page.pathname}`);
+        return response.ok ? null : `${page.pathname} answered ${response.status}`;
+      },
+    },
+    {
+      name: "POST /mcp tools/list",
+      async run(fetcher) {
+        const response = await get(fetcher, `${base}/mcp`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+          },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+        });
+        if (!response.ok) return `answered ${response.status}`;
+        const text = await response.text();
+        const json = JSON.parse(text.replace(/^[\s\S]*?data: /u, ""));
+        const count = json.result?.tools?.length ?? 0;
+        return count > 0 ? null : "listed no tools";
+      },
+    },
+  ];
+}
+
+export async function runSmoke({ base, fetcher = fetch, log = console.log }) {
+  let failed = 0;
+  for (const check of smokeChecks(base)) {
+    let failure;
+    try {
+      failure = await check.run(fetcher);
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+    }
+    if (failure) failed += 1;
+    log(`  ${failure ? "FAIL" : "PASS"}  ${check.name}${failure ? `: ${failure}` : ""}`);
+  }
+  return failed;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const flag = (name) => {
+    const index = args.indexOf(name);
+    return index === -1 ? undefined : args[index + 1];
+  };
+  const base = (process.env.BASE_URL ?? "https://buffaloprojects.com").replace(
+    /\/$/u,
+    "",
+  );
+  const rolloutSha = flag("--rollout");
+  if (rolloutSha) {
+    const token = process.env.GCP_ACCESS_TOKEN;
+    if (!token) {
+      console.error("verify-live: --rollout needs GCP_ACCESS_TOKEN.");
+      process.exit(1);
+    }
+    const state = await waitForRollout({
+      sha: rolloutSha,
+      minutes: Number(flag("--wait") ?? 0),
+      token,
+    });
+    if (state !== "SUCCEEDED") {
+      console.error(`verify-live: the App Hosting rollout of ${rolloutSha} ended ${state}.`);
+      process.exit(1);
+    }
+    console.log(`verify-live: App Hosting rolled out ${rolloutSha}.`);
+  }
+  const sha = flag("--sha");
+  if (sha) {
+    const seen = await waitForSha({
+      base,
+      sha,
+      minutes: Number(flag("--wait") ?? 0),
+    });
+    if (seen !== sha) {
+      console.error(
+        `verify-live: ${base} serves ${seen ?? "(no sha)"}, not ${sha}.`,
+      );
+      process.exit(1);
+    }
+    console.log(`verify-live: ${base} serves ${sha}.`);
+  }
+  const failed = await runSmoke({ base });
+  if (failed > 0) {
+    console.error(`verify-live: ${failed} check(s) failed on ${base}.`);
+    process.exit(1);
+  }
+  console.log(`verify-live: ${base} passed.`);
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await main();
+}

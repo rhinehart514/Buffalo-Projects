@@ -1,5 +1,6 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -108,11 +109,35 @@ const securityHeaders = [
   },
 ];
 
+// The commit this build serves, for /api/health and the deploy-lag alarm:
+// .build-sha when the refresh wrote one before uploading source, else the
+// build's own git checkout, else unknown.
+function buildSha() {
+  const file = new URL("../../.build-sha", import.meta.url);
+  if (existsSync(file)) return readFileSync(file, "utf8").trim();
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+}
+const BUILD_SHA = buildSha();
+
 const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: { BUILD_SHA },
+  // App Hosting only (apphosting.yaml): deploy.yml deploys a commit after CI
+  // typechecked it, so the deploy build skips the minute-long repeat. Every
+  // other build, CI's included, still typechecks.
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_BUILD_TYPECHECK === "1",
+  },
   experimental: {
     webpackMemoryOptimizations: true,
   },
@@ -121,7 +146,14 @@ const nextConfig = {
   // framer-motion 12.x re-exports from motion-dom/motion-utils bare specifiers;
   // webpack can't resolve them without transpilation.
   transpilePackages: ["framer-motion", "motion-dom", "motion-utils"],
-  webpack(config) {
+  webpack(config, { dev }) {
+    // Production builds never reuse webpack's disk cache (App Hosting starts
+    // clean and the build command deletes .next/cache), so writing it only
+    // cost time: on App Hosting's 2-vCPU builder the compile drops from 4.1
+    // to 2.5 minutes with an in-memory cache.
+    if (config.cache && !dev) {
+      config.cache = Object.freeze({ type: "memory" });
+    }
     // `@/icons` is a pure re-export barrel. Marking it side-effect free lets
     // webpack link each import to the one icon it names; otherwise every
     // route, including the root error boundary, ships every icon in the app.

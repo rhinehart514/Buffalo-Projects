@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
+
+const BASE = "https://example.test";
+
+function fakeFetch(routes) {
+  return async (url, init) => {
+    const { pathname } = new URL(url);
+    const key = `${init?.method ?? "GET"} ${pathname}`;
+    const route = routes[key];
+    if (!route) return new Response("missing", { status: 404 });
+    return new Response(route.body, { status: route.status ?? 200 });
+  };
+}
+
+const HEALTHY = {
+  "GET /api/jobs": { body: JSON.stringify({ jobs: [{}], coverage: {} }) },
+  "GET /jobs": { body: "ok" },
+  "GET /sitemap.xml": {
+    body: `<urlset><url><loc>${BASE}/jobs/employer/acme</loc></url></urlset>`,
+  },
+  "GET /jobs/employer/acme": { body: "ok" },
+  "POST /mcp": {
+    body: 'event: message\ndata: {"result":{"tools":[{"name":"x"}]}}',
+  },
+};
+
+test("a healthy site passes every smoke check", async () => {
+  const lines = [];
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: fakeFetch(HEALTHY),
+    log: (line) => lines.push(line),
+  });
+  assert.equal(failed, 0, lines.join("\n"));
+  assert.equal(lines.length, 4);
+});
+
+test("a broken jobs API and an empty MCP fail by name", async () => {
+  const lines = [];
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: fakeFetch({
+      ...HEALTHY,
+      "GET /api/jobs": { status: 500, body: "boom" },
+      "POST /mcp": { body: '{"result":{"tools":[]}}' },
+    }),
+    log: (line) => lines.push(line),
+  });
+  assert.equal(failed, 2);
+  assert.match(lines.join("\n"), /FAIL {2}GET \/api\/jobs.*500/u);
+  assert.match(lines.join("\n"), /FAIL {2}POST \/mcp tools\/list: listed no tools/u);
+});
+
+test("waits until health reports the deployed commit, and gives up at the deadline", async () => {
+  let calls = 0;
+  const shas = ["old", "old", "new"];
+  const fetcher = async () =>
+    new Response(JSON.stringify({ sha: shas[Math.min(calls++, 2)] }));
+  const seen = await waitForSha({
+    base: BASE,
+    sha: "new",
+    minutes: 5,
+    fetcher,
+    sleep: async () => {},
+    log: () => {},
+  });
+  assert.equal(seen, "new");
+  assert.equal(calls, 3);
+
+  const stuck = await waitForSha({
+    base: BASE,
+    sha: "new",
+    minutes: 0,
+    fetcher: async () => new Response(JSON.stringify({ sha: "old" })),
+    sleep: async () => {},
+    log: () => {},
+  });
+  assert.equal(stuck, "old");
+});
+
+test("waits for App Hosting's rollout of the commit and reports how it ended", async () => {
+  const build = "projects/p/locations/l/backends/web/builds/build-1";
+  let polls = 0;
+  const fetcher = async (url) => {
+    if (url.includes("/builds")) {
+      polls += 1;
+      return new Response(
+        JSON.stringify({
+          builds:
+            polls < 2
+              ? []
+              : [{ name: build, state: "READY", source: { codebase: { hash: "abc" } } }],
+        }),
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        rollouts: [{ build, state: polls < 3 ? "PROGRESSING" : "SUCCEEDED" }],
+      }),
+    );
+  };
+  const quiet = { sleep: async () => {}, log: () => {}, token: "t", minutes: 5 };
+  const asked = [];
+  const recording = async (url) => {
+    asked.push(url);
+    return fetcher(url);
+  };
+  polls = 0;
+  assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher: recording }), "SUCCEEDED");
+  // The API returns lists unordered: newest builds first, the rollout by build.
+  assert.ok(asked.some((url) => url.includes("orderBy=create_time%20desc")));
+  assert.ok(asked.some((url) => url.includes(`filter=${encodeURIComponent(`build="${build}"`)}`)));
+  polls = 0;
+  assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher }), "SUCCEEDED");
+
+  const failed = async (url) =>
+    new Response(
+      JSON.stringify(
+        url.includes("/builds")
+          ? { builds: [{ name: build, state: "FAILED", source: { codebase: { hash: "abc" } } }] }
+          : { rollouts: [] },
+      ),
+    );
+  assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher: failed }), "FAILED");
+});

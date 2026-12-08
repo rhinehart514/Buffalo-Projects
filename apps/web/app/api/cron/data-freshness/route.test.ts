@@ -62,14 +62,14 @@ afterEach(() => {
 });
 
 describe("GET /api/cron/data-freshness deploy check", () => {
-  it("reports an unchecked deploy without a GitHub token and calls nothing", async () => {
+  it("reports an unchecked deploy when the build has no commit and calls nothing", async () => {
     vi.useFakeTimers({
       now: new Date("2026-10-01T00:00:00Z"),
       toFake: ["Date"],
     });
     fakeDocs();
-    vi.stubEnv("VERCEL_ENV", "production");
-    vi.stubEnv("VERCEL_GIT_COMMIT_SHA", DEPLOYED);
+    vi.stubEnv("BUILD_SHA", "");
+    vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("DEPLOY_WATCH_GITHUB_TOKEN", "");
     vi.stubEnv("REFRESH_GITHUB_TOKEN", "");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);

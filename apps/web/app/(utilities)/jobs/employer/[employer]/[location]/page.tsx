@@ -24,7 +24,6 @@ import {
   getEmployerLocationCollection,
   hiringAnswers,
   hiringFaqPage,
-  listEmployerLocationPages,
   storeBreakdown,
 } from "@/queries/employerCareers";
 
@@ -42,10 +41,16 @@ const getCollection = cache((employer: string, location: string) =>
 );
 
 /** Pages worth prebuilding; any other town an employer lists renders on request. */
-export function generateStaticParams() {
-  return listEmployerLocationPages(getBuffaloNowProjection())
-    .filter((page) => page.indexable)
-    .map(({ employer, location }) => ({ employer, location }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{
+  employer: string;
+  location: string;
+}> {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

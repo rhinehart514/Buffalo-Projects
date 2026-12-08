@@ -6,8 +6,9 @@
 # image holds only what the server runs.
 # Secrets live in Secret Manager under the same names; values never go here.
 scripts:
+  # SKIP_BUILD_TYPECHECK: CI typechecked this commit before deploy.yml shipped it.
   buildCommand: >-
-    pnpm run build &&
+    SKIP_BUILD_TYPECHECK=1 pnpm run build &&
     rm -rf node_modules apps/*/node_modules packages/*/node_modules
     packages/integrations/*/node_modules apps/web/.next/cache
   runCommand: node apps/web/scripts/start-standalone.mjs
