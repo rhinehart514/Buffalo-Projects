@@ -137,3 +137,69 @@ export function webPageJsonLd(page: {
     ...(page.dateModified ? { dateModified: page.dateModified } : undefined),
   };
 }
+
+/** The fields of a builder a Person node carries. */
+export interface PersonInput {
+  readonly url: string;
+  readonly name: string;
+  readonly description?: string | null;
+  readonly image?: string | null;
+  /** Profiles elsewhere the builder linked: GitHub, a site, LinkedIn. */
+  readonly sameAs?: readonly (string | null)[];
+}
+
+/** A schema.org Person for a builder page; `@id` is the page URL. */
+export function personJsonLd(person: PersonInput) {
+  const sameAs = (person.sameAs ?? []).filter(
+    (link): link is string => typeof link === "string" && link.length > 0,
+  );
+  return {
+    "@type": "Person",
+    "@id": `${person.url}#person`,
+    name: person.name,
+    url: person.url,
+    ...(person.description ? { description: person.description } : undefined),
+    ...(person.image ? { image: person.image } : undefined),
+    ...(sameAs.length ? { sameAs } : undefined),
+  };
+}
+
+/** The fields of a project its JSON-LD node carries. */
+export interface ProjectWorkInput {
+  readonly url: string;
+  readonly name: string;
+  readonly description?: string | null;
+  readonly image?: string | null;
+  /** A repository address: the node becomes SoftwareSourceCode. */
+  readonly codeRepository?: string | null;
+  readonly dateModified?: string | null;
+  /** The builder's page URL; the work's creator is that Person node. */
+  readonly creatorUrl: string;
+  readonly creatorName: string;
+}
+
+/**
+ * A project as SoftwareSourceCode when it has a repository, else as a
+ * CreativeWork. No license is claimed: a project's license is the source's
+ * to say, not ours.
+ */
+export function projectWorkJsonLd(work: ProjectWorkInput) {
+  return {
+    "@type": work.codeRepository ? "SoftwareSourceCode" : "CreativeWork",
+    "@id": `${work.url}#work`,
+    name: work.name,
+    url: work.url,
+    ...(work.description ? { description: work.description } : undefined),
+    ...(work.image ? { image: work.image } : undefined),
+    ...(work.codeRepository
+      ? { codeRepository: work.codeRepository }
+      : undefined),
+    ...(work.dateModified ? { dateModified: work.dateModified } : undefined),
+    creator: {
+      "@type": "Person",
+      "@id": `${work.creatorUrl}#person`,
+      name: work.creatorName,
+      url: work.creatorUrl,
+    },
+  };
+}

@@ -1,6 +1,5 @@
-import { resolvePublicBuilderRecord } from "@/composition/publicBuilderReads";
-import { createBuilderProofPage } from "@/profile/public/builderPage";
+import { createBuilderPages } from "@/profile/public/builderPage";
 
-const page = createBuilderProofPage(resolvePublicBuilderRecord);
-export const generateMetadata = page.generateMetadata;
-export default page.BuilderProofPage;
+const pages = createBuilderPages();
+export const generateMetadata = pages.builderMetadata;
+export default pages.BuilderRoute;

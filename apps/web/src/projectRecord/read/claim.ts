@@ -1,0 +1,467 @@
+import "server-only";
+
+// The first read after someone continues with GitHub: their public profile
+// fills what their Builder page leaves empty, and their most active public
+// repositories (plus the address they pasted) become private projects already
+// full of what those sources show. Nothing is published; running it again
+// adds nothing new.
+
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
+
+import { RecordRuleBroken } from "../core";
+import {
+  attachSource,
+  attachedRepos,
+  createProject,
+  findProjectBySource,
+  loadRepoCandidates,
+  personGrant,
+  saveRepoCandidates,
+  type RepoCandidate,
+} from "../store";
+import { watch } from "../watchStore";
+
+import {
+  countRecentCommits,
+  GitHubLimited,
+  readGitHubProfile,
+  readGitHubRepo,
+  readGitHubRepos,
+  repoFullName,
+  type GitHubProfile,
+  type GitHubRepo,
+  type GitHubRepoDetail,
+} from "./github";
+import { isWnyLocation, WNY_PLACE_LINE } from "./place";
+import { readSiteInto, writeRepoRead, type ReadDeps } from "./write";
+
+import { patchBuilder, type BuilderPatch } from "@/builders/service";
+import { checkableAddress } from "@/projectImport/addressCheck";
+import { githubRepoOf } from "@/projectImport/linkAddress";
+
+/** Projects made at once: the pasted address and this many of the most active. */
+const TOP_REPOS = 3;
+/** Repositories whose last 30 days are counted to find the most active. */
+const RANKED = 10;
+
+/** Where a place on the Builder came from, kept beside the Builder. */
+export interface PlaceEvidence {
+  readonly text: string;
+  readonly source: string;
+  readonly checkedAt: string;
+}
+
+const storedBuilderSchema = z.looseObject({
+  name: z.string().optional().nullable(),
+  avatarUrl: z.string().optional().nullable(),
+  bio: z.string().optional().nullable(),
+  githubUsername: z.string().optional().nullable(),
+  socialLinks: z
+    .looseObject({
+      github: z.string().optional().nullable(),
+      website: z.string().optional().nullable(),
+      twitter: z.string().optional().nullable(),
+      linkedin: z.string().optional().nullable(),
+    })
+    .optional()
+    .nullable(),
+  placeEvidence: z
+    .object({ text: z.string(), source: z.string(), checkedAt: z.string() })
+    .optional()
+    .nullable(),
+});
+
+const empty = (value: string | null | undefined) => !value?.trim();
+
+/**
+ * Fill only what the Builder left empty, from what GitHub's profile says.
+ * A place counts only when it is clearly in WNY, and then only as one line
+ * with its source; otherwise nothing is said about place.
+ */
+async function applyProfile(
+  db: Firestore,
+  uid: string,
+  profile: GitHubProfile,
+  now: Date,
+  deps: ReadDeps,
+): Promise<void> {
+  const ref = db.collection("builders").doc(uid);
+  const snap = await ref.get();
+  if (!snap.exists) {
+    return;
+  }
+  const stored = storedBuilderSchema.safeParse(snap.data()).data ?? {};
+  const patch: BuilderPatch = {};
+  if (empty(stored.name) && profile.name) {
+    patch.name = profile.name;
+  }
+  if (empty(stored.avatarUrl) && profile.avatarUrl) {
+    patch.avatarUrl = profile.avatarUrl;
+  }
+  if (empty(stored.bio) && profile.bio) {
+    patch.bio = profile.bio;
+  }
+  if (empty(stored.githubUsername)) {
+    patch.githubUsername = profile.login;
+  }
+  const links = stored.socialLinks ?? {};
+  const website = empty(links.website) ? profile.site : null;
+  const github = empty(links.github) ? profile.url : null;
+  if (website || github) {
+    const socialLinks: NonNullable<BuilderPatch["socialLinks"]> = {};
+    for (const key of ["twitter", "linkedin", "github", "website"] as const) {
+      const kept = links[key]?.trim();
+      if (kept) {
+        socialLinks[key] = kept;
+      }
+    }
+    if (website) {
+      socialLinks.website = website;
+    }
+    if (github) {
+      socialLinks.github = github;
+    }
+    patch.socialLinks = socialLinks;
+  }
+  if (Object.keys(patch).length) {
+    try {
+      await (deps.patchBuilder ?? patchBuilder)(uid, patch);
+    } catch (error) {
+      console.error("[record-read] builder profile not filled", error);
+    }
+  }
+  if (isWnyLocation(profile.location)) {
+    const evidence: PlaceEvidence = {
+      text: WNY_PLACE_LINE,
+      source: profile.url,
+      checkedAt: now.toISOString(),
+    };
+    await ref.set({ placeEvidence: evidence }, { merge: true });
+  } else if (stored.placeEvidence?.source === profile.url) {
+    // GitHub no longer says WNY: the line it stood behind goes.
+    await ref.update({ placeEvidence: FieldValue.delete() });
+  }
+}
+
+/** The project a repository already belongs to for this person, else a new private one with everything read. */
+async function ensureRepoProject(
+  db: Firestore,
+  uid: string,
+  fullName: string,
+  now: Date,
+  deps: ReadDeps,
+  listed?: GitHubRepo,
+): Promise<{ projectId: string | null; limited: boolean }> {
+  const grant = personGrant(uid);
+  const ref = `https://github.com/${fullName}`;
+  const found = await findProjectBySource(db, grant, "repo", ref);
+  if (found) {
+    return { projectId: found.project.id, limited: false };
+  }
+  // Someone else's project already holds it: never take it, never say whose.
+  if ((await attachedRepos(db, [fullName])).size) {
+    return { projectId: null, limited: false };
+  }
+  // Read first: a repository GitHub won't show never becomes an empty project.
+  let repo: GitHubRepoDetail;
+  try {
+    repo = await readGitHubRepo(fullName, { ...deps, now, listed });
+  } catch (error) {
+    if (error instanceof GitHubLimited) {
+      return { projectId: null, limited: true };
+    }
+    throw error;
+  }
+  const project = await createProject(
+    db,
+    grant,
+    {
+      name: repo.name.slice(0, 120),
+      line: (repo.description ?? "").slice(0, 240),
+      status: "active",
+      clientId: `github:${repo.fullName.toLowerCase()}`,
+    },
+    now,
+  );
+  const source = await attachSource(
+    db,
+    grant,
+    project.id,
+    { kind: "repo", ref, label: repo.fullName, countsPublicly: true },
+    now,
+  );
+  await writeRepoRead(db, uid, project.id, source, repo, now);
+  if (repo.homepage) {
+    await ensureSite(db, uid, project.id, repo.homepage, now, deps);
+  }
+  return { projectId: project.id, limited: repo.limited };
+}
+
+/** Attach a site to a project, read it now and watch it every night. */
+async function ensureSite(
+  db: Firestore,
+  uid: string,
+  projectId: string,
+  address: string,
+  now: Date,
+  deps: ReadDeps,
+): Promise<void> {
+  const grant = personGrant(uid);
+  let source;
+  try {
+    source = await attachSource(
+      db,
+      grant,
+      projectId,
+      { kind: "site", ref: address, countsPublicly: true },
+      now,
+    );
+  } catch (error) {
+    if (error instanceof RecordRuleBroken && error.code === "taken") {
+      return;
+    }
+    throw error;
+  }
+  await readSiteInto(db, uid, projectId, source, now, deps);
+  try {
+    await watch(db, grant, projectId, { site: true }, now, deps.probePorts);
+  } catch (error) {
+    console.error("[record-read] nightly watch not set", error);
+  }
+}
+
+/** A pasted address that isn't a repository: its own private project. */
+async function ensureSiteProject(
+  db: Firestore,
+  uid: string,
+  url: URL,
+  now: Date,
+  deps: ReadDeps,
+): Promise<string | null> {
+  const grant = personGrant(uid);
+  const found = await findProjectBySource(db, grant, "site", url.href);
+  if (found) {
+    return found.project.id;
+  }
+  const project = await createProject(
+    db,
+    grant,
+    {
+      name: url.hostname.replace(/^www\./u, "").slice(0, 120),
+      line: "",
+      status: "active",
+      clientId: `site:${url.hostname.replace(/^www\./u, "").toLowerCase()}`,
+    },
+    now,
+  );
+  await ensureSite(db, uid, project.id, url.href, now, deps);
+  return project.id;
+}
+
+/** Rank by commits in the last 30 days, counting only the most recently pushed. */
+async function rank(
+  repos: readonly GitHubRepo[],
+  deps: ReadDeps,
+  now: Date,
+): Promise<{ candidates: RepoCandidate[]; limited: boolean }> {
+  const candidates: RepoCandidate[] = repos.map((repo) => ({
+    fullName: repo.fullName,
+    name: repo.name,
+    url: repo.url,
+    commits30d: null,
+    pushedAt: repo.pushedAt,
+  }));
+  let limited = false;
+  for (const candidate of candidates.slice(0, RANKED)) {
+    try {
+      candidate.commits30d = await countRecentCommits(candidate.fullName, {
+        ...deps,
+        now,
+      });
+    } catch (error) {
+      if (error instanceof GitHubLimited) {
+        limited = true;
+        break;
+      }
+      throw error;
+    }
+  }
+  candidates.sort(
+    (a, b) =>
+      (b.commits30d ?? -1) - (a.commits30d ?? -1) ||
+      (b.pushedAt ?? "").localeCompare(a.pushedAt ?? ""),
+  );
+  return { candidates, limited };
+}
+
+/**
+ * Claim what GitHub shows for a person who just continued with GitHub. Makes
+ * private projects for the pasted address and the three most active public
+ * repositories; the rest wait as one-tap candidates. Idempotent.
+ */
+export async function claimFromGitHub(
+  db: Firestore,
+  input: { uid: string; login: string; address?: string },
+  now: Date,
+  deps: ReadDeps = {},
+): Promise<{ projectIds: string[] }> {
+  const { uid } = input;
+  const projectIds: string[] = [];
+  const add = (id: string | null) => {
+    if (id && !projectIds.includes(id)) {
+      projectIds.push(id);
+    }
+  };
+  let limited = false;
+
+  let profile: GitHubProfile | null = null;
+  try {
+    profile = await readGitHubProfile(input.login, { ...deps, now });
+  } catch (error) {
+    limited = error instanceof GitHubLimited;
+    console.error("[record-read] GitHub profile not read", error);
+  }
+  if (profile) {
+    await applyProfile(db, uid, profile, now, deps);
+  }
+
+  const pasted = input.address ? checkableAddress(input.address) : null;
+  const pastedRepo = pasted ? githubRepoOf(pasted) : null;
+  if (pastedRepo) {
+    const fullName = repoFullName(`${pastedRepo.owner}/${pastedRepo.repo}`);
+    if (fullName) {
+      const made = await ensureRepoProject(db, uid, fullName, now, deps);
+      add(made.projectId);
+      limited ||= made.limited;
+    }
+  } else if (pasted) {
+    add(await ensureSiteProject(db, uid, pasted, now, deps));
+  }
+
+  let repos: GitHubRepo[] = [];
+  if (!limited) {
+    try {
+      repos = await readGitHubRepos(input.login, { ...deps, now });
+    } catch (error) {
+      if (!(error instanceof GitHubLimited)) {
+        throw error;
+      }
+      limited = true;
+    }
+  }
+  const ranked = limited
+    ? { candidates: [], limited }
+    : await rank(repos, deps, now);
+  limited ||= ranked.limited;
+
+  let made = 0;
+  for (const candidate of ranked.candidates) {
+    if (made >= TOP_REPOS || limited) {
+      break;
+    }
+    if (!candidate.commits30d) {
+      continue;
+    }
+    const listed = repos.find((r) => r.fullName === candidate.fullName);
+    const result = await ensureRepoProject(
+      db,
+      uid,
+      candidate.fullName,
+      now,
+      deps,
+      listed,
+    );
+    add(result.projectId);
+    limited ||= result.limited;
+    // One someone else's project holds is skipped, not counted.
+    made += result.projectId ? 1 : 0;
+  }
+
+  if (ranked.candidates.length) {
+    await saveRepoCandidates(db, uid, {
+      login: profile?.login ?? input.login,
+      readAt: now.toISOString(),
+      candidates: ranked.candidates.slice(0, 100),
+    });
+  }
+  return { projectIds };
+}
+
+/** The repositories offered to add with one tap: not yet on any project, most active first. */
+export async function listRepoCandidates(
+  db: Firestore,
+  uid: string,
+): Promise<RepoCandidate[]> {
+  const stored = await loadRepoCandidates(db, uid);
+  if (!stored) {
+    return [];
+  }
+  const taken = await attachedRepos(
+    db,
+    stored.candidates.map((c) => c.fullName),
+  );
+  return stored.candidates.filter((c) => !taken.has(c.fullName));
+}
+
+/**
+ * Add one public repository as a private project, read in full. Any public
+ * repository works, not only a candidate; one already on someone else's
+ * project is refused without saying whose.
+ */
+export async function addRepoProject(
+  db: Firestore,
+  uid: string,
+  repoFullName_: string,
+  now: Date,
+  deps: ReadDeps = {},
+): Promise<{ projectId: string }> {
+  const fullName = repoFullName(repoFullName_);
+  if (!fullName) {
+    throw new RecordRuleBroken("invalid", "Use owner/name or a repository URL");
+  }
+  const made = await ensureRepoProject(db, uid, fullName, now, deps);
+  if (!made.projectId && made.limited) {
+    throw new GitHubLimited();
+  }
+  if (!made.projectId) {
+    throw new RecordRuleBroken(
+      "taken",
+      "That repository already belongs to another project",
+    );
+  }
+  return { projectId: made.projectId };
+}
+
+/**
+ * Add whatever was pasted: a GitHub repository goes through
+ * `addRepoProject`; any other public address becomes its own private
+ * project with its site read and checked nightly.
+ */
+export async function addAddressProject(
+  db: Firestore,
+  uid: string,
+  address: string,
+  now: Date,
+  deps: ReadDeps = {},
+): Promise<{ projectId: string }> {
+  const url = checkableAddress(address);
+  if (!url) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "Paste a repository or a public address",
+    );
+  }
+  const repo = githubRepoOf(url);
+  if (repo) {
+    return addRepoProject(db, uid, `${repo.owner}/${repo.repo}`, now, deps);
+  }
+  const projectId = await ensureSiteProject(db, uid, url, now, deps);
+  if (!projectId) {
+    throw new RecordRuleBroken(
+      "taken",
+      "That address already belongs to another project",
+    );
+  }
+  return { projectId };
+}

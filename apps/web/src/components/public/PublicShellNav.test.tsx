@@ -9,7 +9,6 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { forgetCohortMembership } from "./cohort/useCohortMembership";
 import { PublicShellNav } from "./PublicShellNav";
 
 import * as tokens from "@/lib/http/getIdToken";
@@ -23,7 +22,6 @@ const auth = {
   signOut: vi.fn<() => Promise<void>>(),
   initialize: vi.fn<() => Promise<void>>(),
 };
-const membership = { joined: false as boolean | null };
 let restoreToken = () => {};
 let restoreFetch = () => {};
 
@@ -41,7 +39,7 @@ function renderNavigation(
   });
   return render(
     <NextRouterFrame pathname={pathname}>
-      <PublicShellNav builders={false} {...props} />
+      <PublicShellNav {...props} />
     </NextRouterFrame>,
   );
 }
@@ -59,16 +57,14 @@ describe("PublicShellNav account", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
     signedIn = null;
-    membership.joined = false;
     vi.clearAllMocks();
-    forgetCohortMembership();
     const tokenSpy = vi
       .spyOn(tokens, "getIdToken")
       .mockResolvedValue("test-token");
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () =>
-        Response.json({ joined: membership.joined, members: 1 }),
+        Response.json({ builder: { handle: "ada" } }),
       );
     restoreToken = () => tokenSpy.mockRestore();
     restoreFetch = () => fetchSpy.mockRestore();
@@ -91,7 +87,7 @@ describe("PublicShellNav account", () => {
       screen.queryByRole("link", { name: /Join Tuesday nights/u }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Home" }),
+      screen.queryByRole("link", { name: "Your page" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Sign out" }),
@@ -114,18 +110,22 @@ describe("PublicShellNav account", () => {
       "/app/settings#account",
     );
     expect(screen.getByText("a@b.co")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
-      "href",
-      "/app",
+    const places = within(
+      screen.getByRole("navigation", { name: "Your places" }),
     );
-    expect(
-      within(screen.getByRole("navigation", { name: "Your places" })).getByRole(
-        "link",
-        {
-          name: "Organizations",
-        },
+    await waitFor(() =>
+      expect(places.getByRole("link", { name: "Your page" })).toHaveAttribute(
+        "href",
+        "/b/ada",
       ),
-    ).toHaveAttribute("href", "/organizations");
+    );
+    expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
+      "href",
+      "/app/settings",
+    );
+    expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      ["Your page", "Settings"],
+    );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
     await waitFor(() =>
@@ -133,37 +133,6 @@ describe("PublicShellNav account", () => {
         screen.getByRole("button", { name: "Your account", exact: true }),
       ).toHaveAttribute("aria-expanded", "false"),
     );
-  });
-
-  it("turns the ticket into your calendar and directions once you have joined", async () => {
-    signedIn = { uid: "u1", email: "a@b.co" };
-    membership.joined = true;
-    renderNavigation();
-    await openAccount();
-    const ticket = screen.getByRole("region", { name: /^Your Tuesday/u });
-    expect(ticket).toHaveTextContent("You’re on");
-    expect(
-      screen.getByRole("link", { name: "Add to calendar" }),
-    ).toHaveAttribute("href", "/tuesdays/calendar.ics");
-    expect(screen.getByRole("link", { name: "Directions" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("google.com/maps"),
-    );
-    expect(
-      screen.queryByRole("link", { name: /Join Tuesday nights/u }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("leads with directions on the night itself", async () => {
-    vi.setSystemTime(new Date("2026-10-13T18:30:00-04:00"));
-    signedIn = { uid: "u1", email: "a@b.co" };
-    membership.joined = true;
-    renderNavigation();
-    await openAccount();
-    const ticket = screen.getByRole("region", { name: /^Tonight/u });
-    expect(ticket).toHaveTextContent("Doors open");
-    const actions = ticket.querySelectorAll("a");
-    expect(actions[0]).toHaveTextContent("Directions");
   });
 
   it("keeps the menu available when sign-out fails", async () => {
@@ -208,6 +177,7 @@ describe("PublicShellNav bar", () => {
       "Buffalo Projects home",
       "Jobs",
       "Events",
+      "Builders",
       "Organizations",
       "Reports",
       "Search Buffalo jobs, events and organizations",
@@ -220,8 +190,8 @@ describe("PublicShellNav bar", () => {
     );
   });
 
-  it("offers Builders only once builder pages are public", () => {
-    renderNavigation("/builders", { builders: true });
+  it("always offers Builders", () => {
+    renderNavigation("/builders");
     expect(screen.getByRole("link", { name: "Builders" })).toHaveAttribute(
       "aria-current",
       "page",

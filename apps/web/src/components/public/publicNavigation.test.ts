@@ -8,9 +8,7 @@ import {
 } from "./publicNavigation";
 
 function place(key: ShellPlace["key"]): ShellPlace {
-  const found = shellPlaces({ builders: true }).find(
-    (candidate) => candidate.key === key,
-  );
+  const found = shellPlaces().find((candidate) => candidate.key === key);
   if (!found) {
     throw new Error(`No ${key} place`);
   }
@@ -18,28 +16,18 @@ function place(key: ShellPlace["key"]): ShellPlace {
 }
 
 describe("public navigation", () => {
-  it("offers the same places on every page, and Builders only once builder pages are public", () => {
-    expect(shellPlaces({ builders: false }).map(({ label }) => label)).toEqual([
+  it("offers the same places on every page, Builders always among them", () => {
+    expect(shellPlaces().map(({ label }) => label)).toEqual([
       "Jobs",
       "Events",
-      "Organizations",
-      "Reports",
-    ]);
-    expect(shellPlaces({ builders: true }).map(({ label }) => label)).toEqual([
-      "Jobs",
-      "Events",
-      "Organizations",
       "Builders",
+      "Organizations",
       "Reports",
     ]);
   });
 
-  it("never offers an empty Asks place: asks are a view of Builders", () => {
-    for (const builders of [false, true]) {
-      expect(
-        shellPlaces({ builders }).filter(({ href }) => href === "/asks"),
-      ).toEqual([]);
-    }
+  it("offers no Asks place", () => {
+    expect(shellPlaces().filter(({ href }) => href === "/asks")).toEqual([]);
   });
 
   it("marks the place that holds a page, its detail pages included", () => {
@@ -58,16 +46,8 @@ describe("public navigation", () => {
     );
   });
 
-  it("puts builder pages, asks and the ways in under Builders", () => {
-    for (const path of [
-      "/builders",
-      "/b/someone",
-      "/b/someone/a-project",
-      "/asks",
-      "/asks/abc123",
-      "/grid",
-      "/beta",
-    ]) {
+  it("puts the directory and builder pages under Builders", () => {
+    for (const path of ["/builders", "/b/someone", "/b/someone/a-project"]) {
       expect(isShellPlaceCurrent(place("builders"), path)).toBe(true);
     }
     for (const path of [
@@ -78,13 +58,15 @@ describe("public navigation", () => {
       "/beta-test",
       "/bread",
       "/start",
+      "/asks",
+      "/grid",
     ]) {
       expect(isShellPlaceCurrent(place("builders"), path)).toBe(false);
     }
   });
 
   it("links the vision page and no retired build invitation from the places", () => {
-    const hrefs = shellPlaces({ builders: true }).map(({ href }) => href);
+    const hrefs = shellPlaces().map(({ href }) => href);
     expect(hrefs.filter((href) => href.startsWith("/vision"))).toEqual([]);
     expect(
       [...hrefs, ...PUBLIC_FOOTER_LINKS.map(({ href }) => href)].filter(

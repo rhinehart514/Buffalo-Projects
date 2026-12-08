@@ -38,7 +38,6 @@ import {
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
 import { ClaimPrompt } from "@/profile/OrganizationClaim";
-import { TeamCredits } from "@/profile/OrganizationCredits";
 import {
   OrganizationTeamProvider,
   TeamAbout,
@@ -47,7 +46,6 @@ import {
   TeamSide,
 } from "@/profile/OrganizationTeam";
 import { YouAndOrganization } from "@/profile/YouAndOrganization";
-import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { SinceVisit } from "@/record/SinceVisit";
 import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
@@ -309,8 +307,6 @@ export function OrganizationPublicView({
   offerings = [],
   benchmarks = null,
   employerJobsHref = null,
-  credits = [],
-  connectHref = null,
   changes = null,
   newRecordIds = [],
   openRoles = null,
@@ -334,10 +330,6 @@ export function OrganizationPublicView({
   readonly benchmarks?: OrganizationBenchmarks | null;
   /** The employer job collection covering these roles, when one is published. */
   readonly employerJobsHref?: string | null;
-  /** Projects both sides agreed to credit publicly. */
-  readonly credits?: readonly PublicEngagementCredit[];
-  /** Where a builder connects a project; absent in draft previews. */
-  readonly connectHref?: string | null;
   /** Job openings and closings from the committed history; absent in draft previews. */
   readonly changes?: OrganizationChanges | null;
   /** Role record ids first listed in the last week. */
@@ -570,63 +562,17 @@ export function OrganizationPublicView({
                     Take a spot on its page →
                   </a>
                 )}
-                {offering.kind === "project" && connectHref ? (
-                  <a
-                    className={styles["relationLink"]}
-                    href={`${connectHref}?offering=${encodeURIComponent(offering.id)}`}
-                  >
-                    Take this on with a Buffalo Projects project →
-                  </a>
-                ) : null}
               </li>
             ))}
           </ul>
         </DetailSection>
       )}
 
-      {credits.length > 0 ? (
-        <DetailSection id="organization-projects" title="Projects">
-          <ul className={styles["relationList"]}>
-            {credits.map((credit) => (
-              <li key={credit.id} className={styles["offeringRow"]}>
-                <h3>
-                  {credit.projectPath ? (
-                    <Link href={credit.projectPath}>{credit.projectTitle}</Link>
-                  ) : (
-                    credit.projectTitle
-                  )}
-                </h3>
-                {/* One statement, two signers: who said it, who confirmed it. */}
-                <p className={styles["relationMeta"]}>
-                  {credit.label} {organization.displayName}
-                  {credit.builderName
-                    ? ` · Said by ${credit.builderName}`
-                    : ""}{" "}
-                  ·{" "}
-                  <span className={styles["confirmedBy"]}>
-                    Confirmed by {organization.displayName}
-                  </span>{" "}
-                  · {dateLabel(credit.creditedAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
-          {connectHref ? (
-            <a className={styles["sectionLink"]} href={connectHref}>
-              Built something with {organization.displayName}? Connect your
-              project →
-            </a>
-          ) : null}
-        </DetailSection>
-      ) : null}
-
       <TeamRoles roles={rolesRead.roles}>
         {jobs.length > 0 ? (
           <OpenRoles read={rolesRead} moreHref={employerJobsHref} />
         ) : null}
       </TeamRoles>
-
-      <TeamCredits />
 
       <TeamEvents
         events={datedEvents.map(({ event, date }) => ({
@@ -753,12 +699,6 @@ export function OrganizationPublicView({
               >
                 Suggest a correction
               </Link>
-              {connectHref && credits.length === 0 ? (
-                <Link className={styles["correctionLink"]} href={connectHref}>
-                  Built something with {organization.displayName}? Connect your
-                  project
-                </Link>
-              ) : null}
             </div>
             {sites.length > 0 ? (
               <div className={styles["detailsColumn"]}>

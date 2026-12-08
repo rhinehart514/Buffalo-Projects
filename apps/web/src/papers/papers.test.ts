@@ -7,7 +7,6 @@ import {
   replaceHeld,
   withPaper,
 } from "./contracts";
-import { papersStatements } from "./statements";
 import { readPapers, savePapers } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
@@ -49,7 +48,7 @@ describe("papers", () => {
     ]);
   });
 
-  it("stops counting a paper the day after it runs out, and says so on the Record", async () => {
+  it("stops counting a paper the day after it runs out", async () => {
     const { db } = createFirestoreFixture();
     const papers = await savePapers(
       "u1",
@@ -58,14 +57,6 @@ describe("papers", () => {
     );
     expect(heldKinds(papers, "2026-12-31").has("insurance")).toBe(true);
     expect(heldKinds(papers, "2027-01-01").has("insurance")).toBe(false);
-    expect(papersStatements(papers, "You", "2027-01-01")[0]).toMatchObject({
-      says: "Insurance certificate ran out 2026-12-31.",
-      holds: false,
-      kind: "paper",
-    });
-    expect(papersStatements(papers, "You", "2026-11-10")[0]?.says).toBe(
-      "Holds: Insurance certificate, good until 2026-12-31.",
-    );
   });
 
   it("refuses the same paper twice", () => {

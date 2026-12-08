@@ -90,7 +90,6 @@ const publicSurfaces = [
   "/",
   "/about",
   "/developers",
-  "/early-access",
   "/events",
   "/field",
   "/guides/ai-events-buffalo",

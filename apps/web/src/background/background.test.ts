@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { backgroundSkills, backgroundSources } from "./matching";
 import { isContactLine, parseBackground } from "./parse";
 
 const NOW = new Date("2026-11-13T15:00:00Z");
@@ -65,39 +64,5 @@ describe("parseBackground", () => {
       roles: [],
       listed: [],
     });
-  });
-});
-
-describe("matching from a Background", () => {
-  const background = parseBackground(DANA, NOW);
-
-  it("gives one source per past role", () => {
-    expect(backgroundSources(background).map((source) => source.title)).toEqual(
-      ["Medical Billing Coordinator", "Front Desk Associate"],
-    );
-  });
-
-  it("shows a skill from a line that says they did it, before a listed one", () => {
-    const skills = backgroundSkills(background);
-    const epic = skills.find((skill) => skill.skill === "epic");
-    expect(epic?.evidence[0]).toMatchObject({
-      support: "work-line",
-      line: "Processed insurance claims and appeals using Epic and ICD-10 codes",
-    });
-    expect(
-      skills.find((skill) => skill.skill === "hipaa")?.evidence[0]?.support,
-    ).toBe("project-listed");
-  });
-
-  it("shows nothing before the person has said anything", () => {
-    expect(
-      backgroundSkills({
-        lines: ["x"],
-        roles: [],
-        listed: [],
-        place: null,
-        saidAt: null,
-      }),
-    ).toEqual([]);
   });
 });

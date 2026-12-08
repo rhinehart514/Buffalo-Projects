@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import {
   useEffect,
-  useId,
   useState,
   useSyncExternalStore,
   type ComponentType,
@@ -16,7 +15,6 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
-  YOUR_PLACES,
   type ShellPlace,
   type ShellPlaceKey,
 } from "./publicNavigation";
@@ -34,12 +32,8 @@ import {
   Calendar,
   CaretUpDown,
   FileText,
-  Folder,
   MagnifyingGlass,
   Menu,
-  Rss,
-  Settings,
-  UserCheck,
   Users,
 } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -54,10 +48,6 @@ const PLACE_ICONS: Record<
   builders: Users,
   organizations: Buildings,
   reports: FileText,
-  projects: Folder,
-  team: UserCheck,
-  sources: Rss,
-  settings: Settings,
 };
 
 /** How many of each place's records are open now, beside its name. */
@@ -108,53 +98,31 @@ function PlaceLink({
   );
 }
 
-/** The places as a list, then a signed-in builder's own under "Yours". */
+/** The places as a list. */
 function PlaceList({
   places,
-  yours,
   current,
   counts,
   onNavigate,
 }: {
   places: readonly ShellPlace[];
-  yours: readonly ShellPlace[];
   current: (place: ShellPlace) => boolean;
   counts: ShellCounts;
   onNavigate?: () => void;
 }) {
-  const yoursId = useId();
-  const item = (place: ShellPlace) => (
-    <li key={place.key}>
-      <PlaceLink
-        place={place}
-        current={current(place)}
-        count={counts[place.key]}
-        onNavigate={onNavigate}
-      />
-    </li>
-  );
   return (
-    <>
-      <ul>{places.map(item)}</ul>
-      {yours.length > 0 ? (
-        <div
-          role="group"
-          aria-labelledby={yoursId}
-          className="mt-4 border-t border-line pt-3"
-        >
-          <p
-            id={yoursId}
-            className={cn(
-              styles["word"],
-              "px-2 pb-1 text-micro text-ink-3 uppercase",
-            )}
-          >
-            Yours
-          </p>
-          <ul>{yours.map(item)}</ul>
-        </div>
-      ) : null}
-    </>
+    <ul>
+      {places.map((place) => (
+        <li key={place.key}>
+          <PlaceLink
+            place={place}
+            current={current(place)}
+            count={counts[place.key]}
+            onNavigate={onNavigate}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -204,16 +172,19 @@ function Account({ row = false }: { row?: boolean }) {
 /**
  * The public site's frame, as the Library's sidebar draws it. At 1024px and
  * wider a 232px sidebar holds the brand, Jump to (Cmd/Ctrl+K), the places
- * with their counts, and your account at its foot. Narrower, a compact top
+ * with their counts, and your avatar menu (your page, settings, sign out) at
+ * its foot. Narrower, a compact top
  * bar opens the same places in a sheet. Art-directed pages keep the top bar.
  */
 export function PublicShell({
-  builders,
   counts = {},
   children,
 }: {
-  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
-  builders: boolean;
+  /**
+   * Ignored: Builders is always a place. Kept only until every caller drops
+   * it.
+   */
+  builders?: boolean;
   /** Open records per place, from the published snapshots. */
   counts?: ShellCounts;
   children: ReactNode;
@@ -221,9 +192,7 @@ export function PublicShell({
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
-  const signedIn = useAuthStore((state) => state.user !== null);
-  const places = shellPlaces({ builders });
-  const yours = signedIn ? YOUR_PLACES : [];
+  const places = shellPlaces();
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -245,7 +214,7 @@ export function PublicShell({
   if (ownChrome) {
     return (
       <div className={styles["shell"]} data-chrome="top">
-        <PublicShellNav builders={builders} />
+        <PublicShellNav />
         <div className={styles["body"]}>{children}</div>
       </div>
     );
@@ -270,12 +239,7 @@ export function PublicShell({
         </div>
         <JumpTrigger onOpen={() => setPalette(true)} />
         <nav aria-label="Main navigation" className={styles["places"]}>
-          <PlaceList
-            places={places}
-            yours={yours}
-            current={current}
-            counts={counts}
-          />
+          <PlaceList places={places} current={current} counts={counts} />
         </nav>
         <div className={styles["foot"]}>
           <Account row />
@@ -321,17 +285,13 @@ export function PublicShell({
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
         {palette ? (
-          <CommandPalette
-            places={[...places, ...yours]}
-            onClose={() => setPalette(false)}
-          />
+          <CommandPalette places={places} onClose={() => setPalette(false)} />
         ) : null}
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             <nav aria-label="Main navigation" className={styles["menu"]}>
               <PlaceList
                 places={places}
-                yours={yours}
                 current={current}
                 counts={counts}
                 onNavigate={() => setMenu(false)}

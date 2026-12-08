@@ -67,7 +67,7 @@ export async function describePublicMcp(createServer: () => McpServer) {
         registration:
           "This manifest describes reachable public tool registrations, not successful source collection, adoption, or deployment health.",
         publicData:
-          "Jobs and Events remain source-owned. Outputs, asks and exhibits require current owner approval. Source and review timestamps are not replaced by query time.",
+          "Jobs and Events remain source-owned. Builder pages show only public projects and the lines their owners chose to show. Outputs and exhibits require current owner approval. Source and review timestamps are not replaced by query time.",
         privacy:
           "No participant roster, private Project, private WorkEntry, reply, grant or contact identity is exposed. Protected mutations are served separately and are not advertised here.",
         cost: "Buffalo public reads require no payment or account. Fair-use limits apply. Third-party client subscriptions and compute are separate.",

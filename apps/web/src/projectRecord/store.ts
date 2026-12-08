@@ -31,6 +31,7 @@ import type {
   Firestore,
   Transaction,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { trendSchema } from "./contracts";
@@ -89,7 +90,7 @@ async function afterLoopClosed(db: Firestore, closed: ClosedLoop) {
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 9;
+const FOLD_VERSION = 10;
 const RECENT_EVENTS = 200;
 
 /** Reads a project, inside `tx` when one is given. (No duck-typing: the app's
@@ -2389,4 +2390,212 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
     }
   }
   await db.recursiveDelete(base);
+}
+
+/* Reading public sources: what GitHub and a project's own site say. */
+
+/** A source's own adapter writing what it read: `sourceStandsBehind` counts it. */
+export function sourceAdapterGrant(
+  uid: string,
+  projectId: string,
+  sourceId: string,
+  adapter: "github" | "site",
+): ActorGrant {
+  return {
+    actor: { kind: "source", sourceId, adapter },
+    principalId: uid,
+    scopes: ["read", "record"],
+    projectIds: [projectId],
+  };
+}
+
+/** A project's attached sources, for someone who may read it. */
+export async function readProjectSources(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+): Promise<{ project: RecordProject; sources: RecordSource[] }> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "read");
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.sources)
+    .get();
+  return {
+    project,
+    sources: snap.docs.flatMap((d) => {
+      const source = recordSourceSchema.safeParse(d.data()).data;
+      return source ? [source] : [];
+    }),
+  };
+}
+
+/** Facts a source showed that are words, not numbers or events: language, license, a price. */
+const SOURCE_FACTS = "recordFacts";
+/** Repositories offered to a person to add with one tap, one document per person. */
+const REPO_CANDIDATES = "recordRepoCandidates";
+/** Where the nightly read of every source left off. */
+const READ_CURSORS = "recordReadCursors";
+
+const factLineSchema = z.object({
+  name: z.string().min(1).max(60),
+  text: z.string().min(1).max(400),
+  source: z.string().min(1).max(2048),
+});
+const sourceFactsSchema = z.object({
+  sourceId: z.string(),
+  kind: z.enum(["repo", "site"]),
+  readAt: z.string(),
+  lines: z.array(factLineSchema).max(40),
+  picture: z
+    .object({ url: z.string().max(2048), source: z.string().max(2048) })
+    .nullable(),
+  /** The last numbers recorded as measures, so a night only writes a change. */
+  values: z.record(z.string(), z.number()).default({}),
+});
+export type FactLine = z.infer<typeof factLineSchema>;
+export type SourceFacts = z.infer<typeof sourceFactsSchema>;
+
+export async function writeSourceFacts(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  facts: SourceFacts,
+): Promise<void> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "record");
+  await child(db, projectId, SOURCE_FACTS, facts.sourceId).set(
+    sourceFactsSchema.parse(facts),
+  );
+}
+
+/**
+ * What each source showed in words, every line with its address. These are
+ * public sources' own answers; the caller decides who may see the project.
+ */
+export async function readProjectFacts(
+  db: Firestore,
+  projectId: string,
+): Promise<SourceFacts[]> {
+  const snap = await projectRef(db, projectId).collection(SOURCE_FACTS).get();
+  return snap.docs.flatMap((d) => {
+    const facts = sourceFactsSchema.safeParse(d.data()).data;
+    return facts ? [facts] : [];
+  });
+}
+
+const repoCandidateSchema = z.object({
+  fullName: z.string().min(3).max(200),
+  name: z.string().min(1).max(120),
+  url: z.string().max(400),
+  commits30d: z.number().int().nonnegative().nullable(),
+  pushedAt: z.string().nullable(),
+});
+const repoCandidatesSchema = z.object({
+  login: z.string(),
+  readAt: z.string(),
+  candidates: z.array(repoCandidateSchema).max(100),
+});
+export type RepoCandidate = z.infer<typeof repoCandidateSchema>;
+
+export async function saveRepoCandidates(
+  db: Firestore,
+  uid: string,
+  value: z.infer<typeof repoCandidatesSchema>,
+): Promise<void> {
+  await db
+    .collection(REPO_CANDIDATES)
+    .doc(uid)
+    .set(repoCandidatesSchema.parse(value));
+}
+
+export async function loadRepoCandidates(
+  db: Firestore,
+  uid: string,
+): Promise<z.infer<typeof repoCandidatesSchema> | null> {
+  const snap = await db.collection(REPO_CANDIDATES).doc(uid).get();
+  return snap.exists
+    ? (repoCandidatesSchema.safeParse(snap.data()).data ?? null)
+    : null;
+}
+
+/** Which of these repositories already belong to a project, by full name. */
+export async function attachedRepos(
+  db: Firestore,
+  fullNames: readonly string[],
+): Promise<Set<string>> {
+  if (fullNames.length === 0) {
+    return new Set();
+  }
+  const refs = fullNames.map((name) =>
+    db
+      .collection(RECORD_COLLECTIONS.sourceKeys)
+      .doc(sha256(sourceKey("repo", name))),
+  );
+  const snaps = await db.getAll(...refs);
+  return new Set(fullNames.filter((_, index) => snaps[index]?.exists));
+}
+
+/** Every project with a repository or a site attached, oldest id first. */
+export async function listReadableProjectIds(db: Firestore): Promise<string[]> {
+  const snap = await db.collection(RECORD_COLLECTIONS.sourceKeys).get();
+  const ids = new Set<string>();
+  for (const doc of snap.docs) {
+    const key = String(doc.get("key") ?? "");
+    if (key.startsWith("repo:github.com/") || key.startsWith("site:")) {
+      ids.add(String(doc.get("projectId")));
+    }
+  }
+  return [...ids].sort();
+}
+
+export async function readCursor(
+  db: Firestore,
+  name: string,
+): Promise<string | null> {
+  const snap = await db.collection(READ_CURSORS).doc(name).get();
+  return (
+    z.object({ after: z.string().nullable() }).safeParse(snap.data()).data
+      ?.after ?? null
+  );
+}
+
+export async function saveReadCursor(
+  db: Firestore,
+  name: string,
+  after: string | null,
+  now: Date,
+): Promise<void> {
+  await db
+    .collection(READ_CURSORS)
+    .doc(name)
+    .set({ after, at: now.toISOString() });
+}
+
+/**
+ * An owner deletes a project: its sources (so they can be attached again),
+ * events, open items, watches, what was handed to anyone and what any source
+ * showed. A person's act, never a key's; viewers can't.
+ */
+export async function deleteProject(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+): Promise<void> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "members");
+  if (project.members[grant.principalId] !== "owner") {
+    throw new RecordRuleBroken("forbidden", "Only an owner deletes a project");
+  }
+  const handed = await db
+    .collection(RECORD_COLLECTIONS.inbox)
+    .where("projectId", "==", projectId)
+    .get();
+  for (let i = 0; i < handed.docs.length; i += 400) {
+    const batch = db.batch();
+    for (const doc of handed.docs.slice(i, i + 400)) {
+      batch.delete(doc.ref);
+    }
+    await batch.commit();
+  }
+  await deleteProjectTree(db, projectId);
 }

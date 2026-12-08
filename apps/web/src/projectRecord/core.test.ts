@@ -1,5 +1,6 @@
 import type {
   Actor,
+  RecordEvent,
   RecordLoop,
   RecordProject,
   RecordSource,
@@ -489,6 +490,40 @@ describe("foldState", () => {
       new Map([["s1", shown]]),
     ).event;
     expect(fold([fromSource])).not.toBe(attachedOnly);
+  });
+
+  it("raises Building on a commit the repository wrote, never on the repository alone", () => {
+    const shown = { ...repo, countsPublicly: true };
+    const fold = (events: RecordEvent[]) =>
+      foldState({
+        project: project(),
+        sources: [shown],
+        events,
+        openLoops: [],
+        now,
+      });
+    expect(fold([]).stage).toBe("idea");
+    expect(fold([]).publicStage).toBe("idea");
+    const read = plan(
+      { kind: "source", sourceId: "s1", adapter: "github" },
+      {
+        clientId: "commit:abc",
+        kind: "commit",
+        title: "Add checkout",
+        sourceId: "s1",
+      },
+      null,
+      new Map([["s1", shown]]),
+    ).event;
+    expect(fold([read]).publicStage).toBe("building");
+    // An agent can say it committed; only the repository's own read counts in public.
+    const said = plan(
+      koda,
+      { clientId: "c", kind: "commit", title: "Add checkout", sourceId: "s1" },
+      null,
+      new Map([["s1", shown]]),
+    ).event;
+    expect(fold([said]).publicStage).toBe("idea");
   });
 
   it("puts only what needs a person, serious work nobody took and failures in front of people", () => {

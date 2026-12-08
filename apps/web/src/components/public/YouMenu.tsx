@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { z } from "zod";
 
-import { CohortTicket } from "./cohort/CohortTicket";
 import styles from "./YouMenu.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -20,23 +20,74 @@ import {
   UserRound,
   Users,
 } from "@/icons";
+import { getIdToken } from "@/lib/http/getIdToken";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
-const WORK_HREF = "/app";
 const SETTINGS_HREF = "/app/settings";
+// Until the handle is read, /app sends a signed-in builder to their page.
+const OWN_PAGE_FALLBACK = "/app";
 
-// Signed out there is no Home to go to, so the menu is the door, what you
-// saved and the two organization doors; signed in it adds Home.
-const ORGANIZATION_PLACES = [
+// Signed out the menu is the door, what you saved and the two organization
+// doors; signed in it is your page and settings, then sign out.
+const SIGNED_OUT_PLACES = [
   { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
-const SIGNED_IN_PLACES = [
-  { href: WORK_HREF, label: "Home", icon: Home },
-  ...ORGANIZATION_PLACES,
-] as const;
+
+function ownPlaces(handle: string | null) {
+  return [
+    {
+      href: handle ? `/b/${encodeURIComponent(handle)}` : OWN_PAGE_FALLBACK,
+      label: "Your page",
+      icon: Home,
+    },
+    { href: SETTINGS_HREF, label: "Settings", icon: Settings },
+  ] as const;
+}
+
+const ownBuilderSchema = z.object({
+  builder: z.object({ handle: z.string().min(1) }).nullish(),
+});
+
+/** The signed-in builder's handle, read once the menu opens. */
+function useOwnHandle(uid: string | null): string | null {
+  const [read, setRead] = useState<{ uid: string; handle: string } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!uid || read?.uid === uid) {
+      return undefined;
+    }
+    let live = true;
+    void (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+        const response = await fetch("/api/builder", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        const handle = response.ok
+          ? ownBuilderSchema.safeParse(await response.json()).data?.builder
+              ?.handle
+          : undefined;
+        if (live && handle) {
+          setRead({ uid, handle });
+        }
+      } catch {
+        // The fallback link still lands on the page.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [uid, read?.uid]);
+  return uid && read?.uid === uid ? read.handle : null;
+}
 
 /**
  * What the nav button shows: your picture once you're in, a plain "Sign in"
@@ -104,6 +155,7 @@ export function YouMenu({
   children: ReactNode;
 }) {
   const user = useAuthStore((state) => state.user);
+  const handle = useOwnHandle(open ? (user?.uid ?? null) : null);
   const close = () => onOpenChange(false);
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
@@ -116,11 +168,8 @@ export function YouMenu({
       >
         <Popover.Title className="sr-only">Your Buffalo Projects</Popover.Title>
         {user ? <Identity user={user} onNavigate={close} /> : <Door />}
-        {/* Signed in, your own Tuesday ticket; signed out the door is the
-            one thing this menu asks for. */}
-        {user ? <CohortTicket onNavigate={close} /> : null}
         <nav aria-label="Your places" className={styles["places"]}>
-          {(user ? SIGNED_IN_PLACES : ORGANIZATION_PLACES).map(
+          {(user ? ownPlaces(handle) : SIGNED_OUT_PLACES).map(
             ({ href, label, icon: Icon }) => (
               <Link key={href} href={href} onClick={close}>
                 <Icon size={16} aria-hidden />
@@ -214,9 +263,6 @@ function Footer({ onNavigate }: { onNavigate: () => void }) {
   const [signingOut, setSigningOut] = useState(false);
   return (
     <footer className={styles["footer"]}>
-      <Link href={`${SETTINGS_HREF}#account`} onClick={onNavigate}>
-        Account settings
-      </Link>
       <Button
         variant="link"
         size="content"

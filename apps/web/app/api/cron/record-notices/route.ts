@@ -1,4 +1,3 @@
-import { siteUrl } from "@/agentDelegation/repositoryTasks";
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 import { sendNotices } from "@/notices/store";
@@ -25,7 +24,10 @@ export async function GET(request: Request) {
   if (!mailer) {
     return buildJson({ sent: 0, skipped: "no mail provider is set up" });
   }
-  const results = await sendNotices({ mailer, tableUrl: `${siteUrl()}/app` });
+  const results = await sendNotices({
+    mailer,
+    tableUrl: `${(process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://buffaloprojects.com").replace(/\/$/u, "")}/app`,
+  });
   return buildJson({
     sent: results.filter((result) => result.outcome === "sent").length,
     // Counts by outcome only: who was told what stays out of the cron log.

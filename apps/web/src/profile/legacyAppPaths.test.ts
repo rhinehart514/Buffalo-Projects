@@ -1,49 +1,76 @@
 import { describe, expect, it } from "vitest";
 
-import { legacyAppRedirect } from "./legacyAppPaths";
+import { legacyAppRedirect, ownPageDestination } from "./legacyAppPaths";
 
 const at = (path: string) => new URL(path, "https://buffaloprojects.com");
 
 describe("legacyAppRedirect", () => {
   it.each([
-    ["next", "/app", 308],
-    ["build", "/app", 308],
-    ["intelligence", "/app", 308],
-    ["actions/", "/app", 308],
-    ["projects", "/app", 307],
-    ["private", "/app", 307],
-    ["projects/new", "/app?new=1", 307],
-    ["people", "/app", 307],
-    ["calls", "/app", 307],
-    ["profile", "/app/settings#account", 308],
-    ["profile/vouches", "/app/settings#vouches", 308],
-    ["import", "/app/sources", 308],
-  ])("sends /app/%s to %s", (from, to, status) => {
+    ["portfolio", "/app"],
+    ["today", "/app"],
+    ["sources", "/app"],
+    ["import", "/app"],
+    ["projects/new", "/app"],
+    ["project/ada/puck", "/app"],
+    ["profile-preview", "/app"],
+    ["team", "/app"],
+    ["team/join/abc", "/app"],
+    ["next", "/app"],
+    ["actions/", "/app"],
+    ["p/abc123", "/app?project=abc123"],
+    ["abc123", "/app?project=abc123"],
+    ["connect/seed-wny", "/organizations/seed-wny"],
+    ["profile", "/app/settings#account"],
+    ["profile/vouches", "/app/settings#account"],
+  ])("sends /app/%s to %s", (from, to) => {
     const redirect = legacyAppRedirect(at(`/app/${from}`));
-    expect(redirect?.status).toBe(status);
+    expect(redirect?.status).toBe(308);
     expect(redirect?.location.href).toBe(at(to).href);
   });
 
   it("keeps the query an old link carried, under the destination's own", () => {
     expect(
-      legacyAppRedirect(at("/app/projects/new?from=profile&new=0"))?.location
-        .href,
-    ).toBe(at("/app?from=profile&new=1").href);
+      legacyAppRedirect(at("/app/p/abc?from=email&project=x"))?.location.href,
+    ).toBe(at("/app?from=email&project=abc").href);
     expect(
       legacyAppRedirect(at("/app/import?github=connected"))?.location.href,
-    ).toBe(at("/app/sources?github=connected").href);
+    ).toBe(at("/app?github=connected").href);
   });
 
   it.each([
     "/app",
-    "/app/team",
+    "/app/",
     "/app/settings",
-    "/app/sources",
-    `/app/${"profile-preview"}`,
-    "/app/project/ada/puck",
-    "/app/abc123",
+    "/app/settings/x",
     "/application",
   ])("leaves the live address %s alone", (path) => {
     expect(legacyAppRedirect(at(path))).toBeNull();
+  });
+});
+
+describe("ownPageDestination", () => {
+  it("lands a signed-in builder on their page, or one project on it", () => {
+    expect(
+      ownPageDestination({ handle: "ada", project: null, here: "/app" }),
+    ).toBe("/b/ada");
+    expect(
+      ownPageDestination({ handle: "ada", project: "abc", here: "/app" }),
+    ).toBe("/b/ada/abc");
+  });
+
+  it("ignores a project id that is not one", () => {
+    expect(
+      ownPageDestination({ handle: "ada", project: "../x", here: "/app" }),
+    ).toBe("/b/ada");
+  });
+
+  it("sends someone signed out to sign in and back", () => {
+    expect(
+      ownPageDestination({
+        handle: null,
+        project: "abc",
+        here: "/app?project=abc",
+      }),
+    ).toBe("/signin?next=%2Fapp%3Fproject%3Dabc");
   });
 });

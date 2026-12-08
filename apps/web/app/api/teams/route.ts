@@ -1,8 +1,6 @@
 import { recordRequest } from "@/exchanges/http";
-import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
-import { createTeamInputSchema } from "@/teams/contracts";
-import { createTeam, readTeam, teamsOf } from "@/teams/store";
+import { readTeam, teamsOf } from "@/teams/store";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,13 +20,5 @@ export function GET(request: Request) {
         team ? [{ ...team, role }] : [],
       ),
     });
-  });
-}
-
-/** POST /api/teams: start a team; you're its owner. */
-export function POST(request: Request) {
-  return recordRequest(request, async (uid) => {
-    const input = await readBuildBody(request, createTeamInputSchema);
-    return buildJson({ team: await createTeam(uid, input.name) }, 201);
   });
 }

@@ -8,7 +8,7 @@ import {
   PUBLIC_FOOTER_LINKS,
   shellPlaces,
 } from "@/components/public/publicNavigation";
-import * as builderDirectory from "@/composition/publicBuilderDirectory";
+import * as builderDirectory from "@/projectRecord/publicRead";
 import { adminDb } from "@/services/firebaseAdmin";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";
@@ -150,12 +150,10 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );
-    // No Builder has opted in under this fixture, so no profile or empty
-    // directory page is listed.
+    // No Builder is public under this fixture, so no profile is listed; the
+    // directory itself is, since its paste box works for anyone.
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
-    expect(entries.some((entry) => entry.url.endsWith("/builders"))).toBe(
-      false,
-    );
+    expect(entries.some((entry) => entry.url.endsWith("/builders"))).toBe(true);
 
     // The footer's account slot is the email door when signed out, so no
     // public link points at a private account route, and none belongs in the
@@ -176,30 +174,30 @@ describe("public discovery metadata", () => {
     ).toBe(true);
   });
 
-  it("lists only the Builder records the directory publishes", async () => {
+  it("lists only the public builders and projects the record publishes", async () => {
     const listing = vi
-      .spyOn(builderDirectory, "listPublicBuilderDirectory")
+      .spyOn(builderDirectory, "readPublicDirectory")
       .mockResolvedValue([
         {
           handle: "mara",
           name: "Mara",
-          oneLiner: null,
-          track: "builder",
-          tags: [],
+          bio: null,
           avatarUrl: null,
-          mode: "solo",
-          projects: [],
-          visibleProjectCount: 1,
-          publicWorkEntryCount: 0,
-          proofVisibility: {
-            handle: "mara",
-            name: "Mara",
-            projectCount: 1,
-            updateCount: 0,
-            readinessLabel: "",
-            featuredReason: "",
-          },
-          lastActiveAt: new Date("2026-10-10T00:00:00Z"),
+          path: "/b/mara",
+          lastSourcedAt: "2026-10-10T00:00:00.000Z",
+          projects: [
+            {
+              id: "kiln",
+              name: "Kiln",
+              description: "",
+              stage: "live",
+              picture: null,
+              visibility: "public",
+              status: "active",
+              lastSourcedAt: "2026-10-10T00:00:00.000Z",
+              path: "/b/mara/kiln",
+            },
+          ],
         },
       ]);
     const entries = await sitemap();
@@ -207,14 +205,14 @@ describe("public discovery metadata", () => {
     const builderPaths = entries
       .map(({ url }) => new URL(url).pathname)
       .filter((path) => path === "/builders" || path.startsWith("/b/"));
-    expect(builderPaths).toEqual(["/builders", "/b/mara"]);
+    expect(builderPaths).toEqual(["/builders", "/b/mara", "/b/mara/kiln"]);
     expect(
       entries.find(({ url }) => url.endsWith("/b/mara"))?.lastModified,
     ).toBe("2026-10-10T00:00:00.000Z");
   });
 
   it("keeps the sitemap when the Builder directory read fails", async () => {
-    vi.spyOn(builderDirectory, "listPublicBuilderDirectory").mockRejectedValue(
+    vi.spyOn(builderDirectory, "readPublicDirectory").mockRejectedValue(
       new Error("down"),
     );
     const entries = await sitemap();

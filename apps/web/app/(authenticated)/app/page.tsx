@@ -1,32 +1,22 @@
 import type { Metadata } from "next";
+import { z } from "zod";
 
-import { ProfileRoute } from "./ProfileRoute";
+import { OwnPageRedirect } from "./OwnPageRedirect";
 
-import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { projectRecordOpenToAnyone } from "@/projectRecord/core";
-import { RecordHome } from "@/projectRecord/ui/RecordHome";
+const projectParam = z.string().nullable().catch(null);
 
-export const metadata: Metadata = {
-  title: "Projects",
-};
+export const metadata: Metadata = { title: "Your page" };
 
+/**
+ * /app: a builder's page is their workspace, so /app (and every old /app
+ * address the middleware folds into it) lands on /b/{handle}, or on one
+ * project with ?project=.
+ */
 export default async function AppHomePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { display, new: asked } = await searchParams;
-  const screen = (
-    <ProfileRoute
-      display={display === "results" ? "results" : undefined}
-      startNew={asked === "1"}
-      publicOpen={publicProfilesOpen()}
-    />
-  );
-  // While the record is open to nobody, nobody waits on asking whether it's open to them.
-  return display || asked || !projectRecordOpenToAnyone() ? (
-    screen
-  ) : (
-    <RecordHome>{screen}</RecordHome>
-  );
+  const { project } = await searchParams;
+  return <OwnPageRedirect project={projectParam.parse(project ?? null)} />;
 }

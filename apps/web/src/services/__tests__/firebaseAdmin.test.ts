@@ -40,7 +40,7 @@ vi.mock("firebase-admin/firestore", () => ({
 }));
 
 function request(authorization?: string): Request {
-  return new Request("https://buffaloprojects.com/api/builder/me/vouches", {
+  return new Request("https://buffaloprojects.com/api/builder/me/scan-ignore", {
     headers: authorization ? { Authorization: authorization } : undefined,
   });
 }
@@ -68,7 +68,8 @@ describe("credential-free Firebase Admin imports", () => {
   });
 
   it("does not initialize Admin while importing an authenticated route", async () => {
-    const { GET } = await import("../../../app/api/builder/me/vouches/route");
+    const { GET } =
+      await import("../../../app/api/builder/me/scan-ignore/route");
     const response = await GET(request());
 
     expect(response.status).toBe(401);
@@ -77,7 +78,8 @@ describe("credential-free Firebase Admin imports", () => {
   });
 
   it("turns a credential-free verification attempt into 401", async () => {
-    const { GET } = await import("../../../app/api/builder/me/vouches/route");
+    const { GET } =
+      await import("../../../app/api/builder/me/scan-ignore/route");
     const response = await GET(request("Bearer malformed-token"));
 
     expect(response.status).toBe(401);

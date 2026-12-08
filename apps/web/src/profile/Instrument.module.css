@@ -1450,16 +1450,6 @@ a.name:focus-visible,
    transition, and a hovered, unpressed element drops it. Press keeps its own
    150 ms; a toggle keeps its slide. */
 
-/*
- * Results as columns. One cell per check: the number in mono, which way it
- * moved in its tone, and the last runs as one line. A cell is a control: it
- * presses into the field on hover and opens its result under the row.
- */
-.resultsTable {
-  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
-    repeat(var(--results), minmax(128px, 168px)) minmax(44px, 1fr);
-}
-
 /* Commits by day, the strip alone: the column head names it. */
 .activityCell {
   display: flex;

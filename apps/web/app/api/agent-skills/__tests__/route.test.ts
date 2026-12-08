@@ -1,15 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import * as teamRoute from "../../teams/[teamId]/agent-skills/route";
-import * as teams from "../../teams/route";
-
 import { GET, PUT } from "../route";
 
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
-  signInAs,
 } from "@/test/adminNetworkFixture";
 
 const SITE = "https://bp.test";
@@ -31,15 +27,6 @@ const listedSchema = z.object({
     z.object({
       source: z.string(),
       skills: z.array(z.object({ name: z.string() })),
-    }),
-  ),
-});
-const madeSchema = z.object({ team: z.object({ id: z.string() }) });
-const mineSchema = z.object({
-  skills: z.array(
-    z.object({
-      name: z.string(),
-      people: z.array(z.object({ uid: z.string() })),
     }),
   ),
 });
@@ -153,33 +140,5 @@ describe("agent skill routes", () => {
         )
       ).status,
     ).toBe(400);
-  });
-
-  it("give a team the union, to its members only", async () => {
-    const made = madeSchema.parse(
-      await (
-        await teams.POST(call("/api/teams", "POST", { name: "T" }))
-      ).json(),
-    );
-    const id = made.team.id;
-    await PUT(
-      call("/api/agent-skills", "PUT", {
-        source: "personal",
-        skills: [entry("seo")],
-      }),
-    );
-    const ctx = { params: Promise.resolve({ teamId: id }) };
-    const mine = mineSchema.parse(
-      await (
-        await teamRoute.GET(call(`/api/teams/${id}/agent-skills`), ctx)
-      ).json(),
-    );
-    expect(mine.skills).toMatchObject([
-      { name: "seo", people: [{ uid: "jacob" }] },
-    ]);
-    signInAs("dev", "dev@example.org");
-    expect(
-      (await teamRoute.GET(call(`/api/teams/${id}/agent-skills`), ctx)).status,
-    ).toBe(403);
   });
 });

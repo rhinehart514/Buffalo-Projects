@@ -1,9 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { findPublicOrganization, listOrganizationCredits } = vi.hoisted(() => ({
+const { findPublicOrganization } = vi.hoisted(() => ({
   findPublicOrganization: vi.fn(),
-  listOrganizationCredits: vi.fn(),
 }));
 
 vi.mock("@/organizations/capabilities", () => ({
@@ -14,10 +13,7 @@ vi.mock("@/organizations/offerings", () => ({
 }));
 import { OrganizationPublicView } from "./OrganizationPublicView";
 import { createOrganizationPage, generateMetadata } from "./view";
-const OrganizationPage = createOrganizationPage(
-  listOrganizationCredits,
-  async () => new Map(),
-);
+const OrganizationPage = createOrganizationPage(async () => new Map());
 
 const projection = {
   schemaVersion: 1,
@@ -82,7 +78,6 @@ const projection = {
 beforeEach(() => {
   vi.clearAllMocks();
   findPublicOrganization.mockResolvedValue({ found: true, projection });
-  listOrganizationCredits.mockResolvedValue([]);
 });
 
 describe("OrganizationPage", () => {
@@ -321,90 +316,6 @@ describe("OrganizationPage", () => {
     expect(
       graph[2].itemListElement.map((item: { name: string }) => item.name),
     ).toEqual(["Buffalo Projects", "Organizations", "Test Organization"]);
-  });
-
-  it("credits projects and invites builders only when someone manages the organization", async () => {
-    listOrganizationCredits.mockResolvedValueOnce([
-      {
-        id: "engagement-1",
-        role: "requester",
-        label: "Built for",
-        organizationId: "organization:test",
-        organizationName: "Test Organization",
-        organizationSlug: "test-organization",
-        projectTitle: "Room booking",
-        projectPath: "/b/maker/room-booking",
-        creditedAt: "2026-10-07T15:00:00.000Z",
-      },
-    ]);
-    findPublicOrganization.mockResolvedValueOnce({
-      found: true,
-      projection: {
-        ...projection,
-        organization: { ...projection.organization, stewardship: "stewarded" },
-      },
-    });
-    const element = await OrganizationPage({
-      params: Promise.resolve({ slug: "test-organization" }),
-    });
-    render(element);
-    expect(screen.getByRole("link", { name: "Room booking" })).toHaveAttribute(
-      "href",
-      "/b/maker/room-booking",
-    );
-    expect(screen.getByText(/Built for Test Organization/)).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /Connect your project/ }),
-    ).toHaveAttribute("href", "/app/connect/test-organization");
-  });
-
-  it("renders without credits when they can't be read, and hides connect for unmanaged organizations", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    listOrganizationCredits.mockRejectedValueOnce(new Error("offline"));
-    const element = await OrganizationPage({
-      params: Promise.resolve({ slug: "test-organization" }),
-    });
-    render(element);
-    expect(
-      screen.queryByRole("link", { name: /Connect your project/ }),
-    ).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Projects" })).toBeNull();
-    expect(log).toHaveBeenCalled();
-    log.mockRestore();
-  });
-
-  it("offers project briefs to builders", () => {
-    render(
-      <OrganizationPublicView
-        projection={projection}
-        offerings={[
-          {
-            id: "brief",
-            title: "Booking page",
-            kind: "project",
-            description: "Build our booking page.",
-            audience: "Builders",
-            action: "Volunteer",
-            url: "https://test.example.org/brief",
-            deadline: null,
-          },
-        ]}
-        connectHref="/app/connect/test-organization"
-      />,
-    );
-    expect(
-      screen.getByRole("link", {
-        name: /Take this on with a Buffalo Projects project/,
-      }),
-    ).toHaveAttribute("href", "/app/connect/test-organization?offering=brief");
-    // With nothing credited yet, connecting is offered beside the page, not
-    // as an empty Projects section.
-    expect(
-      screen.getByRole("link", { name: /Connect your project/ }),
-    ).toHaveAttribute("href", "/app/connect/test-organization");
-    expect(
-      screen.queryByRole("heading", { name: "Projects" }),
-    ).not.toBeInTheDocument();
   });
 
   it("says what is true now and who stands behind the page", () => {

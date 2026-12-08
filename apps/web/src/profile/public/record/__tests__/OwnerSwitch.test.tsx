@@ -1,0 +1,128 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ownerPage, projectPage } from "./fixtures";
+
+import type { OwnerReads } from "../OwnerSwitch";
+
+import { NextRouterFrame } from "@/test/NextRouterFrame";
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
+vi.mock("../ownerActions", () => ({
+  readOwnPage: vi.fn(),
+  readOwnProject: vi.fn(),
+  repositoryCandidates: vi.fn(async () => ({ ok: true, value: [] })),
+}));
+// oxlint-disable-next-line anti-slop/no-module-mocking -- reading the ID token needs a live Firebase Auth session
+vi.mock("../ownerClient", () => ({ ownerToken: vi.fn(async () => "token") }));
+
+const { OwnerSwitch } = await import("../OwnerSwitch");
+
+/** Auth that says who is signed in, and the /api/builder answer for them. */
+function signedInAs(handle: string | null) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ builder: handle ? { handle } : null })),
+  );
+  return async (
+    onUser: (user: { getIdToken(): Promise<string> } | null) => void,
+  ) => {
+    onUser(handle ? { getIdToken: async () => "token" } : null);
+    return () => undefined;
+  };
+}
+
+function reads(overrides: Partial<OwnerReads> = {}): OwnerReads {
+  return {
+    page: vi.fn(async () => ({ ok: true as const, value: ownerPage })),
+    project: vi.fn(async () => ({
+      ok: true as const,
+      value: projectPage(true),
+    })),
+    token: vi.fn(async () => "token"),
+    ...overrides,
+  };
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("OwnerSwitch", () => {
+  it("keeps the visitor's page for anyone who isn't the owner, and asks the server nothing", async () => {
+    const owner = reads();
+    render(
+      <NextRouterFrame pathname="/b/ada">
+        <OwnerSwitch
+          handle="ada"
+          subscribeToAuth={signedInAs("bea")}
+          reads={owner}
+        >
+          <p>Visitor page</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(await screen.findByText("Visitor page")).toBeVisible();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(owner.page).not.toHaveBeenCalled();
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("opens the owner's own page, private projects and controls included", async () => {
+    const owner = reads();
+    render(
+      <NextRouterFrame pathname="/b/ada">
+        <OwnerSwitch
+          handle="ada"
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+        >
+          <p>Visitor page</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(
+      await screen.findByRole("switch", { name: "Show Ledger to everyone" }),
+    ).toBeVisible();
+    expect(owner.page).toHaveBeenCalledWith("token", "ada");
+    expect(screen.queryByText("Visitor page")).toBeNull();
+  });
+
+  it("stays the visitor's page when the server says it isn't theirs", async () => {
+    const owner = reads({
+      page: vi.fn(async () => ({ ok: true as const, value: null })),
+    });
+    render(
+      <NextRouterFrame pathname="/b/ada">
+        <OwnerSwitch
+          handle="ada"
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+        >
+          <p>Visitor page</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    await vi.waitFor(() => expect(owner.page).toHaveBeenCalled());
+    expect(screen.getByText("Visitor page")).toBeVisible();
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("opens the owner's own project on a project page", async () => {
+    const owner = reads();
+    render(
+      <NextRouterFrame pathname="/b/ada/truckmap">
+        <OwnerSwitch
+          handle="ada"
+          projectId="truckmap"
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+        >
+          <p>Not found</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(
+      await screen.findByRole("button", { name: "Delete project" }),
+    ).toBeVisible();
+    expect(owner.project).toHaveBeenCalledWith("token", "ada", "truckmap");
+  });
+});

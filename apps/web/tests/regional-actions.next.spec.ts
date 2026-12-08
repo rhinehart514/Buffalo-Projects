@@ -30,41 +30,6 @@ const startSchema = z.object({
 // demo emulator fixtures and cannot silently fall back to production Firebase.
 test.describe("Opportunity to action — public working outputs", () => {
   test.setTimeout(120_000);
-  for (const width of [1440, 390]) {
-    test(`evidence and the first action are usable at ${width}px`, async ({
-      page,
-    }, testInfo) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(`/start/${tradeId}`, {
-        waitUntil: "domcontentloaded",
-      });
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(
-        /trade/i,
-      );
-      await expect(
-        page.getByRole("link", { name: /starter|explorer/i }).first(),
-      ).toBeVisible();
-      await expect(
-        page
-          .getByText(
-            /demand.*(not|unverified)|does not establish.*demand|hypothes/i,
-          )
-          .first(),
-      ).toBeVisible();
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      await expect(page.locator("article").first()).toHaveCSS("opacity", "1");
-      await page.screenshot({
-        path: testInfo.outputPath(`opportunity-${width}.png`),
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-  }
   test("the anonymous explorer download works offline and exports its filtered data", async ({
     page,
     request,
@@ -134,81 +99,6 @@ test.describe(
   { tag: "@emulator" },
   () => {
     test.setTimeout(180_000);
-    test("a builder can keep the starter and record meaningful work through the real interface", async ({
-      page,
-      request,
-    }, testInfo) => {
-      const owner = await createOpportunityTestUser(request, "interface");
-      try {
-        await page.goto(
-          `/signin?redirect=${encodeURIComponent(`/start/${tradeId}`)}`,
-          { waitUntil: "domcontentloaded" },
-        );
-        await page.getByLabel("Email", { exact: true }).fill(owner.email);
-        await page.getByLabel("Password", { exact: true }).fill(owner.password);
-        await page.getByRole("button", { name: /sign in/i }).click();
-        await expect(page).toHaveURL(new RegExp(`/start/${tradeId}$`), {
-          timeout: 30000,
-        });
-        await page.goto(`/start/${tradeId}`, {
-          waitUntil: "domcontentloaded",
-        });
-        await page
-          .getByLabel("Project title", { exact: true })
-          .fill("My first useful trade explorer");
-        await page
-          .getByRole("checkbox", { name: /save this starting point/i })
-          .check();
-        await page
-          .getByRole("button", {
-            name: "Start my private project",
-            exact: true,
-          })
-          .click();
-        await expect(
-          page.getByRole("heading", {
-            name: "Your private starting point is ready.",
-          }),
-        ).toBeVisible({ timeout: 60000 });
-        await page
-          .getByRole("link", { name: "Continue your project", exact: true })
-          .click();
-        await expect(page).toHaveURL(/\/app\/actions/);
-        const note =
-          "I opened the working explorer, compared license categories, and wrote a specific question to validate with a future user.";
-        await page
-          .getByLabel("What did you do, and what did you learn?")
-          .fill(note);
-        await page
-          .getByRole("button", { name: "Save this work", exact: true })
-          .click();
-        await expect(
-          page.getByRole("status").filter({ hasText: "Your work is saved." }),
-        ).toBeVisible();
-        await expect(page.getByLabel("Saved work")).toContainText(note);
-        const downloaded = page.waitForEvent("download");
-        await page
-          .getByRole("button", { name: "Download your starter", exact: true })
-          .click();
-        expect((await downloaded).suggestedFilename()).toMatch(
-          /starter\.html$/,
-        );
-        await page.setViewportSize({ width: 390, height: 900 });
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-        ).toBe(true);
-        await page.screenshot({
-          path: testInfo.outputPath("private-opportunity-work.png"),
-          fullPage: true,
-          animations: "disabled",
-        });
-      } finally {
-        await removeOpportunityTestUser(request, owner);
-      }
-    });
-
     test("source → private Project → meaningful work → self-reported outcome preserves authority and retries", async ({
       request,
     }) => {

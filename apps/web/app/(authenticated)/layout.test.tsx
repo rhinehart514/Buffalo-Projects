@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as providers from "../providers";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam } from "@/teams/client";
-import { agentRulesSchema } from "@/teams/contracts";
 import AuthenticatedLayout from "./layout";
 
 function renderAt(
@@ -98,7 +97,6 @@ function stubTeams(organizationTeams: number) {
         id: `team-${index}`,
         name: "Example",
         createdAt: "2026-11-15T00:00:00.000Z",
-        agent: agentRulesSchema.parse({}),
         organizationId: `organization-${index}`,
         role: "owner",
       }),

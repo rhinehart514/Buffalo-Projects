@@ -9,7 +9,7 @@ import { FormPage } from "@/components/patterns/FormPage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
-import { profilesBetaOpen } from "@/domain/profilesBeta";
+import { Github } from "@/icons";
 import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
@@ -151,23 +151,29 @@ function Lines({ lines }: { lines: readonly CheckLine[] }) {
 }
 
 /**
- * The reason to come back: one check is a moment, the record is every night.
- * Tells the truth about the beta, as every builder button does.
+ * The reason to come back: one check is a moment; on the person's own page
+ * it runs every night. GitHub is the door; email is there for everyone else.
  */
-function KeepIt({ betaOpen }: { betaOpen: boolean }) {
+function MakeItYours({ address }: { address: string }) {
   return (
     <section className={styles["keep"]} aria-labelledby="check-keep">
       <h2 id="check-keep">Have it checked every night</h2>
       <p>
-        This was one check. On your record it runs every night, the morning
-        something breaks is the morning you hear about it, and the Stage moves
-        on its own: Used from visitor numbers, Paid from revenue, once you
-        connect Vercel or Stripe. Private until you publish it.
+        This was one check. Continue with GitHub and this Project goes on your
+        Builder page with everything else GitHub shows you’ve made, checked
+        every night after that. Each Project stays private until you switch it
+        on.
       </p>
       <div className={styles["actions"]}>
-        <ButtonLink href="/beta">
-          {betaOpen ? "Start your record" : "Join the waitlist"}
+        <ButtonLink
+          href={`/api/auth/github?address=${encodeURIComponent(address)}`}
+        >
+          <Github aria-hidden="true" />
+          Make it yours
         </ButtonLink>
+        <Link href="/signin" className={styles["alternative"]}>
+          No GitHub? Use your email
+        </Link>
       </div>
       <p className={styles["fine"]}>
         Agents run the same check with <code>{PROJECT_CHECK_MCP_TOOL}</code> on{" "}
@@ -216,7 +222,7 @@ function Result({ read }: { read: PageRead }) {
       </header>
       <StagePath check={check} />
       <Lines lines={check.lines} />
-      <KeepIt betaOpen={profilesBetaOpen()} />
+      <MakeItYours address={check.address} />
     </article>
   );
 }

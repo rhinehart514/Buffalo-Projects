@@ -177,23 +177,32 @@ describe("SignInScreen", () => {
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
   });
 
-  it("opens on the email door, with LinkedIn and a password as alternatives", () => {
+  it("opens on GitHub first, then email, with LinkedIn and a password as alternatives", () => {
     render(<SignInScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "Sign in with your email." }),
+      screen.getByRole("heading", { name: "Sign in or make your page." }),
     ).toBeInTheDocument();
+    const links = screen.getAllByRole("link");
+    expect(links[0]).toHaveAccessibleName("Continue with GitHub");
+    expect(links[0]).toHaveAttribute("href", "/api/auth/github");
     expect(
-      screen.getByRole("link", { name: "New here? Join the beta" }),
-    ).toHaveAttribute("href", "/beta");
-    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+      screen.getByRole("button", { name: "Continue with email" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Continue with LinkedIn" }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/beta/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+  });
+
+  it("carries where the person was going through GitHub", () => {
+    navigationMocks.query = `redirect=${encodeURIComponent("/jobs/abc")}`;
+    render(<SignInScreen />);
+
     expect(
-      screen.queryByRole("link", { name: "Create account" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("link", { name: "Continue with GitHub" }),
+    ).toHaveAttribute("href", "/api/auth/github?redirect=%2Fjobs%2Fabc");
   });
 
   it("swaps the email door for the password form, so one email field shows", async () => {
@@ -228,6 +237,9 @@ describe("SignInScreen", () => {
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Continue with LinkedIn" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Continue with GitHub" }),
     ).not.toBeInTheDocument();
   });
 

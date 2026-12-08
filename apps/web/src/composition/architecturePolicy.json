@@ -169,36 +169,31 @@
     }
   ],
   [
-    "apps/web/app/(profile)/b/[handle]/page.tsx",
+    "apps/web/src/profile/public/builderPage.tsx",
     {
-      "from": "@/composition/publicBuilderReads",
+      "from": "@/projectRecord/publicRead",
       "required": [
         {
-          "name": "resolvePublicBuilderRecord"
-        }
-      ],
-      "forbidden": ["getBuilderByHandle(", "getBuilderProjects("]
-    }
-  ],
-  [
-    "apps/web/src/profile/public/project/ProjectPageRoute.tsx",
-    {
-      "from": "@/composition/publicBuilderReads",
-      "required": [
+          "name": "readBuilderPage"
+        },
         {
-          "name": "resolvePublicProjectRecord"
+          "name": "readProjectPage"
         }
       ],
-      "forbidden": ["getBuilderByHandle(", "getProjectById("]
+      "forbidden": [
+        "getBuilderByHandle(",
+        "getBuilderProjects(",
+        "getProjectById("
+      ]
     }
   ],
   [
     "apps/web/app/(profile)/b/[handle]/json/route.ts",
     {
-      "from": "@/composition/publicBuilderReads",
+      "from": "@/projectRecord/publicRead",
       "required": [
         {
-          "name": "resolvePublicBuilderRecord"
+          "name": "readBuilderPage"
         }
       ],
       "forbidden": ["getBuilderByHandle(", "getBuilderProjects("]

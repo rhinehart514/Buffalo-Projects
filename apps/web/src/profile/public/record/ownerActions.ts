@@ -1,0 +1,292 @@
+"use server";
+
+import { recordIdSchema, sourceKindSchema } from "@buffalo/schema";
+import { z } from "zod";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { RecordRuleBroken } from "@/projectRecord/core";
+import {
+  readBuilderPage,
+  readContact,
+  readProjectPage,
+  type BuilderPage,
+  type ContactLink,
+  type ProjectPage,
+} from "@/projectRecord/publicRead";
+import {
+  addAddressProject,
+  listRepoCandidates,
+} from "@/projectRecord/read/claim";
+import {
+  attachSource,
+  detachSource,
+  loadProject,
+  personGrant,
+  projectRef,
+  RECORD_COLLECTIONS,
+  updateProject,
+  type RepoCandidate,
+} from "@/projectRecord/store";
+import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
+
+/*
+ * What only the owner of a builder page may do on it, decided on the server
+ * from the caller's own ID token. Every action re-checks who is asking; the
+ * page never tells the server who owns it.
+ */
+
+export type OwnerResult<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: string };
+
+const tokenSchema = z.string().min(20).max(8192);
+const handleSchema = z.string().trim().min(1).max(64);
+
+async function subjectOf(token: string): Promise<NetworkSubject | null> {
+  const parsed = tokenSchema.safeParse(token);
+  if (!parsed.success) {
+    return null;
+  }
+  return verifyBuilderSubject(
+    new Request("https://buffaloprojects.com/owner", {
+      headers: { Authorization: `Bearer ${parsed.data}` },
+    }),
+    { requireBuilder: true },
+  );
+}
+
+async function asOwner<T>(
+  token: string,
+  what: string,
+  work: (subject: NetworkSubject) => Promise<T>,
+): Promise<OwnerResult<T>> {
+  const subject = await subjectOf(token);
+  if (!subject) {
+    return { ok: false, error: "Sign in again to change your page." };
+  }
+  try {
+    return { ok: true, value: await work(subject) };
+  } catch (error) {
+    if (error instanceof RecordRuleBroken) {
+      return { ok: false, error: error.message };
+    }
+    logger.error(`[owner] ${what} failed`, error);
+    return { ok: false, error: `Couldn’t ${what}. Try again.` };
+  }
+}
+
+/** The signed-in builder's own page, everything on it; null for anyone else's. */
+export async function readOwnPage(
+  token: string,
+  handle: string,
+): Promise<OwnerResult<BuilderPage | null>> {
+  return asOwner(token, "open your page", async (subject) => {
+    const page = await readBuilderPage(
+      adminDb,
+      handleSchema.parse(handle),
+      subject.uid,
+    );
+    return page && !("movedTo" in page) && page.isOwner ? page : null;
+  });
+}
+
+/** One of the signed-in builder's own projects, every line on it. */
+export async function readOwnProject(
+  token: string,
+  handle: string,
+  projectId: string,
+): Promise<OwnerResult<ProjectPage | null>> {
+  return asOwner(token, "open your project", async (subject) => {
+    const page = await readProjectPage(
+      adminDb,
+      handleSchema.parse(handle),
+      recordIdSchema.parse(projectId),
+      subject.uid,
+    );
+    return page?.isOwner ? page : null;
+  });
+}
+
+/** The Public switch: shows the project, and only its shown lines, to everyone. */
+export async function setProjectPublic(
+  token: string,
+  projectId: string,
+  shown: boolean,
+): Promise<OwnerResult<{ readonly visibility: "public" | "private" }>> {
+  return asOwner(token, "change who sees it", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const project = await loadProject(adminDb, id);
+    const saved = await updateProject(
+      adminDb,
+      personGrant(subject.uid),
+      id,
+      {
+        expectedRevision: project.revision,
+        visibility: shown ? "public" : "private",
+      },
+      new Date(),
+    );
+    return { visibility: saved.visibility === "public" ? "public" : "private" };
+  });
+}
+
+const addressSchema = z.string().trim().min(3).max(500);
+
+/** Add a public repository or site as a private project, read right away. */
+export async function addRepository(
+  token: string,
+  address: string,
+): Promise<OwnerResult<{ readonly projectId: string }>> {
+  return asOwner(token, "add it", async (subject) =>
+    addAddressProject(
+      adminDb,
+      subject.uid,
+      addressSchema.parse(address),
+      new Date(),
+    ),
+  );
+}
+
+/** The builder's public repositories not yet on a project, most active first. */
+export async function repositoryCandidates(
+  token: string,
+): Promise<OwnerResult<readonly RepoCandidate[]>> {
+  return asOwner(token, "read your repositories", (subject) =>
+    listRepoCandidates(adminDb, subject.uid),
+  );
+}
+
+const contactChoiceSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("email") }),
+  z.object({
+    kind: z.enum(["site", "social"]),
+    url: z.string().trim().url().max(2048),
+  }),
+  z.object({ kind: z.literal("none") }),
+]);
+export type ContactChoice = z.infer<typeof contactChoiceSchema>;
+
+/**
+ * The one way visitors may reach this builder, or none. Email is the
+ * account's own verified address, never one typed here.
+ */
+export async function setContact(
+  token: string,
+  choice: ContactChoice,
+): Promise<OwnerResult<ContactLink | null>> {
+  return asOwner(token, "change your contact", async (subject) => {
+    const parsed = contactChoiceSchema.parse(choice);
+    let contact: ContactLink | null = null;
+    if (parsed.kind === "email") {
+      if (!subject.email || !subject.emailVerified) {
+        throw new RecordRuleBroken(
+          "invalid",
+          "Verify your email before you show it",
+        );
+      }
+      contact = readContact({ kind: "email", url: subject.email });
+    } else if (parsed.kind !== "none") {
+      contact = readContact(parsed);
+      if (!contact) {
+        throw new RecordRuleBroken("invalid", "Use an https address");
+      }
+    }
+    await adminDb
+      .collection("builders")
+      .doc(subject.uid)
+      .set({ contact }, { merge: true });
+    return contact;
+  });
+}
+
+const linkedSourceSchema = z.object({
+  kind: sourceKindSchema,
+  label: z.string().max(200),
+  url: z.string().max(2048).nullable(),
+});
+export type LinkedSource = z.infer<typeof linkedSourceSchema>;
+
+export interface UnlinkedSource {
+  readonly kind: LinkedSource["kind"];
+  readonly ref: string;
+  readonly label: string;
+  readonly countsPublicly: boolean;
+}
+
+const storedSourceSchema = z.object({
+  id: recordIdSchema,
+  kind: sourceKindSchema,
+  key: z.string(),
+  label: z.string(),
+  url: z.string().nullable(),
+  countsPublicly: z.boolean(),
+});
+
+/** Take a repo or site off a project; returns what puts it back. */
+export async function unlinkSource(
+  token: string,
+  projectId: string,
+  source: LinkedSource,
+): Promise<OwnerResult<UnlinkedSource>> {
+  return asOwner(token, "unlink it", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const wanted = linkedSourceSchema.parse(source);
+    const snap = await projectRef(adminDb, id)
+      .collection(RECORD_COLLECTIONS.sources)
+      .get();
+    const match = snap.docs
+      .map((doc) => storedSourceSchema.safeParse(doc.data()).data)
+      .find(
+        (stored) =>
+          stored &&
+          stored.kind === wanted.kind &&
+          stored.label === wanted.label &&
+          stored.url === wanted.url,
+      );
+    if (!match) {
+      throw new RecordRuleBroken("not-found", "That link is already gone");
+    }
+    await detachSource(
+      adminDb,
+      personGrant(subject.uid),
+      id,
+      match.id,
+      new Date(),
+    );
+    return {
+      kind: match.kind,
+      // The key holds the normalized address after its kind.
+      ref: match.url ?? match.key.slice(match.kind.length + 1),
+      label: match.label,
+      countsPublicly: match.countsPublicly,
+    };
+  });
+}
+
+const unlinkedSchema = z.object({
+  kind: sourceKindSchema,
+  ref: z.string().trim().min(1).max(500),
+  label: z.string().max(120),
+  countsPublicly: z.boolean(),
+});
+
+/** Undo an unlink: the same source, back on the same project. */
+export async function relinkSource(
+  token: string,
+  projectId: string,
+  source: UnlinkedSource,
+): Promise<OwnerResult<boolean>> {
+  return asOwner(token, "put it back", async (subject) => {
+    const input = unlinkedSchema.parse(source);
+    await attachSource(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      input,
+      new Date(),
+    );
+    return true;
+  });
+}

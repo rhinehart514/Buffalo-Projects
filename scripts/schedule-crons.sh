@@ -18,10 +18,13 @@ SITE="${CRON_SITE:-https://buffaloprojects.com}"
 # name | schedule (UTC) | path | attempt deadline
 JOBS=(
   "data-freshness|0 15 * * *|/api/cron/data-freshness|60s"
-  "project-import|30 9 * * *|/api/cron/project-import|320s"
   "record-notices|7 * * * *|/api/cron/record-notices|140s"
+  "record-read|30 9 * * *|/api/cron/record-read|240s"
   "record-watches|17 4 * * *|/api/cron/record-watches|240s"
 )
+
+# Jobs whose routes are gone: removed so they stop calling a 404.
+RETIRED=(project-import)
 
 mode="${1:-}"
 gc() { gcloud --project="$PROJECT" "$@"; }
@@ -32,6 +35,13 @@ if [[ "$mode" == --resume ]]; then
   done
   exit 0
 fi
+
+for name in "${RETIRED[@]}"; do
+  if gc scheduler jobs describe "$name" --location="$REGION" >/dev/null 2>&1; then
+    gc scheduler jobs delete "$name" --location="$REGION" --quiet >/dev/null
+    echo "$name: deleted (retired)"
+  fi
+done
 
 secret="$(gc secrets versions access latest --secret=CRON_SECRET)"
 [[ -n "$secret" ]] || { echo "CRON_SECRET is empty in Secret Manager." >&2; exit 1; }

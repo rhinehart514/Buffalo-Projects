@@ -24,6 +24,13 @@ const forbiddenRouteRoots = [
   "app/api/programs",
   ["app", "api", "targets"].join("/"),
   "app/api/university",
+  // Cut with the builders launch (12/2026): the old sources and project
+  // pages, Ask, Vouch and the Grid.
+  "app/(authenticated)/app/sources",
+  "app/(authenticated)/app/project",
+  "app/(public)/asks",
+  "app/(public)/vouch",
+  "app/(public)/grid",
 ];
 
 const failures = [];
@@ -58,8 +65,6 @@ const forbiddenLaunchCopy = [
 const forbiddenActiveRoutePatterns = [
   /["'`](\/dashboard(?:\/[^"'`]*)?)["'`]/,
   /["'`]\/app\/log(?:[/?#"'`]|$)/,
-  // /app/project is live again: the one-project page at
-  // app/(authenticated)/app/project/[owner]/[name] (profiles/home, 11/2026).
   // The old signed-in pages are redirects now (profile 11/2026): Settings,
   // Team and Projects hold what they did. A link to one is a stale link.
   /["'`]\/app\/(?:profile|profile-preview|actions|build|next|intelligence)(?:[/?#"'`]|$)/,
@@ -67,8 +72,10 @@ const forbiddenActiveRoutePatterns = [
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
   /["'`]\/app\/cohort(?:[/?#"'`]|$)/,
-  // /app/sources is live again: a builder's connected sources (12/2026).
-  // Public entrypoints still never link to it (below).
+  // Cut with the builders launch (12/2026): a builder's page is their
+  // workspace, and Ask, Vouch and the Grid are gone.
+  /["'`]\/app\/(?:sources|project)(?:[/?#"'`]|$)/,
+  /["'`]\/(?:asks|vouch|grid)(?:[/?#"'`]|$)/,
   /["'`]\/app\/use(?:[/?#"'`]|$)/,
   /["'`]\/app\/signals(?:[/?#"'`]|$)/,
   /["'`]\/discover\/dashboard(?:[/?#"'`]|$)/,

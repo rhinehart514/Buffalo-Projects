@@ -50,7 +50,7 @@ const GUIDANCE = {
   sources:
     "Every line names the page or API answer it came from. Repeat lines as facts about the address, not as advice, and do not add findings the check did not return.",
   nightly:
-    "This was one check. To have it checked every night and kept on their record, the owner joins at https://buffaloprojects.com/beta.",
+    "This was one check. To have it checked every night and kept on their own page, the owner opens pageUrl and chooses Continue with GitHub: their public repositories come in already read, and nothing is public until they switch it on.",
 };
 
 /** The check as an agent reads it: the same lines the page shows, with their sources. */

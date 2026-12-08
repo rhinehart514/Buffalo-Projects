@@ -1,4 +1,3 @@
-import type { Vouch } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -40,7 +39,6 @@ import {
   type JevRunner,
 } from "@/services/jev";
 import { logger } from "@/utils/logger";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 export interface DiscoveryParsedFilters {
   skills?: string[];
@@ -86,21 +84,6 @@ interface DiscoveryBuilderProjection {
     skills: string[];
     evidenceTypes: string[];
   }>;
-}
-
-/**
- * Discovery may use builder-level vouches and vouches attached to a Project
- * the builder currently publishes on their record. A vouch never inherits
- * visibility merely because the Builder opted into organization discovery.
- */
-export function filterVouchesToDiscoveryScope(
-  vouches: Vouch[],
-  publicProjects: Project[],
-): Vouch[] {
-  const publicProjectIds = new Set(publicProjects.map((project) => project.id));
-  return vouches.filter(
-    (vouch) => !vouch.projectId || publicProjectIds.has(vouch.projectId),
-  );
 }
 
 export interface SearchBuildersInput extends DiscoveryParsedFilters {
@@ -174,17 +157,10 @@ const KNOWN_SKILLS = [
   "typescript",
 ] as const;
 
-const EVIDENCE_TYPES = [
-  "github",
-  "vouch",
-  "revenue",
-  "users",
-  "liveDemo",
-] as const;
+const EVIDENCE_TYPES = ["github", "revenue", "users", "liveDemo"] as const;
 type EvidenceType = (typeof EVIDENCE_TYPES)[number];
 const EVIDENCE_MEANINGS: Record<EvidenceType, string> = {
   github: "a GitHub repository or public code",
-  vouch: "vouches or references from other people",
   revenue: "revenue or sales",
   users: "real users or customers",
   liveDemo: "a live demo or product people can use today",
@@ -231,9 +207,6 @@ export function parseDiscoveryQueryHeuristic(
   const evidenceTypes: string[] = [];
   if (text.includes("github") || text.includes("repo")) {
     evidenceTypes.push("github");
-  }
-  if (text.includes("vouch") || text.includes("reference")) {
-    evidenceTypes.push("vouch");
   }
   if (text.includes("revenue") || text.includes("sales")) {
     evidenceTypes.push("revenue");
@@ -516,7 +489,6 @@ function currentDiscoverySettings(
 function buildCurrentDiscoveryProjection(
   builder: BuilderReadModel,
   projects: Project[],
-  vouches: Vouch[],
   orgType: DiscoveryOrgType,
   grid: ImportState | null = null,
 ): DiscoveryBuilderProjection | null {
@@ -529,10 +501,6 @@ function buildCurrentDiscoveryProjection(
     (project) =>
       project.privacy === "public" &&
       isProjectVisibleOnBuilderPage(project, builder.uid),
-  );
-  const discoverableVouches = filterVouchesToDiscoveryScope(
-    vouches,
-    publicProjects,
   );
   const indexedProjects = publicProjects.map((project) => ({
     id: project.id,
@@ -555,10 +523,7 @@ function buildCurrentDiscoveryProjection(
       ])
     : [];
   const evidenceTypes = Array.from(
-    new Set([
-      ...indexedProjects.flatMap((project) => project.evidenceTypes),
-      ...(discoverableVouches.length ? ["vouch"] : []),
-    ]),
+    new Set(indexedProjects.flatMap((project) => project.evidenceTypes)),
   );
   const school =
     builder.schoolName ??
@@ -627,19 +592,12 @@ async function loadCurrentDiscoveryProjection(
     return null;
   }
   try {
-    const [projects, vouches, grid] = await Promise.all([
+    const [projects, grid] = await Promise.all([
       getBuilderProjects(builderId),
-      getVouchesForBuilder(builderId),
       // An unreadable Grid drops Stages, never the builder.
       readImportState(builderId).catch(() => null),
     ]);
-    return buildCurrentDiscoveryProjection(
-      builder,
-      projects,
-      vouches,
-      orgType,
-      grid,
-    );
+    return buildCurrentDiscoveryProjection(builder, projects, orgType, grid);
   } catch (err) {
     logger.warn("Failed to read Organization Discovery compatibility data", {
       builderId,

@@ -7,10 +7,6 @@ import * as passOnRoute from "../../../exchanges/[token]/pass-on/route";
 import * as sharedPicture from "../../../exchanges/[token]/picture/route";
 import * as publicLink from "../../../exchanges/[token]/route";
 import * as wouldUse from "../../../exchanges/[token]/would-use/route";
-import * as links from "../../../project-import/links/route";
-import * as named from "../../../project-import/named/route";
-import * as ownPicture from "../../../project-import/picture/route";
-import * as importState from "../../../project-import/route";
 import * as questions from "../../../questions/[token]/route";
 import * as askLink from "../../ask-link/route";
 import * as noticeSetting from "../../notices/route";
@@ -530,21 +526,7 @@ describe("how far a shared project is let out", () => {
     );
     expect(picture.status).toBe(200);
     expect(picture.headers.get("Content-Type")).toBe("image/png");
-    const own = await ownPicture.GET(
-      call("/api/project-import/picture?repo=owner/puckapi"),
-    );
-    expect(own.status).toBe(200);
-    expect(asked).toEqual([
-      "https://puckapi.dev/og.png",
-      "https://puckapi.dev/og.png",
-    ]);
-    expect(
-      (
-        await ownPicture.GET(
-          call("/api/project-import/picture?repo=owner/other"),
-        )
-      ).status,
-    ).toBe(404);
+    expect(asked).toEqual(["https://puckapi.dev/og.png"]);
     expect(
       (
         await sharedPicture.GET(
@@ -841,108 +823,6 @@ describe("the notices run", () => {
       ),
     ).toEqual({ sent: 0, outcomes: { held: 1 } });
     expect(sent).toHaveLength(1);
-  });
-
-  it("adds a project by its address, and takes it back off", async () => {
-    vi.stubGlobal(
-      "fetch",
-      async () =>
-        new Response(
-          '<meta property="og:site_name" content="Ziggy&#39;s"><meta property="og:image" content="/menu.png">',
-          { headers: { "Content-Type": "text/html" } },
-        ),
-    );
-    const added = await json<{ id: string; name: string }>(
-      links.POST(
-        call("/api/project-import/links", {
-          method: "POST",
-          body: { url: "ziggys.example.com" },
-        }),
-      ),
-      201,
-    );
-    expect(added).toEqual({
-      id: "link/ziggys.example.com",
-      name: "Ziggy's",
-      walled: false,
-    });
-    await json(
-      links.POST(
-        call("/api/project-import/links", {
-          method: "POST",
-          body: { url: "http://localhost:3000" },
-        }),
-      ),
-      422,
-    );
-    const read = async () =>
-      (
-        await json<{
-          state: { login: string; linked: { fullName: string }[] };
-        }>(importState.GET(call("/api/project-import")))
-      ).state;
-    // Someone who never connected GitHub still gets a table to hold it.
-    expect(await read()).toMatchObject({
-      login: "",
-      linked: [{ fullName: "link/ziggys.example.com" }],
-    });
-    await json(
-      links.DELETE(
-        call("/api/project-import/links", {
-          method: "DELETE",
-          body: { id: added.id },
-        }),
-      ),
-    );
-    expect((await read()).linked).toEqual([]);
-    vi.unstubAllGlobals();
-  });
-
-  it("makes the Work Project for an Idea in the same breath, and keeps it when the Idea is taken off the Grid", async () => {
-    const added = await json<{ id: string }>(
-      named.POST(
-        call("/api/project-import/named", {
-          method: "POST",
-          body: { name: "Mural for the East Side", line: "A wall on Broadway" },
-        }),
-      ),
-      201,
-    );
-    const tied = () =>
-      fixture.values.get("builders/owner/projectImport/state")?.[
-        "workProjectIds"
-      ];
-    const workProjectId = tied()?.[added.id];
-    expect(workProjectId).toEqual(expect.any(String));
-    expect(
-      fixture.values.get(`builders/owner/projects/${workProjectId}`),
-    ).toMatchObject({
-      title: "Mural for the East Side",
-      description: "A wall on Broadway",
-      privacy: "private",
-    });
-    // Adding it again is the same Idea and the same Work Project.
-    await json(
-      named.POST(
-        call("/api/project-import/named", {
-          method: "POST",
-          body: { name: "Mural for the East Side" },
-        }),
-      ),
-      200,
-    );
-    expect(tied()).toEqual({ [added.id]: workProjectId });
-    await json(
-      links.DELETE(
-        call("/api/project-import/links", {
-          method: "DELETE",
-          body: { id: added.id },
-        }),
-      ),
-    );
-    expect(fixture.values.has(`builders/owner/projects/${workProjectId}`)).toBe(
-      true,
-    );
   });
 
   it("names the sender plainly when their stored record can't be read", async () => {

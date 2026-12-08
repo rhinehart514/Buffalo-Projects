@@ -1,116 +1,110 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { z } from "zod";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { OwnerRecord, type OwnerApi } from "./OwnerRecord";
-import styles from "./Record.module.css";
-import { recordFactsSchema, type RecordFacts } from "./recordView";
+import { BuilderView } from "./BuilderView";
+import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
+import { ownerToken } from "./ownerClient";
+import { ProjectView } from "./ProjectView";
 
-import { getIdToken } from "@/lib/http/getIdToken";
 import { useProfileOwner, type SubscribeToOwnerAuth } from "@/profile/owner";
+import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
 
-const ownerPageResponse = z.object({
-  owner: z.boolean(),
-  facts: recordFactsSchema.optional(),
-});
-
-function handleFromPath(): string {
-  const match = window.location.pathname.match(/^\/b\/([^/]+)\/?$/u);
-  return match?.[1] ? decodeURIComponent(match[1]) : "";
+export interface OwnerReads {
+  readonly page: (
+    token: string,
+    handle: string,
+  ) => Promise<OwnerResult<BuilderPage | null>>;
+  readonly project: (
+    token: string,
+    handle: string,
+    projectId: string,
+  ) => Promise<OwnerResult<ProjectPage | null>>;
+  readonly token: () => Promise<string>;
 }
 
-type OwnerState =
-  | { readonly kind: "visitor" }
-  | { readonly kind: "opening" }
-  | { readonly kind: "owner"; readonly facts: RecordFacts };
+const READS: OwnerReads = {
+  page: readOwnPage,
+  project: readOwnProject,
+  token: ownerToken,
+};
+
+type Owned =
+  | { readonly kind: "builder"; readonly page: BuilderPage }
+  | { readonly kind: "project"; readonly page: ProjectPage };
+
+/** `/b/ada` or `/b/ada/p1`, read from the address when the server can't say. */
+function pathParts(): { handle: string; projectId: string | null } {
+  const match = /^\/b\/([^/]+)(?:\/([^/]+))?\/?$/u.exec(
+    window.location.pathname,
+  );
+  return {
+    handle: match?.[1] ? decodeURIComponent(match[1]) : "",
+    projectId: match?.[2] ? decodeURIComponent(match[2]) : null,
+  };
+}
 
 /**
- * Who is reading /b/[handle]. Everyone gets `children` (the visitor's page,
- * or the 404 while the page is closed to them). When the signed-in reader's
- * own handle matches, the server is asked for their page; only its answer
- * turns on owner mode, and it answers only for the caller's own record and
- * only inside the profiles beta.
+ * Who is reading a builder's page. Everyone gets `children`: the visitor's
+ * page, or the 404 when it isn't public. When the signed-in reader's own
+ * handle is this page's, the server is asked for their page with everything
+ * on it; only its answer turns the owner's controls on.
  */
 export function OwnerSwitch({
-  handle,
-  extras,
+  handle: givenHandle,
+  projectId: givenProject,
   children,
   subscribeToAuth,
-  readToken = getIdToken,
-  api,
+  reads = READS,
 }: {
-  /** The page's handle; read from the address when the server could not say. */
   handle?: string;
-  /** Server-drawn parts beside the page (skills, credits, nights). */
-  extras?: ReactNode;
+  /** Set on a project's page. */
+  projectId?: string | null;
   children: ReactNode;
   subscribeToAuth?: SubscribeToOwnerAuth;
-  readToken?: () => Promise<string | null>;
-  api?: OwnerApi;
+  reads?: OwnerReads;
 }) {
-  const [pageHandle] = useState(
-    () => handle ?? (typeof window === "undefined" ? "" : handleFromPath()),
+  const [where] = useState(() =>
+    givenHandle !== undefined
+      ? { handle: givenHandle, projectId: givenProject ?? null }
+      : typeof window === "undefined"
+        ? { handle: "", projectId: null }
+        : pathParts(),
   );
-  const maybeOwner = useProfileOwner(pageHandle, subscribeToAuth) !== null;
-  const [state, setState] = useState<OwnerState>({ kind: "visitor" });
+  const maybeOwner =
+    useProfileOwner(where.handle, subscribeToAuth) !== null &&
+    where.handle !== "";
+  const [owned, setOwned] = useState<Owned | null>(null);
+
+  const reload = useCallback(async () => {
+    const token = await reads.token();
+    if (where.projectId) {
+      const read = await reads.project(token, where.handle, where.projectId);
+      setOwned(
+        read.ok && read.value ? { kind: "project", page: read.value } : null,
+      );
+      return;
+    }
+    const read = await reads.page(token, where.handle);
+    setOwned(
+      read.ok && read.value ? { kind: "builder", page: read.value } : null,
+    );
+  }, [reads, where]);
 
   useEffect(() => {
-    if (!maybeOwner || !pageHandle) {
-      setState({ kind: "visitor" });
-      return undefined;
+    if (!maybeOwner) {
+      setOwned(null);
+      return;
     }
-    let live = true;
-    setState({ kind: "opening" });
-    void (async () => {
-      try {
-        const token = await readToken();
-        if (!token) {
-          throw new Error("signed out");
-        }
-        const response = await fetch(
-          `/api/builder/me/page?handle=${encodeURIComponent(pageHandle)}`,
-          { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
-        );
-        const parsed = response.ok
-          ? ownerPageResponse.safeParse(await response.json())
-          : null;
-        if (!live) {
-          return;
-        }
-        setState(
-          parsed?.success && parsed.data.owner && parsed.data.facts
-            ? { kind: "owner", facts: parsed.data.facts }
-            : { kind: "visitor" },
-        );
-      } catch {
-        if (live) {
-          setState({ kind: "visitor" });
-        }
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, [maybeOwner, pageHandle, readToken]);
+    // A failed read leaves the visitor's page up: never a broken owner view.
+    reload().catch(() => setOwned(null));
+  }, [maybeOwner, reload]);
 
-  if (state.kind === "owner") {
-    return (
-      <OwnerRecord
-        initial={state.facts}
-        extras={extras}
-        {...(api ? { api } : {})}
-      />
-    );
+  if (owned?.kind === "builder") {
+    return <BuilderView page={owned.page} owner={{ reload }} />;
   }
-  if (state.kind === "opening") {
-    return (
-      <div className={styles["scope"]} aria-busy="true">
-        <p className={styles["quiet"]} role="status">
-          Opening your page…
-        </p>
-      </div>
-    );
+  if (owned?.kind === "project") {
+    return <ProjectView page={owned.page} owner={{ reload }} />;
   }
   return <>{children}</>;
 }

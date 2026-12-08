@@ -18,9 +18,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { seedEngagements } from "./seedEngagements.mjs";
 import { seedProfileStates } from "./seedProfileStates.mjs";
-import { seedVouches } from "./seedVouches.mjs";
 
 const projectId =
   process.env["FIREBASE_PROJECT_ID"] ||
@@ -139,7 +137,7 @@ async function ensureParticipantAuthUser() {
   }
 }
 
-/** Builder + 3 projects (one per visibility) + work entries + a vouch. */
+/** Builder + 3 projects (one per visibility) + work entries. */
 async function seedDevBuilder(db, uid) {
   const now = new Date();
   const daysAgo = (n) => new Date(now.getTime() - n * 86_400_000);
@@ -349,21 +347,6 @@ async function seedDevBuilder(db, uid) {
     }
     await setDoc(doc(db, "builders", uid, "workEntries", entry.id), record);
   }
-
-  await setDoc(doc(db, "vouches", "dev-vouch-1"), {
-    id: "dev-vouch-1",
-    builderId: uid,
-    projectId: "dev-proj-public",
-    token: "dev-vouch-seed-token",
-    authorName: "Jordan Reyes",
-    authorRole: "Club hockey captain",
-    relationship: "Teammate",
-    contribution: "Built and ran the shot tracker through our whole season.",
-    outcome: "We changed line matchups based on the heatmaps.",
-    text: "Built and ran the shot tracker through our whole season.\n\nWe changed line matchups based on the heatmaps.",
-    createdAt: daysAgo(10),
-    completedAt: daysAgo(10),
-  });
 }
 
 /**
@@ -626,8 +609,6 @@ async function main() {
       await seedProductRecord(db);
       await seedNetworkOrganizer(db, devUid);
       await seedProfileStates(db, devUid);
-      await seedEngagements(db, devUid, participantUid);
-      await seedVouches(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;
@@ -685,21 +666,6 @@ async function main() {
             createdAt: date(entry.workEntry.occurredAt),
           },
         );
-
-        await setDoc(doc(db, "vouches", `${project.id}-vouch`), {
-          id: `${project.id}-vouch`,
-          builderId: builder.uid,
-          projectId: project.id,
-          token: `${project.id}-seed-token`,
-          authorName: entry.vouch.authorName,
-          authorRole: entry.vouch.authorRole,
-          relationship: entry.vouch.relationship,
-          contribution: entry.vouch.contribution,
-          outcome: entry.vouch.outcome,
-          text: entry.vouch.text,
-          createdAt: date(entry.vouch.completedAt),
-          completedAt: date(entry.vouch.completedAt),
-        });
       }
     });
     // eslint-disable-next-line no-console
