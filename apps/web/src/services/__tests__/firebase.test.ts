@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // oxlint-disable anti-slop/no-module-mocking -- isolate Firebase Analytics side-effect initialization.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

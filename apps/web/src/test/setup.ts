@@ -1,8 +1,12 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom";
 
 import { clearLiveServiceKeys } from "./live-service-env";
+
+// Test files run in parallel, so a loaded machine can take longer than
+// Testing Library's 1s default to settle a findBy or waitFor.
+configure({ asyncUtilTimeout: 5000 });
 
 // Unit tests never talk to live AI or admin services, whatever the shell or a
 // local env file holds. Tests opt in per case with vi.stubEnv.

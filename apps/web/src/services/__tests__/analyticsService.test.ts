@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // @vitest-environment-options {"url":"https://buffaloprojects.com/"}
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type AnalyticsServiceClass from "../analyticsService";
