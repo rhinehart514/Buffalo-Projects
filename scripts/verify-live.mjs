@@ -152,7 +152,15 @@ export function smokeChecks(base) {
         });
         if (!response.ok) return `answered ${response.status}`;
         const text = await response.text();
-        const json = JSON.parse(text.replace(/^[\s\S]*?data: /u, ""));
+        // An SSE reply carries the JSON on its `data:` line; a JSON reply is
+        // the body itself, and its tool descriptions can contain "data: ".
+        const sse = (response.headers.get("content-type") ?? "").includes(
+          "text/event-stream",
+        );
+        const body = sse
+          ? (text.split(/\r?\n/u).find((line) => line.startsWith("data: ")) ?? "").slice(6)
+          : text;
+        const json = JSON.parse(body);
         const count = json.result?.tools?.length ?? 0;
         return count > 0 ? null : "listed no tools";
       },

@@ -10,7 +10,10 @@ function fakeFetch(routes) {
     const key = `${init?.method ?? "GET"} ${pathname}`;
     const route = routes[key];
     if (!route) return new Response("missing", { status: 404 });
-    return new Response(route.body, { status: route.status ?? 200 });
+    return new Response(route.body, {
+      status: route.status ?? 200,
+      headers: route.headers,
+    });
   };
 }
 
@@ -22,9 +25,30 @@ const HEALTHY = {
   },
   "GET /jobs/employer/acme": { body: "ok" },
   "POST /mcp": {
+    headers: { "content-type": "text/event-stream" },
     body: 'event: message\ndata: {"result":{"tools":[{"name":"x"}]}}',
   },
 };
+
+test("reads a plain JSON tools/list even when a description says data:", async () => {
+  const lines = [];
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: fakeFetch({
+      ...HEALTHY,
+      "POST /mcp": {
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          result: {
+            tools: [{ name: "get_builder", description: "Public data: name, bio" }],
+          },
+        }),
+      },
+    }),
+    log: (line) => lines.push(line),
+  });
+  assert.equal(failed, 0, lines.join("\n"));
+});
 
 test("a healthy site passes every smoke check", async () => {
   const lines = [];
