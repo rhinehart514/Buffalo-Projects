@@ -280,10 +280,14 @@ const TOP_EMPLOYERS = 10;
  * the page. Without it agents answered "who is hiring most" by searching
  * employer after employer: 22 to 26 calls (aao suite, 2026-12-08).
  */
-function topEmployers(postings: readonly { posting: { employer: string } }[]) {
+function topEmployers(
+  postings: readonly { posting: { employer: string | null } }[],
+) {
   const counts = new Map<string, number>();
   for (const { posting } of postings) {
-    counts.set(posting.employer, (counts.get(posting.employer) ?? 0) + 1);
+    if (posting.employer) {
+      counts.set(posting.employer, (counts.get(posting.employer) ?? 0) + 1);
+    }
   }
   return [...counts]
     .sort(([a, left], [b, right]) => right - left || a.localeCompare(b))
