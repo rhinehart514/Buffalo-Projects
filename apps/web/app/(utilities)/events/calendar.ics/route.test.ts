@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createCalendarFeedRoute } from "../_components/calendar-route";
+import {
+  createCalendarFeedRoute,
+  holidayEvents,
+} from "../_components/calendar-route";
 
-import { findHolidayTheme } from "@/events/holidays";
+import { findHolidayTheme, themeWindow } from "@/events/holidays";
 import { getPublicEvents } from "@/events/publicIndex";
 import { findEventTopic } from "@/events/topics";
 
@@ -88,5 +91,25 @@ describe("GET /events/calendar.ics?holiday=", () => {
       ),
     );
     expect(response.status).toBe(404);
+  });
+});
+
+describe("holidayEvents", () => {
+  it("keeps a multi-day event that starts before the window and runs into it", () => {
+    const theme = findHolidayTheme("holiday-lights")!;
+    const today = "2026-11-01";
+    const window = themeWindow(theme, today);
+    const base = getPublicEvents()[0]!;
+    const lights = {
+      ...base,
+      id: "lights-fixture",
+      name: "Holiday lights drive-through",
+      description: "Holiday lights display",
+      occurrenceDates: ["2026-10-01"],
+      rangeEndDate: window.start,
+    };
+    expect(theme.matches(lights)).toBe(true);
+    const [kept] = holidayEvents(theme, [lights], today);
+    expect(kept?.occurrenceDates).toEqual(["2026-10-01"]);
   });
 });

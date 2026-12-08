@@ -69,8 +69,12 @@ export function createCalendarFeedRoute(
   };
 }
 
-/** The roundup's events, each with only its dates inside the holiday window. */
-function holidayEvents(
+/**
+ * The roundup's events, each with only the dates that touch the holiday
+ * window. A multi-day event stores only its start, so one that began before
+ * the window and runs into it keeps that start, as the roundup page counts it.
+ */
+export function holidayEvents(
   theme: HolidayTheme,
   events: Awaited<ReturnType<typeof readEventContext>>["events"],
   today: string,
@@ -81,7 +85,11 @@ function holidayEvents(
     .map((event) => ({
       ...event,
       occurrenceDates: event.occurrenceDates.filter(
-        (date) => date >= window.start && date <= window.end,
+        (date) =>
+          date <= window.end &&
+          (date >= window.start ||
+            (event.rangeEndDate !== null &&
+              event.rangeEndDate >= window.start)),
       ),
     }))
     .filter((event) => event.occurrenceDates.length > 0);
