@@ -856,6 +856,7 @@ async function recordInGroups(
         projectId,
         group.slice(i, i + RECORD_LIMITS.eventsPerWrite).map((e) => e.input),
         now,
+        { history: true },
       );
     }
   }

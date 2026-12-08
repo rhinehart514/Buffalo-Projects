@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
-import { RecordRuleBroken } from "@/projectRecord/core";
+import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import {
   answerJoin,
   askToJoin,
@@ -34,6 +34,7 @@ import {
 } from "@/projectRecord/shareLinks";
 import {
   attachSource,
+  changeBrief,
   detachSource,
   loadProject,
   personGrant,
@@ -374,6 +375,60 @@ export async function answerJoinAsk(
       new Date(),
     ),
   );
+}
+
+export interface CompanyFactRow {
+  readonly lineId: string;
+  readonly text: string;
+  /** Kept counts; proposed waits for an owner, with the agent's reason. */
+  readonly state: "kept" | "proposed";
+  readonly reason: string;
+}
+
+/** The project's company facts: what's confirmed, and what an agent proposed. */
+export async function companyFacts(
+  token: string,
+  projectId: string,
+): Promise<OwnerResult<readonly CompanyFactRow[]>> {
+  return asOwner(token, "read the company facts", async (subject) => {
+    const project = await loadProject(adminDb, recordIdSchema.parse(projectId));
+    authorize(personGrant(subject.uid), project, "read");
+    return project.brief.lines
+      .filter((line) => line.section === "company")
+      .map((line) => ({
+        lineId: line.id,
+        text: line.text,
+        state: line.state,
+        reason: line.reason ?? "",
+      }));
+  });
+}
+
+const companyChangeSchema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("accept"), lineId: recordIdSchema }),
+  z.object({ op: z.literal("dismiss"), lineId: recordIdSchema }),
+  z.object({ op: z.literal("write"), text: z.string().trim().min(1).max(400) }),
+]);
+
+/** Confirm or dismiss an agent's company fact, or write one: an owner's act, in person. */
+export async function changeCompanyFact(
+  token: string,
+  projectId: string,
+  change: z.input<typeof companyChangeSchema>,
+): Promise<OwnerResult<readonly CompanyFactRow[]>> {
+  const parsed = companyChangeSchema.parse(change);
+  const done = await asOwner(token, "change the company facts", (subject) =>
+    changeBrief(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      parsed.op === "write"
+        ? { op: "write", section: "company", text: parsed.text }
+        : parsed,
+      new Date(),
+    ),
+  );
+  return done.ok ? companyFacts(token, projectId) : done;
 }
 
 /** Where the signed-in person stands with a project someone sent them. */

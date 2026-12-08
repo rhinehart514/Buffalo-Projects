@@ -25,6 +25,10 @@ import {
   recordStageSchema,
   requestDataSchema,
   type BriefOp,
+  checkDataSchema,
+  changesCursorOf,
+  recordChangeOf,
+  type ChangesResponse,
 } from "@buffalo/schema";
 import type {
   DocumentReference,
@@ -61,9 +65,32 @@ import {
   type ProjectState,
   type ClosedLoop,
 } from "./core";
-import { signalBriefChanged, signalChanged, signalOpened } from "./signalStore";
+import {
+  deleteProjectSignals,
+  signalBriefChanged,
+  signalChanged,
+  signalOpened,
+  signalProjectNews,
+  signalProposed,
+  signalQuiet,
+} from "./signalStore";
 
 export { child, projectRef, RECORD_COLLECTIONS };
+
+/** What a teammate's agent hears as shipped. */
+const SHIP_KINDS: ReadonlySet<RecordEvent["kind"]> = new Set([
+  "commit",
+  "deploy",
+  "release",
+]);
+
+/** A real check's result; a simulated one is an opinion and never news. */
+function checkResultOf(
+  event: Pick<RecordEvent, "data">,
+): "pass" | "warn" | "fail" | null {
+  const parsed = checkDataSchema.safeParse(event.data);
+  return parsed.success && !parsed.data.simulated ? parsed.data.result : null;
+}
 
 /**
  * What runs once an item is closed and committed (afterClose.ts registers it
@@ -421,6 +448,8 @@ export async function recordEvents(
   projectId: string,
   inputs: readonly EventInput[],
   now: Date,
+  /** `history`: moving old events in (a migration), which is never news. */
+  options: { readonly history?: boolean } = {},
 ): Promise<RecordResult[]> {
   if (inputs.length === 0) {
     return [];
@@ -543,6 +572,14 @@ export async function recordEvents(
         snap.exists ? String(snap.get("at")) : "",
       ]),
     );
+    // A check's last result, so a pass turning to fail (and back) is news.
+    const latestResult = new Map(
+      latestSnaps.map((snap) => [
+        snap.id,
+        snap.exists ? checkResultOf({ data: snap.get("data") }) : null,
+      ]),
+    );
+    const shipped: RecordEvent[] = [];
 
     const closing = new Set<string>();
     const recorded = new Map<string, RecordResult>();
@@ -597,15 +634,66 @@ export async function recordEvents(
           sha256(plan.event.supersedeKey).slice(0, 40),
         );
         if ((latestAt.get(ref.id) ?? "") < plan.event.at) {
+          const before = latestResult.get(ref.id) ?? null;
+          const after = checkResultOf(plan.event);
+          if (
+            plan.event.kind === "check" &&
+            after &&
+            before &&
+            !options.history
+          ) {
+            const turned =
+              after === "fail" && before !== "fail"
+                ? "check-failed"
+                : before === "fail" && after === "pass"
+                  ? "check-fixed"
+                  : null;
+            if (turned) {
+              signalProjectNews(tx, db, project, {
+                kind: turned,
+                key: plan.event.id,
+                title: plan.event.title,
+                by: grant.actor,
+                now,
+              });
+            }
+          }
           tx.set(ref, plan.event);
           latestAt.set(ref.id, plan.event.at);
+          latestResult.set(ref.id, after);
         }
+      }
+      if (SHIP_KINDS.has(plan.event.kind) && !options.history) {
+        shipped.push(plan.event);
+      }
+      if (plan.event.kind === "submission" && !options.history) {
+        signalProjectNews(tx, db, project, {
+          kind: "submitted",
+          key: plan.event.id,
+          title: plan.event.title,
+          by: grant.actor,
+          now,
+        });
       }
       recorded.set(plan.event.id, {
         id: plan.event.id,
         clientId: "",
         outcome: "recorded",
         loopId: plan.event.loopId,
+      });
+    }
+    // One piece of news per write, however many commits it carried.
+    const [first] = shipped;
+    if (first) {
+      signalProjectNews(tx, db, project, {
+        kind: "shipped",
+        key: first.id,
+        title:
+          shipped.length === 1
+            ? `Shipped: ${first.title}`
+            : `Shipped ${shipped.length} changes: ${first.title}`,
+        by: grant.actor,
+        now,
       });
     }
     const results: RecordResult[] = inputs.map((input, index) => {
@@ -773,6 +861,19 @@ export async function changeBrief(
     });
     tx.set(projectRef(db, projectId), next);
     signalBriefChanged(tx, db, next, summary, grant.actor, now);
+    if (op.op === "propose" && op.section === "company") {
+      const added = brief.lines.at(-1);
+      if (added?.state === "proposed") {
+        signalProposed(
+          tx,
+          db,
+          next,
+          { lineId: added.id, text: added.text },
+          grant.actor,
+          now,
+        );
+      }
+    }
     if (summary) {
       writeInternalEvent(
         tx,
@@ -925,6 +1026,11 @@ export async function readBrief(
         }
       : null;
   const trend = await rememberDay(db, projectId, parts.state, now);
+  if (parts.state.quiet) {
+    await signalQuiet(db, project, parts.state.lastMovementAt, now).catch(
+      () => undefined,
+    );
+  }
   void projectRef(db, projectId)
     .collection(RECORD_COLLECTIONS.state)
     .doc("current")
@@ -1017,6 +1123,80 @@ export async function listEvents(
   };
 }
 
+/**
+ * How long a write may still be committing after the time it was stamped
+ * with. A changes cursor never moves past now minus this, so a slow write is
+ * read again rather than skipped.
+ */
+const CHANGES_SETTLE_MS = 60_000;
+
+/**
+ * What was recorded on a project after a cursor, oldest first: how a
+ * teammate's agent catches up without anyone writing a status message.
+ * Changes from the last minute can come again on the next read (same ids);
+ * none is ever skipped. Without a cursor it returns only where to start.
+ */
+export async function readChanges(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  options: { since: string | undefined; limit: number; now: Date },
+): Promise<ChangesResponse> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "read");
+  // Event ids are hex, so "0" sorts before every one stamped at that time.
+  const settled = changesCursorOf({
+    recordedAt: new Date(
+      options.now.getTime() - CHANGES_SETTLE_MS,
+    ).toISOString(),
+    id: "0",
+  });
+  if (!options.since) {
+    return { changes: [], cursor: settled, more: false };
+  }
+  const split = options.since.lastIndexOf("~");
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .orderBy("recordedAt", "asc")
+    .orderBy("__name__", "asc")
+    .startAfter(options.since.slice(0, split), options.since.slice(split + 1))
+    .limit(options.limit + 1)
+    .get();
+  const page = snap.docs
+    .slice(0, options.limit)
+    .map((d) => recordEventSchema.parse(d.data()));
+  const more = snap.docs.length > options.limit;
+  const last = page.at(-1);
+  // Paging through a backlog moves on page by page; once caught up, the
+  // cursor stops at the settle line so the last minute is read again.
+  const cursor =
+    more && last ? changesCursorOf(last) : laterCursor(options.since, settled);
+  return { changes: page.map(recordChangeOf), cursor, more };
+}
+
+function laterCursor(a: string, b: string): string {
+  const time = (cursor: string) => cursor.slice(0, cursor.lastIndexOf("~"));
+  return time(a) >= time(b) ? a : b;
+}
+
+/** A project's submissions, newest first: who applied where, so nobody applies twice. */
+export async function readSubmissions(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+): Promise<RecordEvent[]> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "read");
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .where("kind", "==", "submission")
+    .limit(200)
+    .get();
+  return snap.docs
+    .map((d) => recordEventSchema.parse(d.data()))
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
 export interface PortfolioRow {
   readonly project: Pick<
     RecordProject,
@@ -1084,6 +1264,11 @@ export async function readPortfolio(
       if (!state) {
         state = (await readParts(db, project, now)).state;
         trend = await rememberDay(db, project.id, state, now);
+        if (state.quiet) {
+          await signalQuiet(db, project, state.lastMovementAt, now).catch(
+            () => undefined,
+          );
+        }
         await cacheRef
           .set({
             state,
@@ -1609,6 +1794,7 @@ export async function rollbackMigratedProject(
     }
     await batch.commit();
   }
+  await deleteProjectSignals(db, projectId);
   await base.delete();
   return { outcome: "deleted", documents: refs.length + 1 };
 }

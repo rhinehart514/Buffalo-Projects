@@ -119,10 +119,11 @@ describe("/api/agent/mcp", () => {
       "buffalo.wait",
       "buffalo.board",
       "buffalo.pipeline_start",
+      "buffalo.funding",
     ]) {
       expect(names).toContain(name);
     }
-    expect(names).toHaveLength(26);
+    expect(names).toHaveLength(27);
   });
 
   it("serves an account key the record while it is open", async () => {

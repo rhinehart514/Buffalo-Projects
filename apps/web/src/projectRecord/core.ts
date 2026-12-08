@@ -16,6 +16,8 @@ import {
   type Boundaries,
   type BriefOp,
   type BriefSection,
+  companyKeyOf,
+  parseCompanyLine,
   type RecordBrief,
   type RecordStage,
   type AgentScope,
@@ -1161,6 +1163,36 @@ export function nextStageOf(
 }
 
 /** One change to a brief, applied. Writing, accepting and boundaries are a person's. */
+/** A company line must say one fact a program can use; the error names the format. */
+function checkCompanyLine(section: BriefSection, text: string): void {
+  if (section !== "company" || text === "") {
+    return;
+  }
+  const parsed = parseCompanyLine(text);
+  if (!parsed.ok) {
+    throw new RecordRuleBroken("invalid", parsed.error);
+  }
+}
+
+/** One kept company line per key: a newer place replaces the older one. */
+function oneLinePerCompanyKey(
+  lines: RecordBrief["lines"],
+  keptId: string,
+): RecordBrief["lines"] {
+  const kept = lines.find((line) => line.id === keptId);
+  const key = kept?.section === "company" ? companyKeyOf(kept.text) : null;
+  if (!key) {
+    return lines;
+  }
+  return lines.filter(
+    (line) =>
+      line.id === keptId ||
+      line.section !== "company" ||
+      line.state !== "kept" ||
+      companyKeyOf(line.text) !== key,
+  );
+}
+
 export function applyBriefOp(
   brief: RecordBrief,
   op: BriefOp,
@@ -1169,6 +1201,9 @@ export function applyBriefOp(
   newId: () => string,
 ): { readonly brief: RecordBrief; readonly summary: string | null } {
   const at = now.toISOString();
+  if (op.op === "write" || op.op === "propose") {
+    checkCompanyLine(op.section, op.text);
+  }
   if (op.op === "propose") {
     if (actor.kind !== "agent") {
       throw new RecordRuleBroken(
@@ -1255,10 +1290,13 @@ export function applyBriefOp(
       );
     }
     return bump(
-      brief.lines.map((line) =>
-        line.id === op.lineId
-          ? { ...line, state: "kept", by: actor, at, proposedBy: line.by }
-          : line,
+      oneLinePerCompanyKey(
+        brief.lines.map((line) =>
+          line.id === op.lineId
+            ? { ...line, state: "kept", by: actor, at, proposedBy: line.by }
+            : line,
+        ),
+        found.id,
       ),
       `Accepted: ${found.text}`,
     );
@@ -1271,17 +1309,20 @@ export function applyBriefOp(
       );
     }
     return bump(
-      brief.lines.map((line) =>
-        line.id === found.id
-          ? {
-              ...line,
-              section: op.section,
-              text: op.text,
-              by: actor,
-              at,
-              state: "kept",
-            }
-          : line,
+      oneLinePerCompanyKey(
+        brief.lines.map((line) =>
+          line.id === found.id
+            ? {
+                ...line,
+                section: op.section,
+                text: op.text,
+                by: actor,
+                at,
+                state: "kept",
+              }
+            : line,
+        ),
+        found.id,
       ),
       `Brief: ${op.text}`,
     );
@@ -1296,18 +1337,22 @@ export function applyBriefOp(
       "The brief is full; remove a line first",
     );
   }
+  const lineId = newId();
   return bump(
-    [
-      ...brief.lines,
-      {
-        id: newId(),
-        section: op.section,
-        text: op.text,
-        by: actor,
-        at,
-        state: "kept",
-      },
-    ],
+    oneLinePerCompanyKey(
+      [
+        ...brief.lines,
+        {
+          id: lineId,
+          section: op.section,
+          text: op.text,
+          by: actor,
+          at,
+          state: "kept",
+        },
+      ],
+      lineId,
+    ),
     `Brief: ${op.text}`,
   );
 }

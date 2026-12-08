@@ -158,7 +158,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers twenty-seven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers twenty-eight more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
 ### Hosted, for a team
 
@@ -197,7 +197,7 @@ Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients
 | Tool                     | What it does                                                             |
 | ------------------------ | ------------------------------------------------------------------------ |
 | `buffalo.portfolio`      | Every reachable project with state, open loops and what needs a person   |
-| `buffalo.project`        | The project's brief first (Markdown and version), then its record        |
+| `buffalo.project`        | The project's brief first (Markdown and version), then its record; with `since`, what changed after it |
 | `buffalo.record`         | Append up to 50 events, idempotent by `clientId`, private and attributed |
 | `buffalo.loop`           | Claim (a lapsing lease), release or close a loop with evidence           |
 | `buffalo.attach`         | Attach a source; fails if another project holds it                       |
@@ -222,6 +222,7 @@ Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients
 | `buffalo.board`          | Every project as one board inside the chat (an MCP App)                  |
 | `buffalo.board_project`  | App only: one board row's open work                                      |
 | `buffalo.proof`          | What the project's public proof shows, and what it leaves out            |
+| `buffalo.funding`        | Open `/funding` programs for the project, or one program's packet        |
 
 ### The brief and boundaries
 
@@ -238,7 +239,7 @@ These are not on the public `/mcp` endpoint.
 
 ### Waking on events
 
-Agents don't poll. `buffalo.wait` blocks up to 25 seconds until something changes for this agent: work handed to it, a person's answer to its request, a project's brief changing, a question for a person, or work it fixed coming back. It returns the news with a cursor; each call in a session continues from the last, so nothing repeats or is skipped. What is already waiting is in `buffalo.inbox`. Clients that keep a session can instead subscribe to `buffalo://inbox` or `buffalo://project/{id}` and get `resources/updated` when news arrives; the stateless hosted route can't, so `buffalo.wait` is the dependable path. The same news is at `GET /api/projects/signals?since=<cursor>&wait=<0-25>` for people and agent keys. Signals are kept 14 days and only for projects the reader can still reach.
+Agents don't poll. `buffalo.wait` blocks up to 25 seconds until something changes for this agent: work handed to it, a person's answer to its request, a project's brief changing, a question for a person, work it fixed coming back, a teammate shipping (one `shipped` per write, however many commits), a real check turning red or green again (`check-failed`, `check-fixed`), an active project going 14 days without movement (`quiet`, once per spell) or someone on the project recording an application (`submitted`). No agent hears about its own move, and history moved in by a migration is never news. It returns the news with a cursor; each call in a session continues from the last, so nothing repeats or is skipped. What is already waiting is in `buffalo.inbox`. Clients that keep a session can instead subscribe to `buffalo://inbox` or `buffalo://project/{id}` and get `resources/updated` when news arrives; the stateless hosted route can't, so `buffalo.wait` is the dependable path. The same news is at `GET /api/projects/signals?since=<cursor>&wait=<0-25>` for people and agent keys. Signals are kept 14 days and only for projects the reader can still reach.
 
 `buffalo.ask` with `wait` (seconds) records the request and holds the call open until a person answers, returning `approved`, `declined` or `pending` with the `loopId` to resume. When the client can open links (URL elicitation), its person is offered the project page to answer there as themselves; the answer never passes through the agent, and an agent can never approve its own request.
 
@@ -257,6 +258,14 @@ A recipe is kept whenever a finding or task closes as done with evidence or a no
 ### The board in the chat
 
 `buffalo.board` shows every project as one board inside the chat (an MCP App at `ui://buffalo-projects/board.html`): what needs a person first, then each project's condition, stage and what's left to the next one, open work and next step. A row opens to its open work, where an item can be handed on or marked done within the same rules as `buffalo.hand` and `buffalo.loop`. Approving a request or answering a question is a person's act, so those open the project on Buffalo. Hosts without Apps get the same board as text.
+
+### Changes and funding
+
+`buffalo.project` with `since` (the `changesCursor` from an earlier read) returns `changes`: everything recorded on the project after it, oldest first, each with when it happened, its kind, who did it (agent label and the person holding the key), a summary, its data (a check's result, a deploy's undo, a submission's program), its source and when that source last stood behind it. Every read returns a fresh `changesCursor`, so a teammate's agent catches up without anyone writing a status message. The cursor never passes a minute before now: a change from the last minute can come again with the same id, so a write that commits late is never skipped. An empty project still returns a cursor to follow. HTTP: `GET /api/projects/:id/changes?since=`.
+
+Company facts are the brief's `company` section, one `key: value` per line: `place`, `founded`, `team_size`, `raised`, `sector`, `certifications`, with the same places and sectors `/funding` rules decide on. A malformed line is refused with the format. People write them; an agent proposes one with `buffalo.propose` and the owners hear it as a question to confirm. A key keeps one line: a newer one replaces the older.
+
+`buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. Without a program it lists every open program, open to this project first by its confirmed company facts, marks the ones someone on the project already applied to, and asks each missing fact once across all of them. With one it returns the program's packet: each stated rule quoted from the organizer's page, answered by a confirmed fact (who confirmed it, when) or asked; what the page says; what the record shows with sources and dates; and earlier submissions. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 
 ### Proof and asks
 
