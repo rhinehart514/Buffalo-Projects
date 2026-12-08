@@ -2,7 +2,7 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, builders and their public projects. No account. Every result carries its source and check time.
 
-The code registers **26 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 

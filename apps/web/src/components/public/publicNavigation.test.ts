@@ -26,10 +26,6 @@ describe("public navigation", () => {
     ]);
   });
 
-  it("offers no Asks place", () => {
-    expect(shellPlaces().filter(({ href }) => href === "/asks")).toEqual([]);
-  });
-
   it("marks the place that holds a page, its detail pages included", () => {
     expect(isShellPlaceCurrent(place("jobs"), "/jobs")).toBe(true);
     expect(isShellPlaceCurrent(place("jobs"), "/jobs/employer/example")).toBe(
@@ -58,8 +54,6 @@ describe("public navigation", () => {
       "/beta-test",
       "/bread",
       "/start",
-      "/asks",
-      "/grid",
     ]) {
       expect(isShellPlaceCurrent(place("builders"), path)).toBe(false);
     }

@@ -61,7 +61,6 @@ describe("shell places", () => {
     );
     expect(isShellPlaceCurrent(builders!, "/b/someone")).toBe(true);
     expect(isShellPlaceCurrent(builders!, "/b/someone/project-1")).toBe(true);
-    expect(isShellPlaceCurrent(builders!, "/asks/1")).toBe(false);
     expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
   });

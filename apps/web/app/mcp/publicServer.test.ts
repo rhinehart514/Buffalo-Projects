@@ -674,7 +674,7 @@ describe("checking a project by its address", () => {
     expect(result.pageUrl).toBe(
       "https://buffaloprojects.com/check?address=https%3A%2F%2Ftool.example%2F",
     );
-    expect(result.guidance.nightly).toContain("/beta");
+    expect(result.guidance.nightly).toContain("Continue with GitHub");
   });
 
   it("refuses an address that resolves inside a private network", async () => {

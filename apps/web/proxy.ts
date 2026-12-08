@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { retiredBuildAreaRedirect } from "@/components/public/asksIndex";
+import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
@@ -164,8 +164,7 @@ export function proxy(request: NextRequest) {
   }
 
   // The Build area (ship log, exhibits, the science fair, production) is off
-  // the public site. Its addresses land on the asks index, with the old
-  // hub's ask search and cursor carried over.
+  // the public site. Its addresses land on /builders.
   const buildArea = retiredBuildAreaRedirect(request.nextUrl);
   if (buildArea) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
