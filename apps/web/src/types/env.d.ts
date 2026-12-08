@@ -1,6 +1,8 @@
 declare global {
   namespace NodeJS {
     interface ProcessEnv {
+      /** The commit this build serves, inlined by next.config.mjs from .build-sha. */
+      BUILD_SHA?: string;
       NEXT_PUBLIC_FIREBASE_API_KEY?: string;
       NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?: string;
       NEXT_PUBLIC_FIREBASE_PROJECT_ID?: string;

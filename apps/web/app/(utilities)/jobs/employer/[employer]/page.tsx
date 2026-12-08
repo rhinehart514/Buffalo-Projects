@@ -18,7 +18,6 @@ import { organizationPathForEmployer } from "@/composition/employerOrganization"
 import { unreadEmployerSource } from "@/jobs/jobSearchService";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerCareersDescription,
   employerCareersTitle,
@@ -27,7 +26,6 @@ import {
   hiringFaqPage,
   storeBreakdown,
 } from "@/queries/employerCareers";
-import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
 interface Props {
   params: Promise<{ employer: string }>;
@@ -37,10 +35,13 @@ interface Props {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return listJobCollectionSlugs("employer", getBuffaloNowProjection()).map(
-    (employer) => ({ employer }),
-  );
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ employer: string }> {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

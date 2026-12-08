@@ -1,13 +1,13 @@
 /**
  * A failed build keeps the previous deployment live. Compare the deployed
  * commit with main's head and alert once undeployed commits have waited
- * longer than a build plus slack. The deployed commit is read from Vercel's
- * VERCEL_GIT_COMMIT_SHA; Firebase App Hosting exposes no equivalent, so on
- * App Hosting the check reports "unchecked" and never alerts.
+ * longer than a build plus slack. The deployed commit is BUILD_SHA, baked in
+ * from the .build-sha file that deploy.yml and the refresh write before an
+ * App Hosting rollout (VERCEL_GIT_COMMIT_SHA on Vercel). A build without one
+ * reports "unchecked" and never alerts.
  *
- * The repository is private, so the GitHub lookup needs a token that can read
- * it: DEPLOY_WATCH_GITHUB_TOKEN (a fine-grained token with read-only Contents
- * on this repository), else REFRESH_GITHUB_TOKEN. Without either the check reports "unchecked" and sends nothing.
+ * The repository is public, so the GitHub lookup works without a token;
+ * DEPLOY_WATCH_GITHUB_TOKEN or REFRESH_GITHUB_TOKEN only raises the rate limit.
  */
 import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
 import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
@@ -47,7 +47,7 @@ export type DeployLagResult =
 export interface DeployLagDependencies {
   now: Date;
   env: Readonly<Record<string, string | undefined>>;
-  fetchMain: (deployedSha: string, token: string) => Promise<MainHead>;
+  fetchMain: (deployedSha: string, token: string | null) => Promise<MainHead>;
   lastAlertAt: () => Promise<Date | null>;
   recordAlert: (at: Date) => Promise<void>;
   sendAlert: (
@@ -69,27 +69,18 @@ export async function checkDeployLag(
   deps: DeployLagDependencies,
 ): Promise<DeployLagResult> {
   const { env } = deps;
-  if (env["VERCEL_ENV"] !== "production") {
-    return {
-      status: "unchecked",
-      reason: "the host does not expose the deployed commit",
-    };
-  }
-  const deployedSha = env["VERCEL_GIT_COMMIT_SHA"]?.trim();
+  const deployedSha =
+    env["BUILD_SHA"]?.trim() ||
+    (env["VERCEL_ENV"] === "production"
+      ? env["VERCEL_GIT_COMMIT_SHA"]?.trim()
+      : undefined);
   if (!deployedSha) {
     return {
       status: "unchecked",
-      reason: "VERCEL_GIT_COMMIT_SHA is not exposed to the runtime",
+      reason: "this build has no BUILD_SHA (deployed without .build-sha)",
     };
   }
   const token = deployWatchToken(env);
-  if (!token) {
-    return {
-      status: "unchecked",
-      reason:
-        "no DEPLOY_WATCH_GITHUB_TOKEN or REFRESH_GITHUB_TOKEN to read the private repository",
-    };
-  }
   const main = await deps.fetchMain(deployedSha, token);
   if (main.sha === deployedSha) {
     return { status: "current", deployedSha };
@@ -133,16 +124,19 @@ interface GitHubCommit {
 
 async function github(
   path: string,
-  token: string,
+  token: string | null,
   fetcher: typeof fetch,
 ): Promise<Response> {
+  const headers = new Headers({
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "buffaloprojects-deploy-watch",
+  });
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
   return fetcher(`https://api.github.com/repos/${DEPLOY_REPO}${path}`, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${token}`,
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "buffaloprojects-deploy-watch",
-    },
+    headers,
     signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     cache: "no-store",
   });
@@ -158,7 +152,7 @@ function commitDate(commit: GitHubCommit): string | undefined {
  */
 export async function fetchMainFromGitHub(
   deployedSha: string,
-  token: string,
+  token: string | null,
   fetcher: typeof fetch = fetch,
 ): Promise<MainHead> {
   const response = await github(

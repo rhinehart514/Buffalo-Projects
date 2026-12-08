@@ -69,7 +69,8 @@ export async function GET(): Promise<Response> {
   try {
     deploy = await checkDeployLag({
       now,
-      env: process.env,
+      // BUILD_SHA is inlined at build time (next.config.mjs), not a runtime variable.
+      env: { ...process.env, BUILD_SHA: process.env.BUILD_SHA },
       fetchMain: (deployedSha, token) =>
         fetchMainFromGitHub(deployedSha, token),
       ...throttle(adminDb.doc(DEPLOY_ALERT_DOC)),

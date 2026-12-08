@@ -1,9 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { checkPlan } from "./check-plan.mjs";
 
-for (const step of checkPlan(
-  process.argv.includes("--deep") ? "deep" : "check",
-)) {
+const profile = process.argv.includes("--deep")
+  ? "deep"
+  : process.argv.includes("--hygiene")
+    ? "hygiene"
+    : "check";
+for (const step of checkPlan(profile)) {
   process.stdout.write(`\n> ${step.name}\n`);
   const [command, args] = step.run;
   const result = spawnSync(command, args, {

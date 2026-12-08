@@ -39,7 +39,7 @@ import { EventImageCredit } from "@/events/ImageCredit";
 import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
-import { eventUpcomingDate, getPublicEvents } from "@/events/publicIndex";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { seriesForEvent, seriesPath } from "@/events/series";
@@ -66,7 +66,7 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 import { GoingPanel } from "@/presence/GoingPanel";
-import { addDays, formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 // Events published since the build render on first visit (readEventContext);
 // an id nobody published is still a 404.
@@ -146,20 +146,13 @@ function lastCheckedLabel(record: {
     : "Not recorded yet. Confirm the details with the organizer.";
 }
 
-// Events in the next week are the ones people open now, so the build
-// prerenders those. Later events render on first visit and are cached like
-// any other page; prerendering all of them was most of the build.
-const PRERENDER_WINDOW_DAYS = 7;
-
-export function generateStaticParams() {
-  const today = todayIso();
-  const horizon = addDays(today, PRERENDER_WINDOW_DAYS);
-  return getPublicEvents(today)
-    .filter((event) => {
-      const next = eventUpcomingDate(event, today);
-      return next !== null && next <= horizon;
-    })
-    .map((event) => ({ eventId: event.id }));
+/**
+ * Nothing is prebuilt: pages render on first request and stay cached (ISR).
+ * Prebuilding every one made App Hosting deploys spend ten minutes rendering
+ * pages most visitors never open. Unknown params still 404 through notFound().
+ */
+export function generateStaticParams(): Array<{ eventId: string }> {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
