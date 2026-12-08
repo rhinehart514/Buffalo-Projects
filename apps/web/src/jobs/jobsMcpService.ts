@@ -69,6 +69,15 @@ const interpretedQuerySchema = z
     mode: PublicSearchModeSchema,
     interpretation: z.string(),
     filters: InterpretedJobFiltersSchema,
+    relaxed: z
+      .object({
+        droppedWords: z.string(),
+        note: z.string(),
+      })
+      .optional()
+      .describe(
+        "Present when no posting contained `filters.words`: the search ran again without those words, keeping every other filter, and `jobs` are those results.",
+      ),
   })
   .nullable()
   .describe(
@@ -192,9 +201,11 @@ export const listJobSourcesMcpOutputSchema = z.object({
       reason: true,
     }).extend({
       publishedPostingCount: SourceLedgerRunSchema.shape.published,
-      quality: SourceQualitySchema.nullable().describe(
-        "Completeness of this source's published postings and its latest accuracy audit; null when it has none published.",
-      ),
+      quality: SourceQualitySchema.nullable()
+        .optional()
+        .describe(
+          'Completeness of this source\'s published postings and its latest accuracy audit; null when it has none published. Only with `detail: "full"`.',
+        ),
     }),
   ),
 });
@@ -390,7 +401,7 @@ export async function searchJobsForMcp(
   searchOptions?: Parameters<typeof searchPublishedJobs>[1],
 ) {
   const query = input.query?.trim();
-  const interpreted = query
+  const interpreted: z.infer<typeof interpretedQuerySchema> = query
     ? await interpretPublicSearchQuery(query, [], jev).then(
         ({ intent, mode }) => ({
           mode,
@@ -400,9 +411,30 @@ export async function searchJobsForMcp(
       )
     : null;
   const searchQuery = toSearchQuery(input, interpreted?.filters ?? {});
-  const result = searchOptions
-    ? await searchPublishedJobs(searchQuery, searchOptions)
-    : await searchPublishedJobs(searchQuery);
+  const search = (query: JobSearchQuery) =>
+    searchOptions
+      ? searchPublishedJobs(query, searchOptions)
+      : searchPublishedJobs(query);
+  let result = await search(searchQuery);
+  // An agent's first query often repeats its filters in words ("tech jobs
+  // with pay listed" plus techOnly and payDisclosed), and the leftover words
+  // match no title. Rather than an empty list, keep every filter, drop the
+  // words, and say so.
+  if (
+    interpreted &&
+    result.jobs.length === 0 &&
+    searchQuery.search &&
+    !searchQuery.cursor
+  ) {
+    const relaxed = await search({ ...searchQuery, search: null });
+    if (relaxed.jobs.length > 0) {
+      result = relaxed;
+      interpreted.relaxed = {
+        droppedWords: searchQuery.search,
+        note: `No posting contained "${searchQuery.search}", so these results keep every other filter without those words.`,
+      };
+    }
+  }
   return {
     interpreted,
     jobs: result.jobs.map(toAgentJob),
@@ -587,8 +619,17 @@ export function registerJobsMcpTools(
     {
       title: "List Buffalo Jobs sources",
       description:
-        "List source health, check times, published posting counts, and each source's quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).",
-      inputSchema: z.object({}).strict(),
+        'List every job source with its health, last successful check and published posting count. Pass detail: "full" to add each source\'s quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).',
+      inputSchema: z
+        .object({
+          detail: z
+            .enum(["summary", "full"])
+            .default("summary")
+            .describe(
+              "summary (default) lists every source compactly; full adds each source's quality breakdown and is several times larger.",
+            ),
+        })
+        .strict(),
       outputSchema: listJobSourcesMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
@@ -597,9 +638,9 @@ export function registerJobsMcpTools(
         openWorldHint: true,
       },
     },
-    async () => {
+    async ({ detail }) => {
       await ensureOrganizationRecord();
-      const result = listPublishedJobSources();
+      const result = listPublishedJobSources({ detail });
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         structuredContent: result,
