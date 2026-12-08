@@ -130,6 +130,57 @@
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
+/* "How we know": the source line, first sighting and every value a model
+   decided, closed under one quiet link after the facts a person decides on. */
+.provenance {
+  margin-top: 8px;
+}
+.provenanceTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--size-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+}
+.provenanceTrigger svg {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--duration-snap) var(--ease-out);
+}
+.provenanceTrigger[data-panel-open] svg {
+  transform: rotate(90deg);
+}
+@media (hover: hover) {
+  .provenanceTrigger:hover {
+    text-decoration: underline;
+  }
+}
+.provenancePanel {
+  display: grid;
+  gap: 8px;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.provenancePanel p {
+  margin: 0;
+}
+.provenancePanel .facts {
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .provenanceTrigger svg {
+    transition: none;
+  }
+}
 .notice {
   margin-top: 16px;
   padding: 0;

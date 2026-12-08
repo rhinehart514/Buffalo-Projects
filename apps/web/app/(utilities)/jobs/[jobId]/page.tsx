@@ -79,6 +79,7 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { cn } from "@/lib/utils";
+import { compactPay } from "@/map/compactPay";
 import { answerLine } from "@/organizations/employerAnswer";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import { organizationMark } from "@/organizations/marks";
@@ -116,6 +117,23 @@ function firstSeenLabel(firstSeenAt: string): string {
   const days = buffaloDaysSince(firstSeenAt, todayIso());
   const ago = days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`;
   return `${formatBuffaloDate(firstSeenAt)} · ${ago}`;
+}
+
+const FROM_THE_POSTING = /\s*\(from the posting\)$/u;
+
+/**
+ * A value the posting states, without its "(from the posting)" tag; null for
+ * one a model classified or one nobody listed. A classified value is never
+ * shown beside what the posting said: it sits under "How we know" with its tag.
+ */
+function postingValue(value: string): string | null {
+  return FROM_THE_POSTING.test(value)
+    ? value.replace(FROM_THE_POSTING, "")
+    : null;
+}
+
+function isClassified(value: string): boolean {
+  return value.endsWith("(classified)");
 }
 
 const REQUIREMENT_HEADINGS: Record<SkillRequirement, string> = {
@@ -495,14 +513,18 @@ export default async function JobDetailPage({ params }: Props) {
   const sourceStart = jobListedAtSourceStart(record);
   const distinctions = jobDistinctions(record).facts;
   const statedLines = jobStatedDistinctions(record);
-  // Pay, place, schedule and the posting date lead, so the facts a person
-  // decides on sit on the first screen.
+  const workMode = postingValue(compiledJob.workMode);
+  const education = postingValue(compiledJob.education);
+  const seniority = postingValue(compiledJob.seniority);
+  // What a person decides on, all of it the posting's own: pay, place,
+  // schedule and dates. Nothing a model decided sits in this table.
   const facts = [
     [
       payLabel(record),
       pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
     ],
     ["Location", compiledJob.location],
+    ...(workMode ? ([["Work mode", workMode]] as const) : []),
     // Unit, site, shift and hours as the posting labels them.
     ...statedLines.map((fact) => [fact.label, fact.value] as const),
     // Shift, hours, licenses, benefits and a bonus the posting states, each
@@ -511,33 +533,41 @@ export default async function JobDetailPage({ params }: Props) {
       record.facts,
       new Set(statedLines.map((fact) => fact.kind)),
     ),
+    ...(compiledJob.employmentType === "Unknown"
+      ? []
+      : ([["Employment type", compiledJob.employmentType]] as const)),
+    ...(education ? ([["Education", education]] as const) : []),
+    ...(seniority ? ([["Level", seniority]] as const) : []),
     ["Posted by employer", formatDate(record.postedAt)],
-    ["Employer", employer],
+    ...(compiledJob.deadline
+      ? ([["Deadline", formatDate(compiledJob.deadline)]] as const)
+      : []),
+  ] as const;
+  // How we know: the source, our first sighting, and every value a model
+  // decided, each still tagged as the model's.
+  const classified = (
     [
-      "Employment type",
-      compiledJob.employmentType === "Unknown"
-        ? "Not listed"
-        : compiledJob.employmentType,
-    ],
-    ["Work mode", compiledJob.workMode],
-    ...(compiledJob.education === "Not listed"
-      ? []
-      : ([["Education", compiledJob.education]] as const)),
-    ...(compiledJob.seniority === "Not listed"
-      ? []
-      : ([["Level", compiledJob.seniority]] as const)),
+      ["Work mode", compiledJob.workMode],
+      ["Education", compiledJob.education],
+      ["Level", compiledJob.seniority],
+    ] as const
+  ).filter(([, value]) => isClassified(value));
+  const knownBy = [
+    ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
     ["Sector", compiledJob.sector],
+    ...classified,
     ...(occupation
       ? ([
           ["Occupation (O*NET)", `${occupation.title} (read by model)`],
         ] as const)
       : []),
-    ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
-    ["Deadline", formatDate(compiledJob.deadline)],
   ] as const;
-  const missingFacts = facts
-    .filter(([, value]) => value === "Not listed")
-    .map(([label]) => label.toLowerCase());
+  const missingFacts = [
+    compiledJob.employmentType === "Unknown" ? "employment type" : null,
+    compiledJob.workMode === "Not listed" ? "work mode" : null,
+    record.postedAt ? null : "posting date",
+    compiledJob.deadline ? null : "deadline",
+  ].filter((label): label is string => label !== null);
   // The employer's own logo, by its name, as every grid and peek shows it;
   // never a careers photo or the job board's image.
   const mark = organizationMark(employer);
@@ -559,14 +589,12 @@ export default async function JobDetailPage({ params }: Props) {
       subtitle={[
         employer,
         compiledJob.location,
+        // Pay leads with place when the employer posted it; never an estimate.
+        ...(pay ? [compactPay(pay)] : []),
         ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
       ].join(" · ")}
       summary={
         <>
-          <SourceConfirmationLine
-            confirmation={confirmation}
-            goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
-          />
           <Link
             href={
               employerCollection
@@ -591,10 +619,49 @@ export default async function JobDetailPage({ params }: Props) {
       section={{
         id: "known-facts",
         title: "About this role",
-        lead: occupation
-          ? "From the published listing. A value marked read by model was read from the posting by a model and shown only when it is confident."
-          : "From the published listing.",
+        lead: "",
         facts,
+        provenance: (
+          <>
+            <p>
+              <SourceConfirmationLine
+                confirmation={confirmation}
+                goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
+              />
+            </p>
+            <p>
+              Every value above is the listing’s own.
+              {classified.length || occupation
+                ? " A value marked classified or read by model was read from the posting by a model and shown only when it is confident."
+                : ""}
+            </p>
+            <dl className={styles["facts"]}>
+              {knownBy.map(([label, value]) => (
+                <div key={label} className={styles["fact"]}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {alsoListedAt ? (
+              <p>
+                A source also lists this role:{" "}
+                <a href={alsoListedAt} rel="noopener noreferrer nofollow">
+                  {hostname(alsoListedAt)}
+                </a>
+                .
+              </p>
+            ) : null}
+            {sourceStart ? (
+              <p>
+                <strong>May have been open longer:</strong> the listing was
+                already up when Buffalo Projects first read its source, on{" "}
+                {formatBuffaloDate(sourceStart)}.
+              </p>
+            ) : null}
+            {occupation ? <p>{ONET_ATTRIBUTION}</p> : null}
+          </>
+        ),
         details: (
           <>
             <PostingSkills skills={record.facts.skills} />
@@ -603,9 +670,6 @@ export default async function JobDetailPage({ params }: Props) {
                 <h3 className={styles["descriptionTitle"]}>Full description</h3>
                 <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
               </div>
-            ) : null}
-            {occupation ? (
-              <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>
             ) : null}
           </>
         ),
@@ -628,32 +692,12 @@ export default async function JobDetailPage({ params }: Props) {
                 </span>,
               ]
             : []),
-          ...(alsoListedAt
-            ? [
-                <span key="also-listed">
-                  A source also lists this role:{" "}
-                  <a href={alsoListedAt} rel="noopener noreferrer nofollow">
-                    {hostname(alsoListedAt)}
-                  </a>
-                  .
-                </span>,
-              ]
-            : []),
           ...(alwaysHiring
             ? [
                 <span key="always-hiring">
                   <strong>Always hiring:</strong> the employer posted this more
                   than 180 days ago and still lists it. Some roles stay open
                   year-round. Check the details on the employer’s site.
-                </span>,
-              ]
-            : []),
-          ...(sourceStart
-            ? [
-                <span key="source-start">
-                  <strong>May have been open longer:</strong> the listing was
-                  already up when Buffalo Projects first read its source, on{" "}
-                  {formatBuffaloDate(sourceStart)}.
                 </span>,
               ]
             : []),

@@ -592,3 +592,30 @@
     opacity: 0;
   }
 }
+
+/* One row per job: the employer's name under the role opens it on the map,
+   and opening links sit above the row's whole-row target. */
+.meta :is(a, button) {
+  position: relative;
+  z-index: 1;
+}
+.employerName {
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+@media (hover: hover) {
+  .employerName:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+}
+.payFilter {
+  margin-left: auto;
+}
