@@ -19,7 +19,7 @@ CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the 
 | CI / `pnpm verify`                | the release gate: production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, production build, public and analytics Chromium E2E |
 | nightly (`hygiene.yml`)           | `pnpm check:hygiene`: knip and depcheck. Dead code and unused dependencies never hold a release                                                                    |
 
-- CI runs `node scripts/verify.mjs --no-audit --no-deep --no-coverage --strict` for build and E2E, where `--strict` turns any `SKIP` into a failure. The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
+- CI runs `node scripts/verify.mjs --no-audit --no-deep --no-coverage --strict` for the production build and, in a separate report-only job the gate doesn't wait on, E2E. `--strict` turns any `SKIP` into a failure. The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
 - Narrow or continue a run with `--no-audit`, `--no-deep`, `--no-coverage`, `--no-build`, `--no-e2e`, `--keep-going`, `--strict`.
 - `LEFTHOOK=0` skips the hooks in an emergency. It never skips `pnpm verify`.
