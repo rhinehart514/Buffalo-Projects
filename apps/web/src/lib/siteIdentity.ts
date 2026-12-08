@@ -10,11 +10,11 @@ export const SITE_FOUNDING_YEAR = "2026";
 
 /** One line for meta descriptions (under 160 characters). */
 export const SITE_SUMMARY =
-  "Buffalo Projects helps people build more in Buffalo: a free map of jobs, events and organizations, open hiring data, and weekly cohorts for builders.";
+  "Buffalo Projects helps people build more in Buffalo: a free map of jobs, events and organizations, open hiring data, and Tuesday nights for builders.";
 
 /** The full statement for /about, structured data, llms.txt and profiles. */
 export const SITE_STATEMENT =
-  "Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and hosts free weekly cohorts for people building projects.";
+  "Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and keeps a free, private record of each builder's projects, checked from their own sources, plus Tuesday nights for people building them.";
 
 /** schema.org disambiguatingDescription: what the name is not. */
 export const SITE_DISAMBIGUATION =

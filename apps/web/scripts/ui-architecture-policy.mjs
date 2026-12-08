@@ -15,7 +15,7 @@ const SAY_PREFIX = "src/components/patterns/Say/";
 const ICON_OWNER_PREFIXES = [UI_PREFIX, "src/icons/"];
 /** Drawings, not icons: art that may draw its own paths. */
 const ILLUSTRATION_FILES = new Set([
-  "app/not-found.tsx",
+  "app/NotFoundContent.tsx",
   "app/(public)/early-access/SourceSketch.tsx",
   "app/(public)/vision/GlassFolder.tsx",
   "app/(public)/vision/RocketMark.tsx",

@@ -216,10 +216,11 @@ export function BuilderView({
 
   return (
     <DetailPage
-      trail={[
-        { label: "Builders", href: "/builders" },
-        { label: builder.name },
-      ]}
+      trail={
+        owner
+          ? [{ label: "Your projects" }]
+          : [{ label: "Builders", href: "/builders" }, { label: builder.name }]
+      }
       side={
         <Side
           builder={builder}

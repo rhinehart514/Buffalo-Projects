@@ -26,13 +26,20 @@ const ownerResponse = z.object({
 });
 type Owner = z.infer<typeof ownerResponse>["builder"];
 
+interface OwnerState {
+  readonly owner: Owner;
+  readonly settled: boolean;
+}
+const UNSETTLED: OwnerState = { owner: null, settled: false };
+
 function createOwnerStore(subscribeToAuth: SubscribeToOwnerAuth) {
-  let owner: Owner = null;
+  // `settled`: auth has answered and, for a signed-in reader, their builder was read.
+  let state: OwnerState = UNSETTLED;
   let generation = 0;
   let detach: (() => void) | undefined;
   const listeners = new Set<() => void>();
-  const publish = (value: Owner) => {
-    owner = value;
+  const publish = (value: Owner, settled: boolean) => {
+    state = { owner: value, settled };
     listeners.forEach((listener) => listener());
   };
   const subscribe = (listener: () => void) => {
@@ -45,7 +52,7 @@ function createOwnerStore(subscribeToAuth: SubscribeToOwnerAuth) {
           return;
         }
         const currentRequest = ++request;
-        publish(null);
+        publish(null, !user);
         if (!user) {
           return;
         }
@@ -62,14 +69,14 @@ function createOwnerStore(subscribeToAuth: SubscribeToOwnerAuth) {
               generation === attachedGeneration &&
               request === currentRequest
             ) {
-              publish(parsed?.success ? parsed.data.builder : null);
+              publish(parsed?.success ? parsed.data.builder : null, true);
             }
           } catch {
             if (
               generation === attachedGeneration &&
               request === currentRequest
             ) {
-              publish(null);
+              publish(null, true);
             }
           }
         })();
@@ -83,7 +90,7 @@ function createOwnerStore(subscribeToAuth: SubscribeToOwnerAuth) {
         })
         .catch(() => {
           if (generation === attachedGeneration) {
-            publish(null);
+            publish(null, true);
           }
         });
     }
@@ -93,33 +100,40 @@ function createOwnerStore(subscribeToAuth: SubscribeToOwnerAuth) {
         generation++;
         detach?.();
         detach = undefined;
-        owner = null;
+        state = UNSETTLED;
       }
     };
   };
-  return { subscribe, snapshot: () => owner };
+  return { subscribe, snapshot: () => state };
 }
 
 const stores = new WeakMap<
   SubscribeToOwnerAuth,
   ReturnType<typeof createOwnerStore>
 >();
-const serverSnapshot = () => null;
+const serverSnapshot = () => UNSETTLED;
 
-/** Only the viewer's own authenticated record can establish ownership. */
-export function useProfileOwner(
+/**
+ * Whether the reader owns `handle`: "checking" until auth answers (and, when
+ * someone is signed in, their builder is read), then "owner" or "visitor".
+ * Only the viewer's own authenticated record can establish ownership.
+ */
+export function useProfileOwnership(
   handle: string,
   subscribeToAuth: SubscribeToOwnerAuth = subscribeToFirebaseAuth,
-) {
+): "checking" | "owner" | "visitor" {
   let store = stores.get(subscribeToAuth);
   if (!store) {
     store = createOwnerStore(subscribeToAuth);
     stores.set(subscribeToAuth, store);
   }
-  const owner = useSyncExternalStore(
+  const { owner, settled } = useSyncExternalStore(
     store.subscribe,
     store.snapshot,
     serverSnapshot,
   );
-  return owner?.handle === handle ? owner : null;
+  if (handle !== "" && owner?.handle === handle) {
+    return "owner";
+  }
+  return settled ? "visitor" : "checking";
 }

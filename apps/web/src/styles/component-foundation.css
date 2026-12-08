@@ -54,7 +54,9 @@
   gap: calc(var(--spacing) * 2);
   height: auto;
   white-space: normal;
-  overflow-wrap: anywhere;
+  /* break-word, not anywhere: a squeezed row may wrap a label between words,
+     never shrink a button until "Add" breaks into "Ad / d". */
+  overflow-wrap: break-word;
   text-align: center;
   font-weight: var(--font-weight-medium);
   border: 1px solid transparent;

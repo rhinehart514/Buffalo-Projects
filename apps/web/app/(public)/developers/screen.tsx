@@ -594,8 +594,8 @@ function AccountTools() {
               consequential work.
             </ContractItem>
             <ContractItem title="Current scope">
-              Project records, work entries, portable Project Markdown, and the
-              approved connections already exposed by each adapter.
+              Project records, portable Project Markdown, and the approved
+              connections already exposed by each adapter.
             </ContractItem>
           </Plate>
         </div>

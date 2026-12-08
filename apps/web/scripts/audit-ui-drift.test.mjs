@@ -172,8 +172,8 @@ test("keeps one feedback channel, one icon system and no retired profile parts",
       'export function Glyph() { return <svg><path d="m6 9 6 6 6-6" /></svg>; }\n',
     "src/profile/Spark.tsx":
       "export function Spark({ path }) { return <svg><path d={path} /></svg>; }\n",
-    "app/not-found.tsx":
-      'export default function NotFound() { return <svg><path d="M116 103 L65 173" /></svg>; }\n',
+    "app/NotFoundContent.tsx":
+      'export function NotFoundContent() { return <svg><path d="M116 103 L65 173" /></svg>; }\n',
     "src/profile/Row.tsx":
       'import { AnswerPanel, Move, useReturnFocus } from "./parts";\nexport const Row = () => null;\n',
   });

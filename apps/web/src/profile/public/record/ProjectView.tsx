@@ -169,11 +169,16 @@ export function ProjectView({
       trail={
         viaLink
           ? [{ label: builder.name }, { label: project.name }]
-          : [
-              { label: "Builders", href: "/builders" },
-              { label: builder.name, href: builder.path },
-              { label: project.name },
-            ]
+          : owner
+            ? [
+                { label: "Your projects", href: builder.path },
+                { label: project.name },
+              ]
+            : [
+                { label: "Builders", href: "/builders" },
+                { label: builder.name, href: builder.path },
+                { label: project.name },
+              ]
       }
       side={
         <>

@@ -97,13 +97,16 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
     {
       id: "profile",
       stage: BUILD_SEASON_PIECE_STAGES.profile,
-      stageLabel: "Testing this winter",
+      stageLabel: "Open now",
       files: [
-        { name: "What you shipped", meta: "Projects, with proof" },
-        { name: "Who you built with", meta: "Credited both ways" },
-        { name: "Goes with you", meta: "When you go for a job" },
+        {
+          name: "What's live, what broke",
+          meta: "Read from GitHub and your site",
+        },
+        { name: "One link to hand over", meta: "Every line sourced" },
+        { name: "Your agents start from it", meta: "Claude, ChatGPT, Cursor" },
       ],
-      line: "What you shipped and who you built it with, in one place you own. It goes with you when you go for a job.",
+      line: "Your projects, kept true from GitHub and your site and private to you. Hand one over by link, and your own agents work from it.",
     },
     {
       id: "projects",

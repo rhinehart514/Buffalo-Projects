@@ -33,8 +33,7 @@ function Working() {
 function GitHubCompleteInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const destination =
-    authReturnPath(searchParams.get("redirect")) ?? "/builders";
+  const destination = authReturnPath(searchParams.get("redirect")) ?? "/app";
   const [failed, setFailed] = useState(false);
   // The handoff is single use: a second run would find the cookie spent.
   const started = useRef(false);

@@ -47,6 +47,54 @@ function reads(overrides: Partial<OwnerReads> = {}): OwnerReads {
 beforeEach(() => vi.clearAllMocks());
 
 describe("OwnerSwitch", () => {
+  it("shows the owner their page loading, never the 404, while it checks", async () => {
+    let answer: (value: { ok: true; value: typeof ownerPage }) => void = () =>
+      undefined;
+    const owner = reads({
+      page: vi.fn(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      ),
+    });
+    render(
+      <NextRouterFrame pathname="/b/ada">
+        <OwnerSwitch
+          handle="ada"
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+          pending={<p>Loading your page</p>}
+        >
+          <p>Not found</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(screen.getByText("Loading your page")).toBeVisible();
+    expect(screen.queryByText("Not found")).toBeNull();
+    await vi.waitFor(() => expect(owner.page).toHaveBeenCalled());
+    expect(screen.queryByText("Not found")).toBeNull();
+    answer({ ok: true, value: ownerPage });
+    expect(await screen.findByText(ownerPage.builder.name)).toBeVisible();
+  });
+
+  it("shows the 404 once it knows the signed-in reader isn't the owner", async () => {
+    render(
+      <NextRouterFrame pathname="/b/ada">
+        <OwnerSwitch
+          handle="ada"
+          subscribeToAuth={signedInAs("bea")}
+          reads={reads()}
+          pending={<p>Loading your page</p>}
+        >
+          <p>Not found</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(await screen.findByText("Not found")).toBeVisible();
+    expect(screen.queryByText("Loading your page")).toBeNull();
+  });
+
   it("keeps the visitor's page for anyone who isn't the owner, and asks the server nothing", async () => {
     const owner = reads();
     render(

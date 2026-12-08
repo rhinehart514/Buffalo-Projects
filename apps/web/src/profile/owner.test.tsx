@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useProfileOwner, type SubscribeToOwnerAuth } from "./owner";
+import { useProfileOwnership, type SubscribeToOwnerAuth } from "./owner";
 
 function Viewer({
   handle,
@@ -10,8 +10,7 @@ function Viewer({
   handle: string;
   subscribe: SubscribeToOwnerAuth;
 }) {
-  const owner = useProfileOwner(handle, subscribe);
-  return <span>{owner ? `owner:${handle}` : `visitor:${handle}`}</span>;
+  return <span>{`${useProfileOwnership(handle, subscribe)}:${handle}`}</span>;
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -66,6 +65,34 @@ describe("profile owner authority", () => {
       await pending;
     });
     expect(screen.getByText("visitor:alice")).toBeVisible();
+  });
+
+  it("says it is still checking until auth answers, then visitor when nobody is signed in", async () => {
+    let onUser: Parameters<SubscribeToOwnerAuth>[0] = () => undefined;
+    const subscribe: SubscribeToOwnerAuth = async (callback) => {
+      onUser = callback;
+      return () => undefined;
+    };
+    render(<Viewer handle="alice" subscribe={subscribe} />);
+    expect(screen.getByText("checking:alice")).toBeVisible();
+    act(() => onUser(null));
+    expect(screen.getByText("visitor:alice")).toBeVisible();
+  });
+
+  it("stays checking while a signed-in reader's builder is read", async () => {
+    let onUser: Parameters<SubscribeToOwnerAuth>[0] = () => undefined;
+    const subscribe: SubscribeToOwnerAuth = async (callback) => {
+      onUser = callback;
+      return () => undefined;
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ builder: { handle: "bob" } })),
+    );
+    render(<Viewer handle="alice" subscribe={subscribe} />);
+    act(() => onUser({ getIdToken: async () => "token" }));
+    expect(screen.getByText("checking:alice")).toBeVisible();
+    expect(await screen.findByText("visitor:alice")).toBeVisible();
   });
 
   it("detaches a subscription that attaches after the last owner control unmounts", async () => {
