@@ -41,7 +41,17 @@ export default async function HolidayCard({
     context.snapshot.generatedAt,
     hostSlugLookup(),
   );
+  // The same event listed twice (two hosts, two dates) names one line.
+  const seen = new Set<string>();
   const first = page.rows
+    .filter((row) => {
+      const key = row.name.toLowerCase();
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    })
     .slice(0, 2)
     .map((row) => `${row.dateLabel}: ${row.name}`);
   return shareCardImage({
