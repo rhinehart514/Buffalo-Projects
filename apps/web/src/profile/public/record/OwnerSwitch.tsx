@@ -1,12 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { BuilderView } from "./BuilderView";
 import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 import { ProjectView } from "./ProjectView";
 
+import { Button } from "@/components/ui/Button";
 import {
   useProfileOwnership,
   type SubscribeToOwnerAuth,
@@ -37,10 +45,11 @@ type Owned =
   | { readonly kind: "project"; readonly page: ProjectPage };
 
 /** `/b/ada` or `/b/ada/p1`, read from the address when the server can't say. */
-function pathParts(): { handle: string; projectId: string | null } {
-  const match = /^\/b\/([^/]+)(?:\/([^/]+))?\/?$/u.exec(
-    window.location.pathname,
-  );
+function pathParts(pathname: string): {
+  handle: string;
+  projectId: string | null;
+} {
+  const match = /^\/b\/([^/]+)(?:\/([^/]+))?\/?$/u.exec(pathname);
   return {
     handle: match?.[1] ? decodeURIComponent(match[1]) : "",
     projectId: match?.[2] ? decodeURIComponent(match[2]) : null,
@@ -75,18 +84,23 @@ export function OwnerSwitch({
   subscribeToAuth?: SubscribeToOwnerAuth;
   reads?: OwnerReads;
 }) {
-  const [where] = useState(() =>
-    givenHandle !== undefined
-      ? { handle: givenHandle, projectId: givenProject ?? null }
-      : typeof window === "undefined"
-        ? { handle: "", projectId: null }
-        : pathParts(),
+  // Follow the address: moving from your page to one of your projects keeps
+  // this boundary mounted, so the address is read on every render, not once.
+  const pathname = usePathname() ?? "";
+  const where = useMemo(
+    () =>
+      givenHandle !== undefined
+        ? { handle: givenHandle, projectId: givenProject ?? null }
+        : pathParts(pathname),
+    [givenHandle, givenProject, pathname],
   );
   const ownership = useProfileOwnership(where.handle, subscribeToAuth);
   const maybeOwner = ownership === "owner";
   const [owned, setOwned] = useState<Owned | null>(null);
   // An owner's read that came back empty or failed: show the visitor's page.
   const [readFailed, setReadFailed] = useState(false);
+  // The read itself broke (network, expired sign-in), as opposed to "not yours".
+  const [readError, setReadError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     const token = await reads.token();
@@ -95,31 +109,68 @@ export function OwnerSwitch({
       const found = read.ok && read.value ? read.value : null;
       setOwned(found ? { kind: "project", page: found } : null);
       setReadFailed(!found);
+      setReadError(read.ok ? null : read.error);
       return;
     }
     const read = await reads.page(token, where.handle);
     const found = read.ok && read.value ? read.value : null;
     setOwned(found ? { kind: "builder", page: found } : null);
     setReadFailed(!found);
+    setReadError(read.ok ? null : read.error);
   }, [reads, where]);
 
   useEffect(() => {
+    // A new address starts undecided: never the last page's view under it.
+    setOwned(null);
+    setReadFailed(false);
+    setReadError(null);
     if (!maybeOwner) {
-      setOwned(null);
       return;
     }
     // A failed read leaves the visitor's page up: never a broken owner view.
     reload().catch(() => {
       setOwned(null);
       setReadFailed(true);
+      setReadError("Couldn’t open your page.");
     });
   }, [maybeOwner, reload]);
+
+  // The server answered with the 404's title; once the owner's page opens in
+  // its place, the tab says whose page it is.
+  useEffect(() => {
+    if (!owned) {
+      return;
+    }
+    document.title =
+      owned.kind === "builder"
+        ? `${owned.page.builder.name} | Buffalo Projects`
+        : `${owned.page.project.name} · ${owned.page.builder.name} | Buffalo Projects`;
+  }, [owned]);
 
   if (owned?.kind === "builder") {
     return <BuilderView page={owned.page} owner={{ reload, publicOpen }} />;
   }
   if (owned?.kind === "project") {
     return <ProjectView page={owned.page} owner={{ reload, publicOpen }} />;
+  }
+  // Your own page failed to load: say so and offer another try, never the 404.
+  if (ownership === "owner" && readError !== null && pending !== undefined) {
+    return (
+      <div className="grid justify-items-start gap-3 py-16" role="alert">
+        <h1 className="text-title font-semibold">Your page didn’t load.</h1>
+        <p className="text-ink-2">{readError}</p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setReadError(null);
+            setReadFailed(false);
+            reload().catch(() => setReadError("Couldn’t open your page."));
+          }}
+        >
+          Try again
+        </Button>
+      </div>
+    );
   }
   const deciding =
     ownership === "checking" || (ownership === "owner" && !readFailed);
