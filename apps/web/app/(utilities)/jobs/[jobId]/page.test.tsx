@@ -141,8 +141,14 @@ describe("Job detail evidence", () => {
     const run = PUBLISHED_JOBS_SNAPSHOT.sourceRuns.find(
       (entry) => entry.sourceId === job.sourceId,
     );
-    const summary = container.querySelector("header p:last-of-type");
-    const confirmationLine = summary?.firstElementChild;
+    // The source line sits under "How we know", one click from the facts.
+    expect(
+      screen.getByRole("button", { name: "How we know" }),
+    ).toBeInTheDocument();
+    const provenance = container.querySelector(
+      '[data-slot="collapsible-panel"]',
+    );
+    const confirmationLine = provenance?.querySelector("p")?.firstElementChild;
     if (run?.status === "healthy") {
       expect(confirmationLine).toHaveTextContent(
         /^Still on .+ site as of .+\.$/,
@@ -150,9 +156,10 @@ describe("Job detail evidence", () => {
     } else {
       expect(confirmationLine).toHaveTextContent(/^Last confirmed /);
     }
+    const summary = container.querySelector("header p:last-of-type");
     const careers = summary?.querySelector('a[href^="/jobs/employer/"]');
     expect(careers).toHaveTextContent(`${job.employer} careers`);
-    const sourceLink = summary?.querySelector("a");
+    const sourceLink = provenance?.querySelector("a");
     expect(sourceLink?.getAttribute("href")).toBe(`/go/job/${slug}?to=source`);
     expect(sourceLink).toHaveAttribute(
       "data-outbound-url",

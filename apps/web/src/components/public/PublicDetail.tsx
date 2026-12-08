@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { ReactNode } from "react";
 
+import { HowWeKnow } from "./HowWeKnow";
 import styles from "./PublicDetail.module.css";
 
 import {
@@ -38,6 +39,11 @@ interface PublicDetailProps {
     facts: readonly (readonly [string, ReactNode])[];
     /** Longer content that follows the facts, such as a posting's own text. */
     details?: ReactNode;
+    /**
+     * Where each fact came from and what a model decided, one click away
+     * under "How we know": closed by default, findable by the browser's find.
+     */
+    provenance?: ReactNode;
     notices: readonly ReactNode[];
   };
   aside: ReactNode;
@@ -142,6 +148,9 @@ export function PublicDetail({
               </div>
             ))}
           </dl>
+          {section.provenance ? (
+            <HowWeKnow>{section.provenance}</HowWeKnow>
+          ) : null}
           {section.notices.map((notice, index) => (
             <div key={index} className={styles["notice"]}>
               {notice}

@@ -25,11 +25,9 @@ import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { monogram } from "@/components/ui/Mark";
-import { ArrowRight, ChevronRight, X } from "@/icons";
-import {
-  groupRequisitions,
-  PAY_NOT_POSTED,
-} from "@/queries/jobListingPresentation";
+import { Toggle } from "@/components/ui/toggle";
+import { ArrowRight, X } from "@/icons";
+import { groupRequisitions } from "@/queries/jobListingPresentation";
 
 /** Rows (or employers) a group shows before "Show all". */
 const GROUP_ROWS = 5;
@@ -342,109 +340,172 @@ function ListingGroup({
   );
 }
 
-function PostingPay({ pay }: { pay: string | null }) {
-  return (
-    <span
-      className={styles["pay"]}
-      data-unstated={!pay || undefined}
-      title={pay ?? undefined}
-    >
-      {pay ? compactPay(pay) : PAY_NOT_POSTED}
-    </span>
-  );
+/** Jobs a list shows before "Show more". */
+const JOB_ROWS = 8;
+
+// The city every search is in: a row says its place only when it differs.
+const HOME_CITY = /^buffalo,\s*(?:ny|new york)(?:,\s*us)?$/iu;
+
+function placeLabel(location: string | null): string | null {
+  if (!location || HOME_CITY.test(location.trim())) {
+    return null;
+  }
+  return location.replace(/,\s*US$/u, "");
 }
 
-function EmployerPanel({
-  result,
+interface JobRowData {
+  readonly key: string;
+  readonly employer: OrganizationResult;
+  readonly title: string;
+  readonly postings: readonly OrganizationResult["postings"][number][];
+  /** Matching openings at this employer the list doesn't show, on its first row. */
+  readonly more: number;
+}
+
+/** One row per role, in rank order; identical requisitions fold into one. */
+function jobRows(results: readonly OrganizationResult[]): JobRowData[] {
+  return results.flatMap((employer) => {
+    const groups = groupRequisitions(
+      employer.postings.map((posting) => ({
+        ...posting,
+        employer: employer.title,
+      })),
+    );
+    const more = Math.max(
+      0,
+      employer.matchingOpenings - employer.postings.length,
+    );
+    if (!groups.length) {
+      // An employer whose matching openings aren't listed still gets a row.
+      return [
+        {
+          key: employer.id,
+          employer,
+          title: employer.title,
+          postings: [],
+          more: 0,
+        },
+      ];
+    }
+    return groups.map((group, index) => ({
+      key: `${employer.id}\u001f${group.key}`,
+      employer,
+      title: group.title,
+      postings: group.jobs,
+      more: index === 0 ? more : 0,
+    }));
+  });
+}
+
+/** Pay the employer posted, or nothing: a row never says pay is missing. */
+function rowPay(postings: JobRowData["postings"]): string | null {
+  const [first, ...rest] = postings;
+  if (!first?.pay) {
+    return null;
+  }
+  return rest.every((posting) => posting.pay === first.pay)
+    ? compactPay(first.pay)
+    : null;
+}
+
+function JobRow({
+  row,
   index,
   selectedId,
   onSelect,
-}: Selection & { result: OrganizationResult; index: number }) {
-  const selected = result.id === selectedId;
-  const matching = result.matchingOpenings || result.postings.length;
-  return (
-    <li
-      className={styles["employer"]}
-      data-selected={selected || undefined}
-      style={{ "--index": index } as CSSProperties}
-    >
-      <Button
-        type="button"
-        variant="ghost"
-        size="content"
-        className={styles["employerHeading"]}
-        onClick={() => onSelect(result.id)}
-        data-map-item-id={result.id}
-        aria-current={selected || undefined}
+}: Selection & { row: JobRowData; index: number }) {
+  const [first, ...rest] = row.postings;
+  const employer = row.employer;
+  if (!first) {
+    const openings = employer.matchingOpenings || employer.totalOpenings;
+    return (
+      <li
+        className={styles["row"]}
+        data-selected={employer.id === selectedId || undefined}
+        style={{ "--index": index } as CSSProperties}
       >
-        <Mark image={result.logo} name={result.title} />
+        <Mark image={employer.logo} name={employer.title} />
         <span className={styles["body"]}>
-          <strong>{result.title}</strong>
+          <Button
+            type="button"
+            variant="ghost"
+            size="content"
+            className={styles["title"]}
+            onClick={() => onSelect(employer.id)}
+            data-map-item-id={employer.id}
+            aria-current={employer.id === selectedId || undefined}
+          >
+            {employer.title}
+          </Button>
           <span className={styles["meta"]}>
             {[
-              matching
-                ? `${matching.toLocaleString("en-US")} matching`
-                : count(result.totalOpenings, ["opening", "openings"]),
-              result.location,
+              openings ? count(openings, ["opening", "openings"]) : null,
+              placeLabel(employer.location),
             ]
               .filter(Boolean)
               .join(" · ")}
           </span>
         </span>
-        <ChevronRight aria-hidden />
-      </Button>
-      {result.postings.length ? (
-        <ol className={styles["postings"]}>
-          {groupRequisitions(
-            result.postings.map((posting) => ({
-              ...posting,
-              employer: result.title,
-            })),
-          ).map((group) => {
-            const [first, ...rest] = group.jobs;
-            if (!first) {
-              return null;
-            }
-            return (
-              <li key={group.key} className={styles["posting"]}>
-                <span className={styles["body"]}>
-                  <Link
-                    href={first.detailPath}
-                    className={styles["title"]}
-                    transitionTypes={["nav-forward"]}
-                  >
-                    {rest.length
-                      ? `${group.title} — ${group.jobs.length} openings`
-                      : first.title}
-                    <LinkPending />
-                  </Link>
-                  <span className={styles["meta"]}>{first.location}</span>
-                  {rest.length ? (
-                    <span className={styles["meta"]}>
-                      {group.jobs.map((posting, index) => (
-                        <span key={posting.id}>
-                          {index ? " · " : ""}
-                          <Link
-                            href={posting.detailPath}
-                            transitionTypes={["nav-forward"]}
-                          >
-                            Opening {index + 1}
-                            <LinkPending />
-                          </Link>
-                        </span>
-                      ))}
-                    </span>
-                  ) : null}
-                </span>
-                {rest.every((posting) => posting.pay === first.pay) ? (
-                  <PostingPay pay={first.pay} />
-                ) : (
-                  <span className={styles["pay"]}>Pay varies by opening</span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+      </li>
+    );
+  }
+  const pay = rowPay(row.postings);
+  const place = placeLabel(first.location);
+  return (
+    <li
+      className={styles["row"]}
+      data-selected={employer.id === selectedId || undefined}
+      style={{ "--index": index } as CSSProperties}
+    >
+      <Mark image={employer.logo} name={employer.title} />
+      <span className={styles["body"]}>
+        <Link
+          href={first.detailPath}
+          className={styles["title"]}
+          transitionTypes={["nav-forward"]}
+        >
+          {rest.length
+            ? `${row.title} — ${row.postings.length} openings`
+            : first.title}
+          <LinkPending />
+        </Link>
+        <span className={styles["meta"]}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="content"
+            className={styles["employerName"]}
+            onClick={() => onSelect(employer.id)}
+            data-map-item-id={employer.id}
+            aria-current={employer.id === selectedId || undefined}
+          >
+            {row.more
+              ? `${employer.title} · ${row.more.toLocaleString("en-US")} more`
+              : employer.title}
+          </Button>
+          {place ? ` · ${place}` : ""}
+        </span>
+        {rest.length ? (
+          <span className={styles["meta"]}>
+            {row.postings.map((posting, at) => (
+              <span key={posting.id}>
+                {at ? " · " : ""}
+                <Link
+                  href={posting.detailPath}
+                  transitionTypes={["nav-forward"]}
+                >
+                  Opening {at + 1}
+                  <LinkPending />
+                </Link>
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </span>
+      {pay ? (
+        <span className={styles["pay"]} title={first.pay ?? undefined}>
+          {pay}
+        </span>
       ) : null}
     </li>
   );
@@ -457,31 +518,48 @@ function JobGroup({
   onSelect,
 }: Selection & { results: readonly OrganizationResult[]; numeral: string }) {
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? results : results.slice(0, GROUP_ROWS);
-  const jobs = results.reduce(
-    (sum, result) =>
-      sum + Math.max(result.matchingOpenings, result.postings.length),
-    0,
-  );
+  const [paidOnly, setPaidOnly] = useState(false);
+  const rows = jobRows(results);
+  const paid = rows.filter((row) => rowPay(row.postings) !== null);
+  const listed = paidOnly ? paid : rows;
+  const shown = expanded ? listed : listed.slice(0, JOB_ROWS);
   const headingId = "search-group-organization";
   return (
     <section className={styles["group"]} aria-labelledby={headingId}>
-      <GroupHeading id={headingId} numeral={numeral} label="Jobs" size={jobs} />
-      <ol className={styles["employers"]}>
-        {shown.map((result, index) => (
-          <EmployerPanel
-            key={result.id}
-            result={result}
+      <header className={styles["groupHeading"]}>
+        <span className={styles["numeral"]} aria-hidden>
+          {numeral}
+        </span>
+        <h2 id={headingId}>Jobs</h2>
+        <span className={styles["groupCount"]}>
+          {listed.length.toLocaleString("en-US")}
+        </span>
+        {paid.length ? (
+          <Toggle
+            variant="chip"
+            className={styles["payFilter"]}
+            pressed={paidOnly}
+            onPressedChange={setPaidOnly}
+          >
+            {`Posts pay · ${paid.length.toLocaleString("en-US")}`}
+          </Toggle>
+        ) : null}
+      </header>
+      <ol className={styles["panel"]}>
+        {shown.map((row, index) => (
+          <JobRow
+            key={row.key}
+            row={row}
             index={index}
             selectedId={selectedId}
             onSelect={onSelect}
           />
         ))}
       </ol>
-      {results.length > shown.length ? (
+      {listed.length > shown.length ? (
         <ShowAll
-          hidden={results.length - shown.length}
-          noun={["employer", "employers"]}
+          hidden={listed.length - shown.length}
+          noun={["job", "jobs"]}
           onShow={() => setExpanded(true)}
         />
       ) : null}

@@ -15,6 +15,7 @@ import { getPublicEvents } from "@/events/publicIndex";
 import type { EventReadContext } from "@/events/readContext";
 import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import { createOrganizationEvidenceLookup } from "@/organizations/identityEvidence";
+import { organizationMark } from "@/organizations/marks";
 import { organizationSlugPart } from "@/publicData/organizationIdentity";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -160,12 +161,22 @@ function compileBuffaloNowProjection(
       (organizationSlugPart(employer) || "organization");
     const verifiedBrand = VERIFIED_JOB_BRAND_BY_EMPLOYER.get(employer);
     const sourceImage = JOB_MARKER_IMAGE_BY_SOURCE.get(job.sourceId);
+    // The employer's own logo by its name, as its job page shows it, before
+    // any image keyed to the listing source.
+    const employerMark = organizationMark(employer);
     jobs.push({
       ...job,
       organizationPath: `/organizations/${organizationSlug}`,
       image: verifiedBrand?.image ?? null,
       markerImage:
         verifiedBrand?.marker ??
+        (employerMark
+          ? {
+              localPath: employerMark.src,
+              alt: `${employer} logo`,
+              sourceUrl: employerMark.sourceUrl,
+            }
+          : null) ??
         (sourceImage
           ? {
               localPath: sourceImage.localPath,
