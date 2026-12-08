@@ -100,8 +100,7 @@ describe("shell places", () => {
     for (const path of [
       "/vision",
       "/vision/piece",
-      "/cohorts/october-13",
-      "/open-cohort",
+      "/tuesdays",
       "/events/abc/stage",
     ]) {
       expect(keepsOwnChrome(path)).toBe(true);

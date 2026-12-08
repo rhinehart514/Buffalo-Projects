@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 
 import {
   OrganizationPublicView,
@@ -10,9 +9,7 @@ import {
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
-import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { employerCollectionJobs } from "@/composition/employerOrganization";
-import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectPastEventEntries } from "@/events/history";
 import {
@@ -60,8 +57,6 @@ interface Props {
 }
 
 const loadOrganization = loadOrganizationPage;
-
-const loadOrganizationSpaces = cache(listOrganizationPublicSpaceLinks);
 
 /**
  * The employer job collection that lists this organization's roles, unless
@@ -221,42 +216,32 @@ export function createOrganizationPage(
     ].filter((name) => name && !/\bremote\b/iu.test(name));
     const description = organizationDescription(projection);
     // Independent reads start together; each keeps its own failure handling.
-    const [spaces, offerings, credits, answers, eventRecord] =
-      await Promise.all([
-        loadOrganizationSpaces(organization.id),
-        createOrganizationOfferings()
-          .list(organization.id)
-          .catch((error) => {
-            if (
-              error instanceof OrganizationTeamError &&
-              error.status === 404
-            ) {
-              return [];
-            }
-            throw error;
-          }),
-        // Credits are additive; the Organization page renders without them.
-        readCredits(organization.id).catch(
-          (error): PublicEngagementCredit[] => {
-            console.error("[organizations] project credits unavailable", error);
+    const [offerings, credits, answers, eventRecord] = await Promise.all([
+      createOrganizationOfferings()
+        .list(organization.id)
+        .catch((error) => {
+          if (error instanceof OrganizationTeamError && error.status === 404) {
             return [];
-          },
-        ),
-        // So are the employer's own dated answers.
-        readAnswers(organization.id, projection.jobs).catch(
-          (error): ReadonlyMap<string, PublishedAnswer> => {
-            console.error(
-              "[organizations] employer answers unavailable",
-              error,
-            );
-            return new Map();
-          },
-        ),
-        // The host's past events on record are additive as well.
-        projection.events.length > 0
-          ? readOrganizationEventRecord(organization.id)
-          : null,
-      ]);
+          }
+          throw error;
+        }),
+      // Credits are additive; the Organization page renders without them.
+      readCredits(organization.id).catch((error): PublicEngagementCredit[] => {
+        console.error("[organizations] project credits unavailable", error);
+        return [];
+      }),
+      // So are the employer's own dated answers.
+      readAnswers(organization.id, projection.jobs).catch(
+        (error): ReadonlyMap<string, PublishedAnswer> => {
+          console.error("[organizations] employer answers unavailable", error);
+          return new Map();
+        },
+      ),
+      // The host's past events on record are additive as well.
+      projection.events.length > 0
+        ? readOrganizationEventRecord(organization.id)
+        : null,
+    ]);
     const benchmarks = organizationBenchmarks(projection, {
       jobs: getPublicJobs(),
       events: getIndexableEvents(),
@@ -334,7 +319,6 @@ export function createOrganizationPage(
           aroundTheReader
           alsoComing={alsoComingUp(projection)}
           projection={projection}
-          spaces={spaces}
           offerings={offerings.map(publicOrganizationOffering)}
           benchmarks={benchmarks}
           employerJobsHref={employerJobsHref(projection)}
@@ -354,9 +338,7 @@ export function createOrganizationPage(
               ? `/app/connect/${encodeURIComponent(organization.slug)}`
               : null
           }
-        >
-          <PublicCohortList organizationId={organization.id} />
-        </OrganizationPublicView>
+        />
       </>
     );
   };

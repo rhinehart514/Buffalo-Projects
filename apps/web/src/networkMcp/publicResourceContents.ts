@@ -1,22 +1,7 @@
-import {
-  publicOrganizationSchema,
-  publicSpaceSchema,
-  publicCohortSchema,
-  type PublicOrganization,
-  type PublicSpace,
-  type PublicCohort,
-} from "./contracts";
+import { publicOrganizationSchema, type PublicOrganization } from "./contracts";
 
-export function publicResourceContents(
-  uri: URL,
-  value: PublicOrganization | PublicSpace | PublicCohort,
-) {
-  const parsed =
-    value.kind === "organization"
-      ? publicOrganizationSchema.parse(value)
-      : value.kind === "space"
-        ? publicSpaceSchema.parse(value)
-        : publicCohortSchema.parse(value);
+export function publicResourceContents(uri: URL, value: PublicOrganization) {
+  const parsed = publicOrganizationSchema.parse(value);
   return {
     contents: [
       {

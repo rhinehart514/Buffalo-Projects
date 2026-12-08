@@ -26,7 +26,7 @@ export const OPENING_NIGHT = {
   summary:
     "Come celebrate the opening. See what we’ve shipped, meet the people behind it, and stay for the conversation. Nothing to prepare.",
   detailPath: `/events/${EVENT_ID}`,
-  calendarPath: "/cohorts/october-13/opening-night.ics",
+  calendarPath: "/tuesdays/opening-night.ics",
 } as const;
 
 export type OpeningNightPhase = "ahead" | "today" | "open";

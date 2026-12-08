@@ -5,8 +5,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { PublicNetworkMcpReader } from "./readerContract";
 import { registerPublicNetworkReads } from "./registerPublicReads";
 
-import { type CohortRepository } from "@/cohorts/repository";
-import { type PublicSpaceResolverDependencies } from "@/composition/publicSpaces";
 import {
   findWhatMatters,
   findWhatMattersInputSchema,
@@ -19,8 +17,6 @@ import { type OrganizationPublicRepository } from "@/organizations/capabilities"
 
 export interface PublicNetworkMcpServerOptions {
   discoveryDependencies?: FindWhatMattersDependencies;
-  readonly cohortRepository?: CohortRepository;
-  readonly publicSpaceDependencies?: PublicSpaceResolverDependencies;
   readonly organizationRepository?: OrganizationPublicRepository;
   readonly publicReader?: PublicNetworkMcpReader;
 }
@@ -31,7 +27,7 @@ export const PUBLIC_NETWORK_MCP_IDENTITY = {
 } as const;
 
 /**
- * Register only public discovery and network reads. `/network-mcp` remains
+ * Register only public discovery and Organization reads. `/network-mcp` remains
  * unavailable until an OAuth adapter can establish owner authority.
  */
 export function createPublicNetworkMcpServer(
@@ -40,13 +36,11 @@ export function createPublicNetworkMcpServer(
   const publicReader =
     options.publicReader ??
     createPublicReader({
-      cohortRepository: options.cohortRepository,
-      publicSpaceDependencies: options.publicSpaceDependencies,
       organizationRepository: options.organizationRepository,
     });
   const server = new McpServer(PUBLIC_NETWORK_MCP_IDENTITY, {
     instructions:
-      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
+      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, and find_organizations, get_organization and list_organization_activity for source-attributed Organizations with their Jobs and Events. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
   });
 
   registerPublicNetworkReads(server, publicReader);

@@ -10,27 +10,13 @@ import {
   findOrganizationOutputSchema,
   getOrganizationInputSchema,
   getOrganizationOutputSchema,
-  getPublicCohortInputSchema,
-  getPublicCohortOutputSchema,
-  getSpaceInputSchema,
-  getSpaceOutputSchema,
   listOrganizationActivityInputSchema,
-  listPublicCohortsInputSchema,
-  listPublicCohortsOutputSchema,
   organizationActivityOutputSchema,
-  resolveCanonicalIdentityInputSchema,
-  resolveCanonicalIdentityOutputSchema,
   type FindOrganizationInput,
   type FindOrganizationOutput,
   type GetOrganizationInput,
   type GetOrganizationOutput,
-  type GetPublicCohortInput,
-  type GetSpaceInput,
-  type GetSpaceOutput,
   type ListOrganizationActivityInput,
-  type ListPublicCohortsInput,
-  type ListPublicCohortsOutput,
-  type ResolveCanonicalIdentityOutput,
 } from "./contracts";
 import type { PublicNetworkMcpReader } from "./readerContract";
 
@@ -89,11 +75,11 @@ export function registerPublicNetworkReads(
   publicReader: PublicNetworkMcpReader,
 ): void {
   server.registerTool(
-    "network_find_organization",
+    "find_organizations",
     {
-      title: "Find an Organization",
+      title: "Find Organizations",
       description:
-        "Find source-backed Organizations without creating an account or tenant.",
+        "Find source-backed Buffalo and WNY Organizations by name, alias, description or website. Read-only and accountless.",
       inputSchema: findOrganizationInputSchema,
       outputSchema: findOrganizationOutputSchema,
       annotations: {
@@ -132,11 +118,11 @@ export function registerPublicNetworkReads(
   );
 
   server.registerTool(
-    "network_get_organization",
+    "get_organization",
     {
-      title: "Inspect an Organization",
+      title: "Get an Organization",
       description:
-        "Inspect one public Organization and its source-backed activity, Spaces, and public Cohort summaries.",
+        "Get one public Organization with its sources and the current Jobs and Events those sources state.",
       inputSchema: getOrganizationInputSchema,
       outputSchema: getOrganizationOutputSchema,
       annotations: {
@@ -162,11 +148,11 @@ export function registerPublicNetworkReads(
   );
 
   server.registerTool(
-    "network_list_organization_activity",
+    "list_organization_activity",
     {
       title: "List Organization activity",
       description:
-        "List current source-backed Jobs, Events, Spaces, and intentionally public Cohorts related to an Organization.",
+        "List the current source-backed Jobs and Events of one Organization.",
       inputSchema: listOrganizationActivityInputSchema,
       outputSchema: organizationActivityOutputSchema,
       annotations: {
@@ -185,134 +171,6 @@ export function registerPublicNetworkReads(
       return publicTextResult(
         output,
         `Loaded public activity for Organization ${output.organizationId}.`,
-      );
-    },
-  );
-
-  server.registerTool(
-    "network_get_space",
-    {
-      title: "Inspect a Space",
-      description:
-        "Inspect operator-approved public Space facts, access summary, capabilities, availability, and correction route.",
-      inputSchema: getSpaceInputSchema,
-      outputSchema: getSpaceOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
-    },
-    async (input: GetSpaceInput) => {
-      const parsed = getSpaceInputSchema.parse(input);
-      const output: GetSpaceOutput = getSpaceOutputSchema.parse({
-        contractVersion: NETWORK_MCP_CONTRACT_VERSION,
-        space: await publicReader.getSpace(parsed.idOrSlug),
-      });
-      return publicTextResult(
-        output,
-        output.space
-          ? `Loaded published Space ${output.space.name}.`
-          : "No published Space matched that identifier.",
-      );
-    },
-  );
-
-  server.registerTool(
-    "network_list_public_cohorts",
-    {
-      title: "Discover public Cohorts",
-      description:
-        "Discover Cohorts that deliberately publish a summary; private Cohort context is never returned.",
-      inputSchema: listPublicCohortsInputSchema,
-      outputSchema: listPublicCohortsOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async (input: ListPublicCohortsInput) => {
-      const parsed = listPublicCohortsInputSchema.parse(input);
-      const results = (await publicReader.listPublicCohorts(parsed)).slice(
-        0,
-        parsed.limit,
-      );
-      const output: ListPublicCohortsOutput =
-        listPublicCohortsOutputSchema.parse({
-          contractVersion: NETWORK_MCP_CONTRACT_VERSION,
-          results,
-        });
-      return publicTextResult(
-        output,
-        output.results.length
-          ? `Found ${output.results.length} intentionally public Cohort summary${output.results.length === 1 ? "" : "ies"}.`
-          : "No intentionally public Cohort summary matched that query.",
-      );
-    },
-  );
-
-  server.registerTool(
-    "network_get_public_cohort",
-    {
-      title: "Inspect a public Cohort",
-      description:
-        "Inspect an intentionally public Cohort summary without exposing roster, meeting links, or private work.",
-      inputSchema: getPublicCohortInputSchema,
-      outputSchema: getPublicCohortOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
-    },
-    async (input: GetPublicCohortInput) => {
-      const parsed = getPublicCohortInputSchema.parse(input);
-      const output = getPublicCohortOutputSchema.parse({
-        contractVersion: NETWORK_MCP_CONTRACT_VERSION,
-        cohort: await publicReader.getPublicCohort(parsed.idOrSlug),
-      });
-      return publicTextResult(
-        output,
-        output.cohort
-          ? `Loaded public Cohort ${output.cohort.name}.`
-          : "No intentionally public Cohort matched that identifier.",
-      );
-    },
-  );
-
-  server.registerTool(
-    "network_resolve_canonical_identity",
-    {
-      title: "Resolve a canonical identity",
-      description:
-        "Resolve an Organization, Space, or Cohort identifier without merging ambiguous identities.",
-      inputSchema: resolveCanonicalIdentityInputSchema,
-      outputSchema: resolveCanonicalIdentityOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
-    },
-    async (input) => {
-      const parsed = resolveCanonicalIdentityInputSchema.parse(input);
-      const resolved = await publicReader.resolveCanonicalIdentity(parsed);
-      const output: ResolveCanonicalIdentityOutput =
-        resolveCanonicalIdentityOutputSchema.parse({
-          contractVersion: NETWORK_MCP_CONTRACT_VERSION,
-          requested: parsed,
-          ...resolved,
-        });
-      return publicTextResult(
-        output,
-        output.canonical
-          ? `Resolved ${output.canonical.kind} ${output.canonical.id}.`
-          : "No unambiguous canonical identity was found.",
       );
     },
   );
@@ -338,49 +196,6 @@ export function registerPublicNetworkReads(
       );
       if (!value) {
         throw new Error("Published Organization resource not found");
-      }
-      return publicResourceContents(uri, value);
-    },
-  );
-
-  server.registerResource(
-    "space",
-    new ResourceTemplate("buffalo://spaces/{id}", { list: undefined }),
-    {
-      title: "Public Space",
-      description: "Operator-approved public Space facts.",
-      mimeType: "application/json",
-    },
-    async (uri, variables) => {
-      const value = await publicReader.getSpace(publicResourceId(variables));
-      if (!value) {
-        throw new Error("Published Space resource not found");
-      }
-      return publicResourceContents(uri, value);
-    },
-  );
-
-  server.registerResource(
-    "cohort",
-    new ResourceTemplate("buffalo://cohorts/{id}", {
-      list: undefined,
-      complete: {
-        id: completePublished((query) =>
-          publicReader.listPublicCohorts({ query, limit: COMPLETION_LIMIT }),
-        ),
-      },
-    }),
-    {
-      title: "Public Cohort summary",
-      description: "An intentionally public Cohort summary only.",
-      mimeType: "application/json",
-    },
-    async (uri, variables) => {
-      const value = await publicReader.getPublicCohort(
-        publicResourceId(variables),
-      );
-      if (!value) {
-        throw new Error("Published Cohort resource not found");
       }
       return publicResourceContents(uri, value);
     },

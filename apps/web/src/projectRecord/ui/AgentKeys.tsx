@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 
+import { AGENT_MCP_URL, claudeCodeCommand } from "../connect";
+
 import styles from "./Record.module.css";
 import { recordClient, useRecordRead } from "./recordClient";
 import { ago } from "./words";
@@ -98,6 +100,13 @@ export function AgentKeys({
   );
 }
 
+function copyOut(text: string) {
+  void navigator.clipboard.writeText(text).then(
+    () => say({ text: "Copied", irreversible: true }),
+    () => say({ text: "Select it and copy instead", irreversible: true }),
+  );
+}
+
 function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
   const [label, setLabel] = useState("");
   const [scopes, setScopes] = useState<readonly string[]>([
@@ -136,25 +145,23 @@ function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
         <div className={sheet["composer"]}>
           <div className={sheet["body"]}>
             <p className={styles["body"]}>
-              Set it as BUFFALO_TOKEN where the agent runs. Shown once.
+              Its key, shown once. Give your agent {AGENT_MCP_URL} with this key
+              as a bearer token, or set it as BUFFALO_TOKEN where the agent
+              runs.
             </p>
             <code className={styles["secret"]}>{token}</code>
+            <p className={styles["body"]}>Claude Code, in one line:</p>
+            <code className={styles["secret"]}>{claudeCodeCommand(token)}</code>
           </div>
           <div className={sheet["foot"]}>
+            <Button variant="secondary" onClick={() => copyOut(token)}>
+              Copy key
+            </Button>
             <Button
               variant="secondary"
-              onClick={() =>
-                void navigator.clipboard.writeText(token).then(
-                  () => say({ text: "Copied", irreversible: true }),
-                  () =>
-                    say({
-                      text: "Select it and copy instead",
-                      irreversible: true,
-                    }),
-                )
-              }
+              onClick={() => copyOut(claudeCodeCommand(token))}
             >
-              Copy
+              Copy command
             </Button>
             <Button onClick={onClose}>Done</Button>
           </div>

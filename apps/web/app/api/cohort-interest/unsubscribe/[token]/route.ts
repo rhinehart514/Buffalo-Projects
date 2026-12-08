@@ -25,7 +25,7 @@ function invalidTokenResponse(
       expired ? "This link has expired" : "This link is not valid",
       expired
         ? "Register your interest again to receive a new removal link."
-        : "No cohort interest was changed.",
+        : "No interest was changed.",
       `<a href="${getSiteUrl()}">Return to Buffalo Projects</a>`,
     ),
     { status: expired ? 410 : 400, headers: responseHeaders },

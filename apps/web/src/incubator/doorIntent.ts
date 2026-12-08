@@ -66,7 +66,7 @@ export async function finishCohortDoor(
       if (Object.keys(details).length > 0) {
         transaction.update(ref, { ...details, updatedAt: now });
       }
-      return { said: "You're already signed up for the cohorts." };
+      return { said: "You're already signed up for Tuesday night updates." };
     }
     const record = {
       email: address,
@@ -88,7 +88,7 @@ export async function finishCohortDoor(
         merge: true,
       },
     );
-    return { said: "You're signed up. We'll email you about the cohorts." };
+    return { said: "You're signed up. We'll email you about Tuesday nights." };
   });
 }
 

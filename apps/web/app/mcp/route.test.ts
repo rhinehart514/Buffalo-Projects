@@ -79,7 +79,7 @@ describe("/mcp", () => {
     expect(listed.status).toBe(200);
     expect(
       listedBody.result.tools.map((tool: { name: string }) => tool.name),
-    ).toContain("network_find_organization");
+    ).toContain("find_organizations");
     expect(
       listedBody.result.tools.every(
         (tool: {

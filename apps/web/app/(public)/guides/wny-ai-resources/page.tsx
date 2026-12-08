@@ -36,7 +36,7 @@ export default async function WnyAiResourcesGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Regional resources"
       title={TITLE}
-      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the free weekly Buffalo Projects cohorts. Check each source for its current audience, dates, and requirements."
+      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and free Tuesday nights from Buffalo Projects. Check each source for its current audience, dates, and requirements."
       path={PATH}
       reviewed={formatGuideDate(reviewedAt)}
       reviewedAt={reviewedAt}
@@ -52,11 +52,11 @@ export default async function WnyAiResourcesGuide() {
         {
           question: "Is Buffalo Projects an official regional AI authority?",
           answer:
-            "No. Buffalo Projects helps people make things happen in Buffalo and runs free weekly startup and business leader cohorts. Universities, community organizations, and event hosts speak only for what they provide.",
+            "No. Buffalo Projects helps people make things happen in Buffalo and runs free Tuesday nights for startup people and business leaders. Universities, community organizations, and event hosts speak only for what they provide.",
         },
         {
-          question: "Are Buffalo Projects cohort meeting dates available?",
-          answer: `Startup and business leader cohorts meet ${WEEKLY_MEETING_TIME} at ${OPEN_COHORT_INTEREST.place}. Free; just come.`,
+          question: "When are Buffalo Projects Tuesday nights?",
+          answer: `Startup people and business leaders meet ${WEEKLY_MEETING_TIME} at ${OPEN_COHORT_INTEREST.place}. Free; just come.`,
         },
       ]}
       sources={[
@@ -78,7 +78,7 @@ export default async function WnyAiResourcesGuide() {
         {
           label: "Buffalo Projects beginner AI guide",
           href: "/guides/learn-ai-buffalo",
-          note: "current cohort status and independently hosted options",
+          note: "Tuesday nights and independently hosted options",
         },
         {
           label: "Buffalo Projects events calendar",

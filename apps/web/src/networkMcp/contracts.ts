@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** The versioned wire boundary for the Organization, Space, and Cohort MCP. */
-export const NETWORK_MCP_CONTRACT_VERSION = "1.0.0" as const;
+/** The versioned wire boundary for the public Organization MCP reads. */
+export const NETWORK_MCP_CONTRACT_VERSION = "2.0.0" as const;
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:_./-]{0,199}$/u;
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/u;
@@ -13,7 +13,7 @@ export const networkIdSchema = z
   .min(1)
   .max(200)
   .regex(ID_PATTERN, "Invalid network resource identifier")
-  .describe("An opaque canonical Organization, Space, or Cohort ID.");
+  .describe("An opaque Organization, Job, Event, or source ID.");
 
 export const networkSlugSchema = z
   .string()
@@ -32,19 +32,6 @@ const httpUrlSchema = z
   });
 
 const timestampSchema = z.string().datetime({ offset: true });
-
-export const networkResourceKindSchema = z.enum([
-  "organization",
-  "space",
-  "cohort",
-]);
-
-export const networkResourceRefSchema = z
-  .object({
-    kind: networkResourceKindSchema,
-    id: networkIdSchema,
-  })
-  .strict();
 
 export const publicSourceSchema = z
   .object({
@@ -97,30 +84,6 @@ const publicEventSummarySchema = z
   })
   .strict();
 
-export const publicSpaceSummarySchema = z
-  .object({
-    id: networkIdSchema,
-    slug: networkSlugSchema,
-    name: z.string().trim().min(1).max(240),
-    status: z.enum(["planned", "active", "paused", "closed"]),
-    detailsUrl: httpUrlSchema,
-  })
-  .strict();
-
-export const publicCohortSummarySchema = z
-  .object({
-    id: networkIdSchema,
-    slug: networkSlugSchema,
-    name: z.string().trim().min(1).max(240),
-    summary: z.string().trim().max(1000).nullable(),
-    status: z.enum(["forming", "active", "closed"]),
-    visibility: z.literal("public_summary"),
-    participantCount: z.number().int().nonnegative().nullable(),
-    detailsUrl: httpUrlSchema,
-    correctionUrl: httpUrlSchema.nullable(),
-  })
-  .strict();
-
 /** Public Organization data. The shape intentionally excludes grants, users, and drafts. */
 export const publicOrganizationSchema = z
   .object({
@@ -139,65 +102,9 @@ export const publicOrganizationSchema = z
     placements: z.array(publicPlacementSchema).max(100),
     jobs: z.array(publicJobSummarySchema).max(500),
     events: z.array(publicEventSummarySchema).max(500),
-    spaces: z.array(publicSpaceSummarySchema).max(100),
-    cohorts: z.array(publicCohortSummarySchema).max(100),
   })
   .strict();
 export type PublicOrganization = z.infer<typeof publicOrganizationSchema>;
-
-/** Public Space data. Access and capability fields are operator-approved facts. */
-export const publicSpaceSchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    kind: z.literal("space"),
-    id: networkIdSchema,
-    slug: networkSlugSchema,
-    name: z.string().trim().min(1).max(240),
-    status: z.enum(["planned", "active", "paused", "closed"]),
-    operator: z
-      .object({ id: networkIdSchema, name: z.string().trim().min(1).max(240) })
-      .strict()
-      .nullable(),
-    place: z
-      .object({
-        id: networkIdSchema,
-        label: z.string().trim().min(1).max(240),
-        address: z.string().trim().max(500).nullable(),
-      })
-      .strict()
-      .nullable(),
-    summary: z.string().trim().max(2000).nullable(),
-    accessSummary: z.string().trim().max(1000).nullable(),
-    capabilities: z.array(z.string().trim().min(1).max(240)).max(100),
-    availability: z.array(z.string().trim().min(1).max(500)).max(100),
-    policies: z.array(z.string().trim().min(1).max(500)).max(100),
-    detailsUrl: httpUrlSchema,
-    requestUrl: httpUrlSchema.nullable(),
-    correctionUrl: httpUrlSchema.nullable(),
-    sources: z.array(publicSourceSchema).max(100),
-    freshness: publicFreshnessSchema,
-  })
-  .strict();
-export type PublicSpace = z.infer<typeof publicSpaceSchema>;
-
-/** Only an intentionally public Cohort summary crosses the public MCP boundary. */
-export const publicCohortSchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    kind: z.literal("cohort"),
-    id: networkIdSchema,
-    slug: networkSlugSchema,
-    name: z.string().trim().min(1).max(240),
-    summary: z.string().trim().max(1000).nullable(),
-    status: z.enum(["forming", "active", "closed"]),
-    visibility: z.literal("public_summary"),
-    participantCount: z.number().int().nonnegative().nullable(),
-    detailsUrl: httpUrlSchema,
-    correctionUrl: httpUrlSchema.nullable(),
-    freshness: publicFreshnessSchema,
-  })
-  .strict();
-export type PublicCohort = z.infer<typeof publicCohortSchema>;
 
 export const findOrganizationInputSchema = z
   .object({
@@ -216,45 +123,15 @@ export const listOrganizationActivityInputSchema = z
   .object({
     organizationId: networkIdSchema,
     include: z
-      .array(z.enum(["jobs", "events", "spaces", "cohorts"]))
+      .array(z.enum(["jobs", "events"]))
       .min(1)
-      .max(4)
-      .default(["jobs", "events", "spaces", "cohorts"]),
+      .max(2)
+      .default(["jobs", "events"]),
     limit: z.number().int().min(1).max(100).default(25),
   })
   .strict();
 export type ListOrganizationActivityInput = z.infer<
   typeof listOrganizationActivityInputSchema
->;
-
-export const getSpaceInputSchema = z
-  .object({ idOrSlug: z.string().trim().min(1).max(200) })
-  .strict();
-export type GetSpaceInput = z.infer<typeof getSpaceInputSchema>;
-
-export const listPublicCohortsInputSchema = z
-  .object({
-    query: z.string().trim().min(1).max(240).optional(),
-    limit: z.number().int().min(1).max(50).default(20),
-  })
-  .strict();
-export type ListPublicCohortsInput = z.infer<
-  typeof listPublicCohortsInputSchema
->;
-
-export const getPublicCohortInputSchema = z
-  .object({ idOrSlug: z.string().trim().min(1).max(200) })
-  .strict();
-export type GetPublicCohortInput = z.infer<typeof getPublicCohortInputSchema>;
-
-export const resolveCanonicalIdentityInputSchema = z
-  .object({
-    kind: networkResourceKindSchema,
-    idOrSlug: z.string().trim().min(1).max(200),
-  })
-  .strict();
-export type ResolveCanonicalIdentityInput = z.infer<
-  typeof resolveCanonicalIdentityInputSchema
 >;
 
 export const publicOrganizationCardSchema = z
@@ -304,50 +181,8 @@ export const organizationActivityOutputSchema = z
     organizationId: networkIdSchema,
     jobs: z.array(publicJobSummarySchema).max(100),
     events: z.array(publicEventSummarySchema).max(100),
-    spaces: z.array(publicSpaceSummarySchema).max(100),
-    cohorts: z.array(publicCohortSummarySchema).max(100),
   })
   .strict();
 export type OrganizationActivityOutput = z.infer<
   typeof organizationActivityOutputSchema
->;
-
-export const getSpaceOutputSchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    space: publicSpaceSchema.nullable(),
-  })
-  .strict();
-export type GetSpaceOutput = z.infer<typeof getSpaceOutputSchema>;
-
-export const listPublicCohortsOutputSchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    results: z.array(publicCohortSummarySchema).max(50),
-  })
-  .strict();
-export type ListPublicCohortsOutput = z.infer<
-  typeof listPublicCohortsOutputSchema
->;
-
-export const getPublicCohortOutputSchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    cohort: publicCohortSchema.nullable(),
-  })
-  .strict();
-
-export const resolveCanonicalIdentityOutputSchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    requested: z
-      .object({ kind: networkResourceKindSchema, idOrSlug: z.string() })
-      .strict(),
-    canonical: networkResourceRefSchema.nullable(),
-    detailsUrl: httpUrlSchema.nullable(),
-    correctionUrl: httpUrlSchema.nullable(),
-  })
-  .strict();
-export type ResolveCanonicalIdentityOutput = z.infer<
-  typeof resolveCanonicalIdentityOutputSchema
 >;

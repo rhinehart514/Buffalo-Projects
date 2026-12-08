@@ -89,7 +89,6 @@ function assertClean(path: string, report: Awaited<ReturnType<typeof scan>>) {
 const publicSurfaces = [
   "/",
   "/about",
-  "/cohorts/interest",
   "/developers",
   "/early-access",
   "/events",
@@ -112,9 +111,7 @@ const publicSurfaces = [
   "/reports/buffalo-jobs/2026-09",
   "/signin",
   "/signup",
-  "/spaces",
-  "/spaces/469-franklin",
-  "/spaces/register",
+  "/tuesdays",
   "/this-route-does-not-exist",
 ];
 

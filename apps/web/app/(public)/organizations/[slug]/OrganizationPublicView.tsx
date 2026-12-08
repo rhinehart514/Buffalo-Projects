@@ -52,13 +52,6 @@ import { SinceVisit } from "@/record/SinceVisit";
 import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
-export interface OrganizationSpaceLink {
-  readonly displayName: string;
-  readonly href: string;
-  readonly placeLabel: string;
-  readonly summary: string | null;
-}
-
 function dateLabel(value: string): string {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) {
@@ -313,7 +306,6 @@ export interface AlsoComing {
 /** The single production renderer used by both the public route and draft preview. */
 export function OrganizationPublicView({
   projection,
-  spaces = [],
   offerings = [],
   benchmarks = null,
   employerJobsHref = null,
@@ -331,14 +323,13 @@ export function OrganizationPublicView({
   alsoComing = [],
   children = null,
 }: {
-  /** More of this page, after its own sections: the organization's cohorts. */
+  /** More of this page, after its own sections. */
   readonly children?: ReactNode;
   /** Events elsewhere in Buffalo, shown when this page has little of its own. */
   readonly alsoComing?: readonly AlsoComing[];
   /** On the public page only: show a signed-in reader what is between them and this Organization. */
   readonly aroundTheReader?: boolean;
   readonly projection: OrganizationPublicProjectionV1;
-  readonly spaces?: readonly OrganizationSpaceLink[];
   readonly offerings?: readonly PublicOrganizationOffering[];
   readonly benchmarks?: OrganizationBenchmarks | null;
   /** The employer job collection covering these roles, when one is published. */
@@ -710,24 +701,6 @@ export function OrganizationPublicView({
           </DetailSection>
         ) : null}
       </TeamEvents>
-
-      {spaces.length > 0 ? (
-        <DetailSection id="organization-spaces" title="Spaces">
-          <ul className={styles["relationList"]}>
-            {spaces.map((space) => (
-              <li key={space.href} className={styles["relationRow"]}>
-                <Link className={styles["relationLink"]} href={space.href}>
-                  {space.displayName}
-                </Link>
-                <p className={styles["relationMeta"]}>
-                  {space.placeLabel}
-                  {space.summary ? ` · ${space.summary}` : ""}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </DetailSection>
-      ) : null}
 
       {benchmarks ? (
         <BenchmarkSection

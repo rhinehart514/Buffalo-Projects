@@ -48,7 +48,7 @@ export function CohortsIntroduction({
       id="map-results"
       tabIndex={-1}
       className={styles["cohortsView"]}
-      aria-label="Cohorts"
+      aria-label="Tuesday nights"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           onOpenChange(false);
@@ -69,9 +69,9 @@ export function CohortsIntroduction({
         <p className={styles["eyebrow"]}>New on Buffalo Projects</p>
         <div className={styles["hero"]}>
           <h1 ref={headingRef} tabIndex={-1}>
-            Introducing
+            Tuesday
             <br />
-            Cohorts.
+            nights.
           </h1>
           <div className={styles["rocket"]} aria-hidden="true">
             <Sketch crop={[700, 670, 470, 530]} source="company-sketches" />
@@ -91,14 +91,22 @@ export function CohortsIntroduction({
           Two starting points. Groups form around the people.
         </h2>
         <p className={styles["muted"]}>
-          In person at <Link href="/spaces/469-franklin">469 Franklin</Link>.
+          In person at{" "}
+          <a
+            href={OPEN_COHORT_INTEREST.operatorSite}
+            target="_blank"
+            rel="noreferrer"
+          >
+            469 Franklin
+          </a>
+          , independently operated.
         </p>
         <ul className={styles["groupList"]}>
           {groups.map((group) => (
             <li key={group.id}>
               <Link
                 className={styles["group"]}
-                href={`/cohorts/interest?group=${group.id}`}
+                href={`/tuesdays?group=${group.id}#interest`}
                 aria-label={`Register interest: ${group.name}`}
               >
                 <div className={styles["groupSketch"]} aria-hidden="true">
@@ -119,13 +127,13 @@ export function CohortsIntroduction({
           ))}
         </ul>
         <p className={styles["planning"]}>
-          Cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.
+          Every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.
           <NextNightDate />
         </p>
         <p className={styles["planning"]}>{OPEN_COHORT_INTEREST.otherDays}</p>
       </section>
-      <Link className={styles["about"]} href="/spaces">
-        Explore Spaces · Beta <ArrowRight aria-hidden />
+      <Link className={styles["about"]} href="/tuesdays">
+        About Tuesday nights <ArrowRight aria-hidden />
       </Link>
     </section>
   );

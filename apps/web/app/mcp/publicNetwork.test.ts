@@ -32,7 +32,7 @@ function mcpRequest(body: JsonRpcRequest): Request {
 }
 
 const organization = {
-  contractVersion: "1.0.0" as const,
+  contractVersion: "2.0.0" as const,
   kind: "organization" as const,
   id: "organization:example",
   slug: "example",
@@ -60,15 +60,13 @@ const organization = {
   placements: [],
   jobs: [],
   events: [],
-  spaces: [],
-  cohorts: [],
 };
 
 function reader(): PublicNetworkMcpReader {
   return {
     findOrganizations: async () => [
       {
-        contractVersion: "1.0.0",
+        contractVersion: "2.0.0",
         kind: "organization",
         id: organization.id,
         slug: organization.slug,
@@ -83,23 +81,10 @@ function reader(): PublicNetworkMcpReader {
     ],
     getOrganization: async () => organization,
     listOrganizationActivity: async (input) => ({
-      contractVersion: "1.0.0",
+      contractVersion: "2.0.0",
       organizationId: input.organizationId,
       jobs: [],
       events: [],
-      spaces: [],
-      cohorts: [],
-    }),
-    getSpace: async () => null,
-    listPublicCohorts: async () => [],
-    getPublicCohort: async () => null,
-    resolveCanonicalIdentity: async () => ({
-      canonical: {
-        kind: "organization",
-        id: organization.id,
-      },
-      detailsUrl: organization.detailsUrl,
-      correctionUrl: null,
     }),
   };
 }
@@ -113,7 +98,7 @@ async function post(body: JsonRpcRequest): Promise<Response> {
 }
 
 describe("public network MCP composition", () => {
-  it("advertises public network reads without protected mutation tools", async () => {
+  it("advertises the public Organization reads without protected mutation tools", async () => {
     const response = await post({
       jsonrpc: "2.0",
       id: 1,
@@ -123,10 +108,15 @@ describe("public network MCP composition", () => {
     const names = body.result.tools.map((tool: { name: string }) => tool.name);
 
     expect(response.status).toBe(200);
-    expect(names).toContain("find_what_matters");
-    expect(names).toContain("network_get_organization");
-    expect(names).toContain("network_get_space");
-    expect(names).toContain("network_get_public_cohort");
+    expect(names.sort()).toEqual([
+      "find_organizations",
+      "find_what_matters",
+      "get_organization",
+      "list_organization_activity",
+    ]);
+    expect(names.some((name: string) => name.startsWith("network_"))).toBe(
+      false,
+    );
     expect(names).not.toContain("network_preview_change");
     expect(names).not.toContain("network_commit_change");
     expect(
@@ -143,7 +133,7 @@ describe("public network MCP composition", () => {
       id: 2,
       method: "tools/call",
       params: {
-        name: "network_get_organization",
+        name: "get_organization",
         arguments: { idOrSlug: "example" },
       },
     });
@@ -187,6 +177,21 @@ describe("public network MCP composition", () => {
     expect(body.result.completion.values).toEqual(["example"]);
   });
 
+  it("publishes only the Organization resource template", async () => {
+    const response = await post({
+      jsonrpc: "2.0",
+      id: 6,
+      method: "resources/templates/list",
+    });
+    const body = await response.json();
+
+    expect(
+      body.result.resourceTemplates.map(
+        (template: { uriTemplate: string }) => template.uriTemplate,
+      ),
+    ).toEqual(["buffalo://organizations/{id}"]);
+  });
+
   it("returns no completions before anything is typed", async () => {
     const response = await post({
       jsonrpc: "2.0",
@@ -226,7 +231,7 @@ describe("public network MCP composition", () => {
         id: 5,
         method: "tools/call",
         params: {
-          name: "network_get_organization",
+          name: "get_organization",
           arguments: { idOrSlug: organization.slug },
         },
       }),
@@ -253,96 +258,5 @@ describe("public network MCP composition", () => {
       ],
     });
     expect(JSON.stringify(body)).not.toMatch(/uid|token|grant|invitation/i);
-  });
-
-  it("reads a published persisted Space through the public policy resolver", async () => {
-    const now = "2026-09-02T00:00:00.000Z";
-    const operator = {
-      kind: "organization" as const,
-      id: "organization:operator",
-      label: "Operator",
-    };
-    const space = {
-      schemaVersion: 1,
-      id: "space:persisted",
-      slug: "persisted",
-      displayName: "Persisted Space",
-      placeId: "place:persisted",
-      lifecycle: "active",
-      operatorOrganizationIds: [operator.id],
-      authoredDescription: "Operator-authored facts.",
-      canonicalWebsite: null,
-      publicAccessSummary: "Ask the operator.",
-      publicCapabilities: [],
-      publicAvailability: null,
-      cohortRequests: "open",
-      allowedEmbedOrigins: [],
-      createdAt: now,
-      updatedAt: now,
-      revision: 2,
-      operatorAcceptances: [
-        { organizationId: operator.id, acceptedBy: operator, acceptedAt: now },
-      ],
-      fieldAttributions: [
-        { field: "displayName", author: operator, effectiveAt: now },
-        { field: "authoredDescription", author: operator, effectiveAt: now },
-        { field: "publicAccessSummary", author: operator, effectiveAt: now },
-      ],
-    } as const;
-    const response = await handlePublicMcpRequest(
-      mcpRequest({
-        jsonrpc: "2.0",
-        id: 4,
-        method: "tools/call",
-        params: {
-          name: "network_get_space",
-          arguments: { idOrSlug: space.slug },
-        },
-      }),
-      {
-        enforceRateLimit: async () => ({ allowed: true }),
-        createServer: () =>
-          createPublicNetworkMcpServer({
-            publicSpaceDependencies: {
-              repository: {
-                get: async () => space,
-                getBySlug: async () => space,
-                list: async () => [space],
-                listGrants: async () => [
-                  {
-                    schemaVersion: 1,
-                    id: "grant:manager",
-                    spaceId: space.id,
-                    subjectId: "person:manager",
-                    subjectKind: "person",
-                    role: "manager",
-                    status: "active",
-                    issuedBy: operator,
-                    createdAt: now,
-                    updatedAt: now,
-                    expiresAt: null,
-                  },
-                ],
-              },
-              resolvePlace: async () => ({
-                id: space.placeId,
-                label: "Persisted Place",
-              }),
-              resolveOrganization: async () => ({
-                id: operator.id,
-                name: operator.label,
-              }),
-            },
-          }),
-      },
-    );
-    const body = await response.json();
-
-    expect(body.result.structuredContent.space).toMatchObject({
-      id: space.id,
-      slug: space.slug,
-      name: space.displayName,
-      status: "active",
-    });
   });
 });

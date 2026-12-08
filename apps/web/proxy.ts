@@ -10,6 +10,7 @@ import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
 import { readAsksParams } from "@/projectAsks/indexParams";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
@@ -123,14 +124,14 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // The October 13 open house has passed; its links land on the weekly night.
-  // Answer 308 here: a page-level permanentRedirect streams behind the root
-  // loading boundary and returns 200, and framework config redirects are
-  // reserved against legacy-route sprawl by assert-launch-surface.mjs.
-  if (pathname === "/cohorts/october-13/open-house") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/cohorts/october-13", request.url), 308),
-    );
+  // Cohorts and Spaces left the public site on December 7, 2026: the weekly
+  // night is Tuesday nights, and places are Organizations. Old links answer
+  // 301 here: a page-level permanentRedirect streams behind the root loading
+  // boundary and returns 200, and framework config redirects are reserved
+  // against legacy-route sprawl by assert-launch-surface.mjs.
+  const retiredNoun = retiredNounRedirect(request.nextUrl);
+  if (retiredNoun) {
+    return applySecurityHeaders(NextResponse.redirect(retiredNoun, 301));
   }
 
   // Chat and discovery search exist only while BUFFALO_INTELLIGENCE_ENABLED is
@@ -217,12 +218,6 @@ export function proxy(request: NextRequest) {
   if (pathname === "/terms" || pathname === "/privacy") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL(`/legal${pathname}`, request.url), 308),
-    );
-  }
-
-  if (pathname === "/cohorts") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),
     );
   }
 

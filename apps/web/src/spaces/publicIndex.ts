@@ -22,11 +22,8 @@ import {
 export type PublicSpace = LegacyPublicSpace;
 
 export const SPACE_PLANNING_SOURCE: SpaceSourceEvidence = {
-  ...sourceIdentity(
-    "Buffalo Projects",
-    "https://buffaloprojects.com/open-cohort",
-  ),
-  href: "/open-cohort",
+  ...sourceIdentity("Buffalo Projects", "https://buffaloprojects.com/tuesdays"),
+  href: "/tuesdays",
   observedAt: "2026-09-02T00:00:00.000Z",
   supports: [
     "The 469 Franklin Space remains a planned migration record",
@@ -153,8 +150,8 @@ const FRANKLIN_COMPATIBILITY: LegacySpaceCompatibility = {
   currentSessions: [],
   sources: [SPACE_PLANNING_SOURCE],
   links: {
-    detail: "/spaces/469-franklin",
-    interest: "/open-cohort",
+    detail: "/tuesdays",
+    interest: "/tuesdays#interest",
     correction: "mailto:hi@buffaloprojects.com?subject=Space%20correction",
   },
   // This is a temporary page compatibility hint, not canonical domain state.

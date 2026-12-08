@@ -21,7 +21,7 @@ const emailWrapper = (content: string): string => `
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>Buffalo Projects cohorts</title>
+  <title>Buffalo Projects Tuesday nights</title>
   <style>
     a:focus { outline: 2px solid ${EMAIL.text.primary}; outline-offset: 4px; }
     @media screen and (max-width: 600px) {
@@ -39,7 +39,7 @@ const emailWrapper = (content: string): string => `
           <tr>
             <td style="padding: 0 0 24px; border-bottom: 1px solid ${EMAIL.border};">
               <p style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Buffalo Projects</p>
-              <p style="margin: 4px 0 0; color: ${EMAIL.text.secondary}; font-size: 14px; line-height: 20px;">Cohorts</p>
+              <p style="margin: 4px 0 0; color: ${EMAIL.text.secondary}; font-size: 14px; line-height: 20px;">Tuesday nights</p>
             </td>
           </tr>
           <tr>
@@ -50,7 +50,7 @@ const emailWrapper = (content: string): string => `
           <tr>
             <td style="padding: 24px 0 0; border-top: 1px solid ${EMAIL.border}; color: ${EMAIL.text.secondary}; font-size: 14px; line-height: 20px;">
               <p style="margin: 0;">Buffalo Projects &bull; Buffalo, NY</p>
-              <p style="margin: 8px 0 0;">Cohort event communications only.</p>
+              <p style="margin: 8px 0 0;">Tuesday night communications only.</p>
             </td>
           </tr>
         </table>

@@ -172,7 +172,7 @@ export default function FundingPage() {
           through the{" "}
           <Link href="/developers">Buffalo Projects MCP server</Link>. Run a
           program that belongs here, or see a line that&rsquo;s wrong? Tell us
-          at a <Link href="/open-cohort">Tuesday night</Link> or on the
+          at a <Link href="/tuesdays">Tuesday night</Link> or on the
           organizer&rsquo;s page for it.
         </p>
       </section>

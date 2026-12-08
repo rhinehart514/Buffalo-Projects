@@ -165,12 +165,31 @@ describe("proxy", () => {
       }
     }
   });
-  it("permanently redirects the past October 13 open house", () => {
-    const response = proxy(request("/cohorts/october-13/open-house"));
-    expect(response.status).toBe(308);
+  it.each([
+    ["/open-cohort", "/tuesdays"],
+    ["/open-cohort?from=map&q=robots", "/tuesdays?from=map&q=robots"],
+    ["/cohorts", "/tuesdays"],
+    ["/cohorts/interest?group=business", "/tuesdays?group=business#interest"],
+    ["/cohorts/october-13", "/tuesdays"],
+    ["/cohorts/october-13/why", "/tuesdays"],
+    ["/cohorts/october-13/open-house", "/tuesdays"],
+    ["/cohorts/some-cohort", "/tuesdays"],
+    ["/cohorts/october-13/calendar.ics", "/tuesdays/calendar.ics"],
+    ["/cohorts/october-13/opening-night.ics", "/tuesdays/opening-night.ics"],
+    ["/spaces", "/organizations"],
+    ["/spaces/469-franklin", "/tuesdays"],
+    ["/spaces/register", "/organizations"],
+  ])("permanently redirects the retired address %s", (from, to) => {
+    const response = proxy(request(from));
+    expect(response.status).toBe(301);
     expect(response.headers.get("location")).toBe(
-      "https://buffaloprojects.com/cohorts/october-13",
+      `https://buffaloprojects.com${to}`,
     );
+  });
+  it("leaves look-alike addresses alone", () => {
+    for (const path of ["/tuesdays", "/cohorts-guide", "/spacesuit"]) {
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
+    }
   });
   it("sends closed job URLs to a page that still exists, with a 301", () => {
     const table = retiredJobRedirectTable();

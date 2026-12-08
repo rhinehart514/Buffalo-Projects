@@ -9,21 +9,11 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { AnimatedDisclosureIcon, Copy } from "@/icons";
 import fi from "@/profile/Instrument.module.css";
-
-// Canonical connection snippets — mirror /developers so the in-app setup and
-// the public docs never diverge.
-const MCP_CONFIG = `{
-  "mcpServers": {
-    "buffalo": {
-      "command": "npx",
-      "args": ["-y", "buffalo-projects-mcp@latest"],
-      "env": {
-        "BUFFALO_TOKEN": "bp_your_api_key",
-        "BUFFALO_BASE_URL": "https://buffaloprojects.com"
-      }
-    }
-  }
-}`;
+import {
+  ACCOUNT_KEY_PLACEHOLDER,
+  AGENT_MCP_URL,
+  connectSnippets,
+} from "@/projectRecord/connect";
 
 function copy(value: string, label: string) {
   if (typeof navigator === "undefined" || !navigator.clipboard) {
@@ -120,6 +110,7 @@ export function AgentSources({
       const data = (await res.json()) as { apiKey?: string };
       if (data.apiKey) {
         setApiKey(data.apiKey);
+        setShowMcpConfig(true);
         say({
           look: "toast",
           tone: "done",
@@ -201,13 +192,31 @@ export function AgentSources({
               onClick={() => setShowMcpConfig((v) => !v)}
             >
               <AnimatedDisclosureIcon open={showMcpConfig} size={14} />
-              {showMcpConfig ? "Hide the config" : "Show the config"}
+              {showMcpConfig ? "Hide how to connect" : "How to connect"}
             </Button>
             <div id={mcpConfigId} hidden={!showMcpConfig} className={s["body"]}>
-              <CodeBlock code={MCP_CONFIG} label="MCP config" />
               <p className={s["note"]}>
-                Your key goes in as BUFFALO_TOKEN. More in the{" "}
-                <a href="/developers" className="underline underline-offset-2">
+                Give your assistant this address and your key. Nothing to
+                install.
+              </p>
+              <CodeBlock code={AGENT_MCP_URL} label="Address" />
+              {connectSnippets(apiKey ?? ACCOUNT_KEY_PLACEHOLDER).map(
+                (snippet) => (
+                  <div key={snippet.client}>
+                    <p className={s["note"]}>{snippet.client}</p>
+                    <CodeBlock code={snippet.code} label={snippet.client} />
+                  </div>
+                ),
+              )}
+              <p className={s["note"]}>
+                {apiKey
+                  ? "Your new key is already in these."
+                  : `Put your key where ${ACCOUNT_KEY_PLACEHOLDER} is.`}{" "}
+                More in the{" "}
+                <a
+                  href="/developers#builder-mcp"
+                  className="underline underline-offset-2"
+                >
                   developer reference
                 </a>
                 .

@@ -178,6 +178,36 @@ describe("DevelopersScreen", () => {
     }
   });
 
+  it("leads the builder MCP with one hosted address and a bearer key", () => {
+    render(<DevelopersScreen />);
+    const section = document.getElementById("builder-mcp")!;
+    const url = "https://buffaloprojects.com/api/agent/mcp";
+
+    expect(
+      within(section).getByLabelText("Claude Code setup").textContent,
+    ).toBe(
+      `claude mcp add --transport http buffalo ${url} \\\n  --header "Authorization: Bearer bp_your_key"`,
+    );
+    const cursor = JSON.parse(
+      within(section).getByLabelText("Cursor (mcp.json) setup").textContent!,
+    );
+    expect(cursor.mcpServers.buffalo).toEqual({
+      url,
+      headers: { Authorization: "Bearer bp_your_key" },
+    });
+    expect(
+      within(section).getByLabelText("Codex (~/.codex/config.toml) setup")
+        .textContent,
+    ).toContain(`url = "${url}"`);
+    // The local server stays, second, with a key that looks like a real one.
+    const local = within(section).getByLabelText(
+      "Local server (needs Node) setup",
+    ).textContent!;
+    expect(local).toContain("bp_your_key");
+    expect(local).not.toContain("bp_your_api_key");
+    expect(section.textContent).toContain("bpk_your_agent_key");
+  });
+
   it("is indexable as the canonical API documentation", () => {
     expect(metadata.robots).toBeUndefined();
     expect(metadata.alternates?.canonical).toBe(

@@ -189,7 +189,7 @@ test.describe("Searchable public inventory", () => {
       "beginners",
     );
     await expect(
-      page.getByText(`Cohorts meet ${WEEKLY_MEETING_TIME}`).first(),
+      page.getByText(`We meet ${WEEKLY_MEETING_TIME}`).first(),
     ).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),

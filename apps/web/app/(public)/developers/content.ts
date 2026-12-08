@@ -43,7 +43,7 @@ export const SURFACES: readonly Surface[] = [
     endpoint: "/mcp",
     href: "#mcp",
     summary:
-      "One server with the jobs and events tools plus Organizations, Spaces, and public cohort summaries.",
+      "One server with the jobs and events tools plus Organizations with their Jobs and Events.",
   },
   {
     name: "Buffalo Jobs Data",

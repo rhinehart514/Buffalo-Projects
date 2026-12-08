@@ -297,12 +297,12 @@ describe("PublicMapShell", () => {
     window.history.replaceState(null, "", "/?cohorts");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     const heading = await screen.findByRole("heading", {
-      name: /Introducing.*Cohorts/s,
+      name: /Tuesday.*nights/s,
     });
     expect(heading).toHaveFocus();
     expect(
       screen.getByRole("link", { name: "Register interest: Business leaders" }),
-    ).toHaveAttribute("href", "/cohorts/interest?group=business");
+    ).toHaveAttribute("href", "/tuesdays?group=business#interest");
     expect(
       screen.queryByRole("button", { name: "Show map" }),
     ).not.toBeInTheDocument();
@@ -312,7 +312,7 @@ describe("PublicMapShell", () => {
     );
     expect(screen.getByLabelText("Search the Buffalo map")).toHaveFocus();
     expect(
-      screen.queryByRole("heading", { name: /Introducing.*Cohorts/s }),
+      screen.queryByRole("heading", { name: /Tuesday.*nights/s }),
     ).not.toBeInTheDocument();
   });
 
@@ -326,7 +326,7 @@ describe("PublicMapShell", () => {
     );
     expect(new URLSearchParams(window.location.search).get("saved")).toBe("1");
     expect(
-      screen.queryByRole("heading", { name: /Introducing.*Cohorts/s }),
+      screen.queryByRole("heading", { name: /Tuesday.*nights/s }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Saved, 0 items" }),
@@ -398,11 +398,10 @@ describe("PublicMapShell", () => {
     // The row sits under the Events heading, so only the details name its kind.
     expect(await screen.findAllByText("External event")).toHaveLength(1);
     expect(screen.queryByText("MEET")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "469 Franklin" })).toHaveAttribute(
-      "href",
-      "/spaces/469-franklin",
-    );
-    expect(screen.getByText(/Draft Space record/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "469 Franklin" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Space record/)).not.toBeInTheDocument();
   });
 
   it("renders result rows as crawlable links that still open the inspector", () => {
@@ -893,7 +892,9 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByRole("radio", { name: "Places" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Cohorts" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Tuesday nights" }),
+    ).toBeInTheDocument();
   });
 
   it("offers sign-in from the You menu", async () => {
@@ -1307,12 +1308,12 @@ describe("PublicMapShell", () => {
         screen.getByRole("navigation", { name: "Main navigation" }),
       ).getByRole("link", { name: "Jobs" }),
     ).toHaveAttribute("href", "/jobs");
-    await user.click(screen.getByRole("radio", { name: "Cohorts" }));
+    await user.click(screen.getByRole("radio", { name: "Tuesday nights" }));
     expect(new URLSearchParams(window.location.search).get("cohorts")).toBe(
       "1",
     );
     expect(
-      screen.getByRole("heading", { name: /Introducing.*Cohorts/s }),
+      screen.getByRole("heading", { name: /Tuesday.*nights/s }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Back to map" }));
     expect(new URLSearchParams(window.location.search).has("cohorts")).toBe(
@@ -1392,7 +1393,7 @@ describe("PublicMapShell", () => {
       await screen.findByRole("region", { name: /A new chapter/ }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Sign up for cohorts" }),
+      screen.getByRole("button", { name: "Sign up for updates" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
@@ -1402,9 +1403,11 @@ describe("PublicMapShell", () => {
       screen.getByRole("button", { name: "Continue with email" }),
     ).toBeVisible();
     expect(screen.queryByText(/Coming soon/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show Cohorts" }));
+    await user.click(
+      screen.getByRole("button", { name: "Show Tuesday nights" }),
+    );
     expect(
-      screen.getByRole("button", { name: "Sign up for cohorts" }),
+      screen.getByRole("button", { name: "Sign up for updates" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Show Your account" }));
     await user.click(screen.getByRole("button", { name: "Done" }));
@@ -1577,7 +1580,7 @@ describe("PublicMapShell opening night", () => {
     locationLabel: "469 Franklin Street, Buffalo, NY",
     facts: ["2026-10-13 6:00 PM to 9:00 PM"],
     sourceName: "Buffalo Projects",
-    sourceUrl: "https://buffaloprojects.com/cohorts/october-13",
+    sourceUrl: "https://buffaloprojects.com/tuesdays",
     detailPath: "/events/buffalo-projects-opening-20261013",
     image: null,
     markerImage: null,
@@ -1609,7 +1612,7 @@ describe("PublicMapShell opening night", () => {
     expect(card).toHaveTextContent("Nothing to prepare.");
     expect(
       within(card).getByRole("link", { name: "Add to calendar" }),
-    ).toHaveAttribute("href", "/cohorts/october-13/opening-night.ics");
+    ).toHaveAttribute("href", "/tuesdays/opening-night.ics");
     expect(within(card).getByRole("link", { name: "Details" })).toHaveAttribute(
       "href",
       "/events/buffalo-projects-opening-20261013",

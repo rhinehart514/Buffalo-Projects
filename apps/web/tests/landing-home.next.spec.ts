@@ -6,7 +6,7 @@ test.describe("Buffalo Projects public journey", () => {
   test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/open-cohort", {
+    await page.goto("/tuesdays", {
       waitUntil: "domcontentloaded",
       timeout: 45_000,
     });
@@ -36,16 +36,16 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Which cohort interests you?",
+        name: "Who would you like to meet?",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "About the planned cohorts.",
+        name: "About Tuesday nights.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("When do cohorts meet?")).toBeVisible();
+    await expect(page.getByText("When and where?")).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("FAQPage");
@@ -90,7 +90,7 @@ test.describe("Buffalo Projects public journey", () => {
       await route.abort();
     });
     await page.goto(
-      "/open-cohort?from=map&q=prototype%20a%20neighborhood%20tool#interest",
+      "/tuesdays?from=map&q=prototype%20a%20neighborhood%20tool#interest",
       {
         waitUntil: "load",
         timeout: 45_000,
@@ -109,7 +109,7 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(signUp).toBeDisabled();
     await page
       .getByRole("checkbox", {
-        name: /Email me about these cohorts/,
+        name: /Email me about Tuesday nights/,
       })
       .check();
     await expect(signUp).toBeEnabled();
@@ -121,7 +121,7 @@ test.describe("Buffalo Projects public journey", () => {
   }) => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://buffaloprojects.com/open-cohort",
+      "https://buffaloprojects.com/tuesdays",
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
@@ -131,8 +131,8 @@ test.describe("Buffalo Projects public journey", () => {
     const llmsResponse = await page.request.get("/llms.txt");
     expect(llmsResponse.ok()).toBe(true);
     const llmsBody = await llmsResponse.text();
-    expect(llmsBody).toContain("https://buffaloprojects.com/open-cohort");
-    expect(llmsBody).toMatch(/no Cohort has published a public summary/i);
+    expect(llmsBody).toContain("https://buffaloprojects.com/tuesdays");
+    expect(llmsBody).not.toMatch(/\bCohorts?\b|\bSpaces?\b/u);
     expect(llmsBody).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(llmsBody).not.toContain("hiring beta");
 
@@ -144,7 +144,7 @@ test.describe("Buffalo Projects public journey", () => {
       current_actions?: { register_interest?: string };
     };
     expect(publicFacts.current_actions?.register_interest).toBe(
-      "https://buffaloprojects.com/open-cohort#interest",
+      "https://buffaloprojects.com/tuesdays#interest",
     );
   });
 
@@ -170,25 +170,25 @@ test.describe("Buffalo Projects public journey", () => {
     expect(errors).toEqual([]);
   });
 
-  test("opens the cohort explanation", async ({ page }) => {
+  test("opens the Tuesday nights explanation", async ({ page }) => {
     const disclosure = page
       .locator("details")
-      .filter({ hasText: "What are the cohorts?" });
+      .filter({ hasText: "What happens on Tuesday nights?" });
     await disclosure.locator("summary").click();
     await expect(
-      disclosure.getByText(/Weekly in-person groups at 469 Franklin/),
+      disclosure.getByText(/meet in person at 469 Franklin/),
     ).toBeVisible();
   });
 });
 
-test.describe("In-person Open Cohort entry on mobile", () => {
+test.describe("Tuesday nights entry on mobile", () => {
   test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("keeps the interest action reachable without overflow", async ({
     page,
   }) => {
-    await page.goto("/open-cohort", {
+    await page.goto("/tuesdays", {
       waitUntil: "domcontentloaded",
       timeout: 45_000,
     });

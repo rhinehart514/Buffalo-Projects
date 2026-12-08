@@ -27,7 +27,7 @@ export function buildWeeklyNightCalendar() {
     ...skippedCohortNights("2029-12-31").map(
       (date) => `EXDATE;TZID=${timeZone}:${icsDateTime(date, startTime)}`,
     ),
-    "SUMMARY:Buffalo Projects Cohorts",
+    "SUMMARY:Buffalo Projects Tuesday Night",
     `LOCATION:${escapeCalendarText(WEEKLY_COHORT_NIGHT.address)}`,
     `DESCRIPTION:${escapeCalendarText(WEEKLY_COHORT_NIGHT.calendarDescription)}`,
     `URL:${SITE_URL}${WEEKLY_COHORT_NIGHT.path}`,

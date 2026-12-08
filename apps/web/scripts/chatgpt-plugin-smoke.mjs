@@ -10,13 +10,9 @@ import { z } from "zod";
 export const discoveryResourceUri = "ui://buffalo-projects/discovery/v2.html";
 export const publicToolNames = [
   "find_what_matters",
-  "network_find_organization",
-  "network_get_organization",
-  "network_list_organization_activity",
-  "network_get_space",
-  "network_list_public_cohorts",
-  "network_get_public_cohort",
-  "network_resolve_canonical_identity",
+  "find_organizations",
+  "get_organization",
+  "list_organization_activity",
   "search_jobs",
   "get_job",
   "list_job_sources",

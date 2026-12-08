@@ -91,9 +91,9 @@ export function isShellPlaceCurrent(
 }
 
 // Art-directed pages draw their own room and keep the one top bar (or hide
-// it): the cohort pages, the open cohort, Vision and an event's stage screen.
+// it): Tuesday nights, Vision and an event's stage screen.
 const OWN_CHROME =
-  /^\/(?:cohorts(?:\/|$)|open-cohort(?:\/|$)|vision(?:\/|$)|events\/[^/]+\/stage(?:\/|$))/u;
+  /^\/(?:tuesdays(?:\/|$)|vision(?:\/|$)|events\/[^/]+\/stage(?:\/|$))/u;
 
 /** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
 export function keepsOwnChrome(pathname: string): boolean {
@@ -103,10 +103,8 @@ export function keepsOwnChrome(pathname: string): boolean {
 // Every sitemap page needs an inbound link, or search engines treat it as an
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
-  { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
-  { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
-  { href: "/open-cohort", label: "Open cohort" },
+  { href: WEEKLY_COHORT_NIGHT.path, label: "Tuesday nights" },
   { href: "/vision", label: "Vision" },
   { href: "/events", label: "Buffalo calendar" },
   { href: "/events/this-week", label: "This week in Buffalo" },
@@ -131,7 +129,7 @@ export const PUBLIC_FOOTER_LINKS = [
 // The Map has no footer, so its results end with the pages a visitor or a
 // crawler otherwise reaches only from deeper pages.
 const MAP_SITE_HREFS = new Set<string>([
-  "/spaces",
+  "/organizations",
   "/about",
   "/guides/buffalo-jobs",
   "/guides/learn-ai-buffalo",

@@ -26,6 +26,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 import { cn } from "@/lib/utils";
+import {
+  ACCOUNT_KEY_PLACEHOLDER,
+  AGENT_KEY_PLACEHOLDER,
+  AGENT_MCP_URL,
+  hostedSnippets,
+  localSnippet,
+} from "@/projectRecord/connect";
 
 const cliPackageName = cliPackage.name;
 const mcpPackageName = mcpPackage.name;
@@ -33,18 +40,6 @@ const mcpPackageName = mcpPackage.name;
 const cliInstall = `npm install --global ${cliPackageName}
 buffalo --help
 buffalo auth`;
-
-const mcpConfig = `{
-  "mcpServers": {
-    "buffalo": {
-      "command": "npx",
-      "args": ["-y", "${mcpPackageName}@latest"],
-      "env": {
-        "BUFFALO_TOKEN": "bp_your_api_key"
-      }
-    }
-  }
-}`;
 
 const jsonTwin = `GET /b/{handle}/json
 Accept: application/json`;
@@ -249,8 +244,10 @@ function McpSetup() {
           <Code>list_event_sources</Code> do the same for events.
         </li>
         <li>
-          <Code>{PUBLIC_MCP_URL}</Code> adds Organization, Space, and public
-          cohort tools such as <Code>network_find_organization</Code>.
+          <Code>{PUBLIC_MCP_URL}</Code> adds Organization tools:{" "}
+          <Code>find_organizations</Code>, <Code>get_organization</Code>, and{" "}
+          <Code>list_organization_activity</Code>, each returning an
+          Organization with its Jobs and Events.
         </li>
       </ul>
       <p className={cn("mt-6", prose)}>
@@ -472,6 +469,49 @@ function DataQuality() {
   );
 }
 
+function BuilderMcp() {
+  const local = localSnippet(ACCOUNT_KEY_PLACEHOLDER);
+  return (
+    <DocSection
+      id="builder-mcp"
+      eyebrow="Builder MCP"
+      title="Your projects, from your AI assistant."
+    >
+      <p className={cn("mt-5", prose)}>
+        Paste one address and one key into your client. Use your account key (
+        <Code>{ACCOUNT_KEY_PLACEHOLDER}</Code>, made under Sources in your
+        account) for your projects and work, or an agent key (
+        <Code>{AGENT_KEY_PLACEHOLDER}</Code>, from Add an agent on your
+        projects) for one agent that records its own work. The key goes in an{" "}
+        <Code>Authorization: Bearer</Code> header; a request without one is
+        refused.
+      </p>
+      <dl className="mt-6 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+        <dt className="font-medium text-ink">Address</dt>
+        <dd className="break-words font-sans text-control text-ink-2">
+          {AGENT_MCP_URL}
+        </dd>
+        <dt className="font-medium text-ink">Transport</dt>
+        <dd className="text-ink-2">Streamable HTTP, no session</dd>
+      </dl>
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
+        {hostedSnippets(ACCOUNT_KEY_PLACEHOLDER).map((snippet) => (
+          <SetupStep key={snippet.client} title={snippet.client}>
+            <CodeBlock label={`${snippet.client} setup`}>
+              {snippet.code}
+            </CodeBlock>
+          </SetupStep>
+        ))}
+        <SetupStep title={local.client}>
+          <p>For a client that only starts local commands:</p>
+          <CodeBlock label={`${local.client} setup`}>{local.code}</CodeBlock>
+          <PackageLink name={mcpPackageName} />
+        </SetupStep>
+      </div>
+    </DocSection>
+  );
+}
+
 function AccountTools() {
   return (
     <>
@@ -514,20 +554,21 @@ function AccountTools() {
                 aria-hidden="true"
                 className="block scroll-mt-24"
               />
-              <p className="eyebrow mb-3">Account MCP</p>
-              <CodeBlock>{mcpConfig}</CodeBlock>
+              <p className="eyebrow mb-3">Builder MCP</p>
+              <CodeBlock label="Builder MCP address">{AGENT_MCP_URL}</CodeBlock>
               <p className="mt-4 text-ink-2">
-                A connected MCP client receives the current tools, resources,
-                prompts, and their write annotations directly from the running
-                server. The protocol discovery result is the reference.
+                Hosted, with nothing to install. Your client gets the current
+                tools, resources and prompts from the server itself.{" "}
+                <a className={inlineLink} href="#builder-mcp">
+                  Connect a client
+                </a>
               </p>
-              <div className="mt-4">
-                <PackageLink name={mcpPackageName} />
-              </div>
             </article>
           </div>
         </div>
       </section>
+
+      <BuilderMcp />
 
       <section id="boundary" className="scroll-mt-24 border-b border-line">
         <div className="grid gap-8 py-10">

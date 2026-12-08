@@ -1,6 +1,5 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
 import { publicPage as checkPage } from "../(public)/check/publicPage";
-import { cohortIndexPages } from "../(public)/cohorts/publicPages";
 import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "../(public)/developers/publicPage";
@@ -8,7 +7,7 @@ import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
-import { spaceDiscoveryPages } from "../(public)/spaces/publicPages";
+import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { publicPage as visionPage } from "../(public)/vision/publicPage";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
@@ -38,16 +37,13 @@ Everything Buffalo Projects provides to an individual is free. Each person keeps
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming. Organization pages and the Organization API compile published Jobs and Events as source-backed views; they do not imply a partnership, customer relationship, endorsement, legal verification, or authority over the credited source.
 
-Spaces are independently owned and operated physical environments whose operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating a Space. No operator-approved active Space is currently published, and no Session is active. 469 Franklin Makerspace is a separate initiative and the initial flagship Space for Buffalo Projects; it remains independently owned and operated. Free startup and business leader cohorts meet there every Tuesday, 6–9 pm; no registration is needed to attend. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
-
-Cohorts are private-first groups whose participants choose to continue together. The weekly Tuesday cohorts at 469 Franklin are open to anyone, but no Cohort has published a public summary. The cohort interest form does not create a Cohort, membership, application, selection decision, or confirmed seat.
+Tuesday nights: startup people and business leaders meet in person every Tuesday, 6–9 pm, at 469 Franklin Makerspace in Buffalo. 469 Franklin is independently operated; Buffalo Projects does not own or run it. Free; no registration is needed to attend. The interest form only sends updates; it does not create a membership, application, selection decision, or confirmed seat. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
 
 Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when the relevant owner has not published them.
 
 ## What Buffalo Projects is building
 
-${llmsPageLinks([visionPage])}
-- [Weekly build night](${SITE_URL}/cohorts/october-13): Free, every Tuesday 6–9 pm at 469 Franklin Street, Buffalo; holiday weeks skipped; no registration needed.
+${llmsPageLinks([visionPage, tuesdaysPage])}
 
 ## Jobs and events
 
@@ -72,17 +68,13 @@ ${llmsPageLinks([checkPage])}
 
 ${llmsPageLinks([organizationIndexPage()])}
 
-## Spaces and cohorts
-
-${llmsPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
-
 ## Guides
 
 ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It never returns grants, invitations, participant identities, private Cohort context, meeting links, or unpublished fields.
+- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, and source-backed Organizations (find_organizations, get_organization, list_organization_activity). It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)
@@ -96,7 +88,7 @@ ${Object.entries(PUBLIC_SCHEMA_URLS)
 
 ${llmsPageLinks([aboutPage])}
 ${llmsPageLinks([mapIndexPage()])}
-- [Embed client loader](${SITE_URL}/embed/client.js): Read-only embeds at /embed/organizations/{id}, /embed/spaces/{id}, and /embed/cohorts/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
+- [Embed client loader](${SITE_URL}/embed/client.js): Read-only Organization embeds at /embed/organizations/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
 `;
 
 export function GET() {
