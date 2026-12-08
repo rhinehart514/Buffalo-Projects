@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { Firestore } from "firebase-admin/firestore";
+import { signalRecipientSchema, type RecordSignal } from "@buffalo/schema";
+import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { composeNotice } from "./notices";
@@ -15,6 +16,9 @@ import {
   listExchanges,
   peopleNeedingAttention,
 } from "@/exchanges/store";
+import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
+import { readSignals } from "@/projectRecord/signalStore";
+import { personGrant, readSeen } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Mailer } from "@/services/mailer";
 
@@ -27,6 +31,8 @@ const noticeSchema = z.object({
   lastKey: z.string().optional(),
   lastSentAt: z.string().optional(),
   muted: z.boolean().optional(),
+  /** The last record signal this person was told about, or chose not to be. */
+  signalsAfter: z.string().optional(),
 });
 
 export async function readNoticeSetting(
@@ -53,6 +59,66 @@ export async function setNoticeMuted(
  * an answer is never held.
  */
 const NEWS_GAP_MS = 4 * 60 * 60 * 1000;
+
+/**
+ * How far back record news is looked for: a day and an hour, so a missed
+ * hourly run loses nothing, and turning notices on never sends two weeks of
+ * old news.
+ */
+const RECORD_LOOKBACK_MS = 25 * 60 * 60 * 1000;
+
+function cursorAt(ms: number): string {
+  const stamp = Timestamp.fromMillis(ms);
+  return `${stamp.seconds}.${String(stamp.nanoseconds).padStart(9, "0")}`;
+}
+
+/** People who were sent record news lately, whether or not it reached them. */
+async function peopleWithRecordNews(
+  db: Firestore,
+  now: Date,
+): Promise<string[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.signals)
+    .where("seq", ">", Timestamp.fromMillis(now.getTime() - RECORD_LOOKBACK_MS))
+    .get();
+  const people = new Set<string>();
+  for (const doc of snap.docs) {
+    const recipient = signalRecipientSchema.safeParse(doc.get("recipient"));
+    if (recipient.success && recipient.data.startsWith("p:")) {
+      people.add(recipient.data.slice(2));
+    }
+  }
+  return [...people];
+}
+
+/**
+ * Record news this person hasn't seen: after the last notice, on projects they
+ * can still open, and newer than when they last looked at that project.
+ */
+async function unseenRecordNews(
+  db: Firestore,
+  uid: string,
+  after: string | undefined,
+  now: Date,
+): Promise<{ signals: RecordSignal[]; cursor: string }> {
+  const floor = cursorAt(now.getTime() - RECORD_LOOKBACK_MS);
+  const since = after && after > floor ? after : floor;
+  const grant = personGrant(uid);
+  const read = await readSignals(db, grant, { since, waitSeconds: 0 }, now);
+  if (read.signals.length === 0) {
+    return read;
+  }
+  const seen = await readSeen(db, grant, [
+    ...new Set(read.signals.map((signal) => signal.projectId)),
+  ]);
+  return {
+    signals: read.signals.filter((signal) => {
+      const looked = seen[signal.projectId];
+      return !looked || looked < signal.at;
+    }),
+    cursor: read.cursor,
+  };
+}
 
 export type NoticeOutcome =
   | "sent"
@@ -90,17 +156,27 @@ export async function sendNotices(input: {
       }
     });
   const results: { uid: string; outcome: NoticeOutcome }[] = [];
-  for (const uid of await peopleNeedingAttention(db)) {
+  const flagged = new Set(await peopleNeedingAttention(db));
+  const people = new Set([
+    ...flagged,
+    ...(await peopleWithRecordNews(db, now)),
+  ]);
+  for (const uid of people) {
     const saved = noticeSchema.safeParse(
       (await noticeDoc(uid, db).get()).data(),
     );
     const setting = saved.success ? saved.data : {};
+    const record = await unseenRecordNews(db, uid, setting.signalsAfter, now);
+    // Exchange news is read only for someone flagged since they were last
+    // told: record news alone must not make an old question look new again.
+    const fresh = flagged.has(uid);
     const notice = composeNotice({
-      exchanges: await listExchanges(uid, db),
-      incoming: await listIncomingResponses(uid, { db }),
-      sent: await listSentResponses(uid, { db }),
+      exchanges: fresh ? await listExchanges(uid, db) : [],
+      incoming: fresh ? await listIncomingResponses(uid, { db }) : [],
+      sent: fresh ? await listSentResponses(uid, { db }) : [],
       nowMs: now.getTime(),
       tableUrl: input.tableUrl,
+      record: record.signals,
     });
     let outcome: NoticeOutcome;
     if (setting.muted) {
@@ -135,6 +211,11 @@ export async function sendNotices(input: {
         outcome = "sent";
       }
     }
+    // Told, muted or nothing new: either way this news is behind them now.
+    await noticeDoc(uid, db).set(
+      { signalsAfter: record.cursor },
+      { merge: true },
+    );
     await clearAttention(uid, db);
     results.push({ uid, outcome });
   }
