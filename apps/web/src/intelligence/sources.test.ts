@@ -66,8 +66,6 @@ function dependencies(overrides: SourceDependencies = {}): SourceDependencies {
     events: () => published.events,
     getJob: (id) => published.jobs.find((job) => job.id === id) ?? null,
     getEvent: (id) => published.events.find((event) => event.id === id) ?? null,
-    listAsks: async () => ({ asks: [], nextCursor: null }),
-    getAsk: async () => null,
     listExhibits: async () => ({ exhibits: [], nextCursor: null }),
     getExhibit: async () => null,
     listOutputs: async () => ({ outputs: [], nextCursor: null }),
@@ -118,13 +116,16 @@ describe("source domain adapters", () => {
   it("reports missing domain connections and partial paging explicitly", async () => {
     const reader = createPublicCorpusReader(
       dependencies({
-        listAsks: async () => ({ asks: [], nextCursor: "another-page" }),
+        listExhibits: async () => ({
+          exhibits: [],
+          nextCursor: "another-page",
+        }),
       }),
     );
     const result = await reader.read(fixtureTime);
-    expect(result.coverage.find((item) => item.kind === "ask")?.status).toBe(
-      "partial",
-    );
+    expect(
+      result.coverage.find((item) => item.kind === "exhibit")?.status,
+    ).toBe("partial");
     expect(
       result.coverage.find((item) => item.kind === "procurement")?.status,
     ).toBe("not_connected");
@@ -135,45 +136,16 @@ describe("source domain adapters", () => {
   it("treats an unavailable source as unavailable, not verified empty", async () => {
     const reader = createPublicCorpusReader(
       dependencies({
-        listAsks: async () => {
+        listExhibits: async () => {
           throw new Error("private backend error");
         },
       }),
     );
     const result = await reader.read(fixtureTime);
-    expect(result.coverage.find((item) => item.kind === "ask")?.status).toBe(
-      "unavailable",
-    );
+    expect(
+      result.coverage.find((item) => item.kind === "exhibit")?.status,
+    ).toBe("unavailable");
     expect(JSON.stringify(result)).not.toContain("private backend error");
-  });
-  it("rechecks owner-controlled asks through the original public capability", async () => {
-    const ask = {
-      id: "fixture-ask",
-      revision: 1,
-      title: "CAD prototype",
-      text: "Synthetic published ask",
-      kind: "need" as const,
-      expiresOn: "2026-10-01",
-      status: "open" as const,
-      resolution: null,
-      updatedAt: "2026-09-21T10:00:00.000Z",
-      url: "https://fixture.invalid/ask",
-      responseUrl: "https://fixture.invalid/ask/respond",
-    };
-    const getAsk = vi.fn(async () => null);
-    const reader = createPublicCorpusReader(
-      dependencies({
-        listAsks: async () => ({ asks: [ask], nextCursor: null }),
-        getAsk,
-      }),
-    );
-    const record = (await reader.read(fixtureTime)).records.find(
-      (value) => value.kind === "ask",
-    )!;
-    expect(record.evidence[0]?.state).toBe("declared");
-    expect(record.requiresRevalidation).toBe(true);
-    expect(await reader.revalidate(record, fixtureTime)).toBeNull();
-    expect(getAsk).toHaveBeenCalledWith(ask.id);
   });
   it("revalidates one domain record without reading either full inventory", async () => {
     const jobs = vi.fn(() => published.jobs);
@@ -197,34 +169,5 @@ describe("source domain adapters", () => {
     expect(getEvent).toHaveBeenCalledWith(event.domainId, "2026-09-22");
     expect(jobs).not.toHaveBeenCalled();
     expect(events).not.toHaveBeenCalled();
-  });
-  it("does not treat a resolved ask as an open opportunity", async () => {
-    const reader = createPublicCorpusReader(
-      dependencies({
-        listAsks: async () => ({
-          asks: [
-            {
-              id: "fixture-resolved",
-              revision: 1,
-              title: "No longer needs help",
-              text: "Synthetic",
-              kind: "need",
-              expiresOn: "2026-10-01",
-              status: "resolved",
-              resolution: "Done",
-              updatedAt: "2026-09-21T10:00:00.000Z",
-              url: "https://fixture.invalid/ask",
-              responseUrl: "https://fixture.invalid/ask/respond",
-            },
-          ],
-          nextCursor: null,
-        }),
-      }),
-    );
-    expect(
-      (await reader.read(fixtureTime)).records.filter(
-        (record) => record.kind === "ask",
-      ),
-    ).toHaveLength(0);
   });
 });

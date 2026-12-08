@@ -3,7 +3,6 @@ import { z } from "zod";
 import { cycleRecordSchema } from "@/buildCycles/contracts";
 import { responseViewSchema } from "@/exchanges/projectContracts";
 import { exhibitRecordSchema } from "@/exhibits/contracts";
-import { askRecordSchema } from "@/projectAsks/contracts";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
 export const workspaceProjectSchema = z.object({
@@ -23,7 +22,6 @@ export const buildWorkspaceSchema = z.object({
   }),
   projects: z.array(workspaceProjectSchema),
   cycles: z.array(cycleRecordSchema),
-  asks: z.array(askRecordSchema),
   exhibits: z.array(exhibitRecordSchema),
   outputs: z.array(productionRecordSchema),
   responses: z.object({

@@ -9,12 +9,12 @@ import {
   type EmailChangeRequest,
   type PasswordChangeRequest,
 } from "./sections/AccountSection";
+import { AgentKeysSection } from "./sections/AgentKeysSection";
 import { AlertsSection } from "./sections/AlertsSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { ExposureSection } from "./sections/ExposureSection";
 import { IdentitySection } from "./sections/IdentitySection";
-import { VouchesSection } from "./sections/VouchesSection";
 
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
@@ -28,10 +28,9 @@ import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
-import { ownerVouchApi } from "@/vouches/ownerVouchApi";
 
 /** Where a section a link can name used to be, now under Account. */
-const FOLDED_INTO_ACCOUNT = new Set(["privacy"]);
+const FOLDED_INTO_ACCOUNT = new Set(["privacy", "vouches"]);
 
 export default function SettingsPage() {
   const user = useAuthStore((s) => s.user);
@@ -39,9 +38,6 @@ export default function SettingsPage() {
   const authLoading = useAuthStore((s) => s.loading);
   const signOut = useAuthStore((s) => s.signOut);
   const router = useRouter();
-  const [hasVouches, setHasVouches] = useState(false);
-  // A link to #vouches keeps Vouches on the page even before the check lands.
-  const [vouchesAsked, setVouchesAsked] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,36 +48,13 @@ export default function SettingsPage() {
   const deletingRef = useRef(false);
   const loaded = originalBuilder !== null;
   useEffect(() => {
-    if (!uid || !loaded) {
-      return;
-    }
-    let live = true;
-    // Someone with a vouch or a link out keeps the tab to hide or turn it off.
-    // If the check fails, the tab stays: a control is never hidden on an error.
-    void Promise.all([ownerVouchApi.listVouches(), ownerVouchApi.listLinks()])
-      .then(([vouches, links]) => vouches.length + links.length > 0)
-      .catch(() => true)
-      .then((has) => {
-        if (live) {
-          setHasVouches(has);
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, [uid, loaded]);
-  useEffect(() => {
     const hash = window.location.hash.slice(1);
-    // Connections moved to Sources; old links follow them there.
-    if (hash === "sources") {
-      router.replace("/app/sources");
-      return;
+    // Connections, then Sources, folded into Agent keys.
+    if (hash === "sources" || hash === "assistant-key") {
+      window.history.replaceState(null, "", "#agents");
     }
     if (FOLDED_INTO_ACCOUNT.has(hash)) {
       window.history.replaceState(null, "", "#account");
-    }
-    if (hash === "vouches") {
-      setVouchesAsked(true);
     }
   }, [router]);
   // Once the sections are drawn, a link's #section lands on its section.
@@ -400,8 +373,7 @@ export default function SettingsPage() {
                 onSaved={setOriginalBuilder}
               />
             </SectionCard>
-            {/* Vouches are frozen: shown only to someone with one to manage. */}
-            {hasVouches || vouchesAsked ? <VouchesSection /> : null}
+            <AgentKeysSection />
             <AlertsSection />
             <DangerSection onDelete={() => setDeleteOpen(true)} />
             <DeleteAccountDialog

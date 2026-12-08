@@ -1,10 +1,10 @@
-import { siteUrl } from "@/agentDelegation/repositoryTasks";
 import { incomingQuestionSchema } from "@/exchanges/contracts";
 import { senderName } from "@/exchanges/http";
 import { askThroughLink, ownerForAskLink } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -57,7 +57,7 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
   return jsonResponse(
-    { url: `${siteUrl()}/x/${asked.returnToken}` },
+    { url: `${getSiteUrl()}/x/${asked.returnToken}` },
     { status: 201 },
   );
 }

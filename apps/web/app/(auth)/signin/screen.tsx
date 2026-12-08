@@ -13,9 +13,11 @@ import {
 } from "@/components/auth/FocusShell";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
+import { ButtonLink } from "@/components/ui/Button";
 import { recallDoorEmail } from "@/emailDoor/client";
 import { DoorMoment } from "@/emailDoor/DoorMoment";
 import { DoorTextAction, EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { Github } from "@/icons";
 import { authContext } from "@/lib/authContext";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
@@ -199,10 +201,10 @@ export function SignInScreen() {
   const linkedInHref = redirect
     ? `/api/auth/linkedin?redirect=${encodeURIComponent(redirect)}`
     : "/api/auth/linkedin";
-  // New builders come in through /beta, the one door, keeping where they go.
-  const betaHref = redirect
-    ? `/beta?redirect=${encodeURIComponent(redirect)}`
-    : "/beta";
+  // GitHub is the door for builders: it signs in or makes the Builder.
+  const gitHubHref = redirect
+    ? `/api/auth/github?redirect=${encodeURIComponent(redirect)}`
+    : "/api/auth/github";
 
   if (
     user &&
@@ -239,14 +241,14 @@ export function SignInScreen() {
           ? context.title
           : passwordOpen && !linkSent
             ? "Sign in with your password."
-            : "Sign in with your email."
+            : "Sign in or make your page."
       }
       lead={
         isManagementAccess
           ? context.description
           : passwordOpen && !linkSent
             ? null
-            : "One link to your inbox. No password to make or forget."
+            : "Continue with GitHub and your page fills with what you’ve made. Or use your email: one link, no password."
       }
       aside={
         linkSent ? null : (
@@ -254,11 +256,6 @@ export function SignInScreen() {
             {!isManagementAccess ? (
               <DoorTextAction href={linkedInHref}>
                 Continue with LinkedIn
-              </DoorTextAction>
-            ) : null}
-            {!isManagementAccess && !passwordOpen ? (
-              <DoorTextAction href={betaHref}>
-                New here? Join the beta
               </DoorTextAction>
             ) : null}
             <DoorTextAction
@@ -343,13 +340,23 @@ export function SignInScreen() {
           </AuthSubmitButton>
         </form>
       ) : (
-        <EmailDoorField
-          startOpen
-          showLabel
-          returnTo={redirect ?? "/app"}
-          actionLabel="Continue with email"
-          onSent={() => setLinkSent(true)}
-        />
+        <div className="flex flex-col items-start gap-3">
+          {/* Claiming an Organization needs an account, not a Builder. */}
+          {isManagementAccess || linkSent ? null : (
+            <ButtonLink href={gitHubHref}>
+              <Github aria-hidden="true" />
+              Continue with GitHub
+            </ButtonLink>
+          )}
+          <EmailDoorField
+            startOpen={isManagementAccess}
+            showLabel={isManagementAccess}
+            quiet={!isManagementAccess}
+            returnTo={redirect ?? "/app"}
+            actionLabel="Continue with email"
+            onSent={() => setLinkSent(true)}
+          />
+        </div>
       )}
     </DoorMoment>
   );

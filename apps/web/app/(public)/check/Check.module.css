@@ -133,7 +133,15 @@
 
 .actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+/* The second, smaller way in: email for anyone without GitHub. */
+.alternative {
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
 }
 
 .fine {

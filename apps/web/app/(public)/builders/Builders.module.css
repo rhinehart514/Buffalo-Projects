@@ -1,70 +1,22 @@
-/* The builders directory and its asks view: IndexPage draws the frame and
-   the view chips. This styles the grid cells and the ask search. */
-.summary a {
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-  text-decoration: underline;
-  text-decoration-color: var(--color-line);
-  text-underline-offset: 3px;
-}
-@media (hover: hover) {
-  .summary a:hover {
-    color: var(--color-ink);
-  }
-}
-.handle {
-  color: var(--color-ink-3);
-}
-.search {
+/* The builders directory: IndexPage draws the frame. This styles the paste
+   box at its head. */
+
+.paste {
   display: flex;
-  gap: 8px;
-  max-width: 560px;
+  max-width: var(--page-measure);
+  gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 8);
 }
-.search > :first-child {
+
+.paste > :first-child {
   flex: 1;
   min-width: 0;
 }
-.search > :last-child {
+
+.paste > :last-child {
   flex: none;
 }
-.search input {
-  background: var(--color-card);
-}
-.summary {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* A builder's projects in a row: their thumbs, then the first one's name. */
-.projects {
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  gap: 8px;
-}
-.thumbs {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-}
-.projectName {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 .more {
-  flex: none;
-  color: var(--color-ink-3);
-  font-variant-numeric: tabular-nums;
+  margin-top: calc(var(--spacing) * 6);
 }

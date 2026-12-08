@@ -733,10 +733,9 @@ function stageFrom(
       stage = next;
     }
   };
-  if (
-    sources.some((source) => source.kind === "repo") ||
-    events.some((e) => e.kind === "commit")
-  ) {
+  // A commit read from the repository raises it; a repository merely attached
+  // says nothing about whether anyone is working on it.
+  if (events.some((e) => e.kind === "commit")) {
     raise("building");
   }
   for (const event of events) {

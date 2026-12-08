@@ -70,13 +70,15 @@ function SavedLink() {
  * opens the Map's results and a Saved link into the Map.
  */
 export function PublicShellNav({
-  builders,
   position = "fixed",
   search,
   saved,
 }: {
-  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
-  builders: boolean;
+  /**
+   * Ignored: Builders is always a place. Kept only until every caller drops
+   * it.
+   */
+  builders?: boolean;
   position?: "fixed" | "sticky";
   /** The Map's live search. `false` leaves search out (sign-in). */
   search?: ReactNode | false;
@@ -110,7 +112,7 @@ export function PublicShellNav({
           <span>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>
-          {shellPlaces({ builders }).map((place) => (
+          {shellPlaces().map((place) => (
             <Link
               key={place.key}
               href={place.href}

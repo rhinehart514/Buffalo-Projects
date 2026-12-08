@@ -47,7 +47,7 @@ function unauthorized(site: string): Response {
   const response = failure(
     401,
     -32001,
-    `Sign in from your app, or send a key as Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key). Make one at ${site}/app/sources.`,
+    `Sign in from your app, or send a key as Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key). Make one at ${site}/app/settings#agents.`,
   );
   response.headers.set(
     "WWW-Authenticate",

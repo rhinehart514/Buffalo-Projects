@@ -1,18 +1,17 @@
 import RootNotFound from "../../../not-found";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { OwnerSwitch } from "@/profile/public/record/OwnerSwitch";
 
 /**
- * /b/[handle] not-found boundary. page.tsx calls notFound() for missing and
- * private/link-only records, and for every record while public profiles are
- * closed, so the completed response is indistinguishable from outside and
- * carries Next's noindex directive. A streamed response may begin with a 200
- * loading shell. When the signed-in reader owns the handle, the server hands
- * the client their own page to edit in place; everyone else keeps the 404.
+ * /b/[handle] and /b/[handle]/[project] not-found boundary. A page that
+ * isn't there, or isn't public, is the same 404 from outside, with Next's
+ * noindex. When the signed-in reader owns the handle, their own page (or
+ * project) opens in its place with everything on it.
  */
 export default function BuilderNotFound() {
   return (
-    <OwnerSwitch>
+    <OwnerSwitch publicOpen={publicProfilesOpen()}>
       <RootNotFound />
     </OwnerSwitch>
   );

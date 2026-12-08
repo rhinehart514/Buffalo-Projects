@@ -28,17 +28,12 @@ vi.mock("@/projects/repository", () => ({
   ),
 }));
 
-vi.mock("@/vouches/vouchService", () => ({
-  getVouchesForBuilder: vi.fn(),
-}));
-
 vi.mock("@/utils/logger", () => ({
   logger: { warn: vi.fn() },
 }));
 
 import { getBuilderProjects } from "@/projects/repository";
 import { getBuilderByHandle } from "@/builders/service";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 import {
   getDiscoveryBuilderProfileByHandle,
   parseDiscoveryQuery,
@@ -120,10 +115,6 @@ function currentProjects(builderId: string) {
   ];
 }
 
-function currentVouches(builderId: string) {
-  return [1, 2, 3].map((n) => ({ id: `${builderId}-vouch-${n}` }));
-}
-
 describe("discoverySearchService compatibility boundary", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -131,9 +122,6 @@ describe("discoverySearchService compatibility boundary", () => {
     mockLimit.mockReturnThis();
     vi.mocked(getBuilderProjects).mockImplementation(
       async (id) => currentProjects(id) as never,
-    );
-    vi.mocked(getVouchesForBuilder).mockImplementation(
-      async (id) => currentVouches(id) as never,
     );
   });
 
@@ -150,14 +138,13 @@ describe("discoverySearchService compatibility boundary", () => {
 
   it("parses minimum counts, location, demos, and evidence terms", () => {
     const parsed = parseDiscoveryQueryHeuristic(
-      "at least 3 vouches and at least 2 projects in Buffalo with a live demo, sales, and references",
+      "at least 2 projects in Buffalo with a live demo and sales",
     );
-    expect(parsed).not.toHaveProperty("minVouches");
     expect(parsed).toMatchObject({
       minProjects: 2,
       location: "buffalo",
       hasLiveDemo: true,
-      evidenceTypes: ["vouch", "revenue", "liveDemo"],
+      evidenceTypes: ["revenue", "liveDemo"],
     });
   });
 
@@ -171,7 +158,7 @@ describe("discoverySearchService compatibility boundary", () => {
     });
 
     const filters = await parseDiscoveryQuery(
-      "UB students building web interfaces graduating 2027 with at least 2 vouches, shipped with users",
+      "UB students building web interfaces graduating 2027, shipped with users",
       run,
     );
 
@@ -182,8 +169,6 @@ describe("discoverySearchService compatibility boundary", () => {
       school: "University at Buffalo",
       graduationYear: 2027,
     });
-    // Testimony never filters or ranks people.
-    expect(filters).not.toHaveProperty("minVouches");
     const request = vi.mocked(run).mock.calls[0]![0];
     expect(request.state).toContain("UB students");
   });
@@ -257,13 +242,6 @@ describe("discoverySearchService compatibility boundary", () => {
         ownerPageHidden: ["builder-1"],
       },
     ] as never);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([
-      { id: "builder-vouch" },
-      { id: "public-vouch", projectId: "builder-1-project-1" },
-      { id: "private-vouch", projectId: "private-project" },
-      { id: "link-vouch", projectId: "link-project" },
-      { id: "hidden-vouch", projectId: "owner-hidden-project" },
-    ] as never);
 
     const result = await searchBuildersForDiscovery({
       orgType: "accelerator",
@@ -280,9 +258,6 @@ describe("discoverySearchService compatibility boundary", () => {
     );
     expect(result.total).toBe(1);
     expect(result.builders[0]?.projects).toHaveLength(2);
-    // Testimony is a kind of evidence an organization can filter to, never a tally.
-    expect(result.builders[0]).not.toHaveProperty("vouchCount");
-    expect(result.builders[0]?.evidenceTypes).toContain("vouch");
     expect(JSON.stringify(result)).not.toContain("Private Project");
     expect(JSON.stringify(result)).not.toContain("Link Project");
     expect(JSON.stringify(result)).not.toContain("Owner-hidden Project");
@@ -360,7 +335,6 @@ describe("discoverySearchService compatibility boundary", () => {
         searchBuildersForDiscovery({ orgType: "accelerator" }),
       ).resolves.toMatchObject({ total: 0, builders: [] });
       expect(getBuilderProjects).not.toHaveBeenCalled();
-      expect(getVouchesForBuilder).not.toHaveBeenCalled();
     },
   );
 

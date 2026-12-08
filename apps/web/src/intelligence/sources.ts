@@ -23,7 +23,6 @@ import {
 import { readEventContext } from "@/events/readContext";
 import { getPublicExhibit, listPublicExhibits } from "@/exhibits/service";
 import { readPublishedJobs, readPublishedJob } from "@/jobs/publicRead";
-import { getPublicAsk, listPublicAsks } from "@/projectAsks/service";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 import { calendarDay } from "@/time/buffaloDate";
 import { getPublicOutput, listPublicOutputs } from "@/weeklyProduction/service";
@@ -156,37 +155,6 @@ export function fromPublishedBuffalo(
   ].filter((record) => record !== null);
 }
 
-function fromAsk(
-  ask: NonNullable<Awaited<ReturnType<typeof getPublicAsk>>>,
-): IntelligenceRecord | null {
-  if (ask.status !== "open") {
-    return null;
-  }
-  return sealRecord({
-    ...common,
-    kind: "ask",
-    domainId: ask.id,
-    requiresRevalidation: true,
-    title: ask.title.slice(0, 300),
-    summary: ask.text.slice(0, 5000),
-    organization: null,
-    location: null,
-    startsOn: null,
-    expiresOn: ask.expiresOn,
-    url: ask.url,
-    actionUrl: ask.responseUrl,
-    evidence: [
-      {
-        sourceId: `ask:${ask.id}`,
-        name: "Project publisher",
-        url: ask.url,
-        observedAt: timestamp(ask.updatedAt),
-        state: "declared",
-      },
-    ],
-    relations: [],
-  });
-}
 function fromExhibit(
   exhibit: NonNullable<Awaited<ReturnType<typeof getPublicExhibit>>>,
 ): IntelligenceRecord {
@@ -320,8 +288,6 @@ export interface SourceDependencies {
     id: string,
     today: string,
   ) => PublishedEvent | null | Promise<PublishedEvent | null>;
-  listAsks?: typeof listPublicAsks;
-  getAsk?: typeof getPublicAsk;
   listExhibits?: typeof listPublicExhibits;
   getExhibit?: typeof getPublicExhibit;
   listOutputs?: typeof listPublicOutputs;
@@ -343,8 +309,6 @@ export function createPublicCorpusReader(
       dependencies.getEvent ??
       (async (id: string, today: string) =>
         readPublishedEvent(id, today, (await readEventContext(today)).events)),
-    listAsks: dependencies.listAsks ?? listPublicAsks,
-    getAsk: dependencies.getAsk ?? getPublicAsk,
     listExhibits: dependencies.listExhibits ?? listPublicExhibits,
     getExhibit: dependencies.getExhibit ?? getPublicExhibit,
     listOutputs: dependencies.listOutputs ?? listPublicOutputs,
@@ -355,19 +319,6 @@ export function createPublicCorpusReader(
   return {
     async read(now): Promise<Corpus> {
       const tasks = [
-        {
-          kind: "ask" as const,
-          run: async () => {
-            const page = await sources.listAsks(null);
-            return {
-              records: page.asks.flatMap((ask) => {
-                const record = fromAsk(ask);
-                return record ? [record] : [];
-              }),
-              partial: page.nextCursor !== null,
-            };
-          },
-        },
         {
           kind: "exhibit" as const,
           run: async () => {
@@ -475,10 +426,9 @@ export function createPublicCorpusReader(
     },
     async revalidate(record, now) {
       switch (record.kind) {
-        case "ask": {
-          const value = await sources.getAsk(record.domainId);
-          return value ? fromAsk(value) : null;
-        }
+        case "ask":
+          // Asks were cut; a stored one never revalidates.
+          return null;
         case "exhibit": {
           const value = await sources.getExhibit(record.domainId);
           return value ? fromExhibit(value) : null;

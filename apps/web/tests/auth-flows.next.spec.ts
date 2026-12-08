@@ -16,14 +16,14 @@ test.describe("Auth pages (Next)", () => {
         body: "OAuth start intercepted for local verification.",
       });
     });
-    await page.goto("/signin?redirect=%2Fapp%3Fnew%3D1", {
+    await page.goto("/signin?redirect=%2Fapp", {
       waitUntil: "domcontentloaded",
     });
     await expect(
       page.getByRole("textbox", { name: "Email address" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Continue with LinkedIn" }).click();
-    await expect.poll(() => requestedPath).toBe("/app?new=1");
+    await expect.poll(() => requestedPath).toBe("/app");
   });
 
   test("Sign in screen is the email door with LinkedIn and password options", async ({

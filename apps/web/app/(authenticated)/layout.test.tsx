@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as providers from "../providers";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient, type MyTeam } from "@/teams/client";
-import { agentRulesSchema } from "@/teams/contracts";
 import AuthenticatedLayout from "./layout";
 
 function renderAt(
@@ -98,7 +97,6 @@ function stubTeams(organizationTeams: number) {
         id: `team-${index}`,
         name: "Example",
         createdAt: "2026-11-15T00:00:00.000Z",
-        agent: agentRulesSchema.parse({}),
         organizationId: `organization-${index}`,
         role: "owner",
       }),
@@ -209,129 +207,5 @@ describe("builder profile path", () => {
     expect(
       screen.queryByRole("link", { name: "Buffalo Projects home" }),
     ).not.toBeInTheDocument();
-  });
-});
-
-describe("profiles and organizations beta", () => {
-  it("shows the beta screen to an account outside the beta, and not the workspace", async () => {
-    stubObserver();
-    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
-      admitted: false,
-    });
-    stubTeams(0);
-    const replace = vi.fn();
-    renderAt("/app/team", <p>Team</p>, replace);
-    expect(
-      await screen.findByRole("heading", {
-        name: "Profiles and organizations are still being built.",
-      }),
-    ).toBeVisible();
-    // Its main move is joining the waitlist; jobs and events stay open.
-    expect(
-      screen.getByRole("link", { name: "Join the waitlist" }),
-    ).toHaveAttribute("href", "/beta");
-    expect(screen.getByRole("link", { name: "Browse jobs" })).toHaveAttribute(
-      "href",
-      "/jobs",
-    );
-    expect(screen.getByRole("link", { name: "See events" })).toHaveAttribute(
-      "href",
-      "/events",
-    );
-    expect(screen.queryByText("Team")).not.toBeInTheDocument();
-    expect(replace).not.toHaveBeenCalled();
-  });
-
-  it("shows a person waiting in line their place on every part of the profile", async () => {
-    for (const [path, page] of [
-      ["/app", "Owner home probe"],
-      ["/app/sources", "Sources probe"],
-      ["/app/team", "Team probe"],
-      ["/app/project/mara/shop", "Project probe"],
-    ] as const) {
-      stubObserver();
-      stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
-        admitted: false,
-        waiting: true,
-        place: 4,
-      });
-      stubTeams(0);
-      renderAt(path, <p>{page}</p>);
-      expect(
-        await screen.findByRole("heading", {
-          name: "Your profile opens when you’re let in.",
-        }),
-      ).toBeVisible();
-      expect(
-        screen.getByText("You’re on the waitlist, 4th in line."),
-      ).toBeVisible();
-      expect(
-        screen.getByRole("link", { name: "Leave the list" }),
-      ).toHaveAttribute("href", "/beta");
-      expect(screen.queryByText(page)).not.toBeInTheDocument();
-      expect(screen.queryByText(/board/u)).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", {
-          name: "Profiles and organizations are still being built.",
-        }),
-      ).not.toBeInTheDocument();
-      cleanup();
-    }
-  });
-
-  it("says nothing about a place it couldn't read", async () => {
-    stubObserver();
-    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
-      admitted: false,
-      waiting: true,
-      place: null,
-    });
-    stubTeams(0);
-    renderAt("/app", <p>Owner home probe</p>);
-    expect(await screen.findByText("You’re on the waitlist.")).toBeVisible();
-    expect(screen.queryByText(/in line/u)).not.toBeInTheDocument();
-  });
-
-  it("opens everything as before to a person let in, with no waiting band", async () => {
-    stubObserver();
-    stubBuilderRead(Response.json({ builder: { handle: "mara" } }), {
-      admitted: true,
-      waiting: false,
-      place: null,
-    });
-    stubTeams(0);
-    renderAt("/app", <p>Personal workspace</p>);
-    expect(await screen.findByText("Personal workspace")).toBeVisible();
-    cleanup();
-    renderAt("/app/team", <p>Team page</p>);
-    expect(await screen.findByText("Team page")).toBeVisible();
-    expect(
-      screen.queryByRole("region", { name: "Your place on the waitlist" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("keeps account settings open to every account", async () => {
-    stubObserver();
-    const fetchMock = stubBuilderRead(Response.json({ builder: null }), {
-      admitted: false,
-    });
-    stubTeams(0);
-    renderAt("/app/settings", <p>Settings</p>);
-    expect(await screen.findByText("Settings")).toBeVisible();
-    expect(fetchMock).not.toHaveBeenCalledWith(
-      "/api/account/beta",
-      expect.anything(),
-    );
-  });
-
-  it("shows a signed-out visitor the beta screen with a way back in", async () => {
-    stubObserver();
-    useAuthStore.setState({ user: null });
-    const replace = vi.fn();
-    renderAt("/app", <p>Personal workspace</p>, replace);
-    expect(
-      await screen.findByRole("link", { name: "Sign in" }),
-    ).toHaveAttribute("href", "/signin?redirect=%2Fapp");
-    expect(replace).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,6 @@
-import { projectCheckSchema } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import type { ImportedProject } from "./github";
-import { gridToChecks, verdictFor } from "./gridSeed";
 import {
   checkOpacity,
   defaultChoice,
@@ -136,84 +134,6 @@ describe("checks", () => {
         now,
       ).stage,
     ).toBe("live");
-  });
-});
-
-describe("grid seed", () => {
-  it("pulls short verdicts out of the Automation Grid's free text", () => {
-    expect(
-      verdictFor("buyers", "50% buy (10/20); cabins/landlords 2-for-2"),
-    ).toMatchObject({
-      verdict: "50% buy",
-      value: 0.5,
-      tone: "yes",
-      simulated: true,
-    });
-    expect(
-      verdictFor("board", "FUND WITH CONDITIONS 3-0, avg 6.3/10"),
-    ).toMatchObject({ verdict: "Fund if", tone: "if", value: 0.63 });
-    expect(verdictFor("board", "FUND IF 2-1, avg 5.3 - gate")).toMatchObject({
-      verdict: "Fund if 2–1",
-    });
-    expect(
-      verdictFor("pricing", "keep $295 as-is; raise pro to $35/mo"),
-    ).toMatchObject({ verdict: "Keep $295 as-is" });
-    expect(
-      verdictFor("economics", "85% contribution, BE 0.12 sales/mo"),
-    ).toMatchObject({ verdict: "85% margin", value: 0.85 });
-    expect(
-      verdictFor(
-        "rivals",
-        "gap confirmed: self-serve activity monitoring is empty",
-      ),
-    ).toMatchObject({ verdict: "Gap confirmed", tone: "yes" });
-  });
-
-  it("maps only done cells for known repos into valid checks", () => {
-    const checks = gridToChecks(
-      {
-        projects: [
-          { slug: "rodentradar", next_step: "First money ask to a pilot" },
-        ],
-        cellMap: {
-          "rodentradar|consumer": {
-            slug: "rodentradar",
-            analysis: "consumer",
-            status: "done",
-            result: "50% buy (10/20)",
-            note: "",
-            updated_at: "2026-10-22T10:00:00.000Z",
-          },
-          "rodentradar|swarm": {
-            slug: "rodentradar",
-            analysis: "swarm",
-            status: "na",
-            result: "",
-            note: "",
-            updated_at: "2026-10-20T10:00:00.000Z",
-          },
-          "other|consumer": {
-            slug: "other",
-            analysis: "consumer",
-            status: "done",
-            result: "10% buy",
-            note: "",
-            updated_at: "2026-10-22T10:00:00.000Z",
-          },
-        },
-        reportMap: {
-          "rodentradar|consumer": { id: 17, at: "2026-10-22T10:00:00.000Z" },
-        },
-      },
-      { rodentradar: "rhinehart514/RodentRadar" },
-    );
-    expect(checks).toHaveLength(1);
-    expect(projectCheckSchema.parse(checks[0])).toMatchObject({
-      repo: "rhinehart514/RodentRadar",
-      analysis: "buyers",
-      source: "Automation Grid, report 17",
-      nextStep: "First money ask to a pilot",
-    });
   });
 });
 

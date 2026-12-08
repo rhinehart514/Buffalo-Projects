@@ -5,6 +5,7 @@ import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_MAX_AGE_MS,
   signOAuthState,
+  verifyOAuthState,
 } from "./oauthState";
 import { jsonResponse, redirectResponse } from "./response";
 
@@ -13,8 +14,13 @@ export function oauthSiteUrl(): string {
   return process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
 }
 
+/**
+ * Where a provider sends the person back. `github-signin` is the GitHub door
+ * (sign in or create a Builder); `github` is the older connect flow, whose
+ * URI can be overridden by GITHUB_REDIRECT_URI.
+ */
 export function oauthRedirectUri(
-  provider: "github" | "linear" | "linkedin",
+  provider: "github" | "github-signin" | "linear" | "linkedin",
   importCallback = false,
 ): string {
   const configured =
@@ -26,7 +32,9 @@ export function oauthRedirectUri(
   const path =
     provider === "linkedin"
       ? "/api/auth/linkedin/callback"
-      : `/api/${provider}/callback`;
+      : provider === "github-signin"
+        ? "/api/auth/github/callback"
+        : `/api/${provider}/callback`;
   return `${configured || `${oauthSiteUrl()}${path}`}${importCallback ? "/import" : ""}`;
 }
 
@@ -70,6 +78,45 @@ export function oauthConnectionResponse(
     response.headers.set("Cache-Control", "private, no-store");
   }
   return response;
+}
+
+/** Nonce cookie for the GitHub door, apart from the connect flow's cookie. */
+export const GITHUB_SIGN_IN_STATE_COOKIE = "github_signin_state";
+
+// Sign-in has no account yet, so the signed subject slot carries a marker and
+// the pasted address. The marker keeps a connect-flow state (a real uid) from
+// ever verifying as a sign-in state.
+const SIGN_IN_SUBJECT = "signin:";
+const MAX_SIGN_IN_ADDRESS = 500;
+
+export interface SignInState {
+  returnTo?: string;
+  address?: string;
+}
+
+/** Signed, nonce-bound state for a sign-in round trip. */
+export function signSignInState(input: SignInState) {
+  const address = input.address?.trim().slice(0, MAX_SIGN_IN_ADDRESS) ?? "";
+  return signOAuthState({
+    uid: `${SIGN_IN_SUBJECT}${address}`,
+    returnTo: input.returnTo || undefined,
+  });
+}
+
+/** The trusted sign-in state, or null for anything forged, replayed or stale. */
+export function verifySignInState(
+  state: string | null | undefined,
+  cookieNonce: string | null | undefined,
+): SignInState | null {
+  const verified = verifyOAuthState(state, cookieNonce);
+  if (!verified?.uid.startsWith(SIGN_IN_SUBJECT)) {
+    return null;
+  }
+  const address = verified.uid.slice(SIGN_IN_SUBJECT.length);
+  return {
+    returnTo: verified.returnTo || undefined,
+    address: address || undefined,
+  };
 }
 
 const githubTokenSchema = z.object({

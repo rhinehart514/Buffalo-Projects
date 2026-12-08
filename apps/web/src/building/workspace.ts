@@ -13,7 +13,6 @@ import {
   listSentResponses,
 } from "@/exchanges/projectStore";
 import { listOwnedExhibits } from "@/exhibits/service";
-import { listOwnedAsks } from "@/projectAsks/service";
 import { getBuilderProjects } from "@/projects/repository";
 import { getCollaboratingProjects } from "@/projects/repository";
 import { listOwnedOutputs } from "@/weeklyProduction/service";
@@ -27,7 +26,6 @@ export async function loadBuildWorkspace(
     owned,
     collaborations,
     cycles,
-    asks,
     exhibits,
     sent,
     received,
@@ -37,7 +35,6 @@ export async function loadBuildWorkspace(
     getBuilderProjects(actorId),
     getCollaboratingProjects(actorId),
     listBuildCycles(actorId),
-    listOwnedAsks(actorId),
     listOwnedExhibits(actorId),
     listSentResponses(actorId),
     listIncomingResponses(actorId),
@@ -68,7 +65,6 @@ export async function loadBuildWorkspace(
       workspaceProjectSchema.parse(project),
     ),
     cycles,
-    asks,
     exhibits,
     outputs,
     responses: {

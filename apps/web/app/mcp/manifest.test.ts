@@ -9,8 +9,8 @@ import { z } from "zod";
 import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
 
-import type { PublicBuildReader } from "@/building/publicMcp";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
+import type { PublicBuilderReader } from "@/projectRecord/builderMcp";
 
 const network: PublicNetworkMcpReader = {
   findOrganizations: async () => [],
@@ -22,29 +22,27 @@ const network: PublicNetworkMcpReader = {
     events: [],
   }),
 };
-function building(): PublicBuildReader {
+function builders() {
   return {
-    listAsks: vi.fn().mockResolvedValue({ asks: [], nextCursor: null }),
-    getAsk: vi.fn().mockResolvedValue(null),
-    listProjectCredits: vi.fn().mockResolvedValue([]),
-    listBuilderCredits: vi
-      .fn()
-      .mockResolvedValue({ onProjects: [], asParty: [] }),
+    directory: vi.fn<PublicBuilderReader["directory"]>().mockResolvedValue([]),
+    builder: vi.fn<PublicBuilderReader["builder"]>().mockResolvedValue(null),
+    project: vi.fn<PublicBuilderReader["project"]>().mockResolvedValue(null),
   };
 }
-function factory(reader = building()) {
+function factory(reader: PublicBuilderReader = builders()) {
   return () =>
-    createPublicMcpServer({ publicReader: network, building: reader });
+    createPublicMcpServer({ publicReader: network, builders: reader });
 }
 
 describe("actual public capability registration", () => {
-  it("reflects twenty-six read tools without invoking private or public record readers", async () => {
-    const reader = building();
+  it("reflects twenty-three read tools without invoking private or public record readers", async () => {
+    const reader = builders();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(26);
+    expect(manifest.tools).toHaveLength(23);
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
-    expect(manifest.tools.map((tool) => tool.name)).toContain(
+    expect(manifest.tools.map((tool) => tool.name)).toContain("get_builder");
+    expect(manifest.tools.map((tool) => tool.name)).not.toContain(
       "get_project_ask",
     );
     expect(manifest.resources.map((resource) => resource.uri)).toContain(
@@ -52,7 +50,8 @@ describe("actual public capability registration", () => {
     );
     expect(manifest.canonicalWrites).toBe(false);
     expect(manifest.authenticationRequired).toBe(false);
-    expect(reader.listAsks).not.toHaveBeenCalled();
+    expect(reader.directory).not.toHaveBeenCalled();
+    expect(reader.builder).not.toHaveBeenCalled();
   });
   it("produces the same content revision for the same registrations", async () => {
     expect((await describePublicMcp(factory())).revision).toBe(
@@ -84,7 +83,7 @@ describe("actual public capability registration", () => {
     await expect(describePublicMcp(unsafe)).rejects.toThrow("non-read");
   });
   it("serves the manifest through MCP and keeps reads on the public projection boundary", async () => {
-    const reader = building();
+    const reader = builders();
     const server = factory(reader)();
     const client = new Client({ name: "fixture", version: "1" });
     const [serverTransport, clientTransport] =
@@ -103,40 +102,31 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(26);
+      expect(manifest.tools).toHaveLength(23);
       const result = await client.callTool({
-        name: "get_project_ask",
-        arguments: { id: "missing" },
+        name: "get_builder",
+        arguments: { handle: "maya-chen" },
       });
-      expect(result.structuredContent).toEqual({ ask: null });
-      expect(reader.getAsk).toHaveBeenCalledWith("missing");
-      const asks = await client.callTool({
-        name: "list_project_asks",
-        arguments: { cursor: "next", query: "reviewer", status: "all" },
-      });
-      expect(asks.structuredContent).toEqual({ asks: [], nextCursor: null });
-      expect(reader.listAsks).toHaveBeenCalledWith("next", "reviewer", "all");
-      const credits = await client.callTool({
-        name: "list_project_credits",
+      expect(result.structuredContent).toMatchObject({ builder: null });
+      expect(reader.builder).toHaveBeenCalledWith("maya-chen");
+      const project = await client.callTool({
+        name: "get_project",
         arguments: { handle: "maya-chen", project: "mural-wall" },
       });
-      expect(credits.structuredContent).toEqual({ credits: [] });
-      expect(reader.listProjectCredits).toHaveBeenCalledWith(
-        "maya-chen",
-        "mural-wall",
-      );
-      const builder = await client.callTool({
-        name: "list_builder_credits",
-        arguments: { handle: "dan-reyes" },
+      expect(project.structuredContent).toMatchObject({ project: null });
+      expect(reader.project).toHaveBeenCalledWith("maya-chen", "mural-wall");
+      const listed = await client.callTool({
+        name: "list_projects",
+        arguments: {},
       });
-      expect(builder.structuredContent).toEqual({
-        onProjects: [],
-        asParty: [],
+      expect(listed.structuredContent).toEqual({
+        projects: [],
+        total: 0,
+        nextOffset: null,
       });
-      expect(reader.listBuilderCredits).toHaveBeenCalledWith("dan-reyes");
       // Writes and loose arguments are refused at the protocol.
       const loose = await client.callTool({
-        name: "list_builder_credits",
+        name: "get_builder",
         arguments: { handle: "dan-reyes", propose: true },
       });
       expect(loose.isError).toBe(true);

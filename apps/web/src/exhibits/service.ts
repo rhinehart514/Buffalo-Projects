@@ -10,7 +10,6 @@ import { exhibitFingerprint, publicExhibit } from "./core";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
-import { getPublicAsk, readAskLinkSource } from "@/projectAsks/service";
 import {
   currentPublicProject,
   requireProjectAccess,
@@ -115,22 +114,8 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
         transaction,
         command.action === "publish",
       );
-      const askId =
-        command.action === "save" ? command.askId : (current?.askId ?? null);
-      if (askId) {
-        const ask = await readAskLinkSource(askId, transaction);
-        if (
-          !ask ||
-          !ask.published ||
-          ask.ownerId !== actorId ||
-          ask.project.projectId !== reference.projectId ||
-          ask.project.ownerId !== reference.ownerId
-        ) {
-          throw new BuildInvalid(
-            "The follow-up ask must be one of this Project's published asks",
-          );
-        }
-      }
+      // Asks were cut: an exhibit no longer links a follow-up ask.
+      const askId = null;
       if (command.action === "publish") {
         if (!current || project.privacy !== "public") {
           throw new BuildInvalid(
@@ -197,11 +182,8 @@ async function resolvePublicExhibit(
     }
     throw error;
   }
-  // An ask that is no longer public is not linked: the link would be a 404.
-  const askIsPublic = record.askId
-    ? (await getPublicAsk(record.askId)) !== null
-    : true;
-  return publicExhibit(record, askIsPublic);
+  // Asks were cut, so a stored follow-up ask is never linked.
+  return publicExhibit(record, false);
 }
 
 export async function getPublicExhibit(id: string) {

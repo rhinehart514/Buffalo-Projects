@@ -5,15 +5,7 @@ import {
   registerDiscoveryAppTools,
   type DiscoveryAppOptions,
 } from "@/adapters/mcp/discoveryApp";
-import {
-  registerPublicBuildTools,
-  type PublicBuildReader,
-} from "@/building/publicMcp";
 import { registerVisionMcpTool } from "@/buildSeason/mcp";
-import {
-  registerPublicProjectTools,
-  type PublicProjectReader,
-} from "@/composition/publicProjectsMcp";
 import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
@@ -36,6 +28,10 @@ import {
 import type { AddressCheckDeps } from "@/projectImport/addressCheck";
 import { registerProjectCheckMcpTool } from "@/projectImport/checkMcp";
 import {
+  registerPublicBuilderTools,
+  type PublicBuilderReader,
+} from "@/projectRecord/builderMcp";
+import {
   registerProofMcpTool,
   type ProofMcpDeps,
 } from "@/projectRecord/proofMcp";
@@ -43,8 +39,8 @@ import {
 export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly events?: EventsMcpServerOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
-  readonly building?: PublicBuildReader;
-  readonly projects?: PublicProjectReader;
+  /** Where get_builder, list_projects and get_project read; tests pass fakes. */
+  readonly builders?: PublicBuilderReader;
   readonly intelligence?: IntelligenceMcpOptions;
   readonly federalFunding?: FederalFundingMcpOptions;
   /** What the project check reads the outside world with; tests pass fakes. */
@@ -57,8 +53,7 @@ export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   const {
     events,
-    building,
-    projects,
+    builders,
     intelligence,
     discoveryApp,
     federalFunding,
@@ -74,8 +69,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerPublicProjectTools(server, projects);
-  registerPublicBuildTools(server, building);
+  registerPublicBuilderTools(server, builders);
   registerVisionMcpTool(server, { today: events?.today });
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);

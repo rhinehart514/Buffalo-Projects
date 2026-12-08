@@ -1,18 +1,13 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import {
-  ASKS_PARAMS,
-  asksHref,
-  retiredBuildAreaRedirect,
-} from "@/components/public/asksIndex";
+import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
-import { readAsksParams } from "@/projectAsks/indexParams";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
 // ============================================
@@ -41,31 +36,27 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 }
 
 /**
- * The one door for a new builder is /beta. /join and /signup send people
- * there for good, carrying where they were going (`redirect`) and a room code
- * (`code`). A collaboration invite (/join?token=) still sets its password on
- * /join, and an Organization claim still signs up on /signup without a Builder.
+ * There is no separate sign-up any more: GitHub or an email link on /signin
+ * makes the account. /beta, /join and /signup go to /builders for good. An
+ * Organization claim that started on /signup signs in on /signin instead,
+ * where it gets an account without a Builder.
  */
 function builderDoorRedirect(request: NextRequest): URL | null {
-  const { pathname, searchParams } = request.nextUrl;
-  const join = pathname === "/join" && !searchParams.get("token");
-  const signup =
-    pathname === "/signup" &&
-    !isResourceAccessRedirect(authReturnPath(searchParams.get("redirect")));
-  if (!join && !signup) {
+  const pathname = request.nextUrl.pathname.replace(/\/+$/u, "");
+  if (pathname !== "/beta" && pathname !== "/join" && pathname !== "/signup") {
     return null;
   }
-  const beta = new URL("/beta", request.url);
-  // Only a same-site path survives; "/\\example.com" and the like are dropped.
-  const returnTo = authReturnPath(searchParams.get("redirect"));
-  if (returnTo) {
-    beta.searchParams.set("redirect", returnTo);
+  const returnTo = authReturnPath(request.nextUrl.searchParams.get("redirect"));
+  if (
+    pathname === "/signup" &&
+    returnTo &&
+    isResourceAccessRedirect(returnTo)
+  ) {
+    const signIn = new URL("/signin", request.url);
+    signIn.searchParams.set("redirect", returnTo);
+    return signIn;
   }
-  const code = searchParams.get("code");
-  if (code) {
-    beta.searchParams.set("code", code);
-  }
-  return beta;
+  return new URL("/builders", request.url);
 }
 
 const PROTECTED_PATHS = ["/app", "/admin"] as const;
@@ -163,24 +154,17 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Open asks are a view of /builders. /asks keeps working with a 308,
-  // carrying its search and page cursor; each ask's page stays at /asks/[id].
+  // Asks were cut. /asks and each old ask's page land on /builders.
   // Here, not in a route: a route handler behind App Hosting sees the
   // container's own address, so its redirect pointed at 0.0.0.0:8080.
-  if (pathname === "/asks") {
-    const search = request.nextUrl.searchParams;
-    const params = readAsksParams({
-      [ASKS_PARAMS.query]: search.get(ASKS_PARAMS.query) ?? undefined,
-      [ASKS_PARAMS.cursor]: search.get(ASKS_PARAMS.cursor) ?? undefined,
-    });
+  if (pathname === "/asks" || pathname.startsWith("/asks/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL(asksHref(params), request.url), 308),
+      NextResponse.redirect(new URL("/builders", request.url), 308),
     );
   }
 
   // The Build area (ship log, exhibits, the science fair, production) is off
-  // the public site. Its addresses land on the asks index, with the old
-  // hub's ask search and cursor carried over.
+  // the public site. Its addresses land on /builders.
   const buildArea = retiredBuildAreaRedirect(request.nextUrl);
   if (buildArea) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
@@ -204,11 +188,11 @@ export function proxy(request: NextRequest) {
   }
 
   // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its two
-  // operator pages moved under /admin; everything else lands on the team page.
+  // operator pages moved under /admin; everything else lands on /app.
   if (pathname === "/manage" || pathname.startsWith("/manage/")) {
     const operatorPage = MANAGE_OPERATOR_PAGE.exec(pathname);
     const destination = new URL(
-      operatorPage ? `/admin/${operatorPage[1]}` : "/app/team",
+      operatorPage ? `/admin/${operatorPage[1]}` : "/app",
       request.url,
     );
     return applySecurityHeaders(NextResponse.redirect(destination, 308));

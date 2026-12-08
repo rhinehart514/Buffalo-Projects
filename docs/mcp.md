@@ -1,14 +1,14 @@
 # Buffalo Projects MCP
 
-Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, public projects, asks and credits. No account. Every result carries its source and check time.
+Free, read-only access to the Buffalo and Western New York record: jobs, events and organizations. Nothing about a builder is public: the builder and project tools answer nothing while builder pages are closed, which they are (12/8). No account. Every result carries its source and check time.
 
-The code registers **26 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
 | Endpoint                                        | Use                                                                                | Auth                                        |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, Events, funding, build records, vision             | None. Rate-limited, public projections only |
+| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, Events, funding, builders and projects, vision     | None. Rate-limited, public projections only |
 | `/api/jobs/mcp`                                 | Jobs only. Compatible single-domain endpoint                                       | None. Optional org key                      |
 | `/api/events/mcp`                               | Events only. Compatible single-domain endpoint                                     | None. Optional org key                      |
 | `/api/mcp`                                      | Organization Discovery service                                                     | Organization bearer key required            |
@@ -85,18 +85,15 @@ Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://or
 | `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
 | `list_event_sources` | Source runs and the feeds and pages read                      | none                                                                          |
 
-### Build records (`src/composition/publicProjectsMcp.ts`, `src/building/publicMcp.ts`)
+### Builders and projects (`src/projectRecord/builderMcp.ts`, read through `src/projectRecord/publicRead.ts`)
 
-| Tool                    | What it does                                                                                                                                                                                                                              | Key args                                      |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `list_projects`         | Public Projects, newest activity first, twenty a page: computed Stage, site, open asks                                                                                                                                                    | `query`, `stage`, `offset`                    |
-| `get_project`           | One public Project as its page shows it: proof lines, every approved ask, latest updates                                                                                                                                                  | `handle`, `project`                           |
-| `list_project_asks`     | Owner-approved asks and offers with status                                                                                                                                                                                                | `query`, `status` (`open` or `all`), `cursor` |
-| `get_project_ask`       | Recheck one ask                                                                                                                                                                                                                           | `id`                                          |
-| `list_project_credits`  | Credits both sides kept on one public Project                                                                                                                                                                                             | `handle`, `project`                           |
-| `list_builder_credits`  | A builder's public credits                                                                                                                                                                                                                | `handle`                                      |
-| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`)                                                                                             | `address`                                     |
-| `verify_project`        | A public Project's proof: the Stage public evidence supports, each piece with its source, date and how to recheck it, and a sha256 over the statement. Simulated checks and private sources never count (`src/projectRecord/proofMcp.ts`) | `projectId` or `address`                      |
+| Tool                    | What it does                                                                                                                                                                                                                              | Key args                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `get_builder`           | One builder's page: name, bio, links, the contact they chose, and each public project with Stage, sources, facts and dated lines. `movedTo` when the handle changed                                                                       | `handle`                             |
+| `list_projects`         | Public projects, newest source-backed change first, twenty a page, with computed Stage                                                                                                                                                    | `query`, `stage`, `offset`           |
+| `get_project`           | One public project as its page shows it: Stage, sources, facts and dated lines, each with its source URL and `checkedAt`, and its README badge                                                                                            | `handle`, `project` (the project id) |
+| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`)                                                                                             | `address`                            |
+| `verify_project`        | A public Project's proof: the Stage public evidence supports, each piece with its source, date and how to recheck it, and a sha256 over the statement. Simulated checks and private sources never count (`src/projectRecord/proofMcp.ts`) | `projectId` or `address`             |
 
 ### Funding (`src/funding/mcp.ts`)
 
@@ -133,8 +130,8 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.
 - **`newSince`.** Filters on `firstSeenAt`, not `postedAt`. Pass the previous search's `coverage.checkedAt` to get only openings added since, with none skipped or repeated.
 - **`sort`.** `newest` (default) or `builder-fit`.
-- **Pagination.** Jobs and asks use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. Projects use `offset` and a top-level `nextOffset`.
-- **Projects follow the profile gate.** `list_projects` and `get_project` read only what `/b/{handle}/{project}` shows an anonymous visitor: public Projects on public, listed profiles. While `PUBLIC_PROFILES_OPEN` is off they return nothing. Stage is computed from evidence, never typed.
+- **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. Projects use `offset` and a top-level `nextOffset`.
+- **Builders and projects show what a visitor sees, and today that is nothing.** `PUBLIC_PROFILES_OPEN` is closed, so these tools return not-found for every builder and project. `get_builder`, `list_projects` and `get_project` read the record exactly as `/b/{handle}` and `/b/{handle}/{project}` show an anonymous visitor: a builder with privacy public, their projects switched public, and only the lines the owner chose to show. A project switched private or deleted is gone on the next call. While `PUBLIC_PROFILES_OPEN` is off they return nothing. Stage is computed from what sources wrote, never typed. The same read serves `/b/{handle}/json`, `/api/builders/{handle}`, `/api/builders/public`, the share images and `/b/{handle}/{project}/badge.svg`.
 - **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
 - **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `/mcp` doesn't register it.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.
@@ -185,7 +182,7 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Saying yes mints an ordinary agent key labeled "<app> (signed in)" with read, record and loops; it is listed under Agents and switched off there like any other. Only a signed-in person can approve, and an agent key never can.
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Saying yes mints an ordinary agent key labeled "<app> (signed in)" with read, record and loops; it is listed under Agent keys in Settings and switched off there like any other. Only a signed-in person can approve, and an agent key never can.
 
 | Path                                                  | What it is                                                                     |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -224,7 +221,6 @@ Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients
 | `buffalo.what_worked`    | What moved after each ship: before and after, never why                  |
 | `buffalo.board`          | Every project as one board inside the chat (an MCP App)                  |
 | `buffalo.board_project`  | App only: one board row's open work                                      |
-| `buffalo.draft_ask`      | Draft an ask for outside help from an open item; a person publishes it   |
 | `buffalo.proof`          | What the project's public proof shows, and what it leaves out            |
 
 ### The brief and boundaries
@@ -264,7 +260,7 @@ A recipe is kept whenever a finding or task closes as done with evidence or a no
 
 ### Proof and asks
 
-`buffalo.proof` shows the owners' agents what the project's public proof contains and what it leaves out; outsiders read it with the public `verify_project`, only for a project its owners made public and only while public pages are open. `buffalo.draft_ask` drafts an ask for outside help from an open item in the one Ask system, on the project's page under the key holder's own account; only a person publishes it. A reply comes back to the project as work handed to the ask's owner.
+`buffalo.proof` shows the owners' agents what the project's public proof contains and what it leaves out; outsiders read it with the public `verify_project`, only for a project its owners made public and only while public pages are open.
 
 ## Changing MCP
 

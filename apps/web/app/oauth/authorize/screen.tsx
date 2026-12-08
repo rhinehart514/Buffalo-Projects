@@ -155,9 +155,9 @@ export function AuthorizeScreen({
               </div>
             </div>
             <p className="text-control leading-body text-ink-2">
-              Signed in as {user.email ?? "you"}. It shows under Agents on your
-              Projects board as &ldquo;{clientName} (signed in)&rdquo;, and you
-              can switch it off there any time.
+              Signed in as {user.email ?? "you"}. It shows under Agent keys in
+              Settings as &ldquo;{clientName} (signed in)&rdquo;, and you can
+              switch it off there any time.
             </p>
             {error ? (
               <p role="alert" className="text-body text-ink">

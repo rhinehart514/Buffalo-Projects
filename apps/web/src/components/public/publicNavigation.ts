@@ -1,23 +1,17 @@
-import { isAsksPath } from "@/components/public/asksIndex";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
 export const BUILDERS_PATH = "/builders";
 
-// Where a builder reads, joins or starts: the directory (with its asks view),
-// a builder's page, asks, and the two ways in.
-const BUILDER_PATH = /^\/(?:builders|b|grid|beta)(?:\/|$)/u;
+// Where a builder reads or starts: the directory and every builder's page.
+const BUILDER_PATH = /^\/(?:builders|b)(?:\/|$)/u;
 
 export type ShellPlaceKey =
   | "jobs"
   | "events"
   | "organizations"
   | "builders"
-  | "reports"
-  | "projects"
-  | "team"
-  | "sources"
-  | "settings";
+  | "reports";
 
 export interface ShellPlace {
   readonly key: ShellPlaceKey;
@@ -46,40 +40,19 @@ const REPORTS: ShellPlace = {
 /**
  * The places every public page shows, in the sidebar, the top bar, the phone
  * menu and the command palette, so a page reached from a shared link offers
- * the same ways on. Builders, which holds the asks, shows only while builder
- * pages are public (PUBLIC_PROFILES_OPEN); closed, it would open on nothing.
+ * the same ways on. A signed-in builder's own page and settings are in the
+ * avatar menu, not here.
  */
-export function shellPlaces({ builders }: { builders: boolean }): ShellPlace[] {
-  return [
-    JOBS,
-    EVENTS,
-    ORGANIZATIONS,
-    ...(builders ? [BUILDERS] : []),
-    REPORTS,
-  ];
+export function shellPlaces(): ShellPlace[] {
+  return [JOBS, EVENTS, BUILDERS, ORGANIZATIONS, REPORTS];
 }
-
-/** A signed-in builder's own places, under "Yours" at the foot of the list. */
-export const YOUR_PLACES: readonly ShellPlace[] = [
-  { key: "projects", href: "/app", label: "Projects" },
-  { key: "team", href: "/app/team", label: "Team" },
-  { key: "sources", href: "/app/sources", label: "Sources" },
-  { key: "settings", href: "/app/settings", label: "Settings" },
-];
-
-const YOUR_OTHER_PLACE = /^\/app\/(?:team|sources|import|settings)(?:\/|$)/u;
 
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
-  builders: (pathname) => BUILDER_PATH.test(pathname) || isAsksPath(pathname),
+  builders: (pathname) => BUILDER_PATH.test(pathname),
   reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
-  projects: (pathname) =>
-    /^\/app(?:\/|$)/u.test(pathname) && !YOUR_OTHER_PLACE.test(pathname),
-  team: (pathname) => /^\/app\/team(?:\/|$)/u.test(pathname),
-  sources: (pathname) => /^\/app\/(?:sources|import)(?:\/|$)/u.test(pathname),
-  settings: (pathname) => /^\/app\/settings(?:\/|$)/u.test(pathname),
 };
 
 /** Whether this place holds the page at `pathname`, its detail pages included. */

@@ -1,0 +1,346 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { RecordRuleBroken } from "../core";
+import {
+  changeProjectMembers,
+  deleteProject,
+  personGrant,
+  readProjectFacts,
+} from "../store";
+import {
+  addAddressProject,
+  addRepoProject,
+  claimFromGitHub,
+  listRepoCandidates,
+} from "./claim";
+import { refreshAllPublicSources, refreshProjectSources } from "./refresh";
+import { fakeWeb, json, repoAnswer, text } from "./testWeb";
+
+import type { BuilderPatch } from "@/builders/service";
+import { forgetAddressChecks } from "@/projectImport/addressCheck";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
+
+const now = new Date("2026-12-08T12:00:00.000Z");
+const since = "2026-11-08T12:00:00.000Z";
+const commitsUrl = (repo: string) =>
+  `https://api.github.com/repos/ana/${repo}/commits?since=${since}&per_page=100`;
+const commit = (repo: string, sha: string, message: string, day: number) => ({
+  sha,
+  html_url: `https://github.com/ana/${repo}/commit/${sha}`,
+  commit: {
+    message,
+    author: { date: `2026-12-0${day}T10:00:00Z` },
+  },
+});
+
+function web(extra: Parameters<typeof fakeWeb>[0] = {}) {
+  return fakeWeb({
+    "https://api.github.com/users/ana": json({
+      login: "ana",
+      name: "Ana Ruiz",
+      avatar_url: "https://avatars.githubusercontent.com/u/1",
+      bio: "Makes tools",
+      blog: "ana.dev",
+      location: "Buffalo, NY",
+      html_url: "https://github.com/ana",
+    }),
+    "https://api.github.com/repos/ana/live": json(repoAnswer("ana/live")),
+    "https://api.github.com/users/ana/repos?type=owner&sort=pushed&per_page=100&page=1":
+      json([
+        repoAnswer("ana/live"),
+        repoAnswer("ana/tool", { homepage: null }),
+        repoAnswer("ana/quiet", { homepage: null }),
+        repoAnswer("ana/extra", { homepage: null }),
+      ]),
+    [commitsUrl("live")]: json([commit("live", "aaaaaaa1", "Add checkout", 7)]),
+    [commitsUrl("tool")]: json([
+      commit("tool", "bbbbbbb1", "First", 5),
+      commit("tool", "bbbbbbb2", "Second", 6),
+    ]),
+    [commitsUrl("quiet")]: json([]),
+    [commitsUrl("extra")]: json([commit("extra", "ccccccc1", "Start", 4)]),
+    "https://live.example.com/": text(
+      '<html><head><title>Live</title><meta property="og:image" content="https://live.example.com/card.png"></head><body>$12 a month</body></html>',
+      "text/html",
+    ),
+    ...extra,
+  });
+}
+
+function setup() {
+  const fixture = createFirestoreFixture();
+  fixture.seed("builders/ana", { name: "Kept Name", status: "active" });
+  const patches: BuilderPatch[] = [];
+  const patchBuilder = async (_uid: string, patch: BuilderPatch) => {
+    patches.push(patch);
+  };
+  return { fixture, patches, patchBuilder };
+}
+
+const projectDocs = (values: Map<string, unknown>) =>
+  [...values.keys()].filter((path) => /^projectRecords\/[^/]+$/u.test(path));
+const eventsOf = (values: Map<string, unknown>, projectId: string) =>
+  [...values.entries()].filter(([path]) =>
+    path.startsWith(`projectRecords/${projectId}/recordEvents/`),
+  );
+
+beforeEach(() => {
+  forgetAddressChecks();
+  vi.stubEnv("PROJECT_RECORD_OPEN", "true");
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("claiming what GitHub shows", () => {
+  it("fills only empty Builder fields, says WNY once with its source, and makes private projects", async () => {
+    const { fixture, patches, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const { projectIds } = await claimFromGitHub(
+      fixture.db,
+      { uid: "ana", login: "ana", address: "https://github.com/ana/live" },
+      now,
+      deps,
+    );
+    // The pasted repository first, then the most active others; a quiet one waits.
+    expect(projectIds).toHaveLength(3);
+    expect(patches).toEqual([
+      {
+        avatarUrl: "https://avatars.githubusercontent.com/u/1",
+        bio: "Makes tools",
+        githubUsername: "ana",
+        socialLinks: {
+          website: "https://ana.dev/",
+          github: "https://github.com/ana",
+        },
+      },
+    ]);
+    expect(fixture.values.get("builders/ana")?.["placeEvidence"]).toEqual({
+      text: "Buffalo area, per GitHub profile",
+      source: "https://github.com/ana",
+      checkedAt: now.toISOString(),
+    });
+
+    const live = projectIds[0]!;
+    const project = fixture.values.get(`projectRecords/${live}`);
+    expect(project).toMatchObject({ name: "live", visibility: "private" });
+    const commits = eventsOf(fixture.values, live)
+      .map(([, event]) => event)
+      .filter((event) => event["kind"] === "commit");
+    expect(commits).toHaveLength(1);
+    expect(commits[0]).toMatchObject({
+      title: "Add checkout",
+      url: "https://github.com/ana/live/commit/aaaaaaa1",
+      actor: { kind: "source", adapter: "github" },
+    });
+    const facts = await readProjectFacts(fixture.db, live);
+    const site = facts.find((f) => f.kind === "site");
+    expect(site?.picture?.url).toBe("https://live.example.com/card.png");
+    expect(site?.lines.map((l) => l.text)).toContain(
+      "Shows a price ($12); no checkout link in the page itself",
+    );
+    expect(facts.find((f) => f.kind === "repo")?.lines).toContainEqual({
+      name: "license",
+      text: "Licensed MIT",
+      source: "https://github.com/ana/live",
+    });
+
+    expect(
+      (await listRepoCandidates(fixture.db, "ana")).map((c) => c.fullName),
+    ).toEqual(["ana/quiet"]);
+  });
+
+  it("creates nothing new the second time", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const input = {
+      uid: "ana",
+      login: "ana",
+      address: "github.com/ana/live",
+    };
+    const first = await claimFromGitHub(fixture.db, input, now, deps);
+    const projects = projectDocs(fixture.values).length;
+    const documents = fixture.values.size;
+    forgetAddressChecks();
+    const second = await claimFromGitHub(fixture.db, input, now, deps);
+    expect(second.projectIds.sort()).toEqual(first.projectIds.sort());
+    expect(projectDocs(fixture.values)).toHaveLength(projects);
+    expect(fixture.values.size).toBe(documents);
+  });
+
+  it("never takes a repository someone else's project holds", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web({
+      "https://api.github.com/repos/ana/tool": json(
+        repoAnswer("ana/tool", { homepage: null }),
+      ),
+    });
+    const deps = { fetcher: w.fetch, token: null, site: w.site, patchBuilder };
+    await addRepoProject(fixture.db, "ben", "ana/tool", now, deps);
+    await expect(
+      addRepoProject(fixture.db, "ana", "ana/tool", now, deps),
+    ).rejects.toMatchObject({ code: "taken" });
+  });
+});
+
+describe("the nightly read", () => {
+  it("writes only what is new", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const { projectIds } = await claimFromGitHub(
+      fixture.db,
+      { uid: "ana", login: "ana", address: "ana/live" },
+      now,
+      deps,
+    );
+    forgetAddressChecks();
+    expect(
+      await refreshProjectSources(fixture.db, projectIds[0]!, now, deps),
+    ).toEqual({ events: 0 });
+
+    const later = web({
+      [commitsUrl("live")]: json([
+        commit("live", "aaaaaaa2", "Ship it", 8),
+        commit("live", "aaaaaaa1", "Add checkout", 7),
+      ]),
+    });
+    forgetAddressChecks();
+    const night = await refreshAllPublicSources(fixture.db, now, 10, {
+      fetcher: later.fetch,
+      token: null,
+      site: later.site,
+    });
+    expect(night).toEqual({ projects: 3, events: 1 });
+  });
+
+  it("stops when GitHub says stop and starts there the next night", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    await claimFromGitHub(fixture.db, { uid: "ana", login: "ana" }, now, {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      patchBuilder,
+    });
+    const limited = fakeWeb({});
+    const blocked = await refreshAllPublicSources(fixture.db, now, 10, {
+      fetcher: async () => new Response(null, { status: 403 }),
+      token: null,
+      site: limited.site,
+    });
+    expect(blocked).toEqual({ projects: 0, events: 0 });
+  });
+});
+
+describe("deleting a project", () => {
+  it("adds a one-tap suggestion sent as owner/name", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const { projectId } = await addAddressProject(
+      fixture.db,
+      "ana",
+      "ana/live",
+      now,
+      deps,
+    );
+    const again = await addAddressProject(
+      fixture.db,
+      "ana",
+      "https://github.com/ana/live",
+      now,
+      deps,
+    );
+    expect(again.projectId).toBe(projectId);
+  });
+
+  it("is the owner's alone, and frees the repository to be added again", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const { projectId } = await addRepoProject(
+      fixture.db,
+      "ana",
+      "ana/live",
+      now,
+      deps,
+    );
+    await changeProjectMembers(
+      fixture.db,
+      personGrant("ana"),
+      projectId,
+      { add: { cleo: "viewer" } },
+      now,
+    );
+    await expect(
+      deleteProject(fixture.db, personGrant("ben"), projectId),
+    ).rejects.toBeInstanceOf(RecordRuleBroken);
+    await expect(
+      deleteProject(fixture.db, personGrant("cleo"), projectId),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    await expect(
+      deleteProject(
+        fixture.db,
+        {
+          actor: { kind: "agent", keyId: "k", holderId: "ana", label: "koda" },
+          principalId: "ana",
+          scopes: ["read", "record", "sources", "manage"],
+          projectIds: null,
+        },
+        projectId,
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
+
+    await deleteProject(fixture.db, personGrant("ana"), projectId);
+    const left = [...fixture.values.keys()].filter(
+      (path) =>
+        path.includes(projectId) ||
+        path.startsWith("recordSourceKeys/") ||
+        path.startsWith("recordWatches/"),
+    );
+    expect(left).toEqual([]);
+    const again = await addRepoProject(
+      fixture.db,
+      "ana",
+      "ana/live",
+      now,
+      deps,
+    );
+    expect(again.projectId).toBeTruthy();
+  });
+});

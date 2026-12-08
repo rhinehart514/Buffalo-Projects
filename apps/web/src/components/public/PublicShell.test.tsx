@@ -6,7 +6,6 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
-  YOUR_PLACES,
 } from "./publicNavigation";
 import { PublicShell } from "./PublicShell";
 
@@ -16,10 +15,7 @@ import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 function renderShell(
   pathname: string,
-  {
-    builders = false,
-    user = null,
-  }: { builders?: boolean; user?: Partial<User> | null } = {},
+  { user = null }: { user?: Partial<User> | null } = {},
 ) {
   useAuthStore.setState({
     // SAFETY: tests describe only the User fields the shell reads.
@@ -29,7 +25,7 @@ function renderShell(
   });
   return render(
     <NextRouterFrame pathname={pathname}>
-      <PublicShell builders={builders}>
+      <PublicShell>
         <main id="main-content">Page</main>
       </PublicShell>
     </NextRouterFrame>,
@@ -45,33 +41,18 @@ function sidebar() {
 }
 
 describe("shell places", () => {
-  it("shows Builders only while builder pages are public, and the builder's own places apart", () => {
-    expect(shellPlaces({ builders: false }).map((p) => p.label)).toEqual([
+  it("always shows Builders, and no signed-in places beside the five", () => {
+    expect(shellPlaces().map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
-      "Organizations",
-      "Reports",
-    ]);
-    expect(shellPlaces({ builders: true }).map((p) => p.label)).toEqual([
-      "Jobs",
-      "Events",
-      "Organizations",
       "Builders",
+      "Organizations",
       "Reports",
-    ]);
-    expect(YOUR_PLACES.map((p) => [p.label, p.href])).toEqual([
-      ["Projects", "/app"],
-      ["Team", "/app/team"],
-      ["Sources", "/app/sources"],
-      ["Settings", "/app/settings"],
     ]);
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, organizations, reports] = shellPlaces({
-      builders: false,
-    });
-    const builders = shellPlaces({ builders: true })[3];
+    const [jobs, events, builders, organizations, reports] = shellPlaces();
     expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
     expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
     expect(isShellPlaceCurrent(events!, "/events/abc")).toBe(true);
@@ -79,21 +60,9 @@ describe("shell places", () => {
       true,
     );
     expect(isShellPlaceCurrent(builders!, "/b/someone")).toBe(true);
-    expect(isShellPlaceCurrent(builders!, "/asks/1")).toBe(true);
+    expect(isShellPlaceCurrent(builders!, "/b/someone/project-1")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
-  });
-
-  it("marks one of the builder's own places for each signed-in page", () => {
-    const [projects, team, sources, settings] = YOUR_PLACES;
-    const at = (pathname: string) =>
-      YOUR_PLACES.filter((place) => isShellPlaceCurrent(place, pathname));
-    expect(at("/app")).toEqual([projects]);
-    expect(at("/app/project/ada/puck")).toEqual([projects]);
-    expect(at("/app/team/join/abc")).toEqual([team]);
-    expect(at("/app/sources")).toEqual([sources]);
-    expect(at("/app/settings")).toEqual([settings]);
-    expect(at("/application")).toEqual([]);
   });
 
   it("leaves art-directed pages their own chrome", () => {
@@ -124,10 +93,10 @@ describe("PublicShell", () => {
         .getAllByRole("link")
         .filter((link) => link.getAttribute("aria-current")),
     ).toHaveLength(1);
-    expect(within(nav).queryByRole("link", { name: "Builders" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Builders" })).toBeVisible();
   });
 
-  it("shows Builders when its gate is open, and each place's count", () => {
+  it("marks Builders on a builder's page, and shows each place's count", () => {
     useAuthStore.setState({
       user: null,
       initialized: true,
@@ -135,7 +104,7 @@ describe("PublicShell", () => {
     });
     render(
       <NextRouterFrame pathname="/b/someone">
-        <PublicShell builders counts={{ jobs: 1284, events: 46 }}>
+        <PublicShell counts={{ jobs: 1284, events: 46 }}>
           <main id="main-content">Page</main>
         </PublicShell>
       </NextRouterFrame>,
@@ -150,29 +119,13 @@ describe("PublicShell", () => {
     );
   });
 
-  it("shows the builder's own places once signed in", () => {
-    renderShell("/asks/abc", { builders: true, user: { uid: "u1" } });
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).getByRole("link", { name: "Builders" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(within(nav).queryByRole("link", { name: "Asks" })).toBeNull();
-    const yours = within(nav).getByRole("group", { name: "Yours" });
-    expect(
-      within(yours)
-        .getAllByRole("link")
-        .map((link) => link.getAttribute("href")),
-    ).toEqual(["/app", "/app/team", "/app/sources", "/app/settings"]);
-  });
-
-  it("keeps the builder's own places out of the list until someone signs in", () => {
-    renderShell("/jobs");
+  it("keeps a signed-in builder's own places in the avatar menu, not the list", () => {
+    renderShell("/jobs", { user: { uid: "u1" } });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).queryByRole("group", { name: "Yours" })).toBeNull();
-    // Closed, the asks view would open on nothing, so neither is offered.
-    expect(within(nav).queryByRole("link", { name: "Asks" })).toBeNull();
-    expect(within(nav).queryByRole("link", { name: "Builders" })).toBeNull();
+    for (const name of ["Projects", "Team", "Sources", "Settings", "Asks"]) {
+      expect(within(nav).queryByRole("link", { name })).toBeNull();
+    }
   });
 
   it("opens the palette from the trigger and from Cmd+K", async () => {

@@ -10,7 +10,6 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { employerCollectionJobs } from "@/composition/employerOrganization";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectPastEventEntries } from "@/events/history";
 import {
   organizationEventHistory,
@@ -47,8 +46,6 @@ import {
   organizationTitle,
 } from "@/organizations/search";
 import { organizationDescription } from "@/organizations/summary";
-import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
-import { listOrganizationCredits } from "@/projectEngagements/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -193,7 +190,6 @@ function eventCovers(
 }
 
 export function createOrganizationPage(
-  readCredits: typeof listOrganizationCredits = listOrganizationCredits,
   readAnswers: ReadRoleAnswers = readPublishedAnswers,
 ) {
   return async function OrganizationPage({ params }: Props) {
@@ -216,7 +212,7 @@ export function createOrganizationPage(
     ].filter((name) => name && !/\bremote\b/iu.test(name));
     const description = organizationDescription(projection);
     // Independent reads start together; each keeps its own failure handling.
-    const [offerings, credits, answers, eventRecord] = await Promise.all([
+    const [offerings, answers, eventRecord] = await Promise.all([
       createOrganizationOfferings()
         .list(organization.id)
         .catch((error) => {
@@ -225,12 +221,7 @@ export function createOrganizationPage(
           }
           throw error;
         }),
-      // Credits are additive; the Organization page renders without them.
-      readCredits(organization.id).catch((error): PublicEngagementCredit[] => {
-        console.error("[organizations] project credits unavailable", error);
-        return [];
-      }),
-      // So are the employer's own dated answers.
+      // The employer's own dated answers are additive.
       readAnswers(organization.id, projection.jobs).catch(
         (error): ReadonlyMap<string, PublishedAnswer> => {
           console.error("[organizations] employer answers unavailable", error);
@@ -330,14 +321,6 @@ export function createOrganizationPage(
           eventMonths={eventRecord?.months ?? []}
           eventCovers={eventCovers(projection)}
           nowMs={Date.now()}
-          credits={credits}
-          connectHref={
-            // A credit only shows while public pages are open; until then
-            // connecting a project leads nowhere, so it is not offered.
-            organization.stewardship === "stewarded" && publicProfilesOpen()
-              ? `/app/connect/${encodeURIComponent(organization.slug)}`
-              : null
-          }
         />
       </>
     );

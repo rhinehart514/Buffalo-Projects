@@ -1,267 +1,213 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 
-import { NO_BACKGROUND, type Background } from "@/background/contracts";
-import { readBackground } from "@/background/store";
-import { getBuilderByHandle, resolveRetiredHandle } from "@/builders/service";
-import {
-  resolvePublicBuilderRecord,
-  type PublicBuilderRecordProjection,
-} from "@/composition/publicBuilderReads";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { serializeJsonLd, personJsonLd, projectWorkJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
-import type { PresenceMark } from "@/presence/model";
-import { marksFor } from "@/presence/store";
-import {
-  BesidePage,
-  visitorHasBesidePage,
-} from "@/profile/public/components/BesidePage";
-import { formatDisplayName } from "@/profile/public/components/builderPageHelpers";
+import { BuilderView } from "@/profile/public/record/BuilderView";
 import { OwnerSwitch } from "@/profile/public/record/OwnerSwitch";
-import { visitorFacts } from "@/profile/public/record/recordFacts";
-import { RecordPage } from "@/profile/public/record/RecordPage";
-import { recordView } from "@/profile/public/record/recordView";
-import type { ImportState } from "@/projectImport/model";
-import { readImportState } from "@/projectImport/store";
+import { ProjectView } from "@/profile/public/record/ProjectView";
+import {
+  readBuilderPage,
+  readProjectPage,
+  type BuilderPage,
+  type BuilderMoved,
+  type ProjectPage,
+} from "@/projectRecord/publicRead";
+import { adminDb } from "@/services/firebaseAdmin";
 import { getSiteUrl } from "@/utils/env";
-import { NO_WANTS, type Wants } from "@/wants/contracts";
-import { readWants } from "@/wants/store";
 
-interface Props {
-  params: Promise<{ handle: string }>;
-  searchParams: Promise<{ token?: string }>;
-}
-
-/**
- * What the owner chose to let out beyond the public record: their Grid, the
- * nights they chose to show, what they're after and their past roles. Each is
- * read whole and trimmed to what is shown by `visitorFacts`. A failure here
- * must never take the page down, so it reads as nothing let out.
+/*
+ * The two pages a builder has: /b/{handle} and /b/{handle}/{project}. The
+ * server renders what a visitor may see (public projects, published lines);
+ * the owner's view, with its controls, is read for them in the browser by
+ * OwnerSwitch. A page nobody may see is a real 404.
  */
-async function ownerChoices(
-  handle: string,
-  token: string | undefined,
-): Promise<{
-  grid: ImportState | null;
-  nights: PresenceMark[];
-  wants: Wants;
-  background: Background;
-}> {
-  const none = {
-    grid: null,
-    nights: [],
-    wants: NO_WANTS,
-    background: NO_BACKGROUND,
-  };
-  try {
-    const owner = await getBuilderByHandle(
-      handle,
-      token ? { shareToken: token } : undefined,
-    );
-    if (!owner) {
-      return none;
-    }
-    const [grid, marks, wants, background] = await Promise.all([
-      readImportState(owner.uid).catch(() => null),
-      marksFor(owner.uid).catch(() => []),
-      readWants(owner.uid).catch(() => NO_WANTS),
-      readBackground(owner.uid).catch(() => NO_BACKGROUND),
-    ]);
-    return {
-      grid,
-      // Only the nights the person chose to show.
-      nights: marks.filter((mark) => mark.visible),
-      wants,
-      background,
-    };
-  } catch {
-    return none;
-  }
+
+export interface BuilderPageReads {
+  readonly builder: (
+    handle: string,
+  ) => Promise<BuilderPage | BuilderMoved | null>;
+  readonly project: (
+    handle: string,
+    projectId: string,
+  ) => Promise<ProjectPage | null>;
 }
+
+const READS: BuilderPageReads = {
+  builder: (handle) => readBuilderPage(adminDb, handle, null),
+  project: (handle, projectId) =>
+    readProjectPage(adminDb, handle, projectId, null),
+};
 
 const NOT_FOUND_METADATA = {
   title: "Page not found",
   robots: { index: false, follow: false },
 } satisfies Metadata;
 
-export function createBuilderProofPage(
-  readRecord: typeof resolvePublicBuilderRecord = resolvePublicBuilderRecord,
-  resolveRetired: typeof resolveRetiredHandle = resolveRetiredHandle,
-) {
-  const getCachedBuilder = cache(
-    (handle: string, token: string | undefined, mode: "identity" | "full") =>
-      readRecord({
-        handle,
-        ...(token ? { token } : undefined),
-        siteUrl: getSiteUrl(),
-        mode,
-      }),
+interface BuilderProps {
+  params: Promise<{ handle: string }>;
+}
+
+interface ProjectProps {
+  params: Promise<{ handle: string; project: string }>;
+}
+
+function decoded(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export function createBuilderPages(reads: BuilderPageReads = READS) {
+  const builder = cache((handle: string) => reads.builder(handle));
+  const project = cache((handle: string, projectId: string) =>
+    reads.project(handle, projectId),
   );
 
-  async function generateMetadata({
-    params,
-    searchParams,
-  }: Props): Promise<Metadata> {
-    const { handle } = await params;
-    const { token } = await searchParams;
-    const result = await getCachedBuilder(handle, token, "identity");
-    if (result.status !== "found") {
+  async function builderMetadata({ params }: BuilderProps): Promise<Metadata> {
+    const handle = decoded((await params).handle);
+    const page = await builder(handle);
+    if (!page || "movedTo" in page) {
       return NOT_FOUND_METADATA;
     }
-    const projection = result.value;
-    const { builder } = projection;
-
-    const displayName = formatDisplayName(builder.name);
-    const description = metaDescription(
-      builder.oneLiner ||
-        builder.bio ||
-        `${displayName}'s projects and work, published on Buffalo Projects.`,
-    );
-
     const siteUrl = getSiteUrl();
-    const profileUrl = projection.profileUrl;
-    // A link-only profile's card needs the same share token the page accepted.
-    const ogImage = `${siteUrl}/api/og/builder/${handle}${
-      projection.profileToken
-        ? `?token=${encodeURIComponent(projection.profileToken)}`
-        : ""
-    }`;
-
+    const name = page.builder.name;
+    const url = `${siteUrl}${page.builder.path}`;
+    const description = metaDescription(
+      page.builder.bio ?? `${name}’s projects, each line from its source.`,
+    );
+    const image = `${siteUrl}/api/og/builder/${encodeURIComponent(page.builder.handle)}`;
     return publicPageMetadata({
-      // The root layout applies a "%s | Buffalo Projects" title template, so the
-      // bare name here renders as "Dev Builder | Buffalo Projects" — brand once,
-      // not doubled. (og/twitter titles below are template-exempt, so they keep
-      // the explicit brand for social cards.)
-      title: displayName,
+      title: name,
       description,
       alternates: {
-        ...(projection.cacheScope === "private"
-          ? undefined
-          : { canonical: profileUrl }),
-        types: {
-          "application/json": projection.jsonUrl,
-        },
+        canonical: url,
+        types: { "application/json": `${url}/json` },
       },
-      openGraph: {
-        title: `${displayName}`,
-        description,
-        url: profileUrl,
-        images: [ogImage],
-      },
+      openGraph: { title: name, description, url, images: [image] },
       twitter: {
         card: "summary_large_image",
-        title: `${displayName}`,
+        title: name,
         description,
-        images: [ogImage],
+        images: [image],
       },
-      ...(projection.cacheScope === "private"
-        ? { robots: { index: false, follow: false } }
-        : undefined),
     });
   }
 
-  function resolveRetiredHandle_(handle: string, token: string | undefined) {
-    return resolveRetired(handle, token ? { shareToken: token } : undefined);
-  }
-
-  async function BuilderProofPage({ params, searchParams }: Props) {
-    const { handle } = await params;
-    const { token } = await searchParams;
-
-    // Request-time clock, threaded into the target matcher so the trajectory
-    // section's temporal buckets ('upcoming'/'rolling'/'past') never read a
-    // stale module-load clock.
-    const now = new Date();
-
-    const result = await getCachedBuilder(handle, token, "full");
-    if (result.status === "not-found") {
-      // A handle its owner changed keeps pointing at that owner.
-      const currentHandle = await resolveRetiredHandle_(handle, token);
-      if (currentHandle) {
-        redirect(
-          `/b/${encodeURIComponent(currentHandle)}${
-            token ? `?token=${encodeURIComponent(token)}` : ""
-          }`,
-        );
-      }
-      // The segment's not-found boundary renders the standard 404 UI and, for
-      // the record's owner only (client-detected), swaps in the private-state
-      // panel with the explicit publish action.
+  async function BuilderRoute({ params }: BuilderProps) {
+    const handle = decoded((await params).handle);
+    const page = await builder(handle);
+    if (page && "movedTo" in page) {
+      permanentRedirect(`/b/${encodeURIComponent(page.movedTo)}`);
+    }
+    if (!page) {
       notFound();
     }
-    if (result.status === "unavailable") {
-      throw new Error("Public Builder record is temporarily unavailable");
-    }
-    const projection = result.value as PublicBuilderRecordProjection;
-    const choices = await ownerChoices(handle, token);
-    const { builder } = projection;
-    const profileToken = projection.profileToken;
-    const profileUrl = projection.profileUrl;
+    const siteUrl = getSiteUrl();
+    const url = `${siteUrl}${page.builder.path}`;
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "ProfilePage",
-      mainEntity: {
-        "@type": "Person",
-        name: builder.name,
-        url: profileUrl,
-        ...(builder.bio ? { description: builder.bio } : undefined),
-        ...(builder.oneLiner ? { jobTitle: builder.oneLiner } : undefined),
-        ...(builder.avatarUrl ? { image: builder.avatarUrl } : undefined),
-      },
-      potentialAction: {
-        "@type": "ReadAction",
-        target: projection.jsonUrl,
-        encodingFormat: "application/json",
-      },
-    };
-
-    // The visitor's page: only what the owner let out, as Statements.
-    const view = recordView(
-      visitorFacts({
-        projection,
-        grid: choices.grid,
-        wants: choices.wants,
-        background: choices.background,
-        profilesOpen: publicProfilesOpen(),
+      url,
+      mainEntity: personJsonLd({
+        url,
+        name: page.builder.name,
+        description: page.builder.bio,
+        image: page.builder.avatarUrl,
+        sameAs: [
+          page.builder.links.website,
+          page.builder.links.github,
+          page.builder.links.linkedin,
+          page.builder.links.twitter,
+        ],
       }),
-      "visitor",
-    );
-    // What sits beside the page. A visitor gets it only when there is
-    // something to read; the owner always gets it, because their own credits
-    // that are still waiting for an Organization are theirs to see and answer.
-    const beside = { projection, nights: choices.nights };
-    const visitorExtras = visitorHasBesidePage(beside) ? (
-      <BesidePage {...beside} handle={handle} token={profileToken} />
-    ) : null;
-    const ownerExtras = (
-      <BesidePage
-        {...beside}
-        handle={handle}
-        token={profileToken}
-        ownHandle={handle}
-      />
-    );
-
+    };
     return (
       <>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        <OwnerSwitch handle={handle} extras={ownerExtras}>
-          <RecordPage
-            view={view}
-            nowMs={now.getTime()}
-            rail={visitorExtras}
-            agentHref={`/b/${encodeURIComponent(handle)}/json`}
-          />
+        <OwnerSwitch
+          handle={page.builder.handle}
+          publicOpen={publicProfilesOpen()}
+        >
+          <BuilderView page={page} />
         </OwnerSwitch>
       </>
     );
   }
 
-  return { generateMetadata, BuilderProofPage };
+  async function projectMetadata({ params }: ProjectProps): Promise<Metadata> {
+    const { handle, project: projectId } = await params;
+    const page = await project(decoded(handle), decoded(projectId));
+    if (!page) {
+      return NOT_FOUND_METADATA;
+    }
+    const siteUrl = getSiteUrl();
+    const url = `${siteUrl}${page.project.path}`;
+    const title = `${page.project.name} · ${page.builder.name}`;
+    const description = metaDescription(
+      page.project.description ||
+        `${page.builder.name}’s project, each line from its source.`,
+    );
+    const image = `${siteUrl}/api/og/project/${encodeURIComponent(page.builder.handle)}/${encodeURIComponent(page.project.id)}`;
+    return publicPageMetadata({
+      title,
+      description,
+      alternates: { canonical: url },
+      openGraph: { title, description, url, images: [image] },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [image],
+      },
+    });
+  }
+
+  async function ProjectRoute({ params }: ProjectProps) {
+    const { handle, project: projectId } = await params;
+    const page = await project(decoded(handle), decoded(projectId));
+    if (!page) {
+      notFound();
+    }
+    const siteUrl = getSiteUrl();
+    const repo = page.project.sources.find((source) => source.kind === "repo");
+    const jsonLd = {
+      "@context": "https://schema.org",
+      ...projectWorkJsonLd({
+        url: `${siteUrl}${page.project.path}`,
+        name: page.project.name,
+        description: page.project.description || null,
+        image: page.project.picture,
+        codeRepository: repo?.url ?? null,
+        dateModified: page.project.lastSourcedAt,
+        creatorUrl: `${siteUrl}${page.builder.path}`,
+        creatorName: page.builder.name,
+      }),
+    };
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+        <OwnerSwitch
+          handle={page.builder.handle}
+          projectId={page.project.id}
+          publicOpen={publicProfilesOpen()}
+        >
+          <ProjectView page={page} />
+        </OwnerSwitch>
+      </>
+    );
+  }
+
+  return { builderMetadata, BuilderRoute, projectMetadata, ProjectRoute };
 }

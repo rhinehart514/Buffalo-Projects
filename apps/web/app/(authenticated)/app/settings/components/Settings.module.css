@@ -307,3 +307,16 @@
     row-gap: calc(var(--spacing) * 1.5);
   }
 }
+
+/* A key or a command shown once, selected whole on a click. */
+.secret {
+  display: block;
+  margin: 0;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  font-size: var(--text-meta);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

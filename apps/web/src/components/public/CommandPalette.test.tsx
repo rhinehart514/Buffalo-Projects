@@ -34,15 +34,14 @@ const FOUND: QuickFindResult = {
 
 function renderPalette({
   search = vi.fn<PaletteSearch>(async () => FOUND),
-  builders = false,
-}: { search?: PaletteSearch; builders?: boolean } = {}) {
+}: { search?: PaletteSearch } = {}) {
   const router = recordingRouter();
   const onClose = vi.fn();
   render(
     <NextRouterFrame pathname="/about" router={router}>
       <div data-instrument="">
         <CommandPalette
-          places={shellPlaces({ builders })}
+          places={shellPlaces()}
           onClose={onClose}
           search={search}
         />
@@ -69,13 +68,13 @@ describe("CommandPalette", () => {
       within(pages)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Jobs", "Events", "Organizations", "Reports"]);
+    ).toEqual(["Jobs", "Events", "Builders", "Organizations", "Reports"]);
     expect(activeOption(input)).toHaveTextContent("Jobs");
     expect(activeOption(input)).toHaveAttribute("aria-selected", "true");
   });
 
-  it("lists Builders, and never an empty Asks, while builder pages are public", () => {
-    renderPalette({ builders: true });
+  it("always lists Builders, and never Asks", () => {
+    renderPalette();
     expect(screen.getByRole("option", { name: "Builders" })).toBeVisible();
     expect(screen.queryByRole("option", { name: "Asks" })).toBeNull();
   });
@@ -84,7 +83,7 @@ describe("CommandPalette", () => {
     const { input, user, router, onClose } = renderPalette();
     await user.click(input);
     await user.keyboard("{ArrowDown}{ArrowDown}");
-    expect(activeOption(input)).toHaveTextContent("Organizations");
+    expect(activeOption(input)).toHaveTextContent("Builders");
     await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
     expect(activeOption(input)).toHaveTextContent("Reports");
     await user.keyboard("{Enter}");

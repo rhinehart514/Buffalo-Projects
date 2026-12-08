@@ -300,10 +300,7 @@ export function GoingPanel({
               ))}
             </select>
             {projects.length === 0 ? (
-              <a
-                href="/app/sources"
-                className="text-meta text-ink-2 hover:text-ink"
-              >
+              <a href="/app" className="text-meta text-ink-2 hover:text-ink">
                 Bring your projects in from GitHub
               </a>
             ) : null}
