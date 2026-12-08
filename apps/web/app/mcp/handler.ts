@@ -111,7 +111,9 @@ export function getPublicMcpResponse(request?: Request): Response {
       status: 303,
       headers: {
         ...RESPONSE_HEADERS,
-        Location: new URL("/chatgpt", request.url).toString(),
+        // Relative: behind App Hosting, request.url carries the container's
+        // internal host (0.0.0.0:8080), not the public one.
+        Location: "/chatgpt",
       },
     });
   }
