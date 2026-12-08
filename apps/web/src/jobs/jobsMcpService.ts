@@ -568,7 +568,7 @@ function registerReportJobIssue(
         next: "Buffalo Projects maintainers review reports and correct the listing or its source when the posting confirms the problem. The listing stays as it is until then.",
       };
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: JSON.stringify(result) }],
         structuredContent: result,
       };
     },
@@ -608,7 +608,7 @@ export function registerJobsMcpTools(
         content: [
           {
             type: "text",
-            text: JSON.stringify(result, null, 2),
+            text: JSON.stringify(result),
           },
         ],
         structuredContent: result,
@@ -642,7 +642,7 @@ export function registerJobsMcpTools(
       }
       const result = { job: toAgentJob(job), guidance: jobsGuidance() };
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: JSON.stringify(result) }],
         structuredContent: result,
       };
     },
@@ -676,7 +676,7 @@ export function registerJobsMcpTools(
       await ensureOrganizationRecord();
       const result = listPublishedJobSources({ detail });
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [{ type: "text", text: JSON.stringify(result) }],
         structuredContent: result,
       };
     },

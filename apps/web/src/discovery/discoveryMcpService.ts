@@ -407,7 +407,7 @@ function discoveryToolResult(
   result: Awaited<ReturnType<typeof callDiscoveryMcpTool>>,
 ) {
   return {
-    content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
+    content: [{ type: "text" as const, text: JSON.stringify(result) }],
     structuredContent: result,
   };
 }
@@ -498,7 +498,7 @@ export function createDiscoveryMcpServer(
             {
               uri: uri.href,
               mimeType: "application/json",
-              text: JSON.stringify(result, null, 2),
+              text: JSON.stringify(result),
             },
           ],
         };
@@ -531,7 +531,7 @@ export function createDiscoveryMcpServer(
             {
               uri: uri.href,
               mimeType: "application/json",
-              text: JSON.stringify(result, null, 2),
+              text: JSON.stringify(result),
             },
           ],
         };
