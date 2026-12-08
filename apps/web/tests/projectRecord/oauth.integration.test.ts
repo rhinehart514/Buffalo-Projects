@@ -12,6 +12,7 @@ import {
   registerOAuthClient,
 } from "@/projectRecord/oauthStore";
 import {
+  leaveProjectRecords,
   listAgentKeys,
   revokeAgentKey,
   verifyAgentKey,
@@ -24,6 +25,7 @@ const REDIRECT = "https://claude.ai/api/mcp/auth_callback";
 const VERIFIER = "v".repeat(64);
 const CHALLENGE = createHash("sha256").update(VERIFIER).digest("base64url");
 const now = new Date(Date.UTC(2026, 11, 8, 12));
+const active = async () => true;
 
 let db: Firestore;
 
@@ -72,6 +74,7 @@ describe("sign in from an agent", () => {
         codeVerifier: VERIFIER,
       },
       now,
+      active,
     );
     expect(issued.token).toMatch(/^bpk_/u);
     const grant = await verifyAgentKey(db, issued.token, now);
@@ -92,6 +95,7 @@ describe("sign in from an agent", () => {
           codeVerifier: VERIFIER,
         },
         now,
+        active,
       ),
     ).rejects.toBeInstanceOf(OAuthError);
 
@@ -148,7 +152,7 @@ describe("sign in from an agent", () => {
         now,
       );
       await expect(
-        exchangeAuthorizationCode(db, { code, ...attempt }, at),
+        exchangeAuthorizationCode(db, { code, ...attempt }, at, active),
       ).rejects.toBeInstanceOf(OAuthError);
       // Even the right answer fails after a wrong one: the code is gone.
       await expect(
@@ -161,6 +165,7 @@ describe("sign in from an agent", () => {
             codeVerifier: VERIFIER,
           },
           now,
+          active,
         ),
       ).rejects.toBeInstanceOf(OAuthError);
     }
@@ -182,5 +187,47 @@ describe("sign in from an agent", () => {
     await expect(
       clientForAuthorize(db, authorizeFor("bpc_doesnotexistatall00")),
     ).rejects.toBeInstanceOf(OAuthError);
+  });
+
+  it("never turns a code into a key once the account is closing", async () => {
+    const client = await registerOAuthClient(
+      db,
+      { name: "Claude", redirectUris: [REDIRECT] },
+      now,
+    );
+    const trade = (code: string, holderActive = active) =>
+      exchangeAuthorizationCode(
+        db,
+        {
+          code,
+          clientId: client.id,
+          redirectUri: REDIRECT,
+          codeVerifier: VERIFIER,
+        },
+        now,
+        holderActive,
+      );
+
+    // Approved, then the account starts closing before the app trades the code.
+    const closing = await issueAuthorizationCode(
+      db,
+      authorizeFor(client.id),
+      "o-cy",
+      now,
+    );
+    await expect(trade(closing, async () => false)).rejects.toBeInstanceOf(
+      OAuthError,
+    );
+
+    // Approved, then deletion runs: the waiting code is gone with the keys.
+    const waiting = await issueAuthorizationCode(
+      db,
+      authorizeFor(client.id),
+      "o-cy",
+      now,
+    );
+    await leaveProjectRecords(db, "o-cy", now);
+    await expect(trade(waiting)).rejects.toBeInstanceOf(OAuthError);
+    expect(await listAgentKeys(db, "o-cy")).toEqual([]);
   });
 });

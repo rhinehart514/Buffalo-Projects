@@ -53,8 +53,6 @@ function unauthorized(site: string): Response {
     "WWW-Authenticate",
     `Bearer realm="buffalo-projects", resource_metadata="${site}${PROTECTED_RESOURCE_METADATA_PATH}", scope="${OAUTH_SCOPES.join(" ")}"`,
   );
-  // Browser-based MCP clients need to read the header to find sign-in.
-  response.headers.set("Access-Control-Expose-Headers", "WWW-Authenticate");
   return response;
 }
 

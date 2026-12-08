@@ -1,3 +1,4 @@
+import { builderAccountActive } from "@/builders/requestAuth";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { RecordRuleBroken } from "@/projectRecord/core";
@@ -99,6 +100,7 @@ export async function POST(request: Request): Promise<Response> {
         codeVerifier: code_verifier,
       },
       new Date(),
+      builderAccountActive,
     );
     return oauthJson({
       access_token: issued.token,

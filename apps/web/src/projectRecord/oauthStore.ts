@@ -136,6 +136,8 @@ export async function exchangeAuthorizationCode(
     codeVerifier: string;
   },
   now: Date,
+  /** Whether the person who approved can still hold keys: not deleting, not disabled. */
+  holderActive: (holderId: string) => Promise<boolean>,
 ): Promise<{ token: string; scope: string }> {
   const ref = db
     .collection(RECORD_COLLECTIONS.oauthCodes)
@@ -159,6 +161,12 @@ export async function exchangeAuthorizationCode(
     throw new OAuthError(
       "invalid_grant",
       "This code is expired, used, or doesn't match. Sign in again.",
+    );
+  }
+  if (!(await holderActive(stored.holderId))) {
+    throw new OAuthError(
+      "invalid_grant",
+      "The account that approved this is closed or closing.",
     );
   }
   const client = await getOAuthClient(db, stored.clientId);
