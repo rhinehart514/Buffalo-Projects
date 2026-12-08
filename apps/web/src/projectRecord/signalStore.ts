@@ -139,11 +139,29 @@ export function signalOpened(
       key: `${loop.id}:open`,
     });
   }
-  if (loop.kind === "request" || loop.kind === "question") {
+  const toOwners = owners(project).map((uid) => `p:${uid}`);
+  // Anything only a person can close (a request, a question, an agent's
+  // decision) reaches the owners, who are the only ones able to close it.
+  if (loop.kind === "request" || loop.needs === "person") {
     write(tx, db, {
       ...base,
-      recipients: owners(project).map((uid) => `p:${uid}`),
+      recipients: toOwners,
       kind: loop.kind === "request" ? "request-opened" : "question",
+      key: `${loop.id}:open`,
+    });
+    return;
+  }
+  // Serious work the record raised itself (a nightly check that came back)
+  // with nobody to hand it to lands with the owners.
+  if (
+    !loop.assignee &&
+    loop.openedBy.kind === "system" &&
+    (loop.severity === "high" || loop.severity === "critical")
+  ) {
+    write(tx, db, {
+      ...base,
+      recipients: toOwners,
+      kind: "handed",
       key: `${loop.id}:open`,
     });
   }

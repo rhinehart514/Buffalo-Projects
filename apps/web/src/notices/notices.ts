@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import type { RecordSignal } from "@buffalo/schema";
+
 import { exchangeQuestion } from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
@@ -23,6 +25,24 @@ export interface Notice {
 
 const MOST = 6;
 
+/** How each kind of record news reads to a person; agent-only kinds are left out. */
+const RECORD_SAYS: Partial<
+  Record<
+    RecordSignal["kind"],
+    { readonly lead: string; readonly asks: boolean }
+  >
+> = {
+  "request-opened": { lead: "Waiting on your yes: ", asks: true },
+  question: { lead: "Waiting on your answer: ", asks: true },
+  handed: { lead: "Yours now: ", asks: false },
+  "came-back": { lead: "", asks: false },
+};
+
+/** A subject line is the item without its address. */
+function subjectOf(says: string): string {
+  return says.replace(/ https?:\/\/\S+$/u, "");
+}
+
 export function composeNotice(input: {
   readonly exchanges: readonly Exchange[];
   /** Responses to asks on Projects this person owns or co-owns. */
@@ -32,6 +52,8 @@ export function composeNotice(input: {
   readonly nowMs: number;
   /** Where the person's table is, as a full address. */
   readonly tableUrl: string;
+  /** News from their projects' record they haven't looked at yet. */
+  readonly record?: readonly RecordSignal[];
 }): Notice | null {
   const responses = [
     ...input.incoming.map((exchange) => responseNotice(exchange, "project")),
@@ -49,7 +71,23 @@ export function composeNotice(input: {
         ]
       : [];
   });
-  const items = [...fromExchanges, ...responses];
+  const site = new URL(input.tableUrl).origin;
+  const fromRecord = (input.record ?? []).flatMap((signal) => {
+    const says = RECORD_SAYS[signal.kind];
+    return says
+      ? [
+          {
+            id: signal.id,
+            says: `${says.lead}${signal.title} (${signal.projectName}) ${site}/app/p/${signal.projectId}`,
+            asks: says.asks,
+          },
+        ]
+      : [];
+  });
+  // What waits on the person comes first.
+  const items = [...fromExchanges, ...fromRecord, ...responses].sort(
+    (a, b) => Number(b.asks) - Number(a.asks),
+  );
   const [first] = items;
   if (!first) {
     return null;
@@ -69,7 +107,7 @@ export function composeNotice(input: {
       .slice(0, 32),
     subject:
       items.length === 1
-        ? first.says
+        ? subjectOf(first.says)
         : `${items.length} things happened with your projects`,
     text: [
       ...shown.map((item) => `- ${item.says}`),
@@ -77,7 +115,7 @@ export function composeNotice(input: {
       "",
       `Your table: ${input.tableUrl}`,
       "",
-      "You get this when someone opens a project you shared, passes it on, asks you something, or responds to an ask on your project. Turn it off at the foot of your table.",
+      "You get this when something on your projects needs you or moved while you were away: a check that failed again, an agent waiting on your answer, work handed to you, a response to your ask, or a project you shared being opened or passed on. Turn it off in Settings, under Alerts.",
     ].join("\n"),
   };
 }

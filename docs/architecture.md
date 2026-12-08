@@ -118,7 +118,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 
 - A Call never says more than its source; pay and dates are quoted or absent. A private project fits nothing. Where a Call stands is derived from Exchanges and Papers each time.
 - Wants order Calls and fade after 30 days unless said again. Papers store which paper a person holds and until when, never the number on it.
-- Notices send nothing unless `RECORD_NOTICES=1` (the maintainer's call: it emails account holders), hold news to one message per four hours, and never hold a question.
+- Notices are the one email a builder gets, sent hourly by `/api/cron/record-notices`: exchange and ask news, plus their record's person signals from the last 25 hours they haven't seen (newer than when they last opened that project): a request or question waiting on them, work handed to them, work they wrote coming back. A per-person cursor (`signalsAfter`) keeps any news from going out twice. Agent decisions and every request or question reach the owners as signals; so does a high or critical task the record raised itself with nobody holding it (a nightly watch that came back). Notices send nothing unless `RECORD_NOTICES=1` (the maintainer's call: it emails account holders), hold news to one message per four hours, and never hold a question.
 
 ### Teams, Interest, Waitlist
 
