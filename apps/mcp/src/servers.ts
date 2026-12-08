@@ -16,7 +16,7 @@ const RECORD_INSTRUCTIONS = [
   "",
   "Everything you record is private and attributed to this key. A person publishes, changes a project's status and answers requests; you never do.",
   "",
-  "This connection keeps no session. To hear about changes, call buffalo.wait instead of subscribing to resources.",
+  "This connection keeps no session. Every write sends the briefVersion buffalo.project returned. To hear about changes, call buffalo.wait and pass its last cursor back as since, instead of subscribing to resources.",
 ].join("\n");
 
 /**
@@ -34,6 +34,6 @@ export function createProjectRecordMcpServer(): McpServer {
     { name: "buffalo-projects-record", version: "0.1.0" },
     { instructions: RECORD_INSTRUCTIONS },
   );
-  registerRecordTools(server);
+  registerRecordTools(server, true);
   return server;
 }

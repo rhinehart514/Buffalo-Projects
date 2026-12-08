@@ -36,6 +36,8 @@ export function createBuffaloMcpServer(
     localTools?: boolean;
     /** Serve the project record tools. Defaults to BUFFALO_PROJECT_RECORD=1. */
     projectRecord?: boolean;
+    /** Hosted per-request servers: writes carry their brief version, waits their cursor. */
+    stateless?: boolean;
   } = {},
 ): McpServer {
   const localTools = options.localTools ?? true;
@@ -54,7 +56,7 @@ export function createBuffaloMcpServer(
   }
 
   if (options.projectRecord ?? projectRecordEnabled()) {
-    registerRecordTools(server);
+    registerRecordTools(server, options.stateless ?? false);
   }
 
   registerAppTool(

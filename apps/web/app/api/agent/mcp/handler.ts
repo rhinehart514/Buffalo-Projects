@@ -98,7 +98,11 @@ type KeyKind = "agent" | "account";
 function serverFor(key: KeyKind, recordOpen: boolean): McpServer {
   return key === "agent"
     ? createProjectRecordMcpServer()
-    : createBuffaloMcpServer({ localTools: false, projectRecord: recordOpen });
+    : createBuffaloMcpServer({
+        localTools: false,
+        projectRecord: recordOpen,
+        stateless: true,
+      });
 }
 
 const defaultDependencies: AgentMcpDependencies = {

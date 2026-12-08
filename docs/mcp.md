@@ -172,6 +172,8 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - Tools that read the server's own disk are never served.
 - Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
+The hosted route keeps no session, so it carries state in the calls. Every write sends the `briefVersion` that `buffalo.project` returned; a write without it is refused, and one under an older version gets the changed brief back. `buffalo.wait` resumes from the `since` cursor the caller passes back, and each result returns `continueWith`. Without `since` it reports only what happens after the call.
+
 Each teammate makes their own key, so every action is attributed and can be revoked alone.
 
 ```bash
