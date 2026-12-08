@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { content } from "./format.js";
 import { hostedFetch } from "./hosted.js";
-import { BriefMemory, briefVersionInputSchema } from "./recordTools.js";
+import { BriefMemory, briefVersionInputSchema } from "./briefMemory.js";
 
 /**
  * Pipelines for agents: one piece of work passed along a chain of hands,

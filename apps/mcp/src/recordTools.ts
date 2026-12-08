@@ -9,12 +9,16 @@ import {
   runTargetSchema,
   sourceKindSchema,
 } from "@buffalo/schema";
-import { hostedRequestError } from "@buffalo/project-client";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { content } from "./format.js";
-import { hostedFetch } from "./hosted.js";
+import {
+  BriefMemory,
+  briefVersionInputSchema,
+  call,
+  type Json,
+} from "./briefMemory.js";
 import { registerRecordToolGroups } from "./recordToolGroups.js";
 import { holdForAnswer } from "./signalTools.js";
 
@@ -28,116 +32,6 @@ import { holdForAnswer } from "./signalTools.js";
 const RECORD_RULE =
   "Everything you record is private and attributed to this agent key. You cannot publish, change who owns a project, change its status, or close a loop that needs a person; those wait for the owner. Each project's brief says what it is and what you may touch (Free, Free with undo, Ask first, Never): read it with buffalo.project first and stay inside it. Writes made under an older brief are refused until you read the new one.";
 
-/** The header every write carries: the brief version this session last read. */
-const BRIEF_HEADER = "x-buffalo-brief";
-
-const jsonSchema = z.json();
-type Json = z.infer<typeof jsonSchema>;
-
-async function call(
-  path: string,
-  action: string,
-  init: { method?: string; body?: string; brief?: number } = {},
-): Promise<Json> {
-  const response = await send(path, init);
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw hostedRequestError(response, action, detail || undefined);
-  }
-  return jsonSchema.parse(await response.json());
-}
-
-function send(
-  path: string,
-  init: { method?: string; body?: string; brief?: number },
-): Promise<Response> {
-  const headers: Record<string, string> = {};
-  if (init.body) {
-    headers["content-type"] = "application/json";
-  }
-  if (init.brief !== undefined) {
-    headers[BRIEF_HEADER] = String(init.brief);
-  }
-  const request: RequestInit = { headers };
-  if (init.method) {
-    request.method = init.method;
-  }
-  if (init.body) {
-    request.body = init.body;
-  }
-  return hostedFetch(path, request);
-}
-
-const briefResponseSchema = z.looseObject({
-  version: z.number().int(),
-  markdown: z.string(),
-});
-
-/**
- * The brief versions this session has read, per project. A write goes out
- * under the version read; when the brief moved on, the record refuses it and
- * the agent gets the new brief instead of a silent retry.
- */
-export class BriefMemory {
-  private readonly versions = new Map<string, number>();
-
-  /**
-   * Stateless (the hosted route): nothing survives between requests, so a
-   * write must say which brief it was made under. Fetching the latest version
-   * just before writing would accept work done under rules that changed.
-   */
-  constructor(private readonly stateless = false) {}
-
-  /** The version the agent says it read, sent with a stateless write. */
-  remember(projectId: string, version: number): void {
-    this.versions.set(projectId, version);
-  }
-
-  async read(
-    projectId: string,
-  ): Promise<{ version: number; markdown: string }> {
-    const brief = briefResponseSchema.parse(
-      await call(`/api/projects/${projectId}/brief`, "read the brief"),
-    );
-    this.versions.set(projectId, brief.version);
-    return { version: brief.version, markdown: brief.markdown };
-  }
-
-  async write(
-    projectId: string,
-    path: string,
-    action: string,
-    init: { method: string; body: string },
-  ): Promise<Json> {
-    const remembered = this.versions.get(projectId);
-    if (remembered === undefined && this.stateless) {
-      return {
-        written: false,
-        why: "This connection keeps no session, so a write must carry the briefVersion it was made under. Read the project with buffalo.project, then send its briefVersion with this call. Nothing was written.",
-      };
-    }
-    const known = remembered ?? (await this.read(projectId)).version;
-    const response = await send(path, { ...init, brief: known });
-    if (response.status === 409) {
-      const detail = await response.text().catch(() => "");
-      if (/brief changed/iu.test(detail)) {
-        const fresh = await this.read(projectId);
-        return {
-          written: false,
-          why: `The brief changed while you worked (v${known} to v${fresh.version}). Nothing was written. Read the brief below, check your work still fits it, then try again.`,
-          briefVersion: fresh.version,
-          brief: fresh.markdown,
-        };
-      }
-      throw hostedRequestError(response, action, detail || undefined);
-    }
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      throw hostedRequestError(response, action, detail || undefined);
-    }
-    return jsonSchema.parse(await response.json());
-  }
-}
 
 const loopsSchema = z.looseObject({
   openLoops: z.array(z.looseObject({ id: z.string() })).default([]),
@@ -199,15 +93,6 @@ interface RecordTool<Schema extends z.ZodObject<z.ZodRawShape>> {
   readonly handler: (input: z.output<Schema>) => Promise<Json>;
 }
 
-/** What a stateless write carries: the brief version it was made under. */
-export const briefVersionInputSchema = z
-  .number()
-  .int()
-  .min(0)
-  .optional()
-  .describe(
-    "The briefVersion buffalo.project returned for this project. This connection keeps no session, so a write without it is refused.",
-  );
 
 const statelessWriteSchema = z.looseObject({
   projectId: projectIdSchema,
