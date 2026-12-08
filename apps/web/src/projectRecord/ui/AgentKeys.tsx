@@ -172,6 +172,11 @@ function AddAgent({ count, onClose }: { count: number; onClose: () => void }) {
           onSubmit={(event) => void submit(event)}
         >
           <div className={sheet["body"]}>
+            <p className={styles["body"]}>
+              In Claude, ChatGPT, Cursor or VS Code, add {AGENT_MCP_URL} as a
+              connector and sign in. No key needed. For anything else, name a
+              key here.
+            </p>
             <Field.Root>
               <Field.Label>Name</Field.Label>
               <Input

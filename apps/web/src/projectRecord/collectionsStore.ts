@@ -30,6 +30,10 @@ export const RECORD_COLLECTIONS = Object.freeze({
   outcomes: "recordOutcomes",
   /** One piece of work passed along a chain of hands, per project. */
   pipelines: "recordPipelines",
+  /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
+  oauthClients: "recordOAuthClients",
+  /** One-time sign-in codes, stored by hash, deleted when traded. */
+  oauthCodes: "recordOAuthCodes",
 });
 
 /** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */

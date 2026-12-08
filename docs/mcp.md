@@ -165,7 +165,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ### Hosted, for a team
 
-`https://buffaloprojects.com/api/agent/mcp` serves the same tools with no install (`apps/web/app/api/agent/mcp`). It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error, and nothing is served anonymously.
+`https://buffaloprojects.com/api/agent/mcp` serves the same tools with no install (`apps/web/app/api/agent/mcp`). It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
 
 - An agent key (`bpk_…`, from Add an agent) gets the record tools, acting as that key. It gets 403 while the record isn't open for its owner.
 - An account key (`bp_…`, from Sources) gets the account tools, plus the record tools while the record is open.
@@ -181,7 +181,21 @@ claude mcp add --transport http buffalo https://buffaloprojects.com/api/agent/mc
   --header "Authorization: Bearer bpk_your_agent_key"
 ```
 
-Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`. Claude.ai and ChatGPT custom connectors have no header field, so they need OAuth on this endpoint first. The npx server still works for clients that only run local commands: set `BUFFALO_PROJECT_RECORD=1` and pass the key as `BUFFALO_TOKEN`. npm's `latest` tag is behind until the package is published again.
+Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`. The npx server still works for clients that only run local commands: set `BUFFALO_PROJECT_RECORD=1` and pass the key as `BUFFALO_TOKEN`. npm's `latest` tag is behind until the package is published again.
+
+### Sign in instead of pasting a key
+
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Saying yes mints an ordinary agent key labeled "<app> (signed in)" with read, record and loops; it is listed under Agents and switched off there like any other. Only a signed-in person can approve, and an agent key never can.
+
+| Path                                                  | What it is                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `/.well-known/oauth-protected-resource/api/agent/mcp` | RFC 9728 resource metadata (also at `/.well-known/oauth-protected-resource`)   |
+| `/.well-known/oauth-authorization-server`             | RFC 8414 metadata: S256 only, public clients, `authorization_code` only        |
+| `POST /api/oauth/register`                            | RFC 7591 registration: a name and redirects (https, loopback http, app scheme) |
+| `/oauth/authorize`                                    | The consent page; a bad request is explained there, never redirected           |
+| `POST /api/oauth/token`                               | Trades a five-minute, one-try code for the key; no refresh token               |
+
+Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
 | Tool                     | What it does                                                             |
 | ------------------------ | ------------------------------------------------------------------------ |
