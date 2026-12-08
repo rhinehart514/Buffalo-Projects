@@ -269,14 +269,3 @@ test.describe("Public Pages — Jobs", () => {
     );
   });
 });
-
-test.describe("Public Pages — Join", () => {
-  test("sends the bare route to the builder door", async ({ page }) => {
-    await page.goto("/join", { waitUntil: "domcontentloaded" });
-
-    expect(new URL(page.url()).pathname).toBe("/beta");
-    await expect(
-      page.getByRole("textbox", { name: "Email address" }),
-    ).toBeVisible();
-  });
-});

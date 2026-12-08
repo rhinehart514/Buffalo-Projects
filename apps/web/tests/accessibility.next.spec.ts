@@ -9,25 +9,18 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible({ timeout: 15_000 });
       break;
     case "/join":
-      await expect(page).toHaveURL(/\/beta$/);
-      await expect(
-        page.getByRole("textbox", { name: "Email address" }),
-      ).toBeVisible();
+    case "/signup":
+      // There is no separate sign-up: /join and /signup land on /builders.
+      await expect(page).toHaveURL(/\/builders$/);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       break;
     case "/developers":
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       break;
     case "/signin":
+      // The door: GitHub first, email one click away.
       await expect(
-        page.getByRole("textbox", { name: "Email address" }),
-      ).toBeVisible();
-      break;
-    case "/signup":
-      // /signup sends a new builder to /beta, the one door, like /join. Wait
-      // for that document and its field before injecting axe.
-      await expect(page).toHaveURL(/\/beta$/);
-      await expect(
-        page.getByRole("textbox", { name: "Email address" }),
+        page.getByRole("link", { name: "Continue with GitHub" }),
       ).toBeVisible();
       break;
   }
@@ -203,7 +196,8 @@ test.describe("Accessibility — Form Labels", () => {
   test("signin form inputs have ARIA labels", async ({ page }) => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
-    // The door field is named by its label.
+    // The door field opens from "Continue with email" and is named by its label.
+    await page.getByRole("button", { name: "Continue with email" }).click();
     const doorEmail = page.getByRole("textbox", { name: "Email address" });
     await expect(doorEmail).toBeVisible();
     await expect(doorEmail).toHaveAttribute("type", "email");

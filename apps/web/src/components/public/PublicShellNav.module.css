@@ -305,7 +305,8 @@
 }
 
 @media (max-width: 1200px) {
-  .brand span {
+  /* The words go; the mark stays as the home link. */
+  .wordmark {
     display: none;
   }
 

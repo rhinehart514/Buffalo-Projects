@@ -20,21 +20,27 @@ test.describe("Auth pages (Next)", () => {
       waitUntil: "domcontentloaded",
     });
     await expect(
-      page.getByRole("textbox", { name: "Email address" }),
+      page.getByRole("link", { name: "Continue with GitHub" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Continue with LinkedIn" }).click();
     await expect.poll(() => requestedPath).toBe("/app");
   });
 
-  test("Sign in screen is the email door with LinkedIn and password options", async ({
+  test("Sign in screen is the GitHub door with email, LinkedIn and password options", async ({
     page,
   }) => {
     await page.goto("/signin");
     await expect(
-      page.getByRole("heading", { name: "Sign in with your email." }),
+      page.getByRole("heading", { name: "Sign in or make your page." }),
     ).toBeVisible();
 
-    // One open email field and the send-link action.
+    // GitHub is the door: a plain link to the OAuth start.
+    await expect(
+      page.getByRole("link", { name: "Continue with GitHub" }),
+    ).toHaveAttribute("href", "/api/auth/github");
+
+    // Email is one click away: the action opens the field and its send button.
+    await page.getByRole("button", { name: "Continue with email" }).click();
     const email = page.getByRole("textbox", { name: "Email address" });
     await expect(email).toBeVisible();
     await expect(email).toHaveAttribute("type", "email");
@@ -105,7 +111,7 @@ test.describe("Auth pages (Next)", () => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Sign in with your email." }),
+      page.getByRole("heading", { name: "Sign in or make your page." }),
     ).toBeVisible();
     expect(hydrationMessages).toEqual([]);
   });

@@ -98,15 +98,17 @@ test.describe("Protected Route Redirects", () => {
 });
 
 test.describe("Auth Pages", () => {
-  test("/signin is the email door with LinkedIn and a password option", async ({
+  test("/signin is the GitHub door with email, LinkedIn and a password option", async ({
     page,
   }) => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("textbox", { name: "Email address" }),
+      page.getByRole("link", { name: "Continue with GitHub" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send link" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Continue with email" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Continue with LinkedIn" }),
     ).toBeVisible();
@@ -130,13 +132,13 @@ test.describe("Auth Pages", () => {
     ).toBeVisible();
   });
 
-  test("/signup lands on the one door for builders", async ({ page }) => {
+  test("/signup lands on /builders, which asks for nothing up front", async ({
+    page,
+  }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
-    await expect(page).toHaveURL(/\/beta$/);
-    await expect(
-      page.getByRole("textbox", { name: "Email address" }),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(/\/builders$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // No password or handle is asked for up front.
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
     await expect(
