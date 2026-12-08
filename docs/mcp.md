@@ -78,6 +78,8 @@ Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://or
 
 A `limit` above a tool's maximum returns the maximum instead of an error (`cappedLimit` in `packages/schema/src/discoverySearch.ts`); `pagination.limit` reports the one used. List tools keep their default results small enough for clients that cap one tool result (Claude Code at about 25K tokens): per-item detail sits behind `detail: "full"` or the matching get tool.
 
+Text results are compact JSON. The public `tools/list` response drops what its schemas say twice (`$schema`, property titles, a date regex beside its `format`, safe-integer bounds) in `app/mcp/leanToolList.ts`; names, types, enums, required fields and descriptions are untouched.
+
 ### Events (`src/events/mcp.ts`)
 
 | Tool                 | What it does                                                  | Key args                                                                      |

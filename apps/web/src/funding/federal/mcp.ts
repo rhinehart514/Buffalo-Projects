@@ -77,9 +77,7 @@ function result(
     | z.infer<typeof buyersOutputSchema>,
 ) {
   return {
-    content: [
-      { type: "text" as const, text: JSON.stringify(structured, null, 2) },
-    ],
+    content: [{ type: "text" as const, text: JSON.stringify(structured) }],
     structuredContent: structured,
   };
 }

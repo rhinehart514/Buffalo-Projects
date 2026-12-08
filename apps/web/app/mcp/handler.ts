@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { z } from "zod";
 
+import { leanToolListBody } from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
@@ -38,6 +40,17 @@ const defaultDependencies: PublicMcpRouteDependencies = {
   createServer: createPublicMcpServer,
 };
 
+const ToolsListRequest = z.object({ method: z.literal("tools/list") });
+
+/** Whether a single JSON-RPC request asks for tools/list; batches are left alone. */
+async function isToolsList(request: Request): Promise<boolean> {
+  try {
+    return ToolsListRequest.safeParse(await request.clone().json()).success;
+  } catch {
+    return false;
+  }
+}
+
 export async function handlePublicMcpRequest(
   request: Request,
   dependencies: PublicMcpRouteDependencies = defaultDependencies,
@@ -56,6 +69,7 @@ export async function handlePublicMcpRequest(
       ? failure(error.status, error.message)
       : failure(503, "Public MCP is temporarily unavailable");
   }
+  const listsTools = await isToolsList(admitted);
   // Only admitted requests pay for the live-events load.
   await syncLiveEvents();
   const server = dependencies.createServer();
@@ -69,6 +83,18 @@ export async function handlePublicMcpRequest(
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(RESPONSE_HEADERS)) {
       headers.set(name, value);
+    }
+    if (
+      listsTools &&
+      response.ok &&
+      headers.get("Content-Type")?.includes("application/json")
+    ) {
+      headers.delete("Content-Length");
+      return new Response(leanToolListBody(await response.text()), {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     }
     return new Response(response.body, {
       status: response.status,
