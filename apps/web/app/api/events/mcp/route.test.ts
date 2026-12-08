@@ -343,7 +343,7 @@ describe("/api/events/mcp", () => {
       "to",
       "host",
       "type",
-      "category",
+      "topic",
       "offset",
       "limit",
       "detail",
@@ -440,7 +440,7 @@ describe("/api/events/mcp", () => {
       { query: "meetup", attendeeName: "Private Person" },
       { from: "2026-11-01", to: "2026-10-01" },
       { from: "next week" },
-      { category: ["parties"] },
+      { topic: ["parties"] },
     ]) {
       const result = await callTool("search_events", args);
       expect(result.isError).toBe(true);

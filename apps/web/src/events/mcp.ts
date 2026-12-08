@@ -1,4 +1,4 @@
-import { searchEventsMcpInputSchema } from "@buffalo/schema";
+import { EVENT_TOPIC_SLUGS, searchEventsMcpInputSchema } from "@buffalo/schema";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -16,6 +16,7 @@ import {
 } from "@/events/schema";
 import { searchEvents } from "@/events/search";
 import type { PastEventEntry } from "@/events/series";
+import { eventTopicsFor } from "@/events/topics";
 import { agentPageUrl } from "@/lib/publicPages";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
@@ -66,7 +67,10 @@ export const AgentEventSummarySchema = z.looseObject({
   place: event.place,
   audience: event.audience,
   admission: event.admission,
-  relevance: event.relevance,
+  topics: z
+    .array(z.enum(EVENT_TOPIC_SLUGS))
+    .optional()
+    .describe("The /events/topic/{slug} topics this event is filed under."),
   description: event.description,
   sourceUrl: event.sourceUrl,
   checkedAt: event.checkedAt,
@@ -95,7 +99,7 @@ function summarizeEvent(full: AgentEvent, from: string) {
     place: full.place,
     audience: full.audience,
     admission: full.admission,
-    relevance: full.relevance,
+    topics: eventTopicsFor(full).map(({ slug }) => slug),
     description:
       full.description && full.description.length > SUMMARY_DESCRIPTION_CHARS
         ? `${full.description.slice(0, SUMMARY_DESCRIPTION_CHARS - 1).trimEnd()}…`
@@ -289,7 +293,7 @@ export function registerEventsMcpTools(
     {
       title: "Search Buffalo and Western New York events",
       description:
-        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by category, words, date range, host, or type. For startup, tech or maker events, pass category instead of searching word by word. Returns events soonest first; get_event has one event in full and get_event_history a host's past dates.",
+        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, or type. For startup, tech or maker events, pass topic instead of searching word by word. Returns events soonest first; get_event has one event in full and get_event_history a host's past dates.",
       inputSchema: searchEventsMcpInputSchema,
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,
@@ -304,7 +308,7 @@ export function registerEventsMcpTools(
         to,
         host: input.host?.trim() || null,
         type: input.type?.trim() || null,
-        categories: input.category ?? null,
+        topics: input.topic ?? null,
         offset: input.offset,
         limit: input.limit,
       });

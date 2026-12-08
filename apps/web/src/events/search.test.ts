@@ -108,38 +108,21 @@ describe("searchEvents", () => {
     expect(last.matches).toHaveLength(2);
   });
 
-  it("matches any requested category and never an unclassified event", () => {
-    const classified = EVENTS.map((event) =>
-      event.id === "b-jam"
-        ? {
-            ...event,
-            relevance: {
-              category: "technology" as const,
-              probability: 0.9,
-              quote: null,
-            },
-          }
-        : event.id === "trail"
-          ? {
-              ...event,
-              relevance: {
-                category: "food-drink" as const,
-                probability: 0.8,
-                quote: null,
-              },
-            }
-          : event,
-    );
-    const ids = (categories: string[]) =>
-      searchEvents(classified, query({ categories })).matches.map(
+  it("matches any requested topic by the rules the topic pages use", () => {
+    const ids = (topics: string[]) =>
+      searchEvents(EVENTS, query({ topics })).matches.map(
         ({ event }) => event.id,
       );
 
-    expect(ids(["technology", "startups"])).toEqual(["b-jam"]);
-    expect(ids(["food-drink", "technology"])).toEqual(["b-jam", "trail"]);
+    // The fixtures are game developer meetups: tech and meetups, never music.
+    expect(ids(["tech"]).sort()).toEqual([
+      "a-night",
+      "b-jam",
+      "monthly",
+      "trail",
+    ]);
+    expect(ids(["music", "tech"])).toHaveLength(4);
     expect(ids(["music"])).toEqual([]);
-    expect(
-      searchEvents(classified, query({ categories: [] })).totalMatching,
-    ).toBe(4);
+    expect(searchEvents(EVENTS, query({ topics: [] })).totalMatching).toBe(4);
   });
 });

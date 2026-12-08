@@ -107,7 +107,7 @@ const TRY_NEXT = [
   {
     ask: "What startup and tech events are coming up?",
     tool: "search_events",
-    arguments: { category: ["startups", "technology", "making"] },
+    arguments: { topic: ["startups", "tech", "maker"] },
   },
   {
     ask: "What funding fits my company?",

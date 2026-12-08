@@ -1,3 +1,5 @@
+import { EVENT_TOPIC_SLUGS } from "@buffalo/schema";
+
 import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
 import { spansDays } from "./feedFormatting";
 import { nextOccurrenceDate } from "./occurrence";
@@ -17,27 +19,7 @@ import { addDays, dayNumber, weekStart } from "@/time/buffaloDate";
  * record's `admission`) or whose title says so; calling something free that
  * is not is worse than leaving it out.
  */
-export const EVENT_TOPIC_SLUGS = [
-  "tech",
-  "startups",
-  "networking",
-  "meetups",
-  "workshops",
-  "maker",
-  "careers",
-  "small-business",
-  "university-at-buffalo",
-  "music",
-  "arts-culture",
-  "family",
-  "festivals",
-  "food-drink",
-  "sports",
-  "community",
-  "talks",
-  "library",
-  "free",
-] as const;
+export { EVENT_TOPIC_SLUGS };
 
 export type EventTopicSlug = (typeof EVENT_TOPIC_SLUGS)[number];
 
