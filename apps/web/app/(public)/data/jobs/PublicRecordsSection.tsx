@@ -1,3 +1,5 @@
+import { DataSection, DataTable } from "./DataSection";
+
 import { cn } from "@/lib/utils";
 import {
   PUBLIC_RECORD_MEASURES,
@@ -32,18 +34,12 @@ export function PublicRecordsSection({
   const { region, window } = liquor;
   const counties = liquor.counties.filter((county) => county.pending > 0);
   return (
-    <section aria-labelledby="opening-soon">
-      <h2
-        id="opening-soon"
-        className="scroll-mt-24 text-body font-medium text-ink"
-      >
-        Opening soon: public records
-      </h2>
-      <p className="mt-1 text-control leading-body text-ink-2">
-        Filings that come before a place opens or grows, counted for the region.
-        These are counts of public records, not of jobs or openings.
-      </p>
-      <div className={cn("mt-3 space-y-5", prose)}>
+    <DataSection
+      id="opening-soon"
+      title="Opening soon: public records"
+      note="Filings that come before a place opens or grows, counted for the region. These are counts of public records, not of jobs or openings."
+    >
+      <div className={cn("mt-4 space-y-5", prose)}>
         <p>
           <span className={strong}>
             {number(region.receivedOnPremises)} new on-premises liquor license
@@ -71,69 +67,60 @@ export function PublicRecordsSection({
         ) : null}
       </div>
       {counties.length > 0 ? (
-        <>
-          <p className="mt-3 text-meta text-ink-2 sm:hidden">
-            Scroll the table sideways for every column.
-          </p>
-          <div
-            className="mt-2 max-w-full overflow-x-auto rounded-menu border border-line bg-card sm:mt-4"
-            role="region"
-            aria-label="Liquor license applications table"
-          >
-            <table className="w-full min-w-120 border-collapse text-control leading-body">
-              <caption className="sr-only">
-                Pending liquor license applications and applications received in
-                the last 30 days, by county
-              </caption>
-              <thead>
-                <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
-                  <th scope="col" className="px-3 py-2 font-normal">
-                    County
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">
-                    Pending
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">
-                    On-premises
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">
-                    Received, 30 days
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">
-                    On-premises, 30 days
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {counties.map((county) => (
-                  <tr
-                    key={county.geography}
-                    className="border-b border-line last:border-b-0"
+        <DataTable label="Liquor license applications table">
+          <table className="w-full min-w-120 border-collapse text-control leading-body">
+            <caption className="sr-only">
+              Pending liquor license applications and applications received in
+              the last 30 days, by county
+            </caption>
+            <thead>
+              <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
+                <th scope="col" className="px-3 py-2.5 font-normal">
+                  County
+                </th>
+                <th scope="col" className="px-3 py-2.5 text-right font-normal">
+                  Pending
+                </th>
+                <th scope="col" className="px-3 py-2.5 text-right font-normal">
+                  On-premises
+                </th>
+                <th scope="col" className="px-3 py-2.5 text-right font-normal">
+                  Received, 30 days
+                </th>
+                <th scope="col" className="px-3 py-2.5 text-right font-normal">
+                  On-premises, 30 days
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {counties.map((county) => (
+                <tr
+                  key={county.geography}
+                  className="border-b border-line last:border-b-0"
+                >
+                  <th
+                    scope="row"
+                    className="px-3 py-2.5 text-left font-normal text-ink"
                   >
-                    <th
-                      scope="row"
-                      className="px-3 py-2 text-left font-normal text-ink"
-                    >
-                      {county.geography}
-                    </th>
-                    <td className="px-3 py-2 text-right tabular-nums text-ink">
-                      {number(county.pending)}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-ink-2">
-                      {number(county.pendingOnPremises)}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-ink">
-                      {number(county.received)}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-ink-2">
-                      {number(county.receivedOnPremises)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+                    {county.geography}
+                  </th>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                    {number(county.pending)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-ink-2">
+                    {number(county.pendingOnPremises)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                    {number(county.received)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-ink-2">
+                    {number(county.receivedOnPremises)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </DataTable>
       ) : null}
       <ul className={cn("mt-5 list-disc space-y-3 pl-5", prose)}>
         <li>
@@ -153,7 +140,7 @@ export function PublicRecordsSection({
           day they first appeared start once those reads cover 30 days.
         </li>
       </ul>
-      <p className="mt-4 text-control leading-body text-ink-2">
+      <p className="mt-6 text-body leading-body text-ink-2">
         <a
           className={cn("font-sans text-link", link)}
           href={PUBLIC_RECORDS_CSV_PATH}
@@ -176,18 +163,21 @@ export function PublicRecordsSection({
         <caption className="sr-only">public-records.csv measures</caption>
         <tbody>
           {Object.entries(PUBLIC_RECORD_MEASURES).map(([measure, meaning]) => (
-            <tr key={measure} className="border-b border-line align-top">
+            <tr
+              key={measure}
+              className="border-b border-line align-top last:border-b-0"
+            >
               <th
                 scope="row"
-                className="w-[40%] break-all py-1.5 pr-4 text-left font-sans text-meta font-normal text-ink sm:w-[34%]"
+                className="w-2/5 break-all py-2 pr-4 text-left font-sans text-meta font-medium text-ink sm:w-1/3"
               >
                 {measure}
               </th>
-              <td className="py-1.5 text-ink-2">{meaning}</td>
+              <td className="py-2 text-ink-2">{meaning}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </section>
+    </DataSection>
   );
 }

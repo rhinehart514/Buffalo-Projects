@@ -47,6 +47,14 @@ export function HoverGround({
       host.style.setProperty("--ground-y", `${box.top - outer.top}px`);
       host.style.setProperty("--ground-w", `${box.width}px`);
       host.style.setProperty("--ground-h", `${box.height}px`);
+      // The ground takes its row's own curve, so it stays concentric with
+      // whatever surface the rows sit on.
+      const radius = window.getComputedStyle(item).borderTopLeftRadius;
+      if (radius && radius !== "0px") {
+        host.style.setProperty("--ground-r", radius);
+      } else {
+        host.style.removeProperty("--ground-r");
+      }
       if (glide && host.hasAttribute("data-grounded")) {
         host.setAttribute("data-glide", "");
       } else {

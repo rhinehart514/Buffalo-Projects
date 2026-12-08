@@ -4,14 +4,16 @@
   background: var(--color-canvas);
   color: var(--color-ink);
 }
+/* Every section starts on the page gutter, the same left edge as the
+   title, and stops growing at the page frame. */
 .frame {
-  width: calc(100% - 96px);
-  margin-inline: auto;
+  max-width: var(--page-max);
+  padding-inline: var(--page-gutter);
 }
 .directory {
   display: grid;
   gap: 24px;
-  padding-block: 40px 48px;
+  padding-block: var(--page-top) 48px;
 }
 .head {
   display: grid;
@@ -19,13 +21,16 @@
 }
 .title {
   margin: 0;
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-page);
-  line-height: var(--leading-snug);
+  line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
+  text-wrap: balance;
 }
 .lede {
-  max-width: 60ch;
+  max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -84,43 +89,36 @@
   gap: 8px;
   padding-block: 24px;
 }
-.empty h2 {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
-}
 .empty p,
 .how p {
-  max-width: 60ch;
+  max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
+/* Sections part by room, not by a rule: each opens on a Cal Sans title. */
 .federal {
   display: grid;
   gap: 24px;
-  padding-block: 32px 48px;
-  border-top: 1px solid var(--color-line);
-}
-.federalTitle {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
+  padding-block: 48px;
 }
 .how {
   display: grid;
-  gap: 8px;
-  padding-block: 32px 64px;
-  border-top: 1px solid var(--color-line);
+  gap: 12px;
+  padding-block: 48px var(--page-bottom);
 }
-.how h2 {
+.empty h2,
+.federalTitle,
+.how h2,
+.fitHead h2 {
   margin: 0;
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-title);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-normal);
 }
 .how a {
   color: var(--color-ink);
@@ -128,18 +126,12 @@
   text-decoration-color: var(--color-line-strong);
   text-underline-offset: 0.25em;
 }
-.how a:hover {
-  text-decoration-color: currentColor;
-}
-@media (max-width: 1023px) {
-  .frame {
-    width: calc(100% - 64px);
+@media (hover: hover) {
+  .how a:hover {
+    text-decoration-color: currentColor;
   }
 }
 @media (max-width: 767px) {
-  .frame {
-    width: calc(100% - 32px);
-  }
   .directory {
     gap: 16px;
     padding-block: 24px 32px;
@@ -162,19 +154,14 @@
   display: grid;
   gap: 16px;
   padding: 20px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 .fitHead {
   display: grid;
   gap: 4px;
-}
-.fitHead h2 {
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
 }
 .fitHead p,
 .fitSummary {

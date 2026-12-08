@@ -95,9 +95,10 @@
    field tone carries everything else. No glow, no drop shadow, no outline
    box: `outline` is kept as an API name and renders like `secondary`. */
 .ui-action {
+  --action-pad: 12px;
   position: relative;
   min-height: var(--size-control);
-  padding: 0 12px;
+  padding: 0 var(--action-pad);
   line-height: 24px;
   cursor: pointer;
   text-decoration: none;
@@ -105,12 +106,13 @@
 }
 .ui-action.ui-size-sm {
   min-height: var(--size-control);
-  padding: 3px 12px;
+  padding: 3px var(--action-pad);
   font-size: var(--text-control);
 }
 .ui-action.ui-size-xs {
+  --action-pad: 8px;
   min-height: var(--size-tag);
-  padding: 0 8px;
+  padding: 0 var(--action-pad);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
@@ -118,9 +120,18 @@
   font-size: var(--text-body);
 }
 .ui-action.ui-size-lg {
+  --action-pad: 20px;
   min-height: var(--size-cta);
-  padding: 11px 20px;
+  padding: 11px var(--action-pad);
   font-size: var(--text-body);
+}
+/* An icon beside a label carries its own side room, so that side takes 2px
+   less and the pair reads centred (Button and ButtonLink take `icon`). */
+.ui-action[data-icon="start"]:not(.ui-action-icon, .ui-action-content) {
+  padding-inline-start: calc(var(--action-pad) - 2px);
+}
+.ui-action[data-icon="end"]:not(.ui-action-icon, .ui-action-content) {
+  padding-inline-end: calc(var(--action-pad) - 2px);
 }
 .ui-action-icon {
   width: var(--size-control);
@@ -524,24 +535,26 @@
 }
 
 /* ── Plates ──────────────────────────────────────────────────────────────
-   A plate is a card: a white plane on a 1px line, 16px curve, no shadow.
-   Selected and the tones keep the line and change the fill. A floating
+   A plate is a card: a white plane raised off the canvas on the card
+   shadow (a 1px ring, lift, depth), 16px curve. Its border is transparent so
+   it keeps its size and forced-colors mode, which drops every shadow, still
+   draws the edge. Selected and the tones colour that border. A floating
    plate is a sheet of its own: white, the floating shadow, a fixed inset. */
-/* The plate's line sits in the components layer so a caller's border colour
-   (an alert's error tone) still wins over it. */
+/* The plate's border sits in the components layer so a caller's border
+   colour (an alert's error tone) still wins over it. */
 @layer components {
   .ui-surface {
-    border: 1px solid var(--color-line);
+    border: 1px solid transparent;
   }
 }
 .ui-surface {
   border-radius: var(--radius-card);
   background: var(--color-card);
+  box-shadow: var(--shadow-card);
   color: var(--color-ink);
 }
 .ui-surface-raised {
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
 }
 .ui-surface-selected {
   /* The plate's 1px line turns blue and an inset 1px doubles it: a 2px
@@ -591,6 +604,34 @@
   padding: 24px;
   border: none;
   text-align: left;
+}
+[data-slot="empty"][data-surface="well"] {
+  padding: 20px 24px;
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+}
+[data-slot="empty"][data-surface="well"][data-size="sm"] {
+  padding: 16px;
+}
+[data-slot="empty"][data-surface="well"] [data-slot="empty-action"] {
+  margin-top: 12px;
+}
+/* On a well, its one move is raised onto the card, so it reads as a button
+   rather than a gap in the grey. */
+[data-slot="empty"][data-surface="well"]
+  [data-slot="empty-action"]
+  > .ui-action:is([data-variant="ghost"], [data-variant="secondary"]) {
+  background: var(--color-card);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="empty"][data-surface="well"]
+    [data-slot="empty-action"]
+    > .ui-action:is(
+      [data-variant="ghost"],
+      [data-variant="secondary"]
+    ):hover:not(:disabled) {
+    background: var(--color-hover);
+  }
 }
 [data-slot="skeleton"] {
   border-radius: var(--radius-control);
@@ -657,8 +698,11 @@
 }
 
 /* ── Overlays ────────────────────────────────────────────────────────────
-   Opaque white planes lifted by one shadow. No border, no blur. Dialogs are
-   frames; popovers, menus and select lists are smaller and tighter. */
+   Opaque white planes lifted by the float shadow, whose first layer is a 1px
+   ring. The border is transparent so forced-colors mode, which drops every
+   shadow, still draws the edge. No blur. Dialogs are frames; popovers, menus
+   and select lists are smaller and tighter. Scrolling past their end never
+   scrolls the page behind. */
 :is(
   [data-slot="dialog-popup"],
   [data-slot="popover-popup"],
@@ -666,19 +710,18 @@
   [data-slot="select-popup"]
 ) {
   padding: calc(var(--spacing) * 8);
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   color: var(--color-ink);
   backdrop-filter: none;
   max-width: calc(100vw - 48px);
   box-shadow: var(--shadow-float);
+  overscroll-behavior: contain;
 }
 [data-slot="dialog-popup"] {
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
-  overscroll-behavior: contain;
-  box-shadow: var(--shadow-float);
 }
 :is(
   [data-slot="popover-popup"],
@@ -700,8 +743,9 @@
 )[data-ending-style] {
   transition-duration: var(--duration-exit);
 }
+/* A menu item's 6px curve sits 6px inside the menu's 12px one. */
 :is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
-  padding: 8px;
+  padding: 6px;
 }
 :is(
   [data-slot="popover-popup"],
@@ -756,12 +800,14 @@
 }
 
 /* ── Tabs and segmented controls ─────────────────────────────────────────
-   A toned track; the chosen segment is the one raised white plane in it. */
+   A toned track; the chosen segment is the one raised white plane in it,
+   lifted on the card shadow. The track's curve is the thumb's 6px plus its
+   4px inset, so the two curves run parallel. */
 [data-slot="tabs-list"],
 [data-slot="segmented-control"] {
   padding: 4px;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-well);
   background: var(--color-hover);
   box-shadow: none;
 }
@@ -775,16 +821,18 @@
 }
 [data-slot="tabs-indicator"],
 [data-slot="segmented-control-thumb"] {
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-tag);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
 }
 [data-slot="tabs-indicator"] {
   top: 4px;
   height: calc(100% - 8px);
 }
-/* 21st.dev segmented control: the moving surface carries its own ink. */
+/* 21st.dev segmented control: the moving surface carries its own ink. The
+   rest sit back in ink-2; the chosen one is the raised plane in full ink,
+   so the white lift says it and blue stays for actions. */
 .ui-segment {
   overflow-x: auto;
   display: block;
@@ -798,6 +846,7 @@
 .ui-segment-label {
   display: block;
   padding: 8px 12px;
+  color: var(--color-ink-2);
   text-align: center;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -818,7 +867,9 @@
   position: absolute;
   inset: 0 auto 0 0;
   display: grid;
-  color: var(--color-link);
+}
+.ui-segment-ink > .ui-segment-label {
+  color: var(--color-ink);
 }
 .ui-segment-controls {
   position: absolute;
@@ -1104,10 +1155,12 @@
   object-fit: cover;
 }
 
-/* A picture keeps its edge on a light ground: pure black at 10 %, inset. */
-[data-slot="face"] img {
+/* A photo keeps its edge on a light ground: pure black at 10 %, inset, so a
+   white-edged photo still meets the page. Logos and marks are drawn on
+   transparency and take no outline. */
+:is([data-slot="face"] img, [data-slot="picture"]) {
   border-radius: inherit;
-  outline: 1px solid var(--color-line);
+  outline: 1px solid var(--color-outline);
   outline-offset: -1px;
 }
 
@@ -1289,7 +1342,7 @@
    A site's mark is transparent artwork and goes without. */
 [data-slot="thumb"]:not([data-mark="true"]) img {
   border-radius: inherit;
-  outline: 1px solid var(--color-line);
+  outline: 1px solid var(--color-outline);
   outline-offset: -1px;
 }
 

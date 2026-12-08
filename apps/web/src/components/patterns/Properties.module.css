@@ -1,6 +1,6 @@
 .properties {
   display: grid;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 3);
   min-width: 0;
 }
 .properties > p {
@@ -8,21 +8,29 @@
   font-size: var(--text-meta);
   line-height: var(--leading-body);
 }
+/* Every value in a group starts on one edge. The label column holds its
+   88px across groups, and grows to the group's longest label (up to the cap
+   on dt) instead of wrapping it under a value that sits out of line. */
 .list {
   display: grid;
+  grid-template-columns:
+    minmax(calc(var(--spacing) * 22), auto)
+    minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 4);
   margin: 0;
 }
 .property {
   display: grid;
-  grid-template-columns: calc(var(--spacing) * 22) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: calc(var(--spacing) * 3);
   min-height: var(--size-control);
   padding-block: calc(var(--spacing) * 1.5);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
 }
 .property dt {
+  max-width: calc(var(--spacing) * 36);
   color: var(--color-ink-2);
 }
 .property dd {

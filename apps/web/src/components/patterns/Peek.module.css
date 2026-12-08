@@ -35,6 +35,7 @@
 }
 .title {
   font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-title);
   font-weight: var(--font-weight-normal);
   line-height: var(--leading-snug);

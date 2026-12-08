@@ -571,16 +571,117 @@ export function findVarFallbacks({ file, source }) {
   return findings;
 }
 
+function insideHoverMedia(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (
+      parent.type === "atrule" &&
+      parent.name === "media" &&
+      /\bhover\s*:\s*hover\b/u.test(parent.params)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A `:hover` rule outside `@media (hover: hover)`. On touch, `:hover` latches
+ * after a tap and reads as a stuck selected state. Tailwind 4's `hover:`
+ * already compiles under that query, so only stylesheets are read.
+ */
+export function findUngatedHover({ file, source }) {
+  if (!file.endsWith(".css") || isGeneratedFile(file)) return [];
+  const root = parseCss(file, source);
+  if (!root) return [];
+  const findings = [];
+  root.walkRules((rule) => {
+    if (!rule.selector.includes(":hover") || insideHoverMedia(rule)) return;
+    const line = rule.source?.start?.line ?? 1;
+    const context = rule.selector.replace(/\s+/gu, " ").trim();
+    findings.push({
+      file,
+      line,
+      name: "hover outside hover media",
+      value: context,
+      context,
+      sample: context.slice(0, 240),
+    });
+  });
+  return findings;
+}
+
+const CARD_RADIUS =
+  /var\(--radius-(?:card|menu|well)\)|\b(?:1[0-9]|2[0-9])px\b|1\.5rem/u;
+
+/**
+ * A card drawn as a white plane on a 1px line. Cards rise on the card shadow;
+ * a line is for structure (dividers, rows, inputs, selected edges).
+ */
+export function findCardsOnALine({ file, source }) {
+  if (!file.endsWith(".css") || isGeneratedFile(file)) return [];
+  const root = parseCss(file, source);
+  if (!root) return [];
+  const findings = [];
+  root.walkRules((rule) => {
+    let lined = null;
+    let card = false;
+    let curved = false;
+    rule.each((node) => {
+      if (node.type !== "decl") return;
+      if (
+        node.prop === "border" &&
+        /solid\s+var\(--color-line(?:-strong)?\)/u.test(node.value)
+      ) {
+        lined = node;
+      }
+      if (
+        /^background(?:-color)?$/u.test(node.prop) &&
+        node.value.includes("--color-card")
+      ) {
+        card = true;
+      }
+      if (node.prop === "border-radius" && CARD_RADIUS.test(node.value)) {
+        curved = true;
+      }
+    });
+    // An input keeps its line: its boundary is the affordance.
+    if (
+      !lined ||
+      !card ||
+      !curved ||
+      /field|input|search/iu.test(rule.selector)
+    ) {
+      return;
+    }
+    const context = rule.selector.replace(/\s+/gu, " ").trim();
+    findings.push({
+      file,
+      line: lined.source?.start?.line ?? 1,
+      name: "card on a line",
+      value: context,
+      context,
+      sample: context.slice(0, 240),
+    });
+  });
+  return findings;
+}
+
 export const UI_TOKEN_FINDING_NAMES = [
   "blue gradient",
   "literal typography",
   "literal motion duration",
   "literal frame length",
   "var fallback",
+  "hover outside hover media",
+  "card on a line",
 ];
 
 /** The fix each ratcheted token finding names when it fails --check. */
 export const UI_TOKEN_FINDING_FIXES = {
+  "hover outside hover media":
+    "wrap the :hover rule in @media (hover: hover), so a tap on touch does not leave it stuck",
+  "card on a line":
+    "a card rises on the card shadow: border: 1px solid transparent; box-shadow: var(--shadow-card). Keep a line only for dividers, rows, inputs and selected edges",
   "literal frame length":
     "use a --page-*, --size-*, --spacing step (calc(var(--spacing) * n)) or --container-* token from src/styles/foundations.css",
   "var fallback":

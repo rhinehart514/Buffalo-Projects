@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { DataSection, DataSource, DataTable } from "./DataSection";
 import { DATA_LICENSE } from "./publicPage";
 import { PublicRecordsSection } from "./PublicRecordsSection";
 import { SourceQualityTable } from "./SourceQualityTable";
@@ -64,14 +65,57 @@ function percent(count: number, of: number): string {
   return of > 0 ? `${Math.round((count / of) * 100)}%` : "—";
 }
 
-const prose = "text-ink-2";
+const prose = "text-body leading-body text-ink-2";
 const strong = "font-medium text-ink";
+const underline = "underline underline-offset-4";
+const headCell = "px-3 py-2.5 font-normal";
 
-function Heading({ id, children }: { id: string; children: ReactNode }) {
+/**
+ * The page's lead: today's headline figures, each with what it counts, in
+ * Cal Sans so the numbers are what a reader sees first.
+ */
+function Figures({ summary }: { summary: OpenJobsSummary }) {
+  const { live, daysListed } = summary;
+  const figures: { label: string; value: string; note: string }[] = [
+    {
+      label: "Jobs listed today",
+      value: number(live.jobs),
+      note: "Rows in jobs.csv",
+    },
+    {
+      label: "Employers",
+      value: number(live.employers),
+      note: `${live.healthySources} of ${live.sources} career sites read on the last run`,
+    },
+    {
+      label: "State the pay",
+      value: percent(live.payPosted.count, live.payPosted.of),
+      note: `${number(live.payPosted.count)} of ${number(live.payPosted.of)} WNY postings`,
+    },
+  ];
+  if (daysListed.all) {
+    figures.push({
+      label: "Median days listed",
+      value: number(daysListed.all.days),
+      note: `Over ${number(daysListed.all.postings)} closed postings`,
+    });
+  }
   return (
-    <h2 id={id} className="scroll-mt-24 text-body font-medium text-ink">
-      {children}
-    </h2>
+    <section aria-label="Today’s figures">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+        {figures.map((figure) => (
+          <div key={figure.label} className="flex min-w-0 flex-col gap-1">
+            <dt className="text-control font-medium text-ink">
+              {figure.label}
+            </dt>
+            <dd className="order-first font-display text-number leading-tight text-ink">
+              {figure.value}
+            </dd>
+            <dd className="text-meta leading-ui text-ink-2">{figure.note}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -85,20 +129,12 @@ function Preview({
   total: number;
 }) {
   return (
-    <section aria-labelledby="preview">
-      <Heading id="preview">Today’s jobs</Heading>
-      <p className="mt-1 text-control text-ink-2">
-        {rows.length} of {number(total)} rows in jobs.csv: the newest job at
-        each of the {rows.length} employers with the most listed
-      </p>
-      <p className="mt-3 text-meta text-ink-2 sm:hidden">
-        Scroll the table sideways for every column.
-      </p>
-      <div
-        className="mt-2 max-w-full overflow-x-auto rounded-menu border border-line bg-card sm:mt-4"
-        role="region"
-        aria-label="Today’s jobs table"
-      >
+    <DataSection
+      id="preview"
+      title="Today’s jobs"
+      note={`${rows.length} of ${number(total)} rows in jobs.csv: the newest job at each of the ${rows.length} employers with the most listed.`}
+    >
+      <DataTable label="Today’s jobs table">
         <table className="w-full min-w-140 border-collapse text-control leading-body">
           <caption className="sr-only">
             The newest jobs in the jobs file
@@ -106,7 +142,11 @@ function Preview({
           <thead>
             <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
               {PREVIEW_COLUMNS.map((heading) => (
-                <th key={heading} scope="col" className="px-3 py-2 font-normal">
+                <th
+                  key={heading}
+                  scope="col"
+                  className={cn(headCell, heading === "pay" && "text-right")}
+                >
                   {heading}
                 </th>
               ))}
@@ -116,19 +156,16 @@ function Preview({
             {rows.map((row, index) => (
               <tr
                 key={row.id ?? index}
-                className="border-b border-line last:border-b-0"
+                className="border-b border-line align-top last:border-b-0"
               >
-                <td className="min-w-[15rem] px-3 py-2 text-ink">
-                  {row.title}
-                </td>
-                <td className="min-w-[10rem] px-3 py-2 text-ink">
+                <td className="min-w-60 px-3 py-2.5 text-ink">{row.title}</td>
+                <td className="min-w-40 px-3 py-2.5 text-ink">
                   {row.employer}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2 text-ink-2">
+                <td className="whitespace-nowrap px-3 py-2.5 text-ink-2">
                   {row.place}
                 </td>
-
-                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-ink">
+                <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-ink">
                   {row.pay ? (
                     formatPay(row.pay)
                   ) : (
@@ -139,8 +176,16 @@ function Preview({
             ))}
           </tbody>
         </table>
-      </div>
-    </section>
+      </DataTable>
+      <DataSource>
+        Pay only where the employer states it; a dash means it doesn’t. The full
+        list is{" "}
+        <a className={underline} href={LIVE_JOBS_CSV_PATH} download>
+          jobs.csv
+        </a>
+        .
+      </DataSource>
+    </DataSection>
   );
 }
 
@@ -156,14 +201,17 @@ function ColumnTable({
       <caption className="sr-only">{caption}</caption>
       <tbody>
         {Object.entries(columns).map(([column, meaning]) => (
-          <tr key={column} className="border-b border-line align-top">
+          <tr
+            key={column}
+            className="border-b border-line align-top last:border-b-0"
+          >
             <th
               scope="row"
-              className="w-[40%] break-all py-1.5 pr-4 text-left font-sans text-meta font-normal text-ink sm:w-[34%]"
+              className="w-2/5 break-all py-2 pr-4 text-left font-sans text-meta font-medium text-ink sm:w-1/3"
             >
               {column}
             </th>
-            <td className="py-1.5 text-ink-2">{meaning}</td>
+            <td className="py-2 text-ink-2">{meaning}</td>
           </tr>
         ))}
       </tbody>
@@ -178,21 +226,26 @@ function DaysListedChart({
 }) {
   const longest = Math.max(...rows.map((row) => row.days), 1);
   return (
-    <figure>
-      <figcaption className="text-control text-ink-2">
-        Median days listed by sector, with closed postings counted. Sectors with
-        fewer than ten are not shown.
+    <figure className="rounded-card border border-transparent bg-card p-5 shadow-card">
+      <figcaption className="text-control font-medium text-ink">
+        Median days listed, by sector
       </figcaption>
-      <table className="mt-3 w-full border-collapse text-body leading-body">
+      <table className="mt-4 w-full border-collapse text-control leading-body">
         <caption className="sr-only">
           Median days listed by sector, with the closed postings each median is
           taken over
         </caption>
-        <thead className="sr-only">
-          <tr>
-            <th scope="col">Sector</th>
-            <th scope="col">Median days listed</th>
-            <th scope="col">Closed postings</th>
+        <thead>
+          <tr className="text-left font-sans text-micro text-ink-2">
+            <th scope="col" className="pb-2 pr-4 font-normal">
+              Sector
+            </th>
+            <th scope="col" className="pb-2 pr-3 font-normal">
+              Median days
+            </th>
+            <th scope="col" className="pb-2 text-right font-normal">
+              Closed
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -200,7 +253,7 @@ function DaysListedChart({
             <tr key={row.sector}>
               <th
                 scope="row"
-                className="w-[42%] py-1.5 pr-4 text-left font-normal text-ink sm:w-[34%]"
+                className="w-2/5 py-1.5 pr-4 text-left font-normal text-ink sm:w-1/3"
               >
                 {sectorLabel(row.sector)}
               </th>
@@ -216,13 +269,17 @@ function DaysListedChart({
                   </span>
                 </div>
               </td>
-              <td className="w-[4.5rem] py-1.5 text-right text-meta tabular-nums text-ink-2">
+              <td className="w-16 py-1.5 text-right tabular-nums text-ink-2">
                 {number(row.postings)}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <DataSource>
+        From history.csv, with closed postings counted. Sectors with fewer than
+        ten are not shown.
+      </DataSource>
     </figure>
   );
 }
@@ -236,9 +293,8 @@ function Findings({ summary }: { summary: OpenJobsSummary }) {
   const slowest = daysListed.bySector[0];
   const fastest = daysListed.bySector.at(-1);
   return (
-    <section aria-labelledby="findings">
-      <Heading id="findings">What the data shows</Heading>
-      <div className={cn("mt-3 space-y-5", prose)}>
+    <DataSection id="findings" title="What the data shows">
+      <div className={cn("mt-4 space-y-5", prose)}>
         <p>
           <span className={strong}>
             {percent(live.payPosted.count, live.payPosted.of)} of postings state
@@ -281,16 +337,15 @@ function Findings({ summary }: { summary: OpenJobsSummary }) {
           hybrid.
         </p>
       </div>
-    </section>
+    </DataSection>
   );
 }
 
 function Coverage({ coverage }: { coverage: RegionalCoverage }) {
   const { employers, postings, market } = coverage;
   return (
-    <section aria-labelledby="coverage">
-      <Heading id="coverage">How much of WNY hiring we read</Heading>
-      <div className={cn("mt-3 space-y-5", prose)}>
+    <DataSection id="coverage" title="How much of WNY hiring we read">
+      <div className={cn("mt-4 space-y-5", prose)}>
         <p>
           <span className={strong}>
             We read {number(employers.read)} of the {number(employers.filed)}{" "}
@@ -314,41 +369,137 @@ function Coverage({ coverage }: { coverage: RegionalCoverage }) {
           </p>
         )}
       </div>
-      <ColumnTable
-        caption="Filed employers we read, by plan size"
-        columns={Object.fromEntries(
-          employers.bands.map((band) => [
-            `${band.label} participants`,
-            `${number(band.read)} of ${number(band.employers)} read`,
-          ]),
-        )}
-      />
-      <h3 className={cn("mt-6", strong)}>Method</h3>
-      <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
-        {coverage.method.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <h3 className={cn("mt-6", strong)}>Limits</h3>
-      <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
-        {coverage.limits.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <p className={cn("mt-4", prose)}>
+      <DataTable label="Filed employers we read, by plan size">
+        <table className="w-full border-collapse text-control leading-body">
+          <caption className="sr-only">
+            Filed employers we read, by plan size
+          </caption>
+          <thead>
+            <tr className="border-b border-line text-left font-sans text-micro text-ink-2">
+              <th scope="col" className={headCell}>
+                Plan size
+              </th>
+              <th scope="col" className={cn(headCell, "text-right")}>
+                Read
+              </th>
+              <th scope="col" className={cn(headCell, "text-right")}>
+                Filed
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {employers.bands.map((band) => (
+              <tr
+                key={band.label}
+                className="border-b border-line last:border-b-0"
+              >
+                <th
+                  scope="row"
+                  className="px-3 py-2.5 text-left font-normal text-ink"
+                >
+                  {band.label} participants
+                </th>
+                <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                  {number(band.read)}
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-ink-2">
+                  {number(band.employers)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </DataTable>
+      <DataSource>
         Sources:{" "}
         {coverage.sources.map((source, index) => (
           <span key={source.url}>
             {index > 0 ? "; " : null}
-            <a className="underline underline-offset-4" href={source.url}>
+            <a className={underline} href={source.url}>
               {source.name}
             </a>{" "}
             ({source.period})
           </span>
         ))}
         .
+      </DataSource>
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 className="text-body font-medium text-ink">Method</h3>
+          <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
+            {coverage.method.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-body font-medium text-ink">Limits</h3>
+          <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
+            {coverage.limits.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </DataSection>
+  );
+}
+
+function Columns() {
+  return (
+    <DataSection
+      id="columns"
+      title="Columns"
+      note="jobs.csv has one row per job listed today."
+    >
+      <ColumnTable caption="jobs.csv columns" columns={LIVE_JOBS_COLUMNS} />
+      <p className="mt-8 text-body leading-body text-ink-2">
+        history.csv has one row each time a posting was listed. It has employer,
+        title, sector, work_mode, seniority, degree, and the pay columns as
+        above, plus these.
       </p>
-    </section>
+      <ColumnTable
+        caption="history.csv columns"
+        columns={JOB_HISTORY_COLUMNS}
+      />
+    </DataSection>
+  );
+}
+
+function Reports({ reports }: { reports: readonly PublishedReport[] }) {
+  if (reports.length === 0) {
+    return null;
+  }
+  return (
+    <DataSection id="reports" title="Monthly reports">
+      <ul className="mt-3">
+        {reports.map((report) => (
+          <li
+            key={report.path}
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-2.5 last:border-b-0"
+          >
+            <Link
+              className="text-body font-medium text-ink underline-offset-4 hover:underline"
+              href={report.path}
+            >
+              {report.title}
+            </Link>
+            <span className="flex items-baseline gap-4 text-meta text-ink-2">
+              <time dateTime={report.publishedOn}>
+                {formatBuffaloDate(report.publishedOn)}
+              </time>
+              <a
+                className="font-sans text-control text-link underline-offset-4 hover:underline"
+                href={report.csvPath}
+                download
+              >
+                csv
+              </a>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </DataSection>
   );
 }
 
@@ -360,9 +511,8 @@ function Notes({
   accuracy: JobsAccuracyWeek | null;
 }) {
   return (
-    <section aria-labelledby="notes">
-      <Heading id="notes">Notes and limits</Heading>
-      <ul className={cn("mt-3 list-disc space-y-3 pl-5", prose)}>
+    <DataSection id="notes" title="Notes and limits">
+      <ul className={cn("mt-4 list-disc space-y-3 pl-5", prose)}>
         <li>
           Each posting comes from the employer’s own hiring system (Workday,
           UKG, iCIMS and others), read every day. A posting leaves the data when
@@ -390,7 +540,7 @@ function Notes({
             ? `Each week we compare a sample of postings with the employer’s site. In the latest check, ${accuracy.counts.exact} of ${accuracy.counts.verified} matched exactly. `
             : "Each week we compare a sample of postings with the employer’s site. "}
           <Link
-            className="underline underline-offset-4"
+            className={underline}
             href="/methodology/jobs-and-events#accuracy"
           >
             Accuracy log
@@ -400,7 +550,7 @@ function Notes({
         <li>
           When we fix something already published, we date it in the{" "}
           <Link
-            className="underline underline-offset-4"
+            className={underline}
             href="/methodology/jobs-and-events#corrections"
           >
             corrections log
@@ -410,22 +560,19 @@ function Notes({
       </ul>
       <p className={cn("mt-4", prose)}>
         Full rules:{" "}
-        <Link
-          className="underline underline-offset-4"
-          href="/methodology/jobs-and-events"
-        >
+        <Link className={underline} href="/methodology/jobs-and-events">
           methodology
         </Link>
         .
       </p>
-      <p className="mt-4 text-meta leading-body text-ink-2">
+      <DataSource>
         Occupation codes are O*NET-SOC. {ONET_ATTRIBUTION}
-      </p>
-    </section>
+      </DataSource>
+    </DataSection>
   );
 }
 
-function SidebarBlock({
+function AccessBlock({
   title,
   children,
 }: {
@@ -433,7 +580,7 @@ function SidebarBlock({
   children: ReactNode;
 }) {
   return (
-    <div className="border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0">
+    <div className="min-w-0">
       <h2 className="text-control font-medium text-ink">{title}</h2>
       {children}
     </div>
@@ -450,13 +597,13 @@ function FileLink({
   detail: string;
 }) {
   return (
-    <li>
+    <li className="border-b border-line last:border-b-0">
       <a
         href={href}
         download
-        className="group flex items-baseline justify-between gap-3 py-1.5"
+        className="group flex min-h-10 items-center justify-between gap-3"
       >
-        <span className="font-sans text-control text-link underline-offset-4 group-hover:underline">
+        <span className="font-sans text-control font-medium text-link underline-offset-4 group-hover:underline">
           {name}
         </span>
         <span className="text-meta tabular-nums text-ink-2">{detail}</span>
@@ -465,21 +612,19 @@ function FileLink({
   );
 }
 
-function Sidebar({
-  summary,
-  reports,
-}: {
-  summary: OpenJobsSummary;
-  reports: readonly PublishedReport[];
-}) {
+/**
+ * How to take the data: the files, the API, the license and the citation, on
+ * one card under the figures.
+ */
+function Access({ summary }: { summary: OpenJobsSummary }) {
   const asOf = formatBuffaloDate(summary.asOf);
   return (
     <aside
       aria-label="Download, license, and citation"
-      className="rounded-card border border-line bg-card p-5"
+      className="grid gap-x-10 gap-y-6 rounded-card border border-transparent bg-card p-5 shadow-card md:grid-cols-2"
     >
-      <SidebarBlock title="Download">
-        <ul className="mt-2">
+      <AccessBlock title="Download">
+        <ul className="mt-1">
           <FileLink
             href={LIVE_JOBS_CSV_PATH}
             name="jobs.csv"
@@ -494,73 +639,43 @@ function Sidebar({
         <p className="mt-2 text-meta leading-body text-ink-2">
           Both rebuilt daily. Last update {asOf}.
         </p>
-      </SidebarBlock>
-      <SidebarBlock title="API">
-        <pre className="mt-2 overflow-x-auto rounded-well bg-hover px-3 py-2 font-sans text-micro leading-body text-ink">
+      </AccessBlock>
+      <AccessBlock title="API">
+        <pre className="mt-2 overflow-x-auto rounded-well bg-well px-3 py-2 font-sans text-control leading-body text-ink">
           {`curl ${SITE_URL}/api/jobs`}
         </pre>
         <p className="mt-2 text-meta leading-body text-ink-2">
           JSON, no key. Filter by sector, workMode, seniority, occupation,
           skill, or q.{" "}
           {/* A static file, not a page: a plain link, so nothing prefetches it. */}
-          <a className="underline underline-offset-4" href="/schemas/job.json">
+          <a className={underline} href="/schemas/job.json">
             Schema
           </a>{" "}
           ·{" "}
-          <Link className="underline underline-offset-4" href="/chatgpt">
+          <Link className={underline} href="/chatgpt">
             Use in ChatGPT or Claude
           </Link>
         </p>
-      </SidebarBlock>
-      <SidebarBlock title="License">
+      </AccessBlock>
+      <AccessBlock title="License">
         <p className="mt-2 text-control leading-body text-ink-2">
-          <a
-            className="underline underline-offset-4"
-            href={DATA_LICENSE.url}
-            rel="license"
-          >
+          <a className={underline} href={DATA_LICENSE.url} rel="license">
             {DATA_LICENSE.short}
           </a>
           . Free to use and share with credit.
         </p>
-      </SidebarBlock>
-      <SidebarBlock title="Cite">
+      </AccessBlock>
+      <AccessBlock title="Cite">
         <p className="mt-2 select-all text-meta leading-body text-ink-2">
           Buffalo Projects. Buffalo Jobs Data. {SITE_URL}
           {DATA_JOBS_PATH}. Retrieved {asOf}.
         </p>
         <p className="mt-2 text-meta leading-body text-ink-2">
-          <Link
-            className="underline underline-offset-4"
-            href={CITATION_KIT_PATH}
-          >
+          <Link className={underline} href={CITATION_KIT_PATH}>
             A paragraph and sources for any occupation
           </Link>
         </p>
-      </SidebarBlock>
-      {reports.length > 0 ? (
-        <SidebarBlock title="Monthly reports">
-          <ul className="mt-2 space-y-2 text-control leading-body">
-            {reports.map((report) => (
-              <li key={report.path}>
-                <Link
-                  className="text-ink underline-offset-4 hover:underline"
-                  href={report.path}
-                >
-                  {report.title}
-                </Link>{" "}
-                <a
-                  className="font-sans text-micro text-link underline-offset-4 hover:underline"
-                  href={report.csvPath}
-                  download
-                >
-                  csv
-                </a>
-              </li>
-            ))}
-          </ul>
-        </SidebarBlock>
-      ) : null}
+      </AccessBlock>
     </aside>
   );
 }
@@ -606,39 +721,24 @@ export function JobsDataPage({
             <time dateTime={summary.asOf}>
               {formatBuffaloDate(summary.asOf)}
             </time>{" "}
-            · {live.healthySources} of {live.sources} career sites read on the
-            last run · {number(history.postings)} WNY postings so far
+            · {number(history.postings)} WNY postings so far
           </p>
         </DetailHead>
 
-        <div className="space-y-14">
-          <Sidebar summary={summary} reports={reports} />
-          <Preview rows={preview} total={live.jobs} />
+        <div className="space-y-16">
+          <div className="space-y-10">
+            <Figures summary={summary} />
+            <Access summary={summary} />
+          </div>
           <Findings summary={summary} />
-          <section aria-labelledby="columns">
-            <Heading id="columns">Columns</Heading>
-            <p className="mt-1 text-control text-ink-2">
-              jobs.csv has one row per job listed today.
-            </p>
-            <ColumnTable
-              caption="jobs.csv columns"
-              columns={LIVE_JOBS_COLUMNS}
-            />
-            <p className="mt-8 text-control text-ink-2">
-              history.csv has one row each time a posting was listed. It has
-              employer, title, sector, work_mode, seniority, degree, and the pay
-              columns as above, plus these.
-            </p>
-            <ColumnTable
-              caption="history.csv columns"
-              columns={JOB_HISTORY_COLUMNS}
-            />
-          </section>
+          <Preview rows={preview} total={live.jobs} />
           <Coverage coverage={coverage} />
           <SourceQualityTable scorecard={scorecard} />
           {publicRecords ? (
             <PublicRecordsSection counts={publicRecords} />
           ) : null}
+          <Columns />
+          <Reports reports={reports} />
           <Notes summary={summary} accuracy={accuracy} />
         </div>
       </article>

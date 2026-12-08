@@ -5,7 +5,7 @@ description: How Buffalo Projects' web design system is structured, its conventi
 
 # Design system
 
-Paths are relative to `apps/web`. The look is Hairline: a near-white canvas, white cards on a 1px line, Cal Sans for names and numbers, Geist for everything else, one blue for actions and what is live. Controls are 32px high with an 8px radius, tags 6px, wells 10px, cards 16px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
+Paths are relative to `apps/web`. The look: a near-white canvas, white cards raised on a layered shadow ring (lines only divide), Cal Sans for names and numbers, Geist for everything else, one blue for actions and what is live. Controls are 32px high with an 8px radius, tags 6px, wells 10px, cards 16px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
 
 ## Layers
 
@@ -38,6 +38,7 @@ The frame, from `foundations.css`; no layout writes its own:
 | --------------------------------- | ----------------------------- | -------------------------------------------- |
 | `--page-gutter`                   | 16 on a phone to 48 from 1200 | Left and right edge of every page            |
 | `--page-top` / `--page-bottom`    | 24–48 / 120                   | Above the crumbs / below the last section    |
+| `--page-section`                  | 48                            | Between one section of a page and the next   |
 | `--page-rail` / `--page-rail-gap` | 320 / 48                      | The rail from 1024px, and the room before it |
 | `--page-measure`                  | 70ch                          | The longest line of running text             |
 | `--page-max`                      | 1440                          | Where the frame stops growing                |
@@ -221,7 +222,9 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - No inline `<path d="…">` icon outside `src/components/ui` and `src/icons`: add an entry to `ui/Icon.tsx`. Exception: illustrations listed in `ILLUSTRATION_FILES`, and charts drawn from data.
 - No `title=` tooltip: use `Tooltip` beside an `aria-label`.
 - No blue gradient, including through a token, and no full blue background: blue is the primary button and the live signal only.
-- No shadow on a card, control or input: they sit flat on a 1px `line`. `shadow-float` is for menus, popovers, drawers, modals and toasts. No glow.
+- Not: a card drawn as a white plane on a 1px `line`. Use: `border: 1px solid transparent; box-shadow: var(--shadow-card)` (Tailwind `border border-transparent shadow-card`); `Plate` already does it. A line is for structure only: dividers, rows, table cells, inputs, selected edges. Controls stay flat fills. `shadow-float` is for menus, popovers, drawers, modals and toasts. No glow. The audit's `card on a line` check fails a new one.
+- Not: a `:hover` rule loose in a stylesheet. Use: wrap it in `@media (hover: hover)`, so a tap on touch never leaves it stuck. The audit's `hover outside hover media` check fails a new one.
+- Not: the same radius on a surface and the surface inset inside it. Use: outer radius = inner radius + inset (+ border), up to a 24px inset; past that they are separate surfaces.
 - No `dark:` variant and no dark surface: the product is light only.
 - No bento grid and no screen that reads empty: one clear hierarchy.
 - No global CSS file: styles live in the component's module or a token source.

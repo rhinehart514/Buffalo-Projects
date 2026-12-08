@@ -52,37 +52,28 @@
   height: 100%;
   min-height: 0;
 }
+/* The title and its live count, then what to show: one block, no eyebrow
+   or tagline between the title and the lenses. */
 .discoveryHeading {
-  padding: 32px 32px 24px;
+  padding: 32px 32px 20px;
   flex: none;
-}
-.discoveryEyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-  color: var(--color-ink-2);
-}
-.discoveryEyebrow svg {
-  width: 16px;
-  height: 16px;
 }
 .discoveryHeading h1 {
   max-width: calc(16 * var(--ch-display));
-  font-size: clamp(var(--text-page), 2.7vw, 40px);
-  line-height: var(--leading-snug);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
+  font-size: var(--text-page);
+  line-height: var(--leading-tight);
+  font-weight: var(--font-weight-normal);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 .discoveryHeading p {
-  max-width: calc(35 * var(--ch));
-  margin-top: 12px;
+  margin-top: 8px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
 }
 .lensBar {
   padding: 0 24px 16px;
@@ -109,10 +100,6 @@
   line-height: var(--leading-snug);
   font-variant-numeric: tabular-nums;
 }
-.resultToolbar > span {
-  min-width: 0;
-  margin-right: auto;
-}
 /* Order: a compact menu beside the count, never a row of its own. */
 .resultToolbar .orderSelect {
   width: auto;
@@ -131,6 +118,7 @@
   display: flex;
   flex: none;
   gap: 4px;
+  margin-left: auto;
 }
 .viewControls button {
   min-height: 32px;
@@ -228,22 +216,26 @@
 }
 .mixedResultGroup + .mixedResultGroup,
 .eventTimeGroup + .eventTimeGroup {
-  margin-top: 24px;
+  margin-top: 32px;
 }
+/* A group is named by a section title, not ruled off: the room above it
+   and the title's face do the separating. */
 .mixedResultGroupHeading,
 .eventTimeGroupHeading {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding: 16px 0 12px;
-  border-bottom: 1px solid var(--color-line);
+  padding: 12px 0 4px;
 }
 .mixedResultGroupHeading h2,
 .eventTimeGroupHeading h2 {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
+  font-size: var(--text-title);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-display);
 }
 .mixedResultGroupHeading > span,
 .eventTimeGroupHeading > span {
@@ -263,7 +255,7 @@
   content-visibility: auto;
   /* The common row's real height (a title and three lines), so a row that
      renders as it nears the screen doesn't move the rows around it. */
-  contain-intrinsic-size: auto 135px;
+  contain-intrinsic-size: auto 119px;
 }
 .resultItem::before {
   position: absolute;
@@ -290,7 +282,7 @@
 }
 .resultItem[data-active]::after {
   position: absolute;
-  inset-block: 20px;
+  inset-block: 16px;
   inset-inline-start: 0;
   width: 2px;
   border-radius: var(--radius-pill);
@@ -300,12 +292,12 @@
 .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
   display: grid;
   width: 100%;
-  min-height: 112px;
+  min-height: 96px;
   grid-template-columns: 48px minmax(0, 1fr);
   align-items: start;
   justify-content: start;
   gap: 16px;
-  padding: 24px 40px 24px 0;
+  padding: 16px 40px 16px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -340,15 +332,22 @@
   width: 48px;
   height: 48px;
   overflow: hidden;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 12px;
   background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 .resultIdentity[data-letters] {
+  border-color: transparent;
   background: var(--color-well);
+  box-shadow: none;
   color: var(--color-ink-2);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
+}
+.resultIdentity[data-letters] svg {
+  width: 20px;
+  height: 20px;
 }
 .resultIdentity img {
   width: 100%;
@@ -428,7 +427,7 @@
 .saveIcon[data-slot="button"] {
   position: absolute;
   right: 4px;
-  top: 16px;
+  top: 8px;
   width: 44px;
   height: 44px;
   min-height: 44px;
@@ -442,29 +441,45 @@
   width: 20px;
   height: 20px;
 }
+/* An empty list is a card that says why and offers one way on, at the top
+   of the list where the first row would be, never text adrift in the rail. */
 .emptyState {
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  gap: 16px;
-  margin: 24px;
-  padding: 32px 0;
+  gap: 8px;
+  margin: 8px 24px 24px;
+  padding: 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 .emptyState > svg {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 8px;
   color: var(--color-ink-2);
 }
 .emptyState strong {
+  font-family: var(--font-display);
+  /* Cal Sans's tabular figures widen its spaces. */
+  font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
 }
 .emptyState p {
-  max-width: calc(32 * var(--ch));
+  max-width: calc(44 * var(--ch));
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+.emptyState > button {
+  margin-top: 8px;
 }
 .mapStage {
   position: absolute;
@@ -495,21 +510,17 @@
   gap: 8px;
   align-items: center;
   padding: 12px 16px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 12px;
   background: var(--color-card);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
   pointer-events: none;
+  box-shadow: var(--shadow-card);
 }
 .mapContext svg {
   width: 16px;
   height: 16px;
-}
-.mapContext span:last-child {
-  border-left: 1px solid var(--color-line);
-  padding-left: 8px;
-  color: var(--color-ink-2);
 }
 .mapCanvas :global(.maplibregl-map) {
   font-family: var(--font-sans);
@@ -524,10 +535,10 @@
 }
 .mapCanvas :global(.maplibregl-ctrl-group) {
   overflow: hidden;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 12px;
   background: var(--color-card);
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 .mapCanvas :global(.maplibregl-ctrl-group button) {
   width: 44px;
@@ -544,11 +555,12 @@
   gap: 8px;
   max-width: calc(100% - 48px);
   padding: 16px 24px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 16px;
   background: var(--color-card);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  box-shadow: var(--shadow-card);
 }
 .mapUnavailable {
   flex-direction: column;
@@ -571,7 +583,7 @@
   max-height: calc(100dvh - var(--map-frame-height) - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 24px;
   background: var(--color-card);
   color: var(--color-ink);
@@ -880,7 +892,7 @@
   width: 288px;
   max-width: calc(100vw - 48px);
   padding: 16px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 16px;
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -1049,9 +1061,17 @@
     font-size: var(--text-title);
     line-height: var(--leading-snug);
   }
-  .discoveryHeading p,
-  .discoveryEyebrow {
+  .discoveryHeading p {
+    margin-top: 4px;
+    font-size: var(--text-meta);
+    line-height: var(--leading-ui);
+  }
+  /* Without the layout buttons, a row with no order menu would be blank. */
+  .resultToolbar:not(:has(select)) {
     display: none;
+  }
+  .emptyState {
+    margin-inline: 16px;
   }
   /* The heading, lenses and pinned opening card would leave the list a
      sliver under the floating view toggle, so the whole rail scrolls. */
@@ -1090,9 +1110,6 @@
     left: 16px;
     top: 16px;
   }
-  .mapContext span:last-child {
-    display: none;
-  }
   .shell[data-display="list"] .resultsList > ol {
     grid-template-columns: 1fr;
   }
@@ -1127,7 +1144,7 @@
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     grid-template-columns: 40px minmax(0, 1fr);
     gap: 12px;
-    padding-block: 16px;
+    padding-block: 12px;
   }
   .resultSelect[data-has-image="false"] {
     grid-template-columns: minmax(0, 1fr);
@@ -1137,7 +1154,7 @@
     height: 40px;
   }
   .resultItem {
-    contain-intrinsic-size: auto 119px;
+    contain-intrinsic-size: auto 111px;
   }
 }
 @media (max-width: 380px) {
@@ -1211,11 +1228,10 @@
   height: 2.4rem;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: 10px;
   background: var(--color-card);
-  box-shadow: 0 0.35rem 0.9rem
-    color-mix(in srgb, var(--color-ink) 8%, transparent);
+  box-shadow: var(--shadow-card);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
@@ -1401,6 +1417,9 @@
 }
 
 @media (max-width: 840px) {
+  /* Four lenses share a 358px phone row: "Tuesday nights" was clipped at
+     the control's full padding. */
+  .lensBar :global(.ui-segment-label),
   .lensOptionRow :global(.ui-segment-label) {
     padding-inline: 4px;
     font-size: var(--text-meta);
@@ -1486,7 +1505,7 @@
     backdrop-filter: var(--map-glass-blur);
   }
   .shell[data-display="split"] .discoveryHeading {
-    padding: 28px 24px 20px;
+    padding: 28px 24px 16px;
   }
   .shell[data-display="split"] .resultsList {
     padding: 0 16px 16px;
@@ -1496,6 +1515,9 @@
     padding-inline: 16px;
   }
   .shell[data-display="split"] .resultToolbar {
+    margin-inline: 16px;
+  }
+  .shell[data-display="split"] .emptyState {
     margin-inline: 16px;
   }
   .inspector {
