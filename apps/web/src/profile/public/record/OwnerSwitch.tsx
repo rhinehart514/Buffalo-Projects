@@ -7,7 +7,10 @@ import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 import { ProjectView } from "./ProjectView";
 
-import { useProfileOwner, type SubscribeToOwnerAuth } from "@/profile/owner";
+import {
+  useProfileOwnership,
+  type SubscribeToOwnerAuth,
+} from "@/profile/owner";
 import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
 
 export interface OwnerReads {
@@ -48,12 +51,15 @@ function pathParts(): { handle: string; projectId: string | null } {
  * Who is reading a builder's page. Everyone gets `children`: the visitor's
  * page, or the 404 when it isn't public. When the signed-in reader's own
  * handle is this page's, the server is asked for their page with everything
- * on it; only its answer turns the owner's controls on.
+ * on it; only its answer turns the owner's controls on. While that is still
+ * being worked out, `pending` shows instead, so an owner never sees a 404
+ * flash before their own page.
  */
 export function OwnerSwitch({
   handle: givenHandle,
   projectId: givenProject,
   children,
+  pending,
   publicOpen = false,
   subscribeToAuth,
   reads = READS,
@@ -64,6 +70,8 @@ export function OwnerSwitch({
   /** Set on a project's page. */
   projectId?: string | null;
   children: ReactNode;
+  /** Shown while ownership is being checked; `children` when unset. */
+  pending?: ReactNode;
   subscribeToAuth?: SubscribeToOwnerAuth;
   reads?: OwnerReads;
 }) {
@@ -74,24 +82,25 @@ export function OwnerSwitch({
         ? { handle: "", projectId: null }
         : pathParts(),
   );
-  const maybeOwner =
-    useProfileOwner(where.handle, subscribeToAuth) !== null &&
-    where.handle !== "";
+  const ownership = useProfileOwnership(where.handle, subscribeToAuth);
+  const maybeOwner = ownership === "owner";
   const [owned, setOwned] = useState<Owned | null>(null);
+  // An owner's read that came back empty or failed: show the visitor's page.
+  const [readFailed, setReadFailed] = useState(false);
 
   const reload = useCallback(async () => {
     const token = await reads.token();
     if (where.projectId) {
       const read = await reads.project(token, where.handle, where.projectId);
-      setOwned(
-        read.ok && read.value ? { kind: "project", page: read.value } : null,
-      );
+      const found = read.ok && read.value ? read.value : null;
+      setOwned(found ? { kind: "project", page: found } : null);
+      setReadFailed(!found);
       return;
     }
     const read = await reads.page(token, where.handle);
-    setOwned(
-      read.ok && read.value ? { kind: "builder", page: read.value } : null,
-    );
+    const found = read.ok && read.value ? read.value : null;
+    setOwned(found ? { kind: "builder", page: found } : null);
+    setReadFailed(!found);
   }, [reads, where]);
 
   useEffect(() => {
@@ -100,7 +109,10 @@ export function OwnerSwitch({
       return;
     }
     // A failed read leaves the visitor's page up: never a broken owner view.
-    reload().catch(() => setOwned(null));
+    reload().catch(() => {
+      setOwned(null);
+      setReadFailed(true);
+    });
   }, [maybeOwner, reload]);
 
   if (owned?.kind === "builder") {
@@ -109,5 +121,7 @@ export function OwnerSwitch({
   if (owned?.kind === "project") {
     return <ProjectView page={owned.page} owner={{ reload, publicOpen }} />;
   }
-  return <>{children}</>;
+  const deciding =
+    ownership === "checking" || (ownership === "owner" && !readFailed);
+  return <>{deciding && pending !== undefined ? pending : children}</>;
 }

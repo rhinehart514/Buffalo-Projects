@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { isShellPlaceCurrent, shellPlaces } from "./publicNavigation";
+import { isShellPlaceCurrent } from "./publicNavigation";
 import styles from "./PublicShellNav.module.css";
+import { useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -87,6 +88,7 @@ export function PublicShellNav({
 }) {
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
+  const places = useShellPlaces();
   const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header
@@ -112,7 +114,7 @@ export function PublicShellNav({
           <span>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>
-          {shellPlaces().map((place) => (
+          {places.map((place) => (
             <Link
               key={place.key}
               href={place.href}

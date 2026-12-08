@@ -14,12 +14,12 @@ import { CommandPalette } from "./CommandPalette";
 import {
   isShellPlaceCurrent,
   keepsOwnChrome,
-  shellPlaces,
   type ShellPlace,
   type ShellPlaceKey,
 } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
+import { useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -192,7 +192,7 @@ export function PublicShell({
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
-  const places = shellPlaces();
+  const places = useShellPlaces();
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
 

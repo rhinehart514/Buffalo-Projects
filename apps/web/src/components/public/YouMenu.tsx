@@ -51,8 +51,8 @@ const ownBuilderSchema = z.object({
   builder: z.object({ handle: z.string().min(1) }).nullish(),
 });
 
-/** The signed-in builder's handle, read once the menu opens. */
-function useOwnHandle(uid: string | null): string | null {
+/** The signed-in builder's handle, read once for this uid. */
+export function useOwnHandle(uid: string | null): string | null {
   const [read, setRead] = useState<{ uid: string; handle: string } | null>(
     null,
   );
