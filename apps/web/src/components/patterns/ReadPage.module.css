@@ -61,5 +61,5 @@
 }
 
 .body[data-framed] {
-  margin-top: calc(var(--spacing) * 12);
+  margin-top: var(--page-section);
 }

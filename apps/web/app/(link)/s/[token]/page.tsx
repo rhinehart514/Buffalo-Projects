@@ -22,10 +22,11 @@ export default async function SharedProjectPage({
 }: {
   params: Promise<{ token: string }>;
 }) {
-  const link = await projectForShareLink(adminDb, (await params).token);
+  const { token } = await params;
+  const link = await projectForShareLink(adminDb, token);
   const page = link ? await readSharedProject(adminDb, link) : null;
   if (!page) {
     notFound();
   }
-  return <ProjectView page={page} viaLink />;
+  return <ProjectView page={page} viaLink link={token} />;
 }

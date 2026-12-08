@@ -32,6 +32,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   pipelines: "recordPipelines",
   /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
   shareLinks: "recordShareLinks",
+  /** Someone asking to work on a project, until an owner answers. */
+  joins: "recordJoins",
 });
 
 /** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */

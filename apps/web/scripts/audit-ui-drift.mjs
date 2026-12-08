@@ -21,6 +21,8 @@ import {
   findPatternFrameLiterals,
   findUndefinedCustomProperties,
   findVarFallbacks,
+  findUngatedHover,
+  findCardsOnALine,
   findUnreadTokenDefinitions,
   UI_TOKEN_FINDING_FIXES,
   UI_TOKEN_FINDING_NAMES,
@@ -300,6 +302,8 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
         ...findLiteralScaleValues({ file: rel, source }),
         ...findPatternFrameLiterals({ file: rel, source }),
         ...findVarFallbacks({ file: rel, source }),
+        ...findUngatedHover({ file: rel, source }),
+        ...findCardsOnALine({ file: rel, source }),
       ]) {
         addFinding(finding);
       }

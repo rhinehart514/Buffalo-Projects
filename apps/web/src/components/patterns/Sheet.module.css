@@ -28,7 +28,7 @@
   flex-direction: column;
   margin: auto;
   padding: 0;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -141,11 +141,15 @@
   padding: 16px 16px 0 24px;
 }
 
+/* A sheet's title speaks like every other title: Cal Sans at 400. */
 .modalTitle {
   margin: 0;
   color: var(--color-ink);
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
   font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-snug);
   letter-spacing: var(--tracking-display);
 }
 

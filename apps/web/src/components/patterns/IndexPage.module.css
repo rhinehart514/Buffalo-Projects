@@ -19,7 +19,7 @@
     "listings"
     "aside"
     "more";
-  row-gap: calc(var(--spacing) * 6);
+  row-gap: calc(var(--spacing) * 8);
 }
 .head {
   grid-area: head;
@@ -31,12 +31,12 @@
 .aside {
   grid-area: aside;
   min-width: 0;
-  margin-top: calc(var(--spacing) * 4);
+  margin-top: calc(var(--page-section) - var(--spacing) * 8);
 }
 .more {
   grid-area: more;
   min-width: 0;
-  margin-top: calc(var(--spacing) * 4);
+  margin-top: calc(var(--page-section) - var(--spacing) * 8);
 }
 @media (min-width: 1024px) {
   .body[data-aside] {
@@ -56,7 +56,7 @@
 
 /* A block, not a grid, so the jump bar can stick the whole list long. */
 .listings > * + * {
-  margin-top: calc(var(--spacing) * 10);
+  margin-top: var(--page-section);
 }
 .listings > .jump + * {
   margin-top: calc(var(--spacing) * 4);
@@ -114,9 +114,10 @@
    column of rows, never longer rows. */
 .plate {
   padding: 8px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 .rows {
   display: grid;
@@ -134,7 +135,7 @@
   align-items: center;
   min-height: 64px;
   padding: 12px;
-  border-radius: var(--radius-menu);
+  border-radius: var(--radius-control);
 }
 .row[data-marked] {
   grid-template-columns: 36px minmax(0, 1fr) auto;
@@ -226,9 +227,11 @@
   .plate {
     padding: 4px;
   }
+  /* 4px inside the plate's 16px curve. */
   .row {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
+    border-radius: var(--radius-menu);
   }
   .row[data-marked] {
     grid-template-columns: 36px minmax(0, 1fr);

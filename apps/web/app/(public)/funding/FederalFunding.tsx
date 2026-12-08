@@ -182,6 +182,29 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
+        {[
+          [
+            "Open or forecast to small businesses",
+            counts.openCalls.toLocaleString("en-US"),
+          ],
+          [
+            "In programs that already paid WNY",
+            counts.wnyWinCalls.toLocaleString("en-US"),
+          ],
+          [
+            `Contracts to WNY small businesses since ${dateLabel(snapshot.window.from)}`,
+            usd.format(counts.contractsToWnySmallBusinessUsd),
+          ],
+        ].map(([label, value]) => (
+          <div key={label} className="flex min-w-0 flex-col gap-1">
+            <dt className="text-control text-ink-2">{label}</dt>
+            <dd className="order-first font-display text-number leading-tight text-ink">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
       <p className={styles["lede"]}>
         {counts.openCalls} federal calls are open or forecast to small
         businesses. {counts.wnyWinCalls} are in programs that already paid

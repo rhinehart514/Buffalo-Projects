@@ -49,7 +49,7 @@
 .note {
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
   color: var(--color-ink);
   background: var(--color-card);
@@ -57,6 +57,7 @@
   font-size: var(--text-body);
   line-height: 20px;
   resize: vertical;
+  box-shadow: var(--shadow-card);
 }
 .count {
   margin: 0;
