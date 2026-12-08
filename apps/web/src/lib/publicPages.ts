@@ -6,6 +6,15 @@ export function publicPageUrl(path: string): string {
   return `${PUBLIC_SITE_URL}${path}`;
 }
 
+/**
+ * A page link an agent hands to a person, marked `via=mcp` so an arrival
+ * from an agent's answer can be counted apart from other visits, with no
+ * personal data. Pages keep their canonical URL without it.
+ */
+export function agentPageUrl(path: string): string {
+  return `${PUBLIC_SITE_URL}${path}${path.includes("?") ? "&" : "?"}via=mcp`;
+}
+
 /** A domain owns its canonical path, publication dates and discovery copy. */
 export interface PublicPageDescriptor {
   path: string;
@@ -32,7 +41,13 @@ type PublicMetadataInput = Metadata & {
   share?: {
     title: string;
     description: string;
-    image: { url: string; width?: number; height?: number; alt?: string };
+    /** Null when an `opengraph-image` file next to the page is the preview. */
+    image: {
+      url: string;
+      width?: number;
+      height?: number;
+      alt?: string;
+    } | null;
     locale?: string;
   };
 };
@@ -55,9 +70,11 @@ export function publicPageMetadata({
       description: share.description,
       siteName: "Buffalo Projects",
       type: "website",
-      images: [share.image],
       ...metadata.openGraph,
     };
+    if (share.image && !metadata.openGraph?.images) {
+      openGraph.images = [share.image];
+    }
     if (path !== undefined) {
       openGraph.url = publicPageUrl(path);
     }
@@ -65,13 +82,16 @@ export function publicPageMetadata({
       openGraph.locale = share.locale;
     }
     metadata.openGraph = openGraph;
-    metadata.twitter = {
+    const twitter: NonNullable<Metadata["twitter"]> = {
       card: "summary_large_image",
       title: share.title,
       description: share.description,
-      images: [share.image.url],
       ...metadata.twitter,
     };
+    if (share.image && !metadata.twitter?.images) {
+      twitter.images = [share.image.url];
+    }
+    metadata.twitter = twitter;
   }
   return metadata;
 }

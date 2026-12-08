@@ -20,20 +20,22 @@ export function listMetadata({
   description,
   path,
   indexable,
+  ownImage = false,
 }: {
   title: string;
   description: string;
   path: string;
   indexable: boolean;
+  /** True when an `opengraph-image` file next to the page is its preview. */
+  ownImage?: boolean;
 }): Metadata {
   const url = `${SITE_URL}${path}`;
-  return publicPageMetadata({
+  const metadata = publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
     robots: { index: indexable, follow: true },
     openGraph: {
-      images: [SITE_SHARE_IMAGE],
       title,
       description,
       url,
@@ -45,9 +47,13 @@ export function listMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [SITE_SHARE_IMAGE.url],
     },
   });
+  if (!ownImage) {
+    metadata.openGraph = { ...metadata.openGraph, images: [SITE_SHARE_IMAGE] };
+    metadata.twitter = { ...metadata.twitter, images: [SITE_SHARE_IMAGE.url] };
+  }
+  return metadata;
 }
 
 /**

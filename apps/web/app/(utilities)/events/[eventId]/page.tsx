@@ -59,7 +59,6 @@ import {
   publicPageMetadata,
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
-import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { cn } from "@/lib/utils";
 import {
   organizationEntityId,
@@ -204,13 +203,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ),
       follow: true,
     },
-    openGraph: {
-      images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE],
-    },
+    // The opengraph-image next to this page is the preview, with the host's
+    // picture inside it; naming an image here would replace it.
     share: {
       title,
       description,
-      image: view.imagePath ? { url: view.imagePath } : SITE_SHARE_IMAGE,
+      image: null,
       locale: "en_US",
     },
   });
@@ -235,11 +233,10 @@ function endedEventMetadata(ended: EndedEvent, today: string): Metadata {
     title: { absolute: title },
     description,
     robots: { index: true, follow: true },
-    openGraph: { images: [SITE_SHARE_IMAGE] },
     share: {
       title,
       description,
-      image: SITE_SHARE_IMAGE,
+      image: null,
       locale: "en_US",
     },
   });

@@ -7,7 +7,7 @@ import {
   type AddressCheckResult,
 } from "./addressCheck";
 
-const SITE_URL = "https://buffaloprojects.com";
+import { agentPageUrl } from "@/lib/publicPages";
 
 export const PROJECT_CHECK_MCP_TOOL = "check_project_address";
 
@@ -88,7 +88,9 @@ export function projectCheckForAgents(
       })),
     },
     lines: check.lines.map((line) => ({ ...line })),
-    pageUrl: `${SITE_URL}/check?address=${encodeURIComponent(check.address)}`,
+    pageUrl: agentPageUrl(
+      `/check?address=${encodeURIComponent(check.address)}`,
+    ),
     guidance: GUIDANCE,
   };
 }

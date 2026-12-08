@@ -11,6 +11,7 @@ import {
   upcomingCohortNights,
   WEEKLY_COHORT_NIGHT,
 } from "@/incubator/weeklyNight";
+import { agentPageUrl } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -152,7 +153,7 @@ export function visionForAgents(
       cost: WEEKLY_COHORT_NIGHT.cost,
       registration: "No registration needed.",
       nextNights: upcomingCohortNights(today, 3),
-      url: `${SITE_URL}${WEEKLY_COHORT_NIGHT.path}`,
+      url: agentPageUrl(WEEKLY_COHORT_NIGHT.path),
       calendarUrl: `${SITE_URL}${WEEKLY_COHORT_NIGHT.calendarPath}`,
     },
     guidance: {

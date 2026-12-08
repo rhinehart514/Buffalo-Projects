@@ -26,12 +26,8 @@ export const metadata: Metadata = publicPageMetadata({
   share: {
     title: TITLE,
     description: DESCRIPTION,
-    image: {
-      url: `${SITE_URL}/og-image.png`,
-      width: 1200,
-      height: 630,
-      alt: "Tuesday nights for Buffalo builders",
-    },
+    // The opengraph-image next to this page is the preview: the next night.
+    image: null,
     locale: "en_US",
   },
 });

@@ -376,7 +376,7 @@ describe("/api/events/mcp", () => {
     });
     expect(events[0]).toMatchObject({
       name: "Founder Pitch Night",
-      detailUrl: "https://buffaloprojects.com/events/pitch-night",
+      detailUrl: "https://buffaloprojects.com/events/pitch-night?via=mcp",
       sourceUrl: "https://luma.com/43north-pitch",
       dateOrCadence: "2026-10-05; 2026-11-17",
       checkedAt: "2026-09-25T12:00:00.000Z",
@@ -469,7 +469,7 @@ describe("/api/events/mcp", () => {
     expect(foundContent.event).toMatchObject({
       id: "rust-meetup",
       nextDate: "2026-12-03",
-      detailUrl: "https://buffaloprojects.com/events/rust-meetup",
+      detailUrl: "https://buffaloprojects.com/events/rust-meetup?via=mcp",
     });
 
     const missing = await callTool("get_event", { id: "past-hackathon" });

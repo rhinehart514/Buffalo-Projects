@@ -1,5 +1,6 @@
 import type { RecordStage } from "@buffalo/schema";
 
+import { labelBadge } from "@/lib/badgeSvg";
 import { STAGE_WORDS, type ProjectPage } from "@/projectRecord/publicRead";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
@@ -12,26 +13,15 @@ const STAGE_COLOR: Readonly<Record<RecordStage, string>> = {
   paid: FOUNDATIONS.action,
 };
 
-/** Verdana 11px widths are close to 7px a character; shields uses the same rule. */
-const width = (text: string) => Math.round(text.length * 6.6 + 20);
-
-function escape(text: string) {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 /** A README badge: "Stage" on the left, the Stage on the right, titled for Buffalo Projects. */
 export function stageBadge(stage: RecordStage): string {
-  const label = "Stage";
   const value = STAGE_WORDS[stage];
-  const left = width(label);
-  const right = width(value);
-  const total = left + right;
-  const title = escape(`Stage: ${value} on Buffalo Projects`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="20" role="img" aria-label="${title}"><title>${title}</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r"><rect width="${total}" height="20" rx="3" fill="${FOUNDATIONS.inverse}"/></clipPath><g clip-path="url(#r)"><rect width="${left}" height="20" fill="${FOUNDATIONS.ink}"/><rect x="${left}" width="${right}" height="20" fill="${STAGE_COLOR[stage]}"/><rect width="${total}" height="20" fill="url(#s)"/></g><g fill="${FOUNDATIONS.inverse}" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${left / 2}" y="14">${escape(label)}</text><text x="${left + right / 2}" y="14">${escape(value)}</text></g></svg>`;
+  return labelBadge({
+    label: "Stage",
+    value,
+    color: STAGE_COLOR[stage],
+    title: `Stage: ${value} on Buffalo Projects`,
+  });
 }
 
 /** The markdown an owner pastes into a README. */

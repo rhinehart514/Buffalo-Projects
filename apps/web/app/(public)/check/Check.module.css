@@ -147,3 +147,10 @@
 .fine {
   font-size: var(--text-control);
 }
+
+/* The badge markdown: selectable, wrapped so it never widens a phone screen. */
+.snippet {
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
