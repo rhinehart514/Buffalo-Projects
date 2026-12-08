@@ -80,11 +80,47 @@ export const AgentEventSummarySchema = z.looseObject({
     .array(isoDate)
     .optional()
     .describe(
-      "Up to four dates the source lists from the searched start date on. Only these are listed: never infer a weekly or monthly date the source did not list. get_event_history shows a host's past pattern.",
+      "Up to four listed dates from the searched start date on, for this event and every other listing of the same event (a weekly meetup is often one listing per date). Only these are listed: never infer a date the source did not list. get_event_history shows a host's past pattern.",
     ),
 });
 
-function summarizeEvent(full: AgentEvent, from: string) {
+/**
+ * The same event listed once per date: same series and same name. A series
+ * alone is too broad (a library's whole calendar is one family).
+ */
+function sameEventKey(event: Pick<PublishedEvent, "seriesId" | "name">) {
+  return `${event.seriesId}\u0000${event.name.trim().toLowerCase()}`;
+}
+
+/**
+ * Every listed date per event from `from` on. Feeds often publish a weekly
+ * meetup as one record per date, so one record's own dates undersell it.
+ */
+export function sameEventDates(
+  events: readonly PublishedEvent[],
+  from: string,
+): Map<string, string[]> {
+  const dates = new Map<string, Set<string>>();
+  for (const event of events) {
+    const key = sameEventKey(event);
+    const listed = dates.get(key) ?? new Set<string>();
+    for (const date of event.occurrenceDates) {
+      if (date >= from) {
+        listed.add(date);
+      }
+    }
+    dates.set(key, listed);
+  }
+  return new Map(
+    [...dates].map(([series, listed]) => [series, [...listed].sort()]),
+  );
+}
+
+function summarizeEvent(
+  full: AgentEvent,
+  from: string,
+  series: ReadonlyMap<string, readonly string[]>,
+) {
   return AgentEventSummarySchema.parse({
     id: full.id,
     name: full.name,
@@ -108,9 +144,10 @@ function summarizeEvent(full: AgentEvent, from: string) {
     checkedAt: full.checkedAt,
     detailUrl: full.detailUrl,
     nextDate: full.nextDate,
-    upcomingDates: full.occurrenceDates
-      .filter((date) => date >= from)
-      .slice(0, 4),
+    upcomingDates: (
+      series.get(sameEventKey(full)) ??
+      full.occurrenceDates.filter((date) => date >= from)
+    ).slice(0, 4),
   });
 }
 
@@ -302,6 +339,7 @@ export function registerEventsMcpTools(
       const snapshot = await readSnapshot();
       const from = input.from ?? today();
       const to = input.to ?? null;
+      const series = sameEventDates(snapshot.events, from);
       const result = searchEvents(snapshot.events, {
         text: input.query?.trim() || null,
         from,
@@ -316,7 +354,9 @@ export function registerEventsMcpTools(
         searchEventsMcpOutputSchema.parse({
           events: result.matches.map((match) => {
             const full = toAgentEvent(match.event, match.nextDate);
-            return input.detail === "full" ? full : summarizeEvent(full, from);
+            return input.detail === "full"
+              ? full
+              : summarizeEvent(full, from, series);
           }),
           pagination: {
             offset: input.offset,
