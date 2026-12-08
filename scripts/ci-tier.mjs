@@ -43,7 +43,7 @@ const RISKY = [
 
 // A page or route added or removed changes what the build has to produce.
 const ROUTE_FILE =
-  /^apps\/web\/app\/.*\/(page|route|layout|not-found|error|loading)\.tsx?$/u;
+  /^apps\/web\/app\/(.*\/)?(page|route|layout|template|default|not-found|error|global-error|loading|sitemap|robots|manifest|icon|apple-icon|opengraph-image|twitter-image)\.(tsx?|jsx?|mjs)$/u;
 
 /**
  * @param {readonly {status: string, path: string}[]} changes

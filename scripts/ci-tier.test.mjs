@@ -52,6 +52,18 @@ test("adding or removing a page changes what the build makes", () => {
   );
 });
 
+test("root-level routes and file conventions count too", () => {
+  for (const path of [
+    "apps/web/app/page.tsx",
+    "apps/web/app/not-found.tsx",
+    "apps/web/app/sitemap.ts",
+    "apps/web/app/(public)/jobs/opengraph-image.tsx",
+  ]) {
+    assert.equal(ciTier([{ status: "A", path }]), "full", path);
+    assert.equal(ciTier([{ status: "D", path }]), "full", path);
+  }
+});
+
 test("a big change gets everything", () => {
   const files = Array.from({ length: SMALL_LIMIT + 1 }, (_, i) =>
     m(`apps/web/src/x${i}.ts`),
