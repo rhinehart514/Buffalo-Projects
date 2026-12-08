@@ -53,4 +53,14 @@ describe("public route wiring", () => {
     const response = await getTeams(new Request(`${SITE}/api/teams`));
     expect(response.status).toBe(401);
   });
+
+  it("lists no teams for a signed-in person on none", async () => {
+    const response = await getTeams(
+      new Request(`${SITE}/api/teams`, {
+        headers: { authorization: "Bearer owner" },
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ teams: [] });
+  });
 });
