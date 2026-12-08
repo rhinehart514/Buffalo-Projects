@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildPublishedEventsSnapshot } from "./pipeline";
 import type { EventSourceRecord } from "./schema";
+import { sameEventDates } from "./mcp";
 import { searchEvents, type EventSearchQuery } from "./search";
 
 function record(
@@ -108,38 +109,47 @@ describe("searchEvents", () => {
     expect(last.matches).toHaveLength(2);
   });
 
-  it("matches any requested category and never an unclassified event", () => {
-    const classified = EVENTS.map((event) =>
-      event.id === "b-jam"
-        ? {
-            ...event,
-            relevance: {
-              category: "technology" as const,
-              probability: 0.9,
-              quote: null,
-            },
-          }
-        : event.id === "trail"
-          ? {
-              ...event,
-              relevance: {
-                category: "food-drink" as const,
-                probability: 0.8,
-                quote: null,
-              },
-            }
-          : event,
-    );
-    const ids = (categories: string[]) =>
-      searchEvents(classified, query({ categories })).matches.map(
+  it("matches any requested topic by the rules the topic pages use", () => {
+    const ids = (topics: string[]) =>
+      searchEvents(EVENTS, query({ topics })).matches.map(
         ({ event }) => event.id,
       );
 
-    expect(ids(["technology", "startups"])).toEqual(["b-jam"]);
-    expect(ids(["food-drink", "technology"])).toEqual(["b-jam", "trail"]);
+    // The fixtures are game developer meetups: tech and meetups, never music.
+    expect(ids(["tech"]).sort()).toEqual([
+      "a-night",
+      "b-jam",
+      "monthly",
+      "trail",
+    ]);
+    expect(ids(["music", "tech"])).toHaveLength(4);
     expect(ids(["music"])).toEqual([]);
-    expect(
-      searchEvents(classified, query({ categories: [] })).totalMatching,
-    ).toBe(4);
+    expect(searchEvents(EVENTS, query({ topics: [] })).totalMatching).toBe(4);
+  });
+
+  it("gives a weekly event listed once per date all its dates, and no other event's", () => {
+    const weekly = buildPublishedEventsSnapshot(
+      [
+        record({
+          id: "coffee-1",
+          name: "Open Coffee",
+          dateOrCadence: "2026-10-05",
+        }),
+        record({
+          id: "coffee-2",
+          name: "Open Coffee",
+          dateOrCadence: "2026-10-12",
+        }),
+        record({ id: "jam", name: "Game Jam", dateOrCadence: "2026-10-08" }),
+      ],
+      { generatedAt: "2026-09-25T12:00:00.000Z", today: "2026-09-25" },
+    ).events;
+    const dates = sameEventDates(weekly, "2026-09-25");
+    const coffee = weekly.find(({ id }) => id === "coffee-1")!;
+    const jam = weekly.find(({ id }) => id === "jam")!;
+
+    expect(coffee.seriesId).toBe(jam.seriesId);
+    expect([...dates.values()]).toContainEqual(["2026-10-05", "2026-10-12"]);
+    expect([...dates.values()]).toContainEqual(["2026-10-08"]);
   });
 });

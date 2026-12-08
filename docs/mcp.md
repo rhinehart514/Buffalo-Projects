@@ -82,7 +82,7 @@ A `limit` above a tool's maximum returns the maximum instead of an error (`cappe
 
 | Tool                 | What it does                                                  | Key args                                                                      |
 | -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"` | `category` (any of the relevance categories), `query`, `from`, `to`, `host`, `type`, `offset`, `limit` (max 50, default 10), `detail` |
+| `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"` | `topic` (the `/events/topic/{slug}` topics), `query`, `from`, `to`, `host`, `type`, `offset`, `limit` (max 50, default 10), `detail` |
 | `get_event`          | One event                                                     | `id`                                                                          |
 | `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
 | `list_event_sources` | Source runs and the feeds and pages read                      | none                                                                          |
