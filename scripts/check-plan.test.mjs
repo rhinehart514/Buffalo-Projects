@@ -42,9 +42,21 @@ test("deep checks retain the release obligations without duplicate web typecheck
   }
 });
 
-test("pre-push only typechecks; the PR's CI runs the rest", () => {
+test("pre-push typechecks and runs the seconds-long route checks; the PR's CI runs the rest", () => {
   const steps = checkPlan("push", { relatedTo: "base", changed: ["apps/web/x.ts"] });
-  assert.deepEqual(steps.map((step) => step.name), ["typecheck"]);
+  assert.deepEqual(steps.map((step) => step.name), [
+    "typecheck",
+    "launch surface",
+    "route layouts",
+    "route layout baseline",
+  ]);
+});
+
+test("deep-extra holds what check:deep adds beside fast checks and unit tests", () => {
+  assert.deepEqual(
+    checkPlan("deep-extra").map((step) => step.name),
+    ["adapter tools", "adapter packages", "web cycles", "web test:rules"],
+  );
 });
 
 test("hygiene runs dead code and dependency checks", () => {
