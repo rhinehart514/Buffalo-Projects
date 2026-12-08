@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Input } from "@/components/ui/Input";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { collectionPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { timeAgo } from "@/profile/public/components/checkedAgo";
@@ -145,7 +146,11 @@ export default async function BuildersPage({
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title="Builders"
-      summary="What people in Buffalo are making, by Stage. Stage moves only on what a project's own sources show."
+      summary={
+        publicProfilesOpen()
+          ? "What people in Buffalo are making, by Stage. Stage moves only on what a project's own sources show."
+          : "Connect what you're making. Paste a repo or site to see it checked, then keep it with GitHub: only you see it, and you share a project by sending its link."
+      }
       structuredData={structuredData}
       jump={sections.map((section) => ({
         id: section.stage,
@@ -160,9 +165,11 @@ export default async function BuildersPage({
           action={{ label: "Reload", href: BUILDERS_PATH }}
         />
       ) : builders.length === 0 ? (
-        <IndexNote>
-          Paste something you made to be the first on this page.
-        </IndexNote>
+        publicProfilesOpen() ? (
+          <IndexNote>
+            Paste something you made to be the first on this page.
+          </IndexNote>
+        ) : null
       ) : (
         <>
           {sections.map((section) => (

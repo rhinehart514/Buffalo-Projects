@@ -53,6 +53,7 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada">
         <OwnerSwitch
           handle="ada"
+          publicOpen
           subscribeToAuth={signedInAs("bea")}
           reads={owner}
         >
@@ -72,6 +73,7 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada">
         <OwnerSwitch
           handle="ada"
+          publicOpen
           subscribeToAuth={signedInAs("ada")}
           reads={owner}
         >
@@ -94,6 +96,7 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada">
         <OwnerSwitch
           handle="ada"
+          publicOpen
           subscribeToAuth={signedInAs("ada")}
           reads={owner}
         >
@@ -112,6 +115,7 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada/truckmap">
         <OwnerSwitch
           handle="ada"
+          publicOpen
           projectId="truckmap"
           subscribeToAuth={signedInAs("ada")}
           reads={owner}

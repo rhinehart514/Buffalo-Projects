@@ -15,6 +15,8 @@ const actions = vi.hoisted(() => ({
   relinkSource: vi.fn(),
   readOwnPage: vi.fn(),
   readOwnProject: vi.fn(),
+  projectShareLink: vi.fn(),
+  setProjectShareLink: vi.fn(),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
 vi.mock("../ownerActions", () => actions);
@@ -104,7 +106,9 @@ describe("BuilderView for its owner", () => {
         },
       ],
     });
-    frame(<BuilderView page={ownerPage} owner={{ reload }} />);
+    frame(
+      <BuilderView page={ownerPage} owner={{ reload, publicOpen: true }} />,
+    );
     expect(screen.getByText("Ledger")).toBeVisible();
     expect(
       screen.getByRole("switch", { name: "Show TruckMap to everyone" }),
@@ -129,7 +133,9 @@ describe("BuilderView for its owner", () => {
       ok: false,
       error: "The project changed; read it again",
     });
-    frame(<BuilderView page={ownerPage} owner={{ reload }} />);
+    frame(
+      <BuilderView page={ownerPage} owner={{ reload, publicOpen: true }} />,
+    );
     const ledger = screen.getByRole("switch", {
       name: "Show Ledger to everyone",
     });
@@ -151,7 +157,9 @@ describe("BuilderView for its owner", () => {
       ok: true,
       value: { projectId: "p9" },
     });
-    frame(<BuilderView page={ownerPage} owner={{ reload }} />);
+    frame(
+      <BuilderView page={ownerPage} owner={{ reload, publicOpen: true }} />,
+    );
     await user.type(
       screen.getByRole("textbox", { name: "Add a repository or site" }),
       "github.com/ada/menus",
@@ -171,7 +179,9 @@ describe("BuilderView for its owner", () => {
       undo,
       done: new Promise(() => undefined),
     });
-    frame(<BuilderView page={ownerPage} owner={{ reload }} />);
+    frame(
+      <BuilderView page={ownerPage} owner={{ reload, publicOpen: true }} />,
+    );
     await user.click(screen.getByRole("button", { name: "Delete Ledger" }));
     expect(client.deleteProjectLater).toHaveBeenCalledWith("ledger");
     expect(screen.queryByText("Ledger")).toBeNull();
@@ -200,9 +210,60 @@ describe("ProjectView", () => {
     ).toBeNull();
   });
 
+  it("while pages are closed, offers a link instead of Public and the badge, and takes it back", async () => {
+    const user = userEvent.setup();
+    actions.projectShareLink.mockResolvedValue({
+      ok: true,
+      value: { link: null },
+    });
+    actions.setProjectShareLink
+      .mockResolvedValueOnce({ ok: true, value: { link: "a".repeat(32) } })
+      .mockResolvedValueOnce({ ok: true, value: { link: null } });
+    frame(
+      <ProjectView
+        page={projectPage(true)}
+        owner={{ reload, publicOpen: false }}
+      />,
+    );
+    expect(
+      screen.queryByRole("switch", { name: "Show TruckMap to everyone" }),
+    ).toBeNull();
+    expect(screen.queryByText(/badge\.svg/u)).toBeNull();
+    expect(
+      screen.getByText(
+        "Pages aren’t public right now. Share a project by its link.",
+      ),
+    ).toBeVisible();
+    await user.click(
+      await screen.findByRole("button", { name: "Make a link" }),
+    );
+    expect(actions.setProjectShareLink).toHaveBeenCalledWith(
+      "token",
+      "truckmap",
+      true,
+    );
+    expect(
+      await screen.findByText(new RegExp(`/s/${"a".repeat(32)}$`, "u")),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Turn off" }));
+    expect(actions.setProjectShareLink).toHaveBeenLastCalledWith(
+      "token",
+      "truckmap",
+      false,
+    );
+    expect(
+      await screen.findByRole("button", { name: "Make a link" }),
+    ).toBeVisible();
+  });
+
   it("gives the owner a show or hide on every line, unlink, delete and the badge", async () => {
     const user = userEvent.setup();
-    frame(<ProjectView page={projectPage(true)} owner={{ reload }} />);
+    frame(
+      <ProjectView
+        page={projectPage(true)}
+        owner={{ reload, publicOpen: true }}
+      />,
+    );
     const hidden = screen.getByRole("switch", {
       name: "Show “Fix the menu sync” to visitors",
     });
@@ -233,7 +294,12 @@ describe("ProjectView", () => {
     };
     actions.unlinkSource.mockResolvedValueOnce({ ok: true, value: unlinked });
     actions.relinkSource.mockResolvedValueOnce({ ok: true, value: true });
-    frame(<ProjectView page={projectPage(true)} owner={{ reload }} />);
+    frame(
+      <ProjectView
+        page={projectPage(true)}
+        owner={{ reload, publicOpen: true }}
+      />,
+    );
     await user.click(
       screen.getByRole("button", { name: "Unlink ada/truckmap" }),
     );
@@ -260,7 +326,13 @@ describe("ProjectView", () => {
       undo: vi.fn(),
       done: Promise.resolve("deleted"),
     });
-    frame(<ProjectView page={projectPage(true)} owner={{ reload }} />, router);
+    frame(
+      <ProjectView
+        page={projectPage(true)}
+        owner={{ reload, publicOpen: true }}
+      />,
+      router,
+    );
     await user.click(screen.getByRole("button", { name: "Delete project" }));
     expect(client.deleteProjectLater).toHaveBeenCalledWith("truckmap");
     expect(router.visits).toEqual(["/b/ada"]);

@@ -20,9 +20,9 @@ const PUBLIC_FACTS = {
     accounts_and_management:
       "People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types or shared logins. An account used to work on an Organization does not create a Builder, handle, profile, or Project.",
     builders:
-      "Builders sign in with GitHub. Their public repositories come in already read and stay private until the builder switches each project public. A public project shows its Stage (Idea, Building, Live, Used, Paid), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. Only lines the builder chose to show appear; a project switched private or deleted disappears from every surface.",
+      "Builders sign in with GitHub and keep a private account: their public repositories come in already read, and only they see their Projects. A Project shows its Stage (Idea, Building, Live, Used, Paid), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. A Project leaves only by an unlisted link its owner sends and can turn off. Nothing about a builder is public.",
     public_mcp:
-      "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations with their Jobs and Events, and to builders and their public projects (get_builder, list_projects, get_project, verify_project, check_project_address). It does not expose private or management data.",
+      "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations with their Jobs and Events, and to checking any public repository or site by its address (check_project_address). Builder and Project reads (get_builder, list_projects, get_project, verify_project) answer nothing while builder pages are closed, which they are. It does not expose private or management data.",
     authenticated_network_mcp:
       "The separate /network-mcp management endpoint has strict resource and audience contracts. No OAuth provider is configured, so it fails closed and is not currently available.",
     embeds:

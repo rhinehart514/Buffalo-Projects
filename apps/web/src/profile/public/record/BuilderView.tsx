@@ -49,6 +49,8 @@ import type { RepoCandidate } from "@/projectRecord/store";
 export interface OwnerControls {
   /** Read the owner's page again after a change the server made. */
   readonly reload: () => Promise<void>;
+  /** Public pages are open; while they're closed a project leaves only by link. */
+  readonly publicOpen: boolean;
 }
 
 type Column = "project" | "stage" | "checked" | "public";
@@ -61,6 +63,11 @@ const COLUMNS: readonly GridColumn<Column>[] = [
 const OWNER_COLUMNS: readonly GridColumn<Column>[] = [
   ...COLUMNS,
   { key: "public", header: "Public", width: "xs", phone: "meta" },
+];
+/** While pages aren't public, the owner's column holds only Delete. */
+const PRIVATE_OWNER_COLUMNS: readonly GridColumn<Column>[] = [
+  ...COLUMNS,
+  { key: "public", header: "", width: "xs", phone: "meta" },
 ];
 
 const CONTACT_WORD: Readonly<Record<ContactLink["kind"], string>> = {
@@ -175,11 +182,13 @@ export function BuilderView({
       checked: checkedAgo(project.lastSourcedAt),
       public: owner ? (
         <span className={styles["ownerCell"]}>
-          <Switch
-            checked={project.visibility === "public"}
-            label={`Show ${project.name} to everyone`}
-            onChange={(next) => void flip(project, next)}
-          />
+          {owner.publicOpen ? (
+            <Switch
+              checked={project.visibility === "public"}
+              label={`Show ${project.name} to everyone`}
+              onChange={(next) => void flip(project, next)}
+            />
+          ) : null}
           <Button
             variant="ghost"
             size="xs"
@@ -237,8 +246,8 @@ export function BuilderView({
           <AddProject owner={owner} />
           {shown.length === 0 ? (
             <p className={styles["quiet"]}>
-              Paste a repository or site above, or pick one of yours. Each
-              starts private; flip Public when you want it seen.
+              Paste a repository or site above, or pick one of yours. Only you
+              see it; share a project by its link when you want someone to.
             </p>
           ) : null}
         </DetailSection>
@@ -253,7 +262,13 @@ export function BuilderView({
           <NuqsAdapter>
             <Grid
               label={STAGE_SECTION[section.stage].title}
-              columns={owner ? OWNER_COLUMNS : COLUMNS}
+              columns={
+                owner
+                  ? owner.publicOpen
+                    ? OWNER_COLUMNS
+                    : PRIVATE_OWNER_COLUMNS
+                  : COLUMNS
+              }
               rows={section.items.map(rowOf)}
             />
           </NuqsAdapter>
@@ -445,7 +460,7 @@ function AddProject({ owner }: { owner: OwnerControls }) {
     say({
       look: "toast",
       tone: "done",
-      text: "Added, private until you flip Public",
+      text: "Added. Only you can see it.",
       irreversible: true,
     });
     await owner.reload();

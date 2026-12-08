@@ -8,10 +8,17 @@ import {
   readBuilderPage,
   readContact,
   readProjectPage,
+  readSharedProject,
 } from "./publicRead";
+import {
+  projectForShareLink,
+  turnOffShareLink,
+  turnOnShareLink,
+} from "./shareLinks";
 import {
   attachSource,
   createProject,
+  deleteProject,
   personGrant,
   recordEvents,
   setPublished,
@@ -221,6 +228,42 @@ describe("publicRead", () => {
         }),
       ]),
     );
+  });
+
+  it("opens a private project only by its owner's link, and the link stops when turned off or deleted", async () => {
+    vi.stubEnv("PUBLIC_PROFILES_OPEN", "false");
+    const { db } = createFirestoreFixture();
+    await seedBuilder(db, "ana", "ana");
+    await seedBuilder(db, "ben", "ben");
+    const kept = await seedProject(db, "ana", "lamp");
+
+    expect(await readProjectPage(db, "ana", kept.id, null, NOW)).toBeNull();
+    await expect(
+      turnOnShareLink(db, personGrant("ben"), kept.id, NOW),
+    ).rejects.toThrow();
+
+    const token = await turnOnShareLink(db, personGrant("ana"), kept.id, NOW);
+    expect(await turnOnShareLink(db, personGrant("ana"), kept.id, NOW)).toBe(
+      token,
+    );
+    const link = await projectForShareLink(db, token);
+    expect(link).toEqual({ projectId: kept.id, ownerUid: "ana" });
+    const shared = await readSharedProject(db, link!, NOW);
+    expect(shared?.project.id).toBe(kept.id);
+    expect(shared?.isOwner).toBe(false);
+    expect(JSON.stringify(shared)).not.toContain("@example.test");
+
+    await expect(
+      turnOffShareLink(db, personGrant("ben"), kept.id),
+    ).rejects.toThrow();
+    await turnOffShareLink(db, personGrant("ana"), kept.id);
+    expect(await projectForShareLink(db, token)).toBeNull();
+    expect(await projectForShareLink(db, "not-a-token")).toBeNull();
+
+    const again = await turnOnShareLink(db, personGrant("ana"), kept.id, NOW);
+    expect(again).not.toBe(token);
+    await deleteProject(db, personGrant("ana"), kept.id);
+    expect(await projectForShareLink(db, again)).toBeNull();
   });
 
   it("shows the owner every project and line, marked as theirs", async () => {

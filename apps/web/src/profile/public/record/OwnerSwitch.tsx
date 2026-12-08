@@ -54,10 +54,13 @@ export function OwnerSwitch({
   handle: givenHandle,
   projectId: givenProject,
   children,
+  publicOpen = false,
   subscribeToAuth,
   reads = READS,
 }: {
   handle?: string;
+  /** Whether public pages are open; while closed, the owner shares by link. */
+  publicOpen?: boolean;
   /** Set on a project's page. */
   projectId?: string | null;
   children: ReactNode;
@@ -101,10 +104,10 @@ export function OwnerSwitch({
   }, [maybeOwner, reload]);
 
   if (owned?.kind === "builder") {
-    return <BuilderView page={owned.page} owner={{ reload }} />;
+    return <BuilderView page={owned.page} owner={{ reload, publicOpen }} />;
   }
   if (owned?.kind === "project") {
-    return <ProjectView page={owned.page} owner={{ reload }} />;
+    return <ProjectView page={owned.page} owner={{ reload, publicOpen }} />;
   }
   return <>{children}</>;
 }

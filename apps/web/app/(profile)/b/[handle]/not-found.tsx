@@ -1,5 +1,6 @@
 import RootNotFound from "../../../not-found";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { OwnerSwitch } from "@/profile/public/record/OwnerSwitch";
 
 /**
@@ -10,7 +11,7 @@ import { OwnerSwitch } from "@/profile/public/record/OwnerSwitch";
  */
 export default function BuilderNotFound() {
   return (
-    <OwnerSwitch>
+    <OwnerSwitch publicOpen={publicProfilesOpen()}>
       <RootNotFound />
     </OwnerSwitch>
   );

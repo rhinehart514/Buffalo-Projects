@@ -4,7 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import type { OwnerControls } from "./BuilderView";
-import { relinkSource, setProjectPublic, unlinkSource } from "./ownerActions";
+import {
+  projectShareLink,
+  relinkSource,
+  setProjectPublic,
+  setProjectShareLink,
+  unlinkSource,
+} from "./ownerActions";
 import { deleteProjectLater, ownerToken, publishLines } from "./ownerClient";
 import styles from "./Record.module.css";
 import { badgeMarkdown, sourceWord, STAGE } from "./words";
@@ -51,9 +57,12 @@ function day(iso: string): string {
 export function ProjectView({
   page,
   owner = null,
+  viaLink = false,
 }: {
   page: ProjectPage;
   owner?: OwnerControls | null;
+  /** Opened from a link its owner sent: the builder's page isn't reachable. */
+  viaLink?: boolean;
 }) {
   const router = useRouter();
   const { builder } = page;
@@ -152,11 +161,15 @@ export function ProjectView({
 
   return (
     <DetailPage
-      trail={[
-        { label: "Builders", href: "/builders" },
-        { label: builder.name, href: builder.path },
-        { label: project.name },
-      ]}
+      trail={
+        viaLink
+          ? [{ label: builder.name }, { label: project.name }]
+          : [
+              { label: "Builders", href: "/builders" },
+              { label: builder.name, href: builder.path },
+              { label: project.name },
+            ]
+      }
       side={
         <>
           <DetailProperties>
@@ -166,7 +179,7 @@ export function ProjectView({
             <DetailProperty label="Last change">
               {checkedAgo(project.lastSourcedAt)}
             </DetailProperty>
-            {owner ? (
+            {owner?.publicOpen ? (
               <DetailProperty label="Public">
                 <Switch
                   checked={project.visibility === "public"}
@@ -226,7 +239,12 @@ export function ProjectView({
               ))}
             </DetailProperties>
           ) : null}
-          {owner && project.visibility === "public" ? (
+          {owner && !owner.publicOpen ? (
+            <DetailProperties title="Share">
+              <ShareLink projectId={project.id} name={project.name} />
+            </DetailProperties>
+          ) : null}
+          {owner?.publicOpen && project.visibility === "public" ? (
             <DetailProperties title="README badge">
               <BadgeCopy markdown={badge} path={project.path} />
             </DetailProperties>
@@ -285,6 +303,107 @@ export function ProjectView({
         )}
       </DetailSection>
     </DetailPage>
+  );
+}
+
+/**
+ * While pages aren't public, a project leaves only by a link its owner sends.
+ * Turning it off takes the project back at once.
+ */
+function ShareLink({ projectId, name }: { projectId: string; name: string }) {
+  const [link, setLink] = useState<string | null | undefined>(undefined);
+  const [working, setWorking] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void ownerToken()
+      .then((token) => projectShareLink(token, projectId))
+      .then((result) => {
+        if (live) {
+          setLink(result.ok ? result.value.link : null);
+        }
+      })
+      .catch(() => {
+        if (live) {
+          setLink(null);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [projectId]);
+
+  async function change(on: boolean) {
+    setWorking(true);
+    const result = await setProjectShareLink(
+      await ownerToken(),
+      projectId,
+      on,
+    ).catch(() => ({ ok: false as const, error: "Couldn’t change the link." }));
+    setWorking(false);
+    if (!result.ok) {
+      failed(result.error);
+      return;
+    }
+    setLink(result.value.link);
+    say({
+      look: "toast",
+      tone: "done",
+      text: on
+        ? "Link on. Anyone you send it to can read it."
+        : `${name} is back to only you`,
+      irreversible: true,
+    });
+  }
+
+  const url = link ? `${window.location.origin}/s/${link}` : null;
+  return (
+    <div className={styles["badge"]}>
+      <p className={styles["quiet"]}>
+        Pages aren’t public right now. Share a project by its link.
+      </p>
+      {url ? (
+        <>
+          <code className={styles["code"]}>{url}</code>
+          <span className={styles["ownerCell"]}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                void navigator.clipboard.writeText(url).then(
+                  () =>
+                    say({
+                      look: "toast",
+                      text: "Link copied",
+                      irreversible: true,
+                    }),
+                  () => failed("Select it and copy instead"),
+                )
+              }
+            >
+              Copy link
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={working}
+              onClick={() => void change(false)}
+            >
+              Turn off
+            </Button>
+          </span>
+        </>
+      ) : (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={working || link === undefined}
+          onClick={() => void change(true)}
+        >
+          Make a link
+        </Button>
+      )}
+    </div>
   );
 }
 

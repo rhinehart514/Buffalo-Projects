@@ -19,6 +19,11 @@ import {
   listRepoCandidates,
 } from "@/projectRecord/read/claim";
 import {
+  shareLinkOf,
+  turnOffShareLink,
+  turnOnShareLink,
+} from "@/projectRecord/shareLinks";
+import {
   attachSource,
   detachSource,
   loadProject,
@@ -129,6 +134,37 @@ export async function setProjectPublic(
       new Date(),
     );
     return { visibility: saved.visibility === "public" ? "public" : "private" };
+  });
+}
+
+/** The project's share link token, or null while it has none. */
+export async function projectShareLink(
+  token: string,
+  projectId: string,
+): Promise<OwnerResult<{ readonly link: string | null }>> {
+  return asOwner(token, "read its link", async (subject) => ({
+    link: await shareLinkOf(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+    ),
+  }));
+}
+
+/** Turn a project's share link on, or off to take the project back. */
+export async function setProjectShareLink(
+  token: string,
+  projectId: string,
+  on: boolean,
+): Promise<OwnerResult<{ readonly link: string | null }>> {
+  return asOwner(token, "change its link", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const grant = personGrant(subject.uid);
+    if (on) {
+      return { link: await turnOnShareLink(adminDb, grant, id, new Date()) };
+    }
+    await turnOffShareLink(adminDb, grant, id);
+    return { link: null };
   });
 }
 

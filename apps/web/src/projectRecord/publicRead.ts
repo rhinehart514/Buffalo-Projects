@@ -424,12 +424,14 @@ function compose(
   handle: string,
   owner: boolean,
   now: Date,
+  /** Opened by a link its owner sent: readable without being public. */
+  viaLink = false,
 ): ProjectView | null {
   const { project, sources, events, sourceFacts } = parts;
   const state = foldState({ project, sources, events, openLoops: [], now });
   // The world's view: null unless public; only published, publishable events.
   const world = publicView({ project, state, events });
-  if (!owner && !world) {
+  if (!owner && !world && !viaLink) {
     return null;
   }
   const sourceById = new Map(sources.map((s) => [s.id, s]));
@@ -645,6 +647,40 @@ export async function readProjectPage(
     now,
   );
   return view ? { builder: loaded.builder, project: view, isOwner } : null;
+}
+
+/**
+ * One project opened by the link its owner sent. The reader sees what a
+ * visitor would (shown sources, published lines, what sources said), never
+ * the owner's controls. Null once the link is turned off or the project is
+ * gone, and for any account that can't sign in.
+ */
+export async function readSharedProject(
+  db: Firestore,
+  link: { readonly projectId: string; readonly ownerUid: string },
+  now: Date = new Date(),
+): Promise<ProjectPage | null> {
+  const [builderSnap, projectSnap] = await Promise.all([
+    db.collection("builders").doc(link.ownerUid).get(),
+    projectRef(db, link.projectId).get(),
+  ]);
+  const loaded = builderSnap.exists
+    ? toBuilder(builderSnap.id, builderSnap.data())
+    : null;
+  const project = projectSnap.exists ? parseProject(projectSnap.data()) : null;
+  if (!loaded || !project || project.members[loaded.uid] !== "owner") {
+    return null;
+  }
+  const view = compose(
+    await readProjectParts(db, project),
+    loaded.builder.handle,
+    false,
+    now,
+    true,
+  );
+  return view
+    ? { builder: loaded.builder, project: view, isOwner: false }
+    : null;
 }
 
 /**

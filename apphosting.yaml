@@ -55,9 +55,6 @@ env:
   # The project record (/app/portfolio, /app/p/:id, its API and agent keys) is open to every signed-in builder.
   - variable: PROJECT_RECORD_OPEN
     value: "true"
-  # Builder pages at /b/[handle] are public. Each project stays private until its owner switches it on.
-  - variable: PUBLIC_PROFILES_OPEN
-    value: "true"
   - variable: RATE_LIMIT_MAX_REQUESTS
     value: "10"
   - variable: RATE_LIMIT_PREFIX

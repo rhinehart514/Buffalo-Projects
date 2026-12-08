@@ -1,6 +1,6 @@
 # Buffalo Projects MCP
 
-Free, read-only access to the Buffalo and Western New York record: jobs, events, organizations, builders and their public projects. No account. Every result carries its source and check time.
+Free, read-only access to the Buffalo and Western New York record: jobs, events and organizations. Nothing about a builder is public: the builder and project tools answer nothing while builder pages are closed, which they are (12/8). No account. Every result carries its source and check time.
 
 The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
@@ -131,7 +131,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - **`newSince`.** Filters on `firstSeenAt`, not `postedAt`. Pass the previous search's `coverage.checkedAt` to get only openings added since, with none skipped or repeated.
 - **`sort`.** `newest` (default) or `builder-fit`.
 - **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. Projects use `offset` and a top-level `nextOffset`.
-- **Builders and projects show what a visitor sees.** `get_builder`, `list_projects` and `get_project` read the record exactly as `/b/{handle}` and `/b/{handle}/{project}` show an anonymous visitor: a builder with privacy public, their projects switched public, and only the lines the owner chose to show. A project switched private or deleted is gone on the next call. While `PUBLIC_PROFILES_OPEN` is off they return nothing. Stage is computed from what sources wrote, never typed. The same read serves `/b/{handle}/json`, `/api/builders/{handle}`, `/api/builders/public`, the share images and `/b/{handle}/{project}/badge.svg`.
+- **Builders and projects show what a visitor sees, and today that is nothing.** `PUBLIC_PROFILES_OPEN` is closed, so these tools return not-found for every builder and project. `get_builder`, `list_projects` and `get_project` read the record exactly as `/b/{handle}` and `/b/{handle}/{project}` show an anonymous visitor: a builder with privacy public, their projects switched public, and only the lines the owner chose to show. A project switched private or deleted is gone on the next call. While `PUBLIC_PROFILES_OPEN` is off they return nothing. Stage is computed from what sources wrote, never typed. The same read serves `/b/{handle}/json`, `/api/builders/{handle}`, `/api/builders/public`, the share images and `/b/{handle}/{project}/badge.svg`.
 - **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
 - **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `/mcp` doesn't register it.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.

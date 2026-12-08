@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { serializeJsonLd, personJsonLd, projectWorkJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
@@ -132,7 +133,10 @@ export function createBuilderPages(reads: BuilderPageReads = READS) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        <OwnerSwitch handle={page.builder.handle}>
+        <OwnerSwitch
+          handle={page.builder.handle}
+          publicOpen={publicProfilesOpen()}
+        >
           <BuilderView page={page} />
         </OwnerSwitch>
       </>
@@ -194,7 +198,11 @@ export function createBuilderPages(reads: BuilderPageReads = READS) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        <OwnerSwitch handle={page.builder.handle} projectId={page.project.id}>
+        <OwnerSwitch
+          handle={page.builder.handle}
+          projectId={page.project.id}
+          publicOpen={publicProfilesOpen()}
+        >
           <ProjectView page={page} />
         </OwnerSwitch>
       </>

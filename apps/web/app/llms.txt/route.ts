@@ -31,9 +31,9 @@ const SITE_URL = PUBLIC_SITE_URL;
  */
 const LLMS_TXT = `# Buffalo Projects
 
-> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, Events, source-backed Organization pages, and Builders with their public projects. Public discovery is free and does not require an account.
+> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, Events and source-backed Organization pages. Public discovery is free and does not require an account.
 
-Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. Builders sign in with GitHub; their public repositories come in already read and stay private until the builder switches each project public. This does not provide autonomous work execution or open-ended project support.
+Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. For builders it is a private connector: they sign in with GitHub, their public repositories come in already read, and only they see their Projects. A Project leaves only by a link its owner sends and can turn off. Nothing about a builder is public. This does not provide autonomous work execution or open-ended project support.
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming. Organization pages and the Organization API compile published Jobs and Events as source-backed views; they do not imply a partnership, customer relationship, endorsement, legal verification, or authority over the credited source.
 

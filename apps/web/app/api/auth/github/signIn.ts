@@ -229,8 +229,8 @@ async function ensureBuilder(
     avatarUrl: avatarUrl || undefined,
     githubUsername: identity.login,
     socialLinks: { github: `https://github.com/${identity.login}` },
-    // The page is public; every Project on it stays private until switched.
-    privacy: "public",
+    // A Builder is a private account (12/8): nothing about them is public.
+    privacy: "private",
     discovery: {
       enabled: false,
       allowedOrgTypes: ["recruiter", "accelerator"],

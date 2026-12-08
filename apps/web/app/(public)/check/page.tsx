@@ -159,10 +159,9 @@ function MakeItYours({ address }: { address: string }) {
     <section className={styles["keep"]} aria-labelledby="check-keep">
       <h2 id="check-keep">Have it checked every night</h2>
       <p>
-        This was one check. Continue with GitHub and this Project goes on your
-        Builder page with everything else GitHub shows you’ve made, checked
-        every night after that. Each Project stays private until you switch it
-        on.
+        This was one check. Continue with GitHub and this Project joins your
+        account with everything else GitHub shows you’ve made, checked every
+        night after that. Private: you choose who sees it, by sending a link.
       </p>
       <div className={styles["actions"]}>
         <ButtonLink

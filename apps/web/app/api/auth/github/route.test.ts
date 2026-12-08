@@ -257,7 +257,7 @@ describe("GET /api/auth/github/callback", () => {
       name: "Ada Lovelace",
       bio: "Engines.",
       email: "ada@example.com",
-      privacy: "public",
+      privacy: "private",
       githubUsername: "AdaL",
     });
     expect(

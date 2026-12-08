@@ -30,6 +30,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   outcomes: "recordOutcomes",
   /** One piece of work passed along a chain of hands, per project. */
   pipelines: "recordPipelines",
+  /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
+  shareLinks: "recordShareLinks",
 });
 
 /** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */

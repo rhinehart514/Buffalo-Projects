@@ -2590,9 +2590,14 @@ export async function deleteProject(
     .collection(RECORD_COLLECTIONS.inbox)
     .where("projectId", "==", projectId)
     .get();
-  for (let i = 0; i < handed.docs.length; i += 400) {
+  const links = await db
+    .collection(RECORD_COLLECTIONS.shareLinks)
+    .where("projectId", "==", projectId)
+    .get();
+  const gone = [...handed.docs, ...links.docs];
+  for (let i = 0; i < gone.length; i += 400) {
     const batch = db.batch();
-    for (const doc of handed.docs.slice(i, i + 400)) {
+    for (const doc of gone.slice(i, i + 400)) {
       batch.delete(doc.ref);
     }
     await batch.commit();
