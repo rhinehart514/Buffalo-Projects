@@ -1,7 +1,8 @@
 # Confirms each production deploy. App Hosting rolls out main on its own
-# (the backend follows main through its GitHub connection). Once CI passes on
-# a main commit, this waits for App Hosting's rollout of that commit, fails if
-# the rollout fails, then smoke-tests buffaloprojects.com. Its runs are
+# (the backend follows main through its GitHub connection). On every push to
+# main, which the PR's CI already gated, this waits for App Hosting's rollout
+# of that commit, fails if the rollout fails, then smoke-tests
+# buffaloprojects.com. Its runs are
 # GitHub's record of what reached production.
 #
 # Auth is keyless: GitHub's OIDC token is exchanged through the `github`
@@ -9,9 +10,7 @@
 # branch, for the read-only github-deploy service account.
 name: deploy
 on:
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -23,17 +22,14 @@ concurrency:
 
 jobs:
   deploy:
-    if: >-
-      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment:
       name: production
       url: https://buffaloprojects.com
     env:
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
