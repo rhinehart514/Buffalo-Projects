@@ -87,12 +87,12 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("join page stays usable on mobile", async ({ page }) => {
+  test("builders page, where /join lands, stays usable on mobile", async ({
+    page,
+  }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
-    expect(new URL(page.url()).pathname).toBe("/beta");
-    await expect(
-      page.getByRole("button", { name: "Join the waitlist" }),
-    ).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/builders");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     // No horizontal overflow
     const scrollWidth = await page.evaluate(

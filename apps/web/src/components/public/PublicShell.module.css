@@ -272,7 +272,8 @@
 }
 
 @media (max-width: 380px) {
-  .bar .brand span {
+  /* The words go; the mark stays as the home link. */
+  .barWord {
     display: none;
   }
 }

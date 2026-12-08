@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Auth guard — middleware redirects", () => {
-  test("Project creation survives the compatibility and sign-in redirects", async ({
+  test("An old project screen lands on your page through sign-in, query intact", async ({
     page,
   }) => {
     await page.goto("/app/projects/new?from=profile", {
@@ -9,11 +9,9 @@ test.describe("Auth guard — middleware redirects", () => {
     });
     const destination = new URL(page.url());
     expect(destination.pathname).toBe("/signin");
-    expect(destination.searchParams.get("redirect")).toBe(
-      "/app?from=profile&new=1",
-    );
+    expect(destination.searchParams.get("redirect")).toBe("/app?from=profile");
     await expect(
-      page.getByRole("textbox", { name: "Email address" }),
+      page.getByRole("link", { name: "Continue with GitHub" }),
     ).toBeVisible();
   });
 
@@ -63,13 +61,13 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     await page.goto("/signin?redirect=/app&source=middleware", {
       waitUntil: "domcontentloaded",
     });
-    // The signin form should be visible
+    // The door should be visible, carrying the destination to GitHub.
     await expect(
-      page.getByRole("heading", { name: "Sign in with your email." }),
+      page.getByRole("heading", { name: "Sign in or make your page." }),
     ).toBeVisible();
     await expect(
-      page.getByRole("textbox", { name: "Email address" }),
-    ).toBeVisible();
+      page.getByRole("link", { name: "Continue with GitHub" }),
+    ).toHaveAttribute("href", "/api/auth/github?redirect=%2Fapp");
     // The redirect param should be in the URL
     const signinUrl = new URL(page.url());
     expect(signinUrl.searchParams.get("redirect")).toBe("/app");
@@ -89,28 +87,39 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
   });
 });
 
-test.describe("Signup sends a new builder to the one door", () => {
+test.describe("The old sign-up doors land on /builders", () => {
+  // There is no separate sign-up (12/8): GitHub or an email link on /signin
+  // makes the account. /beta, /join and /signup go to /builders for good,
+  // dropping any return destination, except an Organization claim, which
+  // signs in on /signin and gets an account without a Builder.
+  for (const path of ["/signup", "/join", "/beta"]) {
+    test(`${path} goes to /builders`, async ({ page }) => {
+      await page.goto(`${path}?redirect=%2Fapp`, {
+        waitUntil: "domcontentloaded",
+      });
+      await expect(page).toHaveURL(/\/builders$/);
+    });
+  }
+
   test("/signup drops an external escape from its return destination", async ({
     page,
   }) => {
     await page.goto("/signup?redirect=%2F%5Cexample.com", {
       waitUntil: "domcontentloaded",
     });
-    await expect(page).toHaveURL(/\/beta(?:\?|$)/, { timeout: 30_000 });
-    expect(new URL(page.url()).searchParams.has("redirect")).toBe(false);
+    await expect(page).toHaveURL(/\/builders$/);
   });
 
-  // The standalone /signup and /join screens were retired: /beta is the one
-  // door for a new builder (11/30), and both forward there with any safe
-  // post-auth ?redirect. An Organization claim still signs up on /signup.
-  test("/signup forwards to /beta", async ({ page }) => {
-    await page.goto("/signup");
-    await expect(page).toHaveURL(/\/beta$/, { timeout: 30_000 });
-  });
-
-  test("/signup preserves a safe post-auth redirect", async ({ page }) => {
-    await page.goto("/signup?redirect=%2Fapp");
-    await expect(page).toHaveURL(/\/beta\?/, { timeout: 30_000 });
-    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
+  test("/signup for an Organization claim signs in on /signin", async ({
+    page,
+  }) => {
+    await page.goto("/signup?redirect=%2Forganizations%2Fexample%2Fclaim", {
+      waitUntil: "domcontentloaded",
+    });
+    const url = new URL(page.url());
+    expect(url.pathname).toBe("/signin");
+    expect(url.searchParams.get("redirect")).toBe(
+      "/organizations/example/claim",
+    );
   });
 });

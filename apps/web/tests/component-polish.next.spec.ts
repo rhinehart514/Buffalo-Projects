@@ -7,6 +7,9 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/events", { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
+    // The streamed server copy of the shell lingers a moment after hydration;
+    // keys pressed before it leaves can land on the copy that is going away.
+    await expect(page.locator("#map-layer-controls")).toHaveCount(1);
 
     const lens = page
       .locator("#map-layer-controls")
@@ -40,9 +43,13 @@ for (const width of [390, 1440]) {
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-bp-map-inspector]")).toHaveCount(0);
     await expect(result).toBeFocused();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(width);
+    // No sideways scroll. A classic scrollbar (Linux CI) narrows the page
+    // below the viewport, so compare with the page's own width.
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 }
 

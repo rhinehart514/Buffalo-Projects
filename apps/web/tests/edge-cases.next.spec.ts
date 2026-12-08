@@ -26,7 +26,7 @@ test.describe("Edge Cases — 404 and Error Pages", () => {
       page.getByRole("heading", { name: "This one’s off the map." }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Back to Explore" }),
+      page.getByRole("link", { name: "Back to the map" }),
     ).toBeVisible();
   });
 

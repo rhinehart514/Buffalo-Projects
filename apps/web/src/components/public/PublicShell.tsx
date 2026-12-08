@@ -253,7 +253,7 @@ export function PublicShell({
           className={styles["brand"]}
         >
           <BuffaloProjectsMark />
-          <span>Buffalo Projects</span>
+          <span className={styles["barWord"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["barEnd"]}>
           <Button

@@ -111,7 +111,7 @@ export function PublicShellNav({
           className={styles["brand"]}
         >
           <BuffaloProjectsMark />
-          <span>Buffalo Projects</span>
+          <span className={styles["wordmark"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>
           {places.map((place) => (
