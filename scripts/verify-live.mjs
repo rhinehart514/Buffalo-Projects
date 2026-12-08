@@ -152,7 +152,13 @@ export function smokeChecks(base) {
         });
         if (!response.ok) return `answered ${response.status}`;
         const text = await response.text();
-        const json = JSON.parse(text.replace(/^[\s\S]*?data: /u, ""));
+        // Plain JSON, or a stream whose message sits on its own `data:` line;
+        // a tool description may itself say "data: ...".
+        const json = JSON.parse(
+          /^\s*[{[]/u.test(text)
+            ? text
+            : (text.match(/^data: (.*)$/mu)?.[1] ?? text),
+        );
         const count = json.result?.tools?.length ?? 0;
         return count > 0 ? null : "listed no tools";
       },

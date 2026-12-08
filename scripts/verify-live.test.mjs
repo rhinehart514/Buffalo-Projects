@@ -53,6 +53,25 @@ test("a broken jobs API and an empty MCP fail by name", async () => {
   assert.match(lines.join("\n"), /FAIL {2}POST \/mcp tools\/list: listed no tools/u);
 });
 
+test("reads a plain JSON tool list whose descriptions say data:", async () => {
+  const lines = [];
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: fakeFetch({
+      ...HEALTHY,
+      "POST /mcp": {
+        body: JSON.stringify({
+          result: {
+            tools: [{ name: "x", description: "Returns data: name, bio, links" }],
+          },
+        }),
+      },
+    }),
+    log: (line) => lines.push(line),
+  });
+  assert.equal(failed, 0, lines.join("\n"));
+});
+
 test("waits until health reports the deployed commit, and gives up at the deadline", async () => {
   let calls = 0;
   const shas = ["old", "old", "new"];
