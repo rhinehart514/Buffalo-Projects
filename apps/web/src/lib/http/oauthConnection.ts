@@ -33,7 +33,7 @@ export function oauthRedirectUri(
     provider === "linkedin"
       ? "/api/auth/linkedin/callback"
       : provider === "github-signin"
-        ? "/api/auth/github/callback"
+        ? "/api/github/callback/signin"
         : `/api/${provider}/callback`;
   return `${configured || `${oauthSiteUrl()}${path}`}${importCallback ? "/import" : ""}`;
 }
