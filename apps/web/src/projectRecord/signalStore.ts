@@ -253,7 +253,8 @@ export function signalJoin(
   project: RecordProject,
   change: {
     readonly kind: "join-asked" | "joined";
-    readonly uid: string;
+    /** Unique per ask or per join, so a retried write is one signal. */
+    readonly key: string;
     readonly title: string;
     readonly by: Actor;
     readonly now: Date;
@@ -270,7 +271,7 @@ export function signalJoin(
         ? owners(project).map((uid) => `p:${uid}`)
         : project.memberIds.map((uid) => `p:${uid}`),
     kind: change.kind,
-    key: `${change.kind}:${change.uid}:${project.revision}`,
+    key: `${change.kind}:${change.key}`,
   });
 }
 

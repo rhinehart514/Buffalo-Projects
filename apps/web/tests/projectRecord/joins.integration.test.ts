@@ -15,7 +15,9 @@ import {
   createProject,
   leaveProjectRecords,
   loadProject,
+  mintAgentKey,
   personGrant,
+  verifyAgentKey,
 } from "@/projectRecord/store";
 
 /** Joining a project takes two yeses: theirs, by the link, and an owner's. */
@@ -117,8 +119,44 @@ describe("joining a project", () => {
     );
     await rejected(
       readJoinAsks(db, personGrant("j-kim"), project.id),
+      "not-found",
+    );
+  });
+
+  it("shows an owner's agent who asked, but only a person says yes", async () => {
+    const { project, link } = await sentProject("Bellows");
+    await askToJoin(db, "j-max", link, at(12));
+    const { token } = await mintAgentKey(
+      db,
+      "j-jo",
+      { label: "helper", scopes: ["read", "loops"], projectIds: null },
+      at(12),
+    );
+    const agent = await verifyAgentKey(db, token, at(12));
+    if (!agent) {
+      throw new Error("key did not verify");
+    }
+    const read = await readJoinAsks(db, agent, project.id);
+    expect(read.asks.map((a) => a.uid)).toEqual(["j-max"]);
+    await rejected(
+      answerJoin(db, agent, project.id, "j-max", true, at(13)),
       "forbidden",
     );
+  });
+
+  it("tells the owners again when someone asks again after a no", async () => {
+    const { project, link } = await sentProject("Crucible");
+    const told = () =>
+      db
+        .collection(RECORD_COLLECTIONS.signals)
+        .where("recipient", "==", "p:j-jo")
+        .where("kind", "==", "join-asked")
+        .where("projectId", "==", project.id)
+        .get();
+    await askToJoin(db, "j-ivy", link, at(14));
+    await answerJoin(db, jo, project.id, "j-ivy", false, at(15));
+    await askToJoin(db, "j-ivy", link, at(16));
+    expect((await told()).size).toBe(2);
   });
 
   it("drops an ask when the account that made it is deleted", async () => {

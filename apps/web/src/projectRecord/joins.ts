@@ -5,7 +5,12 @@ import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { RECORD_COLLECTIONS } from "./collectionsStore";
-import { changeMembers, RecordRuleBroken, type ActorGrant } from "./core";
+import {
+  authorize,
+  changeMembers,
+  RecordRuleBroken,
+  type ActorGrant,
+} from "./core";
 import { readPeople } from "./people";
 import { projectForShareLink } from "./shareLinks";
 import { signalJoin } from "./signalStore";
@@ -56,6 +61,17 @@ function ownerGrant(grant: ActorGrant, project: RecordProject) {
   }
 }
 
+/** Reading who asked: an owner, or an owner's agent with read access. */
+function ownerReads(grant: ActorGrant, project: RecordProject) {
+  authorize(grant, project, "read");
+  if (project.members[grant.principalId] !== "owner") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only someone on the project sees who asked to join it",
+    );
+  }
+}
+
 async function linkedProject(db: Firestore, token: string) {
   const link = await projectForShareLink(db, token);
   if (!link) {
@@ -99,10 +115,12 @@ export async function askToJoin(
     if ((await tx.get(ref)).exists) {
       return "asked";
     }
-    tx.set(ref, { projectId, uid, askedAt: now.toISOString() });
+    const askedAt = now.toISOString();
+    tx.set(ref, { projectId, uid, askedAt });
     signalJoin(tx, db, project, {
       kind: "join-asked",
-      uid,
+      // Each ask is its own news: asking again after a no is told again.
+      key: `${uid}:${askedAt}`,
       title: `${person?.name ?? "Someone"} works on ${project.name} and asked to join`,
       by: { kind: "person", id: uid },
       now,
@@ -111,14 +129,14 @@ export async function askToJoin(
   });
 }
 
-/** Who is waiting on a yes for this project; owners only. */
+/** Who is waiting on a yes: owners and their agents read it; only a person answers. */
 export async function readJoinAsks(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
 ): Promise<{ people: ProjectPerson[]; asks: JoinAsk[] }> {
   const project = await loadProject(db, projectId);
-  ownerGrant(grant, project);
+  ownerReads(grant, project);
   const snap = await db
     .collection(RECORD_COLLECTIONS.joins)
     .where("projectId", "==", projectId)
@@ -192,7 +210,7 @@ export async function answerJoin(
     );
     signalJoin(tx, db, next, {
       kind: "joined",
-      uid,
+      key: `${uid}:${next.revision}`,
       title: `${name} is on ${project.name}`,
       by: grant.actor,
       now,
