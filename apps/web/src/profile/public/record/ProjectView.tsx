@@ -8,15 +8,15 @@ import { CompanyFacts } from "./CompanyFacts";
 import {
   projectShareLink,
   relinkSource,
-  setProjectPublic,
   setProjectShareLink,
   unlinkSource,
 } from "./ownerActions";
 import { deleteProjectLater, ownerToken, publishLines } from "./ownerClient";
 import { JoinFromLink, ProjectPeople } from "./People";
 import styles from "./Record.module.css";
-import { badgeMarkdown, sourceWord, STAGE } from "./words";
+import { factLabel, NEXT_STEP, sourceWord, STAGE } from "./words";
 
+import { Link } from "@/components/common/Link";
 import {
   DetailHead,
   DetailPage,
@@ -39,8 +39,6 @@ import type {
   PublicSource,
 } from "@/projectRecord/publicRead";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
@@ -97,23 +95,6 @@ export function ProjectView({
     }
   }
 
-  async function flip(makePublic: boolean) {
-    const before = project.visibility;
-    setProject((current) => ({
-      ...current,
-      visibility: makePublic ? "public" : "private",
-    }));
-    const result = await setProjectPublic(
-      await ownerToken(),
-      project.id,
-      makePublic,
-    ).catch(() => ({ ok: false as const, error: "Couldn’t change that." }));
-    if (!result.ok) {
-      setProject((current) => ({ ...current, visibility: before }));
-      failed(result.error);
-    }
-  }
-
   async function unlink(source: PublicSource) {
     const token = await ownerToken();
     const result = await unlinkSource(token, project.id, source).catch(() => ({
@@ -161,8 +142,10 @@ export function ProjectView({
     router.push(builder.path);
   }
 
-  const badge = badgeMarkdown(SITE_URL, project.path);
   const stage = STAGE[project.stage];
+  const next = NEXT_STEP[project.stage];
+  // Sharing is the next step at Live: the link is made there, not twice.
+  const shareIsNext = next.act === "share";
 
   return (
     <DetailPage
@@ -189,20 +172,11 @@ export function ProjectView({
             <DetailProperty label="Last change">
               {checkedAgo(project.lastSourcedAt)}
             </DetailProperty>
-            {owner?.publicOpen ? (
-              <DetailProperty label="Public">
-                <Switch
-                  checked={project.visibility === "public"}
-                  label={`Show ${project.name} to everyone`}
-                  onChange={(next) => void flip(next)}
-                />
-              </DetailProperty>
-            ) : null}
           </DetailProperties>
           {project.facts.length > 0 ? (
             <DetailProperties title="Facts">
               {project.facts.map((fact) => (
-                <DetailProperty key={fact.id} label={fact.name}>
+                <DetailProperty key={fact.id} label={factLabel(fact.name)}>
                   <span className={styles["fact"]}>
                     {fact.value}
                     {fact.unit ? ` ${fact.unit}` : ""}
@@ -264,14 +238,9 @@ export function ProjectView({
               <JoinFromLink link={link} />
             </DetailProperties>
           ) : null}
-          {owner && !owner.publicOpen ? (
+          {owner && !shareIsNext ? (
             <DetailProperties title="Share">
               <ShareLink projectId={project.id} name={project.name} />
-            </DetailProperties>
-          ) : null}
-          {owner?.publicOpen && project.visibility === "public" ? (
-            <DetailProperties title="README badge">
-              <BadgeCopy markdown={badge} path={project.path} />
             </DetailProperties>
           ) : null}
           {owner ? (
@@ -289,6 +258,24 @@ export function ProjectView({
           <Thumb name={project.name} picture={project.picture} size="tile" />
         </span>
       </DetailHead>
+      {owner ? (
+        <DetailSection id="next" title="Next">
+          <div className={styles["nextStep"]}>
+            <p>{next.line}</p>
+            {next.act === "share" && shareIsNext ? (
+              <ShareLink projectId={project.id} name={project.name} />
+            ) : next.act === "add-source" ? (
+              <Link href={builder.path} className={styles["link"]}>
+                Your projects
+              </Link>
+            ) : next.act === "agent" ? (
+              <Link href={`${builder.path}#agent`} className={styles["link"]}>
+                Connect your agent
+              </Link>
+            ) : null}
+          </div>
+        </DetailSection>
+      ) : null}
       <DetailSection id="lines" title="What happened" count={lines.length}>
         {lines.length === 0 ? (
           <Empty
@@ -428,32 +415,6 @@ function ShareLink({ projectId, name }: { projectId: string; name: string }) {
           Make a link
         </Button>
       )}
-    </div>
-  );
-}
-
-function BadgeCopy({ markdown, path }: { markdown: string; path: string }) {
-  return (
-    <div className={styles["badge"]}>
-      <img
-        src={`${path}/badge.svg`}
-        alt="Stage badge"
-        className={styles["badgeImage"]}
-      />
-      <code className={styles["code"]}>{markdown}</code>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() =>
-          void navigator.clipboard.writeText(markdown).then(
-            () =>
-              say({ look: "toast", text: "Badge copied", irreversible: true }),
-            () => failed("Select it and copy instead"),
-          )
-        }
-      >
-        Copy for your README
-      </Button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { z, ZodError } from "zod";
+import { z } from "zod";
 
 import {
   BuilderIdentityError,
@@ -32,11 +32,6 @@ import {
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
 import { suggestHandle } from "@/lib/handle";
-import {
-  ensureOnboardingDefaultProject,
-  validateProjectCreateInput,
-} from "@/projects/service";
-import { createManualWorkEntry } from "@/projects/workEntries";
 import { logger } from "@/utils/logger";
 
 export interface BuilderWorkflowIdentity {
@@ -229,18 +224,6 @@ function sanitizeDiscoverySettings(
   };
 }
 
-interface ParsedArtifactPayload {
-  type?: string;
-  title?: string;
-  description?: string;
-  imageUrl?: string;
-  sourceUrl?: string;
-  rawInput?: string;
-  metadata?: {
-    topics?: string[];
-  };
-}
-
 export const builderCreateBodySchema = z.object({
   name: z.string().optional(),
   handle: z.string().optional(),
@@ -272,33 +255,13 @@ export const builderCreateBodySchema = z.object({
   skipDefaultProject: z.boolean().optional(),
 });
 
-async function createFirstWorkEntryFromArtifact(args: {
-  builderId: string;
-  projectId?: string;
-  artifact?: ParsedArtifactPayload;
-  title: string;
-  description?: string;
-}): Promise<Awaited<ReturnType<typeof createManualWorkEntry>>> {
-  const artifact = args.artifact;
-  return createManualWorkEntry(args.builderId, {
-    title: args.title.slice(0, 200),
-    projectId: args.projectId,
-    annotation: args.description,
-    visibility: "private",
-    sourceRef: `builder-onboarding:${args.projectId ?? "unscoped"}`,
-    ...(artifact?.sourceUrl ? { evidenceLinks: [artifact.sourceUrl] } : {}),
-    extractionConfidence: artifact?.sourceUrl ? "high" : "medium",
-  });
-}
-
 export async function onboardBuilder(
   decoded: BuilderWorkflowIdentity,
   body: z.infer<typeof builderCreateBodySchema>,
 ) {
   try {
     // The retired contributed-work flow never established owner acceptance.
-    // Fail closed so an old client cannot silently turn source-owned work into
-    // a Project and WorkEntry owned by the requesting account.
+    // Fail closed for an old client that still sends it.
     if (body.ownershipIntent === "contributed") {
       return workflowResult(
         { error: "Contributed-work onboarding is no longer available" },
@@ -345,36 +308,7 @@ export async function onboardBuilder(
     const track: Track = body.track === "operator" ? "operator" : "builder";
     const mode: BuilderMode = "solo";
 
-    const artifact = body.artifact;
-    const artifactTitle = artifact?.title?.trim() ?? "";
-    const artifactDescription = artifact?.description?.trim() ?? "";
-    const artifactSourceUrl = artifact?.sourceUrl?.trim() ?? "";
-    const artifactImageUrl = artifact?.imageUrl?.trim() ?? "";
-    const projectTitle = body.projectTitle?.trim() || artifactTitle;
-    const projectDescription =
-      body.projectDescription?.trim() || artifactDescription || undefined;
-    const artifactTopics = (artifact?.metadata?.topics ?? [])
-      .filter((t): t is string => typeof t === "string")
-      .map((t) => t.trim().toLowerCase())
-      .filter((t) => t.length > 0)
-      .slice(0, 5);
-    const defaultProjectInput = () =>
-      validateProjectCreateInput({
-        title: projectTitle || "My Project",
-        description: projectDescription,
-        privacy: "private",
-        projectUrl:
-          artifactSourceUrl && artifact?.type !== "github"
-            ? artifactSourceUrl
-            : undefined,
-        githubRepoUrl:
-          artifactSourceUrl && artifact?.type === "github"
-            ? artifactSourceUrl
-            : undefined,
-        coverImageUrl: artifactImageUrl || undefined,
-        primarySkills: artifactTopics.length ? artifactTopics : undefined,
-      });
-
+    const artifactTitle = body.artifact?.title?.trim() ?? "";
     const aiTools = (body.aiTools ?? [])
       .filter((t): t is AITool => AI_TOOL_VALUES.includes(t as AITool))
       .slice(0, 12);
@@ -403,38 +337,12 @@ export async function onboardBuilder(
         );
       }
 
-      const pendingExistingDefaultProject =
-        body.skipDefaultProject || existing.defaultProjectId
-          ? null
-          : defaultProjectInput();
-
       const updates: BuilderPatch = {};
       if (requestedHandle && requestedHandle !== existingHandle) {
         await changeBuilderHandle(decoded.uid, requestedHandle);
       }
       if (avatarUrl && !existing.avatarUrl) {
         updates["avatarUrl"] = avatarUrl;
-      }
-
-      let defaultProject: Awaited<
-        ReturnType<typeof ensureOnboardingDefaultProject>
-      > | null = null;
-      let firstWorkEntry: Awaited<
-        ReturnType<typeof createManualWorkEntry>
-      > | null = null;
-      if (pendingExistingDefaultProject) {
-        defaultProject = await ensureOnboardingDefaultProject(
-          decoded.uid,
-          pendingExistingDefaultProject,
-        );
-        updates["defaultProjectId"] = defaultProject.id;
-        firstWorkEntry = await createFirstWorkEntryFromArtifact({
-          builderId: decoded.uid,
-          projectId: defaultProject.id,
-          artifact,
-          title: projectTitle || defaultProject.title,
-          description: projectDescription,
-        });
       }
 
       if (Object.keys(updates).length > 0) {
@@ -447,8 +355,6 @@ export async function onboardBuilder(
           ...updates,
           handle: effectiveHandle,
         } as typeof existing),
-        ...(defaultProject ? { defaultProject } : {}),
-        ...(firstWorkEntry ? { firstWorkEntry } : {}),
       });
     }
 
@@ -462,12 +368,6 @@ export async function onboardBuilder(
       decoded.email?.split("@")[0] ||
       "Builder";
     const builderName = body.name?.trim() || fallbackName;
-
-    // Validate the Project before creating a new Builder so malformed
-    // artifact metadata cannot leave a half-finished account behind.
-    const pendingDefaultProject = body.skipDefaultProject
-      ? null
-      : defaultProjectInput();
 
     const builder = await createBuilder({
       uid: decoded.uid,
@@ -492,48 +392,15 @@ export async function onboardBuilder(
       ...(avatarUrl ? { avatarUrl } : {}),
     });
 
-    // Account-first: stop after the builder + handle exist. The work step
-    // creates each selected project itself (one default via this same POST with
-    // an artifact, the rest via /api/builder/projects).
-    if (body.skipDefaultProject) {
-      return workflowResult(
-        { builder: toClientSafeBuilder(builder) },
-        { status: 201 },
-      );
-    }
-
-    const defaultProject = await ensureOnboardingDefaultProject(
-      decoded.uid,
-      pendingDefaultProject!,
-    );
-    const firstWorkEntry = await createFirstWorkEntryFromArtifact({
-      builderId: decoded.uid,
-      projectId: defaultProject.id,
-      artifact,
-      title: projectTitle || defaultProject.title,
-      description: projectDescription,
-    });
-    await patchBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
-
+    // Account-first: projects live in the record, made where the builder
+    // pastes a repo or site, never here.
     return workflowResult(
-      { builder: toClientSafeBuilder(builder), defaultProject, firstWorkEntry },
+      { builder: toClientSafeBuilder(builder) },
       { status: 201 },
     );
   } catch (err) {
     if (err instanceof BuilderUrlValidationError) {
       return workflowResult({ error: err.message }, { status: 400 });
-    }
-    if (err instanceof ZodError) {
-      return workflowResult(
-        {
-          error: "Invalid project data",
-          issues: err.issues.map((issue) => ({
-            path: issue.path.join("."),
-            message: issue.message,
-          })),
-        },
-        { status: 400 },
-      );
     }
     if (err instanceof BuilderIdentityError) {
       const status =

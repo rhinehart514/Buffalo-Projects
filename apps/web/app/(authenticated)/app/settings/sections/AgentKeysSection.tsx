@@ -20,6 +20,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { timeAgo } from "@/profile/public/components/checkedAgo";
+import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
 import { AGENT_MCP_URL, hostedSnippets } from "@/projectRecord/connect";
 import {
   agentKeysResponseSchema,
@@ -121,7 +122,7 @@ export function AgentKeysSection({ api = API }: { api?: AgentKeysApi }) {
   }
 
   return (
-    <SectionCard id="agents" title="Agent keys">
+    <SectionCard id="agents" title="Your agents">
       {keys === null && !error ? (
         <SettingsWaiting what="agent keys" rows={2} />
       ) : null}
@@ -150,8 +151,8 @@ export function AgentKeysSection({ api = API }: { api?: AgentKeysApi }) {
       {keys && keys.length === 0 && !adding && !minted ? (
         <SettingsRow>
           <p className={s["note"]}>
-            An agent with a key reads your projects and records what it did, on
-            your page, under its own name. One key per agent.
+            No agent connected yet. Each one you connect shows here under its
+            own name, and you can switch it off.
           </p>
         </SettingsRow>
       ) : null}
@@ -175,14 +176,14 @@ export function AgentKeysSection({ api = API }: { api?: AgentKeysApi }) {
       ) : (
         <>
           <SettingsRow>
-            <p className={s["note"]}>
-              In Claude, ChatGPT, Cursor or VS Code, add {AGENT_MCP_URL} as a
-              connector and sign in. No key needed.
-            </p>
+            <ConnectAgent showConnected={false} />
           </SettingsRow>
-          <SettingsLine name="Add an agent" says={AGENT_MCP_URL}>
+          <SettingsLine
+            name="No sign-in?"
+            says="For a client that can’t sign in, make a key and paste it."
+          >
             <SettingsInlineAction onClick={() => setAdding(true)}>
-              Add
+              Make a key
             </SettingsInlineAction>
           </SettingsLine>
         </>

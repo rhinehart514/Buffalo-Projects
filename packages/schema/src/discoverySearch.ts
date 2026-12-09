@@ -262,7 +262,7 @@ export const BUILDER_EVENT_CATEGORIES = [
 
 /**
  * The event topics people browse at buffaloprojects.com/events/topic/{slug}.
- * apps/web/src/events/topics.ts holds the rule for each.
+ * The web app's event topics module holds the rule for each.
  */
 export const EVENT_TOPIC_SLUGS = [
   "tech",

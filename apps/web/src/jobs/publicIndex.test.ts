@@ -150,6 +150,8 @@ describe("public jobs index", () => {
         {
           ...sample,
           sourceId: "43north-jobs-fixture",
+          // Pinned: a sample the source marks remote would read as Remote (US).
+          workMode: "onsite",
           location: {
             ...sample.location,
             original: "Austin, TX",

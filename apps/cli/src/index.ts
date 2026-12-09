@@ -8,9 +8,18 @@ import {
   logSessionCommand,
   logWork,
   recallCommand,
+  setupCommand,
 } from "./recordCommands.js";
 import { recordBriefCommand } from "./recordBrief.js";
-import { connect, loginBaseUrl, projectIdFor, readConfig } from "./cliWorkspace.js";
+import {
+  connect,
+  folderProject,
+  loginBaseUrl,
+  readConfig,
+  readState,
+  rememberProject,
+  whichProjectError,
+} from "./cliWorkspace.js";
 import { workCommand } from "./workCommand.js";
 import { checkCommand } from "./checkCommand.js";
 import { skillsCommand } from "./skillsCommand.js";
@@ -37,26 +46,37 @@ interface CliErrorOutput {
 // wires both into Claude Code so the loop turns with zero manual steps.
 
 /** `buffalo brief` and `buffalo context --write`: the record's brief, as a file. */
-async function briefFile(
-  argv: string[],
-  options: CliOptions,
-): Promise<number> {
+async function briefFile(argv: string[], options: CliOptions): Promise<number> {
   const session = await connect(options);
   if (!session) {
     if (options.quiet) return 0;
     throw notConnectedError(loginBaseUrl(options, await readConfig()));
   }
   try {
-    return await recordBriefCommand(
-      argv,
-      options,
-      session,
-      await projectIdFor(options),
-    );
+    const found = await folderProject(session, options);
+    if (!found) {
+      throw await whichProjectError(session);
+    }
+    await rememberProject(found.projectId);
+    return await recordBriefCommand(argv, options, session, found.projectId);
   } catch (error) {
     // A hook may never block a session.
     if (options.quiet) return 0;
     throw error;
+  }
+}
+
+/** Where this machine and folder are in login → check → setup, as one line. */
+async function nextStep(options: CliOptions): Promise<string> {
+  try {
+    if (!(await connect(options))) {
+      return "Next: buffalo login";
+    }
+    return (await readState())?.projectId
+      ? "Next: buffalo brief refreshes .buffalo/context.md; buffalo work does what was handed to you."
+      : "Next: buffalo check, then buffalo setup in your project's folder.";
+  } catch {
+    return "Next: buffalo login";
   }
 }
 
@@ -65,8 +85,14 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
   const args = positional(argv);
   const [command, subcommand, ...rest] = args;
 
-  if (!command || command === "help" || command === "-h") {
+  if (
+    !command ||
+    command === "help" ||
+    command === "-h" ||
+    command === "--help"
+  ) {
     console.log(usage());
+    console.log(`\n${await nextStep(options)}`);
     return 0;
   }
 
@@ -109,6 +135,10 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "log-session") {
       return await logSessionCommand(options);
+    }
+
+    if (command === "setup") {
+      return await setupCommand(options);
     }
 
     if (command === "hooks") {

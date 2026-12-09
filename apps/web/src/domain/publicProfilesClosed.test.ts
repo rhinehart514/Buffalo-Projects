@@ -1,12 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { builderPublicPages } from "@/profile/public/publicPages";
-import {
-  listPublicBuilders,
-  readBuilderPage,
-  readProjectPage,
-} from "@/projectRecord/publicRead";
+import { readBuilderPage, readProjectPage } from "@/projectRecord/publicRead";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 // Production sets PUBLIC_PROFILES_OPEN to "true"; unset, everything closes again.
@@ -55,15 +50,6 @@ describe("builder profiles", () => {
       closeProfiles();
       const page = await readBuilderPage(seeded(), "someone", "u1");
       expect(page).toMatchObject({ isOwner: true });
-    });
-
-    it("list no one in the directory or sitemap", async () => {
-      closeProfiles();
-      await expect(
-        listPublicBuilders(seeded(), { limit: 10 }),
-      ).resolves.toEqual({ builders: [], nextCursor: null });
-      const pages = await builderPublicPages(async () => []);
-      expect(pages.map((page) => page.path)).toEqual(["/builders"]);
     });
   });
 });

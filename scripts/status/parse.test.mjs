@@ -5,6 +5,7 @@ import {
   consecutiveStepFailures,
   countStatusPorcelain,
   envKeyNames,
+  liveSnapshotAlert,
   newestLogPerDay,
   parseAuditHeadline,
   parseRefreshLog,
@@ -124,6 +125,53 @@ describe("parseRefreshLog", () => {
   it("recognizes a skipped run and an empty log", () => {
     expect(parseRefreshLog("Another refresh is running (/x.lock). Exiting.\n").overall).toBe("skipped");
     expect(parseRefreshLog("").overall).toBe("empty");
+  });
+
+  it("reads today's done line, with tests and unread sources, as done", () => {
+    const parsed = parseRefreshLog(
+      "== Refresh jobs (07:17:00)\n== Done: jobs success, events success, tests failure, changed 1, live success, unread job sources 30 (30 behind a bot challenge) (07:50:03)\n",
+    );
+    expect(parsed.overall).toBe("done");
+    expect(parsed.summary).toMatchObject({ jobs: "success", events: "success", tests: "failure", changed: 1, live: "success" });
+    expect(parsed.steps.map((step) => step.name)).toEqual(["Refresh jobs"]);
+  });
+
+  it("reads failures the refresh went on from on purpose as degraded, not hidden", () => {
+    const parsed = parseRefreshLog(
+      [
+        "== Check page freshness (07:20:00)",
+        " ELIFECYCLE  Command failed with exit code 1.",
+        "The freshness check found stale or missing pages (above); the refresh goes on.",
+        "== Record changes and validate (07:30:00)",
+        " ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run job events changes",
+        "Unit tests failed on today's data (above); publishing goes on and the alert email carries the output.",
+        "== Done: jobs success, events success, tests failure, changed 1, live success (07:50:00)",
+      ].join("\n"),
+    );
+    expect(parsed.overall).toBe("done");
+    expect(parsed.failedSteps).toEqual([]);
+    expect(parsed.hiddenFailures).toEqual([]);
+    expect(parsed.steps.map((step) => step.status)).toEqual(["degraded", "degraded"]);
+  });
+
+  it("names the cause when the snapshot pull gave up", () => {
+    const parsed = parseRefreshLog(
+      [
+        "== Pull the published snapshots (07:17:20)",
+        "The billing account for the owning project is disabled in state delinquent",
+        "Pull attempt 1 of 4 failed (Google Cloud billing for the project is disabled); retrying in 60s.",
+        "could not pull the published snapshots after 4 attempts: Google Cloud billing for the project is disabled",
+      ].join("\n"),
+    );
+    expect(parsed.overall).toBe("aborted");
+    expect(parsed.steps[0].reason).toMatch(/^could not pull the published snapshots after 4 attempts: Google Cloud billing/);
+  });
+
+  it("reads a lease stand-down as stood down, not aborted", () => {
+    const parsed = parseRefreshLog(
+      "== Take the refresh lease (mac-1) (07:17:18)\nStanding down (recent-success): a refresh succeeded at 07:50.\n",
+    );
+    expect(parsed.overall).toBe("stood-down");
   });
 
   it("reads a clean run as done with nothing failed", () => {
@@ -270,5 +318,25 @@ describe("parseAuditHeadline", () => {
 
   it("returns nothing for an audit without a headline", () => {
     expect(parseAuditHeadline("# Notes\nnothing here")).toEqual({});
+  });
+});
+
+describe("liveSnapshotAlert", () => {
+  const limits = { warnAfterHours: 26, staleAfterHours: 36 };
+
+  it("is quiet within a day of the last publish", () => {
+    expect(liveSnapshotAlert(23.5, limits)).toBeNull();
+  });
+
+  it("warns once a daily publish was missed", () => {
+    expect(liveSnapshotAlert(29.4, limits)).toMatchObject({ level: "warn" });
+  });
+
+  it("is red past the data-freshness alarm", () => {
+    expect(liveSnapshotAlert(40, limits)).toMatchObject({ level: "red", text: expect.stringMatching(/40h-old/) });
+  });
+
+  it("warns when production serves no snapshot time", () => {
+    expect(liveSnapshotAlert(null, limits)).toMatchObject({ level: "warn" });
   });
 });

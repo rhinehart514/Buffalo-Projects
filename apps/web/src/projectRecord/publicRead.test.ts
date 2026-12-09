@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { ActorGrant } from "./core";
 import {
-  listPublicBuilders,
   readBuilderPage,
   readContact,
   readProjectPage,
@@ -318,44 +317,7 @@ describe("publicRead", () => {
     const { id } = await seedProject(db, "ana", "lamp", { public: true });
     expect(await readBuilderPage(db, "ana", null, NOW)).toBeNull();
     expect(await readProjectPage(db, "ana", id, null, NOW)).toBeNull();
-    expect((await listPublicBuilders(db, { limit: 10 }, NOW)).builders).toEqual(
-      [],
-    );
     expect(await readProjectPage(db, "ana", id, "ana", NOW)).not.toBeNull();
-  });
-
-  it("lists public builders with a public project, newest sourced change first", async () => {
-    const { db } = createFirestoreFixture();
-    await seedBuilder(db, "ana", "ana");
-    await seedBuilder(db, "ben", "ben");
-    await seedBuilder(db, "cy", "cy", { privacy: "private" });
-    await seedBuilder(db, "dee", "dee");
-    await seedProject(db, "ana", "lamp", {
-      public: true,
-      commitAt: "2026-12-02T00:00:00.000Z",
-    });
-    await seedProject(db, "ben", "kiln", {
-      public: true,
-      commitAt: "2026-12-06T00:00:00.000Z",
-    });
-    await seedProject(db, "cy", "hidden", { public: true });
-    await seedProject(db, "dee", "draft");
-
-    const first = await listPublicBuilders(db, { limit: 1 }, NOW);
-    expect(first.builders.map((b) => b.handle)).toEqual(["ben"]);
-    expect(first.nextCursor).not.toBeNull();
-    const second = await listPublicBuilders(
-      db,
-      { limit: 1, cursor: first.nextCursor! },
-      NOW,
-    );
-    expect(second.builders.map((b) => b.handle)).toEqual(["ana"]);
-    expect(second.nextCursor).toBeNull();
-    expect(second.builders[0]!.projects[0]).toMatchObject({
-      name: "lamp",
-      stage: "live",
-      path: expect.stringMatching(/^\/b\/ana\//u),
-    });
   });
 
   it("drops a project switched private or deleted from every visitor read", async () => {
@@ -375,9 +337,6 @@ describe("publicRead", () => {
     expect(await readProjectPage(db, "ana", id, null, NOW)).toBeNull();
     const page = await readBuilderPage(db, "ana", null, NOW);
     expect(page && !("movedTo" in page) ? page.projects : null).toEqual([]);
-    expect((await listPublicBuilders(db, { limit: 10 }, NOW)).builders).toEqual(
-      [],
-    );
 
     await projectRef(db, id).delete();
     expect(await readProjectPage(db, "ana", id, "ana", NOW)).toBeNull();

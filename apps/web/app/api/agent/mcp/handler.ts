@@ -47,7 +47,7 @@ function unauthorized(site: string): Response {
   const response = failure(
     401,
     -32001,
-    `Sign in from your app, or send a key as Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key). Make one at ${site}/app/settings#agents.`,
+    `Not signed in. Add ${site}/api/agent/mcp to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/app/settings#agents. A key that stopped working was revoked: sign in again.`,
   );
   response.headers.set(
     "WWW-Authenticate",
@@ -167,7 +167,7 @@ export function createAgentMcpPostHandler(
       return failure(
         403,
         -32003,
-        "The project record isn't open for this account yet.",
+        `The key works, but the project record isn't open for this account yet, so there is nothing to read. Connect again once it opens; until then the public Buffalo record (jobs, events, organizations, funding) needs no sign-in at ${dependencies.baseUrl()}/mcp.`,
       );
     }
     const request = await boundedJsonRequest(incoming);

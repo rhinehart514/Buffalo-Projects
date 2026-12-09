@@ -142,7 +142,6 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada">
         <OwnerSwitch
           handle="ada"
-          publicOpen
           subscribeToAuth={signedInAs("bea")}
           reads={owner}
         >
@@ -162,7 +161,6 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada">
         <OwnerSwitch
           handle="ada"
-          publicOpen
           subscribeToAuth={signedInAs("ada")}
           reads={owner}
         >
@@ -171,7 +169,7 @@ describe("OwnerSwitch", () => {
       </NextRouterFrame>,
     );
     expect(
-      await screen.findByRole("switch", { name: "Show Ledger to everyone" }),
+      await screen.findByRole("button", { name: "Delete Ledger" }),
     ).toBeVisible();
     expect(owner.page).toHaveBeenCalledWith("token", "ada");
     expect(screen.queryByText("Visitor page")).toBeNull();
@@ -185,7 +183,6 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada">
         <OwnerSwitch
           handle="ada"
-          publicOpen
           subscribeToAuth={signedInAs("ada")}
           reads={owner}
         >
@@ -204,7 +201,6 @@ describe("OwnerSwitch", () => {
       <NextRouterFrame pathname="/b/ada/truckmap">
         <OwnerSwitch
           handle="ada"
-          publicOpen
           projectId="truckmap"
           subscribeToAuth={signedInAs("ada")}
           reads={owner}

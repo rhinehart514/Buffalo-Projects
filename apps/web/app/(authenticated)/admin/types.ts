@@ -1,9 +1,7 @@
 export type Tab =
   | "overview"
   | "users"
-  | "access"
   | "stewardship"
-  | "proposals"
   | "cohort"
   | "discovery"
   | "events"
@@ -26,8 +24,6 @@ export interface BuilderItem {
   oneLiner?: string;
   privacy?: "private" | "link" | "public" | "encrypted";
   showInDirectory?: boolean;
-  logVisible?: boolean;
-  openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
   avatarUrl?: string;
   githubUsername?: string;
   createdAt?: string | Date | { seconds?: number; _seconds?: number };

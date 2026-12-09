@@ -26,6 +26,26 @@ function fakeApi(
 }
 
 describe("AgentKeysSection", () => {
+  it("leads with the one address an agent signs in with, copyable, and a line per client", async () => {
+    render(<AgentKeysSection api={fakeApi([])} />);
+    expect(
+      await screen.findByLabelText("Your agent’s address"),
+    ).toHaveTextContent("https://buffaloprojects.com/api/agent/mcp");
+    expect(screen.getByRole("button", { name: "Copy address" })).toBeVisible();
+    for (const client of [
+      "Claude",
+      "ChatGPT",
+      "Claude Code",
+      "Cursor",
+      "VS Code",
+    ]) {
+      expect(screen.getByText(client, { selector: "dt" })).toBeVisible();
+    }
+    expect(
+      screen.getByText(/^claude mcp add --transport http buffalo /u),
+    ).toBeVisible();
+  });
+
   it("lists each agent's key and when it was last used", async () => {
     render(
       <AgentKeysSection
@@ -42,7 +62,7 @@ describe("AgentKeysSection", () => {
     const user = userEvent.setup();
     const api = fakeApi([]);
     render(<AgentKeysSection api={api} />);
-    await user.click(await screen.findByRole("button", { name: "Add" }));
+    await user.click(await screen.findByRole("button", { name: "Make a key" }));
     await user.type(screen.getByRole("textbox", { name: "Name" }), "koda");
     await user.click(screen.getByRole("button", { name: "Add agent" }));
     expect(await screen.findByText("bpk_secret_once")).toBeVisible();

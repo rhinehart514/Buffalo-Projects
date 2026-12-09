@@ -48,7 +48,14 @@ const initialize = {
 };
 
 const portfolioCall = { name: "buffalo.portfolio", arguments: {} };
-type RpcParams = typeof initialize | typeof portfolioCall;
+interface ToolCall {
+  name: string;
+  arguments: {
+    projectId?: string;
+    events?: { clientId: string; kind: string; title: string }[];
+  };
+}
+type RpcParams = typeof initialize | ToolCall;
 
 let id = 0;
 function rpc(
@@ -73,8 +80,14 @@ interface RpcReply {
   result?: {
     serverInfo?: { name: string };
     instructions?: string;
-    tools?: { name: string }[];
+    tools?: {
+      name: string;
+      inputSchema: {
+        properties?: Record<string, { description?: string }>;
+      };
+    }[];
     isError?: boolean;
+    content?: { type: string; text: string }[];
   };
   error?: { code: number; message: string };
 }
@@ -123,7 +136,7 @@ describe("/api/agent/mcp", () => {
     ]) {
       expect(names).toContain(name);
     }
-    expect(names).toHaveLength(27);
+    expect(names).toHaveLength(26);
   });
 
   it("serves an account key the record while it is open", async () => {
@@ -163,6 +176,128 @@ describe("/api/agent/mcp", () => {
     ]);
   });
 
+  it("walks a new agent from initialize to its first real task with no human help", async () => {
+    const auth = { Authorization: `Bearer ${AGENT_KEY}` };
+    const project = { id: "p1", name: "Koda" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = new URL(String(input)).pathname;
+        if (path === "/api/projects") {
+          return Response.json({
+            projects: [{ project, state: {} }],
+            people: {},
+          });
+        }
+        if (path === "/api/projects/p1/brief") {
+          return Response.json({ version: 2, markdown: "# Koda\nFree: repo" });
+        }
+        if (path === "/api/projects/p1/changes") {
+          return Response.json({ changes: [], cursor: "c1", more: false });
+        }
+        if (path === "/api/projects/p1") {
+          return Response.json({ project, openLoops: [] });
+        }
+        return Response.json(
+          { error: "Project is unavailable" },
+          { status: 404 },
+        );
+      }),
+    );
+    const post = handler();
+    const text = (body: RpcReply) => body.result?.content?.[0]?.text ?? "";
+
+    // 1. initialize: the instructions name the first three calls, in order.
+    const init = await reply(await post(rpc("initialize", initialize, auth)));
+    const instructions = init.result?.instructions ?? "";
+    expect(instructions.indexOf("buffalo.portfolio")).toBeLessThan(
+      instructions.indexOf("buffalo.project {"),
+    );
+    expect(instructions).toContain("briefVersion");
+
+    // 2. tools/list: every id an agent must pass says where it comes from.
+    const listed = await reply(await post(rpc("tools/list", undefined, auth)));
+    for (const tool of listed.result?.tools ?? []) {
+      for (const key of ["projectId", "loopId"]) {
+        const property = tool.inputSchema.properties?.[key];
+        if (property) {
+          expect(property.description, `${tool.name}.${key}`).toBeTruthy();
+        }
+      }
+    }
+
+    // 3. The first call names the next one, with a real id.
+    const portfolio = await reply(
+      await post(rpc("tools/call", portfolioCall, auth)),
+    );
+    expect(JSON.parse(text(portfolio)).next).toContain(
+      'buffalo.project { projectId: "p1" }',
+    );
+
+    // 4. The brief, with the version writes carry.
+    const read = await reply(
+      await post(
+        rpc(
+          "tools/call",
+          { name: "buffalo.project", arguments: { projectId: "p1" } },
+          auth,
+        ),
+      ),
+    );
+    expect(JSON.parse(text(read))).toMatchObject({
+      briefVersion: 2,
+      changesCursor: "c1",
+    });
+
+    // 5. A write without that version is turned away with the fix, not a stack.
+    const write = await reply(
+      await post(
+        rpc(
+          "tools/call",
+          {
+            name: "buffalo.record",
+            arguments: {
+              projectId: "p1",
+              events: [
+                { clientId: "n1", kind: "note", title: "Read the brief" },
+              ],
+            },
+          },
+          auth,
+        ),
+      ),
+    );
+    expect(text(write)).toContain("send its briefVersion");
+
+    // 6. A wrong id says where the right ones are.
+    const wrong = await reply(
+      await post(
+        rpc(
+          "tools/call",
+          { name: "buffalo.project", arguments: { projectId: "nope" } },
+          auth,
+        ),
+      ),
+    );
+    expect(wrong.result?.isError).toBe(true);
+    expect(text(wrong)).toContain("buffalo.portfolio");
+  });
+
+  it("tells an agent with no projects where they come from", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ projects: [], people: {} })),
+    );
+    const body = await reply(
+      await handler()(
+        rpc("tools/call", portfolioCall, {
+          Authorization: `Bearer ${AGENT_KEY}`,
+        }),
+      ),
+    );
+    expect(body.result?.content?.[0]?.text).toContain(`${BASE_URL}/check`);
+  });
+
   it("refuses anyone without a working key, before any MCP work", async () => {
     const post = handler();
     for (const headers of [
@@ -179,6 +314,9 @@ describe("/api/agent/mcp", () => {
       );
       expect(body.error?.code).toBe(-32001);
       expect(body.error?.message).toContain("bpk_");
+      expect(body.error?.message).toContain(
+        `Add ${BASE_URL}/api/agent/mcp to your agent app`,
+      );
     }
   });
 
@@ -187,6 +325,7 @@ describe("/api/agent/mcp", () => {
       rpc("tools/list", undefined, { Authorization: `Bearer ${AGENT_KEY}` }),
     );
     expect(refused.status).toBe(403);
+    expect((await reply(refused)).error?.message).toContain(`${BASE_URL}/mcp`);
   });
 
   it("refuses a foreign browser origin, rate limits and bad bodies", async () => {

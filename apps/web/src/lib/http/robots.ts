@@ -24,6 +24,7 @@
  *   no back-off, since waiting seconds does not lift a challenge.
  */
 
+import { collectionFetch } from "./collectionFetch";
 import type { CollectorFetcher, CollectorResponse } from "./collectionTypes";
 import type {
   RobotsCheckContext,
@@ -279,10 +280,7 @@ function defaultRobotsFetcher(
   input: string,
   init?: RequestInit,
 ): Promise<CollectorResponse> {
-  if (typeof globalThis.fetch !== "function") {
-    return Promise.reject(new Error("fetch is not available"));
-  }
-  return globalThis.fetch(input, init);
+  return collectionFetch(input, init);
 }
 
 async function readRobotsFile(

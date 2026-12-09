@@ -2,8 +2,12 @@
 // plain data and returns plain data, so the tests can feed real fixtures.
 
 const STEP_HEADER = /^== (.+?) \((\d\d:\d\d:\d\d)\)\s*$/;
-const DONE_SUMMARY =
-  /^Done: jobs (\w+), events (\w+), changed (\d+), live (\w+)$/;
+// "Done: jobs success, events success, tests failure, changed 1, live success,
+// unread job sources 30 (...)": fields are read by name, since the run adds
+// some (tests, public records, unread sources) over time.
+const DONE_SUMMARY = /^Done: (.*\bjobs \w+.*)$/;
+const doneField = (text, name, value = "\\w+") =>
+  new RegExp(`\\b${name} (${value})`).exec(text)?.[1] ?? null;
 
 // Lines that mean the command inside a step failed. The refresh script runs
 // several steps with `|| true`, so these are the only trace of the failure.
@@ -13,6 +17,15 @@ const FAILURE_MARKERS = [
   /Command failed with exit code \d+/,
   /^Refusing to commit unexpected generated paths/,
   /^Search engine notification failed/,
+  /^could not pull the published snapshots/,
+];
+
+// Lines where the refresh says it saw the failure and went on on purpose; the
+// step reads as degraded, not failed, and the end-of-run alert already named it.
+const ACKNOWLEDGED_MARKERS = [
+  { pattern: /^The freshness check found stale or missing pages/, note: "stale or missing pages" },
+  { pattern: /^Unit tests failed on today's data/, note: "unit tests failed on today's data" },
+  { pattern: /^Monthly jobs edition failed/, note: "monthly edition not frozen" },
 ];
 
 // Lines that mean the step finished but in a reduced mode.
@@ -29,6 +42,7 @@ const PUBLIC_CHECK = /^Expected (\S+); public API serves (.*)$/;
  *   needs-attention  the run reached "Done" but a pipeline reported failure
  *   aborted          the run stopped before "Done" (set -e)
  *   skipped          another refresh held the lock, or the env file is missing
+ *   stood-down       the Firestore lease guard stopped it (a run in flight or a recent success)
  *   empty            no steps at all
  */
 export function parseRefreshLog(text) {
@@ -44,11 +58,13 @@ export function parseRefreshLog(text) {
     if (header) {
       const done = DONE_SUMMARY.exec(header[1]);
       if (done) {
+        const text = done[1];
         summary = {
-          jobs: done[1],
-          events: done[2],
-          changed: Number(done[3]),
-          live: done[4],
+          jobs: doneField(text, "jobs"),
+          events: doneField(text, "events"),
+          tests: doneField(text, "tests"),
+          changed: Number(doneField(text, "changed", "\\d+") ?? 0),
+          live: doneField(text, "live"),
           at: header[2],
         };
         current = null;
@@ -66,6 +82,7 @@ export function parseRefreshLog(text) {
     }
     if (line.startsWith("Another refresh is running")) skippedReason = line;
     if (/^Missing .*refresh needs/.test(line)) skippedReason = line;
+    if (line.startsWith("Standing down")) skippedReason = line;
     if (!current) continue;
 
     const trimmed = line.trim();
@@ -83,6 +100,12 @@ export function parseRefreshLog(text) {
       current.reason = trimmed.slice(0, 240);
       continue;
     }
+    for (const { pattern, note } of ACKNOWLEDGED_MARKERS) {
+      if (pattern.test(trimmed) && !current.notes.includes(note)) {
+        current.notes.push(note);
+        current.acknowledged = true;
+      }
+    }
     for (const { pattern, note } of DEGRADED_MARKERS) {
       if (pattern.test(trimmed) && !current.notes.includes(note)) {
         current.notes.push(note);
@@ -91,12 +114,22 @@ export function parseRefreshLog(text) {
     }
   }
 
+  for (const step of steps) {
+    if (step.acknowledged && step.status === "failed") {
+      step.status = "degraded";
+      step.reason = null;
+    }
+    delete step.acknowledged;
+  }
+
   let overall;
   if (summary) {
     const pipelinesOk = [summary.jobs, summary.events, summary.live].every(
       (value) => value === "success" || value === "skipped",
     );
     overall = pipelinesOk ? "done" : "needs-attention";
+  } else if (skippedReason?.startsWith("Standing down")) {
+    overall = "stood-down";
   } else if (skippedReason && steps.length === 0) {
     overall = "skipped";
   } else if (steps.length === 0) {
@@ -121,6 +154,24 @@ export function parseRefreshLog(text) {
     hiddenFailures:
       overall === "done" ? failedSteps.map((step) => step.name) : [],
   };
+}
+
+/**
+ * Judges the age of the jobs snapshot production serves: warn once a daily run
+ * was missed, red past the data-freshness alarm, warn when no age is served.
+ */
+export function liveSnapshotAlert(ageHours, { warnAfterHours, staleAfterHours }) {
+  if (ageHours == null) {
+    return { level: "warn", text: "Production served no jobs snapshot time (/api/jobs coverage.snapshotGeneratedAt)" };
+  }
+  const hours = Math.round(ageHours);
+  if (ageHours > staleAfterHours) {
+    return { level: "red", text: `Production serves a ${hours}h-old jobs snapshot (stale after ${staleAfterHours}h)` };
+  }
+  if (ageHours > warnAfterHours) {
+    return { level: "warn", text: `Production serves a ${hours}h-old jobs snapshot; today's refresh hasn't published` };
+  }
+  return null;
 }
 
 /** "refresh-2026-10-19-0717.log" -> { date: "2026-10-19", time: "0717" } */

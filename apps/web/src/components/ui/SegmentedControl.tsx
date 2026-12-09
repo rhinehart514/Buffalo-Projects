@@ -2,7 +2,7 @@
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -37,15 +37,35 @@ export function SegmentedControl<Value extends string>({
   );
   const template = `repeat(${count}, minmax(0, 1fr))`;
   const [pointerMotion, setPointerMotion] = useState(false);
+  // Base UI checks an arrow-focused radio only when its "touched" state has
+  // re-rendered before the focus moves, which a busy page can lose: focus
+  // lands on the next option and it stays unchecked. A ref has no render to
+  // wait for, so the arrow that moved focus also selects.
+  const arrowPressed = useRef(false);
+  const selectedByArrow = useRef<Value | null>(null);
+  const change = (next: Value) => {
+    if (next === selectedByArrow.current) {
+      return;
+    }
+    onValueChange(next);
+  };
   return (
     <RadioGroupPrimitive
       aria-label={label}
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={change}
       data-slot="segmented-control"
       data-pointer-motion={pointerMotion || undefined}
-      onPointerDownCapture={() => setPointerMotion(true)}
-      onKeyDownCapture={() => setPointerMotion(false)}
+      onPointerDownCapture={() => {
+        arrowPressed.current = false;
+        selectedByArrow.current = null;
+        setPointerMotion(true);
+      }}
+      onKeyDownCapture={(event) => {
+        arrowPressed.current = event.key.startsWith("Arrow");
+        selectedByArrow.current = null;
+        setPointerMotion(false);
+      }}
       className={cn("ui-segment", className)}
     >
       <div
@@ -99,6 +119,16 @@ export function SegmentedControl<Value extends string>({
               value={option.value}
               disabled={option.disabled}
               data-slot="segmented-control-item"
+              onFocus={() => {
+                if (!arrowPressed.current || option.disabled) {
+                  return;
+                }
+                arrowPressed.current = false;
+                if (option.value !== value) {
+                  selectedByArrow.current = option.value;
+                  onValueChange(option.value);
+                }
+              }}
               className={cn("ui-segment-control", itemClassName)}
             >
               <span className="sr-only">{option.label}</span>

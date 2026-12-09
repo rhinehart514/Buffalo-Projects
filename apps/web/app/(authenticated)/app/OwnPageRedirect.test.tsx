@@ -54,7 +54,7 @@ describe("/app", () => {
       </NextRouterFrame>,
     );
     await vi.waitFor(() =>
-      expect(router.visits).toEqual(["/signin?next=%2Fapp%3Fproject%3Dp1"]),
+      expect(router.visits).toEqual(["/signin?redirect=%2Fapp%3Fproject%3Dp1"]),
     );
     expect(screen.getByRole("status")).toBeInTheDocument();
   });

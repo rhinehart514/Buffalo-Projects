@@ -84,8 +84,3 @@ export function useCohortRoom(): CohortRoom | null {
     ? answer.room
     : null;
 }
-
-/** Whether the signed-in account is on the list: `null` while loading. */
-export function useCohortMembership(): boolean | null {
-  return useCohortRoom()?.joined ?? null;
-}

@@ -6,7 +6,7 @@ import {
   getPublicMapObjectInspectors,
   getPublicMapObjectInspector,
 } from "@/composition/publicMap";
-import { resolveReadableProject } from "@/projects/repository";
+import { ownsProject } from "@/projectRecord/owned";
 import { adminDb } from "@/services/firebaseAdmin";
 function outcome<T>(body: T, status = 200) {
   return { body, status };
@@ -51,9 +51,8 @@ export async function mutateNextSteps(
   body: z.infer<typeof nextStepMutationSchema>,
 ) {
   if ("projectId" in body && body.projectId) {
-    const resolution = await resolveReadableProject(body.projectId, actorId);
-    if (!resolution || resolution.project.privacy === "encrypted") {
-      return outcome({ error: "Choose an available ordinary project." }, 404);
+    if (!(await ownsProject(adminDb, actorId, body.projectId))) {
+      return outcome({ error: "Choose one of your own projects." }, 404);
     }
   }
   const home = adminDb.collection("builders").doc(actorId);

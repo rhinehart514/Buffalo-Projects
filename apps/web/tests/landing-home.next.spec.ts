@@ -123,10 +123,20 @@ test.describe("Buffalo Projects public journey", () => {
       "href",
       "https://buffaloprojects.com/tuesdays",
     );
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    // The page's own opengraph-image (the next Tuesday night) is the preview,
+    // not the site-wide og-image.png (#307). Next appends a content hash, and
+    // the origin is the site URL in a production build, the dev server's in dev.
+    const ogImage = page.locator('meta[property="og:image"]');
+    await expect(ogImage).toHaveAttribute(
       "content",
-      "https://buffaloprojects.com/og-image.png",
+      /^https?:\/\/[^/]+\/tuesdays\/opengraph-image-\w+/u,
     );
+    const ogImageUrl = new URL((await ogImage.getAttribute("content")) ?? "");
+    const ogImageResponse = await page.request.get(
+      `${ogImageUrl.pathname}${ogImageUrl.search}`,
+    );
+    expect(ogImageResponse.ok()).toBe(true);
+    expect(ogImageResponse.headers()["content-type"]).toContain("image/png");
 
     const llmsResponse = await page.request.get("/llms.txt");
     expect(llmsResponse.ok()).toBe(true);
