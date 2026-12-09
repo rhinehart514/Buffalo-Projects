@@ -118,12 +118,14 @@ const opensSchema = z.object({ opens: z.array(z.string()).default([]) });
 
 /**
  * Someone had the shared project in front of them: count one open on the
- * link, unless the last one was moments ago. False for a link that is off.
+ * link, unless the last one was moments ago. False for a link that is off,
+ * and for a reader who works on the project: only someone else's open counts.
  */
 export async function recordShareLinkOpen(
   db: Firestore,
   token: string,
   now: Date,
+  readerUid: string | null = null,
 ): Promise<boolean> {
   const parsed = tokenSchema.safeParse(token);
   if (!parsed.success) {
@@ -132,8 +134,18 @@ export async function recordShareLinkOpen(
   const ref = links(db).doc(parsed.data);
   return db.runTransaction(async (transaction) => {
     const data = (await transaction.get(ref)).data();
-    if (!linkSchema.safeParse(data).success) {
+    const link = linkSchema.safeParse(data);
+    if (!link.success) {
       return false;
+    }
+    if (readerUid) {
+      const project = await loadProject(db, link.data.projectId);
+      if (
+        readerUid === link.data.ownerUid ||
+        project.members[readerUid] !== undefined
+      ) {
+        return false;
+      }
     }
     const opens = opensSchema.parse(data).opens;
     const last = opens.at(-1);

@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/Button";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Switch } from "@/components/ui/Switch";
 import { Thumb } from "@/components/ui/Thumb";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import type {
   ProjectPage,
@@ -79,16 +80,41 @@ export function ProjectView({
     if (!viaLink || !link) {
       return;
     }
-    // Counted only once the page has been on screen: a scanner that fetches
-    // the address and leaves is not a person reading it.
-    const timer = window.setTimeout(() => {
-      if (document.visibilityState === "visible") {
-        void fetch(`/api/share-links/${encodeURIComponent(link)}/open`, {
-          method: "POST",
-        }).catch(() => undefined);
+    // Counted only once the page has been on screen for a moment: a scanner
+    // that fetches the address and leaves is not a person reading it. A link
+    // opened in a background tab starts counting when it's brought forward.
+    let timer: number | null = null;
+    let sent = false;
+    const send = async () => {
+      sent = true;
+      document.removeEventListener("visibilitychange", watch);
+      // A signed-in reader says who they are, so the project's own people
+      // opening their link aren't counted as someone else.
+      const token = await getIdToken().catch(() => null);
+      await fetch(`/api/share-links/${encodeURIComponent(link)}/open`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }).catch(() => undefined);
+    };
+    function watch() {
+      if (sent) {
+        return;
       }
-    }, SEEN_AFTER_MS);
-    return () => window.clearTimeout(timer);
+      if (document.visibilityState === "visible") {
+        timer ??= window.setTimeout(() => void send(), SEEN_AFTER_MS);
+      } else if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    }
+    watch();
+    document.addEventListener("visibilitychange", watch);
+    return () => {
+      document.removeEventListener("visibilitychange", watch);
+      if (timer !== null) {
+        window.clearTimeout(timer);
+      }
+    };
   }, [viaLink, link]);
 
   const lines = owner
