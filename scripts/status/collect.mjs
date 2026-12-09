@@ -9,6 +9,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { checkCrons } from "../check-crons.mjs";
 import {
   auditDate,
   classifyWorktree,
@@ -16,6 +17,7 @@ import {
   countStatusPorcelain,
   envKeyNames,
   hoursBetween,
+  liveSnapshotAlert,
   newestLogPerDay,
   parseAuditHeadline,
   parseRefreshLog,
@@ -33,8 +35,12 @@ const SITE = process.env["BUFFALO_STATUS_SITE"] ?? "https://buffaloprojects.com"
 
 // Mirrors STALE_AFTER_HOURS in apps/web/src/ops/dataFreshness.ts.
 const STALE_AFTER_HOURS = 36;
+// A daily refresh publishes by about 08:00, so a snapshot past this missed a day.
+const LIVE_SNAPSHOT_WARN_AFTER_HOURS = 26;
 // The refresh runs at 07:17 daily; a log older than this means a missed day.
 const REFRESH_MISSED_AFTER_HOURS = 30;
+// Steps print as they go; a log this fresh belongs to a run still in progress.
+const REFRESH_RUNNING_WITHIN_HOURS = 0.25;
 const TRUST_RED_PCT = 25;
 const TRUST_WARN_PCT = 10;
 const TRUST_STALE_DAYS = 14;
@@ -130,13 +136,22 @@ function collectRefresh(now, repo) {
   if (ageHours != null && ageHours > REFRESH_MISSED_AFTER_HOURS) {
     alerts.push({ level: "red", text: `Refresh has not run for ${Math.round(ageHours)}h (last log ${newest.name})` });
   }
-  if (newest.parsed.overall === "aborted") {
-    alerts.push({ level: "red", text: `Refresh ${newest.date} stopped in "${newest.parsed.failedSteps.at(-1)}"` });
+  // A log written to in the last few minutes is a run still going, not one that stopped.
+  const running = newest.parsed.overall === "aborted" && ageHours != null && ageHours < REFRESH_RUNNING_WITHIN_HOURS;
+  if (running) {
+    alerts.push({ level: "warn", text: `Refresh ${newest.date} is running, now in "${newest.parsed.steps.at(-1)?.name}"` });
+  } else if (newest.parsed.overall === "aborted") {
+    const stoppedIn = newest.parsed.failedSteps.at(-1);
+    const reason = newest.parsed.steps.find((step) => step.name === stoppedIn)?.reason;
+    const why = reason && reason !== "the run stopped during this step" ? `: ${reason}` : "";
+    alerts.push({ level: "red", text: `Refresh ${newest.date} stopped in "${stoppedIn}"${why}` });
   } else if (newest.parsed.overall === "needs-attention") {
     const s = newest.parsed.summary;
     alerts.push({ level: "red", text: `Refresh ${newest.date} reported jobs ${s.jobs}, events ${s.events}, live ${s.live}` });
   } else if (newest.parsed.overall === "skipped") {
     alerts.push({ level: "red", text: `Refresh ${newest.date} skipped: ${newest.parsed.skippedReason}` });
+  } else if (newest.parsed.overall === "stood-down") {
+    alerts.push({ level: "warn", text: `Refresh ${newest.date}: ${newest.parsed.skippedReason}` });
   }
   for (const name of newest.parsed.hiddenFailures) {
     const step = newest.parsed.steps.find((candidate) => candidate.name === name);
@@ -159,15 +174,19 @@ function collectRefresh(now, repo) {
 
   return {
     lastRun: { date: newest.date, log: logPath, ageHours },
-    overall: newest.parsed.overall,
+    overall: running ? "running" : newest.parsed.overall,
     summary: newest.parsed.summary,
-    steps: newest.parsed.steps.map((step) => ({
-      name: step.name,
-      status: step.status,
-      reason: step.reason,
-      notes: step.notes,
-      consecutiveFailedDays: step.status === "failed" ? (streaks[step.name] ?? 1) : 0,
-    })),
+    steps: newest.parsed.steps.map((step, index, all) => {
+      const inProgress = running && index === all.length - 1 && step.reason === "the run stopped during this step";
+      const status = inProgress ? "running" : step.status;
+      return {
+        name: step.name,
+        status,
+        reason: inProgress ? null : step.reason,
+        notes: step.notes,
+        consecutiveFailedDays: status === "failed" ? (streaks[step.name] ?? 1) : 0,
+      };
+    }),
     hiddenFailures: newest.parsed.hiddenFailures,
     history: runs.map((entry) => ({
       date: entry.date,
@@ -276,20 +295,11 @@ function refreshScriptDrift(repo) {
   };
 }
 
-async function collectFreshness(now, repo) {
+// Production reads the Cloud Storage snapshot (SNAPSHOT_SOURCE=storage), so the
+// live snapshot's age is the freshness signal; data no longer lands as commits.
+async function collectFreshness(now) {
   const alerts = [];
   const result = {};
-
-  const commit = git(repo, ["log", "origin/main", "-1", "--grep=^chore(data): refresh", "--format=%h%x09%cI"]);
-  if (commit.ok && commit.stdout) {
-    const [sha, at] = commit.stdout.split("\t");
-    result.snapshotCommit = { sha, at, ageHours: hoursBetween(at, now) };
-    if (result.snapshotCommit.ageHours > STALE_AFTER_HOURS) {
-      alerts.push({ level: "red", text: `Last data commit on main is ${Math.round(result.snapshotCommit.ageHours)}h old (${sha})` });
-    }
-  } else {
-    result.snapshotCommit = { state: "unknown", reason: commit.reason ?? "no data commit found" };
-  }
 
   try {
     const health = await fetchJson(`${SITE}/api/health?deep=1`);
@@ -310,14 +320,26 @@ async function collectFreshness(now, repo) {
       ageHours: servedAt ? hoursBetween(servedAt, now) : null,
       retainedSources: jobs.json?.coverage?.retainedSourceCount ?? null,
     };
-    if (result.liveSnapshot.ageHours != null && result.liveSnapshot.ageHours > STALE_AFTER_HOURS) {
-      alerts.push({ level: "red", text: `Production serves a ${Math.round(result.liveSnapshot.ageHours)}h-old jobs snapshot` });
-    }
+    const alert = liveSnapshotAlert(result.liveSnapshot.ageHours, {
+      warnAfterHours: LIVE_SNAPSHOT_WARN_AFTER_HOURS,
+      staleAfterHours: STALE_AFTER_HOURS,
+    });
+    if (alert) alerts.push(alert);
   } catch (error) {
     result.liveSnapshot = { state: "unknown", reason: error.message };
+    alerts.push({ level: "warn", text: `Live jobs snapshot unreadable: ${error.message}` });
   }
 
   return { ...result, alerts };
+}
+
+/** Cloud Scheduler's own record of each cron: failed, missed, paused or missing is red. */
+async function collectCrons(now) {
+  const jobs = await checkCrons({ now });
+  return {
+    jobs: jobs.map(({ name, level, lastAttemptAt, lastOk }) => ({ name, level, lastAttemptAt, lastOk })),
+    alerts: jobs.filter((job) => job.level !== "ok").map((job) => ({ level: job.level, text: job.text })),
+  };
 }
 
 async function collectProduction(repo) {
@@ -561,16 +583,17 @@ export async function collectStatus({ now = new Date(), fetchRemote = true } = {
   }
   // Network probes first and together; the git probes below block the event
   // loop, which would otherwise eat into the fetch timeouts.
-  const [freshness, production] = await Promise.all([
-    section("freshness", () => collectFreshness(now, repo)),
+  const [freshness, production, crons] = await Promise.all([
+    section("freshness", () => collectFreshness(now)),
     section("production", () => collectProduction(repo)),
+    section("crons", () => collectCrons(now)),
   ]);
   const refresh = await section("refresh", () => collectRefresh(now, repo));
   const waiting = await section("waiting", () => collectWaiting(now, repo));
   const setup = await section("setup", () => collectSetup());
   const trust = await section("trust", () => collectTrust(now, repo));
   const usage = await section("usage", () => collectUsage());
-  const sections = { refresh, freshness, production, waiting, setup, trust, usage };
+  const sections = { refresh, freshness, crons, production, waiting, setup, trust, usage };
   const alerts = Object.entries(sections).flatMap(([name, value]) =>
     (value.alerts ?? []).map((alert) => ({ section: name, ...alert })),
   );

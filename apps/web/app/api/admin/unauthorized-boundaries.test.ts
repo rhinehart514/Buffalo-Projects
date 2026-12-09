@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { GET as readAdoption } from "./adoption/route";
 import { GET as listBuilders } from "./builders/route";
 import { DELETE as deleteBuilder } from "./builders/[uid]/route";
 import { POST as setBuilderSuspension } from "./builders/[uid]/suspend/route";
@@ -63,6 +64,7 @@ describe("Admin authentication boundary", () => {
     );
     await expectUnauthorized(readSearchDemand(request("GET")));
     await expectUnauthorized(readOutboundClicks(request("GET")));
+    await expectUnauthorized(readAdoption(request("GET")));
     await expectUnauthorized(listJobReports(request("GET")));
     await expectUnauthorized(listEventSources(request("GET")));
     await expectUnauthorized(

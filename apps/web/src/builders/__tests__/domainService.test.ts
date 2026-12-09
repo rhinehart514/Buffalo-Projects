@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BuilderHydrationError } from "@/domain/builderHydration";
 import type { Builder } from "@/domain/builderContract";
-import type { Project } from "@/domain/projectContract";
 
 type MockData = Record<string, unknown>;
 
@@ -151,11 +150,6 @@ vi.mock("@/builders/identity", () => ({
 }));
 
 import {
-  getProjectById,
-  getBuilderProjects,
-  isProjectVisibleOnBuilderPage,
-} from "@/projects/repository";
-import {
   getBuilder,
   getBuilderByHandle,
   createBuilder,
@@ -163,15 +157,10 @@ import {
   mergeBuilderScanIgnoreKeys,
   listBuilders,
   listPublicBuilders,
-  getProjectOwnerCredits,
   toClientSafeBuilder,
 } from "../service";
 function makeDocSnap(id: string, data: MockData): MockDocumentSnapshot {
   return { id, data: () => data };
-}
-
-function makeExistingDocSnap(id: string, data: MockData): MockDocumentSnapshot {
-  return { id, exists: true, data: () => data };
 }
 
 function wasCalledWith(spy: CallSpy, ...expected: unknown[]) {
@@ -184,174 +173,6 @@ function wasCalledWith(spy: CallSpy, ...expected: unknown[]) {
     }),
   );
 }
-
-describe("co-owner public page presence", () => {
-  const sharedProject = {
-    builderId: "storage-owner",
-    coOwnerIds: ["co-owner"],
-    ownerPageHidden: [],
-  } satisfies Pick<
-    Project,
-    "builderId" | "coOwnerIds" | "ownerPageHidden" | "ownerPageVisible"
-  >;
-
-  it("fails closed when a co-owner has not explicitly published", () => {
-    expect(isProjectVisibleOnBuilderPage(sharedProject, "co-owner")).toBe(
-      false,
-    );
-  });
-
-  it("does not publish a Project on an unrelated Builder page", () => {
-    expect(isProjectVisibleOnBuilderPage(sharedProject, "stranger")).toBe(
-      false,
-    );
-  });
-
-  it("allows an explicit co-owner publication while retaining storage-owner access", () => {
-    expect(
-      isProjectVisibleOnBuilderPage(
-        { ...sharedProject, ownerPageVisible: ["co-owner"] },
-        "co-owner",
-      ),
-    ).toBe(true);
-    expect(isProjectVisibleOnBuilderPage(sharedProject, "storage-owner")).toBe(
-      true,
-    );
-  });
-
-  it("lets a later hide override an earlier explicit publication", () => {
-    expect(
-      isProjectVisibleOnBuilderPage(
-        {
-          ...sharedProject,
-          ownerPageVisible: ["co-owner"],
-          ownerPageHidden: ["co-owner"],
-        },
-        "co-owner",
-      ),
-    ).toBe(false);
-  });
-
-  it("does not resolve a co-owner identity or credit before publication", async () => {
-    mockDocRef.get = vi.fn(async () => ({
-      exists: true,
-      data: () => ({ name: "Builder", handle: "builder", privacy: "public" }),
-    }));
-
-    await expect(getProjectOwnerCredits(sharedProject)).resolves.toHaveLength(
-      1,
-    );
-    await expect(
-      getProjectOwnerCredits({
-        ...sharedProject,
-        ownerPageVisible: ["co-owner"],
-      }),
-    ).resolves.toHaveLength(2);
-  });
-
-  it.each(["private", "link"] as const)(
-    "never credits a %s co-owner on another Builder's page",
-    async (privacy) => {
-      // Reads alternate storage owner, co-owner (Promise.all order).
-      let readIndex = 0;
-      mockDocRef.get = vi.fn(async () => {
-        const isStorageOwner = readIndex++ % 2 === 0;
-        return {
-          exists: true,
-          id: isStorageOwner ? "storage-owner" : "co-owner",
-          data: () =>
-            isStorageOwner
-              ? { name: "Owner", handle: "owner", privacy: "public" }
-              : { name: "Quiet Co-owner", handle: "quiet", privacy },
-        };
-      });
-      const published = {
-        ...sharedProject,
-        ownerPageVisible: ["co-owner"],
-        ownerContributions: { "co-owner": "secret role" },
-      };
-
-      const onOwnerPage = await getProjectOwnerCredits(published, {
-        pageOwnerUid: "storage-owner",
-      });
-      expect(onOwnerPage.map((c) => c.uid)).toEqual(["storage-owner"]);
-      expect(JSON.stringify(onOwnerPage)).not.toContain("secret role");
-
-      // The co-owner's own page may still show themselves.
-      const onCoOwnerPage = await getProjectOwnerCredits(published, {
-        pageOwnerUid: "co-owner",
-      });
-      expect(onCoOwnerPage.map((c) => c.uid)).toEqual([
-        "storage-owner",
-        "co-owner",
-      ]);
-    },
-  );
-
-  it("omits a storage owner who hid the Project from their own page", async () => {
-    mockDocRef.get = vi.fn(async () => ({
-      exists: true,
-      data: () => ({ name: "Builder", handle: "builder", privacy: "public" }),
-    }));
-    const credits = await getProjectOwnerCredits(
-      {
-        ...sharedProject,
-        ownerPageVisible: ["co-owner"],
-        ownerPageHidden: ["storage-owner"],
-      },
-      { pageOwnerUid: "co-owner" },
-    );
-    expect(credits.map((c) => c.uid)).toEqual(["co-owner"]);
-  });
-
-  it.each([
-    ["suspended", { status: "suspended" }],
-    ["deleted", { status: "deleted" }],
-    ["disabled status", { status: "disabled" }],
-    ["legacy disabled flag", { disabled: true }],
-  ])(
-    "omits a published co-owner and contribution after %s revocation",
-    async (_label, revokedState) => {
-      let readIndex = 0;
-      mockDocRef.get = vi.fn(async () => {
-        const isStorageOwner = readIndex++ === 0;
-        return {
-          exists: true,
-          id: isStorageOwner ? "storage-owner" : "co-owner",
-          data: () =>
-            isStorageOwner
-              ? {
-                  name: "Active Owner",
-                  handle: "active-owner",
-                  privacy: "public",
-                }
-              : {
-                  name: "Revoked Co-owner",
-                  handle: "revoked-co-owner",
-                  privacy: "public",
-                  ...revokedState,
-                },
-        };
-      });
-
-      await expect(
-        getProjectOwnerCredits({
-          ...sharedProject,
-          ownerPageVisible: ["co-owner"],
-          ownerContributions: {
-            "co-owner": "Should no longer be public",
-          },
-        }),
-      ).resolves.toEqual([
-        expect.objectContaining({
-          uid: "storage-owner",
-          handle: "active-owner",
-          isStorageOwner: true,
-        }),
-      ]);
-    },
-  );
-});
 
 beforeEach(() => {
   setSnap({ docs: [], empty: true });
@@ -760,128 +581,6 @@ describe("getBuilderByHandle", () => {
     setSnap({ empty: true, docs: [] });
     const result = await getBuilderByHandle("nonexistent");
     expect(result).toBeNull();
-  });
-});
-
-describe("getProjectById", () => {
-  it("returns a project by document id", async () => {
-    mockDocRef.get = vi.fn(async () =>
-      makeExistingDocSnap("project-1", {
-        id: "forged-project-id",
-        builderId: "forged-builder-id",
-        title: "Proof Profile",
-        description: "A project-backed proof profile.",
-        privacy: "public",
-        createdAt: { toDate: () => new Date("2026-05-01") },
-        lastActiveAt: { toDate: () => new Date("2026-05-02") },
-      }),
-    );
-
-    const result = await getProjectById("builder-1", "project-1");
-
-    expect(result).toMatchObject({
-      id: "project-1",
-      builderId: "builder-1",
-      title: "Proof Profile",
-      privacy: "public",
-    });
-  });
-
-  it("falls back to slug lookup for public proof URLs", async () => {
-    mockDocRef.get = vi.fn(async () => ({ exists: false }));
-    setSnap({
-      empty: false,
-      docs: [
-        makeExistingDocSnap("project-1", {
-          slug: "proof-profile",
-          title: "Proof Profile",
-          description: "A project-backed proof profile.",
-          privacy: "public",
-          createdAt: { toDate: () => new Date("2026-05-01") },
-          lastActiveAt: { toDate: () => new Date("2026-05-02") },
-        }),
-      ],
-    });
-
-    const result = await getProjectById("builder-1", "proof-profile");
-
-    expect(result).toMatchObject({
-      id: "project-1",
-      builderId: "builder-1",
-      slug: "proof-profile",
-      title: "Proof Profile",
-    });
-    expect(wasCalledWith(whereSpy, "slug", "==", "proof-profile")).toBe(true);
-    expect(wasCalledWith(limitSpy, 1)).toBe(true);
-  });
-
-  it("resolves a co-owned project by canonical storage owner and fails closed on malformed arrays", async () => {
-    const quarantine = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockDocRef.get = vi.fn(async () => ({ exists: false }));
-    setSnap({
-      empty: false,
-      docs: [
-        {
-          id: "shared-project",
-          data: () => ({
-            title: "Shared proof",
-            coOwnerIds: "not-an-array",
-            ownerPageVisible: ["co-owner"],
-            createdAt: { toDate: () => new Date("2026-05-01") },
-            lastActiveAt: { toDate: () => new Date("2026-05-02") },
-          }),
-          ref: { parent: { parent: { id: "storage-owner" } } },
-        },
-      ],
-    });
-
-    const result = await getProjectById("co-owner", "shared-project");
-
-    expect(result).toBeNull();
-    expect(quarantine).toHaveBeenCalledWith(
-      "[projects] quarantined malformed persisted Project",
-      { projectId: "shared-project", field: "coOwnerIds" },
-    );
-    quarantine.mockRestore();
-  });
-
-  it("returns null when a co-owner lookup finds no matching project", async () => {
-    mockDocRef.get = vi.fn(async () => ({ exists: false }));
-    setSnap({ empty: true, docs: [] });
-
-    await expect(
-      getProjectById("co-owner", "missing-project"),
-    ).resolves.toBeNull();
-  });
-});
-
-describe("getBuilderProjects", () => {
-  it("keeps own order, removes duplicate co-owned rows, and sorts shared rows by activity", async () => {
-    const project = (id: string, activeAt: string, storageOwner?: string) => ({
-      id,
-      data: () => ({
-        title: id,
-        createdAt: { toDate: () => new Date(activeAt) },
-        lastActiveAt: { toDate: () => new Date(activeAt) },
-      }),
-      ref: { parent: { parent: { id: storageOwner ?? "builder-1" } } },
-    });
-    setSnaps([
-      { docs: [project("own-project", "2026-05-01")] },
-      {
-        docs: [
-          project("own-project", "2026-05-03", "builder-1"),
-          project("shared-old", "2026-05-02", "storage-owner"),
-          project("shared-new", "2026-05-04", "storage-owner"),
-        ],
-      },
-    ]);
-
-    await expect(getBuilderProjects("builder-1")).resolves.toMatchObject([
-      { id: "own-project", builderId: "builder-1" },
-      { id: "shared-new", builderId: "storage-owner" },
-      { id: "shared-old", builderId: "storage-owner" },
-    ]);
   });
 });
 

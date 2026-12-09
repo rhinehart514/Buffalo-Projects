@@ -20,8 +20,8 @@ import {
   type AddressCheck,
   type AddressCheckResult,
   type CheckLine,
-} from "@/projectImport/addressCheck";
-import { PROJECT_CHECK_MCP_TOOL } from "@/projectImport/checkMcp";
+} from "@/projectRecord/check/addressCheck";
+import { PROJECT_CHECK_MCP_TOOL } from "@/projectRecord/check/checkMcp";
 
 const DESCRIPTION =
   "Check anything you've made by its address: a site, a shop page or a public GitHub repository. See the stage it's at and what a stranger sees, each line with where it came from. No account.";
@@ -242,7 +242,10 @@ function MakeItYours({ address }: { address: string }) {
           <Github aria-hidden="true" />
           Make it yours
         </ButtonLink>
-        <Link href="/signin" className={styles["alternative"]}>
+        <Link
+          href={`/signin?redirect=${encodeURIComponent(`/app?add=${encodeURIComponent(address)}`)}`}
+          className={styles["alternative"]}
+        >
           No GitHub? Use your email
         </Link>
       </div>

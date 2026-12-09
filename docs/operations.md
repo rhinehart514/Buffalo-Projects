@@ -36,7 +36,7 @@ Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffa
 - `deploy.yml` confirms each rollout: on every push to `main` it reads the App Hosting API until the rollout of that commit succeeds (failing if it fails), then runs `scripts/verify-live.mjs`. It reads the API keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as the read-only `github-deploy@` account. Its runs are GitHub's record of what reached production.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
 - The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and `deploy.yml` goes red.
-- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on except `record-notices`, which stays paused while `RECORD_NOTICES` is off (pass `RECORD_NOTICES=1` to resume it too).
+- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; rerunning the script updates jobs in place and never resumes one; `--resume` turns every job on. A failed attempt is retried with backoff (nightly jobs 5 times over about two hours, the hourly one twice), and every cron route is safe to call twice. The [cron alarm](#cron-alarm) catches what retries don't.
 - Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by the edge cache (see Edge shield) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
 
@@ -60,6 +60,13 @@ Check it: `curl -sI https://buffaloprojects.com/jobs` answers; a page only shows
 On. Every build bakes the deployed commit in from `.build-sha` (`next.config.mjs`), `/api/health` reports it as `sha`, and the daily `/api/cron/data-freshness` check (`ops/deployLag.ts`) compares it with `main` on GitHub and emails `ADMIN_EMAILS` when `main` carries undeployed commits for more than 3 hours. A build deployed without `.build-sha` reports `deploy: unchecked`.
 
 The refresh is the alarm that works: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
+
+### Cron alarm
+
+`.github/workflows/crons.yml` runs `scripts/check-crons.mjs` at 12:30 and 22:00 UTC. It reads Cloud Scheduler's record of every job in `scripts/schedule-crons.sh` and fails, so GitHub emails the owner, when a job's last attempt failed after its retries, it missed its last scheduled run by 10 minutes, it is paused, or it is missing. `pnpm status` shows the same verdicts under Crons. A `data-freshness` failure can also mean stale data or deploy lag: that route answers 503 when either alarm is up.
+
+- Run it by hand: `node scripts/check-crons.mjs` (local gcloud login). Rerun a failed job: `gcloud scheduler jobs run <name> --location=us-central1 --project=buffalo-projects-4ca32`.
+- The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Until it's granted the workflow fails with a 403 that says so.
 
 ### Verify after deploy
 
@@ -124,6 +131,8 @@ pnpm events:refresh                                            # events only (EV
 pnpm data:triage                                               # what needs attention
 ```
 
+Pulling the published snapshots (storage mode) retries four times, waiting 1, 2 and 4 minutes, so a network blip or a brief Cloud Storage error doesn't cost the day. If it still fails the run stops before collecting anything, and the summary names the cause: billing disabled on the Google Cloud project, expired runner credentials, no bucket access, or the network. Fix that, then kickstart the job.
+
 `--accept-growth` and `--accept-drop` on the local wrapper override the snapshot size guards. Do not use them to make a failing run pass.
 
 ### Records and alerts
@@ -180,15 +189,16 @@ pnpm status --no-fetch   # skip the git fetch
 
 Each run saves a dated JSON and `latest.json` in the local logs directory. Each section runs alone; a failed probe reports `unknown` and the rest still run.
 
-| Section        | Source                                                                                         | Red when                                                                                                        |
-| -------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Refresh        | newest daily refresh log, jobs/events reports, `data-triage.json`                              | no log for 30h; run `aborted`; a pipeline failed; a step failed while the run said done; jobs validation errors |
-| Freshness      | last `chore(data): refresh` commit on `origin/main`, `/api/health?deep=1`, `/api/jobs?limit=1` | commit or live snapshot older than 36h; health not `ok`                                                         |
-| Production     | Vercel API, latest production deployment (needs `VERCEL_TOKEN` in env)                         | `ERROR` or `CANCELED`                                                                                           |
-| Waiting on you | `gh pr list`, local branches, `git worktree list`                                              | never red                                                                                                       |
-| Owed setup     | key names in `refresh.env`                                                                     | `TYPESAFE_API_KEY` or `FIREBASE_SERVICE_ACCOUNT_BASE64` missing                                                 |
-| Trust          | newest accuracy audit in `founder/trust/`                                                      | error rate 25%+ (warn at 10% or when 14+ days old)                                                              |
-| Usage          | `search-demand.json`                                                                           | never red                                                                                                       |
+| Section        | Source                                                                                            | Red when                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Refresh        | newest daily refresh log, jobs/events reports, `data-triage.json`                                 | no log for 30h; run `aborted` (the alert names the cause); a pipeline failed; a step failed while the run said done; jobs validation errors. A lease stand-down only warns     |
+| Freshness      | live snapshot age from `/api/jobs?limit=1` (`coverage.snapshotGeneratedAt`), `/api/health?deep=1` | live snapshot older than 36h (warn past 26h, a missed daily publish); health not `ok`. Data reaches production through Cloud Storage, not commits, so commit age isn't checked |
+| Crons          | Cloud Scheduler job records (`scripts/check-crons.mjs`, local gcloud login)                       | a job's last attempt failed, it missed its last scheduled run, or it is paused or missing                                                                                      |
+| Production     | Vercel API, latest production deployment (needs `VERCEL_TOKEN` in env)                            | `ERROR` or `CANCELED`                                                                                                                                                          |
+| Waiting on you | `gh pr list`, local branches, `git worktree list`                                                 | never red                                                                                                                                                                      |
+| Owed setup     | key names in `refresh.env`                                                                        | `TYPESAFE_API_KEY` or `FIREBASE_SERVICE_ACCOUNT_BASE64` missing                                                                                                                |
+| Trust          | newest accuracy audit in `founder/trust/`                                                         | error rate 25%+ (warn at 10% or when 14+ days old)                                                                                                                             |
+| Usage          | `search-demand.json`                                                                              | never red                                                                                                                                                                      |
 
 - Env key names are read, never values.
 - A worktree is listed as safe to prune only when it is not the main checkout, is unlocked, clean, untouched for 24 hours, and on `origin/main` (or its PR merged). Remove with `git worktree remove <path>`; merged branches with `git branch -d`.
@@ -394,7 +404,7 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 2. Create a Resend webhook for `email.received` at `https://buffaloprojects.com/api/inbox/email`.
 3. Set in production (Secret Manager, named in `apphosting.yaml`): `RESEND_INBOUND_WEBHOOK_SECRET`, `RESEND_API_KEY` (can read received mail), `TYPESAFE_API_KEY`, `BUFFALO_INBOX_ENABLED=1`, and `CRON_SECRET` if scheduling cleanup. Roll out, then send a test to an organization address and to `tips@` and confirm both appear.
 4. Kill switch: unset `BUFFALO_INBOX_ENABLED` and roll out; webhooks are acknowledged and discarded. To stop Resend calling at all, disable the webhook there.
-5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
+5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s|$NIGHTLY_RETRY"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
 

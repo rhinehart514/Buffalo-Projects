@@ -20,9 +20,6 @@ export const publicToolNames = [
   "get_event",
   "get_event_history",
   "list_event_sources",
-  "list_projects",
-  "get_project",
-  "get_builder",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
   "search_funding",
@@ -31,7 +28,6 @@ export const publicToolNames = [
   "find_funding_calls",
   "list_federal_buyers",
   "check_project_address",
-  "verify_project",
 ].sort();
 
 export function assertToolContract(tools, intelligence = false) {

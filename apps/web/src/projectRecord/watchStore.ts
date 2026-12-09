@@ -22,9 +22,9 @@ import {
   projectRecordEnabledFor,
   RecordRuleBroken,
   sha256,
+  WATCH_JOB,
   type ActorGrant,
 } from "./core";
-import { WATCH_JOB } from "./proof";
 import { assigneeOf, lastFixerOf } from "./recipeStore";
 import {
   defaultProbePorts,

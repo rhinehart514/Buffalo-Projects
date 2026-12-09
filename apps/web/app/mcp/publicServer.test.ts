@@ -1,36 +1,15 @@
 // @vitest-environment node
 
-import { createHash } from "node:crypto";
-
-import { canonicalJson } from "@buffalo/schema";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
-
-import type { PublicBuilderReader } from "@/projectRecord/builderMcp";
-import {
-  readBuilderPage,
-  readProjectPage,
-  readPublicDirectory,
-} from "@/projectRecord/publicRead";
-import {
-  attachSource,
-  createProject,
-  loadProject,
-  personGrant,
-  recordEvents,
-  setPublished,
-  updateProject,
-} from "@/projectRecord/store";
-import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { createEventsMcpServer } from "@/events/mcp";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
-import { buildProof } from "@/projectRecord/proof";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";
@@ -103,70 +82,6 @@ const projectCheck = {
   certificateDaysLeft: async () => 40,
   now: () => new Date("2026-12-06T15:00:00.000Z"),
 };
-const owner = { kind: "person" as const, id: "ana" };
-const publicSite = {
-  id: "s1",
-  projectId: "p1",
-  kind: "site" as const,
-  key: "site:tool.example",
-  label: "tool.example",
-  url: "https://tool.example/",
-  countsPublicly: true,
-  attachedBy: owner,
-  attachedAt: "2026-11-01T00:00:00.000Z",
-};
-const recorded = {
-  projectId: "p1",
-  body: null,
-  recordedAt: "2026-12-05T10:00:00.000Z",
-  holderId: "ana",
-  contentHash: "0".repeat(64),
-  supersedeKey: null,
-  loopId: null,
-  expiresAt: null,
-  published: false,
-};
-const publicProof = buildProof({
-  project: {
-    id: "p1",
-    name: "RodentRadar",
-    line: "Home kit",
-    updatedAt: "2026-11-01T00:00:00.000Z",
-  },
-  publicStage: "live",
-  sources: [publicSite],
-  events: [
-    {
-      ...recorded,
-      id: "e1",
-      kind: "deploy",
-      title: "v1 live",
-      at: "2026-12-05T10:00:00.000Z",
-      actor: { kind: "source", sourceId: "s1", adapter: "vercel" },
-      sourceId: "s1",
-      url: "https://tool.example/",
-      data: null,
-    },
-    {
-      ...recorded,
-      id: "e2",
-      kind: "check",
-      title: "Competitors",
-      at: "2026-12-05T11:00:00.000Z",
-      actor: { kind: "agent", keyId: "k1", holderId: "ana", label: "koda" },
-      sourceId: "s1",
-      url: null,
-      data: { name: "competitors", result: "pass", simulated: true },
-    },
-  ],
-  now: new Date("2026-12-06T15:00:00.000Z"),
-}).proof;
-const proof = {
-  proofById: async (id: string) => (id === "p1" ? publicProof : null),
-  projectByAddress: async (address: string) =>
-    address.includes("claimed.example") ? "p1" : null,
-};
-
 async function post(
   method: string,
   params?: ToolCallParameters,
@@ -193,7 +108,6 @@ async function post(
               today: () => "2026-12-06",
             },
             projectCheck,
-            proof,
           }),
         jobs: () => createJobsMcpServer(),
         events: () => createEventsMcpServer(eventOptions),
@@ -214,9 +128,6 @@ const expectedTools = [
   "get_event",
   "get_event_history",
   "list_event_sources",
-  "get_builder",
-  "list_projects",
-  "get_project",
   "show_buffalo_opportunities",
   "get_buffalo_projects_vision",
   "search_funding",
@@ -225,11 +136,10 @@ const expectedTools = [
   "find_funding_calls",
   "list_federal_buyers",
   "check_project_address",
-  "verify_project",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-three read tools without authentication or private mutation", async () => {
+  it("exposes nineteen read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -381,222 +291,6 @@ describe("public MCP domain composition", () => {
   });
 });
 
-const RECORD_NOW = new Date("2026-12-08T15:00:00.000Z");
-
-/** Ada has one public project with a published release and one private one. */
-async function recordWorld() {
-  const { db, seed } = createFirestoreFixture();
-  seed("builders/ada", {
-    name: "Ada",
-    handle: "ada",
-    email: "ada@private.test",
-    privacy: "public",
-  });
-  seed("handleIndex/ada", { uid: "ada" });
-  const grant = personGrant("ada");
-  const make = async (name: string) => {
-    const project = await createProject(
-      db,
-      grant,
-      { name, line: `${name} for kilns.`, status: "active" },
-      RECORD_NOW,
-    );
-    const source = await attachSource(
-      db,
-      grant,
-      project.id,
-      {
-        kind: "repo",
-        ref: `https://github.com/ada/${name.toLowerCase()}`,
-        countsPublicly: true,
-      },
-      RECORD_NOW,
-    );
-    const [release] = await recordEvents(
-      db,
-      {
-        actor: { kind: "source", sourceId: source.id, adapter: "github" },
-        principalId: "ada",
-        scopes: ["read", "record"],
-        projectIds: [project.id],
-      },
-      project.id,
-      [
-        {
-          clientId: `r-${name}`,
-          kind: "release",
-          title: "v1.0.0",
-          sourceId: source.id,
-          at: "2026-12-07T00:00:00.000Z",
-        },
-      ],
-      RECORD_NOW,
-    );
-    await setPublished(db, grant, project.id, [release!.id], true, RECORD_NOW);
-    return project;
-  };
-  const shown = await make("Tool");
-  await updateProject(
-    db,
-    grant,
-    shown.id,
-    { expectedRevision: shown.revision, visibility: "public" },
-    RECORD_NOW,
-  );
-  const hidden = await make("Secret");
-  const reader: PublicBuilderReader = {
-    directory: () => readPublicDirectory(db, RECORD_NOW),
-    builder: (handle) => readBuilderPage(db, handle, null, RECORD_NOW),
-    project: (handle, id) => readProjectPage(db, handle, id, null, RECORD_NOW),
-  };
-  const hide = async () => {
-    const current = await loadProject(db, shown.id);
-    await updateProject(
-      db,
-      grant,
-      shown.id,
-      { expectedRevision: current.revision, visibility: "private" },
-      RECORD_NOW,
-    );
-  };
-  return { reader, shownId: shown.id, hiddenId: hidden.id, hide };
-}
-
-interface BuilderToolArguments {
-  readonly handle?: string;
-  readonly project?: string;
-  readonly stage?: string;
-  readonly query?: string;
-  readonly offset?: number;
-}
-
-async function callBuild(
-  reader: PublicBuilderReader,
-  name: string,
-  args: BuilderToolArguments,
-) {
-  const response = await handlePublicMcpRequest(
-    new Request("https://buffaloprojects.com/mcp", {
-      method: "POST",
-      headers: {
-        Accept: "application/json, text/event-stream",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "tools/call",
-        params: { name, arguments: args },
-      }),
-    }),
-    {
-      enforceRateLimit: async () => ({ allowed: true }),
-      createServer: () =>
-        createPublicMcpServer({
-          publicReader,
-          events: eventOptions,
-          builders: reader,
-        }),
-    },
-  );
-  return response.json();
-}
-
-describe("public builder and project reads from the record", () => {
-  beforeEach(() => vi.stubEnv("PUBLIC_PROFILES_OPEN", "true"));
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("reads a builder with public projects only, sourced lines and no email", async () => {
-    const { reader, shownId } = await recordWorld();
-    const body = await callBuild(reader, "get_builder", { handle: "ada" });
-    const builder = body.result.structuredContent.builder;
-    expect(builder).toMatchObject({
-      handle: "ada",
-      url: "https://buffaloprojects.com/b/ada",
-    });
-    expect(builder.projects.map((p: { id: string }) => p.id)).toEqual([
-      shownId,
-    ]);
-    expect(builder.projects[0]).toMatchObject({
-      stage: "live",
-      badge: `https://buffaloprojects.com/b/ada/${shownId}/badge.svg`,
-      lines: [
-        expect.objectContaining({
-          title: "v1.0.0",
-          sourced: true,
-          url: "https://github.com/ada/tool",
-          checkedAt: RECORD_NOW.toISOString(),
-        }),
-      ],
-    });
-    expect(JSON.stringify(body)).not.toContain("private.test");
-    const nobody = await callBuild(reader, "get_builder", { handle: "nobody" });
-    expect(nobody.result.structuredContent.builder).toBeNull();
-  });
-
-  it("lists and reads public projects, filters by computed Stage, rejects a typed one", async () => {
-    const { reader, shownId, hiddenId } = await recordWorld();
-    const listed = await callBuild(reader, "list_projects", {});
-    expect(listed.result.structuredContent).toMatchObject({
-      projects: [
-        expect.objectContaining({
-          project: shownId,
-          stage: "live",
-          handle: "ada",
-        }),
-      ],
-      total: 1,
-      nextOffset: null,
-    });
-    const paid = await callBuild(reader, "list_projects", { stage: "paid" });
-    expect(paid.result.structuredContent.projects).toEqual([]);
-    const typed = await callBuild(reader, "list_projects", {
-      stage: "selling",
-    });
-    expect(Boolean(typed.error) || typed.result?.isError === true).toBe(true);
-
-    const found = await callBuild(reader, "get_project", {
-      handle: "ada",
-      project: shownId,
-    });
-    expect(found.result.structuredContent.project).toMatchObject({
-      name: "Tool",
-      stage: "live",
-      sources: [{ kind: "repo", url: "https://github.com/ada/tool" }],
-    });
-    const hidden = await callBuild(reader, "get_project", {
-      handle: "ada",
-      project: hiddenId,
-    });
-    expect(hidden.result.structuredContent.project).toBeNull();
-  });
-
-  it("drops a project switched private from get_builder, list_projects and get_project", async () => {
-    const { reader, shownId, hide } = await recordWorld();
-    await hide();
-    const builder = await callBuild(reader, "get_builder", { handle: "ada" });
-    expect(builder.result.structuredContent.builder.projects).toEqual([]);
-    const listed = await callBuild(reader, "list_projects", {});
-    expect(listed.result.structuredContent.projects).toEqual([]);
-    const project = await callBuild(reader, "get_project", {
-      handle: "ada",
-      project: shownId,
-    });
-    expect(project.result.structuredContent.project).toBeNull();
-  });
-
-  it.each([
-    "list_project_asks",
-    "get_project_ask",
-    "list_project_credits",
-    "list_builder_credits",
-  ])("no longer answers the retired tool %s", async (name) => {
-    const { reader } = await recordWorld();
-    const body = await callBuild(reader, name, {});
-    expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
-  });
-});
-
 describe("the vision tool as a first call", () => {
   it("names next calls that exist on this server with arguments it accepts", async () => {
     const list = await (await post("tools/list")).json();
@@ -631,57 +325,6 @@ describe("the vision tool as a first call", () => {
         await post("tools/call", { name: next.tool, arguments: next.arguments })
       ).json();
       expect(called.result?.isError ?? false).toBe(false);
-    }
-  });
-});
-
-describe("builder reads while builder pages are closed", () => {
-  beforeEach(() => vi.stubEnv("PUBLIC_PROFILES_OPEN", ""));
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("says pages are closed in the description and result instead of a bare null", async () => {
-    const { reader } = await recordWorld();
-    const builder = await callBuild(reader, "get_builder", { handle: "ada" });
-    expect(builder.result.structuredContent).toMatchObject({
-      builder: null,
-      public: false,
-      note: expect.stringContaining("do not retry"),
-    });
-    const listed = await callBuild(reader, "list_projects", {});
-    expect(listed.result.structuredContent).toMatchObject({
-      projects: [],
-      public: false,
-    });
-    const project = await callBuild(reader, "get_project", {
-      handle: "ada",
-      project: "tool",
-    });
-    expect(project.result.structuredContent).toMatchObject({
-      project: null,
-      public: false,
-    });
-
-    const listing = await handlePublicMcpRequest(
-      new Request("https://buffaloprojects.com/mcp", {
-        method: "POST",
-        headers: {
-          Accept: "application/json, text/event-stream",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
-      }),
-      {
-        enforceRateLimit: async () => ({ allowed: true }),
-        createServer: () =>
-          createPublicMcpServer({ publicReader, events: eventOptions }),
-      },
-    );
-    const body = await listing.json();
-    const tools: { name: string; description: string }[] = body.result.tools;
-    for (const name of ["get_builder", "list_projects", "get_project"]) {
-      expect(tools.find((tool) => tool.name === name)?.description).toMatch(
-        /^Builder and project pages are not public yet/u,
-      );
     }
   });
 });
@@ -777,58 +420,5 @@ describe("checking a project by its address", () => {
       status: "refused",
       lines: [],
     });
-  });
-});
-
-describe("verifying a project's evidence", () => {
-  it("returns a public project's proof, whose hash a verifier recomputes, and never a simulated check", async () => {
-    const body = await (
-      await post("tools/call", {
-        name: "verify_project",
-        arguments: { project: "p1" },
-      })
-    ).json();
-    const result = body.result.structuredContent;
-    expect(result.status).toBe("verified");
-    const statement = result.proof.statement;
-    expect(statement).toMatchObject({ stage: "live", project: { id: "p1" } });
-    expect(statement.evidence).toEqual([
-      expect.objectContaining({
-        kind: "deploy",
-        from: "source",
-        reaches: "live",
-        recheck: {
-          url: "https://tool.example/",
-          expect: "It answers, serving what was deployed on 2026-12-05.",
-        },
-      }),
-    ]);
-    const recomputed = createHash("sha256")
-      .update(canonicalJson(JSON.parse(JSON.stringify(statement))))
-      .digest("hex");
-    expect(recomputed).toBe(result.proof.hash);
-  });
-
-  it("finds a claimed address's proof, says nothing of a private project, and checks an unclaimed address", async () => {
-    const call = async (args: Record<string, string>) =>
-      (
-        await (
-          await post("tools/call", { name: "verify_project", arguments: args })
-        ).json()
-      ).result.structuredContent;
-    expect((await call({ address: "https://claimed.example" })).status).toBe(
-      "verified",
-    );
-    expect(await call({ project: "secret" })).toMatchObject({
-      status: "not-public",
-      proof: null,
-      addressCheck: null,
-    });
-    const unclaimed = await call({ address: "tool.example" });
-    expect(unclaimed.status).toBe("address-checked");
-    expect(unclaimed.addressCheck.stage.word).toBe("Live");
-    expect(
-      (await call({ project: "p1", address: "tool.example" })).status,
-    ).toBe("refused");
   });
 });

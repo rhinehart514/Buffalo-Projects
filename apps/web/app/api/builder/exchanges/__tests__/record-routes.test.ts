@@ -292,43 +292,52 @@ describe("the owner's record routes", () => {
   });
 });
 
-/** The Grid of someone with one repository, let out as far as `sharing`. */
-const imported = (sharing: string, team: string[] = []) => ({
-  login: "owner",
-  importedAt: "2026-11-10T12:00:00.000Z",
-  source: "oauth",
-  projects: [
-    {
-      fullName: "owner/puckapi",
-      name: "puckapi",
-      owner: "owner",
-      ownerIsOrg: false,
-      private: false,
-      description: "A hockey stats API",
-      topics: [],
-      languages: [],
-      liveUrl: "https://puckapi.dev",
-      liveUrlSource: "homepage",
-      liveStatus: 200,
-      lastDeploy: null,
-      pictureUrl: "https://puckapi.dev/og.png",
-      pushedAt: "2026-11-09T12:00:00.000Z",
-      commits30d: 3,
-      commitsCapped: false,
-      agentCommits30d: 0,
-      activeDays30d: 2,
-      people: ["owner"],
-      agents: [],
-      stage: "live",
-      findings: [],
+/** One project record the owner owns: its site, and the picture its site showed. */
+function seedProject(
+  into: ReturnType<typeof installAdminNetworkFixture>,
+  id = "puckapi",
+) {
+  const at = "2026-11-10T12:00:00.000Z";
+  const owner = { kind: "person", id: "owner" };
+  into.seed(`projectRecords/${id}`, {
+    id,
+    name: "puckapi",
+    line: "A hockey stats API",
+    status: "active",
+    visibility: "private",
+    members: { owner: "owner" },
+    memberIds: ["owner"],
+    createdAt: at,
+    createdBy: owner,
+    updatedAt: at,
+    revision: 1,
+  });
+  into.seed(`projectRecords/${id}/recordSources/site`, {
+    id: "site",
+    projectId: id,
+    kind: "site",
+    key: "site:puckapi.dev",
+    label: "puckapi.dev",
+    url: "https://puckapi.dev/",
+    countsPublicly: true,
+    attachedBy: owner,
+    attachedAt: at,
+  });
+  into.seed(`projectRecords/${id}/recordFacts/site`, {
+    sourceId: "site",
+    kind: "site",
+    readAt: at,
+    lines: [],
+    picture: {
+      url: "https://puckapi.dev/og.png",
+      source: "https://puckapi.dev/",
     },
-  ],
-  choices: { "owner/puckapi": { show: true, sharing, team } },
-});
+  });
+}
 
 describe("a shared project", () => {
   it("counts an open, takes the reader's question, and refuses both on a dead link", async () => {
-    fixture.seed("builders/owner/projectImport/state", imported("link"));
+    seedProject(fixture);
     const { exchange } = await json<Stored>(
       exchanges.POST(
         call("/api/builder/exchanges", {
@@ -337,7 +346,7 @@ describe("a shared project", () => {
             kind: "share",
             subject: "puckapi",
             with: { kind: "person", name: "Tasha Okafor" },
-            about: { projectId: "owner/puckapi" },
+            about: { projectId: "puckapi" },
             note: "The API behind it.",
             sent: true,
           },
@@ -417,8 +426,8 @@ describe("a shared project", () => {
   });
 });
 
-describe("how far a shared project is let out", () => {
-  it("shows the reader the project and its picture, until the owner takes it back", async () => {
+describe("a shared project is its record", () => {
+  it("shows the reader the project and its picture, until the project is gone", async () => {
     const fixture = installAdminNetworkFixture("owner", "owner@example.org");
     fixture.seed("builders/owner", {
       uid: "owner",
@@ -430,7 +439,7 @@ describe("how far a shared project is let out", () => {
       createdAt: "2026-11-01T00:00:00.000Z",
       lastActiveAt: "2026-11-01T00:00:00.000Z",
     });
-    fixture.seed("builders/owner/projectImport/state", imported("link"));
+    seedProject(fixture);
     const asked: string[] = [];
     vi.stubGlobal("fetch", async (url: RequestInfo | URL) => {
       asked.push(String(url));
@@ -446,7 +455,7 @@ describe("how far a shared project is let out", () => {
             kind: "share",
             subject: "puckapi",
             with: { kind: "person", name: "Tasha Okafor", github: "tasha-o" },
-            about: { projectId: "owner/puckapi" },
+            about: { projectId: "puckapi" },
             sent: true,
           },
         }),
@@ -531,35 +540,11 @@ describe("how far a shared project is let out", () => {
         ?.wouldUseAt,
     ).toBeTruthy();
 
-    // A team project opens only for the people on it, and can't be passed on.
-    const relevel = (sharing: string, team: string[] = []) =>
-      fixture.seed("builders/owner/projectImport/state", {
-        ...imported(sharing, team),
-        // The owner changes how far it is let out; it is still the same project.
-        workProjectIds: fixture.values.get(
-          "builders/owner/projectImport/state",
-        )?.["workProjectIds"],
-      });
-    relevel("team");
-    await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)), 404);
-    relevel("team", ["tasha-o"]);
+    // Gone from the record: the project and the picture both close.
+    fixture.values.delete("projectRecords/puckapi");
     expect(
       await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({ canPassOn: false });
-    await json(
-      passOnRoute.POST(
-        call(`/api/exchanges/${key}/pass-on`, {
-          method: "POST",
-          body: { to: "Someone Else" },
-        }),
-        token(key),
-      ),
-      404,
-    );
-
-    // Private: the link and the picture both close.
-    relevel("private");
-    await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)), 404);
+    ).toMatchObject({ project: null, canPassOn: false });
     expect(
       (
         await sharedPicture.GET(
@@ -587,42 +572,22 @@ describe("which project an exchange is about", () => {
       }),
     );
 
-  it("is kept as the Work Project the Grid entry is, made on the spot and tied once", async () => {
-    fixture.seed("builders/owner/projectImport/state", imported("link"));
+  it("is a project record the person owns, kept by its id", async () => {
+    seedProject(fixture);
     const first = await json<{
       exchange: { about: { projectId: string } };
-    }>(open("owner/puckapi"), 201);
-    const workProjectId = first.exchange.about.projectId;
-    expect(workProjectId).not.toContain("/");
-    expect(
-      fixture.values.get(`builders/owner/projects/${workProjectId}`),
-    ).toMatchObject({ title: "puckapi", privacy: "private" });
-    expect(
-      fixture.values.get("builders/owner/projectImport/state")?.[
-        "workProjectIds"
-      ],
-    ).toEqual({ "owner/puckapi": workProjectId });
-    // Asking again about the same entry, or about its Work Project, is the same project.
-    const again = await json<{ exchange: { about: { projectId: string } } }>(
-      open("owner/puckapi"),
-      201,
-    );
-    const byId = await json<{ exchange: { about: { projectId: string } } }>(
-      open(workProjectId),
-      201,
-    );
-    expect(again.exchange.about.projectId).toBe(workProjectId);
-    expect(byId.exchange.about.projectId).toBe(workProjectId);
+    }>(open("puckapi"), 201);
+    expect(first.exchange.about.projectId).toBe("puckapi");
   });
 
-  it("is refused when the person has no such project", async () => {
-    fixture.seed("builders/owner/projectImport/state", imported("link"));
-    await json(open("owner/other"), 404);
-    await json(open("not-a-work-project"), 404);
+  it("is refused when the person owns no such project", async () => {
+    seedProject(fixture);
+    await json(open("owner/puckapi"), 404);
+    await json(open("not-a-project"), 404);
   });
 
-  it("still opens for an exchange written before the two were tied", async () => {
-    fixture.seed("builders/owner/projectImport/state", imported("link"));
+  it("opens without a project for an exchange written about a Grid entry", async () => {
+    seedProject(fixture);
     fixture.seed("builders/owner/exchanges/old", {
       id: "old",
       kind: "share",
@@ -652,7 +617,7 @@ describe("which project an exchange is about", () => {
     const key = tokenOf(url);
     expect(
       await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({ project: { name: "puckapi" } });
+    ).toMatchObject({ project: null });
   });
 });
 

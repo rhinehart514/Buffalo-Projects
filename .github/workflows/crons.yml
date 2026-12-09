@@ -1,0 +1,45 @@
+# Cron alarm. Twice a day this reads Cloud Scheduler's record of every job in
+# scripts/schedule-crons.sh and fails when one failed after its retries,
+# missed a scheduled run, is paused or is missing. A failed run is the alarm:
+# GitHub emails the owner, so a dead night never goes unnoticed again.
+#
+# 12:30 UTC follows record-watches (04:17) and record-read (09:30) with their
+# retries done; 22:00 UTC follows data-freshness (15:00). record-notices runs
+# hourly and is judged on its latest hour.
+#
+# Auth is the same keyless path as deploy.yml: the `github` workload identity
+# pool, which only trusts this repository's main, as github-deploy@. That
+# account needs cloudscheduler.jobs.list (docs/operations.md#cron-alarm).
+name: crons
+on:
+  schedule:
+    - cron: "30 12 * * *"
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: cron-alarm
+  cancel-in-progress: true
+
+jobs:
+  crons:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        id: gcp
+        with:
+          workload_identity_provider: projects/743505028738/locations/global/workloadIdentityPools/github/providers/buffalo-projects
+          service_account: github-deploy@buffalo-projects-4ca32.iam.gserviceaccount.com
+          token_format: access_token
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check every cron ran and succeeded
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
+        run: node scripts/check-crons.mjs

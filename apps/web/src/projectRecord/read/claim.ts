@@ -37,8 +37,8 @@ import { isWnyLocation, WNY_PLACE_LINE } from "./place";
 import { readSiteInto, writeRepoRead, type ReadDeps } from "./write";
 
 import { patchBuilder, type BuilderPatch } from "@/builders/service";
-import { checkableAddress } from "@/projectImport/addressCheck";
-import { githubRepoOf } from "@/projectImport/linkAddress";
+import { checkableAddress } from "@/projectRecord/check/addressCheck";
+import { githubRepoOf } from "@/projectRecord/check/linkAddress";
 
 /** Projects made at once: the pasted address and this many of the most active. */
 const TOP_REPOS = 3;

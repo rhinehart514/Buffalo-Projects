@@ -3,16 +3,16 @@
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
+import { ConnectAgent } from "./ConnectAgent";
 import {
   addRepository,
   repositoryCandidates,
   setContact,
-  setProjectPublic,
   type ContactChoice,
 } from "./ownerActions";
 import { deleteProjectLater, ownerToken } from "./ownerClient";
 import styles from "./Record.module.css";
-import { byStage, STAGE, STAGE_SECTION } from "./words";
+import { byStage, NEXT_STEP, STAGE, STAGE_SECTION } from "./words";
 
 import { Link } from "@/components/common/Link";
 import {
@@ -28,6 +28,7 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
+import { Properties } from "@/components/patterns/Properties";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
@@ -35,7 +36,6 @@ import { initials } from "@/components/ui/initials";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { StatusWord } from "@/components/ui/StatusWord";
-import { Switch } from "@/components/ui/Switch";
 import { Thumb } from "@/components/ui/Thumb";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import type {
@@ -49,8 +49,6 @@ import type { RepoCandidate } from "@/projectRecord/store";
 export interface OwnerControls {
   /** Read the owner's page again after a change the server made. */
   readonly reload: () => Promise<void>;
-  /** Public pages are open; while they're closed a project leaves only by link. */
-  readonly publicOpen: boolean;
 }
 
 type Column = "project" | "stage" | "checked" | "public";
@@ -60,12 +58,8 @@ const COLUMNS: readonly GridColumn<Column>[] = [
   { key: "stage", header: "Stage", width: "sm", phone: "side" },
   { key: "checked", header: "Last change", width: "md", phone: "meta" },
 ];
+/** Nothing is public, so the owner's column holds only Delete. */
 const OWNER_COLUMNS: readonly GridColumn<Column>[] = [
-  ...COLUMNS,
-  { key: "public", header: "Public", width: "xs", phone: "meta" },
-];
-/** While pages aren't public, the owner's column holds only Delete. */
-const PRIVATE_OWNER_COLUMNS: readonly GridColumn<Column>[] = [
   ...COLUMNS,
   { key: "public", header: "", width: "xs", phone: "meta" },
 ];
@@ -113,35 +107,6 @@ export function BuilderView({
     ? projects
     : projects.filter((project) => project.visibility === "public");
 
-  async function flip(project: ProjectView, makePublic: boolean) {
-    const before = projects;
-    setProjects((all) =>
-      all.map((p) =>
-        p.id === project.id
-          ? { ...p, visibility: makePublic ? "public" : "private" }
-          : p,
-      ),
-    );
-    const result = await setProjectPublic(
-      await ownerToken(),
-      project.id,
-      makePublic,
-    ).catch(() => ({ ok: false as const, error: "Couldn’t change that." }));
-    if (!result.ok) {
-      setProjects(before);
-      failed(result.error);
-      return;
-    }
-    say({
-      look: "toast",
-      tone: "done",
-      text: makePublic
-        ? `${project.name} is public`
-        : `${project.name} is private`,
-      undo: () => void flip(project, !makePublic),
-    });
-  }
-
   function remove(project: ProjectView) {
     const before = projects;
     setProjects((all) => all.filter((p) => p.id !== project.id));
@@ -165,12 +130,21 @@ export function BuilderView({
   const rowOf = (project: (typeof shown)[number]): GridRow<Column> => {
     const cells: Record<Column, ReactNode> = {
       project: (
-        <span className={styles["projectCell"]}>
-          <Link href={project.path} className={styles["projectName"]}>
-            {project.name}
-          </Link>
-          {project.description ? (
-            <span className={styles["projectLine"]}>{project.description}</span>
+        <span className={styles["projectStack"]}>
+          <span className={styles["projectCell"]}>
+            <Link href={project.path} className={styles["projectName"]}>
+              {project.name}
+            </Link>
+            {project.description ? (
+              <span className={styles["projectLine"]}>
+                {project.description}
+              </span>
+            ) : null}
+          </span>
+          {owner ? (
+            <span className={styles["next"]}>
+              {NEXT_STEP[project.stage].line}
+            </span>
           ) : null}
         </span>
       ),
@@ -182,13 +156,6 @@ export function BuilderView({
       checked: checkedAgo(project.lastSourcedAt),
       public: owner ? (
         <span className={styles["ownerCell"]}>
-          {owner.publicOpen ? (
-            <Switch
-              checked={project.visibility === "public"}
-              label={`Show ${project.name} to everyone`}
-              onChange={(next) => void flip(project, next)}
-            />
-          ) : null}
           <Button
             variant="ghost"
             size="xs"
@@ -247,8 +214,9 @@ export function BuilderView({
           <AddProject owner={owner} />
           {shown.length === 0 ? (
             <p className={styles["quiet"]}>
-              Paste a repository or site above, or pick one of yours. Only you
-              see it; share a project by its link when you want someone to.
+              Paste a GitHub repository or a site. It’s read right away: its
+              Stage, and every line with the source it came from. Only you see
+              it until you send someone its link.
             </p>
           ) : null}
         </DetailSection>
@@ -263,13 +231,7 @@ export function BuilderView({
           <NuqsAdapter>
             <Grid
               label={STAGE_SECTION[section.stage].title}
-              columns={
-                owner
-                  ? owner.publicOpen
-                    ? OWNER_COLUMNS
-                    : PRIVATE_OWNER_COLUMNS
-                  : COLUMNS
-              }
+              columns={owner ? OWNER_COLUMNS : COLUMNS}
               rows={section.items.map(rowOf)}
             />
           </NuqsAdapter>
@@ -362,6 +324,11 @@ function Side({
 
   return (
     <>
+      {owner ? (
+        <div id="agent">
+          <Properties title="Your agent" note={<ConnectAgent />} />
+        </div>
+      ) : null}
       <DetailProperties title="Reach">
         <DetailProperty label="Contact">
           {owner ? (
@@ -409,13 +376,6 @@ function Side({
           </DetailProperty>
         ) : null}
       </DetailProperties>
-      <DetailProperties title="For agents">
-        <DetailProperty label="JSON">
-          <a href={`${builder.path}/json`} className={styles["link"]}>
-            {builder.path}/json
-          </a>
-        </DetailProperty>
-      </DetailProperties>
     </>
   );
 }
@@ -429,6 +389,15 @@ function AddProject({ owner }: { owner: OwnerControls }) {
   const [address, setAddress] = useState("");
   const [working, setWorking] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<readonly RepoCandidate[]>([]);
+
+  // An address pasted on /check before signing in by email arrives as ?add=,
+  // filled in and waiting for the owner's Add: nothing is added without them.
+  useEffect(() => {
+    const pasted = new URLSearchParams(window.location.search).get("add");
+    if (pasted) {
+      setAddress(pasted);
+    }
+  }, []);
 
   useEffect(() => {
     let live = true;

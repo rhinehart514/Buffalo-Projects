@@ -32,7 +32,9 @@ const SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
   ["@buffalo/surface-runtime", new Set(["@buffalo/module-contracts"])],
 ]);
 
-const SHARED_PACKAGE_PRODUCTION_COMPOSITION = new Map(productionCompositionPolicy);
+const SHARED_PACKAGE_PRODUCTION_COMPOSITION = new Map(
+  productionCompositionPolicy,
+);
 
 const APP_PACKAGE_SPECIFIER_PATTERNS = [
   /^(?:@buffalo\/(?:web|cli|mcp)|buffalo-projects(?:-mcp)?)(?:\/|$)/u,
@@ -105,10 +107,8 @@ const WEB_DOMAIN_OWNERS = new Set([
   "presence",
   "projectAsks",
   "projectEngagements",
-  "projectImport",
   "projectModel",
   "projectRecord",
-  "projects",
   "publicRecords",
   "regionalDiscovery",
   "reports",
@@ -193,23 +193,14 @@ const RETIRED_GITHUB_SYNC_PATTERN =
 
 const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
   ["Builder", new Set(["apps/web/src/domain/builderHydration.ts"])],
-  [
-    "Project",
-    new Set([
-      "apps/web/src/projects/persistence.ts",
-      "apps/web/src/projects/repository.ts",
-    ]),
-  ],
+  // The retired Project store's data stays; no code hydrates it any more.
+  ["Project", new Set()],
   ["Vouch", new Set(["apps/web/src/builders/deletion.ts"])],
 ]);
 
-const PROJECT_STORAGE_OWNERS = new Set([
-  "apps/web/src/projects/repository.ts",
-  "apps/web/src/builders/deletion.ts",
-  "apps/web/src/projects/invites.ts",
-  "apps/web/src/projects/service.ts",
-  "apps/web/src/projects/workEntries.ts",
-]);
+// The old Project store is retired (one Project lives in projectRecord/); its
+// stored data stays, and only account deletion by uid may touch it.
+const PROJECT_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
 const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
@@ -743,7 +734,8 @@ async function checkSharedPackageBoundaries(root, files) {
 
     for (const dependency of packageDependencies(packageJson)) {
       const allowedWorkspaceDependencies =
-        SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES.get(packageName) ?? new Set();
+        SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES.get(packageName) ??
+        new Set();
       if (
         dependency.startsWith("@buffalo/") &&
         !allowedWorkspaceDependencies.has(dependency)
@@ -1119,7 +1111,11 @@ async function checkSharedPackageBoundaries(root, files) {
       .filter((directory) => isKernelOrContractsPackageDirectory(directory)),
   );
   for (const packageDir of kernelContractPackageDirectories) {
-    if (SHARED_PACKAGE_PURE_PACKAGES.has(`@buffalo/${packageDir.split("/").pop()}`)) {
+    if (
+      SHARED_PACKAGE_PURE_PACKAGES.has(
+        `@buffalo/${packageDir.split("/").pop()}`,
+      )
+    ) {
       continue;
     }
     const packagePath = `${packageDir}/package.json`;

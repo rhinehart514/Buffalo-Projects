@@ -1,18 +1,16 @@
 # Buffalo Projects MCP
 
-Free, read-only access to the Buffalo and Western New York record: jobs, events and organizations. Nothing about a builder is public: the builder and project tools answer nothing while builder pages are closed, which they are (12/8). No account. Every result carries its source and check time.
+Free, read-only access to the Buffalo and Western New York record: jobs, events and organizations. Nothing about a builder is public (12/8), so there are no builder or project reads; `check_project_address` checks any address. No account. Every result carries its source and check time.
 
-The code registers **23 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **19 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
 | Endpoint                                        | Use                                                                                | Auth                                        |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, Events, funding, builders and projects, vision     | None. Rate-limited, public projections only |
+| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, Events, funding, address checks, vision          | None. Rate-limited, public projections only |
 | `/api/jobs/mcp`                                 | Jobs only. Compatible single-domain endpoint                                       | None. Optional org key                      |
 | `/api/events/mcp`                               | Events only. Compatible single-domain endpoint                                     | None. Optional org key                      |
-| `/api/mcp`                                      | Organization Discovery service                                                     | Organization bearer key required            |
-| `/network-mcp`                                  | Protected network operations. Fails closed: no OAuth adapter, so nothing is served | Unavailable                                 |
 | `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                     | Local, owner-authorized                     |
 | `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                  | Local; not this transport                   |
 
@@ -89,15 +87,11 @@ Text results are compact JSON. The public `tools/list` response drops what its s
 | `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
 | `list_event_sources` | Source runs and the feeds and pages read                      | none                                                                          |
 
-### Builders and projects (`src/projectRecord/builderMcp.ts`, read through `src/projectRecord/publicRead.ts`)
+### Projects (`src/projectRecord/check/checkMcp.ts`)
 
-| Tool                    | What it does                                                                                                                                                                                                                              | Key args                             |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `get_builder`           | One builder's page: name, bio, links, the contact they chose, and each public project with Stage, sources, facts and dated lines. `movedTo` when the handle changed                                                                       | `handle`                             |
-| `list_projects`         | Public projects, newest source-backed change first, twenty a page, with computed Stage                                                                                                                                                    | `query`, `stage`, `offset`           |
-| `get_project`           | One public project as its page shows it: Stage, sources, facts and dated lines, each with its source URL and `checkedAt`, and its README badge                                                                                            | `handle`, `project` (the project id) |
-| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing (`src/projectImport/checkMcp.ts`)                                                                                             | `address`                            |
-| `verify_project`        | A public Project's proof: the Stage public evidence supports, each piece with its source, date and how to recheck it, and a sha256 over the statement. Simulated checks and private sources never count (`src/projectRecord/proofMcp.ts`) | `projectId` or `address`             |
+| Tool                    | What it does                                                                                                         | Key args  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- | --------- |
+| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing          | `address` |
 
 ### Funding (`src/funding/mcp.ts`)
 
@@ -134,8 +128,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.
 - **`newSince`.** Filters on `firstSeenAt`, not `postedAt`. Pass the previous search's `coverage.checkedAt` to get only openings added since, with none skipped or repeated.
 - **`sort`.** `newest` (default) or `builder-fit`.
-- **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. Projects use `offset` and a top-level `nextOffset`.
-- **Builders and projects show what a visitor sees, and today that is nothing.** `PUBLIC_PROFILES_OPEN` is closed, so these tools return not-found for every builder and project. `get_builder`, `list_projects` and `get_project` read the record exactly as `/b/{handle}` and `/b/{handle}/{project}` show an anonymous visitor: a builder with privacy public, their projects switched public, and only the lines the owner chose to show. A project switched private or deleted is gone on the next call. While `PUBLIC_PROFILES_OPEN` is off they return nothing, and both their descriptions and results say pages are closed (`public: false` with a `note` pointing to `find_organizations` and `check_project_address`), so an agent stops instead of guessing handles. Stage is computed from what sources wrote, never typed. The same read serves `/b/{handle}/json`, `/api/builders/{handle}`, `/api/builders/public`, the share images and `/b/{handle}/{project}/badge.svg`.
+- **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page.
 - **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
 - **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `/mcp` doesn't register it.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.
@@ -162,7 +155,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers twenty-eight more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers twenty-seven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
 ### Hosted, for a team
 
@@ -171,6 +164,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - An agent key (`bpk_…`, from Add an agent) gets the record tools, acting as that key. It gets 403 while the record isn't open for its owner.
 - An account key (`bp_…`, from Sources) gets the account tools, plus the record tools while the record is open.
 - Tools that read the server's own disk are never served.
+- A new agent is oriented by the server's `instructions` (portfolio, then project, then inbox). `buffalo.portfolio` adds a `next` line: the call to make with the first project's id, or, with no projects, where they come from. Every `projectId` and `loopId` parameter says where to get one, and a 404 names `buffalo.portfolio`.
 - Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
 The hosted route keeps no session, so it carries state in the calls. Every write sends the `briefVersion` that `buffalo.project` returned; a write without it is refused, and one under an older version gets the changed brief back. `buffalo.wait` resumes from the `since` cursor the caller passes back, and each result returns `continueWith`. Without `since` it reports only what happens after the call.
@@ -225,7 +219,6 @@ Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients
 | `buffalo.what_worked`    | What moved after each ship: before and after, never why                  |
 | `buffalo.board`          | Every project as one board inside the chat (an MCP App)                  |
 | `buffalo.board_project`  | App only: one board row's open work                                      |
-| `buffalo.proof`          | What the project's public proof shows, and what it leaves out            |
 | `buffalo.funding`        | Open `/funding` programs for the project, or one program's packet        |
 
 ### The brief and boundaries
@@ -237,7 +230,7 @@ Each project has a brief: short lines owners write (agents only propose them), w
 - **Shipping with undo.** A `deploy` or `release` may carry `{ surface, undo }`, saying how to take it back.
 - **Agents and open work.** An agent may take its own items, items handed to it, and work another agent or a source raised. A person's own work reaches an agent only when someone hands it over. Only a person changes a project's status.
 
-With an agent key, `buffalo brief` writes the brief to `.buffalo/context.md` (version on its first line, secrets scrubbed). `buffalo work` takes what is handed to the agent, gives the agent the brief with the work, runs it in the repository's checkout (or a fresh folder), sends the brief version with every write, records the result as a check named after the skill (or a note), and closes the item with it. When the agent ends with `ASK: <surface>: <what> <preview link>`, `buffalo work` records a request instead and leaves the item open. `buffalo skills sync` puts the agent's skills on the record.
+`buffalo setup` does the folder in one command: it links the folder to its project (`--project`, `.buffalo/state.json`, or the project the repo's `origin` is attached to, via `/api/projects/lookup`), writes `.buffalo/context.md`, adds `@.buffalo/context.md` to `CLAUDE.md` and installs the Claude Code hooks. With no project it lists the login's projects with their ids. With an agent key, `buffalo brief` writes the brief to `.buffalo/context.md` (version on its first line, secrets scrubbed). `buffalo work` takes what is handed to the agent, gives the agent the brief with the work, runs it in the repository's checkout (or a fresh folder), sends the brief version with every write, records the result as a check named after the skill (or a note), and closes the item with it. When the agent ends with `ASK: <surface>: <what> <preview link>`, `buffalo work` records a request instead and leaves the item open. `buffalo skills sync` puts the agent's skills on the record.
 
 These are not on the public `/mcp` endpoint.
 
@@ -270,10 +263,6 @@ A recipe is kept whenever a finding or task closes as done with evidence or a no
 Company facts are the brief's `company` section, one `key: value` per line: `place`, `founded`, `team_size`, `raised`, `sector`, `certifications`, with the same places and sectors `/funding` rules decide on. A malformed line is refused with the format. People write them; an agent proposes one with `buffalo.propose` and the owners hear it as a question to confirm. A key keeps one line: a newer one replaces the older.
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. Without a program it lists every open program, open to this project first by its confirmed company facts, marks the ones someone on the project already applied to, and asks each missing fact once across all of them. With one it returns the program's packet: each stated rule quoted from the organizer's page, answered by a confirmed fact (who confirmed it, when) or asked; what the page says; what the record shows with sources and dates; and earlier submissions. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
-
-### Proof and asks
-
-`buffalo.proof` shows the owners' agents what the project's public proof contains and what it leaves out; outsiders read it with the public `verify_project`, only for a project its owners made public and only while public pages are open.
 
 ## Changing MCP
 

@@ -166,10 +166,6 @@ export function builderVisibilityLabel(builder: BuilderItem): string {
   return "Private";
 }
 
-export function builderVouchPolicy(builder: BuilderItem): string {
-  return builder.openTo?.includes("feedback") ? "Open" : "Approved only";
-}
-
 export function formatTimestamp(iso: string | null): string {
   if (!iso) {
     return "";

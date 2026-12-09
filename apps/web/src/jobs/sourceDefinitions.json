@@ -117,36 +117,18 @@
     "source": {
       "sourceId": "at-t-att-wd1-myworkdayjobs-com-attgeneral",
       "organization": "AT&T",
-      "sourceUrl": "https://att.wd1.myworkdayjobs.com/ATTGeneral",
+      "sourceUrl": "https://www.att.jobs/location/new-york-jobs/117/6252001-5128638/3",
       "sourceTier": "canonical-employer",
       "sector": "retail_hospitality_food",
       "geography": "Western New York",
-      "platform": "Workday (behind TalentBrew www.att.jobs)",
-      "verifiedAt": "2026-11-03"
+      "platform": "TalentBrew career site (www.att.jobs) over Workday",
+      "verifiedAt": "2026-12-09"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "talentbrew-location-pages",
       "opportunityKind": "job",
-      "host": "https://att.wd1.myworkdayjobs.com",
-      "tenant": "att",
-      "board": "ATTGeneral",
-      "siteLocations": {
-        "USA:NY:Cheektowaga:1 Walden Galleria Dr:RET/RET": "Cheektowaga, NY",
-        "USA:NY:Amherst:8200 Transit Rd:RET/RET": "Amherst, NY"
-      },
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "28752101615f10010b28ef5bd7b80000",
-          "28752101615f10010b3027f3365a0000",
-          "11e7bed69e8b100155444723226c0000",
-          "d71a7b13ba661000fe8208bdb5ce0000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://www.att.jobs",
+      "locationPath": "/location/new-york-jobs/117/6252001-5128638/3"
     },
     "policy": {
       "automatic": true,

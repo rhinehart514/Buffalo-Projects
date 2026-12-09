@@ -26,10 +26,7 @@ export const PUBLIC_NETWORK_MCP_IDENTITY = {
   version: "0.1.0",
 } as const;
 
-/**
- * Register only public discovery and Organization reads. `/network-mcp` remains
- * unavailable until an OAuth adapter can establish owner authority.
- */
+/** Register only public discovery and Organization reads. */
 export function createPublicNetworkMcpServer(
   options: PublicNetworkMcpServerOptions = {},
 ): McpServer {

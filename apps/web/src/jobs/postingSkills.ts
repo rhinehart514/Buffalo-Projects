@@ -1,7 +1,6 @@
 import type { JobSkill } from "./schema";
+import { skillLabel } from "./skillLabels";
 import { JOB_SKILL_VOCABULARY } from "./skills";
-
-import { skillLabel } from "@/projects/skills";
 
 export type SkillRequirement = JobSkill["requirement"];
 

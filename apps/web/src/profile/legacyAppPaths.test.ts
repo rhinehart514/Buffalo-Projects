@@ -71,6 +71,17 @@ describe("ownPageDestination", () => {
         project: "abc",
         here: "/app?project=abc",
       }),
-    ).toBe("/signin?next=%2Fapp%3Fproject%3Dabc");
+    ).toBe("/signin?redirect=%2Fapp%3Fproject%3Dabc");
+  });
+
+  it("carries an address pasted before email sign-in to the owner's page", () => {
+    expect(
+      ownPageDestination({
+        handle: "ada",
+        project: null,
+        here: "/app?add=github.com%2Fada%2Fengine",
+        add: "github.com/ada/engine",
+      }),
+    ).toBe("/b/ada?add=github.com%2Fada%2Fengine");
   });
 });

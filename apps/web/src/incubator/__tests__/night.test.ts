@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextNight, ticketDate } from "../night";
+import { nextNight } from "../night";
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -30,12 +30,5 @@ describe("nextNight", () => {
       date: "2026-12-01",
       phase: "ahead",
     });
-  });
-});
-
-describe("ticketDate", () => {
-  it("keeps a two-digit day so the tiles never change width", () => {
-    expect(ticketDate("2026-10-13")).toBe("TUE 13 OCT");
-    expect(ticketDate("2026-12-01")).toBe("TUE 01 DEC");
   });
 });

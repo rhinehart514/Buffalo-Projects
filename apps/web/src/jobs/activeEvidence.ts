@@ -28,7 +28,21 @@ export interface ParsedActiveDeadline {
 /** Source observations older than this are withheld from public reads. */
 export const MAX_JOB_EVIDENCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
 
-const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+/**
+ * A calendar date, optionally with the zone XML Schema dates may carry
+ * (`2027-02-09-08:00`, as TalentBrew's validThrough states it). The zone
+ * names where the date was written, not a time, so the date is what counts.
+ */
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:Z|[+-]\d{2}:\d{2})?$/;
+
+/** `2027-02-09-08:00` to `2027-02-09`; any other value as given. */
+export function withoutDateZone(value: string | null): string | null {
+  const zoned =
+    value === null
+      ? null
+      : /^(\d{4}-\d{2}-\d{2})(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
+  return zoned?.[1] ?? value;
+}
 const ISO_DATETIME_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/;
 const WRITTEN_DATE_PATTERN =

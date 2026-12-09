@@ -72,8 +72,12 @@ export function renderSummary(status) {
     }
   }
   const freshness = sections.freshness;
-  if (freshness.snapshotCommit?.sha) {
-    out.push(`  Data commit ${freshness.snapshotCommit.sha} ${fmt(freshness.snapshotCommit.ageHours, "h")} old; live snapshot ${fmt(freshness.liveSnapshot?.ageHours, "h")} old; health ${freshness.health?.status ?? "?"} (firestore ${freshness.health?.firestore ?? "?"})`);
+  if (freshness.liveSnapshot || freshness.health) {
+    out.push(`  Live snapshot ${fmt(freshness.liveSnapshot?.ageHours, "h")} old; health ${freshness.health?.status ?? "?"} (firestore ${freshness.health?.firestore ?? "?"})`);
+  }
+  if (Array.isArray(sections.crons?.jobs)) {
+    const hours = (at) => (at ? `${Math.round((Date.parse(status.generatedAt) - Date.parse(at)) / 3_600_000)}h ago` : "never");
+    out.push(`  Crons: ${sections.crons.jobs.map((job) => `${job.name} ${job.lastOk ? "ok" : job.level === "ok" ? "?" : "FAILED"} ${hours(job.lastAttemptAt)}`).join(", ")}`);
   }
   if (sections.production.deployment) {
     const deployment = sections.production.deployment;
