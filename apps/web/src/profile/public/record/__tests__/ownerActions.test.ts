@@ -83,7 +83,7 @@ beforeEach(() => {
 describe("owner actions", () => {
   it("do nothing for someone signed out", async () => {
     auth.verifyBuilderSubject.mockResolvedValue(null);
-    expect(await actions.setProjectPublic(TOKEN, "truckmap", true)).toEqual({
+    expect(await actions.setContact(TOKEN, { kind: "none" })).toEqual({
       ok: false,
       error: "Sign in again to change your page.",
     });
@@ -113,31 +113,6 @@ describe("owner actions", () => {
     expect(await actions.readOwnProject(TOKEN, "bea", "truckmap")).toEqual({
       ok: true,
       value: null,
-    });
-  });
-
-  it("flip a project public or private as the signed-in person, at its current revision", async () => {
-    expect(await actions.setProjectPublic(TOKEN, "truckmap", true)).toEqual({
-      ok: true,
-      value: { visibility: "public" },
-    });
-    expect(store.updateProject).toHaveBeenCalledWith(
-      db,
-      { actor: { kind: "person", id: "uid-ada" } },
-      "truckmap",
-      { expectedRevision: 7, visibility: "public" },
-      expect.any(Date),
-    );
-  });
-
-  it("say the store's refusal when someone else's project is flipped", async () => {
-    const { RecordRuleBroken } = await import("@/projectRecord/core");
-    store.updateProject.mockRejectedValueOnce(
-      new RecordRuleBroken("forbidden", "Not yours to publish"),
-    );
-    expect(await actions.setProjectPublic(TOKEN, "theirs", true)).toEqual({
-      ok: false,
-      error: "Not yours to publish",
     });
   });
 

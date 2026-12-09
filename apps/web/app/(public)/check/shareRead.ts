@@ -1,5 +1,8 @@
-import { checkAddress, type AddressCheck } from "@/projectImport/addressCheck";
-import { stageWords } from "@/projectImport/productState";
+import {
+  checkAddress,
+  type AddressCheck,
+} from "@/projectRecord/check/addressCheck";
+import { stageWords } from "@/projectRecord/check/productState";
 
 /**
  * One address's check for its link preview and README badge. checkAddress

@@ -15,7 +15,13 @@ const ownBuilder = z.object({
 });
 
 /** Sends the signed-in builder to their own page; signed out, to sign in. */
-export function OwnPageRedirect({ project }: { project: string | null }) {
+export function OwnPageRedirect({
+  project,
+  add = null,
+}: {
+  project: string | null;
+  add?: string | null;
+}) {
   const router = useRouter();
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
@@ -26,9 +32,14 @@ export function OwnPageRedirect({ project }: { project: string | null }) {
     if (!initialized) {
       return undefined;
     }
-    const here = `/app${project ? `?project=${encodeURIComponent(project)}` : ""}`;
+    const query = project
+      ? `?project=${encodeURIComponent(project)}`
+      : add
+        ? `?add=${encodeURIComponent(add)}`
+        : "";
+    const here = `/app${query}`;
     if (!uid) {
-      router.replace(ownPageDestination({ handle: null, project, here }));
+      router.replace(ownPageDestination({ handle: null, project, here, add }));
       return undefined;
     }
     let live = true;
@@ -40,7 +51,7 @@ export function OwnPageRedirect({ project }: { project: string | null }) {
           throw new Error("No page yet");
         }
         if (live) {
-          router.replace(ownPageDestination({ handle, project, here }));
+          router.replace(ownPageDestination({ handle, project, here, add }));
         }
       })
       .catch(() => {
@@ -51,7 +62,7 @@ export function OwnPageRedirect({ project }: { project: string | null }) {
     return () => {
       live = false;
     };
-  }, [initialized, uid, project, router, attempt]);
+  }, [initialized, uid, project, add, router, attempt]);
 
   return failed ? (
     <LoadingScreen>

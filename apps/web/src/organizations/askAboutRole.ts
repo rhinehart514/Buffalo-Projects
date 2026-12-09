@@ -6,7 +6,8 @@ import { firstAskDependencies } from "./employerReadDelivery";
 import type { Exchange, OpenExchange } from "@/exchanges/contracts";
 import { joinPool } from "@/exchanges/poolStore";
 import { createExchange } from "@/exchanges/store";
-import { workProjectNamed } from "@/projectImport/workProject";
+import { ownsProject } from "@/projectRecord/owned";
+import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 export type AskAboutRoleResult =
@@ -15,9 +16,8 @@ export type AskAboutRoleResult =
   | { kind: "asked"; exchange: Exchange; pooled: boolean };
 
 /**
- * Open an exchange for a person. One about a project is kept against that
- * project's Work Project, made on the spot for a Grid entry that has none; a
- * project the person doesn't have is refused. An ask about a role the
+ * Open an exchange for a person. One about a project names a project record
+ * the person owns; any other project is refused. An ask about a role the
  * Organization no longer lists is refused. A sent ask about a listed role joins its pool, and
  * the first one makes the Organization's reply link and, with sending on and
  * someone on its page, emails it. Nothing here sends anything new: this is
@@ -39,14 +39,10 @@ export async function openExchangeAndAsk(
     return { kind: "closed", employer: input.with.name };
   }
   const named = input.about?.projectId;
-  const projectId = named ? await workProjectNamed(uid, named) : undefined;
-  if (named && !projectId) {
+  if (named && !(await ownsProject(adminDb, uid, named))) {
     return { kind: "no-project" };
   }
-  const exchange = await createExchange(
-    uid,
-    projectId ? { ...input, about: { ...input.about, projectId } } : input,
-  );
+  const exchange = await createExchange(uid, input);
   // Pooled only counts when the Organization has a page to ask from.
   const pooled =
     (input.sent ? await joinPool(uid, exchange) : false) && open === true;

@@ -26,7 +26,6 @@ import {
   organizationIndexPage,
   organizationPublicPages,
 } from "@/organizations/publicPages";
-import { builderPublicPages } from "@/profile/public/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
@@ -47,6 +46,8 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     tuesdaysPage,
     visionPage,
     checkPage,
+    // The builder door. Nothing about a builder is public (12/8), so no /b/ pages.
+    { path: "/builders", changeFrequency: "daily", priority: 0.7 },
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     aboutPage,
@@ -63,10 +64,9 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [context, organizations, builders] = await Promise.all([
+  const [context, organizations] = await Promise.all([
     readEventContext(),
     organizationPublicPages(),
-    builderPublicPages(),
   ]);
   const events = await eventPublicPages(context);
   const projection = getBuffaloNowProjection(
@@ -80,7 +80,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPublicPages(context),
     ...reportPublicPages().slice(2),
     ...organizations,
-    ...builders,
     ...jobPublicPages({
       employerLocations: listEmployerLocationPages(projection),
       entryLevelItTotal: getEntryLevelItJobs(

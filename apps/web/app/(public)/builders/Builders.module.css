@@ -17,6 +17,32 @@
   flex: none;
 }
 
-.more {
-  margin-top: calc(var(--spacing) * 6);
+.steps {
+  display: grid;
+  max-width: var(--page-measure);
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  color: var(--color-ink-2);
+  line-height: var(--leading-body);
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li:not(.back) {
+  counter-increment: step;
+}
+
+.steps > li:not(.back)::before {
+  content: counter(step) ". ";
+  color: var(--color-ink-3);
+}
+
+.steps strong {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.back {
+  margin-top: calc(var(--spacing) * 2);
 }

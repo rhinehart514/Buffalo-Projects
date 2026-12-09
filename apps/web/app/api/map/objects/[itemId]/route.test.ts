@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createPublicMapObjectHandler } from "./handler";
+import { dynamic, GET as routeGET, revalidate } from "./route";
 
 const projection = {
   contractVersion: "1.0.0",
@@ -38,5 +39,29 @@ describe("GET /api/map/objects/[itemId]", () => {
     expect((await GET("event:not-published")).status).toBe(404);
     expect((await GET("x".repeat(241))).status).toBe(400);
     expect(getProjection).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The route as Next mounts it, over the published Map records the build bundles.
+describe("the /api/map/objects/[itemId] route", () => {
+  const request = (itemId: string) =>
+    routeGET(
+      new Request(`https://buffaloprojects.com/api/map/objects/${itemId}`),
+      {
+        params: Promise.resolve({ itemId }),
+      },
+    );
+
+  it("is never cached by Next", () => {
+    expect(dynamic).toBe("force-dynamic");
+    expect(revalidate).toBe(0);
+  });
+
+  it("answers 404 for an item the Map does not publish", async () => {
+    expect((await request("event:not-a-published-item")).status).toBe(404);
+  });
+
+  it("answers 400 for a malformed id before reading", async () => {
+    expect((await request("x".repeat(241))).status).toBe(400);
   });
 });

@@ -64,7 +64,78 @@ export function sourceWord(
   return source.label || SOURCE_WORD[source.kind];
 }
 
-/** The badge a README shows for a public project, linking to its page. */
-export function badgeMarkdown(siteUrl: string, path: string): string {
-  return `[![Stage](${siteUrl}${path}/badge.svg)](${siteUrl}${path})`;
+/**
+ * A fact's name for people. Sources write machine keys ("commits30d",
+ * "pushed"); the page says what each one is.
+ */
+const FACT_LABEL = {
+  commits30d: "Commits, 30 days",
+  description: "About",
+  homepage: "Website",
+  pushed: "Last push",
+  site: "Site",
+  topics: "Topics",
+  npm: "npm",
+  language: "Language",
+  license: "License",
+  stars: "GitHub stars",
+  forks: "Forks",
+  issues: "Open issues",
+  release: "Latest release",
+  deploy: "Deploy",
+} as const satisfies Record<string, string>;
+
+function knownFact(name: string): name is keyof typeof FACT_LABEL {
+  return Object.hasOwn(FACT_LABEL, name);
 }
+
+export function factLabel(name: string): string {
+  if (knownFact(name)) {
+    return FACT_LABEL[name];
+  }
+  // Anything a person already named ("GitHub stars") reads as written.
+  if (name.includes(" ")) {
+    return name;
+  }
+  const words = name
+    .replace(/([a-z])([A-Z0-9])/gu, "$1 $2")
+    .replace(/[-_]+/gu, " ")
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * The one next thing for a project at its Stage: what would move it, and
+ * the step the owner can take for that. Stage moves only on evidence read,
+ * so each step names evidence, never a form to fill.
+ */
+export interface NextStep {
+  /** "Used next: someone other than you opening it." */
+  readonly line: string;
+  /** What the owner does about it, in place on the project's page. */
+  readonly act: "add-source" | "share" | "agent" | null;
+}
+
+export const NEXT_STEP: Readonly<Record<RecordStage, NextStep>> = {
+  idea: {
+    line: "Building next: a repository with commits. Paste it on Your projects and it’s read right away.",
+    act: "add-source",
+  },
+  building: {
+    line: "Live next: a production deploy GitHub reports, or a site that answers. Ship it and the nightly read picks it up.",
+    act: null,
+  },
+  live: {
+    line: "Used next: someone other than you opening it. Make a link and send it to one person who would use it.",
+    act: "share",
+  },
+  used: {
+    line: "Paid next: revenue from a source. Connect your agent so it records what your payments show.",
+    act: "agent",
+  },
+  paid: {
+    line: "Paid is the last Stage. Connect your agent so every release and number keeps landing here.",
+    act: "agent",
+  },
+};

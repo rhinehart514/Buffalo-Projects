@@ -289,7 +289,6 @@ export * from "./discoverySearch";
 
 export * from "./projectRecord";
 export * from "./recordBriefText";
-export * from "./recordProof";
 export * from "./recordPipelines";
 export * from "./recordRecipes";
 export * from "./recordSignals";

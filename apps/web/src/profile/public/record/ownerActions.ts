@@ -40,7 +40,6 @@ import {
   personGrant,
   projectRef,
   RECORD_COLLECTIONS,
-  updateProject,
   type RepoCandidate,
 } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -121,29 +120,6 @@ export async function readOwnProject(
       subject.uid,
     );
     return page?.isOwner ? page : null;
-  });
-}
-
-/** The Public switch: shows the project, and only its shown lines, to everyone. */
-export async function setProjectPublic(
-  token: string,
-  projectId: string,
-  shown: boolean,
-): Promise<OwnerResult<{ readonly visibility: "public" | "private" }>> {
-  return asOwner(token, "change who sees it", async (subject) => {
-    const id = recordIdSchema.parse(projectId);
-    const project = await loadProject(adminDb, id);
-    const saved = await updateProject(
-      adminDb,
-      personGrant(subject.uid),
-      id,
-      {
-        expectedRevision: project.revision,
-        visibility: shown ? "public" : "private",
-      },
-      new Date(),
-    );
-    return { visibility: saved.visibility === "public" ? "public" : "private" };
   });
 }
 

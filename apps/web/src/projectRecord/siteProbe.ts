@@ -6,7 +6,10 @@ import { isIP } from "node:net";
 
 import type { ProbeTest } from "@buffalo/schema";
 
-import { isPrivateAddress, readableUrl } from "@/projectImport/addressCheck";
+import {
+  isPrivateAddress,
+  readableUrl,
+} from "@/projectRecord/check/addressCheck";
 
 /**
  * What the record checks on a project's own linked site by itself: one

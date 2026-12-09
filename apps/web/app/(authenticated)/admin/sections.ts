@@ -40,11 +40,6 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         label: "Users",
         summary: "Every builder account. Suspend or delete from its row.",
       },
-      {
-        key: "access",
-        label: "Access",
-        summary: "Who can see and change what, and where each builder stands.",
-      },
     ],
   },
   {

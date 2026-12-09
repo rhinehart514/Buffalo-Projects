@@ -10,38 +10,38 @@ import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
 
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
-import type { PublicBuilderReader } from "@/projectRecord/builderMcp";
-
-const network: PublicNetworkMcpReader = {
-  findOrganizations: async () => [],
-  getOrganization: async () => null,
-  listOrganizationActivity: async (input) => ({
-    contractVersion: "2.0.0",
-    organizationId: input.organizationId,
-    jobs: [],
-    events: [],
-  }),
-};
-function builders() {
+function network() {
   return {
-    directory: vi.fn<PublicBuilderReader["directory"]>().mockResolvedValue([]),
-    builder: vi.fn<PublicBuilderReader["builder"]>().mockResolvedValue(null),
-    project: vi.fn<PublicBuilderReader["project"]>().mockResolvedValue(null),
-  };
+    findOrganizations: vi
+      .fn<PublicNetworkMcpReader["findOrganizations"]>()
+      .mockResolvedValue([]),
+    getOrganization: vi
+      .fn<PublicNetworkMcpReader["getOrganization"]>()
+      .mockResolvedValue(null),
+    listOrganizationActivity: vi
+      .fn<PublicNetworkMcpReader["listOrganizationActivity"]>()
+      .mockImplementation(async (input) => ({
+        contractVersion: "2.0.0",
+        organizationId: input.organizationId,
+        jobs: [],
+        events: [],
+      })),
+  } satisfies PublicNetworkMcpReader;
 }
-function factory(reader: PublicBuilderReader = builders()) {
-  return () =>
-    createPublicMcpServer({ publicReader: network, builders: reader });
+function factory(reader: PublicNetworkMcpReader = network()) {
+  return () => createPublicMcpServer({ publicReader: reader });
 }
 
 describe("actual public capability registration", () => {
-  it("reflects twenty-three read tools without invoking private or public record readers", async () => {
-    const reader = builders();
+  it("reflects nineteen read tools without invoking private or public record readers", async () => {
+    const reader = network();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(23);
+    expect(manifest.tools).toHaveLength(19);
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
-    expect(manifest.tools.map((tool) => tool.name)).toContain("get_builder");
+    expect(manifest.tools.map((tool) => tool.name)).not.toContain(
+      "get_builder",
+    );
     expect(manifest.tools.map((tool) => tool.name)).not.toContain(
       "get_project_ask",
     );
@@ -50,8 +50,8 @@ describe("actual public capability registration", () => {
     );
     expect(manifest.canonicalWrites).toBe(false);
     expect(manifest.authenticationRequired).toBe(false);
-    expect(reader.directory).not.toHaveBeenCalled();
-    expect(reader.builder).not.toHaveBeenCalled();
+    expect(reader.findOrganizations).not.toHaveBeenCalled();
+    expect(reader.getOrganization).not.toHaveBeenCalled();
   });
   it("produces the same content revision for the same registrations", async () => {
     expect((await describePublicMcp(factory())).revision).toBe(
@@ -83,7 +83,7 @@ describe("actual public capability registration", () => {
     await expect(describePublicMcp(unsafe)).rejects.toThrow("non-read");
   });
   it("serves the manifest through MCP and keeps reads on the public projection boundary", async () => {
-    const reader = builders();
+    const reader = network();
     const server = factory(reader)();
     const client = new Client({ name: "fixture", version: "1" });
     const [serverTransport, clientTransport] =
@@ -102,32 +102,17 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(23);
+      expect(manifest.tools).toHaveLength(19);
       const result = await client.callTool({
-        name: "get_builder",
-        arguments: { handle: "maya-chen" },
+        name: "get_organization",
+        arguments: { idOrSlug: "nobody-here" },
       });
-      expect(result.structuredContent).toMatchObject({ builder: null });
-      expect(reader.builder).toHaveBeenCalledWith("maya-chen");
-      const project = await client.callTool({
-        name: "get_project",
-        arguments: { handle: "maya-chen", project: "mural-wall" },
-      });
-      expect(project.structuredContent).toMatchObject({ project: null });
-      expect(reader.project).toHaveBeenCalledWith("maya-chen", "mural-wall");
-      const listed = await client.callTool({
-        name: "list_projects",
-        arguments: {},
-      });
-      expect(listed.structuredContent).toEqual({
-        projects: [],
-        total: 0,
-        nextOffset: null,
-      });
+      expect(result.structuredContent).toMatchObject({ organization: null });
+      expect(reader.getOrganization).toHaveBeenCalledWith("nobody-here");
       // Writes and loose arguments are refused at the protocol.
       const loose = await client.callTool({
-        name: "get_builder",
-        arguments: { handle: "dan-reyes", propose: true },
+        name: "get_organization",
+        arguments: { idOrSlug: "dan-reyes", propose: true },
       });
       expect(loose.isError).toBe(true);
     } finally {

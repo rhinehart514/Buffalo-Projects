@@ -141,6 +141,58 @@ test("failing unit tests keep their output and don't stop the run", () => {
   );
 });
 
+function pullSnapshots(failures, message) {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    BASE_DIR="$TMPDIR/base"; SUMMARY=""; CALLS="$TMPDIR/pull-calls"; : > "$CALLS"
+    snapshots() {
+      echo x >> "$CALLS"
+      if (( $(wc -l < "$CALLS") <= FAILURES )); then echo "$MESSAGE" >&2; return 1; fi
+      echo "Pulled live version v7"
+    }
+    status=0
+    pull_published_snapshots || status=$?
+    echo "status=$status calls=$(wc -l < "$CALLS" | tr -d ' ')"
+    echo "summary=$SUMMARY"
+  `;
+  return spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    {
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        TMPDIR: home,
+        PULL_ATTEMPTS: "3",
+        PULL_RETRY_SECONDS: "0",
+        FAILURES: String(failures),
+        MESSAGE: message,
+      },
+    },
+  );
+}
+
+test("a pull that fails once is retried and the run goes on", () => {
+  const result = pullSnapshots(1, "Error: getaddrinfo ENOTFOUND storage.googleapis.com");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /attempt 1 of 3 failed \(network error reaching Cloud Storage\)/);
+  assert.match(result.stdout, /status=0 calls=2\n/);
+});
+
+test("a pull that keeps failing stops with a summary naming the cause", () => {
+  const result = pullSnapshots(
+    9,
+    "The billing account for the owning project is disabled in state delinquent",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /status=1 calls=3\n/);
+  assert.match(
+    result.stdout,
+    /summary=could not pull the published snapshots after 3 attempts: Google Cloud billing for the project is disabled/,
+  );
+});
+
 function publishToStore(flag, mainOutput, optionalOutput) {
   const script = `
     set -euo pipefail

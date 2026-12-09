@@ -38,13 +38,21 @@ Never point local work at production credentials.
 
 ## Check it
 
-| Command             | What it runs                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `scripts/check`     | Lint ratchets, design-system lint, architecture boundaries, script tests (under a minute) |
-| `pnpm verify:quick` | Typecheck, lint, unit tests                                                               |
-| `pnpm verify`       | Everything, plus audit, coverage, production build and E2E. The gate for `main`           |
+| Command                           | What it runs                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `scripts/check`                   | Lint ratchets, design-system lint, architecture boundaries, script tests (under a minute) |
+| `pnpm verify:quick`               | Typecheck, lint, unit tests                                                               |
+| `pnpm ship -m "<msg>" -- <paths>` | Commits only those paths, opens the PR and turns on auto-merge                            |
 
-Lefthook runs lint on commit and typecheck plus related tests on push. There is no hosted CI: `main` deploys to production on merge.
+CI (`.github/workflows/ci.yml`) is the gate: its `gate` job needs fast checks, related tests, unit tests, deep checks and the production build. E2E and changed-file coverage run on every PR but report only. Merging to `main` deploys; `deploy.yml` confirms the rollout. Lefthook runs lint on commit and typecheck plus related tests on push. Use the pinned Node through `mise exec -- pnpm …`.
+
+## Start here
+
+- People see five nouns: Builder, Organization, Project, Job, Event, plus Stage, which is computed. Every other noun stays in code ([nouns](docs/product.md#nouns)).
+- `apps/web/src` is split by domain; [architecture](docs/architecture.md) names the owner of every folder. Find it before adding a file.
+- Pages and HTTP routes live in `apps/web/app`; a route file binds a handler from its domain, tested without a server.
+- Anything a person can read is reachable by an agent through [MCP](docs/mcp.md).
+- Every published fact names its source. [AGENTS.md](AGENTS.md) lists the rules that broke production once each.
 
 ## Workspaces
 

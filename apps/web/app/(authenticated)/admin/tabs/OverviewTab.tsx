@@ -94,6 +94,25 @@ const logsSchema = z.object({
 });
 const DAY_MS = 86_400_000;
 
+const adoptionSchema = z.object({
+  data: z.object({
+    weeks: z
+      .array(
+        z.object({
+          start: z.string(),
+          evidenceBuilders: z.number(),
+          evidenceBuildersBeyondNightly: z.number(),
+          sharedOpens: z.number(),
+          sharesOpened: z.number(),
+        }),
+      )
+      .min(1),
+    fourStraightWeeks: z.number(),
+    target: z.object({ builders: z.number(), by: z.string() }),
+  }),
+});
+type Adoption = z.infer<typeof adoptionSchema>["data"];
+
 const READS = {
   coverage: {
     path: "/api/jobs?limit=1",
@@ -137,6 +156,11 @@ const READS = {
     select: (body: { data: z.infer<typeof OutboundClickReportSchema> }) =>
       body.data,
   },
+  adoption: {
+    path: "/api/admin/adoption",
+    schema: adoptionSchema,
+    select: (body: z.infer<typeof adoptionSchema>) => body.data,
+  },
   // The list itself is the Users section's; here only its skipped count.
   skipped: {
     path: "/api/admin/builders",
@@ -179,6 +203,7 @@ export function OverviewTab() {
   const [crons, retryCrons] = useAdminRead(READS.crons);
   const [clicks, retryClicks] = useAdminRead(READS.clicks);
   const [skipped, retrySkipped] = useAdminRead(READS.skipped);
+  const [adoption, retryAdoption] = useAdminRead(READS.adoption);
   const [now] = useState(() => Date.now());
 
   const map = <T, U>(read: Read<T>, to: (value: T) => U): Read<U> =>
@@ -269,6 +294,20 @@ export function OverviewTab() {
         </ul>
       </AdminSection>
 
+      <AdminSection id="overview-builders" title="Builder side">
+        {adoption.state === "ready" ? (
+          <BuilderSide adoption={adoption.value} />
+        ) : (
+          <div className="border-t border-line pt-4">
+            <ReadLine
+              read={adoption}
+              retry={retryAdoption}
+              what="the builder side"
+            />
+          </div>
+        )}
+      </AdminSection>
+
       <AdminSection id="overview-fresh" title="Freshness">
         <ul className="border-t border-line">
           <JobsIndexRow read={coverage} now={now} retry={retryCoverage} />
@@ -302,6 +341,98 @@ export function OverviewTab() {
           </div>
         </div>
       </AdminSection>
+    </>
+  );
+}
+
+const longDay = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/**
+ * The two weekly numbers docs/product.md says decide the builder side, and
+ * the February 28 test, non-admins only. Counts, never names.
+ */
+function BuilderSide({ adoption }: { adoption: Adoption }) {
+  const current = adoption.weeks.at(-1)!;
+  const rows = [
+    {
+      key: "evidence",
+      label: "Updated from evidence",
+      value: current.evidenceBuilders,
+      what: `builders whose record a connected source updated in the last 7 days; ${current.evidenceBuildersBeyondNightly} beyond the nightly site check`,
+      quiet:
+        "No builder's record moved from a commit, release, deploy or site check this week.",
+    },
+    {
+      key: "opens",
+      label: "Shared links opened",
+      value: current.sharedOpens,
+      what: `opens by the person a project was sent to in the last 7 days, across ${current.sharesOpened} shared ${current.sharesOpened === 1 ? "project" : "projects"}`,
+      quiet: "Nobody opened a builder's shared project this week.",
+    },
+    {
+      key: "streak",
+      label: "Four straight weeks",
+      value: adoption.fourStraightWeeks,
+      what: `of ${adoption.target.builders} builders needed by ${longDay(adoption.target.by)}, each updated from evidence every week`,
+      quiet: `None yet of the ${adoption.target.builders} needed by ${longDay(adoption.target.by)}.`,
+    },
+  ];
+  const series = (pick: (week: Adoption["weeks"][number]) => number) =>
+    adoption.weeks.map((week) => ({
+      label: shortDay(week.start.slice(0, 10)),
+      value: pick(week),
+    }));
+  return (
+    <>
+      <ul className="border-t border-line">
+        {rows.map((row) => (
+          <li
+            key={row.key}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-line py-2.5 sm:grid-cols-[12rem_4rem_minmax(0,1fr)]"
+          >
+            <span className="truncate pl-1 text-body font-medium text-ink">
+              {row.label}
+            </span>
+            <span
+              className={cn(
+                "pr-1 text-right font-display text-title tabular-nums sm:pr-0",
+                row.value ? "text-ink" : "text-ink-3",
+              )}
+            >
+              {row.value.toLocaleString("en-US")}
+            </span>
+            <span className="col-span-2 min-w-0 pr-1 pl-1 text-body text-ink-2 sm:col-span-1 sm:pl-0">
+              {row.value ? (
+                row.what
+              ) : (
+                <span className="text-ink-3">{row.quiet}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="grid gap-8 pt-4 sm:grid-cols-2">
+        <AdminSeries
+          points={series((week) => week.evidenceBuilders)}
+          per="week"
+          unit={["builder", "builders"]}
+          empty="No builder's record moved from evidence in 8 weeks."
+          caption="Builders updated from evidence, by week, last 8 weeks"
+        />
+        <AdminSeries
+          points={series((week) => week.sharedOpens)}
+          per="week"
+          unit={["open", "opens"]}
+          empty="No shared project was opened in 8 weeks."
+          caption="Shared-link opens, by week, last 8 weeks"
+        />
+      </div>
     </>
   );
 }

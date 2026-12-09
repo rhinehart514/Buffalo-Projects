@@ -140,8 +140,7 @@ refresh_main() {
   # with the failed step's output in refreshRuns/<id> and the alert email.
   if [[ "$SNAPSHOT_MODE" == storage ]]; then
     step "Pull the published snapshots"
-    rm -rf "$BASE_DIR"
-    snapshots pull "--base-dir=$BASE_DIR"
+    pull_published_snapshots
     if [[ "${PUBLIC_RECORDS_REFRESH:-}" == 1 ]]; then
       # The ledger it advances is the published one; none yet keeps the checkout's.
       snapshots pull-optional --name=publicRecords "--base-dir=$BASE_DIR" ||
@@ -273,6 +272,51 @@ refresh_main() {
   if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
     exit 1
   fi
+}
+
+# Pulls the live store version into BASE_DIR. Cloud Storage fails for reasons
+# that pass on their own (network, a 5xx, billing briefly disabled), so it
+# tries PULL_ATTEMPTS times with doubling waits before stopping the run with a
+# summary that names the cause. Without the pull there is no base to advance
+# the first-seen ledger from, so the run can't go on.
+pull_published_snapshots() {
+  local attempts="${PULL_ATTEMPTS:-4}" wait="${PULL_RETRY_SECONDS:-60}"
+  local attempt output="" status
+  for ((attempt = 1; attempt <= attempts; attempt++)); do
+    rm -rf "$BASE_DIR"
+    status=0
+    output="$(snapshots pull "--base-dir=$BASE_DIR" 2>&1)" || status=$?
+    echo "$output"
+    [[ "$status" == 0 ]] && return 0
+    if ((attempt < attempts)); then
+      echo "Pull attempt $attempt of $attempts failed ($(pull_failure_cause "$output")); retrying in ${wait}s."
+      sleep "$wait"
+      wait=$((wait * 2))
+    fi
+  done
+  SUMMARY="could not pull the published snapshots after $attempts attempts: $(pull_failure_cause "$output")"
+  echo "$SUMMARY"
+  return 1
+}
+
+# One line naming why a snapshot store call failed, from its output.
+pull_failure_cause() {
+  local out
+  out="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  case "$out" in
+    *billing*)
+      echo "Google Cloud billing for the project is disabled; re-enable it in the Cloud console, then run the refresh by hand" ;;
+    *invalid_grant* | *"reauth"* | *"could not load the default credentials"* | *unauthenticated* | *"401"*)
+      echo "the runner's Google credentials are missing or expired; run gcloud auth application-default login" ;;
+    *permission* | *forbidden* | *"403"*)
+      echo "the runner's Google account lacks access to the snapshot bucket" ;;
+    *enotfound* | *eai_again* | *econnreset* | *etimedout* | *econnrefused* | *"socket hang up"* | *network*)
+      echo "network error reaching Cloud Storage" ;;
+    *"no live"* | *"not found"* | *"404"*)
+      echo "the store has no live snapshot version" ;;
+    *)
+      echo "$(printf '%s' "$1" | grep -v '^[[:space:]]*$' | tail -n 1 | cut -c1-200)" ;;
+  esac
 }
 
 # Runs one source's refresh, keeping its own output for the failure record.

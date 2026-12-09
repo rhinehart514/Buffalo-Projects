@@ -69,13 +69,10 @@ export function OwnerSwitch({
   projectId: givenProject,
   children,
   pending,
-  publicOpen = false,
   subscribeToAuth,
   reads = READS,
 }: {
   handle?: string;
-  /** Whether public pages are open; while closed, the owner shares by link. */
-  publicOpen?: boolean;
   /** Set on a project's page. */
   projectId?: string | null;
   children: ReactNode;
@@ -148,10 +145,10 @@ export function OwnerSwitch({
   }, [owned]);
 
   if (owned?.kind === "builder") {
-    return <BuilderView page={owned.page} owner={{ reload, publicOpen }} />;
+    return <BuilderView page={owned.page} owner={{ reload }} />;
   }
   if (owned?.kind === "project") {
-    return <ProjectView page={owned.page} owner={{ reload, publicOpen }} />;
+    return <ProjectView page={owned.page} owner={{ reload }} />;
   }
   // Your own page failed to load: say so and offer another try, never the 404.
   if (ownership === "owner" && readError !== null && pending !== undefined) {

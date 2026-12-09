@@ -54,7 +54,9 @@ describe("DevelopersScreen", () => {
     expect(
       screen.getByLabelText("Generic MCP configuration").textContent,
     ).toContain('"type": "http"');
-    expect(screen.getByText(/Add custom connector/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Add custom connector/).length).toBeGreaterThan(
+      0,
+    );
     expect(
       screen.getByRole("link", { name: "Step-by-step ChatGPT setup" }),
     ).toHaveAttribute("href", "/chatgpt");
@@ -138,7 +140,7 @@ describe("DevelopersScreen", () => {
     expect(
       screen.getByRole("heading", { name: "Your account and your work." }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/GET \/b\/\{handle\}\/json/)).toBeInTheDocument();
+    expect(screen.queryByText(/\/b\/\{handle\}\/json/)).toBeNull();
     expect(screen.getAllByText(/buffalo --help/).length).toBeGreaterThan(0);
     expect(
       screen.getByRole("link", { name: `${cliPackage.name} on npm` }),
@@ -163,7 +165,6 @@ describe("DevelopersScreen", () => {
       "boundary",
       "cli",
       "install",
-      "json",
       "mcp-prompts",
       "mcp-tools",
       "resources",
@@ -178,34 +179,49 @@ describe("DevelopersScreen", () => {
     }
   });
 
-  it("leads the builder MCP with one hosted address and a bearer key", () => {
+  it("leads the builder MCP with one address agents sign in to, and a key only as the fallback", () => {
     render(<DevelopersScreen />);
     const section = document.getElementById("builder-mcp")!;
     const url = "https://buffaloprojects.com/api/agent/mcp";
 
+    expect(section.textContent).toContain("sign in when it asks");
+    // Signing in first: the address alone, no header.
     expect(
       within(section).getByLabelText("Claude Code setup").textContent,
+    ).toBe(`claude mcp add --transport http buffalo ${url}`);
+    expect(
+      JSON.parse(within(section).getByLabelText("Cursor setup").textContent!),
+    ).toEqual({ mcpServers: { buffalo: { url } } });
+    expect(
+      within(section).getByLabelText("VS Code setup").textContent,
+    ).toContain(`"url":"${url}"`);
+    // Then a key, for a client that can't sign in.
+    expect(
+      within(section).getByLabelText("Claude Code setup with a key")
+        .textContent,
     ).toBe(
-      `claude mcp add --transport http buffalo ${url} \\\n  --header "Authorization: Bearer bp_your_key"`,
+      `claude mcp add --transport http buffalo ${url} \\\n  --header "Authorization: Bearer bpk_your_agent_key"`,
     );
     const cursor = JSON.parse(
-      within(section).getByLabelText("Cursor (mcp.json) setup").textContent!,
+      within(section).getByLabelText("Cursor (mcp.json) setup with a key")
+        .textContent!,
     );
     expect(cursor.mcpServers.buffalo).toEqual({
       url,
-      headers: { Authorization: "Bearer bp_your_key" },
+      headers: { Authorization: "Bearer bpk_your_agent_key" },
     });
     expect(
-      within(section).getByLabelText("Codex (~/.codex/config.toml) setup")
-        .textContent,
+      within(section).getByLabelText(
+        "Codex (~/.codex/config.toml) setup with a key",
+      ).textContent,
     ).toContain(`url = "${url}"`);
-    // The local server stays, second, with a key that looks like a real one.
+    // The local server stays, last, with a key that looks like a real one.
     const local = within(section).getByLabelText(
       "Local server (needs Node) setup",
     ).textContent!;
     expect(local).toContain("bp_your_key");
     expect(local).not.toContain("bp_your_api_key");
-    expect(section.textContent).toContain("bpk_your_agent_key");
+    expect(section.textContent).not.toContain("made under Sources");
   });
 
   it("is indexable as the canonical API documentation", () => {

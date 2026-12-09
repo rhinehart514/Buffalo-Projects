@@ -26,6 +26,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 import { cn } from "@/lib/utils";
+import { agentClients } from "@/profile/public/record/agentClients";
 import {
   ACCOUNT_KEY_PLACEHOLDER,
   AGENT_KEY_PLACEHOLDER,
@@ -40,9 +41,6 @@ const mcpPackageName = mcpPackage.name;
 const cliInstall = `npm install --global ${cliPackageName}
 buffalo --help
 buffalo auth`;
-
-const jsonTwin = `GET /b/{handle}/json
-Accept: application/json`;
 
 function PackageLink({ name }: { name: string }) {
   return (
@@ -478,13 +476,10 @@ function BuilderMcp() {
       title="Your projects, from your AI assistant."
     >
       <p className={cn("mt-5", prose)}>
-        Paste one address and one key into your client. Use your account key (
-        <Code>{ACCOUNT_KEY_PLACEHOLDER}</Code>, made under Sources in your
-        account) for your projects and work, or an agent key (
-        <Code>{AGENT_KEY_PLACEHOLDER}</Code>, from Add an agent on your
-        projects) for one agent that records its own work. The key goes in an{" "}
-        <Code>Authorization: Bearer</Code> header; a request without one is
-        refused.
+        Add the address to Claude, ChatGPT, Claude Code, Cursor or VS Code and
+        sign in when it asks. Nothing to paste after that: saying yes makes the
+        agent its own key, listed in Settings under Your agents, where you can
+        switch it off.
       </p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
         <dt className="font-medium text-ink">Address</dt>
@@ -493,11 +488,34 @@ function BuilderMcp() {
         </dd>
         <dt className="font-medium text-ink">Transport</dt>
         <dd className="text-ink-2">Streamable HTTP, no session</dd>
+        <dt className="font-medium text-ink">Sign-in</dt>
+        <dd className="text-ink-2">MCP authorization: OAuth 2.1 with PKCE</dd>
       </dl>
       <div className="mt-8 grid gap-8 md:grid-cols-2">
-        {hostedSnippets(ACCOUNT_KEY_PLACEHOLDER).map((snippet) => (
-          <SetupStep key={snippet.client} title={snippet.client}>
-            <CodeBlock label={`${snippet.client} setup`}>
+        {agentClients().map((client) => (
+          <SetupStep key={client.client} title={client.client}>
+            {client.steps ? <p>{client.steps}</p> : null}
+            {client.code ? (
+              <CodeBlock label={`${client.client} setup`}>
+                {client.code}
+              </CodeBlock>
+            ) : null}
+          </SetupStep>
+        ))}
+      </div>
+      <p className={cn("mt-10", prose)}>
+        A client that can&rsquo;t sign in takes a key instead: make one in
+        Settings under Your agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and
+        send it in an <Code>Authorization: Bearer</Code> header. A request
+        without one is refused.
+      </p>
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
+        {hostedSnippets(AGENT_KEY_PLACEHOLDER).map((snippet) => (
+          <SetupStep
+            key={snippet.client}
+            title={`${snippet.client}, with a key`}
+          >
+            <CodeBlock label={`${snippet.client} setup with a key`}>
               {snippet.code}
             </CodeBlock>
           </SetupStep>
@@ -585,8 +603,8 @@ function AccountTools() {
           </div>
           <Plate radius="lg" padding="xl">
             <ContractItem title="Read">
-              Hosted private records require the builder&apos;s token. A public
-              record can be read only when its owner deliberately shared it.
+              Hosted private records require the builder&apos;s token. A Project
+              leaves only by a link its owner turns on and sends.
             </ContractItem>
             <ContractItem title="Write">
               Hosted changes require authenticated owner authority. Agents must
@@ -598,23 +616,6 @@ function AccountTools() {
               connections already exposed by each adapter.
             </ContractItem>
           </Plate>
-        </div>
-      </section>
-
-      <section id="json" className="scroll-mt-24">
-        <div className="py-12">
-          <p className="eyebrow">Public projection</p>
-          <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
-            Structured JSON for shared builder records.
-          </h2>
-          <p className={cn("mt-5", prose)}>
-            An inherited public builder record may expose an alternate JSON
-            representation. Private Projects, raw work events, credentials, and
-            account identifiers are not part of that projection.
-          </p>
-          <div className="mt-6">
-            <CodeBlock>{jsonTwin}</CodeBlock>
-          </div>
         </div>
       </section>
     </>

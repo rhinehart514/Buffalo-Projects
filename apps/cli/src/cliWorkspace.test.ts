@@ -34,9 +34,9 @@ describe("CLI workspace state helpers", () => {
     expect(
       await projectIdFor({
         json: false,
-          dryRun: false,
+        dryRun: false,
         yes: false,
-          markdown: false,
+        markdown: false,
         daysSet: false,
         global: false,
         git: false,

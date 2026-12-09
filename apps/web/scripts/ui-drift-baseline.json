@@ -3255,13 +3255,6 @@
         "count": 1
       },
       {
-        "file": "src/components/public/cohort/CohortTicket.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 1
-      },
-      {
         "file": "src/components/status/RocketLoader.module.css",
         "value": "line-height: 24px",
         "context": "line-height: 24px;",

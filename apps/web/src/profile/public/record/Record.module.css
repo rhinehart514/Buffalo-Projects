@@ -118,10 +118,6 @@
   gap: calc(var(--spacing) * 2);
 }
 
-.badgeImage {
-  height: calc(var(--spacing) * 5);
-}
-
 .code {
   display: block;
   width: 100%;
@@ -131,4 +127,76 @@
   font-size: var(--text-meta);
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+/* ── The one next thing, and connecting an agent ─────── */
+
+.projectStack {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.next {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+.nextStep {
+  display: grid;
+  max-width: var(--page-measure);
+  justify-items: start;
+  gap: calc(var(--spacing) * 3);
+}
+
+.nextStep > p {
+  margin: 0;
+  color: var(--color-ink);
+  line-height: var(--leading-ui);
+}
+
+.connect {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 3);
+}
+
+.copyRow {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
+}
+
+.copyRow > code {
+  flex: 1;
+  min-width: 0;
+}
+
+.clients {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+}
+
+.client {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.client > dt {
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.client > dd {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
 }

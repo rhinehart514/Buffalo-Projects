@@ -17,7 +17,7 @@ import {
 
 import { eventPath } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
-import { readBringableProjects } from "@/projectImport/bringableProjects";
+import { readOwnedProjects } from "@/projectRecord/owned";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const MARKS = "presenceMarks";
@@ -33,10 +33,15 @@ export class PresenceError extends Error {
   }
 }
 
+/** The projects this person owns, from the record: what they can say they'll bring. */
 export async function bringableProjects(
   uid: string,
 ): Promise<BringableProject[]> {
-  return readBringableProjects(uid);
+  return (await readOwnedProjects(adminDb, uid)).map((project) => ({
+    repo: project.id,
+    title: project.name,
+    url: project.siteUrl ?? project.repoUrl,
+  }));
 }
 
 function toMark(data: DocumentData | undefined): PresenceMark {
@@ -72,7 +77,7 @@ export async function savePresence(
         (item) => item.repo === input.projectRepo,
       ) ?? null;
     if (!project) {
-      throw new PresenceError("Bring a project from your Grid.", 409);
+      throw new PresenceError("Bring one of your own projects.", 409);
     }
   }
   const ref = adminDb

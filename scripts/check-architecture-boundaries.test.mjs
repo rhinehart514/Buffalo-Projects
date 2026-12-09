@@ -185,11 +185,22 @@ test("keeps domain modules away from app composition and authored surfaces", asy
 });
 
 for (const owner of [
-  "projects", "projectModel", "agentDelegation", "changes",
+  "projectRecord",
+  "projectModel",
+  "agentDelegation",
+  "changes",
   "projectAsks",
-  "projectImport", "projectEngagements", "buildSeason",
-  "discovery", "inbox", "ops", "presence", "regionalDiscovery", "reports",
-  "searchNotifications", "triage", "auth",
+  "projectEngagements",
+  "buildSeason",
+  "discovery",
+  "inbox",
+  "ops",
+  "presence",
+  "regionalDiscovery",
+  "reports",
+  "searchNotifications",
+  "triage",
+  "auth",
 ]) {
   test(`enforces every outward dependency boundary for ${owner}`, async () => {
     const file = `apps/web/src/${owner}/inverted.ts`;
@@ -208,8 +219,10 @@ for (const owner of [
         .filter((item) => item.file === file)
         .map((item) => item.code),
       [
-        "domain-authored-surface-import", "domain-composition-root-import",
-        "domain-distribution-adapter-import", "domain-query-layer-import",
+        "domain-authored-surface-import",
+        "domain-composition-root-import",
+        "domain-distribution-adapter-import",
+        "domain-query-layer-import",
         "domain-surface-runtime-import",
       ],
     );
@@ -406,12 +419,10 @@ test("keeps Builder, Project, and Vouch hydration behind canonical record owners
 test("keeps Project and Vouch storage behind explicit aggregate owners", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/projects/repository.ts":
-      'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\n',
-    "apps/web/src/projects/service.ts":
-      "export const save = () => projectCollection(uid).doc(id).set(data);\n",
     "apps/web/src/builders/deletion.ts":
-      'export const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
+      'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\nexport const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
+    "apps/web/src/projectRecord/oldStore.ts":
+      "export const save = () => projectCollection(uid).doc(id).set(data);\n",
     "apps/web/app/api/admin/vouches/[id]/route.ts":
       'export const PATCH = () => adminDb.collection("vouches").doc(id).update(data);\n',
     "apps/web/app/api/unsafe-project/route.ts":
@@ -437,6 +448,10 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
       {
         code: "vouch-storage-owner",
         file: "apps/web/app/api/unsafe-vouch/route.ts",
+      },
+      {
+        code: "project-storage-owner",
+        file: "apps/web/src/projectRecord/oldStore.ts",
       },
     ],
   );

@@ -106,12 +106,15 @@ export function ownPageDestination(input: {
   readonly handle: string | null;
   readonly project: string | null;
   readonly here: string;
+  /** An address pasted before signing in, offered on the page to add. */
+  readonly add?: string | null;
 }): string {
   if (!input.handle) {
-    return `/signin?next=${encodeURIComponent(input.here)}`;
+    return `/signin?redirect=${encodeURIComponent(input.here)}`;
   }
   const page = `/b/${encodeURIComponent(input.handle)}`;
-  return input.project && PROJECT_ID.test(input.project)
-    ? `${page}/${encodeURIComponent(input.project)}`
-    : page;
+  if (input.project && PROJECT_ID.test(input.project)) {
+    return `${page}/${encodeURIComponent(input.project)}`;
+  }
+  return input.add ? `${page}?add=${encodeURIComponent(input.add)}` : page;
 }

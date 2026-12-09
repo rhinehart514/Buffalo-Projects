@@ -25,40 +25,26 @@ import {
   createPublicNetworkMcpServer,
   type PublicNetworkMcpServerOptions,
 } from "@/networkMcp/publicServer";
-import type { AddressCheckDeps } from "@/projectImport/addressCheck";
-import { registerProjectCheckMcpTool } from "@/projectImport/checkMcp";
-import {
-  registerPublicBuilderTools,
-  type PublicBuilderReader,
-} from "@/projectRecord/builderMcp";
-import {
-  registerProofMcpTool,
-  type ProofMcpDeps,
-} from "@/projectRecord/proofMcp";
+import type { AddressCheckDeps } from "@/projectRecord/check/addressCheck";
+import { registerProjectCheckMcpTool } from "@/projectRecord/check/checkMcp";
 
 export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly events?: EventsMcpServerOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
-  /** Where get_builder, list_projects and get_project read; tests pass fakes. */
-  readonly builders?: PublicBuilderReader;
   readonly intelligence?: IntelligenceMcpOptions;
   readonly federalFunding?: FederalFundingMcpOptions;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
-  /** Where verify_project reads public proof; tests pass fakes. */
-  readonly proof?: ProofMcpDeps;
 }
 
 /** One public endpoint, composed from the owning modules' approved read projections. */
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   const {
     events,
-    builders,
     intelligence,
     discoveryApp,
     federalFunding,
     projectCheck,
-    proof,
     ...networkOptions
   } = options;
   const server = createPublicNetworkMcpServer(networkOptions);
@@ -69,15 +55,10 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerPublicBuilderTools(server, builders);
   registerVisionMcpTool(server, { today: events?.today, tryNext: true });
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
-  registerProofMcpTool(server, {
-    ...proof,
-    addressCheck: proof?.addressCheck ?? projectCheck,
-  });
   registerIntelligenceTools(
     server,
     intelligence ?? { enabled: intelligenceEnabled() },
