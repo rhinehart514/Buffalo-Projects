@@ -380,10 +380,6 @@
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
-.resultCopy .resultKind {
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-}
 .resultCopy .openingCount {
   display: flex;
   align-items: center;

@@ -49,16 +49,6 @@ export function setSingleKeys(on: boolean): void {
   window.dispatchEvent(new Event(SINGLE_KEYS_EVENT));
 }
 
-/** Subscribe to the switch, for useSyncExternalStore. */
-export function onSingleKeys(listener: () => void): () => void {
-  window.addEventListener(SINGLE_KEYS_EVENT, listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    window.removeEventListener(SINGLE_KEYS_EVENT, listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
 /** What still works with bare-key shortcuts off: ? opens the list, arrows move, Escape closes. */
 function movesOnly(key: string): boolean {
   return key === "?" || key === "Escape" || key.startsWith("Arrow");

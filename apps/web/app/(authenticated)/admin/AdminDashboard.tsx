@@ -52,9 +52,6 @@ const UsersTab = dynamic(() =>
 const OverviewTab = dynamic(() =>
   import("./tabs/OverviewTab").then((mod) => mod.OverviewTab),
 );
-const AdminWaitlist = dynamic(() =>
-  import("@/waitlist/ui/AdminWaitlist").then((mod) => mod.AdminWaitlist),
-);
 
 interface DestructiveAction {
   title: string;
@@ -323,8 +320,6 @@ export function AdminDashboard() {
         {tab === "job-reports" && <JobReportsTab />}
 
         {tab === "logs" && <LogsTab />}
-
-        {tab === "waitlist" && <AdminWaitlist />}
       </div>
 
       <ConfirmDialog

@@ -32,8 +32,6 @@ export const skillsService = createSkillsService({
   database: adminDb,
   readEntries: getWorkEntries,
   readProjects: getBuilderProjects,
-  // Vouches are cut; stored ones no longer support a skill.
-  readVouches: () => Promise.resolve([]),
 });
 
 /**

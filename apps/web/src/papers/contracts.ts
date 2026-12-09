@@ -17,38 +17,6 @@ export const paperKindSchema = z.enum([
 ]);
 export type PaperKind = z.infer<typeof paperKindSchema>;
 
-/** The words for each paper: its name, how it reads mid-sentence, and what it is. */
-export const PAPER_WORDS: Record<
-  PaperKind,
-  { readonly name: string; readonly inline: string; readonly what: string }
-> = {
-  vendorId: {
-    name: "State vendor ID",
-    inline: "a state vendor ID",
-    what: "Issued by New York State through the agency you first sell to.",
-  },
-  taxForm: {
-    name: "Tax form",
-    inline: "a tax form",
-    what: "New York's Substitute Form W-9, or a W-9 for other buyers.",
-  },
-  insurance: {
-    name: "Insurance certificate",
-    inline: "an insurance certificate",
-    what: "Proof of liability cover, from your insurer.",
-  },
-  countyVendorList: {
-    name: "Erie County vendor list",
-    inline: "a place on Erie County’s vendor list",
-    what: "Your name on the list the County picks quotes from.",
-  },
-  certification: {
-    name: "MWBE or SDVOB certification",
-    inline: "state certification",
-    what: "New York's minority-, woman- or service-disabled-veteran-owned business certification.",
-  },
-};
-
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const paperSchema = z.object({

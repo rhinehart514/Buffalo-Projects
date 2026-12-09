@@ -31,7 +31,6 @@ import {
 import { itemGeometries, mapGeometryLocationKey } from "./geometryValues";
 import type { MapQuestion } from "./mapQuestions";
 import { MapSearchResults } from "./MapSearchResults";
-import { OpeningNightCard } from "./OpeningNightCard";
 import { OpeningPreview } from "./OpeningPreview";
 import {
   filterPublicMapFieldItems,
@@ -93,8 +92,6 @@ import {
   MapTrifold,
   X,
 } from "@/icons";
-import { boardDate } from "@/incubator/night";
-import { OPENING_NIGHT, openingNightPhase } from "@/incubator/openingNight";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
 import { DURATION, EASE } from "@/tokens/foundations";
@@ -298,9 +295,6 @@ function kindLabel(kind: PublicMapFieldItem["kind"]): string {
 function itemKindLabel(item: PublicMapFieldItem | PublicMapItem): string {
   if (item.objectType === "organization") {
     return "Hiring organization";
-  }
-  if (item.id === OPENING_NIGHT.mapItemId) {
-    return "Buffalo Projects event";
   }
   return kindLabel(item.kind);
 }
@@ -632,11 +626,6 @@ const ResultRow = memo(function ResultRow({
         </span>
       ) : null}
       <span className={styles["resultCopy"]}>
-        {/* The lens or group heading already says what each row is; only
-            our own event is marked, so it is never mistaken for a listing. */}
-        {item.id === OPENING_NIGHT.mapItemId ? (
-          <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
-        ) : null}
         <m.strong
           // Only the row a person is pointing at or has open can morph into
           // the inspector. Tagging every row makes Motion measure the whole
@@ -1475,9 +1464,6 @@ export function PublicMapShell({
   // A URL selection remains inspectable when a time or text filter hides it.
   const selected = items.find((item) => item.id === selectedId) ?? null;
   const selectedTime = selected ? eventTimePresentation(selected, now) : null;
-  const openingNight = items.some((item) => item.id === OPENING_NIGHT.mapItemId)
-    ? openingNightPhase(now.getTime())
-    : null;
   const selectedGroup = useMemo(() => {
     if (!selected) {
       return [];
@@ -1862,18 +1848,6 @@ export function PublicMapShell({
           }
         : null,
     [temporalFocus],
-  );
-  const showOpeningNight = openingNight !== null;
-  const canvasFeatured = useMemo(
-    () =>
-      showOpeningNight
-        ? {
-            id: OPENING_NIGHT.mapItemId,
-            date: boardDate(OPENING_NIGHT.date),
-            label: "Opening night",
-          }
-        : null,
-    [showOpeningNight],
   );
 
   return (
@@ -2300,15 +2274,6 @@ export function PublicMapShell({
                 </div>
               ) : visibleResults.length ? (
                 <div className={styles["resultsList"]}>
-                  {/* Inside the scroller, so the opening never crowds the
-                      results out of a short window. */}
-                  {openingNight && !savedOnly && !jobOnly ? (
-                    <OpeningNightCard
-                      phase={openingNight}
-                      now={now.getTime()}
-                      onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
-                    />
-                  ) : null}
                   {eventOnly ? (
                     eventResultGroups.map((group) => (
                       <section
@@ -2458,7 +2423,6 @@ export function PublicMapShell({
             <PublicMapCanvas
               items={canvasItems}
               temporalFocus={canvasTemporalFocus}
-              featured={canvasFeatured}
               selectedId={introduction.open ? null : selectedId}
               detailsOpen={detailsOpen}
               hoveredId={hoveredId}

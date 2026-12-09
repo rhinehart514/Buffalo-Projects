@@ -10,16 +10,12 @@ import {
   loopKindSchema,
   recordEventSchema,
   recordStageSchema,
-  recordLoopSchema,
   recordProjectSchema,
-  recordRunSchema,
-  recordSourceSchema,
   sourceKindSchema,
 } from "@buffalo/schema";
 import { z } from "zod";
 
 export const stageSchema = recordStageSchema;
-export type Stage = z.infer<typeof stageSchema>;
 
 export const attentionSchema = z.object({
   why: z.enum(["needs-person", "unclaimed", "failing", "quiet"]),
@@ -116,7 +112,6 @@ export const trendDaySchema = z.object({
   checks: z.number(),
   activity: z.number(),
 });
-export type TrendDayView = z.infer<typeof trendDaySchema>;
 export const trendSchema = z.array(trendDaySchema).catch([]);
 
 /** Who a uid is, for a face and a name beside what they did. */
@@ -142,46 +137,11 @@ export const portfolioRowSchema = z.object({
   state: projectStateSchema,
   trend: z.array(trendDaySchema),
 });
-export type PortfolioRowView = z.infer<typeof portfolioRowSchema>;
-
-export const portfolioResponseSchema = z.object({
-  projects: z.array(portfolioRowSchema),
-  people: peopleSchema,
-});
 
 export const feedItemSchema = z.object({
   project: z.object({ id: z.string(), name: z.string() }),
   event: recordEventSchema,
 });
-export type FeedItemView = z.infer<typeof feedItemSchema>;
-
-export const feedResponseSchema = z.object({
-  items: z.array(feedItemSchema),
-  people: peopleSchema,
-});
-
-export const briefReadSchema = z.object({
-  holderId: z.string(),
-  label: z.string(),
-  version: z.number(),
-  at: z.string(),
-});
-
-export const briefResponseSchema = z.object({
-  project: recordProjectSchema,
-  sources: z.array(recordSourceSchema),
-  state: projectStateSchema,
-  openLoops: z.array(recordLoopSchema),
-  recent: z.array(recordEventSchema),
-  seen: z
-    .object({ at: z.string().nullable(), newByOthers: z.number() })
-    .nullable(),
-  trend: z.array(trendDaySchema),
-  people: peopleSchema,
-  /** Which agents last read the brief, and which version: stale ones show. */
-  briefReads: z.array(briefReadSchema),
-});
-export type BriefView = z.infer<typeof briefResponseSchema>;
 
 export const todayResponseSchema = z.object({
   you: z.string(),
@@ -219,35 +179,3 @@ export function checkName(name: string): string {
     )
     .join(" ");
 }
-
-/** A person's agent: who runs it, what it can do, what waits for it. */
-export const crewAgentSchema = z.object({
-  holderId: z.string(),
-  label: z.string(),
-  lastUsedAt: z.string().nullable(),
-  skills: z.array(z.object({ name: z.string(), description: z.string() })),
-  queued: z.number(),
-});
-export type CrewAgentView = z.infer<typeof crewAgentSchema>;
-
-export const crewResponseSchema = z.object({
-  people: peopleSchema,
-  agents: z.array(crewAgentSchema),
-  /** Every group name on your projects, for adding a project to one. */
-  groups: z.array(z.string()),
-});
-export type CrewView = z.infer<typeof crewResponseSchema>;
-
-export const runViewSchema = z.object({
-  run: recordRunSchema,
-  items: z.array(
-    z.object({
-      projectId: z.string(),
-      projectName: z.string(),
-      status: z.enum(["waiting", "running", "done", "dropped", "skipped"]),
-      note: z.string().nullable(),
-    }),
-  ),
-});
-export type RunViewModel = z.infer<typeof runViewSchema>;
-export const runsResponseSchema = z.object({ runs: z.array(runViewSchema) });

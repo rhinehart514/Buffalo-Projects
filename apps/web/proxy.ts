@@ -107,8 +107,7 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(door, 308));
   }
 
-  // The page that sold the project import folded into /builders. Shared
-  // views at /grid/[token] stay where they are.
+  // The page that sold the project import folded into /builders.
   if (pathname === "/grid" || pathname === "/grid/") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/builders", request.url), 308),
@@ -187,12 +186,17 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(vision, 308));
   }
 
-  // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its two
-  // operator pages moved under /admin; everything else lands on /app.
+  // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its
+  // operator pages land in /admin; everything else lands on /app.
   if (pathname === "/manage" || pathname.startsWith("/manage/")) {
-    const operatorPage = MANAGE_OPERATOR_PAGE.exec(pathname);
+    // Opportunity outcomes (/manage/actions) retired on 11/29; it opens admin.
+    const operatorPage = MANAGE_OPERATOR_PAGE.exec(pathname)?.[1];
     const destination = new URL(
-      operatorPage ? `/admin/${operatorPage[1]}` : "/app",
+      operatorPage === "intelligence"
+        ? "/admin/intelligence"
+        : operatorPage
+          ? "/admin"
+          : "/app",
       request.url,
     );
     return applySecurityHeaders(NextResponse.redirect(destination, 308));

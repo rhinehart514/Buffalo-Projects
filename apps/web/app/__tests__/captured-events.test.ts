@@ -32,22 +32,12 @@ describe("captured Events consumers", () => {
     const originalUpcoming = upcomingTechEvents(8, today);
     const originalPages = await eventPublicPages(captured);
     const originalIndex = eventIndexPage(captured);
-    const context = await loadPublishedMapContext(
-      today,
-      generatedAt,
-      {
-        listSpaces: async () => {
-          adoptEventRecords({
-            version: "newer-empty-inventory",
-            generatedAt: "2030-01-01T00:00:00.000Z",
-            records: [],
-          });
-          return [];
-        },
-        listSessions: async () => [],
-      },
-      captured,
-    );
+    adoptEventRecords({
+      version: "newer-empty-inventory",
+      generatedAt: "2030-01-01T00:00:00.000Z",
+      records: [],
+    });
+    const context = await loadPublishedMapContext(today, generatedAt, captured);
 
     expect(originalProjection.data.events.length).toBeGreaterThan(0);
     expect(getBuffaloNowProjection(today, generatedAt).data.events).toEqual([]);

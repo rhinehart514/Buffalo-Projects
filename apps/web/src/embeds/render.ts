@@ -78,49 +78,6 @@ function renderActivity(
     .join("")}</ul></section>`;
 }
 
-function renderAvailability(projection: PublicEmbedProjectionV1): string {
-  const availability = projection.sections.availability;
-  if (!availability) {
-    return "";
-  }
-  const next = availability.nextAvailableLabel
-    ? `<p><strong>Next availability:</strong> ${escapeHtml(availability.nextAvailableLabel)}</p>`
-    : "";
-  const updated = availability.updatedAt
-    ? `<small>Updated ${escapeHtml(availability.updatedAt)}</small>`
-    : "";
-  return `<section aria-labelledby="embed-availability"><h2 id="embed-availability">Availability</h2><p>${escapeHtml(availability.summary)}</p>${next}${updated}</section>`;
-}
-
-function renderParticipation(
-  projection: PublicEmbedProjectionV1,
-  configuration: EmbedConfigurationV1,
-): string {
-  const participation = projection.sections.participation;
-  if (!participation) {
-    return "";
-  }
-  const description = participation.description
-    ? `<p>${escapeHtml(participation.description)}</p>`
-    : "";
-  return `<section aria-labelledby="embed-participation"><h2 id="embed-participation">Participate</h2>${description}<p class="embed-action">${link(participation.label, participation.href, configuration.canonicalAction)}</p></section>`;
-}
-
-function renderCohort(
-  projection: PublicEmbedProjectionV1,
-  configuration: EmbedConfigurationV1,
-): string {
-  const cohort = projection.sections.cohort;
-  if (!cohort) {
-    return "";
-  }
-  const invitation =
-    cohort.invitationHref && cohort.invitationLabel
-      ? `<p class="embed-action">${link(cohort.invitationLabel, cohort.invitationHref, configuration.canonicalAction)}</p>`
-      : "";
-  return `<section aria-labelledby="embed-cohort"><h2 id="embed-cohort">Continuing together</h2><p>${escapeHtml(cohort.summary)}</p>${invitation}</section>`;
-}
-
 const THEME_CLASS: Record<EmbedConfigurationV1["theme"], string> = {
   light: "embed-theme-light",
   dark: "embed-theme-dark",
@@ -135,11 +92,6 @@ export function renderEmbedDocument(
   const sections = [
     selected.has("identity") ? renderIdentity(projection, configuration) : "",
     selected.has("activity") ? renderActivity(projection, configuration) : "",
-    selected.has("availability") ? renderAvailability(projection) : "",
-    selected.has("participation")
-      ? renderParticipation(projection, configuration)
-      : "",
-    selected.has("cohort") ? renderCohort(projection, configuration) : "",
   ].join("");
   const attribution = projection.attribution.href
     ? link(

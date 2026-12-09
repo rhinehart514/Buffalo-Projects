@@ -125,7 +125,6 @@ export default async function EventsMapPage() {
   const context = await loadPublishedMapContext(
     eventContext.today,
     undefined,
-    undefined,
     eventContext,
   );
   const questions = eventsQuestions(context.sourceProjection);

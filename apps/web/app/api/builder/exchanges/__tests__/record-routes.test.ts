@@ -7,8 +7,6 @@ import * as passOnRoute from "../../../exchanges/[token]/pass-on/route";
 import * as sharedPicture from "../../../exchanges/[token]/picture/route";
 import * as publicLink from "../../../exchanges/[token]/route";
 import * as wouldUse from "../../../exchanges/[token]/would-use/route";
-import * as questions from "../../../questions/[token]/route";
-import * as askLink from "../../ask-link/route";
 import * as noticeSetting from "../../notices/route";
 import * as papers from "../../papers/route";
 import * as wants from "../../wants/route";
@@ -108,7 +106,6 @@ describe("the owner's record routes", () => {
       wants.GET(call("/api/builder/wants", { signedIn: false })),
       papers.GET(call("/api/builder/papers", { signedIn: false })),
       noticeSetting.GET(call("/api/builder/notices", { signedIn: false })),
-      askLink.GET(call("/api/builder/ask-link", { signedIn: false })),
     ]) {
       expect((await response).status).toBe(401);
     }
@@ -291,57 +288,6 @@ describe("the owner's record routes", () => {
         id("missing"),
       ),
       400,
-    );
-  });
-
-  it("let someone put a question through a person's link, and stop the old link when a new one is made", async () => {
-    expect(await json(askLink.GET(call("/api/builder/ask-link")))).toEqual({
-      url: null,
-    });
-    const first = await json<{ url: string }>(
-      askLink.POST(call("/api/builder/ask-link", { method: "POST" })),
-      201,
-    );
-    const key = tokenOf(first.url);
-    expect(
-      await json(questions.GET(call(`/api/questions/${key}`), token(key))),
-    ).toEqual({ name: "Owner Person" });
-    await json(
-      questions.POST(
-        call(`/api/questions/${key}`, { method: "POST", body: { from: "" } }),
-        token(key),
-      ),
-      400,
-    );
-    const asked = await json<{ url: string }>(
-      questions.POST(
-        call(`/api/questions/${key}`, {
-          method: "POST",
-          body: { from: "Priya Shah", question: "Free in January?" },
-        }),
-        token(key),
-      ),
-      201,
-    );
-    const back = tokenOf(asked.url);
-    expect(
-      await json(publicLink.GET(call(`/api/exchanges/${back}`), token(back))),
-    ).toMatchObject({ kind: "answer", to: "Priya Shah", can: [] });
-
-    await json(
-      askLink.POST(call("/api/builder/ask-link", { method: "POST" })),
-      201,
-    );
-    await json(questions.GET(call(`/api/questions/${key}`), token(key)), 404);
-    await json(
-      questions.POST(
-        call(`/api/questions/${key}`, {
-          method: "POST",
-          body: { from: "Priya Shah", question: "Still there?" },
-        }),
-        token(key),
-      ),
-      404,
     );
   });
 });

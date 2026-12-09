@@ -1,11 +1,8 @@
 // Combines the Builder's decisions with evidence re-read from their current
-// WorkEntries and Vouches. Nothing here trusts a stored copy of evidence: an
+// WorkEntries. Nothing here trusts a stored copy of evidence: an
 // edited line, a deleted entry or an entry made private changes the result on
 // the next read.
 
-import type { Vouch } from "@buffalo/schema";
-
-import { linesOf } from "./extract";
 import {
   type DismissedSkillLine,
   type OwnSkillsView,
@@ -13,60 +10,9 @@ import {
   type SkillAudience,
   type SkillDecision,
   type SkillEvidenceLine,
-  type SkillVouch,
   type SuggestedSkill,
 } from "./model";
-import { isCredential, skillLabel, workPattern } from "./vocabulary";
-
-export type VouchForSkills = Pick<
-  Vouch,
-  | "id"
-  | "authorName"
-  | "authorRole"
-  | "projectId"
-  | "text"
-  | "contribution"
-  | "outcome"
-  | "completedAt"
-  | "visible"
->;
-
-/**
- * The completed Vouches whose witness named this Skill in their own words.
- * A collaborator's Vouch supports the author's Shown skill; it never gives
- * the collaborator the Skill.
- */
-export function vouchesForSkill(
-  skill: string,
-  vouches: readonly VouchForSkills[],
-): SkillVouch[] {
-  const pattern = workPattern(skill);
-  if (!pattern) {
-    return [];
-  }
-  const found: SkillVouch[] = [];
-  for (const vouch of vouches) {
-    if (!vouch.completedAt || !vouch.authorName) {
-      continue;
-    }
-    const texts = [vouch.contribution, vouch.text, vouch.outcome];
-    const quote = texts
-      .flatMap((text) => (text ? linesOf(text) : []))
-      .find((line) => pattern.test(line.text));
-    if (!quote) {
-      continue;
-    }
-    found.push({
-      vouchId: vouch.id,
-      authorName: vouch.authorName,
-      authorRole: vouch.authorRole ?? null,
-      projectId: vouch.projectId ?? null,
-      quote: quote.text,
-      visible: vouch.visible !== false,
-    });
-  }
-  return found;
-}
+import { isCredential, skillLabel } from "./vocabulary";
 
 function byStrongestLine(a: SkillEvidenceLine, b: SkillEvidenceLine): number {
   if (a.support !== b.support) {
@@ -100,7 +46,6 @@ function groupBySkill(
 export interface ResolveOwnSkillsInput {
   evidence: readonly SkillEvidenceLine[];
   decisions: readonly SkillDecision[];
-  vouches: readonly VouchForSkills[];
   entriesRead: number;
   projectsRead: number;
 }
@@ -142,19 +87,14 @@ export function resolveOwnSkills(input: ResolveOwnSkillsInput): OwnSkillsView {
         unsupported.push({ skill, label });
         continue;
       }
-      const vouches = vouchesForSkill(skill, input.vouches).filter(
-        (vouch) =>
-          !vouch.projectId ||
-          active.some((line) => line.projectId === vouch.projectId),
-      );
       shown.push({
         skill,
         label,
-        strength: vouches.length > 0 ? "vouched" : "shown",
+        strength: "shown",
         confirmedAt: decision.confirmedAt,
         audiences: decision.audiences,
         evidence: active,
-        vouches,
+        vouches: [],
       });
     } else if (active.length > 0) {
       suggested.push({ skill, label, evidence: active });
@@ -163,9 +103,7 @@ export function resolveOwnSkills(input: ResolveOwnSkillsInput): OwnSkillsView {
 
   shown.sort(
     (a, b) =>
-      Number(b.strength === "vouched") - Number(a.strength === "vouched") ||
-      b.evidence.length - a.evidence.length ||
-      a.label.localeCompare(b.label),
+      b.evidence.length - a.evidence.length || a.label.localeCompare(b.label),
   );
   suggested.sort(
     (a, b) =>
@@ -189,7 +127,6 @@ export function resolveOwnSkills(input: ResolveOwnSkillsInput): OwnSkillsView {
     projectsRead: input.projectsRead,
   };
 }
-
 
 /**
  * Who is reading a Builder's Shown skills. Every reader other than the
@@ -240,8 +177,7 @@ export function evidenceVisibleTo(
 /**
  * The Shown skills a reader may see: the Builder chose that reader's
  * audience, and at least one supporting line is visible to that reader now.
- * Other readers never learn who else a Skill is shared with, and see only
- * Vouches the Builder shows.
+ * Other readers never learn who else a Skill is shared with.
  */
 export function shownSkillsForReader(
   shown: readonly ShownSkill[],
@@ -260,20 +196,13 @@ export function shownSkillsForReader(
     if (evidence.length === 0) {
       return [];
     }
-    const vouches = skill.vouches.filter(
-      (vouch) =>
-        vouch.visible &&
-        (!vouch.projectId || reader.visibleProjectIds.has(vouch.projectId)) &&
-        (!vouch.projectId ||
-          evidence.some((line) => line.projectId === vouch.projectId)),
-    );
     return [
       {
         ...skill,
         audiences: [],
         evidence,
-        vouches,
-        strength: vouches.length > 0 ? "vouched" : "shown",
+        vouches: [],
+        strength: "shown",
       },
     ];
   });

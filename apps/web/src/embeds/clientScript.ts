@@ -7,7 +7,7 @@ import { EMBED_RESOURCE_ID_PATTERN } from "./contracts";
  */
 export const EMBED_CLIENT_SCRIPT = `(() => {
   const idPattern = ${EMBED_RESOURCE_ID_PATTERN};
-  const types = new Set(["organization", "space", "cohort"]);
+  const types = new Set(["organization"]);
   const script = document.currentScript;
   const scriptUrl = script instanceof HTMLScriptElement ? new URL(script.src, document.baseURI) : null;
   const host = scriptUrl && scriptUrl.protocol === "https:" ? scriptUrl.origin : null;

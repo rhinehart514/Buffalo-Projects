@@ -56,14 +56,6 @@ export interface PublicMapPlacement {
   count: number;
 }
 
-export interface PublicMapSpaceReference {
-  readonly slug: string;
-  readonly name: string;
-  readonly status: "planned" | "active";
-  readonly statusLabel: string;
-  readonly href: string;
-}
-
 /** Compact, public-safe record used by the initial Map field and results rail. */
 export interface PublicMapFieldItem {
   id: string;
@@ -85,8 +77,6 @@ export interface PublicMapFieldItem {
   date: string | null;
   eventTiming?: LocalEventTiming;
   eventDateLabel: string | null;
-  /** Reviewed Buffalo Projects relationship at the canonical Event Place. */
-  space?: PublicMapSpaceReference;
   geometry: PublicMapGeometry | null;
   mapPlacements?: readonly PublicMapPlacement[];
   /** Number of current domain records represented by this field identity. */
@@ -128,8 +118,6 @@ export interface PublicMapItem {
   freshnessLabel: string;
   /** Builder fit from 0 to 1, the same scale as jobs; orders results. */
   builderFit?: number;
-  /** Reviewed Buffalo Projects relationship at the canonical Event Place. */
-  space?: PublicMapSpaceReference;
   geometry: PublicMapGeometry | null;
   /** Truthful map positions for one identity that is active in several places. */
   mapPlacements?: readonly PublicMapPlacement[];

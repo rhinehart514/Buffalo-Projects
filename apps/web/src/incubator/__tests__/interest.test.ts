@@ -127,7 +127,6 @@ import {
   cohortInterestId,
   confirmCohortInterest,
   listCohortInterests,
-  readWeeklyRoomMembershipStatus,
   saveCohortInterestPlanning,
   submitCohortInterest,
   unsubscribeCohortInterest,
@@ -162,25 +161,6 @@ describe("incubator interest", () => {
       expect.anything(),
       expect.objectContaining({ groups: "DELETE_FIELD" }),
     );
-  });
-
-  it.each(["pending", "active", "unsubscribed"] as const)(
-    "reads the current weekly membership status without broadening %s",
-    async (status) => {
-      setExisting(true, status);
-      expect(await readWeeklyRoomMembershipStatus("builder@example.com")).toBe(
-        status,
-      );
-    },
-  );
-  it("denies absent or malformed weekly membership", async () => {
-    expect(
-      await readWeeklyRoomMembershipStatus("builder@example.com"),
-    ).toBeNull();
-    setExisting(true, "unexpected");
-    expect(
-      await readWeeklyRoomMembershipStatus("builder@example.com"),
-    ).toBeNull();
   });
 
   it("uses a stable opaque ID for normalized email", () => {

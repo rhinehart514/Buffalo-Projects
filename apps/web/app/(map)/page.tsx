@@ -140,7 +140,6 @@ export default async function PublicMapLandingPage() {
   const context = await loadPublishedMapContext(
     eventContext.today,
     undefined,
-    undefined,
     eventContext,
   );
   const questions = homeQuestions(context.sourceProjection);

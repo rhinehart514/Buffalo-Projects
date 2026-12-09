@@ -1,4 +1,3 @@
-import { enqueueOpportunityResearch } from "../src/opportunityActions/reasoning";
 import { rebuildProjections } from "../src/regionalDiscovery/reindex";
 import { seedExistingInfrastructure } from "../src/regionalDiscovery/registry";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -323,8 +322,7 @@ async function run() {
         maxDepth: Number(arg("max-depth", "4")),
         force: args.includes("--force"),
       });
-      const actionResearch = enqueueOpportunityResearch(engine, { limit: 6 });
-      console.log(JSON.stringify({ ...summary, actionResearch }));
+      console.log(JSON.stringify(summary));
       writeFileSync(
         join(state, "report.json"),
         JSON.stringify(engine.report(), null, 2),

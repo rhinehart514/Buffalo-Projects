@@ -3,28 +3,18 @@ import "@/test/pinJobsSnapshotClock";
 import { describe, expect, it } from "vitest";
 
 import {
-  getPublicMapFieldProjectionWithPublishedSpaces,
-  getPublicMapItemsWithPublishedSessions,
-  getPublicMapObjectInspectorWithPublishedSpaces,
+  getPublicMapItems,
+  getPublicMapObjectInspector,
+  loadPublishedMapContext,
 } from "./publicMap";
 
-import { todayIso } from "@/time/buffaloDate";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 
 pinClockToJobsSnapshot();
 
-const sources = {
-  listSpaces: async () => [],
-  listSessions: async () => [],
-};
-
 describe("published Map composition", () => {
-  it("builds the field and inspector from the same public Space references", async () => {
-    const field = await getPublicMapFieldProjectionWithPublishedSpaces(
-      todayIso(),
-      new Date().toISOString(),
-      sources,
-    );
+  it("builds the field and inspector from the same published records", async () => {
+    const field = (await loadPublishedMapContext()).field();
     const job = field.data.items.find((item) => item.kind === "job");
 
     expect(field.kind).toBe("buffalo-field");
@@ -34,20 +24,12 @@ describe("published Map composition", () => {
       throw new Error("Expected a published job on the Map");
     }
 
-    const inspector = await getPublicMapObjectInspectorWithPublishedSpaces(
-      job.id,
-      sources,
-    );
+    const inspector = await getPublicMapObjectInspector(job.id);
     expect(inspector?.data.item.id).toBe(job.id);
   });
 
-  it("returns Map items when published Cohort sessions are unavailable", async () => {
-    const items = await getPublicMapItemsWithPublishedSessions({
-      ...sources,
-      listSessions: async () => {
-        throw new Error("Cohort service unavailable");
-      },
-    });
+  it("returns Map items", async () => {
+    const items = await getPublicMapItems();
 
     expect(items.length).toBeGreaterThan(0);
     expect(items.some((item) => item.kind === "job")).toBe(true);

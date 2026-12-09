@@ -10,6 +10,7 @@ import {
 } from "@buffalo/schema";
 import { readCliSession, updateCliSession } from "./cliSession.js";
 import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -17,9 +18,11 @@ import { promisify } from "node:util";
 import type { CliOptions } from "./cliOptions.js";
 import {
   CliActionError,
+  hostedActionError,
   notConnectedError,
   ok,
   printJson,
+  printJsonOr,
   printUsageError,
 } from "./cliOutput.js";
 import { connect, cwdPath, projectIdFor, readState } from "./cliWorkspace.js";
@@ -49,6 +52,59 @@ export function recordEvents(
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ events }),
   });
+}
+
+/** `buffalo log`: a note on the project's timeline. */
+export async function logWork(
+  title: string,
+  options: CliOptions,
+): Promise<number> {
+  const trimmed = title.trim();
+  if (!trimmed) {
+    printUsageError(
+      options,
+      'Missing note. Try: buffalo log "shipped the onboarding flow".',
+    );
+    return 1;
+  }
+
+  const session = await connect(options);
+  if (!session) {
+    throw notConnectedError();
+  }
+  const projectId = await projectIdFor(options);
+  if (!projectId) {
+    throw new CliActionError({
+      error: "Which project? This folder isn't connected to one.",
+      next: "Pass --project <id> (the id in the project's address on Buffalo Projects).",
+    });
+  }
+
+  const response = await recordEvents(session, projectId, [
+    {
+      clientId: `cli:${randomUUID()}`,
+      kind: "note",
+      title: trimmed.slice(0, RECORD_LIMITS.title),
+      body: options.note?.slice(0, RECORD_LIMITS.body),
+    },
+  ]);
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedActionError(
+      response,
+      "note this on the project",
+      session.baseUrl,
+      detail || undefined,
+    );
+  }
+
+  printJsonOr(
+    options,
+    { ok: true, logged: { title: trimmed, note: options.note, projectId } },
+    () => ok("noted on the project", [trimmed]),
+  );
+  return 0;
 }
 
 const timelineSchema = recordEventSchema.pick({}).strip().extend({

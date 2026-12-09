@@ -43,17 +43,3 @@ export function invalidateOrganizationProjection(
 export function invalidateOrganizationPublicReads(): void {
   invalidatePublicReadModel("organizations", "organizationRecord");
 }
-
-/**
- * After something shown on an Organization's page changes without its record
- * changing (a credit confirmed or taken back). The page itself is also
- * bounded by its five-minute revalidation.
- */
-export function invalidateOrganizationById(organizationId: string): void {
-  try {
-    invalidateOrganizationPublicReads();
-    revalidateTag(`organization:${organizationId}`, { expire: 0 });
-  } catch {
-    // Unit tests and dynamic handlers may not have a Next cache context.
-  }
-}

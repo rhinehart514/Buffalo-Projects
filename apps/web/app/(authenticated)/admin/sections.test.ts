@@ -16,14 +16,11 @@ describe("admin sections", () => {
   it("falls back to the default for a missing or unknown tab", () => {
     expect(tabFromParam(null)).toBe(DEFAULT_TAB);
     expect(tabFromParam("nope")).toBe(DEFAULT_TAB);
-    // Outcomes is its own page, never a tab of /admin.
-    expect(tabFromParam("outcomes")).toBe(DEFAULT_TAB);
   });
 
-  it("links every section once, and Outcomes to its own page", () => {
+  it("links every section once", () => {
     const keys = ADMIN_SECTIONS.map((section) => section.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(adminHref("outcomes")).toBe("/admin/actions");
     expect(adminHref("logs")).toBe("/admin?tab=logs");
     expect(adminHref("cohort")).toBe("/admin?tab=cohort");
   });

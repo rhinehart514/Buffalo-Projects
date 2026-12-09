@@ -66,12 +66,6 @@ function dependencies(overrides: SourceDependencies = {}): SourceDependencies {
     events: () => published.events,
     getJob: (id) => published.jobs.find((job) => job.id === id) ?? null,
     getEvent: (id) => published.events.find((event) => event.id === id) ?? null,
-    listExhibits: async () => ({ exhibits: [], nextCursor: null }),
-    getExhibit: async () => null,
-    listOutputs: async () => ({ outputs: [], nextCursor: null }),
-    getOutput: async () => null,
-    listSpaces: async () => [],
-    getSpace: async () => null,
     ...overrides,
   };
 }
@@ -113,39 +107,16 @@ describe("source domain adapters", () => {
       ),
     ).toBe(true);
   });
-  it("reports missing domain connections and partial paging explicitly", async () => {
-    const reader = createPublicCorpusReader(
-      dependencies({
-        listExhibits: async () => ({
-          exhibits: [],
-          nextCursor: "another-page",
-        }),
-      }),
-    );
+  it("reports missing domain connections explicitly", async () => {
+    const reader = createPublicCorpusReader(dependencies({}));
     const result = await reader.read(fixtureTime);
-    expect(
-      result.coverage.find((item) => item.kind === "exhibit")?.status,
-    ).toBe("partial");
     expect(
       result.coverage.find((item) => item.kind === "procurement")?.status,
     ).toBe("not_connected");
     expect(result.coverage.find((item) => item.kind === "program")?.count).toBe(
       0,
     );
-  });
-  it("treats an unavailable source as unavailable, not verified empty", async () => {
-    const reader = createPublicCorpusReader(
-      dependencies({
-        listExhibits: async () => {
-          throw new Error("private backend error");
-        },
-      }),
-    );
-    const result = await reader.read(fixtureTime);
-    expect(
-      result.coverage.find((item) => item.kind === "exhibit")?.status,
-    ).toBe("unavailable");
-    expect(JSON.stringify(result)).not.toContain("private backend error");
+    expect(result.coverage.some((item) => item.kind === "exhibit")).toBe(false);
   });
   it("revalidates one domain record without reading either full inventory", async () => {
     const jobs = vi.fn(() => published.jobs);

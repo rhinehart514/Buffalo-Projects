@@ -60,32 +60,3 @@ export function AnimatedActionStatusIcon({
     </span>
   );
 }
-
-export function AnimatedDisclosureIcon({
-  open,
-  size = 16,
-  className,
-  ...props
-}: AnimatedIconProps & { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className={cn(
-        stateTransition,
-        open && "rotate-180 motion-reduce:rotate-0",
-        className,
-      )}
-      style={{ width: size, height: size }}
-      {...props}
-    >
-      <path
-        d="m6.75 9.25 5.25 5.5 5.25-5.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}

@@ -3,17 +3,10 @@ import { fileURLToPath } from "node:url";
 import { parseOptions, positional, type CliOptions } from "./cliOptions.js";
 import { authCommand, configCommand, loginCommand } from "./authCommands.js";
 import {
-  addEvidence,
-  addMilestone,
-  initProject,
-  lintProject,
-  logWork,
-  newFromExample,
-} from "./localCommands.js";
-import {
   contextCommand,
   hooksCommand,
   logSessionCommand,
+  logWork,
   recallCommand,
 } from "./recordCommands.js";
 import { recordBriefCommand } from "./recordBrief.js";
@@ -21,13 +14,7 @@ import { connect, loginBaseUrl, projectIdFor, readConfig } from "./cliWorkspace.
 import { workCommand } from "./workCommand.js";
 import { checkCommand } from "./checkCommand.js";
 import { skillsCommand } from "./skillsCommand.js";
-import { exportCommand, recordCommand, scanCommand } from "./scanCommands.js";
-import {
-  captureProject,
-  ciProject,
-  examplesCommand,
-  previewProject,
-} from "./syncCommands.js";
+import { scanCommand } from "./scanCommands.js";
 import {
   CliActionError,
   notConnectedError,
@@ -84,14 +71,6 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
   }
 
   try {
-    if (command === "init") {
-      return await initProject(options);
-    }
-
-    if (command === "new") {
-      return await newFromExample(options);
-    }
-
     if (command === "login") {
       return await loginCommand(options);
     }
@@ -109,40 +88,8 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
       );
     }
 
-    if (command === "lint") {
-      return await lintProject(subcommand, options);
-    }
-
-    if (command === "capture") {
-      return await captureProject(options);
-    }
-
-    if (command === "examples") {
-      return await examplesCommand(subcommand, options);
-    }
-
-    if (command === "preview") {
-      return await previewProject(options);
-    }
-
-    if (command === "ci") {
-      return await ciProject(options);
-    }
-
-    if (command === "add" && subcommand === "evidence") {
-      return await addEvidence(rest[0], options);
-    }
-
-    if (command === "add" && subcommand === "milestone") {
-      return await addMilestone(rest.join(" "), options);
-    }
-
     if (command === "log") {
       return await logWork([subcommand, ...rest].join(" "), options);
-    }
-
-    if (command === "record") {
-      return await recordCommand(options);
     }
 
     if (command === "context") {
@@ -166,10 +113,6 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "hooks") {
       return await hooksCommand(subcommand, options);
-    }
-
-    if (command === "export") {
-      return await exportCommand(subcommand, options);
     }
 
     if (command === "work") {

@@ -120,13 +120,6 @@ const items: PublicMapItem[] = [
     sourceName: "Makers Buffalo",
     sourceUrl: "https://example.com/event",
     detailPath: "/events/1",
-    space: {
-      slug: "469-franklin",
-      name: "469 Franklin",
-      status: "planned",
-      statusLabel: "Draft Space record",
-      href: "/spaces/469-franklin",
-    },
     image: null,
     date: "2026-08-20",
     freshnessLabel: "Host-published event",
@@ -385,7 +378,7 @@ describe("PublicMapShell", () => {
     }
   });
 
-  it("links a planned Space without relabeling its independently hosted Event", async () => {
+  it("names an independently hosted Event's kind only in its details", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
@@ -398,10 +391,6 @@ describe("PublicMapShell", () => {
     // The row sits under the Events heading, so only the details name its kind.
     expect(await screen.findAllByText("External event")).toHaveLength(1);
     expect(screen.queryByText("MEET")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: "469 Franklin" }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/Space record/)).not.toBeInTheDocument();
   });
 
   it("renders result rows as crawlable links that still open the inspector", () => {
@@ -1569,89 +1558,7 @@ describe("PublicMapShell", () => {
   });
 });
 
-describe("PublicMapShell opening night", () => {
-  const openingNight: PublicMapItem = {
-    id: "event:buffalo-projects-opening-20261013",
-    kind: "event",
-    objectType: "event",
-    title: "Buffalo Projects Opening Night",
-    organization: "Hosted by Buffalo Projects",
-    summary: "An opening celebration.",
-    locationLabel: "469 Franklin Street, Buffalo, NY",
-    facts: ["2026-10-13 6:00 PM to 9:00 PM"],
-    sourceName: "Buffalo Projects",
-    sourceUrl: "https://buffaloprojects.com/tuesdays",
-    detailPath: "/events/buffalo-projects-opening-20261013",
-    image: null,
-    markerImage: null,
-    date: "2026-10-13",
-    freshnessLabel: "Host-published event",
-    geometry: {
-      coordinates: [-78.8722512, 42.8985499],
-      precision: "address",
-      label: "469 Franklin Street",
-      provider: "openstreetmap-nominatim",
-      confidence: 0.98,
-      verifiedAt: "2026-08-17",
-    },
-  };
-
-  it("pins the opening above results with a calendar file and its own label", () => {
-    render(
-      <PublicMapShell
-        field={fieldProjection([...items, openingNight])}
-        nowIso="2026-10-06T16:00:00Z"
-      />,
-    );
-
-    const card = screen.getByRole("article", {
-      name: "Opening night at 469 Franklin",
-    });
-    expect(card).toHaveTextContent("Opening night · In 7 days");
-    expect(card).toHaveTextContent("Hosted by Buffalo Projects");
-    expect(card).toHaveTextContent("Nothing to prepare.");
-    expect(
-      within(card).getByRole("link", { name: "Add to calendar" }),
-    ).toHaveAttribute("href", "/tuesdays/opening-night.ics");
-    expect(within(card).getByRole("link", { name: "Details" })).toHaveAttribute(
-      "href",
-      "/events/buffalo-projects-opening-20261013",
-    );
-    expect(screen.getByText("Buffalo Projects event")).toBeInTheDocument();
-  });
-
-  it("locates the opening on the map from the card", async () => {
-    const user = userEvent.setup();
-    render(
-      <PublicMapShell
-        field={fieldProjection([...items, openingNight])}
-        nowIso="2026-10-06T16:00:00Z"
-      />,
-    );
-
-    await user.click(
-      screen.getByRole("button", { name: "Show opening night on the map" }),
-    );
-
-    expect(window.location.search).toContain(
-      encodeURIComponent("event:buffalo-projects-opening-20261013"),
-    );
-    window.history.replaceState(null, "", "/");
-  });
-
-  it("drops the card once the doors close", () => {
-    render(
-      <PublicMapShell
-        field={fieldProjection([...items, openingNight])}
-        nowIso="2026-10-14T01:30:00Z"
-      />,
-    );
-
-    expect(
-      screen.queryByRole("article", { name: "Opening night at 469 Franklin" }),
-    ).not.toBeInTheDocument();
-  });
-
+describe("PublicMapShell shared search links", () => {
   it("answers a shared /jobs?q= link on first load, as asking would", async () => {
     pathname = "/jobs";
     window.history.replaceState(null, "", "/jobs?q=civic");

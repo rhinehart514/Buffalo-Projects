@@ -107,9 +107,6 @@ export function projectPublicMapFieldItem(
   if (item.builderFit !== undefined) {
     projected.builderFit = item.builderFit;
   }
-  if (item.space) {
-    projected.space = item.space;
-  }
   if (item.mapPlacements) {
     projected.mapPlacements = item.mapPlacements;
   }

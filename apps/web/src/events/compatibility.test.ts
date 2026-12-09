@@ -14,7 +14,6 @@ import { buildPublishedEventsSnapshot } from "./pipeline";
 import { listEventSeries } from "./series";
 import { buildCalendarFeed } from "./calendarFeed";
 import { buildWeeklyNightCalendar } from "@/incubator/weeklyNightCalendar";
-import { buildOpeningNightCalendar } from "@/incubator/openingNightCalendar";
 import { fileExtractionCache } from "@/services/groundedExtraction";
 import {
   PAGE_FIXTURES,
@@ -117,9 +116,6 @@ describe("event wire compatibility", () => {
     );
     expect(hashText(buildWeeklyNightCalendar())).toBe(
       "df4e40e13009d1e8e543df9c4d1abe8734df3c0d0e9bb24170fb46aa50ce387f",
-    );
-    expect(hashText(buildOpeningNightCalendar())).toBe(
-      "f39625327639607ba8d02b78646dd7efb669e89db30c4d6a54d1926045f04727",
     );
   });
   it("preserves private presence calendar bytes including Unicode folding", () => {

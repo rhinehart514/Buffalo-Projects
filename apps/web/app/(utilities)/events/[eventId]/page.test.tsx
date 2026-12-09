@@ -9,7 +9,6 @@ import * as eventRead from "@/events/readContext";
 import * as eventCapabilities from "@/events/capabilities";
 import type { PublishedEvent } from "@/events/schema";
 import { getPublicEvents } from "@/events/publicIndex";
-import * as eventLinkage from "@/spaces/eventLinkage";
 
 let eventId: string;
 let fixtureRecord: PublishedEvent;
@@ -43,14 +42,10 @@ beforeEach(async () => {
   const organizationSpy = vi
     .spyOn(runtime, "findComposedOrganization")
     .mockResolvedValue(null);
-  const spaceSpy = vi
-    .spyOn(eventLinkage, "getPublicSpaceForEvent")
-    .mockReturnValue(null);
   restoreSpies = [
     () => eventSpy.mockRestore(),
     () => capabilitySpy.mockRestore(),
     () => organizationSpy.mockRestore(),
-    () => spaceSpy.mockRestore(),
   ];
 });
 

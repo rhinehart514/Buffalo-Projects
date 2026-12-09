@@ -62,7 +62,7 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 
   it("uses tighter limits for public database write surfaces", async () => {
     await expect(
-      checkRateLimit("api.vouch-public", "ip:1.2.3.4"),
+      checkRateLimit("api.email-door-address", "address:a@example.com"),
     ).resolves.toMatchObject({ allowed: true, limit: 5 });
     await expect(
       checkRateLimit("api.handle-check-public", "ip:1.2.3.4"),
@@ -80,11 +80,11 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 
     for (let request = 0; request < 10; request += 1) {
       await expect(
-        checkRateLimit("api.artifact-extract", identifier),
+        checkRateLimit("api.email-door-public", identifier),
       ).resolves.toMatchObject({ allowed: true, limit: 10 });
     }
     await expect(
-      checkRateLimit("api.artifact-extract", identifier),
+      checkRateLimit("api.email-door-public", identifier),
     ).resolves.toMatchObject({ allowed: false, limit: 10, remaining: 0 });
   });
 
@@ -111,7 +111,7 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
     vi.stubEnv("NODE_ENV", "production");
 
     await expect(
-      checkRateLimit("api.artifact-extract", "uid:production-unconfigured"),
+      checkRateLimit("api.email-door-public", "uid:production-unconfigured"),
     ).resolves.toMatchObject({
       allowed: false,
       remaining: 0,

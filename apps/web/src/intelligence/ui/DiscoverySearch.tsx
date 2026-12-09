@@ -23,7 +23,7 @@ const kindItems = {
   ...Object.fromEntries(
     kindSchema.options
       .filter((value) =>
-        ["job", "event", "ask", "exhibit", "output", "space"].includes(value),
+        ["job", "event", "ask", "exhibit", "output"].includes(value),
       )
       .map((value) => [
         value,

@@ -37,25 +37,11 @@ describe("profiles beta", () => {
     ).toBe(true);
   });
 
-  it("lets in a verified email admitted from the waitlist, keeping the env lists as an override", () => {
-    vi.stubEnv("PROFILES_BETA_OPEN", "");
+  it("reads both env lists, ignoring case and spaces", () => {
     vi.stubEnv("PROFILES_BETA_EMAILS", "listed@example.com");
     vi.stubEnv("ADMIN_EMAILS", "Boss@example.com");
-    expect(admittedToProfilesBeta(person, { admitted: true })).toBe(true);
-    expect(admittedToProfilesBeta(person, { admitted: false })).toBe(false);
-    expect(
-      admittedToProfilesBeta(
-        { ...person, emailVerified: false },
-        { admitted: true },
-      ),
-    ).toBe(false);
-    expect(
-      admittedToProfilesBeta(
-        { ...person, email: "listed@example.com" },
-        { admitted: false },
-      ),
-    ).toBe(true);
     expect(listedForProfilesBeta(" boss@EXAMPLE.com")).toBe(true);
+    expect(listedForProfilesBeta("LISTED@example.com")).toBe(true);
     expect(listedForProfilesBeta("maker@example.com")).toBe(false);
   });
 

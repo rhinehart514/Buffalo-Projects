@@ -98,7 +98,6 @@ describe("skill ledger account lifecycle", () => {
           return capturedEntries;
         },
         readProjects: async () => [],
-        readVouches: async () => [],
         now: () => new Date(NOW),
       });
 

@@ -5,8 +5,6 @@ import { composeNotice } from "./notices";
 
 import { applyMove, openExchange, receiveQuestion } from "@/exchanges/core";
 import {
-  askThroughLink,
-  createAskLink,
   createExchange,
   createLink,
   linkMove,
@@ -119,11 +117,12 @@ describe("sendNotices", () => {
     });
     expect(await peopleNeedingAttention(db)).toEqual([]);
 
-    // A second question arrives while the first is still unread: new news.
-    const askToken = await createAskLink("u1", db);
-    await askThroughLink(
-      askToken,
-      { from: "Priya", question: "Free in January?" },
+    // A second answer arrives later: new news.
+    const second = await createExchange("u1", ask, { db, now: day(1) });
+    const secondToken = await createLink("u1", second.id, { db, now: day(1) });
+    await linkMove(
+      secondToken,
+      { did: "answered", note: "Also yes." },
       { db, now: day(2) },
     );
     expect((await send(day(2)))[0]?.outcome).toBe("sent");

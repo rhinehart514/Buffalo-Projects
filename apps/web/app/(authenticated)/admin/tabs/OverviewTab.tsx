@@ -8,11 +8,7 @@ import {
   AdminStatus,
   relativeTime,
 } from "../components/AdminAtoms";
-import {
-  AdminSeries,
-  byDateAscending,
-  type SeriesPoint,
-} from "../components/AdminSeries";
+import { AdminSeries, byDateAscending } from "../components/AdminSeries";
 import { adminHref, type AdminPlace } from "../sections";
 
 import { Link } from "@/components/common/Link";
@@ -86,11 +82,6 @@ const coverageSchema = z.object({
     activePostingCount: z.number(),
   }),
 });
-const waitlistSchema = z.object({
-  line: z.array(z.object({ joinedAt: z.string() })),
-  admitted: z.array(z.object({ joinedAt: z.string() })),
-  counts: z.object({ waiting: z.number(), admitted: z.number() }),
-});
 const logsSchema = z.object({
   data: z.object({
     logs: z.array(
@@ -102,7 +93,6 @@ const logsSchema = z.object({
   }),
 });
 const DAY_MS = 86_400_000;
-const WEEKS = 12;
 
 const READS = {
   coverage: {
@@ -110,11 +100,6 @@ const READS = {
     schema: coverageSchema,
     select: (body: z.infer<typeof coverageSchema>) => body.coverage,
     signed: false,
-  },
-  waitlist: {
-    path: "/api/admin/waitlist",
-    schema: waitlistSchema,
-    select: (body: z.infer<typeof waitlistSchema>) => body,
   },
   claims: {
     path: "/api/admin/organization-claims",
@@ -168,27 +153,6 @@ const shortDay = (iso: string) =>
     timeZone: "UTC",
   });
 
-/** Joins per week for the last twelve weeks, oldest first, from join times. */
-function joinsByWeek(
-  joinedAt: readonly string[],
-  nowMs: number,
-): SeriesPoint[] {
-  const weeks = Array<number>(WEEKS).fill(0);
-  for (const iso of joinedAt) {
-    const back = Math.floor((nowMs - Date.parse(iso)) / (7 * DAY_MS));
-    if (back >= 0 && back < WEEKS) {
-      weeks[WEEKS - 1 - back] = (weeks[WEEKS - 1 - back] ?? 0) + 1;
-    }
-  }
-  return weeks.map((value, index) => {
-    const start = new Date(nowMs - (WEEKS - index) * 7 * DAY_MS + DAY_MS);
-    return {
-      label: `Week of ${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
-      value,
-    };
-  });
-}
-
 interface Waiting {
   readonly key: string;
   readonly place: AdminPlace;
@@ -207,7 +171,6 @@ interface Waiting {
  */
 export function OverviewTab() {
   const [coverage, retryCoverage] = useAdminRead(READS.coverage);
-  const [waitlist, retryWaitlist] = useAdminRead(READS.waitlist);
   const [claims, retryClaims] = useAdminRead(READS.claims);
   const [inbox, retryInbox] = useAdminRead(READS.inbox);
   const [sources, retrySources] = useAdminRead(READS.sources);
@@ -229,15 +192,6 @@ export function OverviewTab() {
   );
 
   const waiting: Waiting[] = [
-    {
-      key: "waitlist",
-      place: "waitlist",
-      label: "Waitlist",
-      read: map(waitlist, (value) => value.counts.waiting),
-      what: "waiting to be let in",
-      quiet: "No one is waiting. Joins from the waitlist page land here.",
-      retry: retryWaitlist,
-    },
     {
       key: "stewardship",
       place: "stewardship",
@@ -323,7 +277,7 @@ export function OverviewTab() {
       </AdminSection>
 
       <AdminSection id="overview-moving" title="Moving">
-        <div className="grid gap-8 border-t border-line pt-4 lg:grid-cols-2 lg:gap-12">
+        <div className="grid gap-8 border-t border-line pt-4">
           <div className="grid min-w-0 content-start gap-2">
             <Link
               href={adminHref("clicks")}
@@ -344,30 +298,6 @@ export function OverviewTab() {
               />
             ) : (
               <ReadLine read={clicks} retry={retryClicks} what="clicks" />
-            )}
-          </div>
-          <div className="grid min-w-0 content-start gap-2">
-            <Link
-              href={adminHref("waitlist")}
-              className="w-max text-body font-medium text-ink hover:underline"
-            >
-              Waitlist joins
-            </Link>
-            {waitlist.state === "ready" ? (
-              <AdminSeries
-                points={joinsByWeek(
-                  [...waitlist.value.line, ...waitlist.value.admitted].map(
-                    (row) => row.joinedAt,
-                  ),
-                  now,
-                )}
-                unit={["join", "joins"]}
-                empty="No one joined the waitlist in 12 weeks."
-                per="week"
-                caption={`Joins per week for ${WEEKS} weeks, of everyone still waiting or let in`}
-              />
-            ) : (
-              <ReadLine read={waitlist} retry={retryWaitlist} what="joins" />
             )}
           </div>
         </div>

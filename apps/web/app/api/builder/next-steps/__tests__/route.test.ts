@@ -21,10 +21,8 @@ vi.mock("@/projects/repository", () => ({
   resolveReadableProject: mocks.resolveProject,
 }));
 vi.mock("@/composition/publicMap", () => ({
-  getPublicMapObjectInspectorWithPublishedSpaces: mocks.projection,
-  getPublicMapObjectInspectorsWithPublishedSpaces: async (
-    ids: readonly string[],
-  ) =>
+  getPublicMapObjectInspector: mocks.projection,
+  getPublicMapObjectInspectors: async (ids: readonly string[]) =>
     new Map(
       await Promise.all(
         ids.map(async (id) => [id, await mocks.projection(id)] as const),

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { pictureFromHtml } from "./github";
 import { atLevel, sharingOf } from "./model";
 import { pictureResponse } from "./picture";
 
@@ -11,29 +10,6 @@ const png = (init: ResponseInit = {}) =>
   });
 
 describe("a project's picture", () => {
-  it("is the og:image its page names, made absolute, https only", () => {
-    const page = "https://puckapi.dev/";
-    expect(
-      pictureFromHtml(
-        '<meta property="og:image" content="/og.png?a=1&amp;b=2">',
-        page,
-      ),
-    ).toBe("https://puckapi.dev/og.png?a=1&b=2");
-    expect(
-      pictureFromHtml(
-        '<meta name="twitter:image" content="https://cdn.puckapi.dev/t.png">',
-        page,
-      ),
-    ).toBe("https://cdn.puckapi.dev/t.png");
-    expect(
-      pictureFromHtml(
-        '<meta property="og:image" content="http://puckapi.dev/og.png">',
-        page,
-      ),
-    ).toBeNull();
-    expect(pictureFromHtml("<title>No picture</title>", page)).toBeNull();
-  });
-
   it("is served from our origin when the address is public and an image", async () => {
     const asked: string[] = [];
     const response = await pictureResponse(

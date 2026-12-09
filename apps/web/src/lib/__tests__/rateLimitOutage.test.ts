@@ -83,7 +83,7 @@ describe("checkRateLimit during a distributed limiter outage", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each(["api.artifact-extract", "api.webhook-inbound"] as const)(
+  it.each(["api.email-door-public", "api.webhook-inbound"] as const)(
     "fails closed for %s in production instead of multiplying a public budget per instance",
     async (rateLimitClass) => {
       vi.stubEnv("NODE_ENV", "production");
@@ -108,11 +108,11 @@ describe("checkRateLimit during a distributed limiter outage", () => {
 
     for (let request = 0; request < 10; request += 1) {
       await expect(
-        checkRateLimit("api.artifact-extract", identifier),
+        checkRateLimit("api.email-door-public", identifier),
       ).resolves.toMatchObject({ allowed: true, limit: 10 });
     }
     await expect(
-      checkRateLimit("api.artifact-extract", identifier),
+      checkRateLimit("api.email-door-public", identifier),
     ).resolves.toMatchObject({ allowed: false, remaining: 0 });
     // The first failure starts a cooldown, so later requests skip Redis
     // instead of each waiting on a dead host.

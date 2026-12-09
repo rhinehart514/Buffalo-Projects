@@ -14,7 +14,7 @@ describe("middleware security headers", () => {
 
   it("leaves /embed/* framing to the route handler's own CSP", () => {
     const response = proxy(
-      new NextRequest("https://buffaloprojects.com/embed/cohorts/c1"),
+      new NextRequest("https://buffaloprojects.com/embed/organizations/o1"),
     );
 
     expect(response.headers.has("X-Frame-Options")).toBe(false);

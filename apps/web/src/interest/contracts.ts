@@ -125,23 +125,6 @@ export interface OrganizationInterest {
   perTarget: Record<string, TargetInterest>;
 }
 
-export const organizationInterestSchema = z.object({
-  followers: z.number(),
-  perTarget: z.record(
-    z.string(),
-    z.object({
-      notify: z.number(),
-      interested: z.number(),
-      named: z.array(z.object({ name: z.string(), note: z.string() })),
-    }),
-  ),
-});
-
-export const EMPTY_INTEREST: OrganizationInterest = {
-  followers: 0,
-  perTarget: {},
-};
-
 export function interestExpired(
   interest: Pick<Interest, "expiresAt">,
   now: Date,

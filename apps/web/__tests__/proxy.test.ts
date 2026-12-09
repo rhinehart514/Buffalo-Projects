@@ -32,7 +32,7 @@ describe("proxy", () => {
     ["/manage/spaces/example", "/app"],
     ["/manage/cohorts/example", "/app"],
     ["/manage/intelligence", "/admin/intelligence"],
-    ["/manage/actions", "/admin/actions"],
+    ["/manage/actions", "/admin"],
   ])("sends the retired workspace address %s to %s for good", (path, to) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
@@ -124,10 +124,10 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it("keeps shared views and the leave link where they are", () => {
-    for (const path of ["/grid/share-token", "/beta/leave/token"]) {
-      expect(proxy(request(path)).headers.has("location")).toBe(false);
-    }
+  it("keeps shared views where they are", () => {
+    expect(proxy(request("/grid/share-token")).headers.has("location")).toBe(
+      false,
+    );
   });
   it("permanently redirects the short policy addresses to /legal", () => {
     for (const path of ["/terms", "/privacy"]) {
@@ -167,7 +167,8 @@ describe("proxy", () => {
     ["/cohorts/october-13/open-house", "/tuesdays"],
     ["/cohorts/some-cohort", "/tuesdays"],
     ["/cohorts/october-13/calendar.ics", "/tuesdays/calendar.ics"],
-    ["/cohorts/october-13/opening-night.ics", "/tuesdays/opening-night.ics"],
+    ["/cohorts/october-13/opening-night.ics", "/tuesdays/calendar.ics"],
+    ["/tuesdays/opening-night.ics", "/tuesdays/calendar.ics"],
     ["/spaces", "/organizations"],
     ["/spaces/469-franklin", "/tuesdays"],
     ["/spaces/register", "/organizations"],

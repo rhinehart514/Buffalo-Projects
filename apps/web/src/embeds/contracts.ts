@@ -1,39 +1,23 @@
 import { z } from "zod";
 
 /**
- * The embed boundary is intentionally smaller than any Organization, Space,
- * or Cohort record.  An adapter must produce this public projection before a
+ * The embed boundary is intentionally smaller than any Organization record.
+ * An adapter must produce this public projection before a
  * value can cross the iframe boundary.
  */
 export const EMBED_SCHEMA_VERSION = 1 as const;
 
 export const EMBED_PROJECTION_VERSIONS = {
   organization: "organization.v1",
-  space: "space.v1",
-  cohort: "cohort.v1",
 } as const;
 
 export type EmbedResourceType = keyof typeof EMBED_PROJECTION_VERSIONS;
 
-export const embedResourceTypeSchema = z.enum([
-  "organization",
-  "space",
-  "cohort",
-]);
+export const embedResourceTypeSchema = z.enum(["organization"]);
 
-export const embedProjectionVersionSchema = z.enum([
-  "organization.v1",
-  "space.v1",
-  "cohort.v1",
-]);
+export const embedProjectionVersionSchema = z.enum(["organization.v1"]);
 
-export const embedSectionSchema = z.enum([
-  "identity",
-  "activity",
-  "availability",
-  "participation",
-  "cohort",
-]);
+export const embedSectionSchema = z.enum(["identity", "activity"]);
 
 export type EmbedSection = z.infer<typeof embedSectionSchema>;
 
@@ -120,37 +104,10 @@ const publicActivitySectionSchema = z
   })
   .strict();
 
-const publicAvailabilitySectionSchema = z
-  .object({
-    summary: nonEmptyText(1_000),
-    nextAvailableLabel: z.string().trim().max(180).nullable(),
-    updatedAt: dateStringSchema.nullable(),
-  })
-  .strict();
-
-const publicParticipationSectionSchema = z
-  .object({
-    label: nonEmptyText(120),
-    description: z.string().trim().max(600).nullable(),
-    href: publicUrlSchema,
-  })
-  .strict();
-
-const publicCohortSectionSchema = z
-  .object({
-    summary: nonEmptyText(1_000),
-    invitationHref: publicUrlSchema.nullable(),
-    invitationLabel: nonEmptyText(120).nullable(),
-  })
-  .strict();
-
 const publicSectionsSchema = z
   .object({
     identity: publicIdentitySectionSchema.nullable(),
     activity: publicActivitySectionSchema.nullable(),
-    availability: publicAvailabilitySectionSchema.nullable(),
-    participation: publicParticipationSectionSchema.nullable(),
-    cohort: publicCohortSectionSchema.nullable(),
   })
   .strict();
 
@@ -198,7 +155,7 @@ export const embedConfigurationSchema = z
     resourceType: embedResourceTypeSchema,
     resourceId: resourceIdSchema,
     projectionVersion: embedProjectionVersionSchema,
-    sections: z.array(embedSectionSchema).min(1).max(5),
+    sections: z.array(embedSectionSchema).min(1).max(2),
     theme: embedThemeSchema,
     locale: embedLocaleSchema,
     canonicalAction: z.enum(["same-tab", "new-tab"]),

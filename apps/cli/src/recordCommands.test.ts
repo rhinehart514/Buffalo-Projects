@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { parseOptions } from "./cliOptions";
-import { logWork } from "./localCommands";
 import {
   hooksCommand,
   logSessionCommand,
+  logWork,
   recallCommand,
 } from "./recordCommands";
 

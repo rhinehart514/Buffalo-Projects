@@ -1,13 +1,10 @@
-import type { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
-  OAUTH_STATE_COOKIE,
   OAUTH_STATE_MAX_AGE_MS,
   signOAuthState,
   verifyOAuthState,
 } from "./oauthState";
-import { jsonResponse, redirectResponse } from "./response";
 
 /** Preserve the registered callback origin, including the existing local fallback. */
 export function oauthSiteUrl(): string {
@@ -46,38 +43,6 @@ export function oauthCookieOptions(maxAge = OAUTH_STATE_MAX_AGE_MS / 1000) {
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
   };
-}
-
-export function oauthConnectionResponse(
-  request: Request,
-  options: {
-    provider: keyof typeof OAUTH_STATE_COOKIE;
-    uid: string;
-    returnTo?: string;
-    endpoint: string;
-    parameters: Record<string, string>;
-    format?: "auto" | "json";
-    private?: boolean;
-  },
-): NextResponse {
-  const { state, nonce } = options.returnTo
-    ? signOAuthState({ uid: options.uid, returnTo: options.returnTo })
-    : signOAuthState({ uid: options.uid });
-  const url = `${options.endpoint}?${new URLSearchParams({ ...options.parameters, state }).toString()}`;
-  const json =
-    options.format === "json" ||
-    request.headers.get("Accept")?.includes("application/json") ||
-    request.headers.get("Authorization");
-  const response = json ? jsonResponse({ url }) : redirectResponse(url);
-  response.cookies.set(
-    OAUTH_STATE_COOKIE[options.provider],
-    nonce,
-    oauthCookieOptions(),
-  );
-  if (options.private) {
-    response.headers.set("Cache-Control", "private, no-store");
-  }
-  return response;
 }
 
 /** Nonce cookie for the GitHub door, apart from the connect flow's cookie. */

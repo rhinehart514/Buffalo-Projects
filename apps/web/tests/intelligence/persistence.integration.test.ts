@@ -10,7 +10,6 @@ import { GET as exportGet } from "../../app/api/intelligence/workspace/export/ro
 import { GET as operatorGet } from "../../app/api/intelligence/operator/route";
 import { GET as cronGet } from "../../app/api/cron/intelligence-watches/route";
 
-import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
 import { BuildConflict, BuildForbidden } from "@/lib/operationErrors";
 import { stateHash } from "@/intelligence/identity";
 import { createKnowledgeStore } from "@/intelligence/knowledgeStore";
@@ -26,7 +25,7 @@ import {
   workspaceCommandSchema,
   workspaceSchema,
 } from "@/intelligence/workspaceContracts";
-import { deleteAccountData } from "@/builders/deletion";
+import { BUILDING_ACCOUNT_LINKS, deleteAccountData } from "@/builders/deletion";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 const prefix = `intelligence-${randomUUID()}`;

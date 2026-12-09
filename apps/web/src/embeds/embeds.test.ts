@@ -15,12 +15,6 @@ import {
 } from "./origins";
 import type { OrganizationPublicRepository } from "@/organizations/capabilities";
 import { organizationRecordFixture } from "@/organizations/testFixtures";
-import {
-  SPACE_NOW,
-  SPACE_OPERATOR,
-  spaceGrantFixture,
-  spaceRecordFixture,
-} from "@/spaces/testFixtures";
 
 const configuration: EmbedConfigurationV1 = {
   schemaVersion: 1,
@@ -28,7 +22,7 @@ const configuration: EmbedConfigurationV1 = {
   resourceType: "organization",
   resourceId: "org-1",
   projectionVersion: "organization.v1",
-  sections: ["identity", "activity", "participation"],
+  sections: ["identity", "activity"],
   theme: "light",
   locale: "en-US",
   canonicalAction: "new-tab",
@@ -63,13 +57,6 @@ const projection: PublicEmbedProjectionV1 = {
       ],
       events: [],
     },
-    availability: null,
-    participation: {
-      label: "Learn more",
-      description: "Use the source-owned route.",
-      href: "https://partner.example/connect",
-    },
-    cohort: null,
   },
   canonicalUrl: "https://buffaloprojects.com/organizations/org-1",
   correctionUrl: "https://buffaloprojects.com/corrections/organizations/org-1",
@@ -230,7 +217,6 @@ describe("createEmbedResponse", () => {
     };
     const repository = new BuffaloEmbedProjectionRepository(
       "https://buffaloprojects.com",
-      undefined,
       organizationRepository,
     );
 
@@ -251,91 +237,6 @@ describe("createEmbedResponse", () => {
             { label: "About", href: "https://operator.example/about" },
           ],
         },
-      },
-    });
-  });
-
-  it("carries an operator-controlled Space website into its identity links", async () => {
-    const space = spaceRecordFixture({
-      id: "space-1",
-      slug: "space-one",
-      canonicalWebsite: "https://space.example",
-      cohortRequests: "closed",
-      operatorAcceptances: [
-        {
-          organizationId: SPACE_OPERATOR.id,
-          acceptedBy: SPACE_OPERATOR,
-          acceptedAt: SPACE_NOW,
-        },
-      ],
-      fieldAttributions: [
-        {
-          field: "displayName",
-          author: SPACE_OPERATOR,
-          effectiveAt: SPACE_NOW,
-        },
-        {
-          field: "authoredDescription",
-          author: SPACE_OPERATOR,
-          effectiveAt: SPACE_NOW,
-        },
-        {
-          field: "canonicalWebsite",
-          author: SPACE_OPERATOR,
-          effectiveAt: SPACE_NOW,
-        },
-        {
-          field: "publicAccessSummary",
-          author: SPACE_OPERATOR,
-          effectiveAt: SPACE_NOW,
-        },
-      ],
-    });
-    const repository = new BuffaloEmbedProjectionRepository(
-      "https://buffaloprojects.com",
-      {
-        repository: {
-          get: async () => space,
-          getBySlug: async () => space,
-          list: async () => [space],
-          listGrants: async () => [spaceGrantFixture({ spaceId: space.id })],
-        },
-        resolvePlace: async () => ({
-          id: space.placeId,
-          label: "Space Place",
-        }),
-        resolveOrganization: async () => ({
-          id: SPACE_OPERATOR.id,
-          name: SPACE_OPERATOR.label,
-        }),
-      },
-    );
-
-    const result = await repository.getPublicProjection({
-      configuration: {
-        ...configuration,
-        id: "embed-space-1",
-        resourceType: "space",
-        resourceId: space.id,
-        projectionVersion: "space.v1",
-      },
-      requestOrigin: null,
-    });
-
-    expect(result).toMatchObject({
-      resourceType: "space",
-      resourceId: space.id,
-      title: space.displayName,
-      sections: {
-        identity: {
-          links: [
-            {
-              label: `Visit ${space.displayName} website`,
-              href: space.canonicalWebsite,
-            },
-          ],
-        },
-        participation: null,
       },
     });
   });

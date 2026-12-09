@@ -35,7 +35,7 @@ Newest first. Strategy notes in the untracked `founder/` folder are not commitme
 - **12/2: one place to edit a Project.** Its page in Projects (`/app/project/...`) holds every owner control: stage, who can see it beside its page, asks, what came in, who took part, sending and removing. The public page `/b/[handle]/[project]` edits nothing and shows its owner an Edit link there. Chosen over editing on the public page because that page is closed to everyone, owners included, while public profiles are, and many Projects have no public page at all. `/app/[id]` opens the editor in one step, for co-owners too.
 - **12/1: pictures on the record.** The logos we already hold from employers' own public pages, and the image a host published for its event, may be shown on our pages; an event image carries a visible credit linking where it came from. A place photo needs a reuse license (CC BY, CC BY-SA or public domain) and its credit always in view.
 - **11/29: builders get the record before the network.** Two months of participation features (asks, credits, responses, vouches, teams, the waitlist) produced 1 recent non-admin account, 0 recent non-admin work entries and 0 outside MCP callers in 7 days. `/builders` and `/asks` are empty, and every builder button ends at the closed beta. The ten drafts built by hand from public evidence (11/26) were too thin and too old to be worth having. So the builder side stops building for a network and builds what one person gets alone. The full rules are under [Builders](#builders).
-- **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site (see [Frozen](#frozen)).
+- **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site; their code was deleted 12/9, and account deletion still reaches their stored records.
 - **11/24: how people take part in projects.** Buffalo Projects is the ground, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone.
   - **One project identity.** Everything an outsider does attaches to the Work Project. A Grid entry points to it by stored id, not repository name.
   - **Opening is an ask.** Most projects stay closed. A project opens only through a published ask: the owner's words, approved by exact content, at most three at a time (drafts count). It is open only while the project's own page is public; otherwise it is withdrawn and needs approving again. Ended asks stay visible, with how they ended.
@@ -166,7 +166,6 @@ Each earns its name by a real boundary. None appears in UI copy, navigation or p
 
 Built, but no new work until a real builder pulls on them. Ask Jacob before extending or retiring any.
 
-- **Exhibit, Weekly output, Ship log.** Parallel proof-of-work containers next to Stage. Off the public site; stored records remain.
 - **Exchanges beyond Jobs' questions.** Frozen 11/29.
 
 ## Jobs terms

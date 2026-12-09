@@ -3,8 +3,8 @@ import type { z } from "zod";
 import type { nextStepMutationSchema } from "./contracts";
 
 import {
-  getPublicMapObjectInspectorsWithPublishedSpaces,
-  getPublicMapObjectInspectorWithPublishedSpaces,
+  getPublicMapObjectInspectors,
+  getPublicMapObjectInspector,
 } from "@/composition/publicMap";
 import { resolveReadableProject } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -12,7 +12,7 @@ function outcome<T>(body: T, status = 200) {
   return { body, status };
 }
 type MapProjection = NonNullable<
-  Awaited<ReturnType<typeof getPublicMapObjectInspectorWithPublishedSpaces>>
+  Awaited<ReturnType<typeof getPublicMapObjectInspector>>
 >;
 
 function savedOpportunityRecord(projection: MapProjection, savedAt: string) {
@@ -63,9 +63,7 @@ export async function mutateNextSteps(
       .doc("intention")
       .set({ text: body.text, projectId: body.projectId });
   } else if (body.action === "import-saves") {
-    const byId = await getPublicMapObjectInspectorsWithPublishedSpaces(
-      body.ids,
-    );
+    const byId = await getPublicMapObjectInspectors(body.ids);
     const result = await adminDb.runTransaction(async (tx) => {
       const refs = body.ids.map((id) =>
         home.collection("savedOpportunities").doc(id),
@@ -107,9 +105,7 @@ export async function mutateNextSteps(
         return outcome({ error: "This item is no longer saved." }, 404);
       }
     } else {
-      const projection = await getPublicMapObjectInspectorWithPublishedSpaces(
-        body.id,
-      );
+      const projection = await getPublicMapObjectInspector(body.id);
       if (!projection) {
         return outcome({ error: "This listing is no longer available." }, 404);
       }

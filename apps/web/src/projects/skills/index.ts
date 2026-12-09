@@ -49,7 +49,5 @@ export {
   evidenceVisibleTo,
   resolveOwnSkills,
   shownSkillsForReader,
-  vouchesForSkill,
   type SkillReader,
-  type VouchForSkills,
 } from "./resolve";

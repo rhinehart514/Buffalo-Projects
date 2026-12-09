@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { extractSkillEvidence } from "../extract";
 import { emptyDecision, type SkillDecision } from "../model";
-import {
-  resolveOwnSkills,
-  shownSkillsForReader,
-  type VouchForSkills,
-} from "../resolve";
+import { resolveOwnSkills, shownSkillsForReader } from "../resolve";
 
 import { entry } from "./fixtures";
 
@@ -27,23 +23,10 @@ function decision(skill: string, patch: Partial<SkillDecision>): SkillDecision {
   return { ...emptyDecision(skill, NOW), ...patch };
 }
 
-const vouch: VouchForSkills = {
-  id: "v1",
-  authorName: "Dana",
-  authorRole: "Neighbor",
-  projectId: "air",
-  text: "Avery did the soldering for every stop.",
-  contribution: null,
-  outcome: null,
-  completedAt: new Date(NOW),
-  visible: true,
-};
-
-function view(decisions: SkillDecision[], vouches: VouchForSkills[] = []) {
+function view(decisions: SkillDecision[]) {
   return resolveOwnSkills({
     evidence,
     decisions,
-    vouches,
     entriesRead: 3,
     projectsRead: 1,
   });
@@ -61,16 +44,14 @@ describe("resolveOwnSkills", () => {
   });
 
   it("confirms on the strength axis and keeps audience separate", () => {
-    const result = view([decision("soldering", { confirmedAt: NOW })], [vouch]);
+    const result = view([decision("soldering", { confirmedAt: NOW })]);
     const [soldering] = result.shown;
     expect(soldering).toMatchObject({
       skill: "soldering",
-      strength: "vouched",
+      strength: "shown",
       audiences: [],
+      vouches: [],
     });
-    expect(soldering?.vouches[0]?.quote).toBe(
-      "Avery did the soldering for every stop.",
-    );
   });
 
   it("makes 'Not me' permanent for that entry until undone", () => {
@@ -104,7 +85,6 @@ describe("resolveOwnSkills", () => {
           audiences: [{ kind: "profile" }],
         }),
       ],
-      vouches: [],
       entriesRead: 0,
       projectsRead: 0,
     });
@@ -122,17 +102,14 @@ describe("resolveOwnSkills", () => {
 
 describe("shownSkillsForReader", () => {
   const visible = new Set(["air"]);
-  const shown = view(
-    [
-      decision("soldering", {
-        confirmedAt: NOW,
-        audiences: [{ kind: "profile" }],
-      }),
-      decision("sql", { confirmedAt: NOW, audiences: [{ kind: "profile" }] }),
-      decision("excel", { confirmedAt: NOW }),
-    ],
-    [{ ...vouch, visible: false }],
-  ).shown;
+  const shown = view([
+    decision("soldering", {
+      confirmedAt: NOW,
+      audiences: [{ kind: "profile" }],
+    }),
+    decision("sql", { confirmedAt: NOW, audiences: [{ kind: "profile" }] }),
+    decision("excel", { confirmedAt: NOW }),
+  ]).shown;
 
   it("shows the Builder everything they confirmed", () => {
     expect(shownSkillsForReader(shown, { kind: "self" })).toHaveLength(3);
@@ -170,23 +147,4 @@ describe("shownSkillsForReader", () => {
       }),
     ).toHaveLength(1);
   });
-});
-
-it("keeps a witness's hidden Project out of the public skill", () => {
-  const own = view(
-    [
-      decision("soldering", {
-        confirmedAt: NOW,
-        audiences: [{ kind: "profile" }],
-      }),
-    ],
-    [{ ...vouch, projectId: "private" }],
-  );
-  expect(own.shown[0]?.strength).toBe("shown");
-  expect(
-    shownSkillsForReader(own.shown, {
-      kind: "public",
-      visibleProjectIds: new Set(["air"]),
-    })[0]?.vouches,
-  ).toEqual([]);
 });

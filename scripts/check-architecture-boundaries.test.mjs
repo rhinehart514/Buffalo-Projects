@@ -184,30 +184,12 @@ test("keeps domain modules away from app composition and authored surfaces", asy
   );
 });
 
-test("classifies Space and Cohort source directories as domain modules", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/composition/runtime.ts": "export const compose = true;\n",
-    "apps/web/src/spaces/inverted.ts":
-      'import { compose } from "@/composition/runtime";\nexport { compose };\n',
-    "apps/web/src/cohorts/inverted.ts":
-      'import { compose } from "@/composition/runtime";\nexport { compose };\n',
-  });
-
-  assert.deepEqual(
-    (await collectArchitectureViolations(root))
-      .filter((item) => item.code === "domain-composition-root-import")
-      .map((item) => item.file),
-    ["apps/web/src/cohorts/inverted.ts", "apps/web/src/spaces/inverted.ts"],
-  );
-});
-
 for (const owner of [
   "projects", "projectModel", "agentDelegation", "changes",
-  "weeklyProduction", "projectAsks", "exhibits", "vouches", "opportunityActions",
-  "projectImport", "projectEngagements", "buildCycles", "buildSeason", "building",
+  "projectAsks",
+  "projectImport", "projectEngagements", "buildSeason",
   "discovery", "inbox", "ops", "presence", "regionalDiscovery", "reports",
-  "searchNotifications", "shipped", "triage", "auth",
+  "searchNotifications", "triage", "auth",
 ]) {
   test(`enforces every outward dependency boundary for ${owner}`, async () => {
     const file = `apps/web/src/${owner}/inverted.ts`;
@@ -386,7 +368,7 @@ test("keeps Builder, Project, and Vouch hydration behind canonical record owners
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/domain/builderHydration.ts":
       "export const hydrate = (raw) => raw as Builder;\n",
-    "apps/web/src/vouches/vouchService.ts":
+    "apps/web/src/builders/deletion.ts":
       "export const hydrate = (raw) => raw as Vouch;\n",
     "apps/web/src/services/raw-builder.ts":
       "export const builder = snapshot.data() as unknown as Builder;\n",
@@ -428,7 +410,7 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
       'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\n',
     "apps/web/src/projects/service.ts":
       "export const save = () => projectCollection(uid).doc(id).set(data);\n",
-    "apps/web/src/vouches/vouchService.ts":
+    "apps/web/src/builders/deletion.ts":
       'export const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
     "apps/web/app/api/admin/vouches/[id]/route.ts":
       'export const PATCH = () => adminDb.collection("vouches").doc(id).update(data);\n',
@@ -460,11 +442,9 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
   );
 });
 
-test("keeps waitlist storage in its store and account deletion", async () => {
+test("keeps retired waitlist storage to account deletion", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/waitlist/store.ts":
-      'const entries = (db) => db.collection("waitlistEntries");\n',
     "apps/web/src/builders/deletion.ts":
       'export const LINKS = [{ collection: "waitlistEntries", fields: ["uid"] }];\n',
     "apps/web/app/api/unsafe-waitlist/route.ts":

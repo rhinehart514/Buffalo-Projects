@@ -86,7 +86,6 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 | `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies" | off     |
 | `PROJECT_INVITE_EMAILS`     | A Project invite also emails its link to the typed address. Off, the owner gets the link once to share by hand                                                  | off     |
 | `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                       | off     |
-| `WAITLIST_EMAILS`           | A confirmation with a signed leave link (`/beta/leave/<token>`) and a one-time "you're in" notice. Needs `UNSUBSCRIBE_SECRET`, or no confirmation is sent       | off     |
 | `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                        | off     |
 
 ## Refresh

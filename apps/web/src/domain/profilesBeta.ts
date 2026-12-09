@@ -1,9 +1,8 @@
 /**
  * Profiles and organizations (the /app workspace, Teams and organization
  * claims) are in a private beta. Unless PROFILES_BETA_OPEN is "true", only
- * admins, the verified emails listed in PROFILES_BETA_EMAILS, and verified
- * emails the owner let in from the waitlist (src/waitlist) get in; everyone
- * else sees the beta screen. Jobs, events, the public organization pages,
+ * admins and the verified emails listed in PROFILES_BETA_EMAILS get in;
+ * everyone else sees the beta screen. Jobs, events, the public organization pages,
  * corrections and account settings stay open to all.
  */
 export function profilesBetaOpen(): boolean {
@@ -32,26 +31,19 @@ export function listedForProfilesBeta(email: string): boolean {
   );
 }
 
-/**
- * Whether this signed-in account is let into the beta. The env rules come
- * first and always win; `waitlist.admitted` is whether the account's verified
- * email has an admitted waitlist entry (waitlistStanding in src/waitlist).
- */
-export function admittedToProfilesBeta(
-  subject: {
-    readonly email: string | null;
-    readonly emailVerified: boolean;
-    readonly isAdmin: boolean;
-  },
-  waitlist: { readonly admitted: boolean } = { admitted: false },
-): boolean {
+/** Whether this signed-in account is let into the beta, by the env rules alone. */
+export function admittedToProfilesBeta(subject: {
+  readonly email: string | null;
+  readonly emailVerified: boolean;
+  readonly isAdmin: boolean;
+}): boolean {
   if (profilesBetaOpen() || subject.isAdmin) {
     return true;
   }
   if (!subject.emailVerified || subject.email === null) {
     return false;
   }
-  return listedForProfilesBeta(subject.email) || waitlist.admitted;
+  return listedForProfilesBeta(subject.email);
 }
 
 /**
