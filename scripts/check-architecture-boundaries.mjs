@@ -93,22 +93,14 @@ const WEB_DOMAIN_OWNERS = new Set([
   "places",
   "organization",
   "organizations",
-  "space",
-  "spaces",
-  "cohort",
-  "cohorts",
   "agentDelegation",
   "agentSkills",
   "auth",
-  "buildCycles",
   "buildSeason",
   "connections",
-  "building",
   "changes",
   "discovery",
-  "exhibits",
   "inbox",
-  "opportunityActions",
   "ops",
   "presence",
   "projectAsks",
@@ -121,10 +113,7 @@ const WEB_DOMAIN_OWNERS = new Set([
   "regionalDiscovery",
   "reports",
   "searchNotifications",
-  "shipped",
   "triage",
-  "vouches",
-  "weeklyProduction",
   "exchanges",
   "teams",
   "interest",
@@ -134,7 +123,6 @@ const WEB_DOMAIN_OWNERS = new Set([
   "doors",
   "notices",
   "calls",
-  "waitlist",
 ]);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
@@ -212,7 +200,7 @@ const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
       "apps/web/src/projects/repository.ts",
     ]),
   ],
-  ["Vouch", new Set(["apps/web/src/vouches/vouchService.ts"])],
+  ["Vouch", new Set(["apps/web/src/builders/deletion.ts"])],
 ]);
 
 const PROJECT_STORAGE_OWNERS = new Set([
@@ -220,17 +208,14 @@ const PROJECT_STORAGE_OWNERS = new Set([
   "apps/web/src/builders/deletion.ts",
   "apps/web/src/projects/invites.ts",
   "apps/web/src/projects/service.ts",
-  "apps/web/src/vouches/vouchService.ts",
   "apps/web/src/projects/workEntries.ts",
 ]);
 
-const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/vouches/vouchService.ts"]);
+const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
-// The profiles beta waitlist: its store, and account deletion by uid.
-const WAITLIST_STORAGE_OWNERS = new Set([
-  "apps/web/src/waitlist/store.ts",
-  "apps/web/src/builders/deletion.ts",
-]);
+// The waitlist and Vouches are retired (12/8); their stored data stays, and only
+// account deletion by uid may touch it.
+const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
 // The project record's collections belong to its stores alone: store.ts, and
 // one named store per capability (recipeStore.ts, watchStore.ts, ...) built on
@@ -1399,7 +1384,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
         violation(
           "vouch-storage-owner",
           file,
-          "Vouch storage access must stay in vouchService or the explicit admin moderation routes",
+          "Vouches are retired; only account deletion (src/builders/deletion.ts) may touch stored vouches",
         ),
       );
     }
@@ -1412,7 +1397,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
         violation(
           "waitlist-storage-owner",
           file,
-          "Waitlist storage access must stay in src/waitlist/store.ts; call its functions instead",
+          "The waitlist is retired; only account deletion (src/builders/deletion.ts) may touch waitlistEntries",
         ),
       );
     }

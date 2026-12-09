@@ -1,6 +1,6 @@
 import { searchEvents } from "../../events/searchRequests.mjs";
 import { searchJobs, widerJobSearch } from "../../jobs/searchRequests.mjs";
-import { searchResources } from "../../opportunityActions/searchRequests.mjs";
+import { searchResources } from "./resourceRequests.mjs";
 import {
   presentEvents,
   presentHome,

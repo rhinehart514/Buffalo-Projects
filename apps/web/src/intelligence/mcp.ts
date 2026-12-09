@@ -78,7 +78,7 @@ export function registerIntelligenceTools(
     {
       title: "Find source-backed ways to make progress in Buffalo",
       description:
-        "Search current published jobs, events, project asks, exhibits, outputs and spaces against an explicit intent. Returns a bounded high-value shortlist with typed judgments, evidence, observation times and coverage gaps, not a complete inventory or a promise of fit. When external processing is explicitly allowed and server policy enables it, Buffalo may apply an internal judgment provider before returning results; no separate provider tool or orchestration is required. Location/date filters and source authority remain deterministic. This never saves an intent, books space, sends a response or publishes private information.",
+        "Search current published jobs, events, project asks, exhibits and outputs against an explicit intent. Returns a bounded high-value shortlist with typed judgments, evidence, observation times and coverage gaps, not a complete inventory or a promise of fit. When external processing is explicitly allowed and server policy enables it, Buffalo may apply an internal judgment provider before returning results; no separate provider tool or orchestration is required. Location/date filters and source authority remain deterministic. This never saves an intent, books space, sends a response or publishes private information.",
       inputSchema: discoverInputSchema,
       outputSchema: discoveryOutputSchema,
       annotations: {

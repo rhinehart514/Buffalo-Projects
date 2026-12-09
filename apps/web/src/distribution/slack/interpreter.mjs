@@ -8,7 +8,7 @@ import {
   localDay,
 } from "../../events/searchCriteria.mjs";
 import { interpretJobRequest } from "../../jobs/searchRequests.mjs";
-import { interpretResourceRequest } from "../../opportunityActions/searchRequests.mjs";
+import { interpretResourceRequest } from "./resourceRequests.mjs";
 import { ASK_HELP, CLARIFY, routeRequest } from "./route.mjs";
 
 /**

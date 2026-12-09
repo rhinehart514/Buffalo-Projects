@@ -24,22 +24,15 @@ import { logger } from "@/utils/logger";
 export type RateLimitClass =
   | "api.read" //   GET       → 120/min per uid
   | "api.organization-invite" // 10/hour per owner + organization
-  | "api.project-invite" // 20/hour per inviter + Project
   | "api.write" //  POST/PATCH/PUT/DELETE → 30/min per uid
   | "api.agent" //  agent invocations     → 10/min per uid
   | "api.oauth-callback" // 5/hour per uid
-  | "api.vouch-read-public" // 60/hour per IP
-  | "api.vouch-public" //   5/hour per IP (vouch submit)
-  | "api.vouch-take-back" // 20/hour per IP (a witness withdraws)
   | "api.exchange-link-read" // 120/hour per IP (the other side opens a link)
   | "api.exchange-link-move" //  20/hour per IP (the other side answers or signs)
   | "api.handle-check-public" // 90/min per IP
-  | "api.artifact-parse" // 60/min per authenticated Builder uid
-  | "api.artifact-extract" // 10/hour per Builder uid (paid LLM file extraction)
   | "api.map-search-public" // 60/hour per IP (AI interpretation)
   | "api.map-search-ai-day" // 5/day per IP AI budget
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
-  | "api.early-access-public" // 20/hour per IP (organization testing requests)
   | "api.build-season-public" // 20/hour per IP (Build Season drop sign-ups)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
@@ -55,12 +48,10 @@ export type RateLimitClass =
   | "api.shipped-global-week" // ship log posts, all visitors
   | "api.shipped-feedback-global-week" // ship log replies, all visitors
   | "api.email-door-global-day" // sign-in link emails, all visitors
-  | "api.vouch-issue" // 20/day per Builder
   | "api.cohort-create" // 10/day per subject
   | "api.offering-click" // 60/hour per IP
   | "api.event-lineup-public" // 300/hour per IP (a whole room shares one venue's Wi-Fi)
   | "api.event-host-request" // 5/day per account (people asking to host an event)
-  | "api.waitlist-code" // 10/hour per account (room codes, so none is guessed)
   | "api.mcp-ip" // 120/min per IP, before any key lookup
   // Measurement admission: whether a request is counted, never whether it is served.
   | "api.outbound-click-listing" // 1/day per IP + listing + link
@@ -135,12 +126,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
-  "api.project-invite": {
-    backend: "firestore",
-    limit: 20,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
   "api.write": {
     backend: "redis",
     limit: 30,
@@ -156,24 +141,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.oauth-callback": {
     backend: "redis",
     limit: 5,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
-  "api.vouch-read-public": {
-    backend: "open",
-    limit: 60,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
-  "api.vouch-public": {
-    backend: "firestore",
-    limit: 5,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
-  "api.vouch-take-back": {
-    backend: "open",
-    limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
@@ -195,18 +162,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "60 s",
     windowSeconds: 60,
   },
-  "api.artifact-parse": {
-    backend: "redis",
-    limit: 60,
-    window: "60 s",
-    windowSeconds: 60,
-  },
-  "api.artifact-extract": {
-    backend: "firestore",
-    limit: 10,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
   "api.map-search-public": {
     backend: "firestore",
     limit: 60,
@@ -225,12 +180,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.cohort-interest-public": {
     backend: "firestore",
     limit: 60,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
-  "api.early-access-public": {
-    backend: "firestore",
-    limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
@@ -320,12 +269,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "86400 s",
     windowSeconds: 86400,
   },
-  "api.vouch-issue": {
-    backend: "redis",
-    limit: 20,
-    window: "86400 s",
-    windowSeconds: 86400,
-  },
   "api.cohort-create": {
     backend: "redis",
     limit: 10,
@@ -349,12 +292,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     limit: 5,
     window: "86400 s",
     windowSeconds: 86400,
-  },
-  "api.waitlist-code": {
-    backend: "firestore",
-    limit: 10,
-    window: "3600 s",
-    windowSeconds: 3600,
   },
   "api.mcp-ip": {
     backend: "redis",

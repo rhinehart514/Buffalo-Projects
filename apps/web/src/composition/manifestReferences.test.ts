@@ -1,56 +1,13 @@
 import {
-  acceptInvitation,
-  createCohort,
-  createMeeting,
-  exportCohortForSubject,
-  getPrivateCohort,
-  getPublicCohortProjection,
-  inviteParticipant,
-  requestSpace,
-  updateCohort,
-} from "@/cohorts/capabilities";
-import {
   authorizeOrganizationCapability,
   findPublicOrganization,
   publishOrganizationProjection,
   updateOrganizationAuthoredFields,
 } from "@/organizations/capabilities";
-import {
-  findPublishedSpace,
-  publishSpace,
-  requestSpaceUse,
-  updateSpace,
-} from "@/spaces/capabilities";
 
 import { BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES } from "./capabilityReferences";
 import { describe, expect, it } from "vitest";
 
-import {
-  cohortCreateCommandSchema,
-  cohortExportSchema,
-  cohortGrantSchema,
-  cohortInvitationSchema,
-  cohortMeetingCreateCommandSchema,
-  cohortMeetingSchema,
-  cohortParticipantSchema,
-  cohortRecordSchema,
-  cohortRevisionSchema,
-  cohortSpaceRequestCreateCommandSchema,
-  cohortSpaceRequestSchema,
-  cohortUpdateCommandSchema,
-} from "@/cohorts/contracts";
-import {
-  assertCanActivateCohort,
-  assertRoleCanPerform,
-  canAcceptInvitation,
-  canRolePerform,
-  isPublicCohortSummary,
-} from "@/cohorts/policy";
-import {
-  isPublicCohortSummaryProjection,
-  projectPrivateCohort,
-  projectPublicCohortSummary,
-} from "@/cohorts/projections";
 import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
 import { findPublishedEvent } from "@/events/capabilities";
 import { validatePublishedEventsSnapshot } from "@/events/pipeline";
@@ -69,8 +26,6 @@ import {
   authorizeOrganizationOperation,
 } from "@/organizations/policy";
 import { FirestoreOrganizationRepository } from "@/organizations/repository";
-import { readSpace } from "@/spaces/capabilities";
-import { assessSpacePublication, SPACE_PERMISSIONS } from "@/spaces/policy";
 import { renderEventObject } from "@/surfaces/events";
 import { renderJobOpeningObject } from "@/surfaces/jobs";
 
@@ -88,19 +43,6 @@ const BUFFALO_CAPABILITY_IMPLEMENTATIONS = {
   "organizations.read-managed": authorizeOrganizationCapability,
   "organizations.maintain-authored-fields": updateOrganizationAuthoredFields,
   "organizations.publish": publishOrganizationProjection,
-  "spaces.find": findPublishedSpace,
-  "spaces.update": updateSpace,
-  "spaces.publish": publishSpace,
-  "spaces.request-use": requestSpaceUse,
-  "cohorts.create": createCohort,
-  "cohorts.read-private": getPrivateCohort,
-  "cohorts.update": updateCohort,
-  "cohorts.invite": inviteParticipant,
-  "cohorts.accept-invitation": acceptInvitation,
-  "cohorts.create-meeting": createMeeting,
-  "cohorts.request-space": requestSpace,
-  "cohorts.find-public-summary": getPublicCohortProjection,
-  "cohorts.export": exportCohortForSubject,
 };
 
 function referencesToRuntimeValues(
@@ -149,34 +91,6 @@ const RUNTIME_REFERENCES: Readonly<Record<string, unknown>> = Object.freeze({
   "organizations/policy#canEditOrganization": canEditOrganization,
   "organizations/policy#canPublishOrganization": canPublishOrganization,
   "organizations/policy#isPublicOrganization": isPublicOrganization,
-  "spaces/capabilities#readSpace": readSpace,
-  "spaces/permissions#read": SPACE_PERMISSIONS.read,
-  "spaces/permissions#manage": SPACE_PERMISSIONS.manage,
-  "spaces/permissions#publish": SPACE_PERMISSIONS.publish,
-  "spaces/policy#assessSpacePublication": assessSpacePublication,
-  "cohorts/contracts#cohortCreateCommandSchema": cohortCreateCommandSchema,
-  "cohorts/contracts#cohortExportSchema": cohortExportSchema,
-  "cohorts/contracts#cohortGrantSchema": cohortGrantSchema,
-  "cohorts/contracts#cohortInvitationSchema": cohortInvitationSchema,
-  "cohorts/contracts#cohortMeetingCreateCommandSchema":
-    cohortMeetingCreateCommandSchema,
-  "cohorts/contracts#cohortMeetingSchema": cohortMeetingSchema,
-  "cohorts/contracts#cohortParticipantSchema": cohortParticipantSchema,
-  "cohorts/contracts#cohortRecordSchema": cohortRecordSchema,
-  "cohorts/contracts#cohortRevisionSchema": cohortRevisionSchema,
-  "cohorts/contracts#cohortSpaceRequestCreateCommandSchema":
-    cohortSpaceRequestCreateCommandSchema,
-  "cohorts/contracts#cohortSpaceRequestSchema": cohortSpaceRequestSchema,
-  "cohorts/contracts#cohortUpdateCommandSchema": cohortUpdateCommandSchema,
-  "cohorts/policy#assertCanActivateCohort": assertCanActivateCohort,
-  "cohorts/policy#assertRoleCanPerform": assertRoleCanPerform,
-  "cohorts/policy#canAcceptInvitation": canAcceptInvitation,
-  "cohorts/policy#canRolePerform": canRolePerform,
-  "cohorts/policy#isPublicCohortSummary": isPublicCohortSummary,
-  "cohorts/projections#projectPrivateCohort": projectPrivateCohort,
-  "cohorts/projections#projectPublicCohortSummary": projectPublicCohortSummary,
-  "cohorts/projections#isPublicCohortSummaryProjection":
-    isPublicCohortSummaryProjection,
 });
 
 const TYPE_REFERENCES = new Set([
@@ -195,29 +109,6 @@ const TYPE_REFERENCES = new Set([
   "organizations/capabilities#ManagedOrganizationRead",
   "organizations/capabilities#OrganizationMutationResult",
   "organizations/policy#OrganizationAuthorizationRequest",
-  "spaces/contracts#SpaceRecordV1",
-  "spaces/contracts#SpaceMutationContext",
-  "spaces/contracts#SpaceUseRequestV1",
-  "spaces/capabilities#FindSpaceInput",
-  "spaces/capabilities#FindSpaceResult",
-  "cohorts/contracts#CohortRecordV1",
-  "cohorts/contracts#CohortParticipantV1",
-  "cohorts/contracts#CohortGrantV1",
-  "cohorts/contracts#CohortInvitationV1",
-  "cohorts/contracts#CohortMeetingV1",
-  "cohorts/contracts#CohortRevisionV1",
-  "cohorts/contracts#CohortCreateCommandV1",
-  "cohorts/contracts#CohortUpdateCommandV1",
-  "cohorts/contracts#CohortMeetingCreateCommandV1",
-  "cohorts/contracts#CohortSpaceRequestCreateCommandV1",
-  "cohorts/spaceRequests#CohortSpaceRequest",
-  "cohorts/contracts#CohortExportV1",
-  "cohorts/projections#CohortPublicSummaryV1",
-  "cohorts/projections#CohortPrivateProjectionV1",
-  "cohorts/capabilities#InviteParticipantCapabilityInput",
-  "cohorts/capabilities#CreatedInvitation",
-  "cohorts/repository#CohortInvitationAcceptanceInput",
-  "cohorts/repository#CohortInvitationAcceptanceResult",
 ]);
 
 function manifestReferences(): readonly string[] {

@@ -2,7 +2,6 @@
   "offLayout": [
     "/",
     "/admin",
-    "/admin/actions",
     "/admin/intelligence",
     "/app",
     "/chat",

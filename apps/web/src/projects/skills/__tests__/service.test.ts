@@ -43,7 +43,6 @@ function setup(initial: EntryForSkills[]) {
       database: {} as Firestore,
       readEntries: async () => entries,
       readProjects: async () => [],
-      readVouches: async () => [],
       now: () => new Date("2026-10-07T12:00:00Z"),
     },
     memory.repository,

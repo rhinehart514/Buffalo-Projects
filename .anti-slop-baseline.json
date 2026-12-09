@@ -3,15 +3,15 @@
   "description": "Reviewed anti-slop findings and inherited suppressions. Removals pass; new fingerprints or duplicate occurrences fail; new suppressions must be targeted and reasoned.",
   "totals": {
     "anti-slop(no-chained-type-assertions)": 6,
-    "anti-slop(no-conditional-empty-object-spread)": 97,
+    "anti-slop(no-conditional-empty-object-spread)": 77,
     "anti-slop(no-known-value-widening)": 27,
-    "anti-slop(no-module-mocking)": 114,
-    "anti-slop(no-object-parameters)": 2,
-    "anti-slop(no-runtime-typeof)": 195,
-    "anti-slop(no-unknown-parameters)": 82,
+    "anti-slop(no-module-mocking)": 102,
+    "anti-slop(no-object-parameters)": 1,
+    "anti-slop(no-runtime-typeof)": 166,
+    "anti-slop(no-unknown-parameters)": 78,
     "anti-slop(no-unknown-returns)": 4,
-    "anti-slop(no-unsafe-dictionary-type)": 105,
-    "anti-slop(require-safety-comment-for-type-assertion)": 202
+    "anti-slop(no-unsafe-dictionary-type)": 101,
+    "anti-slop(require-safety-comment-for-type-assertion)": 182
   },
   "categories": {
     "anti-slop(no-chained-type-assertions)": [
@@ -294,102 +294,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(cohort.lifecycle === \"active\" ? { lifecycle: \"paused\" } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(cohort.visibility === \"public-summary\"",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.acceptedSpaceIds === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.cadence === undefined ? {} : { cadence: parsed.cadence }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.convenerOrganizationId === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.lifecycle === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.name === undefined ? {} : { name: parsed.name }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.nextMeeting === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.notificationPermission === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.publicDisplay === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.purpose === undefined ? {} : { purpose: parsed.purpose }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.role === undefined ? {} : { role: parsed.role }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.slug === undefined ? {} : { slug: parsed.slug }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.status === \"left\" || parsed.status === \"removed\"",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.status === undefined ? {} : { status: parsed.status }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "...(parsed.visibility === undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/discovery/discoverySearchService.ts",
         "context": "...(filters.evidenceTypes?.length",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
@@ -560,12 +464,6 @@
       {
         "file": "apps/web/src/services/geminiClient.ts",
         "context": "...(opts.thinkingBudget !== undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/projections.ts",
-        "context": "...(compatibility.displayName",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       }
@@ -850,36 +748,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/pinnedHttpFetch\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/rateLimit\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/utils/logger\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"node:dns/promises\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/auth/linkedin/callback/__tests__/route.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
@@ -1030,24 +898,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/early-access/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/rateLimit\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/early-access/route.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/early-access/route.test.ts",
-        "context": "vi.mock(\"@/utils/env\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/organizations/requests/handler.test.ts",
         "context": "vi.mock(\"@/lib/http/requestRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
@@ -1080,18 +930,6 @@
       {
         "file": "apps/web/app/api/organizations/requests/handler.test.ts",
         "context": "vi.mock(\"server-only\", () => ({}));",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/spaces/register/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyNetworkSubject: auth }));",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/spaces/register/route.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1336,18 +1174,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/artifactParserService.test.ts",
-        "context": "vi.mock(\"@/lib/http/pinnedHttpFetch\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/services/__tests__/artifactParserService.test.ts",
-        "context": "vi.mock(\"node:dns/promises\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/services/__tests__/firebaseAuth.test.ts",
         "context": "vi.mock(\"../../utils/logger\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
@@ -1404,12 +1230,6 @@
     ],
     "anti-slop(no-object-parameters)": [
       {
-        "file": "apps/web/app/api/early-access/route.ts",
-        "context": "function json(body: object, status = 200) {",
-        "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/organizations/requests/handler.test.ts",
         "context": "body: object = {",
         "message": "Parameter `body: object = { name: \"Example Workshop\", website: \"https://example.org\", reason: \"I am the director of this organization.\", }` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
@@ -1438,54 +1258,6 @@
       {
         "file": "apps/web/app/api/admin/logs/route.ts",
         "context": "if (typeof v === \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/extract/handler.ts",
-        "context": "const data = typeof obj[\"data\"] === \"string\" ? obj[\"data\"] : \"\";",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/extract/handler.ts",
-        "context": "const mimeType = typeof obj[\"mimeType\"] === \"string\" ? obj[\"mimeType\"] : \"\";",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/extract/handler.ts",
-        "context": "typeof obj[\"filename\"] === \"string\" ? obj[\"filename\"] : undefined;",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/route.ts",
-        "context": "typeof (body as Record<string, unknown>)[\"input\"] !== \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/route.ts",
-        "context": "typeof body !== \"object\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/auth/join/inviteExpiry.ts",
-        "context": "} else if (typeof raw === \"object\" && typeof raw._seconds === \"number\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/app/api/auth/join/inviteExpiry.ts",
-        "context": "} else if (typeof raw === \"object\" && typeof raw.toDate === \"function\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/app/api/auth/join/inviteExpiry.ts",
-        "context": "} else if (typeof raw === \"string\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -1654,12 +1426,6 @@
       {
         "file": "apps/web/scripts/generate-jobs-data.mjs",
         "context": "value !== null && typeof value === \"object\" && !Array.isArray(value);",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/migrate-network-foundations.ts",
-        "context": "if (typeof account.project_id === \"string\" && account.project_id.trim()) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -1840,66 +1606,6 @@
       {
         "file": "apps/web/src/builders/workflow.ts",
         "context": "typeof v !== \"string\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/capabilities.ts",
-        "context": "if (typeof context.now === \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/contracts.ts",
-        "context": "(typeof value === \"number\" && Number.isFinite(value))",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/contracts.ts",
-        "context": "if (typeof value !== \"object\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/contracts.ts",
-        "context": "typeof value === \"boolean\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/contracts.ts",
-        "context": "typeof value === \"string\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/freezeDeep.ts",
-        "context": "if (typeof value !== \"object\" || value === null || seen.has(value)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "if (typeof candidate.seconds === \"number\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "if (typeof candidate.toDate === \"function\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "if (typeof context.now === \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "if (typeof value === \"object\" && value !== null) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -2234,12 +1940,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/toIsoDate.ts",
-        "context": ": typeof value === \"string\" || typeof value === \"number\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 2
-      },
-      {
         "file": "apps/web/src/organizations/capabilities.ts",
         "context": "if (typeof value !== \"string\" || !value.trim()) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
@@ -2344,42 +2044,6 @@
       {
         "file": "apps/web/src/services/firebaseAdmin.ts",
         "context": "if (typeof member !== \"function\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/capabilities.ts",
-        "context": "typeof (input as Record<string, unknown>)[\"idOrSlug\"] !== \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/capabilities.ts",
-        "context": "typeof input !== \"object\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/contracts.ts",
-        "context": "if (typeof value !== \"object\" || value === null || seen.has(value)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/contracts.ts",
-        "context": "typeof field !== \"string\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/repository.ts",
-        "context": "if (typeof data !== \"object\" || data === null || Array.isArray(data)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/repository.ts",
-        "context": "if (typeof value === \"object\" && value !== null) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -2506,18 +2170,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/auth/join/__tests__/route.test.ts",
-        "context": "update: (_ref: unknown, update: Record<string, unknown>) => void;",
-        "message": "Parameter `_ref` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/auth/join/__tests__/route.test.ts",
-        "context": "update: vi.fn((_ref: unknown, update: Record<string, unknown>) => {",
-        "message": "Parameter `_ref` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/auth/linkedin/callback/__tests__/route.test.ts",
         "context": "data: unknown,",
         "message": "Parameter `data` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
@@ -2563,12 +2215,6 @@
         "file": "apps/web/app/api/cohort-interest/confirm/[token]/handler.ts",
         "context": "logError: (message: string, error: unknown) => void;",
         "message": "Parameter `error` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/early-access/route.test.ts",
-        "context": "body: unknown = details,",
-        "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
       },
       {
@@ -2950,12 +2596,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/toIsoDate.ts",
-        "context": "export function toIsoDate(value: unknown): string | null {",
-        "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/organizations/claimRequests.test.ts",
         "context": "runTransaction: async (callback: (transaction: unknown) => unknown) => {",
         "message": "Parameter `transaction` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
@@ -3016,18 +2656,6 @@
       {
         "file": "apps/web/app/api/admin/__tests__/logs.test.ts",
         "context": "function makeDoc(id: string, data: Record<string, unknown>) {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/auth/join/__tests__/route.test.ts",
-        "context": "update: (_ref: unknown, update: Record<string, unknown>) => void;",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/auth/join/__tests__/route.test.ts",
-        "context": "update: vi.fn((_ref: unknown, update: Record<string, unknown>) => {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -3166,12 +2794,6 @@
       {
         "file": "apps/web/src/builders/identity.ts",
         "context": "builder: Record<string, unknown>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "): Record<string, unknown> {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -3542,12 +3164,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/spaces/contracts.ts",
-        "context": "value: Record<string, unknown>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/utils/logger.ts",
         "context": "const metrics: Array<Record<string, unknown>> = Array.isArray(parsed)",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
@@ -3612,30 +3228,6 @@
       {
         "file": "apps/web/app/api/admin/cohort/interests/__tests__/route.test.ts",
         "context": "vi.mocked(verifyAdmin).mockResolvedValue({ uid: \"admin-1\" } as never);",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/extract/handler.ts",
-        "context": "const obj = (body ?? {}) as Record<string, unknown>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "const body = (await response.json()) as {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 3
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/route.ts",
-        "context": "const input = ((body as Record<string, unknown>)[\"input\"] as string).trim();",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/artifacts/parse/route.ts",
-        "context": "typeof (body as Record<string, unknown>)[\"input\"] !== \"string\"",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -3820,30 +3412,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/scripts/e2ee-verify-local.ts",
-        "context": "...(payload.records[0] as object),",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/e2ee-verify-local.ts",
-        "context": "const { idToken } = (await auth.json()) as { idToken?: string };",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/e2ee-verify-local.ts",
-        "context": "const payload = (await response.json()) as { records: unknown[] };",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/migrate-network-foundations.ts",
-        "context": "const account = JSON.parse(",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/builders/__tests__/builderAccountLifecycleService.test.ts",
         "context": "(data as { disabled: boolean }).disabled ? \"auth:disable\" : \"auth:enable\",",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -3942,18 +3510,6 @@
       {
         "file": "apps/web/src/builders/workflow.ts",
         "context": "const rawFields = input[\"searchableFields\"] as Record<string, unknown>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "const candidate = value as {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/cohorts/repository.ts",
-        "context": "return (normalizeFirestoreValue(snapshot.data() ?? {}) ?? {}) as Record<",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -4138,12 +3694,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/toIsoDate.ts",
-        "context": "return typeof (value as { toDate?: unknown }).toDate === \"function\";",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/organizations/capabilities.ts",
         "context": "? (input as Record<string, unknown>)[\"idOrSlug\"]",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -4248,48 +3798,6 @@
       {
         "file": "apps/web/src/services/firebaseAdmin.ts",
         "context": "const target = Object.create(null) as T;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/capabilities.ts",
-        "context": "typeof (input as Record<string, unknown>)[\"idOrSlug\"] !== \"string\"",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/cohortRequestBridge.test.ts",
-        "context": "const pending = {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/contracts.ts",
-        "context": "for (const nested of Object.values(value as Record<string, unknown>)) {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/repository.ts",
-        "context": "if ((data as Record<string, unknown>)[\"id\"] !== snapshot.id) {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/requestConcurrency.test.ts",
-        "context": "const grant = {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/requestConcurrency.test.ts",
-        "context": "const request = {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/spaces/requestConcurrency.test.ts",
-        "context": "const space = {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -4459,16 +3967,6 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/api/auth/join/__tests__/route.test.ts",
-      "directive": "oxlint-disable",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "SAFETY: This route contract test isolates Firebase Admin, rate limiting, identity, and logging boundaries while exercising the join transaction contract.",
-      "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates Firebase Admin, rate limiting, identity, and logging boundaries while exercising the join transaction contract.",
-      "count": 1
-    },
-    {
       "file": "apps/web/app/api/builder/me/privacy/__tests__/route.test.ts",
       "directive": "oxlint-disable",
       "rules": [
@@ -4489,16 +3987,6 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/api/cohorts/[cohortId]/__tests__/route.test.ts",
-      "directive": "oxlint-disable",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "SAFETY: This route contract test isolates Cohort repository and capability-owner boundaries while exercising the public handler projection.",
-      "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates Cohort repository and capability-owner boundaries while exercising the public handler projection.",
-      "count": 1
-    },
-    {
       "file": "apps/web/app/api/organizations/[idOrSlug]/handler.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
@@ -4506,67 +3994,6 @@
       ],
       "reason": "The injected capability validates raw route input before resolution.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The injected capability validates raw route input before resolution.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/cohorts/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard rejects non-JSON values before public serialization.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard rejects non-JSON values before public serialization.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/cohorts/projections.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard validates an untrusted projection before public use.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard validates an untrusted projection before public use.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/cohorts/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Parser contracts accept untrusted repository data by design.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Parser contracts accept untrusted repository data by design.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/cohorts/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "The supplied parser validates repository data before returning it.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The supplied parser validates repository data before returning it.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/cohorts/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters",
-        "anti-slop/no-unknown-returns"
-      ],
-      "reason": "Firestore values remain untrusted until the owning schema parses the normalized result.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns -- Firestore values remain untrusted until the owning schema parses the normalized result.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/cohorts/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-returns"
-      ],
-      "reason": "Firestore timestamp adapters return an untrusted value that is checked below.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Firestore timestamp adapters return an untrusted value that is checked below.",
       "count": 1
     },
     {
@@ -4997,147 +4424,6 @@
       ],
       "reason": "isolate credential-free Admin startup.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate credential-free Admin startup.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/capabilities.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Repository failures are normalized at the capability boundary.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Repository failures are normalized at the capability boundary.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/capabilities.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This public capability validates adapter input before resolving a Space.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving a Space.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows untrusted contract input before field access.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input before field access.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows untrusted contract input to a validated slug.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated slug.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows untrusted contract input to a validated string.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated string.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows untrusted contract input to a validated timestamp.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated timestamp.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows untrusted contract input to a validated URL.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated URL.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows untrusted input to a validated Space record.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted input to a validated Space record.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This parser validates untrusted contract input before it receives a domain type.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.",
-      "count": 3
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This validator is the public boundary for untrusted Space grants.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space grants.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This validator is the public boundary for untrusted Space records.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space records.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This validator is the public boundary for untrusted Space-use requests.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space-use requests.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/spaces/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This validator owns the untrusted nested contract boundary.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.",
-      "count": 5
-    },
-    {
-      "file": "apps/web/src/spaces/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters",
-        "anti-slop/no-unknown-returns"
-      ],
-      "reason": "Firestore values remain untrusted until the owning schema parses the normalized result.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns -- Firestore values remain untrusted until the owning schema parses the normalized result.",
       "count": 1
     },
     {

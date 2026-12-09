@@ -324,18 +324,3 @@ export function checkOpacity(
   }
   return Math.round((1 - (age / CHECK_STALE_DAYS) * 0.55) * 100) / 100;
 }
-
-export function ago(iso: string, now: Date = new Date()): string {
-  const minutes = Math.max(
-    0,
-    Math.floor((now.getTime() - Date.parse(iso)) / 60_000),
-  );
-  if (minutes < 60) {
-    return `${Math.max(1, minutes)}m`;
-  }
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours}h`;
-  }
-  return `${Math.floor(hours / 24)}d`;
-}

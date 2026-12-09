@@ -6,7 +6,6 @@ import {
 import { getStorage } from "firebase-admin/storage";
 import { z } from "zod";
 
-import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
 import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
@@ -121,6 +120,22 @@ export async function getAccountDeletionIntent(
 export async function completeAccountDeletion(uid: string): Promise<void> {
   await accountDeletionOperationRef(uid).delete();
 }
+
+/**
+ * Records of the retired build program (Weekly output, build cycles, asks,
+ * Exhibits) and both sides of private project exchanges. The program left the
+ * site; its stored records remain, so deletion still has to reach them.
+ */
+export const BUILDING_ACCOUNT_LINKS: ReadonlyArray<{
+  collection: string;
+  fields: readonly string[];
+}> = [
+  { collection: "weeklyProductionOutputs", fields: ["ownerId"] },
+  { collection: "rollingBuildCycles", fields: ["ownerId"] },
+  { collection: "projectAskPublications", fields: ["ownerId"] },
+  { collection: "projectExhibits", fields: ["ownerId"] },
+  { collection: "projectExchanges", fields: ["responderId", "ownerId"] },
+];
 
 /**
  * Legacy and current top-level collections that store an account id in a

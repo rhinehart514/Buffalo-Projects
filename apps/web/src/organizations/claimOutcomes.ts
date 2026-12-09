@@ -13,10 +13,6 @@ export const claimOutcomeSchema = z.object({
 });
 export type ClaimOutcome = z.infer<typeof claimOutcomeSchema>;
 
-export const claimOutcomesSchema = z.object({
-  claims: z.array(claimOutcomeSchema),
-});
-
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",

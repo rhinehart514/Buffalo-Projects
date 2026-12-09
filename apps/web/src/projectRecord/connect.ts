@@ -72,8 +72,3 @@ export function localSnippet(key: string): ConnectSnippet {
     ),
   };
 }
-
-/** Hosted first; the local server last. */
-export function connectSnippets(key: string): readonly ConnectSnippet[] {
-  return [...hostedSnippets(key), localSnippet(key)];
-}

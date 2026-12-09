@@ -33,7 +33,6 @@
     "duplicates": "off"
   },
   "ignoreIssues": {
-    "src/networkMcp/portable.ts": ["exports"],
-    "src/shipped/repository.ts": ["exports"]
+    "src/networkMcp/portable.ts": ["exports"]
   }
 }

@@ -4,14 +4,29 @@ import {
   type ManagedNetworkResourceDescriptor,
 } from "./managedResourceContract";
 
-import { cohortManagementDescriptor } from "@/cohorts/managementDescriptor";
 import { organizationManagementDescriptor } from "@/organizations/managementDescriptor";
-import { spaceManagementDescriptor } from "@/spaces/managementDescriptor";
+
+/**
+ * Spaces and Cohorts left the product on December 7, 2026, but their stored
+ * grants stay in Firestore, so account deletion still has to find and revoke
+ * a person's access in those collections.
+ */
+const RETIRED_RESOURCES = {
+  space: {
+    collection: "spacesV2",
+    subjectField: "subjectKind",
+    resourceIdField: "spaceId",
+  },
+  cohort: {
+    collection: "cohortsV2",
+    subjectField: "subjectType",
+    resourceIdField: "resourceId",
+  },
+} as const satisfies Record<string, ManagedNetworkResourceDescriptor>;
 
 export const NETWORK_RESOURCES = {
   organization: organizationManagementDescriptor,
-  space: spaceManagementDescriptor,
-  cohort: cohortManagementDescriptor,
+  ...RETIRED_RESOURCES,
 } as const satisfies Record<
   ManagedNetworkResourceType,
   ManagedNetworkResourceDescriptor

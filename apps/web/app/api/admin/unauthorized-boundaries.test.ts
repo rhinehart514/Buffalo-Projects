@@ -20,8 +20,6 @@ import { GET as listLogs } from "./logs/route";
 import { GET as readOutboundClicks } from "./outbound-clicks/route";
 import { GET as readSearchDemand } from "./search-demand/route";
 import { GET as verifyAdmin } from "./verify/route";
-import { GET as listWaitlist, POST as actOnWaitlist } from "./waitlist/route";
-import { POST as seedPriorWaitlist } from "./waitlist/prior/route";
 
 const builderContext = { params: Promise.resolve({ uid: "builder-1" }) };
 
@@ -88,8 +86,5 @@ describe("Admin authentication boundary", () => {
     const statusResponse = await verifyAdmin(request("GET"));
     expect(statusResponse.status).toBe(200);
     await expect(statusResponse.json()).resolves.toEqual({ isAdmin: false });
-    await expectUnauthorized(listWaitlist(request("GET")));
-    await expectUnauthorized(actOnWaitlist(request("POST")));
-    await expectUnauthorized(seedPriorWaitlist(request("POST")));
   });
 });

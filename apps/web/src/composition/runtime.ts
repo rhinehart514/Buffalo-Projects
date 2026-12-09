@@ -10,7 +10,6 @@ import {
 
 import { BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES } from "./capabilityReferences";
 
-import { COHORTS_MODULE_MANIFEST } from "@/cohorts/manifest";
 import { findPublishedEvent } from "@/events/capabilities";
 import { EVENTS_MODULE_MANIFEST } from "@/events/module";
 import type { PublishedEvent } from "@/events/schema";
@@ -22,7 +21,6 @@ import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { ORGANIZATIONS_MODULE_MANIFEST } from "@/organizations/manifest";
-import { SPACES_MODULE_MANIFEST } from "@/spaces/manifest";
 import {
   isEventObjectViewModel,
   projectEvent,
@@ -46,8 +44,6 @@ export const BUFFALO_MODULE_MANIFESTS = Object.freeze([
   JOBS_MODULE_MANIFEST,
   EVENTS_MODULE_MANIFEST,
   ORGANIZATIONS_MODULE_MANIFEST,
-  SPACES_MODULE_MANIFEST,
-  COHORTS_MODULE_MANIFEST,
 ] as const);
 
 export const BUFFALO_CAPABILITY_REGISTRY = createCapabilityRegistry(

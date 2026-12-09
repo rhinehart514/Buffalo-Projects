@@ -65,15 +65,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-function stubBuilderRead(
-  response: Response,
-  beta: { admitted: boolean; waiting?: boolean; place?: number | null } = {
-    admitted: true,
-  },
-) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
-    String(input) === "/api/account/beta" ? Response.json(beta) : response,
-  );
+function stubBuilderRead(response: Response) {
+  const fetchMock = vi.fn(async () => response);
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -109,9 +102,6 @@ describe("builder profile path", () => {
     const fetchMock = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
-        if (url === "/api/account/beta") {
-          return Response.json({ admitted: true });
-        }
         if (url === "/api/builder/me" && init?.method === "POST") {
           return Response.json({ created: true }, { status: 201 });
         }
@@ -134,9 +124,6 @@ describe("builder profile path", () => {
     const fetchMock = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
-        if (url === "/api/account/beta") {
-          return Response.json({ admitted: true });
-        }
         if (url === "/api/builder/me" && init?.method === "POST") {
           return Response.json({ error: "down" }, { status: 500 });
         }

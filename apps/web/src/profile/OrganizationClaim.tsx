@@ -9,11 +9,6 @@ import c from "./OrganizationClaim.module.css";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
-import {
-  claimOutcomeLine,
-  claimOutcomesSchema,
-  type ClaimOutcome,
-} from "@/organizations/claimOutcomes";
 import { watchSignedIn } from "@/presence/clientAuth";
 
 const statusSchema = z.object({
@@ -131,57 +126,6 @@ export function ClaimPrompt({
           />
         </>
       )}
-    </section>
-  );
-}
-
-/**
- * The pages a person asked to keep and what came of each, at the top of
- * their Team. Nothing when they never asked.
- */
-export function ClaimOutcomes() {
-  const [claims, setClaims] = useState<readonly ClaimOutcome[]>([]);
-  useEffect(() => {
-    let live = true;
-    clientRequest<unknown>("/api/organizations/claims", { cache: "no-store" })
-      .then((body) => {
-        const parsed = claimOutcomesSchema.safeParse(body);
-        if (live && parsed.success) {
-          setClaims(parsed.data.claims);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (claims.length === 0) {
-    return null;
-  }
-  return (
-    <section className={c["outcomes"]} aria-labelledby="claim-outcomes">
-      <h2 id="claim-outcomes" className={c["outcomesTitle"]}>
-        Pages you asked to keep
-      </h2>
-      <ul className={c["outcomeRows"]}>
-        {claims.map((claim) => (
-          <li key={claim.pageHref} className={c["outcome"]}>
-            <a className={c["outcomeName"]} href={claim.pageHref}>
-              {claim.organizationName}
-            </a>
-            <span className={c["outcomeWord"]} data-status={claim.status}>
-              {claim.status === "pending"
-                ? "being checked"
-                : claim.status === "approved"
-                  ? "yours"
-                  : claim.status === "rejected"
-                    ? "not confirmed"
-                    : "withdrawn"}
-            </span>
-            <p className={c["outcomeLine"]}>{claimOutcomeLine(claim)}</p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { createPublicMapSearchHandler } from "./handler";
 
-import { getPublicMapItemsWithPublishedSessions } from "@/composition/publicMap";
+import { getPublicMapItems } from "@/composition/publicMap";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { publicSearchJev } from "@/map/publicSearchJev";
@@ -22,6 +22,6 @@ export const POST = createPublicMapSearchHandler({
     );
     return response ? { allowed: false, response } : generic;
   },
-  getItems: getPublicMapItemsWithPublishedSessions,
+  getItems: getPublicMapItems,
   jev: (request) => publicSearchJev(ipIdentifier(request)),
 });

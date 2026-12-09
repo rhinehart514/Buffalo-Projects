@@ -23,13 +23,11 @@ describe("Buffalo module composition root", () => {
       "jobs",
       "events",
       "organizations",
-      "spaces",
-      "cohorts",
     ]);
     expect(
       BUFFALO_CAPABILITY_REGISTRY.listModules().map(({ id }) => id),
-    ).toEqual(["jobs", "events", "organizations", "spaces", "cohorts"]);
-    expect(BUFFALO_CAPABILITY_REGISTRY.capabilityCount).toBe(19);
+    ).toEqual(["jobs", "events", "organizations"]);
+    expect(BUFFALO_CAPABILITY_REGISTRY.capabilityCount).toBe(6);
     expect(buffaloCompositionIssues()).toEqual([]);
   });
 

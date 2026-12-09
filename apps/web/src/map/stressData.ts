@@ -236,13 +236,6 @@ function worstItems(today: string, now: Date): PublicMapItem[] {
           "Hosted by Christopher Alexander Montgomery III and the Western New York Regional Entrepreneurship Consortium",
         image: { src: "/places/buffalo.jpg", alt: "Panorama", sourceUrl: null },
         markerImage: { src: "/places/buffalo.jpg", alt: "", sourceUrl: null },
-        space: {
-          slug: "stress",
-          name: "Paramètres de confidentialité et de sécurité Innovation Space",
-          status: "planned",
-          statusLabel: "Planned Space",
-          href: "/spaces",
-        },
       },
     ),
     event(

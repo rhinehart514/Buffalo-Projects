@@ -6,12 +6,6 @@ import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 /** OAuth round-trips must complete within this window. */
 export const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
 
-/** Cookie name carrying the nonce for each provider's in-flight OAuth state. */
-export const OAUTH_STATE_COOKIE = {
-  github: "github_oauth_state",
-  linear: "linear_oauth_state",
-} as const;
-
 interface OAuthStatePayload {
   uid: string;
   returnTo?: string;

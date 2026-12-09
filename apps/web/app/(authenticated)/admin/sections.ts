@@ -1,7 +1,7 @@
 import type { Tab } from "./types";
 
-/** Every place in admin: a tab of `/admin`, or a page of its own. */
-export type AdminPlace = Tab | "outcomes";
+/** Every place in admin is a tab of `/admin`. */
+export type AdminPlace = Tab;
 
 export interface AdminSection {
   readonly key: AdminPlace;
@@ -29,11 +29,6 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
   {
     label: "Builders",
     sections: [
-      {
-        key: "waitlist",
-        label: "Waitlist",
-        summary: "The line, and who has been let in.",
-      },
       {
         key: "cohort",
         label: "Cohort",
@@ -105,12 +100,6 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
     label: "Operations",
     sections: [
       {
-        key: "outcomes",
-        label: "Outcomes",
-        summary:
-          "What builders did with opportunities, counted from the record.",
-      },
-      {
         key: "logs",
         label: "Logs",
         summary: "What admins, crons and webhooks did, newest first.",
@@ -127,9 +116,6 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = ADMIN_GROUPS.flatMap(
 export const DEFAULT_TAB: Tab = "overview";
 
 export function adminHref(key: AdminPlace): string {
-  if (key === "outcomes") {
-    return "/admin/actions";
-  }
   return key === DEFAULT_TAB ? "/admin" : `/admin?tab=${key}`;
 }
 
@@ -144,13 +130,9 @@ export function adminSection(key: AdminPlace): AdminSection {
 /** The tab an address asks for, or the default when it names none we know. */
 export function tabFromParam(value: string | null): Tab {
   for (const section of ADMIN_SECTIONS) {
-    if (section.key === value && isTab(section.key)) {
+    if (section.key === value) {
       return section.key;
     }
   }
   return DEFAULT_TAB;
-}
-
-function isTab(key: AdminPlace): key is Tab {
-  return key !== "outcomes";
 }

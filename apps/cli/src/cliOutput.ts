@@ -1,5 +1,4 @@
 import { hostedRequestError } from "@buffalo/project-client";
-import { projectTemplateTypes } from "@buffalo/projectmd";
 import type { CliOptions } from "./cliOptions.js";
 
 export function usage(): string {
@@ -12,21 +11,10 @@ export function usage(): string {
     '  buffalo work [--watch] [--dry-run] [--agent "<cmd {prompt}>"] [--roots a,b]   (do the work handed to you on the record, with Claude Code here)',
     "  buffalo skills sync [--dir <path>] [--dry-run] [--json]   (tell your team what your agents can do: SKILL.md names and descriptions only, never the instructions)",
     "  buffalo skills list [--json]   (what Buffalo Projects has of yours)",
-    "  buffalo init [--template <type>] [--json]",
-    "  buffalo new --from <example-id> [--json]",
     "  buffalo login [--json]",
     "  buffalo auth [--json]",
     "  buffalo config [get <key> | set <key> <value>] [--json]",
-    "  buffalo lint [project.md] [--json]",
-    "  buffalo add evidence <file-or-url> [--caption <text>] [--milestone <id>] [--json]",
-    "  buffalo add milestone <title> [--note <text>] [--json]   (edits LOCAL project.md only)",
-    "  buffalo record [--days <n>] [--save] [--markdown] [--json]",
-    "  buffalo export mentor-update|profile-draft|json [--json]",
     "  buffalo scan [--days <n>] [--dry-run] [--yes] [--json]",
-    "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
-    "  buffalo preview [--json]",
-    "  buffalo ci [--json]",
-    "  buffalo examples <type> [--json]",
     "",
     "On the project record (the project is --project <id>, else .buffalo/state.json):",
     "  buffalo brief [--path .buffalo/context.md] [--dry-run] [--quiet] [--json]   (the brief, as a file every agent here reads)",
@@ -39,8 +27,6 @@ export function usage(): string {
     "Hooks `buffalo hooks install` adds to Claude Code:",
     "  SessionStart          buffalo context, and buffalo brief --quiet when the folder has a project",
     "  Stop                  buffalo log-session --quiet",
-    "",
-    `Template types: ${projectTemplateTypes.join(", ")}`,
   ].join("\n");
 }
 

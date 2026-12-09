@@ -1,8 +1,4 @@
-import type {
-  PublicMapItem,
-  PublicMapPlacement,
-  PublicMapSpaceReference,
-} from "./types";
+import type { PublicMapItem, PublicMapPlacement } from "./types";
 
 import {
   organizationPath,
@@ -28,8 +24,6 @@ export interface PublicMapBuildInput {
   jobs: readonly PublicMapJobInput[];
   events: readonly PublicMapEventInput[];
   sourceIdsByItem?: Map<string, readonly string[]>;
-  /** Persisted, publication-gated Spaces keyed by exact canonical Place id. */
-  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>;
 }
 
 function formatCheckedAt(value: string): string {
@@ -217,16 +211,9 @@ function collapseJobsByOrganization(
     .sort((left, right) => left.title.localeCompare(right.title));
 }
 
-function buildEvent(
-  event: PublicMapEventInput,
-  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
-): PublicMapItem {
+function buildEvent(event: PublicMapEventInput): PublicMapItem {
   const date =
     event.upcomingDate === undefined ? event.startDate : event.upcomingDate;
-  const persistedSpace = event.placeId
-    ? (spacesByPlaceId?.get(event.placeId) ?? null)
-    : null;
-  const spaceReference = persistedSpace;
   const item: PublicMapItem = {
     id: `event:${event.id}`,
     kind: "event",
@@ -263,9 +250,6 @@ function buildEvent(
       : "Host-published event",
     geometry: locateEventPlace(event),
   };
-  if (spaceReference) {
-    item.space = spaceReference;
-  }
   if (event.builderFit !== null) {
     // Events carry Jev's 0-3 rubric score; map items share the 0-1 job scale.
     item.builderFit = event.builderFit / 3;
@@ -290,7 +274,6 @@ function eventIdentity(event: PublicMapEventInput): string {
  */
 function collapseEventOccurrences(
   events: readonly PublicMapEventInput[],
-  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
   sourceIdsByItem?: Map<string, readonly string[]>,
 ): PublicMapItem[] {
   const eventSeries = new Map<string, PublicMapEventInput[]>();
@@ -339,7 +322,7 @@ function collapseEventOccurrences(
         left.id.localeCompare(right.id)
       );
     })[0]!;
-    const item = buildEvent(nextOccurrence, spacesByPlaceId);
+    const item = buildEvent(nextOccurrence);
     sourceIdsByItem?.set(item.id, sourceIdsById.get(nextOccurrence.id) ?? []);
 
     return occurrences.length > 1
@@ -351,11 +334,10 @@ function collapseEventOccurrences(
 export function buildPublicMapItems({
   jobs,
   events,
-  spacesByPlaceId,
   sourceIdsByItem,
 }: PublicMapBuildInput): PublicMapItem[] {
   return [
-    ...collapseEventOccurrences(events, spacesByPlaceId, sourceIdsByItem),
+    ...collapseEventOccurrences(events, sourceIdsByItem),
     ...collapseJobsByOrganization(jobs, sourceIdsByItem),
   ];
 }

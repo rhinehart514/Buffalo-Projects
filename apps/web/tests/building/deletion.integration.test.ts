@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
 import {
+  BUILDING_ACCOUNT_LINKS,
   beginAccountDeletion,
   completeAccountDeletion,
   deleteAccountData,

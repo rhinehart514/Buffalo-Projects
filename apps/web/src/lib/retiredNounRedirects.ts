@@ -7,7 +7,9 @@ const TUESDAYS = "/tuesdays";
 
 const EXACT = new Map([
   ["/cohorts/october-13/calendar.ics", `${TUESDAYS}/calendar.ics`],
-  ["/cohorts/october-13/opening-night.ics", `${TUESDAYS}/opening-night.ics`],
+  // The October 13 opening is over; its feed hands subscribers the weekly one.
+  ["/cohorts/october-13/opening-night.ics", `${TUESDAYS}/calendar.ics`],
+  [`${TUESDAYS}/opening-night.ics`, `${TUESDAYS}/calendar.ics`],
   // The one place on the old Spaces page; Tuesday nights happen there.
   ["/spaces/469-franklin", TUESDAYS],
 ] as const satisfies readonly (readonly [string, string])[]);

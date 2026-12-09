@@ -16,16 +16,9 @@ import {
   readPublishedEvent,
   type PublishedBuffaloRead,
 } from "@/composition/publicReads";
-import {
-  listPublicSpaceProjections,
-  resolvePublicSpaceProjection,
-} from "@/composition/publicSpaces";
 import { readEventContext } from "@/events/readContext";
-import { getPublicExhibit, listPublicExhibits } from "@/exhibits/service";
 import { readPublishedJobs, readPublishedJob } from "@/jobs/publicRead";
-import type { PublicSpaceProjection } from "@/spaces/projections";
 import { calendarDay } from "@/time/buffaloDate";
-import { getPublicOutput, listPublicOutputs } from "@/weeklyProduction/service";
 
 const site = "https://buffaloprojects.com";
 function url(value: string | null): string | null {
@@ -155,124 +148,6 @@ export function fromPublishedBuffalo(
   ].filter((record) => record !== null);
 }
 
-function fromExhibit(
-  exhibit: NonNullable<Awaited<ReturnType<typeof getPublicExhibit>>>,
-): IntelligenceRecord {
-  return sealRecord({
-    ...common,
-    kind: "exhibit",
-    domainId: exhibit.id,
-    requiresRevalidation: true,
-    title: exhibit.title.slice(0, 300),
-    summary:
-      `${exhibit.format}. ${exhibit.question}\n${exhibit.now}\n${exhibit.learned}\n${exhibit.nextNeed}`.slice(
-        0,
-        5000,
-      ),
-    organization: null,
-    location: null,
-    startsOn: null,
-    expiresOn: null,
-    url: exhibit.url,
-    actionUrl: url(exhibit.askUrl ?? exhibit.demoUrl),
-    evidence: [
-      {
-        sourceId: `exhibit:${exhibit.id}`,
-        name: "Exhibit publisher",
-        url: exhibit.url,
-        observedAt: timestamp(exhibit.approvedAt),
-        state: "declared",
-      },
-    ],
-    relations: [],
-  });
-}
-function fromOutput(
-  output: NonNullable<Awaited<ReturnType<typeof getPublicOutput>>>,
-): IntelligenceRecord {
-  return sealRecord({
-    ...common,
-    kind: "output",
-    domainId: output.id,
-    requiresRevalidation: true,
-    title: output.title.slice(0, 300),
-    summary: output.result.slice(0, 5000),
-    organization: null,
-    location: null,
-    startsOn: output.qualifiedOn,
-    expiresOn: null,
-    url: output.url,
-    actionUrl: url(output.artifactUrl),
-    evidence: [
-      {
-        sourceId: `output:${output.id}`,
-        name: "Output publisher (self-attested)",
-        url: output.url,
-        observedAt: timestamp(output.approvedAt),
-        state: "declared",
-      },
-    ],
-    relations: [],
-  });
-}
-function fromSpace(space: PublicSpaceProjection): IntelligenceRecord | null {
-  if (
-    space.lifecycle === "draft" ||
-    space.lifecycle === "closed" ||
-    space.lifecycle === "paused"
-  ) {
-    return null;
-  }
-  const details = url(space.links.detail);
-  const evidence = space.sources
-    .flatMap((source) => {
-      const sourceUrl = url(source.canonicalUrl);
-      return sourceUrl
-        ? [
-            {
-              sourceId: source.id,
-              name: source.ownerName.slice(0, 240),
-              url: sourceUrl,
-              observedAt: timestamp(source.observedAt),
-              state: "declared" as const,
-            },
-          ]
-        : [];
-    })
-    .slice(0, 12);
-  if (!details || !evidence.length) {
-    return null;
-  }
-  return sealRecord({
-    ...common,
-    kind: "space",
-    domainId: space.id,
-    requiresRevalidation: true,
-    title: space.displayName.slice(0, 300),
-    summary:
-      `${space.authoredDescription ?? ""}\n${space.publicAccessSummary ?? ""}\n${space.publicCapabilities.map((item) => item.name).join("; ")}`.slice(
-        0,
-        5000,
-      ),
-    organization: space.operatorOrganizations
-      .map((organization) => organization.name)
-      .join(", ")
-      .slice(0, 240),
-    location: (space.place.address ?? space.place.label).slice(0, 300),
-    startsOn: null,
-    expiresOn: null,
-    url: details,
-    actionUrl: url(space.links.request),
-    evidence,
-    relations: [
-      {
-        predicate: "located_at",
-        targetId: space.placeId,
-        evidenceUrl: details,
-      },
-    ],
-  });
-}
 export interface SourceDependencies {
   jobs?: (
     now: Date,
@@ -288,12 +163,6 @@ export interface SourceDependencies {
     id: string,
     today: string,
   ) => PublishedEvent | null | Promise<PublishedEvent | null>;
-  listExhibits?: typeof listPublicExhibits;
-  getExhibit?: typeof getPublicExhibit;
-  listOutputs?: typeof listPublicOutputs;
-  getOutput?: typeof getPublicOutput;
-  listSpaces?: typeof listPublicSpaceProjections;
-  getSpace?: typeof resolvePublicSpaceProjection;
 }
 export function createPublicCorpusReader(
   dependencies: SourceDependencies = {},
@@ -309,93 +178,13 @@ export function createPublicCorpusReader(
       dependencies.getEvent ??
       (async (id: string, today: string) =>
         readPublishedEvent(id, today, (await readEventContext(today)).events)),
-    listExhibits: dependencies.listExhibits ?? listPublicExhibits,
-    getExhibit: dependencies.getExhibit ?? getPublicExhibit,
-    listOutputs: dependencies.listOutputs ?? listPublicOutputs,
-    getOutput: dependencies.getOutput ?? getPublicOutput,
-    listSpaces: dependencies.listSpaces ?? listPublicSpaceProjections,
-    getSpace: dependencies.getSpace ?? resolvePublicSpaceProjection,
   };
   return {
     async read(now): Promise<Corpus> {
-      const tasks = [
-        {
-          kind: "exhibit" as const,
-          run: async () => {
-            const page = await sources.listExhibits(null);
-            return {
-              records: page.exhibits.map(fromExhibit),
-              partial: page.nextCursor !== null,
-            };
-          },
-        },
-        {
-          kind: "output" as const,
-          run: async () => {
-            const page = await sources.listOutputs(null);
-            return {
-              records: page.outputs.map(fromOutput),
-              partial: page.nextCursor !== null,
-            };
-          },
-        },
-        {
-          kind: "space" as const,
-          run: async () => ({
-            records: (
-              await sources.listSpaces({ readDeadlineMs: 800 })
-            ).flatMap((space) => {
-              const record = fromSpace(space);
-              return record ? [record] : [];
-            }),
-            partial: false,
-          }),
-        },
-      ];
-      const taskRecords: IntelligenceRecord[] = [];
-      const taskCoverage: Coverage[] = [];
-      // Snapshot reads and bounded source reads are independent, so they share one wait.
+      // Snapshot reads are independent, so they share one wait.
       const [jobs, events] = await Promise.all([
         sources.jobs(now),
         sources.events(calendarDay(now)),
-        Promise.all(
-          tasks.map(async (task) => {
-            let timer: ReturnType<typeof setTimeout> | undefined;
-            try {
-              // A bounded public read degrades honestly rather than inventing an empty inventory.
-              const result = await Promise.race([
-                task.run(),
-                new Promise<never>((_, reject) => {
-                  timer = setTimeout(
-                    () => reject(new Error("Source read deadline")),
-                    2500,
-                  );
-                }),
-              ]);
-              taskRecords.push(...result.records);
-              taskCoverage.push({
-                kind: task.kind,
-                status: result.partial ? "partial" : "available",
-                count: result.records.length,
-                detail: result.partial
-                  ? "Only the first published page was searched; additional records are outside this candidate window."
-                  : "Read through the source domain's current publication checks.",
-              });
-            } catch {
-              taskCoverage.push({
-                kind: task.kind,
-                status: "unavailable",
-                count: 0,
-                detail:
-                  "The source read failed or timed out. This does not mean no records exist.",
-              });
-            } finally {
-              if (timer) {
-                clearTimeout(timer);
-              }
-            }
-          }),
-        ),
       ]);
       const records = [
         ...jobs.map(fromPublishedJob),
@@ -408,8 +197,6 @@ export function createPublicCorpusReader(
         detail:
           "Current published snapshot, not a live crawl of all Buffalo sources.",
       }));
-      records.push(...taskRecords);
-      coverage.push(...taskCoverage);
       for (const kind of DISCONNECTED_KINDS) {
         coverage.push({
           kind,
@@ -427,22 +214,11 @@ export function createPublicCorpusReader(
     async revalidate(record, now) {
       switch (record.kind) {
         case "ask":
-          // Asks were cut; a stored one never revalidates.
+        case "space":
+        case "exhibit":
+        case "output":
+          // Asks, Spaces, Exhibits and Weekly output were cut; a stored one never revalidates.
           return null;
-        case "exhibit": {
-          const value = await sources.getExhibit(record.domainId);
-          return value ? fromExhibit(value) : null;
-        }
-        case "output": {
-          const value = await sources.getOutput(record.domainId);
-          return value ? fromOutput(value) : null;
-        }
-        case "space": {
-          const value = await sources.getSpace(record.domainId, {
-            readDeadlineMs: 800,
-          });
-          return value ? fromSpace(value) : null;
-        }
         case "job": {
           const job = await sources.getJob(record.domainId, now);
           return job ? fromPublishedJob(job) : null;

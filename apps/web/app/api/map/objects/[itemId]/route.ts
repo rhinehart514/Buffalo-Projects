@@ -1,12 +1,12 @@
 import { createPublicMapObjectHandler } from "./handler";
 
-import { getPublicMapObjectInspectorWithPublishedSpaces } from "@/composition/publicMap";
+import { getPublicMapObjectInspector } from "@/composition/publicMap";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const getObject = createPublicMapObjectHandler({
-  getProjection: getPublicMapObjectInspectorWithPublishedSpaces,
+  getProjection: getPublicMapObjectInspector,
 });
 
 export async function GET(

@@ -39,42 +39,6 @@ describe("public map data freshness", () => {
     );
   });
 
-  it("keeps acquired-source counts and evidence separate from published sessions", () => {
-    const baseline = createPublicMapContext(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-    );
-    const event = baseline.sourceProjection.data.events[0];
-    if (!event) {
-      throw new Error("Expected a source-backed event");
-    }
-    const session = {
-      ...event,
-      id: "cohort:test-session",
-      seriesKey: "cohort:test-session",
-      sourceId: "cohort:test",
-    };
-    const composed = createPublicMapContext(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-      undefined,
-      [session],
-    );
-
-    expect(composed.sourceProjection).toEqual(baseline.sourceProjection);
-    expect(
-      composed.sourceProjection.evidence.some(
-        (entry) => entry.sourceId === session.sourceId,
-      ),
-    ).toBe(false);
-    expect(composed.buffaloNow).toEqual(
-      getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO, [session]),
-    );
-    expect(composed.buffaloNow.data.counts.upcomingEvents).toBe(
-      baseline.buffaloNow.data.counts.upcomingEvents + 1,
-    );
-  });
-
   it("ships a compact field index instead of inspector-ready records", () => {
     const today = SNAPSHOT_READ_DATE;
     const fullBytes = Buffer.byteLength(

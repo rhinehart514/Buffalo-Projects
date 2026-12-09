@@ -27,8 +27,5 @@ export function emptySections(): PublicEmbedProjectionV1["sections"] {
   return {
     identity: null,
     activity: null,
-    availability: null,
-    participation: null,
-    cohort: null,
   };
 }

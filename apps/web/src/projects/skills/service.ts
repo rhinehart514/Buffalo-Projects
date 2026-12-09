@@ -29,7 +29,6 @@ import {
   resolveOwnSkills,
   shownSkillsForReader,
   type SkillReader,
-  type VouchForSkills,
 } from "./resolve";
 import { isCredential, skillLabel } from "./vocabulary";
 
@@ -37,7 +36,6 @@ export interface SkillsServiceDependencies {
   database: Firestore;
   readEntries: (uid: string) => Promise<readonly EntryForSkills[]>;
   readProjects: (uid: string) => Promise<readonly ProjectForSkills[]>;
-  readVouches: (uid: string) => Promise<readonly VouchForSkills[]>;
   now?: () => Date;
 }
 
@@ -48,16 +46,14 @@ export function createSkillsService(
   const now = () => (dependencies.now?.() ?? new Date()).toISOString();
 
   async function computeOwnSkills(uid: string): Promise<OwnSkillsView> {
-    const [entries, projects, vouches, decisions] = await Promise.all([
+    const [entries, projects, decisions] = await Promise.all([
       dependencies.readEntries(uid),
       dependencies.readProjects(uid),
-      dependencies.readVouches(uid),
       repository.readDecisions(uid),
     ]);
     return resolveOwnSkills({
       evidence: extractSkillEvidence(entries, projects),
       decisions,
-      vouches,
       entriesRead: entries.length,
       projectsRead: new Set(
         entries.flatMap((entry) => (entry.projectId ? [entry.projectId] : [])),

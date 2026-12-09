@@ -5,9 +5,6 @@
 
 import type { MoveKind } from "./contracts";
 
-/** How a state word is coloured. The word itself always says the state. */
-export type Tone = "ink" | "good" | "yours" | "waiting" | "quiet" | "bad";
-
 /** One thing a person is asked to decide or answer. */
 export interface PendingQuestion {
   readonly id: string;

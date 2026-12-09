@@ -13,12 +13,10 @@ import {
   type DocumentData,
   FieldValue,
   type Firestore,
-  type Transaction,
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import type { ImportedProject } from "./github";
-import { importGitHubProjects, GitHubImportUnavailable } from "./github";
 import {
   checkId,
   choiceFor,
@@ -32,15 +30,10 @@ import {
 } from "./model";
 import { publicFetch } from "./picture";
 
-import { decryptToken, encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
-
-const sealedTokenSchema = z.object({ githubImportToken: z.string().min(1) });
-const githubLoginSchema = z.object({ login: z.string().min(1) });
 
 // builders/{uid}/projectImport/state   the latest import plus the owner's choices
 // builders/{uid}/projectChecks/{id}    one cell of the grid, written by the owner's agent
-// builders/{uid}.githubImportToken     encrypted like linearAccessToken
 
 const stateDoc = (uid: string, db: Firestore) =>
   db.collection("builders").doc(uid).collection("projectImport").doc("state");
@@ -211,76 +204,6 @@ export async function tieWorkProject(
   });
 }
 
-/**
- * Add a project by its address, or replace the one already at that address.
- * Someone who never connected GitHub gets a record to hold it: no login, and
- * nothing in `projects`.
- */
-export async function addLinkedProject(
-  uid: string,
-  project: ImportedProject,
-  db: Firestore = adminDb,
-  /** Other ids this same address could already be kept under (a GitHub repo). */
-  alsoKnownAs: readonly string[] = [],
-): Promise<{ existing: { id: string; name: string } | null }> {
-  const ref = stateDoc(uid, db);
-  return db.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(ref);
-    const parsed = importStateSchema.safeParse(snapshot.data());
-    // The same address twice is the same project: nothing is written, so what
-    // the person chose to share about it stays as it was.
-    const ids = [project.fullName, ...alsoKnownAs].map((id) =>
-      id.toLowerCase(),
-    );
-    const there = parsed.success
-      ? [...parsed.data.linked, ...parsed.data.projects].find((item) =>
-          ids.includes(item.fullName.toLowerCase()),
-        )
-      : undefined;
-    if (there) {
-      return { existing: { id: there.fullName, name: there.name } };
-    }
-    const linked = [
-      ...(parsed.success ? parsed.data.linked : []).filter(
-        (item) => item.fullName !== project.fullName,
-      ),
-      project,
-    ];
-    transaction.set(
-      ref,
-      {
-        ...(snapshot.exists
-          ? null
-          : {
-              login: "",
-              source: "push",
-              projects: [],
-              importedAt: project.pushedAt,
-            }),
-        linked,
-        choices: { [project.fullName]: { show: true } },
-      },
-      { merge: true },
-    );
-    return { existing: null };
-  });
-}
-
-export async function removeLinkedProject(
-  uid: string,
-  id: string,
-  db: Firestore = adminDb,
-): Promise<void> {
-  const state = await readImportState(uid, db);
-  if (!state) {
-    return;
-  }
-  await stateDoc(uid, db).set(
-    { linked: (state.linked ?? []).filter((item) => item.fullName !== id) },
-    { merge: true },
-  );
-}
-
 export async function listChecks(
   uid: string,
   db: Firestore = adminDb,
@@ -345,128 +268,6 @@ export async function putChecks(
     );
   }
   await batch.commit();
-}
-
-export async function storeGitHubImportToken(
-  uid: string,
-  token: string,
-  scope: string,
-  db: Firestore = adminDb,
-) {
-  await db
-    .collection("builders")
-    .doc(uid)
-    .set(
-      {
-        githubImportToken: encryptToken(token),
-        githubImportScope: scope,
-        githubImportConnectedAt: new Date().toISOString(),
-      },
-      { merge: true },
-    );
-}
-
-export async function clearGitHubImportToken(
-  uid: string,
-  db: Firestore = adminDb,
-) {
-  await db.collection("builders").doc(uid).set(
-    {
-      githubImportToken: null,
-      githubImportScope: null,
-      githubImportConnectedAt: null,
-    },
-    { merge: true },
-  );
-}
-
-export async function readGitHubImportToken(
-  uid: string,
-  db: Firestore = adminDb,
-): Promise<string | null> {
-  const snapshot = await db.collection("builders").doc(uid).get();
-  const parsed = sealedTokenSchema.safeParse(snapshot.data());
-  if (!parsed.success) {
-    return null;
-  }
-  try {
-    return decryptToken(parsed.data.githubImportToken);
-  } catch {
-    console.error(
-      "[project-import] stored GitHub credential could not be decrypted",
-      { uid },
-    );
-    return null;
-  }
-}
-
-/** Read GitHub with the stored token and save what it found. */
-export async function runImport(
-  uid: string,
-  options: { db?: Firestore; fetchImpl?: typeof fetch } = {},
-): Promise<{ count: number } | { error: "not_connected" | "github_rejected" }> {
-  const db = options.db ?? adminDb;
-  const token = await readGitHubImportToken(uid, db);
-  if (!token) {
-    return { error: "not_connected" };
-  }
-  const fetcher = options.fetchImpl ?? fetch;
-  const user = await fetcher("https://api.github.com/user", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-    },
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!user.ok) {
-    return { error: "github_rejected" };
-  }
-  const profile = githubLoginSchema.safeParse(await user.json());
-  if (!profile.success) {
-    return { error: "github_rejected" };
-  }
-  const login = profile.data.login;
-  let projects: ImportedProject[];
-  try {
-    projects = await importGitHubProjects({
-      token,
-      sinceDays: 90,
-      fetchImpl: options.fetchImpl,
-    });
-  } catch (error) {
-    if (error instanceof GitHubImportUnavailable) {
-      return { error: "github_rejected" };
-    }
-    throw error;
-  }
-  await saveImport(uid, { login, source: "oauth", projects }, db);
-  return { count: projects.length };
-}
-
-/** Everyone with a stored import token, for the nightly re-check. */
-export async function buildersWithImportToken(
-  db: Firestore = adminDb,
-): Promise<string[]> {
-  const snapshot = await db
-    .collection("builders")
-    .where("githubImportConnectedAt", ">", "")
-    .limit(200)
-    .get();
-  return snapshot.docs.map((doc) => doc.id);
-}
-
-/** Everyone with an address to re-check: one they gave, or a thing added by it. */
-export async function buildersWithSites(
-  db: Firestore = adminDb,
-): Promise<string[]> {
-  // Every builder's table is one `state` doc under builders/{uid}/projectImport;
-  // whoever has one may have an address on it. recheckSites skips the rest.
-  const snapshot = await db.collectionGroup("projectImport").limit(500).get();
-  return snapshot.docs.flatMap((doc) =>
-    doc.id === "state" && doc.ref.parent.parent
-      ? [doc.ref.parent.parent.id]
-      : [],
-  );
 }
 
 /** At most this many addresses are read per builder per night. */
@@ -605,20 +406,4 @@ export async function ownerForShare(
   return shareTokenSchema.parse(state.data() ?? {}).shareToken === token
     ? parsed.data.uid
     : null;
-}
-
-export function writeChecksInTransaction(
-  uid: string,
-  input: ProjectCheck[],
-  postedBy: PostedBy,
-  transaction: Transaction,
-  db: Firestore = adminDb,
-): void {
-  for (const check of input) {
-    transaction.set(
-      checks(uid, db).doc(checkId(check.repo, check.analysis)),
-      checkWrite(check, postedBy),
-      { merge: true },
-    );
-  }
 }

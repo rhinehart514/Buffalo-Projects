@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
-  createCalendarFeedRoute,
+  serveCalendarFeed,
   holidayEvents,
 } from "../_components/calendar-route";
 
@@ -11,7 +11,7 @@ import { findEventTopic } from "@/events/topics";
 
 describe("GET /events/calendar.ics", () => {
   it("serves the public event calendar with cache and download metadata", async () => {
-    const response = await createCalendarFeedRoute(async () => [])(
+    const response = await serveCalendarFeed(
       new Request("https://buffaloprojects.com/events/calendar.ics"),
     );
     const body = await response.text();
@@ -32,15 +32,13 @@ describe("GET /events/calendar.ics", () => {
 });
 
 describe("GET /events/calendar.ics?topic=", () => {
-  it("narrows the feed to one topic and leaves out cohort sessions", async () => {
-    const listSessions = vi.fn(async () => []);
-    const response = await createCalendarFeedRoute(listSessions)(
+  it("narrows the feed to one topic", async () => {
+    const response = await serveCalendarFeed(
       new Request("https://buffaloprojects.com/events/calendar.ics?topic=tech"),
     );
     const body = await response.text();
 
     expect(response.status).toBe(200);
-    expect(listSessions).not.toHaveBeenCalled();
     expect(response.headers.get("content-disposition")).toBe(
       'inline; filename="buffalo-tech-events.ics"',
     );
@@ -54,7 +52,7 @@ describe("GET /events/calendar.ics?topic=", () => {
   });
 
   it("returns 404 for a topic that does not exist", async () => {
-    const response = await createCalendarFeedRoute(async () => [])(
+    const response = await serveCalendarFeed(
       new Request(
         "https://buffaloprojects.com/events/calendar.ics?topic=kids-and-family",
       ),
@@ -64,9 +62,8 @@ describe("GET /events/calendar.ics?topic=", () => {
 });
 
 describe("GET /events/calendar.ics?holiday=", () => {
-  it("narrows the feed to one holiday roundup and leaves out cohort sessions", async () => {
-    const listSessions = vi.fn(async () => []);
-    const response = await createCalendarFeedRoute(listSessions)(
+  it("narrows the feed to one holiday roundup", async () => {
+    const response = await serveCalendarFeed(
       new Request(
         "https://buffaloprojects.com/events/calendar.ics?holiday=christmas",
       ),
@@ -74,7 +71,6 @@ describe("GET /events/calendar.ics?holiday=", () => {
     const body = await response.text();
 
     expect(response.status).toBe(200);
-    expect(listSessions).not.toHaveBeenCalled();
     expect(response.headers.get("content-disposition")).toBe(
       'inline; filename="buffalo-christmas-events.ics"',
     );
@@ -85,7 +81,7 @@ describe("GET /events/calendar.ics?holiday=", () => {
   });
 
   it("returns 404 for a holiday that does not exist", async () => {
-    const response = await createCalendarFeedRoute(async () => [])(
+    const response = await serveCalendarFeed(
       new Request(
         "https://buffaloprojects.com/events/calendar.ics?holiday=arbor-day",
       ),

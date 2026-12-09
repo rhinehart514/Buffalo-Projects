@@ -40,7 +40,6 @@ describe("skill ledger refresh after a WorkEntry change", () => {
       database: fixture.db,
       readEntries: async () => [evidence],
       readProjects: async () => [],
-      readVouches: async () => [],
       now: () => new Date("2026-11-05T12:00:00Z"),
     });
     await service.applySkillCommand("owner", {

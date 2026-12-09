@@ -1,6 +1,6 @@
 import { createSearchDemandBeaconHandler } from "./handler";
 
-import { getPublicMapItemsWithPublishedSessions } from "@/composition/publicMap";
+import { getPublicMapItems } from "@/composition/publicMap";
 import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 
@@ -17,5 +17,5 @@ export const POST = createSearchDemandBeaconHandler({
       await checkRateLimit("api.search-demand-public", ipIdentifier(request))
     ).allowed;
   },
-  getItems: getPublicMapItemsWithPublishedSessions,
+  getItems: getPublicMapItems,
 });

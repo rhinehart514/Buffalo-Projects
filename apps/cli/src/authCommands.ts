@@ -4,7 +4,6 @@ import { execFile } from "node:child_process";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { promisify } from "node:util";
-import { projectTemplateTypes } from "@buffalo/projectmd";
 import type { BuffaloConfig, CliOptions } from "./cliOptions.js";
 import { serializeConfigToml } from "./cliOptions.js";
 import { createHttpProjectReadRepository } from "@buffalo/project-client";
@@ -279,20 +278,6 @@ function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
     }
     return { commitVisibility: value };
   }
-  if (key === "defaultTemplate") {
-    if (
-      !projectTemplateTypes.includes(
-        value as NonNullable<BuffaloConfig["defaultTemplate"]>,
-      )
-    ) {
-      throw new Error(
-        `defaultTemplate must be one of: ${projectTemplateTypes.join(", ")}.`,
-      );
-    }
-    return {
-      defaultTemplate: value as NonNullable<BuffaloConfig["defaultTemplate"]>,
-    };
-  }
   if (key === "editor") {
     return { editor: value };
   }
@@ -305,7 +290,7 @@ function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
     return { syncBaseUrl: value };
   }
   throw new Error(
-    "Supported config keys: defaultVisibility, commitVisibility, defaultTemplate, editor, syncBaseUrl.",
+    "Supported config keys: defaultVisibility, commitVisibility, editor, syncBaseUrl.",
   );
 }
 

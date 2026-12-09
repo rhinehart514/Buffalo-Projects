@@ -25,20 +25,6 @@
         "context": "<dialog",
         "sample": "<dialog",
         "count": 1
-      },
-      {
-        "file": "src/profile/chrome/ChromeMenu.tsx",
-        "value": "role=\"menu\": use DropdownMenu from @/components/ui/DropdownMenu",
-        "context": "role=\"menu\"",
-        "sample": "role=\"menu\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "role=\"menu\": use DropdownMenu from @/components/ui/DropdownMenu",
-        "context": "role=\"menu\"",
-        "sample": "role=\"menu\"",
-        "count": 1
       }
     ],
     "hardcoded color": [
@@ -222,279 +208,6 @@
         "value": "#ECEDE9",
         "context": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
         "sample": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#00000066",
-        "context": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-well bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "sample": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-well bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#0B1B29",
-        "context": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
-        "sample": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#0B1B29",
-        "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-tag bg-[#5AB0F7] px-2.5 text-meta font-medium text-[#0B1B29] focus-blue\"",
-        "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-tag bg-[#5AB0F7] px-2.5 text-meta font-medium text-[#0B1B29] focus-blue\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#121514",
-        "context": "<People logins={row.people} edge=\"outline-[#121514]\" />",
-        "sample": "<People logins={row.people} edge=\"outline-[#121514]\" />",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#121514",
-        "context": "<section className=\"flex items-center justify-between gap-4 rounded-menu bg-[#121514] p-4 text-meta\">",
-        "sample": "<section className=\"flex items-center justify-between gap-4 rounded-menu bg-[#121514] p-4 text-meta\">",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#121514",
-        "context": "className=\"min-w-0 space-y-3 rounded-menu bg-[#121514] p-3 sm:p-4\"",
-        "sample": "className=\"min-w-0 space-y-3 rounded-menu bg-[#121514] p-3 sm:p-4\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#191D1C",
-        "context": "className=\"rounded-control bg-[#191D1C]\"",
-        "sample": "className=\"rounded-control bg-[#191D1C]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#191D1C",
-        "context": "const className = `flex h-8 w-full items-center gap-2 rounded-tag px-2 text-left text-meta ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
-        "sample": "const className = `flex h-8 w-full items-center gap-2 rounded-tag px-2 text-left text-meta ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#191D1C",
-        "context": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
-        "sample": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "\"flex size-4.5 shrink-0 items-center justify-center rounded-tag bg-[#222726] text-micro font-medium\",",
-        "sample": "\"flex size-4.5 shrink-0 items-center justify-center rounded-tag bg-[#222726] text-micro font-medium\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "\"inline-flex size-6.5 shrink-0 items-center justify-center rounded-tag hover:bg-[#222726] focus-blue\",",
-        "sample": "\"inline-flex size-6.5 shrink-0 items-center justify-center rounded-tag hover:bg-[#222726] focus-blue\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "\"size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1\",",
-        "sample": "\"size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "active ? \"bg-[#222726]\" : \"\"",
-        "sample": "active ? \"bg-[#222726]\" : \"\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-tag px-2 text-meta hover:bg-[#222726] focus-blue\"",
-        "sample": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-tag px-2 text-meta hover:bg-[#222726] focus-blue\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-well bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "sample": "className=\"absolute right-0 top-8 z-30 flex w-70 max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-well bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tag px-2 text-meta ${ink} hover:bg-[#222726] focus-blue ${",
-        "sample": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tag px-2 text-meta ${ink} hover:bg-[#222726] focus-blue ${",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
-        "sample": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#222726",
-        "context": "lit ? \"bg-[#222726]\" : \"\",",
-        "sample": "lit ? \"bg-[#222726]\" : \"\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": ": \"bg-[#2B312F]\",",
-        "sample": ": \"bg-[#2B312F]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "\"hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-micro\",",
-        "sample": "\"hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-micro\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "<div className=\"border-t border-[#2B312F] px-3 py-3\">",
-        "sample": "<div className=\"border-t border-[#2B312F] px-3 py-3\">",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
-        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "className=\"border-b border-[#2B312F] last:border-b-0\"",
-        "sample": "className=\"border-b border-[#2B312F] last:border-b-0\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "return <div className=\"my-0.5 h-px bg-[#2B312F]\" />;",
-        "sample": "return <div className=\"my-0.5 h-px bg-[#2B312F]\" />;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#2B312F",
-        "context": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
-        "sample": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#4CC08F",
-        "context": "? \"bg-[#4CC08F]\"",
-        "sample": "? \"bg-[#4CC08F]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#5AB0F7",
-        "context": "\"hover:text-[#5AB0F7] focus-blue\",",
-        "sample": "\"hover:text-[#5AB0F7] focus-blue\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#5AB0F7",
-        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
-        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#5AB0F7",
-        "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-tag bg-[#5AB0F7] px-2.5 text-meta font-medium text-[#0B1B29] focus-blue\"",
-        "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-tag bg-[#5AB0F7] px-2.5 text-meta font-medium text-[#0B1B29] focus-blue\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#5AB0F7",
-        "context": "expanded ? \"text-[#5AB0F7]\" : ink2,",
-        "sample": "expanded ? \"text-[#5AB0F7]\" : ink2,",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#6A736F",
-        "context": "\"grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control border border-dashed border-[#6A736F] px-3 py-2 md:py-0\",",
-        "sample": "\"grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control border border-dashed border-[#6A736F] px-3 py-2 md:py-0\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#A2AAA6",
-        "context": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
-        "sample": "checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#A2AAA6",
-        "context": "const ink2 = \"text-[#A2AAA6]\";",
-        "sample": "const ink2 = \"text-[#A2AAA6]\";",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#A2AAA6",
-        "context": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
-        "sample": "value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\",",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#ECEDE9",
-        "context": "const ink = \"text-[#ECEDE9]\";",
-        "sample": "const ink = \"text-[#ECEDE9]\";",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#F07A6E",
-        "context": "? \"bg-[#F07A6E]\"",
-        "sample": "? \"bg-[#F07A6E]\"",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/components/ProjectsGrid.tsx",
-        "value": "#F07A6E",
-        "context": "ok === 0 ? \"text-[#F07A6E]\" : ink,",
-        "sample": "ok === 0 ? \"text-[#F07A6E]\" : ink,",
-        "count": 1
-      },
-      {
-        "file": "src/projectImport/links.test.ts",
-        "value": "#064",
-        "context": "`<meta property=\"og:title\" content=\"Print Fresh (&amp;#064;printfresh) &amp;#x2022; Buffalo &amp;amp; Tonawanda\">`,",
-        "sample": "`<meta property=\"og:title\" content=\"Print Fresh (&amp;#064;printfresh) &amp;#x2022; Buffalo &amp;amp; Tonawanda\">`,",
-        "count": 1
-      },
-      {
-        "file": "src/projectImport/links.ts",
-        "value": "#064",
-        "context": "* Text as a person would read it. Some pages encode twice (\"&amp;#064;\"), so",
-        "sample": "* Text as a person would read it. Some pages encode twice (\"&amp;#064;\"), so",
         "count": 1
       },
       {
@@ -1832,13 +1545,6 @@
       {
         "file": "src/components/patterns/Detail.module.css",
         "value": "margin: 8px",
-        "context": "margin: 8px 0 0;",
-        "sample": "margin: 8px 0 0;",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Detail.module.css",
-        "value": "margin: 8px",
         "context": "margin: 8px 0 2px;",
         "sample": "margin: 8px 0 2px;",
         "count": 1
@@ -1988,7 +1694,7 @@
         "value": "gap: 4px",
         "context": "gap: 4px;",
         "sample": "gap: 4px;",
-        "count": 3
+        "count": 2
       },
       {
         "file": "src/components/patterns/Grid.module.css",
@@ -2714,13 +2420,6 @@
     ],
     "literal motion duration": [
       {
-        "file": "app/(authenticated)/app/sources/Sources.module.css",
-        "value": "animation: 200ms",
-        "context": "animation: enter 200ms var(--ease-out) both;",
-        "sample": "animation: enter 200ms var(--ease-out) both;",
-        "count": 1
-      },
-      {
         "file": "app/(public)/organizations/[slug]/OrganizationRecord.module.css",
         "value": "animation: 1.8s",
         "context": "animation: live-pulse 1.8s var(--ease-settle) infinite;",
@@ -2939,20 +2638,6 @@
       },
       {
         "file": "src/components/patterns/Sheet.module.css",
-        "value": "animation: 150ms",
-        "context": "animation: sheet-fade-out 150ms ease-out both;",
-        "sample": "animation: sheet-fade-out 150ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Sheet.module.css",
-        "value": "animation: 240ms",
-        "context": "animation: sheet-dim 240ms ease-out both;",
-        "sample": "animation: sheet-dim 240ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Sheet.module.css",
         "value": "animation: 380ms",
         "context": "animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;",
         "sample": "animation: sheet-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;",
@@ -2963,20 +2648,6 @@
         "value": "animation: 440ms",
         "context": "animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;",
         "sample": "animation: sheet-open 440ms cubic-bezier(0.16, 1, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Sheet.module.css",
-        "value": "transition-duration: 70ms",
-        "context": "transition-duration: var(--duration-micro), var(--duration-micro), 70ms;",
-        "sample": "transition-duration: var(--duration-micro), var(--duration-micro), 70ms;",
-        "count": 1
-      },
-      {
-        "file": "src/components/patterns/Sheet.module.css",
-        "value": "transition: 380ms",
-        "context": "transition:",
-        "sample": "transition:",
         "count": 1
       },
       {
@@ -3135,13 +2806,6 @@
       },
       {
         "file": "src/map/MapIntroduction.module.css",
-        "value": "animation: 320ms",
-        "context": "animation: update-arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "sample": "animation: update-arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/MapIntroduction.module.css",
         "value": "transition: 120ms",
         "context": "transition: opacity 120ms;",
         "sample": "transition: opacity 120ms;",
@@ -3204,62 +2868,6 @@
         "count": 2
       },
       {
-        "file": "src/profile/chrome/Chrome.module.css",
-        "value": "transition-duration: 120ms",
-        "context": "transition-duration: 120ms, 120ms, var(--duration-micro);",
-        "sample": "transition-duration: 120ms, 120ms, var(--duration-micro);",
-        "count": 4
-      },
-      {
-        "file": "src/profile/chrome/Chrome.module.css",
-        "value": "transition-duration: 120ms",
-        "context": "transition-duration: 120ms, var(--duration-micro);",
-        "sample": "transition-duration: 120ms, var(--duration-micro);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/chrome/Chrome.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: rotate 150ms ease-out;",
-        "sample": "transition: rotate 150ms ease-out;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Enter.module.css",
-        "value": "animation-delay: 100ms",
-        "context": "animation-delay: 100ms;",
-        "sample": "animation-delay: 100ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Enter.module.css",
-        "value": "animation-delay: 200ms",
-        "context": "animation-delay: 200ms;",
-        "sample": "animation-delay: 200ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Enter.module.css",
-        "value": "animation-delay: 300ms",
-        "context": "animation-delay: 300ms;",
-        "sample": "animation-delay: 300ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Enter.module.css",
-        "value": "animation: 260ms",
-        "context": "animation: view-in 260ms cubic-bezier(0.2, 0, 0, 1) both;",
-        "sample": "animation: view-in 260ms cubic-bezier(0.2, 0, 0, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Enter.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: section-in 300ms ease-out both;",
-        "sample": "animation: section-in 300ms ease-out both;",
-        "count": 1
-      },
-      {
         "file": "src/profile/Instrument.module.css",
         "value": "animation-delay: 120ms",
         "context": "animation-delay: 120ms;",
@@ -3307,111 +2915,6 @@
         "context": "transition:",
         "sample": "transition:",
         "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "animation-delay: 120ms",
-        "context": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
-        "sample": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "animation-delay: 60ms",
-        "context": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
-        "sample": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "animation: 420ms",
-        "context": "animation: face-lands 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;",
-        "sample": "animation: face-lands 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectModel.module.css",
-        "value": "transition: 400ms",
-        "context": "transition: inline-size 400ms cubic-bezier(0.2, 0.7, 0.2, 1);",
-        "sample": "transition: inline-size 400ms cubic-bezier(0.2, 0.7, 0.2, 1);",
-        "count": 1
-      },
-      {
-        "file": "src/profile/public/record/Record.module.css",
-        "value": "transition: 150ms",
-        "context": "transition: background-color 150ms ease;",
-        "sample": "transition: background-color 150ms ease;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Stage.module.css",
-        "value": "animation-delay: 120ms",
-        "context": "animation-delay: 120ms;",
-        "sample": "animation-delay: 120ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Stage.module.css",
-        "value": "animation-delay: 160ms",
-        "context": "animation-delay: 160ms;",
-        "sample": "animation-delay: 160ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Stage.module.css",
-        "value": "animation-delay: 40ms",
-        "context": "animation-delay: 40ms;",
-        "sample": "animation-delay: 40ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Stage.module.css",
-        "value": "animation-delay: 80ms",
-        "context": "animation-delay: 80ms;",
-        "sample": "animation-delay: 80ms;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/Stage.module.css",
-        "value": "animation: 360ms",
-        "context": "animation: arrive 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;",
-        "sample": "animation: arrive 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/projectImport/ui/ProjectGrid.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "sample": "transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);",
-        "count": 1
-      },
-      {
-        "file": "src/waitlist/ui/WaitingBand.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: waiting-fade 300ms ease-out backwards;",
-        "sample": "animation: waiting-fade 300ms ease-out backwards;",
-        "count": 1
-      },
-      {
-        "file": "src/waitlist/ui/WaitingScreen.module.css",
-        "value": "animation-delay: 200ms",
-        "context": "animation-delay: 200ms;",
-        "sample": "animation-delay: 200ms;",
-        "count": 1
-      },
-      {
-        "file": "src/waitlist/ui/WaitingScreen.module.css",
-        "value": "animation: 100ms",
-        "context": "animation: waiting-fade 300ms ease-out 100ms backwards;",
-        "sample": "animation: waiting-fade 300ms ease-out 100ms backwards;",
-        "count": 2
-      },
-      {
-        "file": "src/waitlist/ui/WaitingScreen.module.css",
-        "value": "animation: 300ms",
-        "context": "animation: waiting-fade 300ms ease-out 100ms backwards;",
-        "sample": "animation: waiting-fade 300ms ease-out 100ms backwards;",
-        "count": 2
       }
     ],
     "literal typography": [
@@ -3843,27 +3346,6 @@
         "count": 2
       },
       {
-        "file": "src/map/OpeningNightCard.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 1
-      },
-      {
-        "file": "src/map/OpeningNightCard.module.css",
-        "value": "line-height: 18px",
-        "context": "line-height: 18px;",
-        "sample": "line-height: 18px;",
-        "count": 1
-      },
-      {
-        "file": "src/map/OpeningNightCard.module.css",
-        "value": "line-height: 20px",
-        "context": "line-height: 20px;",
-        "sample": "line-height: 20px;",
-        "count": 1
-      },
-      {
         "file": "src/map/OrganizationIllustration.module.css",
         "value": "font-size: clamp(12px, 1.4vw, 20px)",
         "context": "font-size: clamp(12px, 1.4vw, 20px);",
@@ -3889,20 +3371,6 @@
         "value": "line-height: 20px",
         "context": "line-height: 20px;",
         "sample": "line-height: 20px;",
-        "count": 1
-      },
-      {
-        "file": "src/opportunityActions/ui/OpportunityActions.module.css",
-        "value": "font-size: clamp(1.4rem, 3vw, 2rem)",
-        "context": "font-size: clamp(1.4rem, 3vw, 2rem);",
-        "sample": "font-size: clamp(1.4rem, 3vw, 2rem);",
-        "count": 1
-      },
-      {
-        "file": "src/opportunityActions/ui/OpportunityActions.module.css",
-        "value": "font-size: clamp(2.4rem, 5.2vw, 4.4rem)",
-        "context": "font-size: clamp(2.4rem, 5.2vw, 4.4rem);",
-        "sample": "font-size: clamp(2.4rem, 5.2vw, 4.4rem);",
         "count": 1
       },
       {
@@ -3939,86 +3407,9 @@
         "context": "font-size: clamp(1.125rem, 1.6vw, 1.375rem);",
         "sample": "font-size: clamp(1.125rem, 1.6vw, 1.375rem);",
         "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "line-height: 15px",
-        "context": "line-height: 15px;",
-        "sample": "line-height: 15px;",
-        "count": 1
-      },
-      {
-        "file": "src/projectEngagements/ui/Engagements.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 1
-      },
-      {
-        "file": "src/projectEngagements/ui/Engagements.module.css",
-        "value": "line-height: 20px",
-        "context": "line-height: 20px;",
-        "sample": "line-height: 20px;",
-        "count": 6
-      },
-      {
-        "file": "src/projectEngagements/ui/Engagements.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "src/vouches/Vouches.module.css",
-        "value": "line-height: 16px",
-        "context": "line-height: 16px;",
-        "sample": "line-height: 16px;",
-        "count": 3
-      },
-      {
-        "file": "src/vouches/Vouches.module.css",
-        "value": "line-height: 18px",
-        "context": "line-height: 18px;",
-        "sample": "line-height: 18px;",
-        "count": 1
-      },
-      {
-        "file": "src/vouches/Vouches.module.css",
-        "value": "line-height: 20px",
-        "context": "line-height: 20px;",
-        "sample": "line-height: 20px;",
-        "count": 2
-      },
-      {
-        "file": "src/vouches/Vouches.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "src/vouches/Vouches.module.css",
-        "value": "line-height: 28px",
-        "context": "line-height: 28px;",
-        "sample": "line-height: 28px;",
-        "count": 1
-      },
-      {
-        "file": "src/waitlist/ui/AdminWaitlist.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 2
       }
     ],
     "suppressed focus style": [
-      {
-        "file": "app/(authenticated)/app/sources/Sources.module.css",
-        "value": ":focus-visible {\n  outline: none",
-        "context": ".link input:focus-visible {",
-        "sample": ".link input:focus-visible {",
-        "count": 1
-      },
       {
         "file": "src/profile/Instrument.module.css",
         "value": ":focus-visible {\n  outline: none",
@@ -4155,45 +3546,10 @@
         "count": 1
       },
       {
-        "file": "src/map/MapSearchResults.module.css",
-        "value": "var(--index, 0)",
-        "context": "animation-delay: calc(min(var(--index, 0), 5) * var(--duration-micro));",
-        "sample": "animation-delay: calc(min(var(--index, 0), 5) * var(--duration-micro));",
-        "count": 1
-      },
-      {
-        "file": "src/map/MapSearchResults.module.css",
-        "value": "var(--index, 0)",
-        "context": "animation-delay: calc(var(--index, 0) * var(--duration-micro));",
-        "sample": "animation-delay: calc(var(--index, 0) * var(--duration-micro));",
-        "count": 1
-      },
-      {
-        "file": "src/map/PublicMapShell.module.css",
-        "value": "var(--bp-consent-offset, 0px)",
-        "context": "bottom: calc(32px + var(--bp-consent-offset, 0px));",
-        "sample": "bottom: calc(32px + var(--bp-consent-offset, 0px));",
-        "count": 1
-      },
-      {
-        "file": "src/map/PublicMapShell.module.css",
-        "value": "var(--bp-consent-offset, 0px)",
-        "context": "max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)",
-        "sample": "max(24px, env(safe-area-inset-bottom)) + var(--bp-consent-offset, 0px)",
-        "count": 1
-      },
-      {
         "file": "src/profile/Instrument.module.css",
         "value": "var(--said-for, 4200ms)",
         "context": "animation: said-runs var(--said-for, 4200ms) linear both;",
         "sample": "animation: said-runs var(--said-for, 4200ms) linear both;",
-        "count": 1
-      },
-      {
-        "file": "src/profile/ProjectBold.module.css",
-        "value": "var(--at, 0)",
-        "context": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
-        "sample": "animation-delay: calc(var(--at, 0) * 60ms + 120ms);",
         "count": 1
       },
       {
