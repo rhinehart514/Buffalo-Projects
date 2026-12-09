@@ -15,6 +15,7 @@ import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
+import { SendLink } from "@/components/common/SendLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { nativeEventFor } from "@/composition/nativeEvents";
@@ -735,6 +736,15 @@ export default async function EventDetailPage({ params }: Props) {
               }
             />
           )}
+          {upcomingDate ? (
+            <SendLink
+              className="mb-5 min-h-11"
+              kind="event"
+              path={view.detailPath}
+              title={view.name}
+              label="Send to someone going"
+            />
+          ) : null}
           {native ? null : (
             <>
               <h2 className={styles["asideTitle"]}>Plan your visit</h2>

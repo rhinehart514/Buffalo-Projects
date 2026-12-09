@@ -91,6 +91,7 @@ export default async function HolidayThemePage({ params }: Props) {
       />
       <EventListView
         title={page.heading}
+        share={{ path: page.path, title: page.heading }}
         summary={
           <>
             {page.intro} Updated{" "}

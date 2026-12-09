@@ -5,6 +5,9 @@ const CAMPAIGN_PARAMETERS = [
   "utm_content",
   "utm_id",
   "ref",
+  // How the visit came: `share` (a link a person sent) or `mcp` (a link an
+  // agent handed out). Short fixed labels, never personal data.
+  "via",
 ] as const;
 
 /** Production measurements never include localhost or preview hosts. */
