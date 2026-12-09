@@ -109,3 +109,40 @@ export async function projectForShareLink(
     ? { projectId: link.data.projectId, ownerUid: link.data.ownerUid }
     : null;
 }
+
+/** Opens closer together than this are one visit. */
+const SAME_VISIT_MS = 30 * 60_000;
+/** The newest opens kept on a link. */
+const OPENS_KEPT = 400;
+const opensSchema = z.object({ opens: z.array(z.string()).default([]) });
+
+/**
+ * Someone had the shared project in front of them: count one open on the
+ * link, unless the last one was moments ago. False for a link that is off.
+ */
+export async function recordShareLinkOpen(
+  db: Firestore,
+  token: string,
+  now: Date,
+): Promise<boolean> {
+  const parsed = tokenSchema.safeParse(token);
+  if (!parsed.success) {
+    return false;
+  }
+  const ref = links(db).doc(parsed.data);
+  return db.runTransaction(async (transaction) => {
+    const data = (await transaction.get(ref)).data();
+    if (!linkSchema.safeParse(data).success) {
+      return false;
+    }
+    const opens = opensSchema.parse(data).opens;
+    const last = opens.at(-1);
+    if (last && now.getTime() - Date.parse(last) < SAME_VISIT_MS) {
+      return false;
+    }
+    transaction.update(ref, {
+      opens: [...opens, now.toISOString()].slice(-OPENS_KEPT),
+    });
+    return true;
+  });
+}

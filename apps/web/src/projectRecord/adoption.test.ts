@@ -124,6 +124,20 @@ describe("adoptionReport", () => {
     expect(current.evidenceBuildersBeyondNightly).toBe(1);
   });
 
+  it("treats the nightly record-read's site checks as the nightly check too", () => {
+    // read/write.ts readSiteInto writes as the site adapter, not as a job.
+    const siteRead: AdoptionEvent = {
+      projectId: "p-alice",
+      kind: "check",
+      recordedAt: daysAgo(1),
+      actor: { kind: "source", sourceId: "site1", adapter: "site" },
+      sourceId: "site1",
+    };
+    const current = report([siteRead]).weeks.at(-1)!;
+    expect(current.evidenceBuilders).toBe(1);
+    expect(current.evidenceBuildersBeyondNightly).toBe(0);
+  });
+
   it("ignores events outside the window and in the future", () => {
     const result = report([
       fromSource("p-alice", 60),
