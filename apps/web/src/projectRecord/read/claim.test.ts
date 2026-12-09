@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { RecordRuleBroken } from "../core";
 import {
   changeProjectMembers,
+  createProject,
   deleteProject,
   personGrant,
   readProjectFacts,
@@ -10,6 +12,7 @@ import {
 import {
   addAddressProject,
   addRepoProject,
+  attachAddress,
   claimFromGitHub,
   listRepoCandidates,
 } from "./claim";
@@ -342,5 +345,110 @@ describe("deleting a project", () => {
       deps,
     );
     expect(again.projectId).toBeTruthy();
+  });
+});
+
+const recordedEvent = z.object({ kind: z.string(), title: z.string() });
+
+describe("adding a source to a project you already have", () => {
+  async function idea(
+    fixture: ReturnType<typeof setup>["fixture"],
+    uid: string,
+  ) {
+    const project = await createProject(
+      fixture.db,
+      personGrant(uid),
+      {
+        name: "Knife van",
+        line: "a knife van",
+        status: "active",
+        clientId: `idea:${uid}`,
+      },
+      now,
+    );
+    return project.id;
+  }
+
+  it("attaches a repository to an Idea and reads its commits into it", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const projectId = await idea(fixture, "ana");
+    const added = await attachAddress(
+      fixture.db,
+      "ana",
+      projectId,
+      "https://github.com/ana/live",
+      now,
+      deps,
+    );
+    expect(added).toEqual({ kind: "repo", label: "ana/live" });
+    expect(projectDocs(fixture.values)).toEqual([
+      `projectRecords/${projectId}`,
+    ]);
+    const titles = eventsOf(fixture.values, projectId).map(
+      ([, event]) => recordedEvent.parse(event).title,
+    );
+    expect(titles).toContain("Add checkout");
+    // A commit read from its repo is what folds to Building (core.test.ts).
+    const commits = eventsOf(fixture.values, projectId).filter(
+      ([, event]) => recordedEvent.parse(event).kind === "commit",
+    );
+    expect(commits.length).toBeGreaterThan(0);
+    // The same repository again is a no-op, not a second source.
+    await attachAddress(fixture.db, "ana", projectId, "ana/live", now, deps);
+    expect(projectDocs(fixture.values)).toHaveLength(1);
+  });
+
+  it("refuses someone who isn't on the project", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    const projectId = await idea(fixture, "ana");
+    await expect(
+      attachAddress(fixture.db, "ben", projectId, "ana/live", now, deps),
+    ).rejects.toBeInstanceOf(RecordRuleBroken);
+    expect(eventsOf(fixture.values, projectId)).toHaveLength(0);
+  });
+
+  it("never takes a repository another project holds", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web({
+      "https://api.github.com/repos/ana/tool": json(
+        repoAnswer("ana/tool", { homepage: null }),
+      ),
+    });
+    const deps = {
+      fetcher: w.fetch,
+      token: null,
+      site: w.site,
+      probePorts: w.probePorts,
+      patchBuilder,
+    };
+    await addRepoProject(fixture.db, "ben", "ana/tool", now, deps);
+    const projectId = await idea(fixture, "ana");
+    await expect(
+      attachAddress(fixture.db, "ana", projectId, "ana/tool", now, deps),
+    ).rejects.toMatchObject({ code: "taken" });
+  });
+
+  it("refuses words that aren't an address", async () => {
+    const { fixture } = setup();
+    const projectId = await idea(fixture, "ana");
+    await expect(
+      attachAddress(fixture.db, "ana", projectId, "just some words", now),
+    ).rejects.toMatchObject({ code: "invalid" });
   });
 });

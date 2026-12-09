@@ -11,6 +11,7 @@ import { cohortDoor } from "@/incubator/doorIntent";
 import { interestDoor } from "@/interest/doorIntent";
 import { organizationClaimDoor } from "@/organizations/claimDoor";
 import { jobAskDoor } from "@/organizations/doorIntent";
+import { keepProjectDoor } from "@/projectRecord/keep";
 import { joinOrganizationTeam } from "@/teams/store";
 
 export const DOOR_INTENT_HANDLERS = {
@@ -20,6 +21,7 @@ export const DOOR_INTENT_HANDLERS = {
   alert: alertDoor,
   cohortInterest: cohortDoor,
   buildSeason: buildSeasonDoor,
+  keepProject: keepProjectDoor,
   organizationClaim: organizationClaimDoor((input) =>
     joinOrganizationTeam(input),
   ),
@@ -43,6 +45,7 @@ const DOOR_INTENT_PHRASES = new Map([
   ["cohortInterest", "join the cohort list"],
   ["buildSeason", "hear when it's ready"],
   ["organizationClaim", "keep your organization's page"],
+  ["keepProject", "keep your project"],
 ]);
 
 export function phraseFor(intent: DoorIntent): string | null {

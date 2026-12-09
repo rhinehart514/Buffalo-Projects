@@ -11,7 +11,6 @@ import { FormPage } from "@/components/patterns/FormPage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
-import { Github } from "@/icons";
 import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
@@ -223,28 +222,22 @@ function ShowIt({ address }: { address: string }) {
 }
 
 /**
- * The reason to come back: one check is a moment; on the person's own page
- * it runs every night. GitHub is the door; email is there for everyone else.
+ * The reason to come back: one check is a moment; kept as a project it runs
+ * every night. Keeping happens on Your projects, by email or GitHub.
  */
 function MakeItYours({ address }: { address: string }) {
   return (
     <section className={styles["keep"]} aria-labelledby="check-keep">
       <h2 id="check-keep">Have it checked every night</h2>
       <p>
-        This was one check. Continue with GitHub and this Project joins your
-        account with everything else GitHub shows you’ve made, checked every
-        night after that. Private: you choose who sees it, by sending a link.
+        This was one check. Keep it as your project and it is read every night
+        after this, with the money and rooms open to it. Private: you choose who
+        sees it, by sending a link.
       </p>
       <div className={styles["actions"]}>
-        <ButtonLink
-          href={`/api/auth/github?address=${encodeURIComponent(address)}`}
-        >
-          <Github aria-hidden="true" />
+        <ButtonLink href={`/projects?start=${encodeURIComponent(address)}`}>
           Make it yours
         </ButtonLink>
-        <Link href="/signin" className={styles["alternative"]}>
-          No GitHub? Use your email
-        </Link>
       </div>
       <p className={styles["fine"]}>
         Agents run the same check with <code>{PROJECT_CHECK_MCP_TOOL}</code> on{" "}

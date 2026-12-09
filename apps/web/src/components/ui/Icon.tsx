@@ -57,13 +57,15 @@ const FILLED = {
 } as const;
 
 /**
- * Glyphs drawn on their own small grid and stroked by the stylesheet around
- * them (the chat surface): the stroke scales with the glyph.
+ * Glyphs drawn on their own small grid and painted by the stylesheet around
+ * them (the chat surface, an agent's cursor on the canvas): the stroke and
+ * fill scale with the glyph.
  */
 const SCALED = {
   send: { viewBox: "0 0 20 20", paths: ["M10 15.5v-11M5.5 9 10 4.5 14.5 9"] },
   out: { viewBox: "0 0 16 16", paths: ["M5 11 11 5M6 5h5v5"] },
   forward: { viewBox: "0 0 16 16", paths: ["M3.5 8h9M9 4.5 12.5 8 9 11.5"] },
+  pointer: { viewBox: "0 0 16 16", paths: ["M1 1 14 6 8 8 6 14Z"] },
 } as const;
 
 export type IconName =

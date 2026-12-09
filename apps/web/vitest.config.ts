@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
       alias: {
         // Ahead of "@": next/font only runs inside Next's compiler.
         "@/fonts/franklin": path.resolve(__dirname, "./src/test/franklin.ts"),
+        "@/fonts/funnel": path.resolve(__dirname, "./src/test/funnel.ts"),
         "@": path.resolve(__dirname, "./src"),
         "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
         ...Object.fromEntries(

@@ -4,6 +4,7 @@ import { recordIdSchema, sourceKindSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { getBuilder } from "@/builders/service";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import {
@@ -15,6 +16,7 @@ import {
   type JoinState,
   type ProjectPerson,
 } from "@/projectRecord/joins";
+import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
 import {
   readBuilderPage,
   readContact,
@@ -25,6 +27,7 @@ import {
 } from "@/projectRecord/publicRead";
 import {
   addAddressProject,
+  attachAddress,
   listRepoCandidates,
 } from "@/projectRecord/read/claim";
 import {
@@ -36,6 +39,8 @@ import {
   attachSource,
   changeBrief,
   detachSource,
+  listAgentKeys,
+  listEvents,
   loadProject,
   personGrant,
   projectRef,
@@ -189,6 +194,28 @@ export async function addRepository(
     addAddressProject(
       adminDb,
       subject.uid,
+      addressSchema.parse(address),
+      new Date(),
+    ),
+  );
+}
+
+/**
+ * Attach a repository or site to one of your projects and read it now. Its
+ * Stage moves only on what that read shows.
+ */
+export async function attachToProject(
+  token: string,
+  projectId: string,
+  address: string,
+): Promise<
+  OwnerResult<{ readonly kind: "repo" | "site"; readonly label: string }>
+> {
+  return asOwner(token, "add that source", async (subject) =>
+    attachAddress(
+      adminDb,
+      subject.uid,
+      z.string().min(1).max(200).parse(projectId),
       addressSchema.parse(address),
       new Date(),
     ),
@@ -448,5 +475,147 @@ export async function askToJoinByLink(
 ): Promise<OwnerResult<JoinState>> {
   return asOwner(token, "ask to join", (subject) =>
     askToJoin(adminDb, subject.uid, linkTokenSchema.parse(link), new Date()),
+  );
+}
+
+/** An agent that can work on a project, and whose it is. */
+export interface ProjectAgent {
+  readonly id: string;
+  /** The name its owner or its app gave it: "Claude", "ChatGPT", "laptop". */
+  readonly label: string;
+  /** "you", or the teammate's name. */
+  readonly whose: string;
+  readonly lastUsedAt: string | null;
+  /** The last thing it wrote on this project, from the project's own events. */
+  readonly here: { readonly did: string; readonly at: string } | null;
+}
+
+export interface YourProject {
+  readonly project: BuilderPage["projects"][number];
+  /** Everyone on it, the signed-in person first. */
+  readonly people: readonly {
+    readonly uid: string;
+    readonly name: string;
+    readonly photo: string | null;
+  }[];
+  /** Every agent of every person on it that may reach it, newest at work first. */
+  readonly agents: readonly ProjectAgent[];
+  /** When it was kept, the date its first proof (the owner's words) is from. */
+  readonly since: string | null;
+}
+
+export interface YourProjects {
+  readonly handle: string;
+  readonly name: string;
+  readonly projects: readonly YourProject[];
+}
+
+/**
+ * The signed-in builder's projects with the people and agents on each: one
+ * record that every teammate and every teammate's agent works on.
+ */
+export async function readYourProjects(
+  token: string,
+): Promise<OwnerResult<YourProjects | null>> {
+  return asOwner(token, "open your projects", async (subject) => {
+    const own = await getBuilder(subject.uid);
+    if (!own?.handle) {
+      return null;
+    }
+    const page = await readBuilderPage(adminDb, own.handle, subject.uid);
+    if (!page || "movedTo" in page || !page.isOwner) {
+      return null;
+    }
+    const builders = new Map<string, Awaited<ReturnType<typeof getBuilder>>>();
+    const keys = new Map<string, Awaited<ReturnType<typeof listAgentKeys>>>();
+    const builderOf = async (uid: string) => {
+      if (!builders.has(uid)) {
+        builders.set(uid, uid === subject.uid ? own : await getBuilder(uid));
+      }
+      return builders.get(uid) ?? null;
+    };
+    const keysOf = async (uid: string) => {
+      if (!keys.has(uid)) {
+        keys.set(uid, await listAgentKeys(adminDb, uid));
+      }
+      return keys.get(uid) ?? [];
+    };
+    const projects = await Promise.all(
+      page.projects.map(async (project): Promise<YourProject> => {
+        const stored = await loadProject(adminDb, project.id).catch(() => null);
+        const memberIds = [
+          subject.uid,
+          ...(stored?.memberIds ?? []).filter((id) => id !== subject.uid),
+        ];
+        const people = await Promise.all(
+          memberIds.map(async (uid) => {
+            const builder = await builderOf(uid);
+            return {
+              uid,
+              name: uid === subject.uid ? "You" : (builder?.name ?? "Teammate"),
+              photo: builder?.avatarUrl ?? null,
+            };
+          }),
+        );
+        // The newest event each agent key wrote on this project: where its
+        // cursor sits and what it says it did. No event, no cursor here.
+        const recent = await listEvents(
+          adminDb,
+          personGrant(subject.uid),
+          project.id,
+          { limit: 40 },
+        ).catch(() => ({ events: [] }));
+        const lastHere = new Map<string, { did: string; at: string }>();
+        for (const event of recent.events) {
+          if (
+            event.actor.kind === "agent" &&
+            !lastHere.has(event.actor.keyId)
+          ) {
+            lastHere.set(event.actor.keyId, {
+              did: event.title,
+              at: event.recordedAt,
+            });
+          }
+        }
+        const agents = (
+          await Promise.all(
+            people.map(async (person) =>
+              (await keysOf(person.uid))
+                .filter(
+                  (key) =>
+                    !key.revokedAt &&
+                    (key.projectIds === null ||
+                      key.projectIds.includes(project.id)),
+                )
+                .map(
+                  (key): ProjectAgent => ({
+                    id: key.id,
+                    label: key.label,
+                    whose: person.uid === subject.uid ? "you" : person.name,
+                    lastUsedAt: key.lastUsedAt,
+                    here: lastHere.get(key.id) ?? null,
+                  }),
+                ),
+            ),
+          )
+        )
+          .flat()
+          .sort((a, b) =>
+            (b.lastUsedAt ?? "").localeCompare(a.lastUsedAt ?? ""),
+          );
+        return { project, people, agents, since: stored?.createdAt ?? null };
+      }),
+    );
+    return { handle: own.handle, name: own.name, projects };
+  });
+}
+
+/** Keep what was typed (an idea or an address) as a private project. */
+export async function keepYourProject(
+  token: string,
+  said: string,
+): Promise<OwnerResult<{ readonly projectId: string }>> {
+  return asOwner(token, "keep it", (subject) =>
+    keepProject(adminDb, subject.uid, keepSaidSchema.parse(said), new Date()),
   );
 }

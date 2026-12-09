@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
@@ -105,6 +106,18 @@ export function proxy(request: NextRequest) {
   const door = builderDoorRedirect(request);
   if (door) {
     return applySecurityHeaders(NextResponse.redirect(door, 308));
+  }
+
+  // Nothing about a builder is public while PUBLIC_PROFILES_OPEN is unset, so
+  // the builders door is Your projects. Temporary: the directory comes back
+  // here when public profiles open.
+  if (
+    (pathname === "/builders" || pathname === "/builders/") &&
+    !publicProfilesOpen()
+  ) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/projects", request.url), 307),
+    );
   }
 
   // The page that sold the project import folded into /builders.

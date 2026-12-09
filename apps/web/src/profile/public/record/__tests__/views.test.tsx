@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NOW, ownerPage, projectPage, visitorPage } from "./fixtures";
+import { NOW, ownerPage, project, projectPage, visitorPage } from "./fixtures";
 
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
@@ -17,6 +17,14 @@ const actions = vi.hoisted(() => ({
   readOwnProject: vi.fn(),
   projectShareLink: vi.fn(),
   setProjectShareLink: vi.fn(),
+  readYourProjects: vi.fn(),
+  attachToProject: vi.fn(),
+  companyFacts: vi.fn(),
+  changeCompanyFact: vi.fn(),
+  projectPeople: vi.fn(),
+  joinState: vi.fn(),
+  answerJoinAsk: vi.fn(),
+  askToJoinByLink: vi.fn(),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
 vi.mock("../ownerActions", () => actions);
@@ -36,6 +44,7 @@ vi.mock("@/components/patterns/Say/say", () => ({
 
 const { BuilderView } = await import("../BuilderView");
 const { ProjectView } = await import("../ProjectView");
+const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
 
 const reload = vi.fn(async () => undefined);
 
@@ -209,31 +218,61 @@ describe("ProjectView", () => {
       screen.queryByRole("button", { name: /Delete|Unlink|Copy/u }),
     ).toBeNull();
   });
+});
 
-  it("while pages are closed, offers a link instead of Public and the badge, and takes it back", async () => {
-    const user = userEvent.setup();
+const nothing = { ok: false, error: "not in this test" };
+
+/** Opens the room and waits for the canvas's read of the project to land. */
+async function room(publicOpen: boolean, router = recordingRouter()) {
+  render(
+    <NextRouterFrame pathname="/b/ada/truckmap" router={router}>
+      <ProjectRoom page={projectPage(true)} owner={{ reload, publicOpen }} />
+    </NextRouterFrame>,
+  );
+  await screen.findByRole("button", { name: "Unlink ada/truckmap" });
+}
+
+describe("ProjectRoom", () => {
+  beforeEach(() => {
+    actions.readYourProjects.mockResolvedValue({
+      ok: true,
+      value: {
+        handle: "ada",
+        name: "Ada Okafor",
+        projects: [
+          {
+            project: project("truckmap", "TruckMap", "public"),
+            people: [{ uid: "ada", name: "Ada Okafor", photo: null }],
+            agents: [],
+            since: null,
+          },
+        ],
+      },
+    });
+    actions.repositoryCandidates.mockResolvedValue({ ok: true, value: [] });
     actions.projectShareLink.mockResolvedValue({
       ok: true,
       value: { link: null },
     });
+    for (const read of [
+      actions.companyFacts,
+      actions.projectPeople,
+      actions.joinState,
+    ]) {
+      read.mockResolvedValue(nothing);
+    }
+  });
+
+  it("while pages are closed, offers a link instead of Public and the badge, and takes it back", async () => {
+    const user = userEvent.setup();
     actions.setProjectShareLink
       .mockResolvedValueOnce({ ok: true, value: { link: "a".repeat(32) } })
       .mockResolvedValueOnce({ ok: true, value: { link: null } });
-    frame(
-      <ProjectView
-        page={projectPage(true)}
-        owner={{ reload, publicOpen: false }}
-      />,
-    );
+    await room(false);
     expect(
       screen.queryByRole("switch", { name: "Show TruckMap to everyone" }),
     ).toBeNull();
     expect(screen.queryByText(/badge\.svg/u)).toBeNull();
-    expect(
-      screen.getByText(
-        "Pages aren’t public right now. Share a project by its link.",
-      ),
-    ).toBeVisible();
     await user.click(
       await screen.findByRole("button", { name: "Make a link" }),
     );
@@ -256,31 +295,26 @@ describe("ProjectView", () => {
     ).toBeVisible();
   });
 
-  it("gives the owner a show or hide on every line, unlink, delete and the badge", async () => {
+  it("gives the owner a show or hide on every line, the badge, unlink and delete", async () => {
     const user = userEvent.setup();
-    frame(
-      <ProjectView
-        page={projectPage(true)}
-        owner={{ reload, publicOpen: true }}
-      />,
-    );
+    await room(true);
     const hidden = screen.getByRole("switch", {
-      name: "Show “Fix the menu sync” to visitors",
+      name: "Show “Fix the menu sync” to people you share it with",
     });
     expect(hidden).not.toBeChecked();
     await user.click(hidden);
     expect(client.publishLines).toHaveBeenCalledWith("truckmap", ["e2"], true);
     expect(hidden).toBeChecked();
     expect(
-      screen.getByText(
+      await screen.findByText(
         "[![Stage](https://buffaloprojects.com/b/ada/truckmap/badge.svg)](https://buffaloprojects.com/b/ada/truckmap)",
       ),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Unlink ada/truckmap" }),
+      await screen.findByRole("button", { name: "Unlink ada/truckmap" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Delete project" }),
+      screen.getByRole("button", { name: "Delete this project" }),
     ).toBeVisible();
   });
 
@@ -294,20 +328,11 @@ describe("ProjectView", () => {
     };
     actions.unlinkSource.mockResolvedValueOnce({ ok: true, value: unlinked });
     actions.relinkSource.mockResolvedValueOnce({ ok: true, value: true });
-    frame(
-      <ProjectView
-        page={projectPage(true)}
-        owner={{ reload, publicOpen: true }}
-      />,
-    );
+    await room(true);
     await user.click(
-      screen.getByRole("button", { name: "Unlink ada/truckmap" }),
+      await screen.findByRole("button", { name: "Unlink ada/truckmap" }),
     );
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("button", { name: "Unlink ada/truckmap" }),
-      ).toBeNull(),
-    );
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     said.say.mock.calls.at(-1)?.[0].undo();
     await waitFor(() =>
       expect(actions.relinkSource).toHaveBeenCalledWith(
@@ -316,25 +341,21 @@ describe("ProjectView", () => {
         unlinked,
       ),
     );
-    await waitFor(() => expect(reload).toHaveBeenCalled());
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
   });
 
-  it("deletes the project and returns to the builder's page", async () => {
+  it("deletes the project and returns to your projects", async () => {
     const user = userEvent.setup();
     const router = recordingRouter();
     client.deleteProjectLater.mockReturnValueOnce({
       undo: vi.fn(),
       done: Promise.resolve("deleted"),
     });
-    frame(
-      <ProjectView
-        page={projectPage(true)}
-        owner={{ reload, publicOpen: true }}
-      />,
-      router,
+    await room(true, router);
+    await user.click(
+      screen.getByRole("button", { name: "Delete this project" }),
     );
-    await user.click(screen.getByRole("button", { name: "Delete project" }));
     expect(client.deleteProjectLater).toHaveBeenCalledWith("truckmap");
-    expect(router.visits).toEqual(["/b/ada"]);
+    expect(router.visits).toEqual(["/projects"]);
   });
 });

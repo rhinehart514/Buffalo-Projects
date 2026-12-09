@@ -12,6 +12,7 @@ vi.mock("../ownerActions", () => ({
   readOwnPage: vi.fn(),
   readOwnProject: vi.fn(),
   repositoryCandidates: vi.fn(async () => ({ ok: true, value: [] })),
+  readYourProjects: vi.fn(async () => ({ ok: true, value: null })),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- reading the ID token needs a live Firebase Auth session
 vi.mock("../ownerClient", () => ({ ownerToken: vi.fn(async () => "token") }));
@@ -91,7 +92,10 @@ describe("OwnerSwitch", () => {
     expect(await screen.findByText(ownerPage.builder.name)).toBeVisible();
     rerender(view("/b/ada/p1"));
     expect(
-      await screen.findByText(projectPage(true).project.name),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: projectPage(true).project.name,
+      }),
     ).toBeVisible();
     expect(owner.project).toHaveBeenCalledWith("token", "ada", "p1");
   });
@@ -214,7 +218,7 @@ describe("OwnerSwitch", () => {
       </NextRouterFrame>,
     );
     expect(
-      await screen.findByRole("button", { name: "Delete project" }),
+      await screen.findByRole("button", { name: "Delete this project" }),
     ).toBeVisible();
     expect(owner.project).toHaveBeenCalledWith("token", "ada", "truckmap");
   });
