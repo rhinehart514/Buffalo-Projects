@@ -58,6 +58,21 @@ describe("analytics environment and URL policy", () => {
     ).toBe("https://buffaloprojects.com/jobs?utm_source=linkedin");
   });
 
+  it("keeps how a visit came (a sent link or an agent's answer) and nothing else", () => {
+    expect(
+      analyticsPageUrl(
+        "/events/tuesdays?via=share&going=1",
+        "https://buffaloprojects.com",
+      ),
+    ).toBe("https://buffaloprojects.com/events/tuesdays?via=share");
+    expect(
+      analyticsPageUrl(
+        "/check?address=x.com&via=mcp",
+        "https://buffaloprojects.com",
+      ),
+    ).toBe("https://buffaloprojects.com/check?via=mcp");
+  });
+
   it.each([
     ["/", "home"],
     ["/jobs/full-time", "jobs"],

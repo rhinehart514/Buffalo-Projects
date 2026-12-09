@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { EventGrid } from "./EventGrid";
 
+import { SendLink } from "@/components/common/SendLink";
 import {
   type IndexCrumb,
   IndexGroup,
@@ -30,6 +31,8 @@ export interface EventListViewProps {
   /** Answers and links to other pages, after the listings. */
   readonly more?: ReactNode;
   readonly structuredData?: object | null;
+  /** A list worth sending as is (this weekend, a holiday): its path and title. */
+  readonly share?: { path: string; title: string } | null;
 }
 
 /** Every event hub: the events by day or week first, then the rest. */
@@ -47,6 +50,7 @@ export function EventListView({
   aside = null,
   more = null,
   structuredData = null,
+  share = null,
 }: EventListViewProps) {
   return (
     <IndexPage
@@ -54,10 +58,23 @@ export function EventListView({
       title={title}
       summary={summary}
       actions={
-        calendar ? (
+        calendar || share ? (
           <>
-            <a href={calendar.webcalUrl}>Subscribe in your calendar</a>
-            <a href={calendar.httpsUrl}>Download .ics</a>
+            {share ? (
+              <SendLink
+                kind="list"
+                variant="link"
+                path={share.path}
+                title={share.title}
+                label="Send this list"
+              />
+            ) : null}
+            {calendar ? (
+              <>
+                <a href={calendar.webcalUrl}>Subscribe in your calendar</a>
+                <a href={calendar.httpsUrl}>Download .ics</a>
+              </>
+            ) : null}
           </>
         ) : null
       }

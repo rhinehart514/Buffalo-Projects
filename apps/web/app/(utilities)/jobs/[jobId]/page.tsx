@@ -14,6 +14,7 @@ import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
 import { buffaloDaysSince } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
+import { SendLink } from "@/components/common/SendLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
@@ -753,6 +754,12 @@ export default async function JobDetailPage({ params }: Props) {
                 pressed: "Interested",
               },
             ]}
+          />
+          <SendLink
+            className="mt-3 min-h-11"
+            kind="job"
+            path={compiledJob.detailPath}
+            title={`${compiledJob.title} at ${employer}`}
           />
           <AskAboutJob
             jobId={jobId}

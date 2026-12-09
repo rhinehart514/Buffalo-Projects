@@ -58,6 +58,7 @@ export default async function ThisWeekPage() {
       />
       <EventListView
         title={page.heading}
+        share={{ path: PATH, title: page.heading }}
         summary={
           page.count > 0
             ? `${page.count} public event${page.count === 1 ? "" : "s"} still ahead this week, ${range}, from Buffalo and Western New York hosts.`

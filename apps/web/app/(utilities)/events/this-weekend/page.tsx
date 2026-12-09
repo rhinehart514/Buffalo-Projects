@@ -77,6 +77,7 @@ export default async function ThisWeekendPage() {
       />
       <EventListView
         title={page.heading}
+        share={{ path: PATH, title: page.heading }}
         summary={
           <>
             {page.count > 0
