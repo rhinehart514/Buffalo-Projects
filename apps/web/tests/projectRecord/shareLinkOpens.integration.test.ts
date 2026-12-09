@@ -36,7 +36,9 @@ describe("share link opens", () => {
     );
     const link = await turnOnShareLink(db, owner, project.id, at(0));
 
-    expect(await recordShareLinkOpen(db, link, at(1))).toBe(true);
+    // The project's own people opening their link are not someone else.
+    expect(await recordShareLinkOpen(db, link, at(1), "s-owner")).toBe(false);
+    expect(await recordShareLinkOpen(db, link, at(1), "s-reader")).toBe(true);
     // Same visit: a reload moments later is not a second reader.
     expect(await recordShareLinkOpen(db, link, at(5))).toBe(false);
     expect(await recordShareLinkOpen(db, link, at(45))).toBe(true);
