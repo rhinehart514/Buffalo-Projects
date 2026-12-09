@@ -20,7 +20,10 @@ export interface AdoptionEvent {
   readonly sourceId: string | null;
 }
 
-/** One shared project (an Exchange of kind "share") and its counted opens. */
+/**
+ * One shared project and its counted opens: a share link from the workspace
+ * (recordShareLinks, read at /s/[token]) or an older Exchange of kind "share".
+ */
 export interface AdoptionShare {
   /** The builder who sent it. */
   readonly ownerUid: string;
@@ -83,8 +86,19 @@ export function isEvidence(event: AdoptionEvent): boolean {
   );
 }
 
+/**
+ * The scheduled site read, which runs whether or not the builder does
+ * anything: the watch job's checks, and the checks the nightly record-read
+ * writes through the site adapter (read/write.ts, readSiteInto).
+ */
 function isNightlyCheck(event: AdoptionEvent): boolean {
-  return event.actor.kind === "system";
+  const { actor } = event;
+  return (
+    actor.kind === "system" ||
+    (actor.kind === "source" &&
+      actor.adapter === "site" &&
+      event.kind === "check")
+  );
 }
 
 export function adoptionReport(input: {

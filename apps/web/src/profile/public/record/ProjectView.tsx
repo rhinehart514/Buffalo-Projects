@@ -48,6 +48,9 @@ function day(iso: string): string {
   return formatBuffaloDate(iso, { month: "short", year: undefined });
 }
 
+/** How long a shared project must be on screen before it counts as opened. */
+const SEEN_AFTER_MS = 3000;
+
 /**
  * One project: what its sources said, newest first, each line with where it
  * came from and when it was checked. The owner reads the same page with a
@@ -71,6 +74,22 @@ export function ProjectView({
   const { builder } = page;
   const [project, setProject] = useState(page.project);
   useEffect(() => setProject(page.project), [page.project]);
+
+  useEffect(() => {
+    if (!viaLink || !link) {
+      return;
+    }
+    // Counted only once the page has been on screen: a scanner that fetches
+    // the address and leaves is not a person reading it.
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState === "visible") {
+        void fetch(`/api/share-links/${encodeURIComponent(link)}/open`, {
+          method: "POST",
+        }).catch(() => undefined);
+      }
+    }, SEEN_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [viaLink, link]);
 
   const lines = owner
     ? project.lines

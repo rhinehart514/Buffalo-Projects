@@ -112,13 +112,30 @@ async function readEvents(db: Firestore, since: string) {
   return { events, owners, via: "per-project" as const };
 }
 
-/** Shared projects: Exchanges of kind "share" under builders/{uid}/exchanges. */
+const linkRowSchema = z.object({
+  ownerUid: z.string().min(1),
+  opens: z.array(z.string()).default([]),
+});
+
+/**
+ * Shared projects: the workspace's share links (recordShareLinks, opened at
+ * /s/[token]) and older Exchanges of kind "share" under builders/{uid}/exchanges.
+ */
 async function readShares(db: Firestore): Promise<AdoptionShare[]> {
-  const snap = await db
-    .collectionGroup("exchanges")
-    .select("kind", "opens")
-    .get();
-  return snap.docs.flatMap((doc) => {
+  const [linkSnap, snap] = await Promise.all([
+    db
+      .collection(RECORD_COLLECTIONS.shareLinks)
+      .select("ownerUid", "opens")
+      .get(),
+    db.collectionGroup("exchanges").select("kind", "opens").get(),
+  ]);
+  const links = linkSnap.docs.flatMap((doc) => {
+    const parsed = linkRowSchema.safeParse(doc.data());
+    return parsed.success
+      ? [{ ownerUid: parsed.data.ownerUid, opens: parsed.data.opens }]
+      : [];
+  });
+  const exchanges = snap.docs.flatMap((doc) => {
     const owner = doc.ref.parent.parent;
     const parsed = shareRowSchema.safeParse(doc.data());
     if (
@@ -131,6 +148,7 @@ async function readShares(db: Firestore): Promise<AdoptionShare[]> {
     }
     return [{ ownerUid: owner.id, opens: parsed.data.opens }];
   });
+  return [...links, ...exchanges];
 }
 
 /** Admins among these uids: an `admin` custom claim or an ADMIN_EMAILS address. */
