@@ -36,12 +36,15 @@ Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffa
 - `deploy.yml` confirms each rollout: on every push to `main` it reads the App Hosting API until the rollout of that commit succeeds (failing if it fails), then runs `scripts/verify-live.mjs`. It reads the API keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as the read-only `github-deploy@` account. Its runs are GitHub's record of what reached production.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
 - The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and `deploy.yml` goes red.
-- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on.
+- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; `--resume` turns every job on except `record-notices`, which stays paused while `RECORD_NOTICES` is off (pass `RECORD_NOTICES=1` to resume it too).
+- Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by the edge cache (see Edge shield) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
 
 ### Edge shield
 
 `edge/shield.mjs` is a Cloudflare Worker on `buffaloprojects.com/*`. Every request goes straight to App Hosting; a public GET that answers 200 is copied into the R2 bucket `buffalo-saved-pages` at most every six hours. When the origin answers 5xx, times out or refuses the connection, the Worker serves that saved copy: HTML with a banner naming when it was saved, JSON and assets with an `x-buffalo-saved-at` header. Only source-backed public paths (`PUBLIC_PREFIXES`, `PUBLIC_FILES`: jobs, events, organizations, the static site) are ever saved; builder, project and share-link pages are not, so a withdrawal or deletion can never come back from a copy. A request with a cookie or authorization header, or a response that sets a cookie or says `private`/`no-store`, is never saved or served from a copy, and an origin 404, 410 or 403 deletes the page's copy. It exists so a Google-side failure (billing, a bad rollout, a regional outage) leaves the public site readable instead of a bare 503.
+
+It is also the edge cache, because App Hosting bills per second of server time. A public GET the origin itself marks shareable (`s-maxage`, or `public` and `immutable`) is kept in Cloudflare's cache and answered there for up to an hour (`EDGE_MAX_TTL_S`), so a deploy, a data refresh or an opt-out shows within the hour, the same window App Hosting's CDN already allows. `/_next/static` is kept for its full immutable life whatever cookie comes with it. A request with `__session` or `buffalo-auth`, an `authorization` header, or Next's RSC navigation headers or `_rsc` param always goes to the origin; analytics cookies don't count, since they change nothing the server renders. A response that is `private`, `no-store` or sets a cookie is never kept. A page that must not sit at the edge says so in its own `Cache-Control`.
 
 It runs on the Workers free plan (100,000 requests a day, R2 free tier). One-time setup, from `edge/`:
 
@@ -50,7 +53,7 @@ It runs on the Workers free plan (100,000 requests a day, R2 free tier). One-tim
 3. `npx wrangler@4 deploy`.
 4. In Workers Routes, set the route's request-limit failure mode to Fail open, so going over the free limit passes traffic straight to the origin instead of erroring.
 
-Check it: `curl -sI https://buffaloprojects.com/jobs` answers from the origin; a page only shows the banner while the origin is failing. Turn it off by deleting the route or switching the DNS record back to DNS only.
+Check it: `curl -sI https://buffaloprojects.com/jobs` answers; a page only shows the banner while the origin is failing. Edge caching is per Cloudflare location, so a cold location still asks the origin once per page an hour. Turn it off by deleting the route or switching the DNS record back to DNS only.
 
 ### Deploy alarm
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 
-import shield, { isSaveable, savedKey, SAVE_EVERY_MS } from "./shield.mjs";
+import shield, { edgeCacheKey, edgeTtl, EDGE_MAX_TTL_S, isSaveable, savedKey, SAVE_EVERY_MS } from "./shield.mjs";
 
 const SITE = "https://buffaloprojects.com";
 
@@ -76,7 +76,30 @@ beforeEach(() => {
 afterEach(() => {
   globalThis.fetch = realFetch;
   delete globalThis.HTMLRewriter;
+  delete globalThis.caches;
 });
+
+/** Cloudflare's caches.default, reduced to match and put. */
+function memoryCache() {
+  const entries = new Map();
+  globalThis.caches = {
+    default: {
+      entries,
+      async match(key) {
+        const entry = entries.get(key);
+        return entry ? new Response(entry.bytes, { status: entry.status, headers: entry.headers }) : undefined;
+      },
+      async put(key, response) {
+        entries.set(key, {
+          bytes: new Uint8Array(await response.arrayBuffer()),
+          status: response.status,
+          headers: new Headers(response.headers),
+        });
+      },
+    },
+  };
+  return entries;
+}
 
 test("a healthy public page passes through and is saved", async () => {
   const bucket = memoryBucket();
@@ -189,4 +212,61 @@ test("when the origin says a page is gone, its saved copy is deleted", async () 
   origin = () => new Response("down", { status: 503 });
   const response = await run(new Request(`${SITE}/organizations/acme`), bucket);
   assert.equal(response.status, 503);
+});
+
+test("a shareable public page is answered from the edge until it expires", async () => {
+  const entries = memoryCache();
+  let calls = 0;
+  origin = () => {
+    calls += 1;
+    return html("Jobs", { "cache-control": "s-maxage=3600, stale-while-revalidate=31532400" });
+  };
+  const first = await run(new Request(`${SITE}/jobs`, { headers: { cookie: "_ga=GA1.1.1" } }), memoryBucket());
+  assert.match(await first.text(), /Jobs/);
+  const stored = entries.get(`${SITE}/jobs`);
+  assert.equal(stored.headers.get("cache-control"), "public, s-maxage=3600");
+  const second = await run(new Request(`${SITE}/jobs`), memoryBucket());
+  assert.equal(calls, 1);
+  assert.match(await second.text(), /Jobs/);
+  // The visitor sees the origin's header, never the edge's.
+  assert.equal(second.headers.get("cache-control"), "s-maxage=3600, stale-while-revalidate=31532400");
+  assert.equal(second.headers.has("x-buffalo-origin-cache-control"), false);
+});
+
+test("signed-in, navigation-data and non-public requests always reach the origin", () => {
+  const get = (path, headers = {}) => new Request(`${SITE}${path}`, { headers });
+  assert.equal(edgeCacheKey(get("/jobs", { cookie: "_ga=1; __session=abc" })), null);
+  assert.equal(edgeCacheKey(get("/jobs", { cookie: "buffalo-auth=1" })), null);
+  assert.equal(edgeCacheKey(get("/jobs", { authorization: "Bearer x" })), null);
+  assert.equal(edgeCacheKey(get("/jobs", { rsc: "1" })), null);
+  assert.equal(edgeCacheKey(get("/jobs?_rsc=abc")), null);
+  assert.equal(edgeCacheKey(get("/b/someone")), null);
+  assert.equal(edgeCacheKey(get("/app")), null);
+  assert.equal(edgeCacheKey(new Request(`${SITE}/mcp`, { method: "POST", body: "{}" })), null);
+  assert.equal(edgeCacheKey(get("/jobs?q=nurse")), `${SITE}/jobs?q=nurse`);
+  // Build assets are content-hashed: a signed-in cookie changes nothing.
+  assert.equal(
+    edgeCacheKey(get("/_next/static/chunks/a-1.js?v=2", { cookie: "__session=abc" })),
+    `${SITE}/_next/static/chunks/a-1.js`,
+  );
+});
+
+test("the edge keeps only what the origin marks shareable, at most an hour", () => {
+  const ok = (cacheControl, headers = {}) =>
+    edgeTtl(new Response("x", { status: 200, headers: { "cache-control": cacheControl, ...headers } }));
+  assert.equal(ok("s-maxage=600"), 600);
+  assert.equal(ok("s-maxage=31536000"), EDGE_MAX_TTL_S);
+  assert.equal(ok("public, max-age=31536000, immutable"), 31536000);
+  assert.equal(ok("private, no-cache, no-store, max-age=0, must-revalidate"), 0);
+  assert.equal(ok("public, max-age=0, must-revalidate"), 0);
+  assert.equal(ok("s-maxage=600", { "set-cookie": "a=b" }), 0);
+  assert.equal(edgeTtl(new Response("x", { status: 200 })), 0);
+  assert.equal(edgeTtl(new Response("x", { status: 404, headers: { "cache-control": "s-maxage=600" } })), 0);
+});
+
+test("a private page is never kept at the edge", async () => {
+  const entries = memoryCache();
+  origin = () => html("Tonight", { "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate" });
+  await run(new Request(`${SITE}/tonight`), memoryBucket());
+  assert.equal(entries.size, 0);
 });

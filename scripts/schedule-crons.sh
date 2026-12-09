@@ -29,9 +29,18 @@ RETIRED=(project-import)
 mode="${1:-}"
 gc() { gcloud --project="$PROJECT" "$@"; }
 
+# Jobs that stay paused while their route is switched off: record-notices does
+# nothing unless RECORD_NOTICES=1, and waking the server hourly to say so
+# costs a cold start each time. Pass RECORD_NOTICES=1 to resume it too.
+PAUSED_WHILE_OFF=(record-notices)
+
 if [[ "$mode" == --resume ]]; then
   for job in "${JOBS[@]}"; do
-    gc scheduler jobs resume "${job%%|*}" --location="$REGION" --quiet
+    name="${job%%|*}"
+    if [[ "${RECORD_NOTICES:-}" != 1 && " ${PAUSED_WHILE_OFF[*]} " == *" $name "* ]]; then
+      continue
+    fi
+    gc scheduler jobs resume "$name" --location="$REGION" --quiet
   done
   exit 0
 fi

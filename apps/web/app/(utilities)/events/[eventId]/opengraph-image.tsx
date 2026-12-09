@@ -16,6 +16,14 @@ export const runtime = "nodejs";
 export const alt = "Event in Buffalo on Buffalo Projects";
 export const size = SHARE_CARD_SIZE;
 export const contentType = SHARE_CARD_TYPE;
+// Rendered once per eventId and cached like the page beside it, not drawn
+// again on every unfurl: each render is server time billed by the second.
+export const revalidate = 3600;
+
+/** Nothing is prebuilt; an empty list keeps the card cached (ISR) on demand. */
+export function generateStaticParams(): Array<{ eventId: string }> {
+  return [];
+}
 
 /**
  * The event as its link preview: name, host, the next date, the place, and
