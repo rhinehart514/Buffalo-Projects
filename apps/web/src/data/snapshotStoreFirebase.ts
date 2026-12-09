@@ -30,13 +30,18 @@ export async function firebaseSnapshotBackend(
   const bucket = getStorage(app).bucket(source.bucket);
   const file = (key: string) => bucket.file(`${source.prefix}${key}`);
   return {
+    // One request per read: a missing object is a 404 from download itself,
+    // not a separate exists() round trip.
     read: async (key) => {
-      const [exists] = await file(key).exists();
-      if (!exists) {
-        return null;
+      try {
+        const [body] = await file(key).download();
+        return body;
+      } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === 404) {
+          return null;
+        }
+        throw error;
       }
-      const [body] = await file(key).download();
-      return body;
     },
     write: async (key, body, contentType) => {
       await file(key).save(body, {
