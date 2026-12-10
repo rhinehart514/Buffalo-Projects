@@ -15,16 +15,18 @@ import styles from "./EventWeek.module.css";
 import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
-import { useBuffaloClock } from "@/events/useBuffaloClock";
 import {
   type BuffaloClock,
   cardIsPast,
-  type EventWeek as Week,
-  type WeekCard,
-  type WeekDay,
-  type WeekItem,
-  type WeekStack,
+  useBuffaloClock,
   weekToday,
+} from "@/events/useBuffaloClock";
+import type {
+  EventWeek as Week,
+  WeekCard,
+  WeekDay,
+  WeekItem,
+  WeekStack,
 } from "@/events/week";
 
 /*
@@ -539,6 +541,7 @@ function WeekBody({
           >
             <CardInspector
               card={picked.card}
+              topics={week.topics}
               day={week.days[pickedDay]}
               running={week.running.some(
                 (card) => card.key === picked.card.key,
@@ -674,11 +677,13 @@ function Close({ onClose }: { onClose: () => void }) {
 
 function CardInspector({
   card,
+  topics,
   day,
   running,
   onClose,
 }: {
   card: WeekCard;
+  topics: Week["topics"];
   day: WeekDay | undefined;
   running: boolean;
   onClose: () => void;
@@ -743,11 +748,16 @@ function CardInspector({
       </dl>
       {card.topics.length > 0 ? (
         <ul className={styles["topics"]}>
-          {card.topics.map((topic) => (
-            <li key={topic.slug}>
-              <Link href={topic.path}>{topic.label}</Link>
-            </li>
-          ))}
+          {card.topics.flatMap((slug) => {
+            const topic = topics[slug];
+            return topic ? (
+              <li key={slug}>
+                <Link href={topic.path}>{topic.label}</Link>
+              </li>
+            ) : (
+              []
+            );
+          })}
         </ul>
       ) : null}
       <div className={styles["actions"]}>

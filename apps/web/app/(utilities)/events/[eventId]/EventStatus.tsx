@@ -1,7 +1,10 @@
 "use client";
 
-import { useBuffaloClock } from "@/events/useBuffaloClock";
-import { isHappeningNow, type PublishedSpan } from "@/events/week";
+import {
+  isHappeningNow,
+  type PublishedSpan,
+  useBuffaloClock,
+} from "@/events/useBuffaloClock";
 
 /**
  * The listing's status, except while the reader's clock sits inside the
