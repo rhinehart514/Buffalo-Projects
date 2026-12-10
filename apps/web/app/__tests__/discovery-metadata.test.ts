@@ -18,6 +18,7 @@ import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
 import { GET as getLlmsText } from "../llms.txt/route";
+import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 import manifest from "../manifest";
 import PublicMapLandingPage from "../(map)/page";
 
@@ -245,8 +246,14 @@ describe("public discovery metadata", () => {
     expect(machineText).toContain("every Tuesday, 6–9 pm");
     expect(machineText).not.toMatch(/October 13|October 6/u);
     expect(machineText).toContain(
-      "Signed-in people can develop private Projects",
+      "Signed-in builders keep private Projects at /projects",
     );
+    expect(machineText).not.toContain("/app/team");
+    expect(machineText).not.toContain("/builders");
+    for (const tool of PUBLIC_MCP_TOOLS) {
+      expect(agentsText).toContain(tool);
+      expect(llmsText).toContain(tool);
+    }
     expect(machineText).toContain(
       "does not provide autonomous work execution or open-ended project support",
     );

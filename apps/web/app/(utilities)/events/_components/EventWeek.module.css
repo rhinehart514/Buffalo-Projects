@@ -627,20 +627,10 @@
     font-size: var(--text-title);
   }
 
+  /* Every chip stays in view: the row wraps instead of scrolling off. */
   .chips {
-    flex-wrap: nowrap;
-    width: calc(100% + var(--page-gutter) * 2);
-    margin: 0 calc(var(--page-gutter) * -1);
-    padding: calc(var(--spacing) * 1) var(--page-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .chips .chips {
-    width: auto;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
+    width: 100%;
+    margin-left: 0;
   }
 
   .scroller,

@@ -231,6 +231,13 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(destination, 308));
   }
 
+  // The open data lives at /data/jobs; /data is the address people type.
+  if (pathname === "/data" || pathname === "/data/") {
+    const data = request.nextUrl.clone();
+    data.pathname = "/data/jobs";
+    return applySecurityHeaders(NextResponse.redirect(data, 308));
+  }
+
   // Directory forms and app submissions ask for the short policy addresses.
   if (pathname === "/terms" || pathname === "/privacy") {
     return applySecurityHeaders(

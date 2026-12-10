@@ -1,7 +1,7 @@
 "use client";
 
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useMemo, useState, type ReactNode } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
 
 import styles from "./Organizations.module.css";
 
@@ -199,15 +199,31 @@ function registerHref(query: string): string {
  * source last confirmed it, and where its listings are. Those with something
  * open come first. A row opens the organization beside the grid.
  */
-export function OrganizationIndex({
-  organizations,
-  peek,
-}: {
+interface OrganizationIndexProps {
   readonly organizations: readonly OrganizationIndexItem[];
   /** Opens an organization beside the grid; without it a row opens its page. */
   readonly peek?: (href: string) => Promise<ReactNode>;
-}) {
-  const [query, setQuery] = useState("");
+}
+
+/*
+ * /organizations is prerendered, and reading the address needs a Suspense
+ * boundary. Without one the whole page, heading included, fell back to the
+ * root loader and reached crawlers as "Loading". The fallback is the full
+ * directory with no filter, so the static page lists every organization.
+ */
+export function OrganizationIndex(props: OrganizationIndexProps) {
+  return (
+    <Suspense
+      fallback={
+        <OrganizationIndexBody {...props} show={null} setShow={() => null} />
+      }
+    >
+      <AddressedOrganizationIndex {...props} />
+    </Suspense>
+  );
+}
+
+function AddressedOrganizationIndex(props: OrganizationIndexProps) {
   // The filter lives in the address, like every other list's chips.
   const [show, setShow] = useQueryState(
     "show",
@@ -216,6 +232,25 @@ export function OrganizationIndex({
       scroll: false,
     }),
   );
+  return (
+    <OrganizationIndexBody
+      {...props}
+      show={show}
+      setShow={(next) => void setShow(next)}
+    />
+  );
+}
+
+function OrganizationIndexBody({
+  organizations,
+  peek,
+  show,
+  setShow,
+}: OrganizationIndexProps & {
+  readonly show: Activity | null;
+  readonly setShow: (next: Activity | null) => void;
+}) {
+  const [query, setQuery] = useState("");
   const activity: Activity = show ?? "all";
   const setActivity = (next: Activity) =>
     void setShow(next === "all" ? null : next);

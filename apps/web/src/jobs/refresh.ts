@@ -300,6 +300,10 @@ export const SOURCE_DROP_LIMITS = {
   employers: 0.25,
   /** Sources with fewer previous postings are not checked for job loss. */
   minJobs: 20,
+  /** Largest share of postings a source below `minJobs` may lose at once. */
+  collapse: 0.7,
+  /** Sources with fewer previous postings are not checked for a collapse. */
+  minCollapseJobs: 5,
   /** Sources with fewer previous employers are not checked for employer loss. */
   minEmployers: 4,
 } as const;
@@ -320,9 +324,15 @@ export function suspiciousSourceDrop(
   next: readonly PublishedJob[],
 ): string | null {
   const reasons: string[] = [];
+  const largest =
+    previous.length >= SOURCE_DROP_LIMITS.minJobs
+      ? SOURCE_DROP_LIMITS.jobs
+      : previous.length >= SOURCE_DROP_LIMITS.minCollapseJobs
+        ? SOURCE_DROP_LIMITS.collapse
+        : null;
   if (
-    previous.length >= SOURCE_DROP_LIMITS.minJobs &&
-    next.length < previous.length * (1 - SOURCE_DROP_LIMITS.jobs)
+    largest !== null &&
+    previous.length - next.length > previous.length * largest
   ) {
     reasons.push(`postings ${previous.length} to ${next.length}`);
   }

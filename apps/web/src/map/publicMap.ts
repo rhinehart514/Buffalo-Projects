@@ -250,6 +250,9 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
       : "Host-published event",
     geometry: locateEventPlace(event),
   };
+  if (event.topics) {
+    item.topics = event.topics;
+  }
   if (event.builderFit !== null) {
     // Events carry Jev's 0-3 rubric score; map items share the 0-1 job scale.
     item.builderFit = event.builderFit / 3;
@@ -325,9 +328,18 @@ function collapseEventOccurrences(
     const item = buildEvent(nextOccurrence);
     sourceIdsByItem?.set(item.id, sourceIdsById.get(nextOccurrence.id) ?? []);
 
-    return occurrences.length > 1
-      ? { ...item, freshnessLabel: "Next occurrence" }
-      : item;
+    if (occurrences.length < 2) {
+      return item;
+    }
+    const occurrenceDates = [
+      ...new Set(
+        occurrences.flatMap((occurrence) => {
+          const date = occurrence.upcomingDate ?? occurrence.startDate;
+          return date ? [date] : [];
+        }),
+      ),
+    ].sort();
+    return { ...item, occurrenceDates, freshnessLabel: "Next occurrence" };
   });
 }
 

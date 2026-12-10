@@ -50,8 +50,13 @@ const PLACE_ICONS: Record<
   reports: FileText,
 };
 
-/** How many of each place's records are open now, beside its name. */
-export type ShellCounts = Partial<Record<ShellPlaceKey, number>>;
+/** Each place's count beside its name, with the window it counts. */
+export interface ShellCount {
+  readonly count: number;
+  /** "today", "this week": read with the number, never left implied. */
+  readonly window: string;
+}
+export type ShellCounts = Partial<Record<ShellPlaceKey, ShellCount>>;
 
 // ── The shortcut's name on this keyboard ───────────────────────────────
 
@@ -78,7 +83,7 @@ function PlaceLink({
 }: {
   place: ShellPlace;
   current: boolean;
-  count?: number | undefined;
+  count?: ShellCount | undefined;
   onNavigate?: () => void;
 }) {
   const PlaceIcon = PLACE_ICONS[place.key];
@@ -92,7 +97,13 @@ function PlaceLink({
       <PlaceIcon size={16} aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
       {count === undefined ? null : (
-        <span className={styles["count"]}>{count.toLocaleString("en-US")}</span>
+        <span
+          className={styles["count"]}
+          title={`${count.count.toLocaleString("en-US")} ${count.window}`}
+        >
+          {count.count.toLocaleString("en-US")}
+          <span className="sr-only"> {count.window}</span>
+        </span>
       )}
     </Link>
   );

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { eventOccurrenceDates, parseLocalEventTiming } from "./eventTiming";
+import {
+  eventOccurrenceDates,
+  localEventTimes,
+  parseLocalEventTiming,
+} from "./eventTiming";
 
 describe("parseLocalEventTiming", () => {
   it("extracts a same-day Buffalo-local time range", () => {
@@ -61,5 +65,32 @@ describe("parseLocalEventTiming", () => {
       "2026-09-16",
       "2026-11-04",
     ]);
+  });
+});
+
+describe("localEventTimes", () => {
+  const times = (text: string, date: string | null = null) =>
+    localEventTimes(parseLocalEventTiming(text, date), text);
+
+  it("gives a stated start and end in Buffalo time with the offset", () => {
+    expect(times("2026-12-12 6:00 PM to 8:30 PM")).toEqual({
+      start: "2026-12-12T18:00:00-05:00",
+      end: "2026-12-12T20:30:00-05:00",
+      timeZone: "America/New_York",
+    });
+    expect(times("2026-07-04 7 PM").start).toBe("2026-07-04T19:00:00-04:00");
+  });
+
+  it("never invents an end the host did not state", () => {
+    expect(times("2026-12-12 6 PM").end).toBeNull();
+  });
+
+  it("keeps a date alone when no time was stated", () => {
+    expect(times("2026-12-12")).toEqual({
+      start: "2026-12-12",
+      end: null,
+      timeZone: "America/New_York",
+    });
+    expect(times("2026-12-12 to 2026-12-14").end).toBe("2026-12-14");
   });
 });

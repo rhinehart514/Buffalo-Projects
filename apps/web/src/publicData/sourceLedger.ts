@@ -85,3 +85,43 @@ export function validateSourceLedgerRuns(
 
   return errors;
 }
+
+/**
+ * Paging for the list-sources MCP tools. Events has about 1,500 source runs
+ * (1.1 MB in one result, 12/10 protocol journey), past what clients take from
+ * one tool call, so every list pages and stays under about 25K tokens.
+ */
+export const SourcePageCursorSchema = z
+  .string()
+  .regex(/^\d{1,6}$/u, "Pass pagination.nextCursor from the previous page.")
+  .describe(
+    "pagination.nextCursor from the previous page; omit for the first.",
+  );
+
+export const SourcePageSchema = z.object({
+  limit: z.number().int().min(1),
+  cursor: z.string().nullable(),
+  nextCursor: z
+    .string()
+    .nullable()
+    .describe("Pass as cursor for the next page; null on the last page."),
+  totalSources: z.number().int().min(0),
+});
+export type SourcePage = z.infer<typeof SourcePageSchema>;
+
+export function pageSourceRuns<T>(
+  runs: readonly T[],
+  input: { readonly limit: number; readonly cursor?: string | undefined },
+): { readonly items: T[]; readonly pagination: SourcePage } {
+  const offset = Math.min(Number(input.cursor ?? "0"), runs.length);
+  const end = offset + input.limit;
+  return {
+    items: runs.slice(offset, end),
+    pagination: {
+      limit: input.limit,
+      cursor: input.cursor ?? null,
+      nextCursor: end < runs.length ? String(end) : null,
+      totalSources: runs.length,
+    },
+  };
+}

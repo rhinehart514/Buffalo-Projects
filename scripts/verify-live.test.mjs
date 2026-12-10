@@ -77,6 +77,65 @@ test("a broken jobs API and an empty MCP fail by name", async () => {
   assert.match(lines.join("\n"), /FAIL {2}POST \/mcp tools\/list: listed no tools/u);
 });
 
+test("a cold rollout's timeouts and 503s are retried until the site answers", async () => {
+  const lines = [];
+  const waits = [];
+  const misses = { "GET /jobs": 2, "GET /api/jobs": 1 };
+  const healthy = fakeFetch(HEALTHY);
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: async (url, init) => {
+      const { pathname } = new URL(url);
+      const key = `${init?.method ?? "GET"} ${pathname}`;
+      if (misses[key] > 0) {
+        misses[key] -= 1;
+        if (key === "GET /api/jobs") return new Response("starting", { status: 503 });
+        throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      }
+      return healthy(url, init);
+    },
+    log: (line) => lines.push(line),
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
+  });
+  assert.equal(failed, 0, lines.join("\n"));
+  assert.deepEqual(waits, [10_000, 10_000, 20_000]);
+  assert.equal(lines.filter((line) => line.startsWith("  RETRY")).length, 3);
+});
+
+test("a site that stays cold fails after three tries in about 90 seconds", async () => {
+  const lines = [];
+  const waits = [];
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: fakeFetch({ ...HEALTHY, "GET /jobs": { status: 504, body: "" } }),
+    log: (line) => lines.push(line),
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
+  });
+  assert.equal(failed, 1);
+  assert.deepEqual(waits, [10_000, 20_000]);
+  // Three 20s tries plus the waits stay near 90 seconds.
+  assert.ok(3 * 20_000 + waits.reduce((a, b) => a + b, 0) <= 90_000);
+  assert.match(lines.join("\n"), /FAIL {2}GET \/jobs: answered 504/u);
+});
+
+test("a real failure is not retried", async () => {
+  const waits = [];
+  const failed = await runSmoke({
+    base: BASE,
+    fetcher: fakeFetch({ ...HEALTHY, "GET /api/jobs": { status: 500, body: "boom" } }),
+    log: () => {},
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
+  });
+  assert.equal(failed, 1);
+  assert.deepEqual(waits, []);
+});
+
 test("waits until health reports the deployed commit, and gives up at the deadline", async () => {
   let calls = 0;
   const shas = ["old", "old", "new"];

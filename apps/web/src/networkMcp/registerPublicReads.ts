@@ -22,10 +22,14 @@ import type { PublicNetworkMcpReader } from "./readerContract";
 
 import { publicResourceContents } from "@/networkMcp/publicResourceContents";
 
-function publicTextResult<T extends object>(output: T, summary: string) {
+/**
+ * The data goes in the text block too: clients that read only text got one
+ * sentence and nothing to act on (12/10 protocol journey).
+ */
+function publicTextResult<T extends object>(output: T) {
   return {
     structuredContent: output,
-    content: [{ type: "text" as const, text: summary }],
+    content: [{ type: "text" as const, text: JSON.stringify(output) }],
   };
 }
 
@@ -79,7 +83,7 @@ export function registerPublicNetworkReads(
     {
       title: "Find Organizations",
       description:
-        "Find source-backed Buffalo and WNY Organizations by name, alias, description or website. Read-only and accountless.",
+        "Find source-backed Buffalo and WNY Organizations by name, alias, description or website, or omit query to browse them all a page at a time. Read-only and accountless.",
       inputSchema: findOrganizationInputSchema,
       outputSchema: findOrganizationOutputSchema,
       annotations: {
@@ -91,15 +95,24 @@ export function registerPublicNetworkReads(
     },
     async (input: FindOrganizationInput) => {
       const parsed = findOrganizationInputSchema.parse(input);
-      const results = (await publicReader.findOrganizations(parsed)).slice(
-        0,
-        parsed.limit,
-      );
+      const offset = Number(parsed.cursor ?? "0");
+      const found = await publicReader.findOrganizations({
+        ...parsed,
+        limit: offset + parsed.limit + 1,
+      });
+      const results = found.slice(offset, offset + parsed.limit);
       const output: FindOrganizationOutput = findOrganizationOutputSchema.parse(
         {
           contractVersion: NETWORK_MCP_CONTRACT_VERSION,
-          query: parsed.query,
+          query: parsed.query ?? "",
           results,
+          pagination: {
+            limit: parsed.limit,
+            nextCursor:
+              found.length > offset + parsed.limit
+                ? String(offset + parsed.limit)
+                : null,
+          },
           boundaries: {
             sourceOwnership:
               "Sources retain authority over their Jobs, Events, rules, and decisions.",
@@ -108,12 +121,7 @@ export function registerPublicNetworkReads(
           },
         },
       );
-      return publicTextResult(
-        output,
-        output.results.length
-          ? `Found ${output.results.length} published Organization result${output.results.length === 1 ? "" : "s"}.`
-          : "No published Organization matched that query.",
-      );
+      return publicTextResult(output);
     },
   );
 
@@ -138,12 +146,7 @@ export function registerPublicNetworkReads(
         contractVersion: NETWORK_MCP_CONTRACT_VERSION,
         organization: await publicReader.getOrganization(parsed.idOrSlug),
       });
-      return publicTextResult(
-        output,
-        output.organization
-          ? `Loaded published Organization ${output.organization.name}.`
-          : "No published Organization matched that identifier.",
-      );
+      return publicTextResult(output);
     },
   );
 
@@ -168,10 +171,7 @@ export function registerPublicNetworkReads(
           listOrganizationActivityInputSchema.parse(input),
         ),
       );
-      return publicTextResult(
-        output,
-        `Loaded public activity for Organization ${output.organizationId}.`,
-      );
+      return publicTextResult(output);
     },
   );
 

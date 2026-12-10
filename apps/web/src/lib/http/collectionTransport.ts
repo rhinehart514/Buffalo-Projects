@@ -223,14 +223,14 @@ function takeRateLimitWait(
 }
 
 /**
- * The error every request to a challenged throttle group fails with. It
+ * The error every request to a challenged host fails with. It
  * names Cloudflare so data triage files it as a bot wall, which the runbook
  * says not to work around.
  */
 function challengedError(url: string, status: number | null): CollectorError {
   const target = new URL(url);
   return new CollectorError(
-    `${target.host} answered with a Cloudflare bot challenge${status === null ? "" : ` (HTTP ${status})`}; not fetching ${target.pathname} or anything else on its throttle group this run`,
+    `${target.host} answered with a Cloudflare bot challenge${status === null ? "" : ` (HTTP ${status})`}; not fetching ${target.pathname} or anything else on it this run`,
     "challenged",
     status,
   );
@@ -309,8 +309,8 @@ async function assertRobotsAllow(
  * throttle group for Retry-After (or a doubling back-off), then retries, at
  * most three times and within the source's total back-off budget; other
  * transient failures (5xx, timeout, network) retry `retries` times. A bot
- * challenge is not retried: it closes the throttle group, and every later
- * request to the group fails at once without being sent.
+ * challenge is not retried: it closes that host (not its throttle group),
+ * and every later request to the host fails at once without being sent.
  */
 export async function fetchTextWithStatus(
   url: string,

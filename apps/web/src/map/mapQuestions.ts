@@ -56,9 +56,10 @@ function jobFacts(projection: BuffaloNowProjection) {
 }
 
 function eventFacts(projection: BuffaloNowProjection) {
-  const { events } = projection.data;
+  const { events, counts } = projection.data;
   return {
-    events: events.length,
+    // The same upcoming count the sidebar and /events read: a series once.
+    events: counts.upcomingEvents,
     organizers: new Set(events.map((event) => event.host)).size,
   };
 }

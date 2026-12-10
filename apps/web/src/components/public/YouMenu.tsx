@@ -11,22 +11,29 @@ import { Button } from "@/components/ui/Button";
 import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { BookmarkSimple, Plus, Settings, UserRound, Users } from "@/icons";
+import {
+  BookmarkSimple,
+  Home,
+  Plus,
+  Settings,
+  UserRound,
+  Users,
+} from "@/icons";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
 const SETTINGS_HREF = "/app/settings";
-
 // Signed out the menu is the door, what you saved and the two organization
-// doors; signed in it is settings, then sign out. Your projects is in the
-// sidebar, so the menu doesn't repeat it.
+// doors; signed in it is your projects and settings, then sign out.
 const SIGNED_OUT_PLACES = [
   { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
+// Your projects open straight on the canvas, no hop through a page.
 const OWN_PLACES = [
+  { href: "/projects", label: "Your projects", icon: Home },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

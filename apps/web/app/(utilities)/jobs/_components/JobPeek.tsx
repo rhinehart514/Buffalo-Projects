@@ -15,7 +15,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
 import { findComposedJob } from "@/composition/runtime";
 import { jobOccupation } from "@/jobs/facts";
-import { applyLabel, confirmationPlace } from "@/jobs/listingTrust";
+import { applyDestination, applyLabel } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { payLabel, payWithDate } from "@/jobs/organizationPresentation";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
@@ -79,7 +79,9 @@ export function JobPeek({ jobId }: { jobId: string }) {
       }
       action={
         view.continuationUrl ? (
-          <PeekAction note={`Opens ${confirmationPlace(confirmation)}`}>
+          <PeekAction
+            note={`Opens ${applyDestination(view.continuationUrl, confirmation)}`}
+          >
             <ButtonLink
               variant="primary"
               render={

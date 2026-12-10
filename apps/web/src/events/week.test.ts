@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-import { buildEventWeek, itemCards, WEEK_FOLD_AT } from "./week";
+import {
+  buildEventWeek,
+  cardIsPast,
+  itemCards,
+  WEEK_FOLD_AT,
+  weekToday,
+} from "./week";
 
 const base = getPublicEvents()[0]!;
 function event(
@@ -147,5 +153,49 @@ describe("buildEventWeek", () => {
     const card = itemCards(week.days[4]!.hours[13]![0]!)[0]!;
     expect(card.admission).toBe("free");
     expect(card.hostPath).toBe("/organizations/example-host");
+  });
+});
+
+describe("the reader's clock", () => {
+  const week = buildEventWeek(
+    [
+      event("run", "2026-12-09 6:00 PM to 9:00 PM", ["2026-12-09"]),
+      event("open", "2026-12-09 6:00 PM", ["2026-12-09"]),
+      event("later", "2026-12-10 6:00 PM", ["2026-12-10"]),
+    ],
+    today,
+    noHosts,
+  );
+  const card = (id: string) =>
+    week.days
+      .flatMap((day) => Object.values(day.hours).flat())
+      .flatMap(itemCards)
+      .find((entry) => entry.id === id)!;
+
+  it("names today from the clock, so a page cached past midnight moves on", () => {
+    expect(weekToday(week, null)).toBe("2026-12-09");
+    expect(weekToday(week, { date: "2026-12-10", minutes: 30 })).toBe(
+      "2026-12-10",
+    );
+    // A clock outside the week leaves the build's day standing.
+    expect(weekToday(week, { date: "2027-01-05", minutes: 0 })).toBe(
+      "2026-12-09",
+    );
+  });
+
+  it("keeps an event lit until its published end", () => {
+    const at = (minutes: number) => ({ date: today, minutes });
+    expect(cardIsPast(card("run"), at(19 * 60))).toBe(false);
+    expect(cardIsPast(card("run"), at(21 * 60 + 1))).toBe(true);
+    // No end published: the start is all we know.
+    expect(cardIsPast(card("open"), at(18 * 60 + 1))).toBe(true);
+    expect(cardIsPast(card("later"), at(23 * 60))).toBe(false);
+  });
+
+  it("dims an earlier day whole once the clock has moved on", () => {
+    expect(cardIsPast(card("run"), { date: "2026-12-10", minutes: 0 })).toBe(
+      true,
+    );
+    expect(cardIsPast(card("run"), null)).toBe(false);
   });
 });

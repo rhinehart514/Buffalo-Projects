@@ -7,10 +7,8 @@ import "@/styles/globals.css";
 import "@/styles/component-foundation.css";
 import { DoorSaid } from "@/emailDoor/DoorSaid";
 import { canvasFonts } from "@/fonts/funnel";
-import { geist } from "@/fonts/geist";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SUMMARY } from "@/lib/siteIdentity";
-import { cn } from "@/lib/utils";
 import { ANALYTICS_CONSENT_STORED_SCRIPT } from "@/services/analyticsConsent";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
@@ -77,7 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={cn(geist.variable, canvasFonts)}
+      className={canvasFonts}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

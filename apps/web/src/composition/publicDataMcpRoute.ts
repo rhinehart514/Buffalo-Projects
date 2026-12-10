@@ -19,6 +19,7 @@ import {
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { responseDecorator } from "@/lib/http/response";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
+import { publicPageUrl } from "@/lib/publicPages";
 import { logMcpUsage } from "@/ops/mcpUsage";
 
 /**
@@ -67,12 +68,14 @@ export function createPublicDataMcpRoute(
     rateLimit: enforceApiRateLimit,
   },
 ) {
-  function GET(request: Request) {
+  // Behind the proxy request.url is the container address (0.0.0.0:8080), so
+  // the advertised endpoint is always the canonical site.
+  function GET(_request?: Request) {
     return withCors(
       NextResponse.json({
         name: options.name,
         description: options.description,
-        endpoint: new URL(options.path, request.url).toString(),
+        endpoint: publicPageUrl(options.path),
         transport: "MCP Streamable HTTP",
         authentication: {
           required: false,

@@ -488,6 +488,8 @@ export function ProjectsHome({
           onChange={(event) => setSaid(event.target.value)}
           aria-label="What are you building? An idea in a sentence, or a link to what you made"
           placeholder="What are you building? An idea, or a link to what you made"
+          // The shell gives ⌘K to this field instead of opening its palette.
+          data-shell-bar=""
           maxLength={500}
           autoComplete="off"
         />
