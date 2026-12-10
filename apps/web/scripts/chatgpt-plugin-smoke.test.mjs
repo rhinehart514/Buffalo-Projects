@@ -16,7 +16,10 @@ const tools = () =>
       name,
       inputSchema: {},
       outputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: {
+        readOnlyHint: name !== "report_job_issue",
+        destructiveHint: false,
+      },
     };
     if (name === "show_buffalo_opportunities") {
       tool._meta = {

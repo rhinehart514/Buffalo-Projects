@@ -33,7 +33,8 @@ const INFLIGHT_SHARE_MS = 10_000;
 
 const sharedLoad = createSharedLoads<PublicReadModelPart>(INFLIGHT_SHARE_MS);
 
-function isMissingCacheContext(error: Error): boolean {
+/** Next's data cache is absent outside a request (scripts, tests, build workers). */
+export function isMissingCacheContext(error: Error): boolean {
   return /incrementalCache missing|static generation store missing/u.test(
     error.message,
   );

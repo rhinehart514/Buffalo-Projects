@@ -66,9 +66,8 @@ export function isShellPlaceCurrent(
 }
 
 // Art-directed pages draw their own room and keep the one top bar (or hide
-// it): Tuesday nights, Vision and an event's stage screen.
-const OWN_CHROME =
-  /^\/(?:tuesdays(?:\/|$)|vision(?:\/|$)|events\/[^/]+\/stage(?:\/|$))/u;
+// it): Tuesday nights and an event's stage screen.
+const OWN_CHROME = /^\/(?:tuesdays(?:\/|$)|events\/[^/]+\/stage(?:\/|$))/u;
 
 /** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
 export function keepsOwnChrome(pathname: string): boolean {
@@ -81,7 +80,6 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/organizations", label: "Organizations" },
   { href: "/funding", label: "Funding" },
   { href: WEEKLY_COHORT_NIGHT.path, label: "Tuesday nights" },
-  { href: "/vision", label: "Vision" },
   { href: "/events", label: "Buffalo calendar" },
   { href: "/events?when=weekend", label: "This weekend in Buffalo" },
   { href: "/events/topic/tech", label: "Tech & AI events" },

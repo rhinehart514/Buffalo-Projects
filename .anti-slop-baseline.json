@@ -3,14 +3,14 @@
   "description": "Reviewed anti-slop findings and inherited suppressions. Removals pass; new fingerprints or duplicate occurrences fail; new suppressions must be targeted and reasoned.",
   "totals": {
     "anti-slop(no-chained-type-assertions)": 6,
-    "anti-slop(no-conditional-empty-object-spread)": 55,
-    "anti-slop(no-known-value-widening)": 15,
+    "anti-slop(no-conditional-empty-object-spread)": 49,
+    "anti-slop(no-known-value-widening)": 14,
     "anti-slop(no-module-mocking)": 86,
     "anti-slop(no-object-parameters)": 1,
-    "anti-slop(no-runtime-typeof)": 151,
-    "anti-slop(no-unknown-parameters)": 77,
+    "anti-slop(no-runtime-typeof)": 136,
+    "anti-slop(no-unknown-parameters)": 76,
     "anti-slop(no-unknown-returns)": 4,
-    "anti-slop(no-unsafe-dictionary-type)": 73,
+    "anti-slop(no-unsafe-dictionary-type)": 69,
     "anti-slop(require-safety-comment-for-type-assertion)": 134
   },
   "categories": {
@@ -118,36 +118,6 @@
         "context": "...(detail ? { detail: detail.slice(0, 240) } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 2
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "...(boardAttribution",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "...(boardAttribution ? { boardAttribution } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "...(member.boardAttribution",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "...(member.salaryEvidence",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "...(salaryEvidence ? { salaryEvidence } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
       },
       {
         "file": "apps/web/src/builders/accountLifecycle.ts",
@@ -328,12 +298,6 @@
         "context": "...(command.action === \"save\" ? command.fields : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
-      },
-      {
-        "file": "apps/web/src/services/geminiClient.ts",
-        "context": "...(opts.thinkingBudget !== undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
       }
     ],
     "anti-slop(no-known-value-widening)": [
@@ -402,12 +366,6 @@
         "context": "return {",
         "message": "The explicit open dictionary type on return value of `revisionDocument` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 3
-      },
-      {
-        "file": "apps/web/src/services/geminiClient.ts",
-        "context": "const body: Record<string, unknown> = {",
-        "message": "The explicit open dictionary type on binding `body` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
       },
       {
         "file": "apps/web/src/utils/__tests__/logger.test.ts",
@@ -974,12 +932,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/builder/me/handle/route.ts",
-        "context": "if (!body || !body.handle || typeof body.handle !== \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/cohort-interest/handler.ts",
         "context": "...(typeof fields[\"accessNeeds\"] === \"string\" &&",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
@@ -1066,72 +1018,6 @@
       {
         "file": "apps/web/scripts/delete-legacy-accounts.ts",
         "context": "if (typeof handle === \"string\" && handle.trim()) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": ".filter((value) => typeof value === \"string\" && value.trim())",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 3
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "(value) => typeof value === \"string\" && /^https:\\/\\//i.test(value),",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "(value) => typeof value === \"string\" && value.trim(),",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "const max = typeof pay.maxValue === \"number\" ? pay.maxValue : null;",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "const min = typeof pay.minValue === \"number\" ? pay.minValue : null;",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "if (typeof value !== \"string\" || !/^https:\\/\\//i.test(value)) return false;",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "if (typeof value !== \"string\" || value.trim() === \"\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "if (typeof value !== \"string\") return null;",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "typeof rawApplicationUrl === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "typeof value === \"string\" ? value.replace(/-/g, \"_\") : value;",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/generate-jobs-data.mjs",
-        "context": "value !== null && typeof value === \"object\" && !Array.isArray(value);",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -1539,12 +1425,6 @@
       },
       {
         "file": "apps/web/src/jobs/normalize.ts",
-        "context": "if (typeof value !== \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/evidenceBindings.ts",
         "context": "if (typeof value !== \"string\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -2182,12 +2062,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/evidenceBindings.ts",
-        "context": "export function sanitizeEvidenceUrls(values: unknown, limit = 10): string[] {",
-        "message": "Parameter `values` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/lib/http/collectionTransport.ts",
         "context": "let rejectExternal: ((reason?: unknown) => void) | null = null;",
         "message": "Parameter `reason` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
@@ -2264,12 +2138,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/account/__tests__/route.test.ts",
-        "context": "constructor(readonly blockers: readonly Record<string, unknown>[]) {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/admin/__tests__/logs.test.ts",
         "context": "function makeDoc(id: string, data: Record<string, unknown>) {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
@@ -2302,12 +2170,6 @@
       {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
         "context": "toClientSafeBuilder: vi.fn((value: Record<string, unknown>) => {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/jobs/mcp/route.test.ts",
-        "context": "function mcpRequest(body: Record<string, unknown>, token?: string) {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -2602,18 +2464,6 @@
       {
         "file": "apps/web/src/services/analyticsService.ts",
         "context": "type AnalyticsProperties = Record<string, unknown>;",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/services/geminiClient.ts",
-        "context": "const body: Record<string, unknown> = {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/services/geminiClient.ts",
-        "context": "const parts: Array<Record<string, unknown>> = [];",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -3182,26 +3032,6 @@
       ],
       "reason": "the request sends a live Firebase ID token to /api/builder",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- the request sends a live Firebase ID token to /api/builder",
-      "count": 1
-    },
-    {
-      "file": "apps/web/app/api/account/__tests__/route.test.ts",
-      "directive": "oxlint-disable",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "SAFETY: This route contract test isolates authentication, persistence, and account-lifecycle boundaries; those owners are tested separately.",
-      "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates authentication, persistence, and account-lifecycle boundaries; those owners are tested separately.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/app/api/account/handler.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Response serialization is the final JSON boundary for validated route data.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.",
       "count": 1
     },
     {

@@ -6,7 +6,6 @@
     "tests/**/*.ts",
     "vitest.rules.config.ts",
     "src/composition/runtime.ts",
-    "bp-shot.mjs",
     "scripts/**/*.{ts,mjs}",
     "scripts/check-no-emoji-commit-msg.mjs",
     "src/distribution/slack/{bot,service,cli}.mjs",
@@ -32,8 +31,5 @@
   ],
   "rules": {
     "duplicates": "off"
-  },
-  "ignoreIssues": {
-    "src/networkMcp/portable.ts": ["exports"]
   }
 }

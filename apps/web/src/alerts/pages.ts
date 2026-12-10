@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { escapeHtml } from "./html";
-
+import { escapeHtml } from "@/services/emailHtml";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
 // The plain pages behind links in alert email: confirm, manage, unsubscribe.

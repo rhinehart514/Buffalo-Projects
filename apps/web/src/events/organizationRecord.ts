@@ -112,11 +112,6 @@ export function postedEventPageUrl(offeringId: string): string {
   return `${PUBLIC_SITE_URL}/events/${postedEventId(offeringId)}`;
 }
 
-/** Whether an event id names one an Organization posted itself. */
-export function isPostedEventId(id: string): boolean {
-  return id.startsWith("posted-");
-}
-
 function clock(date: Date): string {
   // Newer ICU writes the space before AM/PM as a narrow no-break space.
   return localTimeLabel(date).replace(/[\u202f\u00a0]/gu, " ");

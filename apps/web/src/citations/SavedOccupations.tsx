@@ -1,12 +1,12 @@
 "use client";
 
-import { CopyText } from "./CopyText";
 import { CITATION_KIT_PATH } from "./kit";
 import {
   useSavedOccupations,
   type SavedOccupationsState,
 } from "./useSavedOccupations";
 
+import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -74,9 +74,11 @@ export function SavedOccupationsContent({
               {occupation.paragraph}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <CopyText
+              <CopyButton
                 text={occupation.text}
                 label="Copy paragraph and sources"
+                variant="outline"
+                size="sm"
               />
               <Button
                 type="button"

@@ -8,35 +8,39 @@ import { z } from "zod";
 
 import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
+import { PUBLIC_MCP_TOOLS } from "./serverCard";
 
-import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
+import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+
 function network() {
   return {
     findOrganizations: vi
-      .fn<PublicNetworkMcpReader["findOrganizations"]>()
+      .fn<PublicOrganizationMcpReader["findOrganizations"]>()
       .mockResolvedValue([]),
     getOrganization: vi
-      .fn<PublicNetworkMcpReader["getOrganization"]>()
+      .fn<PublicOrganizationMcpReader["getOrganization"]>()
       .mockResolvedValue(null),
     listOrganizationActivity: vi
-      .fn<PublicNetworkMcpReader["listOrganizationActivity"]>()
+      .fn<PublicOrganizationMcpReader["listOrganizationActivity"]>()
       .mockImplementation(async (input) => ({
         contractVersion: "2.0.0",
         organizationId: input.organizationId,
         jobs: [],
         events: [],
       })),
-  } satisfies PublicNetworkMcpReader;
+  } satisfies PublicOrganizationMcpReader;
 }
-function factory(reader: PublicNetworkMcpReader = network()) {
+function factory(reader: PublicOrganizationMcpReader = network()) {
   return () => createPublicMcpServer({ publicReader: reader });
 }
 
 describe("actual public capability registration", () => {
-  it("reflects twenty-one read tools without invoking private or public record readers", async () => {
+  it("reflects the public tools without invoking private or public record readers", async () => {
     const reader = network();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(21);
+    expect(manifest.tools.map((tool) => tool.name).sort()).toEqual(
+      PUBLIC_MCP_TOOLS.filter((name) => name !== "report_job_issue").sort(),
+    );
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
     expect(manifest.tools.map((tool) => tool.name)).not.toContain(
@@ -52,6 +56,27 @@ describe("actual public capability registration", () => {
     expect(manifest.authenticationRequired).toBe(false);
     expect(reader.findOrganizations).not.toHaveBeenCalled();
     expect(reader.getOrganization).not.toHaveBeenCalled();
+  });
+  it("admits report_job_issue, which files a note and changes nothing", async () => {
+    const manifest = await describePublicMcp(() =>
+      createPublicMcpServer({
+        publicReader: network(),
+        jobs: {
+          reports: {
+            identifier: "ip:test",
+            limit: async () => null,
+            findJob: () => null,
+            save: async () => undefined,
+            salt: () => "salt",
+            now: () => new Date(0),
+          },
+        },
+      }),
+    );
+    expect(manifest.tools.map((tool) => tool.name).sort()).toEqual(
+      [...PUBLIC_MCP_TOOLS].sort(),
+    );
+    expect(manifest.canonicalWrites).toBe(false);
   });
   it("produces the same content revision for the same registrations", async () => {
     expect((await describePublicMcp(factory())).revision).toBe(
@@ -102,7 +127,7 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(21);
+      expect(manifest.tools).toHaveLength(PUBLIC_MCP_TOOLS.length - 1);
       const result = await client.callTool({
         name: "get_organization",
         arguments: { idOrSlug: "nobody-here" },

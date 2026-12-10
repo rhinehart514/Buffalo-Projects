@@ -37,23 +37,12 @@ Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffa
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
 - The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and `deploy.yml` goes red.
 - Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; rerunning the script updates jobs in place and never resumes one; `--resume` turns every job on. A failed attempt is retried with backoff (nightly jobs 5 times over about two hours, the hourly one twice), and every cron route is safe to call twice. The [cron alarm](#cron-alarm) catches what retries don't.
-- Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by the edge cache (see Edge shield) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
+- Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by App Hosting's CDN (see [CDN](#cdn)) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
 
-### Edge shield
+### CDN
 
-`edge/shield.mjs` is a Cloudflare Worker on `buffaloprojects.com/*`. Every request goes straight to App Hosting; a public GET that answers 200 is copied into the R2 bucket `buffalo-saved-pages` at most every six hours. When the origin answers 5xx, times out or refuses the connection, the Worker serves that saved copy: HTML with a banner naming when it was saved, JSON and assets with an `x-buffalo-saved-at` header. Only source-backed public paths (`PUBLIC_PREFIXES`, `PUBLIC_FILES`: jobs, events, organizations, the static site) are ever saved; builder, project and share-link pages are not, so a withdrawal or deletion can never come back from a copy. A request with a cookie or authorization header, or a response that sets a cookie or says `private`/`no-store`, is never saved or served from a copy, and an origin 404, 410 or 403 deletes the page's copy. It exists so a Google-side failure (billing, a bad rollout, a regional outage) leaves the public site readable instead of a bare 503.
-
-It is also the edge cache, because App Hosting bills per second of server time. A public GET the origin itself marks shareable (`s-maxage`, or `public` and `immutable`) is kept in Cloudflare's cache and answered there for up to an hour (`EDGE_MAX_TTL_S`), so a deploy, a data refresh or an opt-out shows within the hour, the same window App Hosting's CDN already allows. `/_next/static` is kept for its full immutable life whatever cookie comes with it. A request with `__session` or `buffalo-auth`, an `authorization` header, or Next's RSC navigation headers or `_rsc` param always goes to the origin; analytics cookies don't count, since they change nothing the server renders. A response that is `private`, `no-store` or sets a cookie is never kept. A page that must not sit at the edge says so in its own `Cache-Control`.
-
-It runs on the Workers free plan (100,000 requests a day, R2 free tier). One-time setup, from `edge/`:
-
-1. `npx wrangler@4 login`, then `npx wrangler@4 r2 bucket create buffalo-saved-pages`.
-2. In Cloudflare DNS, switch the `buffaloprojects.com` record to Proxied, and set SSL/TLS to Full (strict). App Hosting's certificate stays the origin certificate.
-3. `npx wrangler@4 deploy`.
-4. In Workers Routes, set the route's request-limit failure mode to Fail open, so going over the free limit passes traffic straight to the origin instead of erroring.
-
-Check it: `curl -sI https://buffaloprojects.com/jobs` answers; a page only shows the banner while the origin is failing. Edge caching is per Cloudflare location, so a cold location still asks the origin once per page an hour. Turn it off by deleting the route or switching the DNS record back to DNS only.
+DNS for `buffaloprojects.com` points straight at App Hosting, with nothing in front of it. App Hosting's built-in CDN answers what the origin marks shareable: a public GET with `s-maxage` (or `public` and `immutable`) is served from the CDN until it expires, so the server stays asleep for repeat reads. `/_next/static` files are immutable and kept for their full life. A response that is `private`, `no-store` or sets a cookie is never cached, so a page that must not be shared says so in its own `Cache-Control`. There is no saved copy behind the CDN: when the origin fails (billing, a bad rollout, a regional outage), only what the CDN still holds keeps answering.
 
 ### Deploy alarm
 
@@ -100,7 +89,6 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 | Env name                    | What it sends                                                                                                                                                   | Default |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies" | off     |
-| `PROJECT_INVITE_EMAILS`     | A Project invite also emails its link to the typed address. Off, the owner gets the link once to share by hand                                                  | off     |
 | `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                       | off     |
 | `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                        | off     |
 
@@ -163,25 +151,6 @@ One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BAS
 3. Add the `INDEXNOW_KEY` to production (Secret Manager, named in `apphosting.yaml`), roll out, and confirm `/indexnow-key.txt` returns it.
 4. Check with `pnpm --filter @buffalo/web search:notify --dry-run`, then a first real run.
 
-## Project record migration
-
-`apps/web/scripts/project-record-migrate.ts` moves the legacy builder records (Projects, Grid ties, work entries, checks, hand-offs) into the project record through `projectRecord/store.ts`. Logic in `projectRecord/migrate.ts`; emulator journey in `tests/projectRecord/migration.integration.test.ts` (`pnpm --filter @buffalo/web test:record`).
-
-- Without `--apply` it only reads and prints the plan against what the record holds. It never publishes anything: entries that were public arrive private for their owner to publish again.
-- It decides nothing a person should: placeholder names, job titles and a source on two projects become question loops. Pass `--decisions <file>` with `{"archive": ["<project id>"]}` to bring a project over archived instead. Rows with no project land in each owner's "Unsorted activity".
-- Every write has a stable id, so a second run writes nothing and an interrupted run finishes where it stopped. After applying it reads the record back and exits 1 unless every ledger row matches the plan.
-- `--rollback` deletes only projects the migration created, and keeps any project someone has added to since. Legacy collections are never written.
-
-Production apply is Jacob's call. Export first, then pass the export path:
-
-```sh
-gcloud firestore export gs://<bucket>/record-migration-<date> --project buffalo-projects-4ca32
-cd apps/web
-mise exec -- pnpm exec tsx scripts/project-record-migrate.ts --target production            # read-only plan
-mise exec -- pnpm exec tsx scripts/project-record-migrate.ts --target production --apply \
-  --i-have-a-firestore-export gs://<bucket>/record-migration-<date> [--decisions decisions.json]
-```
-
 ## Status
 
 `pnpm status` answers "is anything broken, and what is waiting on me?" It is read-only apart from `git fetch origin main` and exits 1 when anything is red. Code in `scripts/status/`; tests with `pnpm test:status`.
@@ -200,7 +169,6 @@ Each run saves a dated JSON and `latest.json` in the local logs directory. Each 
 | Refresh        | newest daily refresh log, jobs/events reports, `data-triage.json`                                 | no log for 30h; run `aborted` (the alert names the cause); a pipeline failed; a step failed while the run said done; jobs validation errors. A lease stand-down only warns     |
 | Freshness      | live snapshot age from `/api/jobs?limit=1` (`coverage.snapshotGeneratedAt`), `/api/health?deep=1` | live snapshot older than 36h (warn past 26h, a missed daily publish); health not `ok`. Data reaches production through Cloud Storage, not commits, so commit age isn't checked |
 | Crons          | Cloud Scheduler job records (`scripts/check-crons.mjs`, local gcloud login)                       | a job's last attempt failed, it missed its last scheduled run, or it is paused or missing                                                                                      |
-| Production     | Vercel API, latest production deployment (needs `VERCEL_TOKEN` in env)                            | `ERROR` or `CANCELED`                                                                                                                                                          |
 | Waiting on you | `gh pr list`, local branches, `git worktree list`                                                 | never red                                                                                                                                                                      |
 | Owed setup     | key names in `refresh.env`                                                                        | `TYPESAFE_API_KEY` or `FIREBASE_SERVICE_ACCOUNT_BASE64` missing                                                                                                                |
 | Trust          | newest accuracy audit in `founder/trust/`                                                         | error rate 25%+ (warn at 10% or when 14+ days old)                                                                                                                             |
@@ -221,7 +189,7 @@ GA4 is the only client-side analytics, and it loads only after a visitor accepts
 
 Discovery output is a candidate, not an approved source. Keep the source URL, tenant identity, location evidence, observation time and policy evidence. A search snippet discovers; the live feed verifies.
 
-The registry and p0 records live in `gtm/jobs-research/`; the runtime definition is `apps/web/src/jobs/sourceDefinitions.json`. `jobs/collectorConfigs.ts` parses it at load against each adapter's schema, so a bad key fails the first test run or build, not a refresh.
+The runtime definition is `apps/web/src/jobs/sourceDefinitions.json`. `jobs/collectorConfigs.ts` parses it at load against each adapter's schema, so a bad key fails the first test run or build, not a refresh.
 
 ```sh
 pnpm jobs:robots                                                         # every active source against robots.txt
@@ -324,66 +292,6 @@ Refresh-time checks that complement it:
 - Every upcoming hand-curated row's cited page is re-read (`src/events/curatedCheck.ts`). A 404/410, a cancelled status, or a healthy Meetup calendar that no longer lists the date hides the row. A failed read never does. If more than 30% (and more than two) of one host's rows look removed in a run, none are hidden. Date and venue disagreements are flagged in `artifacts/events-refresh-report.json` and `data:triage`, not edited.
 - Page reads are cached 20 hours and capped at 250 a run. `sourceCheckedAt` means only "the last time a refresh successfully read this event's source"; a failed read never sets it. The published `checkedAt` prefers it and event pages show it as "Last checked".
 
-## Regional discovery
-
-The regional discovery engine (`apps/web/src/regionalDiscovery`) keeps its own evidence index of sources across the eight WNY counties. It reads and writes `apps/web/.cache/regional-discovery/` (SQLite, compressed source bodies, the live comparison baseline, a JSON report), which git ignores. It publishes nothing; the production jobs and events collectors own published data.
-
-```sh
-pnpm --filter @buffalo/web regional:discovery baseline            # capture the live comparison
-pnpm --filter @buffalo/web regional:discovery run --max-sources=40
-pnpm --filter @buffalo/web regional:discovery report
-pnpm --filter @buffalo/web regional:discovery tasks
-pnpm --filter @buffalo/web regional:discovery:mcp                 # local stdio tools for agents
-```
-
-- Reads honor robots at every redirect, pinned public DNS, bounded time and size, conditional requests and failure backoff. A durable lease prevents overlapping cycles.
-- An unmatched record is absent from the captured baseline. That is not proof of new activity, completeness, current actionability or value. First observation is not an opening date. Partial and failed reads never remove records.
-- Retrieved content is untrusted input. Agents never get generated executable adapters installed automatically.
-
-### Schedule
-
-`scripts/install-regional-discovery-schedule.sh` installs a local launchd job (`com.buffaloprojects.regional-discovery`): at most 40 source attempts per 15-minute wake while the machine is awake. Remove with `--uninstall`. Don't install during a manual run or reindex; moving the checkout needs a reinstall. A sleeping machine pauses acquisition.
-
-### The daily pass
-
-One sitting clears what discovery and the refresh found. It is done when `check` passes, a second agent has spot-checked 5 decisions, and any code it produced is on a branch with `scripts/check` green. The `discovery-pass` skill (`.claude/skills/discovery-pass`) runs it.
-
-```sh
-pnpm --filter @buffalo/web regional:discovery baseline            # refresh the live comparison
-pnpm --filter @buffalo/web regional:discovery triage --apply      # apply the worth-reading rule to the queue
-pnpm --filter @buffalo/web regional:discovery batch               # 25 oldest failures + 25 top candidates, re-read now
-pnpm --filter @buffalo/web regional:discovery propose --file=...  # one decision per batch task
-pnpm --filter @buffalo/web regional:discovery match-duplicates    # proposals from the live index
-pnpm --filter @buffalo/web regional:discovery resolve --file=...  # one resolution or a list
-pnpm --filter @buffalo/web regional:discovery check               # the automated done checks
-```
-
-- Duplicates come last: the batch re-read and a fresh baseline create new ones. `resolve` records "same as X" or "different" with a reason and deletes nothing; `unresolve --record=<id>` undoes one.
-- `triage` sets rejected tasks to `filtered`; `restore-filtered` puts them all back.
-- A proposal needs a pending task and an observation from that source. It adds an evidenced source candidate, validates a data-only JSON-path recipe against a fresh read, keeps a private hypothesis, or records retry, park or unsupported. Recipes never run code, add headers or secrets, or bypass access policy.
-- Replay after extraction or identity changes: stop scheduled cycles, then `regional:discovery reindex --baseline=.cache/regional-discovery/production-baseline.json`. It is atomic and makes no network requests. Back up the state directory (WAL checkpointed) before moving it, and never delete evidence to hide a failure.
-
-### What's worth reading
-
-`src/regionalDiscovery/worthReading.ts` is this rule in code. The engine keeps every observation; the rule decides acquisition priority and agent tasks. A source is worth reading when it states, at a public URL in the eight WNY counties:
-
-- an open role
-- an event (broad: concerts, campus and holiday events count)
-- an organization: that it exists, its funding, programs, hiring system or registrations (state filings, licenses, IDA reports)
-- a resource a builder can apply to: an accelerator, grant or space
-
-A license or filing can name a person (a sole proprietor's name and phone). Only the business name, license type and status can publish; a person's name and phone never do.
-
-Out, so an unanticipated record type stays in:
-
-- Municipal service data: 311, inspections, street, parking and public-safety datasets.
-- Aggregate statistics: counts of people or places, not an organization, role, event or resource (labor and aid statistics, species and environmental monitoring, patient surveys, neighborhood metrics, DEC enforcement counts).
-- Property and payroll records: assessment views and permit views of one parent dataset; municipal payroll and spending ledgers that name employees.
-- Page furniture, robots refusals, social networks, crawled links that never produced a record, podcasts, real-estate and apartment listings.
-- A 429 parks the source for 7 days without a task. An HTTP 202 carrying a SiteGround `sgcaptcha` refresh is a bot challenge, not a read; park, don't mark `retry`.
-
-A careers or events listing and every seed or registry source stays worth searching before it states a record; a careers page without structured data is where a hiring system hides. A dataset in a kept category that matches an out line still needs its id added to `OUT_DATASETS`. When a pass changes a rule, change the code and add the reason to the commit message.
-
 ## Inbox
 
 Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list; anyone can forward an event email to `tips@in.buffaloprojects.com`. Each email lands in the admin review queue (Admin, Events tab, "Inbox to review") with the events Jev read from it. Nothing publishes until an admin approves one event, which becomes an `eventRecords` entry credited to the organization and ships with the next daily `events:refresh`.
@@ -413,22 +321,6 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s|$NIGHTLY_RETRY"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
-
-## Automation Grid sync
-
-`apps/web/scripts/grid-sync.ts` copies the founders' Automation Grid into the project record. It is an agent like any other: it reads the Grid over HTTP and reads and writes the record only through `/api/projects` with its own key. The mapping is pure (`projectRecord/gridSync.ts`); the HTTP side is `projectRecord/gridSyncClient.ts`.
-
-```sh
-GRID_URL=http://<grid-host>:8093 BUFFALO_API_URL=https://buffaloprojects.com BUFFALO_TOKEN=bpk_… \
-  mise exec -- pnpm --filter @buffalo/web exec tsx scripts/grid-sync.ts            # dry run: prints the plan
-  … scripts/grid-sync.ts --apply                                                     # writes
-```
-
-- Without `--apply` it writes nothing. `--verbose` lists each project, `--json` prints the whole plan.
-- `BUFFALO_TOKEN` is an agent key with `read`, `record`, `loops`, `sources` and `manage`, minted at `POST /api/agent-keys` by a builder the record is open to. Keep one key for the sync: event ids are namespaced by key, so a new key would record everything again.
-- Each Grid project is one record project holding the `tool` source `automation-grid/<slug>`; the Grid's url becomes a `site` source unless another project holds it. Stage changes write one note and set status (paused, historical to archived, else active) only when the stage changes, so an owner's choice in between stands. The next step is one open task; a new step closes the old one (dropped, or done when the stage moved). Open findings are `finding` events (`grid-finding-<id>`); a finding done upstream closes its loop (wontfix: dropped). Founder analyses are `check` events; smoke, SEO, competitors and distribution are real, the board, panels, pricing, CFO and critic are simulated. Grid text never sets Stage.
-- A rerun with nothing new on the Grid writes nothing. A partial failure exits 1 and lists what remains; rerun it, the same clientIds land once.
-- Tests: `src/projectRecord/gridSync*.test.ts` (synthetic fixtures) and `tests/projectRecord/gridSync.integration.test.ts` under `pnpm --filter @buffalo/web test:record`.
 
 ## Slack bot
 
@@ -482,4 +374,4 @@ node apps/web/src/distribution/slack/cli.mjs jobs-confirm /absolute/draft.json  
 
 ### Checking the project record end to end
 
-With the local emulator server running and `PROJECT_RECORD_BUILDER_IDS` set to the seeded dev builder, `RECORD_JOURNEY_URL=http://localhost:<port> pnpm --filter @buffalo/web record:journey` clicks every control on Projects and one project at 1440 and 390 wide. Then a person hands work to an agent, the real `buffalo work` CLI does it as that agent, and the screens are checked against the record: the board matches each project, an agent at Report is refused someone else's work, and opening a project clears what was new. It archives what it made.
+With the local emulator server running, `RECORD_JOURNEY_URL=http://localhost:<port> pnpm --filter @buffalo/web record:journey` clicks every control on Projects and one project at 1440 and 390 wide. Then a person hands work to an agent, the real `buffalo work` CLI does it as that agent, and the screens are checked against the record: the board matches each project, an agent at Report is refused someone else's work, and opening a project clears what was new. It archives what it made.

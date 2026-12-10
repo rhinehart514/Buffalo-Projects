@@ -9,7 +9,7 @@ import { ConfirmButton } from "./ConfirmButton";
 import "./intelligence.css";
 
 import { Button } from "@/components/ui/Button";
-import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 
 export function IntelligenceOperator() {
   const [health, setHealth] = useState<z.infer<typeof healthSchema> | null>(
@@ -21,9 +21,10 @@ export function IntelligenceOperator() {
   async function load() {
     try {
       setHealth(
-        await authenticatedJsonRequest(
-          "/api/intelligence/operator",
-          healthSchema,
+        healthSchema.parse(
+          await clientRequest("/api/intelligence/operator", {
+            cache: "no-store",
+          }),
         ),
       );
       setError(null);
@@ -41,12 +42,14 @@ export function IntelligenceOperator() {
     setBusy(true);
     setError(null);
     try {
-      const response = await authenticatedJsonRequest(
-        "/api/intelligence/operator",
-        z.record(z.string(), z.unknown()),
-        JSON.stringify(
-          action === "refresh_sources" ? { action, dryRun } : { action },
-        ),
+      const response = z.record(z.string(), z.unknown()).parse(
+        await clientRequest("/api/intelligence/operator", {
+          method: "POST",
+          cache: "no-store",
+          body: JSON.stringify(
+            action === "refresh_sources" ? { action, dryRun } : { action },
+          ),
+        }),
       );
       setResult(JSON.stringify(response, null, 2));
       await load();

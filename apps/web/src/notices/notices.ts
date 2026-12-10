@@ -5,13 +5,11 @@ import type { RecordSignal } from "@buffalo/schema";
 import { exchangeQuestion } from "@/exchanges/between";
 import type { Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
-import type { ProjectExchange } from "@/exchanges/projectContracts";
-import { responseNotice } from "@/exchanges/projectCore";
 
 /**
  * The one message that tells a person their table needs them. Pure: given
- * their exchanges and the clock, what it says, or nothing when nothing is
- * theirs to do. The key changes only when the set of things changes, so the
+ * their projects' record news, their questions about jobs and the clock, what
+ * it says, or nothing when nothing is theirs to do. The key changes only when the set of things changes, so the
  * same news is never sent twice.
  */
 
@@ -46,21 +44,14 @@ function subjectOf(says: string): string {
 }
 
 export function composeNotice(input: {
+  /** Their questions about jobs, and anything else between them and the other side. */
   readonly exchanges: readonly Exchange[];
-  /** Responses to asks on Projects this person owns or co-owns. */
-  readonly incoming: readonly ProjectExchange[];
-  /** Responses this person sent to other people's asks. */
-  readonly sent: readonly ProjectExchange[];
   readonly nowMs: number;
   /** Where the person's table is, as a full address. */
   readonly tableUrl: string;
   /** News from their projects' record they haven't looked at yet. */
   readonly record?: readonly RecordSignal[];
 }): Notice | null {
-  const responses = [
-    ...input.incoming.map((exchange) => responseNotice(exchange, "project")),
-    ...input.sent.map((exchange) => responseNotice(exchange, "responder")),
-  ].flatMap((item) => (item ? [item] : []));
   const fromExchanges = input.exchanges.flatMap((exchange) => {
     const question = exchangeQuestion(exchange, input.nowMs);
     return question && turn(exchange, input.nowMs) === "yours"
@@ -87,7 +78,7 @@ export function composeNotice(input: {
       : [];
   });
   // What waits on the person comes first.
-  const items = [...fromExchanges, ...fromRecord, ...responses].sort(
+  const items = [...fromExchanges, ...fromRecord].sort(
     (a, b) => Number(b.asks) - Number(a.asks),
   );
   const [first] = items;
@@ -117,7 +108,7 @@ export function composeNotice(input: {
       "",
       `Your table: ${input.tableUrl}`,
       "",
-      "You get this when something on your projects needs you or moved while you were away: a check that failed again, an agent waiting on your answer, work handed to you, a response to your ask, or a project you shared being opened or passed on. Turn it off in Settings, under Alerts.",
+      "You get this when something on your projects needs you or moved while you were away: an agent waiting on your yes or your answer, work handed to you or back, someone asking to join, or an answer to a question you asked about a job. Turn it off in Settings, under Alerts.",
     ].join("\n"),
   };
 }

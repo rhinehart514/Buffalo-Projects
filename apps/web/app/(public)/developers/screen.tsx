@@ -5,10 +5,8 @@ import mcpPackage from "../../../../mcp/package.json";
 
 import {
   CLAUDE_CODE_COMMANDS,
-  EVENTS_MCP_URL,
   GENERIC_MCP_CONFIG,
   JOBS_CURL,
-  JOBS_MCP_URL,
   JOBS_NEXT_PAGE_CURL,
   MCP_CURL,
   PRESENCE_READ_CURL,
@@ -171,19 +169,11 @@ function McpSetup() {
       title="Give your AI assistant Buffalo jobs and events."
     >
       <p className={cn("mt-5", prose)}>
-        The MCP servers are read-only and use Streamable HTTP. There is no
+        One server carries every public tool over Streamable HTTP. There is no
         sign-in: leave authentication off when your client asks.
       </p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
-        <dt className="font-medium text-ink">Jobs</dt>
-        <dd className="break-words font-sans text-control text-ink-2">
-          {JOBS_MCP_URL}
-        </dd>
-        <dt className="font-medium text-ink">Events</dt>
-        <dd className="break-words font-sans text-control text-ink-2">
-          {EVENTS_MCP_URL}
-        </dd>
-        <dt className="font-medium text-ink">Everything public</dt>
+        <dt className="font-medium text-ink">Server URL</dt>
         <dd className="break-words font-sans text-control text-ink-2">
           {PUBLIC_MCP_URL}
         </dd>
@@ -198,16 +188,14 @@ function McpSetup() {
           <p>
             In Claude, open Settings, then Connectors, and choose{" "}
             <strong className="text-ink">Add custom connector</strong>. Name it
-            Buffalo Jobs and paste the Jobs URL above. Do the same for Events if
-            you want both.
+            Buffalo Projects and paste the server URL above.
           </p>
         </SetupStep>
         <SetupStep title="ChatGPT">
           <p>
             Open ChatGPT Plugins, select <strong className="text-ink">+</strong>
             , then <strong className="text-ink">Add custom MCP server</strong>,
-            and paste <Code>{PUBLIC_MCP_URL}</Code>. It carries the jobs and
-            events tools together.{" "}
+            and paste <Code>{PUBLIC_MCP_URL}</Code>.{" "}
             <Link className={inlineLink} href="/chatgpt">
               Step-by-step ChatGPT setup
             </Link>
@@ -238,14 +226,22 @@ function McpSetup() {
           checked, and how many postings it has.
         </li>
         <li>
+          <Code>report_job_issue</Code>: tell maintainers a listing looks wrong.
+          It never changes the listing.
+        </li>
+        <li>
           <Code>search_events</Code>, <Code>get_event</Code>, and{" "}
           <Code>list_event_sources</Code> do the same for events.
         </li>
         <li>
-          <Code>{PUBLIC_MCP_URL}</Code> adds Organization tools:{" "}
           <Code>find_organizations</Code>, <Code>get_organization</Code>, and{" "}
-          <Code>list_organization_activity</Code>, each returning an
-          Organization with its Jobs and Events.
+          <Code>list_organization_activity</Code>: an Organization with its Jobs
+          and Events.
+        </li>
+        <li>
+          <Code>search_funding</Code>, <Code>check_funding_fit</Code>, and{" "}
+          <Code>check_project_address</Code> cover open funding and any
+          project&apos;s site or repository.
         </li>
       </ul>
       <p className={cn("mt-6", prose)}>
@@ -255,8 +251,9 @@ function McpSetup() {
         <CodeBlock label="MCP tool call with curl">{MCP_CURL}</CodeBlock>
       </div>
       <p className={cn("mt-5", prose)}>
-        Send search criteria only. The servers don&apos;t accept resumes, names,
-        or contact details, and they never apply, register, or contact anyone.
+        Send search criteria only. The server doesn&apos;t accept resumes,
+        names, or contact details, and it never applies, registers, or contacts
+        anyone.
       </p>
     </DocSection>
   );
@@ -354,10 +351,9 @@ function ShowingUp() {
       title="Who is going, and going yourself."
     >
       <p className={cn("mt-5", prose)}>
-        Anyone can read how many people are going to one night of an event, and
-        the names and projects of the people who chose to be shown. No key is
-        needed, and any site can call it. Use the event id from the event page
-        URL.
+        Anyone can read how many people are going to one night of an event. No
+        key is needed, and any site can call it. Use the event id from the event
+        page URL.
       </p>
       <CodeBlock label="Who is going">{PRESENCE_READ_CURL}</CodeBlock>
       <p className={cn("mt-5", prose)}>

@@ -6,7 +6,6 @@ import "server-only";
 import type { DoorIntent, DoorIntentHandler } from "./contracts";
 
 import { alertDoor } from "@/alerts/doorIntent";
-import { buildSeasonDoor } from "@/buildSeason/doorIntent";
 import { cohortDoor } from "@/incubator/doorIntent";
 import { interestDoor } from "@/interest/doorIntent";
 import { organizationClaimDoor } from "@/organizations/claimDoor";
@@ -20,7 +19,6 @@ export const DOOR_INTENT_HANDLERS = {
   jobAsk: jobAskDoor,
   alert: alertDoor,
   cohortInterest: cohortDoor,
-  buildSeason: buildSeasonDoor,
   keepProject: keepProjectDoor,
   organizationClaim: organizationClaimDoor((input) =>
     joinOrganizationTeam(input),
@@ -42,8 +40,7 @@ const DOOR_INTENT_PHRASES = new Map([
   ["jobAsk", "ask if a role is still open"],
   ["interest", "keep this on your list"],
   ["alert", "get new matches by email"],
-  ["cohortInterest", "join the cohort list"],
-  ["buildSeason", "hear when it's ready"],
+  ["cohortInterest", "hear about Tuesday nights"],
   ["organizationClaim", "keep your organization's page"],
   ["keepProject", "keep your project"],
 ]);

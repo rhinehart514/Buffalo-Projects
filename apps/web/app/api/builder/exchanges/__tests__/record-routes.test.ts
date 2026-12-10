@@ -1,18 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as notices from "../../../cron/record-notices/route";
-import * as asked from "../../../exchanges/[token]/ask/route";
-import * as opened from "../../../exchanges/[token]/open/route";
-import * as passOnRoute from "../../../exchanges/[token]/pass-on/route";
-import * as sharedPicture from "../../../exchanges/[token]/picture/route";
 import * as publicLink from "../../../exchanges/[token]/route";
-import * as wouldUse from "../../../exchanges/[token]/would-use/route";
 import * as noticeSetting from "../../notices/route";
-import * as papers from "../../papers/route";
-import * as wants from "../../wants/route";
 import * as link from "../[id]/link/route";
-import * as moves from "../[id]/moves/route";
-import * as seen from "../[id]/seen/route";
 import * as exchanges from "../route";
 
 import { senderName } from "@/exchanges/http";
@@ -103,50 +94,13 @@ describe("the owner's record routes", () => {
   it("refuse anyone who isn't signed in", async () => {
     for (const response of [
       exchanges.GET(call("/api/builder/exchanges", { signedIn: false })),
-      wants.GET(call("/api/builder/wants", { signedIn: false })),
-      papers.GET(call("/api/builder/papers", { signedIn: false })),
       noticeSetting.GET(call("/api/builder/notices", { signedIn: false })),
     ]) {
       expect((await response).status).toBe(401);
     }
   });
 
-  it("save and read back what a person is after, their papers and their notice setting", async () => {
-    expect(await json(wants.GET(call("/api/builder/wants")))).toMatchObject({
-      wants: [],
-      saidAt: null,
-    });
-    const saved = await json<{ saidAt: string }>(
-      wants.PUT(
-        call("/api/builder/wants", {
-          method: "PUT",
-          body: { wants: ["clients"], terms: { rate: "$90/hour" } },
-        }),
-      ),
-    );
-    expect(saved.saidAt).toEqual(expect.any(String));
-    await json(
-      wants.PUT(
-        call("/api/builder/wants", {
-          method: "PUT",
-          body: { wants: ["clients", "clients"], terms: {} },
-        }),
-      ),
-      400,
-    );
-
-    await json(
-      papers.PUT(
-        call("/api/builder/papers", {
-          method: "PUT",
-          body: { held: [{ kind: "insurance", goodUntil: "2027-01-31" }] },
-        }),
-      ),
-    );
-    expect(await json(papers.GET(call("/api/builder/papers")))).toMatchObject({
-      papers: [{ kind: "insurance", goodUntil: "2027-01-31" }],
-    });
-
+  it("save and read back the notice setting", async () => {
     expect(await json(noticeSetting.GET(call("/api/builder/notices")))).toEqual(
       {
         muted: false,
@@ -166,7 +120,7 @@ describe("the owner's record routes", () => {
     );
   });
 
-  it("carry an agreement from opened to paid, with the other side acting only through the link", async () => {
+  it("carry an agreement from opened to signed, with the other side acting only through the link", async () => {
     const { exchange } = await json<Stored>(
       exchanges.POST(
         call("/api/builder/exchanges", { method: "POST", body: agreement }),
@@ -234,33 +188,7 @@ describe("the owner's record routes", () => {
       ),
     );
 
-    // The owner can't sign for them, but does mark the work delivered.
-    await json(
-      moves.POST(
-        call(`/api/builder/exchanges/${exchange.id}/moves`, {
-          method: "POST",
-          body: { did: "signed" },
-        }),
-        id(exchange.id),
-      ),
-      409,
-    );
-    const delivered = await json<Stored>(
-      moves.POST(
-        call(`/api/builder/exchanges/${exchange.id}/moves`, {
-          method: "POST",
-          body: { did: "delivered" },
-        }),
-        id(exchange.id),
-      ),
-    );
-    expect(
-      delivered.exchange.moves.map((move) => [move.did, move.via]),
-    ).toEqual([
-      ["sent", "owner"],
-      ["signed", "link"],
-      ["delivered", "owner"],
-    ]);
+    // Paying comes only after delivery, which the owner hasn't marked.
     await json(
       publicLink.POST(
         call(`/api/exchanges/${key}`, {
@@ -269,28 +197,16 @@ describe("the owner's record routes", () => {
         }),
         token(key),
       ),
-    );
-    await json(
-      seen.POST(
-        call(`/api/builder/exchanges/${exchange.id}/seen`, { method: "POST" }),
-        id(exchange.id),
-      ),
+      409,
     );
     const listed = await json<{ exchanges: Stored["exchange"][] }>(
       exchanges.GET(call("/api/builder/exchanges")),
     );
     expect(listed.exchanges[0]?.moves.at(-1)).toMatchObject({
-      did: "paid",
+      did: "signed",
       by: "them",
       via: "link",
     });
-    await json(
-      seen.POST(
-        call("/api/builder/exchanges/missing/seen", { method: "POST" }),
-        id("missing"),
-      ),
-      400,
-    );
   });
 });
 
@@ -337,263 +253,14 @@ function seedProject(
   });
 }
 
-describe("a shared project", () => {
-  it("counts an open, takes the reader's question, and refuses both on a dead link", async () => {
-    seedProject(fixture);
-    const { exchange } = await json<Stored>(
-      exchanges.POST(
-        call("/api/builder/exchanges", {
-          method: "POST",
-          body: {
-            kind: "share",
-            subject: "puckapi",
-            with: { kind: "person", name: "Tasha Okafor" },
-            about: { projectId: "puckapi" },
-            note: "The API behind it.",
-            sent: true,
-          },
-        }),
-      ),
-      201,
-    );
-    const { url } = await json<{ url: string }>(
-      link.POST(
-        call(`/api/builder/exchanges/${exchange.id}/link`, { method: "POST" }),
-        id(exchange.id),
-      ),
-      201,
-    );
-    const key = tokenOf(url);
-    expect(
-      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({
-      kind: "share",
-      canAsk: true,
-      note: "The API behind it.",
-      project: { name: "puckapi" },
-    });
-    expect(
-      await json(
-        opened.POST(
-          call(`/api/exchanges/${key}/open`, { method: "POST" }),
-          token(key),
-        ),
-      ),
-    ).toEqual({ counted: true });
-    expect(
-      await json(
-        opened.POST(
-          call(`/api/exchanges/${key}/open`, { method: "POST" }),
-          token(key),
-        ),
-      ),
-    ).toEqual({ counted: false });
-    await json(
-      asked.POST(
-        call(`/api/exchanges/${key}/ask`, { method: "POST", body: {} }),
-        token(key),
-      ),
-      400,
-    );
-    const back = await json<{ url: string }>(
-      asked.POST(
-        call(`/api/exchanges/${key}/ask`, {
-          method: "POST",
-          body: { question: "Can we use it?" },
-        }),
-        token(key),
-      ),
-      201,
-    );
-    expect(back.url).toMatch(/\/x\/[\w-]{20,}$/);
-    await json(
-      asked.POST(
-        call("/api/exchanges/nope/ask", {
-          method: "POST",
-          body: { question: "Hello?" },
-        }),
-        token("x".repeat(24)),
-      ),
-      404,
-    );
-    const listed = await json<{
-      exchanges: { kind: string; opens: string[]; subject: string }[];
-    }>(exchanges.GET(call("/api/builder/exchanges")));
-    expect(
-      listed.exchanges.find((item) => item.kind === "share")?.opens,
-    ).toHaveLength(1);
-    expect(
-      listed.exchanges.find((item) => item.kind === "answer")?.subject,
-    ).toBe("Can we use it?");
-  });
-});
-
-describe("a shared project is its record", () => {
-  it("shows the reader the project and its picture, until the project is gone", async () => {
-    const fixture = installAdminNetworkFixture("owner", "owner@example.org");
-    fixture.seed("builders/owner", {
-      uid: "owner",
-      name: "Owner Person",
-      handle: "owner",
-      email: "owner@example.org",
-      status: "active",
-      privacy: "private",
-      createdAt: "2026-11-01T00:00:00.000Z",
-      lastActiveAt: "2026-11-01T00:00:00.000Z",
-    });
-    seedProject(fixture);
-    const asked: string[] = [];
-    vi.stubGlobal("fetch", async (url: RequestInfo | URL) => {
-      asked.push(String(url));
-      return new Response(new Uint8Array([1, 2, 3]), {
-        headers: { "Content-Type": "image/png" },
-      });
-    });
-    const { exchange } = await json<Stored>(
-      exchanges.POST(
-        call("/api/builder/exchanges", {
-          method: "POST",
-          body: {
-            kind: "share",
-            subject: "puckapi",
-            with: { kind: "person", name: "Tasha Okafor", github: "tasha-o" },
-            about: { projectId: "puckapi" },
-            sent: true,
-          },
-        }),
-      ),
-      201,
-    );
-    const { url } = await json<{ url: string }>(
-      link.POST(
-        call(`/api/builder/exchanges/${exchange.id}/link`, { method: "POST" }),
-        id(exchange.id),
-      ),
-      201,
-    );
-    const key = tokenOf(url);
-    expect(
-      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({
-      project: { name: "puckapi", liveUrl: "puckapi.dev", picture: true },
-    });
-    // The route reads the picture only through the resolved-address check and a
-    // pinned connection, never a bare fetch; serving the bytes is covered in
-    // projectRecord/check/picture.test.ts with its own resolver.
-    await sharedPicture.GET(call(`/api/exchanges/${key}/picture`), token(key));
-    expect(asked).toEqual([]);
-    expect(
-      (
-        await sharedPicture.GET(
-          call("/api/exchanges/nope/picture"),
-          token("x".repeat(24)),
-        )
-      ).status,
-    ).toBe(404);
-
-    // The reader says they would use it, and passes it on to someone else.
-    expect(
-      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({ canPassOn: true, saidWouldUse: false });
-    await json(
-      wouldUse.POST(
-        call(`/api/exchanges/${key}/would-use`, { method: "POST" }),
-        token(key),
-      ),
-    );
-    await json(
-      passOnRoute.POST(
-        call(`/api/exchanges/${key}/pass-on`, { method: "POST", body: {} }),
-        token(key),
-      ),
-      400,
-    );
-    const passed = await json<{ url: string }>(
-      passOnRoute.POST(
-        call(`/api/exchanges/${key}/pass-on`, {
-          method: "POST",
-          body: { to: "Sam Ortiz" },
-        }),
-        token(key),
-      ),
-      201,
-    );
-    const samKey = tokenOf(passed.url);
-    expect(
-      await json(
-        publicLink.GET(call(`/api/exchanges/${samKey}`), token(samKey)),
-      ),
-    ).toMatchObject({ to: "Sam Ortiz", saidWouldUse: false });
-    const after = await json<{
-      exchanges: {
-        with: { name: string };
-        passedOnBy?: string;
-        wouldUseAt?: string;
-      }[];
-    }>(exchanges.GET(call("/api/builder/exchanges")));
-    expect(
-      after.exchanges.find((item) => item.with.name === "Sam Ortiz")
-        ?.passedOnBy,
-    ).toBe("Tasha Okafor");
-    expect(
-      after.exchanges.find((item) => item.with.name === "Tasha Okafor")
-        ?.wouldUseAt,
-    ).toBeTruthy();
-
-    // Gone from the record: the project and the picture both close.
-    fixture.values.delete("projectRecords/puckapi");
-    expect(
-      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({ project: null, canPassOn: false });
-    expect(
-      (
-        await sharedPicture.GET(
-          call(`/api/exchanges/${key}/picture`),
-          token(key),
-        )
-      ).status,
-    ).toBe(404);
-    vi.unstubAllGlobals();
-  });
-});
-
-describe("which project an exchange is about", () => {
-  const open = (projectId: string) =>
-    exchanges.POST(
-      call("/api/builder/exchanges", {
-        method: "POST",
-        body: {
-          kind: "share",
-          subject: "puckapi",
-          with: { kind: "person", name: "Tasha Okafor" },
-          about: { projectId },
-          sent: true,
-        },
-      }),
-    );
-
-  it("is a project record the person owns, kept by its id", async () => {
-    seedProject(fixture);
-    const first = await json<{
-      exchange: { about: { projectId: string } };
-    }>(open("puckapi"), 201);
-    expect(first.exchange.about.projectId).toBe("puckapi");
-  });
-
-  it("is refused when the person owns no such project", async () => {
-    seedProject(fixture);
-    await json(open("owner/puckapi"), 404);
-    await json(open("not-a-project"), 404);
-  });
-
-  it("opens without a project for an exchange written about a Grid entry", async () => {
-    seedProject(fixture);
+describe("a project shared the old way", () => {
+  it("is no longer opened by its link, takes no move, and stays out of the list", async () => {
     fixture.seed("builders/owner/exchanges/old", {
       id: "old",
       kind: "share",
       subject: "puckapi",
       with: { kind: "person", name: "Tasha Okafor" },
-      about: { projectId: "owner/puckapi" },
+      about: { projectId: "puckapi" },
       opens: [],
       moves: [
         {
@@ -616,8 +283,71 @@ describe("which project an exchange is about", () => {
     );
     const key = tokenOf(url);
     expect(
-      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
-    ).toMatchObject({ project: null });
+      await json(
+        publicLink.GET(call(`/api/exchanges/${key}`), token(key)),
+        410,
+      ),
+    ).toEqual({ error: "This link is no longer active." });
+    await json(
+      publicLink.POST(
+        call(`/api/exchanges/${key}`, {
+          method: "POST",
+          body: { did: "answered", note: "Hi" },
+        }),
+        token(key),
+      ),
+      410,
+    );
+    expect(await json(exchanges.GET(call("/api/builder/exchanges")))).toEqual({
+      exchanges: [],
+    });
+  });
+
+  it("can't be opened anew", async () => {
+    await json(
+      exchanges.POST(
+        call("/api/builder/exchanges", {
+          method: "POST",
+          body: {
+            kind: "share",
+            subject: "puckapi",
+            with: { kind: "person", name: "Tasha Okafor" },
+            sent: true,
+          },
+        }),
+      ),
+      400,
+    );
+  });
+});
+
+describe("which project an exchange is about", () => {
+  const open = (projectId: string) =>
+    exchanges.POST(
+      call("/api/builder/exchanges", {
+        method: "POST",
+        body: {
+          kind: "question",
+          subject: "Would you try puckapi?",
+          with: { kind: "person", name: "Tasha Okafor" },
+          about: { projectId },
+          sent: true,
+        },
+      }),
+    );
+
+  it("is a project record the person owns, kept by its id", async () => {
+    seedProject(fixture);
+    const first = await json<{
+      exchange: { about: { projectId: string } };
+    }>(open("puckapi"), 201);
+    expect(first.exchange.about.projectId).toBe("puckapi");
+  });
+
+  it("is refused when the person owns no such project", async () => {
+    seedProject(fixture);
+    await json(open("owner/puckapi"), 404);
+    await json(open("not-a-project"), 404);
   });
 });
 
@@ -695,16 +425,16 @@ describe("the notices run", () => {
       }),
     ]);
 
-    // News that follows soon after is held, so a link passed around a room
-    // is one message and not twenty.
-    const shared = await json<Stored>(
+    // News that follows soon after is held, so a busy afternoon is one
+    // message and not twenty.
+    const again = await json<Stored>(
       exchanges.POST(
         call("/api/builder/exchanges", {
           method: "POST",
           body: {
-            kind: "share",
-            subject: "puckapi",
-            with: { kind: "person", name: "Tasha Okafor" },
+            kind: "question",
+            subject: "And next month?",
+            with: { kind: "person", name: "Dana" },
             sent: true,
           },
         }),
@@ -713,16 +443,19 @@ describe("the notices run", () => {
     );
     const second = await json<{ url: string }>(
       link.POST(
-        call(`/api/builder/exchanges/${shared.exchange.id}/link`, {
+        call(`/api/builder/exchanges/${again.exchange.id}/link`, {
           method: "POST",
         }),
-        id(shared.exchange.id),
+        id(again.exchange.id),
       ),
       201,
     );
     await json(
-      opened.POST(
-        call(`/api/exchanges/${tokenOf(second.url)}/open`, { method: "POST" }),
+      publicLink.POST(
+        call(`/api/exchanges/${tokenOf(second.url)}`, {
+          method: "POST",
+          body: { did: "declined" },
+        }),
         token(tokenOf(second.url)),
       ),
     );

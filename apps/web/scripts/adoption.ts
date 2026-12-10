@@ -18,7 +18,7 @@ import { readAdoption } from "../src/projectRecord/adoptionStore";
 
 const PROJECT = process.env["BP_GCP_PROJECT"] ?? "buffalo-projects-4ca32";
 
-function adminEmails(): string {
+function readAdminEmailsSecret(): string {
   return execFileSync(
     "gcloud",
     [
@@ -40,7 +40,7 @@ async function main() {
   const report = await readAdoption({
     db: getFirestore(app),
     auth: getAuth(app),
-    adminEmails: adminEmails(),
+    adminEmails: readAdminEmailsSecret(),
   });
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(report, null, 2));

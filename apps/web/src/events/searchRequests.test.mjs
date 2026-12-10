@@ -411,3 +411,39 @@ test("our build nights lead the lists they match, answer build-night questions a
     ["2026-11-17"],
   );
 });
+
+test("reads our build nights from the Tuesday calendar, skipping its EXDATEs", async () => {
+  const { readBuildNights } = await import("./searchSources.mjs");
+  const calendar = [
+    "BEGIN:VCALENDAR",
+    "BEGIN:VTIMEZONE",
+    "BEGIN:DAYLIGHT",
+    "DTSTART:19700308T020000",
+    "END:DAYLIGHT",
+    "END:VTIMEZONE",
+    "BEGIN:VEVENT",
+    "DTSTART;TZID=America/New_York:20261013T180000",
+    "DTEND;TZID=America/New_York:20261013T210000",
+    "RRULE:FREQ=WEEKLY;BYDAY=TU",
+    "EXDATE;TZID=America/New_York:20261222T180000",
+    "LOCATION:469 Franklin Street\\, Buffalo\\, NY",
+    "DESCRIPTION:Every Tuesday\\, come build. Free.",
+    "URL:https://buffaloprojects.com/tuesdays",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const rows = await readBuildNights(
+    { from: "2026-12-10", to: "2026-12-31" },
+    async () => new Response(calendar),
+  );
+  assert.deepEqual(
+    rows.map(({ date, dateLabel }) => [date, dateLabel]),
+    [
+      ["2026-12-15", "Tue, Dec 15, 6–9 PM"],
+      ["2026-12-29", "Tue, Dec 29, 6–9 PM"],
+    ],
+  );
+  assert.equal(rows[0].location, "469 Franklin Street, Buffalo, NY");
+  assert.equal(rows[0].admission, "free");
+  assert.equal(rows[0].url, "https://buffaloprojects.com/tuesdays");
+});

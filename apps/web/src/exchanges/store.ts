@@ -11,15 +11,7 @@ import {
   type MoveKind,
   type OpenExchange,
 } from "./contracts";
-import {
-  applyMove,
-  isClosed,
-  openExchange,
-  receiveQuestion,
-  recordOpen,
-  passOn,
-  PASS_ON_LIMIT,
-} from "./core";
+import { applyMove, openExchange } from "./core";
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -60,9 +52,10 @@ export async function listExchanges(
     .orderBy("updatedAt", "desc")
     .limit(OPEN_LIMIT)
     .get();
+  // A stored share is retired: projects are shared by /s/ links now.
   return snapshot.docs.flatMap((doc) => {
     const parsed = exchangeSchema.safeParse(doc.data());
-    return parsed.success ? [parsed.data] : [];
+    return parsed.success && parsed.data.kind !== "share" ? [parsed.data] : [];
   });
 }
 
@@ -113,19 +106,6 @@ async function moveIn(
   });
 }
 
-export function ownerMove(
-  uid: string,
-  exchangeId: string,
-  input: {
-    did: MoveKind;
-    note?: string | undefined;
-    address?: string | undefined;
-  },
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<Exchange> {
-  return moveIn(uid, exchangeId, input, "owner", options);
-}
-
 /**
  * The other side moves without the person's own link: an employer answering a
  * pooled question. Recorded exactly as a link move, because it is their act.
@@ -141,27 +121,6 @@ export function otherSideMove(
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Exchange> {
   return moveIn(uid, exchangeId, input, "link", options);
-}
-
-/** The owner has looked: anything the other side wrote is no longer news. */
-export async function markSeen(
-  uid: string,
-  exchangeId: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<void> {
-  const db = options.db ?? adminDb;
-  const ref = exchanges(uid, db).doc(exchangeId);
-  const parsed = exchangeSchema.safeParse((await ref.get()).data());
-  if (!parsed.success) {
-    throw new ExchangeNotFound();
-  }
-  // Always strictly after the last move, so looking in the same instant the
-  // other side moved still counts as having seen it.
-  const latest = Date.parse(parsed.data.updatedAt);
-  const seenAt = new Date(
-    Math.max((options.now ?? new Date()).getTime(), latest + 1),
-  ).toISOString();
-  await ref.set({ seenAt }, { merge: true });
 }
 
 /**
@@ -246,9 +205,6 @@ export async function linkMove(
   return { uid: linked.uid, exchange };
 }
 
-/** Unanswered questions one person can hold. Past this, new ones are refused. */
-const INCOMING_OPEN_LIMIT = 40;
-
 /** People with something new from the other side since they were last told. */
 export async function peopleNeedingAttention(
   db: Firestore = adminDb,
@@ -264,146 +220,4 @@ export async function clearAttention(
   db: Firestore = adminDb,
 ): Promise<void> {
   await attention(db).doc(uid).delete();
-}
-
-/**
- * The person a project was shared with opened it. Counted on their exchange,
- * and the sender is marked to be told.
- */
-export async function openShare(
-  token: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<boolean> {
-  const db = options.db ?? adminDb;
-  const linked = await exchangeForLink(token, options);
-  if (!linked || linked.exchange.kind !== "share") {
-    return false;
-  }
-  const ref = exchanges(linked.uid, db).doc(linked.exchange.id);
-  return db.runTransaction(async (transaction) => {
-    const parsed = exchangeSchema.safeParse(
-      (await transaction.get(ref)).data(),
-    );
-    if (!parsed.success) {
-      return false;
-    }
-    const next = recordOpen(parsed.data, options.now ?? new Date());
-    if (next === parsed.data) {
-      return false;
-    }
-    transaction.set(ref, next);
-    transaction.set(attention(db).doc(linked.uid), { at: next.updatedAt });
-    return true;
-  });
-}
-
-/**
- * The reader of a shared project says they would use it. Said once: a second
- * press changes nothing. The owner is told the same way as for an open.
- */
-export async function sayWouldUse(
-  token: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<boolean> {
-  const db = options.db ?? adminDb;
-  const linked = await exchangeForLink(token, options);
-  if (
-    !linked ||
-    linked.exchange.kind !== "share" ||
-    isClosed(linked.exchange)
-  ) {
-    return false;
-  }
-  if (linked.exchange.wouldUseAt) {
-    return true;
-  }
-  const at = (options.now ?? new Date()).toISOString();
-  await exchanges(linked.uid, db)
-    .doc(linked.exchange.id)
-    .set({ wouldUseAt: at, updatedAt: at }, { merge: true });
-  await attention(db).doc(linked.uid).set({ at });
-  return true;
-}
-
-/**
- * The reader of a shared project passes it to someone else. The new person
- * gets their own link, and the owner sees who passed it and to whom.
- */
-export async function passOnShare(
-  token: string,
-  to: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<{ token: string } | "full" | null> {
-  const db = options.db ?? adminDb;
-  const linked = await exchangeForLink(token, options);
-  if (
-    !linked ||
-    linked.exchange.kind !== "share" ||
-    isClosed(linked.exchange)
-  ) {
-    return null;
-  }
-  const from = linked.exchange;
-  const already = (await listExchanges(linked.uid, db)).filter(
-    (exchange) =>
-      exchange.passedOnBy === from.with.name &&
-      exchange.about?.projectId === from.about?.projectId,
-  );
-  if (already.length >= PASS_ON_LIMIT) {
-    return "full";
-  }
-  const ref = exchanges(linked.uid, db).doc(randomUUID());
-  const passed = passOn(from, to, ref.id, options.now ?? new Date());
-  await ref.set(passed);
-  await attention(db).doc(linked.uid).set({ at: passed.updatedAt });
-  return { token: await createLink(linked.uid, ref.id, options) };
-}
-
-/**
- * The person a project was shared with asks the sender something. It lands as
- * a question about that project, and they get a link back to the answer.
- */
-export async function askFromShare(
-  token: string,
-  question: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<{ returnToken: string } | "full" | null> {
-  const db = options.db ?? adminDb;
-  const linked = await exchangeForLink(token, options);
-  if (
-    !linked ||
-    linked.exchange.kind !== "share" ||
-    isClosed(linked.exchange)
-  ) {
-    return null;
-  }
-  const waiting = (await listExchanges(linked.uid, db)).filter(
-    (exchange) => exchange.kind === "answer" && !isClosed(exchange),
-  );
-  if (waiting.length >= INCOMING_OPEN_LIMIT) {
-    return "full";
-  }
-  const ref = exchanges(linked.uid, db).doc(randomUUID());
-  const received = receiveQuestion(
-    { from: linked.exchange.with.name, question },
-    ref.id,
-    options.now ?? new Date(),
-    linked.exchange.about,
-  );
-  await ref.set(received);
-  await attention(db).doc(linked.uid).set({ at: received.updatedAt });
-  const returnToken = await createLink(linked.uid, ref.id, options);
-  // The share remembers it was asked from, so its page says so after a reload.
-  await exchanges(linked.uid, db)
-    .doc(linked.exchange.id)
-    .set(
-      {
-        asked: [
-          ...(linked.exchange.asked ?? []),
-          { question, at: received.updatedAt, token: returnToken },
-        ].slice(-10),
-      },
-      { merge: true },
-    );
-  return { returnToken };
 }

@@ -8,10 +8,7 @@ import { z } from "zod";
 
 import { GET as getWellKnownMcp } from "../.well-known/mcp.json/route";
 import { GET as getServerCard } from "../.well-known/mcp/server-card.json/route";
-import { eventsMcpRouteOptions } from "../api/events/mcp/options";
-import { JOBS_MCP_TOOLS } from "../api/jobs/mcp/options";
-
-import { publicMcpServerCard } from "./serverCard";
+import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 describe("MCP server card", () => {
   it("serves identical JSON with open CORS at both well-known paths", async () => {
@@ -27,15 +24,9 @@ describe("MCP server card", () => {
     const card = publicMcpServerCard();
     expect(card.remotes[0]?.url).toBe("https://buffaloprojects.com/mcp");
     expect(card.authentication.required).toBe(false);
-    const [jobs, events] = card.servers;
-    expect(jobs?.remotes[0]?.url).toBe(
-      "https://buffaloprojects.com/api/jobs/mcp",
-    );
-    expect(jobs?.tools).toEqual([...JOBS_MCP_TOOLS]);
-    expect(events?.remotes[0]?.url).toBe(
-      "https://buffaloprojects.com/api/events/mcp",
-    );
-    expect(events?.tools).toEqual([...eventsMcpRouteOptions.tools]);
+    expect(card.remotes).toHaveLength(1);
+    expect(card.tools).toEqual([...PUBLIC_MCP_TOOLS]);
+    expect(JSON.stringify(card)).not.toMatch(/\/api\/(?:jobs|events)\/mcp/u);
     expect(card.privacyPolicyUrl).toBe(
       "https://buffaloprojects.com/legal/privacy",
     );

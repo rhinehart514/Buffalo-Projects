@@ -1,6 +1,5 @@
 import type {
   Exchange,
-  IncomingQuestion,
   ExchangeKind,
   LinkView,
   Move,
@@ -74,15 +73,9 @@ const RULES: Record<ExchangeKind, Rules> = {
     ],
     delivered: [["paid", "them"]],
   },
-  // A shared project stays out until the sender takes it back. Being opened
-  // is not a move: it is counted, and can happen any number of times.
-  share: {
-    start: [["sent", "you"]],
-    sent: [
-      ["withdrawn", "you"],
-      ["expired", "buffalo"],
-    ],
-  },
+  // Retired: a project is shared only by its owner's /s/ link now. Stored
+  // shares stay, closed, and their old /x links say they are no longer active.
+  share: {},
 };
 
 /**
@@ -145,26 +138,13 @@ export function movesFor(
  * its date is the owner's to chase.
  */
 export function turn(
-  exchange: Pick<Exchange, "kind" | "moves" | "seenAt" | "terms" | "opens"> &
-    Partial<Pick<Exchange, "wouldUseAt" | "passedOnBy">>,
+  exchange: Pick<Exchange, "kind" | "moves" | "seenAt" | "terms">,
   nowMs: number,
 ): Turn {
   const latest = last(exchange);
   const steps = following(exchange);
   if (exchange.kind === "share") {
-    if (steps.length === 0) {
-      return "nobody";
-    }
-    // Anything the sender hasn't seen is news: an open, the reader saying
-    // they would use it, or a reader having passed it on to this person.
-    const { seenAt } = exchange;
-    const unseen = (at: string | undefined) =>
-      at !== undefined && (seenAt === null || seenAt <= at);
-    return unseen(exchange.opens?.at(-1)) ||
-      unseen(exchange.wouldUseAt) ||
-      (exchange.passedOnBy !== undefined && seenAt === null)
-      ? "yours"
-      : "theirs";
+    return "nobody";
   }
   if (isOverdue(exchange, nowMs)) {
     return "yours";
@@ -271,84 +251,10 @@ export function openExchange(
     about: input.about,
     terms: input.terms,
     note: input.note,
-    opens: [],
     moves: [
       { at, by: "you", did: input.sent ? "sent" : "drafted", via: "owner" },
     ],
     seenAt: at,
-    createdAt: at,
-    updatedAt: at,
-  };
-}
-
-/** Opens closer together than this count as one visit. */
-const SAME_VISIT_MS = 30 * 60_000;
-
-/**
- * Count one open of a shared project. Returns the exchange unchanged when it
- * isn't a live share, or when the last open was moments ago.
- */
-export function recordOpen(exchange: Exchange, now: Date): Exchange {
-  if (exchange.kind !== "share" || isClosed(exchange)) {
-    return exchange;
-  }
-  const lastOpen = exchange.opens.at(-1);
-  if (lastOpen && now.getTime() - Date.parse(lastOpen) < SAME_VISIT_MS) {
-    return exchange;
-  }
-  const at = now.toISOString();
-  return {
-    ...exchange,
-    opens: [...exchange.opens, at].slice(-400),
-    updatedAt: at,
-  };
-}
-
-/** How many times one reader may pass a project on. */
-export const PASS_ON_LIMIT = 8;
-
-/** A reader passes a shared project to someone else, under the sender's name. */
-export function passOn(
-  from: Exchange,
-  to: string,
-  id: string,
-  now: Date,
-): Exchange {
-  const at = now.toISOString();
-  return {
-    id,
-    kind: "share",
-    subject: from.subject,
-    with: { kind: "person", name: to },
-    about: from.about,
-    note: from.note,
-    passedOnBy: from.with.name,
-    opens: [],
-    moves: [{ at, by: "you", did: "sent", via: "link" }],
-    // The owner has not seen that it went further: that is the news.
-    seenAt: null,
-    createdAt: at,
-    updatedAt: at,
-  };
-}
-
-/** A question arrives for a person. It is theirs to answer or decline. */
-export function receiveQuestion(
-  input: IncomingQuestion,
-  id: string,
-  now: Date,
-  about?: Exchange["about"],
-): Exchange {
-  const at = now.toISOString();
-  return {
-    id,
-    kind: "answer",
-    subject: input.question,
-    with: { kind: "person", name: input.from },
-    about,
-    moves: [{ at, by: "them", did: "received", via: "link" }],
-    opens: [],
-    seenAt: null,
     createdAt: at,
     updatedAt: at,
   };
@@ -397,29 +303,16 @@ export function applyMove(
   };
 }
 
-/** How a shared project stopped being open, or null while it is. */
-function endedShare(
-  exchange: Pick<Exchange, "kind" | "moves">,
-): LinkView["ended"] {
-  if (!isClosed(exchange)) {
-    return null;
-  }
-  return last(exchange).did === "withdrawn" ? "withdrawn" : "expired";
-}
-
 /** What the other side is shown. It never carries the owner's other work. */
 export function linkView(exchange: Exchange, from: string): LinkView {
-  // A project the sender stopped sharing shows nothing of itself: not its
-  // name, their line with it, or when it was sent.
-  const ended = exchange.kind === "share" ? endedShare(exchange) : null;
   return {
     from,
     kind: exchange.kind,
-    subject: ended ? "" : exchange.subject,
+    subject: exchange.subject,
     to: exchange.with.name,
     terms: exchange.terms,
     moves: exchange.moves
-      .filter((move) => move.did !== "drafted" && !ended)
+      .filter((move) => move.did !== "drafted")
       .map(({ at, by, did, note, address }) => ({
         at,
         by,
@@ -435,19 +328,6 @@ export function linkView(exchange: Exchange, from: string): LinkView {
         did === "declined",
     ),
     payDue: payDue(exchange),
-    note: ended ? undefined : exchange.note,
-    project: null,
-    canAsk: exchange.kind === "share" && !isClosed(exchange),
-    canPassOn: false,
-    saidWouldUse: exchange.wouldUseAt !== undefined,
-    ended,
-    asked: ended
-      ? []
-      : (exchange.asked ?? []).map(({ question, at, token }) => ({
-          question,
-          at,
-          path: `/x/${token}`,
-        })),
     // New York's freelance list is about work; a sale of goods has none.
     contents:
       exchange.kind === "agreement" && exchange.terms?.for !== "goods"

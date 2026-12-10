@@ -1,4 +1,7 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+
 import { describePublicMcp } from "./manifest";
+import { PUBLIC_MCP_IDENTITY } from "./serverCard";
 
 import {
   registerDiscoveryAppResource,
@@ -6,8 +9,8 @@ import {
   type DiscoveryAppOptions,
 } from "@/adapters/mcp/discoveryApp";
 import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
-import { registerVisionMcpTool } from "@/buildSeason/mcp";
 import {
+  EVENTS_MCP_INSTRUCTIONS,
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/events/mcp";
@@ -21,15 +24,29 @@ import {
   type IntelligenceMcpOptions,
 } from "@/intelligence/mcp";
 import { intelligenceEnabled } from "@/intelligence/policy";
-import { registerJobsMcpTools } from "@/jobs/jobsMcpService";
 import {
-  createPublicNetworkMcpServer,
-  type PublicNetworkMcpServerOptions,
-} from "@/networkMcp/publicServer";
+  JOBS_MCP_INSTRUCTIONS,
+  registerJobsMcpTools,
+  type JobsMcpServerOptions,
+} from "@/jobs/jobsMcpService";
+import {
+  findWhatMatters,
+  findWhatMattersInputSchema,
+  findWhatMattersOutputSchema,
+  type FindWhatMattersDependencies,
+  type FindWhatMattersInput,
+} from "@/map/publicMcp";
+import {
+  registerOrganizationMcpTools,
+  type OrganizationMcpOptions,
+} from "@/organizations/mcp";
 import type { AddressCheckDeps } from "@/projectRecord/check/addressCheck";
 import { registerProjectCheckMcpTool } from "@/projectRecord/check/checkMcp";
 
-export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
+export interface PublicMcpServerOptions extends OrganizationMcpOptions {
+  readonly discoveryDependencies?: FindWhatMattersDependencies;
+  /** Jobs options; `jobs.reports` turns on report_job_issue for one request. */
+  readonly jobs?: JobsMcpServerOptions;
   readonly events?: EventsMcpServerOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
   readonly intelligence?: IntelligenceMcpOptions;
@@ -38,18 +55,55 @@ export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly projectCheck?: AddressCheckDeps;
 }
 
+const INSTRUCTIONS = [
+  "Buffalo Projects is the live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding. Use find_what_matters for a plain-language request across jobs and events, get_jobs_report for the monthly jobs report and WNY tech hiring editions, get_pay_by_role for the pay employers post by role, search_funding and check_funding_fit for open programs, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, check_project_address to read any project's site or repository, and find_organizations, get_organization and list_organization_activity for source-attributed Organizations with their Jobs and Events.",
+  "Public MCP is accountless. Every tool reads except report_job_issue, which files a note for maintainers. It never exposes grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
+  ...JOBS_MCP_INSTRUCTIONS,
+  ...EVENTS_MCP_INSTRUCTIONS,
+].join("\n");
+
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+} as const;
+
 /** One public endpoint, composed from the owning modules' approved read projections. */
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   const {
+    discoveryDependencies,
+    jobs,
     events,
     intelligence,
     discoveryApp,
     federalFunding,
     projectCheck,
-    ...networkOptions
+    ...organizationOptions
   } = options;
-  const server = createPublicNetworkMcpServer(networkOptions);
-  registerJobsMcpTools(server);
+  const server = new McpServer(PUBLIC_MCP_IDENTITY, {
+    instructions: INSTRUCTIONS,
+  });
+  registerOrganizationMcpTools(server, organizationOptions);
+  server.registerTool(
+    "find_what_matters",
+    {
+      title: "Find what matters in Buffalo",
+      description:
+        "Find current jobs or events in Buffalo or Western New York from a plain-language request. Returns the typed filters it understood, matching job postings grouped by employer, events, per-result checks of each criterion (met, unmet, or unknown, with its basis), and at most one clarifying question with fixed options; pass the chosen option back as `clarified` to apply it. Paths are absolute URLs. It does not perform the person's work, save the request, or make source-owned decisions. For jobs alone use search_jobs (more filters and an employer tally); for events alone use search_events.",
+      inputSchema: findWhatMattersInputSchema,
+      outputSchema: findWhatMattersOutputSchema,
+      annotations: READ_ONLY,
+    },
+    async (input: FindWhatMattersInput) => {
+      const result = await findWhatMatters(input, discoveryDependencies);
+      return {
+        structuredContent: result,
+        content: [{ type: "text" as const, text: JSON.stringify(result) }],
+      };
+    },
+  );
+  registerJobsMcpTools(server, jobs);
   registerReportsMcpTools(server);
   registerEventsMcpTools(server, events);
   registerDiscoveryAppResource(server);
@@ -57,7 +111,6 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerVisionMcpTool(server, { today: events?.today, tryNext: true });
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);

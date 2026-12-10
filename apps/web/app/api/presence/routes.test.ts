@@ -4,8 +4,6 @@ import { z } from "zod";
 
 import { presenceRequest } from "./auth";
 import * as presence from "./route";
-import * as calendar from "./calendar/route";
-import { GET as calendarFeed } from "./calendar/[token]/route";
 import { GET as eventPresence } from "./events/[eventId]/route";
 
 import { PresenceError } from "@/presence/store";
@@ -77,8 +75,6 @@ describe("presence route authority", () => {
       [presence.GET, "GET", "/api/presence"],
       [presence.POST, "POST", "/api/presence"],
       [presence.DELETE, "DELETE", "/api/presence"],
-      [calendar.GET, "GET", "/api/presence/calendar"],
-      [calendar.POST, "POST", "/api/presence/calendar"],
     ] as const) {
       const response = await handler(request(path, method, undefined, false));
       expect(response.status).toBe(401);
@@ -161,53 +157,7 @@ describe("presence route authority", () => {
       expect(await response.json()).toEqual({ error: message });
     }
   });
-  it("rotates private calendar links and revokes old subscribers", async () => {
-    fixture.seed(
-      `presenceMarks/${presenceId(uid, "build-night", "2026-11-10")}`,
-      mark(uid, false),
-    );
-    const first = await (
-      await calendar.GET(request("/api/presence/calendar"))
-    ).json();
-    expect(first.webcal).toBe(first.url.replace("https:", "webcal:"));
-    expect(new URL(first.google).searchParams.get("cid")).toBe(first.webcal);
-    const token = first.url.split("/").at(-1);
-    const feed = await calendarFeed(request(), {
-      params: Promise.resolve({ token: `${token}.ics` }),
-    });
-    expect(feed.status).toBe(200);
-    expect(feed.headers.get("content-type")).toBe(
-      "text/calendar; charset=utf-8",
-    );
-    expect(feed.headers.get("cache-control")).toBe("private, max-age=900");
-    expect(await feed.text()).toContain("Build night");
-    expect(await (await calendar.GET(request())).json()).toEqual(first);
-    const rotated = await (
-      await calendar.POST(request("/api/presence/calendar", "POST"))
-    ).json();
-    expect(rotated.url).not.toBe(first.url);
-    expect(
-      (await calendarFeed(request(), { params: Promise.resolve({ token }) }))
-        .status,
-    ).toBe(404);
-    expect(
-      (
-        await calendarFeed(request(), {
-          params: Promise.resolve({ token: "invalid" }),
-        })
-      ).status,
-    ).toBe(404);
-  });
-  it("names nobody while builder pages are closed, and only public, opted-in builders once open", async () => {
-    const people = async () => {
-      const response = await eventPresence(
-        request("/api/presence/events/build-night?date=2026-11-10"),
-        { params: Promise.resolve({ eventId: "build-night" }) },
-      );
-      expect(response.status).toBe(200);
-      // SAFETY: the route answers EventPresence JSON; the assertions check it.
-      return (await response.json()) as { going: number; people: unknown[] };
-    };
+  it("names nobody, even a public builder who ticked the old box", async () => {
     for (const [id, privacy] of [
       ["public-person", "public"],
       ["link-person", "link"],
@@ -221,54 +171,14 @@ describe("presence route authority", () => {
       });
     }
     fixture.seed("presenceMarks/quiet", mark("quiet-person", false));
-    fixture.seed("builders/quiet-person", {
-      name: "Quiet Person",
-      handle: "quiet-person",
-      privacy: "public",
-    });
-
-    vi.stubEnv("PUBLIC_PROFILES_OPEN", "");
-    expect(await people()).toMatchObject({ going: 4, people: [] });
-
-    vi.stubEnv("PUBLIC_PROFILES_OPEN", "true");
-    const open = await people();
-    expect(open.going).toBe(4);
-    expect(open.people).toEqual([
-      {
-        name: "Name public-person",
-        handle: null,
-        avatarUrl: null,
-        project: null,
-      },
-    ]);
-  });
-  it("leaves a new mark counted only unless the person ticks the box", async () => {
-    const { presenceInputSchema } = await import("@/presence/model");
-    expect(
-      presenceInputSchema.parse({ eventId: "build-night", date: "2026-11-10" })
-        .visible,
-    ).toBe(false);
-  });
-  it("stops serving the calendar feed once the account is deleting or deleted", async () => {
-    fixture.seed(
-      `presenceMarks/${presenceId(uid, "build-night", "2026-11-10")}`,
-      mark(uid, false),
+    const response = await eventPresence(
+      request("/api/presence/events/build-night?date=2026-11-10"),
+      { params: Promise.resolve({ eventId: "build-night" }) },
     );
-    const link = await (
-      await calendar.GET(request("/api/presence/calendar"))
-    ).json();
-    const token = link.url.split("/").at(-1);
-    const feed = () =>
-      calendarFeed(request(), { params: Promise.resolve({ token }) });
-    for (const status of ["deleting", "deleted", "suspended"]) {
-      fixture.seed(`builders/${uid}`, { name: "Owner", status });
-      expect((await feed()).status).toBe(404);
-    }
-    fixture.seed(`builders/${uid}`, { name: "Owner", status: "active" });
-    expect((await feed()).status).toBe(200);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ going: 4, people: [] });
   });
   it("counts private attendees without publishing their names", async () => {
-    vi.stubEnv("PUBLIC_PROFILES_OPEN", "true");
     fixture.seed("presenceMarks/hidden", mark(uid, false));
     const shown = "shown-person";
     fixture.seed("presenceMarks/shown", mark(shown, true));
@@ -288,14 +198,7 @@ describe("presence route authority", () => {
       eventId: "build-night",
       date: "2026-11-10",
       going: 2,
-      people: [
-        {
-          name: "Visible Person",
-          handle: null,
-          avatarUrl: null,
-          project: null,
-        },
-      ],
+      people: [],
     });
     const invalid = await eventPresence(request(), {
       params: Promise.resolve({ eventId: "build-night" }),

@@ -3,7 +3,6 @@ import {
   type DocumentData,
   type DocumentReference,
 } from "firebase-admin/firestore";
-import { z } from "zod";
 
 import {
   builderPrivacySchema,
@@ -11,7 +10,6 @@ import {
 } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { suggestHandle, validateHandle } from "@/lib/handle";
-import { generateShareToken } from "@/lib/privacy";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const BUILDER_HANDLE_CHANGE_LIMIT = 3;
@@ -23,8 +21,7 @@ export type BuilderIdentityErrorCode =
   | "BUILDER_DISABLED"
   | "HANDLE_INVALID"
   | "HANDLE_TAKEN"
-  | "HANDLE_RATE_LIMITED"
-  | "PROFILE_NOT_LINK_SHARED";
+  | "HANDLE_RATE_LIMITED";
 
 export class BuilderIdentityError extends Error {
   constructor(
@@ -127,14 +124,14 @@ export async function createBuilderWithReservedHandle(
 }
 
 /**
- * The sole owner of Builder visibility transitions and profile share tokens.
- * A token exists only while link visibility is active: repeated link writes
- * preserve it, entering link creates it, and every exit revokes it.
+ * Clear an older page choice. Nothing about a builder is public (12/8), so the
+ * only visibility write left is back to private: it stores `privacy:
+ * "private"` and revokes any profile share token an older version minted.
+ * Stored "link" or "public" values are read harmlessly and change nothing.
  */
-export async function changeBuilderPrivacy(
+export async function clearBuilderPublication(
   uid: string,
-  privacy: BuilderPrivacy,
-): Promise<{ privacy: BuilderPrivacy; shareToken?: string }> {
+): Promise<{ privacy: "private" }> {
   const builderRef = adminDb.collection("builders").doc(uid);
 
   return adminDb.runTransaction(async (tx) => {
@@ -145,42 +142,25 @@ export async function changeBuilderPrivacy(
         "Builder profile not found",
       );
     }
-
-    const data = snapshot.data();
-    if (isBuilderAccountDisabled(data ?? {})) {
+    if (isBuilderAccountDisabled(snapshot.data() ?? {})) {
       throw new BuilderIdentityError(
         "BUILDER_DISABLED",
         "Builder is not available for writes",
       );
     }
-    const existingToken =
-      typeof data?.["shareToken"] === "string" && data["shareToken"].length > 0
-        ? data["shareToken"]
-        : undefined;
-
-    if (privacy === "link") {
-      const shareToken = existingToken ?? generateShareToken();
-      tx.update(builderRef, {
-        privacy,
-        shareToken,
-        lastActiveAt: FieldValue.serverTimestamp(),
-      });
-      return { privacy, shareToken };
-    }
-
     tx.update(builderRef, {
-      privacy,
+      privacy: "private",
       shareToken: FieldValue.delete(),
       lastActiveAt: FieldValue.serverTimestamp(),
     });
-    return { privacy };
+    return { privacy: "private" };
   });
 }
 
-/** Read the owner-only publication state without rotating its bearer token. */
+/** Read the owner's stored page choice. No share token ever leaves here. */
 export async function getBuilderPrivacyState(
   uid: string,
-): Promise<{ privacy: BuilderPrivacy; shareToken?: string }> {
+): Promise<{ privacy: BuilderPrivacy }> {
   const snapshot = await adminDb.collection("builders").doc(uid).get();
   if (!snapshot.exists) {
     throw new BuilderIdentityError(
@@ -201,46 +181,7 @@ export async function getBuilderPrivacyState(
     : data?.["profilePublic"] === true
       ? "public"
       : "private";
-  const parsedToken = z.string().min(1).safeParse(data?.["shareToken"]);
-  if (privacy === "link" && parsedToken.success) {
-    return { privacy, shareToken: parsedToken.data };
-  }
   return { privacy };
-}
-
-/** Replace the active link-mode credential, invalidating the previous URL. */
-export async function rotateBuilderShareToken(
-  uid: string,
-): Promise<{ privacy: "link"; shareToken: string }> {
-  const builderRef = adminDb.collection("builders").doc(uid);
-  return adminDb.runTransaction(async (tx) => {
-    const snapshot = await tx.get(builderRef);
-    if (!snapshot.exists) {
-      throw new BuilderIdentityError(
-        "BUILDER_NOT_FOUND",
-        "Builder profile not found",
-      );
-    }
-    const data = snapshot.data();
-    if (isBuilderAccountDisabled(data ?? {})) {
-      throw new BuilderIdentityError(
-        "BUILDER_DISABLED",
-        "Builder is not available for writes",
-      );
-    }
-    if (data?.["privacy"] !== "link") {
-      throw new BuilderIdentityError(
-        "PROFILE_NOT_LINK_SHARED",
-        "Profile is not link-only",
-      );
-    }
-    const shareToken = generateShareToken();
-    tx.update(builderRef, {
-      shareToken,
-      lastActiveAt: FieldValue.serverTimestamp(),
-    });
-    return { privacy: "link", shareToken };
-  });
 }
 
 /**

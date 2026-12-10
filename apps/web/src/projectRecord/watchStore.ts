@@ -170,18 +170,17 @@ function view(watch: Watch) {
 }
 
 /**
- * A grant for the record's own nightly job, acting for a person still on the
- * project, and only while the project record is open to them.
+ * A grant for the record's own nightly job, acting for an owner still on the
+ * project.
  */
 export function jobGrant(
   watch: Pick<Watch, "ownerId">,
   project: Pick<RecordProject, "members" | "memberIds">,
-  env: Readonly<Record<string, string | undefined>> = process.env,
 ): ActorGrant | null {
   const owner = project.members[watch.ownerId]
     ? watch.ownerId
     : project.memberIds.find((uid) => project.members[uid] === "owner");
-  return owner && projectRecordEnabledFor(owner, env)
+  return owner && projectRecordEnabledFor(owner)
     ? systemGrant(WATCH_JOB, owner)
     : null;
 }

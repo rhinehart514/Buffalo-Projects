@@ -231,6 +231,16 @@ export function arrayValue(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+/** A base URL without its trailing slashes. */
+export function trimEndSlash(value: string): string {
+  return value.replace(/\/+$/u, "");
+}
+
+/** The YYYY-MM-DD a source's date string starts with, or null. */
+export function calendarDate(value: string | null | undefined): string | null {
+  return /^\d{4}-\d{2}-\d{2}/u.exec(value ?? "")?.[0] ?? null;
+}
+
 export function buildSource(
   options: CollectorSourceOptions,
   fallbackSourceId: string,

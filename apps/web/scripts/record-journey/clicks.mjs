@@ -1,8 +1,7 @@
 // Clicks every control on Projects and one project, against a local
-// emulator-backed server with the record open to the seeded dev builder:
+// emulator-backed server signed in as the seeded dev builder:
 //
-//   pnpm --filter @buffalo/web dev:emulator   (with PROJECT_RECORD_BUILDER_IDS
-//                                              set to the dev builder's uid)
+//   pnpm --filter @buffalo/web dev:emulator
 //   pnpm --filter @buffalo/web record:journey
 //
 // RECORD_JOURNEY_URL picks the server; W picks the width (1440, 390).

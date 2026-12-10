@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import {
-  projectRecordOpenToAnyone,
-  RecordRuleBroken,
-  type ActorGrant,
-} from "./core";
+import { RecordRuleBroken, type ActorGrant } from "./core";
 import {
   authenticateRecord,
   projectRecordEnabledFor,
@@ -75,44 +71,15 @@ describe("authenticateRecord", () => {
 });
 
 describe("projectRecordEnabledFor", () => {
-  it("is closed unless the builder is named", () => {
-    expect(projectRecordEnabledFor("ana", {})).toBe(false);
-    expect(
-      projectRecordEnabledFor("ana", {
-        PROJECT_RECORD_BUILDER_IDS: " ben , ana",
-      }),
-    ).toBe(true);
-    expect(
-      projectRecordEnabledFor("cleo", {
-        PROJECT_RECORD_BUILDER_IDS: "ben,ana",
-      }),
-    ).toBe(false);
-  });
-
-  it("opens to every signed-in builder only when PROJECT_RECORD_OPEN is exactly true", () => {
-    expect(
-      projectRecordEnabledFor("cleo", { PROJECT_RECORD_OPEN: "true" }),
-    ).toBe(true);
-    expect(projectRecordEnabledFor("", { PROJECT_RECORD_OPEN: "true" })).toBe(
-      false,
-    );
-    expect(projectRecordEnabledFor("cleo", { PROJECT_RECORD_OPEN: "1" })).toBe(
-      false,
-    );
-    expect(projectRecordOpenToAnyone({})).toBe(false);
-    expect(projectRecordOpenToAnyone({ PROJECT_RECORD_OPEN: "true" })).toBe(
-      true,
-    );
-    expect(
-      projectRecordOpenToAnyone({ PROJECT_RECORD_BUILDER_IDS: "ana" }),
-    ).toBe(true);
+  it("is open to every signed-in builder and closed to an empty id", () => {
+    expect(projectRecordEnabledFor("cleo")).toBe(true);
+    expect(projectRecordEnabledFor("")).toBe(false);
   });
 });
 
 describe("recordRoute", () => {
   const signedIn = { ...ports, session: async () => ({ uid: "ana" }) };
   const run = (error: Error) => {
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
     return recordRoute(request({}), () => Promise.reject(error), {
       ports: signedIn,
     });
@@ -135,16 +102,14 @@ describe("recordRoute", () => {
     expect(await hidden.text()).not.toContain("secret detail");
   });
 
-  it("stays closed to anyone not named, and keeps keys out of person-only routes", async () => {
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ben");
+  it("lets any signed-in builder in, and keeps keys out of person-only routes", async () => {
     expect(
       (
         await recordRoute(request({}), async () => new Response("ok"), {
           ports: signedIn,
         })
       ).status,
-    ).toBe(403);
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
+    ).toBe(200);
     const keyRequest = request({ Authorization: "Bearer bpk_koda01.secret" });
     expect(
       (
@@ -160,7 +125,6 @@ describe("recordRoute", () => {
   });
 
   it("carries the brief version an agent cites, and only an agent's", async () => {
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana,ben");
     const seen: (number | undefined)[] = [];
     const op = async (grant: ActorGrant) => {
       seen.push(grant.briefVersion);
@@ -191,7 +155,6 @@ describe("recordRoute", () => {
   });
 
   it("lets a person click through a screen faster than the site-wide limit", async () => {
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ben");
     const page = () =>
       new Request("https://buffaloprojects.com/api/projects/burst-check", {
         headers: { Cookie: "session=ok", "X-Forwarded-For": "203.0.113.9" },
@@ -207,7 +170,6 @@ describe("recordRoute", () => {
   });
 
   it("never gives a made-up key a budget of its own", async () => {
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
     const verified = vi.fn(ports.agentKey);
     const forged = (i: number) =>
       new Request("https://buffaloprojects.com/api/projects/forged-keys", {
@@ -234,7 +196,6 @@ describe("recordRoute", () => {
   });
 
   it("gives a real key its own budget once it checks out", async () => {
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana");
     const statuses: number[] = [];
     for (let i = 0; i < 70; i += 1) {
       const keyed = new Request(

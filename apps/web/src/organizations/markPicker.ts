@@ -12,6 +12,8 @@
 
 import { z } from "zod";
 
+import { decodeHtmlEntities } from "@/lib/htmlEntities";
+
 export type MarkCandidateKind =
   | "jsonld-logo"
   | "apple-touch-icon"
@@ -104,34 +106,6 @@ interface Tag {
   readonly attributes: ReadonlyMap<string, string>;
 }
 
-const ENTITIES = new Map([
-  ["amp", "&"],
-  ["quot", '"'],
-  ["apos", "'"],
-  ["lt", "<"],
-  ["gt", ">"],
-  ["nbsp", " "],
-]);
-
-function decodeEntities(value: string): string {
-  return value.replace(
-    /&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/giu,
-    (entity, decimal?: string, hex?: string, name?: string) => {
-      const code = decimal
-        ? Number(decimal)
-        : hex
-          ? Number.parseInt(hex, 16)
-          : null;
-      if (code !== null) {
-        return code > 0 && code <= 0x10ffff
-          ? String.fromCodePoint(code)
-          : entity;
-      }
-      return ENTITIES.get(name?.toLowerCase() ?? "") ?? entity;
-    },
-  );
-}
-
 function tags(html: string, name: "link" | "meta"): Tag[] {
   const found: Tag[] = [];
   const tagPattern = new RegExp(`<${name}\\b([^>]*)>`, "giu");
@@ -142,7 +116,7 @@ function tags(html: string, name: "link" | "meta"): Tag[] {
     for (const attribute of (match[1] ?? "").matchAll(attributePattern)) {
       attributes.set(
         attribute[1]!.toLowerCase(),
-        decodeEntities(attribute[2] ?? attribute[3] ?? attribute[4] ?? ""),
+        decodeHtmlEntities(attribute[2] ?? attribute[3] ?? attribute[4] ?? ""),
       );
     }
     found.push({ name, attributes });
@@ -257,7 +231,7 @@ function identity(html: string): string[] {
   const names: string[] = [];
   const title = /<title\b[^>]*>([\s\S]*?)<\/title>/iu.exec(html)?.[1];
   if (title) {
-    names.push(decodeEntities(title).replace(/\s+/gu, " ").trim());
+    names.push(decodeHtmlEntities(title).replace(/\s+/gu, " ").trim());
   }
   for (const meta of tags(html, "meta")) {
     const property =
@@ -291,7 +265,7 @@ function firstPageLogo(html: string, pageUrl: string): string | null {
     const src =
       /\ssrc\s*=\s*["']([^"']+)["']/iu.exec(attributes)?.[1] ??
       /\sdata-src\s*=\s*["']([^"']+)["']/iu.exec(attributes)?.[1];
-    const url = absolute(src ? decodeEntities(src) : undefined, pageUrl);
+    const url = absolute(src ? decodeHtmlEntities(src) : undefined, pageUrl);
     if (url && /\.(?:svg|png|webp)(?:$|[?#])/iu.test(url)) {
       return url;
     }

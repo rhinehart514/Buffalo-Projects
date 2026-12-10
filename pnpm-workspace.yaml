@@ -1,7 +1,6 @@
 packages:
   - "apps/*"
   - "packages/*"
-  - "packages/integrations/*"
 
 # Here, not in package.json: App Hosting's build rewrites package.json and
 # drops its "pnpm" field, which then no longer matches the lockfile.

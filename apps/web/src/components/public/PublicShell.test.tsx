@@ -69,15 +69,10 @@ describe("shell places", () => {
   });
 
   it("leaves art-directed pages their own chrome", () => {
-    for (const path of [
-      "/vision",
-      "/vision/piece",
-      "/tuesdays",
-      "/events/abc/stage",
-    ]) {
+    for (const path of ["/tuesdays", "/events/abc/stage"]) {
       expect(keepsOwnChrome(path)).toBe(true);
     }
-    for (const path of ["/events/abc", "/about", "/visionary", "/jobs"]) {
+    for (const path of ["/events/abc", "/about", "/vision", "/jobs"]) {
       expect(keepsOwnChrome(path)).toBe(false);
     }
   });
@@ -251,7 +246,7 @@ describe("PublicShell", () => {
   });
 
   it("keeps the top bar on an art-directed page", () => {
-    const { container } = renderShell("/vision");
+    const { container } = renderShell("/tuesdays");
     expect(container.querySelector("[data-public-shell-nav]")).not.toBeNull();
     expect(container.querySelector("[data-public-sidebar]")).toBeNull();
   });

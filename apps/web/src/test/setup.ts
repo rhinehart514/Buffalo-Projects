@@ -118,8 +118,3 @@ if (
     configurable: true,
   });
 }
-
-// Builder profiles are closed in production unless PUBLIC_PROFILES_OPEN is
-// "true". Tests keep checking the visibility rules that apply once they
-// reopen; publicProfilesClosed.test.ts checks the closed state.
-process.env["PUBLIC_PROFILES_OPEN"] = "true";

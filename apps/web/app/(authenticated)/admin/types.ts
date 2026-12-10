@@ -3,7 +3,6 @@ export type Tab =
   | "users"
   | "stewardship"
   | "cohort"
-  | "discovery"
   | "events"
   | "demand"
   | "clicks"

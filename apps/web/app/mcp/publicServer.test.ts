@@ -2,15 +2,17 @@
 
 import { describe, expect, it } from "vitest";
 
+import { POST as eventsMcpPost } from "../api/events/mcp/route";
+import { GET as jobsMcpGet, POST as jobsMcpPost } from "../api/jobs/mcp/route";
+
 import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicMapItem } from "@/map/types";
-import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
-import { createEventsMcpServer } from "@/events/mcp";
-import { createJobsMcpServer } from "@/jobs/jobsMcpService";
+import type { JobsMcpReporting } from "@/jobs/jobsMcpService";
+import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
 import { readPayByRole } from "@/adapters/mcp/reportsMcp";
 import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
@@ -97,7 +99,7 @@ const discoveryItems = [
   discoveryEvent("concert", "Holiday concert", "2026-12-12", ["music"]),
 ];
 
-const publicReader: PublicNetworkMcpReader = {
+const publicReader: PublicOrganizationMcpReader = {
   findOrganizations: async (input) =>
     organizations
       .filter((card) =>
@@ -141,12 +143,22 @@ interface ToolCallParameters {
     readonly offset?: number;
     readonly venue?: string;
     readonly coverageDetail?: string;
+    readonly jobId?: string;
+    readonly reason?: string;
     // Deliberately invalid input used to prove the public schema rejects it.
     readonly resume?: string;
   };
 }
 
-type ServerKind = "public" | "jobs" | "events";
+/** report_job_issue's store and budget, replaced so no test writes a report. */
+const jobReports: JobsMcpReporting = {
+  identifier: "ip:test",
+  limit: async () => null,
+  findJob: () => null,
+  save: async () => undefined,
+  salt: () => "test-salt",
+  now: () => new Date("2026-12-10T15:00:00.000Z"),
+};
 
 // The check reads a fake internet: one site, resolving to a public address.
 const checkFetch: typeof fetch = async (input) =>
@@ -172,7 +184,6 @@ interface InitializeParameters {
 async function post(
   method: string,
   params?: ToolCallParameters | InitializeParameters,
-  kind: ServerKind = "public",
 ) {
   return handlePublicMcpRequest(
     new Request("https://buffaloprojects.com/mcp", {
@@ -185,25 +196,22 @@ async function post(
     }),
     {
       enforceRateLimit: async () => ({ allowed: true }),
-      createServer: {
-        public: () =>
-          createPublicMcpServer({
-            publicReader,
-            discoveryDependencies: {
-              getItems: () => discoveryItems,
-              jev: { run: null, spendBudget: async () => true },
-              today: () => "2026-12-10",
-            },
-            events: eventOptions,
-            federalFunding: {
-              read: async () => FIXTURE_FUNDING_SNAPSHOT,
-              today: () => "2026-12-06",
-            },
-            projectCheck,
-          }),
-        jobs: () => createJobsMcpServer(),
-        events: () => createEventsMcpServer(eventOptions),
-      }[kind],
+      createServer: () =>
+        createPublicMcpServer({
+          publicReader,
+          discoveryDependencies: {
+            getItems: () => discoveryItems,
+            jev: { run: null, spendBudget: async () => true },
+            today: () => "2026-12-10",
+          },
+          jobs: { reports: jobReports },
+          events: eventOptions,
+          federalFunding: {
+            read: async () => FIXTURE_FUNDING_SNAPSHOT,
+            today: () => "2026-12-06",
+          },
+          projectCheck,
+        }),
     },
   );
 }
@@ -211,42 +219,32 @@ async function post(
 const expectedTools = [...PUBLIC_MCP_TOOLS].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-one read tools without authentication or private mutation", async () => {
+  it("lists every public tool without authentication, and only report_job_issue writes", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(
-      body.result.tools.map((tool: { name: string }) => tool.name).sort(),
-    ).toEqual(expectedTools);
-    expect(
-      body.result.tools.every(
-        (tool: {
-          annotations: { readOnlyHint: boolean; destructiveHint: boolean };
-        }) =>
-          tool.annotations.readOnlyHint && !tool.annotations.destructiveHint,
-      ),
-    ).toBe(true);
-  });
-  it("preserves Jobs-only schemas and descriptions exactly", async () => {
-    const combined = await (await post("tools/list")).json();
-    const legacy = await (await post("tools/list", undefined, "jobs")).json();
-    for (const tool of legacy.result.tools as Array<{ name: string }>) {
-      expect(
-        combined.result.tools.find(
-          (item: { name: string }) => item.name === tool.name,
-        ),
-      ).toEqual(tool);
+    const tools: {
+      name: string;
+      annotations: { readOnlyHint: boolean; destructiveHint: boolean };
+    }[] = body.result.tools;
+    expect(tools.map((tool) => tool.name).sort()).toEqual(expectedTools);
+    for (const tool of tools) {
+      expect(tool.annotations.destructiveHint).toBe(false);
+      expect(tool.annotations.readOnlyHint).toBe(
+        tool.name !== "report_job_issue",
+      );
     }
   });
-  it("returns the existing Jobs search result on either server", async () => {
-    const params = { name: "search_jobs", arguments: { limit: 1 } };
-    const combined = await (await post("tools/call", params)).json();
-    const legacy = await (await post("tools/call", params, "jobs")).json();
-    expect(combined.result.isError).not.toBe(true);
-    expect(combined.result.structuredContent).toEqual(
-      legacy.result.structuredContent,
-    );
+  it("returns a Jobs search", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "search_jobs",
+        arguments: { limit: 1 },
+      })
+    ).json();
+    expect(body.result.isError).not.toBe(true);
+    expect(body.result.structuredContent.jobs.length).toBeLessThanOrEqual(1);
   });
   it("returns a null missing Job rather than fabricating an opening", async () => {
     const body = await (
@@ -257,41 +255,16 @@ describe("public MCP domain composition", () => {
     ).json();
     expect(body.result.structuredContent.job).toBeNull();
   });
-  it("preserves the Jobs source-list result", async () => {
-    const params = { name: "list_job_sources", arguments: {} };
-    const combined = await (await post("tools/call", params)).json();
-    const legacy = await (await post("tools/call", params, "jobs")).json();
-    expect(combined.result.structuredContent).toEqual(
-      legacy.result.structuredContent,
-    );
-  });
-  it("preserves Events-only schemas and descriptions exactly", async () => {
-    const combined = await (await post("tools/list")).json();
-    const eventsOnly = await (
-      await post("tools/list", undefined, "events")
-    ).json();
-    for (const tool of eventsOnly.result.tools as Array<{ name: string }>) {
-      expect(
-        combined.result.tools.find(
-          (item: { name: string }) => item.name === tool.name,
-        ),
-      ).toEqual(tool);
-    }
-  });
-  it("returns the Events-only results for every Events read", async () => {
+  it("answers the Jobs source list and every Events read", async () => {
     for (const params of [
+      { name: "list_job_sources", arguments: {} },
       { name: "search_events", arguments: { query: "build", to: today } },
       { name: "get_event", arguments: { id: "fixture-build-night" } },
       { name: "list_event_sources", arguments: {} },
     ]) {
-      const combined = await (await post("tools/call", params)).json();
-      const eventsOnly = await (
-        await post("tools/call", params, "events")
-      ).json();
-      expect(combined.result.isError).not.toBe(true);
-      expect(combined.result.structuredContent).toEqual(
-        eventsOnly.result.structuredContent,
-      );
+      const body = await (await post("tools/call", params)).json();
+      expect(body.result.isError).not.toBe(true);
+      expect(body.result.structuredContent).toBeTruthy();
     }
   });
   it("searches Events with the organizer source", async () => {
@@ -363,41 +336,58 @@ describe("public MCP domain composition", () => {
   });
 });
 
-describe("the vision tool as a first call", () => {
-  it("names next calls that exist on this server with arguments it accepts", async () => {
-    const list = await (await post("tools/list")).json();
-    const tools = new Map<string, { inputSchema: { properties?: object } }>(
-      list.result.tools.map(
-        (tool: { name: string; inputSchema: { properties?: object } }) => [
-          tool.name,
-          tool,
-        ],
-      ),
+describe("one endpoint for every public tool (12/10)", () => {
+  it("lists report_job_issue and the Organization tools, and no vision tool", async () => {
+    const body = await (await post("tools/list")).json();
+    const names: string[] = body.result.tools.map(
+      (tool: { name: string }) => tool.name,
     );
-    const vision = await (
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "report_job_issue",
+        "find_organizations",
+        "get_organization",
+        "list_organization_activity",
+        "find_what_matters",
+      ]),
+    );
+    expect(names).not.toContain("get_buffalo_projects_vision");
+  });
+
+  it("files a wrong-listing report on /mcp", async () => {
+    const body = await (
       await post("tools/call", {
-        name: "get_buffalo_projects_vision",
-        arguments: {},
+        name: "report_job_issue",
+        arguments: { jobId: "no-such-job", reason: "closed" },
       })
     ).json();
-    const tryNext: {
-      tool: string;
-      arguments: ToolCallParameters["arguments"];
-    }[] = vision.result.structuredContent.tryNext;
-    expect(tryNext.length).toBeGreaterThan(0);
-    for (const next of tryNext) {
-      const properties = Object.keys(
-        tools.get(next.tool)?.inputSchema.properties ?? {},
-      );
-      expect(properties.length).toBeGreaterThan(0);
-      for (const key of Object.keys(next.arguments ?? {})) {
-        expect(properties).toContain(key);
-      }
-      const called = await (
-        await post("tools/call", { name: next.tool, arguments: next.arguments })
-      ).json();
-      expect(called.result?.isError ?? false).toBe(false);
-    }
+    // The fake store knows no jobs, so the tool answers, and refuses.
+    expect(body.result.isError).toBe(true);
+    expect(body.result.content[0].text).toContain("No published job matched");
+  });
+
+  it.each([
+    ["/api/jobs/mcp", jobsMcpPost],
+    ["/api/events/mcp", eventsMcpPost],
+  ])("sends %s to /mcp with a 308 that keeps the POST", (path, handler) => {
+    const response = handler(
+      new Request(`https://buffaloprojects.com${path}?via=registry`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+    );
+    expect(response.status).toBe(308);
+    expect(response.headers.get("Location")).toBe("/mcp?via=registry");
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  });
+
+  it("sends a browser GET of the old Jobs address there too", () => {
+    const response = jobsMcpGet(
+      new Request("https://buffaloprojects.com/api/jobs/mcp"),
+    );
+    expect(response.status).toBe(308);
+    expect(response.headers.get("Location")).toBe("/mcp");
   });
 });
 
@@ -679,9 +669,8 @@ describe("reports, pay by role, venues and compact coverage", () => {
   async function call(
     name: string,
     args: ToolCallParameters["arguments"] = {},
-    kind: ServerKind = "public",
   ) {
-    return (await post("tools/call", { name, arguments: args }, kind)).json();
+    return (await post("tools/call", { name, arguments: args })).json();
   }
 
   it("returns the newest jobs report edition with the page's numbers, period and sources", async () => {
@@ -887,15 +876,6 @@ describe("reports, pay by role, venues and compact coverage", () => {
     const unfiltered = (await call("search_events", { to: today })).result
       .structuredContent;
     expect(unfiltered.coverage).not.toHaveProperty("venue");
-  });
-
-  it("answers the venue filter the same on the Events endpoint", async () => {
-    const params = { venue: "fixture-workshop", to: today };
-    const combined = await call("search_events", params);
-    const eventsOnly = await call("search_events", params, "events");
-    expect(combined.result.structuredContent).toEqual(
-      eventsOnly.result.structuredContent,
-    );
   });
 
   it("keeps search_jobs coverage unchanged by default and compact on request", async () => {

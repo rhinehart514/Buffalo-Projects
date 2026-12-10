@@ -14,7 +14,7 @@ import {
 } from "./contracts";
 import { callTier, filterAwards, filterBuyers, filterCalls } from "./model";
 
-const SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 export const FUNDING_CALLS_TOOL = "find_funding_calls";
 export const FEDERAL_BUYERS_TOOL = "list_federal_buyers";
@@ -45,7 +45,7 @@ function coverage(snapshot: FundingSnapshot | null) {
     checkedAt: snapshot?.checkedAt ?? null,
     window: snapshot?.window ?? null,
     sources: snapshot?.sources ?? [],
-    page: `${SITE_URL}${FUNDING_PATH}#federal`,
+    page: `${PUBLIC_SITE_URL}${FUNDING_PATH}#federal`,
     license: FUNDING_SOURCES.usaspending.license,
     note: snapshot
       ? "Figures are the federal sources' own. A WNY track record sums what USAspending shows each Assistance Listing paid recipients in the eight WNY counties in the window; it says nothing about any applicant's chances. Check the call on Grants.gov before acting."

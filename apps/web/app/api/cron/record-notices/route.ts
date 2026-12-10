@@ -2,6 +2,7 @@ import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 import { sendNotices } from "@/notices/store";
 import { configuredMailer } from "@/services/mailer";
+import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
   }
   const results = await sendNotices({
     mailer,
-    tableUrl: `${(process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://buffaloprojects.com").replace(/\/$/u, "")}/app`,
+    tableUrl: `${getSiteUrl()}/app`,
   });
   return buildJson({
     sent: results.filter((result) => result.outcome === "sent").length,

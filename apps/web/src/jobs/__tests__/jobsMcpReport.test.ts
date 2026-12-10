@@ -1,14 +1,10 @@
-// @vitest-environment node
-// The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
-// not the one Node's Request accepts.
-
-import "@/lib/http/testRobots";
-
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { createJobsMcpServer, type JobsMcpReporting } from "../jobsMcpService";
+import { registerJobsMcpTools, type JobsMcpReporting } from "../jobsMcpService";
 
-import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
 import type { JobReportRecord } from "@/jobs/reports/schema";
 import { hashReporter } from "@/jobs/reports/store";
 
@@ -26,12 +22,25 @@ interface ReportArguments {
   note?: string;
 }
 
-/** The Jobs MCP over HTTP, with the report store and budget replaced by fakes. */
+async function connect(reports?: JobsMcpReporting) {
+  const server = new McpServer({ name: "jobs-test", version: "0.0.0" });
+  registerJobsMcpTools(server, { reports });
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "jobs-test-client", version: "1.0.0" });
+  await Promise.all([
+    server.connect(serverTransport),
+    client.connect(clientTransport),
+  ]);
+  return client;
+}
+
+/** The Jobs tools with the report store and budget replaced by fakes. */
 function setup(limited: Response | null = null) {
   const saved: JobReportRecord[] = [];
   const limit = vi.fn(async () => limited);
-  const reportsFor = (request: Request): JobsMcpReporting => ({
-    identifier: `ip:${request.headers.get("x-test-ip") ?? "unknown"}`,
+  const reports: JobsMcpReporting = {
+    identifier: "ip:203.0.113.9",
     limit,
     findJob: (jobId) =>
       jobId === KNOWN.recordId || jobId === KNOWN.slug ? KNOWN : null,
@@ -40,49 +49,28 @@ function setup(limited: Response | null = null) {
     },
     salt: () => "test-salt",
     now: () => new Date("2026-10-26T15:00:00.000Z"),
-  });
-  const route = createPublicDataMcpRoute(
-    {
-      path: "/api/jobs/mcp",
-      rateLimitScope: "jobs-mcp",
-      name: "Buffalo Jobs MCP",
-      description: "test",
-      privacy: "test",
-      tools: [],
-      createServer: (request) =>
-        createJobsMcpServer({ reports: reportsFor(request) }),
-    },
-    {
-      verifyOrganization: vi.fn(async () => null),
-      reserveOrganizationQuery: vi.fn(async () => ({ ok: true as const })),
-      rateLimit: vi.fn(async () => ({ allowed: true })),
-      limitIp: async () => ({ allowed: true }),
-    },
-  );
+  };
   const call = async (args: ReportArguments) => {
-    const response = await route.POST(
-      new Request("https://buffaloprojects.com/api/jobs/mcp", {
-        method: "POST",
-        headers: {
-          Accept: "application/json, text/event-stream",
-          "Content-Type": "application/json",
-          "x-test-ip": "203.0.113.9",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method: "tools/call",
-          params: { name: "report_job_issue", arguments: args },
-        }),
-      }),
-    );
-    expect(response.status).toBe(200);
-    return (await response.json()).result;
+    const client = await connect(reports);
+    try {
+      // SAFETY: report_job_issue answers with text content and, on success,
+      // structuredContent; the tests read only these fields.
+      return (await client.callTool({
+        name: "report_job_issue",
+        arguments: { ...args },
+      })) as {
+        isError?: boolean;
+        structuredContent?: unknown;
+        content: { text: string }[];
+      };
+    } finally {
+      await client.close();
+    }
   };
   return { call, saved, limit };
 }
 
-describe("report_job_issue over /api/jobs/mcp", () => {
+describe("report_job_issue", () => {
   it("stores one report against the published job, keyed to the caller", async () => {
     const { call, saved, limit } = setup();
     const result = await call({
@@ -125,7 +113,7 @@ describe("report_job_issue over /api/jobs/mcp", () => {
     const { call, saved } = setup();
     const result = await call({ jobId: "made-up", reason: "closed" });
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("No published job matched");
+    expect(result.content[0]?.text).toContain("No published job matched");
     expect(saved).toHaveLength(0);
   });
 
@@ -135,53 +123,18 @@ describe("report_job_issue over /api/jobs/mcp", () => {
     );
     const result = await call({ jobId: KNOWN.slug, reason: "closed" });
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("Too many reports");
+    expect(result.content[0]?.text).toContain("Too many reports");
     expect(saved).toHaveLength(0);
   });
 
-  it("is absent when the server is built without reporting", async () => {
-    const server = createJobsMcpServer();
-    const route = createPublicDataMcpRoute(
-      {
-        path: "/api/jobs/mcp",
-        rateLimitScope: "jobs-mcp",
-        name: "t",
-        description: "t",
-        privacy: "t",
-        tools: [],
-        createServer: () => server,
-      },
-      {
-        verifyOrganization: vi.fn(async () => null),
-        reserveOrganizationQuery: vi.fn(async () => ({ ok: true as const })),
-        rateLimit: vi.fn(async () => ({ allowed: true })),
-        limitIp: async () => ({ allowed: true }),
-      },
-    );
-    const body = await (
-      await route.POST(
-        new Request("https://buffaloprojects.com/api/jobs/mcp", {
-          method: "POST",
-          headers: {
-            Accept: "application/json, text/event-stream",
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            id: 1,
-            method: "tools/list",
-            params: {},
-          }),
-        }),
-      )
-    ).json();
-    expect(
-      body.result.tools.map((tool: { name: string }) => tool.name),
-    ).toEqual([
+  it("is absent when the tools are registered without reporting", async () => {
+    const client = await connect();
+    const { tools } = await client.listTools();
+    await client.close();
+    expect(tools.map((tool) => tool.name)).toEqual([
       "search_jobs",
       "get_job",
       "list_job_sources",
-      "get_buffalo_projects_vision",
     ]);
   });
 });

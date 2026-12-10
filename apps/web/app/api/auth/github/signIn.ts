@@ -206,7 +206,7 @@ function handleCandidates(login: string): string[] {
   ];
 }
 
-/** The Builder for this account: the one it has, or a public one from GitHub. */
+/** The Builder for this account: the one it has, or a private one from GitHub. */
 async function ensureBuilder(
   uid: string,
   identity: GitHubIdentity,
@@ -231,17 +231,6 @@ async function ensureBuilder(
     socialLinks: { github: `https://github.com/${identity.login}` },
     // A Builder is a private account (12/8): nothing about them is public.
     privacy: "private",
-    discovery: {
-      enabled: false,
-      allowedOrgTypes: ["recruiter", "accelerator"],
-      searchableFields: {
-        skills: true,
-        school: true,
-        location: true,
-        graduationYear: true,
-        metrics: false,
-      },
-    },
   };
   for (const handle of handleCandidates(identity.login)) {
     try {

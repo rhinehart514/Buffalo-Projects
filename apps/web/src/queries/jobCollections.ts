@@ -10,6 +10,7 @@ import {
   sectorCollectionValue,
 } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
+import { lastPathSegment } from "@/lib/pathSegment";
 
 export type JobCollectionKind = "employer" | "location" | "sector" | "role";
 
@@ -108,10 +109,6 @@ const SECTOR_LABELS = {
   training_apprenticeship: "Training & Apprenticeships",
 } as const;
 
-function slugFromPath(path: string): string {
-  return path.split("/").at(-1) ?? path;
-}
-
 interface CollectionGroup {
   readonly kind: JobCollectionKind;
   readonly slug: string;
@@ -130,7 +127,7 @@ function groupsFor(
     if (!path || !label) {
       continue;
     }
-    const slug = slugFromPath(path);
+    const slug = lastPathSegment(path);
     const current = groups.get(slug);
     if (current) {
       current.jobs.push(job);

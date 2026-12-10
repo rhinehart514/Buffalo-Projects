@@ -25,7 +25,7 @@ const PUBLIC_FACTS = {
       "Projects live at /projects. A builder signs in with GitHub and keeps a private account: their public repositories come in already read, and only they see their Projects. A Project shows its Stage (Idea, Building, Live, Used, Paid), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. A Project leaves only by an unlisted link its owner sends and can turn off. Nothing about a builder is public.",
     /** Kept for readers of version 7; the facts moved to `projects`. */
     builders: "See projects.",
-    public_mcp: `The accountless /mcp endpoint provides rate-limited, read-only access to Jobs, Events, source-backed Organizations, open funding, and checking any public repository or site by its address. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. It has no builder or private project reads, and does not expose private or management data.`,
+    public_mcp: `The accountless /mcp endpoint provides rate-limited access to Jobs, Events, source-backed Organizations, open funding, and checking any public repository or site by its address. Every tool reads, except report_job_issue, which files a note that a listing looks wrong. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. It has no builder or private project reads, and does not expose private or management data.`,
     embeds:
       "Read-only Organization embeds are implemented. Each requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default.",
     jobs: `Free, source-attributed Buffalo and Western New York Jobs on the public Map. ${PUBLIC_JOBS_MACHINE_STATUS}`,
@@ -46,8 +46,10 @@ const PUBLIC_FACTS = {
     browse_jobs: publicPageUrl("/jobs"),
     browse_events: publicPageUrl("/events"),
     public_mcp: publicPageUrl("/mcp"),
-    jobs_mcp: publicPageUrl("/api/jobs/mcp"),
-    events_mcp: publicPageUrl("/api/events/mcp"),
+    // The Jobs and Events endpoints folded into /mcp (12/10); the keys stay
+    // for readers that look them up.
+    jobs_mcp: publicPageUrl("/mcp"),
+    events_mcp: publicPageUrl("/mcp"),
     jobs_api: publicPageUrl("/api/jobs"),
     developer_docs: publicPageUrl("/developers"),
     embed_client: publicPageUrl("/embed/client.js"),
@@ -65,7 +67,7 @@ const PUBLIC_FACTS = {
     "Participant identity, meeting links, and private work remain private unless an owner deliberately shares them.",
     "469 Franklin Makerspace is a separate initiative that remains independently owned and operated.",
     "Events remain source-neutral and organizer-owned wherever they happen.",
-    "Public MCP is read-only and never returns grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
+    "Public MCP only reads, except report_job_issue, which files a note for maintainers and never changes a listing. It never returns grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
     "Embed responses are read-only, use exact HTTPS origin allowlists, and do not receive administrator credentials.",
     "Signed-in private Projects and deliberate sharing do not provide autonomous work execution or open-ended project support.",
     "Inherited developer tools are not required to come on Tuesday nights.",

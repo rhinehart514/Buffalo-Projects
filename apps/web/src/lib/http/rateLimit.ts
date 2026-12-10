@@ -33,7 +33,6 @@ export type RateLimitClass =
   | "api.map-search-public" // 60/hour per IP (AI interpretation)
   | "api.map-search-ai-day" // 5/day per IP AI budget
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
-  | "api.build-season-public" // 20/hour per IP (Build Season drop sign-ups)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
   | "api.project-check-public" // 30/hour per IP (each check reads a few pages elsewhere)
@@ -44,7 +43,6 @@ export type RateLimitClass =
   | "api.admin" //         60/min per uid
   // Global (constant-key) budgets. Call with GLOBAL_RATE_LIMIT_KEY.
   | "api.map-search-ai-global-day" // paid Ask interpretations, all visitors
-  | "api.project-field-global-day" // paid Project Field requests, all visitors
   | "api.shipped-global-week" // ship log posts, all visitors
   | "api.shipped-feedback-global-week" // ship log replies, all visitors
   | "api.email-door-global-day" // sign-in link emails, all visitors
@@ -68,15 +66,11 @@ function envLimit(name: string, fallback: number): number {
 
 /**
  * Conservative defaults; raise them in the environment once real traffic and
- * Jev spend are measured. Each Project Field request makes up to 24 Jev calls.
+ * Jev spend are measured.
  */
 export const PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT = envLimit(
   "PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT",
   2_000,
-);
-export const PROJECT_FIELD_GLOBAL_DAILY_LIMIT = envLimit(
-  "PROJECT_FIELD_GLOBAL_DAILY_LIMIT",
-  200,
 );
 export const SHIP_LOG_GLOBAL_WEEKLY_LIMIT = envLimit(
   "SHIP_LOG_GLOBAL_WEEKLY_LIMIT",
@@ -183,12 +177,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
-  "api.build-season-public": {
-    backend: "firestore",
-    limit: 20,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
   // A room posting from one makerspace network shares an IP.
   "api.shipped-public": {
     backend: "firestore",
@@ -242,12 +230,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.map-search-ai-global-day": {
     backend: "firestore",
     limit: PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT,
-    window: "86400 s",
-    windowSeconds: 86400,
-  },
-  "api.project-field-global-day": {
-    backend: "firestore",
-    limit: PROJECT_FIELD_GLOBAL_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
   },

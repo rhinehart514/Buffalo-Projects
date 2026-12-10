@@ -1,5 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -7,11 +8,19 @@ import { publicJsonSchema } from "@/composition/publicSchemas";
 import { EVENT_FEEDS } from "@/events/feeds";
 import { getEventsSnapshot } from "@/events/publicIndex";
 import {
-  createEventsMcpServer,
   getEventHistoryMcpOutputSchema,
+  registerEventsMcpTools,
   requestedVenueSlug,
   searchEventsMcpOutputSchema,
+  type EventsMcpServerOptions,
 } from "@/events/mcp";
+
+/** The Events tools alone, as /mcp registers them. */
+function createEventsMcpServer(options?: EventsMcpServerOptions) {
+  const server = new McpServer({ name: "events-test", version: "0.0.0" });
+  registerEventsMcpTools(server, options);
+  return server;
+}
 
 // The live snapshot changes daily, so these tests assert shape and
 // consistency, never counts.

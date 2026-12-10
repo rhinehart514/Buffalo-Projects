@@ -69,7 +69,6 @@ function storedRuns(values: Map<string, DocumentData>) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana,ben");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -112,7 +111,7 @@ describe("scheduled runs stay inside the key that set them", () => {
     expect(repeat?.["ask"]).toBe("Is the site up?");
   });
 
-  it("stops when the key is revoked or its person loses the record", async () => {
+  it("stops when the key is revoked", async () => {
     const { db, values } = recordFixture();
     const mine = await project(db, "Mine", { ben: "owner" });
     const koda = await key(db, {
@@ -126,7 +125,6 @@ describe("scheduled runs stay inside the key that set them", () => {
       every: "day" as const,
     };
     const byKey = await createRun(db, koda, { ...input, clientId: "k" }, T0);
-    const byAna = await createRun(db, ana, { ...input, clientId: "p" }, T0);
 
     await revokeAgentKey(
       db,
@@ -134,18 +132,15 @@ describe("scheduled runs stay inside the key that set them", () => {
       koda.actor.kind === "agent" ? koda.actor.keyId : "",
       T0,
     );
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ben");
     await readInbox(db, ben, later(2));
 
     expect(values.get(`recordRuns/${byKey.id}`)).toMatchObject({
       every: null,
       nextAt: null,
     });
-    expect(values.get(`recordRuns/${byAna.id}`)).toMatchObject({
-      every: null,
-      nextAt: null,
-    });
-    expect(storedRuns(values).filter((r) => r["scheduleId"])).toEqual([]);
+    expect(
+      storedRuns(values).filter((r) => r["scheduleId"] === byKey.id),
+    ).toEqual([]);
     expect(mine).toBeTruthy();
   });
 

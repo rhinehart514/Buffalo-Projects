@@ -1052,25 +1052,6 @@ export async function readBrief(
   return { project, ...parts, seen, trend, briefReads };
 }
 
-/** A person marks a project read; their "since you looked" starts again. */
-export async function markSeen(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  now: Date,
-): Promise<void> {
-  if (grant.actor.kind !== "person") {
-    return;
-  }
-  const project = await loadProject(db, projectId);
-  authorize(grant, project, "read");
-  await child(db, projectId, RECORD_COLLECTIONS.cursors, grant.principalId).set(
-    {
-      seenAt: now.toISOString(),
-    },
-  );
-}
-
 /** When this person last looked at each project; null for never. */
 export async function readSeen(
   db: Firestore,
@@ -1491,66 +1472,6 @@ export async function findProjectBySource(
 export interface FeedItem {
   readonly project: { readonly id: string; readonly name: string };
   readonly event: RecordEvent;
-}
-
-/**
- * What happened across every reachable project, newest first: the shared
- * memory three founders and their agents read instead of asking each other.
- */
-export async function readFeed(
-  db: Firestore,
-  grant: ActorGrant,
-  options: {
-    kinds?: readonly RecordEvent["kind"][];
-    query?: string;
-    limit: number;
-    perProject?: number;
-  },
-): Promise<FeedItem[]> {
-  const snap = await db
-    .collection(RECORD_COLLECTIONS.projects)
-    .where("memberIds", "array-contains", grant.principalId)
-    .limit(1000)
-    .get();
-  const projects = snap.docs
-    .map((d) => recordProjectSchema.parse(d.data()))
-    .filter(
-      (p) => grant.projectIds === null || grant.projectIds.includes(p.id),
-    );
-  const terms = (options.query ?? "")
-    .toLowerCase()
-    .split(/\s+/u)
-    .filter(Boolean);
-  const perProject = options.perProject ?? 100;
-  const items: FeedItem[] = [];
-  const queue = [...projects];
-  const worker = async () => {
-    for (let project = queue.shift(); project; project = queue.shift()) {
-      const events = await projectRef(db, project.id)
-        .collection(RECORD_COLLECTIONS.events)
-        .orderBy("recordedAt", "desc")
-        .limit(perProject)
-        .get();
-      for (const doc of events.docs) {
-        const event = recordEventSchema.parse(doc.data());
-        if (options.kinds && !options.kinds.includes(event.kind)) {
-          continue;
-        }
-        const text =
-          `${event.title} ${event.body ?? ""} ${project.name}`.toLowerCase();
-        if (terms.some((term) => !text.includes(term))) {
-          continue;
-        }
-        items.push({ project: { id: project.id, name: project.name }, event });
-      }
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(8, projects.length) }, worker),
-  );
-  return items
-    .sort((a, b) => b.event.recordedAt.localeCompare(a.event.recordedAt))
-    .slice(0, options.limit);
 }
 
 /**

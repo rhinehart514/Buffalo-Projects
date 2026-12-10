@@ -1,0 +1,782 @@
+import "server-only";
+
+import { cappedLimit } from "@buffalo/schema";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+import {
+  findPublicOrganization,
+  listPublicOrganizationProjections,
+  type OrganizationPublicRepository,
+} from "./capabilities";
+import type {
+  OrganizationEventReferenceV1,
+  OrganizationPublicProjectionV1,
+} from "./contracts";
+
+import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
+import { calendarOccurrenceTiming } from "@/events/occurrence";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
+
+/**
+ * The public MCP's Organization reads: each Organization with the Jobs and
+ * Events its sources state, projected from the read-only Organization
+ * projections. It never reads private Firestore records.
+ */
+
+/** The versioned wire boundary for the public Organization MCP reads. */
+const ORGANIZATION_MCP_CONTRACT_VERSION = "2.0.0" as const;
+
+const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:_./-]{0,199}$/u;
+const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/u;
+
+/** IDs are opaque to the MCP. Their shape prevents path and URI injection. */
+const networkIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .regex(ID_PATTERN, "Invalid network resource identifier")
+  .describe("An opaque Organization, Job, Event, or source ID.");
+
+const networkSlugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1)
+  .max(120)
+  .regex(SLUG_PATTERN, "Invalid network slug");
+
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => /^https?:\/\//iu.test(value), {
+    message: "URL must use http or https",
+  });
+
+const timestampSchema = z.string().datetime({ offset: true });
+
+const publicSourceSchema = z
+  .object({
+    id: networkIdSchema,
+    name: z.string().trim().min(1).max(200),
+    url: httpUrlSchema.nullable(),
+    correctionUrl: httpUrlSchema.nullable(),
+    observedAt: timestampSchema.nullable(),
+    freshness: z.enum(["current", "stale", "failed", "unknown"]),
+  })
+  .strict();
+
+const publicFreshnessSchema = z
+  .object({
+    status: z.enum(["current", "stale", "failed", "unknown"]),
+    observedAt: timestampSchema.nullable(),
+    explanation: z.string().trim().min(1).max(500),
+  })
+  .strict();
+
+const publicPlacementSchema = z
+  .object({
+    id: networkIdSchema,
+    label: z.string().trim().min(1).max(240),
+    latitude: z.number().gte(-90).lte(90).nullable(),
+    longitude: z.number().gte(-180).lte(180).nullable(),
+    sourceId: networkIdSchema.nullable(),
+  })
+  .strict();
+
+const publicJobSummarySchema = z
+  .object({
+    id: networkIdSchema,
+    title: z.string().trim().min(1).max(240),
+    location: z.string().trim().max(240),
+    detailsUrl: httpUrlSchema,
+    source: publicSourceSchema,
+    updatedAt: timestampSchema.nullable(),
+  })
+  .strict();
+
+const publicEventSummarySchema = z
+  .object({
+    id: networkIdSchema,
+    title: z.string().trim().min(1).max(240),
+    location: z.string().trim().max(240),
+    startsAt: timestampSchema
+      .nullable()
+      .describe(
+        "The next occurrence as an instant with Buffalo's offset; local midnight when the host stated no time. start says which.",
+      ),
+    start: z
+      .string()
+      .nullable()
+      .optional()
+      .describe(
+        "Local start: ISO 8601 with offset when the host stated a time, else the date alone.",
+      ),
+    end: z
+      .string()
+      .nullable()
+      .optional()
+      .describe("Local end, only when the host stated one."),
+    timeZone: z.literal("America/New_York").optional(),
+    detailsUrl: httpUrlSchema,
+    source: publicSourceSchema,
+  })
+  .strict();
+
+/** Public Organization data. The shape intentionally excludes grants, users, and drafts. */
+const publicOrganizationSchema = z
+  .object({
+    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
+    kind: z.literal("organization"),
+    id: networkIdSchema,
+    slug: networkSlugSchema,
+    name: z.string().trim().min(1).max(240),
+    summary: z.string().trim().max(2000).nullable(),
+    canonicalUrl: httpUrlSchema.nullable(),
+    participationUrl: httpUrlSchema.nullable(),
+    detailsUrl: httpUrlSchema,
+    correctionUrl: httpUrlSchema.nullable(),
+    sources: z.array(publicSourceSchema).max(100),
+    freshness: publicFreshnessSchema,
+    placements: z.array(publicPlacementSchema).max(100),
+    jobs: z.array(publicJobSummarySchema).max(500),
+    events: z.array(publicEventSummarySchema).max(500),
+  })
+  .strict();
+type PublicOrganization = z.infer<typeof publicOrganizationSchema>;
+
+const findOrganizationInputSchema = z
+  .object({
+    query: z
+      .string()
+      .trim()
+      .max(240)
+      .optional()
+      .describe(
+        'An organization name or words from it, such as "43North" or "Kaleida". Omit to browse every published Organization.',
+      ),
+    limit: cappedLimit(50, 10),
+    cursor: z
+      .string()
+      .regex(/^\d{1,5}$/u, "Pass pagination.nextCursor from the previous page.")
+      .optional()
+      .describe(
+        "pagination.nextCursor from the previous page; omit for the first.",
+      ),
+  })
+  .strict();
+type FindOrganizationInput = z.infer<typeof findOrganizationInputSchema>;
+
+const getOrganizationInputSchema = z
+  .object({
+    idOrSlug: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .describe(
+        "The id or slug find_organizations returned, or the last part of a buffaloprojects.com organization URL.",
+      ),
+  })
+  .strict();
+type GetOrganizationInput = z.infer<typeof getOrganizationInputSchema>;
+
+const listOrganizationActivityInputSchema = z
+  .object({
+    organizationId: networkIdSchema,
+    include: z
+      .array(z.enum(["jobs", "events"]))
+      .min(1)
+      .max(2)
+      .default(["jobs", "events"])
+      .describe("Which activity to list: jobs, events, or both (default)."),
+    limit: cappedLimit(100, 25),
+  })
+  .strict();
+type ListOrganizationActivityInput = z.infer<
+  typeof listOrganizationActivityInputSchema
+>;
+
+const publicOrganizationCardSchema = z
+  .object({
+    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
+    kind: z.literal("organization"),
+    id: networkIdSchema,
+    slug: networkSlugSchema,
+    name: z.string().trim().min(1).max(240),
+    summary: z.string().trim().max(1000).nullable(),
+    canonicalUrl: httpUrlSchema.nullable(),
+    detailsUrl: httpUrlSchema,
+    correctionUrl: httpUrlSchema.nullable(),
+    sourceCount: z.number().int().nonnegative(),
+    freshness: publicFreshnessSchema,
+  })
+  .strict();
+
+const findOrganizationOutputSchema = z
+  .object({
+    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
+    query: z.string(),
+    results: z.array(publicOrganizationCardSchema).max(50),
+    pagination: z
+      .object({
+        limit: z.number().int().min(1),
+        nextCursor: z
+          .string()
+          .nullable()
+          .describe("Pass as cursor for the next page; null on the last."),
+      })
+      .strict()
+      .optional(),
+    boundaries: z
+      .object({
+        sourceOwnership: z.string().trim().min(1).max(500),
+        privacy: z.string().trim().min(1).max(500),
+      })
+      .strict(),
+  })
+  .strict();
+type FindOrganizationOutput = z.infer<typeof findOrganizationOutputSchema>;
+
+const getOrganizationOutputSchema = z
+  .object({
+    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
+    organization: publicOrganizationSchema.nullable(),
+  })
+  .strict();
+type GetOrganizationOutput = z.infer<typeof getOrganizationOutputSchema>;
+
+const organizationActivityOutputSchema = z
+  .object({
+    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
+    organizationId: networkIdSchema,
+    jobs: z.array(publicJobSummarySchema).max(100),
+    events: z.array(publicEventSummarySchema).max(100),
+  })
+  .strict();
+type OrganizationActivityOutput = z.infer<
+  typeof organizationActivityOutputSchema
+>;
+
+/** Public projections are supplied by the owning domain modules. */
+export interface PublicOrganizationMcpReader {
+  findOrganizations(
+    input: FindOrganizationInput,
+  ): Promise<readonly FindOrganizationOutput["results"][number][]>;
+  getOrganization(idOrSlug: string): Promise<PublicOrganization | null>;
+  listOrganizationActivity(
+    input: ListOrganizationActivityInput,
+  ): Promise<OrganizationActivityOutput>;
+}
+
+function absoluteUrl(value: string | null | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    const url = new URL(value, PUBLIC_SITE_URL);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function requiredAbsoluteUrl(
+  value: string | null | undefined,
+  fallback: string,
+): string {
+  return absoluteUrl(value) ?? new URL(fallback, PUBLIC_SITE_URL).toString();
+}
+
+function timestamp(value: string | null | undefined): string | null {
+  if (!value || !Number.isFinite(Date.parse(value))) {
+    return null;
+  }
+  return new Date(value).toISOString();
+}
+
+function requiredTimestamp(value: string | null | undefined): string {
+  return timestamp(value) ?? new Date(0).toISOString();
+}
+
+/** Normalize legacy source IDs before they cross the strict network schema. */
+function networkId(value: string, fallback = "record"): string {
+  const normalized = value
+    .trim()
+    .replace(/[^A-Za-z0-9:_./-]+/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^[^A-Za-z0-9]+/u, "")
+    .slice(0, 200);
+  return normalized || fallback;
+}
+
+function publicSource(
+  source: OrganizationPublicProjectionV1["sources"][number],
+) {
+  const url = absoluteUrl(source.canonicalUrl);
+  if (!url) {
+    return null;
+  }
+  return {
+    id: networkId(source.sourceId, "source"),
+    name: source.ownerName.trim() || "Source owner",
+    url,
+    correctionUrl: null,
+    observedAt: timestamp(source.observedAt),
+    freshness: source.status === "failed" ? "failed" : "current",
+  } as const;
+}
+
+function sourceForRecord(
+  projection: OrganizationPublicProjectionV1,
+  sourceId: string,
+  sourceUrl: string | null,
+) {
+  const matching = projection.sources.find(
+    (source) => source.sourceId === sourceId,
+  );
+  const projected = matching ? publicSource(matching) : null;
+  if (projected) {
+    return projected;
+  }
+  const url = absoluteUrl(sourceUrl);
+  if (!url) {
+    return null;
+  }
+  return {
+    id: networkId(sourceId, "source"),
+    name: "Source owner",
+    url,
+    correctionUrl: null,
+    observedAt: null,
+    freshness: "unknown",
+  } as const;
+}
+
+function publicJobSummaries(projection: OrganizationPublicProjectionV1) {
+  return projection.jobs.flatMap((job) => {
+    const source = sourceForRecord(projection, job.sourceId, job.sourceUrl);
+    if (!source) {
+      return [];
+    }
+    return [
+      {
+        id: networkId(job.recordId, "job"),
+        title: job.title,
+        location: job.locationLabel,
+        detailsUrl: requiredAbsoluteUrl(job.href, "/jobs"),
+        source,
+        updatedAt: timestamp(job.observedAt),
+      },
+    ];
+  });
+}
+
+/**
+ * The next occurrence in Buffalo local time. A bare date read as an instant
+ * was midnight UTC, the evening before in Buffalo (12/10 protocol journey).
+ */
+export function organizationEventTimes(
+  event: OrganizationEventReferenceV1,
+  today: string,
+) {
+  const date =
+    event.occurrenceDates.find((day) => day >= today) ??
+    event.occurrenceDates[0] ??
+    null;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
+    return { startsAt: timestamp(date), start: null, end: null };
+  }
+  const timing = event.dateOrCadence
+    ? calendarOccurrenceTiming({ dateOrCadence: event.dateOrCadence }, date)
+    : null;
+  const local = timing
+    ? localEventTimes(timing, event.dateOrCadence ?? "")
+    : { start: date, end: null };
+  return {
+    startsAt: buffaloDateTime(
+      timing?.startDate ?? date,
+      timing?.startMinutes ?? 0,
+    ),
+    start: local.start,
+    end: local.end,
+  };
+}
+
+function publicEventSummaries(projection: OrganizationPublicProjectionV1) {
+  const today = todayIso();
+  return projection.events.flatMap((event) => {
+    const source = sourceForRecord(projection, event.sourceId, event.sourceUrl);
+    if (!source) {
+      return [];
+    }
+    return [
+      {
+        id: networkId(event.recordId, "event"),
+        title: event.name,
+        location: event.venueLabel ?? "Location not listed",
+        ...organizationEventTimes(event, today),
+        timeZone: BUFFALO_TIME_ZONE,
+        detailsUrl: requiredAbsoluteUrl(event.href, "/events"),
+        source,
+      },
+    ];
+  });
+}
+
+function publicOrganization(
+  projection: OrganizationPublicProjectionV1,
+): PublicOrganization | null {
+  const organization = projection.organization;
+  const sources = projection.sources.flatMap((source) => {
+    const publicValue = publicSource(source);
+    return publicValue ? [publicValue] : [];
+  });
+  const jobs = publicJobSummaries(projection);
+  const events = publicEventSummaries(projection);
+  const locations = projection.observedLocations.map((label, index) => ({
+    id: networkId(`${organization.id}:location:${index + 1}`, "location"),
+    label,
+    latitude: null,
+    longitude: null,
+    sourceId: null,
+  }));
+  const generatedAt = requiredTimestamp(projection.generatedAt);
+  const parsed = publicOrganizationSchema.safeParse({
+    contractVersion: ORGANIZATION_MCP_CONTRACT_VERSION,
+    kind: "organization",
+    id: networkId(organization.id, "organization"),
+    slug: organization.slug,
+    name: organization.displayName,
+    summary: organization.authoredDescription,
+    canonicalUrl: absoluteUrl(organization.canonicalWebsite),
+    participationUrl: null,
+    detailsUrl: requiredAbsoluteUrl(
+      `/organizations/${organization.slug}`,
+      `/organizations/${organization.slug}`,
+    ),
+    correctionUrl: absoluteUrl(projection.corrections.href),
+    sources,
+    freshness: {
+      status: "current",
+      observedAt: generatedAt,
+      explanation:
+        "Current source-backed Jobs and Events are projected without changing their source ownership.",
+    },
+    placements: locations,
+    jobs,
+    events,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+function createOrganizationMcpReader(
+  options: {
+    readonly organizationRepository?: OrganizationPublicRepository;
+  } = {},
+): PublicOrganizationMcpReader {
+  let publicOrganizationsPromise:
+    | Promise<readonly OrganizationPublicProjectionV1[]>
+    | undefined;
+  const getOrganizations = (): Promise<
+    readonly OrganizationPublicProjectionV1[]
+  > => {
+    publicOrganizationsPromise ??= listPublicOrganizationProjections(
+      options.organizationRepository,
+    );
+    return publicOrganizationsPromise;
+  };
+
+  const getPublicOrganizationProjection = async (
+    idOrSlug: string,
+  ): Promise<OrganizationPublicProjectionV1 | null> => {
+    const result = await findPublicOrganization(
+      { idOrSlug },
+      options.organizationRepository,
+    );
+    return result.found ? result.projection : null;
+  };
+
+  const project = (
+    projection: OrganizationPublicProjectionV1 | null,
+  ): PublicOrganization | null =>
+    projection ? publicOrganization(projection) : null;
+
+  return {
+    async findOrganizations(input: FindOrganizationInput) {
+      const query = (input.query ?? "").trim().toLocaleLowerCase();
+      const projections = await getOrganizations();
+      const results: FindOrganizationOutput["results"] = [];
+      for (const projection of projections) {
+        const record = projection.organization;
+        const haystack = [
+          record.displayName,
+          ...record.aliases,
+          record.authoredDescription ?? "",
+          record.canonicalWebsite ?? "",
+        ]
+          .join(" ")
+          .toLocaleLowerCase();
+        if (!haystack.includes(query)) {
+          continue;
+        }
+        const organization = project(projection);
+        if (!organization) {
+          continue;
+        }
+        results.push({
+          contractVersion: ORGANIZATION_MCP_CONTRACT_VERSION,
+          kind: "organization",
+          id: organization.id,
+          slug: organization.slug,
+          name: organization.name,
+          summary: organization.summary,
+          canonicalUrl: organization.canonicalUrl,
+          detailsUrl: organization.detailsUrl,
+          correctionUrl: organization.correctionUrl,
+          sourceCount: organization.sources.length,
+          freshness: organization.freshness,
+        });
+        if (results.length >= input.limit) {
+          break;
+        }
+      }
+      return results;
+    },
+    async getOrganization(idOrSlug: string) {
+      return project(await getPublicOrganizationProjection(idOrSlug));
+    },
+    async listOrganizationActivity(input: ListOrganizationActivityInput) {
+      const organization = project(
+        await getPublicOrganizationProjection(input.organizationId),
+      );
+      const include = new Set(input.include);
+      const result: OrganizationActivityOutput = {
+        contractVersion: ORGANIZATION_MCP_CONTRACT_VERSION,
+        organizationId: input.organizationId,
+        jobs: include.has("jobs")
+          ? (organization?.jobs.slice(0, input.limit) ?? [])
+          : [],
+        events: include.has("events")
+          ? (organization?.events.slice(0, input.limit) ?? [])
+          : [],
+      };
+      return result;
+    },
+  } satisfies PublicOrganizationMcpReader;
+}
+
+function organizationResourceContents(uri: URL, value: PublicOrganization) {
+  const parsed = publicOrganizationSchema.parse(value);
+  return {
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify(parsed),
+      },
+    ],
+  };
+}
+
+/**
+ * The data goes in the text block too: clients that read only text got one
+ * sentence and nothing to act on (12/10 protocol journey).
+ */
+function publicTextResult<T extends object>(output: T) {
+  return {
+    structuredContent: output,
+    content: [{ type: "text" as const, text: JSON.stringify(output) }],
+  };
+}
+
+function publicResourceId(
+  variables: Record<string, string | string[]>,
+): string {
+  const value = z.string().min(1).safeParse(variables["id"]);
+  if (!value.success) {
+    throw new Error("Resource identifier is required");
+  }
+  try {
+    return decodeURIComponent(value.data);
+  } catch {
+    throw new Error("Invalid resource identifier");
+  }
+}
+
+const COMPLETION_LIMIT = 10;
+
+/**
+ * Completion values for a `{id}` template variable: slugs of published
+ * records whose name matches what the agent has typed so far. Agents then
+ * read a real record instead of guessing an identifier.
+ */
+function completePublished(
+  search: (query: string) => Promise<readonly { slug: string }[]>,
+) {
+  return async (value: string): Promise<string[]> => {
+    const query = value.trim().slice(0, 240);
+    if (query.length === 0) {
+      return [];
+    }
+    try {
+      const results = await search(query);
+      return [...new Set(results.map((result) => result.slug))].slice(
+        0,
+        COMPLETION_LIMIT,
+      );
+    } catch {
+      return [];
+    }
+  };
+}
+
+export interface OrganizationMcpOptions {
+  readonly organizationRepository?: OrganizationPublicRepository;
+  /** Tests pass a fake; production projects the Organization repository. */
+  readonly publicReader?: PublicOrganizationMcpReader;
+}
+
+/**
+ * Register the Organization reads on the public server: find_organizations,
+ * get_organization, list_organization_activity and the
+ * buffalo://organizations/{id} resource template.
+ */
+export function registerOrganizationMcpTools(
+  server: McpServer,
+  options: OrganizationMcpOptions = {},
+): void {
+  const publicReader =
+    options.publicReader ??
+    createOrganizationMcpReader({
+      organizationRepository: options.organizationRepository,
+    });
+  server.registerTool(
+    "find_organizations",
+    {
+      title: "Find Organizations",
+      description:
+        "Find source-backed Buffalo and WNY Organizations by name, alias, description or website, or omit query to browse them all a page at a time. Read-only and accountless.",
+      inputSchema: findOrganizationInputSchema,
+      outputSchema: findOrganizationOutputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async (input: FindOrganizationInput) => {
+      const parsed = findOrganizationInputSchema.parse(input);
+      const offset = Number(parsed.cursor ?? "0");
+      const found = await publicReader.findOrganizations({
+        ...parsed,
+        limit: offset + parsed.limit + 1,
+      });
+      const results = found.slice(offset, offset + parsed.limit);
+      const output: FindOrganizationOutput = findOrganizationOutputSchema.parse(
+        {
+          contractVersion: ORGANIZATION_MCP_CONTRACT_VERSION,
+          query: parsed.query ?? "",
+          results,
+          pagination: {
+            limit: parsed.limit,
+            nextCursor:
+              found.length > offset + parsed.limit
+                ? String(offset + parsed.limit)
+                : null,
+          },
+          boundaries: {
+            sourceOwnership:
+              "Sources retain authority over their Jobs, Events, rules, and decisions.",
+            privacy:
+              "This read is accountless and does not create, save, or publish private work.",
+          },
+        },
+      );
+      return publicTextResult(output);
+    },
+  );
+
+  server.registerTool(
+    "get_organization",
+    {
+      title: "Get an Organization",
+      description:
+        "Get one public Organization with its sources and the current Jobs and Events those sources state.",
+      inputSchema: getOrganizationInputSchema,
+      outputSchema: getOrganizationOutputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async (input: GetOrganizationInput) => {
+      const parsed = getOrganizationInputSchema.parse(input);
+      const output: GetOrganizationOutput = getOrganizationOutputSchema.parse({
+        contractVersion: ORGANIZATION_MCP_CONTRACT_VERSION,
+        organization: await publicReader.getOrganization(parsed.idOrSlug),
+      });
+      return publicTextResult(output);
+    },
+  );
+
+  server.registerTool(
+    "list_organization_activity",
+    {
+      title: "List Organization activity",
+      description:
+        "List the current source-backed Jobs and Events of one Organization.",
+      inputSchema: listOrganizationActivityInputSchema,
+      outputSchema: organizationActivityOutputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async (input: ListOrganizationActivityInput) => {
+      const output = organizationActivityOutputSchema.parse(
+        await publicReader.listOrganizationActivity(
+          listOrganizationActivityInputSchema.parse(input),
+        ),
+      );
+      return publicTextResult(output);
+    },
+  );
+
+  server.registerResource(
+    "organization",
+    new ResourceTemplate("buffalo://organizations/{id}", {
+      list: undefined,
+      complete: {
+        id: completePublished((query) =>
+          publicReader.findOrganizations({ query, limit: COMPLETION_LIMIT }),
+        ),
+      },
+    }),
+    {
+      title: "Public Organization",
+      description: "A source-attributed public Organization projection.",
+      mimeType: "application/json",
+    },
+    async (uri, variables) => {
+      const value = await publicReader.getOrganization(
+        publicResourceId(variables),
+      );
+      if (!value) {
+        throw new Error("Published Organization resource not found");
+      }
+      return organizationResourceContents(uri, value);
+    },
+  );
+}

@@ -2,8 +2,7 @@
   {
     "origin": [
       "https://buffaloprojects.com",
-      "https://www.buffaloprojects.com",
-      "https://buffaloprojects.vercel.app"
+      "https://www.buffaloprojects.com"
     ],
     "method": ["GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"],
     "maxAgeSeconds": 3600,

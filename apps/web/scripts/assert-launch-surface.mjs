@@ -283,7 +283,7 @@ if (/["'`]\/(?:signup|beta)["'`]/u.test(signInScreen)) {
 }
 
 if (
-  !seedEmulatorScript.includes("test-fixture projects only") ||
+  !seedEmulatorScript.includes("seeds test fixtures only") ||
   !seedEmulatorScript.includes("Refusing to seed without the Firebase emulator")
 ) {
   failures.push(

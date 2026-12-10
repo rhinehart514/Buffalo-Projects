@@ -17,7 +17,6 @@ export const DEFAULT_ROUTES = [
   "/data/jobs",
   "/data/jobs/cite",
   "/reports",
-  "/vision",
   "/signin",
   "/about",
   "/methodology/jobs-and-events",

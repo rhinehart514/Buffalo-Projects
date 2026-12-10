@@ -42,7 +42,7 @@ import { jevRunner, type JevRunner } from "../src/services/jev";
 import { atomicJsonWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const csvPath = join(appRoot, "..", "..", "gtm", "local-events-directory.csv");
+const csvPath = join(appRoot, "scripts", "data", "local-events-directory.csv");
 const artifactPath = join(appRoot, "src", "data", "buffalo-events.json");
 const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(

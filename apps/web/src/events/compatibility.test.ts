@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { presenceCalendar, presenceMarkSchema } from "@/presence/model";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -117,31 +116,5 @@ describe("event wire compatibility", () => {
     expect(hashText(buildWeeklyNightCalendar())).toBe(
       "df4e40e13009d1e8e543df9c4d1abe8734df3c0d0e9bb24170fb46aa50ce387f",
     );
-  });
-  it("preserves private presence calendar bytes including Unicode folding", () => {
-    const mark = presenceMarkSchema.parse({
-      uid: "fixture",
-      eventId: "fixture-night",
-      date: "2026-11-05",
-      eventName: "🎉 Café’s maker night " + "Buffalo ".repeat(15),
-      eventPath: "/events/fixture-night",
-      host: "Fixture organizer",
-      venue: "469 Franklin, Buffalo, NY",
-      projectRepo: null,
-      projectTitle: null,
-      projectUrl: null,
-      visible: true,
-      createdAt: "2026-11-01T12:00:00Z",
-      updatedAt: "2026-11-01T12:00:00Z",
-    });
-    expect(
-      hashText(
-        presenceCalendar(
-          [mark],
-          "https://buffaloprojects.com",
-          new Date("2026-11-05T12:00:00Z"),
-        ),
-      ),
-    ).toBe("b3936dd66f823af36fc2a27a4af3ed6a5d83943a332d137595259045af58c15c");
   });
 });

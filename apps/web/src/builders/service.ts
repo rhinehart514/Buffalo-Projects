@@ -4,7 +4,6 @@ import {
   FieldValue,
   type DocumentData,
   type DocumentReference,
-  type QuerySnapshot,
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -31,19 +30,6 @@ import {
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
 import { adminDb } from "@/services/firebaseAdmin";
-
-function getTimestamp(d: unknown): number {
-  if (d instanceof Date) {
-    return d.getTime();
-  }
-  if (d && typeof d === "object" && "toDate" in d) {
-    return (d as { toDate: () => Date }).toDate().getTime();
-  }
-  if (typeof d === "string") {
-    return new Date(d).getTime() || 0;
-  }
-  return Number(d ?? 0);
-}
 
 /**
  * Project a builder for an authenticated browser client.
@@ -84,130 +70,6 @@ export async function getBuilder(
     return null;
   }
   return hydrateBuilderDocument(snap.id, snap.data());
-}
-
-/** A handleIndex entry its owner has moved away from (see changeBuilderHandle). */
-const retiredHandleIndexSchema = z
-  .object({ uid: z.string().min(1), retiredAt: z.unknown().optional() })
-  .refine((entry) => entry.retiredAt !== undefined && entry.retiredAt !== null);
-
-const currentHandleSchema = z.object({ handle: z.string().min(1) });
-
-/**
- * Resolve a handle its owner has since changed to the owner's current handle.
- * Only answers when the current profile is visible to this reader (public, or
- * link-shared with a matching token), so a redirect never discloses where a
- * private Builder moved.
- */
-export async function resolveRetiredHandle(
-  handle: string,
-  options?: { shareToken?: string },
-): Promise<string | null> {
-  const indexSnapshot = await adminDb
-    .collection("handleIndex")
-    .doc(handle)
-    .get();
-  const retired = retiredHandleIndexSchema.safeParse(indexSnapshot.data());
-  if (!indexSnapshot.exists || !retired.success) {
-    return null;
-  }
-  const builderSnapshot = await adminDb
-    .collection("builders")
-    .doc(retired.data.uid)
-    .get();
-  const current = currentHandleSchema.safeParse(builderSnapshot.data());
-  if (
-    !builderSnapshot.exists ||
-    !current.success ||
-    current.data.handle === handle
-  ) {
-    return null;
-  }
-  const currentHandle = current.data.handle;
-  const visible = await getBuilderByHandle(
-    currentHandle,
-    options?.shareToken ? { shareToken: options.shareToken } : undefined,
-  );
-  return visible ? currentHandle : null;
-}
-
-export async function getBuilderByHandle(
-  handle: string,
-  options?: { includePrivate?: boolean; shareToken?: string },
-): Promise<BuilderReadModel | null> {
-  const handleIndexSnapshot = await adminDb
-    .collection("handleIndex")
-    .doc(handle)
-    .get();
-  let documentId: string;
-  let documentData: DocumentData | undefined;
-
-  if (handleIndexSnapshot.exists) {
-    const indexData: unknown = handleIndexSnapshot.data();
-    const indexedUid =
-      indexData && typeof indexData === "object" && "uid" in indexData
-        ? (indexData as { uid?: unknown }).uid
-        : undefined;
-    if (typeof indexedUid !== "string" || indexedUid.length === 0) {
-      return null;
-    }
-    const builderSnapshot = await adminDb
-      .collection("builders")
-      .doc(indexedUid)
-      .get();
-    if (!builderSnapshot.exists) {
-      return null;
-    }
-    documentId = indexedUid;
-    documentData = builderSnapshot.data();
-  } else {
-    // Records created before handleIndex existed remain readable only when the
-    // legacy lookup has one unambiguous owner. Once an index exists it is the
-    // authority; never fall back to a conflicting duplicate Builder row.
-    const legacySnapshot = await adminDb
-      .collection("builders")
-      .where("handle", "==", handle)
-      .limit(2)
-      .get();
-    if (legacySnapshot.docs.length !== 1) {
-      return null;
-    }
-    const legacyDocument = legacySnapshot.docs[0]!;
-    documentId = legacyDocument.id;
-    documentData = legacyDocument.data();
-  }
-
-  let builder: BuilderReadModel;
-  try {
-    builder = hydrateBuilderDocument(documentId, documentData);
-  } catch (error) {
-    if (error instanceof BuilderHydrationError) {
-      return null;
-    }
-    throw error;
-  }
-  if (builder.handle !== handle || isBuilderAccountDisabled(builder)) {
-    return null;
-  }
-
-  // If caller wants all results regardless of privacy (e.g. owner viewing own page)
-  if (options?.includePrivate) {
-    return builder;
-  }
-
-  if (builder.privacy === "public") {
-    return builder;
-  }
-
-  // Link-sharing: allow access with the profile-level share token.
-  if (builder.privacy === "link" && options?.shareToken) {
-    if (builder.shareToken && builder.shareToken === options.shareToken) {
-      return builder;
-    }
-  }
-
-  // Private or invalid token — not accessible
-  return null;
 }
 
 export async function createBuilder(
@@ -427,13 +289,6 @@ export async function mergeBuilderScanIgnoreKeys(
   });
 }
 
-export async function listBuilders(): Promise<BuilderReadModel[]> {
-  const snap = await adminDb.collection("builders").get();
-  return snap.docs.map((document) =>
-    hydrateBuilderDocument(document.id, document.data()),
-  );
-}
-
 /**
  * Every Builder an operator can read, and how many stored documents could not
  * be read. One malformed document is skipped and counted rather than failing
@@ -471,68 +326,4 @@ export async function getBuilderIfReadable(
     }
     throw error;
   }
-}
-
-export async function listPublicBuilders(): Promise<BuilderReadModel[]> {
-  const getPublicBuilderSnapshot = async (
-    field: "privacy" | "profilePublic",
-    value: "public" | true,
-  ): Promise<QuerySnapshot> => {
-    const baseQuery = adminDb.collection("builders").where(field, "==", value);
-    try {
-      return await baseQuery.orderBy("lastActiveAt", "desc").limit(100).get();
-    } catch (err) {
-      if (
-        err &&
-        typeof err === "object" &&
-        "code" in err &&
-        (err as { code?: unknown }).code === 9
-      ) {
-        return baseQuery.limit(100).get();
-      }
-      throw err;
-    }
-  };
-
-  // Query both new privacy field and legacy profilePublic for backward compat
-  const [newSnap, legacySnap] = await Promise.all([
-    getPublicBuilderSnapshot("privacy", "public"),
-    getPublicBuilderSnapshot("profilePublic", true),
-  ]);
-  const seen = new Set<string>();
-  const builders: BuilderReadModel[] = [];
-  for (const snap of [newSnap, legacySnap]) {
-    for (const d of snap.docs) {
-      if (!seen.has(d.id)) {
-        let builder: BuilderReadModel;
-        try {
-          builder = hydrateBuilderDocument(d.id, d.data());
-        } catch (error) {
-          if (error instanceof BuilderHydrationError) {
-            continue;
-          }
-          throw error;
-        }
-        // The legacy `profilePublic` query can return a Builder whose
-        // canonical privacy has since moved off public; hydrated privacy wins.
-        // `showInDirectory: false` keeps a public profile reachable by link
-        // while leaving it out of directory listings.
-        if (
-          isBuilderAccountDisabled(builder) ||
-          builder.privacy !== "public" ||
-          builder.showInDirectory === false
-        ) {
-          continue;
-        }
-        seen.add(d.id);
-        builders.push(builder);
-      }
-    }
-  }
-  builders.sort((a, b) => {
-    const aTime = getTimestamp(a.lastActiveAt);
-    const bTime = getTimestamp(b.lastActiveAt);
-    return bTime - aTime;
-  });
-  return builders.slice(0, 100);
 }

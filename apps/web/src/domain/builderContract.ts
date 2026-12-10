@@ -5,8 +5,10 @@ import { builderAccountStatusSchema } from "./builderStatus";
 import { readLegacyBuilderWebUrl } from "./builderUrlSafety";
 import { storedDateSchema } from "./storedDate";
 
-import { PROFILE_THEMES } from "@/constants/profileThemes";
 export type { BuilderPrivacy } from "./builderPrivacy";
+
+/** The profile themes a stored builder record may carry. */
+const PROFILE_THEMES = ["midnight", "graphite", "lake"] as const;
 
 export const trackSchema = z.enum(["builder", "operator"]);
 export type Track = z.infer<typeof trackSchema>;
@@ -39,7 +41,6 @@ export const discoveryOrgTypeSchema = z.enum([
   "grant",
   "mentor",
 ]);
-export type DiscoveryOrgType = z.infer<typeof discoveryOrgTypeSchema>;
 
 export type BuilderDiscoverySettings = NonNullable<
   z.infer<typeof discoverySchema>

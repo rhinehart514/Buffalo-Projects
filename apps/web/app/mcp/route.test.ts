@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { buildLocalSearchIntent } from "@/map/publicSearch";
-import { createPublicNetworkMcpServer } from "@/networkMcp/publicServer";
+import { createPublicMcpServer } from "./publicServer";
 
 import { DELETE, GET, OPTIONS } from "./route";
 import { handlePublicMcpRequest } from "./handler";
@@ -37,7 +37,7 @@ function post(request: Request): Promise<Response> {
   return handlePublicMcpRequest(request, {
     enforceRateLimit: async () => ({ allowed: true }),
     createServer: () =>
-      createPublicNetworkMcpServer({
+      createPublicMcpServer({
         discoveryDependencies: {
           interpret: async (request) => ({
             intent: buildLocalSearchIntent(request),

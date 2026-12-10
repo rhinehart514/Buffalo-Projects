@@ -1,8 +1,11 @@
 import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { systemLogger } from "@/services/systemLogger";
 
-function adminEmails(): string[] {
-  return (process.env["ADMIN_EMAILS"] ?? "")
+/** The ADMIN_EMAILS allowlist, trimmed and lowercased. */
+export function adminEmails(
+  value: string | undefined = process.env["ADMIN_EMAILS"],
+): string[] {
+  return (value ?? "")
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);

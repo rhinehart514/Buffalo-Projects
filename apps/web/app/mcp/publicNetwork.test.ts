@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
+import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import type { OrganizationPublicRepository } from "@/organizations/capabilities";
 import {
   ORGANIZATION_NOW,
@@ -10,7 +10,7 @@ import {
   organizationSourceFixture,
 } from "@/organizations/testFixtures";
 
-import { createPublicNetworkMcpServer } from "@/networkMcp/publicServer";
+import { createPublicMcpServer } from "./publicServer";
 import { handlePublicMcpRequest } from "./handler";
 
 type JsonRpcRequest = {
@@ -62,7 +62,7 @@ const organization = {
   events: [],
 };
 
-function reader(): PublicNetworkMcpReader {
+function reader(): PublicOrganizationMcpReader {
   return {
     findOrganizations: async () => [
       {
@@ -92,8 +92,7 @@ function reader(): PublicNetworkMcpReader {
 async function post(body: JsonRpcRequest): Promise<Response> {
   return handlePublicMcpRequest(mcpRequest(body), {
     enforceRateLimit: async () => ({ allowed: true }),
-    createServer: () =>
-      createPublicNetworkMcpServer({ publicReader: reader() }),
+    createServer: () => createPublicMcpServer({ publicReader: reader() }),
   });
 }
 
@@ -108,12 +107,14 @@ describe("public network MCP composition", () => {
     const names = body.result.tools.map((tool: { name: string }) => tool.name);
 
     expect(response.status).toBe(200);
-    expect(names.sort()).toEqual([
-      "find_organizations",
-      "find_what_matters",
-      "get_organization",
-      "list_organization_activity",
-    ]);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "find_organizations",
+        "find_what_matters",
+        "get_organization",
+        "list_organization_activity",
+      ]),
+    );
     expect(names.some((name: string) => name.startsWith("network_"))).toBe(
       false,
     );
@@ -237,8 +238,7 @@ describe("public network MCP composition", () => {
       }),
       {
         enforceRateLimit: async () => ({ allowed: true }),
-        createServer: () =>
-          createPublicNetworkMcpServer({ organizationRepository }),
+        createServer: () => createPublicMcpServer({ organizationRepository }),
       },
     );
     const body = await response.json();

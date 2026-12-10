@@ -12,7 +12,6 @@ import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
 import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
-import { publicPage as visionPage } from "./(public)/vision/publicPage";
 import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
@@ -45,7 +44,6 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     newThisWeekPage(),
     organizationIndexPage(),
     tuesdaysPage,
-    visionPage,
     // The builder door, Your projects: it takes an idea or an address from
     // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
     { path: "/projects", changeFrequency: "daily", priority: 0.7 },

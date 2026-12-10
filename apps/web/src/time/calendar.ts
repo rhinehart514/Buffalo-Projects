@@ -51,15 +51,3 @@ export function foldCalendarLine(line: string): string[] {
   folded.push(current);
   return folded;
 }
-
-/** Existing private subscription feeds use this folding width; changing it changes their bytes. */
-export function foldPresenceCalendarLine(line: string): string {
-  const parts: string[] = [];
-  let rest = line;
-  while (rest.length > 74) {
-    parts.push(rest.slice(0, 74));
-    rest = ` ${rest.slice(74)}`;
-  }
-  parts.push(rest);
-  return parts.join("\r\n");
-}

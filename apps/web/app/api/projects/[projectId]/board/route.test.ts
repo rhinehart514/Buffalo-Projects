@@ -15,7 +15,6 @@ import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
  */
 
 const access = stubBuildRouteAccess();
-vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1,outsider");
 
 const NOW = new Date("2026-12-10T17:00:00Z");
 const project = recordProjectSchema.parse({

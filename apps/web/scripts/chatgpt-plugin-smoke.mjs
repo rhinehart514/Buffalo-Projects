@@ -16,6 +16,7 @@ export const publicToolNames = [
   "search_jobs",
   "get_job",
   "list_job_sources",
+  "report_job_issue",
   "get_jobs_report",
   "get_pay_by_role",
   "search_events",
@@ -23,7 +24,6 @@ export const publicToolNames = [
   "get_event_history",
   "list_event_sources",
   "show_buffalo_opportunities",
-  "get_buffalo_projects_vision",
   "search_funding",
   "get_funding_program",
   "check_funding_fit",
@@ -42,8 +42,9 @@ export function assertToolContract(tools, intelligence = false) {
     "Public tool inventory changed; no protected/private commands may appear",
   );
   for (const tool of tools) {
+    // report_job_issue files a note for maintainers and changes no listing.
     assert(
-      tool.annotations?.readOnlyHint === true,
+      tool.annotations?.readOnlyHint === (tool.name !== "report_job_issue"),
       `${tool.name} must be read-only`,
     );
     assert(
@@ -65,7 +66,7 @@ export function assertToolContract(tools, intelligence = false) {
         "get_event_history",
         "list_event_sources",
         "show_buffalo_opportunities",
-        "get_buffalo_projects_vision",
+        "report_job_issue",
         "find_funding_calls",
         "list_federal_buyers",
       ].includes(tool.name)
