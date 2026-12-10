@@ -68,6 +68,12 @@ The refresh is the alarm that works: it fails with an email if the live API does
 - Run it by hand: `node scripts/check-crons.mjs` (local gcloud login). Rerun a failed job: `gcloud scheduler jobs run <name> --location=us-central1 --project=buffalo-projects-4ca32`.
 - The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Until it's granted the workflow fails with a 403 that says so.
 
+### Mail alarm
+
+`hi@buffaloprojects.com` is the public contact and security address. Cloudflare Email Routing (the zone's DNS is on Cloudflare) forwards it, and every other apex address, to the owner's inbox. The site's own mail sends from `mail.buffaloprojects.com` through Resend and doesn't depend on it.
+
+`.github/workflows/mail.yml` runs `scripts/check-mail.mjs` daily at 13:40 UTC and fails, so GitHub emails the owner, when the apex MX stops pointing only at Cloudflare, SPF isn't exactly one record that includes Cloudflare, the Cloudflare or Resend DKIM key or the DMARC record goes missing, Resend's bounce path (`send.mail`) loses its MX, or the registration expires within 60 days. Each red line names the fix. Run it by hand with `node scripts/check-mail.mjs`; it needs no credentials.
+
 ### Verify after deploy
 
 Merged is not shipped until `deploy.yml` is green for the merge commit: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. A timeout or 502-504 from a cold instance gets three tries in about 90 seconds; any other failure fails at once. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.

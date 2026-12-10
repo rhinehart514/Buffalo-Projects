@@ -1,0 +1,25 @@
+# Mail alarm. Daily, this checks that hi@buffaloprojects.com still routes
+# (Cloudflare Email Routing MX and SPF), that forwarded and site mail stay
+# signed (DKIM, DMARC), and that the domain is renewed more than 60 days out.
+# A failed run is the alarm: GitHub emails the owner. Read-only, no secrets.
+# See docs/operations.md#mail-alarm.
+name: mail
+on:
+  schedule:
+    - cron: "40 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check mail records and domain expiry
+        run: node scripts/check-mail.mjs
