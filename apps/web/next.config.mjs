@@ -140,6 +140,12 @@ const nextConfig = {
   },
   experimental: {
     webpackMemoryOptimizations: true,
+    // Pages rendered on demand (job, event, organization pages) were written
+    // to the instance's disk, which on Cloud Run is RAM, with no limit: an
+    // instance that served ~900 job pages ran out of its 2 GiB and was killed.
+    // The CDN holds rendered pages; the instance keeps only the bounded
+    // memory cache below. Build-time prerenders are still read from disk.
+    isrFlushToDisk: false,
   },
   // Let verification builds avoid colliding with a running `next dev` cache.
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -182,8 +188,10 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./src/data/*.json"],
   },
-  // Use cacheMaxMemorySize instead of deprecated isrMemoryCacheSize (removed in Next.js 14.1+)
-  cacheMaxMemorySize: 0,
+  // A bounded per-instance LRU of rendered pages, so a page asked for twice
+  // between CDN misses renders once. With isrFlushToDisk off this is the
+  // instance's whole page cache: it can't grow past this.
+  cacheMaxMemorySize: 64 * 1024 * 1024,
   images: {
     remotePatterns: [
       {
@@ -226,6 +234,29 @@ const nextConfig = {
             key: "Cache-Control",
             value:
               "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        // MapLibre's worker files (copied in at build, above) and robots.txt
+        // shipped with max-age=0, so every map view asked Cloud Run for the
+        // 144 KB library again. Same rule as the images: a rollout purges
+        // the CDN.
+        source: "/vendor/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/robots.txt",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, s-maxage=86400",
           },
         ],
       },
