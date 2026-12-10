@@ -28,45 +28,45 @@ colors:
   error-ink: "#B91C1C"
 typography:
   hero:
-    fontFamily: "Cal Sans"
+    fontFamily: "Funnel Display"
     fontSize: 40px
     fontWeight: 400
     lineHeight: 1.08
     letterSpacing: -0.01em
   page:
-    fontFamily: "Cal Sans"
+    fontFamily: "Funnel Display"
     fontSize: 32px
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: -0.01em
   number:
-    fontFamily: "Cal Sans"
+    fontFamily: "Funnel Display"
     fontSize: 28px
     fontWeight: 400
     lineHeight: 1.1
   title:
-    fontFamily: "Cal Sans"
+    fontFamily: "Funnel Display"
     fontSize: 20px
     fontWeight: 400
     lineHeight: 1.2
     letterSpacing: -0.01em
   body:
-    fontFamily: "Geist"
+    fontFamily: "Funnel Sans"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   control:
-    fontFamily: "Geist"
+    fontFamily: "Funnel Sans"
     fontSize: 13px
     fontWeight: 500
     lineHeight: 1.3
   meta:
-    fontFamily: "Geist"
+    fontFamily: "Funnel Sans"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.3
   micro:
-    fontFamily: "Geist"
+    fontFamily: "Funnel Sans"
     fontSize: 11px
     fontWeight: 500
     lineHeight: 1.2
@@ -153,7 +153,7 @@ A record people check facts against. The interface is a precise instrument: card
 4. `live` (#0A84FF) is for dots, lines and halos only. Live text is `link`.
 5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
 6. `ink-3` reads on `card` and `canvas`. Inside a `well`, metadata uses `ink-2`.
-7. Two faces. Cal Sans (`font-display`) for names, titles and numbers at weight 400, never synthesised bold. Geist (`font-sans`) at 400 and 500 for everything else. No monospace; figures are tabular.
+7. One family, three cuts (2026-12-09). Funnel Display (`font-display`, 500 and 600) for names, titles and numbers, never synthesised bold. Funnel Sans (`font-sans`) at 400 and 500 for everything else. Geist Mono (`font-mono`) only for small uppercase labels and figures in a column; never for running text. Figures are tabular.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
 9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion sets them all to 0. Nothing pulses.
 
@@ -181,20 +181,20 @@ A record people check facts against. The interface is a precise instrument: card
 
 | Class          | Face     | Size / line height           | Use                                    |
 | -------------- | -------- | ---------------------------- | -------------------------------------- |
-| `text-hero`    | Cal Sans | 40 / 1.08                    | A person's or product's name in a hero |
-| `text-page`    | Cal Sans | 32 / 1.1                     | The one title a page is about          |
-| `text-number`  | Cal Sans | 28 / 1.1                     | Hero metrics                           |
-| `text-title`   | Cal Sans | 20 / 1.2                     | Section and card titles                |
-| `text-body`    | Geist    | 14 / 1.5                     | Reading text and row titles            |
-| `text-control` | Geist    | 13 / 1.3                     | Buttons, controls, technical strings   |
-| `text-meta`    | Geist    | 12 / 1.3                     | Metadata and tags                      |
-| `text-micro`   | Geist    | 11 / 1.2, +0.04em, uppercase | Section labels                         |
+| `text-hero`    | Funnel Display | 40 / 1.08                    | A person's or product's name in a hero |
+| `text-page`    | Funnel Display | 32 / 1.1                     | The one title a page is about          |
+| `text-number`  | Funnel Display | 28 / 1.1                     | Hero metrics                           |
+| `text-title`   | Funnel Display | 20 / 1.2                     | Section and card titles                |
+| `text-body`    | Funnel Sans | 14 / 1.5                     | Reading text and row titles            |
+| `text-control` | Funnel Sans | 13 / 1.3                     | Buttons, controls, technical strings   |
+| `text-meta`    | Funnel Sans | 12 / 1.3                     | Metadata and tags                      |
+| `text-micro`   | Funnel Sans | 11 / 1.2, +0.04em, uppercase | Section labels                         |
 
 Weights: `font-normal` (400) and `font-medium` (500). Leading: `leading-tight` 1.1, `leading-snug` 1.2, `leading-ui` 1.3, `leading-body` 1.5. Tracking: `tracking-display` −0.01em, `tracking-micro` 0.04em.
 
 ## Space and size
 
-Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440. A line measure is `calc(60 * var(--ch))` (Geist) or `calc(16 * var(--ch-display))` (Cal Sans), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
+Tailwind's 4px spacing (`p-4` is 16px). Use the steps 1, 2, 3, 4, 5, 6, 8 and 12. Control heights: `--size-tag` 24, `--size-control` 32, `--size-input` 36, `--size-cta` 40, `--size-touch` 44 (the phone floor). Fixed widths: `max-w-rail` 320, `max-w-drawer` 440, `max-w-modal` 480, `max-w-prose` 680, `max-w-reading` 1000, `max-w-page` 1440. A line measure is `calc(60 * var(--ch))` (Funnel Sans) or `calc(16 * var(--ch-display))` (Funnel Display), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
 
 ## Shape and depth
 

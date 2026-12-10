@@ -144,6 +144,30 @@ describe("PublicShell", () => {
     ).toBeVisible();
   });
 
+  it("gives Cmd+K to a page's own search field instead of the palette", async () => {
+    useAuthStore.setState({
+      user: null,
+      initialized: true,
+      initialize: vi.fn(async () => undefined),
+    });
+    render(
+      <NextRouterFrame pathname="/projects">
+        <PublicShell>
+          <main id="main-content">
+            <input aria-label="What are you building?" data-shell-bar />
+          </main>
+        </PublicShell>
+      </NextRouterFrame>,
+    );
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "k", metaKey: true });
+    });
+    expect(screen.getByLabelText("What are you building?")).toHaveFocus();
+    expect(
+      screen.queryByRole("dialog", { name: "Search Buffalo" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("opens the same places in a sheet from the phone menu", async () => {
     const user = userEvent.setup();
     renderShell("/organizations");
