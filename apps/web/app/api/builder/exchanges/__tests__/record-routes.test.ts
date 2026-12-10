@@ -150,6 +150,7 @@ describe("the owner's record routes", () => {
     expect(await json(noticeSetting.GET(call("/api/builder/notices")))).toEqual(
       {
         muted: false,
+        sending: false,
       },
     );
     await json(
@@ -160,6 +161,7 @@ describe("the owner's record routes", () => {
     expect(await json(noticeSetting.GET(call("/api/builder/notices")))).toEqual(
       {
         muted: true,
+        sending: false,
       },
     );
   });

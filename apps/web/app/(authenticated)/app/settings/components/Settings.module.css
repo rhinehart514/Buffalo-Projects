@@ -83,6 +83,17 @@
   display: none;
 }
 
+/* A control too wide to share the line: it sits under the words. */
+.row[data-wide] {
+  row-gap: calc(var(--spacing) * 2);
+}
+
+.row[data-wide] .act {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
+}
+
 /* A row that is not a line: a form, a list, a choice. Same inset. */
 .block {
   padding: calc(var(--spacing) * 4);
