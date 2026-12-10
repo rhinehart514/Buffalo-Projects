@@ -7,6 +7,7 @@ import type { RefObject } from "react";
 
 import { CohortsIllustration } from "./CohortsIllustration";
 import styles from "./MapIntroduction.module.css";
+import { MAP_PATH } from "./view";
 
 import { Link } from "@/components/common/Link";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
@@ -219,7 +220,7 @@ export function MapIntroduction({
                       </Link>
                     ) : (
                       <EmailDoorField
-                        returnTo="/"
+                        returnTo={MAP_PATH}
                         actionLabel="Continue with email"
                         className={styles["door"]}
                       />

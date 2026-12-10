@@ -5,6 +5,12 @@
  * fits a screen.
  */
 
+/* The record's picture runs edge to edge of the pane above the crumbs. */
+.cover {
+  margin: calc(var(--page-top) * -1) calc(var(--page-gutter) * -1)
+    var(--page-top);
+}
+
 .page {
   --d-line: var(--color-line);
   --d-row: 40px;

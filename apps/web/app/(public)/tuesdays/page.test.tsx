@@ -18,7 +18,7 @@ describe("Tuesday nights availability", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Explore the Buffalo map" }),
-    ).toHaveAttribute("href", "/");
+    ).toHaveAttribute("href", "/map");
   });
 
   it("keeps registration available when intake is enabled", async () => {

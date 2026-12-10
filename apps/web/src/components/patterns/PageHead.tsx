@@ -51,14 +51,23 @@ export function PageCrumbs({
  * The page's one title, a line under it and quiet actions beside that line.
  * Every layout opens with it, on the gutter's left edge.
  */
+/** One of the few numbers a page leads with: "3,723" over "open". */
+export interface PageFigure {
+  readonly value: ReactNode;
+  readonly label: string;
+}
+
 export function PageHead({
   title,
   summary = null,
   actions = null,
+  figures = [],
   className,
   children = null,
 }: {
   title: ReactNode;
+  /** Up to three numbers beside the title, each counted today. */
+  figures?: readonly PageFigure[];
   /** One line under the title: counts, or what the record is in a sentence. */
   summary?: ReactNode;
   /** Quiet links beside the summary, such as a calendar subscription. */
@@ -69,7 +78,21 @@ export function PageHead({
 }) {
   return (
     <header className={cn(styles["head"], className)}>
-      <h1 className={styles["title"]}>{title}</h1>
+      {figures.length > 0 ? (
+        <div className={styles["titleRow"]}>
+          <h1 className={styles["title"]}>{title}</h1>
+          <dl className={styles["figures"]}>
+            {figures.slice(0, 3).map((figure) => (
+              <div key={figure.label}>
+                <dt>{figure.label}</dt>
+                <dd>{figure.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : (
+        <h1 className={styles["title"]}>{title}</h1>
+      )}
       {actions ? (
         <div className={styles["summaryRow"]}>
           {summary ? <p className={styles["summary"]}>{summary}</p> : null}

@@ -1,0 +1,71 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
+import type { Ref } from "react";
+
+import type { SiteSearch } from "./publicNavigation";
+import styles from "./PublicShell.module.css";
+
+import { Input } from "@/components/ui/Input";
+import { Key } from "@/components/ui/Key";
+import { MagnifyingGlass } from "@/icons";
+
+/**
+ * The one search on the site: a bar at the foot of the page, white on the
+ * canvas, that searches the list you are on (`siteSearchFor`). A plain GET
+ * form, so it works before the page wakes up and every search is a link.
+ * ⌘K and "/" focus it. On the list it searches, it shows the search
+ * already made there and keeps the chip that is on (`?show=`), so it is the
+ * list's own search box too.
+ */
+export function PublicShellSearch({
+  search,
+  ref,
+}: {
+  search: SiteSearch;
+  ref?: Ref<HTMLInputElement>;
+}) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const here = pathname === search.action;
+  const query = here ? (params.get("q") ?? "") : "";
+  const show = here ? params.get("show") : null;
+  const hidden = new Map(Object.entries(search.hidden));
+  if (show) {
+    hidden.set("show", show);
+  }
+  return (
+    <div className={styles["searchDock"]} data-site-search>
+      <form
+        role="search"
+        aria-label={search.label}
+        action={search.action}
+        method="get"
+        className={styles["search"]}
+      >
+        <MagnifyingGlass size={18} aria-hidden />
+        {[...hidden].map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <Input
+          ref={ref}
+          key={`${search.action}?${query}`}
+          defaultValue={query}
+          variant="surface"
+          type="search"
+          name="q"
+          maxLength={240}
+          required
+          enterKeyHint="search"
+          autoComplete="off"
+          placeholder={search.placeholder}
+          aria-label={search.label}
+          aria-keyshortcuts="/ Meta+K Control+K"
+        />
+        <span className={styles["searchKey"]} aria-hidden>
+          <Key>/</Key>
+        </span>
+      </form>
+    </div>
+  );
+}

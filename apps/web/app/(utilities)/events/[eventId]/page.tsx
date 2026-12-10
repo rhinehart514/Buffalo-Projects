@@ -10,6 +10,8 @@ import {
   longEventDate,
   sourceDescription,
 } from "./eventPageMeta";
+import { EventFacts, EventRecord, SourceSays } from "./EventRecord";
+import own from "./EventRecord.module.css";
 import { EventStatus } from "./EventStatus";
 import { Lineup, TakeASpot } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
@@ -55,7 +57,13 @@ import {
   eventTopicsFor,
 } from "@/events/topics";
 import { venueForEvent, venuePath } from "@/events/venuePages";
-import { eventVenueLabel } from "@/events/venues";
+import {
+  admissionWord,
+  eventDayLabel,
+  eventStartLabel,
+  venuePhoto,
+} from "@/events/venuePhoto";
+import { eventVenueLabel, isVenuePlaceholder } from "@/events/venues";
 import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";
 import { breadcrumbList } from "@/lib/jsonLd";
@@ -150,6 +158,42 @@ function lastCheckedLabel(record: {
   return record.feedId === null
     ? "Not recorded yet. Entered by hand from the organizer’s page; confirm the details with the organizer."
     : "Not recorded yet. Confirm the details with the organizer.";
+}
+
+/** "sheas.org", the organizer's site as its link names it. */
+function sourceSite(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./u, "");
+  } catch {
+    return url;
+  }
+}
+
+/** "from sheas.org · checked Dec 10, 11:05 AM", under the one action. */
+function checkedLine(record: {
+  sourceCheckedAt?: string | undefined;
+  sourceUrl: string;
+}): string {
+  const checked = record.sourceCheckedAt
+    ? `checked ${formatBuffaloDate(record.sourceCheckedAt, { year: undefined, month: "short", hour: "numeric", minute: "2-digit" })}`
+    : "no check recorded yet";
+  return `from ${sourceSite(record.sourceUrl)} · ${checked}`;
+}
+
+/** The page's few figures: the date, the stated start, the stated cost. */
+function eventFigures(
+  record: { admission?: "free" | "paid" | undefined },
+  dateOrCadence: string,
+  date: string | null,
+  today: string,
+) {
+  const start = date ? eventStartLabel(dateOrCadence, date) : null;
+  const cost = admissionWord(record.admission);
+  return [
+    ...(date ? [{ label: "Date", value: eventDayLabel(date, today) }] : []),
+    ...(start ? [{ label: "Starts", value: start }] : []),
+    ...(cost ? [{ label: "Cost", value: cost }] : []),
+  ];
 }
 
 /**
@@ -328,38 +372,18 @@ function EndedEventListing({
       : []),
   ] as const;
   return (
-    <PublicDetail
+    <EventRecord
       structuredData={[schema]}
-      backHref="/events"
-      kind="event"
-      backLabel="Events"
       eyebrow="Past event"
       title={ended.name}
       subtitle={`Hosted by ${ended.host} · ${dateLabel}`}
       summary={`Took place on ${dateLabel}.${venueSentence(place?.label ?? null)}`}
-      media={{ monogram: ended.host.slice(0, 2).toUpperCase() }}
-      section={{
-        id: "event-details",
-        title: "Event details",
-        lead: "What the organizer’s listing said before the event happened.",
-        facts,
-        notices: [],
-        details: (
-          <>
-            <RelatedList
-              title="Next dates"
-              label={`Next dates of ${ended.name}`}
-              rows={links.seriesDates}
-              showName={false}
-            />
-            <RelatedList
-              title={`More from ${ended.host}`}
-              label={`More events from ${ended.host}`}
-              rows={links.byHost}
-            />
-          </>
-        ),
-      }}
+      host={ended.host}
+      photo={venuePhoto({
+        name: ended.name,
+        venue: ended.venue ?? "",
+        host: ended.host,
+      })}
       aside={
         <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>What’s next</h2>
@@ -388,7 +412,24 @@ function EndedEventListing({
           </Link>
         </div>
       }
-    />
+    >
+      <EventFacts
+        title="Event details"
+        lead="What the organizer’s listing said before the event happened."
+        facts={facts}
+      />
+      <RelatedList
+        title="Next dates"
+        label={`Next dates of ${ended.name}`}
+        rows={links.seriesDates}
+        showName={false}
+      />
+      <RelatedList
+        title={`More from ${ended.host}`}
+        label={`More events from ${ended.host}`}
+        rows={links.byHost}
+      />
+    </EventRecord>
   );
 }
 
@@ -612,94 +653,55 @@ export default async function EventDetailPage({ params }: Props) {
     ["Date", "Time", "Venue", "Date or cadence", "Schedule"].includes(label),
   );
 
+  // The host's own picture keeps its place under the head; without one,
+  // the venue's photo runs across the top.
+  const hostPicture = view.imagePath ? (
+    <figure className={styles["figure"]} data-kind="event">
+      <div className={styles["media"]} data-contain="false">
+        <img
+          src={view.imagePath}
+          alt={view.imageAlt ?? ""}
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
+      <figcaption className={styles["credit"]}>
+        <EventImageCredit event={record} />
+      </figcaption>
+    </figure>
+  ) : null;
+  // A feed is the host's calendar; a hand-entered row cites one page.
+  const sourceWord = record.feedId === null ? "page" : "calendar";
+  const saysTitle = native
+    ? `What ${view.host} wrote`
+    : `What ${view.host}’s ${sourceWord} says`;
+
   return (
-    <PublicDetail
+    <EventRecord
       structuredData={[schema]}
-      backHref="/events"
-      kind="event"
-      backLabel="Events"
       eyebrow={
         record.organizationRecord?.posted
           ? `Posted by ${record.organizationRecord.organizationName}`
           : "Independently hosted event"
       }
       title={view.name}
-      subtitle={`Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`}
+      // With a date, the figures beside the name carry when.
+      subtitle={
+        upcomingDate
+          ? `Hosted by ${view.host}`
+          : `Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`
+      }
       summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.${venueSentence(venue)}`}
-      media={{
-        src: view.imagePath ?? undefined,
-        alt: view.imageAlt ?? "",
-        monogram: view.host.slice(0, 2).toUpperCase(),
-        contain: !view.imagePath,
-        credit: <EventImageCredit event={record} />,
-      }}
-      first={native ? <Lineup eventId={record.id} /> : undefined}
-      section={{
-        id: "event-details",
-        // The host wrote a native event's page: no source to credit or check.
-        title: native ? "When and where" : "Event details",
-        lead: native
-          ? ""
-          : "Published information from the credited organizer source.",
-        facts: native ? nativeFacts : facts,
-        notices: [
-          ...(native
-            ? []
-            : [
-                "Check the time, cost, and available places with the organizer before going.",
-              ]),
-          ...(record.organizationRecord?.note
-            ? [
-                `Note from ${record.organizationRecord.organizationName}: ${record.organizationRecord.note}`,
-              ]
-            : []),
-          ...(record.organizationRecord?.alsoListedAt
-            ? [
-                <span key="also-listed">
-                  A source also lists this event:{" "}
-                  <a
-                    href={record.organizationRecord.alsoListedAt}
-                    rel="noopener noreferrer nofollow"
-                  >
-                    {new URL(record.organizationRecord.alsoListedAt).hostname}
-                  </a>
-                  .
-                </span>,
-              ]
-            : []),
-        ],
-        details: (
-          <>
-            {ownDescription ? (
-              <div className={styles["description"]}>
-                <h3 className={styles["descriptionTitle"]}>About this event</h3>
-                <p>{ownDescription}</p>
-                {native ? null : (
-                  <p className={styles["attribution"]}>
-                    From the organizer’s listing.
-                  </p>
-                )}
-              </div>
-            ) : null}
-            <RelatedList
-              title="Next dates"
-              label={`Next dates of ${view.name}`}
-              rows={related.seriesDates}
-              showName={false}
-            />
-            <RelatedList
-              title={`More at ${place?.label ?? "this venue"}`}
-              label={`More events at ${place?.label ?? "this venue"}`}
-              rows={related.atVenue}
-            />
-            <RelatedList
-              title={`More from ${view.host}`}
-              label={`More events from ${view.host}`}
-              rows={related.byHost}
-            />
-          </>
-        ),
-      }}
+      host={host?.displayName ?? view.host}
+      photo={hostPicture ? null : venuePhoto(record)}
+      picture={hostPicture}
+      figures={eventFigures(
+        record,
+        view.dateOrCadence,
+        upcomingDate ?? pageDate(record, today),
+        today,
+      )}
+      first={native ? <Lineup eventId={record.id} /> : null}
       aside={
         <div className={styles["aside"]}>
           {/* The one primary action: a spot on our own lineup, or the
@@ -719,6 +721,7 @@ export default async function EventDetailPage({ params }: Props) {
               >
                 Register with the organizer ↗
               </OutboundLink>
+              <p className={own["checked"]}>{checkedLine(record)}</p>
             </div>
           )}
           {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
@@ -817,7 +820,86 @@ export default async function EventDetailPage({ params }: Props) {
           </nav>
         </div>
       }
-    />
+    >
+      <EventFacts
+        // The host wrote a native event's page: no source to credit or check.
+        title={native ? "When and where" : "Event details"}
+        lead={
+          native
+            ? ""
+            : "Published information from the credited organizer source."
+        }
+        facts={native ? nativeFacts : facts}
+        notices={[
+          ...(native
+            ? []
+            : [
+                "Check the time, cost, and available places with the organizer before going.",
+              ]),
+          ...(record.organizationRecord?.note
+            ? [
+                `Note from ${record.organizationRecord.organizationName}: ${record.organizationRecord.note}`,
+              ]
+            : []),
+          ...(record.organizationRecord?.alsoListedAt
+            ? [
+                <span key="also-listed">
+                  A source also lists this event:{" "}
+                  <a
+                    href={record.organizationRecord.alsoListedAt}
+                    rel="noopener noreferrer nofollow"
+                  >
+                    {new URL(record.organizationRecord.alsoListedAt).hostname}
+                  </a>
+                  .
+                </span>,
+              ]
+            : []),
+        ]}
+      />
+      <SourceSays
+        title={saysTitle}
+        quotes={[
+          ["Title", record.name],
+          ["Where", isVenuePlaceholder(record.venue) ? null : record.venue],
+          // A date the source wrote as a cadence is its own words; a dated
+          // listing is already in the figures above.
+          [
+            "When",
+            /^\d{4}-\d{2}-\d{2}/u.test(record.dateOrCadence)
+              ? null
+              : record.dateOrCadence,
+          ],
+        ]}
+        cost={
+          native
+            ? null
+            : record.admission === "free"
+              ? "Free, as the listing states"
+              : record.admission === "paid"
+                ? "Paid, as the listing states"
+                : `The ${sourceWord} doesn’t say`
+        }
+        description={ownDescription}
+        credit={native ? null : `F${checkedLine(record).slice(1)}`}
+      />
+      <RelatedList
+        title="Next dates"
+        label={`Next dates of ${view.name}`}
+        rows={related.seriesDates}
+        showName={false}
+      />
+      <RelatedList
+        title={`More at ${place?.label ?? "this venue"}`}
+        label={`More events at ${place?.label ?? "this venue"}`}
+        rows={related.atVenue}
+      />
+      <RelatedList
+        title={`More from ${view.host}`}
+        label={`More events from ${view.host}`}
+        rows={related.byHost}
+      />
+    </EventRecord>
   );
 }
 

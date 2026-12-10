@@ -150,7 +150,7 @@ export default async function TuesdayNightsPage({
                 : "We are not accepting new signups while confirmation email is unavailable. Please check back later. You can still just come."}
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-control text-link">
-              <Link className="underline underline-offset-4" href="/">
+              <Link className="underline underline-offset-4" href="/map">
                 Explore the Buffalo map
               </Link>
               <Link className="underline underline-offset-4" href="/about">

@@ -9,6 +9,7 @@ import {
   DetailPage,
   DetailSection,
 } from "@/components/patterns/Detail";
+import type { PageFigure } from "@/components/patterns/PageHead";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface PublicDetailProps {
@@ -31,6 +32,13 @@ interface PublicDetailProps {
   };
   /** What the page is for, ahead of its facts: a native event's lineup. */
   first?: ReactNode;
+  /** The record's place across the top, in colour (`PlaceBand`); the
+   * record's own logo then stands on it instead of beside the eyebrow. */
+  cover?: ReactNode;
+  /** Up to three facts as figures beside the title. */
+  figures?: readonly PageFigure[];
+  /** Sections after the facts, such as what the posting says. */
+  after?: ReactNode;
   section: {
     id: string;
     title: string;
@@ -92,31 +100,36 @@ export function PublicDetail({
   summary,
   media,
   first,
+  cover = null,
+  figures,
+  after = null,
   section,
   aside,
 }: PublicDetailProps) {
-  const picture = media.src ? (
-    <figure className={styles["figure"]} data-kind={kind}>
-      <div
-        className={styles["media"]}
-        data-contain={String(Boolean(media.contain))}
-      >
-        <img
-          src={media.src}
-          alt={media.alt ?? ""}
-          fetchPriority="high"
-          decoding="async"
-        />
-      </div>
-      {media.credit ? (
-        <figcaption className={styles["credit"]}>{media.credit}</figcaption>
-      ) : null}
-    </figure>
-  ) : null;
+  const picture =
+    media.src && !cover ? (
+      <figure className={styles["figure"]} data-kind={kind}>
+        <div
+          className={styles["media"]}
+          data-contain={String(Boolean(media.contain))}
+        >
+          <img
+            src={media.src}
+            alt={media.alt ?? ""}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+        {media.credit ? (
+          <figcaption className={styles["credit"]}>{media.credit}</figcaption>
+        ) : null}
+      </figure>
+    ) : null;
   return (
     <DetailTransition>
       <DetailPage
         trail={[{ label: backLabel, href: backHref }, { label: title }]}
+        cover={cover}
         side={aside}
         sideFirst
       >
@@ -131,7 +144,7 @@ export function PublicDetail({
           {kind === "job" ? picture : null}
           <p className={styles["eyebrow"]}>{eyebrow}</p>
         </div>
-        <DetailHead title={title} lede={subtitle}>
+        <DetailHead title={title} lede={subtitle} figures={figures}>
           <p className={styles["summary"]}>{summary}</p>
         </DetailHead>
         {kind === "event" ? picture : null}
@@ -158,6 +171,7 @@ export function PublicDetail({
           ))}
           {section.details}
         </DetailSection>
+        {after}
       </DetailPage>
     </DetailTransition>
   );

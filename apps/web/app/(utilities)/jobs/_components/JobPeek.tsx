@@ -6,6 +6,7 @@ import { OutboundLink } from "@/components/common/OutboundLink";
 import {
   Peek,
   PeekAction,
+  PeekCover,
   PeekFacts,
   PeekNote,
   PeekSection,
@@ -23,11 +24,28 @@ import { jobDescriptionHtml } from "@/jobs/publishedDescriptions";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationMark } from "@/organizations/marks";
+import { type PlacePhoto, placePhoto } from "@/places/photos";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function formatDate(value: string | null): string {
   return value ? formatBuffaloDate(value) : "Not listed";
+}
+
+/** Who took the town's photo and under what license, linked. */
+function PhotoCredit({ photo }: { photo: PlacePhoto }) {
+  return (
+    <>
+      {photo.author},{" "}
+      <a href={photo.licenseUrl} rel="license noreferrer">
+        {photo.license}
+      </a>
+      ,{" "}
+      <a href={photo.sourceUrl} rel="noreferrer">
+        {photo.via}
+      </a>
+    </>
+  );
 }
 
 /**
@@ -51,6 +69,8 @@ export function JobPeek({ jobId }: { jobId: string }) {
   const pay = employerStatedPay(record);
   const occupation = jobOccupation(record);
   const descriptionHtml = jobDescriptionHtml(record.id, record);
+  const townSlug = view.locationPath?.split("/").at(-1);
+  const townPhoto = townSlug ? placePhoto(townSlug) : null;
   const facts: readonly (readonly [string, string])[] = [
     [
       payLabel(record),
@@ -76,6 +96,15 @@ export function JobPeek({ jobId }: { jobId: string }) {
       subtitle={`${view.employer} · ${view.location}`}
       mark={
         <Mark name={view.employer} src={organizationMark(view.employer)?.src} />
+      }
+      cover={
+        townPhoto ? (
+          <PeekCover
+            src={townPhoto.src}
+            alt={townPhoto.alt}
+            credit={<PhotoCredit photo={townPhoto} />}
+          />
+        ) : null
       }
       action={
         view.continuationUrl ? (

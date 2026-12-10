@@ -11,7 +11,11 @@ vi.mock("@/organizations/capabilities", () => ({
 vi.mock("@/organizations/offerings", () => ({
   createOrganizationOfferings: () => ({ list: vi.fn().mockResolvedValue([]) }),
 }));
-import { OrganizationPublicView } from "./OrganizationPublicView";
+import {
+  OrganizationPublicView,
+  organizationFigures,
+  organizationTownPhoto,
+} from "./OrganizationPublicView";
 import { createOrganizationPage, generateMetadata } from "./view";
 const OrganizationPage = createOrganizationPage(async () => new Map());
 
@@ -312,7 +316,9 @@ describe("OrganizationPage", () => {
         "Pay posted on 2 of 3 open roles. Other Buffalo employers post it on 25% of theirs.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("67%")).toBeInTheDocument();
+    expect(screen.getByText("67%", { selector: "strong" })).toBeInTheDocument();
+    // The same share stands beside the name as a figure.
+    expect(screen.getByText("67%", { selector: "dd" })).toBeInTheDocument();
     expect(screen.getByText("25%", { selector: "strong" })).toBeInTheDocument();
 
     rerender(
@@ -437,5 +443,63 @@ describe("OrganizationPage", () => {
     ).toHaveLength(2);
     // No history to place them by, so no field is drawn.
     expect(within(roles).queryByRole("slider")).not.toBeInTheDocument();
+  });
+
+  it("puts its town's photo across the top with its mark on it", () => {
+    const { container } = render(
+      <OrganizationPublicView projection={projection} />,
+    );
+    const cover = container.querySelector("figure");
+    expect(cover).toHaveAttribute("data-tone", "color");
+    expect(cover?.querySelector("img")).toHaveAttribute(
+      "src",
+      "/places/buffalo.jpg",
+    );
+    expect(cover?.querySelector('[data-slot="mark"]')).not.toBeNull();
+  });
+
+  it("shows no cover when no listed place has a photo", () => {
+    const { container } = render(
+      <OrganizationPublicView
+        projection={{
+          ...projection,
+          observedLocations: ["Remote", "Ithaca, NY"],
+        }}
+      />,
+    );
+    expect(container.querySelector("figure")).toBeNull();
+    expect(container.querySelector('[data-slot="mark"]')).not.toBeNull();
+  });
+
+  it("finds the town photo from listed places only", () => {
+    expect(organizationTownPhoto(["Amherst, NY; Lockport, NY"])?.src).toBe(
+      "/places/lockport.jpg",
+    );
+    expect(organizationTownPhoto(["East Aurora, NY"])?.src).toBe(
+      "/places/east-aurora.jpg",
+    );
+    expect(organizationTownPhoto([])).toBeNull();
+  });
+
+  it("says open roles, new this week and the share that post pay", () => {
+    expect(
+      organizationFigures({
+        openRoles: 4,
+        newThisWeek: 1,
+        pay: { listed: 3, total: 4, othersShare: 0.5 },
+      }),
+    ).toEqual([
+      { value: "4", label: "open roles" },
+      { value: "1", label: "new this week" },
+      { value: "75%", label: "post pay" },
+    ]);
+    // Too few read postings to say a share: no pay figure at all.
+    expect(
+      organizationFigures({ openRoles: 2, newThisWeek: 0, pay: null }),
+    ).toHaveLength(2);
+    // Nothing open, nothing to count beside the name.
+    expect(
+      organizationFigures({ openRoles: 0, newThisWeek: 0, pay: null }),
+    ).toEqual([]);
   });
 });

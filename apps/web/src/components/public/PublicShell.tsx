@@ -3,30 +3,33 @@
 import { usePathname } from "next/navigation";
 import {
   Fragment,
+  Suspense,
   useEffect,
+  useRef,
   useState,
-  useSyncExternalStore,
   type ComponentType,
   type ReactNode,
 } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { CommandPalette } from "./CommandPalette";
 import {
   isShellPlaceCurrent,
   keepsOwnChrome,
+  siteSearchFor,
+  type ShellCount,
+  type ShellCounts,
   type ShellPlace,
   type ShellPlaceKey,
 } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
+import { PublicShellSearch } from "./PublicShellSearch";
 import { useHomeHref, useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
-import { Key } from "@/components/ui/Key";
 import {
   BookmarkSimple,
   Briefcase,
@@ -34,12 +37,11 @@ import {
   Calendar,
   CaretUpDown,
   CurrencyDollar,
-  FileText,
   GridFour,
-  MagnifyingGlass,
   Menu,
 } from "@/icons";
 import { cn } from "@/lib/utils";
+import { MAP_PATH } from "@/map/view";
 import { useAuthStore } from "@/stores/authStore";
 
 const PLACE_ICONS: Record<
@@ -51,33 +53,25 @@ const PLACE_ICONS: Record<
   projects: GridFour,
   organizations: Buildings,
   funding: CurrencyDollar,
-  reports: FileText,
 };
 
 /** What you saved: the jobs and events you kept, on the map. */
-const SAVED_HREF = "/?saved=1";
+const SAVED_HREF = `${MAP_PATH}?saved=1`;
 
-/** Each place's count beside its name, with the window it counts. */
-export interface ShellCount {
-  readonly count: number;
-  /** "today", "this week": read with the number, never left implied. */
-  readonly window: string;
-}
-export type ShellCounts = Partial<Record<ShellPlaceKey, ShellCount>>;
+export type { ShellCount, ShellCounts };
 
-// ── The shortcut's name on this keyboard ───────────────────────────────
-
-function subscribeNothing() {
-  return () => undefined;
+/** Whether a key press lands in something a person is typing into. */
+function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
 }
 
-function isApple(): boolean {
-  return /Mac|iPhone|iPad/u.test(window.navigator.platform);
-}
-
-function useShortcutLabel(): string {
-  const apple = useSyncExternalStore(subscribeNothing, isApple, () => true);
-  return apple ? "⌘K" : "Ctrl K";
+/** A page that brings its own search field (the map, the Projects canvas). */
+function pageOwnField(): HTMLElement | null {
+  return document.querySelector<HTMLElement>("[data-shell-bar]");
 }
 
 // ── Parts ──────────────────────────────────────────────────────────────
@@ -169,25 +163,6 @@ function PlaceList({
   );
 }
 
-function JumpTrigger({ onOpen }: { onOpen: () => void }) {
-  const shortcut = useShortcutLabel();
-  return (
-    <Button
-      variant="ghost"
-      size="content"
-      className={styles["jump"]}
-      aria-label="Search Buffalo"
-      aria-keyshortcuts="Meta+K Control+K"
-      data-shell-control
-      onClick={onOpen}
-    >
-      <MagnifyingGlass size={14} aria-hidden />
-      <span className={styles["word"]}>Jump to…</span>
-      <Key>{shortcut}</Key>
-    </Button>
-  );
-}
-
 function Account({ row = false }: { row?: boolean }) {
   const [open, setOpen] = useState(false);
   const name = useAuthStore((state) => state.user?.displayName ?? null);
@@ -214,10 +189,12 @@ function Account({ row = false }: { row?: boolean }) {
 
 /**
  * The public site's frame, as the Library's sidebar draws it. At 1024px and
- * wider a 232px sidebar holds the brand, Jump to (Cmd/Ctrl+K), the places
- * with their counts, and your avatar menu (settings, sign out) at
- * its foot. Narrower, a compact top
- * bar opens the same places in a sheet. Art-directed pages keep the top bar.
+ * wider a 232px sidebar holds the brand, the places with their counts, and
+ * your avatar menu (settings, sign out) at its foot. Narrower, a compact top
+ * bar opens the same places in a sheet. Every page ends with the one search
+ * bar, which searches the list you are on (12/10); a page with its own field
+ * (the map, the Projects canvas) keeps that one instead. Art-directed pages
+ * keep the top bar.
  */
 export function PublicShell({
   counts = {},
@@ -232,30 +209,38 @@ export function PublicShell({
   const ownChrome = keepsOwnChrome(pathname);
   const places = useShellPlaces();
   const home = useHomeHref();
-  const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
+  const search = siteSearchFor(pathname, counts);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (ownChrome) {
       return;
     }
-    const toggle = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setMenu(false);
-        // One search field: a page that brings its own (the canvas bar on
-        // Projects) takes the shortcut, and the palette stays shut.
-        const bar = document.querySelector<HTMLElement>("[data-shell-bar]");
-        if (bar) {
-          setPalette(false);
-          bar.focus();
-          return;
-        }
-        setPalette((open) => !open);
+    const focus = (event: KeyboardEvent) => {
+      const command =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+      const slash =
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isTyping(event.target);
+      if (!command && !slash) {
+        return;
       }
+      // One search field: a page that brings its own (the map, the canvas
+      // bar on Projects) takes the shortcut; otherwise the bar at the foot.
+      const field = pageOwnField() ?? searchRef.current;
+      if (!field) {
+        return;
+      }
+      event.preventDefault();
+      setMenu(false);
+      field.focus();
     };
-    document.addEventListener("keydown", toggle);
-    return () => document.removeEventListener("keydown", toggle);
+    document.addEventListener("keydown", focus);
+    return () => document.removeEventListener("keydown", focus);
   }, [ownChrome]);
 
   if (ownChrome) {
@@ -284,7 +269,6 @@ export function PublicShell({
             <span className={styles["word"]}>Buffalo Projects</span>
           </Link>
         </div>
-        <JumpTrigger onOpen={() => setPalette(true)} />
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
@@ -303,15 +287,6 @@ export function PublicShell({
           <span className={styles["barWord"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["barEnd"]}>
-          <Button
-            variant="ghost"
-            size="content"
-            data-shell-control
-            aria-label="Search Buffalo"
-            onClick={() => setPalette(true)}
-          >
-            <MagnifyingGlass size={20} aria-hidden />
-          </Button>
           <Account />
           <Button
             variant="ghost"
@@ -327,13 +302,17 @@ export function PublicShell({
         </div>
       </header>
 
-      <div className={styles["body"]}>{children}</div>
+      <div className={styles["body"]}>
+        {children}
+        {search ? (
+          <Suspense fallback={null}>
+            <PublicShellSearch ref={searchRef} search={search} />
+          </Suspense>
+        ) : null}
+      </div>
 
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
-        {palette ? (
-          <CommandPalette places={places} onClose={() => setPalette(false)} />
-        ) : null}
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             <nav aria-label="Main navigation" className={styles["menu"]}>

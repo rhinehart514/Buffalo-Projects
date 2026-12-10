@@ -32,6 +32,8 @@ import {
   type WeekWhen,
   weekDatesFor,
 } from "@/events/week";
+import { landmarkPhoto } from "@/places/photos";
+import { PlaceBand } from "@/places/PlaceBand";
 
 /*
  * The week (picked 2026-12-09): seven days side by side, each night out a
@@ -264,6 +266,26 @@ function WeekBody({
     return [...set].sort((a, b) => a - b);
   }, [shown, nowHour]);
   const total = shown.reduce((sum, day) => sum + day.count, 0);
+  // The three numbers beside the title, each counted from the whole week
+  // through the same filter as the days shown.
+  const figures = useMemo(() => {
+    const keep = (card: WeekCard) => matches(card, only);
+    const counts = new Map(
+      week.days.map((day) => [day.date, showDay(day, keep).count]),
+    );
+    const sum = (dates: readonly string[]) =>
+      dates.reduce((all, date) => all + (counts.get(date) ?? 0), 0);
+    const weekDates = weekDatesFor(week, null, today);
+    const weekendDates = weekDatesFor(week, "weekend", today);
+    return [
+      { label: "This week", value: sum(weekDates) },
+      { label: "Today", value: counts.get(today) ?? 0 },
+      // A week with no weekend left in it shows no weekend figure.
+      ...(weekendDates.length < weekDates.length
+        ? [{ label: "This weekend", value: sum(weekendDates) }]
+        : []),
+    ];
+  }, [week, only, today]);
   const listed = shown.reduce((sum, { day }) => sum + day.count, 0);
   const first = shown[0]?.day;
   const last = shown.at(-1)?.day;
@@ -369,15 +391,29 @@ function WeekBody({
       data-picked={picked ? "" : undefined}
       style={{ "--days": shown.length } as CSSProperties}
     >
+      <div className={styles["band"]}>
+        <PlaceBand photo={landmarkPhoto("erie-basin")} tone="ink" />
+      </div>
       <header className={styles["head"]}>
-        <h1 className={styles["title"]}>Events in Buffalo</h1>
-        <p className={styles["figure"]} aria-live="polite">
-          <b>{total.toLocaleString("en-US")}</b>
-          <span>
-            {filtered ? `OF ${listed.toLocaleString("en-US")} ` : ""}
-            {period.toUpperCase()} · {span}
-          </span>
-        </p>
+        <div className={styles["titleBlock"]}>
+          <h1 className={styles["title"]}>Events in Buffalo</h1>
+          <p className={styles["figure"]} aria-live="polite">
+            <span>
+              {filtered
+                ? `${total.toLocaleString("en-US")} OF ${listed.toLocaleString("en-US")} `
+                : ""}
+              {period.toUpperCase()} · {span}
+            </span>
+          </p>
+        </div>
+        <dl className={styles["figures"]}>
+          {figures.map((figure) => (
+            <div key={figure.label}>
+              <dt>{figure.label}</dt>
+              <dd>{figure.value.toLocaleString("en-US")}</dd>
+            </div>
+          ))}
+        </dl>
         <div className={styles["chips"]}>
           <div role="group" aria-label="When" className={styles["chips"]}>
             {(

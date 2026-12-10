@@ -20,7 +20,8 @@ import { GET as getAgentsGuide } from "../agents.md/route";
 import { GET as getLlmsText } from "../llms.txt/route";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 import manifest from "../manifest";
-import PublicMapLandingPage from "../(map)/page";
+import HomePage from "../(map)/(home)/page";
+import PublicMapPageRoute from "../(map)/map/page";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import sitemap from "../sitemap";
@@ -307,7 +308,7 @@ describe("public discovery metadata", () => {
     expect(machineManifest.current_status.jobs).toContain(
       PUBLIC_JOBS_MACHINE_STATUS,
     );
-    const homepage = await PublicMapLandingPage();
+    const homepage = await HomePage();
     const jsonLd = Children.toArray(homepage.props.children).flatMap(
       (child) => {
         if (
@@ -336,10 +337,10 @@ describe("public discovery metadata", () => {
     );
   });
 
-  it("links the homepage to job types, the Amherst/Getzville pilot hubs and the events hubs", async () => {
+  it("links the map to job types, the Amherst/Getzville pilot hubs and the events hubs", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
-    const homepage = await PublicMapLandingPage();
+    const homepage = await PublicMapPageRoute();
     const browse = Children.toArray(homepage.props.children).flatMap((child) =>
       isValidElement<{
         browseLabel?: string;

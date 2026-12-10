@@ -6,6 +6,7 @@ import { Link } from "@/components/common/Link";
 import { HoverGround } from "@/components/patterns/HoverGround";
 import {
   type PageCrumb,
+  type PageFigure,
   PageCrumbs,
   PageHead,
   SectionHead,
@@ -43,6 +44,8 @@ export function IndexPage({
   title,
   summary,
   actions = null,
+  band = null,
+  figures = [],
   photo = null,
   jump = [],
   filters = [],
@@ -60,6 +63,11 @@ export function IndexPage({
   summary: ReactNode;
   /** Quiet links beside the counts, such as a calendar subscription. */
   actions?: ReactNode;
+  /** The picture across the top of the page, above the crumbs: a place
+   * printed in ink, with its credit (`PlaceBand`). */
+  band?: ReactNode;
+  /** Up to three numbers beside the title, each counted today. */
+  figures?: readonly PageFigure[];
   /** A photo of the page's place under the heading, with its credit. */
   photo?: ReactNode;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
@@ -85,6 +93,7 @@ export function IndexPage({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
       ) : null}
+      {band ? <div className={styles["band"]}>{band}</div> : null}
       <PageCrumbs crumbs={crumbs} />
       <div className={styles["body"]} data-aside={aside ? "" : undefined}>
         <PageHead
@@ -92,6 +101,7 @@ export function IndexPage({
           title={title}
           summary={summary}
           actions={actions}
+          figures={figures}
         >
           {photo}
         </PageHead>

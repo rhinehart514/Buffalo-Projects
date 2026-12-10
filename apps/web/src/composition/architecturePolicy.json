@@ -67,7 +67,7 @@
     }
   ],
   [
-    "apps/web/app/(map)/page.tsx",
+    "apps/web/app/(map)/map/page.tsx",
     {
       "from": "@/composition/publicMap",
       "required": [

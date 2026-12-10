@@ -6,6 +6,7 @@ import {
   isShellPlaceCurrent,
   keepsOwnChrome,
   shellPlaces,
+  siteSearchFor,
 } from "./publicNavigation";
 import { PublicShell } from "./PublicShell";
 
@@ -42,20 +43,18 @@ function sidebar() {
 }
 
 describe("shell places", () => {
-  it("always shows Projects, and no signed-in places beside the six", () => {
+  it("always shows Projects, and no signed-in places beside the five", () => {
     expect(shellPlaces().map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
       "Projects",
       "Organizations",
       "Funding",
-      "Reports",
     ]);
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, projects, organizations, funding, reports] =
-      shellPlaces();
+    const [jobs, events, projects, organizations, funding] = shellPlaces();
     expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
     expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
     expect(isShellPlaceCurrent(events!, "/events/abc")).toBe(true);
@@ -67,8 +66,6 @@ describe("shell places", () => {
     expect(isShellPlaceCurrent(funding!, "/funding")).toBe(true);
     expect(isShellPlaceCurrent(funding!, "/funding/sbir-1")).toBe(true);
     expect(isShellPlaceCurrent(funding!, "/fundingx")).toBe(false);
-    expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
-    expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
   });
 
   it("leaves art-directed pages their own chrome", () => {
@@ -143,7 +140,7 @@ describe("PublicShell", () => {
     expect(names.indexOf("Saved")).toBe(names.indexOf("Projects") + 1);
     expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
       "href",
-      "/?saved=1",
+      "/map?saved=1",
     );
   });
 
@@ -156,20 +153,54 @@ describe("PublicShell", () => {
     }
   });
 
-  it("opens the palette from the trigger and from Cmd+K", async () => {
-    const user = userEvent.setup();
+  it("ends every page with one search bar, and Cmd+K and / focus it", async () => {
     renderShell("/about");
-    await user.click(sidebar().getByRole("button", { name: "Search Buffalo" }));
-    expect(
-      await screen.findByRole("dialog", { name: "Search Buffalo" }),
-    ).toBeVisible();
-    await user.keyboard("{Escape}");
+    const bar = screen.getByRole("search", { name: "Search Buffalo jobs" });
+    expect(bar).toHaveAttribute("action", "/jobs");
+    expect(bar).toHaveAttribute("method", "get");
+    const field = within(bar).getByRole("searchbox");
+    expect(field).toHaveAttribute("name", "q");
+    expect(screen.queryByRole("button", { name: /Jump to/u })).toBeNull();
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
-    expect(
-      await screen.findByRole("dialog", { name: "Search Buffalo" }),
-    ).toBeVisible();
+    expect(field).toHaveFocus();
+    field.blur();
+    await act(async () => {
+      fireEvent.keyDown(document.body, { key: "/" });
+    });
+    expect(field).toHaveFocus();
+  });
+
+  it("leaves a typed slash alone in another field", async () => {
+    renderShell("/about");
+    const other = document.createElement("input");
+    document.body.append(other);
+    other.focus();
+    await act(async () => {
+      fireEvent.keyDown(other, { key: "/" });
+    });
+    expect(other).toHaveFocus();
+    other.remove();
+  });
+
+  it("counts the jobs it searches in the placeholder", () => {
+    useAuthStore.setState({
+      user: null,
+      initialized: true,
+      initialize: vi.fn(async () => undefined),
+    });
+    render(
+      <NextRouterFrame pathname="/jobs">
+        <PublicShell counts={{ jobs: { count: 3723, window: "today" } }}>
+          <main id="main-content">Page</main>
+        </PublicShell>
+      </NextRouterFrame>,
+    );
+    expect(screen.getByRole("searchbox")).toHaveAttribute(
+      "placeholder",
+      "Search 3,723 jobs",
+    );
   });
 
   it("gives Cmd+K to a page's own search field instead of the palette", async () => {
@@ -199,9 +230,10 @@ describe("PublicShell", () => {
     expect(
       screen.getByRole("textbox", { name: /What are you building\?/u }),
     ).toHaveFocus();
+    // The canvas's own field is the one search: the foot bar steps aside.
     expect(
-      screen.queryByRole("dialog", { name: "Search Buffalo" }),
-    ).not.toBeInTheDocument();
+      screen.queryByRole("search", { name: "Search Buffalo jobs" }),
+    ).toBeNull();
   });
 
   it("opens the same places in a sheet from the phone menu", async () => {
@@ -212,7 +244,7 @@ describe("PublicShell", () => {
     expect(
       within(sheet).getByRole("link", { name: "Organizations" }),
     ).toHaveAttribute("aria-current", "page");
-    expect(within(sheet).getByRole("link", { name: "Reports" })).toBeVisible();
+    expect(within(sheet).queryByRole("link", { name: "Reports" })).toBeNull();
   });
 
   it("keeps the top bar on an art-directed page", () => {
@@ -220,4 +252,43 @@ describe("PublicShell", () => {
     expect(container.querySelector("[data-public-shell-nav]")).not.toBeNull();
     expect(container.querySelector("[data-public-sidebar]")).toBeNull();
   });
+});
+
+describe("the search bar's target", () => {
+  const counts = {
+    jobs: { count: 3723, window: "today" },
+    events: { count: 427, window: "this week" },
+  };
+  it.each([
+    ["/jobs", "/jobs", {}, "Search 3,723 jobs"],
+    ["/jobs/role/nurse", "/jobs", {}, "Search 3,723 jobs"],
+    ["/new-this-week", "/jobs", {}, "Search 3,723 jobs"],
+    ["/events", "/map", { layers: "event" }, "Search events"],
+    ["/events/abc", "/map", { layers: "event" }, "Search events"],
+    ["/organizations", "/organizations", {}, "Search organizations"],
+    ["/organizations/x", "/organizations", {}, "Search organizations"],
+    ["/funding", "/funding", {}, "Search money and programs"],
+    ["/funding/sbir-1", "/funding", {}, "Search money and programs"],
+    ["/map", "/map", {}, "Search the map"],
+    ["/", "/jobs", {}, "Search 3,723 jobs"],
+    ["/about", "/jobs", {}, "Search 3,723 jobs"],
+    ["/reports", "/jobs", {}, "Search 3,723 jobs"],
+  ])("on %s searches %s", (path, action, hidden, placeholder) => {
+    expect(siteSearchFor(path, counts)).toMatchObject({
+      action,
+      hidden,
+      placeholder,
+    });
+  });
+
+  it("says what it searches without a number when it has none", () => {
+    expect(siteSearchFor("/jobs")?.placeholder).toBe("Search jobs");
+  });
+
+  it.each(["/admin", "/app/settings", "/signin", "/projects", "/b/ada/x"])(
+    "shows no bar on %s",
+    (path) => {
+      expect(siteSearchFor(path, counts)).toBeNull();
+    },
+  );
 });

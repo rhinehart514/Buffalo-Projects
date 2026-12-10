@@ -16,7 +16,7 @@ import { publicPage as visionPage } from "./(public)/vision/publicPage";
 import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { mapIndexPage } from "@/composition/publicMapPages";
+import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { jobIndexPage, jobPublicPages } from "@/jobs/publicPages";
@@ -39,6 +39,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
   const [reports, jobsReport] = reportPublicPages();
   return [
     mapIndexPage(),
+    mapPage(),
     eventIndexPage(context),
     jobIndexPage(),
     newThisWeekPage(),

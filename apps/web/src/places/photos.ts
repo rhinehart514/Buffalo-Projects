@@ -1,9 +1,14 @@
 /**
- * One photo per town, for the header of its pages. Each is a Wikimedia
- * Commons photo under an open license (CC BY, CC BY-SA or public domain),
- * cropped to 1600 × 640 and kept in `public/places/`, and its credit is
- * always shown under it. A town whose photos were weak has none here and its
- * pages show no photo. Buildings and streets only, never a person.
+ * One photo per town, and a few for the venues and districts records happen
+ * in. Each is a Wikimedia Commons or Library of Congress photo under an open
+ * license (CC BY, CC BY-SA or public domain), cropped to 1600 × 640 and kept
+ * in `public/places/`, and its credit is always shown with it. A town whose
+ * photos were weak has none here and its pages show no photo. Buildings and
+ * streets only, never a person.
+ *
+ * Every photo also has an ink copy in `public/ink/` (`pnpm photos:ink`): the
+ * same picture printed as dots in one ink on the canvas. Lists and bands show
+ * the ink; a record opened on its own shows the photo itself.
  */
 export interface PlacePhoto {
   /** Our own path to the cropped file. */
@@ -18,18 +23,35 @@ export interface PlacePhoto {
   readonly licenseUrl: string;
   /** The file's page on Commons. */
   readonly sourceUrl: string;
+  /** Where the file is kept, as the credit names it. */
+  readonly via: string;
   /** The credit line in words, as shown under the photo. */
   readonly credit: string;
+  /** The same photo printed in one ink, from `pnpm photos:ink`. */
+  readonly ink: string;
+  /** Where the photo's subject sits, as a CSS object-position, so a wide
+   * crop keeps the buildings instead of the sky. */
+  readonly focus: string;
 }
 
-type PhotoFacts = Omit<PlacePhoto, "width" | "height" | "credit">;
+type PhotoFacts = Omit<
+  PlacePhoto,
+  "width" | "height" | "credit" | "ink" | "via" | "focus"
+> & { readonly via?: string; readonly focus?: string };
 
-function photo(facts: PhotoFacts): PlacePhoto {
+function photo({
+  via = "Wikimedia Commons",
+  focus = "50% 50%",
+  ...facts
+}: PhotoFacts): PlacePhoto {
   return {
     ...facts,
+    via,
+    focus,
     width: 1600,
     height: 640,
-    credit: `Photo: ${facts.author}, ${facts.license}, via Wikimedia Commons, cropped`,
+    credit: `Photo: ${facts.author}, ${facts.license}, via ${via}, cropped`,
+    ink: facts.src.replace(/^\/places\/(.+)\.jpg$/u, "/ink/$1.png"),
   };
 }
 
@@ -42,6 +64,14 @@ const BY_SA_4 = {
 const BY_SA_2 = {
   license: "CC BY-SA 2.0",
   licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
+} as const;
+const BY_2 = {
+  license: "CC BY 2.0",
+  licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+} as const;
+const PUBLIC_DOMAIN = {
+  license: "Public domain",
+  licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
 } as const;
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
@@ -120,6 +150,73 @@ export const PLACE_PHOTOS = {
     sourceUrl: `${COMMONS}Island_Park,_Williamsville,_New_York_-_20220820_-_02.jpg`,
   }),
 } satisfies Readonly<Record<string, PlacePhoto>>;
+
+/**
+ * Venues, districts and the region, for records that happen somewhere more
+ * exact than a town, and for the band across the top of each list.
+ */
+export const LANDMARK_PHOTOS = {
+  "grain-elevators": photo({
+    src: "/places/grain-elevators.jpg",
+    alt: "Buffalo's grain elevators along the river, seen across the water",
+    author: "Historic American Engineering Record (HAER NY-239-1)",
+    ...PUBLIC_DOMAIN,
+    via: "the Library of Congress",
+    focus: "50% 45%",
+    sourceUrl: "https://www.loc.gov/pictures/item/ny1667.photos.350072p",
+  }),
+  "fountain-plaza": photo({
+    src: "/places/fountain-plaza.jpg",
+    alt: "The downtown Christmas tree at Fountain Plaza in Buffalo",
+    author: ANDRE,
+    ...BY_SA_4,
+    sourceUrl: `${COMMONS}Downtown_Christmas_Tree_@_Fountain_Plaza,_Buffalo,_New_York_-_20211219.jpg`,
+  }),
+  "medical-campus": photo({
+    src: "/places/medical-campus.jpg",
+    alt: "The Buffalo Niagara Medical Campus skyline across a field",
+    focus: "50% 72%",
+    author: ANDRE,
+    ...BY_SA_4,
+    sourceUrl: `${COMMONS}Medical_Corridor_skyline,_Buffalo,_New_York_-_20191109.jpg`,
+  }),
+  "erie-basin": photo({
+    src: "/places/erie-basin.jpg",
+    alt: "City Hall and the downtown Buffalo skyline across the Erie Basin Marina",
+    author: "Reading Tom",
+    ...BY_2,
+    sourceUrl: `${COMMONS}Autumnal_skyline_view_from_Erie_Basin_Marina,_Buffalo,_New_York,_October_2012.jpg`,
+  }),
+  sheas: photo({
+    src: "/places/sheas.jpg",
+    alt: "The lit vertical sign of Shea's Performing Arts Center on Main Street",
+    author: "Michael Barera",
+    ...BY_SA_4,
+    sourceUrl: `${COMMONS}Buffalo_December_2024_06_(Shea's_Performing_Arts_Center).jpg`,
+  }),
+  "buffalo-zoo": photo({
+    src: "/places/buffalo-zoo.jpg",
+    alt: "The entrance court of the Buffalo Zoo",
+    author: "Pubdog",
+    ...PUBLIC_DOMAIN,
+    sourceUrl: `${COMMONS}Entrance_Court_at_Buffalo_Zoo_Apr_13.jpg`,
+  }),
+  rochester: photo({
+    src: "/places/rochester.jpg",
+    alt: "The Genesee River and downtown Rochester from the Ford Street bridge",
+    focus: "50% 65%",
+    author: ANDRE,
+    ...BY_SA_4,
+    sourceUrl: `${COMMONS}Genesee_River_and_downtown_skyline_from_Ford_Street_bridge,_Rochester,_New_York_-_20190914.jpg`,
+  }),
+} satisfies Readonly<Record<string, PlacePhoto>>;
+
+export type LandmarkKey = keyof typeof LANDMARK_PHOTOS;
+
+/** A venue's or district's photo, by its key. */
+export function landmarkPhoto(key: LandmarkKey): PlacePhoto {
+  return LANDMARK_PHOTOS[key];
+}
 
 const BY_PLACE: ReadonlyMap<string, PlacePhoto> = new Map(
   Object.entries(PLACE_PHOTOS),

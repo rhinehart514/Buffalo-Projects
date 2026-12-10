@@ -144,3 +144,37 @@
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
+
+/* A page's few numbers sit level with its title: under it on a phone, at the
+   head's far end from 768px. The label reads under the figure. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 8);
+}
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 7);
+  margin: 0;
+}
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.figures dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-number);
+  font-variant-numeric: normal;
+  line-height: var(--leading-tight);
+}
+.figures dt {
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+}

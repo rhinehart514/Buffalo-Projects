@@ -99,3 +99,24 @@ export function directoryItem(
       )?.src ?? null,
   };
 }
+
+/**
+ * The three numbers beside the directory's title, counted from the rows
+ * it lists today: on record, hiring, hosting events.
+ */
+export function directoryFigures(
+  items: readonly OrganizationIndexItem[],
+): { readonly value: string; readonly label: string }[] {
+  const count = (value: number) => value.toLocaleString("en-US");
+  return [
+    { value: count(items.length), label: "on record" },
+    {
+      value: count(items.filter((item) => item.jobCount > 0).length),
+      label: "hiring",
+    },
+    {
+      value: count(items.filter((item) => item.eventCount > 0).length),
+      label: "hosting events",
+    },
+  ];
+}

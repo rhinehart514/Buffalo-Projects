@@ -1,5 +1,8 @@
 import type { PublicMapItem, PublicMapLayer, PublicMapView } from "./types";
 
+/** Where the map lives since the home became the week (12/10). */
+export const MAP_PATH = "/map";
+
 const ALL_LAYERS: readonly PublicMapLayer[] = ["job", "event", "place"];
 
 export function publicMapItemLayers(

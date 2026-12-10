@@ -59,7 +59,7 @@ import { usePublicMapUrl } from "./usePublicMapUrl";
 import { useRecentSearches } from "./useRecentSearches";
 import { useSavedMapItems } from "./useSavedMapItems";
 import { useSearchDemandBeacon } from "./useSearchDemandBeacon";
-import { publicMapItemLayers, readPublicMapView } from "./view";
+import { MAP_PATH, publicMapItemLayers, readPublicMapView } from "./view";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
@@ -1173,7 +1173,7 @@ export function PublicMapShell({
     guestImport,
   } = useSavedMapItems();
   const introduction = useMapIntroduction(
-    mapUrl.pathname === "/" && params.size === 0,
+    mapUrl.pathname === MAP_PATH && params.size === 0,
   );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [guestImportMessage, setGuestImportMessage] = useState<string | null>(
@@ -1547,7 +1547,7 @@ export function PublicMapShell({
       layers?: PublicMapLayer[];
       selectedId?: string | null;
     }) => {
-      if (window.location.pathname !== "/") {
+      if (window.location.pathname !== MAP_PATH) {
         return;
       }
       const params = new URLSearchParams(window.location.search);
@@ -1556,8 +1556,8 @@ export function PublicMapShell({
       const nextSelected =
         next.selectedId === undefined ? selectedId : next.selectedId;
       // Jobs and events as lists live at /jobs and /events; on the map
-      // they stay at /?layers=job and /?layers=event.
-      const nextPath = "/";
+      // they stay at /map?layers=job and /map?layers=event.
+      const nextPath = MAP_PATH;
       if (nextQuery.trim()) {
         params.set("q", nextQuery.slice(0, 240));
       } else {

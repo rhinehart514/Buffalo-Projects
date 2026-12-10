@@ -17,7 +17,6 @@ import {
 } from "@/funding/federal/contracts";
 import { callTier, filterCalls, summarize } from "@/funding/federal/model";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { cn } from "@/lib/utils";
 
 const TITLE = "Federal grants and contracts in Western New York";
 
@@ -106,7 +105,7 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <section
       id="federal"
-      className={cn(styles["frame"], styles["federal"])}
+      className={styles["federal"]}
       aria-labelledby="federal-title"
     >
       <h2 id="federal-title" className={styles["federalTitle"]}>

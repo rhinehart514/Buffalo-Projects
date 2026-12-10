@@ -1658,3 +1658,43 @@ body:has(.bp-system[data-material="workspace"]) {
 [data-slot="freshness"][data-state="closed"] {
   color: var(--color-ink-3);
 }
+
+/* ── DeadlineTile ────────────────────────────────────────────────────── */
+/* An ink tile: the count large, what closes beside it. */
+[data-slot="deadline-tile"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3.5);
+  min-width: 0;
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+[data-slot="deadline-tile"] [data-part="count"] {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--text-number);
+  font-variant-numeric: normal;
+  line-height: var(--leading-tight);
+}
+[data-slot="deadline-tile"] [data-part="copy"] {
+  display: grid;
+  min-width: 0;
+}
+[data-slot="deadline-tile"] strong {
+  overflow: hidden;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="deadline-tile"] [data-part="detail"] {
+  overflow: hidden;
+  color: color-mix(in oklab, var(--color-canvas) 64%, transparent);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
