@@ -244,7 +244,7 @@ describe("GET /api/github/callback/signin", () => {
 
     const location = landing(response);
     expect(location.pathname).toBe("/github-complete");
-    expect(location.searchParams.get("redirect")).toBe("/b/adal");
+    expect(location.searchParams.get("redirect")).toBe("/projects");
     expect(response.cookies.get("github_firebase_handoff")?.value).toBe(
       "token-for-uid-1",
     );
@@ -280,10 +280,10 @@ describe("GET /api/github/callback/signin", () => {
       .doc("ada")
       .set({ uid: "someone-else" });
     serveGitHub({ id: 7, login: "ada" });
-    const { response } = await roundTrip();
-    expect(landing(response).searchParams.get("redirect")).toMatch(
-      /^\/b\/ada-[0-9a-f]{4}$/u,
-    );
+    await roundTrip();
+    const builders = await fixtureDb().collection("builders").get();
+    const own = builders.docs.find((doc) => doc.id !== "someone-else");
+    expect(own?.data()["handle"]).toMatch(/^ada-[0-9a-f]{4}$/u);
   });
 
   it("signs an existing GitHub-bound account in without a second account", async () => {
@@ -303,7 +303,7 @@ describe("GET /api/github/callback/signin", () => {
     serveGitHub({ id: 99, login: "grace" });
 
     const { response } = await roundTrip();
-    expect(landing(response).searchParams.get("redirect")).toBe("/b/grace-h");
+    expect(landing(response).searchParams.get("redirect")).toBe("/projects");
     expect(response.cookies.get("github_firebase_handoff")?.value).toBe(
       "token-for-existing",
     );
@@ -328,7 +328,7 @@ describe("GET /api/github/callback/signin", () => {
     });
 
     const { response } = await roundTrip();
-    expect(landing(response).searchParams.get("redirect")).toBe("/b/lin");
+    expect(landing(response).searchParams.get("redirect")).toBe("/projects");
     expect(
       (await fixtureDb().collection("users").doc("by-email").get()).data(),
     ).toMatchObject({ githubId: 5, githubLogin: "lin-gh" });
@@ -407,7 +407,7 @@ describe("GET /api/github/callback/signin", () => {
     harness.claim.mockRejectedValueOnce(new Error("rate limited"));
     serveGitHub({ id: 9, login: "max" });
     const { response } = await roundTrip();
-    expect(landing(response).searchParams.get("redirect")).toBe("/b/max");
+    expect(landing(response).searchParams.get("redirect")).toBe("/projects");
   });
 });
 

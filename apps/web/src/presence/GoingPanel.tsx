@@ -24,7 +24,7 @@ interface Props {
   eventId: string;
   date: string;
   dateLabel: string;
-  /** Beside a native event's lineup: coming without presenting is the second action. */
+  /** Second to the page's main action (a spot, or the organizer's registration). */
   secondary?: boolean;
 }
 

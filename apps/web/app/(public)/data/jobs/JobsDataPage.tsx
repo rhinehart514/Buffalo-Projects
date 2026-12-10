@@ -80,7 +80,11 @@ function Figures({ summary }: { summary: OpenJobsSummary }) {
     {
       label: "Jobs listed today",
       value: number(live.jobs),
-      note: "Rows in jobs.csv",
+      // Say the split, so the WNY figures below read as part of this one.
+      note:
+        live.jobs > live.wnyJobs
+          ? `${number(live.wnyJobs)} in WNY, ${number(live.jobs - live.wnyJobs)} remote at WNY companies`
+          : "Rows in jobs.csv",
     },
     {
       label: "Employers",

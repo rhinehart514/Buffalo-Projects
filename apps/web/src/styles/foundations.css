@@ -74,13 +74,11 @@
   --font-*: initial;
   /* One face family on every page (Jacob, 2026-12-09, B-prime): Funnel
      Display for names, titles and numbers, Funnel Sans for everything read,
-     Geist Mono for small caps labels and figures. Geist stays as fallback. */
-  --font-sans:
-    var(--font-funnel-sans), var(--font-geist), ui-sans-serif, system-ui,
-    sans-serif;
+     Geist Mono for small caps labels and figures. */
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    var(--font-funnel-display), var(--font-funnel-sans), var(--font-geist),
-    ui-sans-serif, sans-serif;
+    var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif,
+    sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --text-*: initial;

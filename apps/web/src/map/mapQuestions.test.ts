@@ -15,13 +15,16 @@ import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 pinClockToJobsSnapshot();
 
 const projection = getBuffaloNowProjection();
-const { jobs, events } = projection.data;
+const { jobs, counts } = projection.data;
 
 describe("map questions", () => {
   it("answers from the published index, not fixed copy", () => {
     const [what] = homeQuestions(projection);
     expect(what?.answer).toContain(jobs.length.toLocaleString("en-US"));
-    expect(what?.answer).toContain(events.length.toLocaleString("en-US"));
+    // The upcoming count the sidebar reads, labelled with its window.
+    expect(what?.answer).toContain(
+      `${counts.upcomingEvents.toLocaleString("en-US")} upcoming event`,
+    );
 
     const pay = jobsQuestions(projection).find((entry) =>
       entry.question.includes("pay"),

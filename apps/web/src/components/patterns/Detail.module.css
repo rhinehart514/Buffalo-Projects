@@ -10,7 +10,6 @@
   --d-row: 40px;
 
   max-width: var(--page-max);
-  min-height: calc(100svh - var(--layout-nav-offset));
   padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   background: var(--color-canvas);
   color: var(--color-ink);

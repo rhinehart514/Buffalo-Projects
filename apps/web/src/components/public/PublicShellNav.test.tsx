@@ -87,7 +87,7 @@ describe("PublicShellNav account", () => {
       screen.queryByRole("link", { name: /Join Tuesday nights/u }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Your page" }),
+      screen.queryByRole("link", { name: "Your projects" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Sign out" }),
@@ -113,18 +113,17 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    await waitFor(() =>
-      expect(places.getByRole("link", { name: "Your page" })).toHaveAttribute(
-        "href",
-        "/b/ada",
-      ),
+    // Straight to the canvas: no hop through a builder page first.
+    expect(places.getByRole("link", { name: "Your projects" })).toHaveAttribute(
+      "href",
+      "/projects",
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/app/settings",
     );
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Your page", "Settings"],
+      ["Your projects", "Settings"],
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
