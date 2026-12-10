@@ -238,11 +238,12 @@ function eventFits(
   if (item.kind !== "event") {
     return true;
   }
-  if (
-    window &&
-    (!item.date || item.date < window.from || item.date > window.to)
-  ) {
-    return false;
+  if (window) {
+    // A series is in the window when any of its dates is, not only its next.
+    const dates = item.occurrenceDates ?? (item.date ? [item.date] : []);
+    if (!dates.some((date) => date >= window.from && date <= window.to)) {
+      return false;
+    }
   }
   return topics.every((topic) => item.topics?.includes(topic) ?? false);
 }
