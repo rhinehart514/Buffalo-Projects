@@ -8,7 +8,7 @@
   "/ask/[token]": "Form",
   "/b/[handle]": "Detail",
   "/b/[handle]/[project]": "Detail",
-  "/projects": "Workspace",
+  "/projects": "Special",
   "/s/[token]": "Detail",
   "/chat": "Workspace",
   "/chatgpt": "Read",
