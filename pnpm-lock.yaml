@@ -167,6 +167,9 @@ importers:
       '@buffalo/projection-contracts':
         specifier: workspace:*
         version: link:../../packages/projection-contracts
+      '@buffalo/projectmd':
+        specifier: workspace:*
+        version: link:../../packages/projectmd
       '@buffalo/schema':
         specifier: workspace:*
         version: link:../../packages/schema
