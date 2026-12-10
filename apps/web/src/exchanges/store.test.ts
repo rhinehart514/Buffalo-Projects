@@ -1,17 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { ExchangeRuleError } from "./core";
+import { ExchangeRuleError, openExchange } from "./core";
 import {
-  askFromShare,
   createExchange,
   createLink,
   exchangeForLink,
   ExchangeNotFound,
   linkMove,
   listExchanges,
-  markSeen,
-  openShare,
-  ownerMove,
   peopleNeedingAttention,
 } from "./store";
 
@@ -78,111 +74,44 @@ describe("the exchange store", () => {
     expect(await exchangeForLink(token, { db, now: days(59) })).not.toBeNull();
   });
 
-  it("records the owner's moves and when they last looked", async () => {
-    const { db } = createFirestoreFixture();
-    const exchange = await createExchange("u1", agreement, { db, now: T0 });
-    const token = await createLink("u1", exchange.id, { db, now: T0 });
-    await linkMove(token, { did: "signed" }, { db, now: days(1) });
-    const delivered = await ownerMove(
-      "u1",
-      exchange.id,
-      { did: "delivered" },
-      { db, now: days(5) },
-    );
-    expect(delivered.seenAt).toBe(days(5).toISOString());
-    await markSeen("u1", exchange.id, { db, now: days(6) });
-    expect((await listExchanges("u1", db))[0]?.seenAt).toBe(
-      days(6).toISOString(),
-    );
-  });
-
-  it("clears the news even when the owner looks in the same instant the other side moved", async () => {
-    const { db } = createFirestoreFixture();
-    const exchange = await createExchange("u1", agreement, { db, now: T0 });
-    const token = await createLink("u1", exchange.id, { db, now: T0 });
-    await linkMove(token, { did: "declined" }, { db, now: T0 });
-    await markSeen("u1", exchange.id, { db, now: T0 });
-    const [stored] = await listExchanges("u1", db);
-    expect(Date.parse(stored?.seenAt ?? "")).toBeGreaterThan(T0.getTime());
-  });
-
   it("says so when the exchange doesn't exist", async () => {
     const { db } = createFirestoreFixture();
-    await expect(
-      ownerMove("u1", "missing", { did: "sent" }, { db }),
-    ).rejects.toBeInstanceOf(ExchangeNotFound);
     await expect(createLink("u1", "missing", { db })).rejects.toBeInstanceOf(
-      ExchangeNotFound,
-    );
-    await expect(markSeen("u1", "missing", { db })).rejects.toBeInstanceOf(
       ExchangeNotFound,
     );
   });
 });
 
-describe("sharing a project", () => {
-  const share = {
-    kind: "share" as const,
-    subject: "puckapi",
-    with: { kind: "person" as const, name: "Tasha Okafor" },
-    about: { projectId: "me/puckapi" },
-    sent: true,
-  };
-
-  it("counts an open once per visit and marks the sender to be told", async () => {
+describe("a project shared the old way", () => {
+  it("stays stored and its link still resolves, but it is left out of the list", async () => {
     const { db } = createFirestoreFixture();
-    const exchange = await createExchange("u1", share, { db, now: T0 });
-    const token = await createLink("u1", exchange.id, { db, now: T0 });
-    expect(await openShare(token, { db, now: days(1) })).toBe(true);
-    expect(await openShare(token, { db, now: days(1) })).toBe(false);
-    expect((await listExchanges("u1", db))[0]?.opens).toHaveLength(1);
-    expect(await peopleNeedingAttention(db)).toEqual(["u1"]);
-    expect(await openShare("x".repeat(24), { db, now: days(1) })).toBe(false);
-  });
-
-  it("turns the reader's question into one about that project, with a link back", async () => {
-    const { db } = createFirestoreFixture();
-    const exchange = await createExchange("u1", share, { db, now: T0 });
-    const token = await createLink("u1", exchange.id, { db, now: T0 });
-    const asked = await askFromShare(token, "Can we use it?", {
-      db,
-      now: days(1),
-    });
-    if (asked === null || asked === "full") {
-      throw new Error("expected a return link");
-    }
-    const question = (await listExchanges("u1", db)).find(
-      (item) => item.kind === "answer",
-    );
-    expect(question).toMatchObject({
-      subject: "Can we use it?",
-      with: { name: "Tasha Okafor" },
-      about: { projectId: "me/puckapi" },
-    });
+    const stored = {
+      ...openExchange(
+        {
+          kind: "question",
+          subject: "puckapi",
+          with: { kind: "person", name: "Tasha Okafor" },
+          sent: true,
+        },
+        "s1",
+        T0,
+      ),
+      kind: "share" as const,
+    };
+    await db
+      .collection("builders")
+      .doc("u1")
+      .collection("exchanges")
+      .doc("s1")
+      .set(stored);
+    const token = await createLink("u1", "s1", { db, now: T0 });
+    expect(await listExchanges("u1", db)).toEqual([]);
     expect(
-      (await exchangeForLink(asked.returnToken, { db, now: days(1) }))?.exchange
-        .id,
-    ).toBe(question?.id);
-    // The share itself remembers it was asked from.
-    const shared = (await listExchanges("u1", db)).find(
-      (item) => item.kind === "share",
-    );
-    expect(shared?.asked).toEqual([
-      {
-        question: "Can we use it?",
-        at: days(1).toISOString(),
-        token: asked.returnToken,
-      },
-    ]);
-  });
-
-  it("won't count an open or take a question on something that isn't a share", async () => {
-    const { db } = createFirestoreFixture();
-    const exchange = await createExchange("u1", agreement, { db, now: T0 });
-    const token = await createLink("u1", exchange.id, { db, now: T0 });
-    expect(await openShare(token, { db, now: days(1) })).toBe(false);
-    expect(
-      await askFromShare(token, "Hello?", { db, now: days(1) }),
-    ).toBeNull();
+      (await exchangeForLink(token, { db, now: days(1) }))?.exchange.kind,
+    ).toBe("share");
+    await expect(
+      linkMove(token, { did: "answered" }, { db, now: days(1) }),
+    ).rejects.toBeInstanceOf(ExchangeRuleError);
+    expect(await peopleNeedingAttention(db)).toEqual([]);
   });
 });

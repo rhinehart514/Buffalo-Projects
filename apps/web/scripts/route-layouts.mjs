@@ -74,8 +74,6 @@ export const OUTSIDE_LIBRARY = {
  * not debt, so they never enter the baseline. */
 export const EXEMPT = [
   "/tuesdays", // Tuesday nights, art-directed
-  "/vision", // the Vision art palette
-  "/vision/[piece]",
   "/events/[eventId]/stage", // projection screen for the room
   "/events", // the full-screen map; its list lives in the map's own panel
   "/projects", // Your projects, a full-screen canvas of frames (12/9)

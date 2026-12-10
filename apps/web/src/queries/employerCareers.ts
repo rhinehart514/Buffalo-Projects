@@ -9,6 +9,7 @@ import {
 import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
+import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -24,10 +25,6 @@ export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS =
   MIN_INDEXABLE_COLLECTION_JOBS;
 
 /** Google's description cut, as `metaDescription` applies it. */
-
-function slugFromPath(path: string): string {
-  return path.split("/").at(-1) ?? path;
-}
 
 function plural(count: number, word: string, many = `${word}s`): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? word : many}`;
@@ -75,7 +72,7 @@ export function employerTowns(
     if (!job.locationPath || !job.city) {
       continue;
     }
-    const slug = slugFromPath(job.locationPath);
+    const slug = lastPathSegment(job.locationPath);
     const current = towns.get(slug);
     if (current) {
       current.count += 1;
@@ -142,7 +139,7 @@ export function getEmployerLocationCollection(
   }
   const jobs = employer.data.jobs.filter(
     (job) =>
-      job.locationPath && slugFromPath(job.locationPath) === locationSlug,
+      job.locationPath && lastPathSegment(job.locationPath) === locationSlug,
   );
   const city = jobs.find((job) => job.city)?.city;
   if (!jobs.length || !city) {
@@ -188,7 +185,7 @@ export function listEmployerLocationPages(
 ): readonly EmployerLocationPage[] {
   const byEmployer = new Map<string, BuffaloNowJob[]>();
   for (const job of buffaloNow.data.jobs) {
-    const slug = slugFromPath(job.employerPath);
+    const slug = lastPathSegment(job.employerPath);
     byEmployer.set(slug, [...(byEmployer.get(slug) ?? []), job]);
   }
   return [...byEmployer.entries()].flatMap(([employer, jobs]) =>

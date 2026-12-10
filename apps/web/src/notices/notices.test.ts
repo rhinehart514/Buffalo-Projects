@@ -3,13 +3,11 @@ import { describe, expect, it } from "vitest";
 import { sendNotices, setNoticeMuted } from "./store";
 import { composeNotice } from "./notices";
 
-import { applyMove, openExchange, receiveQuestion } from "@/exchanges/core";
+import { applyMove, openExchange } from "@/exchanges/core";
 import {
   createExchange,
   createLink,
   linkMove,
-  markSeen,
-  ownerMove,
   peopleNeedingAttention,
 } from "@/exchanges/store";
 import type { OutgoingEmail } from "@/services/mailer";
@@ -43,8 +41,6 @@ describe("composeNotice", () => {
   it("says nothing when nothing is the person's to do", () => {
     expect(
       composeNotice({
-        incoming: [],
-        sent: [],
         exchanges: [openExchange(ask, "a1", T0)],
         nowMs: day(1).getTime(),
         tableUrl: TABLE,
@@ -60,8 +56,6 @@ describe("composeNotice", () => {
       day(1),
     );
     const one = composeNotice({
-      incoming: [],
-      sent: [],
       exchanges: [answered],
       nowMs: day(2).getTime(),
       tableUrl: TABLE,
@@ -69,13 +63,16 @@ describe("composeNotice", () => {
     expect(one?.subject).toBe("Erie Pest answered: Yes.");
     expect(one?.text).toContain("Your table: https://buffaloprojects.com/app");
     const two = composeNotice({
-      incoming: [],
-      sent: [],
       exchanges: [
         answered,
-        receiveQuestion(
-          { from: "Priya", question: "Free in January?" },
-          "q1",
+        applyMove(
+          openExchange(
+            { ...ask, with: { kind: "organization", name: "Lakeside Labs" } },
+            "a2",
+            T0,
+          ),
+          { did: "declined", note: "Not this year." },
+          "link",
           day(1),
         ),
       ],
@@ -129,15 +126,10 @@ describe("sendNotices", () => {
     expect(sent).toHaveLength(2);
   });
 
-  it("doesn't mark the owner's own moves, and skips the muted and the addressless", async () => {
+  it("doesn't mark the owner's own asking, and skips the muted and the addressless", async () => {
     const { db } = createFirestoreFixture();
     const { mailer, sent } = fakeMailer();
-    const draft = await createExchange(
-      "u1",
-      { ...ask, sent: false },
-      { db, now: T0 },
-    );
-    await ownerMove("u1", draft.id, { did: "sent" }, { db, now: day(1) });
+    await createExchange("u1", ask, { db, now: T0 });
     expect(await peopleNeedingAttention(db)).toEqual([]);
 
     for (const uid of ["muted", "nobody"]) {
@@ -161,25 +153,6 @@ describe("sendNotices", () => {
       { uid: "muted", outcome: "muted" },
       { uid: "nobody", outcome: "no address" },
     ]);
-    expect(sent).toEqual([]);
-  });
-
-  it("says nothing when the person already dealt with it before the run", async () => {
-    const { db } = createFirestoreFixture();
-    const { mailer, sent } = fakeMailer();
-    const exchange = await createExchange("u1", ask, { db, now: T0 });
-    const token = await createLink("u1", exchange.id, { db, now: T0 });
-    await linkMove(token, { did: "declined" }, { db, now: day(1) });
-    await markSeen("u1", exchange.id, { db, now: day(2) });
-    expect(
-      await sendNotices({
-        mailer,
-        tableUrl: TABLE,
-        db,
-        now: day(2),
-        addressFor: () => Promise.resolve("jacob@example.com"),
-      }),
-    ).toEqual([{ uid: "u1", outcome: "nothing" }]);
     expect(sent).toEqual([]);
   });
 });

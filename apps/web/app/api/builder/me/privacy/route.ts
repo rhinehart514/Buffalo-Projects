@@ -2,26 +2,23 @@ import { z } from "zod";
 
 import {
   BuilderIdentityError,
-  changeBuilderPrivacy,
+  clearBuilderPublication,
   getBuilderPrivacyState,
-  rotateBuilderShareToken,
 } from "@/builders/identity";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
-import {
-  builderPrivacySchema,
-  type BuilderPrivacy,
-} from "@/domain/builderPrivacy";
+import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
-const PrivacyRequest = z.object({ privacy: builderPrivacySchema }).strict();
-type PrivacySuccess = {
-  privacy: BuilderPrivacy;
-  shareToken?: string;
-};
-type PrivacyResponseBody = { error: string } | PrivacySuccess;
+/**
+ * Nothing about a builder is public (12/8). This route reads the stored page
+ * choice and clears an older "link" or "public" one back to private. It no
+ * longer publishes, shares or mints a share token.
+ */
+const PrivacyRequest = z.object({ privacy: z.literal("private") }).strict();
+type PrivacyResponseBody = { error: string } | { privacy: BuilderPrivacy };
 
 function privateJson(body: PrivacyResponseBody, status = 200) {
   return jsonResponse(body, {
@@ -34,10 +31,7 @@ function identityErrorResponse(error: BuilderIdentityError) {
   if (error.code === "BUILDER_NOT_FOUND") {
     return privateJson({ error: error.message }, 404);
   }
-  if (error.code === "PROFILE_NOT_LINK_SHARED") {
-    return privateJson({ error: error.message }, 409);
-  }
-  return privateJson({ error: "Profile publication is unavailable" }, 400);
+  return privateJson({ error: "Your page choice can't change right now" }, 400);
 }
 
 export async function GET(request: Request) {
@@ -67,36 +61,21 @@ export async function POST(request: Request) {
   const parsed = PrivacyRequest.safeParse(raw);
   if (!parsed.success) {
     return privateJson(
-      { error: "privacy must be one of: private, link, public" },
+      {
+        error:
+          "Builder pages are private. The only accepted value is privacy: private.",
+      },
       400,
     );
   }
 
   try {
-    return privateJson(
-      await changeBuilderPrivacy(decoded.uid, parsed.data.privacy),
-    );
+    return privateJson(await clearBuilderPublication(decoded.uid));
   } catch (error) {
     if (error instanceof BuilderIdentityError) {
       return identityErrorResponse(error);
     }
     logger.error("Failed to update builder privacy", error);
     return privateJson({ error: "Failed to update privacy" }, 500);
-  }
-}
-
-export async function PATCH(request: Request) {
-  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
-  if (!decoded) {
-    return privateJson({ error: "Unauthorized" }, 401);
-  }
-  try {
-    return privateJson(await rotateBuilderShareToken(decoded.uid));
-  } catch (error) {
-    if (error instanceof BuilderIdentityError) {
-      return identityErrorResponse(error);
-    }
-    logger.error("Failed to rotate builder share token", error);
-    return privateJson({ error: "Failed to replace share link" }, 500);
   }
 }

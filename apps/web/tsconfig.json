@@ -14,8 +14,6 @@
       "@buffalo/capability-runtime": [
         "../../packages/capability-runtime/src/index.ts"
       ],
-      "@buffalo/core/*": ["../../packages/core/src/*"],
-      "@buffalo/density": ["../../packages/density/src/index.ts"],
       "@buffalo/module-contracts": [
         "../../packages/module-contracts/src/index.ts"
       ],

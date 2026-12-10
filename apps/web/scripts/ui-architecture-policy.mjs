@@ -16,8 +16,6 @@ const ICON_OWNER_PREFIXES = [UI_PREFIX, "src/icons/"];
 /** Drawings, not icons: art that may draw its own paths. */
 const ILLUSTRATION_FILES = new Set([
   "app/NotFoundContent.tsx",
-  "app/(public)/vision/GlassFolder.tsx",
-  "app/(public)/vision/RocketMark.tsx",
   "src/components/status/RocketLoader.tsx",
   "src/map/CohortsIllustration.tsx",
 ]);

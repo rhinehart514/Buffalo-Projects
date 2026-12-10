@@ -7,7 +7,8 @@ import {
   leavePools,
   listPooledAsks,
 } from "./poolStore";
-import { createExchange, listExchanges, ownerMove } from "./store";
+import { applyMove } from "./core";
+import { createExchange, listExchanges } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -113,7 +114,12 @@ describe("pooling and answering", () => {
     });
     await joinPool("u1", first, { db, now: T0 });
     await joinPool("u2", second, { db, now: T0 });
-    await ownerMove("u1", first.id, { did: "withdrawn" }, { db, now: day(1) });
+    await db
+      .collection("builders")
+      .doc("u1")
+      .collection("exchanges")
+      .doc(first.id)
+      .set(applyMove(first, { did: "withdrawn" }, "owner", day(1)));
     await answerPooledAsks([pooledAskId("moog", "j1")], "Filled.", {
       db,
       now: day(3),

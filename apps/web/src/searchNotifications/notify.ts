@@ -19,8 +19,10 @@ import {
   type KeyFileFetch,
 } from "./indexNow";
 import type { GoogleNotification } from "./notificationContract";
-import { SEARCH_SITE_URL, type SearchNotificationPlan } from "./plan";
+import type { SearchNotificationPlan } from "./plan";
 import { scheduleGoogleBatch, type SentLog } from "./sentLog";
+
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 export interface NotifyDependencies {
   env: Readonly<Record<string, string | undefined>>;
@@ -212,7 +214,7 @@ export async function notifySearchEngines(
       plan,
       options.dryRun,
       deps,
-      options.siteUrl ?? SEARCH_SITE_URL,
+      options.siteUrl ?? PUBLIC_SITE_URL,
     ),
   };
 }

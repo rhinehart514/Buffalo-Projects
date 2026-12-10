@@ -1,11 +1,7 @@
 import { cappedLimit, searchJobsMcpInputSchema } from "@buffalo/schema";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import {
-  registerVisionMcpTool,
-  VISION_MCP_INSTRUCTION,
-} from "@/buildSeason/mcp";
 import {
   JOB_SECTORS,
   JOB_WORK_MODES,
@@ -288,7 +284,7 @@ export interface JobsMcpReporting extends JobReportSubmitDependencies {
   limit: (identifier: string) => Promise<Response | null>;
 }
 
-interface JobsMcpServerOptions {
+export interface JobsMcpServerOptions {
   /** Jev access for interpreting plain-language queries. */
   jev?: PublicSearchJev;
   /** Registers `report_job_issue`. Without it the tools are read-only. */
@@ -525,35 +521,18 @@ function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
   };
 }
 
-export function createJobsMcpServer(
-  options: JobsMcpServerOptions = {},
-): McpServer {
-  const server = new McpServer(
-    { name: "buffalo-jobs", version: "0.1.0" },
-    {
-      instructions: [
-        "Use Buffalo Jobs to find current Western New York openings from public sources.",
-        "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
-        "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
-        "facts (pay, experience, workMode, deadline, skills, shifts, hoursPerWeek, licenses, entryLevel, benefits, signOnBonus) are read from the posting; each carries the exact posting text it was read from. licenses are only the ones the posting requires. Each skill says whether the posting requires it, prefers it, or only mentions it. A null fact means the posting does not say, not no.",
-        "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
-        'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
-        "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
-        "When search_jobs returns unreadSources, say that organization's openings could not be read and when they were last read; never report zero openings for it.",
-        ...(options.reports
-          ? [
-              "When a listing is closed or shows the wrong pay, location, or date compared with its posting, call report_job_issue with the job id. Describe the listing, never the job seeker.",
-            ]
-          : []),
-        VISION_MCP_INSTRUCTION,
-      ].join("\n"),
-    },
-  );
-
-  registerJobsMcpTools(server, options);
-  registerVisionMcpTool(server);
-  return server;
-}
+/** What `/mcp`'s instructions say about the Jobs tools. */
+export const JOBS_MCP_INSTRUCTIONS = [
+  "Jobs: search_jobs, get_job and list_job_sources read current Western New York openings from public sources.",
+  "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
+  "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
+  "facts (pay, experience, workMode, deadline, skills, shifts, hoursPerWeek, licenses, entryLevel, benefits, signOnBonus) are read from the posting; each carries the exact posting text it was read from. licenses are only the ones the posting requires. Each skill says whether the posting requires it, prefers it, or only mentions it. A null fact means the posting does not say, not no.",
+  "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
+  'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
+  "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
+  "When search_jobs returns unreadSources, say that organization's openings could not be read and when they were last read; never report zero openings for it.",
+  "When a listing is closed or shows the wrong pay, location, or date compared with its posting, call report_job_issue with the job id. Describe the listing, never the job seeker.",
+] as const;
 
 function toolError(text: string) {
   return { content: [{ type: "text" as const, text }], isError: true };
@@ -622,8 +601,9 @@ function registerReportJobIssue(
 }
 
 /**
- * Register the Jobs tools on either the public or Jobs-only server. The read
- * tools always; `report_job_issue` only when `options.reports` is given.
+ * Register the Jobs tools on the public server. The read tools always;
+ * `report_job_issue` only when `options.reports` is given, since it needs the
+ * caller's rate-limit bucket.
  */
 export function registerJobsMcpTools(
   server: McpServer,

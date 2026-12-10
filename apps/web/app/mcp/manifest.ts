@@ -4,6 +4,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
+/**
+ * The one public tool that isn't a read: it files a note for maintainers and
+ * changes no listing or record (folded in from the Jobs endpoint, 12/10).
+ */
+const MAINTAINER_NOTE_TOOLS = new Set(["report_job_issue"]);
+
 /** Reflect the actual registered public server, without invoking any tool or reading owner data. */
 export async function describePublicMcp(createServer: () => McpServer) {
   const server = createServer();
@@ -33,8 +39,9 @@ export async function describePublicMcp(createServer: () => McpServer) {
     if (
       !toolPage.tools.every(
         (tool) =>
-          tool.annotations?.readOnlyHint === true &&
-          tool.annotations.destructiveHint === false,
+          (tool.annotations?.readOnlyHint === true ||
+            MAINTAINER_NOTE_TOOLS.has(tool.name)) &&
+          tool.annotations?.destructiveHint === false,
       )
     ) {
       throw new Error(

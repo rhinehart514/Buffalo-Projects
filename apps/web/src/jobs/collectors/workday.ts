@@ -8,13 +8,14 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  isGoneDetail,
   employmentTypeFromText,
+  isGoneDetail,
   locationInput,
   recordValue,
   safeImageReference,
   stringField,
   stringValue,
+  trimEndSlash,
   workModeFromText,
 } from "./http";
 import {
@@ -30,10 +31,6 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
-
-function trimEndSlash(value: string): string {
-  return value.replace(/\/+$/, "");
-}
 
 function workdaySearchUrl(config: WorkdayCollectorConfig): string {
   return `${trimEndSlash(config.host)}/wday/cxs/${encodeURIComponent(

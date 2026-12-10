@@ -5,8 +5,7 @@
     "app/{manifest,robots,sitemap}.{ts,tsx}",
     "{instrumentation,instrumentation-client,middleware,proxy}.{ts,tsx}",
     "src/composition/runtime.ts",
-    "scripts/**/*.{ts,mjs}",
-    "bp-shot.mjs"
+    "scripts/**/*.{ts,mjs}"
   ],
   "project": [
     "app/**/*.{ts,tsx}",

@@ -66,8 +66,7 @@ const MANIFEST_PATH = join(DATA, "organizationMarks.ts");
  * Homepages for organizations whose listings we read only through a hiring
  * system, job board or event platform. Each is still checked against the
  * page's own title before its logo is taken. Company domains for 43North
- * portfolio employers come from the board's own records
- * (gtm/jobs-research/wave11-43north.json) where it lists them.
+ * portfolio employers come from the board's own records where it lists them.
  */
 const WEBSITES = {
   "43North": "https://www.43north.org/",

@@ -56,21 +56,6 @@ test("accepts pure core dependencies and rejects a generic opportunity probe", a
   );
 });
 
-test("rejects infrastructure dependencies and ambient I/O in core", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({
-      dependencies: { "firebase-admin": "1.0.0" },
-    }),
-    "packages/core/src/index.ts":
-      'import { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\n',
-  });
-
-  const result = codes(await collectArchitectureViolations(root));
-  assert.ok(result.includes("core-infrastructure-dependency"));
-  assert.ok(result.includes("core-infrastructure-import"));
-  assert.ok(result.includes("core-ambient-io"));
-});
-
 test("keeps the contract and runtime packages pure", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
@@ -196,7 +181,6 @@ for (const owner of [
   "inbox",
   "ops",
   "presence",
-  "regionalDiscovery",
   "reports",
   "searchNotifications",
   "triage",

@@ -16,6 +16,8 @@ import {
 } from "./adoption";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 
+import { adminEmails as parseAdminEmails } from "@/lib/http/adminAuth";
+
 // Reads what adoption.ts counts. Read-only. Record events come from one
 // collection-group query on recordedAt (firestore.indexes.json carries the
 // COLLECTION_GROUP index); until that index is deployed the query fails with
@@ -37,11 +39,6 @@ const EVENT_FIELDS = ["projectId", "kind", "recordedAt", "actor", "sourceId"];
 const membersSchema = z.object({ members: z.record(z.string(), z.string()) });
 /** A missing index fails a query with gRPC FAILED_PRECONDITION. */
 const errorCodeSchema = z.object({ code: z.number() });
-const shareRowSchema = z.object({
-  kind: z.string(),
-  opens: z.array(z.string()).default([]),
-});
-
 export interface AdoptionRead extends AdoptionReport {
   /** How record events were read: the index, or one project at a time. */
   readonly via: "index" | "per-project";
@@ -117,38 +114,18 @@ const linkRowSchema = z.object({
   opens: z.array(z.string()).default([]),
 });
 
-/**
- * Shared projects: the workspace's share links (recordShareLinks, opened at
- * /s/[token]) and older Exchanges of kind "share" under builders/{uid}/exchanges.
- */
+/** Shared projects: the owners' share links (recordShareLinks, opened at /s/[token]). */
 async function readShares(db: Firestore): Promise<AdoptionShare[]> {
-  const [linkSnap, snap] = await Promise.all([
-    db
-      .collection(RECORD_COLLECTIONS.shareLinks)
-      .select("ownerUid", "opens")
-      .get(),
-    db.collectionGroup("exchanges").select("kind", "opens").get(),
-  ]);
-  const links = linkSnap.docs.flatMap((doc) => {
+  const linkSnap = await db
+    .collection(RECORD_COLLECTIONS.shareLinks)
+    .select("ownerUid", "opens")
+    .get();
+  return linkSnap.docs.flatMap((doc) => {
     const parsed = linkRowSchema.safeParse(doc.data());
     return parsed.success
       ? [{ ownerUid: parsed.data.ownerUid, opens: parsed.data.opens }]
       : [];
   });
-  const exchanges = snap.docs.flatMap((doc) => {
-    const owner = doc.ref.parent.parent;
-    const parsed = shareRowSchema.safeParse(doc.data());
-    if (
-      !owner ||
-      owner.parent.id !== "builders" ||
-      !parsed.success ||
-      parsed.data.kind !== "share"
-    ) {
-      return [];
-    }
-    return [{ ownerUid: owner.id, opens: parsed.data.opens }];
-  });
-  return [...links, ...exchanges];
 }
 
 /** Admins among these uids: an `admin` custom claim or an ADMIN_EMAILS address. */
@@ -157,12 +134,7 @@ async function adminsAmong(
   uids: readonly string[],
   adminEmails: string | undefined,
 ): Promise<Set<string>> {
-  const emails = new Set(
-    (adminEmails ?? "")
-      .split(",")
-      .map((email) => email.trim().toLowerCase())
-      .filter(Boolean),
-  );
+  const emails = new Set(parseAdminEmails(adminEmails));
   const admins = new Set<string>();
   for (let i = 0; i < uids.length; i += GET_USERS_LIMIT) {
     const result = await auth.getUsers(

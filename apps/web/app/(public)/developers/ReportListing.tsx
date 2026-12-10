@@ -36,8 +36,8 @@ export function ReportListing() {
         >
           <h3 className="text-body font-medium text-ink">From an agent</h3>
           <p className="mt-2 text-ink-2">
-            The Jobs MCP tool <Code>{REPORT_MCP_TOOL}</Code> files the same
-            report from inside Claude, ChatGPT, or your own agent.
+            The MCP tool <Code>{REPORT_MCP_TOOL}</Code> files the same report
+            from inside Claude, ChatGPT, or your own agent.
           </p>
           <p className="mt-3 text-ink-2">
             How often each source&apos;s listings are reported and corrected:{" "}

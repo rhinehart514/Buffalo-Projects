@@ -8,13 +8,14 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  isGoneDetail,
   employmentTypeFromText,
   externalIdFromUrl,
+  isGoneDetail,
   recordValue,
   safeImageReference,
   stringField,
   stringValue,
+  trimEndSlash,
   workModeFromText,
 } from "./http";
 import {
@@ -30,10 +31,6 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
-
-function trimEndSlash(value: string): string {
-  return value.replace(/\/+$/, "");
-}
 
 function leverPostingsEndpoint(config: LeverCollectorConfig): string {
   const base = trimEndSlash(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
 import { linkViewSchema, type LinkMove, type LinkView } from "../contracts";
@@ -13,8 +13,11 @@ const refusalSchema = z.object({ error: z.string() });
 
 type Load =
   | { status: "loading" }
-  | { status: "gone" }
+  | { status: "gone"; message: string }
   | { status: "ready"; view: LinkView };
+
+const NEVER_ISSUED =
+  "This link has expired or was never issued. Ask whoever sent it for a new one.";
 
 async function call(token: string, init?: RequestInit): Promise<LinkView> {
   const response = await fetch(`/api/exchanges/${encodeURIComponent(token)}`, {
@@ -30,21 +33,22 @@ async function call(token: string, init?: RequestInit): Promise<LinkView> {
 }
 
 /** /x/:token: loads the exchange a link opens and sends the reader's move. */
-export function LinkScreen({
-  token,
-  share,
-}: {
-  token: string;
-  /** How a shared project is drawn. Other kinds use the plain sheet. */
-  share?: (view: LinkView) => ReactNode;
-}) {
+export function LinkScreen({ token }: { token: string }) {
   const [load, setLoad] = useState<Load>({ status: "loading" });
 
   useEffect(() => {
     let live = true;
     call(token).then(
       (view) => live && setLoad({ status: "ready", view }),
-      () => live && setLoad({ status: "gone" }),
+      (problem) =>
+        live &&
+        setLoad({
+          status: "gone",
+          message:
+            problem instanceof Error && problem.message
+              ? problem.message
+              : NEVER_ISSUED,
+        }),
     );
     return () => {
       live = false;
@@ -64,21 +68,14 @@ export function LinkScreen({
   );
 
   if (load.status === "ready") {
-    return load.view.kind === "share" && share ? (
-      share(load.view)
-    ) : (
-      <LinkSheet view={load.view} onMove={onMove} />
-    );
+    return <LinkSheet view={load.view} onMove={onMove} />;
   }
   return (
     <FormPage width="narrow">
       {load.status === "loading" ? (
         <p aria-busy="true">Opening…</p>
       ) : (
-        <p role="alert">
-          This link has expired or was never issued. Ask whoever sent it for a
-          new one.
-        </p>
+        <p role="alert">{load.message}</p>
       )}
     </FormPage>
   );

@@ -1,5 +1,6 @@
+import crypto from "node:crypto";
+
 import { alertPage, respondWithPage } from "@/alerts/pages";
-import { verifyBuildSeasonUnsubscribeToken } from "@/buildSeason/links";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -12,7 +13,44 @@ export interface BuildSeasonUnsubscribeDependencies {
   removeAll: (emailKey: string) => Promise<void>;
 }
 
-const home = () => `<a href="${getSiteUrl()}/vision">What we're building</a>`;
+/**
+ * The Build Season list is closed, but emails already sent carry these links,
+ * so they keep working. A token is `<emailKey>.<sig>`, signed with
+ * UNSUBSCRIBE_SECRET under its own purpose so an alert link can't stand in
+ * for one. Neither part carries the address. Tokens never expire.
+ */
+const UNSUBSCRIBE_PURPOSE = "build-season-unsubscribe";
+const EMAIL_KEY = /^bs_[a-f0-9]{40}$/u;
+
+/** The email key, or null for a malformed or forged token. */
+export function verifyBuildSeasonUnsubscribeToken(
+  token: string,
+): string | null {
+  const secret = process.env["UNSUBSCRIBE_SECRET"]?.trim();
+  const [emailKey, provided, ...extra] = token.split(".");
+  if (
+    !secret ||
+    !emailKey ||
+    !provided ||
+    extra.length ||
+    !EMAIL_KEY.test(emailKey)
+  ) {
+    return null;
+  }
+  const expected = Buffer.from(
+    crypto
+      .createHmac("sha256", secret)
+      .update(`${UNSUBSCRIBE_PURPOSE}:${emailKey}`)
+      .digest("base64url"),
+  );
+  const given = Buffer.from(provided);
+  return expected.length === given.length &&
+    crypto.timingSafeEqual(expected, given)
+    ? emailKey
+    : null;
+}
+
+const home = () => `<a href="${getSiteUrl()}/">Buffalo Projects</a>`;
 
 const invalid = () =>
   respondWithPage(
@@ -32,7 +70,7 @@ export async function handleBuildSeasonUnsubscribeGet(
   return respondWithPage(
     alertPage(
       "Stop these emails?",
-      "This removes your address from every list on the Buffalo Projects vision page, including anything you asked to hear about.",
+      "This removes your address from every Build Season list, including anything you asked to hear about.",
       `<form method="post" action="/api/build-season/unsubscribe/${encodeURIComponent(token)}"><button type="submit">Unsubscribe</button></form>`,
     ),
     200,

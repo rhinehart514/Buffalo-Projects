@@ -1,8 +1,8 @@
 import type { Digest, DigestEntry } from "./digest";
-import { escapeHtml } from "./html";
 
 import type { SavedEventAlert, SavedEventAlertKind } from "@/changes/alerts";
 import type { InterestMatch } from "@/interest/contracts";
+import { escapeHtml } from "@/services/emailHtml";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
 // Every sentence in an alert email is fixed copy. Titles, names, dates, and

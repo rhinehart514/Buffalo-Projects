@@ -33,8 +33,6 @@ const day = (n: number, minutes = 0) =>
   new Date(Date.UTC(2026, 11, 7 + n, 3, minutes));
 
 beforeAll(() => {
-  // The nightly watch acts only for people the project record is open to.
-  process.env["PROJECT_RECORD_BUILDER_IDS"] = "r-jo,r-ana";
   db = getFirestore(
     initializeApp({ projectId: "demo-buffalo-record" }, "record-recipes"),
   );

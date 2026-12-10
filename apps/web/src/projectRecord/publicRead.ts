@@ -22,7 +22,6 @@ import {
   hydrateBuilderDocument,
 } from "@/domain/builderHydration";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 /**
  * The one read layer for builder and project pages, their JSON, share images,
@@ -306,29 +305,14 @@ async function loadBuilder(
 }
 
 /**
- * A builder's public face for an anonymous reader (presence at an event), or
- * null unless builder pages are open and this builder's privacy is public.
+ * May this reader see this builder at all? Only the owner: nothing about a
+ * builder is public (12/8, 12/9). A stored "public" privacy changes nothing.
  */
-export function publicBuilderFace(
-  uid: string,
-  data: DocumentData | undefined,
-): { name: string; avatarUrl: string | null } | null {
-  const loaded = toBuilder(uid, data);
-  if (!loaded || !builderVisible(loaded, null)) {
-    return null;
-  }
-  return { name: loaded.builder.name, avatarUrl: loaded.builder.avatarUrl };
-}
-
-/** May this reader see this builder at all? */
 export function builderVisible(
   loaded: LoadedBuilder,
   viewerUid: string | null,
 ) {
-  if (viewerUid !== null && viewerUid === loaded.uid) {
-    return true;
-  }
-  return publicProfilesOpen() && loaded.privacy === "public";
+  return viewerUid !== null && viewerUid === loaded.uid;
 }
 
 /* ---------- projects ---------- */

@@ -117,8 +117,7 @@ export default defineConfig(({ mode }) => {
           "**/dist/**",
           // Cosmos exports are generated browser bundles, not source code.
           "**/cosmos-export/**",
-          // Generated third-party browser bundles; authored integration remains covered.
-          "public/places/469-franklin/model/model.js",
+          // Generated third-party browser bundle; authored integration remains covered.
           "public/vendor/maplibre/**",
           "tmp/**",
           "**/*.test.ts",
@@ -130,23 +129,12 @@ export default defineConfig(({ mode }) => {
           "**/*.d.ts",
           "**/*.stories.tsx",
           "**/*.stories.ts",
-          "**/src/stories/**",
           ".dev/**",
           "tests/**",
           "scripts/**",
           ".claude/**",
           "**/.claude/**",
           "**/__tests__/**",
-          // Generated supply snapshots are data fixtures, not executable behavior.
-          "src/data/43north-jobs.ts",
-          "src/data/buffalo-jobs.ts",
-          // Local screenshot utility; browser behavior is verified separately.
-          "bp-shot.mjs",
-          // Barrel/re-export files (zero logic, just re-exports)
-          "src/services/database/index.ts",
-          "src/services/database/_helpers.ts",
-          "src/stores/workspace/index.ts",
-          "src/stores/workspace/types.ts",
         ],
         thresholds: {
           // Keep the aggregate gate just below the verified worktree result so

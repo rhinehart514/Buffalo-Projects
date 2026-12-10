@@ -18,6 +18,7 @@ import { embeddedObject } from "./embeddedJson";
 import {
   boundedInteger,
   buildSource,
+  calendarDate,
   collectorFailure,
   collectorResult,
   employmentTypeFromText,
@@ -150,10 +151,6 @@ export function phenomWnyLocation(
     });
   }
   return (listing.multi_location ?? []).find(isWnyLocationText) ?? null;
-}
-
-function calendarDate(value: string | null | undefined): string | null {
-  return /^\d{4}-\d{2}-\d{2}/u.exec(value ?? "")?.[0] ?? null;
 }
 
 export async function collectPhenomJobsResult(

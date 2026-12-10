@@ -4,6 +4,8 @@ import type { JobAdapter } from "./collectorTypes";
 import { WNY_PLACES } from "./geography";
 import type { Sector } from "./schema";
 
+import { decodeHtmlEntities } from "@/lib/htmlEntities";
+
 /**
  * Reading an employer's careers page for the hiring system behind it, so a
  * filed employer we do not read yet can become a reviewed Job Source.
@@ -171,19 +173,16 @@ const ATTRIBUTE_URL =
   /\b(?:href|src|action|data-src|data-url)\s*=\s*["']([^"'<>\s]+)["']/giu;
 const BARE_URL = /https?:\/\/[^\s"'<>()\\]+/giu;
 
-function decodeEntities(value: string): string {
-  return value
-    .replace(/&amp;/gu, "&")
-    .replace(/&#x2F;/giu, "/")
-    .replace(/&#47;/gu, "/")
-    .replace(/\\\//gu, "/");
+/** Entities decoded and JSON's escaped slash ("\\/") undone. */
+function decodeUrlText(value: string): string {
+  return decodeHtmlEntities(value).replace(/\\\//gu, "/");
 }
 
 /** Every absolute URL a page links, embeds or names, in page order. */
 export function urlsInPage(html: string, pageUrl: string): string[] {
   const found = new Set<string>();
   const add = (raw: string) => {
-    const value = decodeEntities(raw.trim());
+    const value = decodeUrlText(raw.trim());
     if (/^(?:mailto|tel|javascript|data):/iu.test(value) || value === "#") {
       return;
     }
@@ -200,7 +199,7 @@ export function urlsInPage(html: string, pageUrl: string): string[] {
   for (const match of html.matchAll(ATTRIBUTE_URL)) {
     add(match[1]!);
   }
-  for (const match of decodeEntities(html).matchAll(BARE_URL)) {
+  for (const match of decodeUrlText(html).matchAll(BARE_URL)) {
     add(match[0].replace(/[.,;]+$/u, ""));
   }
   return [...found];
@@ -254,7 +253,7 @@ export function linksInPage(html: string, pageUrl: string): PageLink[] {
       continue;
     }
     try {
-      const url = new URL(decodeEntities(href.trim()), pageUrl);
+      const url = new URL(decodeUrlText(href.trim()), pageUrl);
       if (url.protocol !== "http:" && url.protocol !== "https:") {
         continue;
       }
@@ -438,7 +437,7 @@ export function searchResultUrls(html: string): string[] {
   for (const match of html.matchAll(
     /class="result__a"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*class="result__a"/gu,
   )) {
-    const href = decodeEntities(match[1] ?? match[2]!);
+    const href = decodeUrlText(match[1] ?? match[2]!);
     try {
       const url = new URL(href, "https://duckduckgo.com");
       const target = url.searchParams.get("uddg");
@@ -1062,7 +1061,7 @@ export function wordpressApiRoot(html: string, pageUrl: string): string | null {
     return null;
   }
   try {
-    return new URL(decodeEntities(href), pageUrl)
+    return new URL(decodeUrlText(href), pageUrl)
       .toString()
       .replace(/\/+$/u, "");
   } catch {

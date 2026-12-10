@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/Button";
 import type { FacePerson } from "@/components/ui/Face";
 import { cn } from "@/lib/utils";
 import { githubPhoto, initials } from "@/profile/modelShared";
+import { timeAgo } from "@/time/ago";
 
 // Admin is an operator's tool: sections lie flat on the canvas under their
 // heading, records are rows on a hairline, and nothing is a card in a card.
-export const ADMIN_ROW_CLASS = "min-w-0 border-b border-line py-3";
 
 // A dense table: a quiet header on one hairline, 40px rows on another.
 export const ADMIN_TABLE_CLASS = "w-full text-left text-body";
@@ -179,34 +179,9 @@ export function adminFace(
 /** "just now", "12 min ago", "5 h ago", "3 d ago", then the date. */
 export function relativeTime(
   iso: string | null | undefined,
-  nowMs: number = Date.now(),
+  nowMs?: number,
 ): string {
-  if (!iso) {
-    return "";
-  }
-  const at = Date.parse(iso);
-  if (Number.isNaN(at)) {
-    return "";
-  }
-  const minutes = Math.max(0, Math.floor((nowMs - at) / 60_000));
-  if (minutes < 2) {
-    return "just now";
-  }
-  if (minutes < 60) {
-    return `${minutes} min ago`;
-  }
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours} h ago`;
-  }
-  const days = Math.floor(hours / 24);
-  if (days < 14) {
-    return `${days} d ago`;
-  }
-  return new Date(at).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  return timeAgo(iso, nowMs, "shortDate");
 }
 
 /** Records a read could not parse and left out: said once, never hidden. */

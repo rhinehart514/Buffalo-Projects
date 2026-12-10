@@ -15,9 +15,9 @@ import type { StoredCheck } from "@buffalo/schema";
 
 import { REVENUE_CHECK_KEYS, USERS_CHECK_KEYS } from "./productStateKeys";
 
+import { timeAgo } from "@/time/ago";
+
 const DAY_MS = 86_400_000;
-const HOUR_MS = 3_600_000;
-const MINUTE_MS = 60_000;
 
 /** How far back opens, answers and visitors count. */
 export const USED_DAYS = 30;
@@ -126,20 +126,6 @@ export interface ProductState {
   readonly last: string;
 }
 
-/** "just now", "6 h ago", "3 d ago", "2 mo ago". */
-export function agoWords(iso: string, nowMs: number): string {
-  const span = Math.max(0, nowMs - Date.parse(iso));
-  if (span < HOUR_MS) {
-    const minutes = Math.floor(span / MINUTE_MS);
-    return minutes < 1 ? "just now" : `${minutes} min ago`;
-  }
-  if (span < DAY_MS) {
-    return `${Math.floor(span / HOUR_MS)} h ago`;
-  }
-  const days = Math.floor(span / DAY_MS);
-  return days < 60 ? `${days} d ago` : `${Math.floor(days / 30)} mo ago`;
-}
-
 function within(iso: string, nowMs: number, days: number): boolean {
   const at = Date.parse(iso);
   return Number.isFinite(at) && at <= nowMs && nowMs - at < days * DAY_MS;
@@ -200,7 +186,7 @@ function answered(input: ProductStateInput): string | null {
   const ok = input.siteStatus !== null && input.siteStatus < 400;
   if (input.address && ok) {
     return input.siteCheckedAt
-      ? `answered ${agoWords(input.siteCheckedAt, input.nowMs)}`
+      ? `answered ${timeAgo(input.siteCheckedAt, input.nowMs, "short")}`
       : "answered the last check";
   }
   // A sign-in or bot wall answered: the page exists, it just won't be read.
@@ -217,7 +203,7 @@ function answered(input: ProductStateInput): string | null {
     /^production$/i.test(deploy.environment) &&
     /success/i.test(deploy.state)
   ) {
-    return `production deploy ${agoWords(deploy.at, input.nowMs)}`;
+    return `production deploy ${timeAgo(deploy.at, input.nowMs, "short")}`;
   }
   return null;
 }
@@ -244,7 +230,7 @@ function buildingProof(input: ProductStateInput): string | null {
       return `${counted(input.commits30d, "commit", "commits")} in 30 days`;
     }
     return input.lastCommitAt
-      ? `last commit ${agoWords(input.lastCommitAt, input.nowMs)}`
+      ? `last commit ${timeAgo(input.lastCommitAt, input.nowMs, "short")}`
       : "a repo, no commits read yet";
   }
   if (input.address) {
@@ -339,11 +325,6 @@ export function productState(input: ProductStateInput): ProductState {
         }
       : null,
     lastAt,
-    last: lastAt ? agoWords(lastAt, nowMs) : "nothing yet",
+    last: lastAt ? timeAgo(lastAt, nowMs, "short") : "nothing yet",
   };
-}
-
-/** A Stage as one short label: "Live", or "Building · quiet". */
-export function stageWords(state: ProductState): string {
-  return state.quiet ? `${state.word} · quiet` : state.word;
 }

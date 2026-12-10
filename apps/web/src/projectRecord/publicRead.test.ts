@@ -1,5 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { ActorGrant } from "./core";
@@ -22,7 +22,6 @@ import {
   recordEvents,
   setPublished,
   updateProject,
-  loadProject,
   writeSourceFacts,
 } from "./store";
 
@@ -140,40 +139,27 @@ async function seedProject(
 }
 
 describe("publicRead", () => {
-  beforeEach(() => {
-    vi.stubEnv("PUBLIC_PROFILES_OPEN", "true");
-  });
-  afterEach(() => {
-    vi.unstubAllEnvs();
+  it("serves no builder page or project to a visitor, even ones marked public", async () => {
+    const { db } = createFirestoreFixture();
+    await seedBuilder(db, "ana", "ana", { privacy: "public" });
+    const shown = await seedProject(db, "ana", "lamp", { public: true });
+
+    expect(await readBuilderPage(db, "ana", null, NOW)).toBeNull();
+    expect(await readBuilderPage(db, "ana", "ben", NOW)).toBeNull();
+    expect(await readProjectPage(db, "ana", shown.id, null, NOW)).toBeNull();
+    expect(await readProjectPage(db, "ana", shown.id, "ben", NOW)).toBeNull();
   });
 
-  it("shows a visitor public projects and published lines only, never email", async () => {
+  it("reads the owner a project's stage, picture and sources, never email", async () => {
     const { db } = createFirestoreFixture();
     await seedBuilder(db, "ana", "ana");
     const shown = await seedProject(db, "ana", "lamp", { public: true });
-    await seedProject(db, "ana", "secret");
 
-    const page = await readBuilderPage(db, "ana", null, NOW);
-    if (!page || "movedTo" in page) {
-      throw new Error("expected a page");
-    }
-    expect(page.isOwner).toBe(false);
-    expect(page.privacy).toBeNull();
-    expect(page.projects.map((p) => p.id)).toEqual([shown.id]);
-    const [project] = page.projects;
-    expect(project!.stage).toBe("live");
-    expect(project!.picture).toBe("https://example.test/og.png");
-    expect(project!.lines.map((l) => l.title)).toEqual(["v1.0.0"]);
-    expect(project!.lines[0]).toMatchObject({
-      sourced: true,
-      published: true,
-      checkedAt: T0.toISOString(),
-      url: "https://github.com/ana/lamp",
-    });
-    expect(project!.facts).toEqual([
-      expect.objectContaining({ name: "stars", value: "12", sourced: true }),
-    ]);
-    expect(project!.sources).toEqual([
+    const page = await readProjectPage(db, "ana", shown.id, "ana", NOW);
+    expect(page?.isOwner).toBe(true);
+    expect(page?.project.stage).toBe("live");
+    expect(page?.project.picture).toBe("https://example.test/og.png");
+    expect(page?.project.sources).toEqual([
       {
         kind: "repo",
         label: expect.any(String),
@@ -214,7 +200,7 @@ describe("publicRead", () => {
       values: {},
     });
 
-    const page = await readProjectPage(db, "ana", shown.id, null, NOW);
+    const page = await readProjectPage(db, "ana", shown.id, "ana", NOW);
     expect(page?.project.picture).toBe("https://example.test/readme.png");
     expect(page?.project.facts).toEqual(
       expect.arrayContaining([
@@ -223,14 +209,12 @@ describe("publicRead", () => {
           value: "TypeScript",
           url: "https://github.com/ana/lamp",
           sourced: true,
-          published: true,
         }),
       ]),
     );
   });
 
   it("opens a private project only by its owner's link, and the link stops when turned off or deleted", async () => {
-    vi.stubEnv("PUBLIC_PROFILES_OPEN", "false");
     const { db } = createFirestoreFixture();
     await seedBuilder(db, "ana", "ana");
     await seedBuilder(db, "ben", "ben");
@@ -292,51 +276,24 @@ describe("publicRead", () => {
     expect(await readProjectPage(db, "ana", hidden.id, "ben", NOW)).toBeNull();
   });
 
-  it("answers a retired handle with where the builder went", async () => {
+  it("answers the owner's retired handle with where they went, and a visitor with nothing", async () => {
     const { db } = createFirestoreFixture();
     await seedBuilder(db, "ana", "ana-new");
     await db
       .collection("handleIndex")
       .doc("ana-old")
       .set({ uid: "ana", retiredAt: "2026-11-01" });
-    expect(await readBuilderPage(db, "ana-old", null, NOW)).toEqual({
+    expect(await readBuilderPage(db, "ana-old", "ana", NOW)).toEqual({
       movedTo: "ana-new",
-    });
-    await db.collection("builders").doc("ana").set({
-      name: "Ana",
-      handle: "ana-new",
-      privacy: "private",
     });
     expect(await readBuilderPage(db, "ana-old", null, NOW)).toBeNull();
   });
 
-  it("keeps everything closed to visitors while public profiles are closed", async () => {
-    vi.stubEnv("PUBLIC_PROFILES_OPEN", "");
+  it("drops a deleted project from the owner's read", async () => {
     const { db } = createFirestoreFixture();
     await seedBuilder(db, "ana", "ana");
-    const { id } = await seedProject(db, "ana", "lamp", { public: true });
-    expect(await readBuilderPage(db, "ana", null, NOW)).toBeNull();
-    expect(await readProjectPage(db, "ana", id, null, NOW)).toBeNull();
+    const { id } = await seedProject(db, "ana", "lamp");
     expect(await readProjectPage(db, "ana", id, "ana", NOW)).not.toBeNull();
-  });
-
-  it("drops a project switched private or deleted from every visitor read", async () => {
-    const { db } = createFirestoreFixture();
-    await seedBuilder(db, "ana", "ana");
-    const { id } = await seedProject(db, "ana", "lamp", { public: true });
-    expect(await readProjectPage(db, "ana", id, null, NOW)).not.toBeNull();
-
-    const current = await loadProject(db, id);
-    await updateProject(
-      db,
-      personGrant("ana"),
-      id,
-      { expectedRevision: current.revision, visibility: "private" },
-      NOW,
-    );
-    expect(await readProjectPage(db, "ana", id, null, NOW)).toBeNull();
-    const page = await readBuilderPage(db, "ana", null, NOW);
-    expect(page && !("movedTo" in page) ? page.projects : null).toEqual([]);
 
     await projectRef(db, id).delete();
     expect(await readProjectPage(db, "ana", id, "ana", NOW)).toBeNull();

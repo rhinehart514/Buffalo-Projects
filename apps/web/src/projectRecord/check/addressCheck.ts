@@ -17,7 +17,10 @@ import { isIP } from "node:net";
 import { connect } from "node:tls";
 
 import { githubRepoOf, nameFor, normalizeAddress } from "./linkAddress";
-import { agoWords, productState, type ProductState } from "./productState";
+import { productState, type ProductState } from "./productState";
+
+import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import { timeAgo } from "@/time/ago";
 
 const USER_AGENT =
   "BuffaloProjectsCheck/1.0 (+https://buffaloprojects.com/check)";
@@ -392,18 +395,8 @@ function metaContent(html: string, key: string): string | null {
   return null;
 }
 
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ");
-}
-
 function visibleText(html: string): string {
-  return decodeEntities(
+  return decodeHtmlEntities(
     html
       .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ")
       .replace(/<[^>]+>/g, " "),
@@ -414,7 +407,7 @@ function visibleText(html: string): string {
 export function pageSignals(html: string): PageSignals {
   const rawTitle = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
   const title = rawTitle
-    ? decodeEntities(rawTitle).replace(/\s+/g, " ").trim().slice(0, 160)
+    ? decodeHtmlEntities(rawTitle).replace(/\s+/g, " ").trim().slice(0, 160)
     : "";
   const price =
     [...visibleText(html).matchAll(PRICE_RE)]
@@ -435,7 +428,9 @@ export function pageSignals(html: string): PageSignals {
     metaContent(html, "description") ?? metaContent(html, "og:description");
   return {
     title: title || null,
-    description: description ? decodeEntities(description).slice(0, 300) : null,
+    description: description
+      ? decodeHtmlEntities(description).slice(0, 300)
+      : null,
     picture: metaContent(html, "og:image") !== null,
     checkout,
     price,
@@ -881,7 +876,7 @@ export async function checkAddress(
       if (lastCommit) {
         lines.push({
           tone: "fact",
-          text: `Last commit ${agoWords(lastCommit.at, now.getTime())}: “${lastCommit.message}”`,
+          text: `Last commit ${timeAgo(lastCommit.at, now.getTime(), "short")}: “${lastCommit.message}”`,
           source: lastCommit.url,
         });
       }

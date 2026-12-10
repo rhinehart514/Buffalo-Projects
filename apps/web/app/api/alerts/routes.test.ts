@@ -1,13 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as confirmRoute from "./confirm/[token]/route";
 import * as manageRoute from "./manage/[token]/route";
 
-import {
-  createConfirmToken,
-  createEmailSubscriberToken,
-} from "@/alerts/unsubscribeToken";
+import { createEmailSubscriberToken } from "@/alerts/unsubscribeToken";
 import {
   EMAIL_SUBSCRIPTIONS_COLLECTION,
   type EmailSubscription,
@@ -17,7 +13,7 @@ import { pendingEmailSubscription } from "@/test/pendingEmailSubscription";
 import { getSiteUrl } from "@/utils/env";
 
 /**
- * The legacy confirm and manage routes end to end, on their real wiring and
+ * The legacy manage route end to end, on their real wiring and
  * the Firestore store (backed here by an in-memory collection). Sign-up moved
  * to the email door; links already mailed keep working.
  */
@@ -77,28 +73,19 @@ afterEach(() => {
 });
 
 describe("legacy email-only alert routes", () => {
-  it("a confirmation link already in an inbox still works, then manage shows the search", async () => {
-    docs.set(
-      "es_1",
-      pendingEmailSubscription({ queries: ["welding apprenticeship"] }),
-    );
-    const confirmToken = createConfirmToken("es_1", "s1", Date.now());
-    const asked = await confirmRoute.GET(
-      new Request(`${site()}/api/alerts/confirm/link`),
-      params(confirmToken),
-    );
-    expect(asked.status).toBe(200);
-    expect(await asked.text()).toContain("Start these alerts?");
-
-    const confirmed = await confirmRoute.POST(
-      new Request(`${site()}/api/alerts/confirm/link`, { method: "POST" }),
-      params(confirmToken),
-    );
-    expect(confirmed.status).toBe(200);
-    expect(JSON.stringify([...docs.values()][0])).toContain(
-      '"status":"active"',
-    );
-
+  it("manage shows the search from a link already in an inbox, and takes its form", async () => {
+    // Confirmed before the confirm route was retired.
+    const pending = pendingEmailSubscription({
+      queries: ["welding apprenticeship"],
+    });
+    docs.set("es_1", {
+      ...pending,
+      status: "active",
+      searches: pending.searches.map((search) => ({
+        ...search,
+        confirmedAt: "2026-10-19T12:00:00.000Z",
+      })),
+    });
     const manageToken = createEmailSubscriberToken("es_1");
     const page = await manageRoute.GET(
       new Request(`${site()}/api/alerts/manage/link`),

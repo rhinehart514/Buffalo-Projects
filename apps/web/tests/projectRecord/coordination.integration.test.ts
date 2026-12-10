@@ -30,8 +30,6 @@ const nia = personGrant("c-nia");
 const at = (minutes: number) => new Date(Date.UTC(2026, 11, 7, 12, minutes));
 
 beforeAll(() => {
-  // Schedules repeat only for people the project record is open to.
-  process.env["PROJECT_RECORD_BUILDER_IDS"] = "c-jo,c-nia";
   db = getFirestore(
     initializeApp({ projectId: "demo-buffalo-record" }, "record-coordination"),
   );

@@ -72,7 +72,5 @@
   "/support": "Read",
   "/signin/link": "Form",
   "/tuesdays": "Special",
-  "/vision": "Special",
-  "/vision/[piece]": "Special",
   "/x/[token]": "Form"
 }

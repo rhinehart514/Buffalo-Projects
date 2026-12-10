@@ -15,6 +15,8 @@ export const exchangeKindSchema = z.enum([
   "answer",
   "application",
   "agreement",
+  // Retired: a project is shared only by its owner's /s/ link. Stored shares
+  // still parse, so their old links can say they are no longer active.
   "share",
 ]);
 export type ExchangeKind = z.infer<typeof exchangeKindSchema>;
@@ -80,7 +82,6 @@ export const serviceSchema = z.object({
   what: z.string().trim().min(1).max(300),
   valueCents: z.number().int().min(0).max(100_000_000),
 });
-export type Service = z.infer<typeof serviceSchema>;
 
 /**
  * What an agreement commits both sides to. The fields past the first three are
@@ -124,31 +125,8 @@ export const exchangeSchema = z.object({
   about: exchangeAboutSchema.optional(),
   terms: agreementTermsSchema.optional(),
   moves: z.array(moveSchema).min(1).max(40),
-  /** A line from the sender, shown to the person a project is shared with. */
+  /** A line from the sender, shown with what they sent. */
   note: z.string().trim().max(600).optional(),
-  /**
-   * Each time the other side opened a shared project, oldest first. Opens a
-   * few minutes apart count once, so reloading a page is not counted twice.
-   */
-  opens: z.array(z.string().datetime()).max(400).default([]),
-  /** Set when the reader of a shared project said they would use it. */
-  wouldUseAt: z.string().datetime().optional(),
-  /** For a share a reader passed on: the name of who passed it. */
-  passedOnBy: z.string().trim().min(1).max(160).optional(),
-  /**
-   * For a share: what its reader asked from the page, oldest first, and the
-   * link each answer will appear at, so the page can say so after a reload.
-   */
-  asked: z
-    .array(
-      z.object({
-        question: z.string().trim().min(1).max(300),
-        at: z.string().datetime(),
-        token: z.string().min(1).max(80),
-      }),
-    )
-    .max(10)
-    .optional(),
   /** When the owner last looked. A later move by the other side is news. */
   seenAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
@@ -159,7 +137,7 @@ export type Exchange = z.infer<typeof exchangeSchema>;
 /** What an owner sends to open one. Only an agreement carries terms. */
 export const openExchangeSchema = z
   .object({
-    kind: z.enum(["question", "application", "agreement", "share"]),
+    kind: z.enum(["question", "application", "agreement"]),
     subject: exchangeSchema.shape.subject,
     note: exchangeSchema.shape.note,
     with: counterpartySchema,
@@ -180,18 +158,6 @@ export const openExchangeSchema = z
     { message: "The services add up to the amount.", path: ["terms"] },
   );
 export type OpenExchange = z.infer<typeof openExchangeSchema>;
-
-/** A question someone puts to a person through that person's link. */
-export const incomingQuestionSchema = z.object({
-  from: z.string().trim().min(1).max(160),
-  question: exchangeSchema.shape.subject,
-});
-export type IncomingQuestion = z.infer<typeof incomingQuestionSchema>;
-
-export const ownerMoveSchema = z.object({
-  did: moveKindSchema,
-  note: moveSchema.shape.note,
-});
 
 /** What the other side may do from the link. */
 export const linkMoveSchema = z.object({
@@ -223,40 +189,6 @@ export const linkViewSchema = z.object({
   can: z.array(linkMoveSchema.shape.did),
   /** The date payment is due, once the work is delivered. */
   payDue: z.string().datetime().nullable(),
-  /** A line from the sender, for a shared project. */
-  note: z.string().optional(),
-  /** For a shared project: what it is, and who stands behind each line. */
-  project: z
-    .object({
-      name: z.string(),
-      sub: z.string(),
-      liveUrl: z.string().nullable(),
-      /** Where Open goes: its live site, else its public repository. */
-      openUrl: z.string().nullable().default(null),
-      /** True when the project has a picture this reader can load. */
-      picture: z.boolean().default(false),
-      facts: z.array(z.object({ says: z.string(), behind: z.string() })),
-    })
-    .nullable()
-    .default(null),
-  /** Whether this reader may put a question to the sender from here. */
-  canAsk: z.boolean().default(false),
-  /** Whether this reader may pass the project on to someone else. */
-  canPassOn: z.boolean().default(false),
-  /** True once this reader has said they would use it. */
-  saidWouldUse: z.boolean().default(false),
-  /** For a shared project that is no longer open: how it ended. */
-  ended: z.enum(["withdrawn", "expired"]).nullable().default(null),
-  /** For a shared project: what this reader asked, and where each answer is. */
-  asked: z
-    .array(
-      z.object({
-        question: z.string(),
-        at: z.string().datetime(),
-        path: z.string(),
-      }),
-    )
-    .default([]),
   /** For an agreement: which of the contents the state's law lists it states. */
   contents: z
     .object({ stated: z.array(z.string()), missing: z.array(z.string()) })

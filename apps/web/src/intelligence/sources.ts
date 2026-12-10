@@ -18,15 +18,17 @@ import {
 } from "@/composition/publicReads";
 import { readEventContext } from "@/events/readContext";
 import { readPublishedJobs, readPublishedJob } from "@/jobs/publicRead";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { calendarDay } from "@/time/buffaloDate";
 
-const site = "https://buffaloprojects.com";
 function url(value: string | null): string | null {
   if (!value) {
     return null;
   }
   try {
-    const parsed = publicUrlSchema.safeParse(new URL(value, site).toString());
+    const parsed = publicUrlSchema.safeParse(
+      new URL(value, PUBLIC_SITE_URL).toString(),
+    );
     return parsed.success ? parsed.data : null;
   } catch {
     return null;

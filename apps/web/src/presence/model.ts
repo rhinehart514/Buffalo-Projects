@@ -1,12 +1,8 @@
 import { z } from "zod";
 
-import { addDays } from "@/time/buffaloDate";
-import {
-  escapeCalendarText as icsText,
-  foldPresenceCalendarLine as fold,
-} from "@/time/calendar";
-// People control whether their attendance and brought project appear publicly.
-// Private reads and writes require their session or an API key they issued.
+// Who is going is counted, never named: nothing about a builder is public
+// (12/8). Private reads and writes require their session or an API key they
+// issued.
 
 export const presenceInputSchema = z.object({
   eventId: z.string().trim().min(1).max(200),
@@ -18,8 +14,11 @@ export const presenceInputSchema = z.object({
     .regex(/^[\w.-]+\/[\w.-]+$/)
     .nullable()
     .default(null),
-  /** Shown on the event page and in the public API, or counted only. */
-  visible: z.boolean().default(false),
+  /**
+   * Retired: names are never shown. Still accepted so an older client that
+   * sends it keeps working; it is ignored and stored as false.
+   */
+  visible: z.boolean().optional(),
 });
 
 export type PresenceInput = z.infer<typeof presenceInputSchema>;
@@ -35,6 +34,7 @@ export const presenceMarkSchema = z.object({
   projectRepo: z.string().nullable(),
   projectTitle: z.string().nullable(),
   projectUrl: z.string().nullable(),
+  /** Retired opt-in to be named; older marks may hold true, which shows nothing. */
   visible: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -57,12 +57,12 @@ export const publicPresenceSchema = z.object({
     .object({ title: z.string(), url: z.string().nullable() })
     .nullable(),
 });
-export type PublicPresence = z.infer<typeof publicPresenceSchema>;
 
 export const eventPresenceSchema = z.object({
   eventId: z.string(),
   date: z.string(),
   going: z.number(),
+  /** Always empty: kept so older clients still parse the count. */
   people: z.array(publicPresenceSchema),
 });
 export type EventPresence = z.infer<typeof eventPresenceSchema>;
@@ -78,16 +78,6 @@ export const removePresenceSchema = presenceInputSchema.pick({
   eventId: true,
   date: true,
 });
-
-/** "Thu, Nov 5" for a YYYY-MM-DD night. */
-export function nightLabel(date: string, weekday = true): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
-    weekday: weekday ? "short" : undefined,
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 export function presenceId(uid: string, eventId: string, date: string): string {
   return `${uid}~${eventId.replace(/[^\w-]+/g, "-")}~${date}`;
@@ -109,50 +99,4 @@ export function past(
   return marks
     .filter((mark) => mark.date < today)
     .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export function presenceCalendar(
-  marks: readonly PresenceMark[],
-  siteUrl: string,
-  stamp: Date,
-): string {
-  const dtstamp = stamp
-    .toISOString()
-    .replace(/[-:]/g, "")
-    .replace(/\.\d{3}/, "");
-  const events = marks.map((mark) => {
-    const url = `${siteUrl}${mark.eventPath}`;
-    const description = [
-      `Hosted by ${mark.host}.`,
-      mark.projectTitle ? `Bringing ${mark.projectTitle}.` : null,
-      "Check the time with the organizer before going.",
-      url,
-    ]
-      .filter(Boolean)
-      .join("\n");
-    return [
-      "BEGIN:VEVENT",
-      `UID:${mark.eventId}~${mark.date}@buffaloprojects.com`,
-      `DTSTAMP:${dtstamp}`,
-      `DTSTART;VALUE=DATE:${mark.date.replace(/-/g, "")}`,
-      `DTEND;VALUE=DATE:${addDays(mark.date, 1).replace(/-/g, "")}`,
-      `SUMMARY:${icsText(mark.eventName)}`,
-      ...(mark.venue ? [`LOCATION:${icsText(mark.venue)}`] : []),
-      `DESCRIPTION:${icsText(description)}`,
-      `URL:${url}`,
-      "END:VEVENT",
-    ]
-      .map(fold)
-      .join("\r\n");
-  });
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Buffalo Projects//Showing up//EN",
-    "CALSCALE:GREGORIAN",
-    "X-WR-CALNAME:Going in Buffalo",
-    ...events,
-    "END:VCALENDAR",
-    "",
-  ].join("\r\n");
 }

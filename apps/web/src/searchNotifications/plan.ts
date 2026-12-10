@@ -28,9 +28,8 @@ import {
 } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { isPublicJobActive } from "@/jobs/read";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
-
-export const SEARCH_SITE_URL = "https://buffaloprojects.com";
 
 export interface PublishedSiteState {
   jobs: {
@@ -94,7 +93,7 @@ interface JobPage {
  */
 export function indexableJobPages(
   state: PublishedSiteState["jobs"],
-  siteUrl = SEARCH_SITE_URL,
+  siteUrl = PUBLIC_SITE_URL,
 ): Map<string, JobPage> {
   const pages = new Map<string, JobPage>();
   for (const job of state.jobs) {
@@ -227,7 +226,7 @@ export function planSearchNotifications(
   after: PublishedSiteState,
   options: { googleLimit?: number; siteUrl?: string } = {},
 ): SearchNotificationPlan {
-  const siteUrl = options.siteUrl ?? SEARCH_SITE_URL;
+  const siteUrl = options.siteUrl ?? PUBLIC_SITE_URL;
   const googleLimit = options.googleLimit ?? GOOGLE_DAILY_PUBLISH_LIMIT;
   const jobsBefore = indexableJobPages(before.jobs, siteUrl);
   const jobsAfter = indexableJobPages(after.jobs, siteUrl);

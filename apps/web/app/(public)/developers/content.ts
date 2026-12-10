@@ -5,8 +5,6 @@ import { PUBLIC_SITE_URL } from "@/lib/publicPages";
  */
 
 export const SITE_URL = PUBLIC_SITE_URL;
-export const JOBS_MCP_URL = `${SITE_URL}/api/jobs/mcp`;
-export const EVENTS_MCP_URL = `${SITE_URL}/api/events/mcp`;
 export const PUBLIC_MCP_URL = `${SITE_URL}/mcp`;
 
 export interface Surface {
@@ -25,25 +23,11 @@ export const SURFACES: readonly Surface[] = [
       "Current Buffalo and Western New York openings as JSON, with filters and cursor pagination.",
   },
   {
-    name: "Jobs MCP",
-    endpoint: "/api/jobs/mcp",
-    href: "#mcp",
-    summary:
-      "Let Claude, ChatGPT, or your own agent search openings with search_jobs, get_job, and list_job_sources.",
-  },
-  {
-    name: "Events MCP",
-    endpoint: "/api/events/mcp",
-    href: "#mcp",
-    summary:
-      "Upcoming events from their organizers with search_events, get_event, get_event_history, and list_event_sources.",
-  },
-  {
     name: "Buffalo Projects MCP",
     endpoint: "/mcp",
     href: "#mcp",
     summary:
-      "One server with the jobs and events tools plus Organizations with their Jobs and Events.",
+      "One server for Claude, ChatGPT, or your own agent: jobs, events, Organizations, funding, and project checks.",
   },
   {
     name: "Buffalo Jobs Data",
@@ -64,7 +48,7 @@ export const SURFACES: readonly Surface[] = [
     endpoint: "/api/presence",
     href: "#showing-up",
     summary:
-      "Who is going to a Buffalo event, open to any site or bot; and, with a person's own key, marking them going.",
+      "How many people are going to a Buffalo event, open to any site or bot; and, with a person's own key, marking them going.",
   },
   {
     name: "Monthly jobs reports",
@@ -79,19 +63,18 @@ export const JOBS_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&pay
 
 export const JOBS_NEXT_PAGE_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10&cursor=NEXT_CURSOR'`;
 
-export const CLAUDE_CODE_COMMANDS = `claude mcp add --transport http buffalo-jobs ${JOBS_MCP_URL}
-claude mcp add --transport http buffalo-events ${EVENTS_MCP_URL}`;
+export const CLAUDE_CODE_COMMANDS = `claude mcp add --transport http buffalo-projects ${PUBLIC_MCP_URL}`;
 
 export const GENERIC_MCP_CONFIG = `{
   "mcpServers": {
-    "buffalo-jobs": {
+    "buffalo-projects": {
       "type": "http",
-      "url": "${JOBS_MCP_URL}"
+      "url": "${PUBLIC_MCP_URL}"
     }
   }
 }`;
 
-export const MCP_CURL = `curl ${JOBS_MCP_URL} \\
+export const MCP_CURL = `curl ${PUBLIC_MCP_URL} \\
   -H 'Content-Type: application/json' \\
   -H 'Accept: application/json, text/event-stream' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
@@ -195,4 +178,4 @@ export const PRESENCE_READ_CURL = `curl 'https://buffaloprojects.com/api/presenc
 export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api/presence \\
   -H "Authorization: Bearer $BUFFALO_TOKEN" \\
   -H 'Content-Type: application/json' \\
-  -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo","visible":true}'`;
+  -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;

@@ -155,17 +155,5 @@
       ],
       "forbidden": ["getPublicJobs("]
     }
-  ],
-  [
-    "apps/web/app/api/project-field/route.ts",
-    {
-      "from": "@/composition/projectField",
-      "required": [
-        {
-          "name": "getProjectFieldCapabilityCatalog"
-        }
-      ],
-      "forbidden": ["PUBLIC_JOBS", "PUBLIC_EVENTS"]
-    }
   ]
 ]

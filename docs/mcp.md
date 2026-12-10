@@ -1,18 +1,17 @@
 # Buffalo Projects MCP
 
-Free, read-only access to the Buffalo and Western New York record: jobs, events and organizations. Nothing about a builder is public (12/8), so there are no builder or project reads; `check_project_address` checks any address. No account. Every result carries its source and check time.
+Free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads any project's site or repository by its address. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
 
 The code registers **21 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
-| Endpoint                                        | Use                                                                              | Auth                                        |
-| ----------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, reports, Events, funding, address checks, vision | None. Rate-limited, public projections only |
-| `/api/jobs/mcp`                                 | Jobs only. Compatible single-domain endpoint                                     | None. Optional org key                      |
-| `/api/events/mcp`                               | Events only. Compatible single-domain endpoint                                   | None. Optional org key                      |
-| `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                   | Local, owner-authorized                     |
-| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                | Local; not this transport                   |
+| Endpoint                                        | Use                                                                                  | Auth                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks | None. Rate-limited, public projections only |
+| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working     | None                                        |
+| `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                       | Local, owner-authorized                     |
+| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                    | Local; not this transport                   |
 
 ## Connect
 
@@ -29,30 +28,24 @@ Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 }
 ```
 
-Partners can add an organization key for usage attribution and a managed fair-use limit. It is optional. Keep it out of browser bundles and source control.
-
-```http
-Authorization: Bearer bd_live_your_key
-```
-
 ## Listings
 
-`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). That name, the version and the description are also what `initialize` returns in `serverInfo` and what `/.well-known/mcp.json` lists, from `PUBLIC_NETWORK_MCP_IDENTITY` in `src/networkMcp/publicServer.ts`; `app/mcp/serverCard.test.ts` fails when they drift. The registry name is GitHub-namespaced, so it stays. The card and the agent pages list the tools from `PUBLIC_MCP_TOOLS` in `app/mcp/serverCard.ts`, which `publicServer.test.ts` checks against `tools/list`. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`, authenticated by GitHub OIDC. The registry refuses a version it already has, so bump `version` with any change. Directories that copy from the registry (PulseMCP, Glama, GitHub's MCP listing) follow from it.
+`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). That name, the version and the description are also what `initialize` returns in `serverInfo` and what `/.well-known/mcp.json` lists, from `PUBLIC_MCP_IDENTITY` in `app/mcp/serverCard.ts`; `app/mcp/serverCard.test.ts` fails when they drift. The registry name is GitHub-namespaced, so it stays. The card and the agent pages list the tools from `PUBLIC_MCP_TOOLS` in `app/mcp/serverCard.ts`, which `publicServer.test.ts` checks against `tools/list`. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`, authenticated by GitHub OIDC. The registry refuses a version it already has, so bump `version` with any change. Directories that copy from the registry (PulseMCP, Glama, GitHub's MCP listing) follow from it.
 
 Every listing points at `/mcp?via=<listing>` (`registry`, `glama`, `mcpso`, `smithery`, `claude`, `chatgpt`), so `pnpm mcp:usage` credits callers to the listing that sent them.
 
 ## Transport
 
 - `POST` carries protocol requests. Responses are not cached.
-- `GET` and `DELETE` return 405 on `/mcp`. A browser GET is not a health check. The Jobs and Events endpoints answer `GET` with metadata.
+- `GET` and `DELETE` return 405 on `/mcp`. A browser GET is not a health check.
 - `OPTIONS` returns 204.
-- Every MCP endpoint has a per-IP budget, 120 requests a minute by default, checked before any key lookup.
+- `/mcp` has a per-IP budget, 120 requests a minute by default.
 
 ## Tools on `/mcp`
 
-Every tool is read-only, and inputs are strict: unknown arguments are rejected.
+Every tool but `report_job_issue` is read-only, and inputs are strict: unknown arguments are rejected.
 
-### Organizations
+### Organizations (`src/organizations/mcp.ts`)
 
 | Tool                         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                             | Key args                                                          |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -61,7 +54,7 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 | `get_organization`           | One Organization with its current Jobs and Events                                                                                                                                                                                                                                                                                                                                                                                        | `idOrSlug`                                                        |
 | `list_organization_activity` | Current Jobs and Events tied to an Organization                                                                                                                                                                                                                                                                                                                                                                                          | `organizationId`, `include` (`jobs`, `events`), `limit` (max 100) |
 
-Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://organizations/{id}` resource template is the one resource template.
+Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://organizations/{id}` resource template is the one resource template. `find_what_matters` is registered in `app/mcp/publicServer.ts` from `src/map/publicMcp.ts`.
 
 ### Jobs (`src/jobs/jobsMcpService.ts`)
 
@@ -70,7 +63,7 @@ Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://or
 | `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched   | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20), `detail` (`summary` leaves out `facts`; `full`), `coverageDetail` (`full` default; `compact`) |
 | `get_job`          | One opening                                                                                 | `id`                                                                                                                                                                                                                                                                                              |
 | `list_job_sources` | Sources in the snapshot, a page at a time: health and counts; quality with `detail: "full"` | `detail`, `limit` (max 150, default 50), `cursor`                                                                                                                                                                                                                                                 |
-| `report_job_issue` | Report a wrong listing. Jobs endpoint only                                                  | `jobId`, `reason`, `note`                                                                                                                                                                                                                                                                         |
+| `report_job_issue` | Report a wrong listing. The one tool that isn't a read                                      | `jobId`, `reason`, `note`                                                                                                                                                                                                                                                                         |
 
 `coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs: `coverage` keeps `checkedAt`, `evidenceStatus` and the healthy, failed and stale source and active, matching and returned posting counts, and each `unreadSources` entry keeps `organization`, `status` and `lastSuccessfulAt` without `reason`. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs. The default `full` is unchanged; `list_job_sources` has every reason.
 
@@ -127,14 +120,11 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 
 ### Other
 
-| Tool                          | What it does                                                                                                                                                             | Key args                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| `show_buffalo_opportunities`  | Renders a shortlist card for chosen Job and Event ids                                                                                                                    | `jobs`, `events` (1-10 ids total) |
-| `get_buffalo_projects_vision` | What Buffalo Projects is building and the Tuesday nights. On `/mcp` it adds `tryNext`: the calls that answer what people ask most. Also on the Jobs and Events endpoints | none                              |
+| Tool                         | What it does                                          | Key args                          |
+| ---------------------------- | ----------------------------------------------------- | --------------------------------- |
+| `show_buffalo_opportunities` | Renders a shortlist card for chosen Job and Event ids | `jobs`, `events` (1-10 ids total) |
 
 Intelligence tools register only when `BUFFALO_INTELLIGENCE_ENABLED=1`. They are not in the count.
-
-The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_job_issue` and the vision tool. The Events endpoint serves the four Events tools and the vision tool.
 
 ## Contracts worth knowing
 
@@ -144,7 +134,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. `list_job_sources`, `list_event_sources` and `find_organizations` take `cursor` and return `pagination.nextCursor`, `null` on the last page.
 - **Event times.** Event results carry `start` and `end` in Buffalo local time as ISO 8601 with the offset (`2026-12-12T18:00:00-05:00`) and `timeZone: "America/New_York"`. `start` is the date alone when the host stated no time; `end` is `null` unless the host stated one. Organization events also carry `startsAt`, an instant: local midnight when no time was stated.
 - **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
-- **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `/mcp` doesn't register it.
+- **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `app/mcp/manifest.ts` admits it as the one non-read tool; any other non-read registration fails the capability manifest.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.
 
 ## Example calls
@@ -169,7 +159,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers twenty-six more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers twenty-six more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
 ### Hosted, for a team
 
@@ -283,10 +273,10 @@ Company facts are the brief's `company` section, one `key: value` per line: `pla
 ## Changing MCP
 
 1. A new public read ships to MCP in the same change, registered where its endpoint composes tools (`apps/web/app/mcp/publicServer.ts`).
-2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`. It runs the real handler and SDK, and checks tool count, endpoint parity and invalid input.
+2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`. It runs the real handler and SDK, and checks the tool list against `PUBLIC_MCP_TOOLS`, invalid input, and that the retired Jobs and Events URLs answer 308 to `/mcp`.
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
 5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/lib/publicMcp.mjs`) and are counted as yours, never as outside use.
-   - Quote readers and real reads, not callers. A probe only connects (scanners, directories checking we're up). An agent lists or calls tools. A real read is any tool call except `get_buffalo_projects_vision`, which directories call on connect. Readers back another day is the retention number.
+   - Quote readers and real reads, not callers. A probe only connects (scanners, directories checking we're up). An agent lists or calls tools. A real read is any tool call except `get_buffalo_projects_vision`, which directories called on connect until it was cut on 12/10; the script still discounts it for older lines. Readers back another day is the retention number.
    - Each listing points at `/mcp?via=<listing>`, and the report credits callers to it under "by listing". `via` is a lowercase slug of up to 40 characters, and anything else is dropped.
    - Usage lines are kept ten years in the `mcp-usage` log bucket, filled by the `mcp-usage` sink from 12/7/2026. The default bucket keeps 30 days. The report reads both and removes duplicates. Lines before 11/30/2026 were never collected.

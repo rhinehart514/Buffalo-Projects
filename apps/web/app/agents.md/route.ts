@@ -49,7 +49,7 @@ Startup people and business leaders meet in person every Tuesday, 6–9 pm, at 4
 
 People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types and do not share logins. People an Organization grants access work its record on its own page, /organizations/{slug}, where they see it. Creating that account does not create a handle, profile, or Project.
 
-The accountless /mcp endpoint (Streamable HTTP, no key) is read-only and rate-limited. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
+The accountless /mcp endpoint (Streamable HTTP, no key) is rate-limited and serves jobs, events, organizations, funding and project checks. Every tool reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
 Read-only Organization embeds exist at /embed/organizations/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable.
 

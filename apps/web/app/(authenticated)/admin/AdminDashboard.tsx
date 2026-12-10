@@ -23,9 +23,6 @@ const ClicksTab = dynamic(() =>
 const DemandTab = dynamic(() =>
   import("./tabs/DemandTab").then((mod) => mod.DemandTab),
 );
-const DiscoveryOrgsTab = dynamic(() =>
-  import("./tabs/DiscoveryOrgsTab").then((mod) => mod.DiscoveryOrgsTab),
-);
 const EmployerReadsTab = dynamic(() =>
   import("./tabs/EmployerReadsTab").then((mod) => mod.EmployerReadsTab),
 );
@@ -295,8 +292,6 @@ export function AdminDashboard() {
         {tab === "stewardship" && <OrganizationClaimsTab />}
 
         {tab === "cohort" && <CohortsTab />}
-
-        {tab === "discovery" && <DiscoveryOrgsTab />}
 
         {tab === "events" && <EventsTab />}
 

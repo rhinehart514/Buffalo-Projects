@@ -23,6 +23,7 @@ import {
 
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
+import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -158,10 +159,6 @@ export const JOB_FACETS: Readonly<Record<JobFacet, FacetDefinition>> = {
 const REGION_TITLE_PLACE = "Buffalo & WNY";
 const REGION_SCOPE = "in Buffalo and Western New York";
 
-function slugFromPath(path: string): string {
-  return path.split("/").at(-1) ?? path;
-}
-
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
@@ -219,7 +216,7 @@ function townsOf(jobs: readonly BuffaloNowJob[]): readonly Town[] {
     if (!job.locationPath || !job.city) {
       continue;
     }
-    const slug = slugFromPath(job.locationPath);
+    const slug = lastPathSegment(job.locationPath);
     const town = towns.get(slug);
     if (town) {
       town.jobs.push(job);
@@ -276,7 +273,7 @@ export function listEmployerTownLinks(
 ): readonly JobCollectionLink[] {
   const names = new Map(
     buffaloNow.data.jobs.map((job) => [
-      slugFromPath(job.employerPath),
+      lastPathSegment(job.employerPath),
       job.employer,
     ]),
   );
@@ -382,7 +379,7 @@ function employerLinks(
     )
     .slice(0, 8)
     .map(([path, { label, count }]) => {
-      const employer = slugFromPath(path);
+      const employer = lastPathSegment(path);
       return link(
         townSlug && employerTownPages.has(employer)
           ? employerLocationPath(employer, townSlug)

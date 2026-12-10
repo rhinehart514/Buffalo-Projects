@@ -8,10 +8,6 @@ import { composeNotice } from "./notices";
 
 import { getBuilder } from "@/builders/service";
 import {
-  listIncomingResponses,
-  listSentResponses,
-} from "@/exchanges/projectStore";
-import {
   clearAttention,
   listExchanges,
   peopleNeedingAttention,
@@ -54,8 +50,8 @@ export async function setNoticeMuted(
 }
 
 /**
- * News alone (an open, a pass-on) is sent at most this often per person, so a
- * link passed around a room is one message, not twenty. A question waiting on
+ * News alone (work handed back, someone joining) is sent at most this often per
+ * person, so a busy afternoon is one message, not twenty. A question waiting on
  * an answer is never held.
  */
 const NEWS_GAP_MS = 4 * 60 * 60 * 1000;
@@ -172,8 +168,6 @@ export async function sendNotices(input: {
     const fresh = flagged.has(uid);
     const notice = composeNotice({
       exchanges: fresh ? await listExchanges(uid, db) : [],
-      incoming: fresh ? await listIncomingResponses(uid, { db }) : [],
-      sent: fresh ? await listSentResponses(uid, { db }) : [],
       nowMs: now.getTime(),
       tableUrl: input.tableUrl,
       record: record.signals,

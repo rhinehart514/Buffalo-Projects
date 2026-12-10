@@ -52,9 +52,6 @@ env:
   # The builders beta (/app, Teams, organization claims) is open to everyone.
   - variable: PROFILES_BETA_OPEN
     value: "true"
-  # The project record (/app/portfolio, /app/p/:id, its API and agent keys) is open to every signed-in builder.
-  - variable: PROJECT_RECORD_OPEN
-    value: "true"
   - variable: RATE_LIMIT_MAX_REQUESTS
     value: "10"
   - variable: RATE_LIMIT_PREFIX

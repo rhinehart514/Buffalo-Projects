@@ -1,7 +1,7 @@
 import { fundingProgramPath } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
-const SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 /** RFC 5545 text: backslash, semicolon, comma and newline escaped. */
 function icsText(value: string): string {
@@ -52,7 +52,7 @@ export function fundingCalendar(
     program.status === "deadline"
       ? `Apply by today: ${program.name}`
       : `Applications open: ${program.name}`;
-  const page = `${SITE_URL}${fundingProgramPath(program.id)}`;
+  const page = `${PUBLIC_SITE_URL}${fundingProgramPath(program.id)}`;
   const stamp = now.toISOString().replace(/[-:]/gu, "").replace(/\.\d+/u, "");
   const lines = [
     "BEGIN:VCALENDAR",

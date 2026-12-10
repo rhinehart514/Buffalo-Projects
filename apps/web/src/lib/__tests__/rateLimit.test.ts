@@ -43,9 +43,6 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 
   it("meters global budgets under one key with conservative defaults", async () => {
     await expect(
-      checkRateLimit("api.project-field-global-day", GLOBAL_RATE_LIMIT_KEY),
-    ).resolves.toMatchObject({ allowed: true, limit: 200 });
-    await expect(
       checkRateLimit("api.map-search-ai-global-day", GLOBAL_RATE_LIMIT_KEY),
     ).resolves.toMatchObject({ allowed: true, limit: 2_000 });
     await expect(

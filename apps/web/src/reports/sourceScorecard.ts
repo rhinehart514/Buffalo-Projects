@@ -10,6 +10,7 @@ import {
   type FieldCounts,
 } from "@/jobs/completeness";
 import type { PublishedJobsSnapshot } from "@/jobs/schema";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 /**
  * The per-source quality scorecard: for each source in the published
@@ -180,7 +181,7 @@ export function sourceAudit(
 export function buildSourceScorecard(
   snapshot: Pick<PublishedJobsSnapshot, "generatedAt" | "jobs" | "sourceRuns">,
   history: JobsAccuracyHistory,
-  siteUrl = "https://buffaloprojects.com",
+  siteUrl = PUBLIC_SITE_URL,
 ): SourceScorecard {
   const organizations = new Map(
     snapshot.sourceRuns.map((run) => [run.sourceId, run.organization]),

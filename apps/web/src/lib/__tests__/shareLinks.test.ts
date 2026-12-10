@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { labelBadge } from "../badgeSvg";
 import { agentPageUrl } from "../publicPages";
 import { clipText, shareCardPhoto } from "../shareCard";
-
-import { FOUNDATIONS } from "@/tokens/foundations";
 
 describe("agentPageUrl", () => {
   it("marks a page link an agent hands out, keeping any query", () => {
@@ -38,18 +35,5 @@ describe("share card helpers", () => {
     expect(await shareCardPhoto("https://x.test/a.png", png)).toBe(
       "data:image/png;base64,AQID",
     );
-  });
-});
-
-describe("labelBadge", () => {
-  it("escapes the text it draws", () => {
-    const svg = labelBadge({
-      label: "Buffalo Projects",
-      value: "Live <b>",
-      color: FOUNDATIONS.ink,
-      title: "Live <b>",
-    });
-    expect(svg).toContain("Live &lt;b&gt;");
-    expect(svg).not.toContain("<b>");
   });
 });

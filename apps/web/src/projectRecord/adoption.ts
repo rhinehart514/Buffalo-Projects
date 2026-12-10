@@ -21,8 +21,8 @@ export interface AdoptionEvent {
 }
 
 /**
- * One shared project and its counted opens: a share link from the workspace
- * (recordShareLinks, read at /s/[token]) or an older Exchange of kind "share".
+ * One shared project and its counted opens: an owner's share link
+ * (recordShareLinks, read at /s/[token]).
  */
 export interface AdoptionShare {
   /** The builder who sent it. */

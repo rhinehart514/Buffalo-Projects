@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import styles from "./ChatGPT.module.css";
-import { CopyUrl } from "./CopyUrl";
 import { publicPage } from "./publicPage";
 
+import { CopyButton } from "@/components/common/CopyButton";
 import {
   DetailHead,
   DetailPage,
@@ -77,7 +77,10 @@ export default function ChatGPTPage() {
             <li>
               Name it <strong>Buffalo Projects</strong> and paste this server
               URL:
-              <CopyUrl value={SERVER_URL} />
+              <div className={styles["copy"]}>
+                <code>{SERVER_URL}</code>
+                <CopyButton text={SERVER_URL} />
+              </div>
             </li>
             <li>Leave authentication off. It reads public listings only.</li>
             <li>

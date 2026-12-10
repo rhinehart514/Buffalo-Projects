@@ -54,7 +54,6 @@ export function renderSummary(status) {
   if (Array.isArray(setup.owed)) {
     for (const group of setup.owed) out.push(`  Owed setup: ${group.missing.join(", ")} -> ${group.effect}`);
   }
-  if (sections.production.state === "unknown") out.push(`  Production check: ${sections.production.reason}`);
 
   out.push("");
   out.push("NUMBERS");
@@ -78,10 +77,6 @@ export function renderSummary(status) {
   if (Array.isArray(sections.crons?.jobs)) {
     const hours = (at) => (at ? `${Math.round((Date.parse(status.generatedAt) - Date.parse(at)) / 3_600_000)}h ago` : "never");
     out.push(`  Crons: ${sections.crons.jobs.map((job) => `${job.name} ${job.lastOk ? "ok" : job.level === "ok" ? "?" : "FAILED"} ${hours(job.lastAttemptAt)}`).join(", ")}`);
-  }
-  if (sections.production.deployment) {
-    const deployment = sections.production.deployment;
-    out.push(`  Production ${deployment.state} ${deployment.sha?.slice(0, 9) ?? ""} ${deployment.createdAt ?? ""}`);
   }
   const trust = sections.trust;
   if (trust.date) {

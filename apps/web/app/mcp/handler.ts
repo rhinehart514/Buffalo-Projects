@@ -6,11 +6,14 @@ import { leanToolListBody } from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { publicJobReporting } from "@/jobs/reports/reporting";
+import { mcpJsonRpcError } from "@/lib/http/mcp";
 import {
   assertPublicMcpOrigin,
   boundedPublicMcpRequest,
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
+import { ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpUsage } from "@/ops/mcpUsage";
 
@@ -20,24 +23,25 @@ const RESPONSE_HEADERS = {
 } as const;
 
 function failure(status: number, message: string): Response {
-  return Response.json(
-    { jsonrpc: "2.0", error: { code: -32000, message }, id: null },
-    {
-      status,
-      headers: RESPONSE_HEADERS,
-    },
-  );
+  return mcpJsonRpcError(null, -32000, message, status, RESPONSE_HEADERS);
 }
 function methodNotAllowed(): Response {
   return failure(405, "Method not allowed.");
 }
 interface PublicMcpRouteDependencies {
   enforceRateLimit: (request: Request) => Promise<McpRateLimitResult>;
-  createServer: () => McpServer;
+  /** Receives the admitted request: report_job_issue spends its caller's budget. */
+  createServer: (request: Request) => McpServer;
 }
 const defaultDependencies: PublicMcpRouteDependencies = {
   enforceRateLimit: enforceMcpIpLimit,
-  createServer: createPublicMcpServer,
+  // Reports share POST /api/jobs/reports' per-IP budget and store.
+  createServer: (request) =>
+    createPublicMcpServer({
+      jobs: {
+        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
+      },
+    }),
 };
 
 const ToolsListRequest = z.object({ method: z.literal("tools/list") });
@@ -72,7 +76,7 @@ export async function handlePublicMcpRequest(
   const listsTools = await isToolsList(admitted);
   // Only admitted requests pay for the live-events load.
   await syncLiveEvents();
-  const server = dependencies.createServer();
+  const server = dependencies.createServer(admitted);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

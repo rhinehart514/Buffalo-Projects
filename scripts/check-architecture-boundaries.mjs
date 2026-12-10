@@ -7,12 +7,6 @@ import { pathToFileURL } from "node:url";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx"]);
 
-const CORE_ALLOWED_DEPENDENCIES = new Set([
-  "@buffalo/density",
-  "@buffalo/projectmd",
-  "@buffalo/schema",
-]);
-
 const NODE_BUILTINS = new Set([
   ...builtinModules,
   ...builtinModules.map((name) => `node:${name}`),
@@ -96,7 +90,6 @@ const WEB_DOMAIN_OWNERS = new Set([
   "organization",
   "organizations",
   "agentDelegation",
-  "agentSkills",
   "auth",
   "buildSeason",
   "connections",
@@ -110,19 +103,13 @@ const WEB_DOMAIN_OWNERS = new Set([
   "projectModel",
   "projectRecord",
   "publicRecords",
-  "regionalDiscovery",
   "reports",
   "searchNotifications",
   "triage",
   "exchanges",
   "teams",
   "interest",
-  "wants",
-  "background",
-  "papers",
-  "doors",
   "notices",
-  "calls",
 ]);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
@@ -568,75 +555,6 @@ function directlySerializesShareToken(source, root, file) {
   return jsonSerializationArguments(source, root, file).some((value) =>
     directProperty.test(value),
   );
-}
-
-async function checkCore(root, files) {
-  const violations = [];
-  const packagePath = "packages/core/package.json";
-  let packageJson;
-  try {
-    packageJson = JSON.parse(await readFile(join(root, packagePath), "utf8"));
-  } catch (error) {
-    violations.push(
-      violation(
-        "core-package-json",
-        packagePath,
-        `could not read package manifest: ${error.message}`,
-      ),
-    );
-    return violations;
-  }
-
-  for (const dependency of Object.keys(packageJson.dependencies ?? {})) {
-    if (!CORE_ALLOWED_DEPENDENCIES.has(dependency)) {
-      violations.push(
-        violation(
-          "core-infrastructure-dependency",
-          packagePath,
-          `@buffalo/core may depend only on its approved pure workspace packages; found ${dependency}`,
-        ),
-      );
-    }
-  }
-
-  for (const file of files.filter(
-    (candidate) =>
-      candidate.startsWith("packages/core/src/") &&
-      !/\.(?:test|spec)\.[^.]+$/u.test(candidate),
-  )) {
-    const source = await readFile(join(root, file), "utf8");
-    for (const specifier of extractModuleSpecifiers(source)) {
-      if (specifier.startsWith(".")) {
-        continue;
-      }
-      if (
-        NODE_BUILTINS.has(specifier) ||
-        !CORE_ALLOWED_DEPENDENCIES.has(specifier)
-      ) {
-        violations.push(
-          violation(
-            "core-infrastructure-import",
-            file,
-            `@buffalo/core cannot import infrastructure or I/O dependency ${specifier}`,
-          ),
-        );
-      }
-    }
-
-    for (const [code, pattern, label] of CORE_IO_GLOBALS) {
-      if (pattern.test(source)) {
-        violations.push(
-          violation(
-            code,
-            file,
-            `@buffalo/core cannot access ${label}; pass pure data into the domain instead`,
-          ),
-        );
-      }
-    }
-  }
-
-  return violations;
 }
 
 function purePackageFiles(files, directory) {
@@ -1436,7 +1354,6 @@ export async function collectArchitectureViolations(root = process.cwd()) {
     ...(await sourceFiles(absoluteRoot, "packages")),
   ].sort();
   return [
-    ...(await checkCore(absoluteRoot, files)),
     ...(await checkSharedPackageBoundaries(absoluteRoot, files)),
     ...(await checkPersistenceBoundary(absoluteRoot, files)),
     ...(await checkSharedComponentLayers(absoluteRoot, files)),
