@@ -22,10 +22,10 @@
   "ignoreDependencies": [
     "@buffalo/capability-runtime",
     "@buffalo/module-contracts",
-    "@buffalo/projectmd",
     "@buffalo/projection-contracts",
     "@buffalo/schema",
     "@buffalo/surface-runtime",
+    "buffalo-projects-mcp",
     "tailwindcss",
     "tw-animate-css"
   ],

@@ -390,7 +390,7 @@ export function ProjectsHome({
           <b>Your projects</b>
           <span>
             {projects.length === 0
-              ? "Only you see this canvas"
+              ? "Only you see your projects"
               : `${projects.length} · only you see them`}
           </span>
         </span>
@@ -629,9 +629,9 @@ function NoteBody({
 }) {
   if (which === "money") {
     return (
-      <section className={styles["note"]} aria-label="Money open now">
+      <section className={styles["note"]} aria-label="Funding open now">
         <p className={styles["noteLabel"]}>
-          Money open now · {floor.programCount}
+          Funding open now · {floor.programCount}
         </p>
         <ul>
           {floor.programs.map((program) => (
@@ -654,8 +654,8 @@ function NoteBody({
     );
   }
   return (
-    <section className={styles["note"]} aria-label="Rooms coming up">
-      <p className={styles["noteLabel"]}>Rooms coming up</p>
+    <section className={styles["note"]} aria-label="Events coming up">
+      <p className={styles["noteLabel"]}>Events coming up</p>
       <ul>
         {floor.events.map((event) => (
           <li key={event.id}>

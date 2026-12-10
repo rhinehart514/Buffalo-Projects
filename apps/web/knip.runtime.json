@@ -14,10 +14,8 @@
     "scripts/**/*.{ts,mjs}",
     "!**/__tests__/**",
     "!**/*.{test,spec}.{ts,tsx}",
-    "!src/**/*.stories.{ts,tsx}",
     "!src/test/**"
   ],
-  "ladle": false,
   "vitest": false,
   "playwright": false,
   "rules": {

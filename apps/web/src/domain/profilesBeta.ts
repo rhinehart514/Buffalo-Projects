@@ -1,9 +1,8 @@
 /**
- * Profiles and organizations (the /app workspace, Teams and organization
- * claims) are in a private beta. Unless PROFILES_BETA_OPEN is "true", only
- * admins and the verified emails listed in PROFILES_BETA_EMAILS get in;
- * everyone else sees the beta screen. Jobs, events, the public organization pages,
- * corrections and account settings stay open to all.
+ * Organization claims are in a private beta. Unless PROFILES_BETA_OPEN is
+ * "true", only admins and the verified emails listed in PROFILES_BETA_EMAILS
+ * can claim; everyone else sees the beta screen. Everything else, /app
+ * included, is open to every account.
  */
 export function profilesBetaOpen(): boolean {
   return process.env["PROFILES_BETA_OPEN"] === "true";
@@ -44,15 +43,4 @@ export function admittedToProfilesBeta(subject: {
     return false;
   }
   return listedForProfilesBeta(subject.email);
-}
-
-/**
- * Signed-in paths the beta closes: the whole /app workspace except account
- * settings, which every account keeps so it can manage alerts or delete itself.
- */
-export function profilesBetaGates(pathname: string): boolean {
-  return (
-    /^\/app(?:\/|$)/u.test(pathname) &&
-    !/^\/app\/settings(?:\/|$)/u.test(pathname)
-  );
 }

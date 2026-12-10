@@ -6,7 +6,7 @@ import styles from "./RotatingSearchHint.module.css";
 
 const hints = [
   "Search Buffalo",
-  "Try Buffalo Projects MCP",
+  "Jobs, events, projects",
   "Buffalo, in your AI tools",
 ];
 

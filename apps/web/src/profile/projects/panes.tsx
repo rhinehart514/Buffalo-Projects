@@ -439,8 +439,8 @@ export function DraftInspector({
       <section className={styles["pane"]}>
         <h2 className={styles["paneTitle"]}>Draft · not kept yet</h2>
         <p className={styles["quiet"]}>
-          Keep it and it stays on this canvas, private to you, read every night.
-          It leaves only by a link you send.
+          Keep it and it stays in Your projects, private to you, read every
+          night. It leaves only by a link you send.
         </p>
       </section>
       {read?.status === "checked" && read.lines.length > 0 ? (

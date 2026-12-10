@@ -27,7 +27,7 @@ export const metadata: Metadata = publicPageMetadata({
 const PROMPTS = [
   "Find Buffalo jobs that do not require a degree and disclose pay.",
   "Find upcoming Buffalo events where I can meet other builders.",
-  "Help me compare public Buffalo opportunities for someone interested in manufacturing.",
+  "Help me compare Buffalo manufacturing jobs and events for someone getting into the field.",
 ];
 
 export default function ChatGPTPage() {

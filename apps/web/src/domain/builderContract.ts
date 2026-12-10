@@ -32,20 +32,6 @@ export const buffaloSchoolSchema = z.enum([
 ]);
 export type BuffaloSchool = z.infer<typeof buffaloSchoolSchema>;
 
-export const BUFFALO_SCHOOL_LABELS: Record<BuffaloSchool, string> = {
-  ub: "University at Buffalo",
-  "buff-state": "SUNY Buffalo State",
-  canisius: "Canisius University",
-  dyouville: "D'Youville University",
-  daemen: "Daemen University",
-  hilbert: "Hilbert College",
-  niagara: "Niagara University",
-  trocaire: "Trocaire College",
-  ecc: "Erie Community College",
-  "bryant-stratton": "Bryant & Stratton",
-  other: "Other / Outside Buffalo",
-};
-
 export const discoveryOrgTypeSchema = z.enum([
   "recruiter",
   "accelerator",
@@ -58,20 +44,6 @@ export type DiscoveryOrgType = z.infer<typeof discoveryOrgTypeSchema>;
 export type BuilderDiscoverySettings = NonNullable<
   z.infer<typeof discoverySchema>
 >;
-
-export interface ProofVisibilitySummary {
-  handle: string;
-  name: string;
-  oneLiner?: string;
-  avatarUrl?: string;
-  projectCount: number;
-  updateCount: number;
-  readinessLabel: string;
-  featuredReason: string;
-  latestActivityAt?: Date;
-}
-
-export type GitHubStats = NonNullable<z.infer<typeof githubStatsSchema>>;
 
 export const availabilitySchema = z.enum([
   "internship",

@@ -134,7 +134,7 @@ describe("createEmbedResponse", () => {
       "frame-ancestors https://partner.example",
     );
     expect(response.headers.get("x-frame-options")).toBeNull();
-    expect(body).toContain("View canonical record");
+    expect(body).toContain("View on Buffalo Projects");
     expect(body).toContain("Suggest a correction");
     expect(body).toContain("A public opening");
     expect(body).not.toContain("firebase");
