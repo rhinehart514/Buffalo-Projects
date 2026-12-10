@@ -43,7 +43,6 @@ export function GoingPanel({
   const [projects, setProjects] = useState<BringableProject[]>([]);
   const [open, setOpen] = useState(false);
   const [projectRepo, setProjectRepo] = useState<string>("");
-  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -87,7 +86,6 @@ export function GoingPanel({
     setMine(found);
     setProjects(data.projects);
     setProjectRepo(found?.projectRepo ?? "");
-    setVisible(found?.visible ?? false);
   }, [eventId, date]);
 
   useEffect(() => {
@@ -97,7 +95,6 @@ export function GoingPanel({
       setMine(null);
       setProjects([]);
       setProjectRepo("");
-      setVisible(true);
       setOpen(false);
       setNote(null);
       setSignedIn(Boolean(user));
@@ -135,7 +132,6 @@ export function GoingPanel({
           eventId,
           date,
           projectRepo: projectRepo || null,
-          visible,
         }),
       });
       if (!response.ok) {
@@ -304,14 +300,6 @@ export function GoingPanel({
                 Bring your projects in from GitHub
               </a>
             ) : null}
-          </label>
-          <label className="flex items-center gap-2 text-meta">
-            <input
-              type="checkbox"
-              checked={visible}
-              onChange={(event) => setVisible(event.target.checked)}
-            />
-            Show my name{projectRepo ? " and project" : ""} here
           </label>
           <div className="flex items-center gap-2">
             <button
