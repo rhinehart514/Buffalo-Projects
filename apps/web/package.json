@@ -144,6 +144,7 @@
     "@buffalo/capability-runtime": "workspace:*",
     "@buffalo/module-contracts": "workspace:*",
     "@buffalo/projection-contracts": "workspace:*",
+    "@buffalo/projectmd": "workspace:*",
     "@buffalo/schema": "workspace:*",
     "@buffalo/surface-runtime": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.1",
