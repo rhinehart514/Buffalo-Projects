@@ -3,14 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { FrameBody, projectFrame } from "./frame";
+import { projectFrame } from "./frame";
 import { markLeaving } from "./leaving";
 import { ProjectInspector } from "./panes";
+import { HandBar, ProjectBoard, useBoard } from "./ProjectBoard";
 import styles from "./projects.module.css";
 
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Face } from "@/components/ui/Face";
+import { initials } from "@/components/ui/initials";
 import { Switch } from "@/components/ui/Switch";
 import { canvasFonts } from "@/fonts/funnel";
 import { publicPageUrl } from "@/lib/publicPages";
@@ -81,9 +84,18 @@ export function ProjectRoom({
     void readItem().catch(() => undefined);
   }, [readItem]);
 
+  const { board, setBoard, reload: readBoardAgain } = useBoard(page.project.id);
+
   const reload = useCallback(() => {
-    void Promise.all([owner.reload(), readItem()]).catch(() => undefined);
-  }, [owner, readItem]);
+    void Promise.all([owner.reload(), readItem(), readBoardAgain()]).catch(
+      () => undefined,
+    );
+  }, [owner, readItem, readBoardAgain]);
+
+  const goTo = (id: string) =>
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const frame = useMemo(
     () =>
@@ -167,7 +179,7 @@ export function ProjectRoom({
 
   const own = (
     <>
-      <section className={styles["pane"]}>
+      <section className={styles["pane"]} id="company-facts">
         <h3 className={styles["paneHead"]}>Company facts</h3>
         <CompanyFacts projectId={project.id} />
       </section>
@@ -205,17 +217,46 @@ export function ProjectRoom({
       <div className={styles["roomMain"]}>
         <nav className={styles["roomTrail"]} aria-label="Breadcrumb">
           <Link href="/projects" className={styles["chip"]}>
-            <b>Your projects</b>
-            <span>only you see them</span>
+            <b>{project.name}</b>
+            <span>
+              {item
+                ? `${item.value.people.length} ${item.value.people.length === 1 ? "person" : "people"} · ${item.value.agents.length} ${item.value.agents.length === 1 ? "agent" : "agents"}`
+                : "Your projects"}
+            </span>
           </Link>
+          {item ? (
+            <span className={styles["faces"]} aria-hidden="true">
+              {item.value.people.slice(0, 5).map((person) => (
+                <Face
+                  key={person.uid}
+                  size={24}
+                  person={{
+                    name: person.name,
+                    initials: initials(person.name),
+                    photo: person.photo,
+                  }}
+                />
+              ))}
+            </span>
+          ) : null}
+          <Button size="sm" onClick={() => goTo("people")}>
+            Invite
+          </Button>
         </nav>
         <div className={styles["roomFrame"]}>
-          {frame ? (
-            <FrameBody frame={frame} onPaste={() => setAttaching(true)} />
-          ) : (
-            <h1 className={styles["name"]}>{project.name}</h1>
-          )}
+          {frame ? null : <h1 className={styles["name"]}>{project.name}</h1>}
+          <ProjectBoard
+            name={project.name}
+            board={board}
+            onBoard={setBoard}
+            onPaste={() => {
+              setAttaching(true);
+              goTo("sources");
+            }}
+            onFacts={() => goTo("company-facts")}
+          />
         </div>
+        <HandBar board={board} onBoard={setBoard} onSource={reload} />
         <section className={styles["timeline"]} aria-label="What happened">
           <p className={styles["noteLabel"]}>
             What happened · {project.lines.length}

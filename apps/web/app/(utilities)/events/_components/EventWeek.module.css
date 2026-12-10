@@ -413,6 +413,30 @@
   border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
+  /* It grows in from the edge it floats against the first time a pick
+     opens it; moving to another pick swaps what's inside, instantly. */
+  transform-origin: right top;
+  transition:
+    opacity var(--duration-snap) var(--ease-out),
+    translate var(--duration-snap) var(--ease-out),
+    scale var(--duration-snap) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: calc(var(--spacing) * 2) 0;
+    scale: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inspector {
+    transition: opacity var(--duration-snap) linear;
+
+    @starting-style {
+      translate: none;
+      scale: none;
+    }
+  }
 }
 
 .inspect {
@@ -603,6 +627,11 @@
   .inspector[data-side="left"] {
     right: auto;
     left: calc(var(--shell-side) + var(--page-gutter) + var(--ruler));
+    transform-origin: left top;
+
+    @starting-style {
+      translate: calc(var(--spacing) * -2) 0;
+    }
   }
 }
 

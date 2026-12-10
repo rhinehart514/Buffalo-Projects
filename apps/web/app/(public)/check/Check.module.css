@@ -154,3 +154,81 @@
   color: var(--color-ink-2);
   overflow-wrap: anywhere;
 }
+
+/* The result lands after a long read: the stages it reached light in
+   order, then what the address shows rises a line at a time. It plays once,
+   when the page with the result arrives. */
+.path li[data-reached] {
+  animation: reach var(--duration-settle) var(--ease-settle) both;
+}
+
+.path li:nth-child(2) {
+  animation-delay: calc(var(--duration-stagger) * 2);
+}
+
+.path li:nth-child(3) {
+  animation-delay: calc(var(--duration-stagger) * 4);
+}
+
+.path li:nth-child(4) {
+  animation-delay: calc(var(--duration-stagger) * 6);
+}
+
+.path li:nth-child(n + 5) {
+  animation-delay: calc(var(--duration-stagger) * 8);
+}
+
+.lines li {
+  animation: rise var(--duration-settle) var(--ease-out) both;
+  animation-delay: calc(var(--duration-stagger) * 10);
+}
+
+.lines li:nth-child(2) {
+  animation-delay: calc(var(--duration-stagger) * 11);
+}
+
+.lines li:nth-child(3) {
+  animation-delay: calc(var(--duration-stagger) * 12);
+}
+
+.lines li:nth-child(4) {
+  animation-delay: calc(var(--duration-stagger) * 13);
+}
+
+.lines li:nth-child(5) {
+  animation-delay: calc(var(--duration-stagger) * 14);
+}
+
+.lines li:nth-child(n + 6) {
+  animation-delay: calc(var(--duration-stagger) * 15);
+}
+
+@keyframes reach {
+  from {
+    color: var(--color-ink-3);
+    translate: 0 calc(var(--spacing) * 0.5);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 1.5);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path li[data-reached] {
+    animation: none;
+  }
+
+  .lines li {
+    animation-name: fade;
+  }
+}

@@ -171,6 +171,8 @@ The hosted route keeps no session, so it carries state in the calls. Every write
 
 Each teammate makes their own key, so every action is attributed and can be revoked alone.
 
+A person's Next (what they say they'll do next, the `next` event kind) reaches agents in `buffalo.project`'s events and changes. Only a person writes one; `buffalo.record` refuses it from an agent. Taking a program from a project's board is an ordinary task, "Apply to <program>", held by the person who took it. The board itself (each person's week, last done and Next, who holds what, and the funding open by the project's confirmed company facts) is `GET /api/projects/:id/board` and the `board` field of `buffalo.project`; an agent sees everyone by name, never "You".
+
 ```bash
 claude mcp add --transport http buffalo https://buffaloprojects.com/api/agent/mcp \
   --header "Authorization: Bearer bpk_your_agent_key"

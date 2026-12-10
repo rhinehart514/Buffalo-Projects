@@ -1000,7 +1000,11 @@ export function foldState(input: {
   const today = Math.floor(now.getTime() / DAY);
   const perDay = new Map<number, number>();
   for (const event of live) {
-    if (EVENT_KIND_RULES[event.kind].internal || event.kind === "focus") {
+    if (
+      EVENT_KIND_RULES[event.kind].internal ||
+      event.kind === "focus" ||
+      event.kind === "next"
+    ) {
       continue;
     }
     const daysAgo = today - Math.floor(Date.parse(event.at) / DAY);
