@@ -16,12 +16,22 @@ describe("requestDoorInputSchema", () => {
     expect(parsed.returnTo).toBe("/app");
   });
 
-  it.each(["https://evil.example", "//evil.example", "app"])(
-    "refuses a return link that leaves the site: %s",
-    (returnTo) => {
-      expect(doorPathSchema.safeParse(returnTo).success).toBe(false);
-    },
-  );
+  it.each([
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.com",
+    "/%5Cevil.com",
+    "/%2F%2Fevil.com",
+    "app",
+  ])("refuses a return link that leaves the site: %s", (returnTo) => {
+    expect(doorPathSchema.safeParse(returnTo).success).toBe(false);
+  });
+
+  it("keeps an ordinary path with its query", () => {
+    expect(doorPathSchema.parse("/jobs/1?from=alert")).toBe(
+      "/jobs/1?from=alert",
+    );
+  });
 
   it("refuses a filled honeypot and a bad address", () => {
     expect(

@@ -148,9 +148,18 @@ function isSafeResolvedAddress(address: string): boolean {
   return false;
 }
 
+/** Every address a hostname resolves to; the system resolver unless a test supplies one. */
+export type AddressLookup = (
+  hostname: string,
+) => Promise<ReadonlyArray<{ address: string; family: number }>>;
+
+const systemLookup: AddressLookup = (hostname) =>
+  lookup(hostname, { all: true, verbatim: true });
+
 /** Resolve and validate the exact address that the HTTP connection will use. */
 export async function resolvePublicAddresses(
   url: URL,
+  lookupAddresses: AddressLookup = systemLookup,
 ): Promise<ResolvedPublicAddress[] | null> {
   const hostname = normalizedHostname(url);
   // Literal IPs have already been fully classified by isSafeRemoteUrl.
@@ -167,10 +176,7 @@ export async function resolvePublicAddresses(
   });
 
   try {
-    const addresses = await Promise.race([
-      lookup(hostname, { all: true, verbatim: true }),
-      timeout,
-    ]);
+    const addresses = await Promise.race([lookupAddresses(hostname), timeout]);
     if (!addresses || addresses.length === 0) {
       return null;
     }

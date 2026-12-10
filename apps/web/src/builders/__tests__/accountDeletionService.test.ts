@@ -330,6 +330,32 @@ describe("deleteAccountData", () => {
     ]);
   });
 
+  it("removes the person's presence marks, calendar links and repository suggestions", async () => {
+    setLinkedDocuments("presenceMarks.uid", [
+      {
+        path: "presenceMarks/builder-1_night",
+        listCollections: async () => [],
+      },
+    ]);
+    setLinkedDocuments("presenceCalendars.uid", [
+      { path: "presenceCalendars/feed-token", listCollections: async () => [] },
+    ]);
+
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
+
+    expect(deletedPaths).toEqual(
+      expect.arrayContaining([
+        "presenceMarks/builder-1_night",
+        "presenceCalendars/feed-token",
+        "presenceCalendarOwners/builder-1",
+        "recordRepoCandidates/builder-1",
+      ]),
+    );
+    expect(queryCalls).toEqual(
+      expect.arrayContaining(["presenceMarks.uid", "presenceCalendars.uid"]),
+    );
+  });
+
   it("does not delete a canonical handle reservation owned by another Builder", async () => {
     setLinkedDocuments("handleIndex.uid", [
       {

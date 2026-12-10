@@ -31,6 +31,7 @@ import {
   type Draft,
   type FrameModel,
 } from "./frame";
+import { takeKeepHandoff } from "./keepHandoff";
 import { useLeaving } from "./leaving";
 import {
   DraftInspector,
@@ -147,7 +148,7 @@ export function ProjectsHome({
   add: string;
   /** Typed somewhere else (/check, a link): run it as if typed here. */
   start: string;
-  /** Typed before signing in with GitHub: keep it now. */
+  /** Typed before signing in with GitHub: kept now only after that handoff. */
   keep: string;
   check: (address: string) => Promise<DoorCheck>;
 }) {
@@ -298,7 +299,19 @@ export function ProjectsHome({
     }
     ran.current = true;
     if (uid && keep) {
-      void keepIt(keep).then(() => router.replace("/projects"));
+      if (takeKeepHandoff(keep)) {
+        void keepIt(keep).then(() => router.replace("/projects"));
+      } else {
+        // A link someone sent: put the words in the bar and let them choose.
+        setSaid(keep);
+        router.replace("/projects");
+        field.current?.focus();
+        say({
+          look: "toast",
+          text: "Press Add to keep it as your project.",
+          irreversible: true,
+        });
+      }
     } else if (start) {
       void run(start);
     }

@@ -13,6 +13,8 @@ import { currentEventRecords } from "./liveRecords";
 import type { EventSourceRecord } from "./schema";
 import { syncLiveEvents } from "./syncLiveEvents";
 
+import { isOrganizationGrantActive } from "@/organizations/policy";
+import { createOrganizationRepository } from "@/organizations/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 import { teamForOrganization, teamMembers } from "@/teams/store";
 
@@ -84,19 +86,41 @@ function lineupTerms(record: EventSourceRecord): LineupEvent | null {
   };
 }
 
-/** The Team that speaks for the Organization runs its lineup (ADR 0005). */
+/**
+ * The Team that speaks for the Organization runs its lineup (ADR 0005), and
+ * only while the Organization's record still names them: grants are the
+ * authority, so a revoked, expired or viewer-only grant takes control away
+ * even if the team membership is still on file.
+ */
 export async function isLineupHost(
   uid: string,
   event: LineupEvent,
   db: Firestore = adminDb,
+  now: Date = new Date(),
 ): Promise<boolean> {
   // A person's event has one host: the person whose request was approved.
   if (event.host.kind === "person") {
     return event.host.uid === uid;
   }
-  const teamId = await teamForOrganization(event.host.organizationId, db);
+  const { organizationId } = event.host;
+  const teamId = await teamForOrganization(organizationId, db);
   if (!teamId) {
     return false;
   }
-  return (await teamMembers(teamId, db)).some((member) => member.uid === uid);
+  const [members, grants] = await Promise.all([
+    teamMembers(teamId, db),
+    createOrganizationRepository(db)
+      .listGrants(organizationId)
+      .catch(() => []),
+  ]);
+  return (
+    members.some((member) => member.uid === uid) &&
+    grants.some(
+      (grant) =>
+        grant.subjectKind === "person" &&
+        grant.subjectId === uid &&
+        grant.role !== "viewer" &&
+        isOrganizationGrantActive(grant, now),
+    )
+  );
 }
