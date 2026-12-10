@@ -233,43 +233,27 @@ function usePhone(): boolean {
   );
 }
 
-/** One observer for every cell that may clip, rather than one each. */
-const clipWatchers = new Map<Element, () => void>();
-let clipObserver: ResizeObserver | null = null;
-
-function watchClip(element: Element, onResize: () => void): () => void {
-  clipObserver ??= new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      clipWatchers.get(entry.target)?.();
-    }
-  });
-  clipWatchers.set(element, onResize);
-  clipObserver.observe(element);
-  return () => {
-    clipWatchers.delete(element);
-    clipObserver?.unobserve(element);
-  };
-}
-
-/** A cell's words on one line; the whole of them in a tooltip once clipped. */
+/**
+ * A cell's words on one line; the whole of them in a tooltip once clipped.
+ * Clipping is read when a pointer arrives, not on mount: measuring every cell
+ * and giving each its own tooltip cost a 400-row directory over 100ms of
+ * blocked main thread on load. The tooltip opens on the next pointer move.
+ */
 function CellText({ children }: { children: ReactNode }) {
-  const [node, setNode] = useState<HTMLSpanElement | null>(null);
   const [clipped, setClipped] = useState(false);
-  useEffect(() => {
-    if (!node) {
-      return undefined;
-    }
-    const measure = () => setClipped(node.scrollWidth > node.clientWidth);
-    measure();
-    return watchClip(node, measure);
-  }, [node]);
-  return (
-    <Tooltip label={children} disabled={!clipped}>
-      <span ref={setNode} className={styles["text"]}>
-        {children}
-      </span>
-    </Tooltip>
+  const text = (
+    <span
+      className={styles["text"]}
+      onPointerEnter={(event) =>
+        setClipped(
+          event.currentTarget.scrollWidth > event.currentTarget.clientWidth,
+        )
+      }
+    >
+      {children}
+    </span>
   );
+  return clipped ? <Tooltip label={children}>{text}</Tooltip> : text;
 }
 
 function RowAction({ action }: { action: GridAction }) {

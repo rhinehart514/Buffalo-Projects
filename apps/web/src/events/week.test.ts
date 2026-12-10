@@ -2,14 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-import {
-  buildEventWeek,
-  cardIsPast,
-  itemCards,
-  WEEK_FOLD_AT,
-  weekDatesFor,
-  weekToday,
-} from "./week";
+import { cardIsPast, weekToday } from "./useBuffaloClock";
+import { buildEventWeek, itemCards, WEEK_FOLD_AT, weekDatesFor } from "./week";
 
 const base = getPublicEvents()[0]!;
 function event(
@@ -133,7 +127,7 @@ describe("buildEventWeek", () => {
       today,
       noHosts,
     );
-    expect(week.running.map((card) => card.id)).toEqual(["x"]);
+    expect(week.running.map((card) => card.key)).toEqual([`x@${today}`]);
     expect(week.count).toBe(0);
     // The host's own cadence, never an "open all week" claim.
     expect(week.running[0]!.schedule).toBe(
@@ -171,7 +165,7 @@ describe("the reader's clock", () => {
     week.days
       .flatMap((day) => Object.values(day.hours).flat())
       .flatMap(itemCards)
-      .find((entry) => entry.id === id)!;
+      .find((entry) => entry.key.startsWith(`${id}@`))!;
 
   it("names today from the clock, so a page cached past midnight moves on", () => {
     expect(weekToday(week, null)).toBe("2026-12-09");

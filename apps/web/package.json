@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm mcp:build:discovery && pnpm mcp:build:apps && next dev --webpack",
     "dev:emulator": "cross-env NEXT_PUBLIC_FIREBASE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo FIRESTORE_EMULATOR_HOST=localhost:8180 FIREBASE_AUTH_EMULATOR_URL=http://localhost:9099 FIREBASE_AUTH_EMULATOR_HOST=localhost:9099 FIREBASE_STORAGE_EMULATOR_HOST=localhost:9199 next dev --webpack",
-    "build": "pnpm snapshots prepare-build && pnpm mcp:build:discovery && pnpm mcp:build:apps && pnpm jobs:redirects && node scripts/verify-env.mjs && next build --webpack",
+    "build": "pnpm snapshots prepare-build && pnpm mcp:build:discovery && pnpm mcp:build:apps && pnpm jobs:redirects && node scripts/verify-env.mjs && next build --webpack && node scripts/start-standalone.mjs --prepare",
     "verify:production-env": "node scripts/verify-env.mjs --production",
     "build:skip-verify": "pnpm snapshots prepare-build && pnpm mcp:build:discovery && pnpm mcp:build:apps && pnpm jobs:redirects && next build --webpack",
     "analyze": "cross-env ANALYZE=true next build --webpack",

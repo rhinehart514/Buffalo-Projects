@@ -580,7 +580,6 @@ const ResultRow = memo(function ResultRow({
             alt=""
             width={42}
             height={42}
-            sizes="42px"
             onError={() => setFailedImage(markerImage.src)}
           />
         </span>
@@ -601,20 +600,20 @@ const ResultRow = memo(function ResultRow({
         </span>
       ) : null}
       <span className={styles["resultCopy"]}>
-        <m.strong
-          // Only the row a person is pointing at or has open can morph into
-          // the inspector. Tagging every row makes Motion measure the whole
-          // list on each render, which forces layout on hover and hydration.
-          layoutId={
-            reduce || !(active || hovered)
-              ? undefined
-              : `map-result-title-${item.id}`
-          }
-          transition={TITLE_SPRING}
-          dir="auto"
-        >
-          {item.title}
-        </m.strong>
+        {/* Only the row a person is pointing at or has open can morph into
+            the inspector, so only that row is a Motion element. Every row
+            as one made hydration build a Motion node per result. */}
+        {!reduce && (active || hovered) ? (
+          <m.strong
+            layoutId={`map-result-title-${item.id}`}
+            transition={TITLE_SPRING}
+            dir="auto"
+          >
+            {item.title}
+          </m.strong>
+        ) : (
+          <strong dir="auto">{item.title}</strong>
+        )}
         {timePresentation ? (
           <span
             className={styles["resultTime"]}

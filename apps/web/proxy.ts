@@ -37,6 +37,17 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 }
 
 /**
+ * A permanent redirect the CDN may answer for a day. Without a Cache-Control
+ * every crawler hit on a closed posting's or retired page's address reached
+ * Cloud Run. Both tables are fixed per build, and a rollout purges the CDN.
+ */
+function cachedRedirect(location: URL): NextResponse {
+  const response = NextResponse.redirect(location, 301);
+  response.headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+  return response;
+}
+
+/**
  * There is no separate sign-up any more: GitHub or an email link on /signin
  * makes the account. /beta, /join and /signup go to /projects for good. An
  * Organization claim that started on /signup signs in on /signin instead,
@@ -151,7 +162,7 @@ export function proxy(request: NextRequest) {
   // against legacy-route sprawl by assert-launch-surface.mjs.
   const retiredNoun = retiredNounRedirect(request.nextUrl);
   if (retiredNoun) {
-    return applySecurityHeaders(NextResponse.redirect(retiredNoun, 301));
+    return applySecurityHeaders(cachedRedirect(retiredNoun));
   }
 
   // Pages folded into another page on December 10, 2026 (the week's views,
@@ -186,7 +197,7 @@ export function proxy(request: NextRequest) {
       retiredJobRedirectTable(),
     );
     if (retired) {
-      return applySecurityHeaders(NextResponse.redirect(retired, 301));
+      return applySecurityHeaders(cachedRedirect(retired));
     }
   }
 
