@@ -13,15 +13,13 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { canvasFonts } from "@/fonts/funnel";
-import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
+import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
-import type { OwnerControls } from "@/profile/public/record/BuilderView";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
   readYourProjects,
   relinkSource,
-  setProjectPublic,
   unlinkSource,
   type YourProject,
 } from "@/profile/public/record/ownerActions";
@@ -31,10 +29,15 @@ import {
   publishLines,
 } from "@/profile/public/record/ownerClient";
 import { ProjectPeople } from "@/profile/public/record/People";
-import { BadgeCopy, ShareLink } from "@/profile/public/record/Share";
-import { badgeMarkdown, sourceWord } from "@/profile/public/record/words";
+import { ShareLink } from "@/profile/public/record/Share";
+import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
 import { formatBuffaloDate } from "@/time/buffaloDate";
+
+export interface OwnerControls {
+  /** Read the owner's project again after a change the server made. */
+  readonly reload: () => Promise<void>;
+}
 
 function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
@@ -105,23 +108,6 @@ export function ProjectRoom({
     }
   }
 
-  async function flip(makePublic: boolean) {
-    const before = project.visibility;
-    setProject((current) => ({
-      ...current,
-      visibility: makePublic ? "public" : "private",
-    }));
-    const result = await setProjectPublic(
-      await ownerToken(),
-      project.id,
-      makePublic,
-    ).catch(() => ({ ok: false as const, error: "Couldn’t change that." }));
-    if (!result.ok) {
-      setProject((current) => ({ ...current, visibility: before }));
-      failed(result.error);
-    }
-  }
-
   async function unlink(source: YourProject["project"]["sources"][number]) {
     const result = await unlinkSource(
       await ownerToken(),
@@ -172,22 +158,7 @@ export function ProjectRoom({
     router.push("/projects");
   }
 
-  const share = owner.publicOpen ? (
-    <section className={styles["pane"]}>
-      <h3 className={styles["paneHead"]}>Public</h3>
-      <Switch
-        checked={project.visibility === "public"}
-        label={`Show ${project.name} to everyone`}
-        onChange={(next) => void flip(next)}
-      />
-      {project.visibility === "public" ? (
-        <BadgeCopy
-          markdown={badgeMarkdown(PUBLIC_SITE_URL, project.path)}
-          path={project.path}
-        />
-      ) : null}
-    </section>
-  ) : (
+  const share = (
     <section className={styles["pane"]}>
       <h3 className={styles["paneHead"]}>Share</h3>
       <ShareLink projectId={project.id} name={project.name} />

@@ -17,9 +17,6 @@ import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
 // One tab shows at a time; the rest load when an operator opens them.
-const AccessBoundariesTab = dynamic(() =>
-  import("./tabs/AccessBoundariesTab").then((mod) => mod.AccessBoundariesTab),
-);
 const ClicksTab = dynamic(() =>
   import("./tabs/ClicksTab").then((mod) => mod.ClicksTab),
 );
@@ -136,7 +133,7 @@ export function AdminDashboard() {
   }, [uid]);
 
   useEffect(() => {
-    if ((tab !== "users" && tab !== "access") || !uid) {
+    if (tab !== "users" || !uid) {
       return;
     }
     void reloadBuilders();
@@ -292,16 +289,6 @@ export function AdminDashboard() {
                 run: () => deleteBuilder(b),
               })
             }
-          />
-        )}
-
-        {tab === "access" && (
-          <AccessBoundariesTab
-            builders={builders}
-            buildersLoading={buildersLoading}
-            buildersError={buildersError}
-            buildersSkipped={buildersSkipped}
-            onRetry={() => void reloadBuilders()}
           />
         )}
 

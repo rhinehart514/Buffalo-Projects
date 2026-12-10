@@ -20,7 +20,7 @@ import { refreshAllPublicSources, refreshProjectSources } from "./refresh";
 import { fakeWeb, json, repoAnswer, text } from "./testWeb";
 
 import type { BuilderPatch } from "@/builders/service";
-import { forgetAddressChecks } from "@/projectImport/addressCheck";
+import { forgetAddressChecks } from "@/projectRecord/check/addressCheck";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const now = new Date("2026-12-08T12:00:00.000Z");

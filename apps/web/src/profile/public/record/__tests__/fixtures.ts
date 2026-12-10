@@ -86,13 +86,6 @@ export function project(
   };
 }
 
-export const visitorPage: BuilderPage = {
-  builder,
-  projects: [project("truckmap", "TruckMap", "public")],
-  isOwner: false,
-  privacy: null,
-};
-
 export const ownerPage: BuilderPage = {
   builder,
   projects: [

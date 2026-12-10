@@ -1,4 +1,5 @@
 import type { CollectorFailureCode } from "./collectionFailure";
+import { collectionFetch } from "./collectionFetch";
 import {
   DEFAULT_MAX_RESPONSE_BYTES,
   DEFAULT_TIMEOUT_MS,
@@ -104,10 +105,7 @@ export function readResponseText(
 }
 
 function defaultFetcher(input: string, init?: RequestInit): Promise<Response> {
-  if (typeof globalThis.fetch !== "function") {
-    return Promise.reject(new Error("fetch is not available"));
-  }
-  return globalThis.fetch(input, init);
+  return collectionFetch(input, init);
 }
 
 function validResponse(value: unknown): value is CollectorResponse {

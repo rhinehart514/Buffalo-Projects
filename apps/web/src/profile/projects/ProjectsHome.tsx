@@ -361,7 +361,6 @@ export function ProjectsHome({
       signedIn={Boolean(uid)}
       ready={yours.status === "ready"}
       focus={way}
-      mcpUrl={floor.mcpUrl}
       onAddress={addAddress}
       onClose={solo ? null : () => setWay(null)}
       bare={solo}

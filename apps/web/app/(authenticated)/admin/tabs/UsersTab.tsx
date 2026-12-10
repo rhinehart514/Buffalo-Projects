@@ -11,7 +11,6 @@ import {
   adminFace,
   builderStatusWord,
   builderVisibilityLabel,
-  builderVouchPolicy,
   isoOf,
   relativeTime,
 } from "../components/AdminAtoms";
@@ -94,25 +93,17 @@ export function UsersTab({
             {ordered.map((b) => (
               <tr key={b.uid} className={ADMIN_TR_CLASS}>
                 <td className={ADMIN_TD_CLASS}>
-                  <a
-                    href={`/b/${b.handle}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-2.5"
-                  >
+                  <span className="flex items-center gap-2.5">
                     <Face person={adminFace(b.name, b)} size={28} />
                     <span className="grid max-w-80 min-w-0">
-                      <span className="truncate font-medium text-ink group-hover:underline">
+                      <span className="truncate font-medium text-ink">
                         {b.name}
                       </span>
                       <span className="text-meta text-ink-3">
-                        @{b.handle} · {builderVisibilityLabel(b)} ·{" "}
-                        {builderVouchPolicy(b) === "Open"
-                          ? "open to vouches"
-                          : "vouches approved"}
+                        @{b.handle} · {builderVisibilityLabel(b)}
                       </span>
                     </span>
-                  </a>
+                  </span>
                 </td>
                 <td
                   className={cn(ADMIN_TD_CLASS, "max-w-56 truncate text-ink-2")}

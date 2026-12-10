@@ -14,7 +14,7 @@ function failed(text: string) {
 }
 
 /**
- * While pages aren't public, a project leaves only by a link its owner sends.
+ * A project leaves only by a link its owner sends.
  * Turning it off takes the project back at once.
  */
 export function ShareLink({
@@ -73,7 +73,7 @@ export function ShareLink({
   return (
     <div className={styles["badge"]}>
       <p className={styles["quiet"]}>
-        Pages aren’t public right now. Share a project by its link.
+        Only you see it until you send someone its link.
       </p>
       {url ? (
         <>
@@ -116,38 +116,6 @@ export function ShareLink({
           Make a link
         </Button>
       )}
-    </div>
-  );
-}
-
-export function BadgeCopy({
-  markdown,
-  path,
-}: {
-  markdown: string;
-  path: string;
-}) {
-  return (
-    <div className={styles["badge"]}>
-      <img
-        src={`${path}/badge.svg`}
-        alt="Stage badge"
-        className={styles["badgeImage"]}
-      />
-      <code className={styles["code"]}>{markdown}</code>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() =>
-          void navigator.clipboard.writeText(markdown).then(
-            () =>
-              say({ look: "toast", text: "Badge copied", irreversible: true }),
-            () => failed("Select it and copy instead"),
-          )
-        }
-      >
-        Copy for your README
-      </Button>
     </div>
   );
 }

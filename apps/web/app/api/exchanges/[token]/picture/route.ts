@@ -3,7 +3,7 @@ import { sharedPicture } from "@/exchanges/sharedProject";
 import { exchangeForLink } from "@/exchanges/store";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { httpResponse } from "@/lib/http/response";
-import { pictureResponse } from "@/projectImport/picture";
+import { pictureResponse } from "@/projectRecord/check/picture";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -34,8 +34,5 @@ export async function GET(
   const picture = await sharedPicture(linked.uid, linked.exchange).catch(
     () => null,
   );
-  // A picture the owner put up is already somewhere made for showing it.
-  return picture?.uploaded
-    ? Response.redirect(picture.url, 302)
-    : pictureResponse(picture?.url);
+  return pictureResponse(picture);
 }

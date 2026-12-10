@@ -10,7 +10,6 @@
   "/b/[handle]/[project]": "Detail",
   "/projects": "Workspace",
   "/s/[token]": "Detail",
-  "/builders": "Index",
   "/chat": "Workspace",
   "/chatgpt": "Read",
   "/check": "Form",

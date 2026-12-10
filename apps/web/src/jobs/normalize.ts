@@ -1,3 +1,4 @@
+import { withoutDateZone } from "./activeEvidence";
 import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
 import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import {
@@ -934,7 +935,7 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     employmentType: postingEmploymentType(raw, title),
     freshness: normalizeFreshness(raw.freshness),
     postedAt: trimOrNull(raw.postedAt),
-    deadline: trimOrNull(raw.deadline),
+    deadline: withoutDateZone(trimOrNull(raw.deadline)),
     image,
     imageUrl: image.url,
     imageSourceUrl: image.sourceUrl,

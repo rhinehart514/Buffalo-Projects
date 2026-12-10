@@ -7,6 +7,7 @@ import {
   isPostingActiveAtRead,
   MAX_JOB_EVIDENCE_AGE_MS,
   parseActiveDeadline,
+  withoutDateZone,
 } from "@/jobs/activeEvidence";
 
 const READ_AT = new Date("2026-08-10T12:00:00.000Z");
@@ -44,6 +45,28 @@ describe("active evidence gate", () => {
       ),
     ).toBe(false);
     expect(parseActiveDeadline("2024-02-29")?.dateOnly).toBe(true);
+  });
+
+  it("reads a date with a zone, as TalentBrew states validThrough, as that date", () => {
+    expect(parseActiveDeadline("2027-02-09-08:00")).toMatchObject({
+      dateOnly: true,
+      year: 2027,
+      month: 2,
+      day: 9,
+    });
+    expect(parseActiveDeadline("2027-02-09Z")?.dateOnly).toBe(true);
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "2026-08-10-08:00" },
+        READ_AT,
+      ),
+    ).toBe(true);
+    expect(withoutDateZone("2027-02-09-08:00")).toBe("2027-02-09");
+    expect(withoutDateZone("2027-02-09T17:00:00-05:00")).toBe(
+      "2027-02-09T17:00:00-05:00",
+    );
+    expect(withoutDateZone(null)).toBeNull();
+    expect(parseActiveDeadline("2027-02-30-08:00")).toBeNull();
   });
 
   it("accepts zoned and Buffalo-local ISO datetimes", () => {

@@ -7,7 +7,7 @@ import { z } from "zod";
 import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import { publicPageUrl } from "@/lib/publicPages";
 import type { DoorCheck } from "@/profile/projectsHomeContracts";
-import { checkAddress } from "@/projectImport/addressCheck";
+import { checkAddress } from "@/projectRecord/check/addressCheck";
 
 const addressSchema = z.string().trim().min(3).max(500);
 

@@ -39,20 +39,20 @@ beforeEach(() => {
     ),
   );
 });
-it("lays Profile, Account, Agent keys, Alerts and Delete account down one column, with no tabs", async () => {
+it("lays Profile, Account, Your agents, Alerts and Delete account down one column, with no tabs", async () => {
   render(<SettingsPage />);
   expect(await screen.findByText("owner@test.local")).toBeVisible();
   expect(
     screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Profile", "Account", "Agent keys", "Alerts", "Delete account"]);
+  ).toEqual(["Profile", "Account", "Your agents", "Alerts", "Delete account"]);
   expect(
     screen.queryByRole("navigation", { name: "Settings sections" }),
   ).toBeNull();
   expect(screen.queryByText("Vouch policy")).not.toBeInTheDocument();
 });
-it("lands old links to Connections and Sources on Agent keys", async () => {
+it("lands old links to Connections and Sources on Your agents", async () => {
   window.history.replaceState(null, "", "/app/settings#sources");
   render(<SettingsPage />);
   await screen.findByText("owner@test.local");

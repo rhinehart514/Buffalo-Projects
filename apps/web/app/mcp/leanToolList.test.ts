@@ -61,7 +61,7 @@ describe("public tools/list", () => {
     const body = JSON.parse(text);
     const tools: { name: string; description: string; inputSchema: object }[] =
       body.result.tools;
-    expect(tools.length).toBeGreaterThan(20);
+    expect(tools.length).toBeGreaterThan(15);
     expect(text).not.toContain("[02468][048]");
     expect(text).not.toContain('"$schema"');
     const search = tools.find((tool) => tool.name === "search_jobs");

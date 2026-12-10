@@ -5,7 +5,6 @@ const mocks = vi.hoisted(() => {
   const transaction = { get: vi.fn(), set: vi.fn(), update: vi.fn() };
   return {
     verifyBuilderSubject: vi.fn(),
-    resolveProject: vi.fn(),
     projection: vi.fn(),
     ref,
     transaction,
@@ -16,9 +15,6 @@ const mocks = vi.hoisted(() => {
 });
 vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: mocks.verifyBuilderSubject,
-}));
-vi.mock("@/projects/repository", () => ({
-  resolveReadableProject: mocks.resolveProject,
 }));
 vi.mock("@/composition/publicMap", () => ({
   getPublicMapObjectInspector: mocks.projection,
@@ -52,7 +48,8 @@ beforeEach(() => {
     (fn: (tx: typeof mocks.transaction) => unknown) => fn(mocks.transaction),
   );
   mocks.transaction.get.mockResolvedValue({ exists: false });
-  mocks.resolveProject.mockResolvedValue(null);
+  // No project record exists, so none is the viewer's.
+  mocks.ref.get.mockResolvedValue({ exists: false });
   mocks.projection.mockResolvedValue({
     data: {
       item: {
@@ -79,7 +76,7 @@ it("rejects unsigned reads and writes before touching persistence", async () => 
   expect(mocks.collection).not.toHaveBeenCalled();
   expect(mocks.projection).not.toHaveBeenCalled();
 });
-it("rejects links to inaccessible or encrypted projects", async () => {
+it("rejects links to projects the viewer does not own", async () => {
   expect(
     (
       await PUT(
@@ -92,7 +89,6 @@ it("rejects links to inaccessible or encrypted projects", async () => {
       )
     ).status,
   ).toBe(404);
-  mocks.resolveProject.mockResolvedValue({ project: { privacy: "encrypted" } });
   expect(
     (
       await PUT(
@@ -100,7 +96,8 @@ it("rejects links to inaccessible or encrypted projects", async () => {
       )
     ).status,
   ).toBe(404);
-  expect(mocks.collection).not.toHaveBeenCalled();
+  expect(mocks.ref.set).not.toHaveBeenCalled();
+  expect(mocks.transaction.set).not.toHaveBeenCalled();
 });
 it("saves canonical public facts under the authenticated account and is idempotent", async () => {
   expect(

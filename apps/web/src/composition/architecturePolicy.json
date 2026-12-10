@@ -167,36 +167,5 @@
       ],
       "forbidden": ["PUBLIC_JOBS", "PUBLIC_EVENTS"]
     }
-  ],
-  [
-    "apps/web/src/profile/public/builderPage.tsx",
-    {
-      "from": "@/projectRecord/publicRead",
-      "required": [
-        {
-          "name": "readBuilderPage"
-        },
-        {
-          "name": "readProjectPage"
-        }
-      ],
-      "forbidden": [
-        "getBuilderByHandle(",
-        "getBuilderProjects(",
-        "getProjectById("
-      ]
-    }
-  ],
-  [
-    "apps/web/app/(profile)/b/[handle]/json/route.ts",
-    {
-      "from": "@/projectRecord/publicRead",
-      "required": [
-        {
-          "name": "readBuilderPage"
-        }
-      ],
-      "forbidden": ["getBuilderByHandle(", "getBuilderProjects("]
-    }
   ]
 ]

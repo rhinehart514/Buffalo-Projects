@@ -81,27 +81,41 @@ export const EXEMPT = [
   "/jobs", // the full-screen job map, the same shape as /events
 ];
 
-/** Every page.tsx under app, with the layout.tsx files above it. */
+/**
+ * Every page.tsx under app, with the layout.tsx files above it and the nearest
+ * route-level not-found.tsx: a page that always calls notFound() (like the
+ * owner-only /b/ pages) renders through that boundary, so its layout counts.
+ * The app-wide not-found at the root is not a route's own and is left out.
+ */
 export function routesIn(appDir) {
   const routes = [];
-  const visit = (dir, layouts) => {
+  const visit = (dir, layouts, notFound) => {
     const entries = readdirSync(dir, { withFileTypes: true });
-    const here = entries.some((e) => e.isFile() && e.name === "layout.tsx")
+    const has = (name) => entries.some((e) => e.isFile() && e.name === name);
+    const here = has("layout.tsx")
       ? [...layouts, path.join(dir, "layout.tsx")]
       : layouts;
-    if (entries.some((e) => e.isFile() && e.name === "page.tsx")) {
+    const boundary =
+      dir !== appDir && has("not-found.tsx")
+        ? path.join(dir, "not-found.tsx")
+        : notFound;
+    if (has("page.tsx")) {
       routes.push({
         route: routeOf(appDir, dir),
-        files: [...here, path.join(dir, "page.tsx")],
+        files: [
+          ...here,
+          ...(boundary === null ? [] : [boundary]),
+          path.join(dir, "page.tsx"),
+        ],
       });
     }
     for (const entry of entries) {
       if (entry.isDirectory() && !entry.name.startsWith(".")) {
-        visit(path.join(dir, entry.name), here);
+        visit(path.join(dir, entry.name), here, boundary);
       }
     }
   };
-  visit(appDir, []);
+  visit(appDir, [], null);
   return routes.sort((a, b) => a.route.localeCompare(b.route));
 }
 

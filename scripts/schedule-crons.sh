@@ -8,19 +8,35 @@
 #
 # Usage: scripts/schedule-crons.sh [--resume]
 #   A new job is created paused, so it never runs beside another scheduler;
-#   an update keeps the job's state. --resume turns every job on.
+#   an update keeps the job's state (a paused job stays paused), so rerunning
+#   this is safe. --resume turns every job on.
+#
+# A failed attempt (any non-2xx, or no answer) is retried with backoff until
+# the retries run out or the next scheduled run, whichever comes first. Every
+# route is safe to call twice: record-read resumes from its cursor,
+# record-watches claims each watch once a night, record-notices remembers what
+# it last told each person, and data-freshness throttles its alert emails.
+# A job that still fails, or never ran, turns the cron alarm red
+# (.github/workflows/crons.yml, scripts/check-crons.mjs).
 set -euo pipefail
 
 PROJECT="${GCP_PROJECT:-buffalo-projects-4ca32}"
 REGION="${SCHEDULER_REGION:-us-central1}"
 SITE="${CRON_SITE:-https://buffaloprojects.com}"
 
-# name | schedule (UTC) | path | attempt deadline
+# Retries: a nightly job tries 5 more times over about 2h15m (5, 10, 20, 40,
+# 60 minutes apart), long enough to ride out a short Google-side outage. The
+# hourly job tries twice more within a few minutes; the next hour catches up.
+NIGHTLY_RETRY="5|300s|3600s|4"
+HOURLY_RETRY="2|120s|600s|2"
+
+# name | schedule (UTC) | path | attempt deadline | retry
+# scripts/check-crons.mjs reads these rows: they are the one list of jobs.
 JOBS=(
-  "data-freshness|0 15 * * *|/api/cron/data-freshness|60s"
-  "record-notices|7 * * * *|/api/cron/record-notices|140s"
-  "record-read|30 9 * * *|/api/cron/record-read|240s"
-  "record-watches|17 4 * * *|/api/cron/record-watches|240s"
+  "data-freshness|0 15 * * *|/api/cron/data-freshness|60s|$NIGHTLY_RETRY"
+  "record-notices|7 * * * *|/api/cron/record-notices|140s|$HOURLY_RETRY"
+  "record-read|30 9 * * *|/api/cron/record-read|240s|$NIGHTLY_RETRY"
+  "record-watches|17 4 * * *|/api/cron/record-watches|240s|$NIGHTLY_RETRY"
 )
 
 # Jobs whose routes are gone: removed so they stop calling a 404.
@@ -47,10 +63,12 @@ secret="$(gc secrets versions access latest --secret=CRON_SECRET)"
 [[ -n "$secret" ]] || { echo "CRON_SECRET is empty in Secret Manager." >&2; exit 1; }
 
 for job in "${JOBS[@]}"; do
-  IFS='|' read -r name schedule path deadline <<<"$job"
+  IFS='|' read -r name schedule path deadline attempts min_backoff max_backoff doublings <<<"$job"
   args=(--location="$REGION" --schedule="$schedule" --time-zone=UTC
     --uri="$SITE$path" --http-method=GET --attempt-deadline="$deadline"
-    --max-retry-attempts=0)
+    --max-retry-attempts="$attempts" --max-retry-duration=0s
+    --min-backoff="$min_backoff" --max-backoff="$max_backoff"
+    --max-doublings="$doublings")
   if gc scheduler jobs describe "$name" --location="$REGION" >/dev/null 2>&1; then
     gc scheduler jobs update http "$name" "${args[@]}" \
       --update-headers="Authorization=Bearer $secret" --quiet >/dev/null
@@ -59,5 +77,5 @@ for job in "${JOBS[@]}"; do
       --headers="Authorization=Bearer $secret" --quiet >/dev/null
     gc scheduler jobs pause "$name" --location="$REGION" --quiet >/dev/null
   fi
-  echo "$name: $schedule $path"
+  echo "$name: $schedule $path (retries $attempts, $min_backoff to $max_backoff)"
 done

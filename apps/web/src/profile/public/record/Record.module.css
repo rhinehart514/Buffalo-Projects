@@ -38,56 +38,12 @@
   }
 }
 
-/* ── Projects grid ───────────────────────────────────── */
-
-.projectCell {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
-}
-
-.projectName {
-  flex: none;
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.projectLine {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-ink-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* ── The owner's cells ───────────────────────────────── */
 
 .ownerCell {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--spacing) * 2);
-}
-
-/* ── Adding a project ────────────────────────────────── */
-
-.add {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-  margin-bottom: calc(var(--spacing) * 4);
-}
-
-.addForm {
-  display: flex;
-  max-width: var(--page-measure);
-  gap: calc(var(--spacing) * 2);
-}
-
-.candidates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* ── A project's lines and rail ──────────────────────── */
@@ -118,10 +74,6 @@
   gap: calc(var(--spacing) * 2);
 }
 
-.badgeImage {
-  height: calc(var(--spacing) * 5);
-}
-
 .code {
   display: block;
   width: 100%;
@@ -131,4 +83,48 @@
   font-size: var(--text-meta);
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+/* ── Connecting an agent ─────────────────────────────── */
+
+.connect {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 3);
+}
+
+.copyRow {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
+}
+
+.copyRow > code {
+  flex: 1;
+  min-width: 0;
+}
+
+.clients {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+}
+
+.client {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.client > dt {
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.client > dd {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
 }

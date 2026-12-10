@@ -19,10 +19,8 @@ import {
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
 import {
   readBuilderPage,
-  readContact,
   readProjectPage,
   type BuilderPage,
-  type ContactLink,
   type ProjectPage,
 } from "@/projectRecord/publicRead";
 import {
@@ -45,7 +43,6 @@ import {
   personGrant,
   projectRef,
   RECORD_COLLECTIONS,
-  updateProject,
   type RepoCandidate,
 } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -129,29 +126,6 @@ export async function readOwnProject(
   });
 }
 
-/** The Public switch: shows the project, and only its shown lines, to everyone. */
-export async function setProjectPublic(
-  token: string,
-  projectId: string,
-  shown: boolean,
-): Promise<OwnerResult<{ readonly visibility: "public" | "private" }>> {
-  return asOwner(token, "change who sees it", async (subject) => {
-    const id = recordIdSchema.parse(projectId);
-    const project = await loadProject(adminDb, id);
-    const saved = await updateProject(
-      adminDb,
-      personGrant(subject.uid),
-      id,
-      {
-        expectedRevision: project.revision,
-        visibility: shown ? "public" : "private",
-      },
-      new Date(),
-    );
-    return { visibility: saved.visibility === "public" ? "public" : "private" };
-  });
-}
-
 /** The project's share link token, or null while it has none. */
 export async function projectShareLink(
   token: string,
@@ -229,49 +203,6 @@ export async function repositoryCandidates(
   return asOwner(token, "read your repositories", (subject) =>
     listRepoCandidates(adminDb, subject.uid),
   );
-}
-
-const contactChoiceSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("email") }),
-  z.object({
-    kind: z.enum(["site", "social"]),
-    url: z.string().trim().url().max(2048),
-  }),
-  z.object({ kind: z.literal("none") }),
-]);
-export type ContactChoice = z.infer<typeof contactChoiceSchema>;
-
-/**
- * The one way visitors may reach this builder, or none. Email is the
- * account's own verified address, never one typed here.
- */
-export async function setContact(
-  token: string,
-  choice: ContactChoice,
-): Promise<OwnerResult<ContactLink | null>> {
-  return asOwner(token, "change your contact", async (subject) => {
-    const parsed = contactChoiceSchema.parse(choice);
-    let contact: ContactLink | null = null;
-    if (parsed.kind === "email") {
-      if (!subject.email || !subject.emailVerified) {
-        throw new RecordRuleBroken(
-          "invalid",
-          "Verify your email before you show it",
-        );
-      }
-      contact = readContact({ contact: { kind: "email", url: subject.email } });
-    } else if (parsed.kind !== "none") {
-      contact = readContact({ contact: parsed });
-      if (!contact) {
-        throw new RecordRuleBroken("invalid", "Use an https address");
-      }
-    }
-    await adminDb
-      .collection("builders")
-      .doc(subject.uid)
-      .set({ contact }, { merge: true });
-    return contact;
-  });
 }
 
 const linkedSourceSchema = z.object({

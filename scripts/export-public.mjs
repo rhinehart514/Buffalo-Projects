@@ -30,7 +30,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC_REPO = "rhinehart514/buffalo-projects-mcp";
-const PRIVATE_REPO_URL = "github.com/rhinehart514/Buffalo-Projects";
+export const PRIVATE_REPO_URL = "github.com/rhinehart514/Buffalo-Projects";
 
 export const INCLUDE = [
   "apps/mcp",

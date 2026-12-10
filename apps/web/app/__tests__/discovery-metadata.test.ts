@@ -8,7 +8,6 @@ import {
   PUBLIC_FOOTER_LINKS,
   shellPlaces,
 } from "@/components/public/publicNavigation";
-import * as builderDirectory from "@/projectRecord/publicRead";
 import { adminDb } from "@/services/firebaseAdmin";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";
@@ -150,10 +149,10 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );
-    // No Builder is public under this fixture, so no profile is listed; the
-    // directory itself is, since its paste box works for anyone.
+    // No Builder is public, so no profile is listed; the builder door is,
+    // since it takes an idea or an address from anyone.
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
-    expect(entries.some((entry) => entry.url.endsWith("/builders"))).toBe(true);
+    expect(entries.some((entry) => entry.url.endsWith("/projects"))).toBe(true);
 
     // The footer's account slot is the email door when signed out, so no
     // public link points at a private account route, and none belongs in the
@@ -174,50 +173,10 @@ describe("public discovery metadata", () => {
     ).toBe(true);
   });
 
-  it("lists only the public builders and projects the record publishes", async () => {
-    const listing = vi
-      .spyOn(builderDirectory, "readPublicDirectory")
-      .mockResolvedValue([
-        {
-          handle: "mara",
-          name: "Mara",
-          bio: null,
-          avatarUrl: null,
-          path: "/b/mara",
-          lastSourcedAt: "2026-10-10T00:00:00.000Z",
-          projects: [
-            {
-              id: "kiln",
-              name: "Kiln",
-              description: "",
-              stage: "live",
-              picture: null,
-              visibility: "public",
-              status: "active",
-              lastSourcedAt: "2026-10-10T00:00:00.000Z",
-              path: "/b/mara/kiln",
-            },
-          ],
-        },
-      ]);
-    const entries = await sitemap();
-    expect(listing).toHaveBeenCalled();
-    const builderPaths = entries
-      .map(({ url }) => new URL(url).pathname)
-      .filter((path) => path === "/builders" || path.startsWith("/b/"));
-    expect(builderPaths).toEqual(["/builders", "/b/mara", "/b/mara/kiln"]);
-    expect(
-      entries.find(({ url }) => url.endsWith("/b/mara"))?.lastModified,
-    ).toBe("2026-10-10T00:00:00.000Z");
-  });
-
-  it("keeps the sitemap when the Builder directory read fails", async () => {
-    vi.spyOn(builderDirectory, "readPublicDirectory").mockRejectedValue(
-      new Error("down"),
-    );
-    const entries = await sitemap();
-    expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
-    expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
+  it("lists the builder door and no builder or project pages", async () => {
+    const paths = (await sitemap()).map(({ url }) => new URL(url).pathname);
+    expect(paths).toContain("/projects");
+    expect(paths.some((path) => path.startsWith("/b/"))).toBe(false);
   });
 
   it("uses the public homepage and current discovery shortcuts", () => {

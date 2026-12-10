@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
@@ -108,13 +107,9 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(door, 308));
   }
 
-  // Nothing about a builder is public while PUBLIC_PROFILES_OPEN is unset, so
-  // the builders door is Your projects. Temporary: the directory comes back
-  // here when public profiles open.
-  if (
-    (pathname === "/builders" || pathname === "/builders/") &&
-    !publicProfilesOpen()
-  ) {
+  // Nothing about a builder is public, so the builders door is Your
+  // projects: it takes an idea or an address, signed out or in.
+  if (pathname === "/builders" || pathname === "/builders/") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/projects", request.url), 307),
     );

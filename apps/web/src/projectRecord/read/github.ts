@@ -11,7 +11,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { publicFetch } from "@/projectImport/picture";
+import { publicFetch } from "@/projectRecord/check/picture";
 
 const API = "https://api.github.com";
 const USER_AGENT =

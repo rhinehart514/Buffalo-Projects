@@ -1,0 +1,108 @@
+// How a skill tag from the shared vocabulary reads to people, on postings and
+// wherever a posting's skills are quoted.
+
+const LABELS = new Map<string, string>([
+  ["c++", "C++"],
+  ["c#", "C#"],
+  ["node.js", "Node.js"],
+  ["dotnet", ".NET"],
+  ["javascript", "JavaScript"],
+  ["typescript", "TypeScript"],
+  ["github", "GitHub"],
+  ["github actions", "GitHub Actions"],
+  ["gitlab", "GitLab"],
+  ["ci/cd", "CI/CD"],
+  ["postgresql", "PostgreSQL"],
+  ["mysql", "MySQL"],
+  ["mongodb", "MongoDB"],
+  ["sql server", "SQL Server"],
+  ["power bi", "Power BI"],
+  ["powershell", "PowerShell"],
+  ["powerpoint", "PowerPoint"],
+  ["quickbooks", "QuickBooks"],
+  ["servicenow", "ServiceNow"],
+  ["sharepoint", "SharePoint"],
+  ["wordpress", "WordPress"],
+  ["hubspot", "HubSpot"],
+  ["autocad", "AutoCAD"],
+  ["solidworks", "SolidWorks"],
+  ["indesign", "InDesign"],
+  ["vmware", "VMware"],
+  ["vmix", "vMix"],
+  ["matlab", "MATLAB"],
+  ["rn license", "RN license"],
+  ["drivers license", "Driver’s license"],
+  ["osha 10", "OSHA 10"],
+  ["osha 30", "OSHA 30"],
+  ["epa 608", "EPA 608"],
+  ["icd-10", "ICD-10"],
+  ["cpt coding", "CPT coding"],
+  ["gd&t", "GD&T"],
+  ["lockout/tagout", "Lockout/tagout"],
+  ["rf scanning", "RF scanning"],
+  ["sony elc", "Sony ELC"],
+  ["ross overdrive", "Ross OverDrive"],
+  ["ross xpression", "Ross XPression"],
+  ["servsafe", "ServSafe"],
+  ["american sign language", "American Sign Language"],
+  ["google cloud", "Google Cloud"],
+  ["google analytics", "Google Analytics"],
+  ["google workspace", "Google Workspace"],
+  ["microsoft office", "Microsoft Office"],
+  ["microsoft word", "Microsoft Word"],
+  ["microsoft access", "Microsoft Access"],
+  ["microsoft project", "Microsoft Project"],
+  ["windows server", "Windows Server"],
+  ["active directory", "Active Directory"],
+  ["adobe creative suite", "Adobe Creative Suite"],
+  ["premiere pro", "Premiere Pro"],
+  ["after effects", "After Effects"],
+  ["final cut pro", "Final Cut Pro"],
+  ["six sigma", "Six Sigma"],
+  ["arm templates", "ARM templates"],
+]);
+
+const ACRONYMS = new Set([
+  "sql",
+  "php",
+  "sas",
+  "spss",
+  "vba",
+  "html",
+  "css",
+  "aws",
+  "sap",
+  "gaap",
+  "cpa",
+  "pmp",
+  "lpn",
+  "cna",
+  "cpht",
+  "bls",
+  "acls",
+  "pals",
+  "cpr",
+  "emt",
+  "hipaa",
+  "cdl",
+  "hvac",
+  "plc",
+  "scada",
+  "cnc",
+  "haccp",
+  "sqf",
+  "gmp",
+  "enps",
+]);
+
+/** How a tag reads in a sentence: "SQL", "Soldering", "RN license". */
+export function skillLabel(tag: string): string {
+  const named = LABELS.get(tag);
+  if (named) {
+    return named;
+  }
+  if (ACRONYMS.has(tag)) {
+    return tag.toUpperCase();
+  }
+  return tag.charAt(0).toUpperCase() + tag.slice(1);
+}

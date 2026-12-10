@@ -127,6 +127,19 @@ describe("route-layouts", () => {
     assert.deepEqual(gone, [], "Remove routes that no longer exist");
   });
 
+  it("reads a route through its own not-found boundary, never the app-wide one", () => {
+    const byRoute = new Map(routesIn(APP).map((row) => [row.route, row.files]));
+    const owner = byRoute.get("/b/[handle]/[project]") ?? [];
+    assert.ok(
+      owner.some((file) => file.endsWith("b/[handle]/not-found.tsx")),
+      "a page that always 404s renders through its not-found boundary",
+    );
+    const appWide = path.join(APP, "not-found.tsx");
+    for (const files of byRoute.values()) {
+      assert.ok(!files.includes(appWide));
+    }
+  });
+
   it("names only known layouts as intended", () => {
     const unknown = Object.entries(intended).filter(
       ([, layout]) => !INTENDED_LAYOUTS.includes(layout),

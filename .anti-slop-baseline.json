@@ -3,15 +3,15 @@
   "description": "Reviewed anti-slop findings and inherited suppressions. Removals pass; new fingerprints or duplicate occurrences fail; new suppressions must be targeted and reasoned.",
   "totals": {
     "anti-slop(no-chained-type-assertions)": 6,
-    "anti-slop(no-conditional-empty-object-spread)": 77,
-    "anti-slop(no-known-value-widening)": 27,
-    "anti-slop(no-module-mocking)": 102,
+    "anti-slop(no-conditional-empty-object-spread)": 55,
+    "anti-slop(no-known-value-widening)": 15,
+    "anti-slop(no-module-mocking)": 86,
     "anti-slop(no-object-parameters)": 1,
-    "anti-slop(no-runtime-typeof)": 166,
-    "anti-slop(no-unknown-parameters)": 78,
+    "anti-slop(no-runtime-typeof)": 151,
+    "anti-slop(no-unknown-parameters)": 77,
     "anti-slop(no-unknown-returns)": 4,
-    "anti-slop(no-unsafe-dictionary-type)": 101,
-    "anti-slop(require-safety-comment-for-type-assertion)": 182
+    "anti-slop(no-unsafe-dictionary-type)": 73,
+    "anti-slop(require-safety-comment-for-type-assertion)": 134
   },
   "categories": {
     "anti-slop(no-chained-type-assertions)": [
@@ -169,18 +169,6 @@
       },
       {
         "file": "apps/web/src/builders/service.ts",
-        "context": "...(b.avatarUrl ? { avatarUrl: b.avatarUrl } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/service.ts",
-        "context": "...(contributions[uid] ? { contribution: contributions[uid] } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/service.ts",
         "context": "...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
@@ -235,12 +223,6 @@
       },
       {
         "file": "apps/web/src/builders/workflow.ts",
-        "context": "...(artifact?.sourceUrl ? { evidenceLinks: [artifact.sourceUrl] } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/workflow.ts",
         "context": "...(availability ? { availability } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
@@ -265,18 +247,6 @@
       },
       {
         "file": "apps/web/src/builders/workflow.ts",
-        "context": "...(defaultProject ? { defaultProject } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/workflow.ts",
-        "context": "...(firstWorkEntry ? { firstWorkEntry } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/workflow.ts",
         "context": "...(requestedHandle ? { handle: requestedHandle } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
@@ -290,66 +260,6 @@
       {
         "file": "apps/web/src/builders/workflow.ts",
         "context": "...(typeof body.gradYear === \"number\" &&",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.evidenceTypes?.length",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.hasLiveDemo ? { hasLiveDemo: true } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.location?.trim() ? { location: filters.location.trim() } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.projectStage?.length",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.region === \"wny\" ? { region: \"wny\" as const } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.school?.trim() ? { school: filters.school.trim() } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.schoolSlug && filters.schoolSlug in BUFFALO_SCHOOL_LABELS",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(filters.skills?.length",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(typeof filters.graduationYear === \"number\" &&",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(typeof filters.minProjects === \"number\" && filters.minProjects > 0",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
@@ -420,48 +330,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "...(stored[\"customUrls\"] !== undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "...(stored[\"githubRepo\"] !== undefined",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "...(typeof data[\"shareToken\"] === \"string\"",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "...(project.curation ? { curation: project.curation } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "...(shareToken ? { shareToken } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "...(contributorId === viewerUid ? {} : { publicOnly: true }),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "...(opts.limit ? { limit: opts.limit } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/services/geminiClient.ts",
         "context": "...(opts.thinkingBudget !== undefined",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
@@ -485,18 +353,6 @@
         "file": "apps/web/src/builders/__tests__/builderAccountLifecycleService.test.ts",
         "context": "let builderData: Record<string, unknown> = { status: \"active\" };",
         "message": "The explicit open dictionary type on binding `builderData` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoveryMcpService.ts",
-        "context": "const evidence: Record<string, string | number | boolean> = {",
-        "message": "The explicit open dictionary type on binding `evidence` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoveryMcpService.ts",
-        "context": "const payload: Record<string, unknown> = {",
-        "message": "The explicit open dictionary type on binding `payload` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
@@ -539,60 +395,6 @@
         "file": "apps/web/src/jobs/collectors/consider.ts",
         "context": "let nextMeta: { size: number; sequence?: string } = { size: pageSize };",
         "message": "The explicit anonymous object type on binding `nextMeta` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _mockBuilderDocRef: Record<string, any> = {",
-        "message": "The explicit open dictionary type on binding `_mockBuilderDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _mockDocRef: Record<string, any> = {",
-        "message": "The explicit open dictionary type on binding `_mockDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _topQ: Record<string, any> = {",
-        "message": "The explicit open dictionary type on binding `_topQ` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "{",
-        "message": "The explicit open dictionary type on binding `docsByOwner` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "const _mockCollectionRef: Record<string, any> = {",
-        "message": "The explicit open dictionary type on binding `_mockCollectionRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "const _mockDocRef: Record<string, any> = {",
-        "message": "The explicit open dictionary type on binding `_mockDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "const normalized = { ...item } as Record<string, PersistedValue>;",
-        "message": "The explicit open dictionary type on assertion discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "const payload: Record<string, unknown> = {",
-        "message": "The explicit open dictionary type on binding `payload` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "const updates: Record<string, unknown> = { ...validated };",
-        "message": "The explicit open dictionary type on binding `updates` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
@@ -779,18 +581,6 @@
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/projects/service\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/projects/workEntries\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
@@ -852,12 +642,6 @@
       {
         "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
         "context": "vi.mock(\"@/composition/publicMap\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/projects/repository\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1006,54 +790,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mock(\"@/builders/service\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mock(\"@/discovery/discoverySearchService\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mock(\"@/projects/repository\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mock(\"@/projects/workEntries\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "vi.mock(\"@/builders/service\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "vi.mock(\"@/projects/repository\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "vi.mock(\"@/utils/logger\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/incubator/__tests__/interest.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
@@ -1140,36 +876,6 @@
       {
         "file": "apps/web/src/next-steps/useNextSteps.test.tsx",
         "context": "vi.mock(\"@/stores/authStore\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "vi.mock(\"@/lib/tokenEncryption\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "vi.mock(\"firebase-admin/firestore\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "vi.mock(\"nanoid\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1610,36 +1316,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/composition/proofVisibility.ts",
-        "context": "if (typeof value === \"object\" && \"toDate\" in value) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(typeof filters.graduationYear === \"number\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "...(typeof filters.minProjects === \"number\" && filters.minProjects > 0",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "typeof builder.handle === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoverySearchService.ts",
-        "context": "typeof builder.name === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/domain/builderContract.ts",
         "context": "if (!repo || typeof repo !== \"object\" || Array.isArray(repo)) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
@@ -1958,60 +1634,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "...(typeof data[\"shareToken\"] === \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "} else if (typeof persisted === \"string\" || typeof persisted === \"number\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "if (!item || typeof item !== \"object\" || Array.isArray(item)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "if (!value || typeof value !== \"object\" || Array.isArray(value)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "typeof description === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "typeof persisted === \"object\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "if (typeof currentDescription !== \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "typeof existingToken === \"string\" && existingToken",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "typeof input.order === \"number\" && input.order >= 0",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
         "context": "if (typeof value === \"string\" && Number.isFinite(Date.parse(value))) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
@@ -2269,12 +1891,6 @@
         "file": "apps/web/src/builders/workflow.ts",
         "context": "raw: unknown,",
         "message": "Parameter `raw` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoveryMcpService.ts",
-        "context": "args: unknown,",
-        "message": "Parameter `args` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
       },
       {
@@ -2678,12 +2294,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "validateProjectCreateInput: vi.fn((input: Record<string, unknown>) => input),",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
         "context": "constructor(readonly blockers: readonly Record<string, unknown>[]) {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
@@ -2812,18 +2422,6 @@
       {
         "file": "apps/web/src/composition/manifestReferences.test.ts",
         "context": "implementations: Readonly<Record<string, unknown>>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "function currentBuilder(id: string, overrides: Record<string, unknown> = {}) {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/discoveryMcpService.ts",
-        "context": "const payload: Record<string, unknown> = {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -2996,132 +2594,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _mockBuilderDocRef: Record<string, any> = {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _mockDocRef: Record<string, any> = {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _subQ: Record<string, any> = {};",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "const _topQ: Record<string, any> = {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "data: Record<string, unknown>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 3
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "function makeProjectData(overrides: Record<string, any> = {}) {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "function makeProjectDoc(id: string, data: Record<string, any>) {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "ref: { create: (data: Record<string, unknown>) => Promise<void> },",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "ref: { set: (data: Record<string, unknown>) => Promise<void> },",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "ref: { update: (data: Record<string, unknown>) => Promise<void> },",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "const _mockCollectionRef: Record<string, any> = {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "const _mockDocRef: Record<string, any> = {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "const _mockQuery: Record<string, any> = {};",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "const queriesByOwner: Record<string, Record<string, any>> = {};",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "function makeWorkEntryDoc(id: string, data: Record<string, any>) {",
-        "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "const updates: Record<string, unknown> = {};",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "const updates: Record<string, unknown> = Object.fromEntries(",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "currentData: Record<string, unknown>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "const payload: Record<string, unknown> = {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "const updates: Record<string, unknown> = { ...validated };",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "raw: Record<string, unknown>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 2
-      },
-      {
         "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
         "context": "): Record<string, unknown> {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
@@ -3275,51 +2747,21 @@
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "? ({ uid: \"user-1\", handle: \"jane\" } as any)",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
         "context": ".mockResolvedValueOnce({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 7
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": ".mockResolvedValueOnce(createdBuilder as any);",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 2
+        "count": 6
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
         "context": "vi.mocked(createBuilder).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 4
+        "count": 3
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
         "context": "vi.mocked(createBuilder).mockResolvedValue(created as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mocked(createBuilder).mockResolvedValue(createdBuilder as any);",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mocked(createManualWorkEntry).mockResolvedValue({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mocked(ensureOnboardingDefaultProject).mockResolvedValue({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 3
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
@@ -3337,13 +2779,13 @@
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
         "context": "vi.mocked(getBuilder).mockResolvedValue(existing as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 2
+        "count": 1
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
         "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 30
+        "count": 25
       },
       {
         "file": "apps/web/app/api/builder/api-key/__tests__/route.test.ts",
@@ -3538,78 +2980,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/composition/proofVisibility.ts",
-        "context": "const converted = (value as { toDate: () => Date }).toDate();",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(getBuilder).mockResolvedValue({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 3
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(getBuilderProjects).mockResolvedValue([",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 3
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(getProjectById).mockResolvedValue({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(getProjectById).mockResolvedValue(publicProject as never);",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(getWorkEntries).mockResolvedValue([] as never);",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoveryMcpService.test.ts",
-        "context": "vi.mocked(searchBuildersForDiscovery).mockResolvedValue({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "async (id) => currentProjects(id) as never,",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "currentBuilder(\"builder-1\", { handle: \"renamed\" }) as never,",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "currentBuilder(\"builder-1\") as never,",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/discovery/__tests__/discoverySearchService.test.ts",
-        "context": "vi.mocked(getBuilderProjects).mockResolvedValue([",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/domain/builderContract.ts",
         "context": "const links = value as Record<string, unknown>;",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -3700,72 +3070,6 @@
         "count": 2
       },
       {
-        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
-        "context": "updateProject(\"builder-1\", \"proj-1\", {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "createWorkEntryIdempotent(\"builder-1\", \"stable-ref\", data as never),",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "mockAdminDb.collection = vi.fn(() => ({",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "mockAdminDb.collection = vi.fn((name: string) => {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
-        "context": "ref.get ? ref.get() : (_docSnap as T),",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "const normalized = { ...item } as Record<string, PersistedValue>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/persistence.ts",
-        "context": "const stored = value as Record<string, PersistedValue>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "(current.data() ?? {}) as Record<string, unknown>,",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/service.ts",
-        "context": "const currentData = (current.data() ?? {}) as Record<string, unknown>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 2
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "const code = (err as { code?: number | string }).code;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/projects/workEntries.ts",
-        "context": "existing.data() as Record<string, unknown>,",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
         "context": "const data = snapshot.data() as Record<string, unknown>;",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -3844,12 +3148,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/tests/api-edge-cases.next.spec.ts",
-        "context": "const body = (await res.json()) as {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/tests/landing-home.next.spec.ts",
         "context": "const publicFacts = (await publicFactsResponse.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -3884,26 +3182,6 @@
       ],
       "reason": "the request sends a live Firebase ID token to /api/builder",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- the request sends a live Firebase ID token to /api/builder",
-      "count": 1
-    },
-    {
-      "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.tsx",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "notFound and permanentRedirect throw framework signals the test reads by name",
-      "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- notFound and permanentRedirect throw framework signals the test reads by name",
-      "count": 1
-    },
-    {
-      "file": "apps/web/app/(public)/builders/page.test.tsx",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "the directory query needs Firestore composite indexes; publicRead.test covers it",
-      "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- the directory query needs Firestore composite indexes; publicRead.test covers it",
       "count": 1
     },
     {

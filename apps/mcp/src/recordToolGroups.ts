@@ -4,7 +4,6 @@ import { registerBoardApp } from "./boardApp.js";
 import { registerFanoutTools } from "./fanoutTools.js";
 import { registerFundingTools } from "./fundingTools.js";
 import { registerPipelineTools } from "./pipelineTools.js";
-import { registerProofTools } from "./proofTools.js";
 import { registerSignalTools } from "./signalTools.js";
 import { registerRecipeTools } from "./recipeTools.js";
 
@@ -13,7 +12,6 @@ import { registerRecipeTools } from "./recipeTools.js";
  * function per capability, each in its own file. Add a line per capability.
  */
 const GROUPS: readonly ((server: McpServer, stateless: boolean) => void)[] = [
-  registerProofTools,
   registerFanoutTools,
   registerRecipeTools,
   registerBoardApp,

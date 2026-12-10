@@ -40,10 +40,6 @@ export async function GET(request: Request, { params }: Params) {
     linked.exchange,
     Date.now(),
   ).catch(() => null);
-  // The owner made it private, or took this reader off it.
-  if (project === "closed") {
-    return jsonResponse(GONE, { status: 404 });
-  }
   return jsonResponse({
     ...view,
     project,

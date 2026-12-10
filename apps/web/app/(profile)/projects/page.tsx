@@ -8,19 +8,19 @@ import { findEventTopic, upcomingTopicEvents } from "@/events/topics";
 import { canvasFonts } from "@/fonts/funnel";
 import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { fundingAward, fundingWhen } from "@/funding/display";
-import { publicPageUrl } from "@/lib/publicPages";
+import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationMark } from "@/organizations/marks";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import type { Floor, FloorEvent } from "@/profile/projectsHomeContracts";
 import { todayIso } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Your projects",
   description:
     "Type what you're building, or paste what you made. It becomes your project, private, with the money and rooms open to it.",
-  robots: { index: false, follow: true },
-};
+  path: "/projects",
+});
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

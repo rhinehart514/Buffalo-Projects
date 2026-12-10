@@ -22,27 +22,6 @@ export const STAGE_ORDER: readonly RecordStage[] = [
   "paid",
 ];
 
-/** A section of projects at one Stage. */
-export const STAGE_SECTION: Readonly<
-  Record<RecordStage, { readonly title: string; readonly note: string }>
-> = {
-  idea: { title: "Ideas", note: "Named, nothing read yet." },
-  building: { title: "Building", note: "Commits in the repository." },
-  live: { title: "Live", note: "A release, a deploy or a site that answers." },
-  used: { title: "Used", note: "People using it, per its own numbers." },
-  paid: { title: "Paid", note: "Paying customers, per its own source." },
-};
-
-/** Group anything with a Stage into sections, in Stage order, empty ones dropped. */
-export function byStage<T extends { readonly stage: RecordStage }>(
-  items: readonly T[],
-): readonly { readonly stage: RecordStage; readonly items: readonly T[] }[] {
-  return STAGE_ORDER.map((stage) => ({
-    stage,
-    items: items.filter((item) => item.stage === stage),
-  })).filter((section) => section.items.length > 0);
-}
-
 const SOURCE_WORD: Readonly<Record<SourceKind, string>> = {
   repo: "GitHub",
   deploy: "Deploys",
@@ -64,7 +43,43 @@ export function sourceWord(
   return source.label || SOURCE_WORD[source.kind];
 }
 
-/** The badge a README shows for a public project, linking to its page. */
-export function badgeMarkdown(siteUrl: string, path: string): string {
-  return `[![Stage](${siteUrl}${path}/badge.svg)](${siteUrl}${path})`;
+/**
+ * A fact's name for people. Sources write machine keys ("commits30d",
+ * "pushed"); the page says what each one is.
+ */
+const FACT_LABEL = {
+  commits30d: "Commits, 30 days",
+  description: "About",
+  homepage: "Website",
+  pushed: "Last push",
+  site: "Site",
+  topics: "Topics",
+  npm: "npm",
+  language: "Language",
+  license: "License",
+  stars: "GitHub stars",
+  forks: "Forks",
+  issues: "Open issues",
+  release: "Latest release",
+  deploy: "Deploy",
+} as const satisfies Record<string, string>;
+
+function knownFact(name: string): name is keyof typeof FACT_LABEL {
+  return Object.hasOwn(FACT_LABEL, name);
+}
+
+export function factLabel(name: string): string {
+  if (knownFact(name)) {
+    return FACT_LABEL[name];
+  }
+  // Anything a person already named ("GitHub stars") reads as written.
+  if (name.includes(" ")) {
+    return name;
+  }
+  const words = name
+    .replace(/([a-z])([A-Z0-9])/gu, "$1 $2")
+    .replace(/[-_]+/gu, " ")
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

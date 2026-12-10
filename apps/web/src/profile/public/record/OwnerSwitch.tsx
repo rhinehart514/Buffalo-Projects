@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { BuilderView } from "./BuilderView";
 import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 
@@ -69,13 +68,10 @@ export function OwnerSwitch({
   projectId: givenProject,
   children,
   pending,
-  publicOpen = false,
   subscribeToAuth,
   reads = READS,
 }: {
   handle?: string;
-  /** Whether public pages are open; while closed, the owner shares by link. */
-  publicOpen?: boolean;
   /** Set on a project's page. */
   projectId?: string | null;
   children: ReactNode;
@@ -148,19 +144,19 @@ export function OwnerSwitch({
         : `${owned.page.project.name} · ${owned.page.builder.name} | Buffalo Projects`;
   }, [owned]);
 
-  // While nothing about a builder is public, your page is Your projects.
-  const toProjects = owned?.kind === "builder" && !publicOpen;
+  // Nothing about a builder is public, so your own page is Your projects.
+  const toProjects = owned?.kind === "builder";
   useEffect(() => {
     if (toProjects) {
       router.replace("/projects");
     }
   }, [toProjects, router]);
 
-  if (owned?.kind === "builder") {
-    return <BuilderView page={owned.page} owner={{ reload, publicOpen }} />;
+  if (toProjects) {
+    return pending ?? null;
   }
   if (owned?.kind === "project") {
-    return <ProjectRoom page={owned.page} owner={{ reload, publicOpen }} />;
+    return <ProjectRoom page={owned.page} owner={{ reload }} />;
   }
   // Your own page failed to load: say so and offer another try, never the 404.
   if (ownership === "owner" && readError !== null && pending !== undefined) {

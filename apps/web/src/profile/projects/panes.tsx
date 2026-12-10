@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Bot, Github, Globe, PenLine } from "@/icons";
 import { cn } from "@/lib/utils";
+import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
 import {
   attachToProject,
   repositoryCandidates,
@@ -501,7 +502,6 @@ export function ImportPanel({
   signedIn,
   ready,
   focus,
-  mcpUrl,
   onAddress,
   bare = false,
   onClose,
@@ -510,7 +510,6 @@ export function ImportPanel({
   /** The builder exists: a new account's is made on the first read. */
   ready: boolean;
   focus: Way | null;
-  mcpUrl: string;
   onAddress: (address: string) => Promise<void>;
   /** Drawn inside the empty canvas's frame, which already says what this is. */
   bare?: boolean;
@@ -561,17 +560,6 @@ export function ImportPanel({
     }
   };
   const github = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
-  const copy = () =>
-    void navigator.clipboard.writeText(mcpUrl).then(
-      () =>
-        say({
-          look: "toast",
-          text: "Agent address copied. Add it in Claude or ChatGPT.",
-          irreversible: true,
-        }),
-      () => failed("Select it and copy instead"),
-    );
-
   return (
     <>
       {bare ? null : (
@@ -699,16 +687,7 @@ export function ImportPanel({
         <h3 className={styles["paneHead"]}>
           <Bot aria-hidden="true" /> Your agent
         </h3>
-        <p className={styles["quiet"]}>
-          Add this address in Claude, ChatGPT or Cursor. Your agent signs in as
-          you, and every project it writes to shows its cursor here.
-        </p>
-        <div className={styles["inline"]}>
-          <code className={styles["address"]}>{mcpUrl}</code>
-          <Button variant="secondary" size="sm" onClick={copy}>
-            Copy
-          </Button>
-        </div>
+        <ConnectAgent />
       </section>
 
       <section className={styles["pane"]}>

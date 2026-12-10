@@ -100,14 +100,24 @@ const TRY_NEXT = [
     arguments: { query: "tech jobs", payDisclosed: true },
   },
   {
-    ask: "Who is hiring the most in Western New York?",
-    tool: "search_jobs",
-    arguments: { limit: 1 },
-  },
-  {
     ask: "What startup and tech events are coming up?",
     tool: "search_events",
     arguments: { topic: ["startups", "tech", "maker"] },
+  },
+  {
+    ask: "What grants, loans, competitions or accelerators are open to Buffalo founders?",
+    tool: "search_funding",
+    arguments: {},
+  },
+  {
+    ask: "Is my site or repo up, and what stage does it show?",
+    tool: "check_project_address",
+    arguments: { address: "https://github.com/rhinehart514/Buffalo-Projects" },
+  },
+  {
+    ask: "Who is hiring the most in Western New York?",
+    tool: "search_jobs",
+    arguments: { limit: 1 },
   },
   {
     ask: "What funding fits my company?",
@@ -175,7 +185,7 @@ export function registerVisionMcpTool(
     {
       title: "What Buffalo Projects is building, and how to join in",
       description:
-        "Read what Buffalo Projects is building next (its vision page), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo; tryNext lists the calls that answer what people ask most.",
+        "What Buffalo Projects is and is building (its vision page), which pieces are live, in testing or later, how to get one email when each ships, and the free Tuesday build nights at 469 Franklin. Use when someone asks about Buffalo Projects or how to start building in Buffalo. This is an overview, not the data: tryNext gives the exact calls for live jobs (search_jobs), events (search_events), funding (search_funding) and checking a project's address (check_project_address).",
       inputSchema: z.object({}).strict(),
       outputSchema: visionMcpOutputSchema,
       annotations: {

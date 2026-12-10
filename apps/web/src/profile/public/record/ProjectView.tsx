@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { JoinFromLink } from "./People";
 import styles from "./Record.module.css";
-import { sourceWord, STAGE } from "./words";
+import { factLabel, sourceWord, STAGE } from "./words";
 
 import {
   DetailHead,
@@ -16,6 +18,7 @@ import {
 import { Empty } from "@/components/patterns/Empty";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Thumb } from "@/components/ui/Thumb";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import type { ProjectPage } from "@/projectRecord/publicRead";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -24,10 +27,14 @@ function day(iso: string): string {
   return formatBuffaloDate(iso, { month: "short", year: undefined });
 }
 
+/** How long a shared project must be on screen before it counts as opened. */
+const SEEN_AFTER_MS = 3000;
+
 /**
  * One project as a visitor reads it: what its sources said, newest first,
  * each line with where it came from and when it was checked. Only published
- * lines. The owner never sees this; their own projects open as ProjectRoom.
+ * lines. Visitors arrive only by an owner's share link; the owner's own
+ * projects open as ProjectRoom.
  */
 export function ProjectView({
   page,
@@ -41,6 +48,48 @@ export function ProjectView({
   link?: string | null;
 }) {
   const { builder, project } = page;
+
+  useEffect(() => {
+    if (!viaLink || !link) {
+      return;
+    }
+    // Counted only once the page has been on screen for a moment: a scanner
+    // that fetches the address and leaves is not a person reading it. A link
+    // opened in a background tab starts counting when it's brought forward.
+    let timer: number | null = null;
+    let sent = false;
+    const send = async () => {
+      sent = true;
+      document.removeEventListener("visibilitychange", watch);
+      // A signed-in reader says who they are, so the project's own people
+      // opening their link aren't counted as someone else.
+      const token = await getIdToken().catch(() => null);
+      await fetch(`/api/share-links/${encodeURIComponent(link)}/open`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }).catch(() => undefined);
+    };
+    function watch() {
+      if (sent) {
+        return;
+      }
+      if (document.visibilityState === "visible") {
+        timer ??= window.setTimeout(() => void send(), SEEN_AFTER_MS);
+      } else if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    }
+    watch();
+    document.addEventListener("visibilitychange", watch);
+    return () => {
+      document.removeEventListener("visibilitychange", watch);
+      if (timer !== null) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [viaLink, link]);
+
   const lines = project.lines.filter((line) => line.published);
   const stage = STAGE[project.stage];
   return (
@@ -67,7 +116,7 @@ export function ProjectView({
           {project.facts.length > 0 ? (
             <DetailProperties title="Facts">
               {project.facts.map((fact) => (
-                <DetailProperty key={fact.id} label={fact.name}>
+                <DetailProperty key={fact.id} label={factLabel(fact.name)}>
                   <span className={styles["fact"]}>
                     {fact.value}
                     {fact.unit ? ` ${fact.unit}` : ""}

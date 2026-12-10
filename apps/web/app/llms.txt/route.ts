@@ -63,8 +63,7 @@ ${llmsPageLinks(reportDiscoveryPages())}
 ## Builders
 
 ${llmsPageLinks([checkPage])}
-- [Builders](${SITE_URL}/builders): Public builders, newest source-backed change first. Each project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed, and every line names its source and when it was read.
-- [Public builders API](${SITE_URL}/api/builders/public): JSON, no key, cursor pagination. Each builder's page is /b/HANDLE, also as JSON at /b/HANDLE/json (schema.org ProfilePage with a Person and a SoftwareSourceCode or CreativeWork per project) and /api/builders/HANDLE. Each public project is /b/HANDLE/PROJECT with its sources, facts and dated lines, and /b/HANDLE/PROJECT/badge.svg is its README Stage badge.
+- [Builders](${SITE_URL}/builders): Connect what you're making. Paste a repository or site to see it checked, then keep it with GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
 
 ## Organizations
 
@@ -76,7 +75,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, source-backed Organizations (find_organizations, get_organization, list_organization_activity), and builders and their public projects (get_builder, list_projects, get_project, verify_project, check_project_address). It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, source-backed Organizations (find_organizations, get_organization, list_organization_activity), and checking any public repository or site by its address (check_project_address). It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)

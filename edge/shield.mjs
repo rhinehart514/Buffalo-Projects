@@ -10,13 +10,28 @@
 // cookie or authorization header and responses that set a cookie or say
 // private/no-store pass through untouched. A 404/410/403 deletes the copy.
 //
-// Fits the Workers free plan: no CPU work on the happy path beyond one R2 head,
-// and at most one R2 write per page per SAVE_EVERY_MS. Deploy and the
-// one-time setup are in docs/operations.md#edge-shield.
+// It is also the edge cache. A public GET the origin marks shareable
+// (s-maxage, or public and immutable) is kept in Cloudflare's cache and
+// answered there until it expires, so repeat reads never wake App Hosting,
+// which bills per second of server time. The origin's own Cache-Control
+// decides what is shareable; the edge keeps a page at most EDGE_MAX_TTL_S
+// so a deploy or a data refresh shows within the hour. Signed-in requests,
+// RSC navigation requests and anything outside the public paths always go
+// to the origin.
+//
+// Fits the Workers free plan: no CPU work on the happy path beyond one cache
+// lookup and one R2 head, and at most one R2 write per page per
+// SAVE_EVERY_MS. Deploy and the one-time setup are in
+// docs/operations.md#edge-shield.
 
 export const SAVE_EVERY_MS = 6 * 60 * 60 * 1000;
 export const ORIGIN_TIMEOUT_MS = 20_000;
 const MAX_SAVED_BYTES = 10 * 1024 * 1024;
+export const EDGE_MAX_TTL_S = 60 * 60;
+const ORIGIN_CACHE_CONTROL = "x-buffalo-origin-cache-control";
+// The cookies that mean a person is signed in. Analytics cookies ride on
+// every browser request and change nothing the server renders.
+const SIGNED_IN_COOKIES = ["__session=", "buffalo-auth="];
 
 // Only source-backed public pages are ever saved: jobs, events, organizations
 // and the static site. Owner-controlled pages (builders, projects, share
@@ -81,9 +96,74 @@ export function savedKey(request) {
   const url = new URL(request.url);
   if (url.searchParams.has("_rsc")) return null;
   const path = url.pathname;
-  const isPublic =
-    PUBLIC_FILES.has(path) || PUBLIC_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
-  return isPublic ? `${path}${url.search}` : null;
+  return isPublicPath(path) ? `${path}${url.search}` : null;
+}
+
+function isPublicPath(path) {
+  return PUBLIC_FILES.has(path) || PUBLIC_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+function isNavigationData(request, url) {
+  return (
+    request.headers.has("rsc") ||
+    request.headers.has("next-router-prefetch") ||
+    request.headers.has("next-router-state-tree") ||
+    request.headers.has("next-router-segment-prefetch") ||
+    url.searchParams.has("_rsc")
+  );
+}
+
+/**
+ * The edge cache key for a request, or null when it must go to the origin.
+ * Content-hashed build assets are the same for everyone, cookie or not.
+ */
+export function edgeCacheKey(request) {
+  if (request.method !== "GET") return null;
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/_next/static/")) return `${url.origin}${url.pathname}`;
+  if (request.headers.has("authorization")) return null;
+  const cookie = request.headers.get("cookie") ?? "";
+  if (SIGNED_IN_COOKIES.some((name) => cookie.includes(name))) return null;
+  if (isNavigationData(request, url)) return null;
+  return isPublicPath(url.pathname) ? url.toString() : null;
+}
+
+/**
+ * How long the edge may keep this origin response, in seconds, or 0. Only
+ * what the origin itself marks shareable is kept: s-maxage, or public and
+ * immutable. Never a response that sets a cookie or says private/no-store.
+ */
+export function edgeTtl(response) {
+  if (response.status !== 200 || response.headers.has("set-cookie")) return 0;
+  const cacheControl = (response.headers.get("cache-control") ?? "").toLowerCase();
+  if (/(^|[\s,])(private|no-store|no-cache)\b/u.test(cacheControl)) return 0;
+  const sMaxAge = /s-maxage=(\d+)/u.exec(cacheControl);
+  if (sMaxAge) return Math.min(Number(sMaxAge[1]), EDGE_MAX_TTL_S);
+  if (cacheControl.includes("public") && cacheControl.includes("immutable")) {
+    const maxAge = /max-age=(\d+)/u.exec(cacheControl);
+    return maxAge ? Number(maxAge[1]) : 0;
+  }
+  return 0;
+}
+
+async function fromEdge(cache, key) {
+  const hit = await cache.match(key);
+  if (!hit) return null;
+  // The stored copy carries the edge TTL; the visitor gets the origin's header.
+  const headers = new Headers(hit.headers);
+  const original = headers.get(ORIGIN_CACHE_CONTROL);
+  headers.delete(ORIGIN_CACHE_CONTROL);
+  if (original) headers.set("cache-control", original);
+  else headers.delete("cache-control");
+  return new Response(hit.body, { status: hit.status, headers });
+}
+
+async function keepAtEdge(cache, key, response, ttl) {
+  const headers = new Headers(response.headers);
+  const original = headers.get("cache-control");
+  if (original) headers.set(ORIGIN_CACHE_CONTROL, original);
+  headers.set("cache-control", `public, s-maxage=${ttl}`);
+  await cache.put(key, new Response(response.body, { status: response.status, headers }));
 }
 
 /** Whether an origin response may be kept as the public saved copy. */
@@ -171,9 +251,19 @@ const DOWN_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><m
 
 export default {
   async fetch(request, env, ctx) {
+    const cache = globalThis.caches?.default;
+    const edgeKey = cache ? edgeCacheKey(request) : null;
+    if (edgeKey) {
+      const hit = await fromEdge(cache, edgeKey).catch(() => null);
+      if (hit) return hit;
+    }
     const key = savedKey(request);
     const response = await fromOrigin(request);
     if (response && !originFailed(response)) {
+      const ttl = edgeKey ? edgeTtl(response) : 0;
+      if (ttl > 0) {
+        ctx.waitUntil(keepAtEdge(cache, edgeKey, response.clone(), ttl).catch(() => {}));
+      }
       // HEAD has no body to save; only a GET writes a copy.
       if (key && request.method === "GET" && isSaveable(response)) {
         ctx.waitUntil(save(env.SAVED, key, response.clone()).catch(() => {}));

@@ -6,6 +6,14 @@ import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ProjectSyncState } from "@buffalo/core/sync";
 import {
+  createAuthenticatedFetch,
+  createHttpProjectReadRepository,
+} from "@buffalo/project-client";
+
+import { recordProjectSchema } from "@buffalo/schema";
+
+import { CliActionError } from "./cliOutput.js";
+import {
   parseConfigToml,
   serializeConfigToml,
   type BuffaloConfig,
@@ -164,6 +172,109 @@ export async function connect(
 }
 
 /** The record project this folder works on: --project, else .buffalo/state.json. */
-export async function projectIdFor(options: CliOptions): Promise<string | null> {
+export async function projectIdFor(
+  options: CliOptions,
+): Promise<string | null> {
   return options.project ?? (await readState())?.projectId ?? null;
+}
+
+/** Keep the folder's project in .buffalo/state.json, so hooks and later commands find it. */
+export async function rememberProject(projectId: string): Promise<void> {
+  const current = await readState();
+  if (current?.projectId === projectId) {
+    return;
+  }
+  const next: ProjectSyncState = {
+    syncState: "remote-only",
+    lastPushedHash: null,
+    localHash: null,
+    ...current,
+    projectId,
+  };
+  await mkdir(dirname(statePath()), { recursive: true });
+  await writeFile(statePath(), `${JSON.stringify(next, null, 2)}\n`, "utf8");
+}
+
+async function gitOrigin(): Promise<string | null> {
+  try {
+    const { stdout } = await execFileAsync(
+      "git",
+      ["remote", "get-url", "origin"],
+      { cwd: process.cwd() },
+    );
+    return stdout.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+// The CLI has no zod of its own: it reads the record's answers with the
+// schemas it shares, keeping only the fields it uses.
+const emptyAnswer = recordProjectSchema.pick({}).strip();
+const lookupSchema = emptyAnswer.extend({
+  match: emptyAnswer
+    .extend({ project: recordProjectSchema.pick({ id: true }).strip() })
+    .nullable(),
+});
+
+/**
+ * The folder's project: --project, .buffalo/state.json, or the project this
+ * repo's origin is attached to on the record. Null when none of them says.
+ */
+export async function folderProject(
+  session: { baseUrl: string; token: string },
+  options: CliOptions,
+): Promise<{
+  projectId: string;
+  from: "flag" | "state" | "git-remote";
+} | null> {
+  if (options.project) {
+    return { projectId: options.project, from: "flag" };
+  }
+  const saved = (await readState())?.projectId;
+  if (saved) {
+    return { projectId: saved, from: "state" };
+  }
+  const origin = await gitOrigin();
+  if (!origin) {
+    return null;
+  }
+  try {
+    const response = await createAuthenticatedFetch(session)(
+      `/api/projects/lookup?kind=repo&ref=${encodeURIComponent(origin)}`,
+    );
+    const found = response.ok
+      ? lookupSchema.safeParse(await response.json().catch(() => null)).data
+          ?.match
+      : null;
+    return found ? { projectId: found.project.id, from: "git-remote" } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * "Which project?" with the answer in it: the projects this login reaches,
+ * each with the id to pass, so nobody has to go find one on the site.
+ */
+export async function whichProjectError(
+  session: { baseUrl: string; token: string } | null,
+): Promise<CliActionError> {
+  const projects = session
+    ? await createHttpProjectReadRepository(session)
+        .list()
+        .catch(() => [])
+    : [];
+  const host = (session?.baseUrl ?? defaultHostedBaseUrl).replace(/\/+$/u, "");
+  const listed = projects
+    .slice(0, 8)
+    .map((project) => `  ${project.id}  ${project.name}`)
+    .join("\n");
+  return new CliActionError({
+    error: "Which project? This folder isn't linked to one.",
+    next: projects.length
+      ? `Your projects:\n${listed}\nRun \`buffalo setup --project <id>\` here to link this folder (or pass --project <id> once).`
+      : `You have no projects yet. Add one by pasting its repo or site at ${host}/check, then run \`buffalo setup\` here.`,
+    baseUrl: host,
+  });
 }

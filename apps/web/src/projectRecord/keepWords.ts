@@ -1,4 +1,4 @@
-import { checkableAddress } from "@/projectImport/addressCheck";
+import { checkableAddress } from "@/projectRecord/check/addressCheck";
 
 /** A repository ("owner/name") or a public address, as /check reads one. */
 export function isAddress(said: string): boolean {

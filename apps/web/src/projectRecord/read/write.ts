@@ -31,7 +31,7 @@ import type { BuilderPatch } from "@/builders/service";
 import {
   checkAddress,
   type AddressCheckDeps,
-} from "@/projectImport/addressCheck";
+} from "@/projectRecord/check/addressCheck";
 
 /** What reading needs from the outside world; tests pass their own. */
 export interface ReadDeps extends GitHubReadDeps {
