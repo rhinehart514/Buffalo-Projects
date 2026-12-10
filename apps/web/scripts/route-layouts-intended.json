@@ -73,6 +73,7 @@
   "/reports/tech-hiring-pulse": "Read",
   "/reports/tech-hiring-pulse/[edition]": "Read",
   "/signin": "Form",
+  "/support": "Read",
   "/signin/link": "Form",
   "/tonight": "Index",
   "/tuesdays": "Special",

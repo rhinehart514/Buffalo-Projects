@@ -779,12 +779,20 @@
   box-shadow: var(--shadow-card);
 }
 
-.folded .pane:first-child {
+.folded > summary + .pane {
   display: none;
 }
 
-.folded .pane:nth-child(2) {
+.foldedSummary {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  cursor: pointer;
+}
+
+.folded[open] .foldedSummary {
+  color: var(--color-ink);
 }
 
 .stack .note,
@@ -815,6 +823,7 @@
 .roomMain {
   display: grid;
   align-content: start;
+  justify-self: center;
   gap: calc(var(--spacing) * 8);
   width: min(100%, calc(var(--spacing) * 290));
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8)
@@ -843,6 +852,27 @@
 
 .roomFrame .body {
   padding: calc(var(--spacing) * 8);
+}
+
+/* In the room the frame fills its column, so the agents' cursors sit in a
+   row at its foot instead of hanging past its edge into the inspector or
+   off a phone's screen. */
+.roomFrame .cursor {
+  position: static;
+  display: inline-flex;
+  max-width: 100%;
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3) 0 0;
+}
+
+.roomFrame .cursor > span {
+  min-width: 0;
+}
+
+/* A source is one line: a long address ends in an ellipsis before Unlink. */
+.sourceLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .timeline {
@@ -957,6 +987,17 @@
     display: none;
   }
 
+  /* Five Stage words across a phone: room between them, never run together. */
+  .stages {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .stages li {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .name {
     font-size: var(--text-page);
   }
@@ -1013,4 +1054,57 @@
   .lines li > .figure {
     grid-column: 1 / -1;
   }
+}
+
+/* The name on a project's own page, renamed where it is read. */
+.rename {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+}
+
+.rename svg {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.3em;
+  vertical-align: 0.15em;
+  color: var(--color-ink-3);
+  opacity: 0;
+}
+
+.rename:focus-visible svg {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .rename:hover svg {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .rename svg {
+    opacity: 1;
+  }
+}
+
+.renameField {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-action);
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  outline: none;
 }

@@ -10,6 +10,7 @@ import {
   longEventDate,
   sourceDescription,
 } from "./eventPageMeta";
+import { EventStatus } from "./EventStatus";
 import { Lineup, TakeASpot } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
@@ -29,7 +30,11 @@ import {
   endedEventStructuredData,
   eventStructuredData,
 } from "@/events/eventStructuredData";
-import { eventDateRange } from "@/events/eventTiming";
+import {
+  eventDateRange,
+  parseLocalEventTiming,
+  statesEndTime,
+} from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
 import {
   eventHistoryLines,
@@ -486,6 +491,11 @@ export default async function EventDetailPage({ params }: Props) {
   const time = upcomingDate
     ? eventTimeLabel(view.dateOrCadence, upcomingDate)
     : null;
+  // Only a published start and end can make it "happening now".
+  const timing = upcomingDate
+    ? parseLocalEventTiming(view.dateOrCadence, upcomingDate)
+    : null;
+  const span = timing && statesEndTime(view.dateOrCadence) ? timing : null;
   const publicEvents = context.events;
   const related = relatedEvents(record, publicEvents, today);
   const series = seriesForEvent(record, publicEvents, today);
@@ -575,7 +585,7 @@ export default async function EventDetailPage({ params }: Props) {
           ],
         ] as const)
       : []),
-    ["Status", view.status],
+    ["Status", <EventStatus key="status" status={view.status} span={span} />],
     ["Last checked", lastCheckedLabel(record)],
     // Jev decides whether a broad-calendar event is listed; the reason is
     // shown only when the listing's own words back it, checked by code.
@@ -684,15 +694,31 @@ export default async function EventDetailPage({ params }: Props) {
       }}
       aside={
         <div className={styles["aside"]}>
+          {/* The one primary action: a spot on our own lineup, or the
+              organizer's registration. Saying you're going comes second. */}
           {native ? (
             <TakeASpot className={cn(styles["primary"], "mb-5")} />
-          ) : null}
+          ) : (
+            <div className="mb-5">
+              <h2 className={styles["asideTitle"]}>Plan your visit</h2>
+              <p className={styles["trust"]}>
+                The organizer’s page has registration and the latest details.
+              </p>
+              <OutboundLink
+                url={sourceContinuationUrl}
+                goPath={outboundPathForDetail(view.detailPath)}
+                className={styles["primary"]}
+              >
+                Register with the organizer ↗
+              </OutboundLink>
+            </div>
+          )}
           {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
             <GoingPanel
               eventId={record.id}
               date={upcomingDate}
               dateLabel={longEventDate(upcomingDate)}
-              secondary={native}
+              secondary
             />
           ) : null}
           {/* A native event asks once: a spot, or just coming. A series also
@@ -745,23 +771,6 @@ export default async function EventDetailPage({ params }: Props) {
               label="Send to someone going"
             />
           ) : null}
-          {native ? null : (
-            <>
-              <h2 className={styles["asideTitle"]}>Plan your visit</h2>
-              <p className={styles["trust"]}>
-                The organizer’s page has registration and the latest details.
-              </p>
-              <OutboundLink
-                url={sourceContinuationUrl}
-                goPath={outboundPathForDetail(view.detailPath)}
-                className={
-                  upcomingDate ? styles["secondary"] : styles["primary"]
-                }
-              >
-                Register with the organizer ↗
-              </OutboundLink>
-            </>
-          )}
           {/* One action above; everything else is a way to keep looking,
               read as links rather than a stack of equal buttons. */}
           <nav className={styles["links"]} aria-label="More events">

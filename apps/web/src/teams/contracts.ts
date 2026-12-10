@@ -5,7 +5,6 @@
 import { z } from "zod";
 
 export const teamRoleSchema = z.enum(["owner", "member"]);
-export type TeamRole = z.infer<typeof teamRoleSchema>;
 
 export const teamSchema = z.object({
   id: z.string().min(1),

@@ -79,7 +79,24 @@ const publicEventSummarySchema = z
     id: networkIdSchema,
     title: z.string().trim().min(1).max(240),
     location: z.string().trim().max(240),
-    startsAt: timestampSchema.nullable(),
+    startsAt: timestampSchema
+      .nullable()
+      .describe(
+        "The next occurrence as an instant with Buffalo's offset; local midnight when the host stated no time. start says which.",
+      ),
+    start: z
+      .string()
+      .nullable()
+      .optional()
+      .describe(
+        "Local start: ISO 8601 with offset when the host stated a time, else the date alone.",
+      ),
+    end: z
+      .string()
+      .nullable()
+      .optional()
+      .describe("Local end, only when the host stated one."),
+    timeZone: z.literal("America/New_York").optional(),
     detailsUrl: httpUrlSchema,
     source: publicSourceSchema,
   })
@@ -112,12 +129,19 @@ export const findOrganizationInputSchema = z
     query: z
       .string()
       .trim()
-      .min(1)
       .max(240)
+      .optional()
       .describe(
-        'An organization name or words from it, such as "43North" or "Kaleida".',
+        'An organization name or words from it, such as "43North" or "Kaleida". Omit to browse every published Organization.',
       ),
     limit: cappedLimit(50, 10),
+    cursor: z
+      .string()
+      .regex(/^\d{1,5}$/u, "Pass pagination.nextCursor from the previous page.")
+      .optional()
+      .describe(
+        "pagination.nextCursor from the previous page; omit for the first.",
+      ),
   })
   .strict();
 export type FindOrganizationInput = z.infer<typeof findOrganizationInputSchema>;
@@ -173,6 +197,16 @@ export const findOrganizationOutputSchema = z
     contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
     query: z.string(),
     results: z.array(publicOrganizationCardSchema).max(50),
+    pagination: z
+      .object({
+        limit: z.number().int().min(1),
+        nextCursor: z
+          .string()
+          .nullable()
+          .describe("Pass as cursor for the next page; null on the last."),
+      })
+      .strict()
+      .optional(),
     boundaries: z
       .object({
         sourceOwnership: z.string().trim().min(1).max(500),

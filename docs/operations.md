@@ -68,9 +68,15 @@ The refresh is the alarm that works: it fails with an email if the live API does
 - Run it by hand: `node scripts/check-crons.mjs` (local gcloud login). Rerun a failed job: `gcloud scheduler jobs run <name> --location=us-central1 --project=buffalo-projects-4ca32`.
 - The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Until it's granted the workflow fails with a 403 that says so.
 
+### Mail alarm
+
+`hi@buffaloprojects.com` is the public contact and security address. Cloudflare Email Routing (the zone's DNS is on Cloudflare) forwards it, and every other apex address, to the owner's inbox. The site's own mail sends from `mail.buffaloprojects.com` through Resend and doesn't depend on it.
+
+`.github/workflows/mail.yml` runs `scripts/check-mail.mjs` daily at 13:40 UTC and fails, so GitHub emails the owner, when the apex MX stops pointing only at Cloudflare, SPF isn't exactly one record that includes Cloudflare, the Cloudflare or Resend DKIM key or the DMARC record goes missing, Resend's bounce path (`send.mail`) loses its MX, or the registration expires within 60 days. Each red line names the fix. Run it by hand with `node scripts/check-mail.mjs`; it needs no credentials.
+
 ### Verify after deploy
 
-Merged is not shipped until `deploy.yml` is green for the merge commit: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
+Merged is not shipped until `deploy.yml` is green for the merge commit: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. A timeout or 502-504 from a cold instance gets three tries in about 90 seconds; any other failure fails at once. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
 
 Record the SHA you verified and whether it was preview or production. A release report says what changed, what passed, what failed, what is unavailable, and which public behavior was checked.
 
@@ -106,7 +112,7 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and redeploys `main` with an App Hosting rollout of `APPHOSTING_BACKEND`, which storage mode requires (the runner's gcloud credentials). With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until the live API serves the new snapshot.
 4. Notify search engines (below).
-5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise. `UNSUBSCRIBE_SECRET` must match production's.
+5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise, only once production serves the new snapshot. Each send carries an idempotency key per recipient and digest window, so a rerun within 24 hours never mails the same digest twice. A failed send or record fails the run and its alert email without skipping the steps after it. `UNSUBSCRIBE_SECRET` must match production's.
 
 A source that fails keeps its previous postings for 5 days (`MAX_RETAINED_SOURCE_AGE_DAYS`), then they are removed as `evidence-too-old`.
 
@@ -242,10 +248,10 @@ Every job and event read checks the source's robots.txt in code (`apps/web/src/l
 | 4xx (not 429)                                                                                                                    | No rules, everything allowed                                                                                      |
 | 5xx, timeout, failure, or over 512 KiB                                                                                           | Nothing on the host is fetched (`robots_unavailable`); asked again after 10 minutes                               |
 | 429                                                                                                                              | Back off (Retry-After, else 5/10/20 s), holding the host's throttle group; then `robots_unavailable` for 1 minute |
-| Cloudflare bot challenge (`cf-mitigated: challenge`)                                                                             | Fails as `challenged` with no retry; the host's throttle group closes for an hour                                 |
+| Cloudflare bot challenge (`cf-mitigated: challenge`)                                                                             | Fails as `challenged` with no retry; that host (not its throttle group) closes for an hour                        |
 
 - A refused read throws `robots_disallowed` or `robots_unavailable`. The source keeps its previous postings for 5 days; data triage names the cause `robots-txt` (or `auth-or-bot-wall`), and the audit reports the job `robots-disallowed`.
-- All `*.myworkdayjobs.com` tenants share one throttle group (`hostThrottle.ts`).
+- All `*.myworkdayjobs.com` tenants share one throttle group (`hostThrottle.ts`): a 429 pauses them all, but a bot challenge closes only the tenant that sent it.
 - Redirects a fetch follows itself are not rechecked. Adapters that follow redirects by hand check every hop.
 
 When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page), ask the employer for a feed or permission, or pause the source. Run `pnpm jobs:robots` after adding a source and before restoring a paused one. It is read-only, exits 1 if anything is blocked or unknown, and takes `--json`.

@@ -42,7 +42,7 @@ export const PublicCompensationSchema = z
       "The source's own pay wording, when it has any.",
     ),
     provenance: compensation.provenance.describe(
-      "disclosed: the source's pay field or the employer's posting states it as the employer's pay. estimated: the source or its wording calls it an estimate; it is not the offer. unknown: no pay, or pay that cannot be attributed, so min and max are null and only `original` remains. Estimates made by job boards are never published.",
+      "disclosed: the source's pay field or the employer's posting states it as the employer's pay, and only then are min and max set. estimated: the source or its wording calls it an estimate; it is not the offer, so min and max are null and only `original` remains. unknown: no pay, or pay that cannot be attributed, so min and max are null and only `original` remains. Commission, average, OTE, bonus or tip figures are never published as min and max. Estimates made by job boards are never published.",
     ),
     annualMin: compensation.annualMin.describe(
       "min as a yearly figure, rounded to cents (2080 hours, 260 days, 52 weeks, 12 months or 2 semesters a year).",

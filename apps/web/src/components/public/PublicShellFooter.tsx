@@ -2,6 +2,7 @@
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { PUBLIC_FOOTER_LINKS } from "./publicNavigation";
+import { useHomeHref } from "./useShellPlaces";
 
 import { Link } from "@/components/common/Link";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
@@ -41,6 +42,7 @@ function FooterAccount() {
 }
 
 export function PublicShellFooter() {
+  const home = useHomeHref();
   return (
     <footer
       data-public-shell-footer
@@ -49,7 +51,7 @@ export function PublicShellFooter() {
       <div className="mx-auto grid max-w-295 gap-8 px-6 py-6 sm:px-6 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-6">
         <div className="grid content-start gap-3">
           <Link
-            href="/"
+            href={home}
             data-brand-link
             className={cn(
               "inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-body font-medium tracking-display text-ink",

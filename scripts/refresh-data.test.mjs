@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -139,6 +140,58 @@ test("failing unit tests keep their output and don't stop the run", () => {
     result.stdout,
     /tests=failure\nFAIL src\/queries\/jobCollections\.test\.ts/,
   );
+});
+
+function sendDigests(exitCode, extraEnv = {}) {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    SITE="https://example.test"; DIGESTS=skipped
+    pnpm() { echo "pnpm $*"; return "$DIGEST_EXIT"; }
+    send_digests
+    echo "digests=$DIGESTS"
+  `;
+  return spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    {
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        TMPDIR: home,
+        DIGEST_EXIT: String(exitCode),
+        ...extraEnv,
+      },
+    },
+  );
+}
+
+test("a failed digest send marks the run failed and the run goes on", () => {
+  const result = sendDigests(1, {
+    UNSUBSCRIBE_SECRET: "test",
+    RESEND_API_KEY: "test",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /pnpm --filter @buffalo\/web alerts:digest\n/);
+  assert.match(result.stdout, /the run goes on and reports failure/);
+  assert.match(result.stdout, /digests=failure\n/);
+});
+
+test("without mail credentials digests render as a dry run", () => {
+  const result = sendDigests(0);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /alerts:digest --dry-run\n/);
+  assert.match(result.stdout, /digests=success\n/);
+});
+
+test("digests go out only once production serves the snapshot, and a failure fails the run", () => {
+  const source = readFileSync(join(scripts, "refresh-data.sh"), "utf8");
+  assert.match(
+    source,
+    /if \[\[ "\$PUBLIC" == success \]\]; then\n\s+send_digests\n/,
+  );
+  assert.doesNotMatch(source, /alerts:digest[^\n]*\|\| true/);
+  assert.match(source, /"\$DIGESTS" == failure \]\]; then\n\s+exit 1/);
 });
 
 function pullSnapshots(failures, message) {

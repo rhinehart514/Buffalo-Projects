@@ -332,9 +332,6 @@ export default [
       "**/*.mjs",
       "next-env.d.ts",
       "next-sitemap.config.js",
-      "**/*.stories.ts",
-      "**/*.stories.tsx",
-      "src/stories/**",
     ],
   },
 ];

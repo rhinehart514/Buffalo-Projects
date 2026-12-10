@@ -4,6 +4,7 @@ import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
+import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { eventIndexPage } from "@/events/publicPages";
@@ -26,7 +27,7 @@ const AGENTS_MD = `# Buffalo Projects
 
 ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
 
-The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in people can develop private Projects and choose how to share their profiles and work. This does not provide autonomous work execution or open-ended project support.
+The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in builders keep private Projects at /projects and choose what to share, by a link they send. This does not provide autonomous work execution or open-ended project support.
 
 ## Organizations
 
@@ -46,9 +47,9 @@ Startup people and business leaders meet in person every Tuesday, 6–9 pm, at 4
 
 ## Accounts, management, MCP, and embeds
 
-People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types and do not share logins. An Organization's team at /app/team works its record through grants. Creating that account does not create a Builder, handle, profile, or Project.
+People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types and do not share logins. People an Organization grants access work its record on its own page, /organizations/{slug}, where they see it. Creating that account does not create a handle, profile, or Project.
 
-The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations with their Jobs and Events (find_organizations, get_organization, list_organization_activity), alongside the Jobs, Events and project address check tools. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
+The accountless /mcp endpoint (Streamable HTTP, no key) is read-only and rate-limited. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
 Read-only Organization embeds exist at /embed/organizations/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable.
 
@@ -61,7 +62,8 @@ ${agentPageLinks([tuesdaysPage])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
 ${agentPageLinks(fundingPublicPages().slice(0, 1))}
-- Public network MCP: ${SITE_URL}/mcp
+- Public MCP: ${SITE_URL}/mcp
+- Your projects: ${SITE_URL}/projects
 - Embed client loader: ${SITE_URL}/embed/client.js
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}
 ${agentPageLinks([methodologyPage])}
@@ -70,7 +72,7 @@ ${agentPageLinks([mapIndexPage()])}
 
 Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the Tuesday nights page as the source of truth for current schedule. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
 
-The \`/app\` route provides signed-in private work, and \`/app/settings\` holds the account and what is shared. Public discovery does not require a profile. Existing invitation links remain supported.
+\`/projects\` holds a signed-in builder's private Projects, and \`/app/settings\` holds the account and what is shared. Public discovery does not require a profile. Existing invitation links remain supported.
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
 `;

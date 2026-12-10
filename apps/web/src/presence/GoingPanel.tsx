@@ -24,7 +24,7 @@ interface Props {
   eventId: string;
   date: string;
   dateLabel: string;
-  /** Beside a native event's lineup: coming without presenting is the second action. */
+  /** Second to the page's main action (a spot, or the organizer's registration). */
   secondary?: boolean;
 }
 
@@ -43,7 +43,7 @@ export function GoingPanel({
   const [projects, setProjects] = useState<BringableProject[]>([]);
   const [open, setOpen] = useState(false);
   const [projectRepo, setProjectRepo] = useState<string>("");
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -87,7 +87,7 @@ export function GoingPanel({
     setMine(found);
     setProjects(data.projects);
     setProjectRepo(found?.projectRepo ?? "");
-    setVisible(found?.visible ?? true);
+    setVisible(found?.visible ?? false);
   }, [eventId, date]);
 
   useEffect(() => {

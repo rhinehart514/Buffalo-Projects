@@ -41,7 +41,6 @@ export const INCLUDE = [
   "packages/projectmd",
   "packages/scanner",
   "packages/schema",
-  "packages/ui",
   "plugins/buffalo-discovery",
   "tools/oxlint",
   "scripts/clean-package-dist.mjs",

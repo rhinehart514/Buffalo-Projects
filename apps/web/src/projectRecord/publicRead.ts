@@ -37,15 +37,6 @@ import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 export type { RecordStage as PublicStage };
 
-/** How a Stage reads to people: on pages, share images and badges. */
-export const STAGE_WORDS: Readonly<Record<RecordStage, string>> = {
-  idea: "Idea",
-  building: "Building",
-  live: "Live",
-  used: "Used",
-  paid: "Paid",
-};
-
 export interface PublicSource {
   readonly kind: SourceKind;
   readonly label: string;
@@ -314,8 +305,26 @@ async function loadBuilder(
   return only ? toBuilder(only.id, only.data()) : null;
 }
 
+/**
+ * A builder's public face for an anonymous reader (presence at an event), or
+ * null unless builder pages are open and this builder's privacy is public.
+ */
+export function publicBuilderFace(
+  uid: string,
+  data: DocumentData | undefined,
+): { name: string; avatarUrl: string | null } | null {
+  const loaded = toBuilder(uid, data);
+  if (!loaded || !builderVisible(loaded, null)) {
+    return null;
+  }
+  return { name: loaded.builder.name, avatarUrl: loaded.builder.avatarUrl };
+}
+
 /** May this reader see this builder at all? */
-function builderVisible(loaded: LoadedBuilder, viewerUid: string | null) {
+export function builderVisible(
+  loaded: LoadedBuilder,
+  viewerUid: string | null,
+) {
   if (viewerUid !== null && viewerUid === loaded.uid) {
     return true;
   }

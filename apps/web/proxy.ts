@@ -61,6 +61,11 @@ function builderDoorRedirect(request: NextRequest): URL | null {
 
 const PROTECTED_PATHS = ["/app", "/admin"] as const;
 
+/** /b/{handle}: a builder's page, which is Your projects now. */
+const BUILDER_PAGE = /^\/b\/[^/]+\/?$/u;
+/** /b/{handle}/{project}: one project's room, its owner's alone. */
+const BUILDER_PROJECT = /^\/b\/[^/]+\/[^/]+\/?$/u;
+
 function isProtectedPath(path: string): boolean {
   return PROTECTED_PATHS.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`),
@@ -113,6 +118,22 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/projects", request.url), 307),
     );
+  }
+
+  // A builder's own page is Your projects, so /b/{handle} goes there for
+  // everyone, whoever's handle it names: the answer is the same for every
+  // handle, so it says nothing about who exists.
+  if (BUILDER_PAGE.test(pathname)) {
+    const projects = new URL("/projects", request.url);
+    projects.search = request.nextUrl.search;
+    return applySecurityHeaders(NextResponse.redirect(projects, 307));
+  }
+
+  // One project's room opens only for its owner. Signed out, every project
+  // address asks for sign in and comes back, the same for every address, so
+  // a link from an email opens the project instead of a 404.
+  if (BUILDER_PROJECT.test(pathname) && !hasAuthCookie(request)) {
+    return applySecurityHeaders(NextResponse.redirect(signInFor(request)));
   }
 
   // The page that sold the project import folded into Your projects.
@@ -210,6 +231,13 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(destination, 308));
   }
 
+  // The open data lives at /data/jobs; /data is the address people type.
+  if (pathname === "/data" || pathname === "/data/") {
+    const data = request.nextUrl.clone();
+    data.pathname = "/data/jobs";
+    return applySecurityHeaders(NextResponse.redirect(data, 308));
+  }
+
   // Directory forms and app submissions ask for the short policy addresses.
   if (pathname === "/terms" || pathname === "/privacy") {
     return applySecurityHeaders(
@@ -228,13 +256,16 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.next());
   }
 
-  // Redirect to signin with original path for post-auth redirect
-  const redirectUrl = new URL("/signin", request.url);
-  const originalPath = `${pathname}${request.nextUrl.search}`;
-  redirectUrl.searchParams.set("redirect", originalPath);
-  redirectUrl.searchParams.set("source", "middleware");
+  return applySecurityHeaders(NextResponse.redirect(signInFor(request)));
+}
 
-  return applySecurityHeaders(NextResponse.redirect(redirectUrl));
+/** Sign in, then come back to this address with its query. */
+function signInFor(request: NextRequest): URL {
+  const redirectUrl = new URL("/signin", request.url);
+  const { pathname, search } = request.nextUrl;
+  redirectUrl.searchParams.set("redirect", `${pathname}${search}`);
+  redirectUrl.searchParams.set("source", "middleware");
+  return redirectUrl;
 }
 
 export const config = {

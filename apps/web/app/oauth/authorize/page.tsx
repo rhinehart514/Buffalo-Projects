@@ -15,7 +15,7 @@ import { getSiteUrl } from "@/utils/env";
 
 export const metadata: Metadata = {
   title: "Connect an agent",
-  description: "Let an AI app work on your Buffalo Projects record.",
+  description: "Let an AI app work on your Buffalo Projects projects.",
 };
 
 export const dynamic = "force-dynamic";

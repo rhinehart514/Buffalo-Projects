@@ -186,7 +186,7 @@ describe("builder profile path", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("leaves the profile's own screens without the standalone bar", async () => {
+  it("draws no bar of its own: each signed-in screen brings the site's", async () => {
     stubBuilderRead(Response.json({ builder: { handle: "mara" } }));
     stubTeams(0);
     renderAt("/app/team", <p>Team</p>);

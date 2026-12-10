@@ -246,11 +246,32 @@ describe("published Jobs search", () => {
       { ...FIXTURE, snapshot },
     );
     expect(healthy.unreadSources).toEqual([]);
+    // Issue 337: a search that names no organization lists every unread source,
+    // never-read ones included, so an agent can't read zero as no openings.
+    const everyUnread = [
+      {
+        organization: "M&T Bank",
+        status: "failed",
+        lastSuccessfulAt: "2026-08-18T12:00:00.000Z",
+        reason: "bot challenge",
+      },
+      {
+        organization: "Moog",
+        status: "failed",
+        lastSuccessfulAt: null,
+        reason: "bot challenge",
+      },
+    ];
     const unfiltered = await searchPublishedJobs(query(), {
       ...FIXTURE,
       snapshot,
     });
-    expect(unfiltered.unreadSources).toEqual([]);
+    expect(unfiltered.unreadSources).toEqual(everyUnread);
+    const unnamed = await searchPublishedJobs(query({ search: "machinist" }), {
+      ...FIXTURE,
+      snapshot,
+    });
+    expect(unnamed.unreadSources).toEqual(everyUnread);
 
     expect(unreadEmployerSource("m-and-t-bank", { snapshot })).toMatchObject({
       organization: "M&T Bank",

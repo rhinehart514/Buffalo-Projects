@@ -332,7 +332,13 @@ describe("fetchTextWithStatus rate limiting", () => {
 
 describe("fetchTextWithStatus bot challenges", () => {
   const policy = {
-    allowedHosts: ["mtb.wd5.myworkdayjobs.com", "ih.wd1.myworkdayjobs.com"],
+    allowedHosts: [
+      "mtb.wd5.myworkdayjobs.com",
+      "ih.wd1.myworkdayjobs.com",
+      "xylem.wd5.myworkdayjobs.com",
+      "moog.wd5.myworkdayjobs.com",
+      "geico.wd1.myworkdayjobs.com",
+    ],
     allowedHostRelation: "exact" as const,
   };
   const challenge = { "cf-mitigated": "challenge" };
@@ -373,7 +379,7 @@ describe("fetchTextWithStatus bot challenges", () => {
     };
   }
 
-  it("fails a challenged page at once and sends nothing more to the family", async () => {
+  it("fails a challenged page at once and sends nothing more to that tenant", async () => {
     const { calls, clock, rateLimit, options } = setup(
       [],
       [response(429, challenge)],
@@ -384,10 +390,10 @@ describe("fetchTextWithStatus bot challenges", () => {
         options,
       ),
     ).rejects.toMatchObject({ code: "challenged", status: 429 });
-    // Another tenant on another data center: no robots.txt, no request.
+    // The same tenant again: no request.
     await expect(
       fetchTextWithStatus(
-        "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
+        "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
         options,
       ),
     ).rejects.toMatchObject({
@@ -401,31 +407,65 @@ describe("fetchTextWithStatus bot challenges", () => {
     ]);
     expect(rateLimit).toEqual({ waits: 0, waitMs: 0 });
 
-    // The hold ends; the family is asked again.
+    // The hold ends; the tenant is asked again.
     clock.time += CHALLENGE_HOLD_MS + 1;
-    await expect(
-      fetchTextWithStatus(
-        "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
-        options,
-      ),
-    ).resolves.toMatchObject({ status: 200 });
-  });
-
-  it("reads a challenged robots.txt once, never as allowed, and closes the family", async () => {
-    const { calls, rateLimit, options } = setup([response(429, challenge)], []);
     await expect(
       fetchTextWithStatus(
         "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
         options,
       ),
+    ).resolves.toMatchObject({ status: 200 });
+  });
+
+  // Issue 337: xylem walled itself off on 2026-12-10 while every other tenant
+  // answered; closing the family on it left ~25 employers never read.
+  it("keeps reading other Workday tenants when one tenant is challenged", async () => {
+    const { calls, options } = setup([response(429, challenge)], []);
+    await expect(
+      fetchTextWithStatus(
+        "https://xylem.wd5.myworkdayjobs.com/wday/cxs/xylem/xylem-careers/jobs",
+        options,
+      ),
     ).rejects.toMatchObject({ code: "challenged", status: 429 });
     await expect(
       fetchTextWithStatus(
-        "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
+        "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
         options,
       ),
-    ).rejects.toMatchObject({ code: "challenged" });
-    expect(calls).toEqual(["mtb.wd5.myworkdayjobs.com/robots.txt"]);
+    ).resolves.toMatchObject({ status: 200 });
+    await expect(
+      fetchTextWithStatus(
+        "https://xylem.wd5.myworkdayjobs.com/wday/cxs/xylem/xylem-careers/jobs",
+        options,
+      ),
+    ).rejects.toMatchObject({ code: "challenged", status: null });
+    expect(calls).toEqual([
+      "xylem.wd5.myworkdayjobs.com/robots.txt",
+      "mtb.wd5.myworkdayjobs.com/robots.txt",
+      "mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+    ]);
+  });
+
+  it("asks each tenant once when every tenant is challenged", async () => {
+    const tenants = [
+      "https://xylem.wd5.myworkdayjobs.com/wday/cxs/xylem/xylem-careers/jobs",
+      "https://moog.wd5.myworkdayjobs.com/wday/cxs/moog/MOOG/jobs",
+      "https://geico.wd1.myworkdayjobs.com/wday/cxs/geico/External/jobs",
+    ];
+    const { calls, rateLimit, options } = setup(
+      tenants.map(() => response(429, challenge)),
+      [],
+    );
+    for (const url of [...tenants, ...tenants]) {
+      await expect(fetchTextWithStatus(url, options)).rejects.toMatchObject({
+        code: "challenged",
+      });
+    }
+    expect(calls).toEqual([
+      "xylem.wd5.myworkdayjobs.com/robots.txt",
+      "moog.wd5.myworkdayjobs.com/robots.txt",
+      "geico.wd1.myworkdayjobs.com/robots.txt",
+    ]);
     expect(rateLimit).toEqual({ waits: 0, waitMs: 0 });
   });
 

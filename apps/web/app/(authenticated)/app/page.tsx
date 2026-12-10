@@ -6,7 +6,7 @@ import { OwnPageRedirect } from "./OwnPageRedirect";
 
 const projectParam = z.string().nullable().catch(null);
 
-export const metadata: Metadata = { title: "Your page" };
+export const metadata: Metadata = { title: "Your projects" };
 
 /**
  * /app: a builder's projects are their workspace, so /app (and every old

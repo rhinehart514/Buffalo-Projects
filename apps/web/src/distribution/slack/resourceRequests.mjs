@@ -14,8 +14,6 @@ import { callPublicTool, listPublicTools } from "../../lib/publicMcp.mjs";
 export const RESOURCE_HELP =
   "Try “accelerators for an early-stage startup”, “grants for a small business” or “where can I get mentoring?”.";
 
-export const RESOURCE_FALLBACK = "https://buffaloprojects.com/start";
-
 const KINDS = [
   [/\b(?:accelerators?|incubators?|cohorts?)\b/, "accelerator"],
   [

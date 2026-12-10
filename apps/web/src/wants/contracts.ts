@@ -19,23 +19,6 @@ export const wantKindSchema = z.enum([
 ]);
 export type WantKind = z.infer<typeof wantKindSchema>;
 
-/** The words for each want: the choice a person taps, and what it says of them. */
-export const WANT_WORDS: Record<
-  WantKind,
-  { readonly choice: string; readonly says: string }
-> = {
-  job: { choice: "A job", says: "Looking for a job." },
-  internship: { choice: "An internship", says: "Looking for an internship." },
-  clients: { choice: "Clients", says: "Taking on clients." },
-  users: { choice: "First users", says: "Looking for first users." },
-  collaborator: {
-    choice: "A collaborator",
-    says: "Looking for a collaborator.",
-  },
-  money: { choice: "Money to start", says: "Looking for money to start." },
-  skill: { choice: "A new skill", says: "Learning a new skill." },
-};
-
 const line = (max: number) => z.string().trim().max(max).optional();
 
 export const termsSchema = z.object({
@@ -46,7 +29,6 @@ export const termsSchema = z.object({
   /** Work they don't take. */
   notFor: line(200),
 });
-export type Terms = z.infer<typeof termsSchema>;
 
 export const wantsInputSchema = z.object({
   /** Most wanted first. Each kind appears once. */

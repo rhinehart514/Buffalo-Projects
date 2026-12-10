@@ -32,6 +32,7 @@ import {
   type Draft,
   type FrameModel,
 } from "./frame";
+import { takeKeepHandoff } from "./keepHandoff";
 import { useLeaving } from "./leaving";
 import {
   DraftInspector,
@@ -153,7 +154,7 @@ export function ProjectsHome({
   add: string;
   /** Typed somewhere else (/check, a link): run it as if typed here. */
   start: string;
-  /** Typed before signing in with GitHub: keep it now. */
+  /** Typed before signing in with GitHub: kept now only after that handoff. */
   keep: string;
   check: (address: string) => Promise<DoorCheck>;
 }) {
@@ -304,7 +305,19 @@ export function ProjectsHome({
     }
     ran.current = true;
     if (uid && keep) {
-      void keepIt(keep).then(() => router.replace("/projects"));
+      if (takeKeepHandoff(keep)) {
+        void keepIt(keep).then(() => router.replace("/projects"));
+      } else {
+        // A link someone sent: put the words in the bar and let them choose.
+        setSaid(keep);
+        router.replace("/projects");
+        field.current?.focus();
+        say({
+          look: "toast",
+          text: "Press Add to keep it as your project.",
+          irreversible: true,
+        });
+      }
     } else if (start) {
       void run(start);
     }
@@ -364,7 +377,9 @@ export function ProjectsHome({
   const reload = useCallback(() => void load(), [load]);
 
   // Nothing kept yet: the first frame holds the ways in, and no inspector.
-  const solo = frames.length === 0;
+  // Still reading is not empty: no "first project" flash before yours arrive.
+  const reading = yours.status === "loading" && frames.length === 0;
+  const solo = frames.length === 0 && !reading;
   const importing = way !== null || solo;
   const importPanel = (
     <ImportPanel
@@ -400,7 +415,7 @@ export function ProjectsHome({
           <b>Your projects</b>
           <span>
             {projects.length === 0
-              ? "Only you see this canvas"
+              ? "Only you see your projects"
               : `${projects.length} · only you see them`}
           </span>
         </span>
@@ -419,6 +434,11 @@ export function ProjectsHome({
           {importing ? (
             <div className={styles["stackItem"]}>{importPanel}</div>
           ) : null}
+          {reading ? (
+            <p className={styles["quiet"]} role="status">
+              Opening your projects…
+            </p>
+          ) : null}
           {frames.map((frame) => (
             <div
               key={frame.id}
@@ -426,7 +446,19 @@ export function ProjectsHome({
               data-arriving={arriving.has(frame.id) ? "" : undefined}
             >
               <FrameBody frame={frame} onPaste={() => pasteFor(frame.id)} />
-              <div className={styles["folded"]}>
+              <details
+                className={styles["folded"]}
+                // One project, a draft, or the one whose Next was tapped: open.
+                open={
+                  frames.length === 1 ||
+                  frame.draft ||
+                  attachFor === frame.id ||
+                  undefined
+                }
+              >
+                <summary className={styles["foldedSummary"]}>
+                  Sources, people and agents
+                </summary>
                 {frame.draft && draft ? (
                   <DraftInspector
                     draft={draft}
@@ -444,7 +476,7 @@ export function ProjectsHome({
                     onAdded={reload}
                   />
                 )}
-              </div>
+              </details>
             </div>
           ))}
           <NoteBody floor={floor} which="money" />
@@ -453,6 +485,8 @@ export function ProjectsHome({
       ) : (
         <div className={cn(styles["canvas"], solo && styles["solo"])}>
           <Canvas
+            // The inspector takes a column once a project exists: fit again.
+            key={solo ? "solo" : "frames"}
             frames={frames}
             floor={floor}
             selectedId={selected?.id ?? null}
@@ -461,10 +495,10 @@ export function ProjectsHome({
               setChosen(id);
             }}
             onPaste={pasteFor}
-            ghost={importPanel}
+            ghost={reading ? null : importPanel}
             arriving={arriving}
           />
-          {solo ? null : (
+          {solo || reading ? null : (
             <aside className={styles["inspector"]} aria-label="Selected">
               {inspector}
             </aside>
@@ -503,6 +537,8 @@ export function ProjectsHome({
           onChange={(event) => setSaid(event.target.value)}
           aria-label="What are you building? An idea in a sentence, or a link to what you made"
           placeholder="What are you building? An idea, or a link to what you made"
+          // The shell gives ⌘K to this field instead of opening its palette.
+          data-shell-bar=""
           maxLength={500}
           autoComplete="off"
         />
@@ -601,7 +637,7 @@ function Canvas({
         y += 300;
         return node;
       });
-      if (frames.length === 0) {
+      if (frames.length === 0 && ghost) {
         framed.push({
           id: "ghost",
           type: "ghost",
@@ -642,7 +678,15 @@ function Canvas({
         }
       }}
       zoomOnDoubleClick={false}
-      onNodeDragStop={() => savePlaces(nodes)}
+      // The render's nodes can trail the drop by a frame: take the dropped
+      // nodes' own positions over them.
+      onNodeDragStop={(_, __, dropped) =>
+        savePlaces(
+          nodes.map(
+            (node) => dropped.find((each) => each.id === node.id) ?? node,
+          ),
+        )
+      }
       nodesConnectable={false}
       fitView
       fitViewOptions={{ padding: 40, minZoom: 0.75, maxZoom: 1 }}
@@ -687,9 +731,9 @@ function NoteBody({
 }) {
   if (which === "money") {
     return (
-      <section className={styles["note"]} aria-label="Money open now">
+      <section className={styles["note"]} aria-label="Funding open now">
         <p className={styles["noteLabel"]}>
-          Money open now · {floor.programCount}
+          Funding open now · {floor.programCount}
         </p>
         <ul>
           {floor.programs.map((program) => (
@@ -712,8 +756,8 @@ function NoteBody({
     );
   }
   return (
-    <section className={styles["note"]} aria-label="Rooms coming up">
-      <p className={styles["noteLabel"]}>Rooms coming up</p>
+    <section className={styles["note"]} aria-label="Events coming up">
+      <p className={styles["noteLabel"]}>Events coming up</p>
       <ul>
         {floor.events.map((event) => (
           <li key={event.id}>

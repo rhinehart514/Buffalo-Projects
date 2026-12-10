@@ -19,7 +19,7 @@ import {
 } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
-import { useShellPlaces } from "./useShellPlaces";
+import { useHomeHref, useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -50,8 +50,13 @@ const PLACE_ICONS: Record<
   reports: FileText,
 };
 
-/** How many of each place's records are open now, beside its name. */
-export type ShellCounts = Partial<Record<ShellPlaceKey, number>>;
+/** Each place's count beside its name, with the window it counts. */
+export interface ShellCount {
+  readonly count: number;
+  /** "today", "this week": read with the number, never left implied. */
+  readonly window: string;
+}
+export type ShellCounts = Partial<Record<ShellPlaceKey, ShellCount>>;
 
 // ── The shortcut's name on this keyboard ───────────────────────────────
 
@@ -78,7 +83,7 @@ function PlaceLink({
 }: {
   place: ShellPlace;
   current: boolean;
-  count?: number | undefined;
+  count?: ShellCount | undefined;
   onNavigate?: () => void;
 }) {
   const PlaceIcon = PLACE_ICONS[place.key];
@@ -92,7 +97,13 @@ function PlaceLink({
       <PlaceIcon size={16} aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
       {count === undefined ? null : (
-        <span className={styles["count"]}>{count.toLocaleString("en-US")}</span>
+        <span
+          className={styles["count"]}
+          title={`${count.count.toLocaleString("en-US")} ${count.window}`}
+        >
+          {count.count.toLocaleString("en-US")}
+          <span className="sr-only"> {count.window}</span>
+        </span>
       )}
     </Link>
   );
@@ -172,7 +183,7 @@ function Account({ row = false }: { row?: boolean }) {
 /**
  * The public site's frame, as the Library's sidebar draws it. At 1024px and
  * wider a 232px sidebar holds the brand, Jump to (Cmd/Ctrl+K), the places
- * with their counts, and your avatar menu (your page, settings, sign out) at
+ * with their counts, and your avatar menu (settings, sign out) at
  * its foot. Narrower, a compact top
  * bar opens the same places in a sheet. Art-directed pages keep the top bar.
  */
@@ -193,6 +204,7 @@ export function PublicShell({
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
   const places = useShellPlaces();
+  const home = useHomeHref();
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -237,7 +249,7 @@ export function PublicShell({
       <aside className={cn(styles["side"], "print:hidden")} data-public-sidebar>
         <div className={styles["head"]}>
           <Link
-            href="/"
+            href={home}
             aria-label="Buffalo Projects home"
             className={styles["brand"]}
           >
@@ -256,7 +268,7 @@ export function PublicShell({
 
       <header className={cn(styles["bar"], "print:hidden")} data-public-bar>
         <Link
-          href="/"
+          href={home}
           aria-label="Buffalo Projects home"
           className={styles["brand"]}
         >

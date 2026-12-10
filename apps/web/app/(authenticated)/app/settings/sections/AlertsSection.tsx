@@ -47,8 +47,11 @@ export function AlertsSection({
   const [projectsSettled, setProjectsSettled] = useState(false);
 
   useEffect(() => {
-    clientRequest<{ muted: boolean }>("/api/builder/notices")
-      .then((setting) => setProjectEmails(!setting.muted))
+    clientRequest<{ muted: boolean; sending?: boolean }>("/api/builder/notices")
+      // No switch for email that isn't going out.
+      .then((setting) =>
+        setProjectEmails(setting.sending ? !setting.muted : null),
+      )
       .catch(() => setProjectEmails(null))
       .finally(() => setProjectsSettled(true));
   }, []);

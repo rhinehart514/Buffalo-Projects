@@ -122,18 +122,32 @@ export function useProfileOwnership(
   handle: string,
   subscribeToAuth: SubscribeToOwnerAuth = subscribeToFirebaseAuth,
 ): "checking" | "owner" | "visitor" {
+  const { owner, settled } = useOwnerState(subscribeToAuth);
+  if (handle !== "" && owner?.handle === handle) {
+    return "owner";
+  }
+  return settled ? "visitor" : "checking";
+}
+
+function useOwnerState(subscribeToAuth: SubscribeToOwnerAuth): OwnerState {
   let store = stores.get(subscribeToAuth);
   if (!store) {
     store = createOwnerStore(subscribeToAuth);
     stores.set(subscribeToAuth, store);
   }
-  const { owner, settled } = useSyncExternalStore(
-    store.subscribe,
-    store.snapshot,
-    serverSnapshot,
-  );
-  if (handle !== "" && owner?.handle === handle) {
-    return "owner";
+  return useSyncExternalStore(store.subscribe, store.snapshot, serverSnapshot);
+}
+
+/**
+ * The signed-in reader's own handle: undefined until auth answers, null when
+ * nobody is signed in or they have no Builder yet.
+ */
+export function useReaderHandle(
+  subscribeToAuth: SubscribeToOwnerAuth = subscribeToFirebaseAuth,
+): string | null | undefined {
+  const { owner, settled } = useOwnerState(subscribeToAuth);
+  if (owner?.handle) {
+    return owner.handle;
   }
-  return settled ? "visitor" : "checking";
+  return settled ? null : undefined;
 }

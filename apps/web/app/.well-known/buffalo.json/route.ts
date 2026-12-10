@@ -1,3 +1,5 @@
+import { PUBLIC_MCP_TOOLS } from "../../mcp/serverCard";
+
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
@@ -10,7 +12,7 @@ export const revalidate = 3600;
 const PUBLIC_FACTS = {
   name: "Buffalo Projects",
   description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, source-backed Organization pages, and checking a project by its address are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
-  version: "7",
+  version: "8",
   site: PUBLIC_SITE_URL,
   current_status: {
     organizations:
@@ -19,10 +21,11 @@ const PUBLIC_FACTS = {
       "Startup people and business leaders meet in person every Tuesday, 6–9 pm, at 469 Franklin Makerspace. 469 Franklin is independently operated; Buffalo Projects does not own or run it. Free; no registration is needed to attend. The /tuesdays form records interest for updates; it does not create a membership, application, selection decision, or confirmed seat.",
     accounts_and_management:
       "People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types or shared logins. An account used to work on an Organization does not create a Builder, handle, profile, or Project.",
-    builders:
-      "Builders sign in with GitHub and keep a private account: their public repositories come in already read, and only they see their Projects. A Project shows its Stage (Idea, Building, Live, Used, Paid), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. A Project leaves only by an unlisted link its owner sends and can turn off. Nothing about a builder is public.",
-    public_mcp:
-      "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations with their Jobs and Events, and to checking any public repository or site by its address (check_project_address). It has no builder or project reads, and does not expose private or management data.",
+    projects:
+      "Projects live at /projects. A builder signs in with GitHub and keeps a private account: their public repositories come in already read, and only they see their Projects. A Project shows its Stage (Idea, Building, Live, Used, Paid), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. A Project leaves only by an unlisted link its owner sends and can turn off. Nothing about a builder is public.",
+    /** Kept for readers of version 7; the facts moved to `projects`. */
+    builders: "See projects.",
+    public_mcp: `The accountless /mcp endpoint provides rate-limited, read-only access to Jobs, Events, source-backed Organizations, open funding, and checking any public repository or site by its address. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. It has no builder or private project reads, and does not expose private or management data.`,
     embeds:
       "Read-only Organization embeds are implemented. Each requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default.",
     jobs: `Free, source-attributed Buffalo and Western New York Jobs on the public Map. ${PUBLIC_JOBS_MACHINE_STATUS}`,
@@ -50,7 +53,8 @@ const PUBLIC_FACTS = {
     embed_client: publicPageUrl("/embed/client.js"),
     read_about: publicPageUrl("/about"),
     check_a_project: publicPageUrl("/check"),
-    connect_a_project: publicPageUrl("/builders"),
+    connect_a_project: publicPageUrl("/projects"),
+    mcp_server_card: publicPageUrl("/.well-known/mcp.json"),
   },
   trust_boundaries: [
     "Everything Buffalo Projects provides to an individual is free, and the person stays in charge of their work, identity, relationships, and consequential choices.",

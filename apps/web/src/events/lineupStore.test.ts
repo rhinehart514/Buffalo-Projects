@@ -17,6 +17,9 @@ import {
   resetOrganizationEventRecordForTests,
 } from "./organizationRecord";
 
+import type { OrganizationGrantV1 } from "@/organizations/contracts";
+import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
+import { organizationGrantFixture } from "@/organizations/testFixtures";
 import { organizationIdentity } from "@/publicData/identity";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -125,7 +128,7 @@ describe("who hosts a lineup", () => {
     endsAt: null,
   };
 
-  it("is anyone on the Team that speaks for the Organization", async () => {
+  function teamWithHost(grant: Partial<OrganizationGrantV1> | null) {
     const fixture = createFirestoreFixture();
     fixture.seed(`organizationTeams/${ORG}`, { teamId: "team-1" });
     fixture.seed("teamMembers/team-1--uid-host", {
@@ -134,12 +137,50 @@ describe("who hosts a lineup", () => {
       role: "owner",
       joinedAt: "2026-11-01T00:00:00.000Z",
     });
+    if (grant) {
+      const {
+        id,
+        organizationId: _org,
+        ...stored
+      } = organizationGrantFixture({
+        id: "grant-host",
+        organizationId: ORG,
+        subjectId: "uid-host",
+        issuerId: "uid-host",
+        ...grant,
+      });
+      fixture.seed(`${ORGANIZATIONS_COLLECTION}/${ORG}/grants/${id}`, stored);
+    }
+    return fixture;
+  }
+
+  it("is anyone on the Team the Organization's record still names", async () => {
+    const fixture = teamWithHost({});
     expect(await isLineupHost("uid-host", organizationEvent, fixture.db)).toBe(
       true,
     );
     expect(
       await isLineupHost("uid-stranger", organizationEvent, fixture.db),
     ).toBe(false);
+  });
+
+  it("is nobody whose grant was revoked, expired or never given, even on the Team", async () => {
+    for (const grant of [
+      null,
+      { status: "revoked" as const, revokedAt: "2026-11-10T00:00:00.000Z" },
+      { expiresAt: "2026-11-10T00:00:00.000Z" },
+      { role: "viewer" as const },
+    ]) {
+      const fixture = teamWithHost(grant);
+      expect(
+        await isLineupHost(
+          "uid-host",
+          organizationEvent,
+          fixture.db,
+          new Date(START),
+        ),
+      ).toBe(false);
+    }
   });
 
   it("is nobody when the Organization has no Team", async () => {

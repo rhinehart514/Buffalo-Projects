@@ -9,6 +9,10 @@ import styles from "./Record.module.css";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 
+function linkUrl(link: string): string {
+  return `${window.location.origin}/s/${link}`;
+}
+
 function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
 }
@@ -59,21 +63,33 @@ export function ShareLink({
       return;
     }
     setLink(result.value.link);
+    // Making the link copies it: the next thing anyone does is paste it.
+    const made = result.value.link ? linkUrl(result.value.link) : null;
+    const copied = made
+      ? await navigator.clipboard.writeText(made).then(
+          () => true,
+          () => false,
+        )
+      : false;
     say({
       look: "toast",
       tone: "done",
       text: on
-        ? "Link on. Anyone you send it to can read it."
+        ? copied
+          ? "Link copied. Anyone you send it to can read it."
+          : "Link on. Anyone you send it to can read it."
         : `${name} is back to only you`,
       irreversible: true,
     });
   }
 
-  const url = link ? `${window.location.origin}/s/${link}` : null;
+  const url = link ? linkUrl(link) : null;
   return (
     <div className={styles["badge"]}>
       <p className={styles["quiet"]}>
-        Only you see it until you send someone its link.
+        {url
+          ? "Anyone with this link can read it. Turn it off and it’s yours alone again."
+          : "Only you see it until you send someone its link."}
       </p>
       {url ? (
         <>
@@ -113,7 +129,7 @@ export function ShareLink({
           disabled={working || link === undefined}
           onClick={() => void change(true)}
         >
-          Make a link
+          Make and copy a link
         </Button>
       )}
     </div>

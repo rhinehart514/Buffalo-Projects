@@ -17,6 +17,8 @@ import {
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import { addDays, todayIso, weekStart } from "@/time/buffaloDate";
+
 const SITE_URL = "https://buffaloprojects.com";
 
 export const findWhatMattersInputSchema = z
@@ -56,6 +58,19 @@ export const findWhatMattersOutputSchema = PublicSearchResponseSchema.omit({
   layers: true,
 }).extend({
   request: z.string(),
+  when: z
+    .object({ from: z.string(), to: z.string(), label: z.string() })
+    .nullable()
+    .optional()
+    .describe(
+      'The Buffalo-local date window read from time words such as "this week", "tonight" or "this weekend"; events outside it are left out. Null when the request named no time.',
+    ),
+  topics: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Event topics read from the request, filed by the same rules as search_events topic; each event result is in every one.",
+    ),
   boundaries: z.object({
     sourceOwnership: z.string(),
     freshness: z.string(),
@@ -64,12 +79,182 @@ export const findWhatMattersOutputSchema = PublicSearchResponseSchema.omit({
 });
 
 export type FindWhatMattersInput = z.input<typeof findWhatMattersInputSchema>;
+
+/** A date window read from time words such as "this week" or "tonight". */
+export interface RequestWindow {
+  readonly from: string;
+  readonly to: string;
+  readonly label: string;
+}
+
+const TIME_PHRASES: ReadonlyArray<
+  readonly [RegExp, string, (today: string) => { from: string; to: string }]
+> = [
+  [/\b(?:this\s+)?weekend\b/u, "this weekend", weekendOf],
+  [
+    /\bnext\s+week\b/u,
+    "next week",
+    (today) => {
+      const start = addDays(weekStart(today), 7);
+      return { from: start, to: addDays(start, 6) };
+    },
+  ],
+  [
+    /\b(?:this\s+week|this\s+coming\s+week|the\s+next\s+(?:7|seven)\s+days)\b/u,
+    "this week",
+    (today) => ({
+      from: today,
+      to: addDays(today, 6),
+    }),
+  ],
+  [
+    /\b(?:tonight|today|this\s+evening)\b/u,
+    "today",
+    (today) => ({
+      from: today,
+      to: today,
+    }),
+  ],
+  [
+    /\btomorrow(?:\s+night)?\b/u,
+    "tomorrow",
+    (today) => ({
+      from: addDays(today, 1),
+      to: addDays(today, 1),
+    }),
+  ],
+  [
+    /\bthis\s+month\b/u,
+    "this month",
+    (today) => {
+      const [year = 0, month = 1] = today.split("-").map(Number);
+      const next = new Date(Date.UTC(year, month, 1))
+        .toISOString()
+        .slice(0, 10);
+      return { from: today, to: addDays(next, -1) };
+    },
+  ],
+];
+
+/** Saturday and Sunday of this weekend; Sunday alone on a Sunday. */
+function weekendOf(today: string): { from: string; to: string } {
+  const monday = weekStart(today);
+  const saturday = addDays(monday, 5);
+  return { from: today > saturday ? today : saturday, to: addDays(monday, 6) };
+}
+
+/**
+ * Event topic words, filed under the same /events/topic/{slug} rules
+ * search_events uses. Only words with one clear topic are here.
+ */
+const TOPIC_WORDS: ReadonlyArray<readonly [RegExp, string]> = [
+  [
+    /\b(?:tech|technology|ai|developers?|coding|software|hackathons?|programming)\b/u,
+    "tech",
+  ],
+  [
+    /\b(?:startups?|founders?|entrepreneurs?|entrepreneurship|pitch)\b/u,
+    "startups",
+  ],
+  [/\b(?:networking|mixers?)\b/u, "networking"],
+  [/\b(?:workshops?|classes)\b/u, "workshops"],
+  [/\b(?:maker|makers|makerspace)\b/u, "maker"],
+  [/\b(?:careers?|job fairs?|career fairs?)\b/u, "careers"],
+  [/\b(?:small business|small businesses)\b/u, "small-business"],
+  [/\b(?:music|concerts?|live music)\b/u, "music"],
+  [/\b(?:arts?|culture|cultural)\b/u, "arts-culture"],
+  [/\b(?:family|kids|children)\b/u, "family"],
+  [/\b(?:festivals?|fairs?)\b/u, "festivals"],
+  [/\b(?:food|drinks?)\b/u, "food-drink"],
+  [/\b(?:sports|outdoors?)\b/u, "sports"],
+  [/\b(?:talks?|lectures?)\b/u, "talks"],
+  [/\b(?:library|libraries)\b/u, "library"],
+  [/\bfree\b/u, "free"],
+];
+
+/** Words that ask for events in general, not a topic or a required term. */
+const EVENT_NOUNS =
+  /\b(?:events?|meetups?|meet-ups?|happenings?|things to do|stuff to do|going on|happening)\b/gu;
+const JOB_WORDS =
+  /\b(?:jobs?|roles?|hiring|careers? at|positions?|openings?)\b/u;
+const REGION_WORDS =
+  /\b(?:in|near|around|across)?\s*(?:buffalo|wny|western new york|erie county)\b/gu;
+
+export interface ParsedRequest {
+  /** What is left for the term search once time and topic words are read. */
+  readonly query: string;
+  readonly window: RequestWindow | null;
+  readonly topics: readonly string[];
+  readonly eventsOnly: boolean;
+}
+
+/**
+ * Reads time words as a date window and, for an events request, topic words
+ * as /events/topic filters. "tech meetups this week" was a required term
+ * "week" and the location "buffalo this week" before (12/10 protocol journey).
+ */
+export function parseRequest(
+  request: string,
+  kinds: readonly PublicMapLayer[] | undefined,
+  today: string,
+): ParsedRequest {
+  let rest = ` ${request.toLocaleLowerCase()} `;
+  let window: RequestWindow | null = null;
+  for (const [pattern, label, range] of TIME_PHRASES) {
+    if (pattern.test(rest)) {
+      window ??= { ...range(today), label };
+      rest = rest.replace(pattern, " ");
+    }
+  }
+  rest = rest.replace(/\b(?:on|for|during|happening)\s+$/u, " ");
+  const asksForEvents = EVENT_NOUNS.test(rest);
+  EVENT_NOUNS.lastIndex = 0;
+  const eventsOnly = kinds
+    ? kinds.length === 1 && kinds[0] === "event"
+    : !JOB_WORDS.test(rest) && (asksForEvents || window !== null);
+  const topics = eventsOnly
+    ? TOPIC_WORDS.flatMap(([pattern, slug]) =>
+        pattern.test(rest) ? [slug] : [],
+      )
+    : [];
+  if (topics.length) {
+    for (const [pattern] of TOPIC_WORDS) {
+      rest = rest.replace(new RegExp(pattern.source, "gu"), " ");
+    }
+  }
+  if (eventsOnly) {
+    rest = rest.replace(EVENT_NOUNS, " ").replace(REGION_WORDS, " ");
+  }
+  rest = rest.replace(/\s+/gu, " ").trim();
+  const query = eventsOnly ? `events ${rest}`.trim() : rest || request.trim();
+  return { query, window, topics, eventsOnly };
+}
+
+function eventFits(
+  item: PublicMapItem,
+  window: RequestWindow | null,
+  topics: readonly string[],
+): boolean {
+  if (item.kind !== "event") {
+    return true;
+  }
+  if (window) {
+    // A series is in the window when any of its dates is, not only its next.
+    const dates = item.occurrenceDates ?? (item.date ? [item.date] : []);
+    if (!dates.some((date) => date >= window.from && date <= window.to)) {
+      return false;
+    }
+  }
+  return topics.every((topic) => item.topics?.includes(topic) ?? false);
+}
 export type FindWhatMattersOutput = z.infer<typeof findWhatMattersOutputSchema>;
 
 export interface FindWhatMattersDependencies {
   getItems?: () => readonly PublicMapItem[];
   jev?: PublicSearchJev;
   siteUrl?: string;
+  /** Today in Buffalo; tests pin it. */
+  today?: () => string;
 }
 
 function absoluteUrl(value: string | null, siteUrl: string): string | null {
@@ -110,24 +295,47 @@ export async function findWhatMatters(
   const getItems =
     dependencies.getItems ?? (() => createPublicMapContext().items);
   const siteUrl = dependencies.siteUrl ?? SITE_URL;
-  const layers: PublicMapLayer[] = input.kinds ?? ["job", "event", "place"];
+  const parsed = parseRequest(
+    input.request,
+    input.kinds,
+    (dependencies.today ?? todayIso)(),
+  );
+  const layers: PublicMapLayer[] =
+    input.kinds ?? (parsed.eventsOnly ? ["event"] : ["job", "event", "place"]);
+  const items =
+    parsed.window || parsed.topics.length
+      ? getItems().filter((item) =>
+          eventFits(item, parsed.window, parsed.topics),
+        )
+      : getItems();
 
   // Parsing drops the response's own query and layers for the output shape.
   const response = await searchPublicMap(
     {
-      query: input.request,
+      query: parsed.query,
       history: [],
       layers,
       limit: input.limit,
       clarified: input.clarified ?? {},
     },
-    getItems(),
+    items,
     dependencies.jev ?? publicSearchJev("public-mcp-find"),
   );
 
   return findWhatMattersOutputSchema.parse({
     ...response,
+    interpretation: [
+      response.interpretation,
+      parsed.topics.length ? `topics ${parsed.topics.join(", ")}` : null,
+      parsed.window
+        ? `${parsed.window.label} (${parsed.window.from} to ${parsed.window.to})`
+        : null,
+    ]
+      .filter(Boolean)
+      .join("; "),
     request: input.request,
+    when: parsed.window,
+    topics: parsed.topics,
     results: response.results.map((result) =>
       withAbsoluteUrls(result, siteUrl),
     ),

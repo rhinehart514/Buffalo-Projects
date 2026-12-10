@@ -90,15 +90,22 @@ export function summarizePostedPay(
     if (posted.length === 0) {
       return [];
     }
+    const sampled = posted.length >= MIN_PAY_SAMPLE;
     const lows = posted.map(({ pay }) => lowEnd(pay));
     const highs = posted.map(({ pay }) => highEnd(pay));
-    const sampled = posted.length >= MIN_PAY_SAMPLE;
+    // A posted amount under half the role's typical low end is a hiring
+    // system's placeholder, not the role's pay: Catholic Health lists agency
+    // registered nurse openings at "16.00 USD per hour", the state minimum,
+    // beside staff nurses at $43–$59. It stays on its own job page as the
+    // employer wrote it but never sets the role's lowest posted pay.
+    const floor = sampled ? median(lows) / 2 : 0;
+    const typicalLows = lows.filter((low) => low >= floor);
     return [
       {
         period,
         postings: posted.length,
         employers: new Set(posted.map(({ employer }) => employer)).size,
-        low: Math.min(...lows),
+        low: Math.min(...typicalLows),
         high: Math.max(...highs),
         medianLow: sampled ? median(lows) : null,
         medianHigh: sampled ? median(highs) : null,

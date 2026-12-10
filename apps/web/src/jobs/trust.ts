@@ -8,7 +8,7 @@ import {
   inEmployerWording,
   type JobSourceConfirmation,
 } from "./listingTrust";
-import { admittedPayFact } from "./payFactAdmission";
+import { admittedPayFact, quotesNonBasePay } from "./payFactAdmission";
 import { isPlausiblePay, PLAUSIBLE_PAY } from "./payPlausibility";
 import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
 
@@ -139,13 +139,19 @@ function inEmployerWordingChecked(text: string): string {
 /**
  * Pay the employer published: the hiring system's pay field, else the range
  * quoted from the employer's own description. Null means the employer did not
- * post pay. Never an estimate.
+ * post pay. Never an estimate: a pay field marked estimated,
+ * or wording about commission, averages, OTE, bonus or tips, is not the
+ * employer's stated pay.
  */
 export function employerStatedPay(
   job: Pick<PublishedJob, "compensation" | "facts">,
 ): string | null {
   const compensation = job.compensation;
-  if (compensation) {
+  if (
+    compensation &&
+    compensation.provenance !== "estimated" &&
+    !quotesNonBasePay(compensation.original)
+  ) {
     const { min, max, period, original } = compensation;
     const hasAmounts = min !== null || max !== null;
     // A rate this site read, or plain amounts with no stated period.

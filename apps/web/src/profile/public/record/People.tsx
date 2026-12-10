@@ -96,8 +96,7 @@ export function ProjectPeople({ projectId }: { projectId: string }) {
       ))}
       {asks.length === 0 ? (
         <p className={styles["quiet"]}>
-          Send the project’s link to whoever works on it. They join when you say
-          yes.
+          Send its link to whoever works on it. They join when you say yes.
         </p>
       ) : null}
     </div>
@@ -105,7 +104,7 @@ export function ProjectPeople({ projectId }: { projectId: string }) {
 }
 
 const SAYS: Record<JoinState, string> = {
-  on: "You’re on this project. It’s on your page.",
+  on: "You’re on this project. It’s in your projects.",
   asked: "Asked. You’re on it once someone on the project says yes.",
   "can-ask": "",
 };
@@ -159,9 +158,9 @@ export function JoinFromLink({ link }: { link: string }) {
         <ButtonLink
           variant="secondary"
           size="sm"
-          href={`/api/auth/github?redirect=${encodeURIComponent(`/s/${link}`)}`}
+          href={`/signin?redirect=${encodeURIComponent(`/s/${link}`)}`}
         >
-          Continue with GitHub to join
+          Sign in to join
         </ButtonLink>
       </div>
     );

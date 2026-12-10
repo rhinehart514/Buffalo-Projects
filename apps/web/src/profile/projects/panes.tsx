@@ -12,6 +12,7 @@ import {
   type Draft,
   type FrameModel,
 } from "./frame";
+import { markKeepHandoff } from "./keepHandoff";
 import styles from "./projects.module.css";
 
 import { say } from "@/components/patterns/Say/say";
@@ -190,7 +191,9 @@ export function ProjectInspector({
                 ) : (
                   <Globe aria-hidden="true" />
                 )}
-                <span>{source.label}</span>
+                <span className={styles["sourceLabel"]} title={source.label}>
+                  {source.label}
+                </span>
                 {onUnlink ? (
                   <Button
                     variant="ghost"
@@ -475,8 +478,8 @@ export function DraftInspector({
       <section className={styles["pane"]}>
         <h2 className={styles["paneTitle"]}>Draft · not kept yet</h2>
         <p className={styles["quiet"]}>
-          Keep it and it stays on this canvas, private to you, read every night.
-          It leaves only by a link you send.
+          Keep it and it stays in Your projects, private to you, read every
+          night. It leaves only by a link you send.
         </p>
       </section>
       {read?.status === "checked" && read.lines.length > 0 ? (
@@ -512,6 +515,7 @@ export function DraftInspector({
           />
           <ButtonLink
             href={githubKeep}
+            onClick={() => markKeepHandoff(draft.said)}
             variant="secondary"
             size="sm"
             className={styles["wide"]}

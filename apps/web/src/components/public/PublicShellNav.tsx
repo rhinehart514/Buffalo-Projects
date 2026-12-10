@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { isShellPlaceCurrent } from "./publicNavigation";
 import styles from "./PublicShellNav.module.css";
-import { useShellPlaces } from "./useShellPlaces";
+import { useHomeHref, useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -89,6 +89,7 @@ export function PublicShellNav({
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
   const places = useShellPlaces();
+  const home = useHomeHref();
   const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header
@@ -105,7 +106,7 @@ export function PublicShellNav({
         data-search={search === false ? "off" : undefined}
       >
         <Link
-          href="/"
+          href={home}
           data-brand-link
           aria-label="Buffalo Projects home"
           className={styles["brand"]}

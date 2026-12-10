@@ -1,7 +1,7 @@
 import { isRedactedPlaceholder, mailProvider } from "../mailConfig";
 import { describe, expect, it, vi } from "vitest";
 
-import { configuredMailer, resendMailer } from "../mailer";
+import { configuredMailer, DuplicateSendError, resendMailer } from "../mailer";
 
 const email = {
   to: "reader@example.com",
@@ -84,6 +84,40 @@ describe("resendMailer", () => {
       html: "<p>Text</p>",
       headers: email.headers,
     });
+  });
+
+  it("sends the idempotency key and names a replayed key as a duplicate", async () => {
+    const headers: unknown[] = [];
+    const fetcher: typeof fetch = async (_url, init) => {
+      headers.push(init?.headers);
+      return headers.length === 1
+        ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ name: "invalid_idempotent_request" }), {
+            status: 409,
+          });
+    };
+    const mailer = resendMailer("k", "f", fetcher);
+    const keyed = { ...email, idempotencyKey: "digest/owner/2026-12-10" };
+    await mailer.send(keyed);
+    await expect(mailer.send(keyed)).rejects.toBeInstanceOf(DuplicateSendError);
+    expect(headers[0]).toMatchObject({
+      "Idempotency-Key": "digest/owner/2026-12-10",
+    });
+    // Without a key a 409 is an ordinary failure.
+    await expect(mailer.send(email)).rejects.toThrow("Resend returned 409");
+  });
+
+  it("keeps a send still in progress under the same key retryable", async () => {
+    const fetcher: typeof fetch = async () =>
+      new Response(JSON.stringify({ name: "concurrent_idempotent_requests" }), {
+        status: 409,
+      });
+    const mailer = resendMailer("k", "f", fetcher);
+    const keyed = { ...email, idempotencyKey: "digest/owner/2026-12-10" };
+    await expect(mailer.send(keyed)).rejects.toThrow("Resend returned 409");
+    await expect(mailer.send(keyed)).rejects.not.toBeInstanceOf(
+      DuplicateSendError,
+    );
   });
 
   it("fails the send on an error status", async () => {

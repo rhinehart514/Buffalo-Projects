@@ -11,6 +11,7 @@ import {
   jobWorkMode,
 } from "./facts";
 import { normalizeCompensation } from "./normalize";
+import { admittedPayFact, quotesNonBasePay } from "./payFactAdmission";
 import { roundToCents } from "./payPlausibility";
 import type { PublicJob } from "./publicJobSchema";
 import type {
@@ -182,19 +183,25 @@ function publicCompensation(
   pay: JobFacts["pay"],
 ) {
   const statesAmounts =
-    (stated?.provenance ?? "unknown") !== "unknown" &&
-    (stated?.min != null || stated?.max != null);
+    stated?.provenance === "disclosed" &&
+    !quotesNonBasePay(stated.original) &&
+    (stated.min != null || stated.max != null);
+  const described = pay?.origin === "description" ? admittedPayFact(pay) : null;
   const compensation =
-    !statesAmounts && pay?.origin === "description"
+    !statesAmounts && described
       ? normalizeCompensation({
           original: stated?.original ?? null,
-          ...pay.value,
+          ...described,
           provenance: "disclosed",
         })
       : stated;
   const provenance: CompensationProvenance =
     compensation?.provenance ?? "unknown";
-  const attributed = provenance !== "unknown";
+  // Only pay the source states as the employer's carries numbers. An
+  // estimate, or commission, average or tip wording, keeps its words only, so
+  // no client reads it as stated pay.
+  const attributed =
+    provenance === "disclosed" && !quotesNonBasePay(compensation?.original);
   const cents = (value: number | null | undefined) =>
     attributed && value != null ? roundToCents(value) : null;
   return {

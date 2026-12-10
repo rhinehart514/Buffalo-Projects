@@ -1,6 +1,10 @@
 "use server";
 
-import { recordIdSchema, sourceKindSchema } from "@buffalo/schema";
+import {
+  RECORD_LIMITS,
+  recordIdSchema,
+  sourceKindSchema,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
@@ -51,6 +55,7 @@ import {
   projectRef,
   RECORD_COLLECTIONS,
   type RepoCandidate,
+  updateProject,
 } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
@@ -88,7 +93,7 @@ async function asOwner<T>(
 ): Promise<OwnerResult<T>> {
   const subject = await subjectOf(token);
   if (!subject) {
-    return { ok: false, error: "Sign in again to change your page." };
+    return { ok: false, error: "Sign in again to change your project." };
   }
   try {
     return { ok: true, value: await work(subject) };
@@ -165,6 +170,34 @@ export async function setProjectShareLink(
 }
 
 const addressSchema = z.string().trim().min(3).max(500);
+
+/** Rename one of your projects: a person's words, never a source's. */
+export async function renameProject(
+  token: string,
+  projectId: string,
+  name: string,
+): Promise<OwnerResult<{ readonly name: string }>> {
+  return asOwner(token, "rename it", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const project = await loadProject(adminDb, id);
+    const renamed = await updateProject(
+      adminDb,
+      personGrant(subject.uid),
+      id,
+      {
+        expectedRevision: project.revision,
+        name: z
+          .string()
+          .trim()
+          .min(1, "Give it a name")
+          .max(RECORD_LIMITS.nameLength)
+          .parse(name),
+      },
+      new Date(),
+    );
+    return { name: renamed.name };
+  });
+}
 
 /** Add a public repository or site as a private project, read right away. */
 export async function addRepository(

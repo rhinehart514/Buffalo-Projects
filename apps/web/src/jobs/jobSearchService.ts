@@ -206,10 +206,13 @@ function publicCoverage(
 }
 
 /**
- * Sources whose latest read failed, among the ones a search named. Without
- * this, "M&T Bank" returned 0 jobs with evidence "current" while M&T's
- * Workday board answered every read with a bot challenge (11/19 on): an
- * empty result read as "no openings" when it meant "not read".
+ * Sources whose latest read failed. Without this, "M&T Bank" returned 0 jobs
+ * with evidence "current" while M&T's Workday board answered every read with
+ * a bot challenge (11/19 on): an empty result read as "no openings" when it
+ * meant "not read". A search that names organizations gets theirs; any other
+ * search, including none, gets every unread source, since any of them could
+ * hold what it asked for. Before issue 337 an unnamed search got none while 29
+ * sources had failed and about 25 had never been read.
  */
 export interface UnreadJobSource {
   organization: string;
@@ -222,18 +225,19 @@ function unreadSources(
   snapshot: PublishedJobsSnapshot,
   query: Pick<JobSearchQuery, "employer" | "search">,
 ): UnreadJobSource[] {
+  const unread = snapshot.sourceRuns.filter(
+    (run): run is typeof run & { status: "failed" | "retained" } =>
+      run.status === "failed" || run.status === "retained",
+  );
   const terms = [query.employer, query.search].filter((term): term is string =>
     Boolean(term?.trim()),
   );
-  if (terms.length === 0) {
-    return [];
-  }
-  return snapshot.sourceRuns
-    .filter(
-      (run): run is typeof run & { status: "failed" | "retained" } =>
-        (run.status === "failed" || run.status === "retained") &&
-        terms.some((term) => matchesWords([run.organization], term)),
-    )
+  const named = snapshot.sourceRuns.filter((run) =>
+    terms.some((term) => matchesWords([run.organization], term)),
+  );
+  return (
+    named.length > 0 ? unread.filter((run) => named.includes(run)) : unread
+  )
     .map((run) => ({
       organization: run.organization,
       status: run.status,

@@ -1,4 +1,4 @@
-import { addDays } from "@/time/buffaloDate";
+import { addDays, BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 export interface LocalEventTiming {
   startDate: string;
   endDate: string;
@@ -119,4 +119,60 @@ export function parseLocalEventTiming(
   }
 
   return { startDate, endDate, startMinutes, endMinutes };
+}
+
+/** "-04:00" for a Buffalo wall-clock date, so a reader gets local time. */
+export function buffaloOffset(date: string): string {
+  const name = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUFFALO_TIME_ZONE,
+    timeZoneName: "longOffset",
+  })
+    .formatToParts(new Date(`${date}T12:00:00Z`))
+    .find((part) => part.type === "timeZoneName")?.value;
+  return name?.replace("GMT", "") || "-05:00";
+}
+
+/** A Buffalo wall-clock time as ISO 8601 with its offset; the bare date without one. */
+export function buffaloDateTime(date: string, minutes: number | null): string {
+  if (minutes === null) {
+    return date;
+  }
+  const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const mins = String(minutes % 60).padStart(2, "0");
+  return `${date}T${hours}:${mins}:00${buffaloOffset(date)}`;
+}
+
+export interface LocalEventTimes {
+  /** ISO 8601 with offset when the host stated a time, else the date alone. */
+  readonly start: string | null;
+  /** Only what the host stated: an end time, or the last day of a range. */
+  readonly end: string | null;
+  readonly timeZone: typeof BUFFALO_TIME_ZONE;
+}
+
+/**
+ * Structured local start and end for agents. Never invents an end: the
+ * one-hour default calendars use stays out unless the host stated an end.
+ */
+export function localEventTimes(
+  timing: LocalEventTiming | null,
+  dateOrCadence: string,
+): LocalEventTimes {
+  if (!timing) {
+    return { start: null, end: null, timeZone: BUFFALO_TIME_ZONE };
+  }
+  const statedEnd = statesEndTime(dateOrCadence);
+  const end =
+    timing.startMinutes !== null
+      ? statedEnd
+        ? buffaloDateTime(timing.endDate, timing.endMinutes)
+        : null
+      : timing.endDate !== timing.startDate
+        ? timing.endDate
+        : null;
+  return {
+    start: buffaloDateTime(timing.startDate, timing.startMinutes),
+    end,
+    timeZone: BUFFALO_TIME_ZONE,
+  };
 }

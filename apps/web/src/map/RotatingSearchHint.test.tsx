@@ -14,12 +14,12 @@ describe("RotatingSearchHint", () => {
     const { rerender } = render(<RotatingSearchHint active />);
     expect(screen.getByText("Search Buffalo")).toBeInTheDocument();
     await act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByText("Try Buffalo Projects MCP")).toBeInTheDocument();
+    expect(screen.getByText("Jobs, events, projects")).toBeInTheDocument();
     rerender(<RotatingSearchHint active={false} />);
-    expect(screen.queryByText("Try Buffalo Projects MCP")).toBeNull();
+    expect(screen.queryByText("Jobs, events, projects")).toBeNull();
     await act(() => vi.advanceTimersByTime(10000));
     rerender(<RotatingSearchHint active />);
-    expect(screen.getByText("Try Buffalo Projects MCP")).toBeInTheDocument();
+    expect(screen.getByText("Jobs, events, projects")).toBeInTheDocument();
   });
   it("keeps the initial prompt static for reduced motion", async () => {
     vi.useFakeTimers();

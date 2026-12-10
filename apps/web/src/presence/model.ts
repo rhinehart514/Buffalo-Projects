@@ -19,7 +19,7 @@ export const presenceInputSchema = z.object({
     .nullable()
     .default(null),
   /** Shown on the event page and in the public API, or counted only. */
-  visible: z.boolean().default(true),
+  visible: z.boolean().default(false),
 });
 
 export type PresenceInput = z.infer<typeof presenceInputSchema>;

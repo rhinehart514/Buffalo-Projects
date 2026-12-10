@@ -1,6 +1,7 @@
 "use client";
 
 import type { RecordStage } from "@buffalo/schema";
+import { useState } from "react";
 
 import styles from "./projects.module.css";
 
@@ -8,6 +9,8 @@ import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { Input } from "@/components/ui/Input";
+import { PenLine } from "@/icons";
 import {
   looksLikeAddress,
   type DoorCheck,
@@ -101,9 +104,12 @@ export function failed(text: string) {
 export function FrameBody({
   frame,
   onPaste,
+  onRename,
 }: {
   frame: FrameModel;
   onPaste: () => void;
+  /** Where the name can be changed in place: true once it saved. */
+  onRename?: (name: string) => Promise<boolean>;
 }) {
   const at = STAGE_ORDER.indexOf(frame.stage);
   return (
@@ -120,7 +126,9 @@ export function FrameBody({
       </p>
       <div className={styles["body"]} data-draft={frame.draft ? "" : undefined}>
         <h2 className={styles["name"]}>
-          {frame.href ? (
+          {onRename ? (
+            <EditableName name={frame.name} onRename={onRename} />
+          ) : frame.href ? (
             <Link href={frame.href} className="nodrag">
               {frame.name}
             </Link>
@@ -180,6 +188,78 @@ export function FrameBody({
         ))}
       </div>
     </article>
+  );
+}
+
+/**
+ * The name, edited where it is read: click it, type, Enter or click away to
+ * keep it, Escape to leave it as it was.
+ */
+export function EditableName({
+  name,
+  onRename,
+}: {
+  name: string;
+  onRename: (name: string) => Promise<boolean>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const [saving, setSaving] = useState(false);
+
+  const finish = async () => {
+    const next = value.trim();
+    if (!next || next === name) {
+      setValue(name);
+      setEditing(false);
+      return;
+    }
+    setSaving(true);
+    const saved = await onRename(next);
+    setSaving(false);
+    if (saved) {
+      setEditing(false);
+    }
+  };
+
+  if (!editing) {
+    return (
+      <Button
+        variant="surface"
+        className={styles["rename"]}
+        title="Rename"
+        aria-label={`${name}. Rename`}
+        onClick={() => {
+          setValue(name);
+          setEditing(true);
+        }}
+      >
+        {name}
+        <PenLine aria-hidden="true" />
+      </Button>
+    );
+  }
+  return (
+    <Input
+      variant="surface"
+      className={styles["renameField"]}
+      aria-label="Project name"
+      value={value}
+      maxLength={120}
+      disabled={saving}
+      autoFocus
+      onFocus={(event) => event.currentTarget.select()}
+      onChange={(event) => setValue(event.target.value)}
+      onBlur={() => void finish()}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          void finish();
+        } else if (event.key === "Escape") {
+          setValue(name);
+          setEditing(false);
+        }
+      }}
+    />
   );
 }
 

@@ -27,6 +27,8 @@ const ACCOUNT_ROOT_COLLECTIONS = [
   "teachers", // legacy educator profile
   "operatorInteractions",
   "exchangeAttention", // marker that someone moved on one of the account's exchanges
+  "presenceCalendarOwners", // the person's private calendar link
+  "recordRepoCandidates", // repositories offered to the person to add
 ] as const;
 
 /** Storage prefixes that are owned directly by an account. */
@@ -161,6 +163,10 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "teamInvites", fields: ["invitedBy"] },
   // Every Organization, role or event the account followed or said it cared about.
   { collection: "interests", fields: ["uid"] },
+  // The nights the person said they're going to, and their calendar feed
+  // tokens, so a subscribed calendar stops answering once the account goes.
+  { collection: "presenceMarks", fields: ["uid"] },
+  { collection: "presenceCalendars", fields: ["uid"] },
   // The person's place on the profiles beta waitlist (src/waitlist/store.ts).
   { collection: "waitlistEntries", fields: ["uid"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },

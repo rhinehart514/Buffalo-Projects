@@ -20,6 +20,7 @@ const actions = vi.hoisted(() => ({
   joinState: vi.fn(),
   answerJoinAsk: vi.fn(),
   askToJoinByLink: vi.fn(),
+  renameProject: vi.fn(),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
 vi.mock("../ownerActions", () => actions);
@@ -129,7 +130,7 @@ describe("ProjectRoom", () => {
     ).toBeNull();
     expect(screen.queryByText(/badge\.svg/u)).toBeNull();
     await user.click(
-      await screen.findByRole("button", { name: "Make a link" }),
+      await screen.findByRole("button", { name: "Make and copy a link" }),
     );
     expect(actions.setProjectShareLink).toHaveBeenCalledWith(
       "token",
@@ -146,7 +147,7 @@ describe("ProjectRoom", () => {
       false,
     );
     expect(
-      await screen.findByRole("button", { name: "Make a link" }),
+      await screen.findByRole("button", { name: "Make and copy a link" }),
     ).toBeVisible();
   });
 
@@ -165,6 +166,32 @@ describe("ProjectRoom", () => {
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Delete this project" }),
+    ).toBeVisible();
+  });
+
+  it("renames the project where its name is, and Escape leaves it", async () => {
+    const user = userEvent.setup();
+    actions.renameProject.mockResolvedValue({
+      ok: true,
+      value: { name: "TruckMap for food trucks" },
+    });
+    await room();
+    await user.click(screen.getByRole("button", { name: "TruckMap. Rename" }));
+    await user.keyboard("{Escape}");
+    expect(actions.renameProject).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "TruckMap. Rename" }));
+    const field = screen.getByRole("textbox", { name: "Project name" });
+    await user.clear(field);
+    await user.type(field, "TruckMap for food trucks{Enter}");
+    expect(actions.renameProject).toHaveBeenCalledWith(
+      "token",
+      "truckmap",
+      "TruckMap for food trucks",
+    );
+    expect(
+      await screen.findByRole("button", {
+        name: "TruckMap for food trucks. Rename",
+      }),
     ).toBeVisible();
   });
 

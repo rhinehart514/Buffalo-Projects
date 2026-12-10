@@ -28,14 +28,14 @@ function mark(overrides: Partial<PresenceMark> = {}): PresenceMark {
 }
 
 describe("presenceInputSchema", () => {
-  it("defaults to shown and bringing nothing", () => {
+  it("defaults to hidden and bringing nothing: showing a name is opt-in", () => {
     expect(
       presenceInputSchema.parse({ eventId: "e1", date: "2026-11-10" }),
     ).toEqual({
       eventId: "e1",
       date: "2026-11-10",
       projectRepo: null,
-      visible: true,
+      visible: false,
     });
   });
 

@@ -9,6 +9,7 @@ import {
 } from "./publicNavigation";
 import { PublicShell } from "./PublicShell";
 
+import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
@@ -104,7 +105,12 @@ describe("PublicShell", () => {
     });
     render(
       <NextRouterFrame pathname="/b/someone">
-        <PublicShell counts={{ jobs: 1284, events: 46 }}>
+        <PublicShell
+          counts={{
+            jobs: { count: 1284, window: "today" },
+            events: { count: 46, window: "this week" },
+          }}
+        >
           <main id="main-content">Page</main>
         </PublicShell>
       </NextRouterFrame>,
@@ -114,9 +120,13 @@ describe("PublicShell", () => {
       "aria-current",
       "page",
     );
+    // Each number says its window, so the sidebar and /events never disagree.
     expect(within(nav).getByRole("link", { name: /Jobs/ })).toHaveTextContent(
-      "Jobs1,284",
+      "Jobs1,284 today",
     );
+    expect(
+      within(nav).getByRole("link", { name: /Events/ }),
+    ).toHaveAccessibleName(/^Events\s*46\s*this week$/u);
   });
 
   it("keeps a signed-in builder's own places in the avatar menu, not the list", () => {
@@ -154,7 +164,13 @@ describe("PublicShell", () => {
       <NextRouterFrame pathname="/projects">
         <PublicShell>
           <main id="main-content">
-            <input aria-label="What are you building?" data-shell-bar />
+            <ProjectsHome
+              floor={{ programs: [], programCount: 0, events: [], mcpUrl: "" }}
+              start=""
+              keep=""
+              add=""
+              check={vi.fn()}
+            />
           </main>
         </PublicShell>
       </NextRouterFrame>,
@@ -162,7 +178,9 @@ describe("PublicShell", () => {
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
-    expect(screen.getByLabelText("What are you building?")).toHaveFocus();
+    expect(
+      screen.getByRole("textbox", { name: /What are you building\?/u }),
+    ).toHaveFocus();
     expect(
       screen.queryByRole("dialog", { name: "Search Buffalo" }),
     ).not.toBeInTheDocument();

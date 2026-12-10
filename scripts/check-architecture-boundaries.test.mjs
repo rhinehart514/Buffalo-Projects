@@ -81,7 +81,7 @@ test("keeps the contract and runtime packages pure", async () => {
       dependencies: { "@buffalo/module-contracts": "workspace:*" },
     }),
     "packages/surface-runtime/package.json": JSON.stringify({
-      dependencies: { "@buffalo/ui": "workspace:*" },
+      dependencies: { "react-dom": "19.0.0" },
     }),
     "packages/module-contracts/src/index.ts":
       'import React from "react";\nimport { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\nexport { React, readFile };\n',
