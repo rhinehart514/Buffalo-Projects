@@ -202,7 +202,7 @@ const EVENT_TIME_OPTIONS = EVENT_TIME_SCOPES.map(({ id, label }) => ({
 type JobOrder = "nearby" | "builders";
 
 const JOB_ORDER_OPTIONS: ReadonlyArray<{ value: JobOrder; label: string }> = [
-  { value: "nearby", label: "Nearby" },
+  { value: "nearby", label: "In view" },
   { value: "builders", label: "For builders" },
 ];
 

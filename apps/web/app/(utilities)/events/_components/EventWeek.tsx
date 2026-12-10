@@ -15,12 +15,16 @@ import styles from "./EventWeek.module.css";
 import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
-import type {
-  EventWeek as Week,
-  WeekCard,
-  WeekDay,
-  WeekItem,
-  WeekStack,
+import { useBuffaloClock } from "@/events/useBuffaloClock";
+import {
+  type BuffaloClock,
+  cardIsPast,
+  type EventWeek as Week,
+  type WeekCard,
+  type WeekDay,
+  type WeekItem,
+  type WeekStack,
+  weekToday,
 } from "@/events/week";
 
 /*
@@ -73,38 +77,6 @@ function shortTime(card: WeekCard): string {
   }
   const sameHalf = card.start < 720 === card.end < 720;
   return `${clock(card.start, !sameHalf)}–${clock(card.end)}`;
-}
-
-/** Minutes past midnight in Buffalo, and today's date there. */
-function buffaloNow(): { date: string; minutes: number } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date());
-  const part = (type: string) =>
-    parts.find((entry) => entry.type === type)?.value ?? "00";
-  return {
-    date: `${part("year")}-${part("month")}-${part("day")}`,
-    minutes: Number(part("hour")) * 60 + Number(part("minute")),
-  };
-}
-
-function useBuffaloNow() {
-  const [now, setNow] = useState<{ date: string; minutes: number } | null>(
-    null,
-  );
-  useEffect(() => {
-    const tick = () => setNow(buffaloNow());
-    tick();
-    const timer = window.setInterval(tick, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
 }
 
 function matches(card: WeekCard, only: Only | null): boolean {
@@ -236,8 +208,11 @@ function WeekBody({
 }: WeekProps & { readonly state: WeekState }) {
   const { only, setOnly, selected, setSelected, dayParam, setDay } = state;
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const now = useBuffaloNow();
-  const nowToday = now?.date === week.today ? now.minutes : null;
+  // Today comes from the reader's clock, not the build's: /events is cached,
+  // and a page built before midnight must not call yesterday TODAY.
+  const now = useBuffaloClock();
+  const today = weekToday(week, now);
+  const nowToday = now?.date === today ? now.minutes : null;
 
   const shown = useMemo(() => {
     const keep = (card: WeekCard) => matches(card, only);
@@ -277,7 +252,10 @@ function WeekBody({
     ? week.days.findIndex((day) => day.date === cardsOf(picked)[0]?.date)
     : -1;
 
-  const phoneDay = shown.find((day) => day.day.date === dayParam) ?? shown[0]!;
+  const phoneDay =
+    shown.find((day) => day.day.date === dayParam) ??
+    shown.find((day) => day.day.date === today) ??
+    shown[0]!;
 
   // Escape lets go of the pick.
   useEffect(() => {
@@ -315,13 +293,13 @@ function WeekBody({
       return next;
     });
 
-  const renderItem = (item: WeekItem, dim: boolean): ReactNode =>
+  const renderItem = (item: WeekItem): ReactNode =>
     item.kind === "card" ? (
       <Card
         key={item.card.key}
         card={item.card}
         selected={selected === item.card.key}
-        dim={dim && nowToday !== null && (item.card.start ?? 1440) < nowToday}
+        dim={cardIsPast(item.card, now)}
         onSelect={select(item.card.key)}
       />
     ) : (
@@ -332,6 +310,7 @@ function WeekBody({
         onToggle={() => toggle(item.stack.key)}
         selected={selected}
         onSelect={select}
+        now={now}
       />
     );
 
@@ -393,11 +372,11 @@ function WeekBody({
                 <div
                   key={day.date}
                   className={styles["dayHead"]}
-                  data-today={day.date === week.today ? "" : undefined}
+                  data-today={day.date === today ? "" : undefined}
                   aria-label={`${day.label}, ${count} events`}
                 >
                   <span className={styles["weekday"]}>
-                    {day.date === week.today ? "TODAY" : day.weekday}
+                    {day.date === today ? "TODAY" : day.weekday}
                   </span>
                   <b>{day.day}</b>
                   <span className={styles["count"]}>{count}</span>
@@ -433,9 +412,9 @@ function WeekBody({
                   <div
                     key={day.date}
                     className={styles["cell"]}
-                    data-today={day.date === week.today ? "" : undefined}
+                    data-today={day.date === today ? "" : undefined}
                   >
-                    {allDay.map((item) => renderItem(item, false))}
+                    {allDay.map((item) => renderItem(item))}
                   </div>
                 ))}
               </div>
@@ -445,7 +424,7 @@ function WeekBody({
               <div key={hour} className={styles["row"]}>
                 <span className={styles["ruler"]}>{hourLabel(hour)}</span>
                 {shown.map(({ day, hours: byHour }) => {
-                  const isToday = day.date === week.today;
+                  const isToday = day.date === today;
                   const items = byHour.get(hour) ?? [];
                   const showNow = isToday && nowHour === hour;
                   return (
@@ -458,14 +437,14 @@ function WeekBody({
                         <>
                           {items
                             .filter((item) => itemStart(item) < nowToday!)
-                            .map((item) => renderItem(item, true))}
+                            .map((item) => renderItem(item))}
                           <NowLine minutes={nowToday!} />
                           {items
                             .filter((item) => itemStart(item) >= nowToday!)
-                            .map((item) => renderItem(item, true))}
+                            .map((item) => renderItem(item))}
                         </>
                       ) : (
-                        items.map((item) => renderItem(item, isToday))
+                        items.map((item) => renderItem(item))
                       )}
                     </div>
                   );
@@ -499,10 +478,10 @@ function WeekBody({
                 className={styles["stripDay"]}
                 aria-pressed={day.date === phoneDay.day.date}
                 onClick={() =>
-                  void setDay(day.date === week.today ? null : day.date)
+                  void setDay(day.date === today ? null : day.date)
                 }
               >
-                <span>{day.date === week.today ? "TODAY" : day.weekday}</span>
+                <span>{day.date === today ? "TODAY" : day.weekday}</span>
                 <b>{day.day}</b>
                 <span>{count}</span>
               </Button>
@@ -510,7 +489,7 @@ function WeekBody({
           </nav>
           <h2 className={styles["phoneDay"]}>{phoneDay.day.label}</h2>
           <ol className={styles["list"]}>
-            {running.length > 0 && phoneDay.day.date === week.today ? (
+            {running.length > 0 && phoneDay.day.date === today ? (
               <li className={styles["listRow"]}>
                 <span className={styles["listTime"]}>ONGOING</span>
                 <div className={styles["listItems"]}>
@@ -529,7 +508,7 @@ function WeekBody({
               <li className={styles["listRow"]}>
                 <span className={styles["listTime"]}>ALL DAY</span>
                 <div className={styles["listItems"]}>
-                  {phoneDay.allDay.map((item) => renderItem(item, false))}
+                  {phoneDay.allDay.map((item) => renderItem(item))}
                 </div>
               </li>
             ) : null}
@@ -539,9 +518,7 @@ function WeekBody({
                 <li key={hour} className={styles["listRow"]}>
                   <span className={styles["listTime"]}>{hourLabel(hour)}</span>
                   <div className={styles["listItems"]}>
-                    {items.map((item) =>
-                      renderItem(item, phoneDay.day.date === week.today),
-                    )}
+                    {items.map((item) => renderItem(item))}
                   </div>
                 </li>
               ))}
@@ -630,12 +607,14 @@ function Stack({
   onToggle,
   selected,
   onSelect,
+  now,
 }: {
   stack: WeekStack;
   open: boolean;
   onToggle: () => void;
   selected: string | null;
   onSelect: (key: string) => (event: MouseEvent<HTMLAnchorElement>) => void;
+  now: BuffaloClock | null;
 }) {
   const times = stack.cards
     .map((card) => card.start)
@@ -670,7 +649,7 @@ function Stack({
               key={card.key}
               card={card}
               selected={selected === card.key}
-              dim={false}
+              dim={cardIsPast(card, now)}
               onSelect={onSelect(card.key)}
             />
           ))}

@@ -105,3 +105,61 @@ export const seedEmployerIdentity = (
     )
     .replace(/\s+/g, " ")
     .trim();
+
+/**
+ * Two spellings of one employer's name compare equal here only when they are
+ * the same words: case, punctuation, "&" for "and", a legal suffix, and "WNY"
+ * for "Western New York" are the only differences allowed. Nothing fuzzy, so
+ * two organizations that merely sound alike never merge.
+ */
+export function employerSpellingKey(value: string): string {
+  return employerDisplayKey(
+    value
+      .normalize("NFKD")
+      .replace(/\p{Diacritic}/gu, "")
+      .replace(/&/gu, " and ")
+      .replace(/\bWNY\b/giu, "western new york")
+      .trim(),
+  );
+}
+
+/**
+ * One name per employer: where sources spell the same employer two ways
+ * ("Aspire of WNY", "Aspire of Western New York"), every job takes the
+ * spelling most of its openings use, ties to the shorter then the first in
+ * order. Only `employer` changes; the source's own name stays as published.
+ */
+export function mergeEmployerSpellings<T extends { employer: string | null }>(
+  jobs: readonly T[],
+): T[] {
+  const spellings = new Map<string, Map<string, number>>();
+  for (const { employer } of jobs) {
+    if (!employer) {
+      continue;
+    }
+    const key = employerSpellingKey(employer);
+    const counts = spellings.get(key) ?? new Map<string, number>();
+    counts.set(employer, (counts.get(employer) ?? 0) + 1);
+    spellings.set(key, counts);
+  }
+  const chosen = new Map<string, string>();
+  for (const [key, counts] of spellings) {
+    if (counts.size < 2) {
+      continue;
+    }
+    const [name] = [...counts.entries()].sort(
+      ([a, countA], [b, countB]) =>
+        countB - countA || a.length - b.length || a.localeCompare(b),
+    )[0]!;
+    chosen.set(key, name);
+  }
+  if (chosen.size === 0) {
+    return [...jobs];
+  }
+  return jobs.map((job) => {
+    const name = job.employer
+      ? chosen.get(employerSpellingKey(job.employer))
+      : undefined;
+    return name && name !== job.employer ? { ...job, employer: name } : job;
+  });
+}

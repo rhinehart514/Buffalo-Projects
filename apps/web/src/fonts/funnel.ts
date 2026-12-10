@@ -1,9 +1,9 @@
 import { Funnel_Display, Funnel_Sans, Geist_Mono } from "next/font/google";
 
 /*
- * The canvas type Jacob picked on 2026-12-09 ("A with C's type"): Funnel
- * Display for names, Funnel Sans for everything read, Geist Mono for labels
- * and figures. Loaded only where a screen has moved to the canvas system.
+ * The one type family on every page (Jacob, 2026-12-09): Funnel Display for
+ * names, Funnel Sans for everything read, Geist Mono for labels and figures.
+ * The root layout loads all three; foundations.css reads the variables.
  */
 export const funnelDisplay = Funnel_Display({
   subsets: ["latin"],
