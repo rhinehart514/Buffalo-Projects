@@ -17,11 +17,16 @@ export interface HostRequestDeps {
   readonly limit: (uid: string) => Promise<Response | null>;
   readonly store: HostRequestStore;
   readonly now: () => Date;
+  /** Whether this person may host a night for this Project of theirs. */
+  readonly onProject: (uid: string, projectId: string) => Promise<boolean>;
 }
 
 /** Signed-in people through their Firebase token, five requests a day each. */
-export function productionHostRequestDeps(): HostRequestDeps {
+export function productionHostRequestDeps(
+  onProject: HostRequestDeps["onProject"],
+): HostRequestDeps {
   return {
+    onProject,
     authenticate: async (request) =>
       (await verifyNetworkSubject(request))?.uid ?? null,
     limit: (uid) => enforce("api.event-host-request", `uid:${uid}`),
@@ -95,6 +100,13 @@ export function createHostRequestHandler(deps: HostRequestDeps) {
               "Some of that didn't read right.",
           },
           400,
+        );
+      }
+      const { projectId } = parsed.data;
+      if (projectId && !(await deps.onProject(uid, projectId))) {
+        return reply(
+          { error: "Only people on that project can host for it." },
+          403,
         );
       }
       const eventId = hostedEventId();

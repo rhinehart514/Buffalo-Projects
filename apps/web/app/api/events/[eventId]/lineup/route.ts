@@ -1,4 +1,5 @@
 import { nativeEventFor } from "@/composition/nativeEvents";
+import { projectSpotFor } from "@/composition/projectNights";
 import { createLineupHandler } from "@/events/lineupHandler";
 import { firestoreLineupStore, isLineupHost } from "@/events/lineupStore";
 import { verifyNetworkSubject } from "@/lib/http/networkAuth";
@@ -15,6 +16,7 @@ const handler = createLineupHandler({
   authenticate: async (request) =>
     (await verifyNetworkSubject(request))?.uid ?? null,
   isHost: isLineupHost,
+  projectSpot: (uid, projectId) => projectSpotFor(uid, projectId),
   limit: (request) => enforce("api.event-lineup-public", ipIdentifier(request)),
   store: firestoreLineupStore(),
   now: () => Date.now(),
@@ -29,7 +31,7 @@ export async function GET(request: Request, { params }: Context) {
   return handler.GET(request, (await params).eventId);
 }
 
-/** Take a spot: a name and, if you like, a link. */
+/** Take a spot: a name and, if you like, a link; or one of your projects. */
 export async function POST(request: Request, { params }: Context) {
   return handler.POST(request, (await params).eventId);
 }

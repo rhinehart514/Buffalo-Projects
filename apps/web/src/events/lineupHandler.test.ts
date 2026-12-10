@@ -51,6 +51,10 @@ function setup(overrides: Partial<LineupDeps> = {}) {
     authenticate: async (request) =>
       request.headers.get("authorization")?.slice(7) ?? null,
     isHost: async (uid) => uid === "host-uid",
+    projectSpot: async (uid, projectId) =>
+      uid === "maker-uid" && projectId === "snowline"
+        ? { name: "Snowline!", link: "https://snowline.app/" }
+        : null,
     limit: async () => null,
     store: memory.store,
     now: () => START - 60_000,
@@ -266,5 +270,46 @@ describe("moving now through the lineup", () => {
     expect(applyHostCommand(done, { op: "next" })).toBe(done);
     expect(applyHostCommand(done, { op: "previous" }).nowId).toBe("b");
     expect(applyHostCommand(first, { op: "previous" }).nowId).toBeNull();
+  });
+});
+
+describe("a project taking a spot", () => {
+  const forProject = (uid?: string, projectId = "snowline") =>
+    request(
+      "POST",
+      { name: "typed", link: "evil.example", website: "", projectId },
+      uid,
+    );
+
+  it("joins with the project's own name and link, never what was typed, and keeps the project private", async () => {
+    const { handler, memory } = setup();
+    const response = await handler.POST(
+      forProject("maker-uid"),
+      "posted-night",
+    );
+    expect(response.status).toBe(201);
+    expect(memory.get().entries[0]).toMatchObject({
+      name: "Snowline",
+      link: "https://snowline.app/",
+      projectId: "snowline",
+    });
+    const body = await (
+      await handler.GET(request("GET"), "posted-night")
+    ).json();
+    expect(JSON.stringify(body)).not.toContain("projectId");
+  });
+
+  it("asks for sign-in, refuses anyone not on the project, and holds one spot per project", async () => {
+    const { handler, memory } = setup();
+    expect(
+      (await handler.POST(forProject(undefined), "posted-night")).status,
+    ).toBe(401);
+    expect(
+      (await handler.POST(forProject("stranger"), "posted-night")).status,
+    ).toBe(403);
+    await handler.POST(forProject("maker-uid"), "posted-night");
+    const again = await handler.POST(forProject("maker-uid"), "posted-night");
+    expect(again.status).toBe(409);
+    expect(memory.get().entries).toHaveLength(1);
   });
 });
