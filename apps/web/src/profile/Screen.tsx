@@ -19,14 +19,7 @@ import { PublicShell } from "@/components/public/PublicShell";
 // projects, Account at its foot) and the say capsule.
 
 /** The field every profile screen sits on, inside the site's sidebar. */
-export function Screen({
-  builders = false,
-  children,
-}: {
-  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
-  builders?: boolean;
-  children: ReactNode;
-}) {
+export function Screen({ children }: { children: ReactNode }) {
   // The entrance plays once per visit. A beat after its last chunk starts,
   // the screen counts as entered and the stylesheet drops the entrance, so a
   // layout switch, a filter or a remount after that appears at once.
@@ -54,7 +47,7 @@ export function Screen({
   );
   return (
     // The shell draws the skip link; it lands on this main.
-    <PublicShell builders={builders}>
+    <PublicShell>
       <div
         className={styles["screen"]}
         data-instrument=""

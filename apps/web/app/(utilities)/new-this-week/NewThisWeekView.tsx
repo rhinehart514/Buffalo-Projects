@@ -30,7 +30,7 @@ export function NewThisWeekView({
     0,
   );
   const eventsTitle = `${events.length} new upcoming event${events.length === 1 ? "" : "s"}`;
-  const jobsTitle = `${jobs.length} new job${jobs.length === 1 ? "" : "s"}`;
+  const jobsTitle = `${jobs.length} new opening${jobs.length === 1 ? "" : "s"}`;
   const employersTitle = `${addedEmployers.length} employer${addedEmployers.length === 1 ? "" : "s"} added`;
   return (
     <IndexPage
@@ -101,7 +101,7 @@ export function NewThisWeekView({
       >
         <p className={styles["note"]}>
           {jobs.length === 0
-            ? "No new jobs this week."
+            ? "No new openings this week."
             : "Most relevant to builders first: roles for people building projects, companies, or technology, as classified by a model. Unrated roles come last."}
         </p>
       </IndexGroup>
@@ -123,7 +123,7 @@ export function NewThisWeekView({
                 href={employer.employerPath}
                 meta={`added ${formatDay(employer.firstSeenAt)}`}
                 title={employer.employer}
-                side={`${employer.openings} open job${employer.openings === 1 ? "" : "s"}`}
+                side={`${employer.openings} current opening${employer.openings === 1 ? "" : "s"}`}
               />
             ))}
         >

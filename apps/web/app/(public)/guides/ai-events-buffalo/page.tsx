@@ -92,7 +92,7 @@ export default async function AiEventsBuffaloGuide() {
             tech and AI events
           </Link>{" "}
           or see{" "}
-          <Link className="underline" href="/events/this-week">
+          <Link className="underline" href="/events">
             everything on this week
           </Link>
           .

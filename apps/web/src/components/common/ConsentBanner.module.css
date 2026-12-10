@@ -1,15 +1,19 @@
-/* A small card in the bottom corner, never a strip across the page. Two
-   answers of equal weight. Server-rendered, so it paints with the first frame;
-   the pre-paint script hides it once a choice is stored. */
+/* One compact row at the foot of the screen, never a card over the work.
+   While it shows it raises --bp-consent-offset on html: the page gets that
+   much room at its end and fixed bottom controls (the Projects bar, toasts,
+   the record peek, the Map's view toggle) rise above it, so it covers no
+   action. Two answers of equal weight. Server-rendered, so it paints with
+   the first frame; the pre-paint script hides it once a choice is stored. */
 .card {
   position: fixed;
   z-index: 60;
   right: max(16px, env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: grid;
-  width: min(320px, calc(100vw - 32px));
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  display: flex;
+  max-width: calc(100vw - 32px);
+  align-items: center;
   gap: 12px;
-  padding: 16px;
+  padding: 4px 4px 4px 16px;
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -21,11 +25,28 @@
   display: none;
 }
 
+:global(html:not([data-analytics-consent])):has(.card) {
+  --bp-consent-offset: 56px;
+}
+
+/* A reading page gets room at its end. The full-window pages (the Map, the
+   Projects canvas, each with its own bar: data-shell-bar) lift their own
+   bottom controls instead of scrolling. */
+:global(html:not([data-analytics-consent])):has(.card):not(
+    :has([data-shell-bar])
+  )
+  body {
+  padding-bottom: var(--bp-consent-offset);
+}
+
 .ask {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
   margin: 0;
-  font-size: var(--text-body);
+  font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
 
@@ -35,44 +56,38 @@
 
 .ask span {
   color: var(--color-ink-2);
-  font-size: var(--text-meta);
 }
 
 .choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  display: flex;
+  flex: none;
+  gap: 4px;
 }
 
-/* On a phone the card is one row along the bottom, and floating controls
-   (the Map's Show map) rise above it while it is on screen. */
+/* On a phone the row spans the screen, and only the question shows. */
 @media (max-width: 40rem) {
   .card {
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    left: 12px;
-    width: auto;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding: 8px 8px 8px 16px;
+    right: 8px;
+    left: 8px;
+    max-width: none;
+  }
+
+  .ask {
+    flex: 1;
   }
 
   .ask span {
     display: none;
-  }
-
-  .choices {
-    grid-template-columns: auto auto;
-  }
-
-  :global(html:not([data-analytics-consent])):has(.card) {
-    --bp-consent-offset: 72px;
   }
 }
 
 @media (pointer: coarse) {
   .choices button {
     min-height: 44px;
+  }
+
+  :global(html:not([data-analytics-consent])):has(.card) {
+    --bp-consent-offset: 64px;
   }
 }
 

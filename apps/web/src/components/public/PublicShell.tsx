@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import {
+  Fragment,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -27,10 +28,12 @@ import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Key } from "@/components/ui/Key";
 import {
+  BookmarkSimple,
   Briefcase,
   Buildings,
   Calendar,
   CaretUpDown,
+  CurrencyDollar,
   FileText,
   GridFour,
   MagnifyingGlass,
@@ -47,8 +50,12 @@ const PLACE_ICONS: Record<
   events: Calendar,
   projects: GridFour,
   organizations: Buildings,
+  funding: CurrencyDollar,
   reports: FileText,
 };
+
+/** What you saved: the jobs and events you kept, on the map. */
+const SAVED_HREF = "/?saved=1";
 
 /** Each place's count beside its name, with the window it counts. */
 export interface ShellCount {
@@ -109,7 +116,25 @@ function PlaceLink({
   );
 }
 
-/** The places as a list. */
+/**
+ * The jobs and events you kept, for everyone, signed in or not. It sits under
+ * Projects (Your projects, signed in): yours, not one of Buffalo's places.
+ */
+function SavedLink({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
+  return (
+    <Link
+      href={SAVED_HREF}
+      className={styles["place"]}
+      data-saved-link
+      onClick={onNavigate}
+    >
+      <BookmarkSimple size={16} aria-hidden />
+      <span className={styles["word"]}>Saved</span>
+    </Link>
+  );
+}
+
+/** The places as a list, Saved right after Projects. */
 function PlaceList({
   places,
   current,
@@ -124,14 +149,21 @@ function PlaceList({
   return (
     <ul>
       {places.map((place) => (
-        <li key={place.key}>
-          <PlaceLink
-            place={place}
-            current={current(place)}
-            count={counts[place.key]}
-            onNavigate={onNavigate}
-          />
-        </li>
+        <Fragment key={place.key}>
+          <li>
+            <PlaceLink
+              place={place}
+              current={current(place)}
+              count={counts[place.key]}
+              onNavigate={onNavigate}
+            />
+          </li>
+          {place.key === "projects" ? (
+            <li>
+              <SavedLink onNavigate={onNavigate} />
+            </li>
+          ) : null}
+        </Fragment>
       ))}
     </ul>
   );
@@ -191,11 +223,6 @@ export function PublicShell({
   counts = {},
   children,
 }: {
-  /**
-   * Ignored: Builders is always a place. Kept only until every caller drops
-   * it.
-   */
-  builders?: boolean;
   /** Open records per place, from the published snapshots. */
   counts?: ShellCounts;
   children: ReactNode;

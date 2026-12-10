@@ -3,6 +3,8 @@
    --shadow-card, a floating inspector for the pick. The hour ruler is the
    one hairline, because it lines the days up. */
 .page {
+  /* How many days are side by side: seven, or fewer for ?when=. */
+  --days: 7;
   --ruler: calc(var(--spacing) * 14);
   --inspector: calc(var(--spacing) * 72);
 
@@ -108,12 +110,12 @@
 }
 
 .week {
-  min-width: calc(var(--ruler) + var(--spacing) * 30 * 7);
+  min-width: calc(var(--ruler) + var(--spacing) * 30 * var(--days));
 }
 
 .row {
   display: grid;
-  grid-template-columns: var(--ruler) repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--ruler) repeat(var(--days), minmax(0, 1fr));
   border-top: 1px solid var(--color-line);
 }
 
@@ -157,7 +159,11 @@
 
 .cell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* A day with room (today, the weekend) sets its frames side by side. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, calc(var(--spacing) * 60)), 1fr)
+  );
   align-content: start;
   gap: calc(var(--spacing) * 1.5);
   min-width: 0;
@@ -308,10 +314,13 @@
   object-fit: cover;
 }
 
+/* The host's whole name, on two lines when the day is narrow. */
 .host {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* A host's busy day, folded: a pile of frames that opens in place. */
@@ -337,22 +346,31 @@
   cursor: pointer;
 }
 
-.stackLine {
-  display: flex;
-  gap: calc(var(--spacing) * 2);
-  align-items: baseline;
-  justify-content: space-between;
+.stackName {
+  font-family: var(--font-display);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-control--line-height);
+  overflow-wrap: anywhere;
 }
 
-.stackLine .tag {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
+.stackHint {
+  font-size: var(--text-meta);
+  color: var(--color-link);
+}
+
+/* An open pile and the now line take the whole day, however wide. */
+.cell > .stack[data-open],
+.cell > .now {
+  grid-column: 1 / -1;
 }
 
 .stackCards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, calc(var(--spacing) * 60)), 1fr)
+  );
   gap: calc(var(--spacing) * 1.5);
   margin-top: calc(var(--spacing) * 1);
 }
@@ -677,7 +695,7 @@
     top: var(--layout-nav-offset);
     z-index: 3;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
     gap: calc(var(--spacing) * 1);
     margin: 0 calc(var(--page-gutter) * -1);
     padding: calc(var(--spacing) * 2) var(--page-gutter);

@@ -182,30 +182,40 @@ export const searchJobsMcpOutputSchema = z.object({
     .describe(
       "The ten employers with the most postings among everything that matched (all pages, not just this one), most first, each with its jobs page. Answers who is hiring most, for any filter, in one call.",
     ),
-  coverage: z.object({
-    checkedAt: z.string(),
-    cacheReadStatus: z.literal("not-applicable"),
-    cacheError: z.null(),
-    cacheDocumentsRead: count,
-    healthySourceCount: count,
-    quarantinedSourceCount: count,
-    failedSourceCount: count,
-    staleSourceCount: count,
-    evidenceStatus: z.enum(["current", "partial", "expired", "empty"]),
-    expiredPostingCount: count,
-    seedPostingCount: count,
-    cachedPostingCount: count,
-    activePostingCount: count,
-    matchingPostingCount: count,
-    returnedPostingCount: count,
-  }),
+  coverage: z
+    .object({
+      checkedAt: z.string(),
+      cacheReadStatus: z.literal("not-applicable").optional(),
+      cacheError: z.null().optional(),
+      cacheDocumentsRead: count.optional(),
+      healthySourceCount: count,
+      quarantinedSourceCount: count.optional(),
+      failedSourceCount: count,
+      staleSourceCount: count,
+      evidenceStatus: z.enum(["current", "partial", "expired", "empty"]),
+      expiredPostingCount: count.optional(),
+      seedPostingCount: count.optional(),
+      cachedPostingCount: count.optional(),
+      activePostingCount: count,
+      matchingPostingCount: count,
+      returnedPostingCount: count,
+    })
+    .describe(
+      'Every field with coverageDetail "full" (default). With "compact", the fields that are always zero or not-applicable and expiredPostingCount are left out.',
+    ),
   unreadSources: z
     .array(
       z.object({
         organization: z.string(),
         status: z.enum(["failed", "retained"]),
         lastSuccessfulAt: z.string().nullable(),
-        reason: z.string().nullable(),
+        reason: z
+          .string()
+          .nullable()
+          .optional()
+          .describe(
+            'Why the latest read failed. Left out with coverageDetail "compact"; list_job_sources has it.',
+          ),
       }),
     )
     .describe(
@@ -479,9 +489,39 @@ export async function searchJobsForMcp(
     }),
     pagination: result.pagination,
     employers: result.employers,
-    coverage: result.coverage,
-    unreadSources: result.unreadSources,
+    ...(input.coverageDetail === "compact"
+      ? compactCoverage(result)
+      : { coverage: result.coverage, unreadSources: result.unreadSources }),
     guidance: jobsGuidance(),
+  };
+}
+
+type PublishedJobSearch = Awaited<ReturnType<typeof searchPublishedJobs>>;
+
+/**
+ * `coverageDetail: "compact"`: the coverage an agent acts on, without the
+ * constant fields or each failed read's reason. On 12/10 the reasons alone
+ * were 8.8K characters of a 3-job search, more than the jobs.
+ */
+function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
+  return {
+    coverage: {
+      checkedAt: coverage.checkedAt,
+      evidenceStatus: coverage.evidenceStatus,
+      healthySourceCount: coverage.healthySourceCount,
+      failedSourceCount: coverage.failedSourceCount,
+      staleSourceCount: coverage.staleSourceCount,
+      activePostingCount: coverage.activePostingCount,
+      matchingPostingCount: coverage.matchingPostingCount,
+      returnedPostingCount: coverage.returnedPostingCount,
+    },
+    unreadSources: unreadSources.map(
+      ({ organization, status, lastSuccessfulAt }) => ({
+        organization,
+        status,
+        lastSuccessfulAt,
+      }),
+    ),
   };
 }
 
@@ -594,7 +634,7 @@ export function registerJobsMcpTools(
     {
       title: "Search Buffalo and Western New York jobs",
       description:
-        "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result's `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links, plus `employers`: who posts the most of everything that matched, so one call answers who is hiring. Use non-identifying criteria only.",
+        'Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result\'s `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links, plus `employers`: who posts the most of everything that matched, so one call answers who is hiring. For a short list, pass coverageDetail: "compact" to keep the coverage block small. Use non-identifying criteria only.',
       inputSchema: searchJobsMcpInputSchema,
       outputSchema: searchJobsMcpOutputSchema,
       annotations: {

@@ -2,11 +2,12 @@ import {
   fireEvent,
   render as renderInPage,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
-import type { ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
+import type { ReactElement, ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   OrganizationIndex,
@@ -196,5 +197,57 @@ describe("Organization directory", () => {
       screen.getByRole("heading", { name: "No organizations here yet" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("keeps the search in the address, so a found list can be shared", async () => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    renderInPage(<OrganizationIndex organizations={organizations} />, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NuqsTestingAdapter
+          searchParams="?q=amherst&show=hiring"
+          onUrlUpdate={onUrlUpdate}
+        >
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    });
+    const search = screen.getByRole("searchbox", {
+      name: "Find an organization",
+    });
+    expect(search).toHaveValue("amherst");
+    expect(rows()).toEqual(["Example Workshop"]);
+    // Every chip carries the search along.
+    expect(screen.getByRole("link", { name: "All 1" })).toHaveAttribute(
+      "href",
+      "/organizations?q=amherst",
+    );
+    fireEvent.change(search, { target: { value: "studio" } });
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get("q")).toBe(
+        "studio",
+      ),
+    );
+    fireEvent.change(search, { target: { value: "" } });
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.has("q")).toBe(false),
+    );
+  });
+
+  it("drops the confirmed column when every row says the same day", () => {
+    render(
+      <OrganizationIndex
+        organizations={[
+          organizations[1]!,
+          {
+            ...organizations[0]!,
+            confirmedAt: "2026-10-23T09:00:00.000Z",
+          },
+        ]}
+      />,
+    );
+    const headers = within(screen.getByRole("table", { name: "Organizations" }))
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual(["Organization", "Open now", "Next event"]);
   });
 });

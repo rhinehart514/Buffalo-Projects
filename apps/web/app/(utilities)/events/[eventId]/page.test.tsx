@@ -102,7 +102,7 @@ describe("event detail page", () => {
     relevance = undefined;
     withVenue("", "Founder breakfast");
     await renderPage();
-    expect(document.body).not.toHaveTextContent(/Hosted at\s*\./u);
+    expect(document.body).not.toHaveTextContent(/ At\s*\./u);
     expect(screen.queryByText("Venue")).not.toBeInTheDocument();
   });
 
@@ -111,7 +111,15 @@ describe("event detail page", () => {
     withVenue("Zoom", "Security meetup");
     await renderPage();
     expect(document.body).toHaveTextContent(/\. Online\./u);
-    expect(document.body).not.toHaveTextContent("Hosted at Zoom");
+    expect(document.body).not.toHaveTextContent("At Zoom");
+  });
+
+  it("says who hosts it once, under the title", async () => {
+    relevance = undefined;
+    await renderPage();
+    expect(document.body.textContent?.match(/Hosted (?:by|at)/gu)).toHaveLength(
+      1,
+    );
   });
 
   function withRecord(fields: {

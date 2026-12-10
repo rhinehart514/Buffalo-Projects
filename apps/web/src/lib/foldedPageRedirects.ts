@@ -1,0 +1,29 @@
+/**
+ * Pages folded into another page on December 10, 2026. The week, today and
+ * the weekend are views of /events; checking an address happens on
+ * /projects; /field was only ever a redirect to the map. Old links, printed
+ * QR codes included, answer 301 here.
+ */
+const EXACT = new Map([
+  ["/field", "/"],
+  ["/events/this-week", "/events"],
+  ["/events/this-weekend", "/events?when=weekend"],
+  ["/tonight", "/events?when=today"],
+  ["/check/card", "/projects"],
+  ["/check/badge.svg", "/projects"],
+] as const satisfies readonly (readonly [string, string])[]);
+
+/** Where a folded page's address now lives, if it is one. */
+export function foldedPageRedirect(url: URL): URL | null {
+  const pathname = url.pathname.replace(/(.)\/+$/u, "$1");
+  if (pathname === "/check") {
+    const next = new URL("/projects", url.href);
+    const address = url.searchParams.get("address");
+    if (address) {
+      next.searchParams.set("start", address);
+    }
+    return next;
+  }
+  const destination = (EXACT as ReadonlyMap<string, string>).get(pathname);
+  return destination ? new URL(destination, url.href) : null;
+}

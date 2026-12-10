@@ -597,8 +597,9 @@
   }
 }
 
-/* A host's events on record by month: one bar a month, past quiet, listed
-   now in blue, an empty month left as a hairline. */
+/* A host's events by month: one bar a month, past quiet, listed now in
+   blue, a lone empty month left as a hairline and a longer quiet run folded
+   into one gap. */
 .months {
   display: grid;
   justify-content: start;
@@ -657,6 +658,15 @@
 .monthBar {
   display: flex;
   align-items: flex-end;
+}
+
+.monthGap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
 }
 
 .monthStack {

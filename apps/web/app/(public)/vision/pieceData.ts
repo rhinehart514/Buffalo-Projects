@@ -126,7 +126,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
       files: [
         { name: "See who’s going", meta: "Before you go" },
         { name: "Check in", meta: "When you get there" },
-        { name: "Keep what you made", meta: "On your record" },
+        { name: "Keep what you made", meta: "On your project" },
       ],
       line: "See who’s going, check in when you get there, and keep what you made.",
     },

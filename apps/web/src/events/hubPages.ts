@@ -20,7 +20,6 @@ import {
   type HostSlugLookup,
 } from "./topicPages";
 import {
-  MIN_INDEXABLE_TOPIC_EVENTS,
   eventTimeLabel,
   groupByWeek,
   newestCheckedAt,
@@ -529,33 +528,16 @@ export function weekendEvents(
     );
 }
 
-export interface WeekendPageModel {
-  readonly title: string;
-  readonly heading: string;
-  readonly description: string;
-  readonly count: number;
-  readonly indexable: boolean;
-  readonly range: { friday: string; sunday: string; from: string };
-  readonly groups: readonly EventListGroup[];
-  readonly rows: readonly EventListRow[];
-  readonly answers: readonly EventAnswer[];
-  /** When the listings were last refreshed, shown as "Updated …". */
-  readonly updatedAt: string;
-  readonly lastModified: string | undefined;
-}
-
-export function buildWeekendPage(
+/**
+ * The weekend's quick answers, shown under the week at /events and repeated
+ * in its FAQ data. Only what the listings say: counts, names, stated free.
+ */
+export function weekendAnswers(
   events: readonly PublishedEvent[],
   today: string,
-  updatedAt: string,
-  hostSlug: HostSlugLookup,
-): WeekendPageModel {
+): EventAnswer[] {
   const range = weekendRange(today);
   const dated = weekendEvents(events, today);
-  const label = dateRangeLabel(range.friday, range.sunday);
-  const heading = `Things to Do in Buffalo This Weekend (${label})`;
-  const rows = datedRows(dated, hostSlug);
-  const days = [...new Set(dated.map((entry) => entry.date))];
   const free = dated.filter(({ event }) => event.admission === "free");
   const answers: EventAnswer[] = [];
   if (dated.length > 0) {
@@ -574,28 +556,7 @@ export function buildWeekendPage(
       )}.`,
     });
   }
-  return {
-    title: pageTitle(heading),
-    heading,
-    description: metaDescription(
-      `${dated.length > 0 ? `${plural(dated.length, "public event")}` : "Public events"} in Buffalo and WNY this weekend, ${label}: shows, concerts, family and library programs, markets, and meetups, by day.`,
-    ),
-    count: dated.length,
-    indexable: dated.length >= MIN_INDEXABLE_TOPIC_EVENTS,
-    range,
-    groups: days.map((date) => ({
-      id: date,
-      label: longDay(date),
-      rows: datedRows(
-        dated.filter((entry) => entry.date === date),
-        hostSlug,
-      ),
-    })),
-    rows,
-    answers,
-    updatedAt,
-    lastModified: newestCheckedAt(dated),
-  };
+  return answers;
 }
 
 /** The newest listing's first appearance, so lastmod moves only on a new event. */
@@ -609,7 +570,7 @@ function newestFirstSeen(
     .at(-1);
 }
 
-/** Series, venue, and weekend pages a sitemap should list. */
+/** Series and venue pages a sitemap should list. */
 export function indexableEventHubPages(
   events: readonly PublishedEvent[],
   today: string,
@@ -617,16 +578,7 @@ export function indexableEventHubPages(
   firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): { path: string; lastModified: string | undefined }[] {
   const all = listEventSeries(events, today);
-  const weekend = weekendEvents(events, today);
   return [
-    ...(weekend.length >= MIN_INDEXABLE_TOPIC_EVENTS
-      ? [
-          {
-            path: "/events/this-weekend",
-            lastModified: newestCheckedAt(weekend),
-          },
-        ]
-      : []),
     ...all
       .map((series) => summarizeSeries(series, all, past, firstSeenAt))
       .filter((summary) => summary.listed && summary.indexable)

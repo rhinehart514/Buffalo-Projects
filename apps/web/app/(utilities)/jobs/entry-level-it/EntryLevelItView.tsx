@@ -99,7 +99,7 @@ export function EntryLevelItView({
     <IndexPage
       crumbs={[{ label: "Jobs", href: "/jobs" }]}
       title={title}
-      summary={`${plural(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""} · ${plural(employers.length, "employer")} · refreshed ${formatBuffaloDate(checkedAt)}`}
+      summary={`${plural(openings.length, "current opening")}${credential ? ` for ${credential.label}` : ""} · ${plural(employers.length, "employer")} · checked ${formatBuffaloDate(checkedAt)}`}
       actions={
         <a href="#employers">Employers hiring now, for job developers</a>
       }

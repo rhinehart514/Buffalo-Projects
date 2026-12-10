@@ -478,8 +478,8 @@ export function DraftInspector({
       <section className={styles["pane"]}>
         <h2 className={styles["paneTitle"]}>Draft · not kept yet</h2>
         <p className={styles["quiet"]}>
-          Keep it and it stays in Your projects, private to you, read every
-          night. It leaves only by a link you send.
+          Keep it with your email or GitHub and it’s yours. Only you see it, and
+          nobody else does unless you send them a link.
         </p>
       </section>
       {read?.status === "checked" && read.lines.length > 0 ? (
@@ -613,8 +613,9 @@ export function ImportPanel({
             ) : null}
           </div>
           <p className={styles["quiet"]}>
-            Private to you{signedIn ? "" : " once you keep it"}. Its Stage moves
-            only on what its own sources show.
+            {signedIn
+              ? "Private to you. Its Stage moves only on what its own sources show."
+              : "Only you will see it."}
           </p>
         </section>
       )}
@@ -664,7 +665,7 @@ export function ImportPanel({
             <p className={styles["quiet"]}>
               {signedIn
                 ? "Connect GitHub and your repositories line up here, busiest first."
-                : "Sign in with GitHub and your repositories line up here, busiest first."}
+                : "Code on GitHub? Sign in and pick a repository."}
             </p>
             <ButtonLink
               href={github}
@@ -716,7 +717,9 @@ export function ImportPanel({
           </Button>
         </form>
         <p className={styles["quiet"]}>
-          A site that passes its check counts as Live.
+          {signedIn
+            ? "A site that passes its check counts as Live."
+            : "Paste your website or GitHub link. We’ll show what we find there."}
         </p>
       </section>
 
@@ -727,7 +730,14 @@ export function ImportPanel({
         <h3 className={styles["paneHead"]}>
           <Bot aria-hidden="true" /> Your agent
         </h3>
-        <ConnectAgent showConnected={signedIn && ready} folded />
+        {signedIn ? (
+          <ConnectAgent showConnected={ready} folded />
+        ) : (
+          <p className={styles["quiet"]}>
+            Use Claude, ChatGPT or Cursor? Once you keep a project, you can
+            connect it so your assistant works on it with you.
+          </p>
+        )}
       </section>
 
       <section className={styles["pane"]}>
@@ -735,8 +745,17 @@ export function ImportPanel({
           <PenLine aria-hidden="true" /> Just an idea
         </h3>
         <p className={styles["quiet"]}>
-          Type it in the bar below <kbd className={styles["kbd"]}>/</kbd>. A
-          sentence is enough; it stays an Idea until a source shows more.
+          {signedIn ? (
+            <>
+              Type it in the bar below <kbd className={styles["kbd"]}>/</kbd>. A
+              sentence is enough; it stays an Idea until a source shows more.
+            </>
+          ) : (
+            <>
+              Type it in the bar below. One sentence is enough, and you can add
+              a link later.
+            </>
+          )}
         </p>
       </section>
     </>

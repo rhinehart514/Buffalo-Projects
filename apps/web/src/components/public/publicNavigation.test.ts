@@ -22,6 +22,7 @@ describe("public navigation", () => {
       "Events",
       "Projects",
       "Organizations",
+      "Funding",
       "Reports",
     ]);
   });

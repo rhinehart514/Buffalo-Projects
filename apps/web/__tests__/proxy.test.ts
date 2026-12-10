@@ -167,6 +167,18 @@ describe("proxy", () => {
     }
     expect(proxy(request("/terms-of-use")).headers.has("location")).toBe(false);
   });
+  it.each([
+    ["/events/this-week", "/events"],
+    ["/events/this-weekend", "/events?when=weekend"],
+    ["/tonight", "/events?when=today"],
+    ["/field", "/"],
+    ["/check?address=example.com", "/projects?start=example.com"],
+  ])("sends the folded page %s to %s for good", (path, to) => {
+    const response = proxy(request(path));
+    expect(response.status).toBe(301);
+    const location = new URL(response.headers.get("location")!);
+    expect(`${location.pathname}${location.search}`).toBe(to);
+  });
   it("answers a real 404 for chat and discovery while intelligence is off", () => {
     const previous = process.env["BUFFALO_INTELLIGENCE_ENABLED"];
     try {

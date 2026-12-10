@@ -4,8 +4,6 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import SettingsPage from "../page";
 
-import { PublicPagesOpen } from "@/profile/ProfileShell";
-
 const state = vi.hoisted(() => ({
   user: { uid: "owner", email: "owner@test.local" },
   loading: false,
@@ -123,34 +121,22 @@ it("only offers to pull back what is already let out", async () => {
     }),
   );
   render(<SettingsPage />);
-  expect(await screen.findByText("Your public page")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Keep it private" })).toBeVisible();
+  expect(await screen.findByText("Your page")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Clear it" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
 });
-it("says public pages are closed, and links to no page, while they are", async () => {
-  vi.mocked(fetch).mockImplementation(async () =>
-    Response.json({ builder: { ...builder, privacy: "public" } }),
-  );
-  render(<SettingsPage />);
-  expect(await screen.findByText(/once public pages open/)).toBeVisible();
-  expect(screen.queryByRole("link", { name: "/b/owner" })).toBeNull();
-});
-it("links to your own page once public pages are open", async () => {
-  vi.mocked(fetch).mockImplementation(async () =>
-    Response.json({ builder: { ...builder, privacy: "public" } }),
-  );
-  render(
-    <PublicPagesOpen open>
-      <SettingsPage />
-    </PublicPagesOpen>,
-  );
-  expect(await screen.findByRole("link", { name: "/b/owner" })).toHaveAttribute(
-    "href",
-    "/b/owner",
-  );
-  expect(screen.queryByText(/once public pages open/)).toBeNull();
-  expect(screen.getByRole("button", { name: "Keep it private" })).toBeVisible();
-});
+it.each(["public", "link", "something-old"])(
+  "never links to a page or offers to share it when %s is stored",
+  async (privacy) => {
+    vi.mocked(fetch).mockImplementation(async () =>
+      Response.json({ builder: { ...builder, privacy } }),
+    );
+    render(<SettingsPage />);
+    expect(await screen.findByText("owner@test.local")).toBeVisible();
+    expect(screen.queryByRole("link", { name: "/b/owner" })).toBeNull();
+    expect(screen.queryByText(/anyone|public page/i)).toBeNull();
+  },
+);
 it("keeps a failed load retryable instead of presenting account setup", async () => {
   const fetchMock = vi.mocked(fetch);
   fetchMock.mockResolvedValueOnce(Response.json({}, { status: 500 }));

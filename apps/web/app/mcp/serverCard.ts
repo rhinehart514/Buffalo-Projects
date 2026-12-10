@@ -24,6 +24,8 @@ export const PUBLIC_MCP_TOOLS = [
   "search_jobs",
   "get_job",
   "list_job_sources",
+  "get_jobs_report",
+  "get_pay_by_role",
   "search_events",
   "get_event",
   "get_event_history",

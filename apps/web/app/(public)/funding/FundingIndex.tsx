@@ -1,6 +1,19 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import {
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+  type Values,
+} from "nuqs";
+import {
+  Suspense,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from "react";
 
 import styles from "./Funding.module.css";
 
@@ -54,7 +67,15 @@ export interface FundingIndexItem {
 }
 
 export type Group = "money" | "competitions" | "programs";
-type Filter = "all" | Group | "no-equity" | "fits";
+const FILTER_KEYS = [
+  "all",
+  "fits",
+  "money",
+  "competitions",
+  "programs",
+  "no-equity",
+] as const;
+type Filter = (typeof FILTER_KEYS)[number];
 
 const FILTERS: readonly (readonly [Filter, string])[] = [
   ["all", "All"],
@@ -80,7 +101,70 @@ const FIT_ORDER: Record<FundingFitState, number> = {
 
 const STORAGE_KEY = "buffalo-funding-fit";
 
-/** What a founder answered last time, kept only in this browser. */
+const MWBE_KEYS = ["yes", "no"] as const;
+const MWBE_LABELS = { yes: "Yes", no: "No" } as const;
+
+/**
+ * The search, the filter and every answer live in the address, so a list a
+ * founder narrowed can be sent to someone else and opens the same.
+ */
+const ADDRESS = {
+  q: parseAsString.withDefault(""),
+  show: parseAsStringLiteral(FILTER_KEYS).withDefault("all"),
+  where: parseAsStringLiteral(FUNDING_PLACES),
+  age: parseAsStringLiteral(FUNDING_AGES),
+  team: parseAsStringLiteral(FUNDING_TEAMS),
+  raised: parseAsStringLiteral(FUNDING_RAISED),
+  does: parseAsStringLiteral(FUNDING_SECTORS),
+  mwbe: parseAsStringLiteral(MWBE_KEYS),
+};
+type Address = Values<typeof ADDRESS>;
+/** A change to the address; null clears a key. */
+type AddressPatch = { readonly [Key in keyof Address]?: Address[Key] | null };
+
+const EMPTY_ADDRESS: Address = {
+  q: "",
+  show: "all",
+  where: null,
+  age: null,
+  team: null,
+  raised: null,
+  does: null,
+  mwbe: null,
+};
+
+/** The answers an address holds. */
+export function answersFromAddress(address: Address): FundingAnswers {
+  return {
+    place: address.where ?? undefined,
+    age: address.age ?? undefined,
+    team: address.team ?? undefined,
+    raised: address.raised ?? undefined,
+    sector: address.does ?? undefined,
+    mwbeCertified: address.mwbe === null ? undefined : address.mwbe === "yes",
+  };
+}
+
+/** The address keys for a set of answers; a missing answer clears its key. */
+export function addressFromAnswers(
+  answers: FundingAnswers,
+): Omit<Address, "q" | "show"> {
+  return {
+    where: answers.place ?? null,
+    age: answers.age ?? null,
+    team: answers.team ?? null,
+    raised: answers.raised ?? null,
+    does: answers.sector ?? null,
+    mwbe:
+      answers.mwbeCertified === undefined
+        ? null
+        : answers.mwbeCertified
+          ? "yes"
+          : "no",
+  };
+}
+
+/** What a founder answered last time, kept in this browser as a convenience. */
 function readAnswers(): FundingAnswers {
   try {
     const parsed = fundingAnswersSchema.safeParse(
@@ -197,7 +281,7 @@ function Question<Value extends string>({
           onChange(keys.find((key) => key === event.target.value))
         }
       >
-        <option value="">Skip</option>
+        <option value="">Any</option>
         {keys.map((key) => (
           <option key={key} value={key}>
             {labels[key]}
@@ -208,28 +292,81 @@ function Question<Value extends string>({
   );
 }
 
-const MWBE_KEYS = ["yes", "no"] as const;
-const MWBE_LABELS = { yes: "Yes", no: "No" } as const;
+interface FundingIndexProps {
+  readonly items: readonly FundingIndexItem[];
+  readonly peek?: (href: string) => Promise<ReactNode>;
+}
 
 /**
  * Every open program in one dense grid, soonest deadline first. A founder
  * can say a few things about their company to see which are open to them;
- * the answers never leave this browser. A row opens the program beside the
- * grid; its own page keeps every quote.
+ * the answers sit in the address and are never sent to us. A row opens the
+ * program beside the grid; its own page keeps every quote.
+ *
+ * /funding is prerendered and reading the address needs a Suspense boundary;
+ * the fallback is the whole list with nothing chosen.
  */
-export function FundingIndex({
+export function FundingIndex(props: FundingIndexProps) {
+  return (
+    <Suspense
+      fallback={
+        <FundingIndexBody
+          {...props}
+          address={EMPTY_ADDRESS}
+          update={() => undefined}
+        />
+      }
+    >
+      <AddressedFundingIndex {...props} />
+    </Suspense>
+  );
+}
+
+function AddressedFundingIndex(props: FundingIndexProps) {
+  const [address, setAddress] = useQueryStates(ADDRESS, {
+    history: "replace",
+    scroll: false,
+  });
+  // Answers from an earlier visit come back only when the address has none,
+  // so a shared link always opens as it was sent.
+  const arrived = useRef<Address | null>(address);
+  useEffect(() => {
+    const first = arrived.current;
+    arrived.current = null;
+    if (!first || hasFundingAnswers(answersFromAddress(first))) {
+      return;
+    }
+    const saved = readAnswers();
+    if (hasFundingAnswers(saved)) {
+      void setAddress(addressFromAnswers(saved));
+    }
+  }, [setAddress]);
+  return (
+    <FundingIndexBody
+      {...props}
+      address={address}
+      update={(next) => void setAddress(next)}
+    />
+  );
+}
+
+function FundingIndexBody({
   items,
   peek,
-}: {
-  readonly items: readonly FundingIndexItem[];
-  readonly peek?: (href: string) => Promise<ReactNode>;
+  address,
+  update,
+}: FundingIndexProps & {
+  readonly address: Address;
+  readonly update: (next: AddressPatch) => void;
 }) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [answers, setAnswers] = useState<FundingAnswers>({});
-  useEffect(() => setAnswers(readAnswers()), []);
+  const query = address.q;
+  const filter: Filter = address.show;
+  const answers = useMemo(() => answersFromAddress(address), [address]);
+  const setQuery = (q: string) => update({ q: q || null });
+  const setFilter = (show: Filter) =>
+    update({ show: show === "all" ? null : show });
   const answer = (next: FundingAnswers) => {
-    setAnswers(next);
+    update(addressFromAnswers(next));
     writeAnswers(next);
   };
   const personal = hasFundingAnswers(answers);
@@ -300,48 +437,49 @@ export function FundingIndex({
         <div className={styles["fitHead"]}>
           <h2 id="fit-title">See what’s open to you</h2>
           <p>
-            Answer what you like. We check each program’s own rules and keep
-            your answers in this browser only.
+            Answer what you like. We check each program’s own rules. Your
+            answers go in this page’s address, so you can send the list as you
+            see it.
           </p>
         </div>
         <div className={styles["questions"]}>
           <Question
-            label="Where is it?"
+            label="Where is your company?"
             value={answers.place}
             keys={FUNDING_PLACES}
             labels={FUNDING_PLACE_LABELS}
             onChange={(place) => answer({ ...answers, place })}
           />
           <Question
-            label="Operating for"
+            label="How long has it been running?"
             value={answers.age}
             keys={FUNDING_AGES}
             labels={FUNDING_AGE_LABELS}
             onChange={(age) => answer({ ...answers, age })}
           />
           <Question
-            label="People, you included"
+            label="How many people work on it, counting you?"
             value={answers.team}
             keys={FUNDING_TEAMS}
             labels={FUNDING_TEAM_LABELS}
             onChange={(team) => answer({ ...answers, team })}
           />
           <Question
-            label="Equity raised"
+            label="How much investment has it raised?"
             value={answers.raised}
             keys={FUNDING_RAISED}
             labels={FUNDING_RAISED_LABELS}
             onChange={(raised) => answer({ ...answers, raised })}
           />
           <Question
-            label="What it does"
+            label="What does it do?"
             value={answers.sector}
             keys={FUNDING_SECTORS}
             labels={FUNDING_SECTOR_LABELS}
             onChange={(sector) => answer({ ...answers, sector })}
           />
           <Question
-            label="NYS-certified MWBE"
+            label="Is it certified by New York State as minority- or women-owned?"
             value={
               answers.mwbeCertified === undefined
                 ? undefined

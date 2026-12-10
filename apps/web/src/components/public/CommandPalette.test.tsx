@@ -68,7 +68,14 @@ describe("CommandPalette", () => {
       within(pages)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Jobs", "Events", "Projects", "Organizations", "Reports"]);
+    ).toEqual([
+      "Jobs",
+      "Events",
+      "Projects",
+      "Organizations",
+      "Funding",
+      "Reports",
+    ]);
     expect(activeOption(input)).toHaveTextContent("Jobs");
     expect(activeOption(input)).toHaveAttribute("aria-selected", "true");
   });

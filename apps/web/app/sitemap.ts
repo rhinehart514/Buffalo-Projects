@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
 import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
-import { publicPage as checkPage } from "./(public)/check/publicPage";
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
 import { dataPublicPage } from "./(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "./(public)/developers/publicPage";
@@ -46,7 +45,6 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     organizationIndexPage(),
     tuesdaysPage,
     visionPage,
-    checkPage,
     // The builder door, Your projects: it takes an idea or an address from
     // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
     { path: "/projects", changeFrequency: "daily", priority: 0.7 },

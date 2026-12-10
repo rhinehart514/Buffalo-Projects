@@ -917,7 +917,7 @@ a.name:focus-visible,
   position: fixed;
   z-index: 60;
   inset-inline: 0;
-  bottom: 24px;
+  bottom: calc(24px + var(--bp-consent-offset));
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -2660,7 +2660,7 @@ a.name:focus-visible,
     z-index: 40;
     inset-inline: 8px;
     top: auto;
-    bottom: calc(80px + env(safe-area-inset-bottom));
+    bottom: calc(80px + env(safe-area-inset-bottom) + var(--bp-consent-offset));
     width: auto;
     max-height: calc(100dvh - 120px - env(safe-area-inset-bottom));
     overflow-y: auto;

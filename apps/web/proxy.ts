@@ -5,6 +5,7 @@ import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
+import { foldedPageRedirect } from "@/lib/foldedPageRedirects";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
@@ -162,6 +163,13 @@ export function proxy(request: NextRequest) {
   const retiredNoun = retiredNounRedirect(request.nextUrl);
   if (retiredNoun) {
     return applySecurityHeaders(cachedRedirect(retiredNoun));
+  }
+
+  // Pages folded into another page on December 10, 2026 (the week's views,
+  // /check, /field) answer 301 here for the same reason.
+  const folded = foldedPageRedirect(request.nextUrl);
+  if (folded) {
+    return applySecurityHeaders(NextResponse.redirect(folded, 301));
   }
 
   // Chat and discovery search exist only while BUFFALO_INTELLIGENCE_ENABLED is

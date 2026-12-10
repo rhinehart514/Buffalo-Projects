@@ -105,8 +105,8 @@ export default async function HolidayEventsPage() {
             <IndexLinks
               title="Everything on in Buffalo"
               links={[
-                { href: "/events/this-week", label: "This week" },
-                { href: "/events/this-weekend", label: "This weekend" },
+                { href: "/events", label: "This week" },
+                { href: "/events?when=weekend", label: "This weekend" },
               ]}
             />
           </>

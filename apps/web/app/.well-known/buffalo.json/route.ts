@@ -52,7 +52,7 @@ const PUBLIC_FACTS = {
     developer_docs: publicPageUrl("/developers"),
     embed_client: publicPageUrl("/embed/client.js"),
     read_about: publicPageUrl("/about"),
-    check_a_project: publicPageUrl("/check"),
+    check_a_project: publicPageUrl("/projects"),
     connect_a_project: publicPageUrl("/projects"),
     mcp_server_card: publicPageUrl("/.well-known/mcp.json"),
   },

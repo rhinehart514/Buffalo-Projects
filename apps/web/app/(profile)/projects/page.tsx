@@ -18,7 +18,7 @@ import { logger } from "@/utils/logger";
 export const metadata: Metadata = publicPageMetadata({
   title: "Your projects",
   description:
-    "Type what you're building, or paste what you made. It becomes your project, private, with the money and rooms open to it.",
+    "Say what you're building, or paste a link to what you made. It becomes your project, private to you, beside the funding and events open now.",
   path: "/projects",
 });
 

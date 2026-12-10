@@ -120,6 +120,24 @@ export function formatJobValue(value: string): string {
     .join(" ");
 }
 
+/**
+ * The sector a job's field page is grouped by. "unknown" means no source
+ * named the field, so it never gets a page, a link or a sitemap entry.
+ */
+export function sectorCollectionValue(
+  sector: string | null | undefined,
+): string | null {
+  return sector && sector !== "unknown" ? sector : null;
+}
+
+/** The job's field page, or the jobs index when no source named the field. */
+export function sectorCollectionPath(
+  sector: string | null | undefined,
+): string {
+  const value = sectorCollectionValue(sector);
+  return value ? `/jobs/sector/${collectionSlug(value)}` : "/jobs";
+}
+
 export interface JobCollection {
   slug: string;
   label: string;

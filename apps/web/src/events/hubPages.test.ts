@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   buildSeriesPage,
   buildVenuePage,
-  buildWeekendPage,
   dateRangeLabel,
   eventPlaceBrowseLinks,
   indexableEventHubPages,
   seriesPageTitle,
   venuePageTitle,
+  weekendAnswers,
   weekendEvents,
   weekendRange,
 } from "./hubPages";
@@ -107,35 +107,22 @@ describe("this weekend", () => {
     ]);
   });
 
-  it("titles the page with its dates within 60 characters", () => {
-    const page = buildWeekendPage(
+  it("answers what is on and what is free this weekend", () => {
+    const answers = weekendAnswers(
       [event("sat", "2026-10-31", { admission: "free" })],
       "2026-10-28",
-      "2026-10-28T11:00:00.000Z",
-      noHosts,
     );
-    expect(page.heading).toBe(
-      "Things to Do in Buffalo This Weekend (Oct 30–Nov 1)",
-    );
-    expect(page.title.length).toBeLessThanOrEqual(TITLE_LIMIT);
-    expect(page.indexable).toBe(false);
-    expect(page.groups.map((group) => group.label)).toEqual([
-      "Saturday, October 31",
-    ]);
-    expect(page.answers.map((entry) => entry.question)).toEqual([
+    expect(answers.map((entry) => entry.question)).toEqual([
       "What is there to do in Buffalo this weekend?",
       "Are there free events in Buffalo this weekend?",
     ]);
   });
 
   it("does not say 'from Sunday to Sunday' on the last day of the weekend", () => {
-    const page = buildWeekendPage(
+    const answer = weekendAnswers(
       [event("sun", "2026-11-01")],
       "2026-11-01",
-      "2026-11-01T11:00:00.000Z",
-      noHosts,
-    );
-    const answer = page.answers[0]!.answer;
+    )[0]!.answer;
     expect(answer).toContain(" on Sunday, November 1,");
     expect(answer).not.toMatch(/from Sunday.*to Sunday/);
   });

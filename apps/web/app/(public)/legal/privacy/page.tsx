@@ -29,15 +29,15 @@ const SECTIONS = [
   },
   {
     heading: "What is public",
-    body: "Tuesday night interest submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner.",
+    body: "Tuesday night interest submissions are not public. Builder accounts and their projects are private. A project is seen only by people its owner sends a link to, and turning the link off takes it back.",
   },
   {
     heading: "Third parties",
-    body: "TypeSafe processes ordinary-language Map searches and requests to the Project Field API. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. Vercel Web Analytics counts page views without cookies; it receives only the page path and campaign tags, and it is off for anyone who declines analytics or sends a Global Privacy Control or Do Not Track signal. We do not send these providers data for advertising.",
+    body: "TypeSafe processes ordinary-language Map searches and requests sent to our project description API (/api/project-field). Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. Vercel Web Analytics counts page views without cookies; it receives only the page path and campaign tags, and it is off for anyone who declines analytics or sends a Global Privacy Control or Do Not Track signal. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",
-    body: "Every Tuesday night email includes a removal link. Removing your interest deletes the email address, optional answers, and consent fields from the interest record while retaining an opaque suppression record. Existing account holders can request account deletion from Settings > Danger Zone. If a shared Project still uses the account as its storage home, deletion pauses rather than erasing another owner's work.",
+    body: "Every Tuesday night email includes a removal link. Removing your interest deletes the email address, optional answers, and consent fields from the interest record while retaining an opaque suppression record. Existing account holders can request account deletion from Settings > Delete account. If a shared Project still uses the account as its storage home, deletion pauses rather than erasing another owner's work.",
   },
   {
     heading: "Contact",

@@ -12,6 +12,7 @@ export type ShellPlaceKey =
   | "jobs"
   | "events"
   | "organizations"
+  | "funding"
   | "projects"
   | "reports";
 
@@ -33,6 +34,11 @@ const PROJECTS: ShellPlace = {
   href: PROJECTS_PATH,
   label: "Projects",
 };
+const FUNDING: ShellPlace = {
+  key: "funding",
+  href: "/funding",
+  label: "Funding",
+};
 const REPORTS: ShellPlace = {
   key: "reports",
   href: "/reports",
@@ -46,13 +52,14 @@ const REPORTS: ShellPlace = {
  * avatar menu, not here.
  */
 export function shellPlaces(): ShellPlace[] {
-  return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, REPORTS];
+  return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, FUNDING, REPORTS];
 }
 
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
+  funding: (pathname) => /^\/funding(?:\/|$)/u.test(pathname),
   projects: (pathname) => PROJECT_PATH.test(pathname),
   reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
 };
@@ -79,10 +86,11 @@ export function keepsOwnChrome(pathname: string): boolean {
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/organizations", label: "Organizations" },
+  { href: "/funding", label: "Funding" },
   { href: WEEKLY_COHORT_NIGHT.path, label: "Tuesday nights" },
   { href: "/vision", label: "Vision" },
   { href: "/events", label: "Buffalo calendar" },
-  { href: "/events/this-week", label: "This week in Buffalo" },
+  { href: "/events?when=weekend", label: "This weekend in Buffalo" },
   { href: "/events/topic/tech", label: "Tech & AI events" },
   { href: "/jobs", label: "Buffalo jobs" },
   { href: "/new-this-week", label: "New this week" },
@@ -102,8 +110,8 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/support", label: "Support" },
 ] as const;
 
-// The Map has no footer, so its results end with the pages a visitor or a
-// crawler otherwise reaches only from deeper pages.
+// The Map has no footer (it fills the window), so its results end with the
+// pages a visitor or a crawler otherwise reaches only from deeper pages.
 const MAP_SITE_HREFS = new Set<string>([
   "/organizations",
   "/about",

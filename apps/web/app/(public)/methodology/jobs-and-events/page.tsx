@@ -141,8 +141,8 @@ export default function MethodologyPage() {
             A remote opening with no local office shows{" "}
             <strong className="text-ink">Remote (US)</strong> as its location on
             every card and job page. It never appears on a town page, and it is
-            left out of the counts in the monthly jobs report and the Tech
-            Hiring Pulse, which describe jobs located in Western New York. For
+            left out of the counts in the monthly jobs report and the WNY tech
+            hiring report, which describe jobs located in Western New York. For
             search engines, these jobs are marked as remote and open to US
             applicants.
           </p>

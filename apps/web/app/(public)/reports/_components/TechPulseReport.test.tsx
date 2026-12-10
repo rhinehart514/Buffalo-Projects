@@ -81,7 +81,7 @@ describe("TechPulseReport", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "WNY Tech Hiring Pulse" }),
+      screen.getByRole("heading", { level: 1, name: "WNY tech hiring" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Why this edition has no movement" }),

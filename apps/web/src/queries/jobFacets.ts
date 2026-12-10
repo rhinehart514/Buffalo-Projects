@@ -709,7 +709,7 @@ export function jobFacetSummary(page: JobFacetPage): string {
 export function jobFacetDescription(page: JobFacetPage): string {
   const { jobs, facts } = page.projection.data;
   const definition = JOB_FACETS[page.facet];
-  return `${plural(jobs.length, definition.opening[0], definition.opening[1])} in ${page.titlePlace} from ${plural(facts.employers, "employer")}. Compare employer-posted pay and apply at source.`;
+  return `${plural(jobs.length, `current ${definition.opening[0]}`, `current ${definition.opening[1]}`)} in ${page.titlePlace} from ${plural(facts.employers, "employer")}. Compare employer-posted pay and apply at source.`;
 }
 
 /** How the facet is read, in words the page shows under its heading. */

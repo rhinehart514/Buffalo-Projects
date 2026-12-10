@@ -123,7 +123,7 @@ describe("PublicShellNav account", () => {
       "/app/settings",
     );
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Your projects", "Settings"],
+      ["Your projects", "Saved", "Settings"],
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
@@ -178,6 +178,7 @@ describe("PublicShellNav bar", () => {
       "Events",
       "Projects",
       "Organizations",
+      "Funding",
       "Reports",
       "Search Buffalo jobs, events and organizations",
       "Saved",
@@ -217,25 +218,6 @@ describe("PublicShellNav bar", () => {
     renderNavigation();
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     expect(screen.getByRole("searchbox")).toHaveFocus();
-  });
-
-  it("takes the Map's own search and Saved in the same slots", () => {
-    renderNavigation("/", {
-      search: <form role="search" aria-label="Map search" />,
-      saved: <button type="button">Map saved</button>,
-    });
-    expect(screen.getByRole("search", { name: "Map search" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Map saved" })).toBeVisible();
-    expect(
-      screen.queryByRole("link", { name: "Saved" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("leaves search out on sign-in pages but keeps the rest of the bar", () => {
-    renderNavigation("/signin", { search: false });
-    expect(screen.queryByRole("search")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Jobs" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Your account" })).toBeVisible();
   });
 
   it("carries no cohort date or space promotion", () => {

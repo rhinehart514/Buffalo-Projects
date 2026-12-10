@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import { cardIsPast, weekToday } from "./useBuffaloClock";
-import { buildEventWeek, itemCards, WEEK_FOLD_AT } from "./week";
+import { buildEventWeek, itemCards, WEEK_FOLD_AT, weekDatesFor } from "./week";
 
 const base = getPublicEvents()[0]!;
 function event(
@@ -192,5 +192,36 @@ describe("the reader's clock", () => {
       true,
     );
     expect(cardIsPast(card("run"), null)).toBe(false);
+  });
+});
+
+describe("weekDatesFor", () => {
+  // 2026-12-09 is a Wednesday: the week runs Wednesday to Tuesday.
+  const week = buildEventWeek([], today, noHosts);
+
+  it("shows all seven days with no when", () => {
+    expect(weekDatesFor(week, null, today)).toHaveLength(7);
+  });
+
+  it("shows today alone for ?when=today, by the reader's day", () => {
+    expect(weekDatesFor(week, "today", today)).toEqual(["2026-12-09"]);
+    expect(weekDatesFor(week, "today", "2026-12-10")).toEqual(["2026-12-10"]);
+  });
+
+  it("shows the coming Friday to Sunday for ?when=weekend", () => {
+    expect(weekDatesFor(week, "weekend", today)).toEqual([
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+    ]);
+  });
+
+  it("shows only what is left of a weekend under way, never the next Friday", () => {
+    // Saturday's week runs Saturday to Friday.
+    const saturday = buildEventWeek([], "2026-12-12", noHosts);
+    expect(weekDatesFor(saturday, "weekend", "2026-12-12")).toEqual([
+      "2026-12-12",
+      "2026-12-13",
+    ]);
   });
 });

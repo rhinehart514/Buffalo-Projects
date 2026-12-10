@@ -85,7 +85,7 @@ export function checkFreshness(
       expectedEdition(now, rules.jobsEditionDueDay),
     ),
     editionIssue(
-      "Tech Hiring Pulse",
+      "WNY tech hiring",
       inputs.techPulseEditions,
       expectedEdition(now, rules.techPulseDueDay),
     ),

@@ -516,6 +516,11 @@ function GridView<Key extends string>({
     ACTION_CAP,
     Math.max(0, ...leaves.map((row) => row.actions?.length ?? 0)),
   );
+  // One short action ("Apply ↗", "Save") needs the small step, not the
+  // medium one: the room it frees goes to the fill column.
+  const shortActions = leaves.every((row) =>
+    (row.actions ?? []).every((action) => action.label.length <= 8),
+  );
   const focusId = active ?? ordered[0]?.id ?? null;
 
   const toggle = useCallback((id: string) => {
@@ -936,7 +941,11 @@ function GridView<Key extends string>({
                   scope="col"
                   className={cn(
                     styles["actions"],
-                    actionCount > 1 ? styles["wLg"] : styles["wMd"],
+                    actionCount > 1
+                      ? styles["wLg"]
+                      : shortActions
+                        ? styles["wSm"]
+                        : styles["wMd"],
                   )}
                 >
                   <span className={styles["hidden"]}>Actions</span>

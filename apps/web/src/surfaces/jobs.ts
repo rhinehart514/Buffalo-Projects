@@ -13,7 +13,15 @@ import {
   jobSeniority,
   jobWorkMode,
 } from "@/jobs/facts";
-import { collectionSlug, formatJobValue, isIndexableJob, jobPath, publicCityName, publicLocationName } from "@/jobs/publicPresentation";
+import {
+  collectionSlug,
+  formatJobValue,
+  isIndexableJob,
+  jobPath,
+  publicCityName,
+  publicLocationName,
+  sectorCollectionPath,
+} from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
 
@@ -172,7 +180,7 @@ export function projectJobOpening(
       sourceId: job.sourceId,
       detailPath: jobPath(job),
       employerPath: `/jobs/employer/${collectionSlug(employer)}`,
-      sectorPath: `/jobs/sector/${collectionSlug(job.sector)}`,
+      sectorPath: sectorCollectionPath(job.sector),
       locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
       indexable: isIndexableJob(job),
     },

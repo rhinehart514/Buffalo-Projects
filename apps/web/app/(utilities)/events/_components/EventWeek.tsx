@@ -2,6 +2,7 @@
 
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import {
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
   Suspense,
@@ -21,12 +22,15 @@ import {
   useBuffaloClock,
   weekToday,
 } from "@/events/useBuffaloClock";
-import type {
-  EventWeek as Week,
-  WeekCard,
-  WeekDay,
-  WeekItem,
-  WeekStack,
+import {
+  type EventWeek as Week,
+  type WeekCard,
+  type WeekDay,
+  type WeekItem,
+  type WeekStack,
+  WEEK_WHEN,
+  type WeekWhen,
+  weekDatesFor,
 } from "@/events/week";
 
 /*
@@ -35,6 +39,8 @@ import type {
  * pick opened in a floating inspector. It is a page in the shell's B-prime
  * parts: flat ground, the title and the week's number, chips on the right.
  * Narrow, it becomes one day at a time with the days as a strip.
+ * `?when=today` and `?when=weekend` narrow it to those days; they replace
+ * the old /tonight and /events/this-weekend pages.
  */
 
 const ONLY = ["builders", "free"] as const;
@@ -141,10 +147,12 @@ interface WeekProps {
   readonly mapPath: string;
 }
 
-/** The pick, the filter and the phone's day: kept in the address. */
+/** The pick, the filter, the days shown and the phone's day: in the address. */
 interface WeekState {
   readonly only: Only | null;
   readonly setOnly: (value: Only | null) => void;
+  readonly when: WeekWhen | null;
+  readonly setWhen: (value: WeekWhen | null) => void;
   readonly selected: string | null;
   readonly setSelected: (value: string | null) => void;
   readonly dayParam: string | null;
@@ -155,6 +163,8 @@ interface WeekState {
 const PLAIN: WeekState = {
   only: null,
   setOnly: () => undefined,
+  when: null,
+  setWhen: () => undefined,
   selected: null,
   setSelected: () => undefined,
   dayParam: null,
@@ -179,6 +189,10 @@ function AddressedWeek(props: WeekProps) {
     "only",
     parseAsStringLiteral(ONLY).withOptions(URL_OPTIONS),
   );
+  const [when, setWhen] = useQueryState(
+    "when",
+    parseAsStringLiteral(WEEK_WHEN).withOptions(URL_OPTIONS),
+  );
   const [selected, setSelected] = useQueryState(
     "e",
     parseAsString.withOptions(URL_OPTIONS),
@@ -193,6 +207,12 @@ function AddressedWeek(props: WeekProps) {
       state={{
         only,
         setOnly: (value) => void setOnly(value),
+        when,
+        // Another span of days starts again on its first day.
+        setWhen: (value) => {
+          void setWhen(value);
+          void setDay(null);
+        },
         selected,
         setSelected: (value) => void setSelected(value),
         dayParam,
@@ -208,7 +228,16 @@ function WeekBody({
   mapPath,
   state,
 }: WeekProps & { readonly state: WeekState }) {
-  const { only, setOnly, selected, setSelected, dayParam, setDay } = state;
+  const {
+    only,
+    setOnly,
+    when,
+    setWhen,
+    selected,
+    setSelected,
+    dayParam,
+    setDay,
+  } = state;
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   // Today comes from the reader's clock, not the build's: /events is cached,
   // and a page built before midnight must not call yesterday TODAY.
@@ -218,8 +247,11 @@ function WeekBody({
 
   const shown = useMemo(() => {
     const keep = (card: WeekCard) => matches(card, only);
-    return week.days.map((day) => showDay(day, keep));
-  }, [week, only]);
+    const dates = new Set(weekDatesFor(week, when, today));
+    return week.days
+      .filter((day) => dates.has(day.date))
+      .map((day) => showDay(day, keep));
+  }, [week, only, when, today]);
   const nowHour = nowToday === null ? null : Math.floor(nowToday / 60);
   // The hour it is now always has a row, so today shows where now falls.
   const hours = useMemo(() => {
@@ -232,6 +264,19 @@ function WeekBody({
     return [...set].sort((a, b) => a - b);
   }, [shown, nowHour]);
   const total = shown.reduce((sum, day) => sum + day.count, 0);
+  const listed = shown.reduce((sum, { day }) => sum + day.count, 0);
+  const first = shown[0]?.day;
+  const last = shown.at(-1)?.day;
+  const span =
+    first && last && first.date !== last.date
+      ? `${first.weekday} ${first.day}–${last.weekday} ${last.day}`
+      : `${first?.weekday ?? ""} ${first?.day ?? ""}`;
+  const period =
+    when === "today"
+      ? "today"
+      : when === "weekend"
+        ? "this weekend"
+        : "this week";
   const running = week.running.filter((card) => matches(card, only));
 
   const byKey = useMemo(() => {
@@ -319,18 +364,41 @@ function WeekBody({
   const filtered = only !== null;
 
   return (
-    <div className={styles["page"]} data-picked={picked ? "" : undefined}>
+    <div
+      className={styles["page"]}
+      data-picked={picked ? "" : undefined}
+      style={{ "--days": shown.length } as CSSProperties}
+    >
       <header className={styles["head"]}>
         <h1 className={styles["title"]}>Events in Buffalo</h1>
         <p className={styles["figure"]} aria-live="polite">
           <b>{total.toLocaleString("en-US")}</b>
           <span>
-            {filtered ? `OF ${week.count.toLocaleString("en-US")} ` : ""}THIS
-            WEEK · {week.days[0]?.weekday} {week.days[0]?.day}–
-            {week.days[6]?.weekday} {week.days[6]?.day}
+            {filtered ? `OF ${listed.toLocaleString("en-US")} ` : ""}
+            {period.toUpperCase()} · {span}
           </span>
         </p>
         <div className={styles["chips"]}>
+          <div role="group" aria-label="When" className={styles["chips"]}>
+            {(
+              [
+                [null, "This week"],
+                ["today", "Today"],
+                ["weekend", "This weekend"],
+              ] as const
+            ).map(([value, label]) => (
+              <Button
+                variant="surface"
+                key={label}
+                type="button"
+                className={styles["filter"]}
+                aria-pressed={when === value}
+                onClick={() => setWhen(value)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
           <div role="group" aria-label="Show" className={styles["chips"]}>
             {(
               [
@@ -365,7 +433,7 @@ function WeekBody({
         <div className={styles["scroller"]}>
           <div
             className={styles["week"]}
-            aria-label="This week, by day and hour"
+            aria-label={`Events ${period}, by day and hour`}
             role="region"
           >
             <div className={styles["row"]} data-head="">
@@ -456,14 +524,18 @@ function WeekBody({
 
             {total === 0 ? (
               <p className={styles["empty"]}>
-                Nothing this week matches.{" "}
-                <Button
-                  variant="surface"
-                  className={styles["textButton"]}
-                  onClick={() => void setOnly(null)}
-                >
-                  Show everything
-                </Button>
+                {filtered
+                  ? `Nothing ${period} matches. `
+                  : `Nothing listed ${period}. `}
+                {filtered || when !== null ? (
+                  <Button
+                    variant="surface"
+                    className={styles["textButton"]}
+                    onClick={() => (filtered ? setOnly(null) : setWhen(null))}
+                  >
+                    {filtered ? "Show everything" : "Show the whole week"}
+                  </Button>
+                ) : null}
               </p>
             ) : null}
           </div>
@@ -471,24 +543,26 @@ function WeekBody({
 
         {/* Phone: one day at a time. */}
         <div className={styles["phone"]}>
-          <nav className={styles["strip"]} aria-label="Days this week">
-            {shown.map(({ day, count }) => (
-              <Button
-                variant="surface"
-                key={day.date}
-                type="button"
-                className={styles["stripDay"]}
-                aria-pressed={day.date === phoneDay.day.date}
-                onClick={() =>
-                  void setDay(day.date === today ? null : day.date)
-                }
-              >
-                <span>{day.date === today ? "TODAY" : day.weekday}</span>
-                <b>{day.day}</b>
-                <span>{count}</span>
-              </Button>
-            ))}
-          </nav>
+          {shown.length > 1 ? (
+            <nav className={styles["strip"]} aria-label={`Days ${period}`}>
+              {shown.map(({ day, count }) => (
+                <Button
+                  variant="surface"
+                  key={day.date}
+                  type="button"
+                  className={styles["stripDay"]}
+                  aria-pressed={day.date === phoneDay.day.date}
+                  onClick={() =>
+                    void setDay(day.date === today ? null : day.date)
+                  }
+                >
+                  <span>{day.date === today ? "TODAY" : day.weekday}</span>
+                  <b>{day.day}</b>
+                  <span>{count}</span>
+                </Button>
+              ))}
+            </nav>
+          ) : null}
           <h2 className={styles["phoneDay"]}>{phoneDay.day.label}</h2>
           <ol className={styles["list"]}>
             {running.length > 0 && phoneDay.day.date === today ? (
@@ -630,20 +704,20 @@ function Stack({
         : `${clock(Math.min(...times))}–${clock(Math.max(...times))}`;
   return (
     <div className={styles["stack"]} data-open={open ? "" : undefined}>
+      {/* A pile says what it holds: how many, from whom, and when. */}
       <Button
         variant="surface"
         className={styles["stackHead"]}
         aria-expanded={open}
-        aria-label={`${stack.cards.length} events from ${stack.host}, ${span}`}
-        title={span}
         onClick={onToggle}
       >
-        {open ? <span className={styles["time"]}>{span}</span> : null}
-        <span className={styles["stackLine"]}>
-          <b className={styles["cardName"]}>{stack.cards.length} events</b>
-          <i className={styles["tag"]}>{open ? "FOLD" : "OPEN"}</i>
+        <span className={styles["time"]}>{span}</span>
+        <b className={styles["stackName"]}>
+          {stack.cards.length} events from {stack.host}
+        </b>
+        <span className={styles["stackHint"]}>
+          {open ? "Hide them" : `Show all ${stack.cards.length}`}
         </span>
-        <span className={styles["host"]}>{stack.host}</span>
       </Button>
       {open ? (
         <div className={styles["stackCards"]}>

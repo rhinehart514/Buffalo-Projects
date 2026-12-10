@@ -30,7 +30,7 @@ export interface PublicNetworkMcpServerOptions {
 export const PUBLIC_NETWORK_MCP_IDENTITY = {
   name: "io.github.rhinehart514/buffalo-projects",
   title: "Buffalo Projects",
-  version: "1.1.0",
+  version: "1.2.0",
 } as const;
 
 export const PUBLIC_MCP_DESCRIPTION =
@@ -47,7 +47,7 @@ export function createPublicNetworkMcpServer(
     });
   const server = new McpServer(PUBLIC_NETWORK_MCP_IDENTITY, {
     instructions:
-      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, and find_organizations, get_organization and list_organization_activity for source-attributed Organizations with their Jobs and Events. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
+      "Use get_buffalo_projects_vision for what Buffalo Projects is building and its free Tuesday build nights, find_what_matters for current Buffalo discovery, get_jobs_report for the monthly jobs report and WNY tech hiring editions, get_pay_by_role for the pay employers post by role, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, and find_organizations, get_organization and list_organization_activity for source-attributed Organizations with their Jobs and Events. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
   });
 
   registerPublicNetworkReads(server, publicReader);

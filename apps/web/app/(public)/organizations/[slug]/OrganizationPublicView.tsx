@@ -261,9 +261,9 @@ function BenchmarkSection({
                 othersShare={pay.othersShare}
               />
               <span>
-                {pay.listed.toLocaleString("en-US")} of{" "}
-                {countLabel(pay.total, "open role")} state pay. Across other
-                Buffalo employers, {percent(pay.othersShare)} do.
+                Pay posted on {pay.listed.toLocaleString("en-US")} of{" "}
+                {countLabel(pay.total, "open role")}. Other Buffalo employers
+                post it on {percent(pay.othersShare)} of theirs.
               </span>
             </dd>
           </div>
@@ -301,6 +301,20 @@ export interface AlsoComing {
   readonly href: string;
 }
 
+/** A funding program this Organization runs, said in one row. */
+export interface RunsFunding {
+  readonly id: string;
+  readonly name: string;
+  /** Our page for it, which keeps every quote and the official link. */
+  readonly href: string;
+  /** "Grant", "Loan", "Accelerator". */
+  readonly kind: string;
+  /** "Apply by Dec 15", "Rolling", "Opens Jan 15". */
+  readonly when: string;
+  /** What it awards, in our restatement of its quote; null when unstated. */
+  readonly award: string | null;
+}
+
 /** The single production renderer used by both the public route and draft preview. */
 export function OrganizationPublicView({
   projection,
@@ -317,8 +331,11 @@ export function OrganizationPublicView({
   nowMs = Date.now(),
   aroundTheReader = false,
   alsoComing = [],
+  funding = [],
   children = null,
 }: {
+  /** Funding programs it runs, matched by its own website; open ones only. */
+  readonly funding?: readonly RunsFunding[];
   /** More of this page, after its own sections. */
   readonly children?: ReactNode;
   /** Events elsewhere in Buffalo, shown when this page has little of its own. */
@@ -647,6 +664,28 @@ export function OrganizationPublicView({
           </DetailSection>
         ) : null}
       </TeamEvents>
+
+      {funding.length > 0 ? (
+        <DetailSection
+          id="organization-funding"
+          title={`Money and programs from ${organization.displayName}`}
+        >
+          <ul className={styles["relationList"]}>
+            {funding.map((program) => (
+              <li key={program.id} className={styles["relationRow"]}>
+                <Link className={styles["relationLink"]} href={program.href}>
+                  {program.name}
+                </Link>
+                <p className={styles["relationMeta"]}>
+                  {[program.kind, program.when, program.award]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </DetailSection>
+      ) : null}
 
       {benchmarks ? (
         <BenchmarkSection

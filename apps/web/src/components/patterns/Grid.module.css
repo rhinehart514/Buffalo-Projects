@@ -283,7 +283,7 @@
   z-index: var(--z-drawer);
   top: var(--layout-nav-offset);
   right: 0;
-  bottom: 0;
+  bottom: var(--bp-consent-offset);
   display: flex;
   width: min(var(--container-drawer), 100vw);
   flex-direction: column;

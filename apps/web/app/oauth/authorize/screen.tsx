@@ -14,7 +14,7 @@ import { useAuthStore } from "@/stores/authStore";
 
 const MAY = [
   "Read your projects",
-  "Record work and checks",
+  "Write updates to your projects",
   "Take and close work",
 ] as const;
 

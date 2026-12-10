@@ -69,7 +69,6 @@ import {
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
 import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
-import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -111,19 +110,6 @@ const MapIntroduction = dynamic(
     ),
   },
 );
-const CohortsIntroduction = dynamic(
-  () =>
-    import("./CohortsIntroduction").then(
-      (module) => module.CohortsIntroduction,
-    ),
-  {
-    loading: () => (
-      <p className={styles["panelLoading"]} role="status">
-        Loading Tuesday nights…
-      </p>
-    ),
-  },
-);
 
 const LAYERS: ReadonlyArray<{
   id: PublicMapLayer;
@@ -140,7 +126,6 @@ const MAP_LENSES = [
     value: id,
     label,
   })),
-  { value: "cohorts", label: "Tuesday nights" },
 ] as const;
 
 interface GuestImportOutcome {
@@ -358,7 +343,7 @@ function savedEmptyCopy(layers: readonly PublicMapLayer[]): string {
   if (layers.length === 1 && layers[0] === "event") {
     return "No saved events in this view.";
   }
-  return "Nothing saved in these layers yet.";
+  return "Nothing saved yet.";
 }
 
 function eventScopeEmptyCopy(scope: EventTimeScope, query: string) {
@@ -456,14 +441,6 @@ function answeredCountLabel(results: PublicSearchResponse["results"]): string {
   ]
     .filter((part): part is string => Boolean(part))
     .join(" · ");
-}
-
-// /events is the week (2026-12-09); events on the map stay at /?layers=event.
-function canonicalMapPath(layers: readonly PublicMapLayer[]): string {
-  if (layers.length === 1 && layers[0] === "job") {
-    return "/jobs";
-  }
-  return "/";
 }
 
 function isInsideBounds(
@@ -1038,7 +1015,6 @@ function Inspector({
 
 export function PublicMapShell({
   field: liveField,
-  builders = false,
   nowIso = new Date().toISOString(),
   liveClock = false,
   browseLinks = [],
@@ -1046,8 +1022,6 @@ export function PublicMapShell({
   questions = [],
 }: {
   field: PublicMapFieldProjection;
-  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
-  builders?: boolean;
   nowIso?: string;
   liveClock?: boolean;
   /** Crawlable links listed after the results, such as event topic pages. */
@@ -1076,7 +1050,6 @@ export function PublicMapShell({
   const mapUrl = usePublicMapUrl(pathname);
   const { view, params, write: writeMapUrl } = mapUrl;
   const [hydrated, setHydrated] = useState(false);
-  const cohortsOpen = params.has("cohorts");
   const layers = view.layers;
   const query = view.query;
   const selectedId = view.selectedId;
@@ -1086,14 +1059,14 @@ export function PublicMapShell({
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
-  const savedOnly = params.has("saved") && !cohortsOpen;
+  // Saved (?saved=1) is reached from the sidebar on every page.
+  const savedOnly = params.has("saved");
 
-  function setMapPanel(panel: "cohorts" | "saved" | null) {
+  function setSavedOnly(on: boolean) {
     const url = new URL(window.location.href);
-    url.searchParams.delete("cohorts");
     url.searchParams.delete("saved");
-    if (panel) {
-      url.searchParams.set(panel, "1");
+    if (on) {
+      url.searchParams.set("saved", "1");
     }
     setDetailsOpen(false);
     const destination = `${url.pathname}${url.search}${url.hash}`;
@@ -1103,10 +1076,6 @@ export function PublicMapShell({
     ) {
       writeMapUrl(url, "push");
     }
-  }
-
-  function setCohortsOpen(open: boolean) {
-    setMapPanel(open ? "cohorts" : null);
   }
   const workspaceRef = useRef<HTMLElement>(null);
   const occludedLeft = useMapOcclusion(workspaceRef);
@@ -1287,22 +1256,11 @@ export function PublicMapShell({
       return;
     }
     askedFromLinkRef.current = true;
-    if (query.trim() && !savedOnly && !cohortsOpen) {
+    if (query.trim() && !savedOnly) {
       setSuggestionsDismissed(true);
       searchAsk(query, layers);
     }
-  }, [cohortsOpen, hydrated, layers, query, savedOnly, searchAsk]);
-
-  useEffect(() => {
-    const focusComposer = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        composerRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", focusComposer);
-    return () => document.removeEventListener("keydown", focusComposer);
-  }, []);
+  }, [hydrated, layers, query, savedOnly, searchAsk]);
 
   useEffect(() => {
     let interval: number | undefined;
@@ -1573,16 +1531,15 @@ export function PublicMapShell({
           : layers.length === 1 && layers[0] === "job"
             ? `${countLabel(openingCount, "opening")} · ${countLabel(resultItems.length, "organization")}`
             : layers.length === 1 && layers[0] === "event"
-              ? countLabel(eventCount, "event")
+              ? `${countLabel(eventCount, "event")} on the map`
               : layers.length === 1 && layers[0] === "place"
                 ? countLabel(placeCount, "verified place")
-                : [
+                : `${[
                     openingCount ? countLabel(openingCount, "job") : null,
                     eventCount ? countLabel(eventCount, "event") : null,
-                    "Tuesday nights",
                   ]
                     .filter((value): value is string => Boolean(value))
-                    .join(" · ");
+                    .join(" · ")} on the map`;
 
   const syncUrl = useCallback(
     (next: {
@@ -1590,7 +1547,7 @@ export function PublicMapShell({
       layers?: PublicMapLayer[];
       selectedId?: string | null;
     }) => {
-      if (!["/", "/jobs", "/events"].includes(window.location.pathname)) {
+      if (window.location.pathname !== "/") {
         return;
       }
       const params = new URLSearchParams(window.location.search);
@@ -1598,7 +1555,9 @@ export function PublicMapShell({
       const nextLayers = next.layers ?? layers;
       const nextSelected =
         next.selectedId === undefined ? selectedId : next.selectedId;
-      const nextPath = canonicalMapPath(nextLayers);
+      // Jobs and events as lists live at /jobs and /events; on the map
+      // they stay at /?layers=job and /?layers=event.
+      const nextPath = "/";
       if (nextQuery.trim()) {
         params.set("q", nextQuery.slice(0, 240));
       } else {
@@ -1644,7 +1603,7 @@ export function PublicMapShell({
     }
     introduction.dismiss();
     if (savedOnly) {
-      setMapPanel(null);
+      setSavedOnly(false);
     }
     setSuggestionsDismissed(true);
     recentSearches.remember(text);
@@ -1851,7 +1810,6 @@ export function PublicMapShell({
     <Field
       as="div"
       className={cn(styles["shell"], "bp-system")}
-      data-cohorts={cohortsOpen ? "true" : undefined}
       data-bp-map-shell
       data-lens={activeLens}
       data-display={displayMode}
@@ -1868,229 +1826,8 @@ export function PublicMapShell({
         Skip to results
       </a>
 
-      <PublicShellNav
-        builders={builders}
-        search={
-          <form
-            ref={searchFormRef}
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              askMap();
-            }}
-          >
-            <Autocomplete.Root<SearchSuggestion>
-              items={suggestions}
-              mode="none"
-              autoHighlight
-              itemToStringValue={suggestionText}
-              value={query}
-              onValueChange={(value, details) => {
-                // A picked suggestion is handled by its own press, which
-                // decides whether the words in the box change.
-                if (details.reason !== "item-press") {
-                  updateQuery(value);
-                }
-              }}
-              open={suggestionsOpen}
-              onOpenChange={(open) => setSuggestionsDismissed(!open)}
-            >
-              <MagnifyingGlass aria-hidden />
-              <div
-                className={styles["searchEntry"]}
-                data-hint={(!query && !composerFocused) || undefined}
-              >
-                <Autocomplete.Input
-                  ref={composerRef}
-                  render={<Input type="search" />}
-                  onFocus={() => {
-                    setComposerFocused(true);
-                    setSuggestionsDismissed(false);
-                  }}
-                  onBlur={() => setComposerFocused(false)}
-                  placeholder="Search Buffalo"
-                  aria-label="Search the Buffalo map"
-                  autoComplete="off"
-                />
-                <RotatingSearchHint active={!query && !composerFocused} />
-              </div>
-              {query.trim().length >= 2 ? (
-                <SaveSearchButton query={query} layers={layers} />
-              ) : null}
-              {query ? (
-                <>
-                  <Tooltip label="Ask (Enter)">
-                    <Button
-                      type="submit"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Ask the Buffalo map"
-                    >
-                      <ArrowRight aria-hidden />
-                    </Button>
-                  </Tooltip>
-                  <Tooltip label="Clear search">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={clearSearch}
-                      aria-label="Clear map search"
-                    >
-                      <X aria-hidden />
-                    </Button>
-                  </Tooltip>
-                </>
-              ) : (
-                <kbd aria-hidden>⌘ K</kbd>
-              )}
-              {suggestionsOpen ? (
-                <SearchSuggestions
-                  anchor={searchFormRef}
-                  query={query}
-                  suggestions={suggestions}
-                  onPick={pickSuggestion}
-                />
-              ) : null}
-            </Autocomplete.Root>
-          </form>
-        }
-        saved={
-          <div className={styles["frameActions"]}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="content"
-              data-nav-control
-              aria-pressed={savedOnly}
-              aria-label={`Saved, ${countLabel(saved.size, "item")}`}
-              onClick={() => {
-                introduction.dismiss();
-                setSaveNotice(null);
-                setMapPanel(savedOnly ? null : "saved");
-              }}
-            >
-              <BookmarkSimple
-                aria-hidden
-                weight={savedOnly ? "fill" : "regular"}
-              />
-              <span>Saved</span>
-              {saved.size ? (
-                <small>{saved.size.toLocaleString("en-US")}</small>
-              ) : null}
-            </Button>
-
-            {guestImport && !saveNotice ? (
-              <div
-                className={[
-                  styles["saveNotice"],
-                  styles["saveImportNotice"],
-                ].join(" ")}
-                role="region"
-                aria-label="Browser saved items"
-                data-import-status={guestImport.status}
-              >
-                <strong>
-                  {guestImport.count.toLocaleString("en-US")} saved on this
-                  browser
-                </strong>
-                <p>
-                  Add them to your account so they are available wherever you
-                  sign in.
-                </p>
-                {guestImportMessage ? (
-                  <p role="status" aria-live="polite">
-                    {guestImportMessage}
-                  </p>
-                ) : guestImport.status === "importing" ? (
-                  <p role="status" aria-live="polite">
-                    Adding saved items to your account…
-                  </p>
-                ) : null}
-                <div className={styles["saveImportActions"]}>
-                  {guestImport.unavailableCount < guestImport.count ||
-                  guestImport.status === "error" ? (
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      status={
-                        guestImport.status === "importing"
-                          ? "pending"
-                          : undefined
-                      }
-                      disabled={guestImport.status === "importing"}
-                      onClick={() => void importGuestSaves()}
-                    >
-                      {guestImport.status === "error"
-                        ? "Try again"
-                        : "Add to my account"}
-                    </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={guestImport.status === "importing"}
-                    onClick={keepGuestSavesOnDevice}
-                  >
-                    Not now
-                  </Button>
-                </div>
-                {guestImport.unavailableCount > 0 ? (
-                  <div className={styles["saveImportUnavailable"]}>
-                    <p>
-                      {countLabel(guestImport.unavailableCount, "saved item")}{" "}
-                      cannot be added from the current map.{" "}
-                      {guestImport.unavailableCount === 1
-                        ? "It remains saved in this browser."
-                        : "They remain saved in this browser."}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={forgetUnavailableGuestSaves}
-                    >
-                      Remove from browser
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-            {!guestImport && guestImportMessage && !saveNotice ? (
-              <div
-                className={[
-                  styles["saveNotice"],
-                  styles["saveImportResult"],
-                ].join(" ")}
-                role="status"
-                aria-live="polite"
-                aria-label="Save import result"
-              >
-                {guestImportMessage}
-              </div>
-            ) : null}
-            {saveNotice ? (
-              <div
-                className={styles["saveNotice"]}
-                role="status"
-                aria-label="Save confirmation"
-              >
-                {saveNotice}
-              </div>
-            ) : null}
-          </div>
-        }
-      />
-
       {introduction.open ? (
         <MapIntroduction
-          onCohorts={() => {
-            introduction.dismiss();
-            setDisplayMode("split");
-            setCohortsOpen(true);
-          }}
           animate={introduction.animate}
           returnFocus={composerRef}
           onDismiss={() => {
@@ -2105,309 +1842,489 @@ export function PublicMapShell({
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
-        {cohortsOpen ? (
-          <CohortsIntroduction
-            open
-            onOpenChange={(open) => {
-              setCohortsOpen(open);
-              if (!open) {
-                composerRef.current?.focus();
-              }
-            }}
-          />
-        ) : (
-          <section
-            className={styles["resultsRail"]}
-            id="map-results"
-            aria-label="Local results"
-            data-result-state={visibleResults.length ? "ready" : "empty"}
-            data-answered={answer ? "true" : undefined}
-            data-saved-only={savedOnly ? "true" : undefined}
-            tabIndex={-1}
-          >
-            <>
-              <header className={styles["discoveryHeading"]}>
-                <h1>
-                  {savedOnly
-                    ? "Saved jobs & events"
-                    : activeLens === "job"
-                      ? "Jobs in Buffalo"
-                      : activeLens === "event"
-                        ? "Events in Buffalo"
-                        : activeLens === "place"
-                          ? "Places to go"
-                          : "Explore Buffalo"}
-                </h1>
-                {/* The live count is the title's summary, as on every Index
-                    page; an empty list says why below instead. */}
-                {visibleResults.length && !answer ? (
-                  <p>{resultCountLabel}</p>
-                ) : null}
-              </header>
-              <p className={styles["srOnly"]} aria-live="polite">
-                {resultCountLabel}
-              </p>
-              <div className={styles["lensBar"]}>
-                <nav id="map-layer-controls" aria-label="Map lenses">
-                  <SegmentedControl
-                    label="Visible map results"
-                    options={MAP_LENSES}
-                    value={activeLens}
-                    onValueChange={(value) => {
-                      if (value === "cohorts") {
-                        setDetailsOpen(false);
-                        setDisplayMode("split");
-                        setCohortsOpen(true);
-                        return;
-                      }
-                      if (value === "all") {
-                        showAllLayers();
-                        return;
-                      }
-                      if (
-                        value === "job" ||
-                        value === "event" ||
-                        value === "place"
-                      ) {
-                        showLayer(value);
-                      }
+        <section
+          className={styles["resultsRail"]}
+          id="map-results"
+          aria-label="Local results"
+          data-result-state={visibleResults.length ? "ready" : "empty"}
+          data-answered={answer ? "true" : undefined}
+          data-saved-only={savedOnly ? "true" : undefined}
+          tabIndex={-1}
+        >
+          <>
+            <form
+              className={styles["panelSearch"]}
+              ref={searchFormRef}
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                askMap();
+              }}
+            >
+              <Autocomplete.Root<SearchSuggestion>
+                items={suggestions}
+                mode="none"
+                autoHighlight
+                itemToStringValue={suggestionText}
+                value={query}
+                onValueChange={(value, details) => {
+                  // A picked suggestion is handled by its own press, which
+                  // decides whether the words in the box change.
+                  if (details.reason !== "item-press") {
+                    updateQuery(value);
+                  }
+                }}
+                open={suggestionsOpen}
+                onOpenChange={(open) => setSuggestionsDismissed(!open)}
+              >
+                <MagnifyingGlass aria-hidden />
+                <div
+                  className={styles["searchEntry"]}
+                  data-hint={(!query && !composerFocused) || undefined}
+                >
+                  <Autocomplete.Input
+                    ref={composerRef}
+                    render={<Input type="search" />}
+                    onFocus={() => {
+                      setComposerFocused(true);
+                      setSuggestionsDismissed(false);
                     }}
+                    onBlur={() => setComposerFocused(false)}
+                    data-shell-bar
+                    placeholder="Search Buffalo"
+                    aria-label="Search the Buffalo map"
+                    autoComplete="off"
                   />
-                </nav>
-              </div>
-              {eventOnly ? (
-                <div className={styles["lensOptionRow"]}>
-                  <SegmentedControl
-                    label="Event time"
-                    options={EVENT_TIME_OPTIONS}
-                    value={eventTimeScope}
-                    onValueChange={setEventTimeScope}
+                  <RotatingSearchHint active={!query && !composerFocused} />
+                </div>
+                {query.trim().length >= 2 ? (
+                  <SaveSearchButton query={query} layers={layers} />
+                ) : null}
+                {query ? (
+                  <>
+                    <Tooltip label="Ask (Enter)">
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Ask the Buffalo map"
+                      >
+                        <ArrowRight aria-hidden />
+                      </Button>
+                    </Tooltip>
+                    <Tooltip label="Clear search">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={clearSearch}
+                        aria-label="Clear map search"
+                      >
+                        <X aria-hidden />
+                      </Button>
+                    </Tooltip>
+                  </>
+                ) : (
+                  <kbd aria-hidden>⌘ K</kbd>
+                )}
+                {suggestionsOpen ? (
+                  <SearchSuggestions
+                    anchor={searchFormRef}
+                    query={query}
+                    suggestions={suggestions}
+                    onPick={pickSuggestion}
                   />
+                ) : null}
+              </Autocomplete.Root>
+            </form>
+            <div className={styles["panelNotices"]}>
+              {guestImport && !saveNotice ? (
+                <div
+                  className={[
+                    styles["saveNotice"],
+                    styles["saveImportNotice"],
+                  ].join(" ")}
+                  role="region"
+                  aria-label="Browser saved items"
+                  data-import-status={guestImport.status}
+                >
+                  <strong>
+                    {guestImport.count.toLocaleString("en-US")} saved on this
+                    browser
+                  </strong>
+                  <p>
+                    Add them to your account so they are available wherever you
+                    sign in.
+                  </p>
+                  {guestImportMessage ? (
+                    <p role="status" aria-live="polite">
+                      {guestImportMessage}
+                    </p>
+                  ) : guestImport.status === "importing" ? (
+                    <p role="status" aria-live="polite">
+                      Adding saved items to your account…
+                    </p>
+                  ) : null}
+                  <div className={styles["saveImportActions"]}>
+                    {guestImport.unavailableCount < guestImport.count ||
+                    guestImport.status === "error" ? (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        status={
+                          guestImport.status === "importing"
+                            ? "pending"
+                            : undefined
+                        }
+                        disabled={guestImport.status === "importing"}
+                        onClick={() => void importGuestSaves()}
+                      >
+                        {guestImport.status === "error"
+                          ? "Try again"
+                          : "Add to my account"}
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={guestImport.status === "importing"}
+                      onClick={keepGuestSavesOnDevice}
+                    >
+                      Not now
+                    </Button>
+                  </div>
+                  {guestImport.unavailableCount > 0 ? (
+                    <div className={styles["saveImportUnavailable"]}>
+                      <p>
+                        {countLabel(guestImport.unavailableCount, "saved item")}{" "}
+                        cannot be added from the current map.{" "}
+                        {guestImport.unavailableCount === 1
+                          ? "It remains saved in this browser."
+                          : "They remain saved in this browser."}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={forgetUnavailableGuestSaves}
+                      >
+                        Remove from browser
+                      </Button>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
-              <div className={styles["resultToolbar"]}>
-                {/* The count sits under the title; this row holds only how the
-                    list is ordered and laid out. */}
-                {/* Order is secondary to what is shown, so it is one compact
-                    menu beside the count rather than another row. */}
-                {jobOnly && !answer && visibleResults.length > 0 ? (
-                  <NativeSelect
-                    aria-label="Order openings"
-                    className={styles["orderSelect"]}
-                    value={jobOrder}
-                    onChange={(event) =>
-                      setJobOrder(
-                        JOB_ORDER_OPTIONS.find(
-                          (option) => option.value === event.target.value,
-                        )?.value ?? "nearby",
-                      )
-                    }
-                  >
-                    {JOB_ORDER_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                ) : null}
-                {eventOnly && !answer && visibleResults.length > 0 ? (
-                  <NativeSelect
-                    aria-label="Order events"
-                    className={styles["orderSelect"]}
-                    value={eventOrder}
-                    onChange={(event) =>
-                      setEventOrder(
-                        EVENT_ORDER_OPTIONS.find(
-                          (option) => option.value === event.target.value,
-                        )?.value ?? "soonest",
-                      )
-                    }
-                  >
-                    {EVENT_ORDER_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                ) : null}
+              {!guestImport && guestImportMessage && !saveNotice ? (
                 <div
-                  className={styles["viewControls"]}
-                  role="group"
-                  aria-label="Discovery layout"
+                  className={[
+                    styles["saveNotice"],
+                    styles["saveImportResult"],
+                  ].join(" ")}
+                  role="status"
+                  aria-live="polite"
+                  aria-label="Save import result"
                 >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-pressed={displayMode === "list"}
-                    onClick={() =>
-                      setDisplayMode(displayMode === "list" ? "split" : "list")
-                    }
-                  >
-                    List
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-pressed={displayMode === "map"}
-                    onClick={() =>
-                      setDisplayMode(displayMode === "map" ? "split" : "map")
-                    }
-                  >
-                    Map
-                  </Button>
+                  {guestImportMessage}
                 </div>
+              ) : null}
+              {saveNotice ? (
+                <div
+                  className={styles["saveNotice"]}
+                  role="status"
+                  aria-label="Save confirmation"
+                >
+                  {saveNotice}
+                </div>
+              ) : null}
+            </div>
+            <header className={styles["discoveryHeading"]}>
+              <h1>
+                {savedOnly
+                  ? "Saved jobs & events"
+                  : activeLens === "job"
+                    ? "Jobs in Buffalo"
+                    : activeLens === "event"
+                      ? "Events in Buffalo"
+                      : activeLens === "place"
+                        ? "Places to go"
+                        : "Explore Buffalo"}
+              </h1>
+              {/* The live count is the title's summary, as on every Index
+                    page; an empty list says why below instead. */}
+              {visibleResults.length && !answer ? (
+                <p>{resultCountLabel}</p>
+              ) : null}
+            </header>
+            <p className={styles["srOnly"]} aria-live="polite">
+              {resultCountLabel}
+            </p>
+            <div className={styles["lensBar"]}>
+              <nav id="map-layer-controls" aria-label="Map lenses">
+                <SegmentedControl
+                  label="Visible map results"
+                  options={MAP_LENSES}
+                  value={activeLens}
+                  onValueChange={(value) => {
+                    if (value === "all") {
+                      showAllLayers();
+                      return;
+                    }
+                    if (
+                      value === "job" ||
+                      value === "event" ||
+                      value === "place"
+                    ) {
+                      showLayer(value);
+                    }
+                  }}
+                />
+              </nav>
+            </div>
+            {eventOnly ? (
+              <div className={styles["lensOptionRow"]}>
+                <SegmentedControl
+                  label="Event time"
+                  options={EVENT_TIME_OPTIONS}
+                  value={eventTimeScope}
+                  onValueChange={setEventTimeScope}
+                />
               </div>
-              {answer ? (
-                <div className={styles["resultsList"]} ref={answerListRef}>
-                  <MapSearchResults
-                    state={answer}
-                    layers={layers}
-                    selectedId={selectedId}
-                    onSelect={selectItem}
-                    onClarify={search.clarify}
-                    onRemove={search.remove}
-                    onRetry={askMap}
-                  />
-                </div>
-              ) : visibleResults.length ? (
-                <div className={styles["resultsList"]}>
-                  {eventOnly ? (
-                    eventResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["eventTimeGroup"]}
-                        aria-labelledby={`event-time-${group.id}`}
-                      >
-                        <header className={styles["eventTimeGroupHeading"]}>
-                          <h2 id={`event-time-${group.id}`}>{group.label}</h2>
-                          {group.detail ? <span>{group.detail}</span> : null}
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : layers.length === LAYERS.length ? (
-                    mixedResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["mixedResultGroup"]}
-                        aria-labelledby={`mixed-results-${group.id}`}
-                      >
-                        <header className={styles["mixedResultGroupHeading"]}>
-                          <h2 id={`mixed-results-${group.id}`}>
-                            {group.label}
-                          </h2>
-                          <span>
-                            {group.items.length.toLocaleString("en-US")}
-                          </span>
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : (
-                    <ol>{visibleResults.map(renderResultRow)}</ol>
-                  )}
-                  {browseLinks.length > 0 ? (
-                    <nav
-                      aria-label={browseLabel}
-                      className={styles["siteLinks"]}
-                    >
-                      {browseLinks.map((link) => (
-                        <Link key={link.href} href={link.href}>
-                          {link.label}
-                        </Link>
-                      ))}
-                    </nav>
-                  ) : null}
-                  {questions.length > 0 ? (
+            ) : null}
+            <div className={styles["resultToolbar"]}>
+              {/* The count sits under the title; this row holds only how the
+                    list is ordered and laid out. */}
+              {/* Order is secondary to what is shown, so it is one compact
+                    menu beside the count rather than another row. */}
+              {jobOnly && !answer && visibleResults.length > 0 ? (
+                <NativeSelect
+                  aria-label="Order openings"
+                  className={styles["orderSelect"]}
+                  value={jobOrder}
+                  onChange={(event) =>
+                    setJobOrder(
+                      JOB_ORDER_OPTIONS.find(
+                        (option) => option.value === event.target.value,
+                      )?.value ?? "nearby",
+                    )
+                  }
+                >
+                  {JOB_ORDER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              ) : null}
+              {eventOnly && !answer && visibleResults.length > 0 ? (
+                <NativeSelect
+                  aria-label="Order events"
+                  className={styles["orderSelect"]}
+                  value={eventOrder}
+                  onChange={(event) =>
+                    setEventOrder(
+                      EVENT_ORDER_OPTIONS.find(
+                        (option) => option.value === event.target.value,
+                      )?.value ?? "soonest",
+                    )
+                  }
+                >
+                  {EVENT_ORDER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              ) : null}
+              {savedOnly && visibleResults.length > 0 ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSavedOnly(false)}
+                >
+                  Show everything
+                </Button>
+              ) : null}
+              <div
+                className={styles["viewControls"]}
+                role="group"
+                aria-label="Discovery layout"
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={displayMode === "list"}
+                  onClick={() =>
+                    setDisplayMode(displayMode === "list" ? "split" : "list")
+                  }
+                >
+                  List
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={displayMode === "map"}
+                  onClick={() =>
+                    setDisplayMode(displayMode === "map" ? "split" : "map")
+                  }
+                >
+                  Map
+                </Button>
+              </div>
+            </div>
+            {answer ? (
+              <div className={styles["resultsList"]} ref={answerListRef}>
+                <MapSearchResults
+                  state={answer}
+                  layers={layers}
+                  selectedId={selectedId}
+                  onSelect={selectItem}
+                  onClarify={search.clarify}
+                  onRemove={search.remove}
+                  onRetry={askMap}
+                />
+              </div>
+            ) : visibleResults.length ? (
+              <div className={styles["resultsList"]}>
+                {eventOnly ? (
+                  eventResultGroups.map((group) => (
                     <section
-                      aria-labelledby="map-questions"
-                      className={styles["mapQuestions"]}
+                      key={group.id}
+                      className={styles["eventTimeGroup"]}
+                      aria-labelledby={`event-time-${group.id}`}
                     >
-                      <h2 id="map-questions">Questions</h2>
-                      <dl>
-                        {questions.map((entry) => (
-                          <div key={entry.question}>
-                            <dt>{entry.question}</dt>
-                            <dd>{entry.answer}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                      <header className={styles["eventTimeGroupHeading"]}>
+                        <h2 id={`event-time-${group.id}`}>{group.label}</h2>
+                        {group.detail ? <span>{group.detail}</span> : null}
+                      </header>
+                      <ol>{group.items.map(renderResultRow)}</ol>
                     </section>
-                  ) : null}
-                  <nav
-                    aria-label="About Buffalo Projects"
-                    className={styles["siteLinks"]}
-                  >
-                    {MAP_SITE_LINKS.map((link) => (
+                  ))
+                ) : layers.length === LAYERS.length ? (
+                  mixedResultGroups.map((group) => (
+                    <section
+                      key={group.id}
+                      className={styles["mixedResultGroup"]}
+                      aria-labelledby={`mixed-results-${group.id}`}
+                    >
+                      <header className={styles["mixedResultGroupHeading"]}>
+                        <h2 id={`mixed-results-${group.id}`}>{group.label}</h2>
+                        <span>
+                          {group.items.length.toLocaleString("en-US")}
+                        </span>
+                      </header>
+                      <ol>{group.items.map(renderResultRow)}</ol>
+                    </section>
+                  ))
+                ) : (
+                  <ol>{visibleResults.map(renderResultRow)}</ol>
+                )}
+                {browseLinks.length > 0 ? (
+                  <nav aria-label={browseLabel} className={styles["siteLinks"]}>
+                    {browseLinks.map((link) => (
                       <Link key={link.href} href={link.href}>
                         {link.label}
                       </Link>
                     ))}
                   </nav>
-                </div>
-              ) : (
-                <div
-                  className={styles["emptyState"]}
-                  role="status"
-                  aria-live="polite"
+                ) : null}
+                {questions.length > 0 ? (
+                  <section
+                    aria-labelledby="map-questions"
+                    className={styles["mapQuestions"]}
+                  >
+                    <h2 id="map-questions">Questions</h2>
+                    <dl>
+                      {questions.map((entry) => (
+                        <div key={entry.question}>
+                          <dt>{entry.question}</dt>
+                          <dd>{entry.answer}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ) : null}
+                <nav
+                  aria-label="About Buffalo Projects"
+                  className={styles["siteLinks"]}
                 >
-                  <Compass aria-hidden weight="light" />
-                  <strong>
-                    {savedOnly
-                      ? savedEmptyCopy(layers)
-                      : jobsEvidenceExpired
-                        ? "Job source checks are out of date."
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope, query).title
-                          : emptyCopy(layers, query)}
-                  </strong>
-                  <p>
-                    {savedOnly
-                      ? "Turn off Saved to return to every published result."
-                      : jobsEvidenceExpired
-                        ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope, query).detail
-                          : query.trim()
-                            ? "Try a shorter phrase or clear the search."
-                            : "Sources are checked every day."}
-                  </p>
-                  {/* One way forward from an empty list, never a dead end. */}
-                  {!savedOnly && query.trim() ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={clearSearch}
-                    >
-                      Clear the search
-                    </Button>
-                  ) : !savedOnly &&
-                    eventOnly &&
-                    eventTimeScope !== "upcoming" ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setEventTimeScope("upcoming")}
-                    >
-                      Show upcoming events
-                    </Button>
-                  ) : !savedOnly && jobOnly ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => showLayer("event")}
-                    >
-                      See events instead
-                    </Button>
-                  ) : null}
-                </div>
-              )}
-            </>
-          </section>
-        )}
+                  {MAP_SITE_LINKS.map((link) => (
+                    <Link key={link.href} href={link.href}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ) : (
+              <div
+                className={styles["emptyState"]}
+                role="status"
+                aria-live="polite"
+              >
+                <Compass aria-hidden weight="light" />
+                <strong>
+                  {savedOnly
+                    ? savedEmptyCopy(layers)
+                    : jobsEvidenceExpired
+                      ? "Job source checks are out of date."
+                      : eventOnly
+                        ? eventScopeEmptyCopy(eventTimeScope, query).title
+                        : emptyCopy(layers, query)}
+                </strong>
+                <p>
+                  {savedOnly
+                    ? "Save a job or event from the list or the map to keep it here."
+                    : jobsEvidenceExpired
+                      ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
+                      : eventOnly
+                        ? eventScopeEmptyCopy(eventTimeScope, query).detail
+                        : query.trim()
+                          ? "Try a shorter phrase or clear the search."
+                          : "Sources are checked every day."}
+                </p>
+                {/* One way forward from an empty list, never a dead end. */}
+                {savedOnly ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSavedOnly(false)}
+                  >
+                    Show everything
+                  </Button>
+                ) : query.trim() ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={clearSearch}
+                  >
+                    Clear the search
+                  </Button>
+                ) : !savedOnly && eventOnly && eventTimeScope !== "upcoming" ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setEventTimeScope("upcoming")}
+                  >
+                    Show upcoming events
+                  </Button>
+                ) : !savedOnly && jobOnly ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => showLayer("event")}
+                  >
+                    See events instead
+                  </Button>
+                ) : null}
+              </div>
+            )}
+          </>
+        </section>
       </aside>
 
       <Frame
@@ -2455,7 +2372,7 @@ export function PublicMapShell({
         ) : null}
       </Frame>
 
-      {!introduction.open && !cohortsOpen ? (
+      {!introduction.open ? (
         <Button
           variant="primary"
           size="lg"

@@ -89,7 +89,7 @@ export function projectCheckForAgents(
     },
     lines: check.lines.map((line) => ({ ...line })),
     pageUrl: agentPageUrl(
-      `/check?address=${encodeURIComponent(check.address)}`,
+      `/projects?start=${encodeURIComponent(check.address)}`,
     ),
     guidance: GUIDANCE,
   };
