@@ -13,7 +13,7 @@ Small regions don't get the data infrastructure big cities buy. We build it with
 | Public MCP server, no account needed           | `https://buffaloprojects.com/mcp` ([tools](docs/mcp.md)) |
 | Organization pages, claimable                  | `/organizations`                                         |
 
-Builder profiles and the signed-in app (`/app`) are built and gated off.
+Builders sign in to keep their own projects at `/projects`, private to each owner.
 
 ## Run it
 

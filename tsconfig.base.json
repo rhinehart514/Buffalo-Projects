@@ -37,7 +37,6 @@
       "@buffalo/schema": ["packages/schema/src/index.ts"],
       "@buffalo/schema/*": ["packages/schema/src/*"],
       "@buffalo/surface-runtime": ["packages/surface-runtime/src/index.ts"],
-      "@buffalo/ui": ["packages/ui/src/index.ts"],
       "buffalo-projects-mcp/servers": ["apps/mcp/src/servers.ts"]
     }
   }

@@ -1,11 +1,4 @@
-/**
- * Lifetime ceilings on what one Builder can create. Far above any real
- * portfolio; they exist so a script with a valid session or API key cannot
- * grow storage and page builds without bound.
- */
-export const MAX_PROJECTS_PER_BUILDER = 200;
-export const MAX_WORK_ENTRIES_PER_BUILDER = 5_000;
-
+/** Raised when one Builder reaches a lifetime ceiling on what they can create. */
 export class BuilderCapError extends Error {
   constructor(
     readonly resource: "projects" | "work entries",

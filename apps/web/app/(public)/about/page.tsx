@@ -174,7 +174,7 @@ export default function AboutPage() {
             <p className="mt-4">
               Jobs and Events remain free to explore without an account. Search,
               save in your browser, and continue with the employer or organizer
-              responsible for the opportunity. Those sources keep control of
+              responsible for each one. Those sources keep control of
               applications, registration, and participation.
             </p>
             <div className="mt-5 flex flex-wrap gap-5">

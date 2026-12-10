@@ -107,26 +107,6 @@ export function AdminStatus({
   );
 }
 
-/** A line of figures, each under its label. Neutral ink: blue is for live. */
-export function AdminStats({
-  stats,
-}: {
-  stats: readonly (readonly [label: string, value: number])[];
-}) {
-  return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-3 font-sans">
-      {stats.map(([label, value]) => (
-        <div key={label} className="grid gap-0.5">
-          <dt className="text-meta text-ink-3">{label}</dt>
-          <dd className="font-display text-title tabular-nums text-ink">
-            {value.toLocaleString("en-US")}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function IconAction({
   label,
   onClick,

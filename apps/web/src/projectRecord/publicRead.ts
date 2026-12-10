@@ -37,15 +37,6 @@ import { publicProfilesOpen } from "@/domain/publicProfiles";
 
 export type { RecordStage as PublicStage };
 
-/** How a Stage reads to people: on pages, share images and badges. */
-export const STAGE_WORDS: Readonly<Record<RecordStage, string>> = {
-  idea: "Idea",
-  building: "Building",
-  live: "Live",
-  used: "Used",
-  paid: "Paid",
-};
-
 export interface PublicSource {
   readonly kind: SourceKind;
   readonly label: string;

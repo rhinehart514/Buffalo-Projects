@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  admittedToProfilesBeta,
-  listedForProfilesBeta,
-  profilesBetaGates,
-} from "./profilesBeta";
+import { admittedToProfilesBeta, listedForProfilesBeta } from "./profilesBeta";
 
 const person = {
   email: "maker@example.com",
@@ -54,13 +50,5 @@ describe("profiles beta", () => {
         isAdmin: false,
       }),
     ).toBe(true);
-  });
-
-  it("closes the workspace but not account settings or admin", () => {
-    expect(profilesBetaGates("/app")).toBe(true);
-    expect(profilesBetaGates("/app/team/join/abc")).toBe(true);
-    expect(profilesBetaGates("/app/settings")).toBe(false);
-    expect(profilesBetaGates("/admin")).toBe(false);
-    expect(profilesBetaGates("/apple")).toBe(false);
   });
 });

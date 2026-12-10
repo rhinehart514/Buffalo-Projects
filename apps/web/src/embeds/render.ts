@@ -142,7 +142,7 @@ export function renderEmbedDocument(
       ${sections}
       <footer aria-label="Embed attribution and corrections">
         <p>Information maintained through Buffalo Projects. ${attribution}${freshness ? ` · ${freshness}` : ""}</p>
-        <a href="${escapeHtml(projection.canonicalUrl)}">View canonical record</a>
+        <a href="${escapeHtml(projection.canonicalUrl)}">View on Buffalo Projects</a>
         <a href="${escapeHtml(projection.correctionUrl)}">Suggest a correction</a>
       </footer>
     </main>

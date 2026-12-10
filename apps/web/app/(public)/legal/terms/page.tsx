@@ -20,11 +20,11 @@ const SECTIONS = [
   },
   {
     heading: "What you can do",
-    body: "Create a project-backed profile, log your work, collect vouches, and share your link. Build in public or keep it private. Use the platform for any legitimate builder, operator, or student work.",
+    body: "Create a builder profile, add your projects, and share your link. Build in public or keep it private. Use the platform for any legitimate builder, operator, or student work.",
   },
   {
     heading: "What you can't do",
-    body: "Impersonate someone else. Post vouch content you didn't write. Scrape the platform. Use it to spam or harass.",
+    body: "Impersonate someone else. Post content you didn't write as your own. Scrape the platform. Use it to spam or harass.",
   },
   {
     heading: "Your content",
@@ -36,7 +36,7 @@ const SECTIONS = [
   },
   {
     heading: "Liability",
-    body: "Buffalo Projects is provided as-is. We're not liable for opportunities you miss, vouches you don't receive, or outages. Use your judgment.",
+    body: "Buffalo Projects is provided as-is. We're not liable for jobs, events or funding you miss, or for outages. Use your judgment.",
   },
   {
     heading: "Changes",

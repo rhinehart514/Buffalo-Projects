@@ -41,7 +41,7 @@ const APP_PACKAGE_SPECIFIER_PATTERNS = [
 ];
 
 const REACT_SPECIFIER_PATTERN =
-  /^(?:react|react-dom|@types\/react|@types\/react-dom|@buffalo\/ui)(?:\/|$)/u;
+  /^(?:react|react-dom|@types\/react|@types\/react-dom)(?:\/|$)/u;
 
 // These packages either own a runtime, persistence, transport, or framework
 // boundary. Pure contracts and runtimes may depend on other pure packages,
