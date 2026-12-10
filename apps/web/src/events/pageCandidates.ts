@@ -151,11 +151,11 @@ function majority(counts: { am: number; pm: number }): Meridiem | null {
 }
 
 /**
- * A clock time with its AM or PM settled by what the page says most. A page
- * that lists a show at "7:30 PM" nine times and "7:30 AM" once means PM; a
- * bare "7:30" takes the meridiem the page uses for that time, else the one
- * it uses most. A tie, or a bare time on a page that states no meridiem at
- * all, is ambiguous and yields null: no time beats a wrong one.
+ * A clock time with its AM or PM settled by what this event's own text says
+ * most. An event block that states "7:30 PM" nine times and "7:30 AM" once
+ * means PM; a bare "7:30" takes the meridiem the block uses for that time,
+ * else the one it uses most. A tie, or a bare time in a block that states no
+ * meridiem at all, is ambiguous and yields null: no time beats a wrong one.
  */
 function settledClock(
   component: chrono.ParsedComponents,
@@ -465,18 +465,15 @@ export function blockCandidates(
     pageUrl: string;
     allowedHosts: readonly string[];
     registry?: PublicIdentityRegistry;
-    /**
-     * The whole page's AM/PM usage, so one block's typo is outvoted by the
-     * rest of the page. Defaults to the block's own text.
-     */
-    meridiems?: MeridiemCounts;
   },
 ): BlockCandidates {
   const lines = block.text.split("\n");
   const { dates, times } = dateAndTimeCandidates(
     block.text,
     context.reference,
-    context.meridiems ?? meridiemCounts(block.text),
+    // Only this event's own text votes on its AM or PM: another event on the
+    // same page at the same clock time is a different fact, not a typo.
+    meridiemCounts(block.text),
   );
   return {
     titles: unique(

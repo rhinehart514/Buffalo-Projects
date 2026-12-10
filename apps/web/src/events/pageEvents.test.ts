@@ -220,28 +220,50 @@ describe("page blocks and candidates", () => {
     expect(candidates.dates).toEqual([]);
   });
 
-  it("settles a show's AM or PM by what the page says most", () => {
-    const markdown = [
-      "### Comedy Night",
-      "",
-      "Friday, October 16, 2026 at 7:30 AM",
-      "",
-      ...Array.from({ length: 9 }, (_, index) => `Show ${index + 1}: 7:30 PM`),
-    ].join("\n");
-    const meridiems = meridiemCounts(markdown);
+  it("settles a show's AM or PM by what its own listing says most", () => {
     const [block] = pageBlocks(
-      "### Comedy Night\n\nFriday, October 16, 2026 at 7:30 AM",
+      [
+        "### Comedy Night",
+        "",
+        "Friday, October 16, 2026 at 7:30 AM",
+        "",
+        ...Array.from(
+          { length: 9 },
+          (_, index) => `Show ${index + 1}: 7:30 PM`,
+        ),
+      ].join("\n"),
       reference,
     );
     const candidates = blockCandidates(block!, {
       reference,
       pageUrl: "https://example.org/events",
       allowedHosts: ["example.org"],
-      meridiems,
     });
-    expect(candidates.times.map((time) => time.value)).toEqual([
-      { start: "19:30", end: null },
-    ]);
+    expect(candidates.times.map((time) => time.value)).toContainEqual({
+      start: "19:30",
+      end: null,
+    });
+    expect(candidates.times.map((time) => time.value)).not.toContainEqual({
+      start: "07:30",
+      end: null,
+    });
+  });
+
+  it("keeps a stated AM when other events on the page are at the same PM time", () => {
+    // Each block is one event; their AM and PM never vote on each other.
+    const starts = [
+      "### Breakfast Club\n\nFriday, October 16, 2026 at 7:30 AM",
+      "### Comedy Night\n\nFriday, October 16, 2026 at 7:30 PM",
+      "### Late Show\n\nSaturday, October 17, 2026 at 7:30 PM",
+    ].map((markdown) => {
+      const [block] = pageBlocks(markdown, reference);
+      return blockCandidates(block!, {
+        reference,
+        pageUrl: "https://example.org/events",
+        allowedHosts: ["example.org"],
+      }).times.map((time) => time.value.start);
+    });
+    expect(starts).toEqual([["07:30"], ["19:30"], ["19:30"]]);
   });
 
   it("drops a time whose AM or PM the page leaves a tie", () => {
