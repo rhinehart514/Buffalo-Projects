@@ -27,7 +27,10 @@ export function PublicShellSearch({
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
-  const here = pathname === search.action;
+  // A list searched by address may be served from its `/search` twin
+  // (/jobs?q= is read on /jobs/search), which is the same list.
+  const here =
+    pathname === search.action || pathname === `${search.action}/search`;
   const query = here ? (params.get("q") ?? "") : "";
   const show = here ? params.get("show") : null;
   const hidden = new Map(Object.entries(search.hidden));

@@ -8,14 +8,15 @@
 .band:has(.mark) {
   margin-bottom: calc(var(--spacing) * 12);
 }
-.band img {
+/* Only the picture itself: a logo in `.mark` keeps its own size and fit. */
+.band > img {
   display: block;
   width: 100%;
   height: clamp(112px, 12vw, 176px);
   background: var(--color-canvas);
   object-fit: cover;
 }
-.band[data-size="cover"] img {
+.band[data-size="cover"] > img {
   height: clamp(160px, 18vw, 260px);
   background: var(--color-well);
 }
