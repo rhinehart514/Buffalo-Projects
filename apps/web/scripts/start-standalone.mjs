@@ -1,6 +1,14 @@
 /* global console, process */
 
-import { copyFile, cp, mkdir, stat, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -73,9 +81,15 @@ if (prepareOnly || !(await isFile(preparedMarker))) {
     recursive: true,
     force: true,
   });
-  // server.js is CommonJS but sits under a "type": "module" package.json, so
-  // it can only be loaded in-process under a .cjs name.
-  await copyFile(serverPath, inProcessServer);
+  // Next emits server.js as ESM on some builds (CI, App Hosting) and as
+  // CommonJS on others. Under this "type": "module" package a CommonJS
+  // server.js only loads under a .cjs name; an ESM one loads as it is.
+  const source = await readFile(serverPath, "utf8");
+  if (/^\s*import\s/mu.test(source)) {
+    await rm(inProcessServer, { force: true });
+  } else {
+    await copyFile(serverPath, inProcessServer);
+  }
   await writeFile(preparedMarker, new Date().toISOString());
 }
 
@@ -86,5 +100,6 @@ if (prepareOnly) {
   // the instance instead of two. server.js changes into its own directory
   // and handles SIGTERM itself.
   process.chdir(serverRoot);
-  await import(pathToFileURL(inProcessServer).href);
+  const entry = (await isFile(inProcessServer)) ? inProcessServer : serverPath;
+  await import(pathToFileURL(entry).href);
 }
