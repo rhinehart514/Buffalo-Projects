@@ -687,7 +687,7 @@ export function ImportPanel({
         <h3 className={styles["paneHead"]}>
           <Bot aria-hidden="true" /> Your agent
         </h3>
-        <ConnectAgent />
+        <ConnectAgent showConnected={signedIn && ready} folded />
       </section>
 
       <section className={styles["pane"]}>

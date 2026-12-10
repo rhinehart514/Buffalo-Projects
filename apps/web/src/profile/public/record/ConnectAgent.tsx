@@ -7,6 +7,7 @@ import styles from "./Record.module.css";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { timeAgo } from "@/profile/public/components/checkedAgo";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
@@ -67,10 +68,13 @@ function connectedLine(connected: Connected): string | null {
 export function ConnectAgent({
   read = readConnectedAgents,
   showConnected = true,
+  folded = false,
 }: {
   read?: typeof readConnectedAgents;
   /** Settings lists the keys itself; the workspace says it in a line. */
   showConnected?: boolean;
+  /** Each client's steps wait behind one trigger, where space is short. */
+  folded?: boolean;
 }) {
   const [connected, setConnected] = useState<Connected>({ status: "reading" });
 
@@ -88,6 +92,33 @@ export function ConnectAgent({
   }, [read, showConnected]);
 
   const line = showConnected ? connectedLine(connected) : null;
+  const steps = (
+    <dl className={styles["clients"]}>
+      {agentClients().map((client) => (
+        <div key={client.client} className={styles["client"]}>
+          <dt>{client.client}</dt>
+          <dd>
+            {client.steps ? (
+              <span className={styles["quiet"]}>{client.steps}</span>
+            ) : null}
+            {client.code ? (
+              <span className={styles["copyRow"]}>
+                <code className={styles["code"]}>{client.code}</code>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-label={`Copy the ${client.client} line`}
+                  onClick={() => copy(client.code ?? "", client.client)}
+                >
+                  Copy
+                </Button>
+              </span>
+            ) : null}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <div className={styles["connect"]} data-testid="connect-agent">
       {line ? <p className={styles["quiet"]}>{line}</p> : null}
@@ -107,31 +138,16 @@ export function ConnectAgent({
           Copy address
         </Button>
       </span>
-      <dl className={styles["clients"]}>
-        {agentClients().map((client) => (
-          <div key={client.client} className={styles["client"]}>
-            <dt>{client.client}</dt>
-            <dd>
-              {client.steps ? (
-                <span className={styles["quiet"]}>{client.steps}</span>
-              ) : null}
-              {client.code ? (
-                <span className={styles["copyRow"]}>
-                  <code className={styles["code"]}>{client.code}</code>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    aria-label={`Copy the ${client.client} line`}
-                    onClick={() => copy(client.code ?? "", client.client)}
-                  >
-                    Copy
-                  </Button>
-                </span>
-              ) : null}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {folded ? (
+        <Collapsible.Root>
+          <Collapsible.Trigger render={<Button variant="ghost" size="sm" />}>
+            How to add it in each app
+          </Collapsible.Trigger>
+          <Collapsible.Panel hiddenUntilFound>{steps}</Collapsible.Panel>
+        </Collapsible.Root>
+      ) : (
+        steps
+      )}
     </div>
   );
 }
