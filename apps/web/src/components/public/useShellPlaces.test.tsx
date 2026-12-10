@@ -18,22 +18,22 @@ afterEach(() => {
   act(() => useAuthStore.setState({ user: null }));
 });
 
-const builders = (places: { key: string; href: string; label: string }[]) =>
-  places.find((place) => place.key === "builders");
+const projects = (places: { key: string; href: string; label: string }[]) =>
+  places.find((place) => place.key === "projects");
 
 describe("the shell's places", () => {
-  it("send a visitor to the Builders door", () => {
+  it("send a visitor to Projects, the same canvas a builder works from", () => {
     const { result } = renderHook(() => useShellPlaces());
-    expect(builders(result.current)).toMatchObject({
-      href: "/builders",
-      label: "Builders",
+    expect(projects(result.current)).toMatchObject({
+      href: "/projects",
+      label: "Projects",
     });
   });
 
-  it("send a signed-in builder to their own projects, never back out to the door", () => {
+  it("call it Your projects once a builder is signed in", () => {
     act(() => useAuthStore.setState({ user: ada }));
     const { result } = renderHook(() => useShellPlaces());
-    expect(builders(result.current)).toMatchObject({
+    expect(projects(result.current)).toMatchObject({
       href: "/projects",
       label: "Your projects",
     });

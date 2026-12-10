@@ -27,7 +27,7 @@ function Detail() {
     <div data-instrument="">
       <DetailPage
         trail={[
-          { label: "Builders", href: "/builders" },
+          { label: "Projects", href: "/projects" },
           { label: "Maya Okafor", href: "/b/maya" },
           { label: "Trailhead Ride Share" },
         ]}

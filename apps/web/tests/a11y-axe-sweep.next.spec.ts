@@ -28,8 +28,8 @@ async function waitForSettledSurface(page: Page, path: string) {
       break;
     case "/join":
     case "/signup":
-      // There is no separate sign-up: /join and /signup land on /builders.
-      await expect(page).toHaveURL(/\/builders$/);
+      // There is no separate sign-up: /join and /signup land on /projects.
+      await expect(page).toHaveURL(/\/projects$/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       break;
     case "/signin":

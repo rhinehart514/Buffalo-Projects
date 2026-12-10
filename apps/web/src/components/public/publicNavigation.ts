@@ -1,17 +1,18 @@
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
-export const BUILDERS_PATH = "/builders";
+export const PROJECTS_PATH = "/projects";
 
-// Where a builder reads or starts: the directory, every builder's page and
-// Your projects.
-const BUILDER_PATH = /^\/(?:builders|b|projects)(?:\/|$)/u;
+// Where a builder works: Your projects, each project's room and the old
+// /builders door, which lands on Your projects. There is no builder
+// directory: a builder shows up inline, as one of the people on a project.
+const PROJECT_PATH = /^\/(?:projects|b|builders)(?:\/|$)/u;
 
 export type ShellPlaceKey =
   | "jobs"
   | "events"
   | "organizations"
-  | "builders"
+  | "projects"
   | "reports";
 
 export interface ShellPlace {
@@ -27,10 +28,10 @@ const ORGANIZATIONS: ShellPlace = {
   href: "/organizations",
   label: "Organizations",
 };
-const BUILDERS: ShellPlace = {
-  key: "builders",
-  href: BUILDERS_PATH,
-  label: "Builders",
+const PROJECTS: ShellPlace = {
+  key: "projects",
+  href: PROJECTS_PATH,
+  label: "Projects",
 };
 const REPORTS: ShellPlace = {
   key: "reports",
@@ -45,14 +46,14 @@ const REPORTS: ShellPlace = {
  * avatar menu, not here.
  */
 export function shellPlaces(): ShellPlace[] {
-  return [JOBS, EVENTS, BUILDERS, ORGANIZATIONS, REPORTS];
+  return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, REPORTS];
 }
 
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
-  builders: (pathname) => BUILDER_PATH.test(pathname),
+  projects: (pathname) => PROJECT_PATH.test(pathname),
   reports: (pathname) => /^\/(?:reports|data)(?:\/|$)/u.test(pathname),
 };
 

@@ -41,26 +41,26 @@ function sidebar() {
 }
 
 describe("shell places", () => {
-  it("always shows Builders, and no signed-in places beside the five", () => {
+  it("always shows Projects, and no signed-in places beside the five", () => {
     expect(shellPlaces().map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
-      "Builders",
+      "Projects",
       "Organizations",
       "Reports",
     ]);
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, builders, organizations, reports] = shellPlaces();
+    const [jobs, events, projects, organizations, reports] = shellPlaces();
     expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
     expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
     expect(isShellPlaceCurrent(events!, "/events/abc")).toBe(true);
     expect(isShellPlaceCurrent(organizations!, "/organizations/x/claim")).toBe(
       true,
     );
-    expect(isShellPlaceCurrent(builders!, "/b/someone")).toBe(true);
-    expect(isShellPlaceCurrent(builders!, "/b/someone/project-1")).toBe(true);
+    expect(isShellPlaceCurrent(projects!, "/b/someone")).toBe(true);
+    expect(isShellPlaceCurrent(projects!, "/b/someone/project-1")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
   });
@@ -93,10 +93,10 @@ describe("PublicShell", () => {
         .getAllByRole("link")
         .filter((link) => link.getAttribute("aria-current")),
     ).toHaveLength(1);
-    expect(within(nav).getByRole("link", { name: "Builders" })).toBeVisible();
+    expect(within(nav).getByRole("link", { name: "Projects" })).toBeVisible();
   });
 
-  it("marks Builders on a builder's page, and shows each place's count", () => {
+  it("marks Projects on a builder's page, and shows each place's count", () => {
     useAuthStore.setState({
       user: null,
       initialized: true,
@@ -110,7 +110,7 @@ describe("PublicShell", () => {
       </NextRouterFrame>,
     );
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).getByRole("link", { name: "Builders" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Projects" })).toHaveAttribute(
       "aria-current",
       "page",
     );

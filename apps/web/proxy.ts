@@ -37,7 +37,7 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 
 /**
  * There is no separate sign-up any more: GitHub or an email link on /signin
- * makes the account. /beta, /join and /signup go to /builders for good. An
+ * makes the account. /beta, /join and /signup go to /projects for good. An
  * Organization claim that started on /signup signs in on /signin instead,
  * where it gets an account without a Builder.
  */
@@ -56,7 +56,7 @@ function builderDoorRedirect(request: NextRequest): URL | null {
     signIn.searchParams.set("redirect", returnTo);
     return signIn;
   }
-  return new URL("/builders", request.url);
+  return new URL("/projects", request.url);
 }
 
 const PROTECTED_PATHS = ["/app", "/admin"] as const;
@@ -115,10 +115,10 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // The page that sold the project import folded into /builders.
+  // The page that sold the project import folded into Your projects.
   if (pathname === "/grid" || pathname === "/grid/") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/builders", request.url), 308),
+      NextResponse.redirect(new URL("/projects", request.url), 308),
     );
   }
 
@@ -161,17 +161,17 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Asks were cut. /asks and each old ask's page land on /builders.
+  // Asks were cut. /asks and each old ask's page land on Your projects.
   // Here, not in a route: a route handler behind App Hosting sees the
   // container's own address, so its redirect pointed at 0.0.0.0:8080.
   if (pathname === "/asks" || pathname.startsWith("/asks/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/builders", request.url), 308),
+      NextResponse.redirect(new URL("/projects", request.url), 308),
     );
   }
 
   // The Build area (ship log, exhibits, the science fair, production) is off
-  // the public site. Its addresses land on /builders.
+  // the public site. Its addresses land on Your projects.
   const buildArea = retiredBuildAreaRedirect(request.nextUrl);
   if (buildArea) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
