@@ -1,0 +1,747 @@
+/* The week (picked 2026-12-09), as a page in the shell's B-prime parts:
+   flat --color-canvas, Funnel type, Geist Mono caps labels, white frames on
+   --shadow-card, a floating inspector for the pick. The hour ruler is the
+   one hairline, because it lines the days up. */
+.page {
+  --canvas-display: var(--font-funnel-display), var(--font-display);
+  --canvas-sans: var(--font-funnel-sans), var(--font-sans);
+  --canvas-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ruler: calc(var(--spacing) * 14);
+  --inspector: calc(var(--spacing) * 72);
+
+  padding: calc(var(--spacing) * 8) var(--page-gutter) 0;
+  font-family: var(--canvas-sans);
+  font-size: var(--text-control);
+  color: var(--color-ink);
+}
+
+.label,
+.weekday,
+.count,
+.time,
+.host,
+.ruler,
+.listTime {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+/* ── The head: the title, the week's number, the chips ───────────────── */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  align-items: flex-start;
+  margin-bottom: calc(var(--spacing) * 6);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--canvas-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-page--line-height);
+}
+
+.figure {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0;
+}
+
+.figure b {
+  font-family: var(--canvas-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
+}
+
+.figure span {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  color: var(--color-ink-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  margin-left: auto;
+}
+
+.chips .chips {
+  margin-left: 0;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--spacing) * 7);
+  padding: 0 calc(var(--spacing) * 3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  font: inherit;
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-card);
+}
+
+/* ── The week: a ruler and seven days ────────────────────────────────── */
+.board {
+  position: relative;
+}
+
+.scroller {
+  margin: 0 calc(var(--page-gutter) * -1);
+  padding: 0 var(--page-gutter) calc(var(--spacing) * 6);
+}
+
+.week {
+  min-width: calc(var(--ruler) + var(--spacing) * 30 * 7);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--ruler) repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--color-line);
+}
+
+.row[data-head] {
+  position: sticky;
+  top: var(--layout-nav-offset);
+  z-index: 2;
+  padding-top: calc(var(--spacing) * 2);
+  border-top: 0;
+  background-color: var(--color-canvas);
+}
+
+.ruler {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1) 0 0;
+  white-space: nowrap;
+}
+
+.dayHead {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: baseline;
+  padding: 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+}
+
+.dayHead b {
+  font-family: var(--canvas-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
+}
+
+.dayHead .count::before {
+  content: "· ";
+}
+
+.dayHead[data-today] .weekday,
+.dayHead[data-today] b {
+  color: var(--color-link);
+}
+
+.cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+  padding: calc(var(--spacing) * 1.5);
+}
+
+.running {
+  display: grid;
+  grid-template-columns: var(--ruler) minmax(0, 1fr);
+  padding: calc(var(--spacing) * 1.5) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.running .label {
+  padding-top: calc(var(--spacing) * 2);
+}
+
+.runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: 0 calc(var(--spacing) * 1.5);
+  list-style: none;
+}
+
+.run {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  max-width: calc(var(--spacing) * 90);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.run b {
+  overflow: hidden;
+  font-family: var(--canvas-display);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run span {
+  overflow: hidden;
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── A frame: one night out ──────────────────────────────────────────── */
+.card,
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5)
+    calc(var(--spacing) * 2.25);
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* The pick: a neutral well ground and the action edge, never a blue tint. */
+.card[data-selected],
+.run[data-selected] {
+  background: var(--color-well);
+  box-shadow: inset 2px 0 0 var(--color-action);
+}
+
+/* Already under way today: flat on the ground, its name a step quieter. */
+.card[data-past] {
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
+.card[data-past] .cardName {
+  color: var(--color-ink-2);
+}
+
+.time:empty {
+  display: none;
+}
+
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  white-space: nowrap;
+}
+
+.tag {
+  padding: 0 calc(var(--spacing) * 1);
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-style: normal;
+  color: var(--color-ink-2);
+}
+
+.cardMain {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.cardName {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--canvas-display);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-control--line-height);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+  overflow: hidden;
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-family: var(--canvas-display);
+  color: var(--color-ink-3);
+}
+
+.thumb img,
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A host's busy day, folded: a pile of frames that opens in place. */
+.stack {
+  box-shadow:
+    var(--shadow-card),
+    calc(var(--spacing) * 0.75) calc(var(--spacing) * 0.75) 0 -1px
+      var(--color-card),
+    calc(var(--spacing) * 0.75) calc(var(--spacing) * 0.75) 0 0
+      var(--color-line-strong);
+}
+
+.stackHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stackLine {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.stackLine .tag {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+}
+
+.stackCards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 1.5);
+  margin-top: calc(var(--spacing) * 1);
+}
+
+.stackCards .card {
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
+.stackCards .card[data-selected] {
+  box-shadow: inset 2px 0 0 var(--color-action);
+}
+
+/* Now, on today's column, in live blue. */
+.now {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  color: var(--color-link);
+  white-space: nowrap;
+}
+
+.now::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: var(--color-live);
+}
+
+.empty {
+  margin: 0;
+  padding: calc(var(--spacing) * 8) var(--ruler);
+  color: var(--color-ink-2);
+}
+
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ── The pick, in a floating inspector ───────────────────────────────── */
+.inspector {
+  position: fixed;
+  top: calc(var(--layout-nav-offset) + var(--spacing) * 6);
+  right: var(--page-gutter);
+  z-index: 5;
+  width: var(--inspector);
+  max-height: calc(100dvh - var(--layout-nav-offset) - var(--spacing) * 12);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+}
+
+.inspect {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 5);
+}
+
+.inspectHead {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+
+.poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-family: var(--canvas-display);
+  font-size: var(--text-page);
+  color: var(--color-ink-3);
+}
+
+.inspectName {
+  margin: 0;
+  font-family: var(--canvas-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
+  overflow-wrap: anywhere;
+}
+
+.inspectName a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  margin: 0;
+}
+
+.facts dt {
+  padding-top: 1px;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics a {
+  display: inline-block;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* ── Under the week: browse and the answers the FAQ data repeats ─────── */
+.questions {
+  width: 100%;
+  max-width: calc(var(--spacing) * 180);
+  padding: calc(var(--spacing) * 16) var(--page-gutter);
+  font-family: var(--font-funnel-sans), var(--font-sans);
+}
+
+.questions h2 {
+  margin: calc(var(--spacing) * 10) 0 0;
+  font-family: var(--font-funnel-display), var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+}
+
+.questions h2:first-child {
+  margin-top: 0;
+}
+
+.questions a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 5);
+  margin: calc(var(--spacing) * 5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questions dl {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  margin: calc(var(--spacing) * 6) 0 0;
+}
+
+.questions dt {
+  font-weight: var(--font-weight-medium);
+}
+
+.questions dd {
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink-2);
+}
+
+.phone {
+  display: none;
+}
+
+@media (hover: hover) {
+  .card:hover,
+  .run:hover {
+    box-shadow: var(--shadow-float);
+  }
+
+  .card[data-selected]:hover {
+    box-shadow: inset 2px 0 0 var(--color-action);
+  }
+
+  .facts a:hover,
+  .textButton:hover,
+  .inspectName a:hover,
+  .questions a:hover {
+    text-decoration: underline;
+  }
+
+  .filter:hover:not([aria-pressed="true"]) {
+    color: var(--color-ink);
+  }
+}
+
+/* With the sidebar beside the page, a pick on the last days floats its
+   inspector over the first ones instead. */
+@media (min-width: 1024px) {
+  .inspector[data-side="left"] {
+    right: auto;
+    left: calc(var(--shell-side) + var(--page-gutter) + var(--ruler));
+  }
+}
+
+/* Too narrow for seven days side by side: the week scrolls sideways. */
+@media (max-width: 1279px) {
+  .scroller {
+    overflow-x: auto;
+  }
+
+  .row[data-head] {
+    position: static;
+  }
+}
+
+/* Phone: one day at a time, the days as a strip. */
+@media (max-width: 899px) {
+  .page {
+    padding-top: calc(var(--spacing) * 5);
+  }
+
+  .title {
+    font-size: var(--text-title);
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+    width: calc(100% + var(--page-gutter) * 2);
+    margin: 0 calc(var(--page-gutter) * -1);
+    padding: calc(var(--spacing) * 1) var(--page-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips .chips {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .scroller,
+  .inspector {
+    display: none;
+  }
+
+  .phone {
+    display: block;
+    padding-bottom: calc(var(--spacing) * 10);
+  }
+
+  .strip {
+    position: sticky;
+    top: var(--layout-nav-offset);
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 1);
+    margin: 0 calc(var(--page-gutter) * -1);
+    padding: calc(var(--spacing) * 2) var(--page-gutter);
+    background-color: var(--color-canvas);
+  }
+
+  .stripDay {
+    display: grid;
+    gap: calc(var(--spacing) * 0.5);
+    justify-items: center;
+    padding: calc(var(--spacing) * 1.5) 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .stripDay span {
+    font-family: var(--canvas-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--text-micro--letter-spacing);
+    color: var(--color-ink-3);
+  }
+
+  .stripDay b {
+    font-family: var(--canvas-display);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .stripDay[aria-pressed="true"] {
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .phoneDay {
+    margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4);
+    font-family: var(--canvas-display);
+    font-size: var(--text-title);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--text-title--letter-spacing);
+  }
+
+  .list {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .listRow {
+    display: grid;
+    grid-template-columns: calc(var(--spacing) * 14) minmax(0, 1fr);
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .listTime {
+    padding-top: calc(var(--spacing) * 2.5);
+  }
+
+  .listItems {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+
+  .listItems .card,
+  .listItems .stack {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .listItems .cardName {
+    font-size: var(--text-body);
+  }
+
+  .empty {
+    padding: calc(var(--spacing) * 8) 0;
+  }
+}

@@ -1,0 +1,744 @@
+"use client";
+
+import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
+import {
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import styles from "./EventWeek.module.css";
+
+import { Link } from "@/components/common/Link";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { CoverImage } from "@/components/ui/CoverImage";
+import type {
+  EventWeek as Week,
+  WeekCard,
+  WeekDay,
+  WeekItem,
+  WeekStack,
+} from "@/events/week";
+
+/*
+ * The week (picked 2026-12-09): seven days side by side, each night out a
+ * white frame at its hour, a host's busy day folded into one pile, and the
+ * pick opened in a floating inspector. It is a page in the shell's B-prime
+ * parts: flat ground, the title and the week's number, chips on the right.
+ * Narrow, it becomes one day at a time with the days as a strip.
+ */
+
+const ONLY = ["builders", "free"] as const;
+type Only = (typeof ONLY)[number];
+const URL_OPTIONS = { history: "replace", scroll: false } as const;
+/** Below this the inspector folds away and a card opens its own page. */
+const DESKTOP = "(min-width: 900px)";
+
+function cardsOf(item: WeekItem): readonly WeekCard[] {
+  return item.kind === "card" ? [item.card] : item.stack.cards;
+}
+
+function itemStart(item: WeekItem): number {
+  return (item.kind === "card" ? item.card.start : item.stack.start) ?? -1;
+}
+
+function keyOf(item: WeekItem): string {
+  return item.kind === "card" ? item.card.key : item.stack.key;
+}
+
+function hourLabel(hour: number): string {
+  const suffix = hour >= 12 ? "PM" : "AM";
+  return `${hour % 12 || 12} ${suffix}`;
+}
+
+function clock(minutes: number, withSuffix = true): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+  const time = minute
+    ? `${hour % 12 || 12}:${String(minute).padStart(2, "0")}`
+    : `${hour % 12 || 12}`;
+  return withSuffix ? `${time} ${hour >= 12 ? "PM" : "AM"}` : time;
+}
+
+/** "6–8 PM", "11 AM–1 PM", or "7 PM" when the host gave no end. */
+function shortTime(card: WeekCard): string {
+  if (card.start === null) {
+    return "ALL DAY";
+  }
+  if (card.end === null) {
+    return clock(card.start);
+  }
+  const sameHalf = card.start < 720 === card.end < 720;
+  return `${clock(card.start, !sameHalf)}–${clock(card.end)}`;
+}
+
+/** Minutes past midnight in Buffalo, and today's date there. */
+function buffaloNow(): { date: string; minutes: number } {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const part = (type: string) =>
+    parts.find((entry) => entry.type === type)?.value ?? "00";
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    minutes: Number(part("hour")) * 60 + Number(part("minute")),
+  };
+}
+
+function useBuffaloNow() {
+  const [now, setNow] = useState<{ date: string; minutes: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    const tick = () => setNow(buffaloNow());
+    tick();
+    const timer = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+function matches(card: WeekCard, only: Only | null): boolean {
+  return only === "builders"
+    ? card.forBuilders
+    : only === "free"
+      ? card.admission === "free"
+      : true;
+}
+
+/** The item with only the cards that pass; a stack of one is a card again. */
+function narrow(
+  item: WeekItem,
+  keep: (card: WeekCard) => boolean,
+): WeekItem | null {
+  if (item.kind === "card") {
+    return keep(item.card) ? item : null;
+  }
+  const cards = item.stack.cards.filter(keep);
+  if (cards.length === 0) {
+    return null;
+  }
+  if (cards.length === 1) {
+    return { kind: "card", card: cards[0]! };
+  }
+  return { kind: "stack", stack: { ...item.stack, cards } };
+}
+
+interface Shown {
+  readonly day: WeekDay;
+  readonly allDay: readonly WeekItem[];
+  readonly hours: ReadonlyMap<number, readonly WeekItem[]>;
+  readonly count: number;
+}
+
+function showDay(day: WeekDay, keep: (card: WeekCard) => boolean): Shown {
+  const pick = (items: readonly WeekItem[]) =>
+    items.flatMap((item) => {
+      const kept = narrow(item, keep);
+      return kept ? [kept] : [];
+    });
+  const allDay = pick(day.allDay);
+  const hours = new Map<number, readonly WeekItem[]>();
+  for (const [hour, items] of Object.entries(day.hours)) {
+    const kept = pick(items);
+    if (kept.length > 0) {
+      hours.set(Number(hour), kept);
+    }
+  }
+  const count = [...allDay, ...[...hours.values()].flat()].reduce(
+    (sum, item) => sum + cardsOf(item).length,
+    0,
+  );
+  return { day, allDay, hours, count };
+}
+
+export function EventWeek({
+  week,
+  calendarPath,
+  mapPath,
+}: {
+  readonly week: Week;
+  readonly calendarPath: string;
+  readonly mapPath: string;
+}) {
+  const [only, setOnly] = useQueryState(
+    "only",
+    parseAsStringLiteral(ONLY).withOptions(URL_OPTIONS),
+  );
+  const [selected, setSelected] = useQueryState(
+    "e",
+    parseAsString.withOptions(URL_OPTIONS),
+  );
+  const [dayParam, setDay] = useQueryState(
+    "day",
+    parseAsString.withOptions(URL_OPTIONS),
+  );
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const now = useBuffaloNow();
+  const nowToday = now?.date === week.today ? now.minutes : null;
+
+  const shown = useMemo(() => {
+    const keep = (card: WeekCard) => matches(card, only);
+    return week.days.map((day) => showDay(day, keep));
+  }, [week, only]);
+  const nowHour = nowToday === null ? null : Math.floor(nowToday / 60);
+  // The hour it is now always has a row, so today shows where now falls.
+  const hours = useMemo(() => {
+    const set = new Set<number>(nowHour === null ? [] : [nowHour]);
+    for (const day of shown) {
+      for (const hour of day.hours.keys()) {
+        set.add(hour);
+      }
+    }
+    return [...set].sort((a, b) => a - b);
+  }, [shown, nowHour]);
+  const total = shown.reduce((sum, day) => sum + day.count, 0);
+  const running = week.running.filter((card) => matches(card, only));
+
+  const byKey = useMemo(() => {
+    const map = new Map<string, WeekItem>();
+    for (const day of week.days) {
+      for (const item of [...day.allDay, ...Object.values(day.hours).flat()]) {
+        map.set(keyOf(item), item);
+        for (const card of cardsOf(item)) {
+          map.set(card.key, { kind: "card", card });
+        }
+      }
+    }
+    for (const card of week.running) {
+      map.set(card.key, { kind: "card", card });
+    }
+    return map;
+  }, [week]);
+  const picked = selected ? (byKey.get(selected) ?? null) : null;
+  const pickedDay = picked
+    ? week.days.findIndex((day) => day.date === cardsOf(picked)[0]?.date)
+    : -1;
+
+  const phoneDay = shown.find((day) => day.day.date === dayParam) ?? shown[0]!;
+
+  // Escape lets go of the pick.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selected) {
+        void setSelected(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, setSelected]);
+
+  /** On a desktop a card opens in the inspector; on a phone, its page. */
+  const select = (key: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.button !== 0 ||
+      !window.matchMedia(DESKTOP).matches
+    ) {
+      return;
+    }
+    event.preventDefault();
+    void setSelected(selected === key ? null : key);
+  };
+  const toggle = (key: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+
+  const renderItem = (item: WeekItem, dim: boolean): ReactNode =>
+    item.kind === "card" ? (
+      <Card
+        key={item.card.key}
+        card={item.card}
+        selected={selected === item.card.key}
+        dim={dim && nowToday !== null && (item.card.start ?? 1440) < nowToday}
+        onSelect={select(item.card.key)}
+      />
+    ) : (
+      <Stack
+        key={item.stack.key}
+        stack={item.stack}
+        open={open.has(item.stack.key)}
+        onToggle={() => toggle(item.stack.key)}
+        selected={selected}
+        onSelect={select}
+      />
+    );
+
+  const filtered = only !== null;
+
+  return (
+    <div className={styles["page"]} data-picked={picked ? "" : undefined}>
+      <header className={styles["head"]}>
+        <h1 className={styles["title"]}>Events in Buffalo</h1>
+        <p className={styles["figure"]} aria-live="polite">
+          <b>{total.toLocaleString("en-US")}</b>
+          <span>
+            {filtered ? `OF ${week.count.toLocaleString("en-US")} ` : ""}THIS
+            WEEK · {week.days[0]?.weekday} {week.days[0]?.day}–
+            {week.days[6]?.weekday} {week.days[6]?.day}
+          </span>
+        </p>
+        <div className={styles["chips"]}>
+          <div role="group" aria-label="Show" className={styles["chips"]}>
+            {(
+              [
+                [null, "Everything"],
+                ["builders", "For builders"],
+                ["free", "Free"],
+              ] as const
+            ).map(([value, label]) => (
+              <Button
+                variant="surface"
+                key={label}
+                type="button"
+                className={styles["filter"]}
+                aria-pressed={only === value}
+                onClick={() => void setOnly(value)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          <Link className={styles["filter"]} href={mapPath}>
+            Map
+          </Link>
+          <a className={styles["filter"]} href={calendarPath}>
+            Add to calendar
+          </a>
+        </div>
+      </header>
+
+      <div className={styles["board"]}>
+        {/* Desktop: the week. */}
+        <div className={styles["scroller"]}>
+          <div
+            className={styles["week"]}
+            aria-label="This week, by day and hour"
+            role="region"
+          >
+            <div className={styles["row"]} data-head="">
+              <span className={styles["ruler"]} />
+              {shown.map(({ day, count }) => (
+                <div
+                  key={day.date}
+                  className={styles["dayHead"]}
+                  data-today={day.date === week.today ? "" : undefined}
+                  aria-label={`${day.label}, ${count} events`}
+                >
+                  <span className={styles["weekday"]}>
+                    {day.date === week.today ? "TODAY" : day.weekday}
+                  </span>
+                  <b>{day.day}</b>
+                  <span className={styles["count"]}>{count}</span>
+                </div>
+              ))}
+            </div>
+
+            {running.length > 0 ? (
+              <div className={styles["running"]}>
+                <span className={styles["label"]}>ALL WEEK</span>
+                <ul className={styles["runs"]}>
+                  {running.map((card) => (
+                    <li key={card.key}>
+                      <a
+                        href={card.path}
+                        className={styles["run"]}
+                        data-selected={selected === card.key ? "" : undefined}
+                        onClick={select(card.key)}
+                      >
+                        <b>{card.name}</b>
+                        <span>{card.host}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {shown.some((day) => day.allDay.length > 0) ? (
+              <div className={styles["row"]}>
+                <span className={styles["ruler"]}>ALL DAY</span>
+                {shown.map(({ day, allDay }) => (
+                  <div
+                    key={day.date}
+                    className={styles["cell"]}
+                    data-today={day.date === week.today ? "" : undefined}
+                  >
+                    {allDay.map((item) => renderItem(item, false))}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {hours.map((hour) => (
+              <div key={hour} className={styles["row"]}>
+                <span className={styles["ruler"]}>{hourLabel(hour)}</span>
+                {shown.map(({ day, hours: byHour }) => {
+                  const isToday = day.date === week.today;
+                  const items = byHour.get(hour) ?? [];
+                  const showNow = isToday && nowHour === hour;
+                  return (
+                    <div
+                      key={day.date}
+                      className={styles["cell"]}
+                      data-today={isToday ? "" : undefined}
+                    >
+                      {showNow ? (
+                        <>
+                          {items
+                            .filter((item) => itemStart(item) < nowToday!)
+                            .map((item) => renderItem(item, true))}
+                          <NowLine minutes={nowToday!} />
+                          {items
+                            .filter((item) => itemStart(item) >= nowToday!)
+                            .map((item) => renderItem(item, true))}
+                        </>
+                      ) : (
+                        items.map((item) => renderItem(item, isToday))
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+
+            {total === 0 ? (
+              <p className={styles["empty"]}>
+                Nothing this week matches.{" "}
+                <Button
+                  variant="surface"
+                  className={styles["textButton"]}
+                  onClick={() => void setOnly(null)}
+                >
+                  Show everything
+                </Button>
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Phone: one day at a time. */}
+        <div className={styles["phone"]}>
+          <nav className={styles["strip"]} aria-label="Days this week">
+            {shown.map(({ day, count }) => (
+              <Button
+                variant="surface"
+                key={day.date}
+                type="button"
+                className={styles["stripDay"]}
+                aria-pressed={day.date === phoneDay.day.date}
+                onClick={() =>
+                  void setDay(day.date === week.today ? null : day.date)
+                }
+              >
+                <span>{day.date === week.today ? "TODAY" : day.weekday}</span>
+                <b>{day.day}</b>
+                <span>{count}</span>
+              </Button>
+            ))}
+          </nav>
+          <h2 className={styles["phoneDay"]}>{phoneDay.day.label}</h2>
+          <ol className={styles["list"]}>
+            {running.length > 0 && phoneDay.day.date === week.today ? (
+              <li className={styles["listRow"]}>
+                <span className={styles["listTime"]}>ALL WEEK</span>
+                <div className={styles["listItems"]}>
+                  {running.map((card) => (
+                    <Card
+                      key={card.key}
+                      card={card}
+                      selected={false}
+                      dim={false}
+                    />
+                  ))}
+                </div>
+              </li>
+            ) : null}
+            {phoneDay.allDay.length > 0 ? (
+              <li className={styles["listRow"]}>
+                <span className={styles["listTime"]}>ALL DAY</span>
+                <div className={styles["listItems"]}>
+                  {phoneDay.allDay.map((item) => renderItem(item, false))}
+                </div>
+              </li>
+            ) : null}
+            {[...phoneDay.hours.entries()]
+              .sort(([a], [b]) => a - b)
+              .map(([hour, items]) => (
+                <li key={hour} className={styles["listRow"]}>
+                  <span className={styles["listTime"]}>{hourLabel(hour)}</span>
+                  <div className={styles["listItems"]}>
+                    {items.map((item) =>
+                      renderItem(item, phoneDay.day.date === week.today),
+                    )}
+                  </div>
+                </li>
+              ))}
+          </ol>
+          {phoneDay.count === 0 ? (
+            <p className={styles["empty"]}>
+              Nothing {filtered ? "that matches " : ""}on{" "}
+              {phoneDay.day.label.split(",")[0]}.
+            </p>
+          ) : null}
+        </div>
+
+        {picked?.kind === "card" ? (
+          <aside
+            className={styles["inspector"]}
+            data-side={pickedDay >= 5 ? "left" : undefined}
+            aria-label="Selected event"
+          >
+            <CardInspector
+              card={picked.card}
+              day={week.days[pickedDay]}
+              running={week.running.some(
+                (card) => card.key === picked.card.key,
+              )}
+              onClose={() => void setSelected(null)}
+            />
+          </aside>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function NowLine({ minutes }: { minutes: number }) {
+  return (
+    <div className={styles["now"]} aria-hidden="true">
+      <span>NOW {clock(minutes)}</span>
+    </div>
+  );
+}
+
+function Card({
+  card,
+  selected,
+  dim,
+  onSelect,
+}: {
+  card: WeekCard;
+  selected: boolean;
+  dim: boolean;
+  onSelect?: (event: MouseEvent<HTMLAnchorElement>) => void;
+}) {
+  return (
+    <a
+      href={card.path}
+      className={styles["card"]}
+      data-week-card=""
+      data-selected={selected ? "" : undefined}
+      data-past={dim ? "" : undefined}
+      data-builders={card.forBuilders ? "" : undefined}
+      onClick={onSelect}
+    >
+      <span className={styles["time"]}>
+        {card.start === null ? null : shortTime(card)}
+        {card.admission === "free" ? (
+          <i className={styles["tag"]}>FREE</i>
+        ) : null}
+        {card.native ? <i className={styles["tag"]}>SPOTS</i> : null}
+      </span>
+      <span className={styles["cardMain"]}>
+        <b className={styles["cardName"]}>{card.name}</b>
+        {card.imagePath ? (
+          <span className={styles["thumb"]}>
+            <CoverImage src={card.imagePath} host={card.host} sizes="36px" />
+          </span>
+        ) : null}
+      </span>
+      <span className={styles["host"]}>{card.host}</span>
+    </a>
+  );
+}
+
+function Stack({
+  stack,
+  open,
+  onToggle,
+  selected,
+  onSelect,
+}: {
+  stack: WeekStack;
+  open: boolean;
+  onToggle: () => void;
+  selected: string | null;
+  onSelect: (key: string) => (event: MouseEvent<HTMLAnchorElement>) => void;
+}) {
+  const times = stack.cards
+    .map((card) => card.start)
+    .filter((start): start is number => start !== null);
+  const span =
+    times.length === 0
+      ? "ALL DAY"
+      : times.length === 1 || Math.min(...times) === Math.max(...times)
+        ? clock(Math.min(...times))
+        : `${clock(Math.min(...times))}–${clock(Math.max(...times))}`;
+  return (
+    <div className={styles["stack"]} data-open={open ? "" : undefined}>
+      <Button
+        variant="surface"
+        className={styles["stackHead"]}
+        aria-expanded={open}
+        aria-label={`${stack.cards.length} events from ${stack.host}, ${span}`}
+        title={span}
+        onClick={onToggle}
+      >
+        {open ? <span className={styles["time"]}>{span}</span> : null}
+        <span className={styles["stackLine"]}>
+          <b className={styles["cardName"]}>{stack.cards.length} events</b>
+          <i className={styles["tag"]}>{open ? "FOLD" : "OPEN"}</i>
+        </span>
+        <span className={styles["host"]}>{stack.host}</span>
+      </Button>
+      {open ? (
+        <div className={styles["stackCards"]}>
+          {stack.cards.map((card) => (
+            <Card
+              key={card.key}
+              card={card}
+              selected={selected === card.key}
+              dim={false}
+              onSelect={onSelect(card.key)}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Close({ onClose }: { onClose: () => void }) {
+  return (
+    <Button
+      variant="surface"
+      className={styles["close"]}
+      onClick={onClose}
+      aria-label="Close"
+    >
+      ESC
+    </Button>
+  );
+}
+
+function CardInspector({
+  card,
+  day,
+  running,
+  onClose,
+}: {
+  card: WeekCard;
+  day: WeekDay | undefined;
+  running: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div className={styles["inspect"]}>
+      <div className={styles["inspectHead"]}>
+        <span className={styles["label"]}>
+          {running ? "ALL WEEK" : `${day?.weekday ?? ""} ${day?.day ?? ""}`}
+          {card.start !== null ? ` · ${shortTime(card)}` : ""}
+        </span>
+        <Close onClose={onClose} />
+      </div>
+      {card.imagePath ? (
+        <div className={styles["poster"]}>
+          <CoverImage src={card.imagePath} host={card.host} sizes="288px" />
+        </div>
+      ) : null}
+      <h2 className={styles["inspectName"]}>
+        <Link href={card.path}>{card.name}</Link>
+      </h2>
+      <dl className={styles["facts"]}>
+        <dt>When</dt>
+        <dd>
+          {running ? "Open all week" : day?.label}
+          {card.timeLabel ? `, ${card.timeLabel}` : ""}
+        </dd>
+        {card.venue ? (
+          <>
+            <dt>Where</dt>
+            <dd>{card.venue}</dd>
+          </>
+        ) : null}
+        <dt>Host</dt>
+        <dd>
+          {card.hostPath ? (
+            <Link href={card.hostPath}>{card.host}</Link>
+          ) : (
+            card.host
+          )}
+        </dd>
+        {card.admission ? (
+          <>
+            <dt>Cost</dt>
+            <dd>{card.admission === "free" ? "Free" : "Ticketed"}</dd>
+          </>
+        ) : null}
+        {card.source ? (
+          <>
+            <dt>Source</dt>
+            <dd>
+              {card.source}, checked{" "}
+              {new Date(card.checkedAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                timeZone: "America/New_York",
+              })}
+            </dd>
+          </>
+        ) : null}
+      </dl>
+      {card.topics.length > 0 ? (
+        <ul className={styles["topics"]}>
+          {card.topics.map((topic) => (
+            <li key={topic.slug}>
+              <Link href={topic.path}>{topic.label}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className={styles["actions"]}>
+        {card.organizerUrl ? (
+          <ButtonLink
+            size="sm"
+            href={card.organizerUrl}
+            target="_blank"
+            rel="noopener"
+          >
+            Register with the host ↗
+          </ButtonLink>
+        ) : card.native ? (
+          <ButtonLink size="sm" render={<Link href={card.path} />}>
+            Take a spot
+          </ButtonLink>
+        ) : null}
+        <ButtonLink
+          size="sm"
+          variant="secondary"
+          render={<Link href={card.path} />}
+        >
+          Open the event page
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}

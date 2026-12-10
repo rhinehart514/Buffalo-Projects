@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 
-import { loadPublishedMapContext } from "@/composition/publicMap";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { EventWeek } from "./_components/EventWeek";
+import styles from "./_components/EventWeek.module.css";
+import { hostSlugLookup } from "./_components/topicData";
+
+import { Link } from "@/components/common/Link";
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { eventPlaceBrowseLinks } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
+import { buildEventWeek } from "@/events/week";
+import { canvasFonts } from "@/fonts/funnel";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   EVENTS_DATA_LICENSE_URL,
@@ -17,13 +22,16 @@ import {
   publicPageMetadata,
 } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { cn } from "@/lib/utils";
 import {
   eventsQuestions,
   mapFaqPage,
   type MapQuestion,
 } from "@/map/mapQuestions";
-import { PublicMapPage } from "@/map/PublicMapPage";
-import type { BuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  type BuffaloNowProjection,
+  getBuffaloNowProjection,
+} from "@/queries/buffaloNow";
 
 export const revalidate = 3600;
 
@@ -106,45 +114,76 @@ function itemListJsonLd(
   };
 }
 
-/** This week first, then each topic, then the busiest venues and series; hosting last. */
+/** The weekend and holidays first, then each topic, then the busiest venues and series. */
 function eventBrowseLinks({ events, today }: EventReadContext) {
   return [
-    { href: "/events/this-week", label: "This week in Buffalo" },
+    { href: "/events/this-week", label: "This week as a list" },
     { href: "/events/this-weekend", label: "This weekend in Buffalo" },
     ...holidayBrowseLinks(events, today),
     ...summarizeTopics(events, today)
       .filter((topic) => topic.count > 0)
       .map((topic) => ({ href: topic.path, label: topic.heading })),
     ...eventPlaceBrowseLinks(events, today),
-    { href: "/events/host", label: "Host an event here" },
   ];
 }
 
-export default async function EventsMapPage() {
+/** The week as a canvas (picked 2026-12-09). The map keeps events at /?layers=event. */
+export default async function EventsPage() {
   const eventContext = await readEventContext();
-  const context = await loadPublishedMapContext(
+  const projection = getBuffaloNowProjection(
     eventContext.today,
     undefined,
-    eventContext,
+    [],
+    eventContext.events,
   );
-  const questions = eventsQuestions(context.sourceProjection);
+  const questions = eventsQuestions(projection);
+  const week = buildEventWeek(
+    eventContext.events,
+    eventContext.today,
+    hostSlugLookup(),
+  );
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(
-            itemListJsonLd(questions, context.sourceProjection, eventContext),
+            itemListJsonLd(questions, projection, eventContext),
           ),
         }}
       />
-      <PublicMapPage
-        builders={publicProfilesOpen()}
-        field={context.field()}
-        browseLabel="Browse Buffalo events by topic, venue and series"
-        browseLinks={eventBrowseLinks(eventContext)}
-        questions={questions}
-      />
+      <div className={canvasFonts}>
+        <EventWeek
+          week={week}
+          calendarPath="/events/calendar.ics"
+          mapPath="/?layers=event"
+        />
+      </div>
+      <section
+        aria-labelledby="events-browse"
+        className={cn(canvasFonts, styles["questions"])}
+      >
+        <h2 id="events-browse">Browse Buffalo events</h2>
+        <ul className={styles["browse"]}>
+          {eventBrowseLinks(eventContext).map((link) => (
+            <li key={link.href}>
+              <Link href={link.href}>{link.label}</Link>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link href="/events/host">Hosting something? Put it on the week</Link>
+        </p>
+        <h2 id="events-questions">Questions</h2>
+        <dl>
+          {questions.map((entry) => (
+            <div key={entry.question}>
+              <dt>{entry.question}</dt>
+              <dd>{entry.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </>
   );
 }

@@ -5,7 +5,7 @@ for (const width of [390, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/events", { waitUntil: "domcontentloaded" });
+    await page.goto("/?layers=event", { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
     // The streamed server copy of the shell lingers a moment after hydration;
     // keys pressed before it leaves can land on the copy that is going away.
@@ -56,7 +56,7 @@ for (const width of [390, 1440]) {
 test("Saved events explain their empty state and recover without a search", async ({
   page,
 }) => {
-  await page.goto("/events", { waitUntil: "domcontentloaded" });
+  await page.goto("/?layers=event", { waitUntil: "domcontentloaded" });
   await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
   const saved = page.getByRole("button", { name: "Saved, 0 items" });
   await saved.click();

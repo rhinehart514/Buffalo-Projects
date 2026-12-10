@@ -217,7 +217,7 @@ test.describe("Public Pages — Organizations", () => {
 });
 
 test.describe("Public Pages — Events", () => {
-  test("opens Events as one Map view without duplicate route chrome", async ({
+  test("opens Events as the week, with the map one link away", async ({
     page,
   }) => {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
@@ -228,12 +228,10 @@ test.describe("Public Pages — Events", () => {
       exact: true,
     });
     await expect(eventsHeading).toBeVisible();
-    await expect(
-      page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
-    ).toHaveCount(0);
-    await expect(page.getByRole("radio", { name: "Events" })).toHaveAttribute(
-      "aria-checked",
-      "true",
+    await expect(page.getByRole("radio", { name: "Events" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Map" })).toHaveAttribute(
+      "href",
+      "/?layers=event",
     );
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
