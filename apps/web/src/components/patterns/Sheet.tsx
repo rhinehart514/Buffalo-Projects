@@ -96,7 +96,8 @@ export function Sheet({
   // Only an attach is kept. A detach (React hiding the tree while the page
   // behind a pushed address re-suspends) setting null re-rendered the portal,
   // which re-attached, which detached again: on a phone, opening a role from
-  // /jobs looped until React gave up (error #185) and the page broke.
+  // /jobs looped until React gave up (maximum update depth) and the page
+  // broke.
   const holdAnchor = useCallback((node: HTMLSpanElement | null) => {
     if (node) {
       setAnchor(node);
