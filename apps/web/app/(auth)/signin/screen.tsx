@@ -241,14 +241,14 @@ export function SignInScreen() {
           ? context.title
           : passwordOpen && !linkSent
             ? "Sign in with your password."
-            : "Sign in or make your page."
+            : "Sign in or start a project."
       }
       lead={
         isManagementAccess
           ? context.description
           : passwordOpen && !linkSent
             ? null
-            : "Continue with GitHub and your page fills with what you’ve made. Or use your email: one link, no password."
+            : "Continue with GitHub and your repositories line up as projects. Or use your email: one link, no password."
       }
       aside={
         linkSent ? null : (

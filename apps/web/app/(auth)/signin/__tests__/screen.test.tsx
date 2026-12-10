@@ -181,7 +181,7 @@ describe("SignInScreen", () => {
     render(<SignInScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "Sign in or make your page." }),
+      screen.getByRole("heading", { name: "Sign in or start a project." }),
     ).toBeInTheDocument();
     const links = screen.getAllByRole("link");
     expect(links[0]).toHaveAccessibleName("Continue with GitHub");
