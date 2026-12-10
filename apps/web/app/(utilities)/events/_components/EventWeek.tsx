@@ -407,7 +407,7 @@ function WeekBody({
 
             {running.length > 0 ? (
               <div className={styles["running"]}>
-                <span className={styles["label"]}>ALL WEEK</span>
+                <span className={styles["label"]}>ONGOING</span>
                 <ul className={styles["runs"]}>
                   {running.map((card) => (
                     <li key={card.key}>
@@ -512,7 +512,7 @@ function WeekBody({
           <ol className={styles["list"]}>
             {running.length > 0 && phoneDay.day.date === week.today ? (
               <li className={styles["listRow"]}>
-                <span className={styles["listTime"]}>ALL WEEK</span>
+                <span className={styles["listTime"]}>ONGOING</span>
                 <div className={styles["listItems"]}>
                   {running.map((card) => (
                     <Card
@@ -708,8 +708,8 @@ function CardInspector({
     <div className={styles["inspect"]}>
       <div className={styles["inspectHead"]}>
         <span className={styles["label"]}>
-          {running ? "ALL WEEK" : `${day?.weekday ?? ""} ${day?.day ?? ""}`}
-          {card.start !== null ? ` · ${shortTime(card)}` : ""}
+          {running ? "ONGOING" : `${day?.weekday ?? ""} ${day?.day ?? ""}`}
+          {!running && card.start !== null ? ` · ${shortTime(card)}` : ""}
         </span>
         <Close onClose={onClose} />
       </div>
@@ -724,8 +724,9 @@ function CardInspector({
       <dl className={styles["facts"]}>
         <dt>When</dt>
         <dd>
-          {running ? "Open all week" : day?.label}
-          {card.timeLabel ? `, ${card.timeLabel}` : ""}
+          {running
+            ? card.schedule
+            : `${day?.label ?? ""}${card.timeLabel ? `, ${card.timeLabel}` : ""}`}
         </dd>
         {card.venue ? (
           <>

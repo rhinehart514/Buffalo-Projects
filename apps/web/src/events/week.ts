@@ -43,6 +43,8 @@ export interface WeekCard {
   /** Only when the host published an end; never assumed. */
   readonly end: number | null;
   readonly timeLabel: string | null;
+  /** The host's own words for when it happens, shown as published. */
+  readonly schedule: string;
   readonly venue: string | null;
   readonly online: boolean;
   readonly host: string;
@@ -134,6 +136,7 @@ function cardOf(
         ? timing.endMinutes
         : null,
     timeLabel: timed ? timeLabel : null,
+    schedule: event.dateOrCadence,
     venue: eventVenueLabel(event.venue, event.name),
     online: online(event),
     host: event.host,

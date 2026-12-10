@@ -116,15 +116,22 @@ describe("buildEventWeek", () => {
   it("keeps a run spanning the week out of the grid", () => {
     const week = buildEventWeek(
       [
-        event("x", "2026-11-01 to 2027-01-31", ["2026-11-01"], {
-          rangeEndDate: "2027-01-31",
-        }),
+        event(
+          "x",
+          "2026-11-01 to 2027-01-31 Tuesday/Thursday 9:00 AM to 10:30 AM",
+          ["2026-11-01"],
+          { rangeEndDate: "2027-01-31" },
+        ),
       ],
       today,
       noHosts,
     );
     expect(week.running.map((card) => card.id)).toEqual(["x"]);
     expect(week.count).toBe(0);
+    // The host's own cadence, never an "open all week" claim.
+    expect(week.running[0]!.schedule).toBe(
+      "2026-11-01 to 2027-01-31 Tuesday/Thursday 9:00 AM to 10:30 AM",
+    );
   });
 
   it("shows free only when the source said so and links the host page", () => {
