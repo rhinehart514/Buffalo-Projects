@@ -227,5 +227,17 @@ describe("findWhatMatters", () => {
       );
       expect(result.results.map((item) => item.id)).toEqual(["event:concert"]);
     });
+
+    it("finds a series in a later window by any of its dates, not only its next", async () => {
+      const series = {
+        ...event("trivia", "Trivia night", "2026-12-11", ["tech"]),
+        occurrenceDates: ["2026-12-11", "2026-12-18"],
+      };
+      const result = await findWhatMatters(
+        { request: "tech events next week", kinds: ["event"], limit: 12 },
+        { getItems: () => [series], jev: localOnly, today: () => today },
+      );
+      expect(result.results.map((item) => item.id)).toEqual(["event:trivia"]);
+    });
   });
 });

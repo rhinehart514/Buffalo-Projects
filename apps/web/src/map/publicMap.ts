@@ -328,9 +328,18 @@ function collapseEventOccurrences(
     const item = buildEvent(nextOccurrence);
     sourceIdsByItem?.set(item.id, sourceIdsById.get(nextOccurrence.id) ?? []);
 
-    return occurrences.length > 1
-      ? { ...item, freshnessLabel: "Next occurrence" }
-      : item;
+    if (occurrences.length < 2) {
+      return item;
+    }
+    const occurrenceDates = [
+      ...new Set(
+        occurrences.flatMap((occurrence) => {
+          const date = occurrence.upcomingDate ?? occurrence.startDate;
+          return date ? [date] : [];
+        }),
+      ),
+    ].sort();
+    return { ...item, occurrenceDates, freshnessLabel: "Next occurrence" };
   });
 }
 
