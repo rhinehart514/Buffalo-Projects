@@ -23,7 +23,7 @@ export default async function AppHomePage({
   if (!one) {
     const address = projectParam.parse(add ?? null);
     redirect(
-      address ? `/projects?add=${encodeURIComponent(address)}` : "/projects",
+      address ? `/projects?start=${encodeURIComponent(address)}` : "/projects",
     );
   }
   return <OwnPageRedirect project={one} />;

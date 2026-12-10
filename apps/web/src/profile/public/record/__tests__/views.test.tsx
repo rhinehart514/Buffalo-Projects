@@ -78,10 +78,10 @@ describe("ProjectView", () => {
 const nothing = { ok: false, error: "not in this test" };
 
 /** Opens the room and waits for the canvas's read of the project to land. */
-async function room(router = recordingRouter()) {
+async function room(router = recordingRouter(), page = projectPage(true)) {
   render(
     <NextRouterFrame pathname="/b/ada/truckmap" router={router}>
-      <ProjectRoom page={projectPage(true)} owner={{ reload }} />
+      <ProjectRoom page={page} owner={{ reload }} />
     </NextRouterFrame>,
   );
   await screen.findByRole("button", { name: "Unlink ada/truckmap" });
@@ -192,6 +192,43 @@ describe("ProjectRoom", () => {
       ),
     );
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
+  });
+
+  it("folds a line repeated that day into one row whose switch shows or hides all of them", async () => {
+    const user = userEvent.setup();
+    const page = projectPage(true);
+    const repeat = page.project.lines.find((line) => line.id === "e2");
+    if (!repeat) {
+      throw new Error("the fixture's hidden commit is missing");
+    }
+    await room(recordingRouter(), {
+      ...page,
+      project: {
+        ...page.project,
+        lines: [...page.project.lines, { ...repeat, id: "e3" }],
+      },
+    });
+    expect(screen.getByText("×2")).toBeVisible();
+    await user.click(
+      screen.getByRole("switch", {
+        name: "Show all 2 “Fix the menu sync” to people you share it with",
+      }),
+    );
+    expect(client.publishLines).toHaveBeenCalledWith(
+      "truckmap",
+      ["e2", "e3"],
+      true,
+    );
+  });
+
+  it("shows what its sources read, each with where it came from", async () => {
+    await room();
+    const facts = screen.getByRole("heading", {
+      name: "Read from its sources",
+    });
+    expect(facts.parentElement).toHaveTextContent(
+      /42Stars · ada\/truckmap · checked 3 hours ago/u,
+    );
   });
 
   it("deletes the project and returns to your projects", async () => {

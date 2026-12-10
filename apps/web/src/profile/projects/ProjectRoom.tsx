@@ -30,7 +30,7 @@ import {
 } from "@/profile/public/record/ownerClient";
 import { ProjectPeople } from "@/profile/public/record/People";
 import { ShareLink } from "@/profile/public/record/Share";
-import { sourceWord } from "@/profile/public/record/words";
+import { factLabel, sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -91,17 +91,18 @@ export function ProjectRoom({
     [item],
   );
 
-  async function show(line: PublicLine, published: boolean) {
+  /** Show or hide a row: one line, or every line a repeated row folds. */
+  async function show(ids: readonly string[], published: boolean) {
     const swap = (to: boolean) =>
       setProject((current) => ({
         ...current,
         lines: current.lines.map((each) =>
-          each.id === line.id ? { ...each, published: to } : each,
+          ids.includes(each.id) ? { ...each, published: to } : each,
         ),
       }));
     swap(published);
     try {
-      await publishLines(project.id, [line.id], published);
+      await publishLines(project.id, [...ids], published);
     } catch (error) {
       swap(!published);
       failed(error instanceof Error ? error.message : "Couldn’t change that.");
@@ -167,6 +168,25 @@ export function ProjectRoom({
 
   const own = (
     <>
+      {project.facts.length > 0 ? (
+        <section className={styles["pane"]}>
+          <h3 className={styles["paneHead"]}>Read from its sources</h3>
+          <ul className={styles["list"]}>
+            {project.facts.map((fact) => (
+              <li key={fact.id} data-tone="">
+                <span>
+                  {fact.value}
+                  {fact.unit ? ` ${fact.unit}` : ""}
+                  <small>
+                    {factLabel(fact.name)} · {sourceWord(fact.source)} ·{" "}
+                    {checkedAgo(fact.checkedAt)}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className={styles["pane"]}>
         <h3 className={styles["paneHead"]}>Company facts</h3>
         <CompanyFacts projectId={project.id} />
@@ -234,7 +254,7 @@ export function ProjectRoom({
                     <span>{day.counts}</span>
                   </p>
                   <ol className={styles["lines"]}>
-                    {day.rows.map(({ line, times }) => (
+                    {day.rows.map(({ line, times, publishable }) => (
                       <li
                         key={line.id}
                         data-sourced={line.sourced ? "" : undefined}
@@ -260,11 +280,22 @@ export function ProjectRoom({
                             {checkedAgo(line.checkedAt)}
                           </small>
                         </span>
-                        {line.publishable && times === 1 ? (
+                        {publishable.length > 0 ? (
                           <Switch
-                            checked={line.published}
-                            label={`Show “${line.title}” to people you share it with`}
-                            onChange={(next) => void show(line, next)}
+                            checked={publishable.every(
+                              (each) => each.published,
+                            )}
+                            label={
+                              times > 1
+                                ? `Show all ${times} “${line.title}” to people you share it with`
+                                : `Show “${line.title}” to people you share it with`
+                            }
+                            onChange={(next) =>
+                              void show(
+                                publishable.map((each) => each.id),
+                                next,
+                              )
+                            }
                           />
                         ) : (
                           <span />
@@ -305,7 +336,7 @@ function daysOf(lines: readonly PublicLine[]) {
     key: string;
     label: string;
     counts: string;
-    rows: { line: PublicLine; times: number }[];
+    rows: { line: PublicLine; times: number; publishable: PublicLine[] }[];
   }[] = [];
   for (const line of lines) {
     const key = formatBuffaloDate(line.at, { month: "short", year: undefined });
@@ -326,8 +357,15 @@ function daysOf(lines: readonly PublicLine[]) {
     const same = day.rows.find((row) => row.line.title === line.title);
     if (same) {
       same.times += 1;
+      if (line.publishable) {
+        same.publishable.push(line);
+      }
     } else {
-      day.rows.push({ line, times: 1 });
+      day.rows.push({
+        line,
+        times: 1,
+        publishable: line.publishable ? [line] : [],
+      });
     }
   }
   for (const day of days) {
