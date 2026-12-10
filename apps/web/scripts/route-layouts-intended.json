@@ -1,5 +1,5 @@
 {
-  "/": "Home",
+  "/": "Index",
   "/about": "Read",
   "/admin": "Workspace",
   "/admin/intelligence": "Workspace",
@@ -18,6 +18,7 @@
   "/data/jobs/cite/[soc]": "Read",
   "/developers": "Read",
   "/events": "Special",
+  "/map": "Special",
   "/events/[eventId]": "Detail",
   "/events/[eventId]/stage": "Special",
   "/events/holidays": "Index",

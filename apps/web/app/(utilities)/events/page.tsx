@@ -124,7 +124,7 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
 }
 
 /**
- * The week (picked 2026-12-09). Events on the map stay at /?layers=event.
+ * The week (picked 2026-12-09). Events on the map are at /map?layers=event.
  * `?when=today` and `?when=weekend` narrow it in place; /tonight and
  * /events/this-weekend redirect there, and /events/this-week here.
  */
@@ -159,7 +159,7 @@ export default async function EventsPage() {
       <EventWeek
         week={week}
         calendarPath="/events/calendar.ics"
-        mapPath="/?layers=event"
+        mapPath="/map?layers=event"
       />
       <section aria-labelledby="events-browse" className={styles["questions"]}>
         <h2 id="events-browse">Browse Buffalo events</h2>

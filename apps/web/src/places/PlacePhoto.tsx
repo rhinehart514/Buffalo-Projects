@@ -27,7 +27,7 @@ export function PlacePhoto({ place }: { place: string }) {
         </a>
         , via{" "}
         <a href={photo.sourceUrl} rel="noreferrer">
-          Wikimedia Commons
+          {photo.via}
         </a>
         , cropped
       </figcaption>

@@ -1,27 +1,9 @@
-/* /jobs: the search over the list and its empty answer. IndexPage draws the
-   frame, the heading and the chips. */
-/* The search sits on the list it narrows. */
+/* /jobs: the list and its empty answer. IndexPage draws the frame, the
+   heading and the chips; the shell's bar at the foot is the search. */
 .list {
   display: grid;
   gap: 16px;
   min-width: 0;
-}
-.search {
-  display: flex;
-  max-width: 640px;
-  align-items: center;
-  gap: 8px;
-}
-.search > svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--color-ink-3);
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  background: var(--color-card);
 }
 .openings {
   display: grid;

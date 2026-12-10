@@ -1,33 +1,31 @@
-/* Money and programs for founders: the list, then where it comes from. */
-.page {
-  min-height: 100%;
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-/* Every section starts on the page gutter, the same left edge as the
-   title, and stops growing at the page frame. */
-.frame {
-  max-width: var(--page-max);
-  padding-inline: var(--page-gutter);
-}
-.directory {
+/* Money and programs for founders: the list, then where it comes from.
+   The page itself is an IndexPage; these are its parts. */
+
+/* What closes inside forty days, one ink tile each, above the list. */
+.deadlines {
   display: grid;
-  gap: 24px;
-  padding-block: var(--page-top) 48px;
-}
-.head {
-  display: grid;
-  gap: 8px;
-}
-.title {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: calc(var(--spacing) * 3);
   margin: 0;
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  font-size: var(--text-page);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-normal);
-  text-wrap: balance;
+  padding: 0;
+  list-style: none;
+}
+.deadline {
+  display: block;
+  border-radius: var(--radius-card);
+  color: inherit;
+  text-decoration: none;
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+@media (hover: hover) {
+  .deadline:hover {
+    opacity: 0.88;
+  }
+}
+/* After the list: the federal calls, then how the list works. */
+.after {
+  display: grid;
+  gap: var(--page-section);
 }
 .lede {
   max-width: var(--page-measure);
@@ -100,13 +98,11 @@
 /* Sections part by room, not by a rule: each opens on a Cal Sans title. */
 .federal {
   display: grid;
-  gap: 24px;
-  padding-block: 48px;
+  gap: calc(var(--spacing) * 6);
 }
 .how {
   display: grid;
-  gap: 12px;
-  padding-block: 48px var(--page-bottom);
+  gap: calc(var(--spacing) * 3);
 }
 .empty h2,
 .federalTitle,
@@ -132,10 +128,6 @@
   }
 }
 @media (max-width: 767px) {
-  .directory {
-    gap: 16px;
-    padding-block: 24px 32px;
-  }
   .toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -205,4 +197,50 @@
   .questions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* A program's page: its countdown sits right over the way to apply. */
+.programDeadline {
+  max-width: var(--page-measure);
+  margin-top: calc(var(--spacing) * 4);
+}
+.programDeadline + .actions {
+  margin-top: calc(var(--spacing) * 3);
+}
+/* Who said it and when, under the one blue action. */
+.sourceLine {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+.sourceLine a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  .sourceLine a:hover {
+    color: var(--color-ink);
+    text-decoration-color: currentColor;
+  }
+}
+/* Who it's for, in the program's own words: one quote a line. */
+.quotes {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quotes blockquote {
+  max-width: var(--page-measure);
+  margin: 0;
+  padding-left: calc(var(--spacing) * 4);
+  border-left: 2px solid var(--color-line-strong);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import styles from "../Funding.module.css";
 import { FundingActions } from "../FundingActions";
 
 import { Link } from "@/components/common/Link";
@@ -11,11 +12,11 @@ import {
   DetailPage,
   DetailProperties,
   DetailProperty,
-  DetailRow,
-  DetailRows,
   DetailSection,
   DetailWord,
 } from "@/components/patterns/Detail";
+import type { PageFigure } from "@/components/patterns/PageHead";
+import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import {
   fundingProgramPath,
   FUNDING_PATH,
@@ -23,9 +24,15 @@ import {
   listOpenFunding,
 } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
+import type { FundingProgram } from "@/funding/contracts";
 import {
   fundingActionProps,
+  fundingAmount,
+  fundingDaysLeft,
   fundingDueSoon,
+  fundingEligibilityQuotes,
+  fundingPlace,
+  fundingTown,
   fundingWhen,
   sourceHost,
 } from "@/funding/display";
@@ -37,6 +44,8 @@ import {
 } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationEntityId } from "@/organizations/search";
+import { landmarkPhoto, placePhoto, type PlacePhoto } from "@/places/photos";
+import { PlaceBand } from "@/places/PlaceBand";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
@@ -76,6 +85,39 @@ function initials(name: string): string {
     .join("");
 }
 
+/**
+ * The program's own place: Rochester's river when its location fact puts it
+ * in Rochester, else its town's photo; none when its page names no town.
+ */
+function coverPhoto(program: FundingProgram): PlacePhoto | null {
+  const town = fundingTown(program);
+  if (!town) {
+    return null;
+  }
+  return town.slug === "rochester"
+    ? landmarkPhoto("rochester")
+    : placePhoto(town.slug);
+}
+
+/** Up to three of what its page states: the amount, the date, where. */
+function programFigures(program: FundingProgram): PageFigure[] {
+  const amount = fundingAmount(program);
+  const place = fundingPlace(program);
+  return [
+    ...(amount ? [{ value: amount, label: "stated award" }] : []),
+    program.status === "deadline" && program.deadline
+      ? {
+          value: formatBuffaloDate(program.deadline, {
+            month: "short",
+            year: undefined,
+          }),
+          label: "apply by",
+        }
+      : { value: fundingWhen(program), label: "when" },
+    ...(place ? [{ value: place, label: "where" }] : []),
+  ];
+}
+
 export default async function FundingProgramPage({
   params,
 }: {
@@ -88,6 +130,11 @@ export default async function FundingProgramPage({
   }
   const pageUrl = publicPageUrl(fundingProgramPath(program.id));
   const organization = await organizerPage(program);
+  const daysLeft = fundingDaysLeft(program, today);
+  const cover = coverPhoto(program);
+  const inTheirWords = fundingEligibilityQuotes(program);
+  const quoted = new Set(inTheirWords);
+  const otherFacts = program.facts.filter((fact) => !quoted.has(fact.quote));
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -125,6 +172,9 @@ export default async function FundingProgramPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <DetailPage
+        cover={
+          cover ? <PlaceBand photo={cover} tone="color" size="cover" /> : null
+        }
         trail={[
           { label: "Money and programs", href: FUNDING_PATH },
           { label: program.name },
@@ -175,42 +225,63 @@ export default async function FundingProgramPage({
           </DetailProperties>
         }
       >
-        <DetailHead title={program.name} lede={program.summary}>
+        <DetailHead
+          title={program.name}
+          lede={program.summary}
+          figures={programFigures(program)}
+        >
+          {daysLeft === null ? null : (
+            <DeadlineTile
+              className={styles["programDeadline"]}
+              days={daysLeft}
+              title={`apply by ${formatBuffaloDate(program.deadline ?? "", { month: "short", day: "numeric", year: undefined })}`}
+              detail={`On ${sourceHost(program.applyUrl ?? program.sourceUrl)}`}
+            />
+          )}
           <FundingActions {...fundingActionProps(program)} />
+          <p className={styles["sourceLine"]}>
+            From{" "}
+            <a href={program.sourceUrl} target="_blank" rel="noreferrer">
+              {sourceHost(program.sourceUrl)}
+            </a>{" "}
+            · checked {formatBuffaloDate(program.checkedAt)}
+          </p>
         </DetailHead>
-        {program.rules.length ? (
+        {inTheirWords.length ? (
           <DetailSection
             id="who"
-            title="Who it’s for"
-            count={program.rules.length}
+            title="Who it’s for, in their words"
+            count={inTheirWords.length}
           >
-            <DetailRows>
-              {program.rules.map((rule) => (
-                <DetailRow
-                  key={`${rule.kind}-${rule.line}`}
-                  title={rule.line}
-                  meta={rule.kind === "note" ? "Check their page" : null}
-                />
+            <ul className={styles["quotes"]}>
+              {inTheirWords.map((quote) => (
+                <li key={quote}>
+                  <blockquote cite={program.sourceUrl}>
+                    &ldquo;{quote}&rdquo;
+                  </blockquote>
+                </li>
               ))}
-            </DetailRows>
+            </ul>
           </DetailSection>
         ) : null}
-        <DetailSection
-          id="facts"
-          title="What their page says"
-          count={program.facts.length}
-        >
-          <DetailFeed>
-            {program.facts.map((fact) => (
-              <DetailEvent
-                key={`${fact.field}-${fact.quote}`}
-                mark={initials(program.organizer.name)}
-                line={`${FUNDING_FACT_LABELS[fact.field]}: ${fact.text}`}
-                quote={`“${fact.quote}”`}
-              />
-            ))}
-          </DetailFeed>
-        </DetailSection>
+        {otherFacts.length ? (
+          <DetailSection
+            id="facts"
+            title="What their page says"
+            count={otherFacts.length}
+          >
+            <DetailFeed>
+              {otherFacts.map((fact) => (
+                <DetailEvent
+                  key={`${fact.field}-${fact.quote}`}
+                  mark={initials(program.organizer.name)}
+                  line={`${FUNDING_FACT_LABELS[fact.field]}: ${fact.text}`}
+                  quote={`“${fact.quote}”`}
+                />
+              ))}
+            </DetailFeed>
+          </DetailSection>
+        ) : null}
         <DetailSection id="source" title="Where this comes from">
           <p>
             Every quote above is from{" "}

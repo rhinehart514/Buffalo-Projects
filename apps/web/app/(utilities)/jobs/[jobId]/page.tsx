@@ -9,15 +9,26 @@ import {
   titleDistinctions,
 } from "../_lib/jobDistinctions";
 
+import {
+  ApplyByTile,
+  daysUntil,
+  deadlineDay,
+  PostingSays,
+  postingQuotes,
+  shortDay,
+} from "./postingSays";
+
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
 import { buffaloDaysSince } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
+import type { PageFigure } from "@/components/patterns/PageHead";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
+import { Mark } from "@/components/ui/Mark";
 import {
   findComposedJob,
   findComposedOrganization,
@@ -90,6 +101,8 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
+import { placePhoto } from "@/places/photos";
+import { PlaceBand } from "@/places/PlaceBand";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
@@ -575,23 +588,61 @@ export default async function JobDetailPage({ params }: Props) {
   const postedBy = postedByLine(record);
   const note = organizationNote(record);
   const alsoListedAt = record.organizationRecord?.alsoListedAt ?? null;
+  // The town's own photo in colour, the employer's logo on its edge; a town
+  // without a photo shows none.
+  const townPhoto = townSlug ? placePhoto(townSlug) : null;
+  const cover = townPhoto ? (
+    <PlaceBand
+      photo={townPhoto}
+      tone="color"
+      size="cover"
+      mark={<Mark name={employer} src={mark?.src} size="lg" />}
+    />
+  ) : null;
+  // Only what the source gave: posted pay, a stated work mode, its deadline.
+  const applyBy = deadlineDay(compiledJob.deadline);
+  const figures: PageFigure[] = [
+    ...(pay ? [{ value: compactPay(pay), label: "Posted pay" }] : []),
+    ...(workMode ? [{ value: workMode, label: "Work mode" }] : []),
+    ...(applyBy && daysUntil(applyBy) !== null
+      ? [{ value: shortDay(applyBy), label: "Apply by" }]
+      : []),
+  ];
+  const skillGroups = postingSkillGroups(record.facts.skills);
 
   return (
     <PublicDetail
+      cover={cover}
+      figures={figures}
+      after={
+        <PostingSays quotes={postingQuotes(record.facts, Boolean(pay))}>
+          {skillGroups.length > 0 || descriptionHtml ? (
+            <>
+              <PostingSkills skills={record.facts.skills} />
+              {descriptionHtml ? (
+                <div className={styles["description"]}>
+                  <h3 className={styles["descriptionTitle"]}>
+                    Full description
+                  </h3>
+                  <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </PostingSays>
+      }
       structuredData={[
         breadcrumbSchema,
         ...(jobPostingSchema ? [jobPostingSchema] : []),
       ]}
       backHref="/jobs"
-      kind="job"
       backLabel="Jobs"
       eyebrow="Job opening"
       title={compiledJob.title}
       subtitle={[
         employer,
         compiledJob.location,
-        // Pay leads with place when the employer posted it; never an estimate.
-        ...(pay ? [compactPay(pay)] : []),
+        // Posted pay stands beside the title as a figure.
         ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
       ].join(" · ")}
       summary={
@@ -664,17 +715,6 @@ export default async function JobDetailPage({ params }: Props) {
             {occupation ? <p>{ONET_ATTRIBUTION}</p> : null}
           </>
         ),
-        details: (
-          <>
-            <PostingSkills skills={record.facts.skills} />
-            {descriptionHtml ? (
-              <div className={styles["description"]}>
-                <h3 className={styles["descriptionTitle"]}>Full description</h3>
-                <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-              </div>
-            ) : null}
-          </>
-        ),
         notices: [
           ...(postedBy
             ? [
@@ -715,6 +755,10 @@ export default async function JobDetailPage({ params }: Props) {
       }}
       aside={
         <div className={styles["aside"]}>
+          <ApplyByTile
+            deadline={compiledJob.deadline}
+            closesAt={applyAt ? hostname(applyAt) : null}
+          />
           {applyAt ? (
             <>
               <ButtonLink

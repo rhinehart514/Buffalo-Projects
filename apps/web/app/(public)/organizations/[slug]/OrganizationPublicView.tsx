@@ -9,6 +9,7 @@ import {
   DetailPage,
   DetailSection,
 } from "@/components/patterns/Detail";
+import type { PageFigure } from "@/components/patterns/PageHead";
 import { ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Mark } from "@/components/ui/Mark";
@@ -37,6 +38,8 @@ import {
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
+import { placePhoto, type PlacePhoto } from "@/places/photos";
+import { PlaceBand } from "@/places/PlaceBand";
 import { ClaimPrompt } from "@/profile/OrganizationClaim";
 import {
   OrganizationTeamProvider,
@@ -291,6 +294,56 @@ function BenchmarkSection({
   );
 }
 
+/**
+ * The photo of a town its own roles and events are listed in: the first
+ * listed place we hold a photo for, in colour. Never a guess at where it is
+ * based; none when no listed place has one.
+ */
+export function organizationTownPhoto(
+  observedLocations: readonly string[],
+): PlacePhoto | null {
+  for (const label of observedLocations) {
+    for (const place of label.split(";")) {
+      const town = place.split(",")[0]?.trim() ?? "";
+      const slug = town
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, "-")
+        .replace(/^-|-$/gu, "");
+      const photo = slug ? placePhoto(slug) : null;
+      if (photo) {
+        return photo;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Up to three numbers beside its name, from its own listings today: open
+ * roles, how many of them were first listed this week, and the share that
+ * post pay. None for an organization with no open roles.
+ */
+export function organizationFigures({
+  openRoles,
+  newThisWeek,
+  pay,
+}: {
+  readonly openRoles: number;
+  readonly newThisWeek: number;
+  readonly pay: OrganizationBenchmarks["pay"] | null;
+}): PageFigure[] {
+  if (openRoles === 0) {
+    return [];
+  }
+  return [
+    { value: openRoles.toLocaleString("en-US"), label: "open roles" },
+    { value: newThisWeek.toLocaleString("en-US"), label: "new this week" },
+    ...(pay && pay.total > 0
+      ? [{ value: percent(pay.listed / pay.total), label: "post pay" }]
+      : []),
+  ];
+}
+
 /** An event elsewhere in Buffalo, for a page with little of its own. */
 export interface AlsoComing {
   readonly name: string;
@@ -402,6 +455,16 @@ export function OrganizationPublicView({
     .map((event) => ({ event, date: nextOccurrence(event) }))
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
   const eventSite = oneEventSite(events, sources);
+  const townPhoto = organizationTownPhoto(projection.observedLocations);
+  const mark = (
+    <Mark
+      name={organization.displayName}
+      src={
+        organizationMark(organization.displayName, organization.aliases)?.src
+      }
+      size="lg"
+    />
+  );
   const lede = organization.authoredDescription?.trim() ? (
     <p className={styles["lede"]}>{organization.authoredDescription.trim()}</p>
   ) : null;
@@ -490,18 +553,21 @@ export function OrganizationPublicView({
         { label: organization.displayName },
       ]}
       side={side}
+      cover={
+        townPhoto ? (
+          <PlaceBand photo={townPhoto} tone="color" size="cover" mark={mark} />
+        ) : null
+      }
     >
-      <p className={styles["kind"]}>
-        <Mark
-          name={organization.displayName}
-          src={
-            organizationMark(organization.displayName, organization.aliases)
-              ?.src
-          }
-          size="lg"
-        />
-      </p>
-      <DetailHead title={organization.displayName}>
+      {townPhoto ? null : <p className={styles["kind"]}>{mark}</p>}
+      <DetailHead
+        title={organization.displayName}
+        figures={organizationFigures({
+          openRoles: jobs.length,
+          newThisWeek: jobs.filter((job) => newIds.has(job.recordId)).length,
+          pay: benchmarks?.pay ?? null,
+        })}
+      >
         <TeamAbout>{lede}</TeamAbout>
         <ul className={styles["pulse"]}>
           {pulse.lines.map((line) => (

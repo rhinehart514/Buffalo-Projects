@@ -1,0 +1,109 @@
+/* /projects signed out: the grain elevators in ink across the top, then one
+   question in one centred column, the sentence field, and three facts. */
+.page {
+  padding-bottom: var(--page-bottom);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.column {
+  max-width: var(--container-prose);
+  margin: 0 auto;
+  padding: var(--page-top) var(--page-gutter) 0;
+  box-sizing: content-box;
+}
+
+/* The sentence and its button share one 52px shell, raised like a card. */
+.ask {
+  display: flex;
+  height: 52px;
+  align-items: center;
+  gap: 4px;
+  margin-top: calc(var(--spacing) * 8);
+  padding: 5px;
+  border-radius: var(--radius-menu);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--duration-micro) var(--ease-out);
+}
+
+.ask:focus-within {
+  box-shadow: var(--shadow-card), var(--shadow-focus);
+}
+
+.said {
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-lede);
+  outline: none;
+}
+
+.said::placeholder {
+  color: var(--color-ink-3);
+}
+
+.keep {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 6);
+}
+
+.keepLine {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.github {
+  margin-left: calc(var(--spacing) * -2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.factLabel {
+  margin: 0 0 calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+}
+
+.factText {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* A phone: the button drops under the sentence, and the facts stack. */
+@media (max-width: 480px) {
+  .ask {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .said {
+    height: 42px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -28,7 +28,7 @@ export default function BuffaloChatPage() {
           <span aria-hidden="true">/</span>
           <h1>Chat</h1>
         </div>
-        <ButtonLink href="/" variant="secondary" size="sm">
+        <ButtonLink href="/map" variant="secondary" size="sm">
           Explore the map
           <Icon name="forward" />
         </ButtonLink>

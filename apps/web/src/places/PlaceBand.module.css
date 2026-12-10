@@ -1,0 +1,54 @@
+/* A place printed across the page: low on a list, taller on a record. The
+   credit sits under the picture's right edge, small and always there. */
+.band {
+  position: relative;
+  margin: 0 0 calc(var(--spacing) * 6);
+}
+/* A logo on the edge needs its overhang cleared before the crumbs. */
+.band:has(.mark) {
+  margin-bottom: calc(var(--spacing) * 12);
+}
+.band img {
+  display: block;
+  width: 100%;
+  height: clamp(112px, 12vw, 176px);
+  background: var(--color-canvas);
+  object-fit: cover;
+}
+.band[data-size="cover"] img {
+  height: clamp(160px, 18vw, 260px);
+  background: var(--color-well);
+}
+.band figcaption {
+  position: absolute;
+  right: var(--page-gutter);
+  bottom: calc(var(--spacing) * -5);
+  max-width: 70%;
+  overflow: hidden;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band a {
+  color: inherit;
+}
+@media (hover: hover) {
+  .band a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+/* Beside a logo the credit keeps to the right of it. */
+.band:has(.mark) figcaption {
+  max-width: calc(100% - var(--page-gutter) * 2 - 96px);
+}
+/* The logo stands on the picture's lower edge, half over it. */
+.mark {
+  position: absolute;
+  left: var(--page-gutter);
+  bottom: calc(var(--spacing) * -8);
+}

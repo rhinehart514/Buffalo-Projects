@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventDetailPage, { generateStaticParams } from "./page";
@@ -56,6 +56,11 @@ afterEach(() => {
 
 function withVenue(venue: string, name: string) {
   fixtureRecord = { ...fixtureRecord, venue, name, place: null };
+}
+
+/** The head: the name and the figures beside it. */
+function pageHead(): HTMLElement {
+  return screen.getByRole("heading", { level: 1 }).closest("header")!;
 }
 
 async function renderPage() {
@@ -170,16 +175,109 @@ describe("event detail page", () => {
       description: "Build anything you can imagine with LEGO bricks.",
     };
     await renderPage();
-    expect(screen.getByText("About this event")).toBeInTheDocument();
+    const says = screen.getByRole("region", {
+      name: /calendar says|page says/u,
+    });
     expect(
-      screen.getByText("Build anything you can imagine with LEGO bricks."),
+      within(says).getByText(
+        "Build anything you can imagine with LEGO bricks.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(says).getByText(`“${fixtureRecord.name}”`),
     ).toBeInTheDocument();
   });
 
-  it("keeps today's page when the record has no description", async () => {
+  it("quotes no description when the record has none", async () => {
     relevance = undefined;
+    fixtureRecord = { ...fixtureRecord, description: null };
     await renderPage();
-    expect(screen.queryByText("About this event")).not.toBeInTheDocument();
+    const says = screen.getByRole("region", {
+      name: /calendar says|page says/u,
+    });
+    expect(says.querySelector("blockquote")).toBeNull();
+  });
+
+  it("says the calendar is silent on cost instead of guessing", async () => {
+    relevance = undefined;
+    fixtureRecord = { ...fixtureRecord, admission: undefined, feedId: "feed" };
+    await renderPage();
+    const says = screen.getByRole("region", { name: /calendar says/u });
+    expect(
+      within(says).getByText("The calendar doesn’t say"),
+    ).toBeInTheDocument();
+    expect(
+      within(pageHead()).queryByText("Cost", { selector: "dt" }),
+    ).toBeNull();
+  });
+
+  it("puts the date, the stated start and a stated cost beside the name", async () => {
+    relevance = undefined;
+    fixtureRecord = {
+      ...fixtureRecord,
+      admission: "free",
+      dateOrCadence: "2026-10-02 7:30 PM to 9:00 PM",
+      occurrenceDates: ["2026-10-02"],
+      rangeEndDate: null,
+      isRecurring: false,
+    };
+    await renderPage();
+    const figure = (label: string) =>
+      within(pageHead()).getByText(label, { selector: "dt" }).nextElementSibling
+        ?.textContent;
+    expect(figure("Date")).toBe("Fri, Oct 2");
+    expect(figure("Starts")).toBe("7:30 PM");
+    expect(figure("Cost")).toBe("Free");
+  });
+
+  it("shows the venue's photo in colour when the host published no picture", async () => {
+    relevance = undefined;
+    fixtureRecord = {
+      ...fixtureRecord,
+      venue: "Shea's Buffalo Theatre / Buffalo",
+      place: null,
+      imagePath: null,
+      imageAlt: null,
+      imageSourceUrl: null,
+    };
+    await renderPage();
+    const cover = document.querySelector('img[src="/places/sheas.jpg"]');
+    expect(cover).not.toBeNull();
+    expect(document.body).toHaveTextContent("Michael Barera");
+  });
+
+  it("keeps the host's own picture instead of the venue's", async () => {
+    relevance = undefined;
+    fixtureRecord = {
+      ...fixtureRecord,
+      venue: "Shea's Buffalo Theatre / Buffalo",
+      place: null,
+      imagePath: "/events/example.jpg",
+      imageAlt: "The poster",
+      imageSourceUrl: "https://example.org/poster",
+    };
+    await renderPage();
+    expect(document.querySelector('img[src="/places/sheas.jpg"]')).toBeNull();
+    expect(screen.getByAltText("The poster")).toHaveAttribute(
+      "src",
+      "/events/example.jpg",
+    );
+  });
+
+  it("offers one action to the organizer, with whose page and when we read it", async () => {
+    relevance = undefined;
+    withRecord({ sourceCheckedAt: "2026-09-24T15:05:00.000Z", feedId: "feed" });
+    await renderPage();
+    expect(
+      screen.getAllByRole("link", { name: /Register with the organizer/u }),
+    ).toHaveLength(1);
+    const site = new URL(fixtureRecord.sourceUrl).hostname.replace(
+      /^www\./u,
+      "",
+    );
+    expect(
+      screen.getAllByText(`from ${site} · checked Sep 24, 11:05 AM`).length,
+    ).toBeGreaterThan(0);
   });
 
   it("shows a known venue's address with a map link", async () => {

@@ -8,6 +8,13 @@
   background: var(--color-canvas);
 }
 
+/* The band runs edge to edge of the pane, above the crumbs, and scrolls
+   away with the page. */
+.band {
+  margin: calc(var(--page-top) * -1) calc(var(--page-gutter) * -1)
+    var(--page-top);
+}
+
 /* The rail starts on the head's top line; on a phone it follows the
    listings, before the answers and links. Its spanning height goes to the
    last, flexible row, never between the head and the listings. */

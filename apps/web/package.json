@@ -117,6 +117,7 @@
     "cosmos:export": "cosmos-export",
     "cosmos:coverage": "node scripts/cosmos-coverage.mjs",
     "brand:dots": "node scripts/build-brand-dots.mjs",
+    "photos:ink": "node scripts/ink-photos.mjs",
     "typecheck:intelligence-tests": "tsc --noEmit -p tsconfig.intelligence-tests.json",
     "eval:intelligence": "tsx scripts/intelligence-eval.ts",
     "mcp:usage": "node scripts/mcp-usage.mjs",

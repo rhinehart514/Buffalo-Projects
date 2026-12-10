@@ -39,7 +39,7 @@ export function NotFoundContent() {
         <p className={styles["description"]}>
           The page may have moved, or the link may be incorrect.
         </p>
-        <ButtonLink render={<Link href="/" />}>
+        <ButtonLink render={<Link href="/map" />}>
           Back to the map <ArrowRight size={16} aria-hidden />
         </ButtonLink>
       </div>

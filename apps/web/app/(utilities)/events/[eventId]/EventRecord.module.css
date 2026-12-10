@@ -1,0 +1,43 @@
+/* The event's own parts on top of the shared Detail and PublicDetail ones:
+   the source's words and who said them. */
+
+.said {
+  font-weight: var(--font-weight-normal);
+}
+
+.quote {
+  max-width: var(--page-measure);
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-well);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.quote p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.credit {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+}
+
+/* Under the one blue action: who said it and when we last read them. */
+.checked {
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-micro);
+  line-height: var(--leading-ui);
+}

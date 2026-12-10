@@ -8,6 +8,7 @@ import { authReturnPath } from "@/lib/authReturnPath";
 import { foldedPageRedirect } from "@/lib/foldedPageRedirects";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
+import { mapMoveRedirect } from "@/map/mapMove";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
@@ -109,6 +110,14 @@ export function proxy(request: NextRequest) {
   // ============================================
   // CURRENT PRODUCT ENTRY ROUTES
   // ============================================
+
+  // The home is the week and the map lives at /map (12/10). A map address
+  // made before (a search from results, a shared search, Saved) keeps
+  // working: `/?q=…` lands on the map's results, query intact.
+  const mapMove = mapMoveRedirect(request.nextUrl);
+  if (mapMove) {
+    return applySecurityHeaders(NextResponse.redirect(mapMove, 308));
+  }
 
   // Old /app addresses (New project, Projects, People, the old profile
   // pages) answer before the authenticated layout mounts, query intact.

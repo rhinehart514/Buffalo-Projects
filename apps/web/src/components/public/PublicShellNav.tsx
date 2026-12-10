@@ -14,10 +14,12 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { BookmarkSimple, MagnifyingGlass } from "@/icons";
 import { cn } from "@/lib/utils";
+import { MAP_PATH } from "@/map/view";
 
 /**
- * Off the Map, search is a plain form into the Map's own search: `/?q=` is the
- * same link a shared Map search makes, so the Map answers it on arrival.
+ * On an art-directed page, search is a plain form into the map's own search:
+ * `/map?q=` is the same link a shared map search makes, so the map answers
+ * it on arrival.
  */
 function SiteSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,7 +34,7 @@ function SiteSearch() {
     return () => document.removeEventListener("keydown", focus);
   }, []);
   return (
-    <form role="search" action="/" method="get">
+    <form role="search" action={MAP_PATH} method="get">
       <MagnifyingGlass aria-hidden />
       <Input
         ref={inputRef}
@@ -53,7 +55,7 @@ function SiteSearch() {
 function SavedLink() {
   return (
     <ButtonLink
-      render={<Link href="/?saved=1" />}
+      render={<Link href={`${MAP_PATH}?saved=1`} />}
       variant="ghost"
       size="content"
       data-nav-control

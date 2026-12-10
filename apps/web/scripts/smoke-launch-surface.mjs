@@ -243,7 +243,7 @@ if (!skipSitemap) {
 // Production streams a loading shell before these client-rendered routes.
 // HTTP metadata alone cannot prove that discovery actually becomes usable.
 const discoveryChecks = [
-  { path: "/", heading: "Explore Buffalo", lens: "all" },
+  { path: "/map", heading: "Explore Buffalo", lens: "all" },
   { path: "/jobs", heading: "Jobs in Buffalo", lens: "job" },
   { path: "/events", heading: "Events in Buffalo", lens: "event" },
 ];

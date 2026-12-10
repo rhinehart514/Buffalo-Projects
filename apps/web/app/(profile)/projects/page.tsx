@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
 import { checkBeforeKeeping } from "./actions";
+import { Projects } from "./ProjectsDoor";
 
 import { eventPath } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
@@ -10,15 +12,14 @@ import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { fundingAward, fundingWhen } from "@/funding/display";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationMark } from "@/organizations/marks";
-import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import type { Floor, FloorEvent } from "@/profile/projectsHomeContracts";
 import { todayIso } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Your projects",
+  title: "Start a project",
   description:
-    "Say what you're building, or paste a link to what you made. It becomes your project, private to you, beside the funding and events open now.",
+    "One sentence starts a project. It stays private until you share it, with the funding programs that match it and a board for your team.",
   path: "/projects",
 });
 
@@ -67,10 +68,20 @@ function floorOf(today: string, events: readonly FloorEvent[]): Floor {
   };
 }
 
+/** The session cookie's hint, until the browser's own auth has read. */
+async function hintedSignedIn(): Promise<boolean> {
+  const jar = await cookies();
+  if (jar.get("buffalo-auth")?.value === "1") {
+    return true;
+  }
+  return (jar.get("__session")?.value.length ?? 0) > 20;
+}
+
 /**
  * Your projects: one field that takes an idea or an address, and every
  * project you're on with the people and agents working on it. Private; a
- * project leaves only by a link its owner sends.
+ * project leaves only by a link its owner sends. Signed out, one question
+ * and the way to keep the answer.
  */
 export default async function ProjectsPage({
   searchParams,
@@ -84,7 +95,8 @@ export default async function ProjectsPage({
   const floor = floorOf(today, await founderEvents(today));
   return (
     <div className={canvasFonts}>
-      <ProjectsHome
+      <Projects
+        hinted={await hintedSignedIn()}
         floor={floor}
         start={first(params["start"])}
         keep={first(params["keep"])}

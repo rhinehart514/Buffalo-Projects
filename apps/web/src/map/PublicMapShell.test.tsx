@@ -26,7 +26,7 @@ import {
 } from "./projections";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
-let pathname = "/";
+let pathname = "/map";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation,
@@ -169,7 +169,7 @@ function render(ui: ReactElement) {
 
 describe("PublicMapShell", () => {
   it("explains expired evidence instead of blaming an empty job search", () => {
-    window.history.replaceState(null, "", "/?layers=job");
+    window.history.replaceState(null, "", "/map?layers=job");
     render(
       <PublicMapShell
         field={fieldProjection([], {
@@ -192,7 +192,7 @@ describe("PublicMapShell", () => {
   });
 
   it("does not describe genuinely empty job evidence as expired", () => {
-    window.history.replaceState(null, "", "/?layers=job");
+    window.history.replaceState(null, "", "/map?layers=job");
     render(
       <PublicMapShell
         field={fieldProjection([], { status: "empty", checkedAt: null })}
@@ -228,7 +228,7 @@ describe("PublicMapShell", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-08-20T15:45:00.000Z"));
     try {
-      window.history.replaceState(null, "", "/?layers=event");
+      window.history.replaceState(null, "", "/map?layers=event");
       const happeningEvent: PublicMapItem = {
         ...items[1]!,
         eventTiming: {
@@ -280,7 +280,7 @@ describe("PublicMapShell", () => {
   });
 
   it("has no Tuesday nights panel: ?cohorts is just the map", () => {
-    window.history.replaceState(null, "", "/?cohorts");
+    window.history.replaceState(null, "", "/map?cohorts");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(
       screen.getByRole("heading", { name: "Explore Buffalo" }),
@@ -291,7 +291,7 @@ describe("PublicMapShell", () => {
   });
 
   it("restores Saved from its URL and leaves it with Show everything", async () => {
-    window.history.replaceState(null, "", "/?saved=1");
+    window.history.replaceState(null, "", "/map?saved=1");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     const user = userEvent.setup();
     expect(
@@ -341,8 +341,8 @@ describe("PublicMapShell", () => {
       }),
     );
     vi.stubEnv("NEXT_PUBLIC_RELEASE_INTRO_UNTIL", "2999-10-01T00:00:00.000Z");
-    pathname = "/";
-    window.history.replaceState(null, "", "/");
+    pathname = "/map";
+    window.history.replaceState(null, "", "/map");
     window.localStorage.clear();
     window.localStorage.setItem(
       "buffalo-projects:new-chapter-introduction:v1",
@@ -725,7 +725,7 @@ describe("PublicMapShell", () => {
   });
 
   it("explains an empty Saved event view without inventing a search", async () => {
-    window.history.replaceState(null, "", "/?layers=event&saved=1");
+    window.history.replaceState(null, "", "/map?layers=event&saved=1");
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(screen.getByText("No saved events in this view.")).toBeVisible();
@@ -742,7 +742,7 @@ describe("PublicMapShell", () => {
 
   it("opens the jobs lens from its address and treats categories as lenses", async () => {
     const user = userEvent.setup();
-    window.history.replaceState(null, "", "/?layers=job");
+    window.history.replaceState(null, "", "/map?layers=job");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
     expect(
@@ -759,20 +759,20 @@ describe("PublicMapShell", () => {
     expect(jobsLayer).toBeChecked();
 
     await user.click(screen.getByRole("radio", { name: "Events" }));
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/map");
     expect(window.location.search).toBe("?layers=event");
     expect(screen.getByRole("radio", { name: "Jobs" })).not.toBeChecked();
     expect(screen.getByRole("radio", { name: "Events" })).toBeChecked();
 
     await user.click(screen.getByRole("radio", { name: "All" }));
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/map");
     expect(window.location.search).toBe("");
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
   });
 
   it("orders job organizations by classified builder fit on request", async () => {
     const user = userEvent.setup();
-    window.history.replaceState(null, "", "/?layers=job");
+    window.history.replaceState(null, "", "/map?layers=job");
     const opening = (id: string, builderFit: number | null) => ({
       id,
       title: `Opening ${id}`,
@@ -820,7 +820,7 @@ describe("PublicMapShell", () => {
       window.history.replaceState(
         null,
         "",
-        "/?layers=event&q=Build&item=event%3A1",
+        "/map?layers=event&q=Build&item=event%3A1",
       );
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
@@ -834,7 +834,7 @@ describe("PublicMapShell", () => {
     expect(window.location.search).toContain("item=event%3A1");
 
     act(() => {
-      window.history.replaceState(null, "", "/");
+      window.history.replaceState(null, "", "/map");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
@@ -843,7 +843,7 @@ describe("PublicMapShell", () => {
 
   it("keeps a selected event inspectable when the time filter hides it", async () => {
     const user = userEvent.setup();
-    window.history.replaceState(null, "", "/?layers=event");
+    window.history.replaceState(null, "", "/map?layers=event");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     await user.click(
       screen.getByRole("button", { name: "Map marker Build night" }),
@@ -886,7 +886,7 @@ describe("PublicMapShell", () => {
     );
     // The sidebar's Saved link opens the map at ?saved=1.
     act(() => {
-      window.history.pushState(null, "", "/?q=Civic&saved=1");
+      window.history.pushState(null, "", "/map?q=Civic&saved=1");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(
@@ -1337,7 +1337,7 @@ describe("PublicMapShell", () => {
     window.localStorage.removeItem(
       "buffalo-projects:new-chapter-introduction:v1",
     );
-    window.history.replaceState(null, "", "/?q=designer");
+    window.history.replaceState(null, "", "/map?q=designer");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(
       screen.queryByRole("region", { name: /A new chapter/ }),
@@ -1488,7 +1488,7 @@ describe("PublicMapShell", () => {
 
 describe("PublicMapShell shared search links", () => {
   it("answers a shared /?layers=job&q= link on first load, as asking would", async () => {
-    window.history.replaceState(null, "", "/?layers=job&q=civic");
+    window.history.replaceState(null, "", "/map?layers=job&q=civic");
     const bodies: PublicSearchRequest[] = [];
     vi.stubGlobal(
       "fetch",

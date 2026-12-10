@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import { preconnect } from "react-dom";
 
-import { SurfaceProviders } from "../surface-providers";
+import { SurfaceProviders } from "../../surface-providers";
 
 import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShell } from "@/components/public/PublicShell";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 
 /**
- * Home is the map, inside the same sidebar every public page has. The map
- * fills the window beside it, so there is no footer; its panel ends with the
- * links the footer would carry.
+ * The map (/map since 12/10), inside the same sidebar every public page has.
+ * The map fills the window beside it, so there is no footer; its panel ends
+ * with the links the footer would carry.
  */
 export default async function PublicMapLayout({
   children,

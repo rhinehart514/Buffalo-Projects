@@ -179,7 +179,6 @@ describe("PublicShellNav bar", () => {
       "Projects",
       "Organizations",
       "Funding",
-      "Reports",
       "Search Buffalo jobs, events and organizations",
       "Saved",
       "Your account",
@@ -201,7 +200,7 @@ describe("PublicShellNav bar", () => {
   it("searches into the Map and opens Saved on the Map", () => {
     renderNavigation();
     const search = screen.getByRole("search");
-    expect(search).toHaveAttribute("action", "/");
+    expect(search).toHaveAttribute("action", "/map");
     expect(search).toHaveAttribute("method", "get");
     expect(
       screen.getByRole("searchbox", {
@@ -210,7 +209,7 @@ describe("PublicShellNav bar", () => {
     ).toHaveAttribute("name", "q");
     expect(screen.getByRole("link", { name: "Saved" })).toHaveAttribute(
       "href",
-      "/?saved=1",
+      "/map?saved=1",
     );
   });
 

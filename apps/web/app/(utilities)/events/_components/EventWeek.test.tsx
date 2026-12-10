@@ -123,4 +123,28 @@ describe("the week", () => {
       within(desktopWeek()).queryByRole("link", { name: /Event friday/u }),
     ).not.toBeInTheDocument();
   });
+
+  it("leads with the downtown skyline in ink and the week's three counts", () => {
+    const { container } = renderWeek();
+    const band = container.querySelector("figure img");
+    expect(band).toHaveAttribute("src", "/ink/erie-basin.png");
+    expect(container.querySelector("figcaption")).toHaveTextContent(
+      "Reading Tom",
+    );
+    const figure = (label: string) =>
+      screen.getByText(label, { selector: "dt" }).nextElementSibling
+        ?.textContent;
+    // Six events: four Wednesday (today), one Friday, one Tuesday.
+    expect(figure("This week")).toBe("6");
+    expect(figure("Today")).toBe("4");
+    expect(figure("This weekend")).toBe("1");
+  });
+
+  it("counts the figures through the filter", async () => {
+    renderWeek("?only=free");
+    const figure = (label: string) =>
+      screen.getByText(label, { selector: "dt" }).nextElementSibling
+        ?.textContent;
+    expect(figure("This week")).toBe("0");
+  });
 });

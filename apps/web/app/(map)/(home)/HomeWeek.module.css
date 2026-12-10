@@ -1,0 +1,185 @@
+/* The week's sections: a heading with its "All" link, then events as cards
+   (the host's cover on top when there is one), jobs as rows and deadlines
+   as ink tiles. */
+.section {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.all {
+  color: var(--color-link);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .all:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.events,
+.deadlines {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+.deadlines {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.events li,
+.deadlines li {
+  display: grid;
+  min-width: 0;
+}
+
+/* On a phone the events run sideways, one and a bit in view, so the week
+   keeps its order without a long column of pictures. */
+@media (max-width: 639px) {
+  .events {
+    grid-auto-columns: 82%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding: 4px var(--page-gutter) 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--page-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .events::-webkit-scrollbar {
+    display: none;
+  }
+  .events li {
+    scroll-snap-align: start;
+  }
+}
+
+.event {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: box-shadow var(--duration-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .event:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.event:focus-visible,
+.deadline:focus-visible,
+.all:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+
+/* The host's cover, cropped to one shape so a row of cards lines up; its
+   first letter shows on the well until it has drawn. */
+.cover {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-well);
+  color: var(--color-ink-3);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+}
+
+.cover img {
+  object-fit: cover;
+}
+
+.dateTile {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-ink);
+}
+
+.dateMonth {
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+}
+
+.dateDay {
+  font-family: var(--font-display);
+  font-size: var(--text-number);
+  line-height: var(--leading-tight);
+}
+
+.eventCopy {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4)
+    calc(var(--spacing) * 4);
+}
+
+.when {
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-micro);
+  line-height: var(--leading-ui);
+  text-transform: uppercase;
+}
+
+.when[data-today] {
+  color: var(--color-live);
+}
+
+.eventName {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.place {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deadline {
+  display: grid;
+  min-width: 0;
+  border-radius: var(--radius-card);
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event {
+    transition: none;
+  }
+}

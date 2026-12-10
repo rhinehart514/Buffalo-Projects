@@ -23,8 +23,15 @@ describe("public navigation", () => {
       "Projects",
       "Organizations",
       "Funding",
-      "Reports",
     ]);
+  });
+
+  it("keeps Reports in the footer, not the places, and links the map there", () => {
+    expect(shellPlaces().some(({ href }) => href === "/reports")).toBe(false);
+    expect(
+      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/reports"),
+    ).toEqual([{ href: "/reports", label: "Reports" }]);
+    expect(PUBLIC_FOOTER_LINKS.some(({ href }) => href === "/map")).toBe(true);
   });
 
   it("marks the place that holds a page, its detail pages included", () => {

@@ -26,7 +26,7 @@ const SETTINGS_HREF = "/app/settings";
 // Signed out the menu is the door, what you saved and the two organization
 // doors; signed in it is your projects and settings, then sign out.
 const SIGNED_OUT_PLACES = [
-  { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
+  { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
@@ -35,7 +35,7 @@ const SIGNED_OUT_PLACES = [
 // saved sits beside them, as it does in the sidebar.
 const OWN_PLACES = [
   { href: "/projects", label: "Your projects", icon: Home },
-  { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
+  { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { quoteWords } from "./postingSays";
 import JobDetailPage, {
   dynamicParams,
   generateMetadata,
@@ -17,7 +18,7 @@ import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
-import { jobSourceConfirmation } from "@/jobs/trust";
+import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPartTimeTownPage } from "@/queries/jobFacets";
@@ -220,9 +221,14 @@ describe("Job detail evidence", () => {
         params: Promise.resolve({ jobId: jobSlug(marked) }),
       }),
     );
-    expect(
-      withMark.getByAltText(`${marked.employer} logo`).getAttribute("src"),
-    ).toBe(organizationMark(marked.employer)?.src);
+    // On the town's photo when it has one, else in its tile by the title.
+    const logo = withMark.container.querySelector(
+      `img[src="${organizationMark(marked.employer)?.src}"]`,
+    );
+    expect(logo).not.toBeNull();
+    expect([marked.employer, `${marked.employer} logo`]).toContain(
+      logo?.getAttribute("alt"),
+    );
     withMark.unmount();
 
     const withoutMark = render(
@@ -301,6 +307,39 @@ describe("Job detail evidence", () => {
     expect(
       screen.queryByText(/Includes information from the O\*NET/),
     ).not.toBeInTheDocument();
+  });
+
+  it("quotes what the posting says about pay and shows its town's photo in colour", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+    const projection = getBuffaloNowProjection();
+    const inBuffalo = new Set(
+      projection.data.jobs
+        .filter((job) => job.locationPath?.endsWith("/buffalo"))
+        .map((job) => job.detailPath.split("/").at(-1)),
+    );
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        candidate.facts.pay?.quote &&
+        employerStatedPay(candidate) &&
+        inBuffalo.has(jobSlug(candidate)),
+    );
+    if (!job) {
+      throw new Error("Expected a Buffalo opening with quoted pay");
+    }
+
+    const { container } = render(
+      await JobDetailPage({ params: Promise.resolve({ jobId: jobSlug(job) }) }),
+    );
+
+    const section = screen
+      .getByRole("heading", { name: "What the posting says" })
+      .closest("section");
+    expect(section).toHaveTextContent(`“${quoteWords(job.facts.pay!.quote!)}”`);
+    expect(
+      container.querySelector('img[src="/places/buffalo.jpg"]'),
+    ).not.toBeNull();
+    expect(container.querySelector('img[src="/ink/buffalo.png"]')).toBeNull();
   });
 
   it("says a listing may be older when it was up before its source was read", async () => {

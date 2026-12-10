@@ -172,18 +172,8 @@
   padding: 4px 8px 14px;
 }
 
-/* Jump to: the search field's shape, opening the command palette. */
-.shell .side .jump:is([data-slot="button"]) {
-  gap: 8px;
-  padding: 0 6px 0 8px;
-  border: 1px solid var(--color-line);
-  background: var(--color-card);
-  color: var(--color-ink-3);
-  font-weight: var(--font-weight-normal);
-}
-
 .places {
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 .places ul,
@@ -233,13 +223,6 @@
     border-radius: var(--radius-card);
     background: var(--color-card);
     box-shadow: var(--shadow-card);
-  }
-
-  /* A page that brings its own search field (the canvas bar on Projects)
-     marks it data-shell-bar; the sidebar's Jump row steps aside so there is
-     one field, and the shortcut focuses that field instead. */
-  .shell:has([data-shell-bar]) .jump {
-    display: none;
   }
 
   .bar {
@@ -297,6 +280,96 @@
 .menu .place {
   min-height: 44px;
   font-size: var(--text-body);
+}
+
+/* ── The search bar ─────────────────────────────────────────────────── */
+
+/* The one search, at the foot of the pane on every page: it rides the
+   bottom of the window while the page scrolls and comes to rest after the
+   footer, so it takes its own room and never covers a page's last row. It
+   rises above the consent row and a phone's home indicator. A page that
+   brings its own field (data-shell-bar: the map, the Projects canvas)
+   keeps that one, and this bar steps aside. */
+.searchDock {
+  position: sticky;
+  z-index: var(--z-rail);
+  bottom: calc(16px + env(safe-area-inset-bottom) + var(--bp-consent-offset));
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--spacing) * 4);
+  padding: 0 var(--page-gutter) calc(16px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.shell:has([data-shell-bar]) .searchDock {
+  display: none;
+}
+
+.search {
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  pointer-events: auto;
+}
+
+.search > svg {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+.search [data-slot="input"] {
+  min-width: 0;
+  height: 48px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  outline: none;
+}
+
+.search [data-slot="input"]::placeholder {
+  color: var(--color-ink-3);
+}
+
+.search [data-slot="input"]::-webkit-search-cancel-button,
+.search [data-slot="input"]::-webkit-search-decoration {
+  appearance: none;
+}
+
+.search:focus-within {
+  box-shadow: var(--shadow-float), var(--shadow-focus);
+}
+
+.searchKey {
+  display: inline-flex;
+  flex: none;
+}
+
+/* While typing, or on a screen with no keyboard, the hint has no job. */
+.search:focus-within .searchKey {
+  display: none;
+}
+
+@media (hover: none), (max-width: 1023px) {
+  .searchKey {
+    display: none;
+  }
+}
+
+@media print {
+  .searchDock {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,13 +28,57 @@
   color: var(--color-ink-3);
 }
 
-/* ── The head: the title, the week's number, the chips ───────────────── */
+/* ── The band: Fountain Plaza in ink, edge to edge above the title ───── */
+.band {
+  margin: calc(var(--spacing) * -8) calc(var(--page-gutter) * -1)
+    calc(var(--spacing) * 10);
+}
+
+.band figure {
+  margin: 0;
+}
+
+/* ── The head: the title, the week's numbers, the chips ─────────────── */
 .head {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
-  align-items: flex-start;
+  align-items: flex-end;
+  justify-content: space-between;
   margin-bottom: calc(var(--spacing) * 6);
+}
+
+.titleBlock {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+/* Up to three counts level with the title; the label reads under each. */
+.figures {
+  display: flex;
+  gap: calc(var(--spacing) * 7);
+  margin: 0;
+}
+
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+
+.figures dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-number);
+  line-height: var(--leading-tight);
+}
+
+.figures dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-2);
 }
 
 .title {
@@ -52,13 +96,6 @@
   margin: 0;
 }
 
-.figure b {
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--text-title--line-height);
-}
-
 .figure span {
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -70,7 +107,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 1.5);
-  margin-left: auto;
+}
+
+.head > .chips {
+  flex-basis: 100%;
 }
 
 .chips .chips {
@@ -668,6 +708,14 @@
 @media (max-width: 899px) {
   .page {
     padding-top: calc(var(--spacing) * 5);
+  }
+
+  .band {
+    margin-top: calc(var(--spacing) * -5);
+  }
+
+  .figures div {
+    align-items: flex-start;
   }
 
   .title {

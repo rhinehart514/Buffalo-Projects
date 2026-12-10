@@ -25,6 +25,23 @@ describe("proxy", () => {
     ).toBe(false);
   });
   it.each([
+    ["/?q=nurse", "/map?q=nurse"],
+    ["/?layers=job&q=civic", "/map?layers=job&q=civic"],
+    ["/?layers=event", "/map?layers=event"],
+    ["/?saved=1", "/map?saved=1"],
+    ["/?item=event%3A1", "/map?item=event%3A1"],
+  ])("lands the old map address %s on the map at %s", (path, to) => {
+    const response = proxy(request(path));
+    expect(response.status).toBe(308);
+    const location = new URL(response.headers.get("location")!);
+    expect(`${location.pathname}${location.search}`).toBe(to);
+  });
+  it("leaves the home itself, and a home link with a ref, on the week", () => {
+    for (const path of ["/", "/?ref=x", "/?utm_source=news"]) {
+      expect(proxy(request(path)).headers.has("location")).toBe(false);
+    }
+  });
+  it.each([
     ["/manage", "/app"],
     ["/manage/", "/app"],
     ["/manage/organizations/organization%3Aexample", "/app"],

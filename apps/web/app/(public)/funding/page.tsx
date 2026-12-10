@@ -13,6 +13,8 @@ import { peekFunding } from "./peekFunding";
 
 import { Link } from "@/components/common/Link";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { IndexPage } from "@/components/patterns/IndexPage";
+import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import {
   fundingCheckedAt,
   fundingProgramPath,
@@ -25,14 +27,18 @@ import {
   type FundingKind,
   type FundingProgram,
 } from "@/funding/contracts";
-import { fundingAward, fundingDueSoon, fundingWhen } from "@/funding/display";
 import {
-  BUFFALO_PROJECTS_ORGANIZATION,
-  breadcrumbList,
-  serializeJsonLd,
-} from "@/lib/jsonLd";
+  fundingAward,
+  fundingClosingWithin,
+  fundingDaysLeft,
+  fundingDeadlineDetail,
+  fundingDueSoon,
+  fundingWhen,
+} from "@/funding/display";
+import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { cn } from "@/lib/utils";
+import { landmarkPhoto } from "@/places/photos";
+import { PlaceBand } from "@/places/PlaceBand";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Money and programs for Buffalo founders";
@@ -89,6 +95,10 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
   };
 }
 
+/** A deadline inside this many days gets a tile above the list. */
+const CLOSING_DAYS = 40;
+const MAX_TILES = 3;
+
 export default function FundingPage() {
   const today = todayIso();
   const programs = listOpenFunding(today);
@@ -123,59 +133,83 @@ export default function FundingPage() {
     ],
   };
 
+  const closing = fundingClosingWithin(programs, today, CLOSING_DAYS);
+  const rolling = programs.filter((program) => program.status === "rolling");
+
   return (
-    <article className={cn(styles["page"], "bp-system")}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <section
-        className={cn(styles["frame"], styles["directory"])}
-        aria-labelledby="funding-title"
-      >
-        <header className={styles["head"]}>
-          <h1 id="funding-title" className={styles["title"]}>
-            {TITLE}
-          </h1>
-          <p className={styles["lede"]}>
-            Grants, loans, investment, pitch competitions, accelerators and
-            incubators you can apply to from Western New York, soonest deadline
-            first. Every line is quoted from the organizer&rsquo;s own page
-            {checkedAt ? `, checked ${formatBuffaloDate(checkedAt)}` : ""}.
-          </p>
-        </header>
-        <NuqsAdapter>
-          <MotionProvider>
-            <FundingIndex
-              items={programs.map((program) => indexItem(program, today))}
-              peek={peekFunding}
-            />
-          </MotionProvider>
-        </NuqsAdapter>
-      </section>
-      <Suspense fallback={<FederalFundingLoading />}>
-        <FederalFunding pageUrl={pageUrl} />
-      </Suspense>
-      <section
-        className={cn(styles["frame"], styles["how"])}
-        aria-labelledby="funding-how"
-      >
-        <h2 id="funding-how">How this list works</h2>
-        <p>
-          We read each program&rsquo;s own page and keep only what it says: the
-          amount, the deadline, who can apply and whether it takes equity. A
-          program leaves the list the day its deadline passes. The organizer
-          decides who gets in; we apply for no one and take no stake.
-        </p>
-        <p>
-          Your AI assistant can search this list and the federal calls too,
-          through the{" "}
-          <Link href="/developers">Buffalo Projects MCP server</Link>. Run a
-          program that belongs here, or see a line that&rsquo;s wrong? Tell us
-          at a <Link href="/tuesdays">Tuesday night</Link> or on the
-          organizer&rsquo;s page for it.
-        </p>
-      </section>
-    </article>
+    <IndexPage
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title={TITLE}
+      band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
+      figures={[
+        { value: programs.length.toLocaleString("en-US"), label: "open" },
+        {
+          value: closing.length.toLocaleString("en-US"),
+          label: `closing in ${CLOSING_DAYS} days`,
+        },
+        { value: rolling.length.toLocaleString("en-US"), label: "rolling" },
+      ]}
+      summary={
+        <>
+          Grants, loans, investment, pitch competitions, accelerators and
+          incubators you can apply to from Western New York, soonest deadline
+          first. Every line is quoted from the organizer&rsquo;s own page
+          {checkedAt ? `, checked ${formatBuffaloDate(checkedAt)}` : ""}.
+        </>
+      }
+      structuredData={structuredData}
+      more={
+        <div className={styles["after"]}>
+          <Suspense fallback={<FederalFundingLoading />}>
+            <FederalFunding pageUrl={pageUrl} />
+          </Suspense>
+          <section className={styles["how"]} aria-labelledby="funding-how">
+            <h2 id="funding-how">How this list works</h2>
+            <p>
+              We read each program&rsquo;s own page and keep only what it says:
+              the amount, the deadline, who can apply and whether it takes
+              equity. A program leaves the list the day its deadline passes. The
+              organizer decides who gets in; we apply for no one and take no
+              stake.
+            </p>
+            <p>
+              Your AI assistant can search this list and the federal calls too,
+              through the{" "}
+              <Link href="/developers">Buffalo Projects MCP server</Link>. Run a
+              program that belongs here, or see a line that&rsquo;s wrong? Tell
+              us at a <Link href="/tuesdays">Tuesday night</Link> or on the
+              organizer&rsquo;s page for it.
+            </p>
+          </section>
+        </div>
+      }
+    >
+      {closing.length ? (
+        <ul className={styles["deadlines"]} aria-label="Closing soon">
+          {closing.slice(0, MAX_TILES).map((program) => (
+            <li key={program.id}>
+              <Link
+                href={fundingProgramPath(program.id)}
+                className={styles["deadline"]}
+              >
+                <DeadlineTile
+                  days={fundingDaysLeft(program, today) ?? 0}
+                  title={program.name}
+                  detail={fundingDeadlineDetail(program)}
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <NuqsAdapter>
+        <MotionProvider>
+          <FundingIndex
+            items={programs.map((program) => indexItem(program, today))}
+            peek={peekFunding}
+          />
+        </MotionProvider>
+      </NuqsAdapter>
+    </IndexPage>
   );
 }

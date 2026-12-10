@@ -11,9 +11,6 @@ import {
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { MagnifyingGlass } from "@/icons";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -28,6 +25,8 @@ import {
 } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
+import { landmarkPhoto } from "@/places/photos";
+import { PlaceBand } from "@/places/PlaceBand";
 import {
   type BuffaloNowJob,
   getBuffaloNowProjection,
@@ -38,6 +37,7 @@ import {
   jobFacetHeading,
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
+import { selectNewThisWeek } from "@/queries/newThisWeek";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const TITLE = "Buffalo NY Jobs & WNY Careers | Buffalo Projects";
@@ -159,7 +159,7 @@ function plural(count: number, one: string, many = `${one}s`): string {
 /**
  * Every current opening in Buffalo and WNY, title first, as an Index list.
  * Search and the chips live in the address, so a narrowed list is a link.
- * The same openings on the map are one link away, at /?layers=job.
+ * The same openings on the map are one link away, at /map?layers=job.
  */
 export default async function JobsPage({
   searchParams,
@@ -185,6 +185,12 @@ export default async function JobsPage({
     );
   const employers = new Set(jobs.map((job) => job.employer)).size;
   const withPay = jobs.filter((job) => job.pay).length;
+  // The same week /new-this-week lists: first seen in the last seven days,
+  // not counting a board's first read.
+  const newIds = new Set(
+    selectNewThisWeek(projection).jobs.map((job) => job.id),
+  );
+  const newThisWeek = jobs.filter((job) => newIds.has(job.id)).length;
   const checked = projection.data.jobsEvidence.checkedAt;
 
   const filters: IndexFilter[] = [
@@ -234,10 +240,22 @@ export default async function JobsPage({
     "@graph": [itemList, DATASET, mapFaqPage(questions, `${SITE_URL}/jobs`)],
   };
 
+  // Counted today from the list shown; the share is left out of an empty list.
+  const figures = [
+    { value: jobs.length.toLocaleString("en-US"), label: "Open" },
+    { value: newThisWeek.toLocaleString("en-US"), label: "New this week" },
+    ...(jobs.length
+      ? [
+          {
+            value: `${Math.round((withPay / jobs.length) * 100)}%`,
+            label: "Post pay",
+          },
+        ]
+      : []),
+  ];
+
   const summary = [
-    plural(jobs.length, "opening"),
     plural(employers, "employer"),
-    `${withPay.toLocaleString("en-US")} with pay`,
     checked ? `checked ${formatBuffaloDate(checked)}` : null,
   ]
     .filter(Boolean)
@@ -251,11 +269,13 @@ export default async function JobsPage({
       />
       <IndexPage
         crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+        band={<PlaceBand photo={landmarkPhoto("medical-campus")} />}
         title="Jobs"
+        figures={figures}
         summary={summary}
         actions={
           <Link
-            href={`/?layers=job${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+            href={`/map?layers=job${query ? `&q=${encodeURIComponent(query)}` : ""}`}
           >
             Map
           </Link>
@@ -278,27 +298,6 @@ export default async function JobsPage({
         }
       >
         <div className={styles["list"]}>
-          <form
-            role="search"
-            action="/jobs"
-            method="get"
-            className={styles["search"]}
-          >
-            <MagnifyingGlass aria-hidden />
-            <Input
-              type="search"
-              name="q"
-              defaultValue={query}
-              maxLength={MAX_QUERY}
-              placeholder="Search by title, employer or town"
-              aria-label="Search Buffalo jobs"
-              autoComplete="off"
-            />
-            {show ? <input type="hidden" name="show" value={show} /> : null}
-            <Button type="submit" variant="secondary" size="sm">
-              Search
-            </Button>
-          </form>
           <section aria-label="Current openings" className={styles["openings"]}>
             {jobs.length ? (
               <JobList

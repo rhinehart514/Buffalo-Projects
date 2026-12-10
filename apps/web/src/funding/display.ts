@@ -59,3 +59,170 @@ export function fundingActionProps(program: FundingProgram) {
     agentPrompt: fundingAgentPrompt(program),
   };
 }
+
+/**
+ * Whole days from today to the program's own deadline, both read as
+ * calendar days in Buffalo; null when it has no future deadline.
+ */
+export function fundingDaysLeft(
+  program: FundingProgram,
+  today: string,
+): number | null {
+  if (program.status !== "deadline" || !program.deadline) {
+    return null;
+  }
+  const days = Math.round(
+    (Date.parse(`${program.deadline}T12:00:00Z`) -
+      Date.parse(`${today}T12:00:00Z`)) /
+      86_400_000,
+  );
+  return days >= 0 ? days : null;
+}
+
+/** Deadlines within `days` of today, soonest first. */
+export function fundingClosingWithin(
+  programs: readonly FundingProgram[],
+  today: string,
+  days: number,
+): FundingProgram[] {
+  return programs
+    .map((program) => ({ program, left: fundingDaysLeft(program, today) }))
+    .filter(
+      (entry): entry is { program: FundingProgram; left: number } =>
+        entry.left !== null && entry.left <= days,
+    )
+    .sort(
+      (a, b) => a.left - b.left || a.program.name.localeCompare(b.program.name),
+    )
+    .map((entry) => entry.program);
+}
+
+const MONEY = String.raw`\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:K|M|million|billion)\b)?`;
+const AMOUNT = new RegExp(
+  String.raw`(?:(up to|maximum|max\.?|not exceed|typically)\s+)?(${MONEY})(?:\s+(?:to|up to|-|–)\s+(${MONEY}))?(\s+or less)?`,
+  "iu",
+);
+
+/**
+ * The first dollar amount the award fact states, with the page's own limit
+ * word in front of it: "$100K", "Up to $25,000", "Typically $75,000",
+ * "$500 to $25,000". Null when the page names no amount; never an estimate.
+ */
+export function fundingAmount(program: FundingProgram): string | null {
+  const award = fundingAward(program);
+  const match = award ? AMOUNT.exec(award) : null;
+  const low = match?.[2];
+  if (!award || !match || !low) {
+    return null;
+  }
+  const amount = match[3] ? `${low} to ${match[3]}` : low;
+  const limit = match[1]?.toLowerCase();
+  if (limit === "typically" || /\btypically\b/iu.test(award)) {
+    return `Typically ${amount}`;
+  }
+  return limit || match[4] ? `Up to ${amount}` : amount;
+}
+
+/** Towns a program's own location fact can name, as `in <town>` or `<town>, NY`. */
+const TOWNS: readonly (readonly [string, string])[] = [
+  ["Buffalo", "buffalo"],
+  ["Rochester", "rochester"],
+  ["East Aurora", "east-aurora"],
+  ["Hamburg", "hamburg"],
+  ["Lackawanna", "lackawanna"],
+  ["Lockport", "lockport"],
+  ["Niagara Falls", "niagara-falls"],
+  ["Orchard Park", "orchard-park"],
+  ["North Tonawanda", "tonawanda"],
+  ["Tonawanda", "tonawanda"],
+  ["West Seneca", "west-seneca"],
+  ["Williamsville", "williamsville"],
+];
+
+const RULE_PLACE_LABELS: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    "buffalo-city": "City of Buffalo",
+    erie: "Erie County",
+    niagara: "Niagara County",
+    chautauqua: "Chautauqua County",
+    cattaraugus: "Cattaraugus County",
+    allegany: "Allegany County",
+    genesee: "Genesee County",
+    orleans: "Orleans County",
+    wyoming: "Wyoming County",
+    "upstate-ny": "Upstate NY",
+    "new-york": "New York State",
+  }),
+);
+
+/**
+ * The town the program's own location fact puts it in ("Cohort members are
+ * expected in Rochester, NY"), by name and slug; null when no fact says one.
+ * A town named only as an exception ("Lockport ... not eligible") is not
+ * where it is, so only "in <town>" and "<town>, NY" count.
+ */
+export function fundingTown(
+  program: FundingProgram,
+): { readonly name: string; readonly slug: string } | null {
+  for (const fact of program.facts) {
+    if (fact.field !== "location") {
+      continue;
+    }
+    for (const [name, slug] of TOWNS) {
+      const said = new RegExp(String.raw`\bin ${name}\b|\b${name}, NY\b`, "u");
+      if (said.test(fact.text)) {
+        return { name, slug };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Where it is, said short: the town its location fact names, else the place
+ * its own eligibility rules name. Null when the page says neither.
+ */
+export function fundingPlace(program: FundingProgram): string | null {
+  const town = fundingTown(program);
+  if (town) {
+    return town.name;
+  }
+  const places = [
+    ...new Set(
+      program.rules.flatMap((rule) =>
+        rule.kind === "place"
+          ? rule.places.map((place) => RULE_PLACE_LABELS.get(place) ?? place)
+          : [],
+      ),
+    ),
+  ];
+  if (!places.length) {
+    return null;
+  }
+  return places.length <= 2 ? places.join(" · ") : `${places[0]} and more`;
+}
+
+/**
+ * Who it's for in the program's own words: each eligibility quote, then any
+ * quote a rule rests on that isn't one already, in the page's order.
+ */
+export function fundingEligibilityQuotes(
+  program: FundingProgram,
+): readonly string[] {
+  const ruled = new Set(program.rules.map((rule) => rule.quote));
+  return [
+    ...new Set(
+      program.facts
+        .filter((fact) => fact.field === "eligibility" || ruled.has(fact.quote))
+        .map((fact) => fact.quote),
+    ),
+  ];
+}
+
+/** Its stated amount and its own date, for a deadline tile: "$100K · apply by Jan 11". */
+export function fundingDeadlineDetail(program: FundingProgram): string {
+  const by = program.deadline
+    ? `apply by ${formatBuffaloDate(program.deadline, { month: "short", year: undefined })}`
+    : null;
+  return [fundingAmount(program), by].filter(Boolean).join(" · ");
+}

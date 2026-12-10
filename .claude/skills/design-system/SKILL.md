@@ -225,7 +225,8 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - Not: a card drawn as a white plane on a 1px `line`. Use: `border: 1px solid transparent; box-shadow: var(--shadow-card)` (Tailwind `border border-transparent shadow-card`); `Plate` already does it. A line is for structure only: dividers, rows, table cells, inputs, selected edges. Controls stay flat fills. `shadow-float` is for menus, popovers, drawers, modals and toasts. No glow. The audit's `card on a line` check fails a new one.
 - Not: a `:hover` rule loose in a stylesheet. Use: wrap it in `@media (hover: hover)`, so a tap on touch never leaves it stuck. The audit's `hover outside hover media` check fails a new one.
 - Not: the same radius on a surface and the surface inset inside it. Use: outer radius = inner radius + inset (+ border), up to a 24px inset; past that they are separate surfaces.
-- No `dark:` variant and no dark surface: the product is light only.
+- No `dark:` variant and no dark surface: the product is light only. Exception: `DeadlineTile`, the ink countdown a deadline gets (decided 12/10); nothing else is drawn on ink.
+- Not: a place photo shown raw on a list, or a picture without its credit. Use: `PlaceBand` from `src/places` (ink on lists, colour on a record's own page); add a photo to `src/places/photos.ts` with its license and run `pnpm photos:ink`.
 - No bento grid and no screen that reads empty: one clear hierarchy.
 - No global CSS file: styles live in the component's module or a token source.
 - No status dot or pill: use `StatusWord`. Exception: `Freshness`, the mark beside a record that says whether its source still lists it; its word is its accessible name and the list's group heading says it too.

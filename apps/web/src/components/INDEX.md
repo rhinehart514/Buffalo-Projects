@@ -32,6 +32,7 @@ Every shared component, by job. Read this before deciding a component does not e
 - Tag: a word or two on a quiet fill: `tone` default, `muted`, `success`, `warning` or `danger`; `fill="bare"`; `logo`; `onRemove`. Use StatusWord for a status and Toggle for anything pressed. `@/components/ui/Tag`
 - StatusWord: a status said as a word in its tone, never a dot, pill or box. Use Tag for a label that is not a status. `@/components/ui/StatusWord`
 - Freshness: whether a record is still true at its source, as a mark beside it: `new` (a live dot), `current` (a check), `stale` (a dashed ring: confirmed only on an earlier check), `closed` (a dash). The word is its accessible name, and a list that uses it says the word in its group heading too. Use StatusWord for a status a person reads. `@/components/ui/Freshness`
+- DeadlineTile: a date someone must act by, as a count of days on the one ink tile (`days`, `title`, `detail`); "Today" under a day. Use it wherever a record has a deadline from its source; never for a date that has passed. `@/components/ui/DeadlineTile`
 - Count: a number shown at its true value, formatted; it never counts up. `@/components/ui/Count`
 - Key: a key cap beside the move it answers to; `on` names what it sits on, which decides how it is cut. `@/components/ui/Key`
 - Icon: the product's own drawn line icons; vendor icons stay behind `@/icons`. A new glyph is an entry in this file, never an inline `<path>`. `@/components/ui/Icon`
