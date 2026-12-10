@@ -134,6 +134,8 @@ describe("/api/events/host", () => {
       limit: async () => null,
       store,
       now: () => NOW,
+      onProject: async (who, projectId) =>
+        who === "uid-dana" && projectId === "snowline",
     });
     return { handler, saved };
   }
@@ -158,6 +160,26 @@ describe("/api/events/host", () => {
     expect(saved).toHaveLength(1);
   });
 
+  it("hosts for a project only when the person is on it, and keeps the project private to the request", async () => {
+    const { handler, saved } = setup("uid-dana");
+    const forOther = await handler.POST(
+      post(JSON.stringify({ ...REQUEST, projectId: "someone-elses" })),
+    );
+    expect(forOther.status).toBe(403);
+    const forOwn = await handler.POST(
+      post(JSON.stringify({ ...REQUEST, projectId: "snowline" })),
+    );
+    expect(forOwn.status).toBe(201);
+    expect(saved).toHaveLength(1);
+    const message = InboxMessageSchema.parse(saved[0]);
+    expect(message.candidates[0]?.forProject).toBe("snowline");
+    expect(hostRequestState(message)).toMatchObject({
+      projectId: "snowline",
+      venue: REQUEST.venue,
+      startsAt: REQUEST.startsAt,
+    });
+  });
+
   it("refuses what doesn't read and stops at the account's budget", async () => {
     const { handler } = setup("uid-dana");
     expect((await handler.POST(post("{"))).status).toBe(400);
@@ -170,6 +192,7 @@ describe("/api/events/host", () => {
         personHost: async () => null,
       },
       now: () => NOW,
+      onProject: async () => false,
     });
     expect((await limited.POST(post(JSON.stringify(REQUEST)))).status).toBe(
       429,

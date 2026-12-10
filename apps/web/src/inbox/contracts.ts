@@ -124,6 +124,11 @@ export const InboxCandidateSchema = z.strictObject({
     })
     .nullable()
     .optional(),
+  /**
+   * The Project a person hosts the night for, from their canvas. Private: it
+   * puts the night in that project's room and is never published.
+   */
+  forProject: z.string().max(128).nullable().optional(),
   reviewedAt: z.iso.datetime().nullable(),
   reviewedBy: z.string().nullable(),
   reviewReason: z.string().nullable(),

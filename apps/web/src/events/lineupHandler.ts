@@ -15,6 +15,7 @@ import {
   type PublicLineup,
   takeSpotSchema,
 } from "./lineup";
+import { lineupName } from "./nightPoster";
 
 /** Thrown inside `update` to refuse a change and answer with it. */
 export class LineupRefusal extends Error {
@@ -42,6 +43,14 @@ export interface LineupDeps {
   /** The signed-in person's uid, or null. */
   readonly authenticate: (request: Request) => Promise<string | null>;
   readonly isHost: (uid: string, event: LineupEvent) => Promise<boolean>;
+  /**
+   * A Project this person is on, as it takes a spot: its own name and its
+   * public link. Null when they aren't on it.
+   */
+  readonly projectSpot: (
+    uid: string,
+    projectId: string,
+  ) => Promise<{ readonly name: string; readonly link: string | null } | null>;
   readonly limit: (request: Request) => Promise<Response | null>;
   readonly store: LineupStore;
   readonly now: () => number;
@@ -109,6 +118,19 @@ export function createLineupHandler(deps: LineupDeps) {
     return reply(publicLineup(current, event, deps.now(), canHost), 200);
   }
 
+  /** The project a signed-in person on it is putting forward, or a refusal. */
+  async function projectFor(request: Request, projectId: string) {
+    const uid = await deps.authenticate(request);
+    if (!uid) {
+      return reply({ error: "Sign in to take a spot for a project." }, 401);
+    }
+    const project = await deps.projectSpot(uid, projectId);
+    return (
+      project ??
+      reply({ error: "Only people on that project can take its spot." }, 403)
+    );
+  }
+
   async function take(request: Request, eventId: string) {
     const event = await deps.eventFor(eventId);
     if (!event) {
@@ -136,9 +158,23 @@ export function createLineupHandler(deps: LineupDeps) {
     if (parsed.data.website) {
       return reply(spot, 201);
     }
+    const { projectId } = parsed.data;
+    const project = projectId ? await projectFor(request, projectId) : null;
+    if (project instanceof Response) {
+      return project;
+    }
     await deps.store.update(eventId, (lineup) => {
       if (lineup.entries.length >= MAX_LINEUP_ENTRIES) {
         throw new LineupRefusal("The lineup is full.", 409);
+      }
+      if (
+        projectId &&
+        lineup.entries.some((entry) => entry.projectId === projectId)
+      ) {
+        throw new LineupRefusal(
+          "That project already has a spot on this night.",
+          409,
+        );
       }
       return {
         ...lineup,
@@ -146,10 +182,11 @@ export function createLineupHandler(deps: LineupDeps) {
           ...lineup.entries,
           {
             id: spot.id,
-            name: parsed.data.name,
-            link: parsed.data.link ?? null,
+            name: project ? lineupName(project.name) : parsed.data.name,
+            link: project ? project.link : (parsed.data.link ?? null),
             tokenHash: hashLineupToken(spot.token),
             createdAt: new Date(deps.now()).toISOString(),
+            projectId: projectId ?? null,
           },
         ],
       };

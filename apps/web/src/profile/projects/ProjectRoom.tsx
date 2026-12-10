@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { SpotsPane, useNights } from "./eventFrame";
 import { FrameBody, projectFrame } from "./frame";
 import { markLeaving } from "./leaving";
 import { ProjectInspector } from "./panes";
@@ -32,6 +33,7 @@ import { ProjectPeople } from "@/profile/public/record/People";
 import { ShareLink } from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OwnerControls {
@@ -64,6 +66,8 @@ export function ProjectRoom({
     readonly index: number;
   } | null>(null);
   const [attaching, setAttaching] = useState(false);
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const nights = useNights(uid, "");
 
   const readItem = useCallback(async () => {
     const result = await readYourProjects(await ownerToken());
@@ -165,8 +169,24 @@ export function ProjectRoom({
     </section>
   );
 
+  // The nights this project holds a spot on or hosts, and the ones it can join.
+  const nightsPane = (
+    <SpotsPane
+      project={{ id: project.id, name: project.name }}
+      open={nights.open}
+      spots={nights.spots}
+      hosting={nights.nights.flatMap((night) =>
+        night.kind === "request" && night.request.projectId === project.id
+          ? [night.request]
+          : [],
+      )}
+      onTaken={() => void nights.reload()}
+    />
+  );
+
   const own = (
     <>
+      {nightsPane}
       <section className={styles["pane"]}>
         <h3 className={styles["paneHead"]}>Company facts</h3>
         <CompanyFacts projectId={project.id} />

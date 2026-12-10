@@ -22,6 +22,11 @@ export interface LineupEntry {
   readonly link: string | null;
   readonly tokenHash: string;
   readonly createdAt: string;
+  /**
+   * The Project that took this spot from its owner's canvas, so its room can
+   * show the spot. Never public: the lineup shows only the name and link.
+   */
+  readonly projectId?: string | null;
 }
 
 export interface Lineup {
@@ -54,6 +59,7 @@ export const storedLineupSchema = z.object({
         link: z.string().nullable(),
         tokenHash: z.string(),
         createdAt: z.string(),
+        projectId: z.string().nullable().optional(),
       }),
     )
     .default([]),
@@ -104,6 +110,14 @@ export const takeSpotSchema = z
     link: linkSchema.optional(),
     /** Hidden field: people leave it empty, bots fill it. */
     website: z.string().max(500),
+    /**
+     * Taken from a project on its owner's canvas: the spot carries that
+     * Project's own name and link, read on the server, never what was typed.
+     */
+    projectId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,128}$/u)
+      .optional(),
   })
   .strict();
 

@@ -48,6 +48,12 @@ export const hostRequestSchema = z
         return url.protocol === "https:" && !url.username && !url.password;
       }, "An https link without credentials")
       .nullable(),
+    /** Hosted for one of the person's projects, from their canvas. Private. */
+    projectId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,128}$/u)
+      .nullable()
+      .optional(),
   })
   .strict()
   .superRefine((request, context) => {
@@ -125,6 +131,7 @@ export function hostRequestMessage(
           endsAt: request.endsAt,
         }
       : null,
+    forProject: request.projectId ?? null,
     reviewedAt: null,
     reviewedBy: null,
     reviewReason: null,
@@ -158,6 +165,14 @@ export interface HostRequestState {
   readonly when: string;
   readonly status: "waiting" | "live" | "declined";
   readonly note: string | null;
+  /** The facts as asked, so the canvas can draw the night's poster. */
+  readonly startsAt: string | null;
+  readonly venue: string;
+  readonly hostName: string;
+  readonly description: string;
+  /** Null when people sign up on another site. */
+  readonly slotMinutes: number | null;
+  readonly projectId: string | null;
 }
 
 export function hostRequestState(
@@ -178,6 +193,12 @@ export function hostRequestState(
           ? "declined"
           : "waiting",
     note: candidate.status === "rejected" ? candidate.reviewReason : null,
+    startsAt: candidate.lineup?.startsAt ?? null,
+    venue: candidate.record.venue,
+    hostName: candidate.record.host,
+    description: candidate.record.description ?? "",
+    slotMinutes: candidate.lineup?.slotMinutes ?? null,
+    projectId: candidate.forProject ?? null,
   };
 }
 

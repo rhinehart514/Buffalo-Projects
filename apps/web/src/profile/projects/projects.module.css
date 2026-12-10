@@ -460,6 +460,11 @@
   color: var(--color-ink-3);
 }
 
+.ways > button {
+  flex: none;
+  white-space: nowrap;
+}
+
 .ways {
   display: flex;
   flex-basis: 100%;
@@ -678,6 +683,7 @@
    the bar pins to the bottom of the screen. */
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 8);
   padding: calc(var(--spacing) * 16) var(--page-gutter)
     calc(var(--spacing) * 28);
@@ -685,6 +691,7 @@
 
 .stackItem {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .stackItem .body {
@@ -933,4 +940,28 @@
   .lines li > .figure {
     grid-column: 1 / -1;
   }
+}
+
+/* A night is wider than a project's frame; a project holding a spot on it
+   draws one action-blue line to it, named. */
+.frameNode[data-night] {
+  width: auto;
+}
+
+.port {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spotLine :global(.react-flow__edge-path) {
+  stroke: var(--color-action);
+  stroke-width: 1.5;
+}
+
+.spotLabel {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  fill: var(--color-action);
 }
