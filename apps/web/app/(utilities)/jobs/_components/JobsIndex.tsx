@@ -12,6 +12,7 @@ import {
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
+import type { JobsShow } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -115,7 +116,11 @@ const SHOWS = [
     JOB_FACETS.internships.matches,
   ],
   ["pay", "With pay", (job: BuffaloNowJob) => Boolean(job.pay)],
-] as const;
+] as const satisfies readonly (readonly [
+  JobsShow,
+  string,
+  (job: BuffaloNowJob) => boolean,
+])[];
 type Show = (typeof SHOWS)[number][0];
 
 // Full rows carry pay, the source check and Apply; past them each opening is

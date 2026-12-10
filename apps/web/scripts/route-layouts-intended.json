@@ -53,6 +53,7 @@
   "/jobs/role/[role]": "Index",
   "/jobs/search": "Index",
   "/jobs/sector/[sector]": "Index",
+  "/jobs/show/[show]": "Index",
   "/legal/privacy": "Read",
   "/legal/terms": "Read",
   "/github-complete": "Form",

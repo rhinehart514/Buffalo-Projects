@@ -10,12 +10,34 @@ describe("jobsRoute", () => {
     expect(at("/jobs?utm_source=x")).toBeNull();
   });
 
-  it("serves a search or a chip from /jobs/search, query intact", () => {
-    const search = at("/jobs?q=nurse");
+  it("serves a search from /jobs/search, query and chip intact", () => {
+    const search = at("/jobs?q=nurse&show=pay");
     expect(search?.kind).toBe("rewrite");
     expect(search?.url.pathname).toBe("/jobs/search");
     expect(search?.url.searchParams.get("q")).toBe("nurse");
-    expect(at("/jobs?show=pay")?.url.pathname).toBe("/jobs/search");
+    expect(search?.url.searchParams.get("show")).toBe("pay");
+  });
+
+  it("serves a chip alone from its cached page", () => {
+    const chip = at("/jobs?show=pay&q=");
+    expect(chip?.kind).toBe("rewrite");
+    expect(chip?.url.pathname).toBe("/jobs/show/pay");
+    expect(chip?.url.search).toBe("");
+  });
+
+  it("sends an unknown chip back to plain /jobs", () => {
+    const unknown = at("/jobs?show=astronaut");
+    expect(unknown?.kind).toBe("redirect");
+    expect(unknown?.url.href).toBe("https://example.test/jobs");
+  });
+
+  it("keeps one public address for a chip's page", () => {
+    const direct = at("/jobs/show/remote");
+    expect(direct?.kind).toBe("redirect");
+    expect(direct?.url.href).toBe("https://example.test/jobs?show=remote");
+    expect(at("/jobs/show/astronaut")?.url.href).toBe(
+      "https://example.test/jobs",
+    );
   });
 
   it("sends a cleared search back to plain /jobs", () => {
