@@ -23,7 +23,7 @@ function signedIn(uid: string | null) {
 beforeEach(() => vi.clearAllMocks());
 
 describe("/app", () => {
-  it("lands a signed-in builder on their page", async () => {
+  it("lands a signed-in builder on Your projects", async () => {
     signedIn("u1");
     const router = recordingRouter();
     render(
@@ -31,7 +31,7 @@ describe("/app", () => {
         <OwnPageRedirect project={null} />
       </NextRouterFrame>,
     );
-    await vi.waitFor(() => expect(router.visits).toEqual(["/b/ada"]));
+    await vi.waitFor(() => expect(router.visits).toEqual(["/projects"]));
   });
 
   it("lands an old project link on that project", async () => {

@@ -8,7 +8,7 @@ import { getIdToken } from "@/lib/http/getIdToken";
 export async function ownerToken(): Promise<string> {
   const token = await getIdToken();
   if (!token) {
-    throw new Error("Sign in again to change your page.");
+    throw new Error("Sign in again to change your project.");
   }
   return token;
 }

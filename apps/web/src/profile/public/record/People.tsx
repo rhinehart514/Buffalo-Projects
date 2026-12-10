@@ -105,7 +105,7 @@ export function ProjectPeople({ projectId }: { projectId: string }) {
 }
 
 const SAYS: Record<JoinState, string> = {
-  on: "You’re on this project. It’s on your page.",
+  on: "You’re on this project. It’s in your projects.",
   asked: "Asked. You’re on it once someone on the project says yes.",
   "can-ask": "",
 };

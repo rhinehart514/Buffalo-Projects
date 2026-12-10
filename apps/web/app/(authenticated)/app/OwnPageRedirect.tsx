@@ -14,7 +14,7 @@ const ownBuilder = z.object({
   builder: z.object({ handle: z.string().min(1) }).nullish(),
 });
 
-/** Sends the signed-in builder to their own page; signed out, to sign in. */
+/** Opens one of the signed-in builder's projects; signed out, sign in first. */
 export function OwnPageRedirect({
   project,
   add = null,
@@ -68,12 +68,12 @@ export function OwnPageRedirect({
     <LoadingScreen>
       <Standby
         status="error"
-        what="your page"
+        what="your project"
         detail="It didn’t open."
         onRetry={() => setAttempt((count) => count + 1)}
       />
     </LoadingScreen>
   ) : (
-    <LoadingScreen what="your page" />
+    <LoadingScreen what="your project" />
   );
 }

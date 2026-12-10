@@ -52,6 +52,34 @@ describe("proxy", () => {
       expect(location.searchParams.get("redirect")).toBe(path);
     },
   );
+  it.each(["/b/ada", "/b/ada/", "/b/nobody-at-all"])(
+    "sends the builder page %s to Your projects for everyone, signed in or out",
+    (path) => {
+      for (const cookie of [undefined, "buffalo-auth=1"]) {
+        const response = proxy(
+          request(`${path}?add=github.com%2Fa%2Fb`, cookie),
+        );
+        expect(response.status).toBe(307);
+        const location = new URL(response.headers.get("location")!);
+        expect(location.pathname).toBe("/projects");
+        expect(location.searchParams.get("add")).toBe("github.com/a/b");
+      }
+    },
+  );
+  it.each(["/b/ada/p1", "/b/nobody-at-all/p1"])(
+    "asks for sign in at %s when signed out, the same for every address",
+    (path) => {
+      const response = proxy(request(path));
+      const location = new URL(response.headers.get("location")!);
+      expect(location.pathname).toBe("/signin");
+      expect(location.searchParams.get("redirect")).toBe(path);
+    },
+  );
+  it("opens a project's address for someone signed in", () => {
+    expect(
+      proxy(request("/b/ada/p1", "buffalo-auth=1")).headers.has("location"),
+    ).toBe(false);
+  });
   it.each(["/signin", "/application", "/management", "/administrator"])(
     "does not guard unrelated %s",
     (path) => {

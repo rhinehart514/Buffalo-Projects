@@ -747,6 +747,7 @@
 .roomMain {
   display: grid;
   align-content: start;
+  justify-self: center;
   gap: calc(var(--spacing) * 8);
   width: min(100%, calc(var(--spacing) * 180));
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8)
@@ -764,6 +765,27 @@
 
 .roomFrame .body {
   padding: calc(var(--spacing) * 8);
+}
+
+/* In the room the frame fills its column, so the agents' cursors sit in a
+   row at its foot instead of hanging past its edge into the inspector or
+   off a phone's screen. */
+.roomFrame .cursor {
+  position: static;
+  display: inline-flex;
+  max-width: 100%;
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3) 0 0;
+}
+
+.roomFrame .cursor > span {
+  min-width: 0;
+}
+
+/* A source is one line: a long address ends in an ellipsis before Unlink. */
+.sourceLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .timeline {

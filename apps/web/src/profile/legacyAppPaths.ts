@@ -1,15 +1,16 @@
 /**
  * Old /app addresses still in emails, bookmarks and search results. A
- * builder's page is their workspace now, so every old screen lands on /app,
- * which sends the signed-in builder to /b/{handle} (and a project to
- * /b/{handle}/{id}); signed out, it sends them to sign in first. Only the
- * browser knows who is signed in, so the handle is read there; the
- * middleware answers everything it can decide alone, with a real status.
+ * builder works from Your projects, so every old screen lands on /app, which
+ * opens /projects (and one project's room, /b/{handle}/{id}, with
+ * ?project=); signed out, a project asks for sign in first. Only the browser
+ * knows the handle, so a project's room is found there; the middleware
+ * answers everything it can decide alone, with a real status.
  *
  * Live under /app: /app itself and /app/settings. Everything else is old.
  */
 
 const OWN_PAGE = "/app";
+const PROJECTS = "/projects";
 const SETTINGS = "/app/settings";
 
 /** The query /app reads to land on one project of the signed-in builder. */
@@ -99,8 +100,8 @@ export function legacyAppRedirect(
 }
 
 /**
- * Where /app sends someone: their own page, or one project on it; signed out,
- * sign in first and come back here.
+ * Where /app sends someone: one of their projects, or Your projects; signed
+ * out, sign in first and come back here.
  */
 export function ownPageDestination(input: {
   readonly handle: string | null;
@@ -112,9 +113,10 @@ export function ownPageDestination(input: {
   if (!input.handle) {
     return `/signin?redirect=${encodeURIComponent(input.here)}`;
   }
-  const page = `/b/${encodeURIComponent(input.handle)}`;
   if (input.project && PROJECT_ID.test(input.project)) {
-    return `${page}/${encodeURIComponent(input.project)}`;
+    return `/b/${encodeURIComponent(input.handle)}/${encodeURIComponent(input.project)}`;
   }
-  return input.add ? `${page}?add=${encodeURIComponent(input.add)}` : page;
+  return input.add
+    ? `${PROJECTS}?add=${encodeURIComponent(input.add)}`
+    : PROJECTS;
 }

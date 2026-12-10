@@ -122,7 +122,7 @@ describe("OwnerSwitch", () => {
         </OwnerSwitch>
       </NextRouterFrame>,
     );
-    expect(await screen.findByText("Your page didn’t load.")).toBeVisible();
+    expect(await screen.findByText("Your project didn’t load.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(screen.queryByText("Not found")).toBeNull();
   });
@@ -220,5 +220,46 @@ describe("OwnerSwitch", () => {
       await screen.findByRole("button", { name: "Delete this project" }),
     ).toBeVisible();
     expect(owner.project).toHaveBeenCalledWith("token", "ada", "truckmap");
+  });
+
+  it("follows your own project's link from an old handle to its address now", async () => {
+    const owner = reads();
+    const router = recordingRouter();
+    render(
+      <NextRouterFrame pathname="/b/old-ada/p1" router={router}>
+        <OwnerSwitch
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+          pending={<p>Loading your project</p>}
+        >
+          <p>Not here</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    await vi.waitFor(() =>
+      expect(router.visits).toEqual([projectPage(true).project.path]),
+    );
+    expect(owner.project).toHaveBeenCalledWith("token", "ada", "p1");
+    expect(screen.queryByText("Not here")).toBeNull();
+  });
+
+  it("says a project isn't here when it isn't yours under your handle either", async () => {
+    const owner = reads({
+      project: vi.fn(async () => ({ ok: true as const, value: null })),
+    });
+    const router = recordingRouter();
+    render(
+      <NextRouterFrame pathname="/b/bea/p1" router={router}>
+        <OwnerSwitch
+          subscribeToAuth={signedInAs("ada")}
+          reads={owner}
+          pending={<p>Loading your project</p>}
+        >
+          <p>Not here</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(await screen.findByText("Not here")).toBeVisible();
+    expect(router.visits).toEqual([]);
   });
 });

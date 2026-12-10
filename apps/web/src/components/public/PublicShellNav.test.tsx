@@ -113,18 +113,12 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    await waitFor(() =>
-      expect(places.getByRole("link", { name: "Your page" })).toHaveAttribute(
-        "href",
-        "/b/ada",
-      ),
-    );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/app/settings",
     );
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Your page", "Settings"],
+      ["Settings"],
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
