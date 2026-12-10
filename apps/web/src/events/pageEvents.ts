@@ -13,7 +13,6 @@ import { occurrenceId } from "./identity";
 import { pageBlocks } from "./pageBlocks";
 import {
   blockCandidates,
-  meridiemCounts,
   WEEKDAYS,
   type BlockCandidates,
   type MonthlyRule,
@@ -193,7 +192,6 @@ export async function readPageEvents(input: {
 }): Promise<PageEventsRead> {
   const { feed, now } = input;
   const today = todayIso(now);
-  const meridiems = meridiemCounts(input.markdown);
   const asked = pageBlocks(input.markdown, now)
     .map((block) => ({
       block,
@@ -201,7 +199,6 @@ export async function readPageEvents(input: {
         reference: now,
         pageUrl: feed.url,
         allowedHosts: feed.allowedHosts,
-        meridiems,
       }),
     }))
     .filter(
