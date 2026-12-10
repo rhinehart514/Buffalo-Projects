@@ -204,6 +204,14 @@ export function PublicShell({
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setMenu(false);
+        // One search field: a page that brings its own (the canvas bar on
+        // Projects) takes the shortcut, and the palette stays shut.
+        const bar = document.querySelector<HTMLElement>("[data-shell-bar]");
+        if (bar) {
+          setPalette(false);
+          bar.focus();
+          return;
+        }
         setPalette((open) => !open);
       }
     };

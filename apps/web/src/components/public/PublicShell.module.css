@@ -1,12 +1,13 @@
 /* The public site's frame, as the Library's sidebar draws it. From 1024px a
-   232px sidebar sits left of the page; below that a 56px top bar holds
+   232px sidebar floats left of the page as a card on the canvas, the same
+   card on every place, the Projects canvas included; below that a 56px top bar holds
    the brand, search, You and the menu. --layout-nav-offset says how much
    fixed bar sits over the page at this width, so pages that clear or stick
    under it read one value whichever chrome they got. */
 
 .shell {
   --shell-bar: 56px;
-  --shell-side: 232px;
+  --shell-side: 244px; /* the 232 card and its 12 inset */
   display: flex;
   min-height: 100svh;
   flex: 1;
@@ -219,17 +220,26 @@
   .side {
     position: sticky;
     z-index: var(--z-rail);
-    top: 0;
     display: flex;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    height: 100dvh;
+    top: 12px;
+    height: calc(100dvh - 24px);
     flex-direction: column;
     gap: 2px;
+    margin: 12px 0 12px 12px;
     padding: 16px 12px;
-    border-right: 1px solid var(--color-line);
-    background: var(--color-canvas);
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* A page that brings its own search field (the canvas bar on Projects)
+     marks it data-shell-bar; the sidebar's Jump row steps aside so there is
+     one field, and the shortcut focuses that field instead. */
+  .shell:has([data-shell-bar]) .jump {
+    display: none;
   }
 
   .bar {

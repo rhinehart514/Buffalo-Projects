@@ -1,7 +1,7 @@
 /*
   Buffalo Projects foundations: the only place a design value is written.
-  Light only. Cal Sans for names and numbers, Geist for everything read or
-  pressed. Surfaces separate by elevation: a card rises off the canvas on a
+  Light only. Funnel Display for names and numbers, Funnel Sans for
+  everything read or pressed, Geist Mono for small labels. Surfaces separate by elevation: a card rises off the canvas on a
   layered shadow ring (a 1px ring, lift, then depth), a thing that floats on
   the larger float shadow, and a 1px line is kept for structure only:
   dividers, rows, table cells, inputs and selected edges. Buffalo Blue is
@@ -72,10 +72,16 @@
 
   /* Type */
   --font-*: initial;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-cal-sans), "Cal Sans Fallback", var(--font-geist), ui-sans-serif,
+  /* One face family on every page (Jacob, 2026-12-09, B-prime): Funnel
+     Display for names, titles and numbers, Funnel Sans for everything read,
+     Geist Mono for small caps labels and figures. Geist stays as fallback. */
+  --font-sans:
+    var(--font-funnel-sans), var(--font-geist), ui-sans-serif, system-ui,
     sans-serif;
+  --font-display:
+    var(--font-funnel-display), var(--font-funnel-sans), var(--font-geist),
+    ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --text-*: initial;
   --text-micro: 0.6875rem; /* 11 uppercase labels */
@@ -87,16 +93,16 @@
   --text-control--line-height: 1.3;
   --text-body: 0.875rem; /* 14 body and row titles */
   --text-body--line-height: 1.5;
-  --text-title: 1.25rem; /* 20 Cal Sans section and card titles */
+  --text-title: 1.25rem; /* 20 display section and card titles */
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.01em;
-  --text-number: 1.75rem; /* 28 Cal Sans hero numbers */
+  --text-number: 1.75rem; /* 28 display hero numbers */
   --text-number--line-height: 1.1;
-  --text-page: 2rem; /* 32 Cal Sans page titles */
+  --text-page: 2rem; /* 32 display page titles */
   --text-page--line-height: 1.1;
   --text-page--letter-spacing: -0.01em;
   --text-lede: 1.125rem; /* 18 the lede under a display heading */
-  --text-hero: 2.5rem; /* 40 Cal Sans display */
+  --text-hero: 2.5rem; /* 40 display */
   --text-hero--line-height: 1.08;
   --text-hero--letter-spacing: -0.01em;
 
@@ -282,8 +288,8 @@
      has loaded, so a 35ch line ran 14% narrower until Geist arrived and then
      rewrapped, moving everything under it. Measures written as
      calc(35 * var(--ch)) hold from the first frame. */
-  --ch: 0.663em; /* Geist */
-  --ch-display: 0.614em; /* Cal Sans */
+  --ch: 0.55em; /* Funnel Sans */
+  --ch-display: 0.575em; /* Funnel Display */
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;
@@ -294,21 +300,6 @@
 
 /* Reduced motion keeps these durations: fades and color changes still ease.
    What it drops is travel, in globals.css. */
-
-/* next/font has no metrics for Cal Sans, so it ships no matched fallback and
-   every heading reflowed when the face arrived (names wrapped to two lines,
-   then snapped to one). Arial sized to Cal Sans's own metrics holds each line
-   where Cal Sans will put it. Generated with Capsize from the latin woff2
-   (unitsPerEm 1000, ascent 1000, descent -300, xWidthAvg 442); regenerate if
-   the face changes, never hand-tune. */
-@font-face {
-  font-family: "Cal Sans Fallback";
-  src: local("Arial");
-  size-adjust: 99.15%;
-  ascent-override: 100.86%;
-  descent-override: 30.26%;
-  line-gap-override: 0%;
-}
 
 @layer base {
   html {
@@ -322,8 +313,8 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Cal Sans's tabular feature also fixes the width of spaces and
-     punctuation, so the display face keeps proportional figures. */
+  /* Names and titles keep proportional figures; tabular ones are for
+     columns of numbers. */
   :where(h1, h2),
   .font-display {
     font-variant-numeric: normal;

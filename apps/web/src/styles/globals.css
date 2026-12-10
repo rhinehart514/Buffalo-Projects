@@ -81,8 +81,8 @@
     text-wrap: balance;
   }
 
-  /* Cal Sans carries page and section titles; smaller headings are row
-     titles and read in Geist. */
+  /* Funnel Display carries page and section titles (it renders its 500
+     cut); smaller headings are row titles and read in Funnel Sans. */
   h1,
   h2 {
     @apply font-display font-normal;

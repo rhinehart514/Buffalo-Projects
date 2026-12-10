@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import "@/styles/component-foundation.css";
 import { DoorSaid } from "@/emailDoor/DoorSaid";
-import { calSans } from "@/fonts/calSans";
+import { canvasFonts } from "@/fonts/funnel";
 import { geist } from "@/fonts/geist";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SUMMARY } from "@/lib/siteIdentity";
@@ -77,7 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={cn(geist.variable, calSans.variable)}
+      className={cn(geist.variable, canvasFonts)}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
