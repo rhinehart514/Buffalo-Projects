@@ -242,10 +242,10 @@ Every job and event read checks the source's robots.txt in code (`apps/web/src/l
 | 4xx (not 429)                                                                                                                    | No rules, everything allowed                                                                                      |
 | 5xx, timeout, failure, or over 512 KiB                                                                                           | Nothing on the host is fetched (`robots_unavailable`); asked again after 10 minutes                               |
 | 429                                                                                                                              | Back off (Retry-After, else 5/10/20 s), holding the host's throttle group; then `robots_unavailable` for 1 minute |
-| Cloudflare bot challenge (`cf-mitigated: challenge`)                                                                             | Fails as `challenged` with no retry; the host's throttle group closes for an hour                                 |
+| Cloudflare bot challenge (`cf-mitigated: challenge`)                                                                             | Fails as `challenged` with no retry; that host (not its throttle group) closes for an hour                        |
 
 - A refused read throws `robots_disallowed` or `robots_unavailable`. The source keeps its previous postings for 5 days; data triage names the cause `robots-txt` (or `auth-or-bot-wall`), and the audit reports the job `robots-disallowed`.
-- All `*.myworkdayjobs.com` tenants share one throttle group (`hostThrottle.ts`).
+- All `*.myworkdayjobs.com` tenants share one throttle group (`hostThrottle.ts`): a 429 pauses them all, but a bot challenge closes only the tenant that sent it.
 - Redirects a fetch follows itself are not rechecked. Adapters that follow redirects by hand check every hop.
 
 When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page), ask the employer for a feed or permission, or pause the source. Run `pnpm jobs:robots` after adding a source and before restoring a paused one. It is read-only, exits 1 if anything is blocked or unknown, and takes `--json`.
