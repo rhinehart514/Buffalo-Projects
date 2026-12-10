@@ -1,3 +1,4 @@
+import { projectSpotFor } from "@/composition/projectNights";
 import {
   createHostRequestHandler,
   productionHostRequestDeps,
@@ -6,7 +7,11 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const handler = createHostRequestHandler(productionHostRequestDeps());
+const handler = createHostRequestHandler(
+  productionHostRequestDeps(
+    async (uid, projectId) => (await projectSpotFor(uid, projectId)) !== null,
+  ),
+);
 
 /** Where this person's requests to host stand. */
 export async function GET(request: Request) {

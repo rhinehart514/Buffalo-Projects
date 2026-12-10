@@ -5,10 +5,14 @@ import "@xyflow/react/dist/style.css";
 import {
   Background,
   BackgroundVariant,
+  Handle,
+  Position,
   ReactFlow,
   useNodesState,
+  type Edge,
   type Node,
   type NodeProps,
+  type ReactFlowInstance,
 } from "@xyflow/react";
 import { useRouter } from "next/navigation";
 import {
@@ -24,6 +28,13 @@ import {
 import { z } from "zod";
 
 import {
+  NightInspector,
+  NightPoster,
+  SpotsPane,
+  useNights,
+  type Night,
+} from "./eventFrame";
+import {
   draftFrame,
   FrameBody,
   failed,
@@ -32,6 +43,7 @@ import {
   type FrameModel,
 } from "./frame";
 import { useLeaving } from "./leaving";
+import { parseNight } from "./nights";
 import {
   DraftInspector,
   ImportPanel,
@@ -46,6 +58,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
+import { CalendarPlus } from "@/icons";
 import { cn } from "@/lib/utils";
 import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import {
@@ -86,9 +99,15 @@ type NoteNode = Node<
   "note"
 >;
 type GhostNode = Node<{ readonly panel: ReactNode }, "ghost">;
-type CanvasNode = FrameNode | NoteNode | GhostNode;
+type NightNode = Node<{ readonly poster: ReactNode }, "night">;
+type CanvasNode = FrameNode | NoteNode | GhostNode | NightNode;
 
-const nodeTypes = { frame: FrameView, note: NoteView, ghost: GhostView };
+const nodeTypes = {
+  frame: FrameView,
+  note: NoteView,
+  ghost: GhostView,
+  night: NightView,
+};
 
 function subscribeNarrow(onChange: () => void): () => void {
   const query = window.matchMedia(NARROW);
@@ -153,6 +172,7 @@ export function ProjectsHome({
 }) {
   const router = useRouter();
   const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const displayName = useAuthStore((state) => state.user?.displayName ?? "");
   const initialized = useAuthStore((state) => state.initialized);
   const narrow = useNarrow();
   const [said, setSaid] = useState(start);
@@ -167,6 +187,8 @@ export function ProjectsHome({
   );
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
+  const nights = useNights(uid, displayName);
+  const hostNight = nights.add;
 
   const load = useCallback(async () => {
     const token = await ownerToken();
@@ -216,6 +238,14 @@ export function ProjectsHome({
       if (words.length < 3) {
         return;
       }
+      // "Demo night Thu 7pm at 469 Franklin" is a night, not a project.
+      const night = parseNight(words);
+      if (night) {
+        setWay(null);
+        setChosen(hostNight(night));
+        setSaid("");
+        return;
+      }
       if (uid) {
         await keepIt(words);
         return;
@@ -239,7 +269,7 @@ export function ProjectsHome({
           : now,
       );
     },
-    [uid, keepIt, check],
+    [uid, keepIt, check, hostNight],
   );
 
   /** A repository or site address, read right away into a private project. */
@@ -334,14 +364,29 @@ export function ProjectsHome({
     [yours, leaving],
   );
   const frames = useMemo(() => {
-    const kept = projects.map((item, index) => projectFrame(item, index));
+    const kept = projects.map((item, index) => {
+      const frame = projectFrame(item, index);
+      const spot = nights.spots.find((each) => each.projectId === frame.id);
+      return spot
+        ? {
+            ...frame,
+            kicker: `${frame.kicker} · spot ${String(spot.position).padStart(2, "0")} ${spot.about}`,
+          }
+        : frame;
+    });
     return draft &&
       !(draft.kind === "address" && draft.check?.status === "refused")
       ? [draftFrame(draft, kept.length), ...kept]
       : kept;
-  }, [projects, draft]);
-  const selected =
-    frames.find((frame) => frame.id === chosen) ?? frames[0] ?? null;
+  }, [projects, draft, nights.spots]);
+  const selectedNight =
+    nights.nights.find((night) => night.id === chosen) ?? null;
+  const selected = selectedNight
+    ? null
+    : (frames.find((frame) => frame.id === chosen) ??
+      frames[0] ??
+      nights.nights[0] ??
+      null);
   const refused =
     draft?.kind === "address" && draft.check?.status === "refused"
       ? draft.check.message
@@ -354,7 +399,57 @@ export function ProjectsHome({
   const reload = useCallback(() => void load(), [load]);
 
   // Nothing kept yet: the first frame holds the ways in, and no inspector.
-  const solo = frames.length === 0;
+  const solo = frames.length === 0 && nights.nights.length === 0;
+  const owned = projects.map((item) => ({
+    id: item.project.id,
+    name: item.project.name,
+  }));
+  const nightNumber = (night: Night) =>
+    `E-${String(nights.nights.indexOf(night) + 1).padStart(2, "0")}`;
+  const poster = (night: Night) => (
+    <NightPoster
+      night={night}
+      number={nightNumber(night)}
+      signedIn={Boolean(uid)}
+      sending={nights.sending === night.id}
+      onChange={(patch) => nights.change(night.id, patch)}
+      onSend={() =>
+        night.kind === "draft"
+          ? void nights.send(night.draft).then((eventId) => {
+              if (eventId) {
+                setChosen(eventId);
+              }
+            })
+          : undefined
+      }
+      onDiscard={() => nights.discard(night.id)}
+    />
+  );
+  const nightPanes = (night: Night) => (
+    <NightInspector
+      night={night}
+      number={nightNumber(night)}
+      projects={owned}
+      onChange={(patch) => nights.change(night.id, patch)}
+    />
+  );
+  const spotsFor = (id: string) => {
+    const project = owned.find((each) => each.id === id);
+    return project ? (
+      <SpotsPane
+        project={project}
+        open={nights.open}
+        spots={nights.spots}
+        hosting={nights.nights.flatMap((night) =>
+          night.kind === "request" && night.request.projectId === id
+            ? [night.request]
+            : [],
+        )}
+        imported={floor.events}
+        onTaken={() => void nights.reload()}
+      />
+    ) : null;
+  };
   const importing = way !== null || solo;
   const importPanel = (
     <ImportPanel
@@ -368,6 +463,10 @@ export function ProjectsHome({
   );
   const inspector = importing ? (
     importPanel
+  ) : selectedNight ? (
+    nightPanes(selectedNight)
+  ) : selected && "kind" in selected ? (
+    nightPanes(selected)
   ) : selected ? (
     selected.draft && draft ? (
       <DraftInspector draft={draft} onClear={() => setDraft(null)} />
@@ -378,6 +477,7 @@ export function ProjectsHome({
         mcpUrl={floor.mcpUrl}
         attaching={attachFor === selected.id}
         onAdded={reload}
+        extra={spotsFor(selected.id)}
       />
     )
   ) : null;
@@ -409,6 +509,12 @@ export function ProjectsHome({
           {importing ? (
             <div className={styles["stackItem"]}>{importPanel}</div>
           ) : null}
+          {nights.nights.map((night) => (
+            <div key={night.id} className={styles["stackItem"]}>
+              {poster(night)}
+              <div className={styles["folded"]}>{nightPanes(night)}</div>
+            </div>
+          ))}
           {frames.map((frame) => (
             <div key={frame.id} className={styles["stackItem"]}>
               <FrameBody frame={frame} onPaste={() => pasteFor(frame.id)} />
@@ -428,6 +534,7 @@ export function ProjectsHome({
                     mcpUrl={floor.mcpUrl}
                     attaching={attachFor === frame.id}
                     onAdded={reload}
+                    extra={spotsFor(frame.id)}
                   />
                 )}
               </div>
@@ -440,8 +547,17 @@ export function ProjectsHome({
         <div className={cn(styles["canvas"], solo && styles["solo"])}>
           <Canvas
             frames={frames}
+            nights={nights.nights.map((night) => ({
+              id: night.id,
+              poster: poster(night),
+            }))}
+            links={nights.spots.flatMap((spot) =>
+              nights.nights.some((night) => night.id === spot.eventId)
+                ? [{ project: spot.projectId, night: spot.eventId }]
+                : [],
+            )}
             floor={floor}
-            selectedId={selected?.id ?? null}
+            selectedId={selectedNight?.id ?? selected?.id ?? null}
             onSelect={(id) => {
               setWay(null);
               setChosen(id);
@@ -458,12 +574,8 @@ export function ProjectsHome({
       )}
 
       <form className={styles["dock"]} onSubmit={submit}>
-        {frames.length > 0 ? (
-          <div
-            className={styles["ways"]}
-            role="group"
-            aria-label="Add a project"
-          >
+        {frames.length > 0 || nights.nights.length > 0 ? (
+          <div className={styles["ways"]} role="group" aria-label="Ways in">
             <span className={styles["waysLabel"]}>Add from</span>
             {WAYS.filter((item) => item.way !== "idea").map((item) => (
               <Button
@@ -479,6 +591,18 @@ export function ProjectsHome({
                 {item.short}
               </Button>
             ))}
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => {
+                setWay(null);
+                setChosen(hostNight());
+              }}
+            >
+              <CalendarPlus aria-hidden="true" />
+              Host a night
+            </Button>
           </div>
         ) : null}
         <Input
@@ -486,8 +610,8 @@ export function ProjectsHome({
           name="said"
           value={said}
           onChange={(event) => setSaid(event.target.value)}
-          aria-label="What are you building? An idea in a sentence, or a link to what you made"
-          placeholder="What are you building? An idea, or a link to what you made"
+          aria-label="What are you building or hosting? An idea, a link to what you made, or a night"
+          placeholder="What are you building, or hosting? “Demo night Thu 7pm at 469 Franklin”"
           maxLength={500}
           autoComplete="off"
         />
@@ -511,6 +635,8 @@ export function ProjectsHome({
 /** The canvas itself: frames down the left, Buffalo's notes beside them. */
 function Canvas({
   frames,
+  nights,
+  links,
   floor,
   selectedId,
   onSelect,
@@ -518,6 +644,10 @@ function Canvas({
   ghost,
 }: {
   frames: readonly FrameModel[];
+  /** Nights this person hosts, as posters to the right of the projects. */
+  nights: readonly { readonly id: string; readonly poster: ReactNode }[];
+  /** A project holding a spot on one of those nights: a line between them. */
+  links: readonly { readonly project: string; readonly night: string }[];
   floor: Floor;
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -527,6 +657,25 @@ function Canvas({
 }) {
   const router = useRouter();
   const [nodes, setNodes, onNodesChange] = useNodesState<CanvasNode>([]);
+  const [flow, setFlow] = useState<ReactFlowInstance<CanvasNode> | null>(null);
+  // A night or a project arriving after the first paint is brought into view.
+  const count = frames.length + nights.length;
+  useEffect(() => {
+    if (!flow || count === 0) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () =>
+        void flow.fitView({
+          padding: 40,
+          minZoom: 0.6,
+          maxZoom: 1,
+          duration: 200,
+        }),
+      60,
+    );
+    return () => window.clearTimeout(timer);
+  }, [flow, count]);
 
   useEffect(() => {
     setNodes((now) => {
@@ -554,27 +703,58 @@ function Canvas({
           selectable: false,
         });
       }
+      const posters: CanvasNode[] = nights.map((night, index) => ({
+        id: night.id,
+        type: "night",
+        position: places[night.id] ?? { x: 620, y: index * 760 },
+        data: { poster: night.poster },
+        selected: night.id === selectedId,
+        dragHandle: `.${styles["label"]}`,
+      }));
+      // With nights to the right, Buffalo's notes go under the projects.
+      const below = Math.max(y, frames.length === 0 ? 0 : 300);
       const notes: CanvasNode[] = (["money", "rooms"] as const).map(
         (which, index) => ({
           id: which,
           type: "note",
-          position: places[which] ?? { x: 750, y: index * 230 },
+          position:
+            readPlaces()[which] ??
+            (nights.length > 0
+              ? { x: index * 300, y: below + 40 }
+              : { x: 750, y: index * 230 }),
           data: { floor, which },
           selectable: false,
           dragHandle: `.${styles["noteLabel"]}`,
         }),
       );
-      return [...framed, ...notes];
+      return [...framed, ...posters, ...notes];
     });
-  }, [frames, floor, selectedId, onPaste, ghost, setNodes]);
+  }, [frames, nights, floor, selectedId, onPaste, ghost, setNodes]);
+
+  const edges = useMemo<Edge[]>(
+    () =>
+      links.map((link) => ({
+        id: `${link.project}->${link.night}`,
+        source: link.project,
+        target: link.night,
+        label: "takes a spot",
+        className: styles["spotLine"],
+        labelClassName: styles["spotLabel"],
+        labelBgPadding: [6, 2],
+        selectable: false,
+      })),
+    [links],
+  );
 
   return (
     <ReactFlow
       nodes={nodes}
+      edges={edges}
+      onInit={setFlow}
       nodeTypes={nodeTypes}
       onNodesChange={onNodesChange}
       onNodeClick={(_, node) => {
-        if (node.type === "frame") {
+        if (node.type === "frame" || node.type === "night") {
           onSelect(node.id);
         }
       }}
@@ -611,6 +791,30 @@ function FrameView({ data, selected }: NodeProps<FrameNode>) {
       data-selected={selected ? "" : undefined}
     >
       <FrameBody frame={data.frame} onPaste={data.onPaste} />
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={false}
+        className={styles["port"]}
+      />
+    </div>
+  );
+}
+
+function NightView({ data, selected }: NodeProps<NightNode>) {
+  return (
+    <div
+      className={styles["frameNode"]}
+      data-selected={selected ? "" : undefined}
+      data-night=""
+    >
+      <Handle
+        type="target"
+        position={Position.Left}
+        isConnectable={false}
+        className={styles["port"]}
+      />
+      {data.poster}
     </div>
   );
 }

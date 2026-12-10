@@ -1,0 +1,428 @@
+/* A night as a poster on the canvas (sketch, 2026-12-09, after Partiful and
+   Luma's create pages): the day as a black chip, the name set large over the
+   grain elevators in halftone, the lineup beneath, one button to send it. */
+
+.night {
+  width: calc(var(--spacing) * 132);
+}
+
+.poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: calc(var(--spacing) * 3);
+  overflow: hidden;
+  padding-top: calc(var(--spacing) * 5);
+}
+
+/* The halftone fills the poster's upper half and fades into the card. */
+.plate {
+  position: absolute;
+  inset: 0 0 52%;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-black) 30%,
+    transparent 100%
+  );
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.dots {
+  width: 100%;
+  height: 100%;
+}
+
+.top,
+.where,
+.title,
+.about,
+.lineup,
+.foot {
+  position: relative;
+}
+
+.top {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--spacing) * 16);
+}
+
+.whenWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.when {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--spacing) * 8);
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-tag);
+  background: var(--color-ink);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--text-micro--letter-spacing);
+  color: var(--color-inverse);
+  text-transform: uppercase;
+}
+
+.when[data-empty] {
+  background: var(--color-action);
+}
+
+/* The native picker sits under the chip; the chip opens it. */
+.whenField {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.credit {
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+.title {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--canvas-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+  color: var(--color-ink);
+  outline: none;
+}
+
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input.title:focus-visible,
+input.place:focus-visible,
+input.about:focus-visible {
+  box-shadow: 0 2px 0 var(--color-action);
+}
+
+.title::placeholder,
+.place::placeholder,
+.about::placeholder {
+  color: var(--color-ink-3);
+}
+
+.where {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.place {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-control);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink);
+  outline: none;
+}
+
+span.place {
+  flex: none;
+}
+
+.fine {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+
+.about {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-control);
+  color: var(--color-ink-2);
+  outline: none;
+}
+
+/* The lineup: numbered spots, the time each one comes up down the right. */
+.lineup {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  margin-top: calc(var(--spacing) * 2);
+}
+
+.lineupHead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.lineup ol {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lineup li {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 8) minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 10);
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-tag);
+  color: var(--color-ink-3);
+}
+
+.lineup li[data-taken] {
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.seat,
+.clock {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+.who {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.who b {
+  font-weight: var(--font-weight-medium);
+}
+
+.who small {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  margin-top: calc(var(--spacing) * 2);
+}
+
+.promise {
+  flex: 1;
+  min-width: calc(var(--spacing) * 40);
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
+}
+
+.promise[data-status="live"] {
+  color: var(--color-link);
+}
+
+.door {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A project's nights: the night and its facts, then one action. */
+ul.nights > li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+ul.nights > li > :first-child {
+  min-width: 0;
+}
+
+ul.nights > li > :last-child:not(:first-child) {
+  min-width: max-content;
+}
+
+/* The inspector's facts: a label, then the value or its control. */
+.fact {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 16) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.factLabel {
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+.factValue {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.factInput {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The spot lengths get the pane's full width, under their label. */
+.fact[data-stack] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.spots {
+  width: 100%;
+}
+
+/* Push it: the story beside the link card, then the link to copy. */
+.push {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+}
+
+.pushSide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: calc(var(--spacing) * 2);
+}
+
+.pushSide,
+.story,
+.card {
+  min-width: 0;
+}
+
+.story,
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+}
+
+.story img,
+.storyMock {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-card);
+  object-fit: cover;
+}
+
+.card img,
+.cardMock {
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-card);
+  object-fit: cover;
+}
+
+.storyMock,
+.cardMock {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 2.5);
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, var(--color-card) 30%, transparent),
+    url("/images/beta/haer-ny-239-1.jpg") center bottom / cover;
+}
+
+.storyMock {
+  justify-content: flex-start;
+}
+
+.cardMock b {
+  font-size: var(--text-control);
+}
+
+.storyMock b {
+  font-size: var(--text-title);
+}
+
+.storyMock b,
+.cardMock b {
+  font-family: var(--canvas-display);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-hero--line-height);
+  color: var(--color-ink);
+}
+
+.storyMock span,
+.cardMock span {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.storyMock .storyWhen {
+  align-self: flex-start;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1);
+  border-radius: var(--radius-tag);
+  background: var(--color-ink);
+  color: var(--color-inverse);
+}
+
+.story figcaption,
+.card figcaption {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+/* A phone: the poster fills the column. */
+@media (max-width: 899px) {
+  .night {
+    width: auto;
+  }
+
+  .top {
+    margin-bottom: calc(var(--spacing) * 10);
+  }
+}
