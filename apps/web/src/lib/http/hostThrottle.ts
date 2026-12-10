@@ -112,12 +112,19 @@ export const MAX_RATE_LIMIT_WAITS = 3;
 export const MAX_SOURCE_RATE_LIMIT_WAIT_MS = 180_000;
 
 /**
- * How long a bot challenge closes a throttle group. Since 2026-11-16 the
- * refreshes have met HTTP 429 from nearly every myworkdayjobs.com tenant, and
- * on 11-18 those answers carried `cf-mitigated: challenge`: Cloudflare asking
- * for a browser, not a slower client. Waiting seconds and asking again only adds challenged requests
- * (the 11/18 refreshes sent hundreds and spent most of 90 minutes backing
- * off), so the group stays closed for the rest of the run.
+ * How long a bot challenge closes a host. Since 2026-11-16 the refreshes
+ * have met HTTP 429 from nearly every myworkdayjobs.com tenant, and on 11-18
+ * those answers carried `cf-mitigated: challenge`: Cloudflare asking for a
+ * browser, not a slower client. Waiting seconds and asking again only adds
+ * challenged requests (the 11/18 refreshes sent hundreds and spent most of
+ * 90 minutes backing off), so the host stays closed for the rest of the run.
+ *
+ * Only that host: challenges come tenant by tenant. On 2026-12-10, from one
+ * address within minutes, xylem and roswellpark challenged while mtb, moog,
+ * ih, geico and nbtbancorp answered 200, and which ones challenged changed
+ * from minute to minute. Closing the whole Workday family on the first
+ * challenge left about 25 employers never read (issue 337). A wall on every
+ * tenant costs one challenged request per tenant, about 30 a run.
  */
 export const CHALLENGE_HOLD_MS = 60 * 60 * 1000;
 
@@ -147,8 +154,8 @@ interface GroupState {
   active: number;
   nextStartAt: number;
   pausedUntil: number;
-  /** Until when a bot challenge keeps every request to the group unsent. */
-  challengedUntil: number;
+  /** Until when a bot challenge keeps each challenged host unsent. */
+  challengedHosts: Map<string, number>;
   /** Serializes starts so waiting requests go in arrival order. */
   starts: Promise<void>;
   onRelease: (() => void) | null;
@@ -184,7 +191,7 @@ export class HostThrottle {
         active: 0,
         nextStartAt: 0,
         pausedUntil: 0,
-        challengedUntil: 0,
+        challengedHosts: new Map(),
         starts: Promise.resolve(),
         onRelease: null,
       };
@@ -229,19 +236,21 @@ export class HostThrottle {
     }
   }
 
-  /** Closes the host's group after a bot challenge (CHALLENGE_HOLD_MS). */
+  /** Closes the host, not its group, after a bot challenge (CHALLENGE_HOLD_MS). */
   challenge(hostname: string): void {
-    const state = this.#state(throttleGroup(hostname));
-    state.challengedUntil = Math.max(
-      state.challengedUntil,
-      this.#clock.now() + CHALLENGE_HOLD_MS,
+    const host = hostname.toLowerCase();
+    const hosts = this.#state(throttleGroup(host)).challengedHosts;
+    hosts.set(
+      host,
+      Math.max(hosts.get(host) ?? 0, this.#clock.now() + CHALLENGE_HOLD_MS),
     );
   }
 
-  /** True while a bot challenge keeps the host's group closed. */
+  /** True while a bot challenge keeps the host closed. */
   challenged(hostname: string): boolean {
+    const host = hostname.toLowerCase();
     return (
-      (this.#groups.get(throttleGroup(hostname))?.challengedUntil ?? 0) >
+      (this.#groups.get(throttleGroup(host))?.challengedHosts.get(host) ?? 0) >
       this.#clock.now()
     );
   }
