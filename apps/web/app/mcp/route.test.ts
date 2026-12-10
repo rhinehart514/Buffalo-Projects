@@ -66,7 +66,7 @@ describe("/mcp", () => {
 
     expect(initialized.status).toBe(200);
     expect(initializedBody.result.serverInfo.name).toBe(
-      "buffalo-projects-public",
+      "io.github.rhinehart514/buffalo-projects",
     );
     expect(initializedBody.result.instructions).toContain("find_what_matters");
     expect(initialized.headers.get("mcp-session-id")).toBeNull();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findWhatMatters } from "./publicMcp";
+import { findWhatMatters, parseRequest } from "./publicMcp";
 import type { PublicMapItem } from "./types";
 
 const items: PublicMapItem[] = [
@@ -144,5 +144,88 @@ describe("findWhatMatters", () => {
 
     expect(result.results).toEqual([]);
     expect(result.boundaries.freshness).toContain("do not present");
+  });
+
+  describe("time words and event topics", () => {
+    const today = "2026-12-10"; // a Thursday
+    const event = (
+      id: string,
+      title: string,
+      date: string,
+      topics: readonly string[],
+    ): PublicMapItem => ({
+      id: `event:${id}`,
+      kind: "event",
+      objectType: "event",
+      title,
+      organization: "Hosted by Example host",
+      summary: "Gathering. For everyone.",
+      locationLabel: "Buffalo, NY",
+      facts: [date],
+      sourceName: "Example host",
+      sourceUrl: `https://events.example.com/${id}`,
+      detailPath: `/events/${id}`,
+      image: null,
+      markerImage: null,
+      date,
+      topics,
+      freshnessLabel: "Host-published event",
+      geometry: null,
+    });
+    const events = [
+      event("ai-night", "Applied AI happy hour", "2026-12-11", ["tech"]),
+      event("rust", "Rust meetup", "2026-12-15", ["tech", "meetups"]),
+      event("later", "Code and Coffee", "2026-12-28", ["tech"]),
+      event("concert", "Holiday concert", "2026-12-12", ["music"]),
+    ];
+
+    it("reads time words as a date window, never as terms or a place", () => {
+      expect(
+        parseRequest("tech meetups in buffalo this week", undefined, today),
+      ).toEqual({
+        query: "events",
+        window: { from: "2026-12-10", to: "2026-12-16", label: "this week" },
+        topics: ["tech"],
+        eventsOnly: true,
+      });
+      expect(
+        parseRequest("concerts this weekend", undefined, today).window,
+      ).toEqual({
+        from: "2026-12-12",
+        to: "2026-12-13",
+        label: "this weekend",
+      });
+      expect(
+        parseRequest("something tonight", undefined, today).window,
+      ).toMatchObject({
+        from: today,
+        to: today,
+      });
+    });
+
+    it("finds every tech event in the window, as search_events topic tech does", async () => {
+      const result = await findWhatMatters(
+        { request: "tech meetups this week", kinds: ["event"], limit: 12 },
+        { getItems: () => events, jev: localOnly, today: () => today },
+      );
+      expect(result.results.map((item) => item.id).sort()).toEqual([
+        "event:ai-night",
+        "event:rust",
+      ]);
+      expect(result.when).toEqual({
+        from: "2026-12-10",
+        to: "2026-12-16",
+        label: "this week",
+      });
+      expect(result.topics).toEqual(["tech"]);
+    });
+
+    it("keeps the window without a topic", async () => {
+      const result = await findWhatMatters(
+        { request: "events this weekend", limit: 12 },
+        { getItems: () => events, jev: localOnly, today: () => today },
+      );
+      expect(result.results.map((item) => item.id)).toEqual(["event:concert"]);
+    });
   });
 });

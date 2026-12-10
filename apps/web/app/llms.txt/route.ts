@@ -9,6 +9,7 @@ import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { publicPage as visionPage } from "../(public)/vision/publicPage";
+import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
@@ -60,10 +61,10 @@ ${llmsPageLinks([methodologyPage])}
 ${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}
 
-## Builders
+## Projects
 
 ${llmsPageLinks([checkPage])}
-- [Builders](${SITE_URL}/builders): Connect what you're making. Paste a repository or site to see it checked, then keep it with GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
+- [Projects](${SITE_URL}/projects): Connect what you're making. Paste a repository or site to see it checked, then keep it with GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
 
 ## Organizations
 
@@ -75,7 +76,8 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, source-backed Organizations (find_organizations, get_organization, list_organization_activity), and checking any public repository or site by its address (check_project_address). It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [Public MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only Streamable HTTP. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)

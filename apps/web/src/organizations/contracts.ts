@@ -56,6 +56,8 @@ export interface OrganizationEventReferenceV1 {
   readonly name: string;
   readonly href: string;
   readonly occurrenceDates: readonly string[];
+  /** The host's own date and time wording, read for local start and end. */
+  readonly dateOrCadence?: string;
   readonly venueLabel: string | null;
   readonly sourceId: string;
   readonly sourceUrl: string | null;
@@ -142,6 +144,7 @@ export const organizationPublicProjectionSchema = z
           name: z.string(),
           href: z.string(),
           occurrenceDates: z.array(z.string()),
+          dateOrCadence: z.string().optional(),
           venueLabel: z.string().nullable(),
           sourceId: z.string(),
           sourceUrl: z.string().nullable(),

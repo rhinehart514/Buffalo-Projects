@@ -250,6 +250,9 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
       : "Host-published event",
     geometry: locateEventPlace(event),
   };
+  if (event.topics) {
+    item.topics = event.topics;
+  }
   if (event.builderFit !== null) {
     // Events carry Jev's 0-3 rubric score; map items share the 0-1 job scale.
     item.builderFit = event.builderFit / 3;

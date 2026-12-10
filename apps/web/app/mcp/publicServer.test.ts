@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
+import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
+import type { PublicMapItem } from "@/map/types";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { createEventsMcpServer } from "@/events/mcp";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
@@ -38,8 +40,67 @@ const snapshot = buildPublishedEventsSnapshot(
 );
 const eventOptions = { snapshot, today: () => today };
 
+const organizationCard = (slug: string, name: string) => ({
+  contractVersion: "2.0.0" as const,
+  kind: "organization" as const,
+  id: `organization:${slug}`,
+  slug,
+  name,
+  summary: null,
+  canonicalUrl: null,
+  detailsUrl: `https://buffaloprojects.com/organizations/${slug}`,
+  correctionUrl: null,
+  sourceCount: 1,
+  freshness: {
+    status: "current" as const,
+    observedAt: reviewedAt,
+    explanation: "Fixture.",
+  },
+});
+const organizations = [
+  organizationCard("43north", "43North"),
+  organizationCard("techbuffalo", "TechBuffalo"),
+  organizationCard("launch-ny", "Launch NY"),
+];
+
+const discoveryEvent = (
+  id: string,
+  title: string,
+  date: string,
+  topics: readonly string[],
+): PublicMapItem => ({
+  id: `event:${id}`,
+  kind: "event",
+  objectType: "event",
+  title,
+  organization: "Hosted by Fixture host",
+  summary: "Gathering. For everyone.",
+  locationLabel: "Buffalo, NY",
+  facts: [date],
+  sourceName: "Fixture host",
+  sourceUrl: `https://events.example.com/${id}`,
+  detailPath: `/events/${id}`,
+  image: null,
+  markerImage: null,
+  date,
+  topics,
+  freshnessLabel: "Host-published event",
+  geometry: null,
+});
+const discoveryItems = [
+  discoveryEvent("ai-night", "Applied AI happy hour", "2026-12-11", ["tech"]),
+  discoveryEvent("rust", "Rust meetup", "2026-12-15", ["tech", "meetups"]),
+  discoveryEvent("later", "Code and Coffee", "2026-12-28", ["tech"]),
+  discoveryEvent("concert", "Holiday concert", "2026-12-12", ["music"]),
+];
+
 const publicReader: PublicNetworkMcpReader = {
-  findOrganizations: async () => [],
+  findOrganizations: async (input) =>
+    organizations
+      .filter((card) =>
+        card.name.toLowerCase().includes((input.query ?? "").toLowerCase()),
+      )
+      .slice(0, input.limit),
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({
     contractVersion: "2.0.0",
@@ -52,6 +113,16 @@ const publicReader: PublicNetworkMcpReader = {
 interface ToolCallParameters {
   readonly name: string;
   readonly arguments?: {
+    readonly request?: string;
+    readonly kinds?: readonly string[];
+    readonly detail?: string;
+    readonly cursor?: string;
+    readonly idOrSlug?: string;
+    readonly organizationId?: string;
+    readonly place?: string;
+    readonly team?: number;
+    readonly age?: number;
+    readonly raised?: string;
     readonly id?: string;
     readonly query?: string;
     readonly from?: string;
@@ -82,9 +153,15 @@ const projectCheck = {
   certificateDaysLeft: async () => 40,
   now: () => new Date("2026-12-06T15:00:00.000Z"),
 };
+interface InitializeParameters {
+  readonly protocolVersion: string;
+  readonly capabilities: object;
+  readonly clientInfo: { readonly name: string; readonly version: string };
+}
+
 async function post(
   method: string,
-  params?: ToolCallParameters,
+  params?: ToolCallParameters | InitializeParameters,
   kind: ServerKind = "public",
 ) {
   return handlePublicMcpRequest(
@@ -102,6 +179,11 @@ async function post(
         public: () =>
           createPublicMcpServer({
             publicReader,
+            discoveryDependencies: {
+              getItems: () => discoveryItems,
+              jev: { run: null, spendBudget: async () => true },
+              today: () => "2026-12-10",
+            },
             events: eventOptions,
             federalFunding: {
               read: async () => FIXTURE_FUNDING_SNAPSHOT,
@@ -116,27 +198,7 @@ async function post(
   );
 }
 
-const expectedTools = [
-  "find_what_matters",
-  "find_organizations",
-  "get_organization",
-  "list_organization_activity",
-  "search_jobs",
-  "get_job",
-  "list_job_sources",
-  "search_events",
-  "get_event",
-  "get_event_history",
-  "list_event_sources",
-  "show_buffalo_opportunities",
-  "get_buffalo_projects_vision",
-  "search_funding",
-  "get_funding_program",
-  "check_funding_fit",
-  "find_funding_calls",
-  "list_federal_buyers",
-  "check_project_address",
-].sort();
+const expectedTools = [...PUBLIC_MCP_TOOLS].sort();
 
 describe("public MCP domain composition", () => {
   it("exposes nineteen read tools without authentication or private mutation", async () => {
@@ -420,5 +482,185 @@ describe("checking a project by its address", () => {
       status: "refused",
       lines: [],
     });
+  });
+});
+
+describe("issue 333: what the 12/10 protocol journey found", () => {
+  it("gives initialize, the server card and server.json one name and version", async () => {
+    const body = await (
+      await post("initialize", {
+        protocolVersion: "2025-11-25",
+        capabilities: {},
+        clientInfo: { name: "protocol-test", version: "1.0.0" },
+      })
+    ).json();
+    const card = publicMcpServerCard();
+    expect(body.result.serverInfo).toMatchObject({
+      name: card.name,
+      version: card.version,
+    });
+    expect(card.tools).toEqual([...PUBLIC_MCP_TOOLS]);
+  });
+
+  it("publishes a real input schema for show_buffalo_opportunities", async () => {
+    const list = await (await post("tools/list")).json();
+    const tool = list.result.tools.find(
+      (item: { name: string }) => item.name === "show_buffalo_opportunities",
+    );
+    expect(Object.keys(tool.inputSchema.properties ?? {}).sort()).toEqual([
+      "events",
+      "jobs",
+    ]);
+    const empty = await (
+      await post("tools/call", {
+        name: "show_buffalo_opportunities",
+        arguments: {},
+      })
+    ).json();
+    expect(empty.result.isError).toBe(true);
+    expect(empty.result.content[0].text).toContain("between 1 and 10");
+  });
+
+  it("pages Events sources in summary by default and in full on request", async () => {
+    const first = await (
+      await post("tools/call", { name: "list_event_sources", arguments: {} })
+    ).json();
+    const page = first.result.structuredContent;
+    expect(page.pagination).toMatchObject({ limit: 50, cursor: null });
+    expect(page.sources.length).toBeLessThanOrEqual(50);
+    expect(page.sources[0]).not.toHaveProperty("collector");
+    expect(first.result.content[0].text.length).toBeLessThan(100_000);
+
+    const full = await (
+      await post("tools/call", {
+        name: "list_event_sources",
+        arguments: { detail: "full", limit: 1 },
+      })
+    ).json();
+    const fullPage = full.result.structuredContent;
+    expect(fullPage.sources).toHaveLength(1);
+    expect(fullPage.sources[0]).toHaveProperty("collector");
+    if (fullPage.pagination.totalSources > 1) {
+      expect(fullPage.pagination.nextCursor).toBe("1");
+      const next = await (
+        await post("tools/call", {
+          name: "list_event_sources",
+          arguments: { limit: 1, cursor: "1" },
+        })
+      ).json();
+      expect(next.result.structuredContent.sources[0].sourceId).not.toBe(
+        fullPage.sources[0].sourceId,
+      );
+    }
+  });
+
+  it("pages Jobs sources", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "list_job_sources",
+        arguments: { limit: 2 },
+      })
+    ).json();
+    const result = body.result.structuredContent;
+    expect(body.result.isError).not.toBe(true);
+    expect(result.sources.length).toBeLessThanOrEqual(2);
+    expect(result.pagination).toMatchObject({ limit: 2, cursor: null });
+    expect(result.pagination.nextCursor).toBe(
+      result.pagination.totalSources > 2 ? "2" : null,
+    );
+  });
+
+  it("gives every event a Buffalo-local start and its time zone", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "search_events",
+        arguments: { query: "build", to: today },
+      })
+    ).json();
+    expect(body.result.structuredContent.events[0]).toMatchObject({
+      start: "2026-10-13",
+      end: null,
+      timeZone: "America/New_York",
+    });
+  });
+
+  it("browses Organizations without a query and puts the data in the text", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "find_organizations",
+        arguments: { limit: 2 },
+      })
+    ).json();
+    const result = body.result.structuredContent;
+    expect(result.results.map((card: { slug: string }) => card.slug)).toEqual([
+      "43north",
+      "techbuffalo",
+    ]);
+    expect(result.pagination).toEqual({ limit: 2, nextCursor: "2" });
+    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+
+    const next = await (
+      await post("tools/call", {
+        name: "find_organizations",
+        arguments: { limit: 2, cursor: "2" },
+      })
+    ).json();
+    expect(next.result.structuredContent.results).toHaveLength(1);
+    expect(next.result.structuredContent.pagination.nextCursor).toBeNull();
+
+    for (const name of ["get_organization", "list_organization_activity"]) {
+      const read = await (
+        await post("tools/call", {
+          name,
+          arguments:
+            name === "get_organization"
+              ? { idOrSlug: "43north" }
+              : { organizationId: "organization:43north" },
+        })
+      ).json();
+      expect(JSON.parse(read.result.content[0].text)).toEqual(
+        read.result.structuredContent,
+      );
+    }
+  });
+
+  it('finds this week\'s tech events for "tech meetups this week"', async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "find_what_matters",
+        arguments: { request: "tech meetups this week", kinds: ["event"] },
+      })
+    ).json();
+    const result = body.result.structuredContent;
+    expect(
+      result.results.map((item: { id: string }) => item.id).sort(),
+    ).toEqual(["event:ai-night", "event:rust"]);
+    expect(result.when).toMatchObject({ from: "2026-12-10", to: "2026-12-16" });
+    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+  });
+
+  it("reads natural funding answers into the enums", async () => {
+    const body = await (
+      await post("tools/call", {
+        name: "check_funding_fit",
+        arguments: { place: "Buffalo", team: 4, age: 18, raised: "$500k" },
+      })
+    ).json();
+    expect(body.result.isError).not.toBe(true);
+    expect(body.result.structuredContent.understood).toEqual({
+      place: "buffalo-city",
+      team: "up-to-5",
+      age: "under-4y",
+      raised: "under-2m",
+    });
+
+    const unread = await (
+      await post("tools/call", {
+        name: "check_funding_fit",
+        arguments: { place: "the moon" },
+      })
+    ).json();
+    expect(unread.result.isError).toBe(true);
+    expect(unread.result.content[0].text).toContain("buffalo-city");
   });
 });

@@ -1,4 +1,8 @@
-import { EVENT_TOPIC_SLUGS, searchEventsMcpInputSchema } from "@buffalo/schema";
+import {
+  cappedLimit,
+  EVENT_TOPIC_SLUGS,
+  searchEventsMcpInputSchema,
+} from "@buffalo/schema";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -6,8 +10,10 @@ import {
   registerVisionMcpTool,
   VISION_MCP_INSTRUCTION,
 } from "@/buildSeason/mcp";
+import { localEventTimes, type LocalEventTimes } from "@/events/eventTiming";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
 import { hostHistory, historySentence } from "@/events/hostHistory";
+import { calendarOccurrenceTiming } from "@/events/occurrence";
 import {
   EventsSnapshotCoverageSchema,
   PublishedEventSchema,
@@ -18,7 +24,13 @@ import { searchEvents } from "@/events/search";
 import type { PastEventEntry } from "@/events/series";
 import { eventTopicsFor } from "@/events/topics";
 import { agentPageUrl } from "@/lib/publicPages";
-import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import {
+  pageSourceRuns,
+  SourceLedgerRunSchema,
+  SourcePageCursorSchema,
+  SourcePageSchema,
+} from "@/publicData/sourceLedger";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 const isoDate = z.iso.date();
 
@@ -34,13 +46,47 @@ const getEventMcpInputSchema = z
   })
   .strict();
 
-/** A published event plus the two facts an agent needs to act on it. */
+const localTimeFields = {
+  start: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Local start of nextDate (or startDate): ISO 8601 with its UTC offset, such as "2026-12-12T18:00:00-05:00", when the host stated a time; the date alone when it did not. Read it in timeZone.',
+    ),
+  end: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "Local end in the same form, only when the host stated one; null otherwise. Never assume a length.",
+    ),
+  timeZone: z
+    .literal(BUFFALO_TIME_ZONE)
+    .optional()
+    .describe("The zone start and end are in: always America/New_York."),
+};
+
+/** A published event plus the facts an agent needs to act on it. */
 export const AgentEventSchema = PublishedEventSchema.safeExtend({
   detailUrl: z.url().describe("Buffalo Projects page for the event."),
   nextDate: isoDate
     .nullable()
     .describe("Next occurrence on or after the searched start date."),
+  ...localTimeFields,
 });
+
+/** Structured Buffalo-local start and end for the occurrence on `date`. */
+export function agentEventTimes(
+  event: Pick<PublishedEvent, "dateOrCadence" | "startDate">,
+  date: string | null,
+): LocalEventTimes {
+  const day = date ?? event.startDate;
+  return localEventTimes(
+    day ? calendarOccurrenceTiming(event, day) : null,
+    event.dateOrCadence,
+  );
+}
 
 export type AgentEvent = z.infer<typeof AgentEventSchema>;
 
@@ -76,6 +122,7 @@ export const AgentEventSummarySchema = z.looseObject({
   checkedAt: event.checkedAt,
   detailUrl: AgentEventSchema.shape.detailUrl,
   nextDate: AgentEventSchema.shape.nextDate,
+  ...localTimeFields,
   upcomingDates: z
     .array(isoDate)
     .optional()
@@ -144,6 +191,9 @@ function summarizeEvent(
     checkedAt: full.checkedAt,
     detailUrl: full.detailUrl,
     nextDate: full.nextDate,
+    start: full.start,
+    end: full.end,
+    timeZone: full.timeZone,
     upcomingDates: (
       series.get(sameEventKey(full)) ??
       full.occurrenceDates.filter((date) => date >= from)
@@ -237,7 +287,13 @@ export const getEventHistoryMcpOutputSchema = z.object({
 export const listEventSourcesMcpOutputSchema = z.object({
   checkedAt: z.iso.datetime(),
   coverage: EventsSnapshotCoverageSchema,
-  sources: z.array(SourceLedgerRunSchema),
+  sources: z.array(
+    SourceLedgerRunSchema.partial({
+      collector: true,
+      observed: true,
+      previous: true,
+    }),
+  ),
   feeds: z.array(
     EventFeedSchema.pick({
       id: true,
@@ -246,7 +302,23 @@ export const listEventSourcesMcpOutputSchema = z.object({
       url: true,
     }),
   ),
+  pagination: SourcePageSchema.optional(),
 });
+
+const listEventSourcesMcpInputSchema = z
+  .object({
+    detail: z
+      .enum(["summary", "full"])
+      .default("summary")
+      .describe(
+        "summary (default) gives each source's health, check times and published count; full adds its collector and observed and previous counts.",
+      ),
+    limit: cappedLimit(200, 50).describe(
+      "Sources per page, default 50, at most 200; a larger number returns 200.",
+    ),
+    cursor: SourcePageCursorSchema.optional(),
+  })
+  .strict();
 
 export interface EventsMcpServerOptions {
   snapshot?: PublishedEventsSnapshot;
@@ -278,6 +350,7 @@ function toAgentEvent(
     ...event,
     detailUrl: agentPageUrl(`/events/${event.id}`),
     nextDate,
+    ...agentEventTimes(event, nextDate),
   };
 }
 
@@ -476,19 +549,27 @@ export function registerEventsMcpTools(
     {
       title: "List Buffalo Events sources",
       description:
-        "List source health, check times, and published event counts for the current Events snapshot, plus the calendar feeds and pages Buffalo Projects reads.",
-      inputSchema: z.object({}).strict(),
+        "List source health, check times, and published event counts for the current Events snapshot, a page at a time (50 by default; follow pagination.nextCursor), plus the calendar feeds and pages Buffalo Projects reads.",
+      inputSchema: listEventSourcesMcpInputSchema,
       outputSchema: listEventSourcesMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    async () => {
+    async ({ detail, limit, cursor }) => {
       const snapshot = await readSnapshot();
+      const page = pageSourceRuns(snapshot.sourceRuns, { limit, cursor });
       return jsonResult(
         listEventSourcesMcpOutputSchema.parse({
           checkedAt: snapshot.generatedAt,
           coverage: snapshot.coverage,
-          sources: snapshot.sourceRuns,
+          sources:
+            detail === "full"
+              ? page.items
+              : page.items.map(
+                  ({ collector: _c, observed: _o, previous: _p, ...run }) =>
+                    run,
+                ),
           feeds: EVENT_FEEDS,
+          pagination: page.pagination,
         }),
       );
     },
