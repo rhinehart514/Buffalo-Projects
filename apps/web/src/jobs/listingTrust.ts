@@ -47,6 +47,26 @@ export function confirmationPlace(confirmation: JobSourceConfirmation): string {
 }
 
 /**
+ * Where the Apply button lands, named by the host its `/go/` redirect sends
+ * people to: "careers.example.com", not the board the listing was found on.
+ * Falls back to the source's name only when the link has no readable host.
+ */
+export function applyDestination(
+  applyUrl: string,
+  confirmation: JobSourceConfirmation,
+): string {
+  try {
+    const host = new URL(applyUrl).hostname.replace(/^www\./u, "");
+    if (host) {
+      return host;
+    }
+  } catch {
+    // Not an absolute URL; name the source instead.
+  }
+  return confirmationPlace(confirmation);
+}
+
+/**
  * Follows pay shown in the employer's own words because it is not a rate
  * ("Salary Range: $4,500 per 3 credit hour course (employer’s wording)").
  */

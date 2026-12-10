@@ -3,6 +3,7 @@ import "@/lib/http/testRobots";
 import { describe, expect, it } from "vitest";
 
 import {
+  applyDestination,
   confirmationPlace,
   formatPay,
   isAlwaysHiring,
@@ -241,6 +242,100 @@ describe("employerStatedPay", () => {
   it("keeps employer wording that is not a rate as written", () => {
     expect(employerStatedPay(worded("$4,500 per 3 credit hour course"))).toBe(
       "$4,500 per 3 credit hour course (employer’s wording)",
+    );
+  });
+});
+
+describe("employerStatedPay provenance and non-base pay", () => {
+  const field = {
+    original: "$22 - $25 per hour",
+    currency: "USD",
+    min: 22,
+    max: 25,
+    period: "hour",
+    provenance: "disclosed",
+    annualMin: null,
+    annualMax: null,
+    annualization: "not_available",
+  } as const;
+  const described = (quote: string, min: number, max: number) =>
+    job({
+      facts: {
+        ...base.facts,
+        pay: {
+          value: { min, max, period: "month", currency: "USD" },
+          quote,
+          origin: "description",
+        },
+      },
+    });
+
+  it("never shows an estimated pay field as the employer's pay", () => {
+    expect(employerStatedPay(job({ compensation: field }))).not.toBeNull();
+    expect(
+      employerStatedPay(
+        job({ compensation: { ...field, provenance: "estimated" } }),
+      ),
+    ).toBeNull();
+  });
+
+  it("never counts commission, averages, OTE, bonus or tips as stated pay", () => {
+    for (const quote of [
+      "Average monthly commission: $2,003 a month",
+      "OTE of $2,003 a month",
+      "Earn $2,003 a month in tips",
+      "Bonus potential $2,003 a month",
+      "Our consultants earn $2,003 a month, including commission",
+    ]) {
+      expect(employerStatedPay(described(quote, 2_003, 2_003))).toBeNull();
+    }
+    expect(
+      employerStatedPay(
+        job({
+          compensation: {
+            ...field,
+            original: "$22 - $25 per hour average with commission",
+          },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps a stated base with commission added on top", () => {
+    expect(
+      employerStatedPay(
+        described("$2,000 - $2,400 a month plus commission", 2_000, 2_400),
+      ),
+    ).not.toBeNull();
+    expect(
+      employerStatedPay(
+        described("$2,000 - $2,400 a month + commission", 2_000, 2_400),
+      ),
+    ).not.toBeNull();
+  });
+});
+
+describe("applyDestination", () => {
+  const confirmation = {
+    state: "current",
+    at: GENERATED_AT,
+    sourceName: "43North",
+    sourceIsEmployer: false,
+    sourceUrl: "https://jobs.43north.org/jobs",
+  } as const;
+
+  it("names the host the apply redirect lands on, not the board", () => {
+    expect(
+      applyDestination(
+        "https://www.employer.example/careers/123",
+        confirmation,
+      ),
+    ).toBe("employer.example");
+  });
+
+  it("falls back to the source when the link has no host", () => {
+    expect(applyDestination("not a url", confirmation)).toBe(
+      "43North’s job board",
     );
   });
 });
