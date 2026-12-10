@@ -45,6 +45,7 @@ export const JOB_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
   "pay",
   "remote",
   "role",
+  "search",
   "sector",
 ]);
 

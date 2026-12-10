@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
+import { jobsRoute } from "@/jobs/jobsAddress";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
@@ -117,6 +118,17 @@ export function proxy(request: NextRequest) {
   const mapMove = mapMoveRedirect(request.nextUrl);
   if (mapMove) {
     return applySecurityHeaders(NextResponse.redirect(mapMove, 308));
+  }
+
+  // Plain /jobs is cached; a search or chip is read on /jobs/search behind
+  // the same address, and a cleared search lands back on plain /jobs.
+  const jobs = jobsRoute(request.nextUrl);
+  if (jobs) {
+    return applySecurityHeaders(
+      jobs.kind === "rewrite"
+        ? NextResponse.rewrite(jobs.url)
+        : NextResponse.redirect(jobs.url, 307),
+    );
   }
 
   // Old /app addresses (New project, Projects, People, the old profile

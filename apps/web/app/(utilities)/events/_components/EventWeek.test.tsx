@@ -116,6 +116,39 @@ describe("the week", () => {
     ).toBeInTheDocument();
   });
 
+  it("narrows the week to a search from the bar (?q=)", () => {
+    renderWeek("?q=friday");
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Events matching “friday”",
+      }),
+    ).toBeInTheDocument();
+    const grid = desktopWeek();
+    expect(
+      within(grid).getByRole("link", { name: /Event friday/u }),
+    ).toBeInTheDocument();
+    expect(
+      within(grid).queryByRole("link", { name: /Event tuesday/u }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says when a search finds nothing and lets it go", async () => {
+    renderWeek("?q=zzqx");
+    expect(
+      screen.getAllByText(/Nothing this week matches/u).length,
+    ).toBeGreaterThan(0);
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "Show everything" })[0]!,
+    );
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Events in Buffalo",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("narrows to today for ?when=today", () => {
     renderWeek("?when=today");
     expect(screen.getByText(/TODAY · WED 9/u)).toBeInTheDocument();

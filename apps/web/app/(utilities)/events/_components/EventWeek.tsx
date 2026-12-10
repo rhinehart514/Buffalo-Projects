@@ -89,12 +89,33 @@ function shortTime(card: WeekCard): string {
   return `${clock(card.start, !sameHalf)}–${clock(card.end)}`;
 }
 
-function matches(card: WeekCard, only: Only | null): boolean {
-  return only === "builders"
-    ? card.forBuilders
-    : only === "free"
-      ? card.admission === "free"
-      : true;
+/** The words of a search (`?q=`), lowercased; none when there is none. */
+function searchWords(query: string | null): readonly string[] {
+  return (query ?? "").toLocaleLowerCase().split(/\s+/u).filter(Boolean);
+}
+
+/** Every word must appear in the name, host, venue or a topic. */
+function matchesWords(card: WeekCard, words: readonly string[]): boolean {
+  if (!words.length) {
+    return true;
+  }
+  const text =
+    `${card.name} ${card.host} ${card.venue ?? ""} ${card.topics.join(" ")}`.toLocaleLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
+function matches(
+  card: WeekCard,
+  only: Only | null,
+  words: readonly string[] = [],
+): boolean {
+  const kind =
+    only === "builders"
+      ? card.forBuilders
+      : only === "free"
+        ? card.admission === "free"
+        : true;
+  return kind && matchesWords(card, words);
 }
 
 /** The item with only the cards that pass; a stack of one is a card again. */
@@ -159,6 +180,9 @@ interface WeekState {
   readonly setSelected: (value: string | null) => void;
   readonly dayParam: string | null;
   readonly setDay: (value: string | null) => void;
+  /** A search from the bar at the foot of the page (`?q=`). */
+  readonly query: string | null;
+  readonly setQuery: (value: string | null) => void;
 }
 
 /** Before the address is read: the whole week, nothing picked. */
@@ -171,6 +195,8 @@ const PLAIN: WeekState = {
   setSelected: () => undefined,
   dayParam: null,
   setDay: () => undefined,
+  query: null,
+  setQuery: () => undefined,
 };
 
 /*
@@ -203,6 +229,10 @@ function AddressedWeek(props: WeekProps) {
     "day",
     parseAsString.withOptions(URL_OPTIONS),
   );
+  const [query, setQuery] = useQueryState(
+    "q",
+    parseAsString.withOptions(URL_OPTIONS),
+  );
   return (
     <WeekBody
       {...props}
@@ -219,6 +249,8 @@ function AddressedWeek(props: WeekProps) {
         setSelected: (value) => void setSelected(value),
         dayParam,
         setDay: (value) => void setDay(value),
+        query,
+        setQuery: (value) => void setQuery(value),
       }}
     />
   );
@@ -239,7 +271,10 @@ function WeekBody({
     setSelected,
     dayParam,
     setDay,
+    query,
+    setQuery,
   } = state;
+  const words = useMemo(() => searchWords(query), [query]);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   // Today comes from the reader's clock, not the build's: /events is cached,
   // and a page built before midnight must not call yesterday TODAY.
@@ -248,12 +283,12 @@ function WeekBody({
   const nowToday = now?.date === today ? now.minutes : null;
 
   const shown = useMemo(() => {
-    const keep = (card: WeekCard) => matches(card, only);
+    const keep = (card: WeekCard) => matches(card, only, words);
     const dates = new Set(weekDatesFor(week, when, today));
     return week.days
       .filter((day) => dates.has(day.date))
       .map((day) => showDay(day, keep));
-  }, [week, only, when, today]);
+  }, [week, only, words, when, today]);
   const nowHour = nowToday === null ? null : Math.floor(nowToday / 60);
   // The hour it is now always has a row, so today shows where now falls.
   const hours = useMemo(() => {
@@ -269,7 +304,7 @@ function WeekBody({
   // The three numbers beside the title, each counted from the whole week
   // through the same filter as the days shown.
   const figures = useMemo(() => {
-    const keep = (card: WeekCard) => matches(card, only);
+    const keep = (card: WeekCard) => matches(card, only, words);
     const counts = new Map(
       week.days.map((day) => [day.date, showDay(day, keep).count]),
     );
@@ -285,7 +320,7 @@ function WeekBody({
         ? [{ label: "This weekend", value: sum(weekendDates) }]
         : []),
     ];
-  }, [week, only, today]);
+  }, [week, only, words, today]);
   const listed = shown.reduce((sum, { day }) => sum + day.count, 0);
   const first = shown[0]?.day;
   const last = shown.at(-1)?.day;
@@ -299,7 +334,7 @@ function WeekBody({
       : when === "weekend"
         ? "this weekend"
         : "this week";
-  const running = week.running.filter((card) => matches(card, only));
+  const running = week.running.filter((card) => matches(card, only, words));
 
   const byKey = useMemo(() => {
     const map = new Map<string, WeekItem>();
@@ -383,7 +418,15 @@ function WeekBody({
       />
     );
 
-  const filtered = only !== null;
+  const searched = words.length > 0;
+  const filtered = only !== null || searched;
+  // Letting go of a filter drops the search first, then the kind.
+  const showEverything = () => {
+    if (searched) {
+      setQuery(null);
+    }
+    setOnly(null);
+  };
 
   return (
     <div
@@ -396,7 +439,11 @@ function WeekBody({
       </div>
       <header className={styles["head"]}>
         <div className={styles["titleBlock"]}>
-          <h1 className={styles["title"]}>Events in Buffalo</h1>
+          <h1 className={styles["title"]}>
+            {searched
+              ? `Events matching “${query?.trim()}”`
+              : "Events in Buffalo"}
+          </h1>
           <p className={styles["figure"]} aria-live="polite">
             <span>
               {filtered
@@ -567,7 +614,9 @@ function WeekBody({
                   <Button
                     variant="surface"
                     className={styles["textButton"]}
-                    onClick={() => (filtered ? setOnly(null) : setWhen(null))}
+                    onClick={() =>
+                      filtered ? showEverything() : setWhen(null)
+                    }
                   >
                     {filtered ? "Show everything" : "Show the whole week"}
                   </Button>

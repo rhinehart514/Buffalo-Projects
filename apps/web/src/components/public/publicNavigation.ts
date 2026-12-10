@@ -151,23 +151,33 @@ function counted(noun: string, count: ShellCount | undefined): string {
 const NO_SITE_SEARCH =
   /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli)(?:\/|$)/u;
 
+// Lists that filter as you type in a field of their own: the bar would be a
+// second box searching the same thing, so it steps aside there. Their
+// records keep the bar, and it lands on the list with `?q=`.
+const OWN_SEARCH = new Set(["/organizations", "/funding"]);
+
 /**
  * The one search on the site searches the noun you are on: jobs on /jobs,
- * organizations on /organizations, money on /funding, the map on /map, and
- * jobs anywhere else. Events go to the map's event layer, which reads `?q=`
- * today; /events has no search of its own yet. Null where no bar shows.
+ * events on /events (the week narrows to what matches), organizations on
+ * /organizations, money on /funding, the map on /map, and jobs anywhere
+ * else. Null where no bar shows,
+ * including the lists that already search in a field of their own.
  */
 export function siteSearchFor(
   pathname: string,
   counts: ShellCounts = {},
 ): SiteSearch | null {
-  if (NO_SITE_SEARCH.test(pathname) || PROJECT_PATH.test(pathname)) {
+  if (
+    NO_SITE_SEARCH.test(pathname) ||
+    PROJECT_PATH.test(pathname) ||
+    OWN_SEARCH.has(pathname)
+  ) {
     return null;
   }
   if (SHELL_CURRENT.events(pathname)) {
     return {
-      action: MAP_PATH,
-      hidden: { layers: "event" },
+      action: "/events",
+      hidden: {},
       placeholder: "Search events",
       label: "Search Buffalo events",
     };

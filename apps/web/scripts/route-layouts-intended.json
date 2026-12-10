@@ -51,6 +51,7 @@
   "/jobs/remote": "Index",
   "/jobs/role": "Index",
   "/jobs/role/[role]": "Index",
+  "/jobs/search": "Index",
   "/jobs/sector/[sector]": "Index",
   "/legal/privacy": "Read",
   "/legal/terms": "Read",

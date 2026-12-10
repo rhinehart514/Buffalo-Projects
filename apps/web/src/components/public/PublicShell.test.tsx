@@ -261,11 +261,9 @@ describe("the search bar's target", () => {
     ["/jobs", "/jobs", {}, "Search 3,723 jobs"],
     ["/jobs/role/nurse", "/jobs", {}, "Search 3,723 jobs"],
     ["/new-this-week", "/jobs", {}, "Search 3,723 jobs"],
-    ["/events", "/map", { layers: "event" }, "Search events"],
-    ["/events/abc", "/map", { layers: "event" }, "Search events"],
-    ["/organizations", "/organizations", {}, "Search organizations"],
+    ["/events", "/events", {}, "Search events"],
+    ["/events/abc", "/events", {}, "Search events"],
     ["/organizations/x", "/organizations", {}, "Search organizations"],
-    ["/funding", "/funding", {}, "Search money and programs"],
     ["/funding/sbir-1", "/funding", {}, "Search money and programs"],
     ["/map", "/map", {}, "Search the map"],
     ["/", "/jobs", {}, "Search 3,723 jobs"],
@@ -283,10 +281,16 @@ describe("the search bar's target", () => {
     expect(siteSearchFor("/jobs")?.placeholder).toBe("Search jobs");
   });
 
-  it.each(["/admin", "/app/settings", "/signin", "/projects", "/b/ada/x"])(
-    "shows no bar on %s",
-    (path) => {
-      expect(siteSearchFor(path, counts)).toBeNull();
-    },
-  );
+  it.each([
+    "/admin",
+    "/app/settings",
+    "/signin",
+    "/projects",
+    "/b/ada/x",
+    // These lists filter as you type in a field of their own.
+    "/organizations",
+    "/funding",
+  ])("shows no bar on %s", (path) => {
+    expect(siteSearchFor(path, counts)).toBeNull();
+  });
 });
