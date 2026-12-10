@@ -9,6 +9,7 @@ import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   createEventsMcpServer,
   getEventHistoryMcpOutputSchema,
+  requestedVenueSlug,
   searchEventsMcpOutputSchema,
 } from "@/events/mcp";
 
@@ -149,5 +150,20 @@ describe("get_event_history", () => {
     });
     expect(missing.structuredContent).toMatchObject({ history: null });
     await historyClient.close();
+  });
+});
+
+describe("requestedVenueSlug", () => {
+  it("answers a known venue's other name with its page's slug", () => {
+    expect(requestedVenueSlug("Kenmore Branch Library")).toBe(
+      "kenmore-library",
+    );
+    expect(requestedVenueSlug("Kenmore Library")).toBe("kenmore-library");
+  });
+
+  it("keeps a slug from a venue page address", () => {
+    expect(
+      requestedVenueSlug("https://buffaloprojects.com/events/venue/some-hall"),
+    ).toBe("some-hall");
   });
 });

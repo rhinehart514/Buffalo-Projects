@@ -376,7 +376,10 @@ export function requestedVenueSlug(venue: string): string {
       return fromPath;
     }
   }
-  return venueSlug(venue);
+  // A known venue's other name ("Kenmore Branch Library") answers with the
+  // canonical page's slug, so the returned pageUrl opens that page.
+  const known = findKnownVenue(venue);
+  return known ? seriesSlug(known.shortName) : venueSlug(venue);
 }
 
 /**
