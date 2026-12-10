@@ -24,7 +24,7 @@ function Working() {
         aria-live="polite"
       >
         <Loader2 className="size-5 text-ink-2" />
-        <p className="text-control text-ink-2">Opening your page…</p>
+        <p className="text-control text-ink-2">Opening your projects…</p>
       </div>
     </FormPage>
   );
