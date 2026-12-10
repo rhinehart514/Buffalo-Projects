@@ -10,7 +10,6 @@ import { eventPlaceBrowseLinks } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import { buildEventWeek } from "@/events/week";
-import { canvasFonts } from "@/fonts/funnel";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   EVENTS_DATA_LICENSE_URL,
@@ -22,7 +21,6 @@ import {
   publicPageMetadata,
 } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
-import { cn } from "@/lib/utils";
 import {
   eventsQuestions,
   mapFaqPage,
@@ -127,7 +125,7 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
   ];
 }
 
-/** The week as a canvas (picked 2026-12-09). The map keeps events at /?layers=event. */
+/** The week (picked 2026-12-09). Events on the map stay at /?layers=event. */
 export default async function EventsPage() {
   const eventContext = await readEventContext();
   const projection = getBuffaloNowProjection(
@@ -152,17 +150,12 @@ export default async function EventsPage() {
           ),
         }}
       />
-      <div className={canvasFonts}>
-        <EventWeek
-          week={week}
-          calendarPath="/events/calendar.ics"
-          mapPath="/?layers=event"
-        />
-      </div>
-      <section
-        aria-labelledby="events-browse"
-        className={cn(canvasFonts, styles["questions"])}
-      >
+      <EventWeek
+        week={week}
+        calendarPath="/events/calendar.ics"
+        mapPath="/?layers=event"
+      />
+      <section aria-labelledby="events-browse" className={styles["questions"]}>
         <h2 id="events-browse">Browse Buffalo events</h2>
         <ul className={styles["browse"]}>
           {eventBrowseLinks(eventContext).map((link) => (

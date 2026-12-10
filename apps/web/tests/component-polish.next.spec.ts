@@ -5,7 +5,7 @@ for (const width of [390, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?layers=event", { waitUntil: "domcontentloaded" });
+    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
     // The streamed server copy of the shell lingers a moment after hydration;
     // keys pressed before it leaves can land on the copy that is going away.
@@ -14,8 +14,13 @@ for (const width of [390, 1440]) {
     const lens = page
       .locator("#map-layer-controls")
       .getByRole("radiogroup", { name: "Visible map results" });
-    await lens.getByRole("radio", { name: "Events" }).focus();
-    await expect(lens.getByRole("radio", { name: "Events" })).toBeFocused();
+    // /events is the week, so the map's keyboard runs from /jobs: every key
+    // here changes the layer and the address.
+    await lens.getByRole("radio", { name: "Jobs" }).focus();
+    await expect(lens.getByRole("radio", { name: "Jobs" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(lens.getByRole("radio", { name: "Events" })).toBeChecked();
+    await expect(page).toHaveURL(/layers=event/);
     await page.keyboard.press("ArrowLeft");
     await expect(lens.getByRole("radio", { name: "Jobs" })).toBeChecked();
     await page.keyboard.press("ArrowRight");

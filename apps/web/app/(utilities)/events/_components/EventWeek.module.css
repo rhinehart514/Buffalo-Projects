@@ -3,14 +3,11 @@
    --shadow-card, a floating inspector for the pick. The hour ruler is the
    one hairline, because it lines the days up. */
 .page {
-  --canvas-display: var(--font-funnel-display), var(--font-display);
-  --canvas-sans: var(--font-funnel-sans), var(--font-sans);
-  --canvas-mono: var(--font-geist-mono), ui-monospace, monospace;
   --ruler: calc(var(--spacing) * 14);
   --inspector: calc(var(--spacing) * 72);
 
   padding: calc(var(--spacing) * 8) var(--page-gutter) 0;
-  font-family: var(--canvas-sans);
+  font-family: var(--font-sans);
   font-size: var(--text-control);
   color: var(--color-ink);
 }
@@ -22,7 +19,7 @@
 .host,
 .ruler,
 .listTime {
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
   text-transform: uppercase;
@@ -40,7 +37,7 @@
 
 .title {
   margin: 0;
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-hero--letter-spacing);
@@ -54,14 +51,14 @@
 }
 
 .figure b {
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-title--line-height);
 }
 
 .figure span {
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
   color: var(--color-ink-3);
@@ -142,7 +139,7 @@
 }
 
 .dayHead b {
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -202,7 +199,7 @@
 
 .run b {
   overflow: hidden;
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -279,7 +276,7 @@
 .cardName {
   display: -webkit-box;
   overflow: hidden;
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-control--line-height);
@@ -298,7 +295,7 @@
   overflow: hidden;
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   color: var(--color-ink-3);
 }
 
@@ -348,7 +345,7 @@
 }
 
 .stackLine .tag {
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
 }
@@ -373,7 +370,7 @@
   display: flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
   color: var(--color-link);
@@ -436,7 +433,7 @@
   border: 0;
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
   color: var(--color-ink-3);
@@ -451,14 +448,14 @@
   overflow: hidden;
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-size: var(--text-page);
   color: var(--color-ink-3);
 }
 
 .inspectName {
   margin: 0;
-  font-family: var(--canvas-display);
+  font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -480,7 +477,7 @@
 
 .facts dt {
   padding-top: 1px;
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
   text-transform: uppercase;
@@ -512,7 +509,7 @@
   padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--canvas-mono);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--text-micro--letter-spacing);
   text-transform: uppercase;
@@ -531,12 +528,12 @@
   width: 100%;
   max-width: calc(var(--spacing) * 180);
   padding: calc(var(--spacing) * 16) var(--page-gutter);
-  font-family: var(--font-funnel-sans), var(--font-sans);
+  font-family: var(--font-sans);
 }
 
 .questions h2 {
   margin: calc(var(--spacing) * 10) 0 0;
-  font-family: var(--font-funnel-display), var(--font-display);
+  font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
 }
@@ -682,14 +679,14 @@
   }
 
   .stripDay span {
-    font-family: var(--canvas-mono);
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--text-micro--letter-spacing);
     color: var(--color-ink-3);
   }
 
   .stripDay b {
-    font-family: var(--canvas-display);
+    font-family: var(--font-display);
     font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
   }
@@ -701,7 +698,7 @@
 
   .phoneDay {
     margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4);
-    font-family: var(--canvas-display);
+    font-family: var(--font-display);
     font-size: var(--text-title);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--text-title--letter-spacing);
