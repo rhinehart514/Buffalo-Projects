@@ -47,21 +47,14 @@ function siteOnly(geography: string | null): PublishedJob {
 }
 
 describe("JobPosting datePosted", () => {
-  it("falls back to the first-seen date when the source states none", () => {
+  it("never invents a date when the source states none", () => {
     const undated = job({ postedAt: null });
     expect(jobPostingStructuredData(undated, PAGE_URL, HTML, null)).toBeNull();
-    expect(
-      jobPostingStructuredData(undated, PAGE_URL, HTML, null, {
-        firstSeenAt: "2026-10-02T11:17:15.000Z",
-      })?.datePosted,
-    ).toBe("2026-10-02T11:17:15.000Z");
   });
 
   it("keeps the employer's own date when there is one", () => {
     expect(
-      jobPostingStructuredData(job(), PAGE_URL, HTML, null, {
-        firstSeenAt: "2026-10-02T11:17:15.000Z",
-      })?.datePosted,
+      jobPostingStructuredData(job(), PAGE_URL, HTML, null)?.datePosted,
     ).toContain("2026-09-20");
   });
 });

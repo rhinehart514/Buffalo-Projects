@@ -31,8 +31,8 @@ import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {
+  applyDestination,
   applyLabel,
-  confirmationPlace,
   isAlwaysHiring,
 } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
@@ -501,7 +501,6 @@ export default async function JobDetailPage({ params }: Props) {
         }
       : null,
     {
-      firstSeenAt,
       sameAs: employerSameAs(record, organization?.canonicalWebsite),
       logo: employerLogoUrl(employer),
     },
@@ -730,7 +729,7 @@ export default async function JobDetailPage({ params }: Props) {
                 {applyLabel(confirmation.sourceIsEmployer)}
               </ButtonLink>
               <p className={styles["destination"]}>
-                Opens {confirmationPlace(confirmation)}
+                Opens {applyDestination(applyAt, confirmation)}
               </p>
             </>
           ) : null}

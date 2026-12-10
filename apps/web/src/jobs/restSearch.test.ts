@@ -355,3 +355,50 @@ describe("REST coverage block", () => {
     expect(coverage.regional.sources).toHaveLength(3);
   });
 });
+
+describe("REST Jobs pay is only ever the employer's stated pay", () => {
+  it("leaves an estimate out of min and max and keeps its words", () => {
+    setSupply([
+      makePosting({
+        externalId: "estimated",
+        pay: {
+          original: "Anticipated range $30-$40/hour",
+          min: 30,
+          max: 40,
+          period: "hour",
+          currency: "USD",
+          provenance: "estimated",
+        },
+      }),
+    ]);
+    expect(search().jobs[0].compensation).toMatchObject({
+      original: "Anticipated range $30-$40/hour",
+      min: null,
+      max: null,
+      annualMin: null,
+      annualMax: null,
+      provenance: "estimated",
+    });
+  });
+
+  it("never fills min and max from a commission quote", () => {
+    const posting = makePosting({ externalId: "commission", pay: null });
+    setSupply([
+      {
+        ...posting,
+        facts: {
+          ...posting.facts,
+          pay: {
+            value: { min: 2_003, max: 2_003, period: "month", currency: "USD" },
+            quote: "Average monthly commission: $2,003",
+            origin: "description",
+          },
+        },
+      },
+    ]);
+    expect(search().jobs[0].compensation).toMatchObject({
+      min: null,
+      max: null,
+    });
+  });
+});

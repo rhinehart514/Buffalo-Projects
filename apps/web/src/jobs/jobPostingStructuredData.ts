@@ -39,11 +39,6 @@ export interface JobPostingOrganization {
 
 /** What the page knows about the employer and posting beyond the record. */
 export interface JobPostingContext {
-  /**
-   * When Buffalo Projects first saw the posting: `datePosted` when the
-   * source states no posting date (Calspan's board states none).
-   */
-  readonly firstSeenAt?: string | null;
   /** The employer's own site or careers page, as `hiringOrganization.sameAs`. */
   readonly sameAs?: string | null;
   /** An absolute URL to the employer's own logo, never a job board's. */
@@ -280,9 +275,10 @@ function statedFields(job: PublishedJob) {
 
 /**
  * Google for Jobs reads this. It needs the posting's full text, so a job the
- * source sent no description for gets none. `datePosted` is the employer's
- * date, else the day Buffalo Projects first saw the posting, which is no
- * earlier than the real one.
+ * source sent no description for gets none. `datePosted` is only ever the
+ * employer's own date: Google reads it as when the employer posted, so a
+ * posting whose source states none (Calspan's board) gets no JobPosting
+ * rather than a date Buffalo Projects guessed.
  */
 export function jobPostingStructuredData(
   job: PublishedJob,
@@ -291,8 +287,7 @@ export function jobPostingStructuredData(
   organization: JobPostingOrganization | null,
   context: JobPostingContext = {},
 ) {
-  const datePosted =
-    isoDate(job.postedAt) ?? isoDate(context.firstSeenAt ?? null);
+  const datePosted = isoDate(job.postedAt);
   if (!descriptionHtml || !job.title || !datePosted) {
     return null;
   }

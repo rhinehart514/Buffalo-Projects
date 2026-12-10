@@ -12,7 +12,7 @@ import {
   scorePageFixture,
 } from "../../tests/fixtures/events/pages/fixtures";
 import { pageBlocks } from "./pageBlocks";
-import { blockCandidates } from "./pageCandidates";
+import { blockCandidates, meridiemCounts } from "./pageCandidates";
 import { monthlyOccurrences, readPageEvents } from "./pageEvents";
 import { pickSpan } from "./spanChoice";
 
@@ -218,6 +218,56 @@ describe("page blocks and candidates", () => {
       { span: "10:00 AM 12:00 PM", value: { start: "10:00", end: "12:00" } },
     ]);
     expect(candidates.dates).toEqual([]);
+  });
+
+  it("settles a show's AM or PM by what the page says most", () => {
+    const markdown = [
+      "### Comedy Night",
+      "",
+      "Friday, October 16, 2026 at 7:30 AM",
+      "",
+      ...Array.from({ length: 9 }, (_, index) => `Show ${index + 1}: 7:30 PM`),
+    ].join("\n");
+    const meridiems = meridiemCounts(markdown);
+    const [block] = pageBlocks(
+      "### Comedy Night\n\nFriday, October 16, 2026 at 7:30 AM",
+      reference,
+    );
+    const candidates = blockCandidates(block!, {
+      reference,
+      pageUrl: "https://example.org/events",
+      allowedHosts: ["example.org"],
+      meridiems,
+    });
+    expect(candidates.times.map((time) => time.value)).toEqual([
+      { start: "19:30", end: null },
+    ]);
+  });
+
+  it("drops a time whose AM or PM the page leaves a tie", () => {
+    const [block] = pageBlocks(
+      "### Open Studio\n\nOctober 16, 2026 at 7:30 AM\n\nAlso 7:30 PM",
+      reference,
+    );
+    const candidates = blockCandidates(block!, {
+      reference,
+      pageUrl: "https://example.org/events",
+      allowedHosts: ["example.org"],
+    });
+    expect(candidates.times).toEqual([]);
+  });
+
+  it("counts each clock time's AM and PM, spelled out or not", () => {
+    expect(
+      meridiemCounts("Doors 6:30 p.m., show 7:30 PM, brunch 10 AM"),
+    ).toEqual({
+      byClock: new Map([
+        ["6:30", { am: 0, pm: 1 }],
+        ["7:30", { am: 0, pm: 1 }],
+        ["10:00", { am: 1, pm: 0 }],
+      ]),
+      total: { am: 1, pm: 2 },
+    });
   });
 
   it("computes the Nth and last weekday of each month", () => {

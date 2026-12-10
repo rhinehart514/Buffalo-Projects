@@ -121,6 +121,72 @@ function clock(component: chrono.ParsedComponents): string {
   return `${twoDigits(component.get("hour") ?? 0)}:${twoDigits(component.get("minute") ?? 0)}`;
 }
 
+type Meridiem = "am" | "pm";
+
+/** How often the page states each clock time ("7:30") as AM and as PM. */
+export interface MeridiemCounts {
+  readonly byClock: ReadonlyMap<string, { am: number; pm: number }>;
+  readonly total: { am: number; pm: number };
+}
+
+const STATED_MERIDIEM =
+  /\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\b\.?/giu;
+
+export function meridiemCounts(text: string): MeridiemCounts {
+  const byClock = new Map<string, { am: number; pm: number }>();
+  const total = { am: 0, pm: 0 };
+  for (const match of visibleText(text).matchAll(STATED_MERIDIEM)) {
+    const key = `${Number(match[1])}:${match[2] ?? "00"}`;
+    const meridiem: Meridiem = match[3]!.toLowerCase() === "a" ? "am" : "pm";
+    const counts = byClock.get(key) ?? { am: 0, pm: 0 };
+    counts[meridiem] += 1;
+    byClock.set(key, counts);
+    total[meridiem] += 1;
+  }
+  return { byClock, total };
+}
+
+function majority(counts: { am: number; pm: number }): Meridiem | null {
+  return counts.am === counts.pm ? null : counts.am > counts.pm ? "am" : "pm";
+}
+
+/**
+ * A clock time with its AM or PM settled by what the page says most. A page
+ * that lists a show at "7:30 PM" nine times and "7:30 AM" once means PM; a
+ * bare "7:30" takes the meridiem the page uses for that time, else the one
+ * it uses most. A tie, or a bare time on a page that states no meridiem at
+ * all, is ambiguous and yields null: no time beats a wrong one.
+ */
+function settledClock(
+  component: chrono.ParsedComponents,
+  counts: MeridiemCounts,
+): string | null {
+  const hour = component.get("hour") ?? 0;
+  const minute = component.get("minute") ?? 0;
+  const stated = component.isCertain("meridiem");
+  // 24-hour times ("18:00", "0:30") are unambiguous.
+  if (!stated && (hour === 0 || hour > 12)) {
+    return clock(component);
+  }
+  const twelve = hour % 12 || 12;
+  const own = counts.byClock.get(`${twelve}:${twoDigits(minute)}`);
+  const said: Meridiem = hour >= 12 ? "pm" : "am";
+  const meridiem = stated
+    ? own && own.am > 0 && own.pm > 0
+      ? majority(own)
+      : said
+    : own
+      ? majority(own)
+      : twelve === 12
+        ? said
+        : majority(counts.total);
+  if (meridiem === null) {
+    return null;
+  }
+  const settled = (twelve % 12) + (meridiem === "pm" ? 12 : 0);
+  return `${twoDigits(settled)}:${twoDigits(minute)}`;
+}
+
 function dayOf(component: chrono.ParsedComponents): string {
   return `${component.get("year")}-${twoDigits(component.get("month") ?? 1)}-${twoDigits(component.get("day") ?? 1)}`;
 }
@@ -156,6 +222,7 @@ export function isDateOrTimeLine(line: string, reference: Date): boolean {
 function dateAndTimeCandidates(
   text: string,
   reference: Date,
+  counts: MeridiemCounts,
 ): Pick<BlockCandidates, "dates" | "times"> {
   const visible = visibleText(text);
   const results = chrono.strict.parse(visible, reference);
@@ -172,7 +239,10 @@ function dateAndTimeCandidates(
     if (!result.start.isCertain("hour")) {
       continue;
     }
-    let end = result.end?.isCertain("hour") ? clock(result.end) : null;
+    const start = settledClock(result.start, counts);
+    let end = result.end?.isCertain("hour")
+      ? settledClock(result.end, counts)
+      : null;
     // "10:00 AM 12:00 PM": two bare times on one line are one range.
     const next = results[index + 1];
     if (
@@ -182,13 +252,16 @@ function dateAndTimeCandidates(
       next.start.isCertain("hour") &&
       /^[\s–—-]*(?:to\s*)?$/i.test(visible.slice(to, next.index))
     ) {
-      end = clock(next.start);
+      end = settledClock(next.start, counts);
       to = next.index + next.text.length;
       index += 1;
     }
+    if (start === null) {
+      continue;
+    }
     times.push({
       span: spanOf(from, to),
-      value: { start: clock(result.start), end },
+      value: { start, end },
     });
   }
   return { dates, times };
@@ -392,10 +465,19 @@ export function blockCandidates(
     pageUrl: string;
     allowedHosts: readonly string[];
     registry?: PublicIdentityRegistry;
+    /**
+     * The whole page's AM/PM usage, so one block's typo is outvoted by the
+     * rest of the page. Defaults to the block's own text.
+     */
+    meridiems?: MeridiemCounts;
   },
 ): BlockCandidates {
   const lines = block.text.split("\n");
-  const { dates, times } = dateAndTimeCandidates(block.text, context.reference);
+  const { dates, times } = dateAndTimeCandidates(
+    block.text,
+    context.reference,
+    context.meridiems ?? meridiemCounts(block.text),
+  );
   return {
     titles: unique(
       titleCandidates(block, lines, context.reference),
