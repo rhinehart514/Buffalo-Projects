@@ -5,7 +5,6 @@ import { RecordRuleBroken } from "@/projectRecord/core";
 import * as joins from "@/projectRecord/joins";
 import * as people from "@/projectRecord/people";
 import * as store from "@/projectRecord/store";
-import * as today from "@/projectRecord/today";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 /**
@@ -15,7 +14,6 @@ import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
  */
 
 const access = stubBuildRouteAccess();
-vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1");
 
 const project = {
   id: "p1",
@@ -100,10 +98,7 @@ const spies = {
   }),
   detach: vi.spyOn(store, "detachSource").mockResolvedValue(undefined),
   loop: vi.spyOn(store, "actOnLoop").mockResolvedValue(loop),
-  members: vi.spyOn(store, "changeProjectMembers").mockResolvedValue(project),
-  seen: vi.spyOn(store, "markSeen").mockResolvedValue(undefined),
   publish: vi.spyOn(store, "setPublished").mockResolvedValue(1),
-  feed: vi.spyOn(store, "readFeed").mockResolvedValue([]),
   lookup: vi.spyOn(store, "findProjectBySource").mockResolvedValue(null),
   keys: vi.spyOn(store, "listAgentKeys").mockResolvedValue([]),
   mint: vi.spyOn(store, "mintAgentKey").mockResolvedValue({
@@ -144,12 +139,6 @@ const spies = {
   }),
   stop: vi.spyOn(store, "stopSchedule").mockResolvedValue(undefined),
   skills: vi.spyOn(store, "setAgentSkills").mockResolvedValue(1),
-  today: vi.spyOn(today, "readToday").mockResolvedValue({
-    you: "builder-1",
-    portfolio: [],
-    lately: [],
-    people: {},
-  }),
 };
 
 const base = "https://buffaloprojects.com/api";
@@ -162,12 +151,8 @@ const one = await import("./[projectId]/route");
 const events = await import("./[projectId]/events/route");
 const sources = await import("./[projectId]/sources/route");
 const loops = await import("./[projectId]/loops/[loopId]/route");
-const members = await import("./[projectId]/members/route");
-const seen = await import("./[projectId]/seen/route");
 const publish = await import("./[projectId]/publish/route");
-const feed = await import("./feed/route");
 const lookup = await import("./lookup/route");
-const todayRoute = await import("./today/route");
 const keys = await import("../agent-keys/route");
 const self = await import("../agent-keys/self/route");
 const selfSkills = await import("../agent-keys/self/skills/route");
@@ -184,16 +169,11 @@ afterAll(() => {
 });
 
 describe("project record routes", () => {
-  it("are closed to anyone not signed in or not named in the gate", async () => {
+  it("are closed to anyone not signed in", async () => {
     access.subject.mockResolvedValueOnce(null);
     expect((await projects.GET(new Request(`${base}/projects`))).status).toBe(
       401,
     );
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "someone-else");
-    expect((await projects.GET(new Request(`${base}/projects`))).status).toBe(
-      403,
-    );
-    vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1");
     expect(spies.portfolio).not.toHaveBeenCalled();
   });
 
@@ -449,26 +429,7 @@ describe("project record routes", () => {
     );
   });
 
-  it("keeps membership, publishing and keys to a signed-in person", async () => {
-    expect(
-      (
-        await members.POST(
-          jsonRequest(
-            `${base}/projects/p1/members`,
-            JSON.stringify({ add: { "builder-2": "owner" } }),
-          ),
-          params({ projectId: "p1" }),
-        )
-      ).status,
-    ).toBe(200);
-    expect(
-      (
-        await seen.POST(
-          new Request(`${base}/projects/p1/seen`, { method: "POST" }),
-          params({ projectId: "p1" }),
-        )
-      ).status,
-    ).toBe(200);
+  it("keeps publishing and keys to a signed-in person", async () => {
     expect(
       (
         await publish.POST(
@@ -520,28 +481,7 @@ describe("project record routes", () => {
     expect((await keys.GET(agent)).status).toBe(403);
   });
 
-  it("answers today, the feed, a lookup and who a credential is", async () => {
-    expect(
-      (await todayRoute.GET(new Request(`${base}/projects/today`))).status,
-    ).toBe(200);
-    expect(
-      (
-        await feed.GET(
-          new Request(
-            `${base}/projects/feed?kinds=decision,note&q=stripe&limit=5`,
-          ),
-        )
-      ).status,
-    ).toBe(200);
-    expect(spies.feed).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      { kinds: ["decision", "note"], query: "stripe", limit: 5 },
-    );
-    expect(
-      (await feed.GET(new Request(`${base}/projects/feed?kinds=nonsense`)))
-        .status,
-    ).toBe(400);
+  it("answers a lookup and who a credential is", async () => {
     expect(
       (
         await lookup.GET(

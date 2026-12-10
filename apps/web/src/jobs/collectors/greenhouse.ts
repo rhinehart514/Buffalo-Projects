@@ -7,14 +7,15 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  isGoneDetail,
   employmentTypeFromText,
   externalIdFromUrl,
+  isGoneDetail,
   locationInput,
   recordValue,
   safeImageReference,
   stringField,
   stringValue,
+  trimEndSlash,
   workModeFromText,
 } from "./http";
 import { type CollectorResult, type GreenhouseCollectorConfig } from "./types";
@@ -26,10 +27,6 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
-
-function trimEndSlash(value: string): string {
-  return value.replace(/\/+$/, "");
-}
 
 function greenhouseJobsEndpoint(config: GreenhouseCollectorConfig): string {
   const base = trimEndSlash(

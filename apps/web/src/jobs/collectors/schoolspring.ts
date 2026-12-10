@@ -11,6 +11,7 @@ import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
   buildSource,
+  calendarDate,
   canonicalUrl,
   collectorFailure,
   collectorResult,
@@ -129,10 +130,6 @@ export function schoolSpringPay(
 }
 
 /** "2026-11-28T04:59:00" → "2026-11-28"; anything else is not a date. */
-function calendarDate(value: string | null | undefined): string | null {
-  return value && /^\d{4}-\d{2}-\d{2}/u.test(value) ? value.slice(0, 10) : null;
-}
-
 function placesOf(detail: Detail, listed: string | null): string[] {
   const places = (detail.jobLocations ?? [])
     .map((place) => place.displayLocation?.trim())

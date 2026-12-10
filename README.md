@@ -56,14 +56,13 @@ CI (`.github/workflows/ci.yml`) is the gate: its `gate` job needs fast checks, r
 
 ## Workspaces
 
-| Path                        | What it is                                                          |
-| --------------------------- | ------------------------------------------------------------------- |
-| `apps/web`                  | Next.js site, HTTP and MCP routes, every domain                     |
-| `apps/mcp`, `apps/cli`      | Owner-authorized builder tools                                      |
-| `packages/schema`           | Shared Project, WorkEntry and Organization contracts                |
-| `packages/*`                | Builder tooling, capability and rendering boundaries, UI primitives |
-| `plugins/buffalo-discovery` | Assistant plugin for jobs and events                                |
-| `gtm`                       | Job-source registry and events directory read by the refresh        |
+| Path                        | What it is                                                     |
+| --------------------------- | -------------------------------------------------------------- |
+| `apps/web`                  | Next.js site, HTTP and MCP routes, every domain                |
+| `apps/mcp`, `apps/cli`      | Owner-authorized builder tools                                 |
+| `packages/schema`           | Shared Project record, Organization and job pay contracts      |
+| `packages/*`                | Builder tooling, capability and rendering boundaries           |
+| `plugins/buffalo-discovery` | Assistant plugin for jobs and events                           |
 
 ## Docs
 

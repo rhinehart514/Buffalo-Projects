@@ -371,12 +371,14 @@ describe("public discovery metadata", () => {
     ).toBe(true);
   });
 
-  it("points agents at the read-only Jobs and Events MCP servers", () => {
+  it("points agents at the one public MCP server", () => {
     expect(machineManifest.current_actions.events_mcp).toBe(
-      "https://buffaloprojects.com/api/events/mcp",
+      "https://buffaloprojects.com/mcp",
     );
-    expect(llmsText).toContain("https://buffaloprojects.com/api/events/mcp");
-    expect(llmsText).toContain("https://buffaloprojects.com/api/jobs/mcp");
+    expect(llmsText).toContain(
+      "- [Public MCP](https://buffaloprojects.com/mcp):",
+    );
+    expect(llmsText).not.toMatch(/\/api\/(?:jobs|events)\/mcp/u);
     expect(llmsText).toContain(
       "- [Developer documentation](https://buffaloprojects.com/developers):",
     );

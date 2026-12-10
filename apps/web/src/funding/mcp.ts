@@ -26,10 +26,8 @@ import {
   readFundingAnswers,
 } from "./naturalAnswers";
 
-import { agentPageUrl } from "@/lib/publicPages";
+import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 export const SEARCH_FUNDING_TOOL = "search_funding";
 export const GET_FUNDING_TOOL = "get_funding_program";
@@ -251,7 +249,7 @@ export function registerFundingMcpTools(
           checkedAt: fundingCheckedAt(
             listOpenFunding(today(), options.programs),
           ),
-          url: `${SITE_URL}${FUNDING_PATH}`,
+          url: `${PUBLIC_SITE_URL}${FUNDING_PATH}`,
           guidance: GUIDANCE,
         }),
       );
@@ -303,7 +301,7 @@ export function registerFundingMcpTools(
             unknown: count("unknown"),
             notForYou: count("not-for-you"),
           },
-          url: `${SITE_URL}${FUNDING_PATH}`,
+          url: `${PUBLIC_SITE_URL}${FUNDING_PATH}`,
           understood: answers,
           guidance: FIT_GUIDANCE,
         }),

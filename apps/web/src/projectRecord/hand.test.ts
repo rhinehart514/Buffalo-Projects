@@ -43,7 +43,6 @@ async function open(db: Firestore, projectId: string) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "ana,ben,carl");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 afterEach(() => {

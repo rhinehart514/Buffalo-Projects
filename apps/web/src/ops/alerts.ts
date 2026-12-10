@@ -1,13 +1,5 @@
+import { adminEmails } from "@/lib/http/adminAuth";
 import { configuredMailer } from "@/services/mailer";
-
-export function adminEmails(
-  value: string | undefined = process.env["ADMIN_EMAILS"],
-): string[] {
-  return (value ?? "")
-    .split(",")
-    .map((email) => email.trim())
-    .filter(Boolean);
-}
 
 export async function prepareOperationalAlert(
   message: { subject: string; text: string },

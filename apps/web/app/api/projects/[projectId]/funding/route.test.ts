@@ -12,7 +12,6 @@ import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
  */
 
 const access = stubBuildRouteAccess();
-vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1");
 
 const read = vi
   .spyOn(funding, "readProjectFunding")

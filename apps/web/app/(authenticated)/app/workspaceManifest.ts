@@ -6,11 +6,11 @@ import { FOUNDATIONS } from "@/tokens/foundations";
 /** Install metadata belongs to the inherited private workspace, not intake. */
 export function workspaceManifest(): MetadataRoute.Manifest {
   return {
-    name: "Your work — Buffalo Projects",
+    name: "Your projects — Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Keep private projects, shipped work, and public proof together.",
-    start_url: "/app",
+      "Your projects, checked from their sources, and the agents working on them.",
+    start_url: "/projects",
     display: "standalone",
     background_color: FOUNDATIONS.canvas,
     theme_color: FOUNDATIONS.canvas,
@@ -25,9 +25,9 @@ export function workspaceManifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Open your work",
-        short_name: "Your work",
-        url: "/app",
+        name: "Open your projects",
+        short_name: "Your projects",
+        url: "/projects",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },
     ],

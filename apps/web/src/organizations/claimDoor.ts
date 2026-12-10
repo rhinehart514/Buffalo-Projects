@@ -168,11 +168,11 @@ export function claimDoorSaid(outcome: ClaimDoorOutcome): string {
     case "granted":
       return `You keep ${outcome.organizationName}'s page now. Its controls are right here.`;
     case "pending":
-      return `Sent for review. The answer shows here and in your Team, usually within a day.`;
+      return `Sent for review. The answer shows here, usually within a day.`;
     case "held":
       return `Someone already keeps ${outcome.organizationName}'s page. Ask them to add you to its team.`;
     case "beta":
-      return `Your request to keep ${outcome.organizationName}'s page is saved for review. Teams are in a private beta, so nothing on the page changes until a person approves it.`;
+      return `Your request to keep ${outcome.organizationName}'s page is saved for review. Nothing on the page changes until a person approves it.`;
     case "missing":
       return "That page isn't available anymore. Nothing changed.";
   }

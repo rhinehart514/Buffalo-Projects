@@ -3,13 +3,9 @@ import {
   EVENT_TOPIC_SLUGS,
   searchEventsMcpInputSchema,
 } from "@buffalo/schema";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import {
-  registerVisionMcpTool,
-  VISION_MCP_INSTRUCTION,
-} from "@/buildSeason/mcp";
 import { localEventTimes, type LocalEventTimes } from "@/events/eventTiming";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
 import { hostHistory, historySentence } from "@/events/hostHistory";
@@ -413,27 +409,15 @@ const READ_ONLY = {
   openWorldHint: true,
 } as const;
 
-export function createEventsMcpServer(
-  options: EventsMcpServerOptions = {},
-): McpServer {
-  const server = new McpServer(
-    { name: "buffalo-events", version: "0.1.0" },
-    {
-      instructions: [
-        "Use Buffalo Events to find independently organized Buffalo and Western New York events from public sources.",
-        "Every event matches the JSON Schema at https://buffaloprojects.com/schemas/event.json.",
-        "Present the organizer, date wording (dateOrCadence), checkedAt, and sourceUrl with every recommendation, and send people to the organizer to confirm details or register.",
-        "Never imply that Buffalo Projects runs, endorses, or confirmed an event, or registered anyone.",
-        VISION_MCP_INSTRUCTION,
-      ].join("\n"),
-    },
-  );
-  registerEventsMcpTools(server, options);
-  registerVisionMcpTool(server, { today: options.today });
-  return server;
-}
+/** What `/mcp`'s instructions say about the Events tools. */
+export const EVENTS_MCP_INSTRUCTIONS = [
+  "Events: search_events, get_event, get_event_history and list_event_sources read independently organized Buffalo and Western New York events from public sources.",
+  "Every event matches the JSON Schema at https://buffaloprojects.com/schemas/event.json.",
+  "Present the organizer, date wording (dateOrCadence), checkedAt, and sourceUrl with every recommendation, and send people to the organizer to confirm details or register.",
+  "Never imply that Buffalo Projects runs, endorses, or confirmed an event, or registered anyone.",
+] as const;
 
-/** Register the same read tools on either the public or Events-only server. */
+/** Register the Events read tools on the public server. */
 export function registerEventsMcpTools(
   server: McpServer,
   options: EventsMcpServerOptions = {},

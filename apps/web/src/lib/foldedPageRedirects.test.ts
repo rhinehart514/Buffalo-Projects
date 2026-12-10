@@ -26,6 +26,18 @@ describe("foldedPageRedirect", () => {
     );
   });
 
+  it("sends the retired vision and Build Season pages home", () => {
+    for (const path of [
+      "/vision",
+      "/vision/jobs",
+      "/build-season",
+      "/build-season/events?utm_source=x",
+    ]) {
+      expect(at(path)).toBe("https://buffaloprojects.com/");
+    }
+    expect(at("/visionary")).toBeUndefined();
+  });
+
   it("sends /field to the map and leaves live pages alone", () => {
     expect(at("/field")).toBe("https://buffaloprojects.com/");
     expect(at("/events")).toBeUndefined();

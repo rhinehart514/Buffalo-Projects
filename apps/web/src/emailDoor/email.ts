@@ -1,5 +1,5 @@
 import type { RenderedEmail } from "@/alerts/email";
-import { escapeHtml } from "@/alerts/html";
+import { escapeHtml } from "@/services/emailHtml";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
 /**

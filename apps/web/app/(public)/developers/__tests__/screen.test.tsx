@@ -24,8 +24,6 @@ describe("DevelopersScreen", () => {
 
     for (const name of [
       "Jobs API",
-      "Jobs MCP",
-      "Events MCP",
       "Buffalo Projects MCP",
       "Buffalo Jobs Data",
       "Organization API",
@@ -49,7 +47,7 @@ describe("DevelopersScreen", () => {
     render(<DevelopersScreen />);
 
     expect(screen.getByLabelText("Claude Code commands").textContent).toContain(
-      "claude mcp add --transport http buffalo-jobs https://buffaloprojects.com/api/jobs/mcp",
+      "claude mcp add --transport http buffalo-projects https://buffaloprojects.com/mcp",
     );
     expect(
       screen.getByLabelText("Generic MCP configuration").textContent,
@@ -60,10 +58,13 @@ describe("DevelopersScreen", () => {
     expect(
       screen.getByRole("link", { name: "Step-by-step ChatGPT setup" }),
     ).toHaveAttribute("href", "/chatgpt");
-    expect(
-      screen.getAllByText("https://buffaloprojects.com/api/events/mcp").length,
-    ).toBeGreaterThan(0);
-    for (const tool of ["search_jobs", "get_job", "list_job_sources"]) {
+    expect(screen.queryByText(/\/api\/(?:jobs|events)\/mcp/)).toBeNull();
+    for (const tool of [
+      "search_jobs",
+      "get_job",
+      "list_job_sources",
+      "report_job_issue",
+    ]) {
       expect(screen.getAllByText(tool).length).toBeGreaterThan(0);
     }
   });

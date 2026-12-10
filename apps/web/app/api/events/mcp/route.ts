@@ -1,14 +1,9 @@
-import { eventsMcpRouteOptions } from "./options";
+import { movedToPublicMcp, publicMcpPreflight } from "@/lib/http/mcp";
 
-import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
-
+// Folded into /mcp (12/10/2026). Every method follows the 308 there.
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
-const route = createPublicDataMcpRoute(eventsMcpRouteOptions);
-
-export const GET = route.GET;
-export const OPTIONS = route.OPTIONS;
-export async function POST(request: Request): Promise<Response> {
-  return route.POST(request);
-}
+export const GET = movedToPublicMcp;
+export const POST = movedToPublicMcp;
+export const DELETE = movedToPublicMcp;
+export const OPTIONS = publicMcpPreflight;

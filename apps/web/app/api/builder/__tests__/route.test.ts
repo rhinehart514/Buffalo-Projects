@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
+const { BuilderIdentityError, changeBuilderHandle, clearBuilderPublication } =
   vi.hoisted(() => ({
     BuilderIdentityError: class BuilderIdentityError extends Error {
       constructor(
@@ -11,7 +11,7 @@ const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
       }
     },
     changeBuilderHandle: vi.fn(),
-    changeBuilderPrivacy: vi.fn(),
+    clearBuilderPublication: vi.fn(),
   }));
 
 vi.mock("@/builders/requestAuth", () => ({
@@ -21,7 +21,7 @@ vi.mock("@/builders/requestAuth", () => ({
 vi.mock("@/builders/identity", () => ({
   BuilderIdentityError,
   changeBuilderHandle,
-  changeBuilderPrivacy,
+  clearBuilderPublication,
 }));
 
 vi.mock("@/builders/service", () => ({
@@ -126,9 +126,7 @@ describe("GET /api/builder", () => {
     changeBuilderHandle.mockImplementation(async (_uid, handle) => ({
       handle,
     }));
-    changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
-      privacy,
-    }));
+    clearBuilderPublication.mockResolvedValue({ privacy: "private" });
   });
 
   it("returns 401 when not authenticated", async () => {
@@ -216,9 +214,7 @@ describe("POST /api/builder", () => {
     changeBuilderHandle.mockImplementation(async (_uid, handle) => ({
       handle,
     }));
-    changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
-      privacy,
-    }));
+    clearBuilderPublication.mockResolvedValue({ privacy: "private" });
   });
 
   it("rejects malformed JSON and invalid onboarding fields before writing", async () => {
@@ -543,9 +539,7 @@ describe("PUT /api/builder", () => {
     changeBuilderHandle.mockImplementation(async (_uid, handle) => ({
       handle,
     }));
-    changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
-      privacy,
-    }));
+    clearBuilderPublication.mockResolvedValue({ privacy: "private" });
   });
 
   it("rejects over-long tags, unknown seeking types, and over-long names on update", async () => {
@@ -581,7 +575,7 @@ describe("PUT /api/builder", () => {
     expect(patchBuilder).not.toHaveBeenCalled();
   });
 
-  it("updates discovery preferences", async () => {
+  it("turns an older organization search opt-in off and keeps its stored choices", async () => {
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder)
       .mockResolvedValueOnce({
@@ -589,7 +583,7 @@ describe("PUT /api/builder", () => {
         handle: "jane",
         name: "Jane",
         discovery: {
-          enabled: false,
+          enabled: true,
           allowedOrgTypes: ["recruiter"],
           searchableFields: {
             skills: true,
@@ -604,49 +598,89 @@ describe("PUT /api/builder", () => {
         uid: "user-1",
         handle: "jane",
         name: "Jane",
-        discovery: {
-          enabled: true,
-          allowedOrgTypes: ["accelerator", "mentor"],
-          searchableFields: {
-            skills: true,
-            school: false,
-            location: true,
-            graduationYear: true,
-            metrics: false,
-          },
-        },
       } as any);
     vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     const res = await PUT(
       makePutRequest({
         discovery: {
-          enabled: true,
-          allowedOrgTypes: ["accelerator", "mentor", "invalid"],
-          searchableFields: {
-            school: false,
-          },
+          enabled: false,
+          allowedOrgTypes: ["accelerator"],
         },
       }),
     );
-    const data = await res.json();
 
     expect(res.status).toBe(200);
     expect(vi.mocked(patchBuilder)).toHaveBeenCalledWith("user-1", {
       discovery: {
-        enabled: true,
-        allowedOrgTypes: ["accelerator", "mentor"],
+        enabled: false,
+        allowedOrgTypes: ["recruiter"],
         searchableFields: {
           skills: true,
-          school: false,
+          school: true,
           location: true,
           graduationYear: true,
           metrics: false,
         },
       },
     });
-    expect(data.builder.discovery.enabled).toBe(true);
   });
+
+  /** Jane, signed in, with a stored Builder and nothing else. */
+  function signInJane() {
+    // SAFETY: the route reads only the subject's uid and email.
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(
+      // SAFETY: the route reads only uid, handle and name from the Builder.
+      {
+        uid: "user-1",
+        handle: "jane",
+        name: "Jane",
+      } as any,
+    );
+  }
+
+  it.each([
+    { enabled: true },
+    { searchableFields: { skills: true } },
+    null,
+    "on",
+  ])("refuses an organization search opt-in: %j", async (discovery) => {
+    signInJane();
+
+    const res = await PUT(makePutRequest({ discovery }));
+
+    expect(res.status).toBe(400);
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { privacy: "public" },
+    { privacy: "link" },
+    { profilePublic: true },
+    { privacy: "private", profilePublic: true },
+  ])("refuses to publish a builder page: %j", async (body) => {
+    signInJane();
+
+    const res = await PUT(makePutRequest(body));
+
+    expect(res.status).toBe(400);
+    expect(clearBuilderPublication).not.toHaveBeenCalled();
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
+  });
+
+  it.each([{ privacy: "private" }, { profilePublic: false }])(
+    "clears an older page choice through the identity owner: %j",
+    async (body) => {
+      signInJane();
+
+      const res = await PUT(makePutRequest(body));
+
+      expect(res.status).toBe(200);
+      expect(clearBuilderPublication).toHaveBeenCalledWith("user-1");
+      expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ["projectUrl", "javascript:alert(1)"],
@@ -725,32 +759,6 @@ describe("PUT /api/builder", () => {
     });
   });
 
-  it("rejects invalid discovery fields", async () => {
-    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue({
-      uid: "user-1",
-      handle: "jane",
-      name: "Jane",
-    } as any);
-
-    const res = await PUT(
-      makePutRequest({
-        discovery: {
-          searchableFields: {
-            skills: "yes",
-          },
-        },
-      }),
-    );
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toBe(
-      "discovery.searchableFields.skills must be a boolean",
-    );
-    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
-  });
-
   it("rejects mixed identity and profile writes before persisting anything", async () => {
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue({
@@ -766,7 +774,7 @@ describe("PUT /api/builder", () => {
     expect(res.status).toBe(400);
     expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
     expect(changeBuilderHandle).not.toHaveBeenCalled();
-    expect(changeBuilderPrivacy).not.toHaveBeenCalled();
+    expect(clearBuilderPublication).not.toHaveBeenCalled();
   });
 
   it("routes compatibility handle changes through the transactional owner", async () => {

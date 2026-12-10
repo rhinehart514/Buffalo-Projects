@@ -1,104 +1,8 @@
 // What the record's routes send to a screen. Client-safe: zod and the shared
 // record contracts only, so screens decode every response instead of trusting it.
 
-import {
-  actorSchema,
-  agentKeySchema,
-  boundarySettingSchema,
-  boundarySurfaceSchema,
-  briefSectionSchema,
-  loopKindSchema,
-  recordEventSchema,
-  recordStageSchema,
-  recordProjectSchema,
-  sourceKindSchema,
-} from "@buffalo/schema";
+import { agentKeySchema } from "@buffalo/schema";
 import { z } from "zod";
-
-export const stageSchema = recordStageSchema;
-
-export const attentionSchema = z.object({
-  why: z.enum(["needs-person", "unclaimed", "failing", "quiet"]),
-  title: z.string(),
-  loopId: z.string().nullable(),
-  since: z.string(),
-  kind: loopKindSchema.nullable().catch(null),
-});
-
-export const projectStateSchema = z.object({
-  stage: stageSchema,
-  publicStage: stageSchema,
-  lastMovementAt: z.string().nullable(),
-  quiet: z.boolean(),
-  measures: z.array(
-    z.object({
-      name: z.string(),
-      value: z.number(),
-      unit: z.string(),
-      target: z.number().nullable(),
-      at: z.string(),
-    }),
-  ),
-  failingChecks: z.array(
-    z.object({
-      name: z.string(),
-      at: z.string(),
-      sourceId: z.string().nullable(),
-    }),
-  ),
-  open: z.object({ any: z.number(), person: z.number(), claimed: z.number() }),
-  attention: z.array(attentionSchema),
-  activeAgents: z.array(
-    z.object({ label: z.string(), holderId: z.string(), at: z.string() }),
-  ),
-  checks: z.array(
-    z.object({
-      name: z.string(),
-      result: z.enum(["pass", "warn", "fail"]),
-      simulated: z.boolean(),
-      title: z.string(),
-      at: z.string(),
-    }),
-  ),
-  openBySeverity: z.record(
-    z.enum(["critical", "high", "medium", "low", "info", "unrated"]),
-    z.number(),
-  ),
-  next: z
-    .object({
-      title: z.string(),
-      loopId: z.string(),
-      claimedBy: actorSchema.nullable(),
-    })
-    .nullable(),
-  activity: z.array(z.number()),
-  flow: z.object({ opened: z.array(z.number()), closed: z.array(z.number()) }),
-  assigned: z.array(
-    z.object({
-      loopId: z.string(),
-      title: z.string(),
-      holderId: z.string(),
-      label: z.string().nullable(),
-      run: z.string().nullable(),
-    }),
-  ),
-  sources: z.array(z.object({ kind: sourceKindSchema, label: z.string() })),
-  boundaries: z.record(boundarySurfaceSchema, boundarySettingSchema),
-  nextStage: z
-    .object({
-      to: stageSchema,
-      items: z.array(
-        z.object({
-          label: z.string(),
-          done: z.boolean(),
-          who: z.enum(["you", "agents"]),
-          section: briefSectionSchema.nullable().catch(null),
-          loopId: z.string().nullable(),
-        }),
-      ),
-    })
-    .nullable(),
-});
 
 /** One recorded day of a project. */
 export const trendDaySchema = z.object({
@@ -122,37 +26,6 @@ export const personSchema = z.object({
 });
 export const peopleSchema = z.record(z.string(), personSchema);
 export type People = z.infer<typeof peopleSchema>;
-
-export const portfolioRowSchema = z.object({
-  project: recordProjectSchema.pick({
-    id: true,
-    name: true,
-    line: true,
-    status: true,
-    visibility: true,
-    revision: true,
-    memberIds: true,
-    groups: true,
-  }),
-  state: projectStateSchema,
-  trend: z.array(trendDaySchema),
-});
-
-export const feedItemSchema = z.object({
-  project: z.object({ id: z.string(), name: z.string() }),
-  event: recordEventSchema,
-});
-
-export const todayResponseSchema = z.object({
-  you: z.string(),
-  portfolio: z.array(portfolioRowSchema),
-  /** When you last opened each project; null for never. */
-  seen: z.record(z.string(), z.string().nullable()),
-  /** Others' work across the portfolio since the start of yesterday. */
-  lately: z.array(feedItemSchema),
-  people: peopleSchema,
-});
-export type TodayView = z.infer<typeof todayResponseSchema>;
 
 export const agentKeysResponseSchema = z.object({
   keys: z.array(agentKeySchema.omit({ secretHash: true })),

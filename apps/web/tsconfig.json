@@ -14,13 +14,10 @@
       "@buffalo/capability-runtime": [
         "../../packages/capability-runtime/src/index.ts"
       ],
-      "@buffalo/core/*": ["../../packages/core/src/*"],
-      "@buffalo/density": ["../../packages/density/src/index.ts"],
       "@buffalo/module-contracts": [
         "../../packages/module-contracts/src/index.ts"
       ],
       "@buffalo/project-client": ["../../packages/project-client/src/index.ts"],
-      "@buffalo/projectmd": ["../../packages/projectmd/src/index.ts"],
       "@buffalo/scanner": ["../../packages/scanner/src/index.ts"],
       "@buffalo/projection-contracts": [
         "../../packages/projection-contracts/src/index.ts"

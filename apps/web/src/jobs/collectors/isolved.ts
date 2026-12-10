@@ -16,6 +16,7 @@ import type { RawCompensation, RawJobPosting } from "../types";
 import {
   boundedInteger,
   buildSource,
+  calendarDate,
   canonicalUrl,
   collectorFailure,
   collectorResult,
@@ -111,10 +112,6 @@ export function isolvedStatedPay(html: string): RawCompensation | null {
 }
 
 /** "2026-10-21 00:00:00" and "2026-11-20 00:00:00T23:59" are dates. */
-function calendarDate(value: string | null | undefined): string | null {
-  return /^\d{4}-\d{2}-\d{2}/u.exec(value ?? "")?.[0] ?? null;
-}
-
 function placeText(location: RawJobPosting["location"]): string | null {
   const text = z.string().safeParse(location);
   if (text.success) {

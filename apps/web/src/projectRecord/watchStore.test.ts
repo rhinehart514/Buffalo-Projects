@@ -8,23 +8,14 @@ const project = {
 };
 
 describe("the nightly watch run", () => {
-  it("does nothing for people the project record isn't open to", () => {
-    expect(jobGrant({ ownerId: "ana" }, project, {})).toBeNull();
+  it("acts for the watch's maker, or an owner once the maker has left", () => {
+    expect(jobGrant({ ownerId: "ana" }, project)?.actor).toEqual({
+      kind: "system",
+      job: "watch",
+    });
+    expect(jobGrant({ ownerId: "gone" }, project)?.principalId).toBe("ana");
     expect(
-      jobGrant({ ownerId: "ana" }, project, {
-        PROJECT_RECORD_BUILDER_IDS: "zed",
-      }),
-    ).toBeNull();
-    expect(
-      jobGrant({ ownerId: "ana" }, project, {
-        PROJECT_RECORD_BUILDER_IDS: "zed, ana",
-      })?.actor,
-    ).toEqual({ kind: "system", job: "watch" });
-    // A watch whose maker left falls to an owner, who must be open too.
-    expect(
-      jobGrant({ ownerId: "gone" }, project, {
-        PROJECT_RECORD_BUILDER_IDS: "bo",
-      }),
+      jobGrant({ ownerId: "gone" }, { members: {}, memberIds: [] }),
     ).toBeNull();
   });
 

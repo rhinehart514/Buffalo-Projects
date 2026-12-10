@@ -1,6 +1,6 @@
 // Probes for `pnpm status`. Every section runs on its own: a probe that throws
 // or times out becomes { state: "unknown", reason } and the rest still run.
-// Nothing here writes to git, GitHub, Vercel or the refresh setup.
+// Nothing here writes to git, GitHub or the refresh setup.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -50,7 +50,7 @@ export const REQUIRED_ENV_KEYS = ["TYPESAFE_API_KEY", "FIREBASE_SERVICE_ACCOUNT_
 export const OWED_ENV_KEYS = [
   { keys: ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"], why: "saved-search digests only render, never send" },
   { keys: ["UNSUBSCRIBE_SECRET"], why: "digests cannot carry unsubscribe links, so they are not sent" },
-  { keys: ["JOB_REPORT_IP_SALT"], why: "repeat job reports only group within one server process (a Vercel production variable)" },
+  { keys: ["JOB_REPORT_IP_SALT"], why: "repeat job reports only group within one server process (a production variable)" },
   { keys: ["GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64"], why: "Google Indexing API notifications are skipped" },
   { keys: ["INDEXNOW_KEY"], why: "IndexNow (Bing and others) notifications are skipped" },
 ];
@@ -342,45 +342,6 @@ async function collectCrons(now) {
   };
 }
 
-async function collectProduction(repo) {
-  const token = process.env["VERCEL_TOKEN"];
-  if (!token) {
-    return {
-      state: "unknown",
-      reason: "VERCEL_TOKEN is not set. Create a read-scoped token at https://vercel.com/account/tokens and export VERCEL_TOKEN before running pnpm status.",
-    };
-  }
-  const link = [join(repo, ".vercel", "project.json"), join(repo, "apps", "web", ".vercel", "project.json")].find(existsSync);
-  if (!link) return { state: "unknown", reason: "no .vercel/project.json (run vercel link)" };
-  const { projectId, orgId } = readJson(link);
-  const url = `https://api.vercel.com/v6/deployments?projectId=${projectId}&teamId=${orgId}&target=production&limit=5`;
-  const response = await fetchJson(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!response.ok) return { state: "unknown", reason: `Vercel API returned ${response.status}` };
-  const deployments = response.json?.deployments ?? [];
-  const latest = deployments.find((deployment) => deployment.meta?.githubCommitRef === "main") ?? deployments[0];
-  if (!latest) return { state: "unknown", reason: "no production deployments returned" };
-
-  const mainSha = git(repo, ["rev-parse", "origin/main"]);
-  const state = latest.readyState ?? latest.state;
-  const sha = latest.meta?.githubCommitSha ?? null;
-  const alerts = [];
-  if (state === "ERROR" || state === "CANCELED") {
-    alerts.push({ level: "red", text: `Latest production deployment is ${state} (${sha?.slice(0, 9) ?? "unknown sha"})` });
-  } else if (mainSha.ok && sha && sha !== mainSha.stdout && state === "READY") {
-    alerts.push({ level: "warn", text: `Production runs ${sha.slice(0, 9)}; origin/main is ${mainSha.stdout.slice(0, 9)}` });
-  }
-  return {
-    deployment: {
-      state,
-      url: latest.url ? `https://${latest.url}` : null,
-      sha,
-      createdAt: latest.created ? new Date(latest.created).toISOString() : null,
-    },
-    originMain: mainSha.ok ? mainSha.stdout : null,
-    alerts,
-  };
-}
-
 function collectWaiting(now, repo) {
   const result = { alerts: [] };
 
@@ -583,9 +544,8 @@ export async function collectStatus({ now = new Date(), fetchRemote = true } = {
   }
   // Network probes first and together; the git probes below block the event
   // loop, which would otherwise eat into the fetch timeouts.
-  const [freshness, production, crons] = await Promise.all([
+  const [freshness, crons] = await Promise.all([
     section("freshness", () => collectFreshness(now)),
-    section("production", () => collectProduction(repo)),
     section("crons", () => collectCrons(now)),
   ]);
   const refresh = await section("refresh", () => collectRefresh(now, repo));
@@ -593,7 +553,7 @@ export async function collectStatus({ now = new Date(), fetchRemote = true } = {
   const setup = await section("setup", () => collectSetup());
   const trust = await section("trust", () => collectTrust(now, repo));
   const usage = await section("usage", () => collectUsage());
-  const sections = { refresh, freshness, crons, production, waiting, setup, trust, usage };
+  const sections = { refresh, freshness, crons, waiting, setup, trust, usage };
   const alerts = Object.entries(sections).flatMap(([name, value]) =>
     (value.alerts ?? []).map((alert) => ({ section: name, ...alert })),
   );

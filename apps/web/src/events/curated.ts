@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
-/** Columns of gtm/local-events-directory.csv. */
+/** Columns of apps/web/scripts/data/local-events-directory.csv. */
 const CuratedRowSchema = z.object({
   id: z.string(),
   event_name: z.string(),

@@ -264,24 +264,22 @@ describe("proxy", () => {
     );
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it.each(["/asks-and-offers", "/shipped-goods", "/vision"])(
+  it.each(["/asks-and-offers", "/shipped-goods"])(
     "leaves %s where it is",
     (path) => {
       expect(proxy(request(path)).headers.has("location")).toBe(false);
     },
   );
-  it.each([
-    ["/build-season", "https://buffaloprojects.com/vision"],
-    ["/build-season/events", "https://buffaloprojects.com/vision/events"],
-    [
-      "/build-season?utm_source=x",
-      "https://buffaloprojects.com/vision?utm_source=x",
-    ],
-  ])("permanently moves %s to the vision page", (path, location) => {
-    const response = proxy(request(path));
-    expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe(location);
-  });
+  it.each(["/vision", "/vision/jobs", "/build-season", "/build-season/events"])(
+    "permanently moves the retired %s home",
+    (path) => {
+      const response = proxy(request(path));
+      expect(response.status).toBe(301);
+      expect(response.headers.get("location")).toBe(
+        "https://buffaloprojects.com/",
+      );
+    },
+  );
   it("sends the old new-project address to your page", () => {
     expect(proxy(request("/app/projects/new")).headers.get("location")).toBe(
       "https://buffaloprojects.com/app",

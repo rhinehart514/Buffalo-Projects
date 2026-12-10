@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   past,
-  presenceCalendar,
   presenceInputSchema,
   type PresenceMark,
   upcoming,
@@ -28,15 +27,24 @@ function mark(overrides: Partial<PresenceMark> = {}): PresenceMark {
 }
 
 describe("presenceInputSchema", () => {
-  it("defaults to hidden and bringing nothing: showing a name is opt-in", () => {
+  it("defaults to bringing nothing", () => {
     expect(
       presenceInputSchema.parse({ eventId: "e1", date: "2026-11-10" }),
     ).toEqual({
       eventId: "e1",
       date: "2026-11-10",
       projectRepo: null,
-      visible: false,
     });
+  });
+
+  it("still accepts an older client's retired visible flag", () => {
+    expect(
+      presenceInputSchema.safeParse({
+        eventId: "e1",
+        date: "2026-11-10",
+        visible: true,
+      }).success,
+    ).toBe(true);
   });
 
   it("refuses a date that is not a calendar day", () => {
@@ -64,28 +72,5 @@ describe("upcoming and past", () => {
     expect(past(marks, "2026-11-04").map((m) => m.date)).toEqual([
       "2026-11-01",
     ]);
-  });
-});
-
-describe("presenceCalendar", () => {
-  it("writes one all-day event per night, escaped and folded", () => {
-    const ics = presenceCalendar(
-      [mark()],
-      "https://buffaloprojects.com",
-      new Date("2026-11-04T15:00:00.000Z"),
-    );
-    expect(ics).toContain("DTSTART;VALUE=DATE:20261110");
-    expect(ics).toContain("DTEND;VALUE=DATE:20261111");
-    expect(ics).toContain(
-      "SUMMARY:Tuesday build night\\, with friends\\; bring",
-    );
-    expect(ics).toContain("DTSTAMP:20261104T150000Z");
-    expect(ics).toContain(
-      "UID:tuesday-build-night~2026-11-10@buffaloprojects.com",
-    );
-    expect(ics).not.toContain("u1~");
-    for (const line of ics.split("\r\n")) {
-      expect(line.length).toBeLessThanOrEqual(75);
-    }
   });
 });

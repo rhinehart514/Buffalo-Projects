@@ -35,8 +35,6 @@ export const PRIVATE_REPO_URL = "github.com/rhinehart514/Buffalo-Projects";
 export const INCLUDE = [
   "apps/mcp",
   "apps/cli",
-  "packages/core",
-  "packages/density",
   "packages/project-client",
   "packages/projectmd",
   "packages/scanner",

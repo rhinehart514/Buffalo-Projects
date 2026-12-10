@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { adminDb, generateShareToken, queue, tx } = vi.hoisted(() => {
+const { adminDb, queue, tx } = vi.hoisted(() => {
   let reads: unknown[] = [];
 
   const makeQuery = (path: string) => {
@@ -40,7 +40,6 @@ const { adminDb, generateShareToken, queue, tx } = vi.hoisted(() => {
       collection: vi.fn((path: string) => makeCollection(path)),
       runTransaction: vi.fn(async (callback) => callback(transaction)),
     },
-    generateShareToken: vi.fn(() => "new-share-token"),
     queue: (...values: unknown[]) => {
       reads = [...values];
     },
@@ -54,15 +53,13 @@ vi.mock("firebase-admin/firestore", () => ({
     delete: vi.fn(() => "DELETE_FIELD"),
   },
 }));
-vi.mock("@/lib/privacy", () => ({ generateShareToken }));
 vi.mock("@/services/firebaseAdmin", () => ({ adminDb }));
 
 import {
   changeBuilderHandle,
-  changeBuilderPrivacy,
+  clearBuilderPublication,
   createBuilderWithReservedHandle,
   getBuilderPrivacyState,
-  rotateBuilderShareToken,
 } from "../identity";
 import type { BuilderIdentityError } from "../identity";
 
@@ -82,45 +79,36 @@ describe("builderIdentityService", () => {
     queue();
   });
 
-  it("preserves an existing share token while link visibility remains active", async () => {
-    queue(document(true, { shareToken: "existing-token" }));
+  it("clears an older page choice to private and revokes its share token", async () => {
+    queue(document(true, { privacy: "link", shareToken: "old-token" }));
 
-    await expect(changeBuilderPrivacy("builder-1", "link")).resolves.toEqual({
-      privacy: "link",
-      shareToken: "existing-token",
-    });
-    expect(generateShareToken).not.toHaveBeenCalled();
-    expect(tx.update).toHaveBeenCalledWith(
-      expect.objectContaining({ path: "builders/builder-1" }),
-      expect.objectContaining({
-        privacy: "link",
-        shareToken: "existing-token",
-      }),
-    );
-  });
-
-  it("issues a token entering link and revokes it leaving link", async () => {
-    queue(document(true));
-    await expect(changeBuilderPrivacy("builder-1", "link")).resolves.toEqual({
-      privacy: "link",
-      shareToken: "new-share-token",
-    });
-
-    vi.clearAllMocks();
-    queue(document(true, { shareToken: "stale-token" }));
-    await expect(changeBuilderPrivacy("builder-1", "public")).resolves.toEqual({
-      privacy: "public",
+    await expect(clearBuilderPublication("builder-1")).resolves.toEqual({
+      privacy: "private",
     });
     expect(tx.update).toHaveBeenCalledWith(
       expect.objectContaining({ path: "builders/builder-1" }),
       expect.objectContaining({
-        privacy: "public",
+        privacy: "private",
         shareToken: "DELETE_FIELD",
       }),
     );
   });
 
-  it("reads an active link token without mutating or replacing it", async () => {
+  it("refuses to clear a missing or disabled Builder", async () => {
+    queue(document(false));
+    await expect(clearBuilderPublication("builder-1")).rejects.toMatchObject<
+      Partial<BuilderIdentityError>
+    >({ code: "BUILDER_NOT_FOUND" });
+
+    vi.clearAllMocks();
+    queue(document(true, { status: "deleting" }));
+    await expect(clearBuilderPublication("builder-1")).rejects.toMatchObject<
+      Partial<BuilderIdentityError>
+    >({ code: "BUILDER_DISABLED" });
+    expect(tx.update).not.toHaveBeenCalled();
+  });
+
+  it("reads a stored link choice without ever returning its token", async () => {
     queue(
       document(true, {
         privacy: "link",
@@ -130,42 +118,16 @@ describe("builderIdentityService", () => {
 
     await expect(getBuilderPrivacyState("builder-1")).resolves.toEqual({
       privacy: "link",
-      shareToken: "existing-token",
     });
-    expect(generateShareToken).not.toHaveBeenCalled();
     expect(tx.update).not.toHaveBeenCalled();
   });
 
-  it("never returns a stale token outside link mode", async () => {
-    queue(
-      document(true, {
-        privacy: "private",
-        shareToken: "stale-token",
-      }),
-    );
+  it("reads the legacy public boolean harmlessly", async () => {
+    queue(document(true, { profilePublic: true }));
 
     await expect(getBuilderPrivacyState("builder-1")).resolves.toEqual({
-      privacy: "private",
+      privacy: "public",
     });
-  });
-
-  it("rotates an active link token and refuses to mint one for private mode", async () => {
-    queue(document(true, { privacy: "link", shareToken: "old-token" }));
-    await expect(rotateBuilderShareToken("builder-1")).resolves.toEqual({
-      privacy: "link",
-      shareToken: "new-share-token",
-    });
-    expect(tx.update).toHaveBeenCalledWith(
-      expect.objectContaining({ path: "builders/builder-1" }),
-      expect.objectContaining({ shareToken: "new-share-token" }),
-    );
-
-    vi.clearAllMocks();
-    queue(document(true, { privacy: "private" }));
-    await expect(rotateBuilderShareToken("builder-1")).rejects.toMatchObject<
-      Partial<BuilderIdentityError>
-    >({ code: "PROFILE_NOT_LINK_SHARED" });
-    expect(tx.update).not.toHaveBeenCalled();
   });
 
   it("atomically creates the Builder, handle reservation, and related claim", async () => {

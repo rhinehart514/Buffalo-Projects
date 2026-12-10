@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 
-import { CopyCitation } from "./CopyCitation";
 import { formatReportDay } from "./formatReportDay";
 import post from "./JobsEditionPost.module.css";
 import { ReportCorrections } from "./ReportCorrections";
 import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
+import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
@@ -1680,8 +1680,16 @@ export function JobsEditionReport({
                   {cite.bibtex}
                 </pre>
                 <div className={post["actions"]}>
-                  <CopyCitation text={cite.apa} label="Copy citation" />
-                  <CopyCitation text={cite.bibtex} label="Copy BibTeX" />
+                  <CopyButton
+                    text={cite.apa}
+                    label="Copy citation"
+                    variant="secondary"
+                  />
+                  <CopyButton
+                    text={cite.bibtex}
+                    label="Copy BibTeX"
+                    variant="secondary"
+                  />
                 </div>
               </div>
             </section>

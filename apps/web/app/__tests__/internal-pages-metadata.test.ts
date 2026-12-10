@@ -6,7 +6,6 @@ import { metadata as admin } from "../(authenticated)/admin/page";
 import { metadata as app } from "../(authenticated)/app/layout";
 import { metadata as cli } from "../cli/layout";
 import { metadata as about } from "../(public)/about/page";
-import { buildSeasonMetadata as buildSeason } from "../(public)/vision/metadata";
 import sitemap from "../sitemap";
 
 const NOINDEX = { index: false, follow: false };
@@ -21,15 +20,6 @@ describe("internal pages", () => {
     expect(metadata?.robots).toEqual(NOINDEX);
   });
 
-  it("gives the vision page its own canonical and share URL", () => {
-    expect(buildSeason.alternates?.canonical).toBe(
-      "https://buffaloprojects.com/vision",
-    );
-    expect(buildSeason.openGraph?.url).toBe(
-      "https://buffaloprojects.com/vision",
-    );
-  });
-
   it("keeps an image in the About page's social preview", () => {
     expect(about.openGraph?.images).toEqual([
       expect.objectContaining({
@@ -38,7 +28,7 @@ describe("internal pages", () => {
     ]);
   });
 
-  it("lists neither /asks, which was cut, nor the retired Build-area URLs", async () => {
+  it("lists neither /asks, which was cut, nor the retired Build-area and vision URLs", async () => {
     const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
     for (const path of [
       "/asks",
@@ -46,14 +36,9 @@ describe("internal pages", () => {
       "/exhibits",
       "/production",
       "/science-fair",
+      "/vision",
     ]) {
       expect(urls).not.toContain(path);
     }
-  });
-
-  it("lists the vision page for search", async () => {
-    expect(buildSeason.robots).toBeUndefined();
-    const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-    expect(urls.filter((url) => url === "/vision")).toHaveLength(1);
   });
 });

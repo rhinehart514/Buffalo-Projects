@@ -55,7 +55,6 @@ describe("public navigation", () => {
     for (const path of [
       "/",
       "/jobs",
-      "/vision",
       "/asks-and-offers",
       "/beta-test",
       "/bread",
@@ -65,17 +64,14 @@ describe("public navigation", () => {
     }
   });
 
-  it("links the vision page and no retired build invitation from the places", () => {
-    const hrefs = shellPlaces().map(({ href }) => href);
-    expect(hrefs.filter((href) => href.startsWith("/vision"))).toEqual([]);
+  it("links no retired vision page or build invitation", () => {
+    const hrefs = [
+      ...shellPlaces().map(({ href }) => href),
+      ...PUBLIC_FOOTER_LINKS.map(({ href }) => href),
+    ];
     expect(
-      [...hrefs, ...PUBLIC_FOOTER_LINKS.map(({ href }) => href)].filter(
-        (href) => href === "/start" || href.startsWith("/start/"),
-      ),
+      hrefs.filter((href) => /^\/(?:start|vision)(?:\/|$)/u.test(href)),
     ).toEqual([]);
-    expect(
-      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/vision"),
-    ).toHaveLength(1);
   });
 
   it("links the developer docs, which the sitemap lists and agents are sent to", () => {

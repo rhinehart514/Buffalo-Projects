@@ -84,8 +84,7 @@ test.describe(
       await expect(
         page.getByRole("button", { name: "Copy address" }),
       ).toBeVisible();
-      // Which agents are connected needs the record open (PROJECT_RECORD_OPEN);
-      // without it the line is left out, never an error.
+      // Which agents are connected may not load; the line is left out, never an error.
       await expect(page.getByText(/didn’t load|went wrong/iu)).toHaveCount(0);
     });
   },

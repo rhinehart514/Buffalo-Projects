@@ -35,7 +35,7 @@ export function GET(request: Request) {
   });
 }
 
-/** POST /api/presence {eventId, date, projectRepo?, visible?}: you're going. */
+/** POST /api/presence {eventId, date, projectRepo?}: you're going. Counted, never named. */
 export function POST(request: Request) {
   return presenceRequest(
     request,

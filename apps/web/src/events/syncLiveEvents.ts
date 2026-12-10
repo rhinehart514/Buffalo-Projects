@@ -16,6 +16,7 @@ import {
   type SnapshotSource,
 } from "@/data/snapshotPointer";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { isMissingCacheContext } from "@/lib/publicReadCache";
 
 /** Invalidated by POST /api/snapshots/revalidate after a store publish. */
 export const LIVE_EVENTS_TAG = "snapshots:events";
@@ -99,12 +100,6 @@ export async function loadUnreadEvents(
   const published = await loadPublishedEvents(backend, pointer);
   readVersion = pointer.version;
   return published;
-}
-
-function isMissingCacheContext(error: Error): boolean {
-  return /incrementalCache missing|static generation store missing/u.test(
-    error.message,
-  );
 }
 
 /**

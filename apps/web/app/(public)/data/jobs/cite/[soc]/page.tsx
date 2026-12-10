@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { DATA_LICENSE } from "../../publicPage";
 
-import { CopyText } from "@/citations/CopyText";
 import {
   FigureCaption,
   FigureTile,
@@ -16,6 +15,7 @@ import { outlookHeadline, thousands } from "@/citations/diagramSeries";
 import { CITATION_KIT_PATH, citationKitText } from "@/citations/kit";
 import { citationDiagrams, citationKit } from "@/citations/live";
 import { SaveOccupation } from "@/citations/SaveOccupation";
+import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
@@ -150,16 +150,15 @@ export default async function Page({ params }: Props) {
             lede="A paragraph, its figures and a citation for each source."
           >
             <div className="flex flex-wrap items-center gap-2">
-              <CopyText
+              <CopyButton
                 text={citationKitText(kit)}
                 label="Copy with sources"
-                variant="primary"
-                size="md"
               />
-              <CopyText
+              <CopyButton
                 text={kit.paragraph}
                 label="Copy paragraph only"
                 variant="ghost"
+                size="sm"
               />
             </div>
             <div>

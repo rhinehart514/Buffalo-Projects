@@ -52,12 +52,6 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
           "Approval creates a revocable steward grant; rejection grants nothing. Every decision records who reviewed it and why.",
       },
       {
-        key: "discovery",
-        label: "Discovery",
-        summary:
-          "Verified partners, their connection keys and their rolling query allowance.",
-      },
-      {
         key: "employer-reads",
         label: "Employer replies",
         summary:

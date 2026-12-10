@@ -56,39 +56,12 @@ export type RecordAction =
   | "publish";
 
 /**
- * Closed until the maintainer opens it. PROJECT_RECORD_OPEN="true" opens it to
- * every signed-in builder; otherwise PROJECT_RECORD_BUILDER_IDS is a comma
- * list of builder uids, and unset means nobody. Lives here so a scheduled
- * repeat checks the same gate a request does.
+ * The record is open to every signed-in builder. The old PROJECT_RECORD_OPEN
+ * and PROJECT_RECORD_BUILDER_IDS gate is gone; only a real account id passes.
+ * Lives here so a scheduled repeat checks the same rule a request does.
  */
-export function projectRecordOpenToEveryone(
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  return env["PROJECT_RECORD_OPEN"] === "true";
-}
-
-/** Whether the record is open to anyone at all, everyone or a named few. */
-export function projectRecordOpenToAnyone(
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  return (
-    projectRecordOpenToEveryone(env) ||
-    Boolean(env["PROJECT_RECORD_BUILDER_IDS"]?.trim())
-  );
-}
-
-export function projectRecordEnabledFor(
-  uid: string,
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  if (projectRecordOpenToEveryone(env)) {
-    return uid.length > 0;
-  }
-  return (env["PROJECT_RECORD_BUILDER_IDS"] ?? "")
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-    .includes(uid);
+export function projectRecordEnabledFor(uid: string): boolean {
+  return uid.length > 0;
 }
 
 /** The credential behind an Actor. A person has none. */

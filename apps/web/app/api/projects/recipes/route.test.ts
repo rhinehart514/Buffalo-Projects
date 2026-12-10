@@ -8,7 +8,6 @@ import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 /** The recipe, watch and nightly routes, through their real handlers. */
 
 stubBuildRouteAccess();
-vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1");
 vi.stubEnv("CRON_SECRET", "night-secret");
 
 const noWatches = { watches: [], watchable: [], site: null };

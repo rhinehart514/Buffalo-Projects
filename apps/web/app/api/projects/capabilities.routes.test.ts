@@ -20,7 +20,6 @@ import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
  */
 
 const access = stubBuildRouteAccess();
-vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1");
 vi.stubEnv("PROJECT_RECORD_SHARED_OUTCOMES", "");
 
 const person = { kind: "person", id: "builder-1" };
@@ -138,13 +137,10 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-/** Each route turns away the signed out (401) and anyone not in the gate (403). */
+/** Each route turns away the signed out (401). */
 async function expectGated(call: () => Promise<Response>) {
   access.subject.mockResolvedValueOnce(null);
   expect((await call()).status).toBe(401);
-  vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "someone-else");
-  expect((await call()).status).toBe(403);
-  vi.stubEnv("PROJECT_RECORD_BUILDER_IDS", "builder-1");
 }
 
 describe("pipeline routes", () => {

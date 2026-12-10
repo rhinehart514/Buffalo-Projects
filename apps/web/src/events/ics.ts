@@ -18,6 +18,7 @@ import {
 } from "./venues";
 
 import { isWnyLocationText } from "@/jobs/geography";
+import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { addDays, todayIso as localDate } from "@/time/buffaloDate";
 
 function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {
@@ -61,34 +62,6 @@ function icalWallDate(value: ICAL.Time): string {
 function icalWallTime(value: ICAL.Time): string {
   const hour = value.hour % 12 || 12;
   return `${hour}:${String(value.minute).padStart(2, "0")} ${value.hour < 12 ? "AM" : "PM"}`;
-}
-
-const NAMED_ENTITIES = new Map([
-  ["amp", "&"],
-  ["lt", "<"],
-  ["gt", ">"],
-  ["quot", '"'],
-  ["apos", "'"],
-  ["nbsp", " "],
-]);
-
-/**
- * Some exports (Trumba, 25Live) HTML-escape SUMMARY and LOCATION:
- * "Women&#39;s Hockey", "Science &amp; Math Complex".
- */
-export function decodeEntities(value: string): string {
-  return value.replace(
-    /&(#\d+|#x[0-9a-f]+|[a-z]+);/gi,
-    (entity, code: string) => {
-      if (code.startsWith("#x") || code.startsWith("#X")) {
-        return String.fromCodePoint(parseInt(code.slice(2), 16));
-      }
-      if (code.startsWith("#")) {
-        return String.fromCodePoint(Number(code.slice(1)));
-      }
-      return NAMED_ENTITIES.get(code.toLowerCase()) ?? entity;
-    },
-  );
 }
 
 /**
@@ -237,7 +210,7 @@ export function parseIcsFeed(
 
   for (const component of components) {
     const event = new ICAL.Event(component);
-    const summary = decodeEntities(event.summary ?? "").trim();
+    const summary = decodeHtmlEntities(event.summary ?? "").trim();
     const label = summary || event.uid || "untitled event";
     if (
       String(component.getFirstPropertyValue("status")).toUpperCase() ===
@@ -259,7 +232,7 @@ export function parseIcsFeed(
     if (horizon !== null && startDate > horizon) {
       continue;
     }
-    const location = decodeEntities(event.location ?? "").trim();
+    const location = decodeHtmlEntities(event.location ?? "").trim();
     const uid = (event.uid ?? "").split("@")[0] ?? "";
     const place = icsLocation(
       component,

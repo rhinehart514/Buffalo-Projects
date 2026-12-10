@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   BuilderIdentityError,
   changeBuilderHandle,
-  changeBuilderPrivacy,
+  clearBuilderPublication,
 } from "@/builders/identity";
 import {
   type BuilderPatch,
@@ -12,20 +12,14 @@ import {
   patchBuilder,
   toClientSafeBuilder,
 } from "@/builders/service";
-import {
-  availabilitySchema,
-  aiToolSchema,
-  discoveryOrgTypeSchema,
-} from "@/domain/builderContract";
+import { availabilitySchema, aiToolSchema } from "@/domain/builderContract";
 import type {
   AITool,
   Availability,
   BuilderDiscoverySettings,
   BuilderMode,
-  DiscoveryOrgType,
   Track,
 } from "@/domain/builderContract";
-import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import {
   BuilderUrlValidationError,
   normalizeBuilderUrlPatch,
@@ -106,14 +100,6 @@ function parseSeekingTypes(raw: readonly unknown[]): ListParse {
   };
 }
 const OPEN_TO_VALUES = ["hiring", "collab", "mentoring", "feedback"] as const;
-const DISCOVERY_ORG_TYPES = discoveryOrgTypeSchema.options;
-const DISCOVERY_SEARCHABLE_FIELDS = [
-  "skills",
-  "school",
-  "location",
-  "graduationYear",
-  "metrics",
-] as const satisfies readonly (keyof BuilderDiscoverySettings["searchableFields"])[];
 function sanitizeHandle(raw: string): string {
   return raw
     .trim()
@@ -138,90 +124,27 @@ function defaultDiscoverySettings(): BuilderDiscoverySettings {
   };
 }
 
-function sanitizeDiscoverySettings(
+const discoveryOffSchema = z.object({ enabled: z.literal(false) });
+
+/**
+ * Organization search is gone (12/8: nothing about a builder is public), so
+ * the only discovery write left is turning an older opt-in off. Anything else
+ * is refused; the stored org types and fields are kept as they were.
+ */
+function turnOffDiscovery(
   raw: unknown,
   existing?: BuilderDiscoverySettings,
 ): BuilderDiscoverySettings | BuilderWorkflowResult<{ error: string }> {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+  if (!discoveryOffSchema.safeParse(raw).success) {
     return workflowResult(
-      { error: "discovery must be an object" },
+      {
+        error:
+          "Organization search is gone. The only accepted value is discovery.enabled false.",
+      },
       { status: 400 },
     );
   }
-
-  const input = raw as Record<string, unknown>;
-  const base = {
-    ...defaultDiscoverySettings(),
-    ...existing,
-    searchableFields: {
-      ...defaultDiscoverySettings().searchableFields,
-      ...existing?.searchableFields,
-    },
-  };
-
-  let enabled = base.enabled;
-  if ("enabled" in input) {
-    if (typeof input["enabled"] !== "boolean") {
-      return workflowResult(
-        { error: "discovery.enabled must be a boolean" },
-        { status: 400 },
-      );
-    }
-    enabled = input["enabled"];
-  }
-
-  let allowedOrgTypes = base.allowedOrgTypes;
-  if ("allowedOrgTypes" in input) {
-    if (!Array.isArray(input["allowedOrgTypes"])) {
-      return workflowResult(
-        { error: "discovery.allowedOrgTypes must be an array" },
-        { status: 400 },
-      );
-    }
-    allowedOrgTypes = Array.from(
-      new Set(
-        input["allowedOrgTypes"].filter(
-          (type): type is DiscoveryOrgType =>
-            typeof type === "string" &&
-            DISCOVERY_ORG_TYPES.includes(type as DiscoveryOrgType),
-        ),
-      ),
-    );
-  }
-
-  let searchableFields = base.searchableFields;
-  if ("searchableFields" in input) {
-    if (
-      !input["searchableFields"] ||
-      typeof input["searchableFields"] !== "object" ||
-      Array.isArray(input["searchableFields"])
-    ) {
-      return workflowResult(
-        { error: "discovery.searchableFields must be an object" },
-        { status: 400 },
-      );
-    }
-    const rawFields = input["searchableFields"] as Record<string, unknown>;
-    searchableFields = { ...base.searchableFields };
-    for (const field of DISCOVERY_SEARCHABLE_FIELDS) {
-      if (field in rawFields) {
-        if (typeof rawFields[field] !== "boolean") {
-          return workflowResult(
-            { error: `discovery.searchableFields.${field} must be a boolean` },
-            { status: 400 },
-          );
-        }
-        searchableFields[field] = rawFields[field];
-      }
-    }
-  }
-
-  return {
-    ...base,
-    enabled,
-    allowedOrgTypes,
-    searchableFields,
-  };
+  return { ...defaultDiscoverySettings(), ...existing, enabled: false };
 }
 
 export const builderCreateBodySchema = z.object({
@@ -449,7 +372,7 @@ export async function updateBuilderProfile(
 
     const updates: BuilderPatch = {};
     let requestedHandle: string | undefined;
-    let requestedPrivacy: BuilderPrivacy | undefined;
+    let clearPublication = false;
 
     for (const field of ALLOWED_STRING_FIELDS) {
       if (field in body) {
@@ -577,30 +500,22 @@ export async function updateBuilderProfile(
       ] as BuilderPatch["socialLinks"];
     }
 
+    // Nothing about a builder is public (12/8): an older "link" or "public"
+    // choice can only be cleared, never set.
     if ("privacy" in body || "profilePublic" in body) {
-      const validPrivacy = ["private", "link", "public"] as const;
-      const privacyValue = body["privacy"];
-
-      if (
-        typeof privacyValue === "string" &&
-        validPrivacy.includes(privacyValue as (typeof validPrivacy)[number])
-      ) {
-        requestedPrivacy = privacyValue as BuilderPrivacy;
-      } else if ("profilePublic" in body) {
-        // Legacy boolean support - convert to privacy field
-        if (typeof body["profilePublic"] !== "boolean") {
-          return workflowResult(
-            { error: "profilePublic must be a boolean" },
-            { status: 400 },
-          );
-        }
-        requestedPrivacy = body["profilePublic"] ? "public" : "private";
-      } else {
+      const clears =
+        ("privacy" in body ? body["privacy"] === "private" : true) &&
+        ("profilePublic" in body ? body["profilePublic"] === false : true);
+      if (!clears) {
         return workflowResult(
-          { error: "privacy must be one of: private, link, public" },
+          {
+            error:
+              "Builder pages are private. The only accepted value is privacy: private.",
+          },
           { status: 400 },
         );
       }
+      clearPublication = true;
     }
 
     if ("theme" in body) {
@@ -724,10 +639,7 @@ export async function updateBuilderProfile(
     }
 
     if ("discovery" in body) {
-      const discovery = sanitizeDiscoverySettings(
-        body["discovery"],
-        existing.discovery,
-      );
+      const discovery = turnOffDiscovery(body["discovery"], existing.discovery);
       if ("body" in discovery) {
         return discovery;
       }
@@ -735,8 +647,7 @@ export async function updateBuilderProfile(
     }
 
     const identityTransitionCount =
-      Number(requestedHandle !== undefined) +
-      Number(requestedPrivacy !== undefined);
+      Number(requestedHandle !== undefined) + Number(clearPublication);
     if (
       identityTransitionCount > 1 ||
       (identityTransitionCount === 1 && Object.keys(updates).length > 0)
@@ -753,7 +664,7 @@ export async function updateBuilderProfile(
     if (
       Object.keys(updates).length === 0 &&
       requestedHandle === undefined &&
-      requestedPrivacy === undefined
+      !clearPublication
     ) {
       return workflowResult({ builder: toClientSafeBuilder(existing) });
     }
@@ -762,8 +673,8 @@ export async function updateBuilderProfile(
       await patchBuilder(decoded.uid, updates);
     } else if (requestedHandle !== undefined) {
       await changeBuilderHandle(decoded.uid, requestedHandle);
-    } else if (requestedPrivacy !== undefined) {
-      await changeBuilderPrivacy(decoded.uid, requestedPrivacy);
+    } else if (clearPublication) {
+      await clearBuilderPublication(decoded.uid);
     }
     const updated = await getBuilder(decoded.uid);
     return workflowResult({

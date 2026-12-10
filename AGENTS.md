@@ -26,7 +26,7 @@ Every one of these happened.
 6. **Never type into Jacob's logged-in apps.** No keystrokes or clicks in his browser tabs. Never press Enter in a messaging app.
 7. **The checkout is shared.** Commit with a pathspec (`git commit -- <paths>`) and check `git show --stat HEAD`; `git add -A` has swept in another session's work. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). Restore `tsconfig.json`, `next-env.d.ts` and `apps/web/src/data/job-redirects.json` before committing. Don't run `pnpm verify` and `git push` at once. No extra worktrees.
 8. **Pinned Node only.** Use `mise exec -- pnpm …`. Never edit a lint baseline to get green.
-9. **Gates open when Jacob sets them.** Public profiles (`PUBLIC_PROFILES_OPEN`) and org claims (`PROFILES_BETA_EMAILS`, `PROFILES_BETA_OPEN`) stay closed until he sets the variable. Never revert a gate to open it.
+9. **Gates open when Jacob sets them.** Org claims (`PROFILES_BETA_EMAILS`, `PROFILES_BETA_OPEN`) stay closed until he sets the variable. Nothing about a builder is public, and there is no gate to open it. Never revert a gate to open it.
 10. **Look before rebuilding.** Old branch tips and stashes are under `refs/archive/`.
 11. **469 Franklin is independently operated.** Never say we own or run it.
 12. **Never name the neighbors.** Public copy never names or positions against other Buffalo programs or organizations. We compete on the product.
@@ -40,7 +40,7 @@ Every one of these happened.
   - **Public data:** `/data/jobs`, `/api/jobs`, the citation kit, sitemap and JSON-LD (`lib/publicPages.ts`, `app/sitemap.ts`, `lib/jsonLd.ts`).
   - **The refresh:** `scripts/refresh-data.sh`, search notifications, digests and the freshness cron share data paths.
   - **Builders and organizations:** `profile/`, `record/`, `/b/[handle]`, `organizations/` and claims. Projects stay owner-only; claims check the beta variables.
-  - **Opt-outs and gates:** a new public surface respects `employerOptOuts.ts`, `PUBLIC_PROFILES_OPEN` and the org-claim beta.
+  - **Opt-outs and gates:** a new public surface respects `employerOptOuts.ts` and the org-claim beta, and shows nothing about a builder.
   - **Shared contracts:** coordinate edits to `packages/schema`, public MCP composition, navigation, Firebase rules and indexes, and the refresh or build scripts.
   - **Screens:** 390, 1440, 1920 and 2560 wide.
 - Owner-data changes include authorization, withdrawal and deletion cases. Public protocol changes run a real protocol journey.

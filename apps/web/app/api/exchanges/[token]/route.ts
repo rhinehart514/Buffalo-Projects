@@ -1,7 +1,6 @@
 import { linkMoveSchema } from "@/exchanges/contracts";
 import { ExchangeRuleError, linkView } from "@/exchanges/core";
 import { senderName } from "@/exchanges/http";
-import { canPassOn, sharedProject } from "@/exchanges/sharedProject";
 import { exchangeForLink, linkMove } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
@@ -14,7 +13,13 @@ interface Params {
   params: Promise<{ token: string }>;
 }
 
-const GONE = { error: "This link has expired or was never issued." };
+const GONE = {
+  error:
+    "This link has expired or was never issued. Ask whoever sent it for a new one.",
+};
+
+/** A project shared the old way: projects are shared by /s/ links now. */
+const RETIRED = { error: "This link is no longer active." };
 
 /** GET /api/exchanges/:token: what the other side is being asked, and what they can do. */
 export async function GET(request: Request, { params }: Params) {
@@ -29,24 +34,10 @@ export async function GET(request: Request, { params }: Params) {
   if (!linked) {
     return jsonResponse(GONE, { status: 404 });
   }
-  const view = linkView(linked.exchange, await senderName(linked.uid));
-  // Another kind, or a share its sender stopped: nothing of a project.
-  if (linked.exchange.kind !== "share" || view.ended) {
-    return jsonResponse(view);
+  if (linked.exchange.kind === "share") {
+    return jsonResponse(RETIRED, { status: 410 });
   }
-  // A shared project carries its own facts; a read failure still opens the page.
-  const project = await sharedProject(
-    linked.uid,
-    linked.exchange,
-    Date.now(),
-  ).catch(() => null);
-  return jsonResponse({
-    ...view,
-    project,
-    canPassOn:
-      view.canAsk &&
-      (await canPassOn(linked.uid, linked.exchange).catch(() => false)),
-  });
+  return jsonResponse(linkView(linked.exchange, await senderName(linked.uid)));
 }
 
 /** POST /api/exchanges/:token: the other side answers, signs, declines or confirms payment. */
@@ -62,8 +53,12 @@ export async function POST(request: Request, { params }: Params) {
   if (!input) {
     return jsonResponse({ error: "Invalid request" }, { status: 400 });
   }
+  const { token } = await params;
+  if ((await exchangeForLink(token))?.exchange.kind === "share") {
+    return jsonResponse(RETIRED, { status: 410 });
+  }
   try {
-    const linked = await linkMove((await params).token, input);
+    const linked = await linkMove(token, input);
     if (!linked) {
       return jsonResponse(GONE, { status: 404 });
     }

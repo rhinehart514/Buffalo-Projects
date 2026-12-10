@@ -51,45 +51,6 @@ export function exchangeQuestion(
   if (!latest) {
     return null;
   }
-  if (exchange.kind === "share") {
-    const seen = exchange.seenAt;
-    const fresh = exchange.opens.filter(
-      (open) => seen === null || open >= seen,
-    ).length;
-    const unseen = (at: string | undefined) =>
-      at !== undefined && (seen === null || at >= seen);
-    // What a reader said outranks that they looked.
-    if (unseen(exchange.wouldUseAt)) {
-      return {
-        id: `exchange:${exchange.id}:would-use`,
-        question: `${who} would use ${subject}.`,
-        context: `${who} · said so from your link`,
-        yes: "Got it",
-        no: "Later",
-        onYes: { kind: "seen", exchangeId: exchange.id },
-      };
-    }
-    if (exchange.passedOnBy && seen === null && fresh === 0) {
-      return {
-        id: `exchange:${exchange.id}:passed-on`,
-        question: `${exchange.passedOnBy} passed ${subject} on to ${who}.`,
-        context: `${who} · through ${exchange.passedOnBy}`,
-        yes: "Got it",
-        no: "Later",
-        onYes: { kind: "seen", exchangeId: exchange.id },
-      };
-    }
-    return fresh > 0
-      ? {
-          id: `exchange:${exchange.id}:opens:${exchange.opens.length}`,
-          question: `${who} opened ${subject}${exchange.opens.length > 1 ? ` ${exchange.opens.length} times` : ""}.`,
-          context: `${who} · sent ${DAY.format(new Date(exchange.createdAt))}`,
-          yes: "Got it",
-          no: "Later",
-          onYes: { kind: "seen", exchangeId: exchange.id },
-        }
-      : null;
-  }
   if (isClosed(exchange)) {
     const said = latest.note ? `: ${latest.note}` : ".";
     const news: Partial<Record<typeof latest.did, string>> = {
@@ -166,16 +127,6 @@ export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
       label: `${who} · pays by ${DAY.format(new Date(due))}`,
       statement: exchange.subject,
       figure: dollars(exchange),
-    };
-  }
-  if (exchange.kind === "share") {
-    return {
-      label: `${who} · sent ${DAY.format(new Date(exchange.createdAt))}`,
-      statement: exchange.subject,
-      detail:
-        exchange.opens.length === 0
-          ? "Not opened yet."
-          : `Opened ${exchange.opens.length}×.`,
     };
   }
   return {

@@ -23,6 +23,7 @@ import {
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
 import type { CollectorResult, CollectorSourceOptions } from "./types";
 
+import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
   CollectorError,
@@ -58,12 +59,7 @@ const LOCATION = /class="[^"]*\bjob-location\b[^"]*"[^>]*>([^<]+)</iu;
 const TITLE = /^\s*(?:<h\d[^>]*>)?\s*([^<]+)/iu;
 
 function decodeEntities(value: string): string {
-  return value
-    .replace(/&amp;/gu, "&")
-    .replace(/&#39;|&#x27;/giu, "'")
-    .replace(/&quot;/gu, '"')
-    .replace(/\s+/gu, " ")
-    .trim();
+  return decodeHtmlEntities(value).replace(/\s+/gu, " ").trim();
 }
 
 /** One location page: its postings in page order and the stated totals. */

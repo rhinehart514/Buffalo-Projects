@@ -14,14 +14,12 @@ import {
   discoveryAppOutputSchema,
   discoveryAppResourceUri,
 } from "@/adapters/mcp/discoveryApp";
-import { createEventsMcpServer } from "@/events/mcp";
-import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import { getPublishedJobById } from "@/jobs/jobSearchService";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
-import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
+import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { runPluginAcceptance } from "../../scripts/chatgpt-plugin-smoke.mjs";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 
@@ -134,7 +132,7 @@ const events = {
   ),
 };
 
-const publicReader: PublicNetworkMcpReader = {
+const publicReader: PublicOrganizationMcpReader = {
   findOrganizations: async () => [],
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({
@@ -147,8 +145,20 @@ const publicReader: PublicNetworkMcpReader = {
 const fixtureNow = new Date();
 const fixtureGetJob = (id: string) =>
   getPublishedJobById(id, { snapshot: jobSnapshot, now: fixtureNow });
+/** report_job_issue with a store that knows no jobs, so no test files one. */
+const jobs = {
+  reports: {
+    identifier: "ip:test",
+    limit: async () => null,
+    findJob: () => null,
+    save: async () => undefined,
+    salt: () => "test-salt",
+    now: () => new Date(0),
+  },
+};
 const fixtureServer = () =>
   createPublicMcpServer({
+    jobs,
     publicReader,
     events,
     intelligence: { enabled: false },
@@ -162,6 +172,7 @@ afterEach(async () => {
 async function connect(
   createServer: () => McpServer = () =>
     createPublicMcpServer({
+      jobs,
       publicReader,
       events,
       intelligence: { enabled: false },
@@ -224,25 +235,6 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     expect(
       methods.filter((method) => method === "tools/call").length,
     ).toBeGreaterThan(10);
-  });
-
-  it("preserves standalone three-tool aliases including descriptions and schemas", async () => {
-    const { client } = await connect();
-    const combined = await client.listTools();
-    for (const [factory, toolCount] of [
-      [() => createJobsMcpServer(), 4],
-      [() => createEventsMcpServer(events), 5],
-    ] as const) {
-      const legacy = await connect(factory);
-      const list = await legacy.client.listTools();
-      expect(list.tools).toHaveLength(toolCount);
-      for (const tool of list.tools) {
-        expect(
-          combined.tools.find((candidate) => candidate.name === tool.name),
-        ).toEqual(tool);
-        expect(tool._meta?.ui).toBeUndefined();
-      }
-    }
   });
 
   it("keeps complete source-linked text results usable without MCP Apps capability", async () => {

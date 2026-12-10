@@ -89,7 +89,6 @@ const eventsOf = (values: Map<string, unknown>, projectId: string) =>
 
 beforeEach(() => {
   forgetAddressChecks();
-  vi.stubEnv("PROJECT_RECORD_OPEN", "true");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 afterEach(() => {

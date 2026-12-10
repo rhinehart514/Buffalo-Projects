@@ -1,7 +1,7 @@
-// Seed the local Firebase emulator: 20 fixture builders PLUS a dev login
-// with a real Auth-emulator account, so authed surfaces are verifiable.
-// Seeds test-fixture projects only — it refuses to run against anything
-// but the local emulator and never touches production data.
+// Seed the local Firebase emulator: a dev login with a real Auth-emulator
+// account, the product's own builder page, an organizer and the profile
+// states, so authed surfaces are verifiable. It refuses to run against
+// anything but the local emulator and never touches production data.
 //
 // Usage:
 //   pnpm emulators          # terminal 1 (auth/firestore/storage)
@@ -35,10 +35,6 @@ if (
   throw new Error(
     "Refusing to seed without the Firebase emulator flag or FIRESTORE_EMULATOR_HOST.",
   );
-}
-
-function date(value) {
-  return new Date(value);
 }
 
 function cohortSubjectDocumentId(prefix, subjectId) {
@@ -137,7 +133,7 @@ async function ensureParticipantAuthUser() {
   }
 }
 
-/** Builder + 3 projects (one per visibility) + work entries. */
+/** The dev login's builder. */
 async function seedDevBuilder(db, uid) {
   const now = new Date();
   const daysAgo = (n) => new Date(now.getTime() - n * 86_400_000);
@@ -164,199 +160,24 @@ async function seedDevBuilder(db, uid) {
     showInDirectory: false,
     logVisible: true,
     onboardingCompleted: true,
-    defaultProjectId: "dev-proj-public",
-    // MCP is connected for this builder — consistent with the agent-written
-    // entries below (an AI co-pilot can only write over MCP with a key).
-    // hasApiKey is derived from the presence of apiKeyHash. For LOCAL TESTING
-    // the hash is sha256("bp_localdev") so the CLI/MCP can authenticate against
-    // the emulator with BUFFALO_TOKEN=bp_localdev (dev fixture only).
+    // MCP is connected for this builder. hasApiKey is derived from the
+    // presence of apiKeyHash. For LOCAL TESTING the hash is
+    // sha256("bp_localdev") so the CLI/MCP can authenticate against the
+    // emulator with BUFFALO_TOKEN=bp_localdev (dev fixture only).
     apiKeyHash:
       "5ad70469f1c483dd8315f69919dbfb2e3ff6d4bc264b754eb202c59363ce3995",
     githubUsername: "example",
     createdAt: daysAgo(30),
     lastActiveAt: now,
   });
-
-  const projects = [
-    {
-      id: "dev-proj-public",
-      title: "PuckTracker",
-      description: "Shot tracking for UB club hockey, live at the rink.",
-      privacy: "public",
-      projectUrl: "https://pucktracker.example.com",
-      githubRepoUrl: "https://github.com/example/pucktracker",
-      primarySkills: ["typescript", "firebase"],
-      proofStatements: [
-        "Built real-time shot heatmaps running on the rink iPad during live games.",
-        "Captured and stored a full game of shot data on the first deploy.",
-      ],
-      supportingUrls: ["https://example.com/pucktracker-demo"],
-      metricLabel: "Games tracked",
-      metricValue: "12",
-    },
-    {
-      id: "dev-proj-link",
-      title: "Course Planner",
-      description: "Drag-and-drop semester planner for CSE majors.",
-      privacy: "link",
-      projectUrl: "https://courseplanner.example.com",
-      primarySkills: ["react"],
-    },
-    {
-      id: "dev-proj-private",
-      title: "Resume Pipeline",
-      description: "Private draft — resume parsing experiments.",
-      privacy: "private",
-      primarySkills: ["python"],
-    },
-  ];
-
-  for (const [i, project] of projects.entries()) {
-    await setDoc(doc(db, "builders", uid, "projects", project.id), {
-      ...project,
-      builderId: uid,
-      order: i,
-      collaborators: [],
-      collaboratorIds: [],
-      pageConfig: {
-        showMetrics: true,
-        showActivity: true,
-        showCanvas: false,
-        featuredMilestoneIds: [],
-      },
-      createdAt: daysAgo(28 - i * 7),
-      lastActiveAt: daysAgo(i * 2),
-    });
-  }
-
-  const entries = [
-    {
-      id: "dev-entry-1",
-      projectId: "dev-proj-public",
-      title: "Shipped live shot heatmaps",
-      annotation: "Deployed to the rink iPad; first game data captured.",
-      visibility: "public",
-      source: "manual",
-      occurredAt: daysAgo(1),
-    },
-    // A commit-cluster day — exercises the grouped activity-feed summary
-    // ("3 commits to example/pucktracker").
-    {
-      id: "dev-entry-c1",
-      projectId: "dev-proj-public",
-      title: "Fix overtime period detection in the shot parser",
-      visibility: "public",
-      source: "github_commit",
-      repoName: "example/pucktracker",
-      occurredAt: daysAgo(2),
-    },
-    {
-      id: "dev-entry-c2",
-      projectId: "dev-proj-public",
-      title: "Add per-player shot filter to the heatmap",
-      visibility: "public",
-      source: "github_commit",
-      repoName: "example/pucktracker",
-      occurredAt: daysAgo(2),
-    },
-    {
-      id: "dev-entry-c3",
-      projectId: "dev-proj-public",
-      title: "Cache the rink-iPad session between periods",
-      visibility: "public",
-      source: "github_commit",
-      repoName: "example/pucktracker",
-      occurredAt: daysAgo(2),
-    },
-    {
-      id: "dev-entry-r1",
-      projectId: "dev-proj-public",
-      title: "Released v0.3 — live heatmap overlay",
-      visibility: "public",
-      source: "github_release",
-      repoName: "example/pucktracker",
-      occurredAt: daysAgo(5),
-    },
-    {
-      id: "dev-entry-2",
-      projectId: "dev-proj-public",
-      title: "Added PuckTracker",
-      annotation: "",
-      visibility: "public",
-      source: "manual",
-      occurredAt: daysAgo(28),
-    },
-    {
-      id: "dev-entry-3",
-      projectId: "dev-proj-link",
-      title: "Prerequisite graph rendering",
-      annotation: "Topological sort over the CSE catalog.",
-      visibility: "private",
-      source: "manual",
-      occurredAt: daysAgo(4),
-    },
-    // Agent-written entries — an AI co-pilot logging work into the record via
-    // MCP. `mcp`/`agent` sources map to the "agent" actor, so these populate
-    // the Agent Presence panel and the AI filter honestly.
-    {
-      id: "dev-entry-agent-1",
-      projectId: "dev-proj-public",
-      title: "Logged the export endpoint ship from Claude",
-      annotation: "Added /api/export with a CSV + JSON twin; wired the test.",
-      visibility: "public",
-      source: "mcp",
-      occurredAt: daysAgo(0),
-    },
-    {
-      id: "dev-entry-agent-2",
-      projectId: "dev-proj-public",
-      title: "Refactored the shot parser into a worker thread",
-      annotation: "Logged from Cursor after the commit landed.",
-      visibility: "public",
-      source: "agent",
-      occurredAt: daysAgo(3),
-    },
-    {
-      id: "dev-entry-agent-3",
-      projectId: "dev-proj-public",
-      title: "Summarized this week's commits into a milestone",
-      visibility: "private",
-      source: "mcp",
-      occurredAt: daysAgo(6),
-    },
-  ];
-  for (const entry of entries) {
-    const record = {
-      id: entry.id,
-      builderId: uid,
-      projectId: entry.projectId,
-      source: entry.source ?? "manual",
-      title: entry.title,
-      annotation: entry.annotation ?? "",
-      visibility: entry.visibility,
-      dateKey: entry.occurredAt.toISOString().slice(0, 10),
-      occurredAt: entry.occurredAt,
-      createdAt: entry.occurredAt,
-    };
-    if (entry.repoName) {
-      // A GitHub entry names its repository and where to open it.
-      record.githubData = {
-        repoName: entry.repoName,
-        repoUrl: `https://github.com/${entry.repoName}`,
-      };
-    }
-    await setDoc(doc(db, "builders", uid, "workEntries", entry.id), record);
-  }
 }
 
 /**
- * Local fixture copy of the product's own record (/b/buffalo-projects): the
- * builder + project + published push work entry used by record-page fixtures.
- * This keeps the record surface verifiable against the emulator.
+ * Local fixture copy of the product's own builder page (/b/buffalo-projects),
+ * so the public builder surface is verifiable against the emulator.
  */
 async function seedProductRecord(db) {
   const uid = "buffalo-projects-product";
-  const projectId = "buffalo-projects-web";
   const now = new Date();
 
   await setDoc(doc(db, "builders", uid), {
@@ -373,53 +194,8 @@ async function seedProductRecord(db) {
     showInDirectory: false,
     logVisible: true,
     onboardingCompleted: true,
-    defaultProjectId: projectId,
     createdAt: new Date("2026-05-01T12:00:00-04:00"),
     lastActiveAt: now,
-  });
-
-  await setDoc(doc(db, "builders", uid, "projects", projectId), {
-    id: projectId,
-    title: "Buffalo Projects",
-    description:
-      "Public builder pages with receipts: projects, work entries, sources, vouches, a JSON twin per builder, and MCP/CLI write paths.",
-    privacy: "public",
-    projectUrl: "https://buffaloprojects.com",
-    primarySkills: ["typescript", "firebase", "mcp"],
-    builderId: uid,
-    order: 0,
-    collaborators: [],
-    collaboratorIds: [],
-    pageConfig: {
-      showMetrics: true,
-      showActivity: true,
-      showCanvas: false,
-      featuredMilestoneIds: [],
-    },
-    createdAt: new Date("2026-05-01T12:00:00-04:00"),
-    lastActiveAt: now,
-  });
-
-  // One milestone-grade work entry per real public push. Since WorkEntry
-  // became the sole live work ledger (ADR 0002), milestones are entries with a
-  // narrative — not a separate collection. Never add an entry that didn't
-  // actually ship.
-  await setDoc(doc(db, "builders", uid, "workEntries", "we-push-2026-05-31"), {
-    builderId: uid,
-    projectId,
-    source: "manual",
-    title: "The Buffalo events map",
-    visibility: "public",
-    dateKey: "2026-05-31",
-    narrative: {
-      shipped: "The Buffalo events map",
-      learned: "",
-      next: "",
-    },
-    evidenceLinks: ["https://buffaloprojects.com/events"],
-    sourceRef: "push:2026-05-31-events-map",
-    occurredAt: new Date("2026-05-31T00:00:00-04:00"),
-    createdAt: new Date("2026-05-31T00:00:00-04:00"),
   });
 }
 
@@ -586,11 +362,7 @@ async function seedNetworkOrganizer(db, uid) {
 }
 
 async function main() {
-  const [rules, seedText] = await Promise.all([
-    readFile(join(repoRoot, "firestore.rules"), "utf8"),
-    readFile(join(repoRoot, "seed/projects.json"), "utf8"),
-  ]);
-  const seed = JSON.parse(seedText);
+  const rules = await readFile(join(repoRoot, "firestore.rules"), "utf8");
 
   const testEnv = await initializeTestEnvironment({
     projectId,
@@ -609,68 +381,10 @@ async function main() {
       await seedProductRecord(db);
       await seedNetworkOrganizer(db, devUid);
       await seedProfileStates(db, devUid);
-
-      for (const entry of seed.builders) {
-        const builder = entry.builder;
-        const project = entry.project;
-        const now = date(project.lastActiveAt);
-
-        await setDoc(doc(db, "builders", builder.uid), {
-          ...builder,
-          privacy: "public",
-          role: "builder",
-          mode: "solo",
-          currentWeek: 1,
-          showInDirectory: true,
-          logVisible: true,
-          defaultProjectId: project.id,
-          createdAt: date(builder.createdAt),
-          lastActiveAt: now,
-        });
-
-        await setDoc(doc(db, "builders", builder.uid, "projects", project.id), {
-          ...project,
-          builderId: builder.uid,
-          privacy: "public",
-          order: 0,
-          collaborators: [],
-          collaboratorIds: [],
-          pageConfig: {
-            showMetrics: true,
-            showActivity: true,
-            showCanvas: false,
-            featuredMilestoneIds: [],
-          },
-          createdAt: date(project.createdAt),
-          lastActiveAt: now,
-        });
-
-        await setDoc(
-          doc(
-            db,
-            "builders",
-            builder.uid,
-            "workEntries",
-            `${project.id}-update`,
-          ),
-          {
-            id: `${project.id}-update`,
-            builderId: builder.uid,
-            projectId: project.id,
-            source: "manual",
-            title: entry.workEntry.title,
-            annotation: entry.workEntry.annotation,
-            visibility: "public",
-            dateKey: entry.workEntry.occurredAt.slice(0, 10),
-            occurredAt: date(entry.workEntry.occurredAt),
-            createdAt: date(entry.workEntry.occurredAt),
-          },
-        );
-      }
     });
     // eslint-disable-next-line no-console
     console.log(
-      `Seed complete. ${seed.builders.length} builders and projects loaded into ${projectId}.\n` +
+      `Seed complete in ${projectId}.\n` +
         `Dev login ready: ${DEV_LOGIN.email} / ${DEV_LOGIN.password} (handle: ${DEV_LOGIN.handle}, uid: ${devUid})\n` +
         `Verified participant ready: ${PARTICIPANT_LOGIN.email} / ${PARTICIPANT_LOGIN.password} (uid: ${participantUid})`,
     );

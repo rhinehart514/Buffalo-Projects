@@ -65,32 +65,6 @@ async function executeAccountDeletion(
   return { network, account, record };
 }
 
-export async function performAccountDeletion(uid: string) {
-  const preparation = await prepareNetworkDeletion(uid);
-  const builder = await getBuilder(uid);
-  const legacyIntent = await prepareLegacyDeletion(uid, builder);
-  const { network, account } = await executeAccountDeletion(
-    uid,
-    preparation,
-    legacyIntent?.confirmedHandle,
-  );
-  await completeNetworkAccountDeletion(uid);
-  if (legacyIntent) {
-    await completeAccountDeletion(uid);
-  }
-  logger.info("Network account deleted", {
-    uid,
-    grantsRevoked: network.grantsRevoked,
-    participantsLeft: network.participantsLeft,
-    firestoreDocumentsDeleted: account.firestoreDocumentsDeleted,
-  });
-  return {
-    success: true,
-    network,
-    firestoreDocumentsDeleted: account.firestoreDocumentsDeleted,
-  };
-}
-
 function deletionResult<T>(body: T, options: { status?: number } = {}) {
   return { body, status: options.status ?? 200 };
 }

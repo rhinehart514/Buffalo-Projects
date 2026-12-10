@@ -7,7 +7,6 @@ import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
-import { publicPage as visionPage } from "../(public)/vision/publicPage";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
 import { mapIndexPage } from "@/composition/publicMapPages";
@@ -41,9 +40,9 @@ Tuesday nights: startup people and business leaders meet in person every Tuesday
 
 Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when the relevant owner has not published them.
 
-## What Buffalo Projects is building
+## Tuesday nights
 
-${llmsPageLinks([visionPage, tuesdaysPage])}
+${llmsPageLinks([tuesdaysPage])}
 
 ## Jobs and events
 
@@ -52,10 +51,8 @@ ${llmsPageLinks([developersPage])}
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks([eventIndexPage()])}
-- [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
-- [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, get_event_history, list_event_sources, and get_buffalo_projects_vision.
 ${llmsPageLinks([methodologyPage])}
 ${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}
@@ -74,7 +71,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [Public MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only Streamable HTTP. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [Public MCP](${SITE_URL}/mcp): Accountless, rate-limited Streamable HTTP for jobs, events, organizations, funding and project checks. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Every tool reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.

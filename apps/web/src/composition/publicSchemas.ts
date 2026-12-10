@@ -2,8 +2,7 @@ import { z } from "zod";
 
 import { PublishedEventSchema } from "@/events/schema";
 import { PublicJobSchema } from "@/jobs/publicJobSchema";
-
-const SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 /**
  * Published record contracts, served as JSON Schema at /schemas/{name}.
@@ -22,7 +21,7 @@ export const PUBLIC_SCHEMA_NAMES = Object.keys(
 ) as PublicSchemaName[];
 
 export function publicSchemaUrl(name: PublicSchemaName): string {
-  return `${SITE_URL}/schemas/${name}`;
+  return `${PUBLIC_SITE_URL}/schemas/${name}`;
 }
 
 /** Record kind to schema URL, e.g. `{ event: ".../schemas/event.json" }`. */

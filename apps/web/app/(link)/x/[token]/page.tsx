@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
-import { Opened } from "./Opened";
-
 import { FormPage } from "@/components/patterns/FormPage";
+import { LinkScreen } from "@/exchanges/ui/LinkScreen";
 
 export const metadata: Metadata = {
-  // The link carries a question or a project someone sent; the page says which.
+  // The link carries a question, an answer or an agreement someone sent.
   title: "Sent to you",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
@@ -19,7 +18,7 @@ export default async function ExchangeLinkPage({
 }) {
   return (
     <FormPage>
-      <Opened token={(await params).token} />
+      <LinkScreen token={(await params).token} />
     </FormPage>
   );
 }

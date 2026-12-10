@@ -1,20 +1,16 @@
 import crypto from "node:crypto";
 
-import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "./confirmationLifetime";
-
 /**
  * Signed links in alert email, all keyed by UNSUBSCRIBE_SECRET with a
  * distinct purpose each, so one kind of link can never stand in for another.
  *
  *   builder unsubscribe   `<uid>.<sig>`                  never expires
  *   email subscriber      `<subscriberId>.<sig>`         never expires; unsubscribe and manage
- *   email confirmation    `<subscriberId>.<searchId>.<issuedAt>.<sig>`   expires
  *
  * No token carries an email address.
  */
 const PURPOSE = "alerts-unsubscribe";
 const EMAIL_SUBSCRIBER_PURPOSE = "alerts-email-subscriber";
-const CONFIRM_PURPOSE = "alerts-email-confirm";
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/u;
 
@@ -91,51 +87,4 @@ export function verifyAlertsUnsubscribeToken(
   }
   const subscriberId = verifyEmailSubscriberToken(token);
   return subscriberId ? { kind: "email", subscriberId } : null;
-}
-
-export function createConfirmToken(
-  subscriberId: string,
-  searchId: string,
-  issuedAtMs = Date.now(),
-): string {
-  if (!ID.test(subscriberId) || !ID.test(searchId)) {
-    throw new Error("A valid subscriber and search id are required.");
-  }
-  const payload = `${subscriberId}.${searchId}.${Math.floor(issuedAtMs / 1000)}`;
-  return `${payload}.${hmac(CONFIRM_PURPOSE, payload, secret())}`;
-}
-
-export type ConfirmTokenResult =
-  | { valid: true; subscriberId: string; searchId: string; issuedAtMs: number }
-  | { valid: false; reason: "invalid" | "expired" };
-
-export function verifyConfirmToken(
-  token: string,
-  nowMs = Date.now(),
-): ConfirmTokenResult {
-  const key = configuredSecret();
-  const [subscriberId, searchId, issuedRaw, provided, ...extra] =
-    token.split(".");
-  const issuedAt = Number(issuedRaw);
-  if (
-    !key ||
-    !subscriberId ||
-    !searchId ||
-    !provided ||
-    extra.length ||
-    !Number.isInteger(issuedAt) ||
-    !ID.test(subscriberId) ||
-    !ID.test(searchId)
-  ) {
-    return { valid: false, reason: "invalid" };
-  }
-  const payload = `${subscriberId}.${searchId}.${issuedAt}`;
-  if (!matches(hmac(CONFIRM_PURPOSE, payload, key), provided)) {
-    return { valid: false, reason: "invalid" };
-  }
-  const now = Math.floor(nowMs / 1000);
-  if (issuedAt > now + 300 || now - issuedAt > CONFIRM_TOKEN_MAX_AGE_SECONDS) {
-    return { valid: false, reason: "expired" };
-  }
-  return { valid: true, subscriberId, searchId, issuedAtMs: issuedAt * 1000 };
 }
