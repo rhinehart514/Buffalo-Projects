@@ -469,3 +469,72 @@ export async function addAddressProject(
   }
   return { projectId };
 }
+
+/**
+ * Attach a repository or site to a project its owner already has, and read it
+ * now. This is how an Idea becomes Building: the repo's commits are what move
+ * it, never the act of pasting. A source on someone else's project is refused
+ * without saying whose; one already on this project is a no-op.
+ */
+export async function attachAddress(
+  db: Firestore,
+  uid: string,
+  projectId: string,
+  address: string,
+  now: Date,
+  deps: ReadDeps = {},
+): Promise<{ kind: "repo" | "site"; label: string }> {
+  const grant = personGrant(uid);
+  const typed = address.trim();
+  let fullName: string | null = null;
+  let site: URL | null = null;
+  if (/^[\w.-]+\/[\w.-]+$/u.test(typed)) {
+    fullName = repoFullName(typed);
+  } else {
+    const url = checkableAddress(typed);
+    const repo = url ? githubRepoOf(url) : null;
+    fullName = repo ? `${repo.owner}/${repo.repo}` : null;
+    site = repo ? null : url;
+  }
+  if (site) {
+    const source = await attachSource(
+      db,
+      grant,
+      projectId,
+      { kind: "site", ref: site.href, countsPublicly: true },
+      now,
+    );
+    await readSiteInto(db, uid, projectId, source, now, deps);
+    try {
+      await watch(db, grant, projectId, { site: true }, now, deps.probePorts);
+    } catch (error) {
+      console.error("[record-read] nightly watch not set", error);
+    }
+    return { kind: "site", label: site.hostname.replace(/^www\./u, "") };
+  }
+  if (!fullName) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "Paste a repository or a public address",
+    );
+  }
+  // Read first: a repository GitHub won't show is never attached.
+  const read = await readGitHubRepo(fullName, { ...deps, now });
+  const source = await attachSource(
+    db,
+    grant,
+    projectId,
+    {
+      kind: "repo",
+      ref: `https://github.com/${read.fullName}`,
+      label: read.fullName,
+      countsPublicly: true,
+    },
+    now,
+  );
+  await writeRepoRead(db, uid, projectId, source, read, now);
+  if (read.homepage) {
+    await ensureSite(db, uid, projectId, read.homepage, now, deps);
+  }
+  return { kind: "repo", label: read.fullName };
+}

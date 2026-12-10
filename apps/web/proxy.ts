@@ -107,6 +107,14 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(door, 308));
   }
 
+  // Nothing about a builder is public, so the builders door is Your
+  // projects: it takes an idea or an address, signed out or in.
+  if (pathname === "/builders" || pathname === "/builders/") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/projects", request.url), 307),
+    );
+  }
+
   // The page that sold the project import folded into /builders.
   if (pathname === "/grid" || pathname === "/grid/") {
     return applySecurityHeaders(

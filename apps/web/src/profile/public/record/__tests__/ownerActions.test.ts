@@ -83,10 +83,6 @@ beforeEach(() => {
 describe("owner actions", () => {
   it("do nothing for someone signed out", async () => {
     auth.verifyBuilderSubject.mockResolvedValue(null);
-    expect(await actions.setContact(TOKEN, { kind: "none" })).toEqual({
-      ok: false,
-      error: "Sign in again to change your page.",
-    });
     expect(await actions.readOwnPage(TOKEN, "ada")).toMatchObject({
       ok: false,
     });
@@ -114,31 +110,6 @@ describe("owner actions", () => {
       ok: true,
       value: null,
     });
-  });
-
-  it("show the account's own verified email, never one typed in", async () => {
-    expect(await actions.setContact(TOKEN, { kind: "email" })).toEqual({
-      ok: true,
-      value: { kind: "email", url: "mailto:ada@example.org" },
-    });
-    auth.verifyBuilderSubject.mockResolvedValue({
-      ...ada,
-      emailVerified: false,
-    });
-    expect(await actions.setContact(TOKEN, { kind: "email" })).toMatchObject({
-      ok: false,
-    });
-    expect(stored.builderWrites).toEqual([
-      { contact: { kind: "email", url: "mailto:ada@example.org" } },
-    ]);
-  });
-
-  it("withdraw a contact entirely", async () => {
-    expect(await actions.setContact(TOKEN, { kind: "none" })).toEqual({
-      ok: true,
-      value: null,
-    });
-    expect(stored.builderWrites).toEqual([{ contact: null }]);
   });
 
   it("unlink a source and hand back what puts it back", async () => {

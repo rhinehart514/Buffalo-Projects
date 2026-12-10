@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -9,16 +9,15 @@ import {
   type ReactNode,
 } from "react";
 
-import { BuilderView } from "./BuilderView";
 import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
-import { ProjectView } from "./ProjectView";
 
 import { Button } from "@/components/ui/Button";
 import {
   useProfileOwnership,
   type SubscribeToOwnerAuth,
 } from "@/profile/owner";
+import { ProjectRoom } from "@/profile/projects/ProjectRoom";
 import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
 
 export interface OwnerReads {
@@ -84,6 +83,7 @@ export function OwnerSwitch({
   // Follow the address: moving from your page to one of your projects keeps
   // this boundary mounted, so the address is read on every render, not once.
   const pathname = usePathname() ?? "";
+  const router = useRouter();
   const where = useMemo(
     () =>
       givenHandle !== undefined
@@ -144,11 +144,19 @@ export function OwnerSwitch({
         : `${owned.page.project.name} · ${owned.page.builder.name} | Buffalo Projects`;
   }, [owned]);
 
-  if (owned?.kind === "builder") {
-    return <BuilderView page={owned.page} owner={{ reload }} />;
+  // Nothing about a builder is public, so your own page is Your projects.
+  const toProjects = owned?.kind === "builder";
+  useEffect(() => {
+    if (toProjects) {
+      router.replace("/projects");
+    }
+  }, [toProjects, router]);
+
+  if (toProjects) {
+    return pending ?? null;
   }
   if (owned?.kind === "project") {
-    return <ProjectView page={owned.page} owner={{ reload }} />;
+    return <ProjectRoom page={owned.page} owner={{ reload }} />;
   }
   // Your own page failed to load: say so and offer another try, never the 404.
   if (ownership === "owner" && readError !== null && pending !== undefined) {

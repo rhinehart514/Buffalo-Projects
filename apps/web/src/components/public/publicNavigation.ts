@@ -3,8 +3,9 @@ import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
 export const BUILDERS_PATH = "/builders";
 
-// Where a builder reads or starts: the directory and every builder's page.
-const BUILDER_PATH = /^\/(?:builders|b)(?:\/|$)/u;
+// Where a builder reads or starts: the directory, every builder's page and
+// Your projects.
+const BUILDER_PATH = /^\/(?:builders|b|projects)(?:\/|$)/u;
 
 export type ShellPlaceKey =
   | "jobs"

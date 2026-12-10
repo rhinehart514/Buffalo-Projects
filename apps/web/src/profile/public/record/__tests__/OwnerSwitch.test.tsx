@@ -5,13 +5,14 @@ import { ownerPage, projectPage } from "./fixtures";
 
 import type { OwnerReads } from "../OwnerSwitch";
 
-import { NextRouterFrame } from "@/test/NextRouterFrame";
+import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
 vi.mock("../ownerActions", () => ({
   readOwnPage: vi.fn(),
   readOwnProject: vi.fn(),
   repositoryCandidates: vi.fn(async () => ({ ok: true, value: [] })),
+  readYourProjects: vi.fn(async () => ({ ok: true, value: null })),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- reading the ID token needs a live Firebase Auth session
 vi.mock("../ownerClient", () => ({ ownerToken: vi.fn(async () => "token") }));
@@ -58,8 +59,9 @@ describe("OwnerSwitch", () => {
           }),
       ),
     });
+    const router = recordingRouter();
     render(
-      <NextRouterFrame pathname="/b/ada">
+      <NextRouterFrame pathname="/b/ada" router={router}>
         <OwnerSwitch
           handle="ada"
           subscribeToAuth={signedInAs("ada")}
@@ -75,23 +77,29 @@ describe("OwnerSwitch", () => {
     await vi.waitFor(() => expect(owner.page).toHaveBeenCalled());
     expect(screen.queryByText("Not found")).toBeNull();
     answer({ ok: true, value: ownerPage });
-    expect(await screen.findByText(ownerPage.builder.name)).toBeVisible();
+    // Their own page is Your projects: still loading, never the 404, on the way.
+    await vi.waitFor(() => expect(router.visits).toEqual(["/projects"]));
+    expect(screen.getByText("Loading your page")).toBeVisible();
   });
 
   it("follows the address from the owner's page to one of their projects", async () => {
     const owner = reads();
+    const router = recordingRouter();
     const view = (pathname: string) => (
-      <NextRouterFrame pathname={pathname}>
+      <NextRouterFrame pathname={pathname} router={router}>
         <OwnerSwitch subscribeToAuth={signedInAs("ada")} reads={owner}>
           <p>Not found</p>
         </OwnerSwitch>
       </NextRouterFrame>
     );
     const { rerender } = render(view("/b/ada"));
-    expect(await screen.findByText(ownerPage.builder.name)).toBeVisible();
+    await vi.waitFor(() => expect(router.visits).toEqual(["/projects"]));
     rerender(view("/b/ada/p1"));
     expect(
-      await screen.findByText(projectPage(true).project.name),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: projectPage(true).project.name,
+      }),
     ).toBeVisible();
     expect(owner.project).toHaveBeenCalledWith("token", "ada", "p1");
   });
@@ -155,10 +163,11 @@ describe("OwnerSwitch", () => {
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
-  it("opens the owner's own page, private projects and controls included", async () => {
+  it("sends the owner from their own page to Your projects", async () => {
     const owner = reads();
+    const router = recordingRouter();
     render(
-      <NextRouterFrame pathname="/b/ada">
+      <NextRouterFrame pathname="/b/ada" router={router}>
         <OwnerSwitch
           handle="ada"
           subscribeToAuth={signedInAs("ada")}
@@ -168,9 +177,7 @@ describe("OwnerSwitch", () => {
         </OwnerSwitch>
       </NextRouterFrame>,
     );
-    expect(
-      await screen.findByRole("button", { name: "Delete Ledger" }),
-    ).toBeVisible();
+    await vi.waitFor(() => expect(router.visits).toEqual(["/projects"]));
     expect(owner.page).toHaveBeenCalledWith("token", "ada");
     expect(screen.queryByText("Visitor page")).toBeNull();
   });
@@ -210,7 +217,7 @@ describe("OwnerSwitch", () => {
       </NextRouterFrame>,
     );
     expect(
-      await screen.findByRole("button", { name: "Delete project" }),
+      await screen.findByRole("button", { name: "Delete this project" }),
     ).toBeVisible();
     expect(owner.project).toHaveBeenCalledWith("token", "ada", "truckmap");
   });

@@ -1,0 +1,936 @@
+/* Your projects as a canvas (picked 2026-12-09, from pen.dev): frames on a
+   dotted ground, agents as named cursors on the work, an inspector on the
+   right, the question as a bar along the bottom. Funnel type, Geist Mono for
+   labels and figures, 4px frames, 8px floating tools. Palette unchanged. */
+.page {
+  --canvas-display: var(--font-funnel-display), var(--font-display);
+  --canvas-sans: var(--font-funnel-sans), var(--font-sans);
+  --canvas-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  position: relative;
+  height: calc(100dvh - var(--layout-nav-offset));
+  min-height: calc(var(--spacing) * 150);
+  font-family: var(--canvas-sans);
+  font-size: var(--text-control);
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(
+    var(--color-line-strong) 1px,
+    transparent 1px
+  );
+  background-size: calc(var(--spacing) * 5) calc(var(--spacing) * 5);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Floating tools: chips, the inspector and the bar all rise on one shadow. */
+.hud {
+  position: absolute;
+  top: calc(var(--spacing) * 3);
+  left: calc(var(--spacing) * 3);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.chip {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  height: calc(var(--spacing) * 8);
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+
+.chip b {
+  font-family: var(--canvas-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.chip span {
+  color: var(--color-ink-3);
+}
+
+/* Desktop: the canvas, and the inspector as its own column. */
+.canvas.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page[data-solo] .dock,
+.page[data-solo] .refused {
+  left: 50%;
+}
+
+.canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 72);
+  height: 100%;
+}
+
+.canvas :global(.react-flow) {
+  background: transparent;
+}
+
+.canvas :global(.react-flow__node) {
+  cursor: default;
+}
+
+.inspector {
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 3) 0;
+  overflow-y: auto;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* A frame: its label above it like a design tool's frame name, then a 4px
+   plane. The selected one takes the action outline and corner handles. */
+.frameNode {
+  width: calc(var(--spacing) * 120);
+}
+
+.frame {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.label,
+.noteLabel {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  cursor: grab;
+}
+
+.label b {
+  overflow: hidden;
+  max-width: 60%;
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label span,
+.noteLabel {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.body {
+  position: relative;
+  padding: calc(var(--spacing) * 5.5) calc(var(--spacing) * 5.5)
+    calc(var(--spacing) * 4.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.body[data-draft] {
+  outline: 1px dashed var(--color-line-strong);
+  outline-offset: calc(var(--spacing) * 1);
+}
+
+.frameNode[data-selected] .body {
+  box-shadow: 0 0 0 1.5px var(--color-action);
+}
+
+.frameNode[data-selected] .body::before,
+.frameNode[data-selected] .body::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing) * -1);
+  width: calc(var(--spacing) * 1.75);
+  height: calc(var(--spacing) * 1.75);
+  border: 1.5px solid var(--color-action);
+  background: var(--color-card);
+}
+
+.frameNode[data-selected] .body::before {
+  left: calc(var(--spacing) * -1);
+}
+
+.frameNode[data-selected] .body::after {
+  right: calc(var(--spacing) * -1);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--canvas-display);
+  font-size: var(--text-number);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Stage: five equal segments and their words, reached in action blue. */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 0.75);
+  margin: calc(var(--spacing) * 5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  padding-top: calc(var(--spacing) * 2);
+  border-top: calc(var(--spacing) * 1) solid var(--color-well);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.stages li[data-reached] {
+  border-top-color: var(--color-action);
+}
+
+.stages li[aria-current="step"] {
+  color: var(--color-ink);
+}
+
+.proof {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: var(--text-control);
+}
+
+.proof dt {
+  padding-top: 1px;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.proof dd {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.proof b {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+/* An agent that wrote on this project, as a named cursor on its frame. */
+.cursor {
+  --cursor: var(--color-ink-2);
+
+  position: absolute;
+  top: 34%;
+  left: calc(100% - var(--spacing) * 3);
+  display: flex;
+  gap: 1px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.cursor[data-n="1"] {
+  top: 58%;
+}
+
+.cursor[data-n="2"] {
+  top: 80%;
+}
+
+.cursor[data-working] {
+  --cursor: var(--color-action);
+}
+
+.cursor svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  fill: var(--cursor);
+  stroke: var(--color-card);
+}
+
+.cursor > span {
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--cursor);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-inverse);
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: calc(var(--spacing) * 62);
+  text-overflow: ellipsis;
+}
+
+.cursor em {
+  font-style: normal;
+  font-weight: var(--font-weight-normal);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor[data-working] svg {
+    animation: drift calc(var(--duration-settle) * 12) var(--ease-settle)
+      infinite alternate;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(calc(var(--spacing) * -1.5), calc(var(--spacing) * 1));
+  }
+}
+
+/* Notes: what is open in Buffalo, pinned beside the work. */
+.note {
+  display: grid;
+  gap: calc(var(--spacing) * 2.5);
+  width: calc(var(--spacing) * 68);
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.note ul {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2.5);
+  align-items: center;
+}
+
+.noteName {
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day {
+  width: calc(var(--spacing) * 6);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.figure {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+
+.more {
+  justify-self: start;
+  font-size: var(--text-meta);
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.ghost {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  width: calc(var(--spacing) * 120);
+}
+
+.ghostBody {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 2);
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: var(--radius-tag);
+  background: color-mix(in oklab, var(--color-card) 70%, transparent);
+}
+
+.ghostTitle {
+  margin: 0;
+  padding: 0 calc(var(--spacing) * 4);
+  font-family: var(--canvas-display);
+  font-size: var(--text-title);
+  letter-spacing: var(--text-title--letter-spacing);
+  color: var(--color-ink);
+}
+
+.paneHead svg,
+.ways svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  flex: none;
+}
+
+.list.repos li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.adder {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.list svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  color: var(--color-ink-3);
+}
+
+.paneRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.pane[data-focus] {
+  background: var(--color-well);
+}
+
+.inline {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+}
+
+.inline > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+}
+
+.waysLabel {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.ways {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  overflow-x: auto;
+  gap: calc(var(--spacing) * 1);
+  padding-bottom: calc(var(--spacing) * 1);
+}
+
+/* The inspector's panes, ruled apart like a design tool's property panel. */
+.pane {
+  display: grid;
+  gap: calc(var(--spacing) * 2.5);
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+}
+
+.pane + .pane {
+  border-top: 1px solid var(--color-line);
+}
+
+.paneTitle {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paneHead {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-ink-3);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+  text-align: right;
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.list li[data-tone] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.list li[data-tone="problem"] > span {
+  color: var(--color-error-ink);
+}
+
+.list small {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border-radius: 2px;
+  background: var(--color-ink-3);
+}
+
+.list li[data-state="working"] .dot {
+  background: var(--color-action);
+}
+
+.wide {
+  width: 100%;
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--text-meta);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink-3);
+}
+
+.ladder {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ladder li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  padding-left: calc(var(--spacing) * 2.5);
+  border-left: 2px solid var(--color-well);
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+.ladder li[data-state="reached"] {
+  border-left-color: var(--color-ink);
+  color: var(--color-ink-2);
+}
+
+.ladder li[data-state="current"] {
+  border-left-color: var(--color-action);
+  color: var(--color-ink);
+}
+
+.ladder b {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+.keep {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  justify-items: start;
+}
+
+.keep > :first-child {
+  width: 100%;
+}
+
+/* The question, as a bar docked along the bottom of the canvas. */
+.dock {
+  flex-wrap: wrap;
+  position: absolute;
+  bottom: calc(var(--spacing) * 5);
+  left: calc((100% - var(--spacing) * 72) / 2);
+  z-index: 6;
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  width: min(calc(var(--spacing) * 160), calc(100% - var(--spacing) * 84));
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5)
+    calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border-radius: var(--radius-well);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  transform: translateX(-50%);
+}
+
+.dock:focus-within {
+  box-shadow: var(--shadow-card), var(--shadow-focus);
+}
+
+.dock > input {
+  flex: 1;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: var(--text-body);
+}
+
+.dock > input:focus,
+.dock > input:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.kbd {
+  padding: 0 calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+}
+
+.refused {
+  position: absolute;
+  bottom: calc(var(--spacing) * 19);
+  left: calc((100% - var(--spacing) * 72) / 2);
+  z-index: 6;
+  margin: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  transform: translateX(-50%);
+}
+
+/* Narrow: the frames stack, each with its inspector folded in under it, and
+   the bar pins to the bottom of the screen. */
+.stack {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  padding: calc(var(--spacing) * 16) var(--page-gutter)
+    calc(var(--spacing) * 28);
+}
+
+.stackItem {
+  display: grid;
+}
+
+.stackItem .body {
+  padding-bottom: calc(var(--spacing) * 10);
+  border-radius: var(--radius-tag) var(--radius-tag) 0 0;
+}
+
+.stackItem .cursor {
+  top: auto;
+  right: calc(var(--spacing) * 2);
+  left: auto;
+  bottom: calc(var(--spacing) * 1);
+}
+
+.stackItem .cursor > span {
+  overflow: hidden;
+  max-width: calc(var(--spacing) * 56);
+  text-overflow: ellipsis;
+}
+
+.folded {
+  border-radius: 0 0 var(--radius-tag) var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.folded .pane:first-child {
+  display: none;
+}
+
+.folded .pane:nth-child(2) {
+  border-top: 1px solid var(--color-line);
+}
+
+.stack .note,
+.stack .ghost {
+  width: auto;
+}
+
+/* Inside one project: the frame opened on the same ground, what happened
+   beneath it, and the inspector in its column. */
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 72);
+  height: auto;
+  min-height: calc(100dvh - var(--layout-nav-offset));
+}
+
+.room .label {
+  cursor: default;
+}
+
+.room .inspector {
+  align-self: start;
+  position: sticky;
+  top: calc(var(--spacing) * 3);
+  max-height: calc(100dvh - var(--layout-nav-offset) - var(--spacing) * 6);
+}
+
+.roomMain {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 8);
+  width: min(100%, calc(var(--spacing) * 180));
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8)
+    calc(var(--spacing) * 16);
+}
+
+.roomTrail {
+  display: flex;
+}
+
+.roomTrail a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.roomFrame .body {
+  padding: calc(var(--spacing) * 8);
+}
+
+.timeline {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.days {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.dayBlock {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.dayHead {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.dayHead b {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+.times {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  font-style: normal;
+  color: var(--color-ink-3);
+}
+
+.lines {
+  display: grid;
+  margin: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5);
+  list-style: none;
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 16) minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 4);
+  align-items: baseline;
+  padding: calc(var(--spacing) * 3) 0;
+}
+
+.lines li > :global([role="switch"]),
+.lines li > button {
+  align-self: center;
+}
+
+.lines li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.lines a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lines small {
+  display: block;
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+@media (hover: hover) {
+  .lines a:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 899px) {
+  .page {
+    height: auto;
+    min-height: calc(100dvh - var(--layout-nav-offset));
+  }
+
+  .dock,
+  .refused {
+    position: fixed;
+    right: var(--page-gutter);
+    left: var(--page-gutter);
+    width: auto;
+    transform: none;
+  }
+
+  .dock {
+    bottom: calc(var(--spacing) * 3);
+  }
+
+  .refused {
+    bottom: calc(var(--spacing) * 17);
+  }
+
+  .kbd {
+    display: none;
+  }
+
+  .name {
+    font-size: var(--text-page);
+  }
+
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room .inspector {
+    position: static;
+    max-height: none;
+    margin: 0;
+  }
+
+  /* One column: the frame, then its panes, then what happened. */
+  .room {
+    gap: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 3) var(--page-gutter)
+      calc(var(--spacing) * 10);
+  }
+
+  .roomMain {
+    display: contents;
+  }
+
+  .roomTrail {
+    order: 0;
+  }
+
+  .roomFrame {
+    order: 1;
+  }
+
+  .room .inspector {
+    order: 2;
+  }
+
+  .timeline {
+    order: 3;
+  }
+
+  .roomFrame .body {
+    padding: calc(var(--spacing) * 5);
+  }
+
+  .lines {
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  }
+
+  .lines li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lines li > .figure {
+    grid-column: 1 / -1;
+  }
+}

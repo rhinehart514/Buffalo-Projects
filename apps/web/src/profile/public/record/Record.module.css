@@ -38,56 +38,12 @@
   }
 }
 
-/* ── Projects grid ───────────────────────────────────── */
-
-.projectCell {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
-}
-
-.projectName {
-  flex: none;
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.projectLine {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-ink-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* ── The owner's cells ───────────────────────────────── */
 
 .ownerCell {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--spacing) * 2);
-}
-
-/* ── Adding a project ────────────────────────────────── */
-
-.add {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-  margin-bottom: calc(var(--spacing) * 4);
-}
-
-.addForm {
-  display: flex;
-  max-width: var(--page-measure);
-  gap: calc(var(--spacing) * 2);
-}
-
-.candidates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* ── A project's lines and rail ──────────────────────── */
@@ -129,35 +85,7 @@
   user-select: all;
 }
 
-/* ── The one next thing, and connecting an agent ─────── */
-
-.projectStack {
-  display: grid;
-  min-width: 0;
-  gap: calc(var(--spacing) * 0.5);
-}
-
-.next {
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-}
-
-.nextStep {
-  display: grid;
-  max-width: var(--page-measure);
-  justify-items: start;
-  gap: calc(var(--spacing) * 3);
-}
-
-.nextStep > p {
-  margin: 0;
-  color: var(--color-ink);
-  line-height: var(--leading-ui);
-}
+/* ── Connecting an agent ─────────────────────────────── */
 
 .connect {
   display: grid;

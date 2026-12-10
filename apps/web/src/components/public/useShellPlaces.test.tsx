@@ -34,7 +34,7 @@ describe("the shell's places", () => {
     act(() => useAuthStore.setState({ user: ada }));
     const { result } = renderHook(() => useShellPlaces());
     expect(builders(result.current)).toMatchObject({
-      href: "/app",
+      href: "/projects",
       label: "Your projects",
     });
   });

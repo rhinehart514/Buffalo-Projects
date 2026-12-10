@@ -149,10 +149,10 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );
-    // No Builder is public under this fixture, so no profile is listed; the
-    // directory itself is, since its paste box works for anyone.
+    // No Builder is public, so no profile is listed; the builder door is,
+    // since it takes an idea or an address from anyone.
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
-    expect(entries.some((entry) => entry.url.endsWith("/builders"))).toBe(true);
+    expect(entries.some((entry) => entry.url.endsWith("/projects"))).toBe(true);
 
     // The footer's account slot is the email door when signed out, so no
     // public link points at a private account route, and none belongs in the
@@ -175,7 +175,7 @@ describe("public discovery metadata", () => {
 
   it("lists the builder door and no builder or project pages", async () => {
     const paths = (await sitemap()).map(({ url }) => new URL(url).pathname);
-    expect(paths).toContain("/builders");
+    expect(paths).toContain("/projects");
     expect(paths.some((path) => path.startsWith("/b/"))).toBe(false);
   });
 

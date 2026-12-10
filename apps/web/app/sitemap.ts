@@ -46,8 +46,9 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     tuesdaysPage,
     visionPage,
     checkPage,
-    // The builder door. Nothing about a builder is public (12/8), so no /b/ pages.
-    { path: "/builders", changeFrequency: "daily", priority: 0.7 },
+    // The builder door, Your projects: it takes an idea or an address from
+    // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
+    { path: "/projects", changeFrequency: "daily", priority: 0.7 },
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     aboutPage,
