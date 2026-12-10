@@ -30,10 +30,15 @@ export interface PublicPageDescriptor {
 export function sitemapEntries(
   pages: readonly PublicPageDescriptor[],
 ): MetadataRoute.Sitemap {
-  return pages.map(({ path, discovery: _discovery, ...entry }) => ({
-    url: publicPageUrl(path),
-    ...entry,
-  }));
+  // Google ignores changefreq and priority; dropping them cuts the sitemap by
+  // about a third (7,000+ URLs). Descriptors keep them for other readers.
+  return pages.map(({ path, lastModified }) => {
+    const entry: MetadataRoute.Sitemap[number] = { url: publicPageUrl(path) };
+    if (lastModified !== undefined) {
+      entry.lastModified = lastModified;
+    }
+    return entry;
+  });
 }
 
 type PublicMetadataInput = Metadata & {

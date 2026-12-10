@@ -20,7 +20,9 @@ export function PublicMapPage({
 }: PublicMapPageProps) {
   return (
     <PublicMapShell
-      field={field}
+      // The shell never reads evidence; it stays in the API and MCP
+      // projections. Sending it cost every map page about 16 KB.
+      field={{ ...field, evidence: [] }}
       builders={builders}
       nowIso={new Date().toISOString()}
       liveClock
