@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import {
   OrganizationPublicView,
@@ -191,11 +191,21 @@ function eventCovers(
 
 export function createOrganizationPage(
   readAnswers: ReadRoleAnswers = readPublishedAnswers,
+  employerJobs: (
+    employerPath: string,
+  ) => readonly unknown[] = employerCollectionJobs,
 ) {
   return async function OrganizationPage({ params }: Props) {
     const { slug } = await params;
     const projection = await loadOrganization(slug);
     if (!projection) {
+      // An employer whose Organization record is gone still has its jobs
+      // page; the address searches found (geico, northwest-bank) moves there
+      // instead of ending in a 404.
+      const employerPath = `/jobs/employer/${encodeURIComponent(slug)}`;
+      if (employerJobs(employerPath).length > 0) {
+        permanentRedirect(employerPath);
+      }
       notFound();
     }
 

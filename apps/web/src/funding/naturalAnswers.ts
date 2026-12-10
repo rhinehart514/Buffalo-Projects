@@ -17,7 +17,12 @@ import {
  * value that names nothing we know is refused with the values, never guessed.
  */
 
+// Outside-the-state phrases go first: "outside New York" also names New York.
 const PLACE_WORDS: ReadonlyArray<readonly [RegExp, FundingPlace]> = [
+  [
+    /\b(?:outside (?:of )?(?:new york|ny)|out of state|canada|ontario|toronto|pennsylvania|pa|ohio|california|ca|massachusetts|texas)\b/u,
+    "outside-ny",
+  ],
   [/\b(?:city of buffalo|buffalo)\b(?!.*\bcounty\b)/u, "buffalo-city"],
   [
     /\b(?:niagara|lockport|north tonawanda|lewiston|youngstown|wheatfield)\b/u,
@@ -36,10 +41,6 @@ const PLACE_WORDS: ReadonlyArray<readonly [RegExp, FundingPlace]> = [
   [
     /\b(?:new york|ny|nys|rochester|syracuse|albany|nyc|manhattan|brooklyn|ithaca|binghamton|utica|long island)\b/u,
     "other-ny",
-  ],
-  [
-    /\b(?:outside (?:of )?(?:new york|ny)|out of state|canada|ontario|toronto|pennsylvania|pa|ohio|california|ca|massachusetts|texas)\b/u,
-    "outside-ny",
   ],
 ];
 

@@ -113,6 +113,11 @@ export interface PublicMapItem {
   image: PublicMapImage | null;
   markerImage: PublicMapImage | null;
   date: string | null;
+  /**
+   * Every published date of a collapsed event series, ascending. `date` is the
+   * next one; a search for a later window matches any of these.
+   */
+  occurrenceDates?: readonly string[];
   /** Buffalo-local host-published timing when the source provides a date. */
   eventTiming?: LocalEventTiming;
   /** An event's /events/topic/{slug} topics, as search_events files it. */
