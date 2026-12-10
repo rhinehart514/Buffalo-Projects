@@ -32,9 +32,9 @@ import {
   Calendar,
   CaretUpDown,
   FileText,
+  GridFour,
   MagnifyingGlass,
   Menu,
-  Users,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
@@ -45,7 +45,7 @@ const PLACE_ICONS: Record<
 > = {
   jobs: Briefcase,
   events: Calendar,
-  builders: Users,
+  projects: GridFour,
   organizations: Buildings,
   reports: FileText,
 };

@@ -87,18 +87,18 @@ describe("proxy", () => {
     expect(proxy(request(path)).headers.has("location")).toBe(false);
   });
   it.each([
-    ["/beta", "https://buffaloprojects.com/builders"],
-    ["/beta?code=ROOM", "https://buffaloprojects.com/builders"],
-    ["/join", "https://buffaloprojects.com/builders"],
+    ["/beta", "https://buffaloprojects.com/projects"],
+    ["/beta?code=ROOM", "https://buffaloprojects.com/projects"],
+    ["/join", "https://buffaloprojects.com/projects"],
     [
       "/join?start=account&redirect=%2Fapp",
-      "https://buffaloprojects.com/builders",
+      "https://buffaloprojects.com/projects",
     ],
-    ["/join?token=invitation", "https://buffaloprojects.com/builders"],
-    ["/signup", "https://buffaloprojects.com/builders"],
+    ["/join?token=invitation", "https://buffaloprojects.com/projects"],
+    ["/signup", "https://buffaloprojects.com/projects"],
     [
       "/signup?redirect=%2Fapp%2Fsettings&code=ROOM",
-      "https://buffaloprojects.com/builders",
+      "https://buffaloprojects.com/projects",
     ],
     // An Organization claim signs in on /signin, without a Builder.
     [
@@ -108,16 +108,16 @@ describe("proxy", () => {
     // An external escape in the return path never rides along.
     [
       "/signup?redirect=%2F%5Cexample.com",
-      "https://buffaloprojects.com/builders",
+      "https://buffaloprojects.com/projects",
     ],
-    ["/grid", "https://buffaloprojects.com/builders"],
-    // Asks were cut: the index and each old ask land on /builders.
-    ["/asks", "https://buffaloprojects.com/builders"],
+    ["/grid", "https://buffaloprojects.com/projects"],
+    // Asks were cut: the index and each old ask land on /projects.
+    ["/asks", "https://buffaloprojects.com/projects"],
     [
       "/asks?query=design&cursor=abc123",
-      "https://buffaloprojects.com/builders",
+      "https://buffaloprojects.com/projects",
     ],
-    ["/asks/abc123", "https://buffaloprojects.com/builders"],
+    ["/asks/abc123", "https://buffaloprojects.com/projects"],
   ])("sends the old door %s to its one home for good", (path, location) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
@@ -216,11 +216,11 @@ describe("proxy", () => {
     "/science-fair?cursor=abc123",
     "/production",
     "/production/abc123",
-  ])("permanently moves the retired %s to /builders", (path) => {
+  ])("permanently moves the retired %s to /projects", (path) => {
     const response = proxy(request(path));
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(
-      "https://buffaloprojects.com/builders",
+      "https://buffaloprojects.com/projects",
     );
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });

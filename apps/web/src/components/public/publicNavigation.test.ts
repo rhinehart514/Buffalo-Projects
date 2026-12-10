@@ -16,11 +16,11 @@ function place(key: ShellPlace["key"]): ShellPlace {
 }
 
 describe("public navigation", () => {
-  it("offers the same places on every page, Builders always among them", () => {
+  it("offers the same places on every page, Projects always among them", () => {
     expect(shellPlaces().map(({ label }) => label)).toEqual([
       "Jobs",
       "Events",
-      "Builders",
+      "Projects",
       "Organizations",
       "Reports",
     ]);
@@ -42,9 +42,14 @@ describe("public navigation", () => {
     );
   });
 
-  it("puts the directory and builder pages under Builders", () => {
-    for (const path of ["/builders", "/b/someone", "/b/someone/a-project"]) {
-      expect(isShellPlaceCurrent(place("builders"), path)).toBe(true);
+  it("puts Your projects and each project's room under Projects", () => {
+    for (const path of [
+      "/projects",
+      "/builders",
+      "/b/someone",
+      "/b/someone/a-project",
+    ]) {
+      expect(isShellPlaceCurrent(place("projects"), path)).toBe(true);
     }
     for (const path of [
       "/",
@@ -55,7 +60,7 @@ describe("public navigation", () => {
       "/bread",
       "/start",
     ]) {
-      expect(isShellPlaceCurrent(place("builders"), path)).toBe(false);
+      expect(isShellPlaceCurrent(place("projects"), path)).toBe(false);
     }
   });
 

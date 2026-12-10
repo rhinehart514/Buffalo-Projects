@@ -132,12 +132,12 @@ test.describe("Auth Pages", () => {
     ).toBeVisible();
   });
 
-  test("/signup lands on /builders, which asks for nothing up front", async ({
+  test("/signup lands on /projects, which asks for nothing up front", async ({
     page,
   }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
-    await expect(page).toHaveURL(/\/builders$/);
+    await expect(page).toHaveURL(/\/projects$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // No password or handle is asked for up front.
     await expect(page.locator('input[type="password"]')).toHaveCount(0);

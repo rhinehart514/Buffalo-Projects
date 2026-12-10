@@ -68,14 +68,14 @@ describe("CommandPalette", () => {
       within(pages)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Jobs", "Events", "Builders", "Organizations", "Reports"]);
+    ).toEqual(["Jobs", "Events", "Projects", "Organizations", "Reports"]);
     expect(activeOption(input)).toHaveTextContent("Jobs");
     expect(activeOption(input)).toHaveAttribute("aria-selected", "true");
   });
 
-  it("always lists Builders, and never Asks", () => {
+  it("always lists Projects, and never Asks", () => {
     renderPalette();
-    expect(screen.getByRole("option", { name: "Builders" })).toBeVisible();
+    expect(screen.getByRole("option", { name: "Projects" })).toBeVisible();
     expect(screen.queryByRole("option", { name: "Asks" })).toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe("CommandPalette", () => {
     const { input, user, router, onClose } = renderPalette();
     await user.click(input);
     await user.keyboard("{ArrowDown}{ArrowDown}");
-    expect(activeOption(input)).toHaveTextContent("Builders");
+    expect(activeOption(input)).toHaveTextContent("Projects");
     await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
     expect(activeOption(input)).toHaveTextContent("Reports");
     await user.keyboard("{Enter}");

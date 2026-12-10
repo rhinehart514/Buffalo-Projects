@@ -98,7 +98,7 @@ export function ProjectView({
         viaLink
           ? [{ label: builder.name }, { label: project.name }]
           : [
-              { label: "Builders", href: "/builders" },
+              { label: "Projects", href: "/projects" },
               { label: builder.name, href: builder.path },
               { label: project.name },
             ]

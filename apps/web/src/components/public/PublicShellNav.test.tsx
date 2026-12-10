@@ -177,7 +177,7 @@ describe("PublicShellNav bar", () => {
       "Buffalo Projects home",
       "Jobs",
       "Events",
-      "Builders",
+      "Projects",
       "Organizations",
       "Reports",
       "Search Buffalo jobs, events and organizations",
@@ -190,9 +190,9 @@ describe("PublicShellNav bar", () => {
     );
   });
 
-  it("always offers Builders", () => {
-    renderNavigation("/builders");
-    expect(screen.getByRole("link", { name: "Builders" })).toHaveAttribute(
+  it("always offers Projects", () => {
+    renderNavigation("/projects");
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
       "aria-current",
       "page",
     );
