@@ -4,6 +4,7 @@ import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import {
   type MouseEvent,
   type ReactNode,
+  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -160,15 +161,46 @@ function showDay(day: WeekDay, keep: (card: WeekCard) => boolean): Shown {
   return { day, allDay, hours, count };
 }
 
-export function EventWeek({
-  week,
-  calendarPath,
-  mapPath,
-}: {
+interface WeekProps {
   readonly week: Week;
   readonly calendarPath: string;
   readonly mapPath: string;
-}) {
+}
+
+/** The pick, the filter and the phone's day: kept in the address. */
+interface WeekState {
+  readonly only: Only | null;
+  readonly setOnly: (value: Only | null) => void;
+  readonly selected: string | null;
+  readonly setSelected: (value: string | null) => void;
+  readonly dayParam: string | null;
+  readonly setDay: (value: string | null) => void;
+}
+
+/** Before the address is read: the whole week, nothing picked. */
+const PLAIN: WeekState = {
+  only: null,
+  setOnly: () => undefined,
+  selected: null,
+  setSelected: () => undefined,
+  dayParam: null,
+  setDay: () => undefined,
+};
+
+/*
+ * /events is prerendered, and reading the address needs a Suspense boundary.
+ * Its fallback is the same week with nothing picked, so the static page and
+ * crawlers still get every event.
+ */
+export function EventWeek(props: WeekProps) {
+  return (
+    <Suspense fallback={<WeekBody {...props} state={PLAIN} />}>
+      <AddressedWeek {...props} />
+    </Suspense>
+  );
+}
+
+function AddressedWeek(props: WeekProps) {
   const [only, setOnly] = useQueryState(
     "only",
     parseAsStringLiteral(ONLY).withOptions(URL_OPTIONS),
@@ -181,6 +213,28 @@ export function EventWeek({
     "day",
     parseAsString.withOptions(URL_OPTIONS),
   );
+  return (
+    <WeekBody
+      {...props}
+      state={{
+        only,
+        setOnly: (value) => void setOnly(value),
+        selected,
+        setSelected: (value) => void setSelected(value),
+        dayParam,
+        setDay: (value) => void setDay(value),
+      }}
+    />
+  );
+}
+
+function WeekBody({
+  week,
+  calendarPath,
+  mapPath,
+  state,
+}: WeekProps & { readonly state: WeekState }) {
+  const { only, setOnly, selected, setSelected, dayParam, setDay } = state;
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const now = useBuffaloNow();
   const nowToday = now?.date === week.today ? now.minutes : null;
