@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { z } from "zod";
 
 import styles from "./YouMenu.module.css";
 
@@ -20,74 +19,23 @@ import {
   UserRound,
   Users,
 } from "@/icons";
-import { getIdToken } from "@/lib/http/getIdToken";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
 const SETTINGS_HREF = "/app/settings";
-// Until the handle is read, /app sends a signed-in builder to their page.
-const OWN_PAGE_FALLBACK = "/app";
-
 // Signed out the menu is the door, what you saved and the two organization
-// doors; signed in it is your page and settings, then sign out.
+// doors; signed in it is your projects and settings, then sign out.
 const SIGNED_OUT_PLACES = [
   { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
-function ownPlaces(handle: string | null) {
-  return [
-    {
-      href: handle ? `/b/${encodeURIComponent(handle)}` : OWN_PAGE_FALLBACK,
-      label: "Your page",
-      icon: Home,
-    },
-    { href: SETTINGS_HREF, label: "Settings", icon: Settings },
-  ] as const;
-}
-
-const ownBuilderSchema = z.object({
-  builder: z.object({ handle: z.string().min(1) }).nullish(),
-});
-
-/** The signed-in builder's handle, read once for this uid. */
-export function useOwnHandle(uid: string | null): string | null {
-  const [read, setRead] = useState<{ uid: string; handle: string } | null>(
-    null,
-  );
-  useEffect(() => {
-    if (!uid || read?.uid === uid) {
-      return undefined;
-    }
-    let live = true;
-    void (async () => {
-      try {
-        const token = await getIdToken();
-        if (!token) {
-          return;
-        }
-        const response = await fetch("/api/builder", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        const handle = response.ok
-          ? ownBuilderSchema.safeParse(await response.json()).data?.builder
-              ?.handle
-          : undefined;
-        if (live && handle) {
-          setRead({ uid, handle });
-        }
-      } catch {
-        // The fallback link still lands on the page.
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, [uid, read?.uid]);
-  return uid && read?.uid === uid ? read.handle : null;
-}
+// Your projects open straight on the canvas, no hop through a page.
+const OWN_PLACES = [
+  { href: "/projects", label: "Your projects", icon: Home },
+  { href: SETTINGS_HREF, label: "Settings", icon: Settings },
+] as const;
 
 /**
  * What the nav button shows: your picture once you're in, a plain "Sign in"
@@ -155,7 +103,6 @@ export function YouMenu({
   children: ReactNode;
 }) {
   const user = useAuthStore((state) => state.user);
-  const handle = useOwnHandle(open ? (user?.uid ?? null) : null);
   const close = () => onOpenChange(false);
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
@@ -169,7 +116,7 @@ export function YouMenu({
         <Popover.Title className="sr-only">Your Buffalo Projects</Popover.Title>
         {user ? <Identity user={user} onNavigate={close} /> : <Door />}
         <nav aria-label="Your places" className={styles["places"]}>
-          {(user ? ownPlaces(handle) : SIGNED_OUT_PLACES).map(
+          {(user ? OWN_PLACES : SIGNED_OUT_PLACES).map(
             ({ href, label, icon: Icon }) => (
               <Link key={href} href={href} onClick={close}>
                 <Icon size={16} aria-hidden />

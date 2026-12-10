@@ -267,9 +267,9 @@ async function main(): Promise<void> {
     )}\n`,
   );
   console.log(
-    `${dryRun ? "dry run: " : ""}${report.evaluated} evaluated, ${report.emails.length} emails${dryRun ? " rendered" : ` (${report.sent} sent, ${report.failed} failed)`}, ${report.empty} empty, ${report.noAddress} without a verified address -> ${OUTPUT_PATH}`,
+    `${dryRun ? "dry run: " : ""}${report.evaluated} evaluated, ${report.emails.length} emails${dryRun ? " rendered" : ` (${report.sent} sent, ${report.failed} failed, ${report.recordFailed} not recorded)`}, ${report.empty} empty, ${report.noAddress} without a verified address -> ${OUTPUT_PATH}`,
   );
-  if (report.failed) {
+  if (report.failed || report.recordFailed) {
     process.exitCode = 1;
   }
 }

@@ -91,6 +91,22 @@ describe("posted pay summaries", () => {
     });
   });
 
+  it("keeps a placeholder far under the role's typical pay out of its lowest posted", () => {
+    // Agency nurse openings posted at the state minimum beside staff nurses.
+    const jobs = [
+      { employer: "Agency", postedPay: hourly(16, 16) },
+      ...[43, 44, 45, 46, 47].map((low) => ({
+        employer: "Hospital",
+        postedPay: hourly(low, low + 15),
+      })),
+    ];
+    expect(summarizePostedPay(jobs)[0]).toMatchObject({
+      postings: 6,
+      low: 43,
+      high: 62,
+    });
+  });
+
   it("formats rates as posted", () => {
     expect(formatPostedAmount(19.5, "hour")).toBe("$19.50");
     expect(formatPostedAmount(74_193, "year")).toBe("$74,193");

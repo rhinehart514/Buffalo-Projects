@@ -3,7 +3,11 @@ import { z } from "zod";
 
 import { discoveryCardHtml } from "./generated/discovery-card-html";
 
-import { AgentEventSchema, type EventsMcpServerOptions } from "@/events/mcp";
+import {
+  AgentEventSchema,
+  agentEventTimes,
+  type EventsMcpServerOptions,
+} from "@/events/mcp";
 import { searchEvents } from "@/events/search";
 import { getPublishedJobById } from "@/jobs/jobSearchService";
 import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
@@ -17,8 +21,12 @@ export const discoveryAppResourceUri =
 const legacyDiscoveryAppResourceUri = "ui://buffalo-projects/discovery/v1.html";
 const ids = z.array(z.string().min(1).max(512)).max(10).optional();
 
-/** Only references cross the model → renderer boundary, never invented records. */
-export const discoveryAppInputSchema = z
+/**
+ * The published input shape. Kept a plain object: zod's transform and refine
+ * publish an empty JSON schema in tools/list, so the selection rules below
+ * run inside the handler instead.
+ */
+export const discoveryAppToolInputSchema = z
   .object({
     jobs: ids.describe(
       'Job ids exactly as search_jobs returned them in jobs[].id. The key is "jobs".',
@@ -27,7 +35,10 @@ export const discoveryAppInputSchema = z
       'Event ids exactly as search_events returned them in events[].id. The key is "events".',
     ),
   })
-  .strict()
+  .strict();
+
+/** Only references cross the model → renderer boundary, never invented records. */
+export const discoveryAppInputSchema = discoveryAppToolInputSchema
   .transform((input) => ({
     jobs: [...new Set(input.jobs ?? [])],
     events: [...new Set(input.events ?? [])],
@@ -112,7 +123,7 @@ export function registerDiscoveryAppTools(
       title: "Show a Buffalo Jobs and Events shortlist",
       description:
         "Display 1–10 selected Job and Event IDs after calling search_jobs or search_events. Choose the IDs that answer the person's request; this rechecks current published availability and reports unavailable IDs. Never pass full records or personal information. The credited employer or organizer remains authoritative; this does not apply or register anyone.",
-      inputSchema: discoveryAppInputSchema,
+      inputSchema: discoveryAppToolInputSchema,
       outputSchema: discoveryAppOutputSchema,
       annotations: {
         readOnlyHint: true,
@@ -127,7 +138,22 @@ export function registerDiscoveryAppTools(
         },
       },
     },
-    async (input) => {
+    async (rawInput) => {
+      const selection = discoveryAppInputSchema.safeParse(rawInput);
+      if (!selection.success) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text" as const,
+              text:
+                selection.error.issues[0]?.message ??
+                "Select between 1 and 10 Job and Event IDs in total.",
+            },
+          ],
+        };
+      }
+      const input = selection.data;
       await ensureOrganizationRecord();
       const getJob = options.getJob ?? getPublishedJobById;
       const [jobs, snapshot] = await Promise.all([
@@ -162,6 +188,7 @@ export function registerDiscoveryAppTools(
                 ...match.event,
                 detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
                 nextDate: match.nextDate,
+                ...agentEventTimes(match.event, match.nextDate),
               }),
               // Legacy Events snapshots stamp artifact generation, not source observation.
               // Keep source checks unknown when the snapshot provides no observation time.

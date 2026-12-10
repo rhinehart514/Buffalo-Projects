@@ -7,14 +7,14 @@ import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readPublicCounts } from "@/queries/readPublicCounts";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
  * Public cohort landing-page shell. Inherited utilities keep only the visual
  * providers they use and link back to the current experience where useful.
  */
-export default function PublicUtilitiesLayout({
+export default async function PublicUtilitiesLayout({
   children,
 }: {
   children: ReactNode;
@@ -24,7 +24,10 @@ export default function PublicUtilitiesLayout({
       <SurfaceProviders>
         <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
           <PublicMeasurement />
-          <PublicShell builders={publicProfilesOpen()} counts={shellCounts()}>
+          <PublicShell
+            builders={publicProfilesOpen()}
+            counts={await shellCounts()}
+          >
             <main id="main-content" className="flex-1">
               {children}
             </main>
@@ -36,8 +39,8 @@ export default function PublicUtilitiesLayout({
   );
 }
 
-/** Open jobs and upcoming events, beside their places in the sidebar. */
-function shellCounts() {
-  const { counts } = getBuffaloNowProjection().data;
-  return { jobs: counts.currentOpenings, events: counts.upcomingEvents };
+/** Jobs today and events this week, beside their places in the sidebar. */
+async function shellCounts() {
+  const counts = await readPublicCounts();
+  return { jobs: counts.jobs, events: counts.eventsThisWeek };
 }

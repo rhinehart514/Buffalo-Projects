@@ -76,6 +76,7 @@ refresh_main() {
   JOBS=skipped
   EVENTS=skipped
   PUBLIC=skipped
+  DIGESTS=skipped
   CHANGED=0
   FAILED_SOURCES=""
   TESTS=skipped
@@ -236,16 +237,10 @@ refresh_main() {
       sleep 20
     done
     echo "Expected $expected; public API serves ${api:-nothing}"
+  fi
 
-    step "Send saved-search digests"
-    export NEXT_PUBLIC_SITE_URL="$SITE"
-    if [[ -n "${UNSUBSCRIBE_SECRET:-}" ]] &&
-      [[ -n "${RESEND_API_KEY:-}" || (-n "${SMTP_USER:-}" && -n "${SMTP_PASS:-}") ]]; then
-      pnpm --filter @buffalo/web alerts:digest || true
-    else
-      echo "No mail credentials; rendering the digest without sending."
-      pnpm --filter @buffalo/web alerts:digest --dry-run || true
-    fi
+  if [[ "$PUBLIC" == success ]]; then
+    send_digests
   fi
 
   if [[ "$PUBLIC" == success ]]; then
@@ -262,14 +257,15 @@ refresh_main() {
   step "Summarize search demand"
   pnpm --filter @buffalo/web data:demand || true
 
-  SUMMARY="jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC"
+  SUMMARY="jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC, digests $DIGESTS"
   [[ "$PUBLIC_RECORDS" != skipped ]] && SUMMARY="$SUMMARY, public records $PUBLIC_RECORDS"
   local unread
   unread="$(node "$REPO_ROOT/scripts/unread-sources.mjs" "$REPO_ROOT/apps/web/src/data/jobs-snapshot.json")"
   WALLED="${unread%%$'\t'*}"
   [[ -n "${unread#*$'\t'}" ]] && SUMMARY="$SUMMARY, ${unread#*$'\t'}"
   step "Done: $SUMMARY"
-  if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
+  if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ||
+    "$DIGESTS" == failure ]]; then
     exit 1
   fi
 }
@@ -317,6 +313,27 @@ pull_failure_cause() {
     *)
       echo "$(printf '%s' "$1" | grep -v '^[[:space:]]*$' | tail -n 1 | cut -c1-200)" ;;
   esac
+}
+
+# Saved-search digests link to the new pages, so they go out only once
+# production serves them. A failed send or record fails the run (the alert
+# email carries it) without stopping the steps after it; a rerun sends under
+# the same idempotency keys, so nobody gets the same digest twice.
+send_digests() {
+  step "Send saved-search digests"
+  export NEXT_PUBLIC_SITE_URL="$SITE"
+  local args=()
+  if [[ -z "${UNSUBSCRIBE_SECRET:-}" ]] ||
+    [[ -z "${RESEND_API_KEY:-}" && (-z "${SMTP_USER:-}" || -z "${SMTP_PASS:-}") ]]; then
+    echo "No mail credentials; rendering the digest without sending."
+    args=(--dry-run)
+  fi
+  if pnpm --filter @buffalo/web alerts:digest ${args[@]+"${args[@]}"}; then
+    DIGESTS=success
+  else
+    DIGESTS=failure
+    echo "Saved-search digests failed (above); the run goes on and reports failure."
+  fi
 }
 
 # Runs one source's refresh, keeping its own output for the failure record.
@@ -522,7 +539,7 @@ on_exit() {
   trap - EXIT
   set +e
   if [[ "$code" != 0 && -z "$SUMMARY" ]]; then
-    SUMMARY="stopped with exit $code; jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC"
+    SUMMARY="stopped with exit $code; jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC, digests $DIGESTS"
   fi
   if [[ "$ACQUIRED" == 1 ]]; then
     local status=success

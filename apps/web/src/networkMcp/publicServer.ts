@@ -21,10 +21,20 @@ export interface PublicNetworkMcpServerOptions {
   readonly publicReader?: PublicNetworkMcpReader;
 }
 
+/**
+ * The one name and version for `/mcp`: initialize serverInfo, the server card
+ * at /.well-known/mcp.json and server.json (the MCP Registry entry) all read
+ * or are checked against this. The registry name is GitHub-namespaced and
+ * can't move without a new listing, so every surface uses it.
+ */
 export const PUBLIC_NETWORK_MCP_IDENTITY = {
-  name: "buffalo-projects-public",
-  version: "0.1.0",
+  name: "io.github.rhinehart514/buffalo-projects",
+  title: "Buffalo Projects",
+  version: "1.1.0",
 } as const;
+
+export const PUBLIC_MCP_DESCRIPTION =
+  "Free, sourced Buffalo and Western New York jobs, events, startup funding and projects. No key.";
 
 /** Register only public discovery and Organization reads. */
 export function createPublicNetworkMcpServer(
@@ -64,15 +74,7 @@ export function createPublicNetworkMcpServer(
       );
       return {
         structuredContent: result,
-        content: [
-          {
-            type: "text" as const,
-            text:
-              result.results.length === 0
-                ? `No current public results matched: ${result.interpretation}.`
-                : `Found ${result.results.length} current source-attributed result${result.results.length === 1 ? "" : "s"}: ${result.interpretation}.`,
-          },
-        ],
+        content: [{ type: "text" as const, text: JSON.stringify(result) }],
       };
     },
   );

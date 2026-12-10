@@ -1,7 +1,9 @@
-import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+import {
+  buffaloDateTime,
+  parseLocalEventTiming,
+  statesEndTime,
+} from "./eventTiming";
 import { eventLocation, hasPhysicalVenue } from "./venues";
-
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /**
  * Listings have no access field, so restriction is read from the host's own
@@ -35,26 +37,6 @@ export interface EventStructuredDataInput {
     readonly name: string;
     readonly url: string;
   };
-}
-
-/** "-04:00" for a Buffalo wall-clock date, so Google reads local time. */
-function buffaloOffset(date: string): string {
-  const name = new Intl.DateTimeFormat("en-US", {
-    timeZone: BUFFALO_TIME_ZONE,
-    timeZoneName: "longOffset",
-  })
-    .formatToParts(new Date(`${date}T12:00:00Z`))
-    .find((part) => part.type === "timeZoneName")?.value;
-  return name?.replace("GMT", "") || "-05:00";
-}
-
-function dateTime(date: string, minutes: number | null): string {
-  if (minutes === null) {
-    return date;
-  }
-  const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
-  const mins = String(minutes % 60).padStart(2, "0");
-  return `${date}T${hours}:${mins}:00${buffaloOffset(date)}`;
 }
 
 /** True when the listing's own words limit who may attend. */
@@ -114,9 +96,9 @@ export function eventStructuredData(input: EventStructuredDataInput) {
     "@id": `${input.pageUrl}#event`,
     name: input.name,
     description: input.description,
-    startDate: dateTime(timing.startDate, timing.startMinutes),
+    startDate: buffaloDateTime(timing.startDate, timing.startMinutes),
     endDate: endStated
-      ? dateTime(timing.endDate, timing.endMinutes)
+      ? buffaloDateTime(timing.endDate, timing.endMinutes)
       : multiDay
         ? timing.endDate
         : undefined,

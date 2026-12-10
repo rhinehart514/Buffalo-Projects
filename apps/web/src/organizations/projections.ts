@@ -132,6 +132,7 @@ function publicEventReference(
     name: event.name.trim(),
     href: eventPath(event),
     occurrenceDates: Object.freeze([...event.occurrenceDates]),
+    dateOrCadence: event.dateOrCadence,
     venueLabel: event.place?.label ?? (event.venue.trim() || null),
     sourceId: event.source.id,
     sourceUrl: event.source.canonicalUrl,

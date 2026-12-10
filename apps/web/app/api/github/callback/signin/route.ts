@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
       return failed("token_failed");
     }
     const identity = await readGitHubIdentity(token.access_token);
-    const { customToken, handle } = await completeGitHubSignIn(
+    const { customToken } = await completeGitHubSignIn(
       identity,
       state.address,
       new Date(),
@@ -75,7 +75,8 @@ export async function GET(request: NextRequest) {
     const completion = new URL("/github-complete", oauthSiteUrl());
     completion.searchParams.set(
       "redirect",
-      state.returnTo ?? `/b/${encodeURIComponent(handle)}`,
+      // No way back named: your projects, straight on the canvas.
+      state.returnTo ?? "/projects",
     );
     const response = redirectResponse(completion);
     response.headers.set("Cache-Control", "no-store");

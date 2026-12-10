@@ -210,7 +210,7 @@ export async function runPluginAcceptance(
 ) {
   assert.equal(
     client.getServerVersion()?.name,
-    "buffalo-projects-public",
+    "io.github.rhinehart514/buffalo-projects",
     "Connect to combined /mcp",
   );
   const { tools } = await client.listTools();

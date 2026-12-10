@@ -1,4 +1,4 @@
-import { searchJobsMcpInputSchema } from "@buffalo/schema";
+import { cappedLimit, searchJobsMcpInputSchema } from "@buffalo/schema";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -40,7 +40,12 @@ import {
 } from "@/map/publicSearchJev";
 import type { PublicSearchIntent } from "@/map/searchContract";
 import { PublicSearchModeSchema } from "@/map/searchContract";
-import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import {
+  pageSourceRuns,
+  SourceLedgerRunSchema,
+  SourcePageCursorSchema,
+  SourcePageSchema,
+} from "@/publicData/sourceLedger";
 import { SourceQualitySchema } from "@/reports/sourceScorecard";
 
 export type SearchJobsMcpInput = z.infer<typeof searchJobsMcpInputSchema>;
@@ -234,6 +239,7 @@ export const listJobSourcesMcpOutputSchema = z.object({
         ),
     }),
   ),
+  pagination: SourcePageSchema.optional(),
 });
 
 export const reportJobIssueMcpInputSchema = z
@@ -653,15 +659,19 @@ export function registerJobsMcpTools(
     {
       title: "List Buffalo Jobs sources",
       description:
-        'List every job source with its health, last successful check and published posting count. Pass detail: "full" to add each source\'s quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).',
+        'List job sources with their health, last successful check and published posting count, a page at a time (50 by default; follow pagination.nextCursor). Pass detail: "full" to add each source\'s quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).',
       inputSchema: z
         .object({
           detail: z
             .enum(["summary", "full"])
             .default("summary")
             .describe(
-              "summary (default) lists every source compactly; full adds each source's quality breakdown and is several times larger.",
+              "summary (default) lists each source compactly; full adds each source's quality breakdown and is several times larger.",
             ),
+          limit: cappedLimit(150, 50).describe(
+            "Sources per page, default 50, at most 150; a larger number returns 150.",
+          ),
+          cursor: SourcePageCursorSchema.optional(),
         })
         .strict(),
       outputSchema: listJobSourcesMcpOutputSchema,
@@ -672,9 +682,15 @@ export function registerJobsMcpTools(
         openWorldHint: true,
       },
     },
-    async ({ detail }) => {
+    async ({ detail, limit, cursor }) => {
       await ensureOrganizationRecord();
-      const result = listPublishedJobSources({ detail });
+      const all = listPublishedJobSources({ detail });
+      const page = pageSourceRuns(all.sources, { limit, cursor });
+      const result = {
+        ...all,
+        sources: page.items,
+        pagination: page.pagination,
+      };
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
         structuredContent: result,

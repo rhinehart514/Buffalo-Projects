@@ -67,16 +67,23 @@ describe("events MCP over the live snapshot", () => {
     }
   });
 
-  it("lists every snapshot source run and configured feed", async () => {
+  it("lists every snapshot source run, a page at a time, and configured feed", async () => {
+    const runs = getEventsSnapshot().sourceRuns;
     const result = await client.callTool({
       name: "list_event_sources",
-      arguments: {},
+      arguments: { detail: "full", limit: 200 },
     });
 
     expect(result.structuredContent).toMatchObject({
       checkedAt: getEventsSnapshot().generatedAt,
       coverage: getEventsSnapshot().coverage,
-      sources: getEventsSnapshot().sourceRuns,
+      sources: runs.slice(0, 200),
+      pagination: {
+        limit: 200,
+        cursor: null,
+        nextCursor: runs.length > 200 ? "200" : null,
+        totalSources: runs.length,
+      },
     });
     expect(
       z

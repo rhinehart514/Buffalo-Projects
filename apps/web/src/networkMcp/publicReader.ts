@@ -1,5 +1,7 @@
 import "server-only";
 
+import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
+import { calendarOccurrenceTiming } from "@/events/occurrence";
 import {
   NETWORK_MCP_CONTRACT_VERSION,
   publicOrganizationSchema,
@@ -15,7 +17,11 @@ import {
   listPublicOrganizationProjections,
   type OrganizationPublicRepository,
 } from "@/organizations/capabilities";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type {
+  OrganizationEventReferenceV1,
+  OrganizationPublicProjectionV1,
+} from "@/organizations/contracts";
+import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 /**
  * The public MCP is a composition of the existing discovery tool and the
@@ -132,7 +138,39 @@ function publicJobSummaries(projection: OrganizationPublicProjectionV1) {
   });
 }
 
+/**
+ * The next occurrence in Buffalo local time. A bare date read as an instant
+ * was midnight UTC, the evening before in Buffalo (12/10 protocol journey).
+ */
+export function organizationEventTimes(
+  event: OrganizationEventReferenceV1,
+  today: string,
+) {
+  const date =
+    event.occurrenceDates.find((day) => day >= today) ??
+    event.occurrenceDates[0] ??
+    null;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
+    return { startsAt: timestamp(date), start: null, end: null };
+  }
+  const timing = event.dateOrCadence
+    ? calendarOccurrenceTiming({ dateOrCadence: event.dateOrCadence }, date)
+    : null;
+  const local = timing
+    ? localEventTimes(timing, event.dateOrCadence ?? "")
+    : { start: date, end: null };
+  return {
+    startsAt: buffaloDateTime(
+      timing?.startDate ?? date,
+      timing?.startMinutes ?? 0,
+    ),
+    start: local.start,
+    end: local.end,
+  };
+}
+
 function publicEventSummaries(projection: OrganizationPublicProjectionV1) {
+  const today = todayIso();
   return projection.events.flatMap((event) => {
     const source = sourceForRecord(projection, event.sourceId, event.sourceUrl);
     if (!source) {
@@ -143,7 +181,8 @@ function publicEventSummaries(projection: OrganizationPublicProjectionV1) {
         id: networkId(event.recordId, "event"),
         title: event.name,
         location: event.venueLabel ?? "Location not listed",
-        startsAt: timestamp(event.occurrenceDates[0]),
+        ...organizationEventTimes(event, today),
+        timeZone: BUFFALO_TIME_ZONE,
         detailsUrl: requiredAbsoluteUrl(event.href, "/events"),
         source,
       },
@@ -231,7 +270,7 @@ export function createPublicReader(
 
   return {
     async findOrganizations(input: FindOrganizationInput) {
-      const query = input.query.trim().toLocaleLowerCase();
+      const query = (input.query ?? "").trim().toLocaleLowerCase();
       const projections = await getOrganizations();
       const results: FindOrganizationOutput["results"] = [];
       for (const projection of projections) {
