@@ -160,6 +160,7 @@ describe("PublicShell", () => {
     expect(bar).toHaveAttribute("method", "get");
     const field = within(bar).getByRole("searchbox");
     expect(field).toHaveAttribute("name", "q");
+    expect(field).toBeRequired();
     expect(screen.queryByRole("button", { name: /Jump to/u })).toBeNull();
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
@@ -201,6 +202,8 @@ describe("PublicShell", () => {
       "placeholder",
       "Search 3,723 jobs",
     );
+    // On the list it searches, an empty search clears the filter.
+    expect(screen.getByRole("searchbox")).not.toBeRequired();
   });
 
   it("gives Cmd+K to a page's own search field instead of the palette", async () => {

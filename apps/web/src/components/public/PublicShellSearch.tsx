@@ -55,7 +55,8 @@ export function PublicShellSearch({
           type="search"
           name="q"
           maxLength={240}
-          required
+          /* On the list it searches, an empty search clears the filter. */
+          required={!here}
           enterKeyHint="search"
           autoComplete="off"
           placeholder={search.placeholder}
