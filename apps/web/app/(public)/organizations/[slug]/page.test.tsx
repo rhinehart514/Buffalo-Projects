@@ -81,6 +81,35 @@ beforeEach(() => {
 });
 
 describe("OrganizationPage", () => {
+  it("moves an employer with no Organization record to its jobs page", async () => {
+    findPublicOrganization.mockResolvedValue({ found: false });
+    const employerPath = "/jobs/employer/geico";
+    const page = createOrganizationPage(
+      async () => new Map(),
+      (path) => (path === employerPath ? [{ employer: "GEICO" }] : []),
+    );
+    await expect(
+      page({ params: Promise.resolve({ slug: "geico" }) }),
+    ).rejects.toMatchObject({
+      digest: expect.stringContaining(`;${employerPath};308;`),
+    });
+  });
+
+  it("keeps a slug no employer or Organization explains a 404", async () => {
+    findPublicOrganization.mockResolvedValue({ found: false });
+    const page = createOrganizationPage(
+      async () => new Map(),
+      () => [],
+    );
+    await expect(
+      page({
+        params: Promise.resolve({ slug: "never-an-organization-here" }),
+      }),
+    ).rejects.toMatchObject({
+      digest: expect.stringContaining("404"),
+    });
+  });
+
   it("renders authored identity beside source-owned activity", async () => {
     const element = await OrganizationPage({
       params: Promise.resolve({ slug: "test-organization" }),
