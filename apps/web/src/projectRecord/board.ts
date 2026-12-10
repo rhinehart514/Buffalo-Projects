@@ -15,11 +15,16 @@ import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import { readPeople } from "./people";
 import {
   actOnLoop,
+  claimOnProject,
+  dropClaim,
   listAgentKeys,
   loadProject,
   readBrief,
+  readEventsSince,
+  readLatestOfKind,
   readSubmissions,
   recordEvents,
+  settleClaim,
 } from "./store";
 
 import {
@@ -44,6 +49,8 @@ export const BOARD_DAYS = 7;
 const QUIET_DAYS = 5;
 const TILES = 2;
 const MORE = 3;
+/** The most events a board reads for its week; far beyond a team's week. */
+const WEEK_EVENTS = 2000;
 
 export interface BoardLine {
   readonly title: string;
@@ -383,11 +390,27 @@ export async function readProjectBoard(
   projectId: string,
   now: Date,
 ): Promise<ProjectBoard> {
+  const today = calendarDay(now);
+  // A day early: an event's day is Buffalo's, its stamp is UTC.
+  const since = `${addDays(today, -BOARD_DAYS)}T00:00:00.000Z`;
   const [brief, submissions] = await Promise.all([
     readBrief(db, grant, projectId, now),
     readSubmissions(db, grant, projectId),
   ]);
   const { project } = brief;
+  // The week and every Next, read whole: the brief's feed stops at its newest 200.
+  const [week, nexts] = await Promise.all([
+    readEventsSince(db, projectId, since, WEEK_EVENTS),
+    readLatestOfKind(db, projectId, "next"),
+  ]);
+  const seen = new Set(week.map((event) => event.id));
+  const events = [
+    ...week,
+    ...brief.recent.filter((event) => !seen.has(event.id)),
+    ...nexts.filter((event) => !seen.has(event.id)),
+  ].filter(
+    (event, index, all) => all.findIndex((e) => e.id === event.id) === index,
+  );
   const holders = [
     ...project.memberIds,
     ...brief.openLoops.flatMap((loop) =>
@@ -414,14 +437,13 @@ export async function readProjectBoard(
       ),
     ),
   ]);
-  const today = calendarDay(now);
   return boardOf({
     // An agent reads names: "You" would mean its holder, which it can't tell.
     viewer: grant.actor.kind === "person" ? grant.principalId : null,
     memberIds: project.memberIds,
     people,
     agents: new Map(keys),
-    events: brief.recent,
+    events,
     sources: brief.sources,
     loops: brief.openLoops,
     programs: listOpenFunding(today),
@@ -481,34 +503,63 @@ export async function takeProgram(
   }
   const project = await loadProject(db, projectId);
   authorize(grant, project, "record");
-  const [result] = await recordEvents(
+  // One taking per program per project, whoever clicks: the claim is the
+  // project's, not the person's, so two teammates can't both start applying.
+  const key = takeClientId(program.id);
+  const claim = await claimOnProject(
     db,
-    grant,
     projectId,
-    [
-      {
-        clientId: takeClientId(program.id),
-        kind: "task",
-        title: `${TAKE_TITLE}${program.name}`,
-        url: program.applyUrl ?? program.sourceUrl,
-      },
-    ],
+    key,
+    grant.principalId,
     now,
   );
-  const loopId = result?.loopId;
-  if (!loopId) {
+  if (claim.state === "taken") {
     throw new RecordRuleBroken(
       "conflict",
       "Someone on the project already took it",
     );
   }
-  await actOnLoop(
-    db,
-    grant,
-    projectId,
-    loopId,
-    { action: "assign", to: { holderId: grant.principalId, label: null } },
-    now,
-  );
-  return loopId;
+  if (claim.loopId) {
+    return claim.loopId;
+  }
+  try {
+    const [result] = await recordEvents(
+      db,
+      grant,
+      projectId,
+      [
+        {
+          // Per claim: a retry is the same item, a claim after the last
+          // item closed starts a new one.
+          clientId: `${key}:${Date.parse(claim.at)}`,
+          kind: "task",
+          title: `${TAKE_TITLE}${program.name}`,
+          url: program.applyUrl ?? program.sourceUrl,
+        },
+      ],
+      now,
+    );
+    const loopId = result?.loopId;
+    if (!loopId) {
+      throw new RecordRuleBroken(
+        "conflict",
+        "Someone on the project already took it",
+      );
+    }
+    await actOnLoop(
+      db,
+      grant,
+      projectId,
+      loopId,
+      { action: "assign", to: { holderId: grant.principalId, label: null } },
+      now,
+    );
+    await settleClaim(db, projectId, key, loopId);
+    return loopId;
+  } catch (error) {
+    await dropClaim(db, projectId, key, grant.principalId).catch(
+      () => undefined,
+    );
+    throw error;
+  }
 }

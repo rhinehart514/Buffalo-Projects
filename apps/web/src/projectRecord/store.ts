@@ -2819,3 +2819,135 @@ export async function deleteProject(
   }
   await deleteProjectTree(db, projectId);
 }
+
+/**
+ * The events recorded on a project since a moment, newest first, up to a
+ * bound: a week's activity read whole, not cut at the brief's recent window.
+ * The caller has already authorized the read.
+ */
+export async function readEventsSince(
+  db: Firestore,
+  projectId: string,
+  since: string,
+  limit: number,
+): Promise<RecordEvent[]> {
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .where("recordedAt", ">=", since)
+    .orderBy("recordedAt", "desc")
+    .limit(limit)
+    .get();
+  return snap.docs.map((d) => recordEventSchema.parse(d.data()));
+}
+
+/**
+ * The newest event of one superseding kind per writer (each person's Next),
+ * however long ago it was recorded. The caller has already authorized the read.
+ */
+export async function readLatestOfKind(
+  db: Firestore,
+  projectId: string,
+  kind: RecordEvent["kind"],
+): Promise<RecordEvent[]> {
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.latest)
+    .where("kind", "==", kind)
+    .limit(500)
+    .get();
+  return snap.docs.map((d) => recordEventSchema.parse(d.data()));
+}
+
+const CLAIM_SETTLE_MS = 60_000;
+const claimSchema = z.object({
+  by: z.string(),
+  at: z.string(),
+  loopId: z.string().nullable(),
+});
+
+/**
+ * One holder per key on a project, whoever asks: the first person to claim it
+ * holds it until the item they made is no longer open. A claim still being
+ * made (no item yet) holds for a minute, so a crashed claim frees itself.
+ * Returns "mine" when the caller may go on (a fresh claim, or their own),
+ * with the item they already hold, if any; "taken" when someone else holds it.
+ */
+export async function claimOnProject(
+  db: Firestore,
+  projectId: string,
+  key: string,
+  by: string,
+  now: Date,
+): Promise<
+  | {
+      readonly state: "mine";
+      readonly loopId: string | null;
+      /** When this claim was made: what names the item it makes. */
+      readonly at: string;
+    }
+  | { readonly state: "taken" }
+> {
+  const ref = child(db, projectId, RECORD_COLLECTIONS.state, `claim:${key}`);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const held = snap.exists ? claimSchema.safeParse(snap.data()) : null;
+    if (held?.success) {
+      const { by: holder, loopId, at: heldAt } = held.data;
+      if (loopId) {
+        const loop = await tx.get(
+          child(db, projectId, RECORD_COLLECTIONS.loops, loopId),
+        );
+        const open =
+          loop.exists &&
+          ["open", "claimed"].includes(String(loop.get("state")));
+        if (open) {
+          return holder === by
+            ? { state: "mine" as const, loopId, at: heldAt }
+            : { state: "taken" as const };
+        }
+      } else if (
+        now.getTime() - Date.parse(String(snap.get("at"))) <
+        CLAIM_SETTLE_MS
+      ) {
+        return holder === by
+          ? {
+              state: "mine" as const,
+              loopId: null,
+              at: heldAt,
+            }
+          : { state: "taken" as const };
+      }
+    }
+    const at = now.toISOString();
+    tx.set(ref, { by, at, loopId: null });
+    return { state: "mine" as const, loopId: null, at };
+  });
+}
+
+/** The item a claim made: it holds the key until that item closes. */
+export async function settleClaim(
+  db: Firestore,
+  projectId: string,
+  key: string,
+  loopId: string,
+): Promise<void> {
+  await child(db, projectId, RECORD_COLLECTIONS.state, `claim:${key}`).set(
+    { loopId },
+    { merge: true },
+  );
+}
+
+/** A claim that failed before it made its item lets go at once. */
+export async function dropClaim(
+  db: Firestore,
+  projectId: string,
+  key: string,
+  by: string,
+): Promise<void> {
+  const ref = child(db, projectId, RECORD_COLLECTIONS.state, `claim:${key}`);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists && snap.get("by") === by && !snap.get("loopId")) {
+      tx.delete(ref);
+    }
+  });
+}
