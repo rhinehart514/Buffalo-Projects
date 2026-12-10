@@ -12,6 +12,7 @@ import {
   type Draft,
   type FrameModel,
 } from "./frame";
+import { markKeepHandoff } from "./keepHandoff";
 import styles from "./projects.module.css";
 
 import { say } from "@/components/patterns/Say/say";
@@ -478,6 +479,7 @@ export function DraftInspector({
           />
           <ButtonLink
             href={githubKeep}
+            onClick={() => markKeepHandoff(draft.said)}
             variant="secondary"
             size="sm"
             className={styles["wide"]}

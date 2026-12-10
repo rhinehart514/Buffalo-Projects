@@ -43,7 +43,7 @@ export function GoingPanel({
   const [projects, setProjects] = useState<BringableProject[]>([]);
   const [open, setOpen] = useState(false);
   const [projectRepo, setProjectRepo] = useState<string>("");
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -87,7 +87,7 @@ export function GoingPanel({
     setMine(found);
     setProjects(data.projects);
     setProjectRepo(found?.projectRepo ?? "");
-    setVisible(found?.visible ?? true);
+    setVisible(found?.visible ?? false);
   }, [eventId, date]);
 
   useEffect(() => {

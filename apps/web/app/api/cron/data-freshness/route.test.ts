@@ -53,12 +53,33 @@ function stubGitHub(json: string, status = 200) {
   return fetcher;
 }
 
+const SECRET = "cron-test-secret";
+
+/** The request Cloud Scheduler sends, with the cron secret. */
+function cron(authorization = `Bearer ${SECRET}`): Request {
+  vi.stubEnv("CRON_SECRET", SECRET);
+  return new Request("https://example.org/api/cron/data-freshness", {
+    headers: authorization ? { Authorization: authorization } : {},
+  });
+}
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   Reflect.deleteProperty(adminDb, "doc");
+});
+
+describe("GET /api/cron/data-freshness authority", () => {
+  it("refuses callers without the cron secret before syncing or calling GitHub", async () => {
+    const fetcher = stubGitHub("{}");
+    for (const authorization of ["", "Bearer wrong", `bearer ${SECRET}`]) {
+      const response = await GET(cron(authorization));
+      expect(response.status).toBe(401);
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /api/cron/data-freshness deploy check", () => {
@@ -74,7 +95,7 @@ describe("GET /api/cron/data-freshness deploy check", () => {
     vi.stubEnv("REFRESH_GITHUB_TOKEN", "");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const fetcher = stubGitHub("{}");
-    const body = await read(await GET());
+    const body = await read(await GET(cron()));
     expect(body.deploy).toMatchObject({ status: "unchecked" });
     expect(fetcher).not.toHaveBeenCalled();
   });
@@ -105,7 +126,7 @@ describe("GET /api/cron/data-freshness deploy check", () => {
       }),
     );
 
-    const response = await GET();
+    const response = await GET(cron());
     expect(response.status).toBe(503);
     const body = await read(response);
     expect(body.deploy).toMatchObject({
@@ -135,7 +156,7 @@ describe("GET /api/cron/data-freshness deploy check", () => {
     vi.stubEnv("DEPLOY_WATCH_GITHUB_TOKEN", "ghp_watch");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     stubGitHub('{"message":"Bad credentials"}', 401);
-    const body = await read(await GET());
+    const body = await read(await GET(cron()));
     expect(body.deploy).toEqual({ status: "error" });
     expect(body.snapshots).toHaveLength(2);
   });

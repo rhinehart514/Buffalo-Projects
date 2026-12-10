@@ -475,13 +475,11 @@ describe("a shared project is its record", () => {
     ).toMatchObject({
       project: { name: "puckapi", liveUrl: "puckapi.dev", picture: true },
     });
-    const picture = await sharedPicture.GET(
-      call(`/api/exchanges/${key}/picture`),
-      token(key),
-    );
-    expect(picture.status).toBe(200);
-    expect(picture.headers.get("Content-Type")).toBe("image/png");
-    expect(asked).toEqual(["https://puckapi.dev/og.png"]);
+    // The route reads the picture only through the resolved-address check and a
+    // pinned connection, never a bare fetch; serving the bytes is covered in
+    // projectRecord/check/picture.test.ts with its own resolver.
+    await sharedPicture.GET(call(`/api/exchanges/${key}/picture`), token(key));
+    expect(asked).toEqual([]);
     expect(
       (
         await sharedPicture.GET(

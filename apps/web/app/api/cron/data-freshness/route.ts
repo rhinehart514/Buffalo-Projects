@@ -4,6 +4,7 @@ import { readPointer, snapshotSource } from "@/data/snapshotPointer";
 import { currentEventRecords } from "@/events/liveRecords";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 import { checkDataFreshness, sendFreshnessAlert } from "@/ops/dataFreshness";
 import {
@@ -58,10 +59,13 @@ async function readPublished(): Promise<Record<string, string>> {
   }
 }
 
-// Cloud Scheduler calls this daily (scripts/schedule-crons.sh). The response holds only public snapshot
-// timestamps and deployed commit hashes, and alerts are throttled, so it
-// needs no secret.
-export async function GET(): Promise<Response> {
+// Cloud Scheduler calls this daily (scripts/schedule-crons.sh) with the cron
+// secret. Anyone else is refused before it syncs events or spends the GitHub
+// token on the deploy check.
+export async function GET(request: Request): Promise<Response> {
+  if (!cronAuthorized(request)) {
+    return buildJson({ error: "Unauthorized" }, 401);
+  }
   await syncLiveEvents();
   const { adminDb } = await import("@/services/firebaseAdmin");
   const now = new Date();

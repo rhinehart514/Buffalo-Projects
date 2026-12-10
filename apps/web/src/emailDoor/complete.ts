@@ -2,6 +2,7 @@ import { completeDoorInputSchema, type CompleteDoorResult } from "./contracts";
 import { handlerFor } from "./intents";
 import type { DoorStore } from "./store";
 
+import { authReturnPath } from "@/lib/authReturnPath";
 import { readTextWithinLimit } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
@@ -69,7 +70,10 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
     }
     const { request: door } = claim;
     if (claim.kind === "again") {
-      return json({ status: "done", returnTo: door.returnTo, said: null }, 200);
+      return json(
+        { status: "done", returnTo: safeReturn(door.returnTo), said: null },
+        200,
+      );
     }
     try {
       if (!(await deps.ensureAccount(subject, door.returnTo))) {
@@ -85,7 +89,7 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
       return json(
         {
           status: "done",
-          returnTo: door.returnTo,
+          returnTo: safeReturn(door.returnTo),
           said: outcome?.said ?? null,
         },
         200,
@@ -105,4 +109,9 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
       );
     }
   };
+}
+
+/** Requests stored before the stricter path check still land only on this site. */
+function safeReturn(stored: string): string {
+  return authReturnPath(stored) ?? "/app";
 }

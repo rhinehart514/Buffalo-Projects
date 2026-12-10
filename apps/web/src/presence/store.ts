@@ -15,9 +15,12 @@ import {
   type PublicPresence,
 } from "./model";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { eventPath } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { readOwnedProjects } from "@/projectRecord/owned";
+import { publicBuilderFace } from "@/projectRecord/publicRead";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const MARKS = "presenceMarks";
@@ -48,10 +51,6 @@ function toMark(data: DocumentData | undefined): PresenceMark {
   return presenceMarkSchema.parse(data);
 }
 
-const faceSchema = z.object({
-  name: z.string().trim().catch(""),
-  avatarUrl: z.string().nullish().catch(null),
-});
 const calendarOwnerSchema = z.object({ token: z.string().min(1) });
 const calendarSchema = z.object({ uid: z.string().min(1) });
 
@@ -130,24 +129,27 @@ interface BuilderFace {
   avatarUrl: string | null;
 }
 
+/**
+ * Faces for people who opted in, and only when builder pages are open and the
+ * builder's own privacy is public. Everyone else is counted, never named.
+ */
 async function faces(uids: string[]): Promise<Map<string, BuilderFace>> {
   const found = new Map<string, BuilderFace>();
-  if (uids.length === 0) {
+  if (uids.length === 0 || !publicProfilesOpen()) {
     return found;
   }
   const refs = uids.map((uid) => adminDb.collection("builders").doc(uid));
   const docs = await adminDb.getAll(...refs);
   for (const doc of docs) {
-    const face = faceSchema.safeParse(doc.data() ?? {});
-    if (!doc.exists || !face.success || !face.data.name) {
+    const face = doc.exists ? publicBuilderFace(doc.id, doc.data()) : null;
+    if (!face?.name) {
       continue;
     }
-    const avatar = face.data.avatarUrl ?? null;
     found.set(doc.id, {
-      name: face.data.name,
+      name: face.name,
       // Public presence omits profile handles even when the builder has one.
       handle: null,
-      avatarUrl: avatar?.startsWith("https://") ? avatar : null,
+      avatarUrl: face.avatarUrl,
     });
   }
   return found;
@@ -216,5 +218,17 @@ export async function uidForCalendar(token: string): Promise<string | null> {
   }
   const doc = await adminDb.collection(CALENDARS).doc(token).get();
   const parsed = calendarSchema.safeParse(doc.data());
-  return parsed.success ? parsed.data.uid : null;
+  if (!parsed.success) {
+    return null;
+  }
+  // A feed never outlives its account: deleting, deleted or disabled builders
+  // answer like an unknown link even if a token document was left behind.
+  const builder = await adminDb
+    .collection("builders")
+    .doc(parsed.data.uid)
+    .get();
+  if (builder.exists && isBuilderAccountDisabled(builder.data() ?? {})) {
+    return null;
+  }
+  return parsed.data.uid;
 }

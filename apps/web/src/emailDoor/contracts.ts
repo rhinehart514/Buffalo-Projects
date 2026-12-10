@@ -9,11 +9,19 @@
 
 import { z } from "zod";
 
-/** A same-site path, so a stored return link can never leave the product. */
+import { authReturnPath } from "@/lib/authReturnPath";
+
+/**
+ * A same-site path, so a stored return link can never leave the product.
+ * `authReturnPath` is the one check for where sign-in may send someone: it
+ * refuses `//host`, `/\\host`, encoded variants and auth loops.
+ */
 export const doorPathSchema = z
   .string()
   .max(300)
-  .regex(/^\/(?!\/)/u, "Must be a path on this site");
+  .refine((value) => authReturnPath(value) === value, {
+    message: "Must be a path on this site",
+  });
 
 /**
  * What the person asked for when they typed their email. Each kind is owned
