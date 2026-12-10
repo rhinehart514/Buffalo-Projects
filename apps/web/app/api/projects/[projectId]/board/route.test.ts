@@ -59,6 +59,8 @@ vi.spyOn(store, "readSubmissions").mockImplementation(
   },
 );
 vi.spyOn(store, "listAgentKeys").mockResolvedValue([]);
+vi.spyOn(store, "readEventsSince").mockResolvedValue([]);
+vi.spyOn(store, "readLatestOfKind").mockResolvedValue([]);
 vi.spyOn(people, "readPeople").mockResolvedValue({
   "builder-1": { name: "Maya Ortiz", initials: "MO", photo: null },
 });
