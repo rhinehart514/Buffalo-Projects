@@ -27,10 +27,13 @@ export function PublicShellSearch({
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
-  // A list searched by address may be served from its `/search` twin
-  // (/jobs?q= is read on /jobs/search), which is the same list.
+  // A list searched by address may be served from its `/search` or
+  // `/show/…` twin (/jobs?q= is read on /jobs/search, /jobs?show=pay on
+  // /jobs/show/pay), which is the same list.
   const here =
-    pathname === search.action || pathname === `${search.action}/search`;
+    pathname === search.action ||
+    pathname === `${search.action}/search` ||
+    pathname.startsWith(`${search.action}/show/`);
   const query = here ? (params.get("q") ?? "") : "";
   const show = here ? params.get("show") : null;
   const hidden = new Map(Object.entries(search.hidden));

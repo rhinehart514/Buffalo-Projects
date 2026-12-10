@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -92,6 +93,15 @@ export function Sheet({
   children: ReactNode;
 }) {
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
+  // Only an attach is kept. A detach (React hiding the tree while the page
+  // behind a pushed address re-suspends) setting null re-rendered the portal,
+  // which re-attached, which detached again: on a phone, opening a role from
+  // /jobs looped until React gave up (error #185) and the page broke.
+  const holdAnchor = useCallback((node: HTMLSpanElement | null) => {
+    if (node) {
+      setAnchor(node);
+    }
+  }, []);
   const screen = anchor?.closest<HTMLElement>("[data-instrument]") ?? null;
   // Where it was opened from: the sheet grows out of that control, so it is
   // never a box that appears from nowhere.
@@ -114,7 +124,7 @@ export function Sheet({
         }
       }}
     >
-      <span ref={setAnchor} hidden />
+      <span ref={holdAnchor} hidden />
       {screen ? (
         <Parts.Portal container={screen}>
           <Parts.Backdrop className={sheet["backdrop"]} />
