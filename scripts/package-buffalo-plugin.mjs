@@ -38,7 +38,9 @@ function assert(condition, message) {
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 function isJsonObject(value) {
   return (
-    value !== null && Object.getPrototypeOf(Object(value)) === Object.prototype
+    value !== null &&
+    value !== undefined &&
+    Object.getPrototypeOf(Object(value)) === Object.prototype
   );
 }
 /** @param {unknown} value @returns {value is string} */
@@ -268,7 +270,14 @@ export async function validatePackage(
   );
   keys(mcp.mcpServers, [manifest.name], "MCP servers");
   const server = mcp.mcpServers[manifest.name];
-  keys(server, ["type", "url"], "remote server");
+  keys(server, ["type", "url", "extensions"], "remote server");
+  keys(server.extensions, ["com.openai"], "remote server extensions");
+  keys(server.extensions["com.openai"], ["auth"], "remote server OpenAI extension");
+  keys(server.extensions["com.openai"].auth, ["type"], "remote server auth");
+  assert(
+    server.extensions["com.openai"].auth.type === "none",
+    'The public MCP server needs no sign-in, so auth.type must be "none"',
+  );
   assert(
     server.type === "streamable-http" && server.url === remoteURL,
     "Exactly one canonical streamable-http endpoint required",
@@ -321,7 +330,15 @@ export async function validatePackage(
         string(item[field], `${type}.${field}`);
     }
   }
-  keys(extension.publication, ["release_notes"], "publication");
+  keys(extension.publication, ["countries", "release_notes"], "publication");
+  assert(
+    Array.isArray(extension.publication.countries) &&
+      extension.publication.countries.length > 0 &&
+      extension.publication.countries.every((code) =>
+        /^[A-Z]{2}$/.test(String(code)),
+      ),
+    "publication.countries must list ISO 3166-1 alpha-2 codes",
+  );
   string(extension.publication.release_notes, "release_notes");
   if (extension.review.demo_recording_url !== undefined)
     https(extension.review.demo_recording_url, "demo_recording_url");

@@ -175,13 +175,33 @@ test("remote endpoint substitutions, auth headers and extra servers are rejected
     (data) => {
       data.mcpServers.private = { type: "streamable-http", url: remoteURL };
     },
+    (data) => {
+      data.mcpServers["buffalo-discovery"].extensions["com.openai"].auth = {
+        type: "oauth",
+      };
+    },
+    (data) => {
+      delete data.mcpServers["buffalo-discovery"].extensions;
+    },
   ]) {
     await writeFile(path.join(root, "mcp.json"), original);
     await editJson(root, "mcp.json", edit);
     await assert.rejects(
       validatePackage(root),
-      /canonical streamable-http|unexpected field/,
+      /canonical streamable-http|unexpected field|auth\.type|must be an object/,
     );
+  }
+});
+
+test("publication countries must be ISO alpha-2 codes", async (t) => {
+  const { root } = await fixture(t);
+  const original = await readFile(path.join(root, "plugin.json"));
+  for (const countries of [[], ["USA"], "US"]) {
+    await writeFile(path.join(root, "plugin.json"), original);
+    await editJson(root, "plugin.json", (data) => {
+      data.extensions["com.openai"].publication.countries = countries;
+    });
+    await assert.rejects(validatePackage(root), /publication\.countries/);
   }
 });
 

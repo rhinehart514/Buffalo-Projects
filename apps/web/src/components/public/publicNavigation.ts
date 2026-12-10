@@ -99,6 +99,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/about", label: "About" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
+  { href: "/support", label: "Support" },
 ] as const;
 
 // The Map has no footer, so its results end with the pages a visitor or a
