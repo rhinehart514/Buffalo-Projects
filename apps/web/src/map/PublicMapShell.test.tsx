@@ -782,8 +782,8 @@ describe("PublicMapShell", () => {
     expect(jobsLayer).toBeChecked();
 
     await user.click(screen.getByRole("radio", { name: "Events" }));
-    expect(window.location.pathname).toBe("/events");
-    expect(window.location.search).toBe("");
+    expect(window.location.pathname).toBe("/");
+    expect(window.location.search).toBe("?layers=event");
     expect(screen.getByRole("radio", { name: "Jobs" })).not.toBeChecked();
     expect(screen.getByRole("radio", { name: "Events" })).toBeChecked();
 

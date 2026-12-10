@@ -136,7 +136,7 @@ test.describe("Searchable public inventory", () => {
   });
 
   test("serves attributed event pages from the calendar", async ({ page }) => {
-    await page.goto("/events", {
+    await page.goto("/?layers=event", {
       waitUntil: "domcontentloaded",
     });
     await expect(page.locator("[data-bp-map-shell]")).toHaveAttribute(

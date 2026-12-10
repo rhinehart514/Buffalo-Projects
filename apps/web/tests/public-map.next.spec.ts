@@ -9,7 +9,7 @@ async function openFirstCurrentEvent(
   title: string;
   inspector: Locator;
 }> {
-  await page.goto("/events", { waitUntil: "networkidle" });
+  await page.goto("/?layers=event", { waitUntil: "networkidle" });
   await expect(
     page.locator('[data-bp-map-shell][data-hydrated="true"]'),
   ).toBeVisible();

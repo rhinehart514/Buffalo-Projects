@@ -458,12 +458,10 @@ function answeredCountLabel(results: PublicSearchResponse["results"]): string {
     .join(" · ");
 }
 
+// /events is the week (2026-12-09); events on the map stay at /?layers=event.
 function canonicalMapPath(layers: readonly PublicMapLayer[]): string {
   if (layers.length === 1 && layers[0] === "job") {
     return "/jobs";
-  }
-  if (layers.length === 1 && layers[0] === "event") {
-    return "/events";
   }
   return "/";
 }

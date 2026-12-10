@@ -74,7 +74,6 @@ test.describe("Buffalo Projects experience architecture", () => {
 
   for (const entry of [
     { path: "/jobs", heading: "Jobs in Buffalo", activeLayer: "Jobs" },
-    { path: "/events", heading: "Events in Buffalo", activeLayer: "Events" },
   ]) {
     test(`${entry.path} remains a distinct Map entrance`, async ({ page }) => {
       await page.goto(entry.path, { waitUntil: "domcontentloaded" });
