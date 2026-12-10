@@ -168,14 +168,43 @@ export function smokeChecks(base) {
   ];
 }
 
-export async function runSmoke({ base, fetcher = fetch, log = console.log }) {
+/**
+ * A new rollout's first requests can time out or answer 502-504 while an
+ * instance starts. Those retry: three tries in about 90 seconds (each try up
+ * to 20s, then 10s and 20s waits). Anything else fails on the first answer.
+ */
+export const COLD_START_RETRY_DELAYS_MS = [10_000, 20_000];
+
+/** A failure that a cold instance explains, so it earns another try. */
+export function isColdStart(error, failure) {
+  if (error) {
+    return error.name === "TimeoutError" || error.name === "AbortError";
+  }
+  return /\banswered 50[234]\b/u.test(failure ?? "");
+}
+
+export async function runSmoke({
+  base,
+  fetcher = fetch,
+  log = console.log,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  retryDelaysMs = COLD_START_RETRY_DELAYS_MS,
+}) {
   let failed = 0;
   for (const check of smokeChecks(base)) {
-    let failure;
-    try {
-      failure = await check.run(fetcher);
-    } catch (error) {
-      failure = error instanceof Error ? error.message : String(error);
+    let failure = null;
+    for (let attempt = 0; ; attempt += 1) {
+      let error = null;
+      try {
+        failure = await check.run(fetcher);
+      } catch (caught) {
+        error = caught instanceof Error ? caught : new Error(String(caught));
+        failure = error.message;
+      }
+      const wait = retryDelaysMs[attempt];
+      if (!failure || wait === undefined || !isColdStart(error, failure)) break;
+      log(`  RETRY ${check.name}: ${failure}; trying again in ${wait / 1000}s`);
+      await sleep(wait);
     }
     if (failure) failed += 1;
     log(`  ${failure ? "FAIL" : "PASS"}  ${check.name}${failure ? `: ${failure}` : ""}`);

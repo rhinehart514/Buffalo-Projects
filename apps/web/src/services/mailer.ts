@@ -12,6 +12,23 @@ export interface OutgoingEmail {
   text: string;
   html?: string;
   headers?: Record<string, string>;
+  /**
+   * The same key never mails twice: Resend replays the first send for 24 hours
+   * (`Idempotency-Key`), and Resend's SMTP relay reads `Resend-Idempotency-Key`.
+   * At most 256 characters.
+   */
+  idempotencyKey?: string;
+}
+
+/**
+ * Resend already accepted a send with this idempotency key and a different
+ * body, or is still sending it: the recipient has, or is about to have, it.
+ */
+export class DuplicateSendError extends Error {
+  constructor() {
+    super("Already sent under this idempotency key");
+    this.name = "DuplicateSendError";
+  }
 }
 
 /** The one thing a sender needs from a mail provider; tests pass a fake. */
@@ -44,10 +61,13 @@ export async function smtpMailer(env: Env = process.env): Promise<Mailer> {
   const transporter = createSmtpTransport(configuration);
   const SMTP_FROM = smtpFromAddress(configuration);
   return {
-    async send(email) {
+    async send({ idempotencyKey, ...email }) {
       const delivery = await transporter.sendMail({
         from: SMTP_FROM,
         ...email,
+        headers: idempotencyKey
+          ? { ...email.headers, "Resend-Idempotency-Key": idempotencyKey }
+          : email.headers,
         to: recipients(email.to).join(", "),
       });
       if (delivery?.rejected?.length) {
@@ -55,6 +75,16 @@ export async function smtpMailer(env: Env = process.env): Promise<Mailer> {
       }
     },
   };
+}
+
+function resendHeaders(apiKey: string, idempotencyKey: string | undefined) {
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    "Content-Type": "application/json",
+  };
+  return idempotencyKey
+    ? { ...headers, "Idempotency-Key": idempotencyKey }
+    : headers;
 }
 
 /**
@@ -71,10 +101,7 @@ export function resendMailer(
     async send(email) {
       const response = await fetcher(RESEND_EMAILS_URL, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
+        headers: resendHeaders(apiKey, email.idempotencyKey),
         body: JSON.stringify({
           from,
           to: recipients(email.to),
@@ -87,6 +114,9 @@ export function resendMailer(
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         cache: "no-store",
       });
+      if (response.status === 409 && email.idempotencyKey) {
+        throw new DuplicateSendError();
+      }
       if (!response.ok) {
         throw new Error(`Resend returned ${response.status}`);
       }

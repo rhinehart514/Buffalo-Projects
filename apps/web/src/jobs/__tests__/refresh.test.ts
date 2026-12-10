@@ -622,8 +622,24 @@ describe("suspicious source drop", () => {
 
   it("leaves small sources to ordinary churn", () => {
     expect(SOURCE_DROP_LIMITS.minJobs).toBe(20);
-    expect(suspiciousSourceDrop(many(10), many(2))).toBeNull();
+    expect(suspiciousSourceDrop(many(10), many(3))).toBeNull();
+    expect(suspiciousSourceDrop(many(5), many(2))).toBeNull();
+    expect(suspiciousSourceDrop(many(4), many(0))).toBeNull();
     expect(suspiciousSourceDrop(many(9, 3), many(9, 1))).toBeNull();
+  });
+
+  it("flags a small source that collapses", () => {
+    expect(suspiciousSourceDrop(many(15), many(1))).toMatch(
+      /^suspicious drop \(postings 15 to 1\)/u,
+    );
+    expect(suspiciousSourceDrop(many(10), many(2))).toMatch(
+      /postings 10 to 2/u,
+    );
+    expect(suspiciousSourceDrop(many(5), many(1))).toMatch(/postings 5 to 1/u);
+    expect(suspiciousSourceDrop(many(19), many(6))).toBeNull();
+    expect(suspiciousSourceDrop(many(19), many(5))).toMatch(
+      /postings 19 to 5/u,
+    );
   });
 
   it("keeps the previous postings and names the drop until a person accepts it", () => {

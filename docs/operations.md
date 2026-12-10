@@ -70,7 +70,7 @@ The refresh is the alarm that works: it fails with an email if the live API does
 
 ### Verify after deploy
 
-Merged is not shipped until `deploy.yml` is green for the merge commit: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
+Merged is not shipped until `deploy.yml` is green for the merge commit: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. A timeout or 502-504 from a cold instance gets three tries in about 90 seconds; any other failure fails at once. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
 
 Record the SHA you verified and whether it was preview or production. A release report says what changed, what passed, what failed, what is unavailable, and which public behavior was checked.
 
@@ -106,7 +106,7 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and redeploys `main` with an App Hosting rollout of `APPHOSTING_BACKEND`, which storage mode requires (the runner's gcloud credentials). With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until the live API serves the new snapshot.
 4. Notify search engines (below).
-5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise. `UNSUBSCRIBE_SECRET` must match production's.
+5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise, only once production serves the new snapshot. Each send carries an idempotency key per recipient and digest window, so a rerun within 24 hours never mails the same digest twice. A failed send or record fails the run and its alert email without skipping the steps after it. `UNSUBSCRIBE_SECRET` must match production's.
 
 A source that fails keeps its previous postings for 5 days (`MAX_RETAINED_SOURCE_AGE_DAYS`), then they are removed as `evidence-too-old`.
 

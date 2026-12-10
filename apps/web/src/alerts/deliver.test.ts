@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { deliverDigests, maskAddress } from "./deliver";
+import { deliverDigests, digestIdempotencyKey, maskAddress } from "./deliver";
 import type { Digest } from "./digest";
 import { renderDigestEmail } from "./email";
-import type { Mailer } from "@/services/mailer";
+import { DuplicateSendError, type Mailer } from "@/services/mailer";
 import {
   createUnsubscribeToken,
   verifyUnsubscribeToken,
@@ -185,6 +185,58 @@ describe("deliverDigests", () => {
     });
     expect(report).toMatchObject({ sent: 0, failed: 1 });
     expect(markChecked).not.toHaveBeenCalled();
+  });
+
+  it("keeps going when one person's record fails, and says so", async () => {
+    const send = vi.fn(async () => undefined);
+    markChecked.mockImplementationOnce(async () => {
+      throw new Error("firestore unavailable");
+    });
+    const report = await deliverDigests({
+      digests: [withMatch, { ...withMatch, uid: "quiet" }],
+      store: { markChecked },
+      addresses,
+      site: SITE,
+      links: () => ({ unsubscribe: "u", manage: "m" }),
+      mailer: { send },
+    });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(markChecked.mock.calls.map(([uid]) => uid)).toEqual([
+      "owner",
+      "quiet",
+    ]);
+    expect(report).toMatchObject({ sent: 2, failed: 0, recordFailed: 1 });
+  });
+
+  it("keys each send by recipient and window, and records a replayed key", async () => {
+    const keys: Array<string | undefined> = [];
+    const report = await deliverDigests({
+      digests: [withMatch],
+      store: { markChecked },
+      addresses,
+      site: SITE,
+      links: () => ({ unsubscribe: "u", manage: "m" }),
+      mailer: {
+        send: async (email) => {
+          keys.push(email.idempotencyKey);
+          throw new DuplicateSendError();
+        },
+      },
+    });
+    expect(keys).toEqual(["digest/owner/2026-09-25T17:00:00.000Z"]);
+    expect(report).toMatchObject({ sent: 0, failed: 0 });
+    expect(markChecked).toHaveBeenCalledWith(
+      "owner",
+      "2026-09-25T17:00:00.000Z",
+    );
+  });
+
+  it("keys an event-only email by what it says", () => {
+    const eventsOnly = { ...withMatch, searches: [], checkedThrough: null };
+    const key = digestIdempotencyKey(eventsOnly, "moved");
+    expect(key).toMatch(/^digest\/owner\/[0-9a-f]{32}$/u);
+    expect(digestIdempotencyKey(eventsOnly, "moved")).toBe(key);
+    expect(digestIdempotencyKey(eventsOnly, "cancelled")).not.toBe(key);
   });
 
   it("keeps matches pending when no verified address is available", async () => {
