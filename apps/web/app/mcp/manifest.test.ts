@@ -33,10 +33,10 @@ function factory(reader: PublicNetworkMcpReader = network()) {
 }
 
 describe("actual public capability registration", () => {
-  it("reflects nineteen read tools without invoking private or public record readers", async () => {
+  it("reflects twenty-one read tools without invoking private or public record readers", async () => {
     const reader = network();
     const manifest = await describePublicMcp(factory(reader));
-    expect(manifest.tools).toHaveLength(19);
+    expect(manifest.tools).toHaveLength(21);
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_jobs");
     expect(manifest.tools.map((tool) => tool.name)).toContain("search_events");
     expect(manifest.tools.map((tool) => tool.name)).not.toContain(
@@ -102,7 +102,7 @@ describe("actual public capability registration", () => {
       const manifest = z
         .object({ tools: z.array(z.object({ name: z.string() })) })
         .parse(JSON.parse(content.text));
-      expect(manifest.tools).toHaveLength(19);
+      expect(manifest.tools).toHaveLength(21);
       const result = await client.callTool({
         name: "get_organization",
         arguments: { idOrSlug: "nobody-here" },

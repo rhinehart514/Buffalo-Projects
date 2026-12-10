@@ -13,6 +13,7 @@ import {
 import { localEventTimes, type LocalEventTimes } from "@/events/eventTiming";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
 import { hostHistory, historySentence } from "@/events/hostHistory";
+import { seriesSlug } from "@/events/identity";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import {
   EventsSnapshotCoverageSchema,
@@ -23,6 +24,8 @@ import {
 import { searchEvents } from "@/events/search";
 import type { PastEventEntry } from "@/events/series";
 import { eventTopicsFor } from "@/events/topics";
+import { eventVenue, venuePath, venueSlug } from "@/events/venuePages";
+import { findKnownVenue } from "@/events/venues";
 import { agentPageUrl } from "@/lib/publicPages";
 import {
   pageSourceRuns,
@@ -220,6 +223,12 @@ export const searchEventsMcpOutputSchema = z.object({
     publishedEventCount: z.number().int().min(0),
     from: isoDate,
     to: isoDate.nullable(),
+    venue: z
+      .object({ slug: z.string(), pageUrl: z.url() })
+      .optional()
+      .describe(
+        "Only with a venue filter: the venue page slug it was read as and that page. No events means none listed there in the window, or a venue the index does not know.",
+      ),
   }),
   guidance: eventsGuidanceSchema,
 });
@@ -354,6 +363,39 @@ function toAgentEvent(
   };
 }
 
+/**
+ * The venue page slug a `venue` argument names: a /events/venue/{slug} URL or
+ * path, a slug, or a venue name, read the way venue pages group events.
+ */
+export function requestedVenueSlug(venue: string): string {
+  const fromPath = /\/events\/venue\/([^/?#\s]+)/u.exec(venue)?.[1];
+  if (fromPath) {
+    try {
+      return decodeURIComponent(fromPath);
+    } catch {
+      return fromPath;
+    }
+  }
+  return venueSlug(venue);
+}
+
+/**
+ * Whether an event is at the requested venue, as its /events/venue/{slug}
+ * page would list it. A known venue's other names ("Kenmore Branch Library"
+ * for "Kenmore Library") resolve through the same table the pages use.
+ */
+function isAtVenue(event: PublishedEvent, venue: string, slug: string) {
+  const at = eventVenue(event);
+  if (!at) {
+    return false;
+  }
+  if (at.slug === slug) {
+    return true;
+  }
+  const known = findKnownVenue(venue, event.host);
+  return known !== null && seriesSlug(known.shortName) === at.slug;
+}
+
 function jsonResult<T extends object>(result: T) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(result) }],
@@ -403,7 +445,7 @@ export function registerEventsMcpTools(
     {
       title: "Search Buffalo and Western New York events",
       description:
-        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, or type. For startup, tech or maker events, pass topic instead of searching word by word. Returns events soonest first; get_event has one event in full and get_event_history a host's past dates.",
+        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup, tech or maker events, pass topic instead of searching word by word. Returns events soonest first; get_event has one event in full and get_event_history a host's past dates.",
       inputSchema: searchEventsMcpInputSchema,
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,
@@ -413,7 +455,15 @@ export function registerEventsMcpTools(
       const from = input.from ?? today();
       const to = input.to ?? null;
       const series = sameEventDates(snapshot.events, from);
-      const result = searchEvents(snapshot.events, {
+      const venue = input.venue?.trim() || null;
+      const venueSlugWanted = venue === null ? null : requestedVenueSlug(venue);
+      const candidates =
+        venue === null || venueSlugWanted === null
+          ? snapshot.events
+          : snapshot.events.filter((event) =>
+              isAtVenue(event, venue, venueSlugWanted),
+            );
+      const result = searchEvents(candidates, {
         text: input.query?.trim() || null,
         from,
         to,
@@ -442,6 +492,12 @@ export function registerEventsMcpTools(
             publishedEventCount: snapshot.events.length,
             from,
             to,
+            venue: venueSlugWanted
+              ? {
+                  slug: venueSlugWanted,
+                  pageUrl: agentPageUrl(venuePath(venueSlugWanted)),
+                }
+              : undefined,
           },
           guidance: eventsGuidance(),
         }),

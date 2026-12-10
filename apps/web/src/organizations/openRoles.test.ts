@@ -252,17 +252,15 @@ describe("rolesSentence", () => {
           role({ id: "c" }),
         ]),
       ),
-    ).toBe(
-      "Hiring for 3 roles: 1 up this week, 1 up since before Aug 1, all with pay posted.",
-    );
+    ).toBe("3 open roles: 1 up this week, 1 up since before Aug 1.");
   });
 
-  it("says plainly when none or only some roles state pay", () => {
+  it("leaves pay to the page's first lines, so it is said once", () => {
     expect(rolesSentence(read([role({ pay: null, days: null })]))).toBe(
-      "Hiring for 1 role: none with pay posted.",
+      "1 open role.",
     );
     expect(rolesSentence(read([role({}), role({ id: "b", pay: null })]))).toBe(
-      "Hiring for 2 roles: 1 with pay posted.",
+      "2 open roles.",
     );
   });
 });

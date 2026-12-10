@@ -1,0 +1,682 @@
+import { cappedLimit } from "@buffalo/schema";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import { JOBS_DATA_LICENSE_URL } from "@/lib/jsonLd";
+import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { matchesWords } from "@/lib/wordMatch";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  listJobRoles,
+  MIN_PAY_SAMPLE,
+  payByRole,
+  SUMMARIZED_PAY_PERIODS,
+  type JobRoleSummary,
+} from "@/queries/jobRoles";
+import { correctionsFor } from "@/reports/corrections";
+import {
+  change,
+  editionCoverage,
+  editionGrowth,
+} from "@/reports/editionGrowth";
+import { incomparablePreviousEdition, JOBS_EDITIONS } from "@/reports/editions";
+import type { JobsEdition } from "@/reports/jobsEdition";
+import {
+  JOBS_EDITIONS_PATH,
+  jobsEditionPath,
+} from "@/reports/jobsEditionPaths";
+import type {
+  PulseGroup,
+  PulseSlice,
+  TechPulseEdition,
+} from "@/reports/techPulse";
+import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
+import { techPulsePath } from "@/reports/techPulsePaths";
+import { todayIso } from "@/time/buffaloDate";
+
+/**
+ * The monthly reports and the posted-pay table as MCP reads: the same frozen
+ * editions and the same pay summary the pages render, never job rows. A
+ * report's CSV stays a link; these tools do not republish postings.
+ */
+
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+const REPORT_KINDS = ["buffalo-jobs", "tech-hiring"] as const;
+type ReportKind = (typeof REPORT_KINDS)[number];
+
+/** Group medians over fewer disclosed postings are withheld, as on the page. */
+const TECH_GROUP_PAY_SAMPLE = 5;
+
+const count = z.number().int().min(0);
+const counts = z.array(z.object({ key: z.string(), count }));
+
+export const getJobsReportInputSchema = z
+  .object({
+    report: z
+      .enum(REPORT_KINDS)
+      .default("buffalo-jobs")
+      .describe(
+        '"buffalo-jobs" (default): the monthly Buffalo and WNY jobs report. "tech-hiring": the monthly WNY tech hiring edition.',
+      ),
+    edition: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/u, "Use a month as YYYY-MM.")
+      .optional()
+      .describe(
+        "The edition's month as YYYY-MM, such as 2026-11. Leave it out for the newest edition; `editions` lists every one.",
+      ),
+  })
+  .strict();
+
+const editionLinkSchema = z.object({
+  edition: z.string(),
+  monthLabel: z.string(),
+  publishedOn: z.string(),
+  url: z.url(),
+});
+
+const coverageRowSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  postings: count,
+  expectedOpenings: count,
+  coverage: z
+    .number()
+    .nullable()
+    .describe("Postings per expected opening; null when none are expected."),
+  proxyRate: z.boolean(),
+});
+
+const jobsEditionReportSchema = z.object({
+  title: z.string(),
+  edition: z.string(),
+  monthLabel: z.string(),
+  publishedOn: z.string(),
+  rebuiltOn: z.string(),
+  dataAsOf: z
+    .string()
+    .describe("When the snapshot behind every figure was taken."),
+  period: z
+    .object({ checkedFrom: z.string(), checkedThrough: z.string() })
+    .describe("The days the counted openings were checked at their source."),
+  pageUrl: z.url(),
+  csvUrl: z.url().describe("Every counted opening as a CSV (CC BY 4.0)."),
+  openings: count,
+  employerCount: count,
+  sourceCount: count,
+  carriedForward: count,
+  employers: counts.describe("The employers with the most openings."),
+  sectors: counts,
+  sourceTiers: counts,
+  workModes: counts,
+  employmentTypes: counts,
+  listingAge: z.object({
+    withinWeek: count,
+    withinMonth: count,
+    overMonth: count,
+    unknown: count,
+  }),
+  pay: z
+    .object({
+      listed: count.describe("Openings whose posting states pay."),
+      sources: count.optional(),
+      salaried: z.object({
+        count,
+        medianLow: z.number().nullable(),
+        medianHigh: z.number().nullable(),
+      }),
+      hourly: z.object({
+        count,
+        medianLow: z.number().nullable(),
+        medianHigh: z.number().nullable(),
+      }),
+    })
+    .describe("Only pay the employer posted; nothing estimated."),
+  excludedSources: z
+    .array(
+      z.object({
+        organization: z.string(),
+        pausedOn: z.string(),
+        openings: count,
+      }),
+    )
+    .describe(
+      "Sources we stopped reading before publication; every figure leaves their openings out.",
+    ),
+  likeForLike: z
+    .object({
+      previousEdition: z.string(),
+      sourcesInBoth: count,
+      openingsBefore: count,
+      openingsAfter: count,
+      change: z
+        .number()
+        .nullable()
+        .describe("after / before - 1 on the sources both editions read."),
+      sourcesGrew: count,
+      sourcesHeld: count,
+      sourcesFell: count,
+      sourcesAdded: count,
+      openingsFromAddedSources: count,
+      sourcesDropped: count,
+      openingsFromDroppedSources: count,
+    })
+    .nullable()
+    .describe(
+      "The change in openings on sources both editions read: the only month-over-month comparison the report makes. Null for the first edition.",
+    ),
+  notComparableWith: z
+    .object({ edition: z.string(), openings: count, sourceCount: count })
+    .nullable()
+    .describe(
+      "The previous edition when it read a different number of sources: its headline figures are not a trend against this one.",
+    ),
+  marketCoverage: z
+    .object({
+      estimate: z.literal(true),
+      basis: z.string(),
+      employmentPeriod: z.string(),
+      openingsPeriod: z.string(),
+      total: coverageRowSchema,
+      groups: z.array(coverageRowSchema),
+    })
+    .describe(
+      "Counted openings against the openings federal statistics imply for the eight WNY counties. An estimate, comparable across editions.",
+    ),
+  corrections: z.array(z.object({ on: z.string(), text: z.string() })),
+});
+
+const pulseGroupSchema = z.object({
+  value: z.string().nullable(),
+  label: z.string().nullable(),
+  active: count,
+  opened: count.nullable(),
+  closed: count.nullable(),
+  disclosedShare: z.number().nullable(),
+  medianAnnual: z
+    .number()
+    .nullable()
+    .describe(
+      `Median advertised annual pay, rounded to $100; null when fewer than ${TECH_GROUP_PAY_SAMPLE} postings in the group disclosed pay.`,
+    ),
+});
+
+const pulseSliceSchema = z.object({
+  active: count.describe("Postings listed on any day in the period."),
+  activeAtEnd: count.describe("Postings listed on the period's last day."),
+  movement: z
+    .object({
+      opened: count,
+      reopened: count,
+      closed: count,
+      onboarded: count.describe(
+        "Already listed when their source was first read; not counted as opened.",
+      ),
+    })
+    .nullable()
+    .describe("Whole-period totals; null in the baseline edition."),
+  pay: z.object({
+    disclosedShare: z.number().nullable(),
+    medianAnnual: z.number().nullable(),
+  }),
+  employers: z.array(pulseGroupSchema),
+  occupations: z.array(pulseGroupSchema),
+  seniority: z.array(pulseGroupSchema),
+  workModes: z.array(pulseGroupSchema),
+});
+
+const techEditionReportSchema = z.object({
+  title: z.string(),
+  edition: z.string(),
+  kind: z.enum(["baseline", "monthly"]),
+  monthLabel: z.string(),
+  publishedOn: z.string(),
+  rebuiltOn: z.string(),
+  period: z.object({ from: z.string(), to: z.string() }),
+  dataAsOf: z.string().describe("The newest snapshot the edition reads."),
+  days: count,
+  observedDays: count,
+  pageUrl: z.url(),
+  csvUrl: z.url(),
+  coding: z
+    .object({ tech: count, other: count, uncoded: count })
+    .describe(
+      "Postings by O*NET-SOC occupation coding: tech, other occupations, and not yet coded.",
+    ),
+  tech: pulseSliceSchema,
+  all: pulseSliceSchema,
+  sourceCount: count,
+  employerCount: count,
+  corrections: z.array(z.object({ on: z.string(), text: z.string() })),
+});
+
+const reportSourcesSchema = z.array(
+  z.object({ name: z.string(), url: z.url().nullable() }),
+);
+
+export const getJobsReportOutputSchema = z.object({
+  report: z.enum(REPORT_KINDS),
+  latest: z
+    .boolean()
+    .describe("True when this is the newest edition of the report."),
+  jobs: jobsEditionReportSchema
+    .nullable()
+    .optional()
+    .describe(
+      'The edition, for report "buffalo-jobs"; null for an unknown month.',
+    ),
+  techHiring: techEditionReportSchema
+    .nullable()
+    .optional()
+    .describe(
+      'The edition, for report "tech-hiring"; null for an unknown month.',
+    ),
+  editions: z
+    .array(editionLinkSchema)
+    .describe("Every published edition of this report, newest first."),
+  sources: reportSourcesSchema,
+  license: z.url(),
+  guidance: z.string(),
+});
+
+function round100(value: number | null): number | null {
+  return value === null ? null : Math.round(value / 100) * 100;
+}
+
+function siteUrl(path: string): string {
+  return `${PUBLIC_SITE_URL}${path}`;
+}
+
+function jobsEditionReport(
+  edition: JobsEdition,
+): z.infer<typeof jobsEditionReportSchema> {
+  const growth = editionGrowth(edition, JOBS_EDITIONS);
+  const coverage = editionCoverage(edition);
+  const incomparable = incomparablePreviousEdition(edition);
+  const row = (entry: (typeof coverage)["total"]) => ({
+    id: entry.id,
+    label: entry.label,
+    postings: entry.postings,
+    expectedOpenings: entry.expectedOpenings,
+    coverage: entry.coverage,
+    proxyRate: entry.proxyRate,
+  });
+  return {
+    title: `Buffalo jobs report: ${edition.monthLabel}`,
+    edition: edition.edition,
+    monthLabel: edition.monthLabel,
+    publishedOn: edition.publishedOn,
+    rebuiltOn: edition.rebuiltOn,
+    dataAsOf: edition.snapshotGeneratedAt,
+    period: {
+      checkedFrom: edition.checkedFrom,
+      checkedThrough: edition.checkedThrough,
+    },
+    pageUrl: agentPageUrl(jobsEditionPath(edition.edition)),
+    csvUrl: siteUrl(`/reports/${edition.slug}.csv`),
+    openings: edition.openings,
+    employerCount: edition.employerCount,
+    sourceCount: edition.sourceCount,
+    carriedForward: edition.carriedForward,
+    employers: edition.employers,
+    sectors: edition.sectors,
+    sourceTiers: edition.sourceTiers,
+    workModes: edition.workModes,
+    employmentTypes: edition.employmentTypes,
+    listingAge: edition.listingAge,
+    pay: edition.pay,
+    excludedSources: edition.excludedSources ?? [],
+    likeForLike: growth
+      ? {
+          previousEdition: growth.previous.edition,
+          sourcesInBoth: growth.matched.length,
+          openingsBefore: growth.matchedBefore,
+          openingsAfter: growth.matchedAfter,
+          change: change(growth.matchedBefore, growth.matchedAfter),
+          sourcesGrew: growth.grew,
+          sourcesHeld: growth.held,
+          sourcesFell: growth.fell,
+          sourcesAdded: growth.added.length,
+          openingsFromAddedSources: growth.addedOpenings,
+          sourcesDropped: growth.dropped.length,
+          openingsFromDroppedSources: growth.droppedOpenings,
+        }
+      : null,
+    notComparableWith: incomparable
+      ? {
+          edition: incomparable.edition,
+          openings: incomparable.openings,
+          sourceCount: incomparable.sourceCount,
+        }
+      : null,
+    marketCoverage: {
+      estimate: true,
+      basis:
+        "Expected openings = jobs × rate ÷ (1 − rate), from BLS Quarterly Census of Employment and Wages employment in the eight WNY counties and the national JOLTS openings rate for each industry. National rates stand in for regional ones; groups marked proxyRate borrow a broader industry's rate.",
+      employmentPeriod: coverage.employmentPeriod,
+      openingsPeriod: coverage.openingsPeriod,
+      total: row(coverage.total),
+      groups: coverage.groups.map(row),
+    },
+    corrections: correctionsFor(edition.publishedOn).map(({ on, text }) => ({
+      on,
+      text,
+    })),
+  };
+}
+
+function pulseGroup(group: PulseGroup): z.infer<typeof pulseGroupSchema> {
+  const disclosed = Math.round((group.disclosedShare ?? 0) * group.active);
+  return {
+    ...group,
+    medianAnnual:
+      disclosed >= TECH_GROUP_PAY_SAMPLE ? round100(group.medianAnnual) : null,
+  };
+}
+
+function pulseSlice(slice: PulseSlice): z.infer<typeof pulseSliceSchema> {
+  return {
+    active: slice.active,
+    activeAtEnd: slice.activeAtEnd,
+    movement: slice.movement,
+    pay: {
+      disclosedShare: slice.pay.disclosedShare,
+      medianAnnual: round100(slice.pay.medianAnnual),
+    },
+    employers: slice.employers.map(pulseGroup),
+    occupations: slice.occupations.map(pulseGroup),
+    seniority: slice.seniority.map(pulseGroup),
+    workModes: slice.workModes.map(pulseGroup),
+  };
+}
+
+function techEditionReport(
+  edition: TechPulseEdition,
+): z.infer<typeof techEditionReportSchema> {
+  const name =
+    edition.kind === "baseline"
+      ? `${edition.monthLabel} baseline edition`
+      : `${edition.monthLabel} edition`;
+  return {
+    title: `WNY tech hiring: ${name}`,
+    edition: edition.edition,
+    kind: edition.kind,
+    monthLabel: edition.monthLabel,
+    publishedOn: edition.publishedOn,
+    rebuiltOn: edition.rebuiltOn,
+    period: edition.period,
+    dataAsOf: edition.snapshotAt,
+    days: edition.days,
+    observedDays: edition.observedDays,
+    pageUrl: agentPageUrl(techPulsePath(edition)),
+    csvUrl: siteUrl(`/reports/tech-hiring-pulse-${edition.edition}.csv`),
+    coding: edition.coding,
+    tech: pulseSlice(edition.tech),
+    all: pulseSlice(edition.all),
+    sourceCount: edition.coverage.sources,
+    employerCount: edition.coverage.employers.length,
+    corrections: correctionsFor(edition.publishedOn).map(({ on, text }) => ({
+      on,
+      text,
+    })),
+  };
+}
+
+const JOBS_REPORT_SOURCES = [
+  {
+    name: "Employer career sites and public job boards Buffalo Projects reads, each opening checked at its source",
+    url: siteUrl("/methodology/jobs-and-events"),
+  },
+  {
+    name: "BLS Quarterly Census of Employment and Wages (expected openings)",
+    url: "https://www.bls.gov/cew/",
+  },
+  {
+    name: "BLS Job Openings and Labor Turnover Survey (expected openings)",
+    url: "https://www.bls.gov/jlt/",
+  },
+];
+
+const TECH_REPORT_SOURCES = [
+  {
+    name: "The committed Buffalo Projects job history: every posting placed in Western New York, by day",
+    url: siteUrl("/methodology/jobs-and-events"),
+  },
+  { name: ONET_ATTRIBUTION, url: "https://www.onetcenter.org/database.html" },
+];
+
+function jobsReport(edition: string | undefined) {
+  const found = edition
+    ? (JOBS_EDITIONS.find((entry) => entry.edition === edition) ?? null)
+    : (JOBS_EDITIONS[0] ?? null);
+  return {
+    report: "buffalo-jobs" as const,
+    latest: found !== null && found === JOBS_EDITIONS[0],
+    jobs: found ? jobsEditionReport(found) : null,
+    editions: JOBS_EDITIONS.map((entry) => ({
+      edition: entry.edition,
+      monthLabel: entry.monthLabel,
+      publishedOn: entry.publishedOn,
+      url: agentPageUrl(jobsEditionPath(entry.edition)),
+    })),
+    sources: JOBS_REPORT_SOURCES,
+    license: JOBS_DATA_LICENSE_URL,
+    guidance: `Cite the edition's pageUrl and month. The newest edition is always at ${siteUrl(JOBS_EDITIONS_PATH)}. Openings are postings listed when checked, not hires, and only from the sources read; say so, and use likeForLike, not the headline counts, for a change between months.`,
+  };
+}
+
+function techReport(edition: string | undefined) {
+  const found = edition
+    ? (TECH_PULSE_EDITIONS.find((entry) => entry.edition === edition) ?? null)
+    : (TECH_PULSE_EDITIONS[0] ?? null);
+  return {
+    report: "tech-hiring" as const,
+    latest: found !== null && found === TECH_PULSE_EDITIONS[0],
+    techHiring: found ? techEditionReport(found) : null,
+    editions: TECH_PULSE_EDITIONS.map((entry) => ({
+      edition: entry.edition,
+      monthLabel: entry.monthLabel,
+      publishedOn: entry.publishedOn,
+      url: agentPageUrl(techPulsePath(entry)),
+    })),
+    sources: TECH_REPORT_SOURCES,
+    license: JOBS_DATA_LICENSE_URL,
+    guidance:
+      "Cite the edition's pageUrl and month. Tech postings are those whose O*NET-SOC occupation is a computer occupation or tech-enabled; figures are advertised postings and pay ranges, not hires or wages paid. The baseline edition reports no movement.",
+  };
+}
+
+export function readJobsReport(input: {
+  report: ReportKind;
+  edition?: string | undefined;
+}) {
+  return input.report === "tech-hiring"
+    ? techReport(input.edition)
+    : jobsReport(input.edition);
+}
+
+/* ---- Pay by role ---------------------------------------------------------- */
+
+export const getPayByRoleInputSchema = z
+  .object({
+    role: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .optional()
+      .describe(
+        'Words from the role\'s O*NET title ("registered nurses", "software developers"), its role page slug, or its O*NET-SOC or SOC code ("29-1141"). Every word must match. Leave it out for every role.',
+      ),
+    period: z
+      .enum(SUMMARIZED_PAY_PERIODS)
+      .optional()
+      .describe(
+        '"hour" or "year". Hourly and yearly pay are never mixed or converted.',
+      ),
+    limit: cappedLimit(100, 25).describe(
+      "Rows per page, default 25, at most 100; a larger number returns 100.",
+    ),
+    offset: z
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .default(0)
+      .describe("pagination.nextOffset from the previous page."),
+  })
+  .strict();
+
+const payRowSchema = z.object({
+  role: z.string().describe("The O*NET-SOC occupation title."),
+  onetSocCode: z.string(),
+  socCode: z.string(),
+  roleUrl: z.url().describe("The role's openings on Buffalo Projects."),
+  period: z.enum(SUMMARIZED_PAY_PERIODS),
+  postingsWithPay: count,
+  employers: count.describe("Employers behind those postings."),
+  lowestPosted: z.number(),
+  typicalLow: z
+    .number()
+    .describe("Median of each posting's low end (the page's typical range)."),
+  typicalHigh: z.number().describe("Median of each posting's high end."),
+  highestPosted: z.number(),
+});
+
+export const getPayByRoleOutputSchema = z.object({
+  rows: z.array(payRowSchema),
+  pagination: z.object({
+    offset: count,
+    limit: z.number().int().min(1),
+    nextOffset: count.nullable(),
+    totalMatching: count,
+  }),
+  checkedAt: z.string().describe("The newest source check behind the figures."),
+  asOf: z.string().describe("checkedAt as a Buffalo calendar date."),
+  pageUrl: z.url(),
+  csvUrl: z.url(),
+  minimumPostings: z
+    .number()
+    .int()
+    .describe(
+      "A role and period appear only with at least this many current postings that state pay.",
+    ),
+  method: z.string(),
+  occupationSource: z.string(),
+  license: z.url(),
+});
+
+function matchesRole(role: JobRoleSummary, query: string): boolean {
+  const trimmed = query.trim();
+  if (trimmed === role.code || trimmed === role.socCode) {
+    return true;
+  }
+  return matchesWords(
+    [role.title, role.name, role.slug.replaceAll("-", " ")],
+    trimmed.replaceAll("-", " "),
+  );
+}
+
+export function readPayByRole(
+  input: z.infer<typeof getPayByRoleInputSchema>,
+  read: () => {
+    roles: readonly JobRoleSummary[];
+    checkedAt: string;
+  } = readJobRoles,
+): z.infer<typeof getPayByRoleOutputSchema> {
+  const { roles, checkedAt } = read();
+  const matching = payByRole(roles).filter(
+    ({ role, pay }) =>
+      (!input.period || pay.period === input.period) &&
+      (!input.role || matchesRole(role, input.role)),
+  );
+  const end = input.offset + input.limit;
+  return {
+    rows: matching.slice(input.offset, end).map(({ role, pay }) => ({
+      role: role.title,
+      onetSocCode: role.code,
+      socCode: role.socCode,
+      roleUrl: agentPageUrl(role.path),
+      period: pay.period,
+      postingsWithPay: pay.postings,
+      employers: pay.employers,
+      lowestPosted: pay.low,
+      typicalLow: pay.medianLow,
+      typicalHigh: pay.medianHigh,
+      highestPosted: pay.high,
+    })),
+    pagination: {
+      offset: input.offset,
+      limit: input.limit,
+      nextOffset: end < matching.length ? end : null,
+      totalMatching: matching.length,
+    },
+    checkedAt,
+    asOf: todayIso(new Date(checkedAt)),
+    pageUrl: agentPageUrl("/jobs/pay"),
+    csvUrl: siteUrl("/jobs/pay/pay-by-role.csv"),
+    minimumPostings: MIN_PAY_SAMPLE,
+    method:
+      "Only pay employers wrote into their current postings: hourly and yearly kept apart, nothing estimated or converted. The typical range runs from the median of each posting's low end to the median of its high end. Each posting counts once. Postings with no pay, or pay by the day, week, month or course, are left out. Roles come from the O*NET-SOC occupation a model coded from each posting, and only part of the index is coded.",
+    occupationSource: ONET_ATTRIBUTION,
+    license: JOBS_DATA_LICENSE_URL,
+  };
+}
+
+/** The same role list /jobs/pay reads: current openings, newest check. */
+function readJobRoles() {
+  const projection = getBuffaloNowProjection();
+  let newestCheck: string | undefined;
+  for (const job of projection.data.jobs) {
+    if (newestCheck === undefined || job.checkedAt > newestCheck) {
+      newestCheck = job.checkedAt;
+    }
+  }
+  return {
+    roles: listJobRoles(projection),
+    checkedAt: newestCheck ?? projection.generatedAt,
+  };
+}
+
+function jsonResult<T extends object>(result: T) {
+  return {
+    content: [{ type: "text" as const, text: JSON.stringify(result) }],
+    structuredContent: result,
+  };
+}
+
+/** Register the report and pay reads on the public server. */
+export function registerReportsMcpTools(server: McpServer): void {
+  server.registerTool(
+    "get_jobs_report",
+    {
+      title: "Get a Buffalo jobs report edition",
+      description:
+        'The numbers in a monthly report, as its page shows them, with its period, sources, page URL and CSV link. report "buffalo-jobs" (default) is the monthly Buffalo and WNY jobs report: openings, employers, sectors, posted pay, listing age, like-for-like change on sources read in both months, and coverage against federal estimates. report "tech-hiring" is the monthly WNY tech hiring edition: tech and all postings by employer, occupation, seniority and work mode, with opened and closed totals and advertised pay. Leave edition out for the newest; `editions` lists every month.',
+      inputSchema: getJobsReportInputSchema,
+      outputSchema: getJobsReportOutputSchema,
+      annotations: READ_ONLY,
+    },
+    (input) => jsonResult(readJobsReport(input)),
+  );
+
+  server.registerTool(
+    "get_pay_by_role",
+    {
+      title: "Get posted pay by role in Buffalo",
+      description:
+        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. The same table as buffaloprojects.com/jobs/pay. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Filter with role (title words or SOC code) and period.",
+      inputSchema: getPayByRoleInputSchema,
+      outputSchema: getPayByRoleOutputSchema,
+      annotations: READ_ONLY,
+    },
+    (input) => jsonResult(readPayByRole(input)),
+  );
+}

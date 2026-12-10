@@ -24,7 +24,7 @@ export type BuildSeasonNotifyWhen = (typeof BUILD_SEASON_NOTIFY_WHEN)[number];
 export const BUILD_SEASON_PIECE_TITLES: Record<BuildSeasonPieceId, string> = {
   jobs: "Every WNY job",
   reports: "Monthly jobs report",
-  profile: "Your record",
+  profile: "Your projects",
   projects: "Real projects",
   events: "Events that count",
   home: "A home for builders",

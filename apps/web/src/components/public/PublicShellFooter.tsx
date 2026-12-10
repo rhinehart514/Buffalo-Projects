@@ -24,7 +24,7 @@ function FooterAccount() {
   if (user) {
     return (
       <Link
-        href="/app"
+        href="/projects"
         className={cn(linkClass, "inline-flex min-h-11 w-fit items-center")}
       >
         Your projects →

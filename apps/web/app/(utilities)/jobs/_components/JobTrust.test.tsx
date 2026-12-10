@@ -73,6 +73,57 @@ describe("SourceConfirmationLine", () => {
     expect(line).toHaveTextContent(/Still listed on 43North’s job board as of/);
   });
 
+  it("says whose job it is when a board carries many employers", () => {
+    const { container, rerender } = render(
+      <SourceConfirmationLine
+        confirmation={{
+          ...current,
+          sourceName: "43North",
+          sourceIsEmployer: false,
+        }}
+        goPath={null}
+        employer="ACV Auctions"
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "43North’s job board" }),
+    ).toBeInTheDocument();
+    expect(container).toHaveTextContent(
+      /^ACV Auctions job, read from 43North’s job board · checked 7:17 AM (today|yesterday|on October 16)\.$/,
+    );
+    rerender(
+      <SourceConfirmationLine
+        confirmation={{
+          ...current,
+          state: "last",
+          at: "2026-10-13T12:00:00Z",
+          sourceName: "43North",
+          sourceIsEmployer: false,
+        }}
+        goPath={null}
+        employer="ACV Auctions"
+      />,
+    );
+    expect(container).toHaveTextContent(
+      /^ACV Auctions job, read from 43North’s job board · last confirmed (yesterday|on October 13)\.$/,
+    );
+  });
+
+  it("keeps the short line when the board is the employer's own", () => {
+    const { container } = render(
+      <SourceConfirmationLine
+        confirmation={{
+          ...current,
+          sourceName: "43North",
+          sourceIsEmployer: false,
+        }}
+        goPath={null}
+        employer="43North"
+      />,
+    );
+    expect(container).toHaveTextContent(/^Still listed on 43North’s job board/);
+  });
+
   it("says last confirmed when the source did not scan cleanly", () => {
     const { container } = render(
       <SourceConfirmationLine

@@ -12,6 +12,9 @@ import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { createEventsMcpServer } from "@/events/mcp";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
+import { readPayByRole } from "@/adapters/mcp/reportsMcp";
+import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
+import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";
@@ -131,6 +134,13 @@ interface ToolCallParameters {
     readonly wnyRecord?: string;
     readonly by?: string;
     readonly address?: string;
+    readonly report?: string;
+    readonly edition?: string;
+    readonly role?: string;
+    readonly period?: string;
+    readonly offset?: number;
+    readonly venue?: string;
+    readonly coverageDetail?: string;
     // Deliberately invalid input used to prove the public schema rejects it.
     readonly resume?: string;
   };
@@ -201,7 +211,7 @@ async function post(
 const expectedTools = [...PUBLIC_MCP_TOOLS].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes nineteen read tools without authentication or private mutation", async () => {
+  it("exposes twenty-one read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -466,7 +476,7 @@ describe("checking a project by its address", () => {
       source: "https://tool.example/",
     });
     expect(result.pageUrl).toBe(
-      "https://buffaloprojects.com/check?address=https%3A%2F%2Ftool.example%2F&via=mcp",
+      "https://buffaloprojects.com/projects?start=https%3A%2F%2Ftool.example%2F&via=mcp",
     );
     expect(result.guidance.nightly).toContain("Continue with GitHub");
   });
@@ -662,5 +672,281 @@ describe("issue 333: what the 12/10 protocol journey found", () => {
     ).json();
     expect(unread.result.isError).toBe(true);
     expect(unread.result.content[0].text).toContain("buffalo-city");
+  });
+});
+
+describe("reports, pay by role, venues and compact coverage", () => {
+  async function call(
+    name: string,
+    args: ToolCallParameters["arguments"] = {},
+    kind: ServerKind = "public",
+  ) {
+    return (await post("tools/call", { name, arguments: args }, kind)).json();
+  }
+
+  it("returns the newest jobs report edition with the page's numbers, period and sources", async () => {
+    const body = await call("get_jobs_report");
+    expect(body.result.isError).not.toBe(true);
+    const result = body.result.structuredContent;
+    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+    expect(result.report).toBe("buffalo-jobs");
+    expect(result.latest).toBe(true);
+    expect(result.jobs).toMatchObject({
+      edition: LATEST_JOBS_EDITION.edition,
+      openings: LATEST_JOBS_EDITION.openings,
+      employerCount: LATEST_JOBS_EDITION.employerCount,
+      sourceCount: LATEST_JOBS_EDITION.sourceCount,
+      period: {
+        checkedFrom: LATEST_JOBS_EDITION.checkedFrom,
+        checkedThrough: LATEST_JOBS_EDITION.checkedThrough,
+      },
+      pageUrl: `https://buffaloprojects.com/reports/buffalo-jobs/${LATEST_JOBS_EDITION.edition}?via=mcp`,
+      csvUrl: `https://buffaloprojects.com/reports/${LATEST_JOBS_EDITION.slug}.csv`,
+      pay: LATEST_JOBS_EDITION.pay,
+    });
+    expect(result.jobs.marketCoverage.estimate).toBe(true);
+    expect(
+      result.editions.map((entry: { edition: string }) => entry.edition),
+    ).toEqual(JOBS_EDITIONS.map((entry) => entry.edition));
+    expect(result.sources.length).toBeGreaterThan(0);
+    // Aggregates only: no job rows are republished.
+    expect(body.result.content[0].text).not.toContain("applicationUrl");
+  });
+
+  it("returns an older edition by month and null for a month with none", async () => {
+    const oldest = JOBS_EDITIONS.at(-1)!;
+    const older = (await call("get_jobs_report", { edition: oldest.edition }))
+      .result.structuredContent;
+    expect(older.jobs.edition).toBe(oldest.edition);
+    expect(older.latest).toBe(JOBS_EDITIONS.length === 1);
+
+    const missing = (await call("get_jobs_report", { edition: "2020-01" }))
+      .result.structuredContent;
+    expect(missing.jobs).toBeNull();
+    expect(missing.editions.length).toBe(JOBS_EDITIONS.length);
+  });
+
+  it.each([{ edition: "2026-13" }, { report: "pulse" }, { resume: "no" }])(
+    "rejects a malformed report request: %j",
+    async (args) => {
+      const body = await call("get_jobs_report", args);
+      expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
+    },
+  );
+
+  it("returns the newest WNY tech hiring edition, withholding thin pay medians", async () => {
+    const latest = TECH_PULSE_EDITIONS[0]!;
+    const body = await call("get_jobs_report", { report: "tech-hiring" });
+    const result = body.result.structuredContent;
+    expect(result.report).toBe("tech-hiring");
+    expect(result.techHiring).toMatchObject({
+      edition: latest.edition,
+      kind: latest.kind,
+      period: latest.period,
+      sourceCount: latest.coverage.sources,
+      employerCount: latest.coverage.employers.length,
+    });
+    expect(result.techHiring.all.active).toBe(latest.all.active);
+    expect(result.techHiring.title).not.toMatch(/pulse/i);
+    for (const group of result.techHiring.all.employers) {
+      const disclosed = Math.round((group.disclosedShare ?? 0) * group.active);
+      if (disclosed < 5) {
+        expect(group.medianAnnual).toBeNull();
+      }
+    }
+  });
+
+  it("describes the report tools without the old tech edition name", async () => {
+    const list = await (await post("tools/list")).json();
+    for (const name of ["get_jobs_report", "get_pay_by_role"]) {
+      const tool = list.result.tools.find(
+        (item: { name: string }) => item.name === name,
+      );
+      expect(tool.annotations.readOnlyHint).toBe(true);
+      expect(JSON.stringify(tool)).not.toMatch(/pulse/i);
+    }
+  });
+
+  it("returns posted pay by role as /jobs/pay computes it, filtered and paged", async () => {
+    const body = await call("get_pay_by_role", { limit: 5 });
+    expect(body.result.isError).not.toBe(true);
+    const result = body.result.structuredContent;
+    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+    expect(result.pageUrl).toBe("https://buffaloprojects.com/jobs/pay?via=mcp");
+    expect(result.minimumPostings).toBe(5);
+    expect(result.rows.length).toBeLessThanOrEqual(5);
+    expect(result).toEqual(readPayByRole({ limit: 5, offset: 0 }));
+    for (const row of result.rows) {
+      expect(row.postingsWithPay).toBeGreaterThanOrEqual(5);
+      expect(row.lowestPosted).toBeLessThanOrEqual(row.typicalHigh);
+      expect(row.typicalLow).toBeLessThanOrEqual(row.typicalHigh);
+    }
+    const first = result.rows[0];
+    if (first) {
+      const byRole = (
+        await call("get_pay_by_role", {
+          role: first.socCode,
+          period: first.period,
+        })
+      ).result.structuredContent;
+      expect(byRole.rows.length).toBeGreaterThan(0);
+      expect(
+        byRole.rows.every(
+          (row: { socCode: string; period: string }) =>
+            row.socCode === first.socCode && row.period === first.period,
+        ),
+      ).toBe(true);
+    }
+    const none = (await call("get_pay_by_role", { role: "zzzz not a role" }))
+      .result.structuredContent;
+    expect(none.rows).toEqual([]);
+    expect(none.pagination.nextOffset).toBeNull();
+  });
+
+  it("finds a role by title words and keeps hourly and yearly apart", () => {
+    const roles = [
+      {
+        slug: "registered-nurses",
+        path: "/jobs/role/registered-nurses",
+        code: "29-1141.00",
+        socCode: "29-1141",
+        title: "Registered Nurses",
+        name: "Registered Nurse",
+        majorGroup: "29",
+        majorGroupLabel: "Healthcare",
+        openings: 12,
+        indexable: true,
+        employers: 3,
+        postingsWithPay: 12,
+        pay: [
+          {
+            period: "hour" as const,
+            postings: 6,
+            employers: 2,
+            low: 40,
+            high: 60,
+            medianLow: 42,
+            medianHigh: 55,
+          },
+          {
+            period: "year" as const,
+            postings: 6,
+            employers: 2,
+            low: 80000,
+            high: 120000,
+            medianLow: 85000,
+            medianHigh: 110000,
+          },
+        ],
+      },
+    ];
+    const read = () => ({ roles, checkedAt: "2026-12-10T12:00:00.000Z" });
+    const hourly = readPayByRole(
+      { role: "nurse", period: "hour", limit: 25, offset: 0 },
+      read,
+    );
+    expect(hourly.rows).toEqual([
+      expect.objectContaining({
+        role: "Registered Nurses",
+        period: "hour",
+        typicalLow: 42,
+        typicalHigh: 55,
+        roleUrl:
+          "https://buffaloprojects.com/jobs/role/registered-nurses?via=mcp",
+      }),
+    ]);
+    expect(hourly.asOf).toBe("2026-12-10");
+    expect(
+      readPayByRole({ role: "29-1141", limit: 25, offset: 0 }, read).rows,
+    ).toHaveLength(2);
+  });
+
+  it("filters events by venue slug, page URL or name, as the venue pages group them", async () => {
+    for (const venue of [
+      "fixture-workshop",
+      "Fixture workshop",
+      "https://buffaloprojects.com/events/venue/fixture-workshop",
+    ]) {
+      const body = await call("search_events", { venue, to: today });
+      expect(body.result.isError).not.toBe(true);
+      const result = body.result.structuredContent;
+      expect(result.events.map((event: { id: string }) => event.id)).toEqual([
+        "fixture-build-night",
+      ]);
+      expect(result.coverage.venue).toEqual({
+        slug: "fixture-workshop",
+        pageUrl:
+          "https://buffaloprojects.com/events/venue/fixture-workshop?via=mcp",
+      });
+    }
+    const elsewhere = (await call("search_events", { venue: "Shea's 710" }))
+      .result.structuredContent;
+    expect(elsewhere.events).toEqual([]);
+    expect(elsewhere.pagination.totalMatching).toBe(0);
+
+    const unfiltered = (await call("search_events", { to: today })).result
+      .structuredContent;
+    expect(unfiltered.coverage).not.toHaveProperty("venue");
+  });
+
+  it("answers the venue filter the same on the Events endpoint", async () => {
+    const params = { venue: "fixture-workshop", to: today };
+    const combined = await call("search_events", params);
+    const eventsOnly = await call("search_events", params, "events");
+    expect(combined.result.structuredContent).toEqual(
+      eventsOnly.result.structuredContent,
+    );
+  });
+
+  it("keeps search_jobs coverage unchanged by default and compact on request", async () => {
+    const full = await call("search_jobs", { limit: 3 });
+    const explicit = await call("search_jobs", {
+      limit: 3,
+      coverageDetail: "full",
+    });
+    expect(explicit.result.structuredContent).toEqual(
+      full.result.structuredContent,
+    );
+    const fullResult = full.result.structuredContent;
+    expect(fullResult.coverage).toHaveProperty("cacheReadStatus");
+
+    const compact = await call("search_jobs", {
+      limit: 3,
+      coverageDetail: "compact",
+    });
+    expect(compact.result.isError).not.toBe(true);
+    const compactResult = compact.result.structuredContent;
+    expect(JSON.parse(compact.result.content[0].text)).toEqual(compactResult);
+    expect(compactResult.jobs).toEqual(fullResult.jobs);
+    expect(Object.keys(compactResult.coverage).sort()).toEqual(
+      [
+        "activePostingCount",
+        "checkedAt",
+        "evidenceStatus",
+        "failedSourceCount",
+        "healthySourceCount",
+        "matchingPostingCount",
+        "returnedPostingCount",
+        "staleSourceCount",
+      ].sort(),
+    );
+    expect(compactResult.unreadSources).toHaveLength(
+      fullResult.unreadSources.length,
+    );
+    for (const source of compactResult.unreadSources) {
+      expect(source).not.toHaveProperty("reason");
+    }
+    expect(compact.result.content[0].text.length).toBeLessThanOrEqual(
+      full.result.content[0].text.length,
+    );
+    const legacy = await call(
+      "search_jobs",
+      { limit: 3, coverageDetail: "compact" },
+      "jobs",
+    );
+    expect(legacy.result.structuredContent).toEqual(compactResult);
+
+    const wrong = await call("search_jobs", { coverageDetail: "tiny" });
+    expect(Boolean(wrong.error) || wrong.result?.isError === true).toBe(true);
   });
 });

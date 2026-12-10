@@ -3,13 +3,14 @@ import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { describe, expect, it, vi } from "vitest";
 
-import { jobPath } from "@/jobs/publicPresentation";
+import { jobPath, sectorCollectionPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 import { getJobFacetPage, getPartTimeTownPage } from "./jobFacets";
 import { getBuffaloNowProjection } from "./buffaloNow";
 import {
   getJobCollectionProjection,
+  listJobBrowseLinks,
   listJobCollectionSlugs,
 } from "./jobCollections";
 
@@ -198,5 +199,68 @@ describe("public Job collection projections", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe("the unknown sector", () => {
+  // No source named these jobs' field, so "Unknown jobs" is never a page.
+  function withUnknownSector() {
+    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    // Six Buffalo jobs whose source named no field, so a town page holds some.
+    let left = 6;
+    const jobs = now.data.jobs.map((job) =>
+      job.city === "Buffalo" && left-- > 0
+        ? {
+            ...job,
+            sector: "unknown" as const,
+            sectorPath: "/jobs/sector/unknown",
+          }
+        : job,
+    );
+    return { ...now, data: { ...now.data, jobs } };
+  }
+
+  it("gets no collection page", () => {
+    const now = withUnknownSector();
+    expect(getJobCollectionProjection("sector", "unknown", now)).toBeNull();
+    expect(listJobCollectionSlugs("sector", now)).not.toContain("unknown");
+  });
+
+  it("is never a browse or related link", () => {
+    const now = withUnknownSector();
+    expect(listJobBrowseLinks(now).map((link) => link.href)).not.toContain(
+      "/jobs/sector/unknown",
+    );
+    const buffalo = getJobCollectionProjection("location", "buffalo", now);
+    expect(
+      buffalo?.data.relatedGroups
+        .flatMap((group) => group.links)
+        .map((link) => link.href),
+    ).not.toContain("/jobs/sector/unknown");
+  });
+
+  it("is not counted as a field represented", () => {
+    const now = withUnknownSector();
+    const buffalo = getJobCollectionProjection("location", "buffalo", now);
+    if (!buffalo) {
+      throw new Error("Expected a Buffalo location collection");
+    }
+    const named = new Set(
+      buffalo.data.jobs
+        .map((job) => job.sector)
+        .filter((sector) => sector !== "unknown"),
+    );
+    expect(buffalo.data.jobs.some((job) => job.sector === "unknown")).toBe(
+      true,
+    );
+    expect(buffalo.data.facts.sectors).toBe(named.size);
+  });
+
+  it("sends a job's field link to the jobs index", () => {
+    expect(sectorCollectionPath("unknown")).toBe("/jobs");
+    expect(sectorCollectionPath(null)).toBe("/jobs");
+    expect(sectorCollectionPath("manufacturing")).toBe(
+      "/jobs/sector/manufacturing",
+    );
   });
 });

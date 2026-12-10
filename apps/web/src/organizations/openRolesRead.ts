@@ -93,8 +93,9 @@ export function undatedOpenRoles(projection: {
 
 /**
  * The sentence that leads the section, in the numbers we have: how many
- * roles, how many went up this week, how many were already up when reading
- * began, and how many state pay. Clauses we cannot support are left out.
+ * roles, how many went up this week, and how many were already up when
+ * reading began. Pay is said once, in the page's first lines, so it is not
+ * repeated here. Clauses we cannot support are left out.
  */
 export function rolesSentence(read: OpenRolesRead): string {
   const { roles } = read;
@@ -110,13 +111,6 @@ export function rolesSentence(read: OpenRolesRead): string {
   if (floor > 0 && read.historyStart) {
     clauses.push(`${floor} up since before ${shortDay(read.historyStart)}`);
   }
-  const paid = roles.filter((role) => role.pay !== null).length;
-  clauses.push(
-    paid === roles.length
-      ? "all with pay posted"
-      : paid === 0
-        ? "none with pay posted"
-        : `${paid} with pay posted`,
-  );
-  return `Hiring for ${roles.length.toLocaleString("en-US")} ${noun(roles.length)}: ${clauses.join(", ")}.`;
+  const head = `${roles.length.toLocaleString("en-US")} open ${noun(roles.length)}`;
+  return clauses.length > 0 ? `${head}: ${clauses.join(", ")}.` : `${head}.`;
 }

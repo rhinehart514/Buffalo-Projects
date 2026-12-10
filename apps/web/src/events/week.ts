@@ -351,6 +351,44 @@ export function weekToday(week: EventWeek, now: BuffaloClock | null): string {
     : week.today;
 }
 
+/** The parts of the week a link can open on: `/events?when=today|weekend`. */
+export const WEEK_WHEN = ["today", "weekend"] as const;
+export type WeekWhen = (typeof WEEK_WHEN)[number];
+
+/** Friday, Saturday and Sunday by their UTC weekday (0 is Sunday). */
+const WEEKEND_DAYS = new Set([5, 6, 0]);
+
+function weekdayOf(date: string): number {
+  return new Date(`${date}T12:00:00Z`).getUTCDay();
+}
+
+/**
+ * The dates of the week a `when` shows: today alone, or the first run of
+ * Friday to Sunday from today (the weekend under way, else the coming one).
+ * With no `when`, all seven days.
+ */
+export function weekDatesFor(
+  week: EventWeek,
+  when: WeekWhen | null,
+  today: string,
+): readonly string[] {
+  const dates = week.days.map((day) => day.date);
+  if (when === "today") {
+    return dates.includes(today) ? [today] : dates.slice(0, 1);
+  }
+  if (when === "weekend") {
+    const from = dates.filter((date) => date >= today);
+    const first = from.findIndex((date) => WEEKEND_DAYS.has(weekdayOf(date)));
+    if (first < 0) {
+      return dates;
+    }
+    const rest = from.slice(first);
+    const end = rest.findIndex((date) => !WEEKEND_DAYS.has(weekdayOf(date)));
+    return end < 0 ? rest : rest.slice(0, end);
+  }
+  return dates;
+}
+
 /**
  * Over by the reader's clock: every card on an earlier day, and on today a
  * card whose published end (or, with no end, its start) has passed. A card

@@ -1,5 +1,4 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
-import { publicPage as checkPage } from "../(public)/check/publicPage";
 import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "../(public)/developers/publicPage";
@@ -63,8 +62,7 @@ ${llmsPageLinks(reportDiscoveryPages())}
 
 ## Projects
 
-${llmsPageLinks([checkPage])}
-- [Projects](${SITE_URL}/projects): Connect what you're making. Paste a repository or site to see it checked, then keep it with GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
+- [Projects](${SITE_URL}/projects): Say what you're building in a sentence, or paste a repository or site to see it read. Keep it by email or GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
 
 ## Organizations
 

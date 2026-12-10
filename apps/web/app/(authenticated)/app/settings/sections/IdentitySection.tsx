@@ -3,17 +3,15 @@
 import { useState } from "react";
 
 import { AvatarUpload } from "../components/AvatarUpload";
-import { PageState } from "../components/PageState";
 import s from "../components/Settings.module.css";
 import { SettingsField, SettingsInput } from "../components/SettingsAtoms";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { StatusWord } from "@/components/ui/StatusWord";
 import type { Builder } from "@/domain/builderContract";
-import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
-import { usePublicPagesOpen } from "@/profile/ProfileShell";
 
 /** "Nov 4, 2026": the day an account began. */
 const JOINED = new Intl.DateTimeFormat("en-US", {
@@ -64,7 +62,6 @@ export function IdentitySection({
   const [picture, setPicture] = useState(builder.avatarUrl ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const open = usePublicPagesOpen();
   const since = builder.createdAt ? joined(builder.createdAt) : null;
 
   // What changed besides the handle, said in one write.
@@ -127,10 +124,7 @@ export function IdentitySection({
         <p className={s["whoName"]}>{builder.name || "Your name"}</p>
         <p className={s["whoMeta"]}>
           <span>@{builder.handle}</span>
-          <PageState
-            privacy={resolveBuilderPrivacy(builder.privacy)}
-            open={open}
-          />
+          <StatusWord status="idle">Private</StatusWord>
           {since ? <span>Joined {since}</span> : null}
         </p>
       </AvatarUpload>

@@ -56,7 +56,7 @@ describe("the open roles", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: /^Hiring for 3 roles: 1 up this week/u,
+        name: /^3 open roles: 1 up this week/u,
       }),
     ).toBeInTheDocument();
     const list = screen.getByRole("list");
@@ -74,20 +74,23 @@ describe("the open roles", () => {
     ).toHaveAttribute("href", "/jobs/employer/moog");
   });
 
-  it("draws the field with the employer's own median, in one sentence", () => {
+  it("draws the field with the employer's own median, marked and labeled", () => {
     render(<OpenRoles read={read(roles)} />);
     expect(
       screen.getByRole("slider", { name: /Open roles by days up/u }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Half of Moog’s 184 closed postings came down by here"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Median 16 days up")).toBeInTheDocument();
+    expect(screen.getByText("from 184 closed postings")).toBeInTheDocument();
   });
 
-  it("says which columns are days we did not read", () => {
-    render(<OpenRoles read={read(roles, { unreadDays: [3, 4] })} />);
+  it("says which weeks we did not read", () => {
+    render(
+      <OpenRoles
+        read={read(roles, { unreadDays: [7, 8, 9, 10, 11, 12, 13] })}
+      />,
+    );
     expect(
-      screen.getByText(/Pale columns are days we didn’t read/u),
+      screen.getByText(/Shaded weeks are ones we didn’t read/u),
     ).toBeInTheDocument();
   });
 

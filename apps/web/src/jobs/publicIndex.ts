@@ -6,6 +6,7 @@ import {
   isIndexableCollection,
   jobSlug,
   publicCityName,
+  sectorCollectionValue,
 } from "./publicPresentation";
 import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import { getPublicJobs, isKnownPublicJob, readPublicJobs } from "./read";
@@ -62,9 +63,8 @@ export const CITY_COLLECTIONS = buildJobCollections(
   PUBLIC_JOBS,
   publicCityName,
 );
-export const SECTOR_COLLECTIONS = buildJobCollections(
-  PUBLIC_JOBS,
-  (job) => job.sector,
+export const SECTOR_COLLECTIONS = buildJobCollections(PUBLIC_JOBS, (job) =>
+  sectorCollectionValue(job.sector),
 );
 export const INDEXABLE_EMPLOYER_COLLECTIONS = EMPLOYER_COLLECTIONS.filter(
   isIndexableCollection,
@@ -83,7 +83,9 @@ export function readJobCollections(
   const jobs = readPublicJobs(now, snapshot).jobs;
   const employers = buildJobCollections(jobs, employerName);
   const cities = buildJobCollections(jobs, publicCityName);
-  const sectors = buildJobCollections(jobs, (job) => job.sector);
+  const sectors = buildJobCollections(jobs, (job) =>
+    sectorCollectionValue(job.sector),
+  );
   return {
     employers,
     cities,

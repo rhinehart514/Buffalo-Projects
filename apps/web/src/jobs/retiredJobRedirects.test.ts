@@ -139,16 +139,15 @@ describe("retired job redirects", () => {
   });
 
   it("names every static jobs route, so none is ever redirected", () => {
-    const routeDirectories = ["app/(utilities)/jobs", "app/(map)/jobs"].flatMap(
-      (directory) =>
-        readdirSync(resolve(process.cwd(), directory), { withFileTypes: true })
-          .filter(
-            (entry) =>
-              entry.isDirectory() &&
-              !entry.name.startsWith("_") &&
-              !entry.name.startsWith("["),
-          )
-          .map((entry) => entry.name),
+    const routeDirectories = ["app/(utilities)/jobs"].flatMap((directory) =>
+      readdirSync(resolve(process.cwd(), directory), { withFileTypes: true })
+        .filter(
+          (entry) =>
+            entry.isDirectory() &&
+            !entry.name.startsWith("_") &&
+            !entry.name.startsWith("["),
+        )
+        .map((entry) => entry.name),
     );
     expect(
       routeDirectories.filter((name) => !JOB_ROUTE_SEGMENTS.has(name)),

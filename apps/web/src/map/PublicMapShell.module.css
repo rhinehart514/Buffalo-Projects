@@ -1,11 +1,12 @@
 .shell {
-  /* The site bar sits above the map; the workspace starts under it. */
-  --map-frame-height: var(--layout-nav-offset);
+  /* The map fills the window beside the site's sidebar (or under its phone
+     bar, which the shell's body already clears). */
+  --map-frame-height: 0px;
   --map-radius-control: var(--radius-control);
   position: relative;
   display: block;
   width: 100%;
-  height: 100dvh;
+  height: calc(100dvh - var(--layout-nav-offset));
   min-height: 560px;
   overflow: hidden;
   background: var(--color-canvas);
@@ -28,13 +29,79 @@
    1440). Wider windows already share one width below. */
 .shell,
 .shell[data-lens="job"],
-.shell[data-lens="event"],
-.shell[data-cohorts="true"] {
+.shell[data-lens="event"] {
   --map-workspace-width: clamp(400px, 40vw, 560px);
 }
 
-.frameActions {
+/* The map's own search heads its panel: the same field as the site search,
+   answering on the map. */
+.panelSearch {
   position: relative;
+  display: flex;
+  flex: none;
+  height: var(--size-control);
+  align-items: center;
+  gap: 8px;
+  margin: 24px 24px 0;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  transition:
+    border-color var(--duration-micro),
+    box-shadow var(--duration-micro);
+}
+.panelSearch:has(input:focus) {
+  border-color: var(--color-action);
+  box-shadow: 0 0 0 1px var(--color-action);
+}
+.panelSearch > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-ink-2);
+}
+.panelSearch:has(input:focus) > svg {
+  color: var(--color-action);
+}
+.panelSearch input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  box-shadow: none;
+}
+.panelSearch input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.panelSearch kbd {
+  flex: none;
+  padding-right: 8px;
+  color: var(--color-ink-2);
+  font-family: inherit;
+  font-size: var(--text-meta);
+}
+.panelSearch button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+.panelNotices:empty {
+  display: none;
+}
+.panelNotices {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  margin: 12px 24px 0;
 }
 
 .workspacePanel {
@@ -575,8 +642,8 @@
   height: auto;
   z-index: 50;
   inset: calc(var(--map-frame-height) + 16px) 16px 16px auto;
-  width: min(400px, calc(100vw - var(--map-workspace-width) - 32px));
-  max-height: calc(100dvh - var(--map-frame-height) - 32px);
+  width: min(400px, calc(100% - var(--map-workspace-width) - 32px));
+  max-height: calc(100% - var(--map-frame-height) - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid transparent;
@@ -881,12 +948,6 @@
   width: 72%;
 }
 .saveNotice {
-  position: absolute;
-  z-index: 80;
-  top: calc(100% + 16px);
-  right: 0;
-  width: 288px;
-  max-width: calc(100vw - 48px);
   padding: 16px;
   border: 1px solid transparent;
   border-radius: 16px;
@@ -953,7 +1014,7 @@
   visibility: hidden;
 }
 .shell[data-display="list"] .inspector {
-  width: min(480px, calc(100vw - 48px));
+  width: min(480px, calc(100% - 48px));
 }
 .shell[data-display="map"] .workspacePanel {
   visibility: hidden;
@@ -1024,12 +1085,11 @@
 @media (max-width: 1023px) and (min-width: 841px) {
   .shell,
   .shell[data-lens="job"],
-  .shell[data-lens="event"],
-  .shell[data-cohorts="true"] {
+  .shell[data-lens="event"] {
     --map-workspace-width: 360px;
   }
   .inspector {
-    width: min(400px, calc(100vw - 392px));
+    width: min(400px, calc(100% - 392px));
   }
   .discoveryHeading {
     padding: 24px;
@@ -1046,6 +1106,16 @@
   .workspacePanel {
     width: 100%;
     border-right: 0;
+  }
+  .panelSearch {
+    height: 44px;
+    margin: 12px 16px 0;
+  }
+  .panelSearch kbd {
+    display: none;
+  }
+  .panelNotices {
+    margin-inline: 16px;
   }
   /* On a phone the heading is one line, so the first result shows on the
      first screen under the lenses. */
@@ -1501,7 +1571,13 @@
     backdrop-filter: var(--map-glass-blur);
   }
   .shell[data-display="split"] .discoveryHeading {
-    padding: 28px 24px 16px;
+    padding: 24px 24px 16px;
+  }
+  .shell[data-display="split"] .panelSearch {
+    margin: 16px 16px 0;
+  }
+  .shell[data-display="split"] .panelNotices {
+    margin-inline: 16px;
   }
   .shell[data-display="split"] .resultsList {
     padding: 0 16px 16px;
@@ -1578,8 +1654,7 @@
 @media (min-width: 1600px) {
   .shell,
   .shell[data-lens="job"],
-  .shell[data-lens="event"],
-  .shell[data-cohorts="true"] {
+  .shell[data-lens="event"] {
     --map-workspace-width: clamp(560px, 32vw, 640px);
   }
   .shell[data-display="split"] .inspector {
@@ -1596,8 +1671,7 @@
 @media (min-width: 1840px) {
   .shell,
   .shell[data-lens="job"],
-  .shell[data-lens="event"],
-  .shell[data-cohorts="true"] {
+  .shell[data-lens="event"] {
     --map-workspace-width: clamp(880px, 44vw, 1120px);
   }
   .shell[data-display="split"] .inspector {

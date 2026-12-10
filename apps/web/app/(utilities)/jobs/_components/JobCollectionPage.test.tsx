@@ -320,7 +320,7 @@ describe("JobCollectionPage", () => {
     expect(first).not.toHaveTextContent(/\bon Oct/);
     expect(
       foldedRow("General Duty Nurse at Lakeside Health, opening 2"),
-    ).toHaveTextContent("$40 an hour");
+    ).toHaveTextContent("$40/hr");
 
     const apply = screen.getByRole("link", {
       name: "Apply ↗",

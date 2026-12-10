@@ -50,7 +50,7 @@ export function linkProject(
       .filter((fact) => fact.sourced)
       .map((fact) => ({
         says: `${fact.name}: ${[fact.value, fact.unit].filter(Boolean).join(" ")}`,
-        behind: `${fact.source?.label ?? "Its record"} · checked ${agoWords(fact.checkedAt, nowMs)}`,
+        behind: `${fact.source?.label ?? "The project"} · checked ${agoWords(fact.checkedAt, nowMs)}`,
       })),
   };
 }

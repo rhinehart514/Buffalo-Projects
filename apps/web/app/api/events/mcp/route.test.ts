@@ -342,6 +342,7 @@ describe("/api/events/mcp", () => {
       "from",
       "to",
       "host",
+      "venue",
       "type",
       "topic",
       "offset",

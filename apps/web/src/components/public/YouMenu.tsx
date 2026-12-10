@@ -31,9 +31,11 @@ const SIGNED_OUT_PLACES = [
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
-// Your projects open straight on the canvas, no hop through a page.
+// Your projects open straight on the canvas, no hop through a page; what you
+// saved sits beside them, as it does in the sidebar.
 const OWN_PLACES = [
   { href: "/projects", label: "Your projects", icon: Home },
+  { href: "/?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

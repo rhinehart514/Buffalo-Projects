@@ -4,7 +4,6 @@ import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 
 export default async function PublicLayout({
@@ -22,7 +21,7 @@ export default async function PublicLayout({
       <PublicMeasurement />
       {/* The shell clears its own bar at every width. Pages that want full-bleed
           under the bar opt out locally with -mt-[var(--layout-nav-offset)]. */}
-      <PublicShell builders={publicProfilesOpen()} counts={await shellCounts()}>
+      <PublicShell counts={await shellCounts()}>
         <main
           id="main-content"
           data-public-layout-main

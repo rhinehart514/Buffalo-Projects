@@ -65,7 +65,7 @@ function editionName(edition: TechPulseEdition): string {
 }
 
 function reportTitle(edition: TechPulseEdition): string {
-  return `WNY Tech Hiring Pulse — ${editionName(edition)}`;
+  return `WNY tech hiring — ${editionName(edition)}`;
 }
 
 function number(value: number): string {
@@ -624,8 +624,8 @@ function Methodology({
         with credit:
       </p>
       <p className="mt-3 border-l-2 border-line-strong pl-4 text-body">
-        Buffalo Projects. WNY Tech Hiring Pulse, {editionName(edition)}.
-        Published {formatReportDay(edition.publishedOn)}. {url}
+        Buffalo Projects. WNY tech hiring, {editionName(edition)}. Published{" "}
+        {formatReportDay(edition.publishedOn)}. {url}
       </p>
       <p className="mt-4">
         See also the{" "}
@@ -691,7 +691,7 @@ export function TechPulseReport({
       },
       {
         "@type": "Dataset",
-        name: `WNY Tech Hiring Pulse, ${editionName(edition)}`,
+        name: `WNY tech hiring, ${editionName(edition)}`,
         description: `Aggregate tables of ${edition.all.active} job postings from ${edition.coverage.employers.length} Buffalo and Western New York employers ${period(edition)}: tech and all postings by employer, O*NET-SOC occupation, seniority, pay disclosure and median advertised pay, and work arrangement.`,
         url,
         keywords: [
@@ -717,7 +717,7 @@ export function TechPulseReport({
       },
       breadcrumbList([
         { name: "Buffalo Projects", url: SITE_URL },
-        { name: "WNY Tech Hiring Pulse", url: `${SITE_URL}${TECH_PULSE_PATH}` },
+        { name: "WNY tech hiring", url: `${SITE_URL}${TECH_PULSE_PATH}` },
         { name: editionName(edition), url },
       ]),
     ],
@@ -727,7 +727,7 @@ export function TechPulseReport({
     <DetailPage
       trail={[
         { label: "Buffalo Projects", href: "/" },
-        { label: "WNY Tech Hiring Pulse", href: TECH_PULSE_PATH },
+        { label: "WNY tech hiring", href: TECH_PULSE_PATH },
         { label: editionName(edition) },
       ]}
     >
@@ -740,7 +740,7 @@ export function TechPulseReport({
           Original regional analysis · {editionName(edition)}
         </p>
         <DetailHead
-          title="WNY Tech Hiring Pulse"
+          title="WNY tech hiring"
           lede={
             coded
               ? `${number(edition.tech.active)} tech postings among ${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems.`

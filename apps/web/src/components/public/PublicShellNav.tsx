@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { isShellPlaceCurrent } from "./publicNavigation";
@@ -65,26 +65,15 @@ function SavedLink() {
 }
 
 /**
- * The top bar on the Map, sign-in and the art-directed pages: brand, the
- * same places as the sidebar, search, Saved and You, always in that order. The Map passes its own live search
- * and Saved toggle into the same slots; every other page gets a search that
- * opens the Map's results and a Saved link into the Map.
+ * The top bar on the art-directed pages (Tuesday nights, Vision, an event's
+ * stage): brand, the same places as the sidebar, search, Saved and You,
+ * always in that order. Search opens the Map's results; Saved opens the Map
+ * with only what you saved.
  */
 export function PublicShellNav({
   position = "fixed",
-  search,
-  saved,
 }: {
-  /**
-   * Ignored: Builders is always a place. Kept only until every caller drops
-   * it.
-   */
-  builders?: boolean;
   position?: "fixed" | "sticky";
-  /** The Map's live search. `false` leaves search out (sign-in). */
-  search?: ReactNode | false;
-  /** The Map's Saved toggle with its notices. */
-  saved?: ReactNode;
 }) {
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
@@ -100,11 +89,7 @@ export function PublicShellNav({
       <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
-      <nav
-        aria-label="Main navigation"
-        className={styles["nav"]}
-        data-search={search === false ? "off" : undefined}
-      >
+      <nav aria-label="Main navigation" className={styles["nav"]}>
         <Link
           href={home}
           data-brand-link
@@ -128,11 +113,11 @@ export function PublicShellNav({
             </Link>
           ))}
         </div>
-        {search === false ? null : (
-          <div className={styles["search"]}>{search ?? <SiteSearch />}</div>
-        )}
+        <div className={styles["search"]}>
+          <SiteSearch />
+        </div>
         <div className={styles["end"]}>
-          {saved ?? <SavedLink />}
+          <SavedLink />
           <YouMenu
             open={accountOpen}
             onOpenChange={setAccountOpen}

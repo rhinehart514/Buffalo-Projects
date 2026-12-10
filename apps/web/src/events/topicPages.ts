@@ -13,8 +13,6 @@ import {
   eventTopicsFor,
   groupByWeek,
   newestCheckedAt,
-  nextSevenDays,
-  thisWeekEvents,
   topicHosts,
   upcomingTopicEvents,
   type DatedTopicEvent,
@@ -254,79 +252,6 @@ export function buildTopicPage(
   };
 }
 
-function shortDay(date: string): { month: string; day: string } {
-  return {
-    month: formatBuffaloDate(date, {
-      month: "short",
-      day: undefined,
-      year: undefined,
-    }),
-    day: formatBuffaloDate(date, { month: undefined, year: undefined }),
-  };
-}
-
-/** "Oct 19–25", or "Oct 26–Nov 1" when the week crosses a month. */
-export function weekRangeLabel(today: string): string {
-  const { start, end } = nextSevenDays(today);
-  const from = shortDay(start);
-  const to = shortDay(end);
-  return from.month === to.month
-    ? `${from.month} ${from.day}–${to.day}`
-    : `${from.month} ${from.day}–${to.month} ${to.day}`;
-}
-
-export interface ThisWeekPageModel {
-  readonly title: string;
-  readonly heading: string;
-  readonly description: string;
-  readonly count: number;
-  readonly indexable: boolean;
-  readonly range: { start: string; end: string };
-  readonly groups: readonly EventListGroup[];
-  readonly topics: readonly (TopicLink & { count: number })[];
-  readonly rows: readonly EventListRow[];
-  readonly lastModified: string | undefined;
-}
-
-export function buildThisWeekPage(
-  events: readonly PublishedEvent[],
-  today: string,
-  hostSlug: HostSlugLookup,
-): ThisWeekPageModel {
-  const dated = thisWeekEvents(events, today);
-  const rows = dated.map((entry) => toRow(entry, hostSlug));
-  const days = [...new Set(rows.map((row) => row.date))];
-  const heading = `Things to Do in Buffalo This Week: ${weekRangeLabel(today)}`;
-  return {
-    title: pageTitle(heading),
-    heading,
-    description: metaDescription(
-      dated.length > 0
-        ? `${dated.length} public events in Buffalo and WNY this week: concerts, shows, museum and library programs, family events, meetups, and more, with times, venues, and hosts.`
-        : "Public events in Buffalo and WNY this week: concerts, shows, museum and library programs, family events, meetups, and more, with times, venues, and hosts.",
-    ),
-    count: dated.length,
-    indexable: dated.length >= MIN_INDEXABLE_TOPIC_EVENTS,
-    range: nextSevenDays(today),
-    groups: days.map((date) => ({
-      id: date,
-      label: formatBuffaloDate(date, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: undefined,
-      }),
-      rows: rows.filter((row) => row.date === date),
-    })),
-    topics: EVENT_TOPICS.map((topic) => ({
-      ...topicLink(topic),
-      count: dated.filter(({ event }) => topic.matches(event)).length,
-    })),
-    rows,
-    lastModified: newestCheckedAt(dated),
-  };
-}
-
 export interface TopicSummary extends TopicLink {
   readonly count: number;
   readonly indexable: boolean;
@@ -349,33 +274,14 @@ export function summarizeTopics(
 }
 
 /**
- * The topic and week pages a sitemap should list: only those with enough
+ * The topic pages a sitemap should list: only those with enough
  * upcoming events to be indexable, each dated by its newest source read.
  */
 export function indexableEventListPages(
   events: readonly PublishedEvent[] = getPublicEvents(),
   today = todayIso(),
 ): { path: string; lastModified: string | undefined }[] {
-  const week = summarizeThisWeek(events, today);
-  return [
-    ...(week.indexable
-      ? [{ path: "/events/this-week", lastModified: week.lastModified }]
-      : []),
-    ...summarizeTopics(events, today)
-      .filter((topic) => topic.indexable)
-      .map((topic) => ({ path: topic.path, lastModified: topic.lastModified })),
-  ];
-}
-
-/** Whether /events/this-week has enough events to index, and its freshness. */
-export function summarizeThisWeek(
-  events: readonly PublishedEvent[],
-  today: string,
-): { count: number; indexable: boolean; lastModified: string | undefined } {
-  const dated = thisWeekEvents(events, today);
-  return {
-    count: dated.length,
-    indexable: dated.length >= MIN_INDEXABLE_TOPIC_EVENTS,
-    lastModified: newestCheckedAt(dated),
-  };
+  return summarizeTopics(events, today)
+    .filter((topic) => topic.indexable)
+    .map((topic) => ({ path: topic.path, lastModified: topic.lastModified }));
 }

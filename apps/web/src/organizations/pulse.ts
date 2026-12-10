@@ -65,11 +65,13 @@ function hiringLine(input: OrganizationPulseInput): PulseLine {
   }
   if (pay && pay.total >= 3) {
     parts.push(
-      `${percent(pay.listed / pay.total)} state pay; other Buffalo employers, ${percent(pay.othersShare)}.`,
+      `Pay posted on ${pay.listed.toLocaleString("en-US")} of ${countLabel(pay.total, "role")}; other Buffalo employers post it on ${percent(pay.othersShare)} of theirs.`,
     );
   }
   if (changes?.daysListed) {
-    parts.push(`Postings stay up a median of ${changes.daysListed.days} days.`);
+    parts.push(
+      `Postings stay up a median of ${countLabel(changes.daysListed.days, "day")}.`,
+    );
   }
   return {
     key: "hiring",

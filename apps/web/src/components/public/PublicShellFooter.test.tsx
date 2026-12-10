@@ -33,6 +33,6 @@ describe("PublicShellFooter account", () => {
     render(<PublicShellFooter />);
     expect(
       screen.getByRole("link", { name: /Your projects/u }),
-    ).toHaveAttribute("href", "/app");
+    ).toHaveAttribute("href", "/projects");
   });
 });

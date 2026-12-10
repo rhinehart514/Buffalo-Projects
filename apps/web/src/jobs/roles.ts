@@ -9,28 +9,32 @@ import { slugify } from "./jobSlugs";
 /** Fewer openings than this and a role page is shown but not indexed. */
 export const MIN_INDEXABLE_ROLE_JOBS = 5;
 
-/** The 2018 SOC major groups, by their two-digit code. */
+/**
+ * The 2018 SOC major groups, by their two-digit code, in the plain words the
+ * citation kit's diagrams already use ("Science", not "Life, physical, and
+ * social science"). The groups and codes are SOC's; only the names are short.
+ */
 const SOC_MAJOR_GROUP_LABELS = {
   "11": "Management",
-  "13": "Business and financial operations",
+  "13": "Business and financial",
   "15": "Computer and mathematical",
   "17": "Architecture and engineering",
-  "19": "Life, physical, and social science",
+  "19": "Science",
   "21": "Community and social service",
   "23": "Legal",
   "25": "Education and library",
-  "27": "Arts, design, entertainment, sports, and media",
-  "29": "Healthcare practitioners and technical",
+  "27": "Arts, design, media and sports",
+  "29": "Healthcare practitioner",
   "31": "Healthcare support",
   "33": "Protective service",
   "35": "Food preparation and serving",
-  "37": "Building and grounds cleaning and maintenance",
+  "37": "Building and grounds",
   "39": "Personal care and service",
   "41": "Sales",
-  "43": "Office and administrative support",
-  "45": "Farming, fishing, and forestry",
+  "43": "Office and administrative",
+  "45": "Farming, fishing and forestry",
   "47": "Construction and extraction",
-  "49": "Installation, maintenance, and repair",
+  "49": "Installation, maintenance and repair",
   "51": "Production",
   "53": "Transportation and material moving",
   "55": "Military",

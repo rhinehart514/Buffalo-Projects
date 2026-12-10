@@ -40,7 +40,7 @@ describe("content freshness", () => {
     );
     expect(issues.map((issue) => issue.item)).toEqual([
       "Buffalo jobs monthly edition",
-      "Tech Hiring Pulse",
+      "WNY tech hiring",
       "/guides/a",
       "Jobs snapshot",
       "Events",

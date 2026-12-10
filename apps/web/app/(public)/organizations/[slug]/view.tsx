@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import {
   OrganizationPublicView,
   type AlsoComing,
+  type RunsFunding,
 } from "./OrganizationPublicView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
@@ -18,6 +19,10 @@ import {
 } from "@/events/hostHistory";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
+import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
+import { FUNDING_KIND_LABELS } from "@/funding/contracts";
+import { fundingAward, fundingWhen } from "@/funding/display";
+import { programsRunBy } from "@/funding/organizers";
 import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -177,6 +182,29 @@ async function readOrganizationEventRecord(organizationId: string): Promise<{
   }
 }
 
+/**
+ * The open funding programs this Organization runs: those whose organizer's
+ * address is its own website. Organizers who opted out are already gone.
+ */
+function runsFunding(
+  projection: OrganizationPublicProjectionV1,
+): RunsFunding[] {
+  return programsRunBy(
+    projection.organization.canonicalWebsite,
+    listOpenFunding(),
+  ).map((program) => {
+    const when = fundingWhen(program);
+    return {
+      id: program.id,
+      name: program.name,
+      href: fundingProgramPath(program.id),
+      kind: FUNDING_KIND_LABELS[program.kind],
+      when: program.status === "deadline" ? `Apply by ${when}` : when,
+      award: fundingAward(program),
+    };
+  });
+}
+
 /** Each listed event's own cover, by its record id; null shows the host's letter. */
 function eventCovers(
   projection: OrganizationPublicProjectionV1,
@@ -319,6 +347,7 @@ export function createOrganizationPage(
         <OrganizationPublicView
           aroundTheReader
           alsoComing={alsoComingUp(projection)}
+          funding={runsFunding(projection)}
           projection={projection}
           offerings={offerings.map(publicOrganizationOffering)}
           benchmarks={benchmarks}

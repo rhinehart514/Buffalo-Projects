@@ -260,6 +260,40 @@ describe("OrganizationPage", () => {
     ).toHaveLength(2);
   });
 
+  it("lists the funding programs it runs, each linking to its page here", () => {
+    render(
+      <OrganizationPublicView
+        projection={projection}
+        funding={[
+          {
+            id: "seed-loan",
+            name: "Seed Loan",
+            href: "/funding/seed-loan",
+            kind: "Loan",
+            when: "Rolling",
+            award: "Up to $50,000.",
+          },
+        ]}
+      />,
+    );
+    const section = screen.getByRole("region", {
+      name: "Money and programs from Test Organization",
+    });
+    expect(
+      within(section).getByRole("link", { name: "Seed Loan" }),
+    ).toHaveAttribute("href", "/funding/seed-loan");
+    expect(
+      within(section).getByText("Loan · Rolling · Up to $50,000."),
+    ).toBeInTheDocument();
+  });
+
+  it("has no funding section when it runs none", () => {
+    render(<OrganizationPublicView projection={projection} />);
+    expect(
+      screen.queryByRole("region", { name: /Money and programs/u }),
+    ).toBeNull();
+  });
+
   it("shows benchmarks only when there is enough evidence", () => {
     const { rerender } = render(
       <OrganizationPublicView
@@ -275,7 +309,7 @@ describe("OrganizationPage", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "2 of 3 open roles state pay. Across other Buffalo employers, 25% do.",
+        "Pay posted on 2 of 3 open roles. Other Buffalo employers post it on 25% of theirs.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("67%")).toBeInTheDocument();
@@ -389,7 +423,7 @@ describe("OrganizationPage", () => {
       <OrganizationPublicView projection={{ ...projection, jobs: many }} />,
     );
     const roles = screen.getByRole("region", {
-      name: "Hiring for 15 roles: none with pay posted.",
+      name: "15 open roles.",
     });
     const jobHrefs = within(roles)
       .getAllByRole("link")

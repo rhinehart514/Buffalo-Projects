@@ -103,6 +103,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
         <SourceConfirmationLine
           confirmation={confirmation}
           goPath={outboundPathForDetail(view.detailPath, "source")}
+          employer={view.employer}
         />
       </p>
       <PeekFacts

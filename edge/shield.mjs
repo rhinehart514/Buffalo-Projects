@@ -40,10 +40,8 @@ const SIGNED_IN_COOKIES = ["__session=", "buffalo-auth="];
 export const PUBLIC_PREFIXES = [
   "/jobs",
   "/events",
-  "/field",
   "/organizations",
   "/tuesdays",
-  "/tonight",
   "/new-this-week",
   "/funding",
   "/reports",

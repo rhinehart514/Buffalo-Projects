@@ -266,7 +266,7 @@ test("the edge keeps only what the origin marks shareable, at most an hour", () 
 
 test("a private page is never kept at the edge", async () => {
   const entries = memoryCache();
-  origin = () => html("Tonight", { "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate" });
-  await run(new Request(`${SITE}/tonight`), memoryBucket());
+  origin = () => html("Events", { "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate" });
+  await run(new Request(`${SITE}/events`), memoryBucket());
   assert.equal(entries.size, 0);
 });

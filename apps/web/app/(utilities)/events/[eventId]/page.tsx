@@ -102,12 +102,13 @@ function eventDescription({ record, view }: ComposedEvent, today: string) {
   });
 }
 
-/** "Hosted at X." for a place, "Online." for virtual, nothing when unknown. */
+/** "At X." for a place, "Online." for virtual, nothing when unknown. */
 function venueSentence(venue: string | null): string {
   if (!venue) {
     return "";
   }
-  return venue === "Online" ? " Online." : ` Hosted at ${venue}.`;
+  // "Hosted by" is said once, in the line under the title.
+  return venue === "Online" ? " Online." : ` At ${venue}.`;
 }
 
 function readableSchedule(value: string): string {
@@ -305,7 +306,10 @@ function EndedEventListing({
     ["Status", "This event has already happened"],
     ...(hostRecord && hostRecord.pastCount > 0
       ? ([
-          ["Host record", historySentence(hostRecord, "event", today)],
+          [
+            "Past events from this host",
+            historySentence(hostRecord, "event", today),
+          ],
         ] as const)
       : []),
     ...(ended.sourceUrl
@@ -567,8 +571,12 @@ export default async function EventDetailPage({ params }: Props) {
         ] as const)
       : ([["Date or cadence", readableSchedule(view.dateOrCadence)]] as const)),
     // Counted from dates Buffalo Projects saw listed, never a stated cadence.
-    ...(onRecord.series ? ([["Series record", onRecord.series]] as const) : []),
-    ...(onRecord.host ? ([["Host record", onRecord.host]] as const) : []),
+    ...(onRecord.series
+      ? ([["Past dates in this series", onRecord.series]] as const)
+      : []),
+    ...(onRecord.host
+      ? ([["Past events from this host", onRecord.host]] as const)
+      : []),
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),

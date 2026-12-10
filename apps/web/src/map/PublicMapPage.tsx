@@ -4,8 +4,6 @@ import { PublicMapShell } from "./PublicMapShell";
 
 export interface PublicMapPageProps {
   readonly field: PublicMapFieldProjection;
-  /** Builder pages are public (PUBLIC_PROFILES_OPEN), so Builders is a place. */
-  readonly builders: boolean;
   readonly browseLinks?: readonly { href: string; label: string }[];
   readonly browseLabel?: string;
   readonly questions?: readonly MapQuestion[];
@@ -13,7 +11,6 @@ export interface PublicMapPageProps {
 
 export function PublicMapPage({
   field,
-  builders,
   browseLinks,
   browseLabel,
   questions,
@@ -21,7 +18,6 @@ export function PublicMapPage({
   return (
     <PublicMapShell
       field={field}
-      builders={builders}
       nowIso={new Date().toISOString()}
       liveClock
       browseLinks={browseLinks}

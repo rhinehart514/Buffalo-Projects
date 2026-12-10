@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { ArrowRight, X } from "@/icons";
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -30,7 +31,7 @@ const updates = [
     title: "Tuesday nights.",
     description:
       "Startup people and business leaders meet every Tuesday at 469 Franklin.",
-    href: "/?cohorts",
+    href: WEEKLY_COHORT_NIGHT.path,
     label: "Tuesday nights",
     action: "Explore Tuesday nights",
   },
@@ -66,9 +67,7 @@ export function MapIntroduction({
   animate,
   onDismiss,
   returnFocus,
-  onCohorts,
 }: {
-  onCohorts: () => void;
   animate: boolean;
   onDismiss: () => void;
   returnFocus: RefObject<HTMLInputElement | null>;
@@ -166,9 +165,9 @@ export function MapIntroduction({
                     Tuesdays don’t work? Sign up to hear about groups on other
                     days too.
                   </p>
-                  <Button variant="ghost" size="content" onClick={onCohorts}>
-                    See Tuesday nights on the map <ArrowRight aria-hidden />
-                  </Button>
+                  <Link href={WEEKLY_COHORT_NIGHT.path} onClick={onDismiss}>
+                    More about Tuesday nights <ArrowRight aria-hidden />
+                  </Link>
                 </details>
                 {signupOpen ? (
                   <CohortInterestForm compact source="map" cohortGroups={[]} />

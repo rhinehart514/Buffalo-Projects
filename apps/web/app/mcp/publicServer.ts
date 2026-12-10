@@ -5,6 +5,7 @@ import {
   registerDiscoveryAppTools,
   type DiscoveryAppOptions,
 } from "@/adapters/mcp/discoveryApp";
+import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
 import { registerVisionMcpTool } from "@/buildSeason/mcp";
 import {
   registerEventsMcpTools,
@@ -49,6 +50,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   } = options;
   const server = createPublicNetworkMcpServer(networkOptions);
   registerJobsMcpTools(server);
+  registerReportsMcpTools(server);
   registerEventsMcpTools(server, events);
   registerDiscoveryAppResource(server);
   registerDiscoveryAppTools(server, {

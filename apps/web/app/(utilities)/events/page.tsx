@@ -6,7 +6,7 @@ import { hostSlugLookup } from "./_components/topicData";
 
 import { Link } from "@/components/common/Link";
 import { holidayBrowseLinks } from "@/events/holidayPages";
-import { eventPlaceBrowseLinks } from "@/events/hubPages";
+import { eventPlaceBrowseLinks, weekendAnswers } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import { buildEventWeek } from "@/events/week";
@@ -112,11 +112,9 @@ function itemListJsonLd(
   };
 }
 
-/** The weekend and holidays first, then each topic, then the busiest venues and series. */
+/** Holidays first, then each topic, then the busiest venues and series. */
 function eventBrowseLinks({ events, today }: EventReadContext) {
   return [
-    { href: "/events/this-week", label: "This week as a list" },
-    { href: "/events/this-weekend", label: "This weekend in Buffalo" },
     ...holidayBrowseLinks(events, today),
     ...summarizeTopics(events, today)
       .filter((topic) => topic.count > 0)
@@ -125,7 +123,11 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
   ];
 }
 
-/** The week (picked 2026-12-09). Events on the map stay at /?layers=event. */
+/**
+ * The week (picked 2026-12-09). Events on the map stay at /?layers=event.
+ * `?when=today` and `?when=weekend` narrow it in place; /tonight and
+ * /events/this-weekend redirect there, and /events/this-week here.
+ */
 export default async function EventsPage() {
   const eventContext = await readEventContext();
   const projection = getBuffaloNowProjection(
@@ -134,7 +136,11 @@ export default async function EventsPage() {
     [],
     eventContext.events,
   );
-  const questions = eventsQuestions(projection);
+  // The weekend's answers came over from /events/this-weekend.
+  const questions = [
+    ...eventsQuestions(projection),
+    ...weekendAnswers(eventContext.events, eventContext.today),
+  ];
   const week = buildEventWeek(
     eventContext.events,
     eventContext.today,

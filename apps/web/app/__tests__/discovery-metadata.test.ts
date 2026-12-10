@@ -358,7 +358,7 @@ describe("public discovery metadata", () => {
         "/jobs/full-time/amherst",
         "/jobs/full-time/getzville",
         "/events",
-        "/events/this-weekend",
+        "/events?when=weekend",
       ]),
     );
     expect(
@@ -366,7 +366,7 @@ describe("public discovery metadata", () => {
         (path) =>
           /^\/jobs(?:\/(?:part-time|full-time|remote|no-degree|internships)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
             path,
-          ) || /^\/events(?:\/[a-z0-9-]+)*$/u.test(path),
+          ) || /^\/events(?:\/[a-z0-9-]+)*(?:\?when=weekend)?$/u.test(path),
       ),
     ).toBe(true);
   });

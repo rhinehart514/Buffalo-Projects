@@ -5,7 +5,10 @@ import {
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
+import {
+  MIN_INDEXABLE_COLLECTION_JOBS,
+  sectorCollectionValue,
+} from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 
 export type JobCollectionKind = "employer" | "location" | "sector" | "role";
@@ -65,7 +68,7 @@ function pathFor(kind: JobCollectionKind, job: BuffaloNowJob): string | null {
   if (kind === "role") {
     return job.occupation ? rolePath(job.occupation.title) : null;
   }
-  return job.sectorPath;
+  return sectorCollectionValue(job.sector) ? job.sectorPath : null;
 }
 
 function labelFor(kind: JobCollectionKind, job: BuffaloNowJob): string | null {
@@ -78,10 +81,10 @@ function labelFor(kind: JobCollectionKind, job: BuffaloNowJob): string | null {
   if (kind === "role") {
     return job.occupation?.title ?? null;
   }
-  if (!job.sector) {
+  const sector = sectorCollectionValue(job.sector);
+  if (!sector) {
     return null;
   }
-  const sector = job.sector;
   return (
     Object.entries(SECTOR_LABELS).find(([key]) => key === sector)?.[1] ??
     sector
@@ -338,7 +341,9 @@ export function jobCollectionFacts(
   return {
     employers: new Set(jobs.map((job) => job.employer)).size,
     locations: cities.size,
-    sectors: new Set(jobs.map((job) => job.sector)).size,
+    sectors: new Set(
+      jobs.map((job) => sectorCollectionValue(job.sector)).filter(Boolean),
+    ).size,
     listingsWithPay: jobs.filter((job) => job.pay).length,
     fullTime: jobs.filter((job) => job.employmentType === "full_time").length,
     partTime: jobs.filter((job) => job.employmentType === "part_time").length,

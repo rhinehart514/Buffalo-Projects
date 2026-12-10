@@ -3,13 +3,11 @@ import { describe, expect, it } from "vitest";
 import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
-  buildThisWeekPage,
   buildTopicPage,
   indexableEventListPages,
   summarizeTopics,
   topicPageDescription,
   topicPageTitle,
-  weekRangeLabel,
 } from "./topicPages";
 import { EVENT_TOPICS, findEventTopic } from "./topics";
 
@@ -76,15 +74,6 @@ describe("search snippets", () => {
       /^Tech & AI events in Buffalo and WNY: 14 upcoming, by week/,
     );
   });
-
-  it("names this week's dates, crossing months when the week does", () => {
-    expect(weekRangeLabel("2026-10-21")).toBe("Oct 21–27");
-    expect(weekRangeLabel("2026-10-28")).toBe("Oct 28–Nov 3");
-    const page = buildThisWeekPage(events, "2026-10-28", noHosts);
-    expect(page.title).toBe("Things to Do in Buffalo This Week: Oct 28–Nov 3");
-    expect(page.title.length).toBeLessThanOrEqual(TITLE_LIMIT);
-    expect(page.description.length).toBeLessThanOrEqual(160);
-  });
 });
 
 describe("buildTopicPage", () => {
@@ -130,30 +119,9 @@ describe("buildTopicPage", () => {
   });
 });
 
-describe("buildThisWeekPage", () => {
-  it("lists the rest of the week by day with each event's topics", () => {
-    const page = buildThisWeekPage(events, today, noHosts);
-    expect(page.count).toBe(3);
-    expect(page.indexable).toBe(true);
-    expect(page.groups.map((group) => group.label)).toEqual([
-      "Thursday, October 22",
-      "Friday, October 23",
-      "Saturday, October 24",
-    ]);
-    expect(page.groups[0]!.rows[0]!.topics.map((t) => t.path)).toEqual([
-      "/events/topic/tech",
-      "/events/topic/meetups",
-    ]);
-    expect(
-      page.topics.find((topic) => topic.slug === "small-business")?.count,
-    ).toBe(1);
-  });
-});
-
 describe("indexableEventListPages", () => {
   it("lists only pages with enough events, dated by the newest source read", () => {
     expect(indexableEventListPages(events, today)).toEqual([
-      { path: "/events/this-week", lastModified: "2026-10-20T12:00:00.000Z" },
       { path: "/events/topic/tech", lastModified: "2026-11-01T12:00:00.000Z" },
       {
         path: "/events/topic/meetups",

@@ -788,10 +788,9 @@ function GhostView({ data }: NodeProps<GhostNode>) {
     <div className={styles["ghost"]}>
       <p className={styles["label"]}>
         <b>Your first project</b>
-        <span>P-01 · lands here</span>
       </p>
       <div className={cn("nodrag nowheel", styles["ghostBody"])}>
-        <p className={styles["ghostTitle"]}>Bring in what you’re building</p>
+        <p className={styles["ghostTitle"]}>Start with what you’re building</p>
         {data.panel}
       </div>
     </div>

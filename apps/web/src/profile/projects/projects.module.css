@@ -87,9 +87,23 @@
   cursor: default;
 }
 
+/* The canvas library's credit stays, as small print in the canvas's own
+   corner, never a chip over the work. */
+.canvas :global(.react-flow__attribution) {
+  margin: calc(var(--spacing) * 1);
+  padding: 0;
+  background: transparent;
+  font-size: var(--text-micro);
+  opacity: 0.6;
+}
+
+.canvas :global(.react-flow__attribution a) {
+  color: var(--color-ink-3);
+}
+
 .inspector {
   margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
-    calc(var(--spacing) * 3) 0;
+    calc(var(--spacing) * 3 + var(--bp-consent-offset)) 0;
   overflow-y: auto;
   border-radius: var(--radius-control);
   background: var(--color-card);
@@ -685,7 +699,7 @@
 .dock {
   flex-wrap: wrap;
   position: absolute;
-  bottom: calc(var(--spacing) * 5);
+  bottom: calc(var(--spacing) * 5 + var(--bp-consent-offset));
   left: calc((100% - var(--spacing) * 72) / 2);
   z-index: 6;
   display: flex;
@@ -731,7 +745,7 @@
 
 .refused {
   position: absolute;
-  bottom: calc(var(--spacing) * 19);
+  bottom: calc(var(--spacing) * 19 + var(--bp-consent-offset));
   left: calc((100% - var(--spacing) * 72) / 2);
   z-index: 6;
   margin: 0;
@@ -748,7 +762,7 @@
   display: grid;
   gap: calc(var(--spacing) * 8);
   padding: calc(var(--spacing) * 16) var(--page-gutter)
-    calc(var(--spacing) * 28);
+    calc(var(--spacing) * 28 + var(--bp-consent-offset));
 }
 
 .stackItem {
@@ -967,7 +981,9 @@
   }
 
   .dock,
-  .refused {
+  .refused,
+  .page[data-solo] .dock,
+  .page[data-solo] .refused {
     position: fixed;
     right: var(--page-gutter);
     left: var(--page-gutter);
@@ -976,11 +992,11 @@
   }
 
   .dock {
-    bottom: calc(var(--spacing) * 3);
+    bottom: calc(var(--spacing) * 3 + var(--bp-consent-offset));
   }
 
   .refused {
-    bottom: calc(var(--spacing) * 17);
+    bottom: calc(var(--spacing) * 17 + var(--bp-consent-offset));
   }
 
   .kbd {

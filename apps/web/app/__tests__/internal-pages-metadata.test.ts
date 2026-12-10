@@ -7,7 +7,6 @@ import { metadata as app } from "../(authenticated)/app/layout";
 import { metadata as cli } from "../cli/layout";
 import { metadata as about } from "../(public)/about/page";
 import { buildSeasonMetadata as buildSeason } from "../(public)/vision/metadata";
-import { metadata as chat } from "../(public)/chat/page";
 import sitemap from "../sitemap";
 
 const NOINDEX = { index: false, follow: false };
@@ -56,11 +55,5 @@ describe("internal pages", () => {
     expect(buildSeason.robots).toBeUndefined();
     const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
     expect(urls.filter((url) => url === "/vision")).toHaveLength(1);
-  });
-
-  it("leaves the site suffix to the root title template", () => {
-    for (const page of [chat]) {
-      expect(String(page.title)).not.toContain("Buffalo Projects");
-    }
   });
 });

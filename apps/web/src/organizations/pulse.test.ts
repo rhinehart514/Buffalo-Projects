@@ -94,7 +94,7 @@ describe("organizationPulse", () => {
       href: "#organization-jobs",
     });
     expect(hiring?.detail).toBe(
-      "18 opened and 6 closed in the week to Oct 23. 80% state pay; other Buffalo employers, 93%. Postings stay up a median of 36 days.",
+      "18 opened and 6 closed in the week to Oct 23. Pay posted on 4 of 5 roles; other Buffalo employers post it on 93% of theirs. Postings stay up a median of 36 days.",
     );
   });
 

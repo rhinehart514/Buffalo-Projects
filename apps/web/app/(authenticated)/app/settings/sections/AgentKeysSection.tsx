@@ -29,7 +29,7 @@ import {
 
 const SCOPES = [
   { value: "read", label: "Read your projects" },
-  { value: "record", label: "Record work and checks" },
+  { value: "record", label: "Write updates to your projects" },
   { value: "loops", label: "Take and close work" },
   { value: "sources", label: "Link repos and sites" },
   { value: "manage", label: "Create and pause projects" },

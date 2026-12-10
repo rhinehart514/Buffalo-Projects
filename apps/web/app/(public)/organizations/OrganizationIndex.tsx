@@ -1,7 +1,7 @@
 "use client";
 
-import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Suspense, useMemo, useState, type ReactNode } from "react";
+import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
+import { Suspense, useMemo, type ReactNode } from "react";
 
 import styles from "./Organizations.module.css";
 
@@ -51,11 +51,17 @@ const FILTERS: readonly (readonly [Activity, string])[] = [
   ["events", "Hosting events"],
 ];
 
-/** The address of one filter, so it can be shared and opened in a new tab. */
-function filterHref(activity: Activity): string {
-  return activity === "all"
-    ? "/organizations"
-    : `/organizations?show=${activity}`;
+/** The address of one filter with the search, so it can be shared and opened in a new tab. */
+function filterHref(activity: Activity, query = ""): string {
+  const params = new URLSearchParams();
+  if (query.trim()) {
+    params.set("q", query.trim());
+  }
+  if (activity !== "all") {
+    params.set("show", activity);
+  }
+  const search = params.toString();
+  return search ? `/organizations?${search}` : "/organizations";
 }
 
 function inActivity(
@@ -215,7 +221,13 @@ export function OrganizationIndex(props: OrganizationIndexProps) {
   return (
     <Suspense
       fallback={
-        <OrganizationIndexBody {...props} show={null} setShow={() => null} />
+        <OrganizationIndexBody
+          {...props}
+          show={null}
+          setShow={() => null}
+          query=""
+          setQuery={() => null}
+        />
       }
     >
       <AddressedOrganizationIndex {...props} />
@@ -223,20 +235,26 @@ export function OrganizationIndex(props: OrganizationIndexProps) {
   );
 }
 
+const ADDRESS_OPTIONS = { history: "replace", scroll: false } as const;
+
 function AddressedOrganizationIndex(props: OrganizationIndexProps) {
-  // The filter lives in the address, like every other list's chips.
+  // The filter and the search live in the address, like every other
+  // list's chips, so a found list can be shared.
   const [show, setShow] = useQueryState(
     "show",
-    parseAsStringLiteral(ACTIVITIES).withOptions({
-      history: "replace",
-      scroll: false,
-    }),
+    parseAsStringLiteral(ACTIVITIES).withOptions(ADDRESS_OPTIONS),
+  );
+  const [query, setQuery] = useQueryState(
+    "q",
+    parseAsString.withDefault("").withOptions(ADDRESS_OPTIONS),
   );
   return (
     <OrganizationIndexBody
       {...props}
       show={show}
       setShow={(next) => void setShow(next)}
+      query={query}
+      setQuery={(next) => void setQuery(next || null)}
     />
   );
 }
@@ -246,11 +264,14 @@ function OrganizationIndexBody({
   peek,
   show,
   setShow,
+  query,
+  setQuery,
 }: OrganizationIndexProps & {
   readonly show: Activity | null;
   readonly setShow: (next: Activity | null) => void;
+  readonly query: string;
+  readonly setQuery: (next: string) => void;
 }) {
-  const [query, setQuery] = useState("");
   const activity: Activity = show ?? "all";
   const setActivity = (next: Activity) =>
     void setShow(next === "all" ? null : next);
@@ -281,6 +302,20 @@ function OrganizationIndexBody({
       ...matches.filter((organization) => !open(organization)),
     ].map(organizationRow);
   }, [found, activity]);
+  // A column that says the same day on every row says nothing; it shows
+  // only when the rows were confirmed on different days.
+  const columns = useMemo(() => {
+    const days = new Set(
+      organizations.map((organization) =>
+        organization.confirmedAt
+          ? formatBuffaloDate(organization.confirmedAt)
+          : "",
+      ),
+    );
+    return days.size > 1
+      ? COLUMNS
+      : COLUMNS.filter((column) => column.key !== "confirmed");
+  }, [organizations]);
 
   return (
     <>
@@ -303,7 +338,7 @@ function OrganizationIndexBody({
             {FILTERS.map(([value, label]) => (
               <li key={value}>
                 <Link
-                  href={filterHref(value)}
+                  href={filterHref(value, query)}
                   scroll={false}
                   className={styles["chip"]}
                   aria-current={activity === value ? "page" : undefined}
@@ -339,7 +374,7 @@ function OrganizationIndexBody({
         <>
           <Grid
             label="Organizations"
-            columns={COLUMNS}
+            columns={columns}
             rows={rows}
             peek={peek}
           />

@@ -2,17 +2,17 @@
 
 Free, read-only access to the Buffalo and Western New York record: jobs, events and organizations. Nothing about a builder is public (12/8), so there are no builder or project reads; `check_project_address` checks any address. No account. Every result carries its source and check time.
 
-The code registers **19 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The code registers **21 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
-| Endpoint                                        | Use                                                                                | Auth                                        |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, Events, funding, address checks, vision          | None. Rate-limited, public projections only |
-| `/api/jobs/mcp`                                 | Jobs only. Compatible single-domain endpoint                                       | None. Optional org key                      |
-| `/api/events/mcp`                               | Events only. Compatible single-domain endpoint                                     | None. Optional org key                      |
-| `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                     | Local, owner-authorized                     |
-| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                  | Local; not this transport                   |
+| Endpoint                                        | Use                                                                              | Auth                                        |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
+| `https://buffaloprojects.com/mcp`               | Canonical. Organizations, Jobs, reports, Events, funding, address checks, vision | None. Rate-limited, public projections only |
+| `/api/jobs/mcp`                                 | Jobs only. Compatible single-domain endpoint                                     | None. Optional org key                      |
+| `/api/events/mcp`                               | Events only. Compatible single-domain endpoint                                   | None. Optional org key                      |
+| `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                   | Local, owner-authorized                     |
+| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                | Local; not this transport                   |
 
 ## Connect
 
@@ -54,23 +54,25 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 
 ### Organizations
 
-| Tool                         | What it does                                                                                                                           | Key args                                                          |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Tool                         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                             | Key args                                                          |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `find_what_matters`          | Plain-language search across jobs and events. Returns the filters it understood, per-criterion checks, at most one clarifying question. Time words ("tonight", "this week", "this weekend", "next week", "this month") become a Buffalo-local date window in `when`; for an events-only request, topic words ("tech", "startups", "music", "free") filter by the same `/events/topic` rules as `search_events` and come back in `topics` | `request`, `kinds`, `clarified`, `limit` (1-12, default 6)        |
-| `find_organizations`         | Find Organizations, or browse every one with no `query`                                                                                | `query` (optional), `limit` (max 50), `cursor`                    |
-| `get_organization`           | One Organization with its current Jobs and Events                                                                                      | `idOrSlug`                                                        |
-| `list_organization_activity` | Current Jobs and Events tied to an Organization                                                                                        | `organizationId`, `include` (`jobs`, `events`), `limit` (max 100) |
+| `find_organizations`         | Find Organizations, or browse every one with no `query`                                                                                                                                                                                                                                                                                                                                                                                  | `query` (optional), `limit` (max 50), `cursor`                    |
+| `get_organization`           | One Organization with its current Jobs and Events                                                                                                                                                                                                                                                                                                                                                                                        | `idOrSlug`                                                        |
+| `list_organization_activity` | Current Jobs and Events tied to an Organization                                                                                                                                                                                                                                                                                                                                                                                          | `organizationId`, `include` (`jobs`, `events`), `limit` (max 100) |
 
 Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://organizations/{id}` resource template is the one resource template.
 
 ### Jobs (`src/jobs/jobsMcpService.ts`)
 
-| Tool               | What it does                                     | Key args                                                                                                                                                                                           |
-| ------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20), `detail` (`summary` leaves out `facts`; `full`) |
-| `get_job`          | One opening                                      | `id`                                                                                                                                                                                               |
-| `list_job_sources` | Sources in the snapshot, a page at a time: health and counts; quality with `detail: "full"` | `detail`, `limit` (max 150, default 50), `cursor`                                                                                                                                                                  |
-| `report_job_issue` | Report a wrong listing. Jobs endpoint only       | `jobId`, `reason`, `note`                                                                                                                                                                          |
+| Tool               | What it does                                                                                | Key args                                                                                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched   | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20), `detail` (`summary` leaves out `facts`; `full`), `coverageDetail` (`full` default; `compact`) |
+| `get_job`          | One opening                                                                                 | `id`                                                                                                                                                                                                                                                                                              |
+| `list_job_sources` | Sources in the snapshot, a page at a time: health and counts; quality with `detail: "full"` | `detail`, `limit` (max 150, default 50), `cursor`                                                                                                                                                                                                                                                 |
+| `report_job_issue` | Report a wrong listing. Jobs endpoint only                                                  | `jobId`, `reason`, `note`                                                                                                                                                                                                                                                                         |
+
+`coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs: `coverage` keeps `checkedAt`, `evidenceStatus` and the healthy, failed and stale source and active, matching and returned posting counts, and each `unreadSources` entry keeps `organization`, `status` and `lastSuccessfulAt` without `reason`. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs. The default `full` is unchanged; `list_job_sources` has every reason.
 
 `search_jobs` has more filters than listed (`seniority`, `skill`, `shift`, `entryLevel`, `noDegreeRequired` and others). The schema in `packages/schema/src/discoverySearch.ts` is the source.
 
@@ -78,28 +80,39 @@ A `limit` above a tool's maximum returns the maximum instead of an error (`cappe
 
 Text results are compact JSON: every tool puts its whole result in the text block as well as `structuredContent`, for clients that read only text. The public `tools/list` response drops what its schemas say twice (`$schema`, property titles, a date regex beside its `format`, safe-integer bounds) in `app/mcp/leanToolList.ts`; names, types, enums, required fields and descriptions are untouched.
 
+### Reports and pay (`src/adapters/mcp/reportsMcp.ts`, `/mcp` only)
+
+| Tool              | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Key args                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `get_jobs_report` | One edition of a monthly report with the numbers its page shows, its period, sources, page and CSV URLs, and every edition in `editions`. `buffalo-jobs` is `/reports/buffalo-jobs`: openings, employers, sectors, posted pay, listing age, like-for-like change, coverage against BLS estimates, corrections. `tech-hiring` is the WNY tech hiring edition: tech and all postings by employer, occupation, seniority and work mode, opened and closed, advertised pay | `report` (`buffalo-jobs` default, `tech-hiring`), `edition` (`YYYY-MM`, default newest)              |
+| `get_pay_by_role` | The `/jobs/pay` table: per role and pay period (hourly or yearly, never mixed), postings and employers, lowest, typical and highest posted pay, as of the newest check                                                                                                                                                                                                                                                                                                 | `role` (title words or SOC code), `period` (`hour`, `year`), `limit` (max 100, default 25), `offset` |
+
+Both read what the pages read: the frozen editions in `src/reports` and `payByRole` over the current openings. They return aggregates and links, never job rows; the CSV stays a link. An unknown month returns `jobs: null` or `techHiring: null` with the list of editions. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay.
+
 ### Events (`src/events/mcp.ts`)
 
-| Tool                 | What it does                                                  | Key args                                                                      |
-| -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"` | `topic` (the `/events/topic/{slug}` topics), `query`, `from`, `to`, `host`, `type`, `offset`, `limit` (max 50, default 10), `detail` |
-| `get_event`          | One event                                                     | `id`                                                                          |
-| `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
-| `list_event_sources` | Source runs, a page at a time, and the feeds and pages read; collector and observed counts with `detail: "full"` | `detail`, `limit` (max 200, default 50), `cursor` |
+| Tool                 | What it does                                                                                                     | Key args                                                                                                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"`                                      | `topic` (the `/events/topic/{slug}` topics), `query`, `from`, `to`, `host`, `venue` (an `/events/venue/{slug}` slug, URL or the place's name), `type`, `offset`, `limit` (max 50, default 10), `detail` |
+| `get_event`          | One event                                                                                                        | `id`                                                                                                                                                                                                    |
+| `get_event_history`  | A host's past and upcoming date counts and recurring programs                                                    | `host`                                                                                                                                                                                                  |
+| `list_event_sources` | Source runs, a page at a time, and the feeds and pages read; collector and observed counts with `detail: "full"` | `detail`, `limit` (max 200, default 50), `cursor`                                                                                                                                                       |
+
+`venue` groups events the way the venue pages do (`eventVenue` in `src/events/venuePages.ts`), so a known venue's other names find it too; `coverage.venue` echoes the slug it was read as and its page.
 
 ### Projects (`src/projectRecord/check/checkMcp.ts`)
 
-| Tool                    | What it does                                                                                                         | Key args  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- | --------- |
-| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing          | `address` |
+| Tool                    | What it does                                                                                                | Key args  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- | --------- |
+| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing | `address` |
 
 ### Funding (`src/funding/mcp.ts`)
 
-| Tool                  | What it does                                                                                                       | Key args                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first          | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20). Words no program mentions are dropped and reported in `relaxed` |
-| `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote. Takes plain answers ("Buffalo", a team of `4`, `18` months, `"$500k"`) or the `/funding` values, and returns them as read in `understood`; an answer it can't read is refused with the values, never guessed | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit` |
-| `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                             | `id` (or a `/funding/{id}` URL)                                                                                 |
+| Tool                  | What it does                                                                                                                                                                                                                                                                                                                     | Key args                                                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first                                                                                                                                                                                                                        | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20). Words no program mentions are dropped and reported in `relaxed` |
+| `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote. Takes plain answers ("Buffalo", a team of `4`, `18` months, `"$500k"`) or the `/funding` values, and returns them as read in `understood`; an answer it can't read is refused with the values, never guessed | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit`                              |
+| `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                                                                                                                                                                                                                                           | `id` (or a `/funding/{id}` URL)                                                                                                              |
 
 Every fact carries the organizer's own words in `quote` and the day it was found there in `checkedAt`. `noEquityStated` is true only when the program's page says it takes no equity.
 
@@ -114,9 +127,9 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 
 ### Other
 
-| Tool                          | What it does                                                                                    | Key args                          |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
-| `show_buffalo_opportunities`  | Renders a shortlist card for chosen Job and Event ids                                           | `jobs`, `events` (1-10 ids total) |
+| Tool                          | What it does                                                                                                                                                             | Key args                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| `show_buffalo_opportunities`  | Renders a shortlist card for chosen Job and Event ids                                                                                                                    | `jobs`, `events` (1-10 ids total) |
 | `get_buffalo_projects_vision` | What Buffalo Projects is building and the Tuesday nights. On `/mcp` it adds `tryNext`: the calls that answer what people ask most. Also on the Jobs and Events endpoints | none                              |
 
 Intelligence tools register only when `BUFFALO_INTELLIGENCE_ENABLED=1`. They are not in the count.
@@ -195,34 +208,34 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the UR
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-| Tool                     | What it does                                                             |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `buffalo.portfolio`      | Every reachable project with state, open loops and what needs a person   |
+| Tool                     | What it does                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `buffalo.portfolio`      | Every reachable project with state, open loops and what needs a person                                 |
 | `buffalo.project`        | The project's brief first (Markdown and version), then its record; with `since`, what changed after it |
-| `buffalo.record`         | Append up to 50 events, idempotent by `clientId`, private and attributed |
-| `buffalo.loop`           | Claim (a lapsing lease), release or close a loop with evidence           |
-| `buffalo.attach`         | Attach a source; fails if another project holds it                       |
-| `buffalo.update`         | Name or line, checked against the project's revision                     |
-| `buffalo.inbox`          | Open items handed to this agent or its person, across every project      |
-| `buffalo.hand`           | Hand an open item to a person or one of their agents, or take it back    |
-| `buffalo.run`            | Run one skill with one runner on all projects, a group or a list         |
-| `buffalo.runs`           | Recent skill runs and where each stands per project                      |
-| `buffalo.skills`         | Report this agent's skills (name and one line, never the instructions)   |
-| `buffalo.propose`        | Propose a line for a brief section; it waits for a person to accept it   |
-| `buffalo.ask`            | Ask before crossing an Ask-first boundary; check the answer by `loopId`  |
-| `buffalo.wait`           | Block up to 25 seconds until something changes for this agent            |
-| `buffalo.recipes`        | Fixes that closed the same problem on another of your projects           |
-| `buffalo.apply_recipe`   | Turn a recipe into a task here; only the fix text crosses                |
-| `buffalo.watch`          | Rerun a check nightly: the site itself, or the agent's skill             |
-| `buffalo.unwatch`        | Stop a watch and its nightly run                                         |
-| `buffalo.pipeline_start` | Pass one piece of work along a chain of hands                            |
-| `buffalo.pipeline`       | Read a pipeline or a project's list                                      |
-| `buffalo.fanout`         | Send one skill or question to every project in a target                  |
-| `buffalo.fanout_result`  | The run as one comparison table, summarized on the caller's model        |
-| `buffalo.what_worked`    | What moved after each ship: before and after, never why                  |
-| `buffalo.board`          | Every project as one board inside the chat (an MCP App)                  |
-| `buffalo.board_project`  | App only: one board row's open work                                      |
-| `buffalo.funding`        | Open `/funding` programs for the project, or one program's packet        |
+| `buffalo.record`         | Append up to 50 events, idempotent by `clientId`, private and attributed                               |
+| `buffalo.loop`           | Claim (a lapsing lease), release or close a loop with evidence                                         |
+| `buffalo.attach`         | Attach a source; fails if another project holds it                                                     |
+| `buffalo.update`         | Name or line, checked against the project's revision                                                   |
+| `buffalo.inbox`          | Open items handed to this agent or its person, across every project                                    |
+| `buffalo.hand`           | Hand an open item to a person or one of their agents, or take it back                                  |
+| `buffalo.run`            | Run one skill with one runner on all projects, a group or a list                                       |
+| `buffalo.runs`           | Recent skill runs and where each stands per project                                                    |
+| `buffalo.skills`         | Report this agent's skills (name and one line, never the instructions)                                 |
+| `buffalo.propose`        | Propose a line for a brief section; it waits for a person to accept it                                 |
+| `buffalo.ask`            | Ask before crossing an Ask-first boundary; check the answer by `loopId`                                |
+| `buffalo.wait`           | Block up to 25 seconds until something changes for this agent                                          |
+| `buffalo.recipes`        | Fixes that closed the same problem on another of your projects                                         |
+| `buffalo.apply_recipe`   | Turn a recipe into a task here; only the fix text crosses                                              |
+| `buffalo.watch`          | Rerun a check nightly: the site itself, or the agent's skill                                           |
+| `buffalo.unwatch`        | Stop a watch and its nightly run                                                                       |
+| `buffalo.pipeline_start` | Pass one piece of work along a chain of hands                                                          |
+| `buffalo.pipeline`       | Read a pipeline or a project's list                                                                    |
+| `buffalo.fanout`         | Send one skill or question to every project in a target                                                |
+| `buffalo.fanout_result`  | The run as one comparison table, summarized on the caller's model                                      |
+| `buffalo.what_worked`    | What moved after each ship: before and after, never why                                                |
+| `buffalo.board`          | Every project as one board inside the chat (an MCP App)                                                |
+| `buffalo.board_project`  | App only: one board row's open work                                                                    |
+| `buffalo.funding`        | Open `/funding` programs for the project, or one program's packet                                      |
 
 ### The brief and boundaries
 

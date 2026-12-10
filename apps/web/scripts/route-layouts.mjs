@@ -78,7 +78,6 @@ export const EXEMPT = [
   "/vision/[piece]",
   "/events/[eventId]/stage", // projection screen for the room
   "/events", // the full-screen map; its list lives in the map's own panel
-  "/jobs", // the full-screen job map, the same shape as /events
   "/projects", // Your projects, a full-screen canvas of frames (12/9)
 ];
 

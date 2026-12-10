@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { FundingActions } from "../FundingActions";
 
+import { Link } from "@/components/common/Link";
 import {
   DetailEvent,
   DetailFeed,
@@ -28,12 +29,14 @@ import {
   fundingWhen,
   sourceHost,
 } from "@/funding/display";
+import { organizerPage } from "@/funding/organizers";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
   serializeJsonLd,
 } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { organizationEntityId } from "@/organizations/search";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
@@ -84,6 +87,7 @@ export default async function FundingProgramPage({
     notFound();
   }
   const pageUrl = publicPageUrl(fundingProgramPath(program.id));
+  const organization = await organizerPage(program);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -98,6 +102,9 @@ export default async function FundingProgramPage({
         publisher: BUFFALO_PROJECTS_ORGANIZATION,
         about: {
           "@type": "Organization",
+          "@id": organization
+            ? organizationEntityId(organization.slug)
+            : undefined,
           name: program.organizer.name,
           url: program.organizer.url,
         },
@@ -125,9 +132,28 @@ export default async function FundingProgramPage({
         side={
           <DetailProperties>
             <DetailProperty label="Run by">
-              <a href={program.organizer.url} target="_blank" rel="noreferrer">
-                {program.organizer.name}
-              </a>
+              {organization ? (
+                <>
+                  <Link href={organization.href}>{program.organizer.name}</Link>{" "}
+                  ·{" "}
+                  <a
+                    href={program.organizer.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {sourceHost(program.organizer.url)}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </>
+              ) : (
+                <a
+                  href={program.organizer.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {program.organizer.name}
+                </a>
+              )}
             </DetailProperty>
             <DetailProperty label="Kind">
               {FUNDING_KIND_LABELS[program.kind]}

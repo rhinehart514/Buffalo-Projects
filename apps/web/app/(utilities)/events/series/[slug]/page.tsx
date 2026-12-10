@@ -149,7 +149,7 @@ export default async function EventSeriesPage({ params }: Props) {
     }`,
   ]);
   if (page.record) {
-    facts.push(["On record", page.record]);
+    facts.push(["Past dates", page.record]);
   }
   return (
     <>
@@ -176,7 +176,7 @@ export default async function EventSeriesPage({ params }: Props) {
                   href: topic.path,
                   label: topic.heading,
                 })),
-                { href: "/events/this-weekend", label: "This weekend" },
+                { href: "/events?when=weekend", label: "This weekend" },
               ]}
             />
           </>

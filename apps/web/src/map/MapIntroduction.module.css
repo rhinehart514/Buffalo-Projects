@@ -255,9 +255,12 @@ a.door:focus-visible {
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
-.details button {
+.details a {
+  display: inline-flex;
   min-height: 2.75rem;
+  align-items: center;
   gap: 0.5rem;
+  font-weight: var(--font-weight-medium);
 }
 .details svg,
 .signupAction svg {

@@ -48,7 +48,7 @@ describe("NewThisWeekView", () => {
       screen.getByRole("heading", { name: "1 new upcoming event" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "1 new job" }),
+      screen.getByRole("heading", { name: "1 new opening" }),
     ).toBeInTheDocument();
     // Accessible names collapse whitespace; published titles sometimes don't.
     const accessible = (text: string) => text.replace(/\s+/gu, " ").trim();
@@ -99,7 +99,7 @@ describe("NewThisWeekView", () => {
     expect(html.length).toBeLessThan(170_000);
     render(<NewThisWeekView title="New this week" update={update} />);
     expect(
-      screen.getByRole("heading", { name: "3000 new jobs" }),
+      screen.getByRole("heading", { name: "3000 new openings" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -124,7 +124,7 @@ describe("NewThisWeekView", () => {
         }}
       />,
     );
-    expect(screen.getByText("No new jobs this week.")).toBeInTheDocument();
+    expect(screen.getByText("No new openings this week.")).toBeInTheDocument();
     expect(screen.getByText("No new events this week.")).toBeInTheDocument();
   });
 });

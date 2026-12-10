@@ -38,8 +38,13 @@ const STEP = 14;
 const SQUARE = 11;
 const ROWS_SHOWN = 30;
 /** Squares never grow past this on screen, however few columns there are. */
-const MAX_CELL_PX = 18;
-/** A day a column on a wide screen, a week on a phone, so squares keep their size. */
+const MAX_CELL_PX = 24;
+/**
+ * A week a column, so roles stack into a shape read at a glance instead of
+ * scattering one square a day across months.
+ */
+const DAYS_PER_COLUMN = 7;
+/** Narrow screens keep axis labels further apart. */
 const NARROW = "(max-width: 860px)";
 
 function subscribeNarrow(notify: () => void): () => void {
@@ -205,9 +210,9 @@ export function OpenRoles({
     return roleField(dated, {
       spanDays,
       unreadDays: read.unreadDays,
-      preferredDaysPerColumn: narrow ? 7 : 1,
+      preferredDaysPerColumn: DAYS_PER_COLUMN,
     });
-  }, [dated, narrow, read.asOf, read.historyStart, read.unreadDays]);
+  }, [dated, read.asOf, read.historyStart, read.unreadDays]);
 
   const [band, setBand] = useState<Band | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -342,16 +347,25 @@ export function OpenRoles({
       </h2>
 
       {field && drawn ? (
-        <div className={styles["fieldWrap"]}>
+        <div
+          className={styles["fieldWrap"]}
+          style={{
+            maxWidth: `${Math.max(field.columns * MAX_CELL_PX, 320)}px`,
+          }}
+        >
           {median ? (
             <p
               className={styles["median"]}
               data-flip={dayLeft(median.days) > 0.6 || undefined}
               style={{ "--at": dayLeft(median.days) } as CSSProperties}
             >
-              Half of {read.organizationName}’s{" "}
-              {median.postings.toLocaleString("en-US")} closed postings came
-              down by here
+              <strong>
+                Median {median.days.toLocaleString("en-US")}{" "}
+                {median.days === 1 ? "day" : "days"} up
+              </strong>
+              <span>
+                from {median.postings.toLocaleString("en-US")} closed postings
+              </span>
             </p>
           ) : null}
           <div
@@ -369,7 +383,6 @@ export function OpenRoles({
             <svg
               ref={svg}
               viewBox={`0 0 ${width} ${height}`}
-              style={{ maxWidth: `${field.columns * MAX_CELL_PX}px` }}
               aria-hidden="true"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -388,15 +401,15 @@ export function OpenRoles({
               ))}
               {median ? (
                 <rect
-                  className={styles["medianColumn"]}
+                  className={styles["medianRule"]}
                   x={
                     Math.min(
-                      field.dayColumns - 1,
-                      Math.floor(median.days / field.daysPerColumn),
-                    ) * STEP
+                      field.dayColumns * STEP,
+                      (median.days / field.daysPerColumn) * STEP,
+                    ) - 1
                   }
                   y={0}
-                  width={STEP}
+                  width={2}
                   height={height}
                 />
               ) : null}
@@ -449,7 +462,7 @@ export function OpenRoles({
           </div>
           {field.unreadColumns.length > 0 ? (
             <p className={styles["note"]}>
-              Pale columns are days we didn’t read, not days with nothing
+              Shaded weeks are ones we didn’t read, not weeks with nothing
               posted.
             </p>
           ) : null}

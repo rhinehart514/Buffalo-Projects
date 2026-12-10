@@ -1,0 +1,126 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { EventWeek } from "./EventWeek";
+
+import { getPublicEvents } from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
+import { buildEventWeek } from "@/events/week";
+
+const base = getPublicEvents()[0]!;
+const today = "2026-12-09";
+
+function event(
+  id: string,
+  date: string,
+  host: string,
+  hostId: string,
+): PublishedEvent {
+  return {
+    ...base,
+    id,
+    name: `Event ${id}`,
+    relevance: undefined,
+    dateOrCadence: `${date} 6:00 PM`,
+    occurrenceDates: [date],
+    rangeEndDate: null,
+    venue: "Angola Public Library, 34 N Main St, Angola, NY 14006",
+    host,
+    organization: { ...base.organization, id: hostId },
+    organizationRecord: undefined,
+    admission: undefined,
+  };
+}
+
+const library = "Buffalo & Erie County Public Library";
+const week = buildEventWeek(
+  [
+    // Four from one host on Wednesday fold into a pile.
+    ...["a", "b", "c", "d"].map((id) =>
+      event(`lib-${id}`, "2026-12-09", library, "org-library"),
+    ),
+    event("friday", "2026-12-11", "Infosec 716", "org-infosec"),
+    event("tuesday", "2026-12-15", "Infosec 716", "org-infosec"),
+  ],
+  today,
+  () => null,
+);
+
+function renderWeek(searchParams = "") {
+  return render(
+    <EventWeek
+      week={week}
+      calendarPath="/events/calendar.ics"
+      mapPath="/?layers=event"
+    />,
+    {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter searchParams={searchParams}>
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    },
+  );
+}
+
+function desktopWeek() {
+  return screen.getByRole("region", { name: /by day and hour/u });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
+  // Wednesday, December 9, 2026, 9 am in Buffalo.
+  vi.setSystemTime(new Date("2026-12-09T14:00:00.000Z"));
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe("the week", () => {
+  it("says what a pile holds and who it is from, with no bare badge", async () => {
+    renderWeek();
+    const [pile] = within(desktopWeek()).getAllByRole("button", {
+      name: /4 events from Buffalo & Erie County Public Library/u,
+    });
+    expect(pile).toHaveAttribute("aria-expanded", "false");
+    expect(pile).toHaveTextContent("Show all 4");
+    expect(pile).not.toHaveTextContent(/\bOPEN\b/u);
+    await userEvent.click(pile!);
+    expect(pile).toHaveAttribute("aria-expanded", "true");
+    expect(pile).toHaveTextContent("Hide them");
+  });
+
+  it("shows all seven days with no when", () => {
+    renderWeek();
+    expect(screen.getByText(/THIS WEEK · WED 9–TUE 15/u)).toBeInTheDocument();
+    expect(
+      within(desktopWeek()).getByRole("link", { name: /Event tuesday/u }),
+    ).toBeInTheDocument();
+  });
+
+  it("narrows to the weekend for ?when=weekend", () => {
+    renderWeek("?when=weekend");
+    expect(
+      screen.getByText(/THIS WEEKEND · FRI 11–SUN 13/u),
+    ).toBeInTheDocument();
+    const grid = desktopWeek();
+    expect(
+      within(grid).getByRole("link", { name: /Event friday/u }),
+    ).toBeInTheDocument();
+    expect(
+      within(grid).queryByRole("link", { name: /Event tuesday/u }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "This weekend", pressed: true }),
+    ).toBeInTheDocument();
+  });
+
+  it("narrows to today for ?when=today", () => {
+    renderWeek("?when=today");
+    expect(screen.getByText(/TODAY · WED 9/u)).toBeInTheDocument();
+    expect(
+      within(desktopWeek()).queryByRole("link", { name: /Event friday/u }),
+    ).not.toBeInTheDocument();
+  });
+});

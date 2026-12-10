@@ -62,6 +62,7 @@ import {
   collectionSlug,
   employerName,
   jobPath,
+  sectorCollectionValue,
 } from "@/jobs/publicPresentation";
 import {
   isIndexableJobPage,
@@ -627,6 +628,7 @@ export default async function JobDetailPage({ params }: Props) {
               <SourceConfirmationLine
                 confirmation={confirmation}
                 goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
+                employer={employer}
               />
             </p>
             <p>
@@ -778,9 +780,11 @@ export default async function JobDetailPage({ params }: Props) {
             <Link href={compiledJob.employerPath} className="focus-blue">
               Jobs at {employer}
             </Link>
-            <Link href={compiledJob.sectorPath} className="focus-blue">
-              {compiledJob.sector} jobs
-            </Link>
+            {sectorCollectionValue(composed.record.sector) ? (
+              <Link href={compiledJob.sectorPath} className="focus-blue">
+                {compiledJob.sector} jobs
+              </Link>
+            ) : null}
             {occupation ? (
               <Link href={rolePath(occupation.title)} className="focus-blue">
                 {occupation.title} jobs

@@ -27,6 +27,7 @@ import { EmploymentTypeSchema } from "@/jobs/schema";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { compactPay } from "@/map/compactPay";
 import { organizationMark } from "@/organizations/marks";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
@@ -72,6 +73,9 @@ type JobColumn =
   | "posted"
   | "confirmed";
 
+// Beside the page rail the grid is about 720px wide, so the role, employer
+// and pay keep the room and the rest step aside: a job's title is what a
+// reader scans. The peek still shows where it was read and when.
 const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
   {
     key: "role",
@@ -113,6 +117,7 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     width: "sm",
     sortable: true,
     sortFirst: "desc",
+    hideBelow: "lg",
   },
 ];
 
@@ -130,8 +135,10 @@ function shortDate(value: string | null | undefined): string {
 }
 
 function Pay({ job }: { job: BuffaloNowJob }) {
+  // Shortened to one line ("$56–76K/yr"); the full wording is the tooltip
+  // and stays on the job's own page.
   return job.pay ? (
-    <>{job.pay}</>
+    <span title={job.pay}>{compactPay(job.pay)}</span>
   ) : (
     <span className={styles["unstated"]}>Not posted</span>
   );
@@ -280,7 +287,7 @@ const ROLE_LINKS = Number.POSITIVE_INFINITY;
 const ITEM_LIST_ENTRIES = 50;
 
 /** Newest first, so the openings a hub still links are the ones just posted. */
-function newestFirst(
+export function newestFirst(
   left: Pick<BuffaloNowJob, "postedAt" | "title">,
   right: Pick<BuffaloNowJob, "postedAt" | "title">,
 ): number {
@@ -290,7 +297,7 @@ function newestFirst(
   );
 }
 
-function JobList({
+export function JobList({
   jobs,
   label,
   fullRows = FULL_ROWS,
@@ -326,7 +333,6 @@ function JobList({
               : requisitionRow(group),
           )}
           bulk={BULK}
-          numbered
           peek={peekJob}
           summary={`${inGrid.toLocaleString("en-US")} of ${plural(jobs.length, "opening")} in full`}
         />
@@ -497,7 +503,7 @@ export function JobCollectionPage({
             facts={[
               ["Current openings", jobs.length],
               ...scopeFacts,
-              ["Listings with pay", facts.listingsWithPay],
+              ["Openings with pay", facts.listingsWithPay],
             ].map(([label, value]) => [
               String(label),
               Number(value).toLocaleString("en-US"),

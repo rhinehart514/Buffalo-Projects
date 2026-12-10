@@ -342,12 +342,6 @@
     padding-inline: 16px;
   }
 
-  .nav[data-search="off"] {
-    grid-template-areas:
-      "brand . end"
-      "links links links";
-  }
-
   /* A phone is held in a hand: every control in the bar is a 44px target,
      whatever pointer the device reports. */
   .search form[role="search"] {

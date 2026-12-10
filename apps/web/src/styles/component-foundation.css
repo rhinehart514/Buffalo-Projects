@@ -972,6 +972,14 @@
 :root {
   --layout-nav-offset: var(--layout-nav-height);
 }
+
+/* How far the analytics consent bar lifts what sits at the foot of the
+   screen. Zero until the bar shows; ConsentBanner.module.css raises it on
+   html while it is on screen, and the page and fixed bottom controls (the
+   Projects bar, toasts, the record peek) clear it by this. */
+:root {
+  --bp-consent-offset: 0px;
+}
 @media (max-width: 840px) {
   :root {
     --layout-nav-offset: calc(var(--layout-nav-height) + 44px);

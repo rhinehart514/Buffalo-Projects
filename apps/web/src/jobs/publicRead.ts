@@ -22,6 +22,7 @@ import {
   jobPath,
   publicCityName,
   publicLocationName,
+  sectorCollectionPath,
 } from "./publicPresentation";
 import type { PublishedJobsSnapshot, PublishedJob } from "./publishedSnapshot";
 import { isPublicJobActive, readPublicJobs } from "./read";
@@ -152,7 +153,7 @@ function publishedOpening(
     detailPath: jobPath(job),
     employerPath: `/jobs/employer/${collectionSlug(employer)}`,
     locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
-    sectorPath: `/jobs/sector/${collectionSlug(job.sector)}`,
+    sectorPath: sectorCollectionPath(job.sector),
     openingKind: job.opportunityKind,
     opportunityKind: job.opportunityKind,
     sector: job.sector,

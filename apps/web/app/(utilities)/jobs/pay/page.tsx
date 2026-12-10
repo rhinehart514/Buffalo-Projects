@@ -194,7 +194,7 @@ export default function PostedPayPage() {
       />
       <DetailHead
         title={title}
-        lede={`${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} postings that list pay, as of ${asOf}.`}
+        lede={`${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} current openings that list pay, as of ${asOf}.`}
       >
         <p className="flex flex-wrap gap-x-5 gap-y-1">
           <a

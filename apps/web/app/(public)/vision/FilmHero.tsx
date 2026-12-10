@@ -230,7 +230,7 @@ export function FilmHero({ openJobs }: { openJobs: string }) {
           buffaloprojects.com/vision
         </p>
         <p className={styles["endDetail"]} {...line("detail")}>
-          Every job, a monthly report, and a record of what you built.
+          Every job, a monthly report, and a home for what you’re building.
         </p>
         <p className={styles["endLockup"]} {...line("lockup")}>
           <RocketMark className={styles["endRocket"]} />

@@ -42,18 +42,20 @@ function sidebar() {
 }
 
 describe("shell places", () => {
-  it("always shows Projects, and no signed-in places beside the five", () => {
+  it("always shows Projects, and no signed-in places beside the six", () => {
     expect(shellPlaces().map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
       "Projects",
       "Organizations",
+      "Funding",
       "Reports",
     ]);
   });
 
   it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, projects, organizations, reports] = shellPlaces();
+    const [jobs, events, projects, organizations, funding, reports] =
+      shellPlaces();
     expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
     expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
     expect(isShellPlaceCurrent(events!, "/events/abc")).toBe(true);
@@ -62,6 +64,9 @@ describe("shell places", () => {
     );
     expect(isShellPlaceCurrent(projects!, "/b/someone")).toBe(true);
     expect(isShellPlaceCurrent(projects!, "/b/someone/project-1")).toBe(true);
+    expect(isShellPlaceCurrent(funding!, "/funding")).toBe(true);
+    expect(isShellPlaceCurrent(funding!, "/funding/sbir-1")).toBe(true);
+    expect(isShellPlaceCurrent(funding!, "/fundingx")).toBe(false);
     expect(isShellPlaceCurrent(reports!, "/data/jobs")).toBe(true);
     expect(isShellPlaceCurrent(reports!, "/about")).toBe(false);
   });
@@ -127,6 +132,19 @@ describe("PublicShell", () => {
     expect(
       within(nav).getByRole("link", { name: /Events/ }),
     ).toHaveAccessibleName(/^Events\s*46\s*this week$/u);
+  });
+
+  it("offers Saved to everyone, right after Projects", () => {
+    renderShell("/jobs");
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    const names = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(names.indexOf("Saved")).toBe(names.indexOf("Projects") + 1);
+    expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
+      "href",
+      "/?saved=1",
+    );
   });
 
   it("keeps a signed-in builder's own places in the avatar menu, not the list", () => {
