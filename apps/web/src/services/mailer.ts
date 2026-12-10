@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { resendApiKey, resendFromAddress, mailProvider } from "./mailConfig";
 
 /**
@@ -22,7 +24,9 @@ export interface OutgoingEmail {
 
 /**
  * Resend already accepted a send with this idempotency key and a different
- * body, or is still sending it: the recipient has, or is about to have, it.
+ * body (`invalid_idempotent_request`): the recipient has it. A send still in
+ * progress under the key (`concurrent_idempotent_requests`) is not this: it may
+ * yet fail, so it stays an ordinary, retryable failure.
  */
 export class DuplicateSendError extends Error {
   constructor() {
@@ -87,6 +91,15 @@ function resendHeaders(apiKey: string, idempotencyKey: string | undefined) {
     : headers;
 }
 
+const resendError = z.object({ name: z.string() });
+
+async function resendErrorName(
+  response: Response,
+): Promise<string | undefined> {
+  const parsed = resendError.safeParse(await response.json().catch(() => null));
+  return parsed.success ? parsed.data.name : undefined;
+}
+
 /**
  * Mail through Resend's HTTP API with plain fetch (no SDK dependency), so the
  * key the inbox already uses sends all outbound mail. `from` must be on a
@@ -114,7 +127,11 @@ export function resendMailer(
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         cache: "no-store",
       });
-      if (response.status === 409 && email.idempotencyKey) {
+      if (
+        response.status === 409 &&
+        email.idempotencyKey &&
+        (await resendErrorName(response)) === "invalid_idempotent_request"
+      ) {
         throw new DuplicateSendError();
       }
       if (!response.ok) {
