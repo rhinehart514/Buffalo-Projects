@@ -20,6 +20,7 @@ import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
   readYourProjects,
   relinkSource,
+  renameProject,
   unlinkSource,
   type YourProject,
 } from "@/profile/public/record/ownerActions";
@@ -136,6 +137,32 @@ export function ProjectRoom({
     });
   }
 
+  async function rename(name: string): Promise<boolean> {
+    const result = await renameProject(
+      await ownerToken(),
+      project.id,
+      name,
+    ).catch(() => ({ ok: false as const, error: "Couldn’t rename it." }));
+    if (!result.ok) {
+      failed(result.error);
+      return false;
+    }
+    setProject((current) => ({ ...current, name: result.value.name }));
+    setItem((current) =>
+      current
+        ? {
+            ...current,
+            value: {
+              ...current.value,
+              project: { ...current.value.project, name: result.value.name },
+            },
+          }
+        : current,
+    );
+    document.title = document.title.replace(project.name, result.value.name);
+    return true;
+  }
+
   function remove() {
     const later = deleteProjectLater(project.id);
     markLeaving(project.id, true);
@@ -158,11 +185,12 @@ export function ProjectRoom({
     router.push("/projects");
   }
 
-  const share = (
-    <section className={styles["pane"]}>
-      <h3 className={styles["paneHead"]}>Share</h3>
+  // The link is how people join and how anyone else reads it: one pane.
+  const people = (
+    <>
+      <ProjectPeople projectId={project.id} />
       <ShareLink projectId={project.id} name={project.name} />
-    </section>
+    </>
   );
 
   const own = (
@@ -171,7 +199,6 @@ export function ProjectRoom({
         <h3 className={styles["paneHead"]}>Company facts</h3>
         <CompanyFacts projectId={project.id} />
       </section>
-      {share}
       <section className={styles["pane"]}>
         <Button variant="ghost" size="xs" onClick={remove}>
           Delete this project
@@ -190,13 +217,19 @@ export function ProjectRoom({
         setAttaching(false);
         reload();
       }}
-      people={<ProjectPeople projectId={project.id} />}
+      people={people}
       extra={own}
       titled={false}
       onUnlink={(source) => void unlink(source)}
     />
   ) : (
-    own
+    <>
+      <section className={styles["pane"]}>
+        <h3 className={styles["paneHead"]}>People</h3>
+        {people}
+      </section>
+      {own}
+    </>
   );
 
   return (
@@ -211,7 +244,11 @@ export function ProjectRoom({
         </nav>
         <div className={styles["roomFrame"]}>
           {frame ? (
-            <FrameBody frame={frame} onPaste={() => setAttaching(true)} />
+            <FrameBody
+              frame={frame}
+              onPaste={() => setAttaching(true)}
+              onRename={rename}
+            />
           ) : (
             <h1 className={styles["name"]}>{project.name}</h1>
           )}
@@ -226,55 +263,63 @@ export function ProjectRoom({
               here, each line with where it came from.
             </p>
           ) : (
-            <div className={styles["days"]}>
-              {daysOf(project.lines).map((day) => (
-                <section key={day.key} className={styles["dayBlock"]}>
-                  <p className={styles["dayHead"]}>
-                    <b>{day.label}</b>
-                    <span>{day.counts}</span>
-                  </p>
-                  <ol className={styles["lines"]}>
-                    {day.rows.map(({ line, times }) => (
-                      <li
-                        key={line.id}
-                        data-sourced={line.sourced ? "" : undefined}
-                      >
-                        <span className={styles["figure"]}>{line.kind}</span>
-                        <span>
-                          {line.url ? (
-                            <a
-                              href={line.url}
-                              rel="nofollow noopener noreferrer"
-                              target="_blank"
-                            >
-                              {line.title}
-                            </a>
+            <>
+              {project.lines.some((line) => line.publishable) ? (
+                <p className={styles["quiet"]}>
+                  Switch a line on and people you send the link to see it.
+                  Everything else stays yours.
+                </p>
+              ) : null}
+              <div className={styles["days"]}>
+                {daysOf(project.lines).map((day) => (
+                  <section key={day.key} className={styles["dayBlock"]}>
+                    <p className={styles["dayHead"]}>
+                      <b>{day.label}</b>
+                      <span>{day.counts}</span>
+                    </p>
+                    <ol className={styles["lines"]}>
+                      {day.rows.map(({ line, times }) => (
+                        <li
+                          key={line.id}
+                          data-sourced={line.sourced ? "" : undefined}
+                        >
+                          <span className={styles["figure"]}>{line.kind}</span>
+                          <span>
+                            {line.url ? (
+                              <a
+                                href={line.url}
+                                rel="nofollow noopener noreferrer"
+                                target="_blank"
+                              >
+                                {line.title}
+                              </a>
+                            ) : (
+                              line.title
+                            )}
+                            {times > 1 ? (
+                              <em className={styles["times"]}> ×{times}</em>
+                            ) : null}
+                            <small>
+                              {sourceWord(line.source)} ·{" "}
+                              {checkedAgo(line.checkedAt)}
+                            </small>
+                          </span>
+                          {line.publishable && times === 1 ? (
+                            <Switch
+                              checked={line.published}
+                              label={`Show “${line.title}” to people you share it with`}
+                              onChange={(next) => void show(line, next)}
+                            />
                           ) : (
-                            line.title
+                            <span />
                           )}
-                          {times > 1 ? (
-                            <em className={styles["times"]}> ×{times}</em>
-                          ) : null}
-                          <small>
-                            {sourceWord(line.source)} ·{" "}
-                            {checkedAgo(line.checkedAt)}
-                          </small>
-                        </span>
-                        {line.publishable && times === 1 ? (
-                          <Switch
-                            checked={line.published}
-                            label={`Show “${line.title}” to people you share it with`}
-                            onChange={(next) => void show(line, next)}
-                          />
-                        ) : (
-                          <span />
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              ))}
-            </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                ))}
+              </div>
+            </>
           )}
         </section>
       </div>

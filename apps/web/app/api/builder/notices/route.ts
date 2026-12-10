@@ -10,10 +10,17 @@ export const runtime = "nodejs";
 
 const bodySchema = z.object({ muted: z.boolean() });
 
-/** GET /api/builder/notices: whether this person has turned notices off. */
+/**
+ * GET /api/builder/notices: whether this person has turned notices off, and
+ * whether notices are being sent at all (`RECORD_NOTICES`), so Settings never
+ * offers a switch for email that doesn't go out.
+ */
 export function GET(request: Request) {
   return recordRequest(request, async (uid) =>
-    buildJson(await readNoticeSetting(uid)),
+    buildJson({
+      ...(await readNoticeSetting(uid)),
+      sending: process.env["RECORD_NOTICES"] === "1",
+    }),
   );
 }
 

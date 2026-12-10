@@ -128,3 +128,19 @@
   gap: calc(var(--spacing) * 1);
   margin: 0;
 }
+
+/* Company facts: a label and its answer per line, saved as it changes. */
+.facts {
+  display: grid;
+  width: 100%;
+  gap: calc(var(--spacing) * 2);
+}
+
+.facts label {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+}
