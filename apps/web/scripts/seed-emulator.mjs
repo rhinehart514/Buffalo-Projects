@@ -1,7 +1,8 @@
 // Seed the local Firebase emulator: a dev login with a real Auth-emulator
 // account, the product's own builder page, an organizer and the profile
-// states, so authed surfaces are verifiable. It refuses to run against
-// anything but the local emulator and never touches production data.
+// states, so authed surfaces are verifiable. It seeds test fixtures only:
+// it refuses to run against anything but the local emulator and never
+// touches production data.
 //
 // Usage:
 //   pnpm emulators          # terminal 1 (auth/firestore/storage)
