@@ -15,6 +15,7 @@ import { ownerToken } from "./ownerClient";
 import { Button } from "@/components/ui/Button";
 import {
   useProfileOwnership,
+  useReaderHandle,
   type SubscribeToOwnerAuth,
 } from "@/profile/owner";
 import { ProjectRoom } from "@/profile/projects/ProjectRoom";
@@ -92,7 +93,14 @@ export function OwnerSwitch({
     [givenHandle, givenProject, pathname],
   );
   const ownership = useProfileOwnership(where.handle, subscribeToAuth);
+  const readerHandle = useReaderHandle(subscribeToAuth);
   const maybeOwner = ownership === "owner";
+  const following = useFollowedProject({
+    projectId: where.projectId,
+    handle: where.handle,
+    readerHandle: ownership === "visitor" ? readerHandle : undefined,
+    reads,
+  });
   const [owned, setOwned] = useState<Owned | null>(null);
   // An owner's read that came back empty or failed: show the visitor's page.
   const [readFailed, setReadFailed] = useState(false);
@@ -128,7 +136,7 @@ export function OwnerSwitch({
     reload().catch(() => {
       setOwned(null);
       setReadFailed(true);
-      setReadError("Couldn’t open your page.");
+      setReadError("Couldn’t open your project.");
     });
   }, [maybeOwner, reload]);
 
@@ -162,14 +170,14 @@ export function OwnerSwitch({
   if (ownership === "owner" && readError !== null && pending !== undefined) {
     return (
       <div className="grid justify-items-start gap-3 py-16" role="alert">
-        <h1 className="text-title font-semibold">Your page didn’t load.</h1>
+        <h1 className="text-title font-semibold">Your project didn’t load.</h1>
         <p className="text-ink-2">{readError}</p>
         <Button
           variant="secondary"
           onClick={() => {
             setReadError(null);
             setReadFailed(false);
-            reload().catch(() => setReadError("Couldn’t open your page."));
+            reload().catch(() => setReadError("Couldn’t open your project."));
           }}
         >
           Try again
@@ -178,6 +186,63 @@ export function OwnerSwitch({
     );
   }
   const deciding =
-    ownership === "checking" || (ownership === "owner" && !readFailed);
+    ownership === "checking" ||
+    (ownership === "owner" && !readFailed) ||
+    following;
   return <>{deciding && pending !== undefined ? pending : children}</>;
+}
+
+/**
+ * A link to one of your own projects under a handle that isn't yours now (you
+ * renamed it, or the link was copied before): find the project under your
+ * handle and open it at its address. True while that is being checked.
+ */
+function useFollowedProject({
+  projectId,
+  handle,
+  readerHandle,
+  reads,
+}: {
+  readonly projectId: string | null;
+  readonly handle: string;
+  /** The signed-in reader's handle, once they're known not to own `handle`. */
+  readonly readerHandle: string | null | undefined;
+  readonly reads: OwnerReads;
+}): boolean {
+  const router = useRouter();
+  const candidate =
+    projectId && readerHandle && readerHandle !== handle
+      ? `${readerHandle}/${projectId}`
+      : null;
+  const [settled, setSettled] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!candidate || !projectId || !readerHandle) {
+      return undefined;
+    }
+    let live = true;
+    void reads
+      .token()
+      .then((token) => reads.project(token, readerHandle, projectId))
+      .then((read) => {
+        if (!live) {
+          return;
+        }
+        if (read.ok && read.value) {
+          router.replace(read.value.project.path);
+          return;
+        }
+        setSettled(candidate);
+      })
+      .catch(() => {
+        if (live) {
+          setSettled(candidate);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [candidate, projectId, readerHandle, reads, router]);
+
+  return candidate !== null && settled !== candidate;
 }

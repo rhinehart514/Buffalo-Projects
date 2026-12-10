@@ -81,7 +81,7 @@ async function asOwner<T>(
 ): Promise<OwnerResult<T>> {
   const subject = await subjectOf(token);
   if (!subject) {
-    return { ok: false, error: "Sign in again to change your page." };
+    return { ok: false, error: "Sign in again to change your project." };
   }
   try {
     return { ok: true, value: await work(subject) };

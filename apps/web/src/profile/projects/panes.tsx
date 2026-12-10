@@ -155,7 +155,9 @@ export function ProjectInspector({
                 ) : (
                   <Globe aria-hidden="true" />
                 )}
-                <span>{source.label}</span>
+                <span className={styles["sourceLabel"]} title={source.label}>
+                  {source.label}
+                </span>
                 {onUnlink ? (
                   <Button
                     variant="ghost"

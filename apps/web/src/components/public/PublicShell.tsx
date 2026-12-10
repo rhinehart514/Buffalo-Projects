@@ -19,7 +19,7 @@ import {
 } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
-import { useShellPlaces } from "./useShellPlaces";
+import { useHomeHref, useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -183,7 +183,7 @@ function Account({ row = false }: { row?: boolean }) {
 /**
  * The public site's frame, as the Library's sidebar draws it. At 1024px and
  * wider a 232px sidebar holds the brand, Jump to (Cmd/Ctrl+K), the places
- * with their counts, and your avatar menu (your page, settings, sign out) at
+ * with their counts, and your avatar menu (settings, sign out) at
  * its foot. Narrower, a compact top
  * bar opens the same places in a sheet. Art-directed pages keep the top bar.
  */
@@ -204,6 +204,7 @@ export function PublicShell({
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
   const places = useShellPlaces();
+  const home = useHomeHref();
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -248,7 +249,7 @@ export function PublicShell({
       <aside className={cn(styles["side"], "print:hidden")} data-public-sidebar>
         <div className={styles["head"]}>
           <Link
-            href="/"
+            href={home}
             aria-label="Buffalo Projects home"
             className={styles["brand"]}
           >
@@ -267,7 +268,7 @@ export function PublicShell({
 
       <header className={cn(styles["bar"], "print:hidden")} data-public-bar>
         <Link
-          href="/"
+          href={home}
           aria-label="Buffalo Projects home"
           className={styles["brand"]}
         >

@@ -49,10 +49,10 @@ describe("legacyAppRedirect", () => {
 });
 
 describe("ownPageDestination", () => {
-  it("lands a signed-in builder on their page, or one project on it", () => {
+  it("lands a signed-in builder on Your projects, or one project's room", () => {
     expect(
       ownPageDestination({ handle: "ada", project: null, here: "/app" }),
-    ).toBe("/b/ada");
+    ).toBe("/projects");
     expect(
       ownPageDestination({ handle: "ada", project: "abc", here: "/app" }),
     ).toBe("/b/ada/abc");
@@ -61,7 +61,7 @@ describe("ownPageDestination", () => {
   it("ignores a project id that is not one", () => {
     expect(
       ownPageDestination({ handle: "ada", project: "../x", here: "/app" }),
-    ).toBe("/b/ada");
+    ).toBe("/projects");
   });
 
   it("sends someone signed out to sign in and back", () => {
@@ -74,7 +74,7 @@ describe("ownPageDestination", () => {
     ).toBe("/signin?redirect=%2Fapp%3Fproject%3Dabc");
   });
 
-  it("carries an address pasted before email sign-in to the owner's page", () => {
+  it("carries an address pasted before email sign-in to Your projects", () => {
     expect(
       ownPageDestination({
         handle: "ada",
@@ -82,6 +82,6 @@ describe("ownPageDestination", () => {
         here: "/app?add=github.com%2Fada%2Fengine",
         add: "github.com/ada/engine",
       }),
-    ).toBe("/b/ada?add=github.com%2Fada%2Fengine");
+    ).toBe("/projects?add=github.com%2Fada%2Fengine");
   });
 });

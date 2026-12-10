@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { useShellPlaces } from "./useShellPlaces";
+import { useHomeHref, useShellPlaces } from "./useShellPlaces";
 
 import type { User } from "@/domain/authUser";
 import { useAuthStore } from "@/stores/authStore";
@@ -37,5 +37,13 @@ describe("the shell's places", () => {
       href: "/projects",
       label: "Your projects",
     });
+  });
+
+  it("take the mark home to the map for a visitor and to Your projects once signed in", () => {
+    const visitor = renderHook(() => useHomeHref());
+    expect(visitor.result.current).toBe("/");
+    act(() => useAuthStore.setState({ user: ada }));
+    const builder = renderHook(() => useHomeHref());
+    expect(builder.result.current).toBe("/projects");
   });
 });
