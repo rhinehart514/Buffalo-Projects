@@ -200,7 +200,7 @@ for (const deferredSitemapRoute of [
 
 // The Build area (/shipped, exhibits, the science fair, production) is off
 // the public site (decided 11/29). Its pages stay deleted, the proxy sends
-// their old URLs to /builders with a 308, and the sitemap never lists them.
+// their old URLs to /projects with a 308, and the sitemap never lists them.
 for (const path of [
   "app/(public)/shipped/page.tsx",
   "app/(public)/exhibits/page.tsx",
@@ -258,8 +258,8 @@ for (const path of deferredProgramBackendPaths) {
 }
 
 // /signin still renders the sign-in screen, so it must stay noindexed.
-// /beta, /join and /signup are gone: the proxy sends them to /builders, where
-// the door is a paste box and Continue with GitHub (decided 12/8).
+// /beta, /join and /signup are gone: the proxy sends them straight to
+// /projects, the builder door (decided 12/9).
 if (!signInPage.includes("robots: { index: false")) {
   failures.push("Legacy sign-in route /signin must stay noindexed.");
 }
@@ -274,9 +274,9 @@ for (const path of [
 }
 if (
   !proxy.includes('pathname !== "/beta"') ||
-  !proxy.includes('new URL("/builders"')
+  !proxy.includes('new URL("/projects"')
 ) {
-  failures.push("The proxy must send /beta to /builders.");
+  failures.push("The proxy must send /beta to /projects.");
 }
 if (/["'`]\/(?:signup|beta)["'`]/u.test(signInScreen)) {
   failures.push("Sign-in must not send new builders to /signup or /beta.");
