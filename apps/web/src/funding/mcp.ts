@@ -21,6 +21,10 @@ import {
   fundingAnswersSchema,
   sortFundingByFit,
 } from "./fit";
+import {
+  naturalFundingAnswerFields,
+  readFundingAnswers,
+} from "./naturalAnswers";
 
 import { agentPageUrl } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
@@ -104,8 +108,9 @@ export const searchFundingMcpOutputSchema = z.object({
   guidance: z.string(),
 });
 
-export const checkFundingFitMcpInputSchema = fundingAnswersSchema
-  .extend({
+export const checkFundingFitMcpInputSchema = z
+  .object({
+    ...naturalFundingAnswerFields,
     kind: z
       .enum(FUNDING_KINDS)
       .optional()
@@ -145,6 +150,9 @@ export const checkFundingFitMcpOutputSchema = z.object({
     notForYou: z.number().int(),
   }),
   url: z.url(),
+  understood: fundingAnswersSchema
+    .optional()
+    .describe("The answers as read, in the /funding page's terms."),
   guidance: z.string(),
 });
 
@@ -259,7 +267,15 @@ export function registerFundingMcpTools(
       outputSchema: checkFundingFitMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    ({ kind, includeNotForYou, limit, ...answers }) => {
+    ({ kind, includeNotForYou, limit, ...natural }) => {
+      const read = readFundingAnswers(natural);
+      if (!read.ok) {
+        return {
+          isError: true,
+          content: [{ type: "text" as const, text: read.error }],
+        };
+      }
+      const answers = read.answers;
       const ranked = sortFundingByFit(
         searchFunding({ kind }, today(), options.programs),
         answers,
@@ -288,6 +304,7 @@ export function registerFundingMcpTools(
             notForYou: count("not-for-you"),
           },
           url: `${SITE_URL}${FUNDING_PATH}`,
+          understood: answers,
           guidance: FIT_GUIDANCE,
         }),
       );

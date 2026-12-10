@@ -37,7 +37,7 @@ Authorization: Bearer bd_live_your_key
 
 ## Listings
 
-`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`, authenticated by GitHub OIDC. The registry refuses a version it already has, so bump `version` with any change. Directories that copy from the registry (PulseMCP, Glama, GitHub's MCP listing) follow from it.
+`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). That name, the version and the description are also what `initialize` returns in `serverInfo` and what `/.well-known/mcp.json` lists, from `PUBLIC_NETWORK_MCP_IDENTITY` in `src/networkMcp/publicServer.ts`; `app/mcp/serverCard.test.ts` fails when they drift. The registry name is GitHub-namespaced, so it stays. The card and the agent pages list the tools from `PUBLIC_MCP_TOOLS` in `app/mcp/serverCard.ts`, which `publicServer.test.ts` checks against `tools/list`. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`, authenticated by GitHub OIDC. The registry refuses a version it already has, so bump `version` with any change. Directories that copy from the registry (PulseMCP, Glama, GitHub's MCP listing) follow from it.
 
 Every listing points at `/mcp?via=<listing>` (`registry`, `glama`, `mcpso`, `smithery`, `claude`, `chatgpt`), so `pnpm mcp:usage` credits callers to the listing that sent them.
 
@@ -56,8 +56,8 @@ Every tool is read-only, and inputs are strict: unknown arguments are rejected.
 
 | Tool                         | What it does                                                                                                                           | Key args                                                          |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `find_what_matters`          | Plain-language search across jobs and events. Returns the filters it understood, per-criterion checks, at most one clarifying question | `request`, `kinds`, `clarified`, `limit` (1-12, default 6)        |
-| `find_organizations`         | Find Organizations                                                                                                                     | `query`, `limit` (max 50)                                         |
+| `find_what_matters`          | Plain-language search across jobs and events. Returns the filters it understood, per-criterion checks, at most one clarifying question. Time words ("tonight", "this week", "this weekend", "next week", "this month") become a Buffalo-local date window in `when`; for an events-only request, topic words ("tech", "startups", "music", "free") filter by the same `/events/topic` rules as `search_events` and come back in `topics` | `request`, `kinds`, `clarified`, `limit` (1-12, default 6)        |
+| `find_organizations`         | Find Organizations, or browse every one with no `query`                                                                                | `query` (optional), `limit` (max 50), `cursor`                    |
 | `get_organization`           | One Organization with its current Jobs and Events                                                                                      | `idOrSlug`                                                        |
 | `list_organization_activity` | Current Jobs and Events tied to an Organization                                                                                        | `organizationId`, `include` (`jobs`, `events`), `limit` (max 100) |
 
@@ -69,14 +69,14 @@ Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://or
 | ------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20), `detail` (`summary` leaves out `facts`; `full`) |
 | `get_job`          | One opening                                      | `id`                                                                                                                                                                                               |
-| `list_job_sources` | Sources in the snapshot: health and counts; quality with `detail: "full"` | `detail`                                                                                                                                                                  |
+| `list_job_sources` | Sources in the snapshot, a page at a time: health and counts; quality with `detail: "full"` | `detail`, `limit` (max 150, default 50), `cursor`                                                                                                                                                                  |
 | `report_job_issue` | Report a wrong listing. Jobs endpoint only       | `jobId`, `reason`, `note`                                                                                                                                                                          |
 
 `search_jobs` has more filters than listed (`seniority`, `skill`, `shift`, `entryLevel`, `noDegreeRequired` and others). The schema in `packages/schema/src/discoverySearch.ts` is the source.
 
 A `limit` above a tool's maximum returns the maximum instead of an error (`cappedLimit` in `packages/schema/src/discoverySearch.ts`); `pagination.limit` reports the one used. List tools keep their default results small enough for clients that cap one tool result (Claude Code at about 25K tokens): per-item detail sits behind `detail: "full"` or the matching get tool.
 
-Text results are compact JSON. The public `tools/list` response drops what its schemas say twice (`$schema`, property titles, a date regex beside its `format`, safe-integer bounds) in `app/mcp/leanToolList.ts`; names, types, enums, required fields and descriptions are untouched.
+Text results are compact JSON: every tool puts its whole result in the text block as well as `structuredContent`, for clients that read only text. The public `tools/list` response drops what its schemas say twice (`$schema`, property titles, a date regex beside its `format`, safe-integer bounds) in `app/mcp/leanToolList.ts`; names, types, enums, required fields and descriptions are untouched.
 
 ### Events (`src/events/mcp.ts`)
 
@@ -85,7 +85,7 @@ Text results are compact JSON. The public `tools/list` response drops what its s
 | `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"` | `topic` (the `/events/topic/{slug}` topics), `query`, `from`, `to`, `host`, `type`, `offset`, `limit` (max 50, default 10), `detail` |
 | `get_event`          | One event                                                     | `id`                                                                          |
 | `get_event_history`  | A host's past and upcoming date counts and recurring programs | `host`                                                                        |
-| `list_event_sources` | Source runs and the feeds and pages read                      | none                                                                          |
+| `list_event_sources` | Source runs, a page at a time, and the feeds and pages read; collector and observed counts with `detail: "full"` | `detail`, `limit` (max 200, default 50), `cursor` |
 
 ### Projects (`src/projectRecord/check/checkMcp.ts`)
 
@@ -98,7 +98,7 @@ Text results are compact JSON. The public `tools/list` response drops what its s
 | Tool                  | What it does                                                                                                       | Key args                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first          | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20). Words no program mentions are dropped and reported in `relaxed` |
-| `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit` |
+| `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote. Takes plain answers ("Buffalo", a team of `4`, `18` months, `"$500k"`) or the `/funding` values, and returns them as read in `understood`; an answer it can't read is refused with the values, never guessed | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit` |
 | `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                             | `id` (or a `/funding/{id}` URL)                                                                                 |
 
 Every fact carries the organizer's own words in `quote` and the day it was found there in `checkedAt`. `noEquityStated` is true only when the program's page says it takes no equity.
@@ -128,7 +128,8 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 - **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.
 - **`newSince`.** Filters on `firstSeenAt`, not `postedAt`. Pass the previous search's `coverage.checkedAt` to get only openings added since, with none skipped or repeated.
 - **`sort`.** `newest` (default) or `builder-fit`.
-- **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page.
+- **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. `list_job_sources`, `list_event_sources` and `find_organizations` take `cursor` and return `pagination.nextCursor`, `null` on the last page.
+- **Event times.** Event results carry `start` and `end` in Buffalo local time as ISO 8601 with the offset (`2026-12-12T18:00:00-05:00`) and `timeZone: "America/New_York"`. `start` is the date alone when the host stated no time; `end` is `null` unless the host stated one. Organization events also carry `startsAt`, an instant: local midnight when no time was stated.
 - **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
 - **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `/mcp` doesn't register it.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.
@@ -155,7 +156,7 @@ The Jobs endpoint serves `search_jobs`, `get_job`, `list_job_sources`, `report_j
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers twenty-seven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` registers twenty-six more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder while `PROJECT_RECORD_OPEN` is `true` (otherwise only those in `PROJECT_RECORD_BUILDER_IDS`). Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
 
 ### Hosted, for a team
 

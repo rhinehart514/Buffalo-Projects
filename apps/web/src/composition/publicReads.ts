@@ -7,6 +7,7 @@ import {
   eventPath,
   eventUpcomingDate,
 } from "@/events/publicIndex";
+import { eventTopicsFor } from "@/events/topics";
 import {
   readPublishedJobs,
   type PublishedOpeningRead,
@@ -37,6 +38,8 @@ export interface PublishedEventRead {
   readonly imageSourceUrl: string | null;
   /** Jev's builder-fit score, 0 to 3; null when unscored. Ranks, never shown. */
   readonly builderFit: number | null;
+  /** The /events/topic/{slug} topics, by the same rules search_events uses. */
+  readonly topics?: readonly string[];
 }
 
 export interface PublishedJobsEvidenceRead {
@@ -114,5 +117,6 @@ function publishedEvent(
     imageAlt: event.imageAlt,
     imageSourceUrl: event.imageSourceUrl,
     builderFit: event.builderFit ?? null,
+    topics: eventTopicsFor(event).map(({ slug }) => slug),
   };
 }

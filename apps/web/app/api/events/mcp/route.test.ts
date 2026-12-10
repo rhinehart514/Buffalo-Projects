@@ -483,7 +483,7 @@ describe("/api/events/mcp", () => {
   });
 
   it("lists source runs and the feeds Buffalo Projects reads", async () => {
-    const result = await callTool("list_event_sources");
+    const result = await callTool("list_event_sources", { detail: "full" });
     const content = listEventSourcesMcpOutputSchema.parse(
       result.structuredContent,
     );
@@ -560,6 +560,13 @@ describe("/api/events/mcp", () => {
       ),
     );
     expect(exhausted.status).toBe(429);
+  });
+
+  it("advertises the canonical endpoint, never the container address behind the proxy", async () => {
+    const body = await GET(
+      new Request("https://0.0.0.0:8080/api/events/mcp"),
+    ).json();
+    expect(body.endpoint).toBe("https://buffaloprojects.com/api/events/mcp");
   });
 
   it("describes free access over GET and answers CORS preflight", async () => {

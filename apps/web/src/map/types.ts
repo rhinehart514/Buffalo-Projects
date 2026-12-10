@@ -115,6 +115,8 @@ export interface PublicMapItem {
   date: string | null;
   /** Buffalo-local host-published timing when the source provides a date. */
   eventTiming?: LocalEventTiming;
+  /** An event's /events/topic/{slug} topics, as search_events files it. */
+  topics?: readonly string[];
   freshnessLabel: string;
   /** Builder fit from 0 to 1, the same scale as jobs; orders results. */
   builderFit?: number;
