@@ -102,6 +102,34 @@
   width: calc(var(--spacing) * 120);
 }
 
+/* A frame that's new since the canvas drew (the draft you typed, the
+   project you just kept) lands from its corner instead of appearing. */
+.frameNode[data-arriving],
+.stackItem[data-arriving] {
+  transform-origin: top left;
+  animation: arrive calc(var(--duration-settle) * 1.5) var(--ease-settle) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes arrive-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameNode[data-arriving],
+  .stackItem[data-arriving] {
+    animation: arrive-fade var(--duration-snap) linear both;
+  }
+}
+
 .frame {
   display: grid;
   gap: calc(var(--spacing) * 1.5);
@@ -598,6 +626,46 @@
   color: var(--color-ink);
 }
 
+/* A rung reached since you last looked fills once: its bar grows up from
+   the rung below, then its words come up to full ink. */
+.ladder li[data-rose] {
+  position: relative;
+  border-left-color: var(--color-well);
+  animation: rung-words var(--duration-settle) var(--ease-out)
+    calc(var(--duration-settle) * 1.5) both;
+}
+
+.ladder li[data-rose]::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--spacing) * -0.5);
+  width: calc(var(--spacing) * 0.5);
+  background: var(--color-action);
+  content: "";
+  transform-origin: bottom;
+  animation: rung-fill calc(var(--duration-settle) * 1.5) var(--ease-settle)
+    both;
+}
+
+@keyframes rung-fill {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes rung-words {
+  from {
+    color: var(--color-ink-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder li[data-rose]::before {
+    animation: none;
+  }
+}
+
 .ladder b {
   font-weight: var(--font-weight-medium);
   color: var(--color-ink);
@@ -757,13 +825,24 @@
   align-content: start;
   justify-self: center;
   gap: calc(var(--spacing) * 8);
-  width: min(100%, calc(var(--spacing) * 180));
+  width: min(100%, calc(var(--spacing) * 290));
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8)
     calc(var(--spacing) * 16);
 }
 
 .roomTrail {
   display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.faces {
+  display: inline-flex;
+}
+
+.faces > * + * {
+  margin-left: calc(var(--spacing) * -1.5);
 }
 
 .roomTrail a {
@@ -799,6 +878,7 @@
 .timeline {
   display: grid;
   gap: calc(var(--spacing) * 3);
+  max-width: calc(var(--spacing) * 180);
 }
 
 .days {

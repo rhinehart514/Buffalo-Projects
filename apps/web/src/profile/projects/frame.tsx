@@ -195,7 +195,7 @@ export function FrameBody({
  * The name, edited where it is read: click it, type, Enter or click away to
  * keep it, Escape to leave it as it was.
  */
-function EditableName({
+export function EditableName({
   name,
   onRename,
 }: {

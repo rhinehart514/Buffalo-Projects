@@ -10,7 +10,14 @@ import { z } from "zod";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
+import {
+  readProjectBoard,
+  sayNext,
+  takeProgram,
+  type ProjectBoard,
+} from "@/projectRecord/board";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
+import { finishItem, handItem, handTask } from "@/projectRecord/hand";
 import {
   answerJoin,
   askToJoin,
@@ -366,6 +373,127 @@ export async function answerJoinAsk(
       new Date(),
     ),
   );
+}
+
+/** One project's board: lanes, who has what, and the money open to it. */
+export async function readBoard(
+  token: string,
+  projectId: string,
+): Promise<OwnerResult<ProjectBoard>> {
+  return asOwner(token, "read the board", (subject) =>
+    readProjectBoard(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      new Date(),
+    ),
+  );
+}
+
+const nextSchema = z.string().trim().min(1).max(280);
+
+/** The signed-in person's own Next on a project, in their words. */
+export async function saySignedInNext(
+  token: string,
+  projectId: string,
+  text: string,
+): Promise<OwnerResult<ProjectBoard>> {
+  const said = nextSchema.safeParse(text);
+  if (!said.success) {
+    return { ok: false, error: "Say it in a line: up to 280 characters." };
+  }
+  const done = await asOwner(token, "save what’s next", (subject) =>
+    sayNext(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      said.data,
+      new Date(),
+    ),
+  );
+  return done.ok ? readBoard(token, projectId) : done;
+}
+
+/** Take an open program for the project: one item, handed to the person who took it. */
+export async function takeFundingProgram(
+  token: string,
+  projectId: string,
+  programId: string,
+): Promise<OwnerResult<ProjectBoard>> {
+  const done = await asOwner(token, "take it", (subject) =>
+    takeProgram(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      z.string().trim().min(1).max(120).parse(programId),
+      new Date(),
+    ),
+  );
+  return done.ok ? readBoard(token, projectId) : done;
+}
+
+const laneTextSchema = z.string().trim().min(1).max(200);
+
+/** Say a new item and hand it to someone on the project (yourself included). */
+export async function handSomething(
+  token: string,
+  projectId: string,
+  text: string,
+  to: string,
+): Promise<OwnerResult<ProjectBoard>> {
+  const said = laneTextSchema.safeParse(text);
+  if (!said.success) {
+    return { ok: false, error: "Say it in a line: up to 200 characters." };
+  }
+  const done = await asOwner(token, "hand it over", (subject) =>
+    handTask(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      said.data,
+      recordIdSchema.parse(to),
+      new Date(),
+    ),
+  );
+  return done.ok ? readBoard(token, projectId) : done;
+}
+
+/** Hand an open item on to someone else on the project. */
+export async function handOn(
+  token: string,
+  projectId: string,
+  loopId: string,
+  to: string,
+): Promise<OwnerResult<ProjectBoard>> {
+  const done = await asOwner(token, "hand it on", (subject) =>
+    handItem(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      recordIdSchema.parse(loopId),
+      recordIdSchema.parse(to),
+      new Date(),
+    ),
+  );
+  return done.ok ? readBoard(token, projectId) : done;
+}
+
+/** Mark an open item done. */
+export async function finishOpenItem(
+  token: string,
+  projectId: string,
+  loopId: string,
+): Promise<OwnerResult<ProjectBoard>> {
+  const done = await asOwner(token, "mark it done", (subject) =>
+    finishItem(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      recordIdSchema.parse(loopId),
+      new Date(),
+    ),
+  );
+  return done.ok ? readBoard(token, projectId) : done;
 }
 
 export interface CompanyFactRow {

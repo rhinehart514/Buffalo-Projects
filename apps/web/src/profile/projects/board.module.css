@@ -1,0 +1,730 @@
+/* One project's board (accepted 2026-12-10): a lane per person on the left,
+   who has what and the money open to it on the right, on the dotted ground.
+   Each region is a quiet plane; lanes, items and tiles rise on the card
+   shadow inside it. Nothing is divided by a line. */
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
+}
+
+.side {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.region {
+  display: grid;
+  gap: calc(var(--spacing) * 2.5);
+  align-content: start;
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--color-well) 55%, transparent);
+}
+
+.regionHead {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-control);
+  padding-inline: calc(var(--spacing) * 1);
+}
+
+.mono {
+  margin: 0;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.mono[data-soon] {
+  color: var(--color-warn-ink);
+}
+
+.quiet,
+.empty {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+.empty {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1)
+    calc(var(--spacing) * 2);
+}
+
+/* Lanes: one white object per person, entering in turn. */
+.lanes {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.lane,
+.item,
+.tile {
+  border: 1px solid transparent;
+  border-radius: var(--radius-well);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  animation: rise var(--duration-settle) var(--ease-settle) both;
+}
+
+.lane {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+}
+
+.lanes > :nth-child(2),
+.items > :nth-child(2),
+.tiles > :nth-child(2) {
+  animation-delay: var(--duration-stagger);
+}
+
+.lanes > :nth-child(3),
+.items > :nth-child(3) {
+  animation-delay: calc(var(--duration-stagger) * 2);
+}
+
+.lanes > :nth-child(n + 4),
+.items > :nth-child(n + 4) {
+  animation-delay: calc(var(--duration-stagger) * 3);
+}
+
+.lane[data-sources] {
+  background: color-mix(in oklab, var(--color-card) 70%, transparent);
+  box-shadow: none;
+}
+
+.laneHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+/* A person: their face, ringed blue when they worked today, a dashed amber
+   ring when they haven't said what's next; their agents tucked under it. */
+.who {
+  position: relative;
+  display: inline-grid;
+  border-radius: var(--radius-pill);
+}
+
+.who[data-waiting] {
+  outline: 1.5px dashed var(--color-warn-line);
+  outline-offset: 2px;
+}
+
+.agents {
+  position: absolute;
+  right: calc(var(--spacing) * -2);
+  bottom: calc(var(--spacing) * -1.5);
+  display: inline-flex;
+}
+
+.agents > * + * {
+  margin-left: calc(var(--spacing) * -2.5);
+}
+
+.agents > * {
+  border-radius: var(--radius-tag);
+  box-shadow: 0 0 0 2px var(--color-card);
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+}
+
+.name b {
+  font-family: var(--canvas-display);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+.name span {
+  overflow: hidden;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Seven squares, one a day, today last and ringed: each square is that
+   day's work, its weekday's letter under it. */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, calc(var(--spacing) * 4));
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week li {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  justify-items: center;
+}
+
+.week li::before {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-tag) / 2);
+  background: var(--color-heat-0);
+  content: "";
+  transition: background var(--duration-micro) var(--ease-out);
+}
+
+.week li span {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-3);
+}
+
+.week li[data-today]::before {
+  box-shadow: 0 0 0 1.5px var(--color-live-line);
+}
+
+.week li[data-today] span {
+  color: var(--color-ink);
+}
+
+.week li[data-level="1"]::before {
+  background: var(--color-heat-1);
+}
+
+.week li[data-level="2"]::before {
+  background: var(--color-heat-2);
+}
+
+.week li[data-level="3"]::before {
+  background: var(--color-heat-3);
+}
+
+.week li[data-level="4"]::before {
+  background: var(--color-heat-4);
+}
+
+/* The one thing the record last showed them doing, with where it came from. */
+.done {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2.5);
+  align-items: start;
+  margin: 0;
+  font-size: var(--text-control);
+  color: var(--color-ink);
+}
+
+.done > span:last-child {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+.doneMark {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  border-radius: var(--radius-pill);
+  background: var(--color-live-tint);
+  color: var(--color-live);
+}
+
+.done a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.done small,
+.item small,
+.award {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+}
+
+/* Next, in each person's own words. Yours is the control itself. */
+.next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--spacing) * 10);
+  margin: 0;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  font-family: var(--canvas-display);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    background var(--duration-micro) var(--ease-out),
+    box-shadow var(--duration-micro) var(--ease-out);
+}
+
+.nextLabel {
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.nextText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nextEnd {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(var(--spacing) * 4);
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-ink-3);
+}
+
+.next[data-yours] {
+  background: var(--color-live-tint);
+}
+
+.next[data-yours] .nextEnd {
+  color: var(--color-live);
+  opacity: 0;
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+.next[data-yours]:focus-visible .nextEnd,
+.next[data-yours][data-saving] .nextEnd,
+.next[data-yours][data-empty] .nextEnd {
+  opacity: 1;
+}
+
+.next[data-yours][data-empty] .nextText {
+  font-family: var(--canvas-sans);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-live);
+}
+
+.next[data-yours][data-saving] {
+  opacity: 0.6;
+}
+
+.next[data-editing] {
+  padding-block: calc(var(--spacing) * 1);
+  background: var(--color-card);
+  box-shadow: 0 0 0 1.5px var(--color-live-line);
+  /* The line becomes the field in place: it starts as the tinted line it
+     was and brightens into the field, rather than swapping at once. */
+  animation: next-field var(--duration-micro) var(--ease-out) both;
+}
+
+@keyframes next-field {
+  from {
+    background: var(--color-live-tint);
+    box-shadow: 0 0 0 0 var(--color-live-line);
+  }
+}
+
+.next[data-waiting] {
+  background: var(--color-warn-tint);
+  font-family: var(--canvas-sans);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-warn-ink);
+}
+
+.next[data-waiting] .nextLabel {
+  color: var(--color-warn-ink);
+}
+
+.keys {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+/* Who has what. */
+.items {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 2) calc(var(--spacing) * 3.5);
+  transition:
+    opacity var(--duration-exit) var(--ease-exit),
+    translate var(--duration-exit) var(--ease-exit);
+}
+
+.item[data-leaving] {
+  opacity: 0;
+  translate: calc(var(--spacing) * 3) 0;
+}
+
+.item[data-moving] {
+  opacity: 0.6;
+}
+
+.itemText {
+  display: grid;
+  min-width: 0;
+}
+
+.itemText b {
+  overflow: hidden;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item small[data-quiet] {
+  color: var(--color-warn-ink);
+}
+
+.itemActs {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 0.5);
+  align-items: center;
+}
+
+/* Mark done waits behind the row until the pointer or focus comes to it. */
+.itemActs > :first-child {
+  opacity: 0;
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+.item:focus-within .itemActs > :first-child {
+  opacity: 1;
+}
+
+.holder {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5)
+    calc(var(--spacing) * 0.5) calc(var(--spacing) * 0.5);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-3);
+}
+
+/* Buffalo, for the project. */
+.sum {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  padding-inline: calc(var(--spacing) * 1);
+}
+
+.sum p {
+  max-width: calc(var(--spacing) * 70);
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
+}
+
+.big {
+  font-family: var(--canvas-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  color: var(--color-ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+}
+
+.tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: calc(var(--spacing) * 1);
+  align-content: start;
+  justify-items: start;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5);
+  transition: box-shadow var(--duration-micro) var(--ease-out);
+}
+
+.count {
+  font-family: var(--canvas-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.count small {
+  font-size: var(--text-title);
+  color: var(--color-ink-3);
+}
+
+.programName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.award {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tileFoot {
+  margin-top: calc(var(--spacing) * 1);
+}
+
+.held {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  font-size: var(--text-meta);
+  color: var(--color-ink-2);
+}
+
+.tile[data-taken] .held {
+  animation: rise var(--duration-settle) var(--ease-settle) both;
+}
+
+.more {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
+  transition: background var(--duration-micro) var(--ease-out);
+}
+
+.more a {
+  overflow: hidden;
+  color: var(--color-ink);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more span {
+  max-width: calc(var(--spacing) * 40);
+  overflow: hidden;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.all {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 0.5);
+  align-items: center;
+  font-family: var(--canvas-mono);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  text-decoration: none;
+}
+
+/* The bar: hand something to someone, or paste a link. It rides the
+   bottom of the view while the board and what happened scroll under it. */
+.bar {
+  position: sticky;
+  bottom: calc(var(--spacing) * 4);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-self: center;
+  width: min(100%, calc(var(--spacing) * 160));
+  padding: calc(var(--spacing) * 1.5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+}
+
+.bar [data-slot="input"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.barMark {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--spacing) * 8);
+  color: var(--color-ink-3);
+}
+
+.skelHead {
+  width: calc(var(--spacing) * 30);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next[data-editing],
+  .lane,
+  .item,
+  .tile,
+  .tile[data-taken] .held {
+    animation: none;
+  }
+
+  .item {
+    transition: opacity var(--duration-micro) linear;
+  }
+
+  .item[data-leaving] {
+    translate: none;
+  }
+}
+
+@media (hover: hover) {
+  .done a:hover,
+  .programName:hover,
+  .more a:hover {
+    text-decoration: underline;
+  }
+
+  .item:hover .itemActs > :first-child {
+    opacity: 1;
+  }
+
+  .tile:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .more li:hover {
+    background: var(--color-card);
+  }
+
+  .all:hover {
+    color: var(--color-ink);
+  }
+
+  .next[data-yours]:hover {
+    background: color-mix(
+      in oklab,
+      var(--color-live-tint) 70%,
+      var(--color-live) 8%
+    );
+  }
+
+  .next[data-yours]:hover .nextEnd {
+    opacity: 1;
+  }
+}
+
+/* No pointer that hovers: the row's actions always show. */
+@media (hover: none) {
+  .itemActs > :first-child,
+  .next[data-yours] .nextEnd {
+    opacity: 1;
+  }
+}
+
+/* The narrow room beside the inspector: one column. */
+@media (width < 1320px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone: the lanes swipe side by side, the next one peeking; each
+   program's name sits over what it awards; the bar holds the foot. */
+@media (width < 640px) {
+  .region {
+    padding: calc(var(--spacing) * 2);
+  }
+
+  .lanes {
+    grid-auto-columns: 88%;
+    grid-auto-flow: column;
+    gap: calc(var(--spacing) * 2);
+    margin-inline: calc(var(--spacing) * -2);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
+      calc(var(--spacing) * 2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: calc(var(--spacing) * 2);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .lane {
+    scroll-snap-align: start;
+  }
+
+  .laneHead {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .laneHead .week {
+    grid-column: 1 / -1;
+  }
+
+  .more li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 0.5);
+  }
+
+  .more span {
+    max-width: none;
+  }
+
+  .bar {
+    order: 1;
+    bottom: calc(var(--spacing) * 3);
+  }
+}

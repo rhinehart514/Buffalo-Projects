@@ -80,6 +80,39 @@ export type Candidates =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly list: readonly RepoCandidate[] };
 
+const SEEN_STAGE = "buffalo:seen-stage:";
+
+/**
+ * Whether this project reached a higher Stage since this browser last showed
+ * it, so its new rung can fill once where you're looking. Remembered only in
+ * this browser; with nothing remembered yet, nothing rises.
+ */
+function useRose(projectId: string | null, at: number): boolean {
+  const [rose, setRose] = useState(false);
+  // Decided once per project and Stage, so running the effect twice never
+  // reads back the value it just wrote.
+  const decided = useRef<string | null>(null);
+  useEffect(() => {
+    if (!projectId || at < 0) {
+      return;
+    }
+    const key = `${SEEN_STAGE}${projectId}`;
+    if (decided.current === `${key}:${at}`) {
+      return;
+    }
+    decided.current = `${key}:${at}`;
+    try {
+      const seen = window.localStorage.getItem(key);
+      const before = seen === null ? Number.NaN : Number(seen);
+      setRose(Number.isFinite(before) && at > before);
+      window.localStorage.setItem(key, String(at));
+    } catch {
+      setRose(false);
+    }
+  }, [projectId, at]);
+  return rose;
+}
+
 /**
  * A kept project's panes: who and what is on it, its sources with a way to
  * add one, and the proof each Stage asks for. `invite` replaces the link to
@@ -111,10 +144,11 @@ export function ProjectInspector({
   /** Where the page can take a source off, each source gets an Unlink. */
   onUnlink?: (source: YourProject["project"]["sources"][number]) => void;
 }) {
+  const at = STAGE_ORDER.indexOf(frame.stage);
+  const rose = useRose(item?.project.id ?? null, at);
   if (!item) {
     return null;
   }
-  const at = STAGE_ORDER.indexOf(frame.stage);
   const copy = () =>
     void navigator.clipboard.writeText(mcpUrl).then(
       () =>
@@ -144,6 +178,7 @@ export function ProjectInspector({
       ) : null}
       <section
         className={styles["pane"]}
+        id="sources"
         data-focus={attaching ? "" : undefined}
       >
         <h3 className={styles["paneHead"]}>Sources</h3>
@@ -185,7 +220,7 @@ export function ProjectInspector({
           onAdded={onAdded}
         />
       </section>
-      <section className={styles["pane"]}>
+      <section className={styles["pane"]} id="people">
         <h3 className={styles["paneHead"]}>People</h3>
         {people ?? (
           <>
@@ -265,6 +300,7 @@ export function ProjectInspector({
               data-state={
                 index < at ? "reached" : index === at ? "current" : "ahead"
               }
+              data-rose={rose && index === at ? "" : undefined}
             >
               <span>{PROOF[step]}</span>
               <span className={styles["figure"]}>

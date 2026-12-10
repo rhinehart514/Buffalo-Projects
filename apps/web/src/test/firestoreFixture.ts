@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   FieldValue,
   type DocumentData,
@@ -150,6 +151,14 @@ export function createFirestoreFixture() {
           }
           if (operator === "in") {
             return Array.isArray(value) && value.includes(actual);
+          }
+          if (RANGE.has(operator)) {
+            const both = rangeValues.safeParse([actual, value]);
+            if (!both.success) {
+              return false;
+            }
+            const [left, right] = both.data;
+            return passes(left < right ? -1 : left > right ? 1 : 0, operator);
           }
           throw new Error(`Unsupported fixture query operator: ${operator}`);
         }),
@@ -327,4 +336,25 @@ export function createFirestoreFixture() {
     deleted,
     seed: (path: string, data: DocumentData) => values.set(path, data),
   };
+}
+
+const RANGE = new Set(["<", "<=", ">", ">="]);
+
+/** Firestore's range filters compare two strings or two numbers; mixed types never match. */
+const rangeValues = z.union([
+  z.tuple([z.string(), z.string()]),
+  z.tuple([z.number(), z.number()]),
+]);
+
+function passes(compared: number, operator: string): boolean {
+  if (operator === "<") {
+    return compared < 0;
+  }
+  if (operator === "<=") {
+    return compared <= 0;
+  }
+  if (operator === ">") {
+    return compared > 0;
+  }
+  return compared >= 0;
 }

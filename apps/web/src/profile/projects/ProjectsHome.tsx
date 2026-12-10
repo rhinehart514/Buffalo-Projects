@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -79,7 +80,12 @@ type Yours =
 const NARROW = "(max-width: 899px)";
 
 type FrameNode = Node<
-  { readonly frame: FrameModel; readonly onPaste: () => void },
+  {
+    readonly frame: FrameModel;
+    readonly onPaste: () => void;
+    /** New since the canvas first drew: it lands instead of just appearing. */
+    readonly arriving: boolean;
+  },
   "frame"
 >;
 type NoteNode = Node<
@@ -353,6 +359,10 @@ export function ProjectsHome({
       ? [draftFrame(draft, kept.length), ...kept]
       : kept;
   }, [projects, draft]);
+  const arriving = useArriving(
+    frames.map((frame) => frame.id),
+    yours.status === "ready",
+  );
   const selected =
     frames.find((frame) => frame.id === chosen) ?? frames[0] ?? null;
   const refused =
@@ -430,7 +440,11 @@ export function ProjectsHome({
             </p>
           ) : null}
           {frames.map((frame) => (
-            <div key={frame.id} className={styles["stackItem"]}>
+            <div
+              key={frame.id}
+              className={styles["stackItem"]}
+              data-arriving={arriving.has(frame.id) ? "" : undefined}
+            >
               <FrameBody frame={frame} onPaste={() => pasteFor(frame.id)} />
               <details
                 className={styles["folded"]}
@@ -482,6 +496,7 @@ export function ProjectsHome({
             }}
             onPaste={pasteFor}
             ghost={reading ? null : importPanel}
+            arriving={arriving}
           />
           {solo || reading ? null : (
             <aside className={styles["inspector"]} aria-label="Selected">
@@ -545,6 +560,41 @@ export function ProjectsHome({
 }
 
 /** The canvas itself: frames down the left, Buffalo's notes beside them. */
+/**
+ * The frames that are new since the canvas last drew: a draft you just
+ * typed, or the project you just kept. Everything there on arrival is not.
+ * Read before paint, so a new frame never shows once before it lands.
+ */
+function useArriving(
+  ids: readonly string[],
+  ready: boolean,
+): ReadonlySet<string> {
+  const known = useRef<Set<string> | null>(null);
+  const [arriving, setArriving] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const key = ids.join(" ");
+  useLayoutEffect(() => {
+    if (!ready) {
+      return;
+    }
+    const seen = known.current;
+    if (seen === null) {
+      known.current = new Set(key.split(" ").filter(Boolean));
+      return;
+    }
+    const now = key.split(" ").filter(Boolean);
+    const fresh = now.filter((id) => !seen.has(id));
+    // What's on the canvas now is what the next change is measured from, so
+    // a draft cleared and typed again lands again.
+    known.current = new Set(now);
+    if (fresh.length > 0) {
+      setArriving(new Set(fresh));
+    }
+  }, [key, ready]);
+  return arriving;
+}
+
 function Canvas({
   frames,
   floor,
@@ -552,8 +602,11 @@ function Canvas({
   onSelect,
   onPaste,
   ghost,
+  arriving,
 }: {
   frames: readonly FrameModel[];
+  /** Frames new since the canvas first drew. */
+  arriving: ReadonlySet<string>;
   floor: Floor;
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -573,7 +626,11 @@ function Canvas({
           id: frame.id,
           type: "frame",
           position: places[frame.id] ?? { x: 0, y },
-          data: { frame, onPaste: () => onPaste(frame.id) },
+          data: {
+            frame,
+            onPaste: () => onPaste(frame.id),
+            arriving: arriving.has(frame.id),
+          },
           selected: frame.id === selectedId,
           dragHandle: `.${styles["label"]}`,
         };
@@ -602,7 +659,7 @@ function Canvas({
       );
       return [...framed, ...notes];
     });
-  }, [frames, floor, selectedId, onPaste, ghost, setNodes]);
+  }, [frames, floor, selectedId, onPaste, ghost, arriving, setNodes]);
 
   return (
     <ReactFlow
@@ -653,6 +710,7 @@ function FrameView({ data, selected }: NodeProps<FrameNode>) {
     <div
       className={styles["frameNode"]}
       data-selected={selected ? "" : undefined}
+      data-arriving={data.arriving ? "" : undefined}
     >
       <FrameBody frame={data.frame} onPaste={data.onPaste} />
     </div>
