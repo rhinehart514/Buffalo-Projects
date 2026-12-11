@@ -6,12 +6,13 @@ The code registers **21 tools** on `/mcp`. That is a count from the source, not 
 
 ## Endpoints
 
-| Endpoint                                        | Use                                                                                  | Auth                                        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks | None. Rate-limited, public projections only |
-| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working     | None                                        |
-| `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                       | Local, owner-authorized                     |
-| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                    | Local; not this transport                   |
+| Endpoint                                        | Use                                                                                                 | Auth                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks                | None. Rate-limited, public projections only |
+| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                    | None                                        |
+| `https://buffaloprojects.com/api/agent/mcp`     | A builder's own Projects, from their agent ([record tools](#project-record-tools-builder-mcp-beta)) | OAuth sign-in or a key                      |
+| `apps/cli`                                      | The `buffalo` command: a builder's own Projects and work, run locally                               | Local, owner-authorized                     |
+| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                                   | Local; not this transport                   |
 
 ## Connect
 
@@ -157,15 +158,13 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers eleven more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` holds eleven tools over a builder's own projects. They are served only hosted, with no install: `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`). There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
-`https://buffaloprojects.com/api/agent/mcp` serves the same tools with no install (`apps/web/app/api/agent/mcp`). It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
+It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
 
-- An agent key (`bpk_…`, from Add an agent) gets the record tools, acting as that key. It gets 403 while the record isn't open for its owner.
-- An account key (`bp_…`, from Sources) gets the account tools, plus the record tools while the record is open.
-- Tools that read the server's own disk are never served.
+- An agent key (`bpk_…`, from Add an agent) or an account key (`bp_…`) gets the record tools, acting as that key. Every write carries the `briefVersion` it was made under.
 - A new agent is oriented by the server's `instructions` (portfolio, then project, then inbox). `buffalo.portfolio` adds a `next` line: the call to make with the first project's id, or, with no projects, where they come from. Every `projectId` and `loopId` parameter says where to get one, and a 404 names `buffalo.portfolio`.
 - Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 

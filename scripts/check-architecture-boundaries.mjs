@@ -155,7 +155,6 @@ const PROJECT_RECORD_COLLECTION_PATTERN =
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",
-  "apps/mcp/src/smoke.ts",
 ]);
 
 // These authenticated owner endpoints intentionally return a newly issued

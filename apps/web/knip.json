@@ -16,7 +16,6 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "@buffalo/projectmd",
     "@buffalo/schema",
     "buffalo-projects-mcp",
     "tailwindcss",

@@ -1,7 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
-  createBuffaloMcpServer,
   createProjectRecordMcpServer,
   withHostedRequestContext,
 } from "buffalo-projects-mcp/servers";
@@ -15,10 +14,7 @@ import {
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import type { ActorGrant } from "@/projectRecord/core";
-import {
-  authenticateRecord,
-  projectRecordEnabledFor,
-} from "@/projectRecord/http";
+import { authenticateRecord } from "@/projectRecord/http";
 import {
   OAUTH_SCOPES,
   PROTECTED_RESOURCE_METADATA_PATH,
@@ -96,30 +92,16 @@ export interface AgentMcpDependencies {
   limitIp: (request: Request) => Promise<McpRateLimitResult>;
   limit: typeof enforceApiRateLimit;
   authenticate: (request: Request) => Promise<ActorGrant | null>;
-  recordOpenFor: (principalId: string) => boolean;
-  /** An agent key gets the record; an account key gets its account tools, plus the record when open. */
-  createServer: (key: KeyKind, recordOpen: boolean) => McpServer;
+  /** Agent keys and account keys both get the project record. */
+  createServer: () => McpServer;
   baseUrl: () => string;
-}
-
-type KeyKind = "agent" | "account";
-
-function serverFor(key: KeyKind, recordOpen: boolean): McpServer {
-  return key === "agent"
-    ? createProjectRecordMcpServer()
-    : createBuffaloMcpServer({
-        localTools: false,
-        projectRecord: recordOpen,
-        stateless: true,
-      });
 }
 
 const defaultDependencies: AgentMcpDependencies = {
   limitIp: enforceMcpIpLimit,
   limit: enforceApiRateLimit,
   authenticate: (request) => authenticateRecord(request),
-  recordOpenFor: (principalId) => projectRecordEnabledFor(principalId),
-  createServer: serverFor,
+  createServer: createProjectRecordMcpServer,
   baseUrl: getSiteUrl,
 };
 
@@ -153,7 +135,6 @@ export function createAgentMcpPostHandler(
     if (!token || !grant || grant.actor.kind !== "agent") {
       return unauthorized(dependencies.baseUrl());
     }
-    const key: KeyKind = token.startsWith("bpk_") ? "agent" : "account";
     const keyLimit = await dependencies.limit(
       incoming,
       `agent-mcp-key:${grant.actor.keyId}`,
@@ -162,20 +143,12 @@ export function createAgentMcpPostHandler(
     if (!keyLimit.allowed) {
       return keyLimit.response ?? failure(429, -32029, "Rate limit exceeded");
     }
-    const recordOpen = dependencies.recordOpenFor(grant.principalId);
-    if (!recordOpen && key === "agent") {
-      return failure(
-        403,
-        -32003,
-        `The key works, but the project record isn't open for this account yet, so there is nothing to read. Connect again once it opens; until then the public Buffalo record (jobs, events, organizations, funding) needs no sign-in at ${dependencies.baseUrl()}/mcp.`,
-      );
-    }
     const request = await boundedJsonRequest(incoming);
     if (request instanceof Response) {
       return request;
     }
 
-    const server = dependencies.createServer(key, recordOpen);
+    const server = dependencies.createServer();
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

@@ -100,7 +100,6 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@buffalo/projectmd": "workspace:*",
     "@buffalo/schema": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.1",
     "@phosphor-icons/react": "2.1.10",

@@ -91,9 +91,6 @@ importers:
       '@buffalo/project-client':
         specifier: workspace:*
         version: link:../../packages/project-client
-      '@buffalo/scanner':
-        specifier: workspace:*
-        version: link:../../packages/scanner
       '@buffalo/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -125,12 +122,6 @@ importers:
       '@buffalo/project-client':
         specifier: workspace:*
         version: link:../../packages/project-client
-      '@buffalo/projectmd':
-        specifier: workspace:*
-        version: link:../../packages/projectmd
-      '@buffalo/scanner':
-        specifier: workspace:*
-        version: link:../../packages/scanner
       '@buffalo/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -140,12 +131,6 @@ importers:
       esbuild:
         specifier: ^0.25.0
         version: 0.25.12
-      tsup:
-        specifier: 8.5.1
-        version: 8.5.1(@swc/core@1.15.33(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.23)(tsx@4.21.0)(typescript@5.8.3)(yaml@2.8.3)
-      tsx:
-        specifier: ^4.20.0
-        version: 4.21.0
       typescript:
         specifier: ~5.8.2
         version: 5.8.3
@@ -155,9 +140,6 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@buffalo/projectmd':
-        specifier: workspace:*
-        version: link:../../packages/projectmd
       '@buffalo/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -433,34 +415,6 @@ importers:
       typescript:
         specifier: ~5.8.2
         version: 5.8.3
-
-  packages/projectmd:
-    dependencies:
-      '@buffalo/schema':
-        specifier: workspace:*
-        version: link:../schema
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.13.3
-      typescript:
-        specifier: ~5.8.2
-        version: 5.8.3
-      vitest:
-        specifier: 3.2.7
-        version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
-
-  packages/scanner:
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.13.3
-      typescript:
-        specifier: ~5.8.2
-        version: 5.8.3
-      vitest:
-        specifier: 3.2.7
-        version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
 
   packages/schema:
     dependencies:

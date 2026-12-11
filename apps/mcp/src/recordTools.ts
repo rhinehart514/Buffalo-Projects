@@ -27,8 +27,7 @@ import { registerFundingTools } from "./fundingTools.js";
 /**
  * The project record for agents: ten tools over one shared record, plus funding. Every
  * write is idempotent by clientId, attributed to this key, and private, and
- * carries the brief version it was made under. Registered only when
- * BUFFALO_PROJECT_RECORD=1 while the record is in beta.
+ * carries the brief version it was made under.
  */
 
 /**
@@ -116,11 +115,9 @@ function register<Schema extends z.ZodObject<z.ZodRawShape>>(
   server: McpServer,
   tool: RecordTool<Schema>,
   briefs: BriefMemory,
-  stateless: boolean,
 ): void {
-  // A stateless write names its brief version; reads and project-less tools don't.
-  const carriesBrief =
-    stateless && !tool.readOnly && "projectId" in tool.schema.shape;
+  // A write names its brief version; reads and project-less tools don't.
+  const carriesBrief = !tool.readOnly && "projectId" in tool.schema.shape;
   server.registerTool(
     tool.name,
     {
@@ -190,20 +187,11 @@ export const RECORD_TOOL_NAMES = [
   "buffalo.ask",
 ] as const;
 
-export function projectRecordEnabled(
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  return env["BUFFALO_PROJECT_RECORD"] === "1";
-}
-
-export function registerRecordTools(
-  server: McpServer,
-  stateless = false,
-): void {
-  const briefs = new BriefMemory(stateless);
+export function registerRecordTools(server: McpServer): void {
+  const briefs = new BriefMemory();
   const add = <Schema extends z.ZodObject<z.ZodRawShape>>(
     tool: RecordTool<Schema>,
-  ): void => register(server, tool, briefs, stateless);
+  ): void => register(server, tool, briefs);
   add({
     name: "buffalo.portfolio",
     title: "Read the portfolio",

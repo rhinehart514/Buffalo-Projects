@@ -2,7 +2,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { registerRecordTools } from "./recordTools.js";
 
-export { createBuffaloMcpServer } from "./server.js";
 export {
   type HostedRequestContext,
   withHostedRequestContext,
@@ -23,20 +22,15 @@ const RECORD_INSTRUCTIONS = [
 ].join("\n");
 
 /**
- * What the web app serves on its hosted MCP route. Kept to this one module so
- * the web bundle imports the servers without the stdio entry point.
- *
- * The project record alone, for the hosted route the web app serves to agent
- * keys. Unlike createBuffaloMcpServer it never reads BUFFALO_PROJECT_RECORD:
- * the caller decided to serve the record, and the record APIs behind each
- * tool still enforce who may use it. Account tools are left out because they
- * call routes that take an account key, not an agent key.
+ * The project record, as the web app serves it on its hosted MCP route to
+ * agent keys and account keys alike. The record APIs behind each tool still
+ * enforce who may use it.
  */
 export function createProjectRecordMcpServer(): McpServer {
   const server = new McpServer(
     { name: "buffalo-projects-record", version: "0.1.0" },
     { instructions: RECORD_INSTRUCTIONS },
   );
-  registerRecordTools(server, true);
+  registerRecordTools(server);
   return server;
 }

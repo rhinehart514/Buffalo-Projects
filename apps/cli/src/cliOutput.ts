@@ -21,7 +21,6 @@ export function usage(): string {
     "  buffalo login [--json]",
     "  buffalo auth [--json]",
     "  buffalo config [get <key> | set <key> <value>] [--json]",
-    "  buffalo scan [--days <n>] [--dry-run] [--yes] [--json]",
     "",
     "On the project record (the project is --project <id>, else the folder's link from buffalo setup):",
     "  buffalo brief [--path .buffalo/context.md] [--dry-run] [--quiet] [--json]   (the brief, as a file every agent here reads)",

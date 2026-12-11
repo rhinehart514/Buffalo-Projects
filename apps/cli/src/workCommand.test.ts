@@ -1,4 +1,3 @@
-import { repoFromRemote } from "@buffalo/scanner";
 import { mkdtemp, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +6,7 @@ import process from "node:process";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { parseOptions } from "./cliOptions";
+import { repoFromRemote } from "./localGit";
 import {
   ASK_REPLY_JOB,
   agentCommand,

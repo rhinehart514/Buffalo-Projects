@@ -28,7 +28,7 @@ const keys = new Map([
   [ACCOUNT_KEY, grantFor("account:uid-1")],
 ]);
 
-function handler(options: { recordOpen?: boolean } = {}) {
+function handler() {
   return createAgentMcpPostHandler({
     limitIp: async () => ({ allowed: true }),
     limit: async () => ({ allowed: true }),
@@ -36,7 +36,6 @@ function handler(options: { recordOpen?: boolean } = {}) {
       keys.get(
         (request.headers.get("Authorization") ?? "").replace("Bearer ", ""),
       ) ?? null,
-    recordOpenFor: () => options.recordOpen ?? true,
     baseUrl: () => BASE_URL,
   });
 }
@@ -133,14 +132,11 @@ describe("/api/agent/mcp", () => {
     expect(names).toHaveLength(11);
   });
 
-  it("serves an account key the record while it is open", async () => {
-    const open = await toolNames(handler(), ACCOUNT_KEY);
-    expect(open).toContain("buffalo.portfolio");
-    // Nothing here reads the server's own disk.
-    expect(open).not.toContain("buffalo.scan_repo");
-
-    const closed = await toolNames(handler({ recordOpen: false }), ACCOUNT_KEY);
-    expect(closed).not.toContain("buffalo.portfolio");
+  it("serves an account key the same record, and nothing else", async () => {
+    const names = await toolNames(handler(), ACCOUNT_KEY);
+    expect(names.sort()).toEqual(
+      [...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+    );
   });
 
   it("runs each tool as the key's owner against the site's own API", async () => {
@@ -312,14 +308,6 @@ describe("/api/agent/mcp", () => {
         `Add ${BASE_URL}/api/agent/mcp to your agent app`,
       );
     }
-  });
-
-  it("keeps agent keys out while the record is closed to their owner", async () => {
-    const refused = await handler({ recordOpen: false })(
-      rpc("tools/list", undefined, { Authorization: `Bearer ${AGENT_KEY}` }),
-    );
-    expect(refused.status).toBe(403);
-    expect((await reply(refused)).error?.message).toContain(`${BASE_URL}/mcp`);
   });
 
   it("refuses a foreign browser origin, rate limits and bad bodies", async () => {

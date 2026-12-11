@@ -1,38 +1,16 @@
 {
   "name": "buffalo-projects-mcp",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Buffalo Projects MCP server — lets an AI co-pilot scan codebases, add projects, and keep a private, shareable Buffalo work record current.",
-  "keywords": [
-    "buffalo",
-    "mcp",
-    "model-context-protocol",
-    "portfolio",
-    "ai"
-  ],
-  "bin": {
-    "buffalo-mcp": "dist/index.js"
-  },
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=18"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
+  "description": "The builder MCP's project record tools, served by the web app at /api/agent/mcp.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rhinehart514/Buffalo-Projects.git",
     "directory": "apps/mcp"
   },
   "scripts": {
-    "build": "tsup",
-    "prepublishOnly": "tsup",
-    "start": "tsx src/index.ts",
-    "smoke": "tsx src/smoke.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -41,14 +19,10 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@buffalo/scanner": "workspace:*",
-    "@buffalo/projectmd": "workspace:*",
     "@buffalo/project-client": "workspace:*",
     "@buffalo/schema": "workspace:*",
     "@types/node": "^24.0.0",
     "esbuild": "^0.25.0",
-    "tsup": "8.5.1",
-    "tsx": "^4.20.0",
     "typescript": "~5.8.2"
   }
 }

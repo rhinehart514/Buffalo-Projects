@@ -334,6 +334,7 @@ export const builderDocumentSchema = z.object({
   ),
   profilePublic: optionalBoolean,
   disabled: optionalBoolean,
+  // Retired with the scanner; stored on older builder docs.
   scanIgnoreKeys: optionalStringArray,
   schoolName: optionalString,
   school: optionalString,

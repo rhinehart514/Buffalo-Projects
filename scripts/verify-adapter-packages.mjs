@@ -9,11 +9,6 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const adapters = [
   { name: "buffalo-projects", directory: "apps/cli", archive: "cli.tgz" },
-  {
-    name: "buffalo-projects-mcp",
-    directory: "apps/mcp",
-    archive: "mcp.tgz",
-  },
 ];
 const temporaryDirectory = mkdtempSync(
   path.join(tmpdir(), "buffalo-adapter-packs-"),

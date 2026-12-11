@@ -1,8 +1,6 @@
 {
   "nonDomainPackages": [
     "packages/project-client",
-    "packages/projectmd",
-    "packages/scanner",
     "packages/schema"
   ]
 }

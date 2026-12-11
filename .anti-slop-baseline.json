@@ -2977,16 +2977,6 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/api/builder/me/scan-ignore/__tests__/route.test.ts",
-      "directive": "oxlint-disable",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.",
-      "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.",
-      "count": 1
-    },
-    {
       "file": "apps/web/app/api/organizations/[idOrSlug]/handler.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [

@@ -153,7 +153,6 @@ import {
   getBuilder,
   createBuilder,
   patchBuilder,
-  mergeBuilderScanIgnoreKeys,
   toClientSafeBuilder,
 } from "../service";
 
@@ -435,22 +434,6 @@ describe("patchBuilder", () => {
       expect.objectContaining({
         name: "Updated",
         lastActiveAt: "SERVER_TIMESTAMP",
-      }),
-    );
-  });
-
-  it("merges scan-ignore keys from the current transaction snapshot", async () => {
-    mockDocRef.get = vi.fn(async () => ({
-      exists: true,
-      id: "uid-1",
-      data: () => ({ status: "active", scanIgnoreKeys: ["existing", "same"] }),
-    }));
-    await expect(
-      mergeBuilderScanIgnoreKeys("uid-1", ["same", "new-key"]),
-    ).resolves.toEqual(["existing", "same", "new-key"]);
-    expect(mockDocRef.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        scanIgnoreKeys: ["existing", "same", "new-key"],
       }),
     );
   });

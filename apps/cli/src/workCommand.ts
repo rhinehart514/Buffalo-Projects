@@ -1,4 +1,4 @@
-import { repoFromRemote } from "@buffalo/scanner";
+import { repoFromRemote } from "./localGit.js";
 // `buffalo work`: take work handed to you on the project record and do it
 // with the agent already on this machine.
 //
