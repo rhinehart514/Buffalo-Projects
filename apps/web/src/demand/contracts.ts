@@ -40,8 +40,9 @@ export const SearchDemandSignalSchema = z.object({
   resultCount: z.number().int().min(0),
   visitorBucket: z.string().regex(/^[0-9a-f]{4}$/u),
   /**
-   * Where the search came from: an explicit Ask (Enter or the arrow) or the
-   * board's type-to-filter box. Records before 2026-10-19 are all `ask`.
+   * Where the search came from. Every search is an `ask` now; `filter` was
+   * the map's type-to-filter box, retired 2026-12-11 and kept on stored
+   * records. Records before 2026-10-19 are all `ask`.
    */
   surface: z.enum(DEMAND_SURFACES).optional(),
   /**

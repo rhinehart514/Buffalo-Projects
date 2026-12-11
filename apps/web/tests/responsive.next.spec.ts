@@ -45,10 +45,7 @@ test.describe("Responsive — Mobile Viewport", () => {
       page.locator('[data-bp-map-shell][data-hydrated="true"]'),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.getByRole("button", { name: "Ask the Buffalo map" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("combobox", { name: "Search the Buffalo map" }),
+      page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
     ).toBeVisible();
     await expect(
       page.locator("#map-layer-controls").getByRole("radio").first(),
@@ -65,8 +62,8 @@ test.describe("Responsive — Mobile Viewport", () => {
       expect(box?.height).toBeGreaterThanOrEqual(44);
       expect(fontSize).toBeGreaterThanOrEqual(12);
     }
-    const search = page.getByRole("combobox", {
-      name: "Search the Buffalo map",
+    const search = page.getByRole("searchbox", {
+      name: "Search the map of Buffalo",
     });
     const searchBox = await search.boundingBox();
     expect(searchBox?.height).toBeGreaterThanOrEqual(44);

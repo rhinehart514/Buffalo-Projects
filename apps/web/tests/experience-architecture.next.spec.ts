@@ -9,9 +9,6 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       page.getByRole("heading", { name: "Explore Buffalo" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Ask the Buffalo map" }),
-    ).toHaveCount(0);
     // Tuesday nights are a lens of the Map, not a promotion in the bar.
     await expect(
       page.getByRole("radio", { name: "Tuesday nights" }),
@@ -50,8 +47,8 @@ test.describe("Buffalo Projects experience architecture", () => {
     // The streamed server copy of the shell lingers a moment after hydration.
     await expect(page.locator("#map-layer-controls")).toHaveCount(1);
 
-    const search = page.getByRole("combobox", {
-      name: "Search the Buffalo map",
+    const search = page.getByRole("searchbox", {
+      name: "Search the map of Buffalo",
     });
     await expect(search).toHaveValue("designer");
     const account = page.getByRole("button", { name: "Your account" });
@@ -76,9 +73,6 @@ test.describe("Buffalo Projects experience architecture", () => {
       await expect(
         page.getByRole("radio", { name: entry.activeLayer }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Ask the Buffalo map" }),
-      ).toHaveCount(0);
     });
   }
 });

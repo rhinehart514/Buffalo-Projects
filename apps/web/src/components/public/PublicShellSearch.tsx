@@ -9,6 +9,8 @@ import styles from "./PublicShell.module.css";
 import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
 import { MagnifyingGlass } from "@/icons";
+import { writeMapUrl } from "@/map/usePublicMapUrl";
+import { MAP_PATH } from "@/map/view";
 
 /**
  * The one search on the site: a bar at the foot of the page, white on the
@@ -16,7 +18,9 @@ import { MagnifyingGlass } from "@/icons";
  * form, so it works before the page wakes up and every search is a link.
  * ⌘K and "/" focus it. On the list it searches, it shows the search
  * already made there and keeps the chip that is on (`?show=`), so it is the
- * list's own search box too.
+ * list's own search box too. On the map it asks in place: the address
+ * takes the new `?q=` without a reload, so the map's answer and its
+ * conversation stay on screen.
  */
 export function PublicShellSearch({
   search,
@@ -48,6 +52,25 @@ export function PublicShellSearch({
         action={search.action}
         method="get"
         className={styles["search"]}
+        onSubmit={
+          pathname === MAP_PATH
+            ? (event) => {
+                event.preventDefault();
+                const field = event.currentTarget.elements.namedItem("q");
+                const text =
+                  field instanceof HTMLInputElement ? field.value.trim() : "";
+                const next = new URL(window.location.href);
+                if (text) {
+                  next.searchParams.set("q", text);
+                } else {
+                  next.searchParams.delete("q");
+                }
+                // A search looks past Saved, as it does from any page.
+                next.searchParams.delete("saved");
+                writeMapUrl(next, "push");
+              }
+            : undefined
+        }
       >
         <MagnifyingGlass size={18} aria-hidden />
         {[...hidden].map(([name, value]) => (

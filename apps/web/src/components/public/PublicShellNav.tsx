@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { MAP_PATH } from "@/map/view";
 
 /**
- * On an art-directed page, search is a plain form into the map's own search:
+ * On an art-directed page, search is a plain form into the map's search:
  * `/map?q=` is the same link a shared map search makes, so the map answers
  * it on arrival.
  */

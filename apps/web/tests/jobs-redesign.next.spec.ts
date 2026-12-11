@@ -21,9 +21,6 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   await expect(
     page.getByRole("link", { name: "Buffalo Projects home" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Ask the Buffalo map" }),
-  ).toHaveCount(0);
   await expect(page.getByRole("radio", { name: "Jobs" })).toHaveAttribute(
     "aria-checked",
     "true",

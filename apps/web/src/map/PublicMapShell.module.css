@@ -24,6 +24,19 @@
 :global(html):has(.shell) {
   --bp-consent-offset: 0px;
 }
+/* The site's search bar floats over the map's foot instead of adding a
+   scroll below a full-window map. */
+:global(body):has(.shell) [data-site-search] {
+  position: fixed;
+  right: 0;
+  left: 0;
+  padding-bottom: 0;
+}
+@media (min-width: 1024px) {
+  :global(body):has(.shell) [data-site-search] {
+    left: var(--shell-side);
+  }
+}
 /* One width for every lens: when the panel resized per lens, the lens
    tabs slid out from under the pointer on every switch (40 to 120px at
    1440). Wider windows already share one width below. */
@@ -33,67 +46,6 @@
   --map-workspace-width: clamp(400px, 40vw, 560px);
 }
 
-/* The map's own search heads its panel: the same field as the site search,
-   answering on the map. */
-.panelSearch {
-  position: relative;
-  display: flex;
-  flex: none;
-  height: var(--size-control);
-  align-items: center;
-  gap: 8px;
-  margin: 24px 24px 0;
-  padding: 0 4px 0 12px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  transition:
-    border-color var(--duration-micro),
-    box-shadow var(--duration-micro);
-}
-.panelSearch:has(input:focus) {
-  border-color: var(--color-action);
-  box-shadow: 0 0 0 1px var(--color-action);
-}
-.panelSearch > svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  color: var(--color-ink-2);
-}
-.panelSearch:has(input:focus) > svg {
-  color: var(--color-action);
-}
-.panelSearch input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  box-shadow: none;
-}
-.panelSearch input:focus {
-  outline: none;
-  box-shadow: none;
-}
-.panelSearch kbd {
-  flex: none;
-  padding-right: 8px;
-  color: var(--color-ink-2);
-  font-family: inherit;
-  font-size: var(--text-meta);
-}
-.panelSearch button {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-}
 .panelNotices:empty {
   display: none;
 }
@@ -201,7 +153,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 24px 24px;
+  /* The last row scrolls clear of the search bar floating at the foot. */
+  padding: 0 24px 96px;
   scrollbar-width: thin;
   /* Rows fade into the panel's foot instead of being sliced by it. The 16px
      fade sits over the bottom padding (16 or 24), so the last row is whole
@@ -1101,13 +1054,6 @@
     width: 100%;
     border-right: 0;
   }
-  .panelSearch {
-    height: 44px;
-    margin: 12px 16px 0;
-  }
-  .panelSearch kbd {
-    display: none;
-  }
   .panelNotices {
     margin-inline: 16px;
   }
@@ -1142,7 +1088,7 @@
   .resultsList {
     flex: none;
     overflow-y: visible;
-    padding-bottom: 96px;
+    padding-bottom: 152px;
     mask-image: none;
   }
   .resultToolbar {
@@ -1177,7 +1123,8 @@
   .shell[data-display="map"] .mobileViewToggle {
     position: absolute;
     z-index: 30;
-    bottom: max(24px, env(safe-area-inset-bottom));
+    /* Above the site's search bar at the foot. */
+    bottom: calc(78px + env(safe-area-inset-bottom));
     left: 50%;
     display: flex;
     gap: 8px;
@@ -1200,6 +1147,10 @@
   }
   .shell:has(.inspector) .workspacePanel {
     visibility: hidden;
+  }
+  /* Open details fill a phone; the search bar waits until they close. */
+  :global(body):has(.shell .inspector:not([inert])) [data-site-search] {
+    display: none;
   }
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     grid-template-columns: 40px minmax(0, 1fr);
@@ -1506,29 +1457,6 @@
   text-underline-offset: 4px;
 }
 
-.searchEntry {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-self: stretch;
-  align-items: center;
-  min-width: 0;
-}
-
-/* The whole field is the target: the input reaches over the field's 1px
-   edge so its tap area is the field's full height. */
-.searchEntry > input {
-  height: calc(100% + 2px);
-  margin-block: -1px;
-}
-.searchEntry[data-hint]:not(:focus-within) input::placeholder {
-  color: transparent;
-}
-
-.searchEntry:focus-within > span {
-  visibility: hidden;
-}
-
 /* Glass: on wide screens the map runs full width and the results rail,
    details and map controls float over it on frosted panels. Blue stays for
    focus, selection and the one primary action. */
@@ -1559,14 +1487,11 @@
   .shell[data-display="split"] .discoveryHeading {
     padding: 24px 24px 16px;
   }
-  .shell[data-display="split"] .panelSearch {
-    margin: 16px 16px 0;
-  }
   .shell[data-display="split"] .panelNotices {
     margin-inline: 16px;
   }
   .shell[data-display="split"] .resultsList {
-    padding: 0 16px 16px;
+    padding: 0 16px 96px;
   }
   .shell[data-display="split"] .lensBar,
   .shell[data-display="split"] .lensOptionRow {

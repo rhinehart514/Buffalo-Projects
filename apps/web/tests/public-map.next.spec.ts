@@ -66,9 +66,6 @@ test("the root map renders its geographic canvas without an account", async ({
   ).toBeVisible();
 
   await expect(
-    page.getByRole("button", { name: "Ask the Buffalo map" }),
-  ).toHaveCount(0);
-  await expect(
     page.getByText(/^[\d,]+ jobs · [\d,]+ events · Tuesday nights$/).first(),
   ).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
@@ -86,7 +83,7 @@ test("the root map renders its geographic canvas without an account", async ({
   ).toBeLessThan(60);
 
   await expect(
-    page.getByRole("combobox", { name: "Search the Buffalo map" }),
+    page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
   ).toBeVisible();
   expect(
     browserErrors.filter((message) => /worker|module script/i.test(message)),

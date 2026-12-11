@@ -103,9 +103,16 @@
   width: 12px;
   height: 12px;
 }
-.total {
+/* The count and the bell that emails new matches, level with the first
+   row of chips. */
+.filtersEnd {
+  display: flex;
   flex: none;
-  padding-top: 6px;
+  align-items: center;
+  gap: 4px;
+  margin: -1px -8px 0 auto;
+}
+.total {
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);

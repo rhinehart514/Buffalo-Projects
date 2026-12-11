@@ -85,6 +85,9 @@ vi.mock("next/dynamic", async () => {
 
 import { PublicMapShell } from "./PublicMapShell";
 
+import { siteSearchFor } from "@/components/public/publicNavigation";
+import { PublicShellSearch } from "@/components/public/PublicShellSearch";
+
 const items: PublicMapItem[] = [
   {
     id: "job:1",
@@ -165,6 +168,17 @@ function fieldProjection(
 
 function render(ui: ReactElement) {
   return renderView(ui, { wrapper: MotionProvider });
+}
+
+/** The map with the site's search bar at its foot, as the shell renders it. */
+function renderWithBar(field: PublicMapFieldProjection) {
+  render(
+    <>
+      <PublicMapShell field={field} nowIso={nowIso} />
+      <PublicShellSearch search={siteSearchFor("/map")!} />
+    </>,
+  );
+  return screen.getByRole("searchbox", { name: "Search the map of Buffalo" });
 }
 
 describe("PublicMapShell", () => {
@@ -805,7 +819,7 @@ describe("PublicMapShell", () => {
     expect(firstSeen("job:plain")).toBeLessThan(firstSeen("job:unrated"));
   });
 
-  it("follows Back navigation from the URL and leaves Escape in search alone", async () => {
+  it("follows Back navigation from the URL", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     await user.click(screen.getByRole("radio", { name: "Jobs" }));
@@ -820,12 +834,6 @@ describe("PublicMapShell", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(screen.getByRole("radio", { name: "Events" })).toBeChecked();
-    const search = screen.getByRole("combobox", {
-      name: "Search the Buffalo map",
-    });
-    expect(search).toHaveValue("Build");
-    search.focus();
-    fireEvent.keyDown(search, { key: "Escape" });
     expect(window.location.search).toContain("item=event%3A1");
 
     act(() => {
@@ -833,7 +841,6 @@ describe("PublicMapShell", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
-    expect(search).toHaveValue("");
   });
 
   it("keeps a selected event inspectable when the time filter hides it", async () => {
@@ -860,42 +867,28 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("completes the search, save, and return loop without an account", async () => {
+  it("completes the save and return loop without an account", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
-    const search = screen.getByRole("combobox", {
-      name: "Search the Buffalo map",
-    });
-    await user.type(search, "Civic");
-    expect(document.querySelector('[data-map-item-id="job:1"]')).toBeVisible();
-    expect(
-      document.querySelector('[data-map-item-id="event:1"]'),
-    ).not.toBeInTheDocument();
-    expect(window.location.search).toContain("q=Civic");
-    // The suggestion list hides the board from assistive tech while open.
-    await user.keyboard("{Escape}");
+    // The map brings no search field of its own: the site's bar is the one.
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-shell-bar]")).toBeNull();
 
     await user.click(
       screen.getByRole("button", { name: "Save Civic designer" }),
     );
     // The sidebar's Saved link opens the map at ?saved=1.
     act(() => {
-      window.history.pushState(null, "", "/map?q=Civic&saved=1");
+      window.history.pushState(null, "", "/map?saved=1");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(
       screen.getByRole("heading", { name: "Saved jobs & events" }),
     ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Clear map search" }));
-    expect(window.location.search).not.toContain("q=");
     expect(document.querySelector('[data-map-item-id="job:1"]')).toBeVisible();
     expect(
       document.querySelector('[data-map-item-id="event:1"]'),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Ask the Buffalo map" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", {
@@ -906,58 +899,6 @@ describe("PublicMapShell", () => {
       screen.queryByRole("button", { name: "Choose map layers" }),
     ).not.toBeInTheDocument();
   });
-
-  it("records a typed board search once it settles, honoring a declined analytics choice", async () => {
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-        calls.push({ url: String(input), init });
-        return new Response(null, { status: 204 });
-      }),
-    );
-    const beacons = () =>
-      calls.filter(({ url }) => url === "/api/map/search/demand");
-    const user = userEvent.setup();
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    const search = screen.getByRole("combobox", {
-      name: "Search the Buffalo map",
-    });
-
-    // Typing filters the board locally; no Ask is sent. Search demand must
-    // still hear about it, or the board's real searches go unrecorded.
-    await user.type(search, "Civic");
-    expect(calls.some(({ url }) => url === "/api/map/search")).toBe(false);
-    await waitFor(() => expect(beacons()).toHaveLength(1), { timeout: 4_000 });
-    const [first] = beacons();
-    expect(first?.init?.method).toBe("POST");
-    expect(JSON.parse(String(first?.init?.body))).toEqual({
-      query: "Civic",
-      layers: expect.arrayContaining(["job"]),
-    });
-    expect(
-      new Headers(first?.init?.headers).get("x-analytics-consent"),
-    ).toBeNull();
-
-    // The same text is reported once per visit.
-    await user.clear(search);
-    await user.type(search, "Civic");
-    await new Promise((resolve) => setTimeout(resolve, 1_800));
-    expect(beacons()).toHaveLength(1);
-
-    localStorage.setItem("buffalo-analytics-consent", "denied");
-    try {
-      await user.type(search, " studio");
-      await waitFor(() => expect(beacons()).toHaveLength(2), {
-        timeout: 4_000,
-      });
-      expect(
-        new Headers(beacons()[1]?.init?.headers).get("x-analytics-consent"),
-      ).toBe("denied");
-    } finally {
-      localStorage.removeItem("buffalo-analytics-consent");
-    }
-  }, 15_000);
 
   it("asks the map, groups postings, removes a filter, and answers a clarification", async () => {
     const user = userEvent.setup();
@@ -1057,12 +998,13 @@ describe("PublicMapShell", () => {
         return Response.json(answer(Boolean(body.clarified["resultType"])));
       }),
     );
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const search = renderWithBar(fieldProjection(items));
+    const page = window.location.href;
 
-    await user.type(
-      screen.getByRole("combobox", { name: "Search the Buffalo map" }),
-      "civic work{Enter}",
-    );
+    await user.type(search, "civic work{Enter}");
+    // The bar asks in place: the address changes, the page does not reload.
+    expect(window.location.search).toBe("?q=civic+work");
+    expect(page).not.toBe(window.location.href);
 
     const results = await screen.findByRole("region", {
       name: "Search results",
@@ -1073,6 +1015,11 @@ describe("PublicMapShell", () => {
       within(jobs).getByRole("link", { name: "Civic designer" }),
     ).toHaveAttribute("href", "/jobs/1");
     expect(within(results).getByText("1 result")).toBeVisible();
+    expect(
+      within(results).getByRole("button", {
+        name: "Get email alerts for this search",
+      }),
+    ).toBeVisible();
     // Only removable filters show; the query itself is not a chip.
     const filters = within(results).getByRole("list", { name: "Filters" });
     expect(filters).toHaveTextContent("Hybrid");
@@ -1118,9 +1065,7 @@ describe("PublicMapShell", () => {
     });
     await screen.findByRole("region", { name: "Search results" });
 
-    const search = screen.getByRole("combobox", {
-      name: "Search the Buffalo map",
-    });
+    // A follow-up from the bar refines the conversation.
     await user.clear(search);
     await user.type(search, "what about remote ones?{Enter}");
     await waitFor(() => expect(bodies).toHaveLength(4));
@@ -1130,55 +1075,19 @@ describe("PublicMapShell", () => {
       clarified: {},
       removed: [],
     });
-  });
 
-  it("suggests places while typing and opens one from the keyboard", async () => {
-    const user = userEvent.setup();
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-
-    await user.type(
-      screen.getByRole("combobox", { name: "Search the Buffalo map" }),
-      "buil",
+    // An empty search shows the board and starts the conversation over.
+    await user.clear(search);
+    await user.type(search, "{Enter}");
+    expect(window.location.search).toBe("");
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Search results" }),
+      ).not.toBeInTheDocument(),
     );
-    const search = screen.getByRole("combobox", {
-      name: "Search the Buffalo map",
-    });
-    const list = screen.getByRole("listbox", { name: "Search suggestions" });
-    const typed = within(list).getByRole("option", { name: /^buil$/i });
-    const place = within(list).getByRole("option", { name: /Build night/ });
-    expect(
-      within(list).getByRole("group", { name: "Searches" }),
-    ).toContainElement(typed);
-    expect(
-      within(list).getByRole("group", { name: "On the map" }),
-    ).toContainElement(place);
-    // Typing highlights the words as typed; focus never leaves the box.
-    expect(search).toHaveFocus();
-    expect(search).toHaveAttribute("aria-activedescendant", typed.id);
-
-    await user.keyboard("{ArrowDown}");
-    expect(search).toHaveAttribute("aria-activedescendant", place.id);
-    expect(place).toHaveAttribute("data-highlighted");
-    await user.keyboard("{ArrowUp}");
-    expect(search).toHaveAttribute("aria-activedescendant", typed.id);
-
-    await user.keyboard("{Escape}");
-    expect(
-      screen.queryByRole("listbox", { name: "Search suggestions" }),
-    ).not.toBeInTheDocument();
-    expect(search).toHaveValue("buil");
-    expect(search).toHaveFocus();
-
-    // Typing again brings the list back; Enter opens the highlighted place.
-    await user.type(search, "d");
-    await user.keyboard("{ArrowDown}{Enter}");
-
-    expect(
-      await screen.findByLabelText("Build night details"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("listbox", { name: "Search suggestions" }),
-    ).not.toBeInTheDocument();
+    await user.type(search, "civic work{Enter}");
+    await waitFor(() => expect(bodies).toHaveLength(5));
+    expect(bodies[4]).toMatchObject({ query: "civic work", history: [] });
   });
 
   it("offers each filter's way back when nothing matches", async () => {
@@ -1225,12 +1134,9 @@ describe("PublicMapShell", () => {
         return Response.json(empty);
       }),
     );
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const search = renderWithBar(fieldProjection(items));
 
-    await user.type(
-      screen.getByRole("combobox", { name: "Search the Buffalo map" }),
-      "remote civic work{Enter}",
-    );
+    await user.type(search, "remote civic work{Enter}");
 
     const results = await screen.findByRole("region", {
       name: "Search results",
@@ -1248,22 +1154,24 @@ describe("PublicMapShell", () => {
     expect(bodies[1]).toMatchObject({ removed: ["work-mode"] });
   });
 
-  it("keeps intent in the frame and makes the composer immediately reachable", () => {
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-
-    const composer = screen.getByRole("combobox", {
-      name: "Search the Buffalo map",
-    });
-    expect(composer).toHaveAttribute("placeholder", "Search Buffalo");
-    // The site shell's Cmd/Ctrl+K focuses the page's own field.
-    expect(composer).toHaveAttribute("data-shell-bar");
-  });
-  it("fills the search from an incoming link", () => {
+  it("asks once from an incoming link", async () => {
+    const bodies: PublicSearchRequest[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        bodies.push(
+          PublicSearchRequestSchema.parse(JSON.parse(String(init?.body))),
+        );
+        return new Promise<Response>(() => undefined);
+      }),
+    );
     window.history.replaceState(null, "", "/map?q=designer");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ query: "designer", history: [] });
     expect(
-      screen.getByRole("combobox", { name: "Search the Buffalo map" }),
-    ).toHaveValue("designer");
+      await screen.findByRole("region", { name: "Search results" }),
+    ).toHaveAttribute("aria-busy", "true");
   });
 
   it("opens real discovery details and explains the first save", async () => {

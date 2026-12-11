@@ -298,7 +298,7 @@
    bottom of the window while the page scrolls and comes to rest after the
    footer, so it takes its own room and never covers a page's last row. It
    rises above the consent row and a phone's home indicator. A page that
-   brings its own field (data-shell-bar: the map, the Projects canvas)
+   brings its own field (data-shell-bar: the Projects canvas)
    keeps that one, and this bar steps aside. */
 .searchDock {
   position: sticky;

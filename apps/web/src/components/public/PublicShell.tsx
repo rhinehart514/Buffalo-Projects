@@ -69,7 +69,7 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-/** A page that brings its own search field (the map, the Projects canvas). */
+/** A page that brings its own search field (the Projects canvas). */
 function pageOwnField(): HTMLElement | null {
   return document.querySelector<HTMLElement>("[data-shell-bar]");
 }
@@ -229,8 +229,8 @@ export function PublicShell({
       if (!command && !slash) {
         return;
       }
-      // One search field: a page that brings its own (the map, the canvas
-      // bar on Projects) takes the shortcut; otherwise the bar at the foot.
+      // One search field: a page that brings its own (the canvas bar on
+      // Projects) takes the shortcut; otherwise the bar at the foot.
       const field = pageOwnField() ?? searchRef.current;
       if (!field) {
         return;
