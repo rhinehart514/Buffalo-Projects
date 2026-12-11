@@ -340,14 +340,9 @@ describe("PublicMapShell", () => {
         });
       }),
     );
-    vi.stubEnv("NEXT_PUBLIC_RELEASE_INTRO_UNTIL", "2999-10-01T00:00:00.000Z");
     pathname = "/map";
     window.history.replaceState(null, "", "/map");
     window.localStorage.clear();
-    window.localStorage.setItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-      "dismissed",
-    );
     if (!globalThis.CSS) {
       Object.defineProperty(globalThis, "CSS", { value: {} });
     }
@@ -1263,98 +1258,17 @@ describe("PublicMapShell", () => {
     // The site shell's Cmd/Ctrl+K focuses the page's own field.
     expect(composer).toHaveAttribute("data-shell-bar");
   });
-  it("introduces a fresh visit and dismisses it for good", async () => {
-    window.localStorage.removeItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-    );
-    const user = userEvent.setup();
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    expect(
-      await screen.findByRole("region", { name: /A new chapter/ }),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Skip" }));
-    expect(
-      screen.queryByRole("region", { name: /A new chapter/ }),
-    ).not.toBeInTheDocument();
-    expect(
-      window.localStorage.getItem(
-        "buffalo-projects:new-chapter-introduction:v1",
-      ),
-    ).toBe("dismissed");
-    expect(
-      screen.getByRole("combobox", { name: "Search the Buffalo map" }),
-    ).toHaveFocus();
-    expect(
-      screen.queryByRole("button", { name: "What’s new" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("stays out of the way once automatic promotion ends", () => {
-    vi.stubEnv("NEXT_PUBLIC_RELEASE_INTRO_UNTIL", "2020-01-01T00:00:00.000Z");
-    window.localStorage.removeItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-    );
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    expect(
-      screen.queryByRole("region", { name: /A new chapter/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("walks the release from cohorts to keeping what you find", async () => {
-    window.localStorage.removeItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-    );
-    const user = userEvent.setup();
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    expect(
-      await screen.findByRole("region", { name: /A new chapter/ }),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Sign up for updates" }),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    expect(
-      screen.getByRole("heading", { name: "Keep what you find." }),
-    ).toHaveFocus();
-    expect(
-      screen.getByRole("button", { name: "Continue with email" }),
-    ).toBeVisible();
-    expect(screen.queryByText(/Coming soon/)).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Show Tuesday nights" }),
-    );
-    expect(
-      screen.getByRole("button", { name: "Sign up for updates" }),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Show Your account" }));
-    await user.click(screen.getByRole("button", { name: "Done" }));
-    expect(
-      screen.queryByRole("region", { name: /A new chapter/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("bypasses introduction for an incoming search", () => {
-    window.localStorage.removeItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-    );
+  it("fills the search from an incoming link", () => {
     window.history.replaceState(null, "", "/map?q=designer");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    expect(
-      screen.queryByRole("region", { name: /A new chapter/ }),
-    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("combobox", { name: "Search the Buffalo map" }),
     ).toHaveValue("designer");
   });
 
   it("opens real discovery details and explains the first save", async () => {
-    window.localStorage.removeItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-    );
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    const intro = await screen.findByRole("region", { name: /A new chapter/ });
-    await user.click(within(intro).getByRole("button", { name: "Skip" }));
     await user.click(
       screen.getByRole("button", { name: "Map marker Build night" }),
     );

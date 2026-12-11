@@ -1,14 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-      "dismissed",
-    );
-  });
-});
-
 test.describe("Navigation", () => {
   test("brand links to home", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });

@@ -17,7 +17,6 @@ const ICON_OWNER_PREFIXES = [UI_PREFIX, "src/icons/"];
 const ILLUSTRATION_FILES = new Set([
   "app/NotFoundContent.tsx",
   "src/components/status/RocketLoader.tsx",
-  "src/map/CohortsIllustration.tsx",
 ]);
 /** What the profile's first part kit still holds, until the overlays take it. */
 const PROFILE_PARTS_FILE = "src/profile/parts";

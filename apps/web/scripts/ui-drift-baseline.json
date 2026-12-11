@@ -1299,69 +1299,6 @@
         "count": 1
       },
       {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation-delay: 0.12s",
-        "context": "animation-delay: 0.12s;",
-        "sample": "animation-delay: 0.12s;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation-delay: 0.2s",
-        "context": "animation-delay: 0.2s;",
-        "sample": "animation-delay: 0.2s;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation-delay: 0.3s",
-        "context": "animation-delay: 0.3s;",
-        "sample": "animation-delay: 0.3s;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 2.8s",
-        "context": "animation: drift-in 2.8s cubic-bezier(0.22, 0.8, 0.3, 1) both;",
-        "sample": "animation: drift-in 2.8s cubic-bezier(0.22, 0.8, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: dust 3.6s ease both;",
-        "sample": "animation: dust 3.6s ease both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: engine 3.6s linear both;",
-        "sample": "animation: engine 3.6s linear both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: landing 3.6s cubic-bezier(0.4, 0, 0.2, 1) both;",
-        "sample": "animation: landing 3.6s cubic-bezier(0.4, 0, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: shadow 3.6s ease both;",
-        "sample": "animation: shadow 3.6s ease both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/MapIntroduction.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: opacity 120ms;",
-        "sample": "transition: opacity 120ms;",
-        "count": 1
-      },
-      {
         "file": "src/map/RotatingSearchHint.module.css",
         "value": "animation: 200ms",
         "context": "animation: appear 200ms ease-out both;",
@@ -1537,13 +1474,6 @@
         "context": "line-height: 24px;",
         "sample": "line-height: 24px;",
         "count": 1
-      },
-      {
-        "file": "src/map/MapIntroduction.module.css",
-        "value": "line-height: 1.5rem",
-        "context": "line-height: 1.5rem;",
-        "sample": "line-height: 1.5rem;",
-        "count": 2
       },
       {
         "file": "src/map/RotatingSearchHint.module.css",

@@ -216,7 +216,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - No class string built with a template literal: use `cn()`.
 - No `!` important modifier and no `[&_svg]:…` reach-in selector on a primitive: add the variant.
 - No hand-built `fixed inset-0` layer, `role="dialog"`, `role="menu"` or `<dialog>`: use `Sheet` to make or change something, `Panel` for a non-modal panel in place, `DropdownMenu` for actions. Exception: the three menus and the vision folder dialog in the `hand-rolled overlay` baseline, which only go down.
-- No `Dialog.Root` assembled in a feature: use `Sheet`. Exception: `MapIntroduction`.
+- No `Dialog.Root` assembled in a feature: use `Sheet`.
 - No `toast()` from `sonner`: use `say()` from `@/components/patterns/Say/say` with `undo` or `irreversible: true`.
 - No inline `<path d="…">` icon outside `src/components/ui` and `src/icons`: add an entry to `ui/Icon.tsx`. Exception: illustrations listed in `ILLUSTRATION_FILES`, and charts drawn from data.
 - No `title=` tooltip: use `Tooltip` beside an `aria-label`.

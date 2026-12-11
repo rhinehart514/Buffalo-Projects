@@ -1035,12 +1035,6 @@
   display: flex;
   gap: 8px;
 }
-.shell[data-introduction] .workspacePanel {
-  display: none;
-}
-.shell[data-introduction] .mapStage {
-  inset: 0;
-}
 .shell:has(.inspector) .mobileViewToggle {
   display: none;
 }
@@ -1512,14 +1506,6 @@
   text-underline-offset: 4px;
 }
 
-.panelLoading {
-  margin: 0;
-  padding: 24px;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
 .searchEntry {
   position: relative;
   display: flex;
@@ -1556,7 +1542,7 @@
       0 12px 28px color-mix(in srgb, var(--color-ink) 9%, transparent),
       0 32px 64px color-mix(in srgb, var(--color-ink) 12%, transparent);
   }
-  .shell[data-display="split"]:not([data-introduction]) .mapStage {
+  .shell[data-display="split"] .mapStage {
     left: 0;
   }
   .shell[data-display="split"] .workspacePanel {

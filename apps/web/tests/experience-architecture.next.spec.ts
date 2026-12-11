@@ -1,14 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Buffalo Projects experience architecture", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        "buffalo-projects:new-chapter-introduction:v1",
-        "dismissed",
-      );
-    });
-  });
   test("connects discovery to Tuesday nights while keeping the interest path accessible", async ({
     page,
   }) => {

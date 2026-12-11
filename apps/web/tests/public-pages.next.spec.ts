@@ -10,14 +10,6 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        "buffalo-projects:new-chapter-introduction:v1",
-        "dismissed",
-      );
-    });
-  });
   test("loads without errors and leads with the current Buffalo map", async ({
     page,
   }) => {

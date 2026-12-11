@@ -52,7 +52,6 @@ import type {
   PublicMapItem,
   PublicMapLayer,
 } from "./types";
-import { useMapIntroduction } from "./useMapIntroduction";
 import { useMapMountWhenIdle } from "./useMapMountWhenIdle";
 import { useMapSearch } from "./useMapSearch";
 import { usePublicMapUrl } from "./usePublicMapUrl";
@@ -98,17 +97,6 @@ import { DURATION, EASE } from "@/tokens/foundations";
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
   { ssr: false },
-);
-
-const MapIntroduction = dynamic(
-  () => import("./MapIntroduction").then((module) => module.MapIntroduction),
-  {
-    loading: () => (
-      <p className={styles["panelLoading"]} role="status">
-        Loading what’s new…
-      </p>
-    ),
-  },
 );
 
 const LAYERS: ReadonlyArray<{
@@ -408,7 +396,7 @@ function useMapOcclusion(panelRef: RefObject<HTMLElement | null>): number {
     const mutations = new MutationObserver(measure);
     mutations.observe(panel.parentElement ?? panel, {
       attributes: true,
-      attributeFilter: ["data-display", "hidden", "data-introduction"],
+      attributeFilter: ["data-display", "hidden"],
       subtree: false,
     });
     mutations.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
@@ -1172,9 +1160,6 @@ export function PublicMapShell({
     account: accountSaves,
     guestImport,
   } = useSavedMapItems();
-  const introduction = useMapIntroduction(
-    mapUrl.pathname === MAP_PATH && params.size === 0,
-  );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [guestImportMessage, setGuestImportMessage] = useState<string | null>(
     null,
@@ -1586,7 +1571,6 @@ export function PublicMapShell({
   );
 
   function updateQuery(value: string) {
-    introduction.dismiss();
     setSuggestionsDismissed(false);
     const nextQuery = value.slice(0, 240);
     syncUrl({ query: nextQuery });
@@ -1601,7 +1585,6 @@ export function PublicMapShell({
     if (!text.trim()) {
       return;
     }
-    introduction.dismiss();
     if (savedOnly) {
       setSavedOnly(false);
     }
@@ -1638,7 +1621,6 @@ export function PublicMapShell({
   }, [selectedId]);
 
   function selectItem(id: string) {
-    introduction.dismiss();
     if (selectedId === id) {
       openDetails();
       return;
@@ -1722,13 +1704,11 @@ export function PublicMapShell({
   }
 
   function showLayer(layer: PublicMapLayer) {
-    introduction.dismiss();
     const next = [layer];
     syncUrl({ layers: next });
   }
 
   function showAllLayers() {
-    introduction.dismiss();
     const next = LAYERS.map(({ id }) => id);
     syncUrl({ layers: next });
   }
@@ -1781,15 +1761,10 @@ export function PublicMapShell({
   // The canvas diffs markers by identity; hovering must not hand it new props.
   const canvasItems = useMemo(
     () =>
-      introduction.open
-        ? items.filter(
-            (item) =>
-              item.kind !== "venue" || item.objectType === "organization",
-          )
-        : selected && !visibleItems.includes(selected)
-          ? [...visibleItems, selected]
-          : visibleItems,
-    [introduction.open, items, selected, visibleItems],
+      selected && !visibleItems.includes(selected)
+        ? [...visibleItems, selected]
+        : visibleItems,
+    [selected, visibleItems],
   );
   const canvasTemporalFocus = useMemo(
     () =>
@@ -1815,30 +1790,14 @@ export function PublicMapShell({
       data-display={displayMode}
       data-hydrated={hydrated ? "true" : undefined}
       data-map-state={mapState}
-      data-introduction={introduction.open || undefined}
       aria-busy={mapState === "loading"}
     >
-      <a
-        href="#map-results"
-        className={styles["skipLink"]}
-        onClick={() => introduction.dismiss()}
-      >
+      <a href="#map-results" className={styles["skipLink"]}>
         Skip to results
       </a>
 
-      {introduction.open ? (
-        <MapIntroduction
-          animate={introduction.animate}
-          returnFocus={composerRef}
-          onDismiss={() => {
-            introduction.dismiss();
-            composerRef.current?.focus();
-          }}
-        />
-      ) : null}
       <aside
         ref={workspaceRef}
-        hidden={introduction.open}
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
@@ -2337,7 +2296,7 @@ export function PublicMapShell({
             <PublicMapCanvas
               items={canvasItems}
               temporalFocus={canvasTemporalFocus}
-              selectedId={introduction.open ? null : selectedId}
+              selectedId={selectedId}
               detailsOpen={detailsOpen}
               hoveredId={hoveredId}
               onSelect={selectItem}
@@ -2352,12 +2311,10 @@ export function PublicMapShell({
           ) : null}
         </div>
         <div className={styles["mapAtmosphere"]} aria-hidden />
-        {!introduction.open ? (
-          <div className={styles["mapContext"]}>
-            <MapPin aria-hidden />
-            <span>Buffalo & Western New York</span>
-          </div>
-        ) : null}
+        <div className={styles["mapContext"]}>
+          <MapPin aria-hidden />
+          <span>Buffalo & Western New York</span>
+        </div>
         {mapState === "loading" ? (
           <div className={styles["mapStatus"]}>
             <RocketLoader compact message="Loading the public map" />
@@ -2372,17 +2329,15 @@ export function PublicMapShell({
         ) : null}
       </Frame>
 
-      {!introduction.open ? (
-        <Button
-          variant="primary"
-          size="lg"
-          className={styles["mobileViewToggle"]}
-          onClick={() => setDisplayMode(displayMode === "map" ? "list" : "map")}
-        >
-          <MapTrifold aria-hidden />
-          {displayMode === "map" ? "Show results" : "Show map"}
-        </Button>
-      ) : null}
+      <Button
+        variant="primary"
+        size="lg"
+        className={styles["mobileViewToggle"]}
+        onClick={() => setDisplayMode(displayMode === "map" ? "list" : "map")}
+      >
+        <MapTrifold aria-hidden />
+        {displayMode === "map" ? "Show results" : "Show map"}
+      </Button>
       <AnimatePresence initial={false}>
         {selected &&
         detailsOpen &&
