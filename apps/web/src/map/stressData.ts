@@ -6,7 +6,6 @@
  * file runs without it. Every name is invented; every URL is example.com or
  * .test. Keep it as the regression set for the Map's rows.
  */
-import { defineQueryProjection } from "@buffalo/projection-contracts";
 
 import {
   projectPublicMapFieldItem,
@@ -357,7 +356,7 @@ export function stressInspector(
     (candidate) => candidate.id === id,
   );
   return item
-    ? defineQueryProjection({
+    ? {
         contractVersion: "1.0.0",
         id: "public.object-inspector",
         kind: "object-inspector",
@@ -366,6 +365,6 @@ export function stressInspector(
         scope: { kind: "public" },
         evidence: [{ sourceId: SOURCE_ID, observedAt: base.generatedAt }],
         data: { item },
-      })
+      }
     : null;
 }

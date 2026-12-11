@@ -85,16 +85,4 @@ describe("BuffaloNowProjection", () => {
       ),
     ).toBe(false);
   });
-
-  it("freezes nested projection data at the interface boundary", () => {
-    const projection = getBuffaloNowProjection(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-    );
-
-    expect(Object.isFrozen(projection)).toBe(true);
-    expect(Object.isFrozen(projection.data)).toBe(true);
-    expect(Object.isFrozen(projection.data.jobs)).toBe(true);
-    expect(Object.isFrozen(projection.data.jobs[0])).toBe(true);
-  });
 });

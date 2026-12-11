@@ -56,41 +56,6 @@ test("accepts pure core dependencies and rejects a generic opportunity probe", a
   );
 });
 
-test("keeps the contract package pure", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "packages/projection-contracts/package.json": JSON.stringify({
-      dependencies: { react: "18.0.0", "firebase-admin": "1.0.0" },
-    }),
-    "packages/projection-contracts/src/index.ts":
-      'import React from "react";\nimport { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\nexport const value = process.env.VALUE;\nexport { React, readFile };\n',
-  });
-
-  const result = codes(await collectArchitectureViolations(root));
-  assert.ok(result.includes("pure-package-react-dependency"));
-  assert.ok(result.includes("pure-package-infrastructure-dependency"));
-  assert.ok(result.includes("pure-package-react-import"));
-  assert.ok(result.includes("pure-package-infrastructure-import"));
-  assert.ok(result.includes("pure-package-ambient-io"));
-  assert.ok(result.includes("pure-package-environment-access"));
-});
-
-test("enforces the shared package dependency direction", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "packages/projection-contracts/package.json": JSON.stringify({
-      dependencies: { "@buffalo/schema": "workspace:*" },
-    }),
-  });
-
-  assert.deepEqual(
-    (await collectArchitectureViolations(root))
-      .filter((item) => item.code === "pure-package-dependency-direction")
-      .map((item) => item.file),
-    ["packages/projection-contracts/package.json"],
-  );
-});
-
 test("keeps kernel and contract code independent from apps", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
@@ -98,10 +63,10 @@ test("keeps kernel and contract code independent from apps", async () => {
       'import { repository } from "../../../apps/web/src/services/repository";\nexport { repository };\n',
     "packages/contracts/src/index.ts":
       'import { tool } from "../../../apps/mcp/src/tools";\nexport { tool };\n',
-    "packages/projection-contracts/package.json": JSON.stringify({
+    "packages/schema/package.json": JSON.stringify({
       dependencies: { "@buffalo/web": "workspace:*" },
     }),
-    "packages/projection-contracts/src/index.ts": "export const contract = true;\n",
+    "packages/schema/src/index.ts": "export const contract = true;\n",
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -112,7 +77,7 @@ test("keeps kernel and contract code independent from apps", async () => {
     [
       "packages/contracts/src/index.ts",
       "packages/kernel/src/index.ts",
-      "packages/projection-contracts/package.json",
+      "packages/schema/package.json",
     ],
   );
 });

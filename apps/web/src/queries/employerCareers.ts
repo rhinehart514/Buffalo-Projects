@@ -1,5 +1,3 @@
-import { defineQueryProjection } from "@buffalo/projection-contracts";
-
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 import {
   getJobCollectionProjection,
@@ -152,7 +150,7 @@ export function getEmployerLocationCollection(
   if (!scoped) {
     return null;
   }
-  const projection = defineQueryProjection({
+  const projection = {
     ...scoped,
     data: {
       ...scoped.data,
@@ -164,7 +162,7 @@ export function getEmployerLocationCollection(
         ),
       },
     },
-  });
+  };
   return {
     employer,
     projection,

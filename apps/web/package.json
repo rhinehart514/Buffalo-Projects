@@ -105,7 +105,6 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
     "@base-ui/react": "1.9.0",
-    "@buffalo/projection-contracts": "workspace:*",
     "@buffalo/projectmd": "workspace:*",
     "@buffalo/schema": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.1",

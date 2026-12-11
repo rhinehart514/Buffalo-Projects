@@ -25,9 +25,6 @@
       "@buffalo/scanner": ["packages/scanner/src/index.ts"],
       "@buffalo/projectmd": ["packages/projectmd/src/index.ts"],
       "@buffalo/project-client": ["packages/project-client/src/index.ts"],
-      "@buffalo/projection-contracts": [
-        "packages/projection-contracts/src/index.ts"
-      ],
       "@buffalo/schema": ["packages/schema/src/index.ts"],
       "@buffalo/schema/*": ["packages/schema/src/*"],
       "buffalo-projects-mcp/servers": ["apps/mcp/src/servers.ts"]

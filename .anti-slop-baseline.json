@@ -3425,36 +3425,6 @@
       "reason": "isolate credential-free Admin startup.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate credential-free Admin startup.",
       "count": 1
-    },
-    {
-      "file": "packages/projection-contracts/src/index.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Projection data must reject non-JSON input before it receives a domain type.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Projection data must reject non-JSON input before it receives a domain type.",
-      "count": 1
-    },
-    {
-      "file": "packages/projection-contracts/src/index.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Runtime validation begins at the untrusted JSON boundary.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime validation begins at the untrusted JSON boundary.",
-      "count": 1
-    },
-    {
-      "file": "packages/projection-contracts/src/index.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This is the public parser for untrusted adapter input.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This is the public parser for untrusted adapter input.",
-      "count": 1
     }
   ]
 }

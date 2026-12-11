@@ -20,7 +20,6 @@
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
     "@buffalo/projectmd",
-    "@buffalo/projection-contracts",
     "@buffalo/schema",
     "buffalo-projects-mcp",
     "tailwindcss",

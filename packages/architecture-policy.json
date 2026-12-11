@@ -1,6 +1,5 @@
 {
   "nonDomainPackages": [
-    "packages/projection-contracts",
     "packages/project-client",
     "packages/projectmd",
     "packages/scanner",

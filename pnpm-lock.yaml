@@ -158,9 +158,6 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@buffalo/projection-contracts':
-        specifier: workspace:*
-        version: link:../../packages/projection-contracts
       '@buffalo/projectmd':
         specifier: workspace:*
         version: link:../../packages/projectmd
@@ -439,18 +436,6 @@ importers:
       typescript:
         specifier: ~5.8.2
         version: 5.8.3
-
-  packages/projection-contracts:
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.13.3
-      typescript:
-        specifier: ~5.8.2
-        version: 5.8.3
-      vitest:
-        specifier: 3.2.7
-        version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
 
   packages/projectmd:
     dependencies:
