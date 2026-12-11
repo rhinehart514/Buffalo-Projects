@@ -37,7 +37,6 @@ function card(
     imagePath: null,
     topics: [],
     forBuilders: false,
-    native: false,
     ...overrides,
   };
 }

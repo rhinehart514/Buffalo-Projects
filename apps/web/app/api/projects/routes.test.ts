@@ -120,25 +120,6 @@ const spies = {
     .spyOn(joins, "readJoinAsks")
     .mockResolvedValue({ people: [], asks: [] }),
   inbox: vi.spyOn(store, "readInbox").mockResolvedValue([]),
-  crew: vi
-    .spyOn(store, "readCrew")
-    .mockResolvedValue({ people: ["builder-1"], agents: [], groups: [] }),
-  runs: vi.spyOn(store, "listRuns").mockResolvedValue([]),
-  startRun: vi.spyOn(store, "createRun").mockResolvedValue({
-    id: "r1",
-    skill: "seo",
-    runner: { holderId: "builder-1", label: "koda" },
-    target: { all: true },
-    requestedBy: { kind: "person", id: "builder-1" },
-    memberIds: ["builder-1"],
-    items: {},
-    createdAt: "2026-12-01T00:00:00.000Z",
-    every: null,
-    nextAt: null,
-    scheduleId: null,
-  }),
-  stop: vi.spyOn(store, "stopSchedule").mockResolvedValue(undefined),
-  skills: vi.spyOn(store, "setAgentSkills").mockResolvedValue(1),
 };
 
 const base = "https://buffaloprojects.com/api";
@@ -155,11 +136,7 @@ const publish = await import("./[projectId]/publish/route");
 const lookup = await import("./lookup/route");
 const keys = await import("../agent-keys/route");
 const self = await import("../agent-keys/self/route");
-const selfSkills = await import("../agent-keys/self/skills/route");
 const inbox = await import("./inbox/route");
-const crew = await import("./crew/route");
-const runs = await import("./runs/route");
-const run = await import("./runs/[runId]/route");
 const briefRoute = await import("./[projectId]/brief/route");
 
 beforeEach(() => vi.clearAllMocks());
@@ -493,80 +470,10 @@ describe("project record routes", () => {
     expect(await who.json()).toEqual({ actor: person, scopes: "person" });
   });
 
-  it("reads the inbox and the crew, starts and stops runs, and takes an agent's skills", async () => {
+  it("reads the inbox", async () => {
     expect(
       (await inbox.GET(new Request(`${base}/projects/inbox`))).status,
     ).toBe(200);
     expect(spies.inbox).toHaveBeenCalled();
-    expect((await crew.GET(new Request(`${base}/projects/crew`))).status).toBe(
-      200,
-    );
-    expect(spies.people).toHaveBeenCalledWith(["builder-1"]);
-    expect((await runs.GET(new Request(`${base}/projects/runs`))).status).toBe(
-      200,
-    );
-    const started = await runs.POST(
-      jsonRequest(
-        `${base}/projects/runs`,
-        JSON.stringify({
-          skill: "seo",
-          runner: { holderId: "builder-1", label: "koda" },
-          target: { group: "Web" },
-          every: "day",
-        }),
-      ),
-    );
-    expect(started.status).toBe(201);
-    expect(spies.startRun).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      expect.objectContaining({
-        skill: "seo",
-        target: { group: "Web" },
-        every: "day",
-      }),
-      expect.any(Date),
-    );
-    expect(
-      (
-        await runs.POST(
-          jsonRequest(
-            `${base}/projects/runs`,
-            JSON.stringify({ skill: "seo", target: {} }),
-          ),
-        )
-      ).status,
-    ).toBe(400);
-    expect(
-      (
-        await run.DELETE(
-          new Request(`${base}/projects/runs/r1`, { method: "DELETE" }),
-          params({ runId: "r1" }),
-        )
-      ).status,
-    ).toBe(200);
-    expect(spies.stop).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      "r1",
-    );
-    const synced = await selfSkills.PUT(
-      jsonRequest(
-        `${base}/agent-keys/self/skills`,
-        JSON.stringify({
-          skills: [
-            {
-              name: "seo",
-              description: "Audit",
-              hash: "0123456789ab",
-              posts: [],
-            },
-          ],
-        }),
-        "PUT",
-      ),
-    );
-    expect(synced.status).toBe(200);
-    expect(await synced.json()).toEqual({ synced: 1 });
   });
 });

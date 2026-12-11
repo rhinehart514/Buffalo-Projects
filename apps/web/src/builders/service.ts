@@ -5,7 +5,6 @@ import {
   type DocumentData,
   type DocumentReference,
 } from "firebase-admin/firestore";
-import { z } from "zod";
 
 import { createBuilderWithReservedHandle } from "@/builders/identity";
 import { CLIENT_SAFE_BUILDER_KEYS } from "@/domain/builderContract";
@@ -183,7 +182,6 @@ export type BuilderPatch = Partial<
     | "logVisible"
     | "discovery"
     | "defaultProjectId"
-    | "scanIgnoreKeys"
     | "githubStats"
   >
 >;
@@ -213,7 +211,6 @@ const BUILDER_PATCH_KEYS = [
   "logVisible",
   "discovery",
   "defaultProjectId",
-  "scanIgnoreKeys",
   "githubStats",
 ] as const satisfies ReadonlyArray<keyof BuilderPatch>;
 
@@ -258,34 +255,6 @@ export async function patchBuilder(
       ...projected,
       lastActiveAt: FieldValue.serverTimestamp(),
     });
-  });
-}
-
-/** Merge CLI scan exclusions inside one Firestore transaction. */
-export async function mergeBuilderScanIgnoreKeys(
-  uid: string,
-  incoming: readonly string[],
-): Promise<string[]> {
-  const builderRef = adminDb.collection("builders").doc(uid);
-  return adminDb.runTransaction(async (transaction) => {
-    const builder = await transaction.get(builderRef);
-    if (!builder.exists || isBuilderAccountDisabled(builder.data() ?? {})) {
-      throw new Error("Builder is not available for writes");
-    }
-    const persisted = z
-      .object({ scanIgnoreKeys: z.array(z.string()).optional() })
-      .safeParse(builder.data());
-    const keys = [
-      ...new Set([
-        ...(persisted.success ? (persisted.data.scanIgnoreKeys ?? []) : []),
-        ...incoming,
-      ]),
-    ].slice(0, 500);
-    transaction.update(builderRef, {
-      scanIgnoreKeys: keys,
-      lastActiveAt: FieldValue.serverTimestamp(),
-    });
-    return keys;
   });
 }
 

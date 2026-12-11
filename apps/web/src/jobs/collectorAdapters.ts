@@ -6,7 +6,6 @@ import { collectEightfoldJobsResult } from "./collectors/eightfold";
 import { collectErieCountyJobsResult } from "./collectors/erieCounty";
 import { collectFindlyJobsResult } from "./collectors/findly";
 import { collectGreenhouseJobsResult } from "./collectors/greenhouse";
-import { collectHaleyJobsResult } from "./collectors/haley";
 import {
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
@@ -30,14 +29,12 @@ import { collectSuccessFactorsRssJobsResult } from "./collectors/successfactors"
 import { collectTalentBrewJobsResult } from "./collectors/talentbrew";
 import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
 import { collectWordPressRestJobsResult } from "./collectors/wordpress";
-import { collectWorkableJobsResult } from "./collectors/workable";
 import { collectWorkdayJobsResult } from "./collectors/workday";
 import { isWnyLocationText } from "./geography";
 
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 export const JOB_COLLECTORS = {
-  "haley-rss": collectHaleyJobsResult,
   "pinpoint-postings-json": (
     config: Parameters<typeof collectPinpointJobsResult>[0],
     options: CollectorFetchOptions,
@@ -54,7 +51,6 @@ export const JOB_COLLECTORS = {
       },
       options,
     ),
-  "workable-xml-stream": collectWorkableJobsResult,
   "crelate-rss": collectCrelateJobsResult,
   "workday-cxs": collectWorkdayJobsResult,
   "greenhouse-board-api": collectGreenhouseJobsResult,

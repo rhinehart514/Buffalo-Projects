@@ -19,6 +19,7 @@ import {
 import type { PublicMapLayer } from "./types";
 import type { MapSearchState } from "./useMapSearch";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { SaveSearchCard } from "@/alerts/SaveSearchCard";
 import { Link } from "@/components/common/Link";
 import { RocketLoader } from "@/components/status/RocketLoader";
@@ -112,10 +113,14 @@ function Mark({ image, name }: { image: SearchImage | null; name: string }) {
 function Filters({
   criteria,
   total,
+  query,
+  layers,
   onRemove,
 }: {
   criteria: readonly PublicSearchCriterion[];
   total: number;
+  query: string;
+  layers: readonly PublicMapLayer[];
   onRemove: (id: RemovableCriterion) => void;
 }) {
   const removable = criteria.filter(isRemovableCriterion);
@@ -143,9 +148,12 @@ function Filters({
           ))}
         </ul>
       ) : null}
-      <span className={styles["total"]}>
-        {count(total, ["result", "results"])}
-      </span>
+      <div className={styles["filtersEnd"]}>
+        <span className={styles["total"]}>
+          {count(total, ["result", "results"])}
+        </span>
+        <SaveSearchButton query={query} layers={layers} />
+      </div>
     </div>
   );
 }
@@ -662,6 +670,8 @@ function Answer({
       <Filters
         criteria={response.criteria}
         total={resultTotal(response.results)}
+        query={response.query}
+        layers={layers}
         onRemove={onRemove}
       />
       {clarification ? (

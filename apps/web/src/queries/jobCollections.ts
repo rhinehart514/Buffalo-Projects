@@ -1,9 +1,5 @@
-import {
-  defineQueryProjection,
-  type QueryProjection,
-} from "@buffalo/projection-contracts";
-
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
+import { type QueryProjection } from "./projection";
 
 import {
   MIN_INDEXABLE_COLLECTION_JOBS,
@@ -362,7 +358,7 @@ export function getJobCollectionProjection(
     return null;
   }
 
-  return defineQueryProjection({
+  return {
     contractVersion: "1.0.0",
     id: "public.jobs-collection",
     kind: "buffalo-now",
@@ -385,5 +381,5 @@ export function getJobCollectionProjection(
         ...(kind === "location" ? otherLocationsGroup(group.slug, jobs) : []),
       ],
     },
-  });
+  };
 }

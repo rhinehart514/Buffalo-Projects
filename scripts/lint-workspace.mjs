@@ -39,7 +39,7 @@ if (growth.status !== 0) {
   process.exit(growth.status ?? 1);
 }
 
-// Runs in the push profile too: source drift and baseline growth are both checked.
+// The one run of the UI drift audit in both `scripts/check` and `pnpm check`.
 const uiDrift = spawnSync(
   "node",
   ["apps/web/scripts/audit-ui-drift.mjs", "--check"],

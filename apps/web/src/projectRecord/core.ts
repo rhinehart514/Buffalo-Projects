@@ -404,7 +404,7 @@ export function planEvent(input: {
         revision: 1,
       }
     : null;
-  // The loop keeps a severity, a run and a hand only when the event gave them.
+  // The loop keeps a severity and a hand only when the event gave them.
   const severity = severityDataSchema.safeParse(data).data?.severity;
   if (opens && severity) {
     opens.severity = severity;
@@ -413,9 +413,6 @@ export function planEvent(input: {
     event.kind === "task" ? taskDataSchema.safeParse(data).data : null;
   if (opens && task?.severity) {
     opens.severity = task.severity;
-  }
-  if (opens && task?.run) {
-    opens.run = task.run;
   }
   if (opens && task?.assignee) {
     opens.assignee = task.assignee;
@@ -654,7 +651,6 @@ export interface ProjectState {
     title: string;
     holderId: string;
     label: string | null;
-    run: string | null;
   }[];
   readonly sources: readonly { kind: SourceKind; label: string }[];
   /** What agents may touch now: the stage's defaults with owners' overrides. */
@@ -751,12 +747,9 @@ function stageFrom(
  * Everything a person or agent needs to understand a Project at a glance,
  * computed from sources, recent events and open loops. Stores nothing.
  */
-/** The record's own nightly job, the only system writer whose checks are evidence. */
-export const WATCH_JOB = "watch";
-
 /**
  * Whether a source itself stands behind this event: the source's own adapter
- * wrote it, or the record's nightly watch read the site itself. Anyone with
+ * wrote it. Anyone with
  * access can set `sourceId` on a note or a typed measure, so naming a source
  * proves nothing; only who wrote it does.
  */
@@ -770,14 +763,6 @@ export function sourceStandsBehind(
   const { actor } = event;
   if (actor.kind === "source" && actor.sourceId === source.id) {
     return event.kind === "check" ? "check" : "source";
-  }
-  if (
-    actor.kind === "system" &&
-    actor.job === WATCH_JOB &&
-    event.kind === "check" &&
-    source.kind === "site"
-  ) {
-    return "check";
   }
   return null;
 }
@@ -961,14 +946,12 @@ export function foldState(input: {
     unrated: 0,
   };
   for (const loop of input.openLoops) {
-    // A skill run's share is a job for its runner, not the project's open work.
-    if ((loop.kind === "finding" || loop.kind === "task") && !loop.run) {
+    if (loop.kind === "finding" || loop.kind === "task") {
       openBySeverity[loop.severity ?? "unrated"] += 1;
     }
   }
-  // A skill run's task is machine work, never the project's next step.
   const nextTask = input.openLoops
-    .filter((loop) => loop.kind === "task" && !loop.run)
+    .filter((loop) => loop.kind === "task")
     .sort((a, b) => b.openedAt.localeCompare(a.openedAt))[0];
   const today = Math.floor(now.getTime() / DAY);
   const perDay = new Map<number, number>();
@@ -1009,7 +992,6 @@ export function foldState(input: {
             title: loop.title,
             holderId: loop.assignee.holderId,
             label: loop.assignee.label,
-            run: loop.run?.skill ?? null,
           },
         ]
       : [],
@@ -1082,9 +1064,7 @@ export function nextStageOf(
     section: null,
     loopId: null,
   });
-  const critical = openLoops.find(
-    (loop) => loop.severity === "critical" && !loop.run,
-  );
+  const critical = openLoops.find((loop) => loop.severity === "critical");
   const noCritical: NextStageItem = {
     label: critical ? `Critical: ${critical.title}` : "Nothing critical open",
     done: !critical,
@@ -1403,14 +1383,6 @@ export function trendWith(
   return [...before.filter((d) => d.day !== day), line]
     .sort((a, b) => a.day.localeCompare(b.day))
     .slice(-TREND_DAYS);
-}
-
-/** An open item just closed and committed, handed to what follows a close. */
-export interface ClosedLoop {
-  readonly grant: ActorGrant;
-  readonly projectId: string;
-  readonly loop: RecordLoop;
-  readonly now: Date;
 }
 
 /** Who wrote the legacy migration's records. */

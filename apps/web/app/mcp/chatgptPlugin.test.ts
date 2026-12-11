@@ -161,7 +161,6 @@ const fixtureServer = () =>
     jobs,
     publicReader,
     events,
-    intelligence: { enabled: false },
     discoveryApp: { getJob: fixtureGetJob },
   });
 const clients: Client[] = [];
@@ -175,7 +174,6 @@ async function connect(
       jobs,
       publicReader,
       events,
-      intelligence: { enabled: false },
     }),
   withUi = true,
 ) {
@@ -320,7 +318,6 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
       createPublicMcpServer({
         publicReader,
         events,
-        intelligence: { enabled: false },
         discoveryApp: {
           getJob: () => fixtureGetJob("source-synthetic-job-a:synthetic-job-a"),
         },

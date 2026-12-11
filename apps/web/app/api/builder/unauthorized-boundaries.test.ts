@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { GET as getBuilder, DELETE as deleteBuilder } from "./me/route";
 import { POST as updatePrivacy } from "./me/privacy/route";
-import {
-  GET as getScanIgnore,
-  PUT as putScanIgnore,
-} from "./me/scan-ignore/route";
 
 function request(method: string): Request {
   return new Request("https://buffaloprojects.com/api/builder", {
@@ -26,7 +22,5 @@ describe("Builder authentication boundary", () => {
     await expectUnauthorized(getBuilder(request("GET")));
     await expectUnauthorized(deleteBuilder(request("DELETE")));
     await expectUnauthorized(updatePrivacy(request("POST")));
-    await expectUnauthorized(getScanIgnore(request("GET")));
-    await expectUnauthorized(putScanIgnore(request("PUT")));
   });
 });

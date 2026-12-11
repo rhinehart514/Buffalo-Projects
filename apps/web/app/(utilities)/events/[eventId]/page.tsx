@@ -13,7 +13,6 @@ import {
 import { EventFacts, EventRecord, SourceSays } from "./EventRecord";
 import own from "./EventRecord.module.css";
 import { EventStatus } from "./EventStatus";
-import { Lineup, TakeASpot } from "./Lineup";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { Link } from "@/components/common/Link";
@@ -21,12 +20,10 @@ import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
-import { nativeEventFor } from "@/composition/nativeEvents";
 import {
-  compilePublishedEventObject,
   type ComposedEventObject,
   findComposedOrganization,
-} from "@/composition/runtime";
+} from "@/composition/objects";
 import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
 import {
   endedEventStructuredData,
@@ -73,12 +70,12 @@ import {
   publicPageMetadata,
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
-import { cn } from "@/lib/utils";
 import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
 import { GoingPanel } from "@/presence/GoingPanel";
+import { eventView } from "@/surfaces/events";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 // Events published since the build render on first visit (readEventContext);
@@ -516,17 +513,13 @@ export default async function EventDetailPage({ params }: Props) {
   const { record, view } = composed;
   const venue = eventVenueLabel(view.venue, view.name);
   const topics = eventTopicsFor(record);
-  // A native event: people take a spot on this page, not the organizer's.
-  const [hostOrganization, native] = await Promise.all([
-    findComposedOrganization(record.organization.id).catch(() => null),
-    record.organizationRecord?.lineup
-      ? true
-      : nativeEventFor(record.id).then(
-          (event) => Boolean(event),
-          () => false,
-        ),
-  ]);
+  const hostOrganization = await findComposedOrganization(
+    record.organization.id,
+  ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
+  // An event hosted here, with no page of its own elsewhere: its host wrote
+  // this page, and saying you're going is the one action.
+  const native = sourceContinuationUrl.startsWith(`${SITE_URL}/`);
   const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();
@@ -648,7 +641,7 @@ export default async function EventDetailPage({ params }: Props) {
       : []),
   ] as const;
 
-  // A native event's page leads with its lineup; under it, only when and where.
+  // A native event's page has no source to cite: only when and where.
   const nativeFacts = facts.filter(([label]) =>
     ["Date", "Time", "Venue", "Date or cadence", "Schedule"].includes(label),
   );
@@ -701,14 +694,11 @@ export default async function EventDetailPage({ params }: Props) {
         upcomingDate ?? pageDate(record, today),
         today,
       )}
-      first={native ? <Lineup eventId={record.id} /> : null}
       aside={
         <div className={styles["aside"]}>
-          {/* The one primary action: a spot on our own lineup, or the
-              organizer's registration. Saying you're going comes second. */}
-          {native ? (
-            <TakeASpot className={cn(styles["primary"], "mb-5")} />
-          ) : (
+          {/* The one primary action: the organizer's registration, or, for
+              an event hosted here, saying you're going. */}
+          {native ? null : (
             <div className="mb-5">
               <h2 className={styles["asideTitle"]}>Plan your visit</h2>
               <p className={styles["trust"]}>
@@ -729,11 +719,11 @@ export default async function EventDetailPage({ params }: Props) {
               eventId={record.id}
               date={upcomingDate}
               dateLabel={longEventDate(upcomingDate)}
-              secondary
+              secondary={!native}
             />
           ) : null}
-          {/* A native event asks once: a spot, or just coming. A series also
-              offers word of the next one. */}
+          {/* A native event asks once, through Going. A series also offers
+              word of the next one. */}
           {native && !(series && series.upcoming.length >= 2) ? null : (
             <InterestControl
               className="pb-5"
@@ -963,9 +953,5 @@ function composeEvent(
   if (!record) {
     return null;
   }
-  const compiled = compilePublishedEventObject(record);
-  if (!compiled.ok) {
-    throw new Error(`Published Event failed composition: ${compiled.message}`);
-  }
-  return { record, surface: compiled.surface, view: compiled.view };
+  return { record, view: eventView(record) };
 }

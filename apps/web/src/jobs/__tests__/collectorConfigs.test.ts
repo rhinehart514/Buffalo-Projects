@@ -31,9 +31,6 @@ function workdayConfig(sourceId: string) {
 
 describe("runtime job collector selection", () => {
   it("keeps the staged acquisition experiment sources out of unattended refresh", () => {
-    expect(
-      JOB_COLLECTOR_CONFIGS.some((config) => config.adapter === "haley-rss"),
-    ).toBe(false);
     for (const organization of [
       "BRICK Networks",
       "Window Nation",
@@ -50,12 +47,7 @@ describe("runtime job collector selection", () => {
       ).toBe(false);
     }
   });
-  it("keeps the rate-limited global feed and stale LaBine source out of automatic collection", () => {
-    expect(
-      JOB_COLLECTOR_CONFIGS.some(
-        (config) => config.adapter === "workable-xml-stream",
-      ),
-    ).toBe(false);
+  it("keeps the stale LaBine source out of automatic collection", () => {
     expect(
       JOB_COLLECTOR_CONFIGS.some(
         (config) => config.organization === "LaBine and Associates",

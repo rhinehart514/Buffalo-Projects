@@ -10,14 +10,6 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        "buffalo-projects:new-chapter-introduction:v1",
-        "dismissed",
-      );
-    });
-  });
   test("loads without errors and leads with the current Buffalo map", async ({
     page,
   }) => {
@@ -29,13 +21,9 @@ test.describe("Public Pages — Home", () => {
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
     await expect(h1).toHaveText("Explore Buffalo");
-    const askButton = page.getByRole("button", {
-      name: "Ask the Buffalo map",
-    });
-    await expect(askButton).toHaveCount(0);
     await page.waitForLoadState("load");
     await expect(
-      page.getByRole("combobox", { name: "Search the Buffalo map" }),
+      page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
     ).toBeVisible();
     await expect(
       page.locator('a[href="/organizations"]').first(),

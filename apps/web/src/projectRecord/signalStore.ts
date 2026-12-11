@@ -7,13 +7,11 @@ import {
   type RecordProject,
   type RecordSignal,
   type SignalKind,
-  type SignalsResponse,
 } from "@buffalo/schema";
 import {
   FieldValue,
   Timestamp,
   type Firestore,
-  type Query,
   type QueryDocumentSnapshot,
   type Transaction,
 } from "firebase-admin/firestore";
@@ -29,9 +27,9 @@ import {
 } from "./core";
 
 /**
- * Signals: the news for one person or agent, written in the same transaction
- * as the change it reports, so a signal never describes something that didn't
- * happen. Readers ask for what came after their cursor and may wait for it.
+ * Signals: the news for one person, written in the same transaction as the
+ * change it reports, so a signal never describes something that didn't
+ * happen. The notices email reads what came after its cursor.
  */
 
 const DAY_MS = 86_400_000;
@@ -40,21 +38,9 @@ function signalsOf(db: Firestore) {
   return db.collection(RECORD_COLLECTIONS.signals);
 }
 
-/** Who an actor is as a recipient; a source or the system hears nothing. */
+/** Who an actor is as a recipient; only a person hears news. */
 function recipientOf(actor: Actor): string | null {
-  if (actor.kind === "person") {
-    return `p:${actor.id}`;
-  }
-  return actor.kind === "agent" ? `a:${actor.holderId}:${actor.label}` : null;
-}
-
-/** The recipients a reader listens as. */
-export function listeningAs(grant: ActorGrant): readonly string[] {
-  const actor = grant.actor;
-  if (actor.kind === "agent") {
-    return [`a:${actor.holderId}:${actor.label}`, `a:${actor.holderId}:*`];
-  }
-  return actor.kind === "person" ? [`p:${actor.id}`] : [];
+  return actor.kind === "person" ? `p:${actor.id}` : null;
 }
 
 function owners(project: RecordProject): string[] {
@@ -134,35 +120,6 @@ function write(tx: Transaction, db: Firestore, input: SignalInput): void {
   }
 }
 
-/** Everyone on a project, as people and as any of their agents. */
-function everyone(project: RecordProject): string[] {
-  return project.memberIds.flatMap((uid) => [`p:${uid}`, `a:${uid}:*`]);
-}
-
-/**
- * Something landed that everyone on the project works from: a teammate
- * shipped, a real check broke or came back, an application went out.
- */
-export function signalProjectNews(
-  tx: Transaction,
-  db: Firestore,
-  project: RecordProject,
-  news: {
-    readonly kind: "shipped" | "check-failed" | "check-fixed" | "submitted";
-    readonly key: string;
-    readonly title: string;
-    readonly by: Actor;
-    readonly now: Date;
-  },
-): void {
-  write(tx, db, {
-    project,
-    loopId: null,
-    recipients: everyone(project),
-    ...news,
-  });
-}
-
 /** An agent proposed a company fact: the owners accept or dismiss it. */
 export function signalProposed(
   tx: Transaction,
@@ -184,50 +141,13 @@ export function signalProposed(
   });
 }
 
-/**
- * An active project went quiet: told once per quiet spell, however often the
- * record folds it, since the spell is keyed by the last thing that moved.
- */
-export async function signalQuiet(
-  db: Firestore,
-  project: RecordProject,
-  lastMovementAt: string | null,
-  now: Date,
-): Promise<void> {
-  const docs = signalDocs({
-    project,
-    loopId: null,
-    title: `Nothing moved on ${project.name} for 14 days`,
-    by: { kind: "system", job: "quiet" },
-    now,
-    recipients: everyone(project),
-    kind: "quiet",
-    key: `quiet:${lastMovementAt ?? project.createdAt}`,
-  });
-  await Promise.all(
-    docs.map((doc) =>
-      signalsOf(db)
-        .doc(doc.id)
-        .create(doc.data)
-        .catch(() => {
-          // Already told about this spell.
-        }),
-    ),
-  );
-}
-
-/** Who hears that an item now sits with someone: them, or any of their agents. */
+/** Who hears that an item now sits with someone: the person it was handed to. */
 function handedTo(loop: RecordLoop): string[] {
   const to = loop.assignee;
-  if (!to) {
-    return [];
-  }
-  return to.label === null
-    ? [`p:${to.holderId}`, `a:${to.holderId}:*`]
-    : [`a:${to.holderId}:${to.label}`];
+  return to && to.label === null ? [`p:${to.holderId}`] : [];
 }
 
-/** A loop just opened: the person or agent it was handed to, or the owners it asks. */
+/** A loop just opened: the person it was handed to, or the owners it asks. */
 export function signalOpened(
   tx: Transaction,
   db: Firestore,
@@ -301,18 +221,11 @@ export function signalChanged(
   if (after.state !== "closed" || before.state === "closed") {
     return;
   }
-  const outcome = after.outcome === "done" ? "done" : "dropped";
+  // The agent that asked reads the answer from the record itself.
   if (after.kind === "request") {
-    const asker = recipientOf(after.openedBy);
-    write(tx, db, {
-      ...base,
-      title: `${outcome === "done" ? "Approved" : "Declined"}: ${after.title}`,
-      recipients: asker ? [asker] : [],
-      kind: "request-answered",
-      key: `${after.id}:answer`,
-    });
     return;
   }
+  const outcome = after.outcome === "done" ? "done" : "dropped";
   const writer = recipientOf(after.openedBy);
   if (writer) {
     write(tx, db, {
@@ -323,30 +236,6 @@ export function signalChanged(
       key: `${after.id}:closed`,
     });
   }
-}
-
-/** An owner changed what agents work from: every member's agents read it again. */
-export function signalBriefChanged(
-  tx: Transaction,
-  db: Firestore,
-  project: RecordProject,
-  summary: string | null,
-  by: Actor,
-  now: Date,
-): void {
-  if (!summary) {
-    return;
-  }
-  write(tx, db, {
-    project,
-    loopId: null,
-    title: summary,
-    by,
-    now,
-    recipients: project.memberIds.map((uid) => `a:${uid}:*`),
-    kind: "brief-changed",
-    key: `brief:${project.brief.version}`,
-  });
 }
 
 /**
@@ -425,22 +314,30 @@ function stored(docs: readonly QueryDocumentSnapshot[]): StoredSignal[] {
   });
 }
 
-function query(db: Firestore, grant: ActorGrant, since: Timestamp): Query {
-  return signalsOf(db)
-    .where("recipient", "in", [...listeningAs(grant)])
-    .where("seq", ">", since)
-    .orderBy("seq")
-    .limit(SIGNAL_LIMITS.perRead);
-}
-
-/** Keeps only live signals on projects this reader can still reach. */
-async function reachable(
+/**
+ * What changed for this person after `since`, on projects they can still
+ * read. Without `since` it starts from now: what's already waiting is the
+ * inbox's job.
+ */
+export async function readSignals(
   db: Firestore,
   grant: ActorGrant,
-  signals: readonly StoredSignal[],
+  since: string | undefined,
   now: Date,
-): Promise<RecordSignal[]> {
-  const live = signals.filter(
+): Promise<{ signals: RecordSignal[]; cursor: string }> {
+  const recipient = recipientOf(grant.actor);
+  const from = since ? stampOf(since) : Timestamp.fromDate(now);
+  if (!recipient) {
+    return { signals: [], cursor: cursorOf(from) };
+  }
+  const snap = await signalsOf(db)
+    .where("recipient", "==", recipient)
+    .where("seq", ">", from)
+    .orderBy("seq")
+    .limit(SIGNAL_LIMITS.perRead)
+    .get();
+  const last: unknown = snap.docs.at(-1)?.get("seq");
+  const live = stored(snap.docs).filter(
     (signal) => signal.expiresAt.toMillis() > now.getTime(),
   );
   const ids = [...new Set(live.map((signal) => signal.projectId))];
@@ -448,86 +345,28 @@ async function reachable(
     ? await db.getAll(...ids.map((id) => projectRef(db, id)))
     : [];
   const open = new Set<string>();
-  for (const snap of snaps) {
-    const project = snap.exists
-      ? recordProjectSchema.safeParse(snap.data()).data
+  for (const project of snaps) {
+    const parsed = project.exists
+      ? recordProjectSchema.safeParse(project.data()).data
       : undefined;
-    if (!project) {
+    if (!parsed) {
       continue;
     }
     try {
-      authorize(grant, project, "read");
-      open.add(project.id);
+      authorize(grant, parsed, "read");
+      open.add(parsed.id);
     } catch {
-      // Left the project, or the key no longer reaches it: the news is gone too.
+      // Left the project: the news is gone too.
     }
   }
-  // News sent to "any of a person's agents" still never tells an agent about its own move.
-  const self = recipientOf(grant.actor);
-  return live
-    .filter((signal) => open.has(signal.projectId))
-    .filter((signal) => recipientOf(signal.by) !== self)
-    .map(({ seq, expiresAt: _, ...signal }) => ({
-      ...signal,
-      cursor: cursorOf(seq),
-    }));
-}
-
-/** Resolves with the first non-empty snapshot, or empty when time runs out. */
-function firstNews(ref: Query, waitMs: number): Promise<StoredSignal[]> {
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = (docs: StoredSignal[]) => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      clearTimeout(timer);
-      stop();
-      resolve(docs);
-    };
-    const timer = setTimeout(() => finish([]), waitMs);
-    const stop = ref.onSnapshot(
-      (snap) => {
-        const committed = stored(snap.docs);
-        if (committed.length) {
-          finish(committed);
-        }
-      },
-      () => finish([]),
-    );
-  });
-}
-
-/**
- * What changed for this reader after `since`. Without `since` it starts from
- * now: what's already waiting is the inbox's job. With `waitSeconds` it holds
- * the request open on a live query until something arrives or time runs out.
- */
-export async function readSignals(
-  db: Firestore,
-  grant: ActorGrant,
-  input: { readonly since?: string; readonly waitSeconds: number },
-  now: Date,
-): Promise<SignalsResponse> {
-  if (listeningAs(grant).length === 0) {
-    return { signals: [], cursor: cursorOf(Timestamp.fromDate(now)) };
-  }
-  const since = input.since ? stampOf(input.since) : Timestamp.fromDate(now);
-  const ref = query(db, grant, since);
-  let docs = stored((await ref.get()).docs);
-  const deadline = Date.now() + input.waitSeconds * 1000;
-  let cursor = since;
-  while (true) {
-    const signals = await reachable(db, grant, docs, now);
-    cursor = docs.at(-1)?.seq ?? cursor;
-    // News the reader can't see (a project it left) still moves its cursor.
-    if (signals.length || Date.now() >= deadline) {
-      return { signals, cursor: cursorOf(cursor) };
-    }
-    docs = await firstNews(query(db, grant, cursor), deadline - Date.now());
-    if (docs.length === 0) {
-      return { signals: [], cursor: cursorOf(cursor) };
-    }
-  }
+  return {
+    signals: live
+      .filter((signal) => open.has(signal.projectId))
+      .map(({ seq, expiresAt: _, ...signal }) => ({
+        ...signal,
+        cursor: cursorOf(seq),
+      })),
+    // News the reader can't see (a project it left, a retired kind) still moves its cursor.
+    cursor: cursorOf(last instanceof Timestamp ? last : from),
+  };
 }

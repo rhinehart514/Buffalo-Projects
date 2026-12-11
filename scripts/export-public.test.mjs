@@ -25,19 +25,14 @@ test("a neighbor's name, a home path or a personal email stops the export", () =
   ]);
 });
 
-test("ordinary tool text and the scanner's fake monorepos pass", () => {
+test("ordinary tool text passes", () => {
   assert.deepEqual(findForbidden("a.ts", 'such as "M&T Bank"; /Users/example/app'), []);
-  assert.deepEqual(
-    findForbidden("packages/scanner/src/scan.test.ts", '"apps/web/src/index.ts": ""'),
-    [],
-  );
 });
 
 test("path aliases for packages that stayed private are dropped", () => {
   const paths = {
     "@buffalo/schema": ["packages/schema/src/index.ts"],
     "@buffalo/core/*": ["packages/core/src/*"],
-    "@buffalo/surface-runtime": ["packages/surface-runtime/src/index.ts"],
   };
   const exported = new Set(["packages/schema/src/index.ts", "packages/core/src"]);
   assert.deepEqual(Object.keys(prunePaths(paths, (path) => exported.has(path))), [

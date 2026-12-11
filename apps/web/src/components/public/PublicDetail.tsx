@@ -30,8 +30,6 @@ interface PublicDetailProps {
     /** Where the picture came from, under it. */
     credit?: ReactNode;
   };
-  /** What the page is for, ahead of its facts: a native event's lineup. */
-  first?: ReactNode;
   /** The record's place across the top, in colour (`PlaceBand`); the
    * record's own logo then stands on it instead of beside the eyebrow. */
   cover?: ReactNode;
@@ -99,7 +97,6 @@ export function PublicDetail({
   subtitle,
   summary,
   media,
-  first,
   cover = null,
   figures,
   after = null,
@@ -148,7 +145,6 @@ export function PublicDetail({
           <p className={styles["summary"]}>{summary}</p>
         </DetailHead>
         {kind === "event" ? picture : null}
-        {first}
         <DetailSection id={section.id} title={section.title}>
           {section.lead ? (
             <p className={styles["sectionLead"]}>{section.lead}</p>

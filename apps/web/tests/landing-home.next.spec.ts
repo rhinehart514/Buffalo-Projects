@@ -68,16 +68,14 @@ test.describe("Buffalo Projects public journey", () => {
     });
 
     await expect(
-      page.getByRole("combobox", {
-        name: "Search the Buffalo map",
-      }),
+      page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
     ).toHaveValue("prototype a neighborhood tool");
     // Nothing in the bar turns the query into a cohort promise.
     await expect(
       page.getByRole("button", { name: "Explore the cohorts" }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("combobox", { name: "Search the Buffalo map" }),
+      page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
     ).toHaveValue("prototype a neighborhood tool");
   });
 

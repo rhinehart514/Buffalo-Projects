@@ -80,15 +80,6 @@ export function readPublishedEvents(
   return publishedEvents.map((event) => publishedEvent(event, today));
 }
 
-export function readPublishedEvent(
-  id: string,
-  today: string,
-  publishedEvents: ReturnType<typeof getPublicEvents>,
-): PublishedEventRead | null {
-  const event = publishedEvents.find((candidate) => candidate.id === id);
-  return event ? publishedEvent(event, today) : null;
-}
-
 function publishedEvent(
   event: ReturnType<typeof getPublicEvents>[number],
   today: string,

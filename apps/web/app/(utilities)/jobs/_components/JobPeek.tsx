@@ -14,7 +14,7 @@ import {
 import detail from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
-import { findComposedJob } from "@/composition/runtime";
+import { findComposedJob } from "@/composition/objects";
 import { jobOccupation } from "@/jobs/facts";
 import { applyDestination, applyLabel } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";

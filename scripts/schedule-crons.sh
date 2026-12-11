@@ -14,8 +14,8 @@
 # A failed attempt (any non-2xx, or no answer) is retried with backoff until
 # the retries run out or the next scheduled run, whichever comes first. Every
 # route is safe to call twice: record-read resumes from its cursor,
-# record-watches claims each watch once a night, record-notices remembers what
-# it last told each person, and data-freshness throttles its alert emails.
+# record-notices remembers what it last told each person, and data-freshness
+# throttles its alert emails.
 # A job that still fails, or never ran, turns the cron alarm red
 # (.github/workflows/crons.yml, scripts/check-crons.mjs).
 set -euo pipefail
@@ -36,11 +36,10 @@ JOBS=(
   "data-freshness|0 15 * * *|/api/cron/data-freshness|60s|$NIGHTLY_RETRY"
   "record-notices|7 * * * *|/api/cron/record-notices|140s|$HOURLY_RETRY"
   "record-read|30 9 * * *|/api/cron/record-read|240s|$NIGHTLY_RETRY"
-  "record-watches|17 4 * * *|/api/cron/record-watches|240s|$NIGHTLY_RETRY"
 )
 
 # Jobs whose routes are gone: removed so they stop calling a 404.
-RETIRED=(project-import)
+RETIRED=(project-import record-watches)
 
 mode="${1:-}"
 gc() { gcloud --project="$PROJECT" "$@"; }

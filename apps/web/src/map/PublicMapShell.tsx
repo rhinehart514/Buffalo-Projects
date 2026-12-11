@@ -40,28 +40,21 @@ import {
   type PublicMapObjectInspectorProjection,
 } from "./projections";
 import styles from "./PublicMapShell.module.css";
-import { RotatingSearchHint } from "./RotatingSearchHint";
 import type { PublicSearchResponse } from "./searchContract";
-import { SearchSuggestions, suggestionText } from "./SearchSuggestions";
 import { stressField, stressInspector } from "./stressData";
 import { StressDataToggle, useStressDataset } from "./StressDataToggle";
-import { searchSuggestions, type SearchSuggestion } from "./suggestSearches";
 import type {
   PublicMapBounds,
   PublicMapFieldItem,
   PublicMapItem,
   PublicMapLayer,
 } from "./types";
-import { useMapIntroduction } from "./useMapIntroduction";
 import { useMapMountWhenIdle } from "./useMapMountWhenIdle";
 import { useMapSearch } from "./useMapSearch";
 import { usePublicMapUrl } from "./usePublicMapUrl";
-import { useRecentSearches } from "./useRecentSearches";
 import { useSavedMapItems } from "./useSavedMapItems";
-import { useSearchDemandBeacon } from "./useSearchDemandBeacon";
 import { MAP_PATH, publicMapItemLayers, readPublicMapView } from "./view";
 
-import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
 import {
   Field,
@@ -70,9 +63,7 @@ import {
 } from "@/components/composition/SystemComposition";
 import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { RocketLoader } from "@/components/status/RocketLoader";
-import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { monogram } from "@/components/ui/Mark";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
@@ -86,7 +77,6 @@ import {
   CaretRight,
   Check,
   Compass,
-  MagnifyingGlass,
   MapPin,
   MapTrifold,
   X,
@@ -98,17 +88,6 @@ import { DURATION, EASE } from "@/tokens/foundations";
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
   { ssr: false },
-);
-
-const MapIntroduction = dynamic(
-  () => import("./MapIntroduction").then((module) => module.MapIntroduction),
-  {
-    loading: () => (
-      <p className={styles["panelLoading"]} role="status">
-        Loading what’s new…
-      </p>
-    ),
-  },
 );
 
 const LAYERS: ReadonlyArray<{
@@ -408,7 +387,7 @@ function useMapOcclusion(panelRef: RefObject<HTMLElement | null>): number {
     const mutations = new MutationObserver(measure);
     mutations.observe(panel.parentElement ?? panel, {
       attributes: true,
-      attributeFilter: ["data-display", "hidden", "data-introduction"],
+      attributeFilter: ["data-display", "hidden"],
       subtree: false,
     });
     mutations.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
@@ -1053,10 +1032,6 @@ export function PublicMapShell({
   const layers = view.layers;
   const query = view.query;
   const selectedId = view.selectedId;
-  const [composerFocused, setComposerFocused] = useState(false);
-  const recentSearches = useRecentSearches();
-  // -1: nothing chosen yet, so Enter asks exactly what was typed.
-  const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
   // Saved (?saved=1) is reached from the sidebar on every page.
@@ -1163,8 +1138,6 @@ export function PublicMapShell({
     () => new Map(),
   );
   const inspectorRef = useRef<HTMLElement>(null);
-  const composerRef = useRef<HTMLInputElement>(null);
-  const searchFormRef = useRef<HTMLFormElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
   const {
     saved,
@@ -1172,9 +1145,6 @@ export function PublicMapShell({
     account: accountSaves,
     guestImport,
   } = useSavedMapItems();
-  const introduction = useMapIntroduction(
-    mapUrl.pathname === MAP_PATH && params.size === 0,
-  );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [guestImportMessage, setGuestImportMessage] = useState<string | null>(
     null,
@@ -1247,20 +1217,26 @@ export function PublicMapShell({
     setHydrated(true);
   }, []);
 
-  // A shared /jobs?q= link answers the way typing and asking does. The server
-  // renders the unfiltered board, so the first browser pass asks once.
-  const askedFromLinkRef = useRef(false);
+  // The address asks: a shared /map?q= link, and every search from the bar
+  // at the foot, which writes ?q= without a reload. The server renders the
+  // unfiltered board, so the browser asks once per new ?q=; the next one
+  // refines this one ("what about ones with no degree?"), and an empty
+  // search starts the conversation over.
+  const askedQueryRef = useRef<string | null>(null);
   const searchAsk = search.ask;
+  const searchClear = search.clear;
   useEffect(() => {
-    if (!hydrated || askedFromLinkRef.current) {
+    const text = savedOnly ? "" : query.trim();
+    if (!hydrated || askedQueryRef.current === text) {
       return;
     }
-    askedFromLinkRef.current = true;
-    if (query.trim() && !savedOnly) {
-      setSuggestionsDismissed(true);
-      searchAsk(query, layers);
+    askedQueryRef.current = text;
+    if (text) {
+      searchAsk(text, layers);
+    } else {
+      searchClear();
     }
-  }, [hydrated, layers, query, savedOnly, searchAsk]);
+  }, [hydrated, layers, query, savedOnly, searchAsk, searchClear]);
 
   useEffect(() => {
     let interval: number | undefined;
@@ -1326,8 +1302,7 @@ export function PublicMapShell({
     }
   }, [detailsOpen, inspectorProjection, selectedId]);
 
-  // An answer stays while the person edits the next question; an empty
-  // composer shows the map again without forgetting the conversation.
+  // An answer stays while the next one loads; an empty search shows the map.
   const answer =
     search.state.status === "idle" || savedOnly || !query.trim()
       ? null
@@ -1344,31 +1319,6 @@ export function PublicMapShell({
       }
     }
   }, [answerStatus]);
-  // Suggestions preview what the current lens would list for these words.
-  const lensItems = useMemo(
-    () =>
-      filterPublicMapFieldItems(
-        items.filter(
-          (item) => item.kind !== "venue" || item.objectType === "organization",
-        ),
-        { query: "", layers },
-      ),
-    [items, layers],
-  );
-  const suggestions = useMemo(
-    () => searchSuggestions(query, lensItems, recentSearches.recent),
-    [lensItems, query, recentSearches.recent],
-  );
-  const askedThis =
-    search.state.status !== "idle" && search.state.query === query.trim();
-  // Typing filters the board without asking; report what settles in the box
-  // so search demand sees it. An Ask records itself.
-  useSearchDemandBeacon(query, layers, askedThis || savedOnly);
-  const suggestionsOpen =
-    composerFocused &&
-    !suggestionsDismissed &&
-    !askedThis &&
-    suggestions.length > 0;
   // id -> openings the answer matched (0 for events), so the map counts what
   // the list counts.
   const answeredIds = useMemo(
@@ -1585,43 +1535,12 @@ export function PublicMapShell({
     [layers, query, selectedId, writeMapUrl],
   );
 
-  function updateQuery(value: string) {
-    introduction.dismiss();
-    setSuggestionsDismissed(false);
-    const nextQuery = value.slice(0, 240);
-    syncUrl({ query: nextQuery });
-  }
-
   function clearSearch() {
-    updateQuery("");
-    search.clear();
+    syncUrl({ query: "" });
   }
 
-  function askFor(text: string) {
-    if (!text.trim()) {
-      return;
-    }
-    introduction.dismiss();
-    if (savedOnly) {
-      setSavedOnly(false);
-    }
-    setSuggestionsDismissed(true);
-    recentSearches.remember(text);
-    search.ask(text, layers);
-  }
-
-  function askMap() {
-    askFor(query);
-  }
-
-  function pickSuggestion(suggestion: SearchSuggestion) {
-    setSuggestionsDismissed(true);
-    if (suggestion.kind === "item") {
-      selectItem(suggestion.itemId);
-      return;
-    }
-    updateQuery(suggestion.query);
-    askFor(suggestion.query);
+  function askAgain() {
+    search.ask(query, layers);
   }
   const openDetails = useCallback(() => {
     if (!selectedId) {
@@ -1638,7 +1557,6 @@ export function PublicMapShell({
   }, [selectedId]);
 
   function selectItem(id: string) {
-    introduction.dismiss();
     if (selectedId === id) {
       openDetails();
       return;
@@ -1722,13 +1640,11 @@ export function PublicMapShell({
   }
 
   function showLayer(layer: PublicMapLayer) {
-    introduction.dismiss();
     const next = [layer];
     syncUrl({ layers: next });
   }
 
   function showAllLayers() {
-    introduction.dismiss();
     const next = LAYERS.map(({ id }) => id);
     syncUrl({ layers: next });
   }
@@ -1781,15 +1697,10 @@ export function PublicMapShell({
   // The canvas diffs markers by identity; hovering must not hand it new props.
   const canvasItems = useMemo(
     () =>
-      introduction.open
-        ? items.filter(
-            (item) =>
-              item.kind !== "venue" || item.objectType === "organization",
-          )
-        : selected && !visibleItems.includes(selected)
-          ? [...visibleItems, selected]
-          : visibleItems,
-    [introduction.open, items, selected, visibleItems],
+      selected && !visibleItems.includes(selected)
+        ? [...visibleItems, selected]
+        : visibleItems,
+    [selected, visibleItems],
   );
   const canvasTemporalFocus = useMemo(
     () =>
@@ -1815,30 +1726,14 @@ export function PublicMapShell({
       data-display={displayMode}
       data-hydrated={hydrated ? "true" : undefined}
       data-map-state={mapState}
-      data-introduction={introduction.open || undefined}
       aria-busy={mapState === "loading"}
     >
-      <a
-        href="#map-results"
-        className={styles["skipLink"]}
-        onClick={() => introduction.dismiss()}
-      >
+      <a href="#map-results" className={styles["skipLink"]}>
         Skip to results
       </a>
 
-      {introduction.open ? (
-        <MapIntroduction
-          animate={introduction.animate}
-          returnFocus={composerRef}
-          onDismiss={() => {
-            introduction.dismiss();
-            composerRef.current?.focus();
-          }}
-        />
-      ) : null}
       <aside
         ref={workspaceRef}
-        hidden={introduction.open}
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
@@ -1852,91 +1747,6 @@ export function PublicMapShell({
           tabIndex={-1}
         >
           <>
-            <form
-              className={styles["panelSearch"]}
-              ref={searchFormRef}
-              role="search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                askMap();
-              }}
-            >
-              <Autocomplete.Root<SearchSuggestion>
-                items={suggestions}
-                mode="none"
-                autoHighlight
-                itemToStringValue={suggestionText}
-                value={query}
-                onValueChange={(value, details) => {
-                  // A picked suggestion is handled by its own press, which
-                  // decides whether the words in the box change.
-                  if (details.reason !== "item-press") {
-                    updateQuery(value);
-                  }
-                }}
-                open={suggestionsOpen}
-                onOpenChange={(open) => setSuggestionsDismissed(!open)}
-              >
-                <MagnifyingGlass aria-hidden />
-                <div
-                  className={styles["searchEntry"]}
-                  data-hint={(!query && !composerFocused) || undefined}
-                >
-                  <Autocomplete.Input
-                    ref={composerRef}
-                    render={<Input type="search" />}
-                    onFocus={() => {
-                      setComposerFocused(true);
-                      setSuggestionsDismissed(false);
-                    }}
-                    onBlur={() => setComposerFocused(false)}
-                    data-shell-bar
-                    placeholder="Search Buffalo"
-                    aria-label="Search the Buffalo map"
-                    autoComplete="off"
-                  />
-                  <RotatingSearchHint active={!query && !composerFocused} />
-                </div>
-                {query.trim().length >= 2 ? (
-                  <SaveSearchButton query={query} layers={layers} />
-                ) : null}
-                {query ? (
-                  <>
-                    <Tooltip label="Ask (Enter)">
-                      <Button
-                        type="submit"
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Ask the Buffalo map"
-                      >
-                        <ArrowRight aria-hidden />
-                      </Button>
-                    </Tooltip>
-                    <Tooltip label="Clear search">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={clearSearch}
-                        aria-label="Clear map search"
-                      >
-                        <X aria-hidden />
-                      </Button>
-                    </Tooltip>
-                  </>
-                ) : (
-                  <kbd aria-hidden>⌘ K</kbd>
-                )}
-                {suggestionsOpen ? (
-                  <SearchSuggestions
-                    anchor={searchFormRef}
-                    query={query}
-                    suggestions={suggestions}
-                    onPick={pickSuggestion}
-                  />
-                ) : null}
-              </Autocomplete.Root>
-            </form>
             <div className={styles["panelNotices"]}>
               {guestImport && !saveNotice ? (
                 <div
@@ -2182,7 +1992,7 @@ export function PublicMapShell({
                   onSelect={selectItem}
                   onClarify={search.clarify}
                   onRemove={search.remove}
-                  onRetry={askMap}
+                  onRetry={askAgain}
                 />
               </div>
             ) : visibleResults.length ? (
@@ -2337,7 +2147,7 @@ export function PublicMapShell({
             <PublicMapCanvas
               items={canvasItems}
               temporalFocus={canvasTemporalFocus}
-              selectedId={introduction.open ? null : selectedId}
+              selectedId={selectedId}
               detailsOpen={detailsOpen}
               hoveredId={hoveredId}
               onSelect={selectItem}
@@ -2352,12 +2162,10 @@ export function PublicMapShell({
           ) : null}
         </div>
         <div className={styles["mapAtmosphere"]} aria-hidden />
-        {!introduction.open ? (
-          <div className={styles["mapContext"]}>
-            <MapPin aria-hidden />
-            <span>Buffalo & Western New York</span>
-          </div>
-        ) : null}
+        <div className={styles["mapContext"]}>
+          <MapPin aria-hidden />
+          <span>Buffalo & Western New York</span>
+        </div>
         {mapState === "loading" ? (
           <div className={styles["mapStatus"]}>
             <RocketLoader compact message="Loading the public map" />
@@ -2372,17 +2180,15 @@ export function PublicMapShell({
         ) : null}
       </Frame>
 
-      {!introduction.open ? (
-        <Button
-          variant="primary"
-          size="lg"
-          className={styles["mobileViewToggle"]}
-          onClick={() => setDisplayMode(displayMode === "map" ? "list" : "map")}
-        >
-          <MapTrifold aria-hidden />
-          {displayMode === "map" ? "Show results" : "Show map"}
-        </Button>
-      ) : null}
+      <Button
+        variant="primary"
+        size="lg"
+        className={styles["mobileViewToggle"]}
+        onClick={() => setDisplayMode(displayMode === "map" ? "list" : "map")}
+      >
+        <MapTrifold aria-hidden />
+        {displayMode === "map" ? "Show results" : "Show map"}
+      </Button>
       <AnimatePresence initial={false}>
         {selected &&
         detailsOpen &&

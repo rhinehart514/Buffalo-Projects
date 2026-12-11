@@ -1,5 +1,3 @@
-import { defineQueryProjection } from "@buffalo/projection-contracts";
-
 import {
   projectPublicMapFieldItem,
   type PublicMapFieldProjection,
@@ -43,7 +41,7 @@ function projectMapField(context: PublicMapContext): PublicMapFieldProjection {
     (entry) =>
       jobSources.has(entry.sourceId) || shownSources.has(entry.sourceId),
   );
-  return defineQueryProjection({
+  return {
     contractVersion: "1.0.0",
     id: "public.buffalo-field",
     kind: "buffalo-field",
@@ -64,7 +62,7 @@ function projectMapField(context: PublicMapContext): PublicMapFieldProjection {
       items,
       jobsEvidence: buffaloNow.data.jobsEvidence,
     },
-  });
+  };
 }
 
 function projectMapInspectors(
@@ -79,7 +77,9 @@ function projectMapInspectors(
       .filter((item) => wanted.has(item.id))
       .map((item) => [item.id, item]),
   );
-  const inspect = (itemId: string) => {
+  const inspect = (
+    itemId: string,
+  ): PublicMapObjectInspectorProjection | null => {
     const item = itemsById.get(itemId);
     if (!item) {
       return null;
@@ -93,7 +93,7 @@ function projectMapInspectors(
       return null;
     }
 
-    return defineQueryProjection({
+    return {
       contractVersion: "1.0.0",
       id: "public.object-inspector",
       kind: "object-inspector",
@@ -102,7 +102,7 @@ function projectMapInspectors(
       scope: { kind: "public" },
       evidence,
       data: { item },
-    });
+    };
   };
   return new Map(itemIds.map((itemId) => [itemId, inspect(itemId)]));
 }

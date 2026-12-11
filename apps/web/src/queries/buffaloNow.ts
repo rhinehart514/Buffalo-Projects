@@ -1,8 +1,4 @@
-import {
-  defineQueryProjection,
-  type ProjectionEvidence,
-  type QueryProjection,
-} from "@buffalo/projection-contracts";
+import { type ProjectionEvidence, type QueryProjection } from "./projection";
 
 import {
   readPublishedBuffalo,
@@ -204,7 +200,7 @@ function compileBuffaloNowProjection(
     });
   }
 
-  return defineQueryProjection({
+  return {
     contractVersion: "1.0.0",
     id: "public.buffalo-now",
     kind: "buffalo-now",
@@ -223,5 +219,5 @@ function compileBuffaloNowProjection(
       events,
       jobsEvidence: published.jobsEvidence,
     },
-  });
+  };
 }

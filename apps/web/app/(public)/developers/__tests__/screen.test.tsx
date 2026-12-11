@@ -2,7 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import cliPackage from "../../../../../cli/package.json";
-import mcpPackage from "../../../../../mcp/package.json";
 import { metadata } from "../page";
 import { DevelopersScreen } from "../screen";
 
@@ -149,12 +148,8 @@ describe("DevelopersScreen", () => {
       "href",
       `https://www.npmjs.com/package/${cliPackage.name}`,
     );
-    expect(
-      screen.getByRole("link", { name: `${mcpPackage.name} on npm` }),
-    ).toHaveAttribute(
-      "href",
-      `https://www.npmjs.com/package/${mcpPackage.name}`,
-    );
+    // The builder MCP is hosted only: no package to install.
+    expect(screen.queryByText(/buffalo-projects-mcp/)).toBeNull();
     expect(document.querySelector('a[href*="github.com"]')).toBeNull();
     expect(screen.queryByText("buffalo.check_density")).not.toBeInTheDocument();
 
@@ -216,12 +211,8 @@ describe("DevelopersScreen", () => {
         "Codex (~/.codex/config.toml) setup with a key",
       ).textContent,
     ).toContain(`url = "${url}"`);
-    // The local server stays, last, with a key that looks like a real one.
-    const local = within(section).getByLabelText(
-      "Local server (needs Node) setup",
-    ).textContent!;
-    expect(local).toContain("bp_your_key");
-    expect(local).not.toContain("bp_your_api_key");
+    // Hosted only: no local server that installs a stale npm package.
+    expect(section.textContent).not.toContain("npx");
     expect(section.textContent).not.toContain("made under Sources");
   });
 

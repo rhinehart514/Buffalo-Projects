@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import cliPackage from "../../../../cli/package.json";
-import mcpPackage from "../../../../mcp/package.json";
 
 import {
   CLAUDE_CODE_COMMANDS,
@@ -26,15 +25,12 @@ import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 import { cn } from "@/lib/utils";
 import { agentClients } from "@/profile/public/record/agentClients";
 import {
-  ACCOUNT_KEY_PLACEHOLDER,
   AGENT_KEY_PLACEHOLDER,
   AGENT_MCP_URL,
   hostedSnippets,
-  localSnippet,
 } from "@/projectRecord/connect";
 
 const cliPackageName = cliPackage.name;
-const mcpPackageName = mcpPackage.name;
 
 const cliInstall = `npm install --global ${cliPackageName}
 buffalo --help
@@ -464,7 +460,6 @@ function DataQuality() {
 }
 
 function BuilderMcp() {
-  const local = localSnippet(ACCOUNT_KEY_PLACEHOLDER);
   return (
     <DocSection
       id="builder-mcp"
@@ -516,11 +511,6 @@ function BuilderMcp() {
             </CodeBlock>
           </SetupStep>
         ))}
-        <SetupStep title={local.client}>
-          <p>For a client that only starts local commands:</p>
-          <CodeBlock label={`${local.client} setup`}>{local.code}</CodeBlock>
-          <PackageLink name={mcpPackageName} />
-        </SetupStep>
       </div>
     </DocSection>
   );
@@ -608,8 +598,8 @@ function AccountTools() {
               consequential work.
             </ContractItem>
             <ContractItem title="Current scope">
-              Projects, portable Project Markdown, and the approved connections
-              already exposed by each adapter.
+              Projects and the approved connections already exposed by each
+              adapter.
             </ContractItem>
           </Plate>
         </div>

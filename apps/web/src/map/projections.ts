@@ -1,8 +1,3 @@
-import {
-  validateQueryProjection,
-  type QueryProjection,
-} from "@buffalo/projection-contracts";
-
 import type {
   PublicMapFieldItem,
   PublicMapItem,
@@ -11,6 +6,7 @@ import type {
 import { publicMapItemLayers } from "./view";
 
 import type { BuffaloNowProjectionData } from "@/queries/buffaloNow";
+import { type QueryProjection } from "@/queries/projection";
 
 export interface PublicMapFieldData {
   readonly asOf: string;
@@ -195,12 +191,9 @@ export function narrowFieldItemToOpenings(
 }
 
 export function isPublicMapObjectInspectorProjection(
-  value: Parameters<typeof validateQueryProjection>[0],
+  value: unknown,
 ): value is PublicMapObjectInspectorProjection {
-  if (validateQueryProjection(value).length > 0 || !isRecord(value)) {
-    return false;
-  }
-  if (value["kind"] !== "object-inspector") {
+  if (!isRecord(value) || value["kind"] !== "object-inspector") {
     return false;
   }
   const data = value["data"];

@@ -6,7 +6,7 @@ describe("authReturnPath", () => {
   it.each([
     "/app?new=1",
     "/app/team",
-    "/admin/intelligence?tab=access",
+    "/admin?tab=access",
     "/organizations/example/claim",
     "/app/project-1#work",
   ])("retains the exact local work destination %s", (path) => {

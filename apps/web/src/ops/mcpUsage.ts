@@ -4,9 +4,11 @@ import { z } from "zod";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { ipIdentifier } from "@/lib/http/rateLimit";
-import { FIRST_PARTY_CLIENT_HEADER } from "@/lib/publicMcp.mjs";
 
 const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
+
+/** Our own tools name themselves in this header. It labels logs, grants nothing. */
+const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
 
 /**
  * One structured log line per JSON-RPC request to a public MCP endpoint, so
@@ -20,8 +22,7 @@ const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
  * Only short lowercase slugs are kept; anything else is recorded as null.
  *
  * `firstParty` is the name our own tools send in FIRST_PARTY_CLIENT_HEADER,
- * so their traffic (the Slack bot polls every ten minutes) is never read as
- * outside usage. App Hosting replaces every user agent with "Google", so the
+ * so their traffic is never read as outside usage. App Hosting replaces every user agent with "Google", so the
  * user agent can't tell callers apart there.
  */
 export const MCP_USAGE_LOG_PREFIX = "[mcp-usage]";

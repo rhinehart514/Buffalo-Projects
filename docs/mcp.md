@@ -6,12 +6,13 @@ The code registers **21 tools** on `/mcp`. That is a count from the source, not 
 
 ## Endpoints
 
-| Endpoint                                        | Use                                                                                  | Auth                                        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks | None. Rate-limited, public projections only |
-| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working     | None                                        |
-| `apps/mcp`, `apps/cli`                          | A builder's own Projects and work, run locally                                       | Local, owner-authorized                     |
-| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                    | Local; not this transport                   |
+| Endpoint                                        | Use                                                                                                 | Auth                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks                | None. Rate-limited, public projections only |
+| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                    | None                                        |
+| `https://buffaloprojects.com/api/agent/mcp`     | A builder's own Projects, from their agent ([record tools](#project-record-tools-builder-mcp-beta)) | OAuth sign-in or a key                      |
+| `apps/cli`                                      | The `buffalo` command: a builder's own Projects and work, run locally                               | Local, owner-authorized                     |
+| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                                   | Local; not this transport                   |
 
 ## Connect
 
@@ -124,8 +125,6 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 | ---------------------------- | ----------------------------------------------------- | --------------------------------- |
 | `show_buffalo_opportunities` | Renders a shortlist card for chosen Job and Event ids | `jobs`, `events` (1-10 ids total) |
 
-Intelligence tools register only when `BUFFALO_INTELLIGENCE_ENABLED=1`. They are not in the count.
-
 ## Contracts worth knowing
 
 - **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.
@@ -159,19 +158,17 @@ Intelligence tools register only when `BUFFALO_INTELLIGENCE_ENABLED=1`. They are
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` registers twenty-six more tools when its environment sets `BUFFALO_PROJECT_RECORD=1`, and the hosted routes answer every signed-in builder. Use a scoped agent key from `/api/agent-keys` as `BUFFALO_TOKEN`.
+`apps/mcp` holds eleven tools over a builder's own projects. They are served only hosted, with no install: `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`). There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
-`https://buffaloprojects.com/api/agent/mcp` serves the same tools with no install (`apps/web/app/api/agent/mcp`). It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
+It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
 
-- An agent key (`bpk_…`, from Add an agent) gets the record tools, acting as that key. It gets 403 while the record isn't open for its owner.
-- An account key (`bp_…`, from Sources) gets the account tools, plus the record tools while the record is open.
-- Tools that read the server's own disk are never served.
+- An agent key (`bpk_…`, from Add an agent) or an account key (`bp_…`) gets the record tools, acting as that key. Every write carries the `briefVersion` it was made under.
 - A new agent is oriented by the server's `instructions` (portfolio, then project, then inbox). `buffalo.portfolio` adds a `next` line: the call to make with the first project's id, or, with no projects, where they come from. Every `projectId` and `loopId` parameter says where to get one, and a 404 names `buffalo.portfolio`.
 - Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
-The hosted route keeps no session, so it carries state in the calls. Every write sends the `briefVersion` that `buffalo.project` returned; a write without it is refused, and one under an older version gets the changed brief back. `buffalo.wait` resumes from the `since` cursor the caller passes back, and each result returns `continueWith`. Without `since` it reports only what happens after the call.
+The hosted route keeps no session, so it carries state in the calls. Every write sends the `briefVersion` that `buffalo.project` returned; a write without it is refused, and one under an older version gets the changed brief back. To catch up on what changed, pass `buffalo.project` the `changesCursor` from the last read as `since`.
 
 Each teammate makes their own key, so every action is attributed and can be revoked alone.
 
@@ -182,7 +179,7 @@ claude mcp add --transport http buffalo https://buffaloprojects.com/api/agent/mc
   --header "Authorization: Bearer bpk_your_agent_key"
 ```
 
-Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`. The npx server still works for clients that only run local commands: set `BUFFALO_PROJECT_RECORD=1` and pass the key as `BUFFALO_TOKEN`. npm's `latest` tag is behind until the package is published again.
+Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`.
 
 ### Sign in instead of pasting a key
 
@@ -198,34 +195,19 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the UR
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-| Tool                     | What it does                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `buffalo.portfolio`      | Every reachable project with state, open loops and what needs a person                                 |
-| `buffalo.project`        | The project's brief first (Markdown and version), then its record; with `since`, what changed after it |
-| `buffalo.record`         | Append up to 50 events, idempotent by `clientId`, private and attributed                               |
-| `buffalo.loop`           | Claim (a lapsing lease), release or close a loop with evidence                                         |
-| `buffalo.attach`         | Attach a source; fails if another project holds it                                                     |
-| `buffalo.update`         | Name or line, checked against the project's revision                                                   |
-| `buffalo.inbox`          | Open items handed to this agent or its person, across every project                                    |
-| `buffalo.hand`           | Hand an open item to a person or one of their agents, or take it back                                  |
-| `buffalo.run`            | Run one skill with one runner on all projects, a group or a list                                       |
-| `buffalo.runs`           | Recent skill runs and where each stands per project                                                    |
-| `buffalo.skills`         | Report this agent's skills (name and one line, never the instructions)                                 |
-| `buffalo.propose`        | Propose a line for a brief section; it waits for a person to accept it                                 |
-| `buffalo.ask`            | Ask before crossing an Ask-first boundary; check the answer by `loopId`                                |
-| `buffalo.wait`           | Block up to 25 seconds until something changes for this agent                                          |
-| `buffalo.recipes`        | Fixes that closed the same problem on another of your projects                                         |
-| `buffalo.apply_recipe`   | Turn a recipe into a task here; only the fix text crosses                                              |
-| `buffalo.watch`          | Rerun a check nightly: the site itself, or the agent's skill                                           |
-| `buffalo.unwatch`        | Stop a watch and its nightly run                                                                       |
-| `buffalo.pipeline_start` | Pass one piece of work along a chain of hands                                                          |
-| `buffalo.pipeline`       | Read a pipeline or a project's list                                                                    |
-| `buffalo.fanout`         | Send one skill or question to every project in a target                                                |
-| `buffalo.fanout_result`  | The run as one comparison table, summarized on the caller's model                                      |
-| `buffalo.what_worked`    | What moved after each ship: before and after, never why                                                |
-| `buffalo.board`          | Every project as one board inside the chat (an MCP App)                                                |
-| `buffalo.board_project`  | App only: one board row's open work                                                                    |
-| `buffalo.funding`        | Open `/funding` programs for the project, or one program's packet                                      |
+| Tool                | What it does                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `buffalo.portfolio` | Every reachable project with state, open loops and what needs a person                                 |
+| `buffalo.project`   | The project's brief first (Markdown and version), then its record; with `since`, what changed after it |
+| `buffalo.record`    | Append up to 50 events, idempotent by `clientId`, private and attributed                               |
+| `buffalo.loop`      | Claim (a lapsing lease), release or close a loop with evidence                                         |
+| `buffalo.attach`    | Attach a source; fails if another project holds it                                                     |
+| `buffalo.update`    | Name or line, checked against the project's revision                                                   |
+| `buffalo.inbox`     | Open items handed to this agent or its person, across every project                                    |
+| `buffalo.hand`      | Hand an open item to a person or one of their agents, or take it back                                  |
+| `buffalo.propose`   | Propose a line for a brief section; it waits for a person to accept it                                 |
+| `buffalo.ask`       | Ask before crossing an Ask-first boundary; check the answer by `loopId`                                |
+| `buffalo.funding`   | Open `/funding` programs for the project, or one program's packet                                      |
 
 ### The brief and boundaries
 
@@ -236,31 +218,9 @@ Each project has a brief: short lines owners write (agents only propose them), w
 - **Shipping with undo.** A `deploy` or `release` may carry `{ surface, undo }`, saying how to take it back.
 - **Agents and open work.** An agent may take its own items, items handed to it, and work another agent or a source raised. A person's own work reaches an agent only when someone hands it over. Only a person changes a project's status.
 
-`buffalo setup` does the folder in one command: it links the folder to its project (`--project`, `.buffalo/state.json`, or the project the repo's `origin` is attached to, via `/api/projects/lookup`), writes `.buffalo/context.md`, adds `@.buffalo/context.md` to `CLAUDE.md` and installs the Claude Code hooks. With no project it lists the login's projects with their ids. With an agent key, `buffalo brief` writes the brief to `.buffalo/context.md` (version on its first line, secrets scrubbed). `buffalo work` takes what is handed to the agent, gives the agent the brief with the work, runs it in the repository's checkout (or a fresh folder), sends the brief version with every write, records the result as a check named after the skill (or a note), and closes the item with it. When the agent ends with `ASK: <surface>: <what> <preview link>`, `buffalo work` records a request instead and leaves the item open. `buffalo skills sync` puts the agent's skills on the record.
+`buffalo setup` does the folder in one command: it links the folder to its project (`--project`, `.buffalo/state.json`, or the project the repo's `origin` is attached to, via `/api/projects/lookup`), writes `.buffalo/context.md`, adds `@.buffalo/context.md` to `CLAUDE.md` and installs the Claude Code hooks. With no project it lists the login's projects with their ids. With an agent key, `buffalo brief` writes the brief to `.buffalo/context.md` (version on its first line, secrets scrubbed). `buffalo work` takes what is handed to the agent, gives the agent the brief with the work, runs it in the repository's checkout (or a fresh folder), sends the brief version with every write, records the result as a note, and closes the item with it. When the agent ends with `ASK: <surface>: <what> <preview link>`, `buffalo work` records a request instead and leaves the item open.
 
 These are not on the public `/mcp` endpoint.
-
-### Waking on events
-
-Agents don't poll. `buffalo.wait` blocks up to 25 seconds until something changes for this agent: work handed to it, a person's answer to its request, a project's brief changing, a question for a person, work it fixed coming back, a teammate shipping (one `shipped` per write, however many commits), a real check turning red or green again (`check-failed`, `check-fixed`), an active project going 14 days without movement (`quiet`, once per spell) or someone on the project recording an application (`submitted`). No agent hears about its own move, and history moved in by a migration is never news. It returns the news with a cursor; each call in a session continues from the last, so nothing repeats or is skipped. What is already waiting is in `buffalo.inbox`. Clients that keep a session can instead subscribe to `buffalo://inbox` or `buffalo://project/{id}` and get `resources/updated` when news arrives; the stateless hosted route can't, so `buffalo.wait` is the dependable path. The same news is at `GET /api/projects/signals?since=<cursor>&wait=<0-25>` for people and agent keys. Signals are kept 14 days and only for projects the reader can still reach.
-
-`buffalo.ask` with `wait` (seconds) records the request and holds the call open until a person answers, returning `approved`, `declined` or `pending` with the `loopId` to resume. When the client can open links (URL elicitation), its person is offered the project page to answer there as themselves; the answer never passes through the agent, and an agent can never approve its own request.
-
-### Recipes and watches
-
-A recipe is kept whenever a finding or task closes as done with evidence or a note from its closer. `buffalo.recipes` lists recipes that fit open work on your other projects; `buffalo.apply_recipe` turns one into a task carrying only the fix text, never the other project's name or evidence. You must still be on the project the fix came from; when this project has people who aren't, a person applies it, not an agent key. It goes to whoever fixed it only when everyone here is also on that project (or to `to`); applying twice is one task. `buffalo.watch` keeps a check true every night: `site: true` has the record read the project's own linked site (it answers, security headers, directory listing, response time) with plain GETs to public addresses only and a short timeout; `check` reruns the skill of the agent that recorded that check. When a watched check fails after passing, one high-severity "Came back" task opens, handed to whoever fixed it last. HTTP: `GET/POST /api/projects/recipes`, `GET/POST/DELETE /api/projects/:id/watches`, and `GET /api/cron/record-watches` for the scheduler.
-
-### Pipelines
-
-`buffalo.pipeline_start` passes one piece of work along a chain of hands on a project: each hop is a person on the project or one of their agents (so one person's agent can hand to another's), and each promises a result or a passing named check. Each hop gets an ordinary task in its inbox; when it closes done and leaves what it promised, the record hands the next hop a task carrying that result. A hop that closes without it makes the chain wait, and the owners are asked in Your call; only a person moves a waiting chain on or stops it. A dropped hop stops the chain. HTTP: `GET`/`POST /api/projects/:id/pipelines`, `GET /api/projects/:id/pipelines/:pipelineId`, and `POST` there with `{action: "advance" | "stop"}` for a person.
-
-### Fan-out and what moved
-
-`buffalo.fanout` sends one skill, or one plain question, to every project in a target (all, a group, or project ids), handed to a runner (the calling agent unless it names a teammate's agent). Paused projects are left out. `buffalo.fanout_result` reads the run back as one table, failures first. When the client supports MCP sampling, the caller's own model writes a three-line summary; otherwise it gives counts by result with the failures named. Buffalo's servers never call a model. `buffalo.what_worked` lists what moved after each ship (a deploy, a release, or work closed with a check) in the last 90 days: each measure's last value in the week before and after, checks whose result changed, and serious open work. These are before-and-after readings, not causes. With `shared: true` it reads an anonymous pool across builders (stage, kind of ship, kind of number, median change; a line only once three ships from two or more projects share it), closed until `PROJECT_RECORD_SHARED_OUTCOMES` is set. HTTP: `POST /api/projects/fanout`, `GET /api/projects/fanout/:runId`, `GET /api/projects/outcomes`, `GET /api/projects/outcomes/shared`.
-
-### The board in the chat
-
-`buffalo.board` shows every project as one board inside the chat (an MCP App at `ui://buffalo-projects/board.html`): what needs a person first, then each project's condition, stage and what's left to the next one, open work and next step. A row opens to its open work, where an item can be handed on or marked done within the same rules as `buffalo.hand` and `buffalo.loop`. Approving a request or answering a question is a person's act, so those open the project on Buffalo. Hosts without Apps get the same board as text.
 
 ### Changes and funding
 
@@ -276,7 +236,7 @@ Company facts are the brief's `company` section, one `key: value` per line: `pla
 2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`. It runs the real handler and SDK, and checks the tool list against `PUBLIC_MCP_TOOLS`, invalid input, and that the retired Jobs and Events URLs answer 308 to `/mcp`.
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
-5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/lib/publicMcp.mjs`) and are counted as yours, never as outside use.
+5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as yours, never as outside use.
    - Quote readers and real reads, not callers. A probe only connects (scanners, directories checking we're up). An agent lists or calls tools. A real read is any tool call except `get_buffalo_projects_vision`, which directories called on connect until it was cut on 12/10; the script still discounts it for older lines. Readers back another day is the retention number.
    - Each listing points at `/mcp?via=<listing>`, and the report credits callers to it under "by listing". `via` is a lowercase slug of up to 40 characters, and anything else is dropped.
    - Usage lines are kept ten years in the `mcp-usage` log bucket, filled by the `mcp-usage` sink from 12/7/2026. The default bucket keeps 30 days. The report reads both and removes duplicates. Lines before 11/30/2026 were never collected.

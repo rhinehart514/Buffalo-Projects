@@ -180,7 +180,6 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
                 startsAt: current.startsAt ?? null,
                 endsAt: current.endsAt ?? null,
                 venue: current.venue ?? null,
-                lineup: current.lineup ?? null,
               }
             : (current?.publishedFields ?? null),
         clicks: current?.clicks ?? 0,

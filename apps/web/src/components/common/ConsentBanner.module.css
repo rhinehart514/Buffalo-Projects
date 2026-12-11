@@ -29,11 +29,11 @@
   --bp-consent-offset: 56px;
 }
 
-/* A reading page gets room at its end. The full-window pages (the Map, the
-   Projects canvas, each with its own bar: data-shell-bar) lift their own
+/* A reading page gets room at its end. The full-window pages (the Map,
+   and the Projects canvas with its own bar: data-shell-bar) lift their own
    bottom controls instead of scrolling. */
 :global(html:not([data-analytics-consent])):has(.card):not(
-    :has([data-shell-bar])
+    :has([data-shell-bar], [data-bp-map-shell])
   )
   body {
   padding-bottom: var(--bp-consent-offset);

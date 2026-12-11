@@ -1,30 +1,10 @@
 import productionCompositionPolicy from "../apps/web/src/composition/architecturePolicy.json" with { type: "json" };
 import packageArchitecturePolicy from "../packages/architecture-policy.json" with { type: "json" };
-import { builtinModules } from "node:module";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx"]);
-
-const NODE_BUILTINS = new Set([
-  ...builtinModules,
-  ...builtinModules.map((name) => `node:${name}`),
-]);
-
-const SHARED_PACKAGE_PURE_PACKAGES = new Map([
-  ["@buffalo/module-contracts", "packages/module-contracts"],
-  ["@buffalo/projection-contracts", "packages/projection-contracts"],
-  ["@buffalo/capability-runtime", "packages/capability-runtime"],
-  ["@buffalo/surface-runtime", "packages/surface-runtime"],
-]);
-
-const SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
-  ["@buffalo/module-contracts", new Set()],
-  ["@buffalo/projection-contracts", new Set()],
-  ["@buffalo/capability-runtime", new Set(["@buffalo/module-contracts"])],
-  ["@buffalo/surface-runtime", new Set(["@buffalo/module-contracts"])],
-]);
 
 const SHARED_PACKAGE_PRODUCTION_COMPOSITION = new Map(
   productionCompositionPolicy,
@@ -34,22 +14,8 @@ const APP_PACKAGE_SPECIFIER_PATTERNS = [
   /^(?:@buffalo\/(?:web|cli|mcp)|buffalo-projects(?:-mcp)?)(?:\/|$)/u,
 ];
 
-const REACT_SPECIFIER_PATTERN =
-  /^(?:react|react-dom|@types\/react|@types\/react-dom)(?:\/|$)/u;
-
-// These packages either own a runtime, persistence, transport, or framework
-// boundary. Pure contracts and runtimes may depend on other pure packages,
-// but must not pull one of these implementation boundaries inward.
-const INFRASTRUCTURE_SPECIFIER_PATTERNS = [
-  /^(?:@firebase|firebase|firebase-admin)(?:\/|$)/u,
-  /^(?:@next|next)(?:\/|$)/u,
-  /^(?:@vercel|@google-cloud|@aws-sdk|@azure|@supabase)(?:\/|$)/u,
-  /^(?:axios|express|fastify|hono|koa|socket\.io|undici|ws)(?:\/|$)/u,
-  /^(?:@prisma|prisma|drizzle-orm|knex|mongodb|mongoose|mysql2|pg|redis|sequelize|typeorm|ioredis)(?:\/|$)/u,
-];
-
 const KERNEL_CONTRACT_PATH_PATTERNS = [
-  /^packages\/(?:core|kernel|contracts|module-contracts|projection-contracts|schema)(?:\/|$)/u,
+  /^packages\/(?:core|kernel|contracts|schema)(?:\/|$)/u,
   /^packages\/[^/]+\/src\/(?:kernel|contracts)(?:\/|$)/u,
 ];
 
@@ -63,12 +29,10 @@ const WEB_APPLICATION_LAYERS = new Set([
   "queries",
   "surfaces",
   "adapters",
-  "distribution",
   "map",
   "profile",
   "record",
   "embeds",
-  "intelligence",
   "next-steps",
   "alerts",
   // The email door composes auth with every module's intent handler.
@@ -128,20 +92,6 @@ const APP_STORAGE_PATH_PATTERNS = [
   /^apps\/web\/app\/api(?:\/|$)/u,
 ];
 
-const CORE_IO_GLOBALS = [
-  ["core-ambient-io", /\bfetch\s*\(/u, "fetch"],
-  ["core-ambient-io", /\bWebSocket\s*\(/u, "WebSocket"],
-  ["core-ambient-io", /\bXMLHttpRequest\s*\(/u, "XMLHttpRequest"],
-  ["core-ambient-io", /\bEventSource\s*\(/u, "EventSource"],
-  ["core-environment-access", /\bprocess\s*\.\s*env\b/u, "process.env"],
-  [
-    "core-ambient-io",
-    /\b(?:localStorage|sessionStorage|indexedDB|caches)\b/u,
-    "browser storage",
-  ],
-  ["core-environment-access", /\b(?:Deno|Bun)\s*\./u, "runtime environment"],
-];
-
 const RETIRED_PRODUCT_PATHS = [
   /^apps\/web\/app\/api\/analytics\/clicks\//u,
   /^apps\/web\/app\/api\/admin\/counts\//u,
@@ -196,16 +146,15 @@ const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
 // The project record's collections belong to its stores alone: store.ts, and
-// one named store per capability (recipeStore.ts, watchStore.ts, ...) built on
+// one named store per capability (signalStore.ts, oauthStore.ts, ...) built on
 // store.ts's helpers. Routes, tests and scripts go through their functions.
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
 const PROJECT_RECORD_COLLECTION_PATTERN =
-  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordRuns|recordBriefReads|recordRecipes|recordWatches|recordSignals|recordOutcomes|recordPipelines|recordOAuthClients|recordOAuthCodes)["'`]/u;
+  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes)["'`]/u;
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",
-  "apps/mcp/src/smoke.ts",
 ]);
 
 // These authenticated owner endpoints intentionally return a newly issued
@@ -358,17 +307,6 @@ function matchesPackageSpecifier(specifier, packageName) {
 function isAppPackageSpecifier(specifier) {
   return APP_PACKAGE_SPECIFIER_PATTERNS.some((pattern) =>
     pattern.test(specifier),
-  );
-}
-
-function isReactSpecifier(specifier) {
-  return REACT_SPECIFIER_PATTERN.test(specifier);
-}
-
-function isInfrastructureSpecifier(specifier) {
-  return (
-    NODE_BUILTINS.has(specifier) ||
-    INFRASTRUCTURE_SPECIFIER_PATTERNS.some((pattern) => pattern.test(specifier))
   );
 }
 
@@ -557,10 +495,6 @@ function directlySerializesShareToken(source, root, file) {
   );
 }
 
-function purePackageFiles(files, directory) {
-  return files.filter((file) => isUnderPath(file, directory));
-}
-
 function packageDependencies(packageJson) {
   return [
     "dependencies",
@@ -578,10 +512,6 @@ function importedPathForSpecifier(root, importer, specifier) {
   return resolveImportPath(root, importer, specifier);
 }
 
-function purePackageViolation(code, packageName, file, detail) {
-  return violation(code, file, `${packageName} must remain pure: ${detail}`);
-}
-
 function kernelContractsAppViolation(file, imported) {
   return violation(
     "kernel-contracts-app-import",
@@ -595,14 +525,6 @@ function domainBoundaryViolation(code, file, imported) {
     code,
     file,
     `domain modules cannot import ${imported}; compose through contracts and the application composition root`,
-  );
-}
-
-function runtimeStorageViolation(file, imported) {
-  return violation(
-    "runtime-app-storage-import",
-    file,
-    `surface and capability runtimes cannot reach application storage or adapters; found ${imported}`,
   );
 }
 
@@ -632,141 +554,6 @@ function isMapRendererFile(path) {
 
 async function checkSharedPackageBoundaries(root, files) {
   const violations = [];
-
-  for (const [packageName, directory] of SHARED_PACKAGE_PURE_PACKAGES) {
-    const packagePath = `${directory}/package.json`;
-    let packageJson = null;
-    try {
-      packageJson = JSON.parse(await readFile(join(root, packagePath), "utf8"));
-    } catch (error) {
-      if (!error || error.code !== "ENOENT") {
-        violations.push(
-          violation(
-            "pure-package-json",
-            packagePath,
-            `could not read ${packageName} manifest: ${error.message}`,
-          ),
-        );
-      }
-    }
-
-    for (const dependency of packageDependencies(packageJson)) {
-      const allowedWorkspaceDependencies =
-        SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES.get(packageName) ??
-        new Set();
-      if (
-        dependency.startsWith("@buffalo/") &&
-        !allowedWorkspaceDependencies.has(dependency)
-      ) {
-        violations.push(
-          purePackageViolation(
-            "pure-package-dependency-direction",
-            packageName,
-            packagePath,
-            `workspace dependency ${dependency} points against the shared-package dependency direction`,
-          ),
-        );
-      }
-      if (isReactSpecifier(dependency)) {
-        violations.push(
-          purePackageViolation(
-            "pure-package-react-dependency",
-            packageName,
-            packagePath,
-            `React dependency ${dependency} is not allowed`,
-          ),
-        );
-      } else if (isInfrastructureSpecifier(dependency)) {
-        violations.push(
-          purePackageViolation(
-            "pure-package-infrastructure-dependency",
-            packageName,
-            packagePath,
-            `infrastructure dependency ${dependency} is not allowed`,
-          ),
-        );
-      } else if (isAppPackageSpecifier(dependency)) {
-        if (isKernelOrContractsFile(directory)) {
-          violations.push(kernelContractsAppViolation(packagePath, dependency));
-        } else {
-          violations.push(runtimeStorageViolation(packagePath, dependency));
-        }
-      }
-    }
-
-    for (const file of purePackageFiles(files, directory)) {
-      if (isTestOrScriptFile(file)) {
-        continue;
-      }
-      const source = await readFile(join(root, file), "utf8");
-
-      for (const [code, pattern, label] of CORE_IO_GLOBALS) {
-        if (pattern.test(source)) {
-          violations.push(
-            purePackageViolation(
-              code === "core-environment-access"
-                ? "pure-package-environment-access"
-                : "pure-package-ambient-io",
-              packageName,
-              file,
-              `ambient access to ${label} is not allowed; pass explicit data or an injected capability`,
-            ),
-          );
-        }
-      }
-
-      for (const specifier of extractModuleSpecifiers(source)) {
-        const importedPath = importedPathForSpecifier(root, file, specifier);
-
-        if (isReactSpecifier(specifier)) {
-          violations.push(
-            purePackageViolation(
-              "pure-package-react-import",
-              packageName,
-              file,
-              `React import ${specifier} is not allowed`,
-            ),
-          );
-        } else if (isInfrastructureSpecifier(specifier)) {
-          violations.push(
-            purePackageViolation(
-              "pure-package-infrastructure-import",
-              packageName,
-              file,
-              `infrastructure import ${specifier} is not allowed`,
-            ),
-          );
-        }
-
-        if (isKernelOrContractsFile(file)) {
-          if (
-            (importedPath && isUnderPath(importedPath, "apps")) ||
-            isAppPackageSpecifier(specifier)
-          ) {
-            violations.push(
-              kernelContractsAppViolation(file, importedPath ?? specifier),
-            );
-          }
-        }
-
-        if (
-          importedPath &&
-          isAppStoragePath(importedPath) &&
-          (packageName === "@buffalo/capability-runtime" ||
-            packageName === "@buffalo/surface-runtime")
-        ) {
-          violations.push(runtimeStorageViolation(file, importedPath));
-        }
-        if (
-          isAppPackageSpecifier(specifier) &&
-          (packageName === "@buffalo/capability-runtime" ||
-            packageName === "@buffalo/surface-runtime")
-        ) {
-          violations.push(runtimeStorageViolation(file, specifier));
-        }
-      }
-    }
-  }
 
   for (const file of files) {
     if (!isProductionSourceFile(file)) {
@@ -804,8 +591,8 @@ async function checkSharedPackageBoundaries(root, files) {
         if (
           isUnderPath(importedPath, "apps/web/src/map") ||
           isUnderPath(importedPath, "apps/web/src/surfaces") ||
-          importedPath === "apps/web/src/composition/runtime.ts" ||
-          specifier === "@/composition/runtime" ||
+          importedPath === "apps/web/src/composition/objects.ts" ||
+          specifier === "@/composition/objects" ||
           isDistributionAdapterPath(importedPath)
         ) {
           violations.push(
@@ -865,19 +652,6 @@ async function checkSharedPackageBoundaries(root, files) {
 
     for (const specifier of extractModuleSpecifiers(source)) {
       const importedPath = importedPathForSpecifier(root, file, specifier);
-      const importsSurfaceRuntime =
-        matchesPackageSpecifier(specifier, "@buffalo/surface-runtime") ||
-        (importedPath && isUnderPath(importedPath, "packages/surface-runtime"));
-      if (importsSurfaceRuntime) {
-        violations.push(
-          domainBoundaryViolation(
-            "domain-surface-runtime-import",
-            file,
-            importedPath ?? specifier,
-          ),
-        );
-      }
-
       const importsCompositionRoot =
         (importedPath &&
           isUnderPath(importedPath, "apps/web/src/composition")) ||
@@ -943,7 +717,7 @@ async function checkSharedPackageBoundaries(root, files) {
     const source = await readFile(join(root, file), "utf8");
     for (const required of contract.required) {
       const name = required.name;
-      const from = required.from ?? contract.from ?? "@/composition/runtime";
+      const from = required.from ?? contract.from ?? "@/composition/objects";
       const compositionImports = namedImportsFrom(source, from);
       if (!compositionImports.has(name)) {
         violations.push(
@@ -997,15 +771,6 @@ async function checkSharedPackageBoundaries(root, files) {
         await readFile(join(root, packagePath), "utf8"),
       );
       for (const dependency of packageDependencies(packageJson)) {
-        if (matchesPackageSpecifier(dependency, "@buffalo/surface-runtime")) {
-          violations.push(
-            domainBoundaryViolation(
-              "domain-surface-runtime-import",
-              packagePath,
-              dependency,
-            ),
-          );
-        }
         if (isAppPackageSpecifier(dependency)) {
           violations.push(
             domainBoundaryViolation(
@@ -1029,13 +794,6 @@ async function checkSharedPackageBoundaries(root, files) {
       .filter((directory) => isKernelOrContractsPackageDirectory(directory)),
   );
   for (const packageDir of kernelContractPackageDirectories) {
-    if (
-      SHARED_PACKAGE_PURE_PACKAGES.has(
-        `@buffalo/${packageDir.split("/").pop()}`,
-      )
-    ) {
-      continue;
-    }
     const packagePath = `${packageDir}/package.json`;
     try {
       const packageJson = JSON.parse(

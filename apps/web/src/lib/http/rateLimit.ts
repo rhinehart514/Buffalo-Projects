@@ -48,13 +48,11 @@ export type RateLimitClass =
   | "api.email-door-global-day" // sign-in link emails, all visitors
   | "api.cohort-create" // 10/day per subject
   | "api.offering-click" // 60/hour per IP
-  | "api.event-lineup-public" // 300/hour per IP (a whole room shares one venue's Wi-Fi)
   | "api.event-host-request" // 5/day per account (people asking to host an event)
   | "api.mcp-ip" // 120/min per IP, before any key lookup
   // Measurement admission: whether a request is counted, never whether it is served.
   | "api.outbound-click-listing" // 1/day per IP + listing + link
-  | "api.outbound-click-visitor-day" // counted outbound clicks per IP per day
-  | "api.search-demand-public"; // 60/hour per IP (typed-search demand beacons)
+  | "api.outbound-click-visitor-day"; // counted outbound clicks per IP per day
 
 /** The identifier for classes that meter everyone together. */
 export const GLOBAL_RATE_LIMIT_KEY = "global";
@@ -263,12 +261,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
-  "api.event-lineup-public": {
-    backend: "redis",
-    limit: 300,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
   "api.event-host-request": {
     backend: "firestore",
     limit: 5,
@@ -292,12 +284,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     limit: OUTBOUND_CLICKS_PER_VISITOR_DAY,
     window: "86400 s",
     windowSeconds: 86400,
-  },
-  "api.search-demand-public": {
-    backend: "firestore",
-    limit: 60,
-    window: "3600 s",
-    windowSeconds: 3600,
   },
 };
 

@@ -7,8 +7,7 @@ import { PUBLIC_SITE_URL } from "@/lib/publicPages";
  */
 export const AGENT_MCP_URL = `${PUBLIC_SITE_URL}/api/agent/mcp`;
 
-/** An account key from Sources; an agent key from a project's agents. */
-export const ACCOUNT_KEY_PLACEHOLDER = "bp_your_key";
+/** An agent key from Settings, under Your agents. */
 export const AGENT_KEY_PLACEHOLDER = "bpk_your_agent_key";
 
 export interface ConnectSnippet {
@@ -47,28 +46,4 @@ url = "${AGENT_MCP_URL}"
 http_headers = { Authorization = "Bearer ${key}" }`,
     },
   ];
-}
-
-/** The same tools run locally with Node, for clients that only start commands. */
-export function localSnippet(key: string): ConnectSnippet {
-  return {
-    client: "Local server (needs Node)",
-    code: JSON.stringify(
-      {
-        mcpServers: {
-          buffalo: {
-            command: "npx",
-            args: ["-y", "buffalo-projects-mcp@latest"],
-            env: {
-              BUFFALO_TOKEN: key,
-              BUFFALO_BASE_URL: PUBLIC_SITE_URL,
-              BUFFALO_PROJECT_RECORD: "1",
-            },
-          },
-        },
-      },
-      null,
-      2,
-    ),
-  };
 }

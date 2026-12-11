@@ -111,7 +111,9 @@ export function DemandTab() {
           {report.classifier === "none"
             ? " Intents were not classified on this run."
             : ""}
-          {report.surfaces
+          {/* The map's type-to-filter box, retired 12/11, until its
+              searches age out of the window. */}
+          {report.surfaces?.filter
             ? ` ${searches(report.surfaces.filter)} typed into the board, ${searches(report.surfaces.ask)} asked.`
             : ""}
         </p>

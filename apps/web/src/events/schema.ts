@@ -57,10 +57,7 @@ export const EventOrganizationRecordSchema = z.strictObject({
   closedAt: z.string().nullable(),
   /** A source also lists this event; its link, kept as a fallback. */
   alsoListedAt: z.string().nullable(),
-  /**
-   * A native event: people take a spot in its lineup on its Buffalo Projects
-   * page, each spot about this many minutes.
-   */
+  /** Retired with the event lineup (12/11); still stored, read so old docs parse. */
   lineup: z
     .strictObject({
       slotMinutes: z.number().int().min(1).max(30),

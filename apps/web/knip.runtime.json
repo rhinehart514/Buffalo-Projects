@@ -4,7 +4,7 @@
     "app/**/{layout,page,route,template,default,error,forbidden,loading,not-found,unauthorized}.{ts,tsx}",
     "app/{manifest,robots,sitemap}.{ts,tsx}",
     "{instrumentation,instrumentation-client,middleware,proxy}.{ts,tsx}",
-    "src/composition/runtime.ts",
+    "src/composition/objects.ts",
     "scripts/**/*.{ts,mjs}"
   ],
   "project": [

@@ -1299,83 +1299,6 @@
         "count": 1
       },
       {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation-delay: 0.12s",
-        "context": "animation-delay: 0.12s;",
-        "sample": "animation-delay: 0.12s;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation-delay: 0.2s",
-        "context": "animation-delay: 0.2s;",
-        "sample": "animation-delay: 0.2s;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation-delay: 0.3s",
-        "context": "animation-delay: 0.3s;",
-        "sample": "animation-delay: 0.3s;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 2.8s",
-        "context": "animation: drift-in 2.8s cubic-bezier(0.22, 0.8, 0.3, 1) both;",
-        "sample": "animation: drift-in 2.8s cubic-bezier(0.22, 0.8, 0.3, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: dust 3.6s ease both;",
-        "sample": "animation: dust 3.6s ease both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: engine 3.6s linear both;",
-        "sample": "animation: engine 3.6s linear both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: landing 3.6s cubic-bezier(0.4, 0, 0.2, 1) both;",
-        "sample": "animation: landing 3.6s cubic-bezier(0.4, 0, 0.2, 1) both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/CohortsIllustration.module.css",
-        "value": "animation: 3.6s",
-        "context": "animation: shadow 3.6s ease both;",
-        "sample": "animation: shadow 3.6s ease both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/MapIntroduction.module.css",
-        "value": "transition: 120ms",
-        "context": "transition: opacity 120ms;",
-        "sample": "transition: opacity 120ms;",
-        "count": 1
-      },
-      {
-        "file": "src/map/RotatingSearchHint.module.css",
-        "value": "animation: 200ms",
-        "context": "animation: appear 200ms ease-out both;",
-        "sample": "animation: appear 200ms ease-out both;",
-        "count": 1
-      },
-      {
-        "file": "src/map/SearchSuggestions.module.css",
-        "value": "animation: 160ms",
-        "context": "animation: open 160ms cubic-bezier(0.23, 1, 0.32, 1) both;",
-        "sample": "animation: open 160ms cubic-bezier(0.23, 1, 0.32, 1) both;",
-        "count": 1
-      },
-      {
         "file": "src/profile/BetaScreen.module.css",
         "value": "animation: 1.1s",
         "context": "animation: blink 1.1s steps(1) infinite;",
@@ -1448,41 +1371,6 @@
     ],
     "literal typography": [
       {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(0.875rem, 1.4vw, 1.25rem)",
-        "context": "font-size: clamp(0.875rem, 1.4vw, 1.25rem);",
-        "sample": "font-size: clamp(0.875rem, 1.4vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(1.25rem, 3vw, 3rem)",
-        "context": "font-size: clamp(1.25rem, 3vw, 3rem);",
-        "sample": "font-size: clamp(1.25rem, 3vw, 3rem);",
-        "count": 2
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(1rem, 2.2vw, 2rem)",
-        "context": "font-size: clamp(1rem, 2.2vw, 2rem);",
-        "sample": "font-size: clamp(1rem, 2.2vw, 2rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(1rem, 2vw, 1.75rem)",
-        "context": "font-size: clamp(1rem, 2vw, 1.75rem);",
-        "sample": "font-size: clamp(1rem, 2vw, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(3rem, 10vw, 12rem)",
-        "context": "font-size: clamp(3rem, 10vw, 12rem);",
-        "sample": "font-size: clamp(3rem, 10vw, 12rem);",
-        "count": 1
-      },
-      {
         "file": "src/alerts/SaveSearchCard.module.css",
         "value": "line-height: 18px",
         "context": "line-height: 18px;",
@@ -1536,27 +1424,6 @@
         "value": "line-height: 24px",
         "context": "line-height: 24px;",
         "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "src/map/MapIntroduction.module.css",
-        "value": "line-height: 1.5rem",
-        "context": "line-height: 1.5rem;",
-        "sample": "line-height: 1.5rem;",
-        "count": 2
-      },
-      {
-        "file": "src/map/RotatingSearchHint.module.css",
-        "value": "line-height: 24px",
-        "context": "line-height: 24px;",
-        "sample": "line-height: 24px;",
-        "count": 1
-      },
-      {
-        "file": "src/map/SearchSuggestions.module.css",
-        "value": "line-height: 20px",
-        "context": "line-height: 20px;",
-        "sample": "line-height: 20px;",
         "count": 1
       },
       {

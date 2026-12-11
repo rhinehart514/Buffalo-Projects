@@ -1,5 +1,3 @@
-import { defineQueryProjection } from "@buffalo/projection-contracts";
-
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 import {
   collectionPayAnswer,
@@ -444,7 +442,7 @@ function projectionFor(
   indexable: boolean,
   relatedGroups: readonly JobCollectionRelatedGroup[],
 ): JobCollectionProjection {
-  return defineQueryProjection({
+  return {
     contractVersion: "1.0.0",
     id: "public.jobs-collection",
     kind: "buffalo-now",
@@ -466,7 +464,7 @@ function projectionFor(
       facts: jobCollectionFacts(jobs),
       relatedGroups,
     },
-  });
+  };
 }
 
 /**

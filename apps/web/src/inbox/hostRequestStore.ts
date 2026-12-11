@@ -3,12 +3,7 @@ import "server-only";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { InboxMessageSchema, type InboxMessage } from "./contracts";
-import {
-  approvedPersonHost,
-  hostMessageId,
-  hostRequestState,
-  type HostRequestState,
-} from "./hostRequests";
+import { hostRequestState, type HostRequestState } from "./hostRequests";
 import { createInboxStore, INBOX_MESSAGES_COLLECTION } from "./store";
 
 import { adminDb } from "@/services/firebaseAdmin";
@@ -18,10 +13,6 @@ export interface HostRequestStore {
   submit: (message: InboxMessage) => Promise<boolean>;
   /** The requests this person made, newest first. */
   mine: (uid: string) => Promise<HostRequestState[]>;
-  /** The approved person who hosts this event, with its lineup terms. */
-  personHost: (
-    eventId: string,
-  ) => Promise<ReturnType<typeof approvedPersonHost>>;
 }
 
 export function createHostRequestStore(
@@ -44,20 +35,5 @@ export function createHostRequestStore(
           return state ? [state] : [];
         });
     },
-    personHost: async (eventId) => {
-      if (!eventId.startsWith("hosted-")) {
-        return null;
-      }
-      const snapshot = await messages().doc(hostMessageId(eventId)).get();
-      const parsed = InboxMessageSchema.safeParse(snapshot.data());
-      return approvedPersonHost(parsed.success ? parsed.data : null, eventId);
-    },
   };
-}
-
-/** The approved person who hosts this event, read from production storage. */
-export function personHostOf(
-  eventId: string,
-): ReturnType<HostRequestStore["personHost"]> {
-  return createHostRequestStore().personHost(eventId);
 }

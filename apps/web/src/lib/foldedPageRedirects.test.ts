@@ -38,6 +38,16 @@ describe("foldedPageRedirect", () => {
     expect(at("/visionary")).toBeUndefined();
   });
 
+  it("sends an event's retired stage screen to the event", () => {
+    expect(at("/events/hosted-abc123abc123/stage")).toBe(
+      "https://buffaloprojects.com/events/hosted-abc123abc123",
+    );
+    expect(at("/events/hosted-abc123abc123/stage/")).toBe(
+      "https://buffaloprojects.com/events/hosted-abc123abc123",
+    );
+    expect(at("/events/stage")).toBeUndefined();
+  });
+
   it("sends /field to the map and leaves live pages alone", () => {
     expect(at("/field")).toBe("https://buffaloprojects.com/");
     expect(at("/events")).toBeUndefined();

@@ -28,12 +28,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/events/capabilities.test.ts",
-        "context": "findPublishedEvent({ id: 42 } as unknown as { id: string }),",
-        "message": "This assertion chain discards type evidence. Keep the original precise type, or parse untrusted input at its boundary before narrowing it.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/lib/animations.ts",
         "context": "ease: ease as unknown as Transition[\"ease\"],",
         "message": "This assertion chain discards type evidence. Keep the original precise type, or parse untrusted input at its boundary before narrowing it.",
@@ -112,12 +106,6 @@
         "context": "...(skipWebServer",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "...(detail ? { detail: detail.slice(0, 240) } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 2
       },
       {
         "file": "apps/web/src/builders/accountLifecycle.ts",
@@ -323,12 +311,6 @@
         "file": "apps/web/src/domain/builderUrlSafety.ts",
         "context": "return normalized;",
         "message": "The explicit open dictionary type on return value of `normalizeBuilderUrlPatch` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/events/capabilities.test.ts",
-        "context": "findPublishedEvent({ id: 42 } as unknown as { id: string }),",
-        "message": "The explicit anonymous object type on assertion discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
@@ -980,42 +962,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "if (!response.body || typeof response.body.getReader !== \"function\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "if (typeof capturedAt !== \"string\" || !ISO_DATE_PATTERN.test(capturedAt)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "return typeof relationship === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "typeof candidate?.organization === \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "typeof candidate.candidate.uncertainty === \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "value !== null && typeof value === \"object\" && !Array.isArray(value);",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/scripts/delete-legacy-accounts.ts",
         "context": "if (typeof handle === \"string\" && handle.trim()) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
@@ -1258,18 +1204,6 @@
       {
         "file": "apps/web/src/domain/storedDate.ts",
         "context": "typeof value === \"object\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/events/capabilities.ts",
-        "context": "typeof (input as Record<string, unknown>)[\"id\"] !== \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/events/capabilities.ts",
-        "context": "typeof input !== \"object\" ||",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -1798,12 +1732,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/events/capabilities.ts",
-        "context": "export function findPublishedEvent(input: unknown): PublishedEvent | null {",
-        "message": "Parameter `input` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/incubator/interest.ts",
         "context": "function asDate(value: unknown): Date {",
         "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
@@ -1813,12 +1741,6 @@
         "file": "apps/web/src/jobs/activeEvidence.ts",
         "context": "value: unknown,",
         "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/jobs/capabilities.ts",
-        "context": "export function findPublishedOpening(input: unknown): FindOpeningResult {",
-        "message": "Parameter `input` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
       },
       {
@@ -2266,24 +2188,6 @@
       {
         "file": "apps/web/src/builders/identity.ts",
         "context": "builder: Record<string, unknown>,",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/composition/manifestReferences.test.ts",
-        "context": "): Readonly<Record<string, unknown>> {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/composition/manifestReferences.test.ts",
-        "context": "const RUNTIME_REFERENCES: Readonly<Record<string, unknown>> = Object.freeze({",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/composition/manifestReferences.test.ts",
-        "context": "implementations: Readonly<Record<string, unknown>>,",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -2872,18 +2776,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/events/capabilities.test.ts",
-        "context": "findPublishedEvent({ id: 42 } as unknown as { id: string }),",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/events/capabilities.ts",
-        "context": "typeof (input as Record<string, unknown>)[\"id\"] !== \"string\"",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/incubator/interest.ts",
         "context": "return (value as { toDate: () => Date }).toDate();",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -3082,16 +2974,6 @@
       ],
       "reason": "isolate auth, profile ownership, and persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate auth, profile ownership, and persistence boundaries.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/app/api/builder/me/scan-ignore/__tests__/route.test.ts",
-      "directive": "oxlint-disable",
-      "rules": [
-        "anti-slop/no-module-mocking"
-      ],
-      "reason": "SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.",
-      "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.",
       "count": 1
     },
     {
@@ -3532,36 +3414,6 @@
       ],
       "reason": "isolate credential-free Admin startup.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate credential-free Admin startup.",
-      "count": 1
-    },
-    {
-      "file": "packages/projection-contracts/src/index.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Projection data must reject non-JSON input before it receives a domain type.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Projection data must reject non-JSON input before it receives a domain type.",
-      "count": 1
-    },
-    {
-      "file": "packages/projection-contracts/src/index.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Runtime validation begins at the untrusted JSON boundary.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime validation begins at the untrusted JSON boundary.",
-      "count": 1
-    },
-    {
-      "file": "packages/projection-contracts/src/index.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This is the public parser for untrusted adapter input.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This is the public parser for untrusted adapter input.",
       "count": 1
     }
   ]

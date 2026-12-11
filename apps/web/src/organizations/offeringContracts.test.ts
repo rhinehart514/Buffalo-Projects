@@ -110,7 +110,7 @@ describe("an Offering's fields", () => {
     expect(offeringIsPublishable(job)).toBe(true);
   });
 
-  it("needs a link unless people sign up on the event's own page", () => {
+  it("needs the link where people act on it, events included", () => {
     expect(offeringFieldsSchema.safeParse({ ...job, url: null }).success).toBe(
       false,
     );
@@ -118,19 +118,18 @@ describe("an Offering's fields", () => {
       offeringFieldsSchema.safeParse({ ...event, url: null }).success,
     ).toBe(false);
     expect(
-      offeringFieldsSchema.safeParse({
+      offeringFieldsSchema.safeParse({ ...event, lineup: { slotMinutes: 3 } })
+        .success,
+    ).toBe(false);
+  });
+
+  it("still reads an older event stored with a lineup and no link", () => {
+    expect(
+      offeringSchema.shape.publishedFields.safeParse({
         ...event,
         url: null,
         lineup: { slotMinutes: 3 },
       }).success,
     ).toBe(true);
-    expect(
-      offeringFieldsSchema.safeParse({ ...job, lineup: { slotMinutes: 3 } })
-        .success,
-    ).toBe(false);
-    expect(
-      offeringFieldsSchema.safeParse({ ...event, lineup: { slotMinutes: 0 } })
-        .success,
-    ).toBe(false);
   });
 });

@@ -642,7 +642,7 @@ export function OrganizationPublicView({
                     className={styles["relationLink"]}
                     href={`/events/${postedEventId(offering.id)}`}
                   >
-                    Take a spot on its page →
+                    Open its page →
                   </a>
                 )}
               </li>

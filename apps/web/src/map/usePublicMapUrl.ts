@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import { readPublicMapView } from "./view";
 
@@ -36,15 +36,19 @@ export function usePublicMapUrl(serverPathname: string) {
     };
   }, [url]);
 
-  const write = useCallback((next: URL, mode: "push" | "replace") => {
-    const destination = `${next.pathname}${next.search}${next.hash}`;
-    if (mode === "push") {
-      window.history.pushState(null, "", destination);
-    } else {
-      window.history.replaceState(null, "", destination);
-    }
-    window.dispatchEvent(new Event(MAP_URL_CHANGE));
-  }, []);
+  return { ...state, write: writeMapUrl };
+}
 
-  return { ...state, write };
+/**
+ * Moves the map to `next` without a reload. The site's search bar uses it
+ * on /map, so a search there answers in place.
+ */
+export function writeMapUrl(next: URL, mode: "push" | "replace") {
+  const destination = `${next.pathname}${next.search}${next.hash}`;
+  if (mode === "push") {
+    window.history.pushState(null, "", destination);
+  } else {
+    window.history.replaceState(null, "", destination);
+  }
+  window.dispatchEvent(new Event(MAP_URL_CHANGE));
 }

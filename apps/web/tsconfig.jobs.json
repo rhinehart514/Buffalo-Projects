@@ -24,7 +24,6 @@
     "scripts/search-demand.ts",
     "scripts/notify-search-engines.ts",
     "scripts/refresh-run.ts",
-    "scripts/snapshots.ts",
-    "scripts/detect-employer-ats.ts"
+    "scripts/snapshots.ts"
   ]
 }

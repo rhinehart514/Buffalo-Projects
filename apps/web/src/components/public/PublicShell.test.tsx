@@ -69,9 +69,7 @@ describe("shell places", () => {
   });
 
   it("leaves art-directed pages their own chrome", () => {
-    for (const path of ["/tuesdays", "/events/abc/stage"]) {
-      expect(keepsOwnChrome(path)).toBe(true);
-    }
+    expect(keepsOwnChrome("/tuesdays")).toBe(true);
     for (const path of ["/events/abc", "/about", "/vision", "/jobs"]) {
       expect(keepsOwnChrome(path)).toBe(false);
     }

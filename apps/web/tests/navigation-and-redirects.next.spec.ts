@@ -1,14 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      "buffalo-projects:new-chapter-introduction:v1",
-      "dismissed",
-    );
-  });
-});
-
 test.describe("Navigation", () => {
   test("brand links to home", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
@@ -33,7 +24,7 @@ test.describe("Navigation", () => {
       bar.getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
     await expect(
-      bar.getByRole("combobox", { name: "Search the Buffalo map" }),
+      page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
     ).toBeVisible();
     // The weekly night is not promoted in the bar.
     await expect(

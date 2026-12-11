@@ -2,7 +2,6 @@ import "server-only";
 
 import { z } from "zod";
 
-import { installLoopFollowUps } from "./afterClose";
 import {
   accountKeyActor,
   projectRecordEnabledFor,
@@ -18,9 +17,6 @@ import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
-
-// Every record route writes through here, so closing an item runs its follow-ups.
-installLoopFollowUps();
 
 export { projectRecordEnabledFor } from "./core";
 

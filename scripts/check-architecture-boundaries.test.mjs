@@ -56,60 +56,6 @@ test("accepts pure core dependencies and rejects a generic opportunity probe", a
   );
 });
 
-test("keeps the contract and runtime packages pure", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "packages/module-contracts/package.json": JSON.stringify({
-      dependencies: { react: "18.0.0", "firebase-admin": "1.0.0" },
-    }),
-    "packages/capability-runtime/package.json": JSON.stringify({
-      dependencies: { "@buffalo/module-contracts": "workspace:*" },
-    }),
-    "packages/surface-runtime/package.json": JSON.stringify({
-      dependencies: { "react-dom": "19.0.0" },
-    }),
-    "packages/module-contracts/src/index.ts":
-      'import React from "react";\nimport { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\nexport { React, readFile };\n',
-    "packages/capability-runtime/src/index.ts":
-      'import { readFile } from "node:fs";\nexport const value = process.env.VALUE;\nexport { readFile };\n',
-    "packages/surface-runtime/src/index.ts":
-      'import { createElement } from "react";\nexport { createElement };\n',
-  });
-
-  const result = codes(await collectArchitectureViolations(root));
-  assert.ok(result.includes("pure-package-react-dependency"));
-  assert.ok(result.includes("pure-package-infrastructure-dependency"));
-  assert.ok(result.includes("pure-package-react-import"));
-  assert.ok(result.includes("pure-package-infrastructure-import"));
-  assert.ok(result.includes("pure-package-ambient-io"));
-  assert.ok(result.includes("pure-package-environment-access"));
-});
-
-test("enforces the shared package dependency direction", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "packages/module-contracts/package.json": JSON.stringify({
-      dependencies: { "@buffalo/capability-runtime": "workspace:*" },
-    }),
-    "packages/capability-runtime/package.json": JSON.stringify({
-      dependencies: { "@buffalo/surface-runtime": "workspace:*" },
-    }),
-    "packages/surface-runtime/package.json": JSON.stringify({
-      dependencies: { "@buffalo/module-contracts": "workspace:*" },
-    }),
-  });
-
-  assert.deepEqual(
-    (await collectArchitectureViolations(root))
-      .filter((item) => item.code === "pure-package-dependency-direction")
-      .map((item) => item.file),
-    [
-      "packages/capability-runtime/package.json",
-      "packages/module-contracts/package.json",
-    ],
-  );
-});
-
 test("keeps kernel and contract code independent from apps", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
@@ -117,10 +63,10 @@ test("keeps kernel and contract code independent from apps", async () => {
       'import { repository } from "../../../apps/web/src/services/repository";\nexport { repository };\n',
     "packages/contracts/src/index.ts":
       'import { tool } from "../../../apps/mcp/src/tools";\nexport { tool };\n',
-    "packages/module-contracts/package.json": JSON.stringify({
+    "packages/schema/package.json": JSON.stringify({
       dependencies: { "@buffalo/web": "workspace:*" },
     }),
-    "packages/module-contracts/src/index.ts": "export const contract = true;\n",
+    "packages/schema/src/index.ts": "export const contract = true;\n",
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -131,16 +77,16 @@ test("keeps kernel and contract code independent from apps", async () => {
     [
       "packages/contracts/src/index.ts",
       "packages/kernel/src/index.ts",
-      "packages/module-contracts/package.json",
+      "packages/schema/package.json",
     ],
   );
 });
 
-test("keeps domain modules away from surface runtimes and distribution adapters", async () => {
+test("keeps domain modules away from distribution adapters", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "packages/jobs/src/index.ts":
-      'import { render } from "@buffalo/surface-runtime";\nimport { tool } from "../../../apps/mcp/src/tools";\nexport { render, tool };\n',
+      'import { tool } from "../../../apps/mcp/src/tools";\nexport { tool };\n',
     "apps/mcp/src/tools.ts": "export const tool = true;\n",
   });
 
@@ -149,7 +95,7 @@ test("keeps domain modules away from surface runtimes and distribution adapters"
     violations
       .filter((item) => item.file === "packages/jobs/src/index.ts")
       .map((item) => item.code),
-    ["domain-distribution-adapter-import", "domain-surface-runtime-import"],
+    ["domain-distribution-adapter-import"],
   );
 });
 
@@ -157,7 +103,7 @@ test("keeps domain modules away from app composition and authored surfaces", asy
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/jobs/inverted.ts":
-      'import { compilePublishedJob } from "@/composition/runtime";\nimport { renderJobOpeningObject } from "@/surfaces/jobs";\nexport { compilePublishedJob, renderJobOpeningObject };\n',
+      'import { findComposedJob } from "@/composition/objects";\nimport { jobView } from "@/surfaces/jobs";\nexport { findComposedJob, jobView };\n',
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -191,11 +137,10 @@ for (const owner of [
     const root = await fixture({
       "packages/core/package.json": JSON.stringify({ dependencies: {} }),
       [file]: [
-        'import "@/composition/runtime";',
+        'import "@/composition/objects";',
         'import "@/queries/buffaloNow";',
         'import "@/surfaces/jobs";',
         'import "@/adapters/mcp/tools";',
-        'import "@buffalo/surface-runtime";',
       ].join("\n"),
     });
     assert.deepEqual(
@@ -207,7 +152,6 @@ for (const owner of [
         "domain-composition-root-import",
         "domain-distribution-adapter-import",
         "domain-query-layer-import",
-        "domain-surface-runtime-import",
       ],
     );
   });
@@ -217,30 +161,9 @@ test("keeps composition and distribution adapters outside the domain classifier"
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/composition/fixture.ts": 'import "@/queries/buffaloNow";',
-    "apps/web/src/adapters/mcp/fixture.ts": 'import "@/composition/runtime";',
+    "apps/web/src/adapters/mcp/fixture.ts": 'import "@/composition/objects";',
   });
   assert.deepEqual(await collectArchitectureViolations(root), []);
-});
-
-test("keeps surface and capability runtimes away from app storage", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "packages/capability-runtime/src/index.ts":
-      'import { save } from "../../../apps/web/src/projects/service";\nexport { save };\n',
-    "packages/surface-runtime/src/index.ts":
-      'import { repository } from "@/projects/repository";\nexport { repository };\n',
-  });
-
-  const violations = await collectArchitectureViolations(root);
-  assert.deepEqual(
-    violations
-      .filter((item) => item.code === "runtime-app-storage-import")
-      .map((item) => item.file),
-    [
-      "packages/capability-runtime/src/index.ts",
-      "packages/surface-runtime/src/index.ts",
-    ],
-  );
 });
 
 test("keeps authored app surfaces away from persistence and services", async () => {
@@ -266,9 +189,9 @@ test("keeps production Job, Event, and Map surfaces on the composition path", as
     "apps/web/app/(utilities)/jobs/[jobId]/page.tsx":
       'import { findPublicJob } from "@/jobs/publicIndex";\nexport const page = findPublicJob("job");\n',
     "apps/web/app/(utilities)/events/[eventId]/page.tsx":
-      'import { compilePublishedEventObject } from "@/composition/runtime";\nimport { readEventContext } from "@/events/readContext";\nexport const page = compilePublishedEventObject((await readEventContext()).events[0]);\n',
+      'import { eventView } from "@/surfaces/events";\nimport { readEventContext } from "@/events/readContext";\nexport const page = eventView((await readEventContext()).events[0]);\n',
     "apps/web/src/map/data.ts":
-      'import { compilePublishedEventExplore } from "@/composition/runtime";\nexport { compilePublishedEventExplore };\n',
+      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -331,7 +254,7 @@ test("keeps query projections out of the interface composition runtime", async (
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/queries/buffaloNow.ts":
-      'import { compilePublishedEventExplore } from "@/composition/runtime";\nexport { compilePublishedEventExplore };\n',
+      'import { findComposedJob } from "@/composition/objects";\nexport { findComposedJob };\n',
   });
 
   assert.ok(

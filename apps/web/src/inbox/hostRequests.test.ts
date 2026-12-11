@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { InboxMessageSchema } from "./contracts";
 import { createHostRequestHandler } from "./hostRequestHandler";
 import {
-  approvedPersonHost,
   hostMessageId,
   hostRequestMessage,
   hostRequestSchema,
@@ -26,8 +25,7 @@ const REQUEST: HostRequest = {
   startsAt: "2026-11-24T18:00:00-05:00",
   endsAt: null,
   venue: "The usual spot",
-  lineup: { slotMinutes: 3 },
-  url: null,
+  url: "https://lu.ma/hack",
 };
 
 describe("a person's request to host an event", () => {
@@ -52,7 +50,7 @@ describe("a person's request to host an event", () => {
     expect(candidate.record).toMatchObject({
       id: "hosted-abc123abc123",
       host: "Dana Reyes",
-      sourceUrl: "https://buffaloprojects.com/events/hosted-abc123abc123",
+      sourceUrl: "https://lu.ma/hack",
       dateOrCadence: "2026-11-24 6:00 PM",
     });
     // The uid never rides on the record that would be published.
@@ -63,46 +61,27 @@ describe("a person's request to host an event", () => {
     });
   });
 
-  it("needs a sign-up: a lineup here or a link", () => {
+  it("needs the https link people sign up on", () => {
+    expect(hostRequestSchema.safeParse(REQUEST).success).toBe(true);
+    expect(hostRequestSchema.safeParse({ ...REQUEST, url: null }).success).toBe(
+      false,
+    );
     expect(
-      hostRequestSchema.safeParse({ ...REQUEST, lineup: null }).success,
+      hostRequestSchema.safeParse({ ...REQUEST, lineup: { slotMinutes: 3 } })
+        .success,
     ).toBe(false);
-    expect(
-      hostRequestSchema.safeParse({
-        ...REQUEST,
-        lineup: null,
-        url: "https://lu.ma/hack",
-      }).success,
-    ).toBe(true);
     expect(
       hostRequestSchema.safeParse({ ...REQUEST, url: "http://x.example" })
         .success,
     ).toBe(false);
   });
 
-  it("names its host for the lineup only once approved", () => {
+  it("tells the person when it was declined, and why", () => {
     const message = hostRequestMessage(
       REQUEST,
       { uid: "uid-dana", eventId: "hosted-abc123abc123" },
       NOW,
     );
-    expect(approvedPersonHost(message, "hosted-abc123abc123")).toBeNull();
-    const approved = {
-      ...message,
-      candidates: message.candidates.map((candidate) => ({
-        ...candidate,
-        status: "approved" as const,
-      })),
-    };
-    expect(approvedPersonHost(approved, "hosted-abc123abc123")).toEqual({
-      uid: "uid-dana",
-      lineup: {
-        slotMinutes: 3,
-        startsAt: REQUEST.startsAt,
-        endsAt: null,
-      },
-    });
-    expect(approvedPersonHost(approved, "hosted-other")).toBeNull();
     const declined = {
       ...message,
       candidates: message.candidates.map((candidate) => ({
@@ -127,7 +106,6 @@ describe("/api/events/host", () => {
         return true;
       },
       mine: async () => [],
-      personHost: async () => null,
     };
     const handler = createHostRequestHandler({
       authenticate: async () => uid,
@@ -167,7 +145,6 @@ describe("/api/events/host", () => {
       store: {
         submit: async () => true,
         mine: async () => [],
-        personHost: async () => null,
       },
       now: () => NOW,
     });
@@ -178,7 +155,7 @@ describe("/api/events/host", () => {
 });
 
 describe("the host request store", () => {
-  it("submits once, lists the person's own requests and names an approved host", async () => {
+  it("submits once and lists the person's own requests", async () => {
     const { db } = createFirestoreFixture();
     const store = createHostRequestStore(db);
     const message = hostRequestMessage(
@@ -195,20 +172,5 @@ describe("the host request store", () => {
       }),
     ]);
     expect(await store.mine("uid-sam")).toEqual([]);
-    expect(await store.personHost("hosted-abc123abc123")).toBeNull();
-    expect(await store.personHost("posted-other")).toBeNull();
-    await db
-      .collection("inboxMessages")
-      .doc(message.id)
-      .set({
-        ...message,
-        candidates: message.candidates.map((candidate) => ({
-          ...candidate,
-          status: "approved",
-        })),
-      });
-    expect(await store.personHost("hosted-abc123abc123")).toMatchObject({
-      uid: "uid-dana",
-    });
   });
 });

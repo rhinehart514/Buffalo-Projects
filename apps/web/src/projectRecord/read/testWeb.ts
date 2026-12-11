@@ -1,8 +1,6 @@
 // A pretend web for tests: each address answers what the test says, and
 // everything else answers 404. Records every call with its headers.
 
-import type { ProbePorts } from "../siteProbe";
-
 type Json =
   | string
   | number
@@ -47,15 +45,9 @@ export function fakeWeb(routes: Readonly<Record<string, Reply>>) {
     );
   };
   const resolve = () => Promise.resolve(["93.184.216.34"]);
-  const probePorts: ProbePorts = {
-    fetch: async (url) => fetcher(url.href),
-    resolve,
-    clock: () => 0,
-  };
   return {
     fetch: fetcher,
     calls,
-    probePorts,
     site: { fetcher, resolve, certificateDaysLeft: () => Promise.resolve(60) },
   };
 }

@@ -4,10 +4,10 @@ import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 
-import { projectJobOpening } from "./jobs";
+import { jobView } from "./jobs";
 
-describe("Jobs surface projection", () => {
-  it("keeps street addresses and postal codes out of compiled public data", () => {
+describe("jobView", () => {
+  it("keeps street addresses and postal codes out of the page", () => {
     const normalized = normalizeJobPosting({
       source: {
         sourceId: "privacy-test",
@@ -51,14 +51,10 @@ describe("Jobs surface projection", () => {
       },
     };
 
-    const projection = projectJobOpening(job, {
-      status: "granted",
-      purpose: "test public projection",
-      subject: "test-public-index",
-    });
-    const serialized = JSON.stringify(projection);
+    const view = jobView(job);
+    const serialized = JSON.stringify(view);
 
-    expect(projection.data?.["location"]).toBe("Buffalo, NY, US");
+    expect(view.location).toBe("Buffalo, NY, US");
     expect(serialized).not.toContain("701 Seneca");
     expect(serialized).not.toContain("14210");
   });
@@ -105,13 +101,9 @@ describe("Jobs surface projection", () => {
       },
     };
 
-    const projection = projectJobOpening(job, {
-      status: "granted",
-      purpose: "test public projection",
-      subject: "test-public-index",
-    });
+    const view = jobView(job);
 
-    expect(projection.data).toMatchObject({
+    expect(view).toMatchObject({
       description: "Build precision parts for a source-owned manufacturer.",
       compensation: "$28 per hour",
       employmentType: "Full Time",

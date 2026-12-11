@@ -20,11 +20,6 @@ import {
 } from "@/funding/federal/mcp";
 import { registerFundingMcpTools } from "@/funding/mcp";
 import {
-  registerIntelligenceTools,
-  type IntelligenceMcpOptions,
-} from "@/intelligence/mcp";
-import { intelligenceEnabled } from "@/intelligence/policy";
-import {
   JOBS_MCP_INSTRUCTIONS,
   registerJobsMcpTools,
   type JobsMcpServerOptions,
@@ -49,7 +44,6 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly jobs?: JobsMcpServerOptions;
   readonly events?: EventsMcpServerOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
-  readonly intelligence?: IntelligenceMcpOptions;
   readonly federalFunding?: FederalFundingMcpOptions;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
@@ -75,7 +69,6 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     discoveryDependencies,
     jobs,
     events,
-    intelligence,
     discoveryApp,
     federalFunding,
     projectCheck,
@@ -114,10 +107,6 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
-  registerIntelligenceTools(
-    server,
-    intelligence ?? { enabled: intelligenceEnabled() },
-  );
   server.registerResource(
     "public-capabilities",
     "buffalo://capabilities",

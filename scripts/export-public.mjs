@@ -36,8 +36,6 @@ export const INCLUDE = [
   "apps/mcp",
   "apps/cli",
   "packages/project-client",
-  "packages/projectmd",
-  "packages/scanner",
   "packages/schema",
   "plugins/buffalo-discovery",
   "tools/oxlint",
@@ -72,19 +70,8 @@ export const FORBIDDEN = [
   },
 ];
 
-/** Allowed FORBIDDEN hits: fixtures whose text is the point of the test. */
-const ALLOWED_HITS = [
-  // The scanner's tests build fake monorepos with an apps/web package.
-  { file: /^packages\/scanner\/src\/.*\.test\.ts$/, reason: "reaches into the private web app" },
-];
-
 export function findForbidden(file, text) {
-  return FORBIDDEN.filter(({ pattern }) => pattern.test(text))
-    .filter(
-      ({ reason }) =>
-        !ALLOWED_HITS.some((allow) => allow.reason === reason && allow.file.test(file)),
-    )
-    .map(({ reason }) => `${file}: ${reason}`);
+  return FORBIDDEN.filter(({ pattern }) => pattern.test(text)).map(({ reason }) => `${file}: ${reason}`);
 }
 
 /** Keeps only the tsconfig path aliases whose source was exported. */
@@ -118,8 +105,7 @@ function rootFiles(ref, repoRoot) {
           build:
             'pnpm --filter "./packages/**" -r --if-present build && pnpm --filter "./apps/*" -r build',
           typecheck: "pnpm build && pnpm -r typecheck",
-          test: "pnpm --filter buffalo-projects-mcp build:app && vitest run --config vitest.packages.config.ts",
-          smoke: "pnpm --filter buffalo-projects-mcp smoke",
+          test: "vitest run --config vitest.packages.config.ts",
         },
         devDependencies: { vitest: rootPackage.devDependencies.vitest },
         pnpm: rootPackage.pnpm,
@@ -146,15 +132,14 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm typecheck
-      - run: pnpm smoke
 `,
     "README.md": `# Buffalo Projects MCP and CLI
 
 The agent tools for [Buffalo Projects](https://buffaloprojects.com), the live, sourced record of startups, builders and opportunities in Buffalo and Western New York.
 
-- \`apps/mcp\`: the MCP server (\`npx buffalo-projects-mcp\`). It reads and writes your projects on Buffalo Projects from Claude, Codex or any MCP host.
-- \`apps/cli\`: the \`buffalo\` command (\`npx buffalo-projects\`).
-- \`packages/*\`: the shared schema and the project scanner both use.
+- \`apps/mcp\`: the builder MCP's project record tools. Buffalo Projects serves them at \`https://buffaloprojects.com/api/agent/mcp\`; add that address to Claude, ChatGPT, Cursor or any MCP host and sign in.
+- \`apps/cli\`: the \`buffalo\` command.
+- \`packages/*\`: the shared schema and HTTP client both use.
 - \`plugins/buffalo-discovery\`: a plugin for finding Buffalo jobs and events from an AI assistant.
 - \`tools/oxlint\`: lint rules we use to keep agent-written TypeScript honest.
 
@@ -220,8 +205,7 @@ export function exportPublic({ ref = "origin/main", out, repoRoot }) {
   const hits = walk(out).flatMap((path) => {
     const bytes = readFileSync(path);
     if (bytes.includes(0)) return [];
-    // Links to this private repo would 404 for the public; fixtures that match
-    // a checkout's own remote (apps/mcp smoke) need the mirror's URL.
+    // Links to this private repo would 404 for the public.
     const text = bytes.toString("utf8").replaceAll(PRIVATE_REPO_URL, `github.com/${PUBLIC_REPO}`);
     writeFileSync(path, text);
     return findForbidden(relative(out, path), text);
