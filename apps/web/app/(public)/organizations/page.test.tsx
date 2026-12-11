@@ -145,6 +145,8 @@ describe("OrganizationsPage", () => {
       jobCount: 0,
       eventCount: 2,
       location: "Buffalo, NY, Amherst, NY",
+      // Its events by name, each once: it lists no roles.
+      openings: ["Clinic"],
       website: "hiring.example.org",
       confirmedAt: "2026-10-21T12:00:00.000Z",
       // Read weeks ago, and its only dates are past.

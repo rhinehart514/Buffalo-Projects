@@ -292,6 +292,21 @@
   box-shadow: var(--shadow-float);
   outline: none;
 }
+/* Wide enough for both (picked 2026-12-10): the record opens beside the list
+   instead of over it. The shell makes room (PublicShell `.body`, keyed on the
+   panel's `data-beside`), so every column, pay included, stays readable,
+   and the panel floats inset like the sidebar. */
+@media (min-width: 1280px) {
+  .peek {
+    top: calc(var(--layout-nav-offset) + var(--spacing) * 3);
+    right: calc(var(--spacing) * 3);
+    bottom: calc(var(--bp-consent-offset) + var(--spacing) * 3);
+    border-left: 0;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+}
+
 .peekHead {
   display: flex;
   align-items: center;

@@ -37,6 +37,7 @@ const organizations: readonly OrganizationIndexItem[] = [
     jobCount: 2,
     eventCount: 1,
     location: "Buffalo, NY, Amherst, NY",
+    openings: ["Welder", "Machinist"],
     confirmedAt: "2026-10-23T11:28:19.282Z",
     fresh: false,
     nextEventDate: "2026-12-09",
@@ -60,12 +61,7 @@ describe("Organization directory", () => {
     const headers = within(screen.getByRole("table", { name: "Organizations" }))
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).toEqual([
-      "Organization",
-      "Open now",
-      "Next event",
-      "Last confirmed",
-    ]);
+    expect(headers).toEqual(["Organization", "Open now", "Next event"]);
     expect(screen.queryByText(/Sector|Claimed|Trend/u)).toBeNull();
   });
 
@@ -82,22 +78,15 @@ describe("Organization directory", () => {
     expect(workshop.querySelector('[data-col="next"]')?.textContent).toBe(
       "Wed, Dec 9",
     );
-    // A date under its heading, its source check marked as an earlier one.
-    expect(workshop.querySelector('[data-col="confirmed"]')?.textContent).toBe(
-      "Oct 23",
+    // What it has open, by name, after its name.
+    expect(workshop.querySelector('[data-col="name"]')).toHaveTextContent(
+      "Example WorkshopWelder · Machinist",
     );
-    expect(
-      within(workshop).getByRole("img", { name: "Last confirmed Oct 23" }),
-    ).toBeInTheDocument();
     const studio = screen.getByRole("row", { name: "Example Studio" });
     expect(studio).toHaveTextContent("Identity under review");
     // Nothing open is said once, not as a column of zeros.
     expect(studio.querySelector('[data-col="open"]')?.textContent).toBe(
       "Nothing open",
-    );
-    // Never read: blank, not a made-up date.
-    expect(studio.querySelector('[data-col="confirmed"]')?.textContent).toBe(
-      "",
     );
   });
 
@@ -233,21 +222,12 @@ describe("Organization directory", () => {
     );
   });
 
-  it("drops the confirmed column when every row says the same day", () => {
-    render(
-      <OrganizationIndex
-        organizations={[
-          organizations[1]!,
-          {
-            ...organizations[0]!,
-            confirmedAt: "2026-10-23T09:00:00.000Z",
-          },
-        ]}
-      />,
+  it("finds an organization by a role it has open", () => {
+    render(<OrganizationIndex organizations={organizations} />);
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Find an organization" }),
+      { target: { value: "machinist" } },
     );
-    const headers = within(screen.getByRole("table", { name: "Organizations" }))
-      .getAllByRole("columnheader")
-      .map((header) => header.textContent);
-    expect(headers).toEqual(["Organization", "Open now", "Next event"]);
+    expect(rows()).toEqual(["Example Workshop"]);
   });
 });
