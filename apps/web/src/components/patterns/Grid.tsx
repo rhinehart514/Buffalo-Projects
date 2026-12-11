@@ -353,6 +353,7 @@ function PeekView({
       as="aside"
       aria-label={peek.label}
       className={styles["peek"]}
+      data-beside=""
       onEscape={onClose}
       initial={{ opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}

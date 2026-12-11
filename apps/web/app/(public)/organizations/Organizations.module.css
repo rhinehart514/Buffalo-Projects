@@ -68,11 +68,10 @@
 .quiet {
   color: var(--color-ink-3);
 }
-/* The source check: its mark, then the day. */
-.confirmed {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* What it has open, by name, quiet after the name on the same 32px row. */
+.openings {
+  margin-inline-start: calc(var(--spacing) * 3);
+  color: var(--color-ink-3);
 }
 /* A contested name says so beside it, quieter than the name. */
 .review {

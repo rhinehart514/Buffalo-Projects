@@ -78,8 +78,18 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("the week", () => {
-  it("says what a pile holds and who it is from, with no bare badge", async () => {
+  it("folds a host's busy day into one line, then says what each pile holds", async () => {
     renderWeek();
+    // The pile leaves the hours: the day says how many more, and from whom.
+    const [more] = within(desktopWeek()).getAllByRole("button", {
+      name: "+4 more",
+    });
+    expect(more).toHaveAttribute(
+      "title",
+      "4 more events from Buffalo & Erie County Public Library",
+    );
+    await userEvent.click(more!);
+    expect(more).toHaveTextContent("Hide 4");
     const [pile] = within(desktopWeek()).getAllByRole("button", {
       name: /4 events from Buffalo & Erie County Public Library/u,
     });

@@ -140,13 +140,30 @@ interface Shown {
   readonly day: WeekDay;
   readonly allDay: readonly WeekItem[];
   readonly hours: ReadonlyMap<number, readonly WeekItem[]>;
+  /** A host's busy day, folded into the day's one "+N more" line. */
+  readonly piles: readonly WeekStack[];
   readonly count: number;
 }
 
-function showDay(day: WeekDay, keep: (card: WeekCard) => boolean): Shown {
+/**
+ * The day as shown. Unfiltered, every host pile leaves the hours and folds
+ * into one line at the top of the day, so the one-off events are what the
+ * week shows first (picked 2026-12-10). A filter or a search keeps piles in
+ * place, so what matched is never folded away.
+ */
+function showDay(
+  day: WeekDay,
+  keep: (card: WeekCard) => boolean,
+  fold = false,
+): Shown {
+  const piles: WeekStack[] = [];
   const pick = (items: readonly WeekItem[]) =>
     items.flatMap((item) => {
       const kept = narrow(item, keep);
+      if (fold && kept?.kind === "stack") {
+        piles.push(kept.stack);
+        return [];
+      }
       return kept ? [kept] : [];
     });
   const allDay = pick(day.allDay);
@@ -157,11 +174,12 @@ function showDay(day: WeekDay, keep: (card: WeekCard) => boolean): Shown {
       hours.set(Number(hour), kept);
     }
   }
-  const count = [...allDay, ...[...hours.values()].flat()].reduce(
-    (sum, item) => sum + cardsOf(item).length,
-    0,
-  );
-  return { day, allDay, hours, count };
+  const count =
+    [...allDay, ...[...hours.values()].flat()].reduce(
+      (sum, item) => sum + cardsOf(item).length,
+      0,
+    ) + piles.reduce((sum, pile) => sum + pile.cards.length, 0);
+  return { day, allDay, hours, piles, count };
 }
 
 interface WeekProps {
@@ -287,7 +305,7 @@ function WeekBody({
     const dates = new Set(weekDatesFor(week, when, today));
     return week.days
       .filter((day) => dates.has(day.date))
-      .map((day) => showDay(day, keep));
+      .map((day) => showDay(day, keep, only === null && words.length === 0));
   }, [week, only, words, when, today]);
   const nowHour = nowToday === null ? null : Math.floor(nowToday / 60);
   // The hour it is now always has a row, so today shows where now falls.
@@ -417,6 +435,17 @@ function WeekBody({
         now={now}
       />
     );
+
+  const renderPiles = (date: string, piles: readonly WeekStack[]): ReactNode =>
+    piles.length > 0 ? (
+      <Piles
+        key={`piles:${date}`}
+        piles={piles}
+        open={open.has(`piles:${date}`)}
+        onToggle={() => toggle(`piles:${date}`)}
+        renderItem={renderItem}
+      />
+    ) : null;
 
   const searched = words.length > 0;
   const filtered = only !== null || searched;
@@ -558,16 +587,17 @@ function WeekBody({
               </div>
             ) : null}
 
-            {shown.some((day) => day.allDay.length > 0) ? (
+            {shown.some((day) => day.allDay.length + day.piles.length > 0) ? (
               <div className={styles["row"]}>
                 <span className={styles["ruler"]}>ALL DAY</span>
-                {shown.map(({ day, allDay }) => (
+                {shown.map(({ day, allDay, piles }) => (
                   <div
                     key={day.date}
                     className={styles["cell"]}
                     data-today={day.date === today ? "" : undefined}
                   >
                     {allDay.map((item) => renderItem(item))}
+                    {renderPiles(day.date, piles)}
                   </div>
                 ))}
               </div>
@@ -665,11 +695,12 @@ function WeekBody({
                 </div>
               </li>
             ) : null}
-            {phoneDay.allDay.length > 0 ? (
+            {phoneDay.allDay.length + phoneDay.piles.length > 0 ? (
               <li className={styles["listRow"]}>
                 <span className={styles["listTime"]}>ALL DAY</span>
                 <div className={styles["listItems"]}>
                   {phoneDay.allDay.map((item) => renderItem(item))}
+                  {renderPiles(phoneDay.day.date, phoneDay.piles)}
                 </div>
               </li>
             ) : null}
@@ -817,6 +848,36 @@ function Stack({
           ))}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** A day's host piles as one line: how many more, and from whom on hover. */
+function Piles({
+  piles,
+  open,
+  onToggle,
+  renderItem,
+}: {
+  piles: readonly WeekStack[];
+  open: boolean;
+  onToggle: () => void;
+  renderItem: (item: WeekItem) => ReactNode;
+}) {
+  const total = piles.reduce((sum, pile) => sum + pile.cards.length, 0);
+  const hosts = piles.map((pile) => pile.host).join(", ");
+  return (
+    <div className={styles["piles"]} data-open={open ? "" : undefined}>
+      <Button
+        variant="surface"
+        className={styles["pilesHead"]}
+        aria-expanded={open}
+        title={`${total} more events from ${hosts}`}
+        onClick={onToggle}
+      >
+        {open ? `Hide ${total}` : `+${total} more`}
+      </Button>
+      {open ? piles.map((stack) => renderItem({ kind: "stack", stack })) : null}
     </div>
   );
 }

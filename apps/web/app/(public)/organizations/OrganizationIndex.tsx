@@ -13,11 +13,9 @@ import {
 } from "@/components/patterns/Grid";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { Freshness } from "@/components/ui/Freshness";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
 import { eventDateLabel } from "@/organizations/summary";
-import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OrganizationIndexItem {
   readonly identityState: string;
@@ -32,6 +30,11 @@ export interface OrganizationIndexItem {
   readonly location: string | null;
   /** The website's host, e.g. "43north.org". */
   readonly website?: string | null;
+  /**
+   * A few of what it has open, by name as its sources list them: roles
+   * first, else events. The row says what is open, not only how many.
+   */
+  readonly openings?: readonly string[];
   /** The newest read of one of its sources that answered. */
   readonly confirmedAt?: string | null;
   /** True when that read was within the last day: confirmed this run. */
@@ -75,10 +78,11 @@ function inActivity(
       : organization.eventCount > 0;
 }
 
-type OrganizationColumn = "name" | "open" | "next" | "confirmed";
+type OrganizationColumn = "name" | "open" | "next";
 
-// What each one has open now, when its next event is and when a source last
-// said so. Where its listings are stays on its page and in search.
+// What each one has open now, by name and by count, and when its next event
+// is. When a source last confirmed it stays on its page (dropped from the
+// row 2026-12-10: the same day on nearly every row said nothing).
 const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
   {
     key: "name",
@@ -101,14 +105,6 @@ const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
     sortable: true,
     sortFirst: "asc",
     hideBelow: "md",
-  },
-  {
-    key: "confirmed",
-    header: "Last confirmed",
-    width: "sm",
-    sortable: true,
-    sortFirst: "desc",
-    phone: "side",
   },
 ];
 
@@ -133,31 +129,6 @@ function OpenNow({ organization }: { organization: OrganizationIndexItem }) {
   );
 }
 
-/** The source check: its mark, then the day. Never read: blank. */
-function Confirmed({ organization }: { organization: OrganizationIndexItem }) {
-  if (!organization.confirmedAt) {
-    return null;
-  }
-  const day = formatBuffaloDate(organization.confirmedAt, {
-    month: "short",
-    year: undefined,
-  });
-  return (
-    <span className={styles["confirmed"]}>
-      <Freshness
-        state={organization.fresh ? "current" : "stale"}
-        size="sm"
-        label={
-          organization.fresh
-            ? "Confirmed at the source today"
-            : `Last confirmed ${day}`
-        }
-      />
-      {day}
-    </span>
-  );
-}
-
 function organizationRow(
   organization: OrganizationIndexItem,
 ): GridRow<OrganizationColumn> {
@@ -168,6 +139,11 @@ function organizationRow(
       <Link href={href}>{organization.name}</Link>
       {contested ? (
         <span className={styles["review"]}> · Identity under review</span>
+      ) : null}
+      {organization.openings?.length ? (
+        <span className={styles["openings"]}>
+          {organization.openings.join(" · ")}
+        </span>
       ) : null}
     </>
   );
@@ -184,13 +160,11 @@ function organizationRow(
       next: organization.nextEventDate
         ? eventDateLabel(organization.nextEventDate)
         : "",
-      confirmed: <Confirmed organization={organization} />,
     },
     sort: {
       name: organization.name,
       open: organization.jobCount + organization.eventCount,
       next: organization.nextEventDate ?? null,
-      confirmed: organization.confirmedAt ?? null,
     },
   };
 }
@@ -201,9 +175,8 @@ function registerHref(query: string): string {
 }
 
 /**
- * Every published Organization in one dense grid: what it has open, when a
- * source last confirmed it, and where its listings are. Those with something
- * open come first. A row opens the organization beside the grid.
+ * Every published Organization in one dense grid: what it has open, by name
+ * and by count, and its next event. Those with something open come first. A row opens the organization beside the grid.
  */
 interface OrganizationIndexProps {
   readonly organizations: readonly OrganizationIndexItem[];
@@ -279,7 +252,7 @@ function OrganizationIndexBody({
   const searchText = useMemo(
     () =>
       organizations.map((organization) =>
-        `${organization.name} ${(organization.aliases ?? []).join(" ")} ${organization.location ?? ""} ${organization.website ?? ""}`.toLocaleLowerCase(),
+        `${organization.name} ${(organization.aliases ?? []).join(" ")} ${organization.location ?? ""} ${organization.website ?? ""} ${(organization.openings ?? []).join(" ")}`.toLocaleLowerCase(),
       ),
     [organizations],
   );
@@ -302,20 +275,6 @@ function OrganizationIndexBody({
       ...matches.filter((organization) => !open(organization)),
     ].map(organizationRow);
   }, [found, activity]);
-  // A column that says the same day on every row says nothing; it shows
-  // only when the rows were confirmed on different days.
-  const columns = useMemo(() => {
-    const days = new Set(
-      organizations.map((organization) =>
-        organization.confirmedAt
-          ? formatBuffaloDate(organization.confirmedAt)
-          : "",
-      ),
-    );
-    return days.size > 1
-      ? COLUMNS
-      : COLUMNS.filter((column) => column.key !== "confirmed");
-  }, [organizations]);
 
   return (
     <>
@@ -374,7 +333,7 @@ function OrganizationIndexBody({
         <>
           <Grid
             label="Organizations"
-            columns={columns}
+            columns={COLUMNS}
             rows={rows}
             peek={peek}
           />
