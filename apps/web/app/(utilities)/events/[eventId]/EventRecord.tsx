@@ -32,7 +32,6 @@ export function EventRecord({
   photo,
   picture = null,
   figures = [],
-  first = null,
   aside,
   children,
 }: {
@@ -48,7 +47,6 @@ export function EventRecord({
   /** The host's own picture, under the head, when the event has one. */
   picture?: ReactNode;
   figures?: readonly PageFigure[];
-  first?: ReactNode;
   aside: ReactNode;
   children: ReactNode;
 }) {
@@ -84,7 +82,6 @@ export function EventRecord({
           <p className={styles["summary"]}>{summary}</p>
         </DetailHead>
         {picture}
-        {first}
         {children}
       </DetailPage>
     </DetailTransition>

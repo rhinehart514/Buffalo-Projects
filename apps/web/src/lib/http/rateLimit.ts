@@ -48,7 +48,6 @@ export type RateLimitClass =
   | "api.email-door-global-day" // sign-in link emails, all visitors
   | "api.cohort-create" // 10/day per subject
   | "api.offering-click" // 60/hour per IP
-  | "api.event-lineup-public" // 300/hour per IP (a whole room shares one venue's Wi-Fi)
   | "api.event-host-request" // 5/day per account (people asking to host an event)
   | "api.mcp-ip" // 120/min per IP, before any key lookup
   // Measurement admission: whether a request is counted, never whether it is served.
@@ -259,12 +258,6 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.offering-click": {
     backend: "redis",
     limit: 60,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
-  "api.event-lineup-public": {
-    backend: "redis",
-    limit: 300,
     window: "3600 s",
     windowSeconds: 3600,
   },

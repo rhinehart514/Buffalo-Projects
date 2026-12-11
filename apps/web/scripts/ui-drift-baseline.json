@@ -1371,41 +1371,6 @@
     ],
     "literal typography": [
       {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(0.875rem, 1.4vw, 1.25rem)",
-        "context": "font-size: clamp(0.875rem, 1.4vw, 1.25rem);",
-        "sample": "font-size: clamp(0.875rem, 1.4vw, 1.25rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(1.25rem, 3vw, 3rem)",
-        "context": "font-size: clamp(1.25rem, 3vw, 3rem);",
-        "sample": "font-size: clamp(1.25rem, 3vw, 3rem);",
-        "count": 2
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(1rem, 2.2vw, 2rem)",
-        "context": "font-size: clamp(1rem, 2.2vw, 2rem);",
-        "sample": "font-size: clamp(1rem, 2.2vw, 2rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(1rem, 2vw, 1.75rem)",
-        "context": "font-size: clamp(1rem, 2vw, 1.75rem);",
-        "sample": "font-size: clamp(1rem, 2vw, 1.75rem);",
-        "count": 1
-      },
-      {
-        "file": "app/(utilities)/events/[eventId]/stage/Stage.module.css",
-        "value": "font-size: clamp(3rem, 10vw, 12rem)",
-        "context": "font-size: clamp(3rem, 10vw, 12rem);",
-        "sample": "font-size: clamp(3rem, 10vw, 12rem);",
-        "count": 1
-      },
-      {
         "file": "src/alerts/SaveSearchCard.module.css",
         "value": "line-height: 18px",
         "context": "line-height: 18px;",

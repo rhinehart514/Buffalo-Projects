@@ -18,7 +18,6 @@
   "/events": "Special",
   "/map": "Special",
   "/events/[eventId]": "Detail",
-  "/events/[eventId]/stage": "Special",
   "/events/holidays": "Index",
   "/events/holidays/[theme]": "Index",
   "/events/host": "Form",

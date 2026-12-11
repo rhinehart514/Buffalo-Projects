@@ -111,11 +111,7 @@ export const InboxCandidateSchema = z.strictObject({
     }),
   ),
   status: z.enum(["pending", "approved", "rejected"]),
-  /**
-   * A person's event that takes its lineup on its own page (ADR 0008): the
-   * slot length and the instants the night runs, which the record's wording
-   * doesn't keep.
-   */
+  /** Retired with the event lineup (12/11); still stored, read so old docs parse. */
   lineup: z
     .strictObject({
       slotMinutes: z.number().int().min(1).max(30),

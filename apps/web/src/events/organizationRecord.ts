@@ -36,15 +36,13 @@ export interface OrganizationPostedEvent {
   readonly description: string;
   readonly audience: string;
   /**
-   * The Organization's own page for the event; null for a native event, whose
-   * page on Buffalo Projects is where people sign up.
+   * The Organization's own page for the event; null only for an older event
+   * hosted on its Buffalo Projects page.
    */
   readonly url: string | null;
   readonly startsAt: string;
   readonly endsAt: string | null;
   readonly venue: string | null;
-  /** People take a spot in the lineup on the event's page: a native event. */
-  readonly lineup?: { readonly slotMinutes: number } | null;
   readonly updatedAt: string;
 }
 
@@ -178,13 +176,6 @@ export function postedEventRecord(
       note: null,
       closedAt: null,
       alsoListedAt,
-      lineup: posting.lineup
-        ? {
-            slotMinutes: posting.lineup.slotMinutes,
-            startsAt: posting.startsAt,
-            endsAt: posting.endsAt,
-          }
-        : undefined,
     },
   };
   // An Offering a feed's contract would refuse (an http link) is left out

@@ -10,7 +10,6 @@ import {
 
 import { eventWording } from "@/events/organizationRecord";
 import type { EventSourceRecord } from "@/events/schema";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 /**
  * A person asks to host an event (ADR 0008). The request is an Inbox message
@@ -33,31 +32,19 @@ export const hostRequestSchema = z
     startsAt: timeSchema,
     endsAt: timeSchema.nullable(),
     venue: z.string().trim().min(1).max(160),
-    /** Sign up on the event's own page, each spot this long; null links out. */
-    lineup: z
-      .object({ slotMinutes: z.number().int().min(1).max(30) })
-      .strict()
-      .nullable(),
+    /** The page people sign up on. */
     url: z
-      .string()
+      .string({ error: "Say where people sign up." })
       .trim()
       .max(2000)
       .url()
       .refine((value) => {
         const url = new URL(value);
         return url.protocol === "https:" && !url.username && !url.password;
-      }, "An https link without credentials")
-      .nullable(),
+      }, "An https link without credentials"),
   })
   .strict()
   .superRefine((request, context) => {
-    if (!request.lineup && !request.url) {
-      context.addIssue({
-        code: "custom",
-        path: ["url"],
-        message: "Say where people sign up.",
-      });
-    }
     if (
       request.endsAt &&
       Date.parse(request.endsAt) <= Date.parse(request.startsAt)
@@ -97,7 +84,7 @@ export function hostRequestMessage(
     host: request.hostName,
     venue: request.venue,
     audience: "anyone",
-    sourceUrl: request.url ?? `${PUBLIC_SITE_URL}/events/${person.eventId}`,
+    sourceUrl: request.url,
     imagePath: null,
     imageAlt: null,
     imageSourceUrl: null,
@@ -113,18 +100,11 @@ export function hostRequestMessage(
       name: request.title,
       date: wording.slice(0, 10),
       venue: request.venue,
-      url: request.url ?? undefined,
+      url: request.url,
     },
     needsReview: [],
     possibleDuplicates: [],
     status: "pending",
-    lineup: request.lineup
-      ? {
-          slotMinutes: request.lineup.slotMinutes,
-          startsAt: request.startsAt,
-          endsAt: request.endsAt,
-        }
-      : null,
     reviewedAt: null,
     reviewedBy: null,
     reviewReason: null,
@@ -179,27 +159,4 @@ export function hostRequestState(
           : "waiting",
     note: candidate.status === "rejected" ? candidate.reviewReason : null,
   };
-}
-
-/**
- * The person who hosts an approved event, and its lineup terms, so they and
- * only they run its lineup. Null for anything not approved.
- */
-export function approvedPersonHost(
-  message: InboxMessage | null,
-  eventId: string,
-): {
-  readonly uid: string;
-  readonly lineup: NonNullable<InboxCandidate["lineup"]> | null;
-} | null {
-  const candidate = message?.candidates[0];
-  if (
-    message?.route.kind !== "person" ||
-    !candidate ||
-    candidate.status !== "approved" ||
-    candidate.record.id !== eventId
-  ) {
-    return null;
-  }
-  return { uid: message.route.uid, lineup: candidate.lineup ?? null };
 }

@@ -415,11 +415,6 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-/* An event's sign-up: three spot lengths on its page, or a link out. */
-.signups {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .chip {
   height: 40px;
   padding: 0 4px;

@@ -66,8 +66,6 @@ export interface WeekCard {
   /** Topic slugs; their names and pages are in the week's `topics`, once. */
   readonly topics: readonly string[];
   readonly forBuilders: boolean;
-  /** Hosted here with a lineup: people take a spot on our page. */
-  readonly native: boolean;
 }
 
 export interface WeekStack {
@@ -160,7 +158,6 @@ function cardOf(
     imagePath: event.imagePath,
     topics,
     forBuilders: topics.some((slug) => BUILDER_TOPICS.has(slug)),
-    native: Boolean(event.organizationRecord?.lineup),
   };
 }
 

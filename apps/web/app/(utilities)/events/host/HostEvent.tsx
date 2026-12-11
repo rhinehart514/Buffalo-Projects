@@ -11,7 +11,6 @@ import { sheet as composer } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { Toggle } from "@/components/ui/toggle";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
@@ -34,7 +33,6 @@ const requestsSchema = z.object({
 type Requests = z.infer<typeof requestsSchema>["requests"];
 const errorSchema = z.object({ error: z.string() });
 
-const SPOT_MINUTES = [3, 5, 10] as const;
 const PLACES = [
   "469 Franklin",
   "Seneca One",
@@ -72,9 +70,9 @@ export function HostEvent() {
   const [hostName, setHostName] = useState("");
   const [starts, setStarts] = useState("");
   const [place, setPlace] = useState("");
-  const [lineup, setLineup] = useState<number | null>(3);
   const [url, setUrl] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  const [linkProblem, setLinkProblem] = useState<string | null>(null);
   const [working, setWorking] = useState<string | undefined>();
   const [sent, setSent] = useState(false);
 
@@ -113,11 +111,15 @@ export function HostEvent() {
             ? "Pick a day and a time."
             : !place.trim()
               ? "Say where it happens."
-              : lineup === null && !link
-                ? "Paste the page people sign up on."
-                : null;
-    if (missing) {
+              : null;
+    const unlinked = link
+      ? null
+      : url.trim()
+        ? "That isn’t a web link. Paste the page’s address."
+        : "Paste the link to the page people sign up on.";
+    if (missing || unlinked) {
       setProblem(missing);
+      setLinkProblem(missing ? null : unlinked);
       return;
     }
     setWorking("Sending");
@@ -132,8 +134,7 @@ export function HostEvent() {
           startsAt: new Date(starts).toISOString(),
           endsAt: null,
           venue: place,
-          lineup: lineup === null ? null : { slotMinutes: lineup },
-          url: lineup === null ? link : null,
+          url: link,
         }),
       });
       if (!response.ok) {
@@ -166,10 +167,9 @@ export function HostEvent() {
           </p>
           <h1 className={h["title"]}>Host an event</h1>
           <p className={h["lead"]}>
-            Put your night on Buffalo’s calendar. People can take a spot on its
-            page and show what they’re working on, and you run the lineup from
-            there. We read every request at the end of the day; it goes live
-            once it’s approved.
+            Put your night on Buffalo’s calendar, with a link to the page people
+            sign up on. We read every request at the end of the day; it goes
+            live once it’s approved.
           </p>
           <p className={h["fine"]}>
             Hosting for an organization? Post it from that organization’s team,
@@ -236,47 +236,26 @@ export function HostEvent() {
                   onChange={setPlace}
                 />
               </Line>
-              <Line label="How people sign up">
-                <div
-                  className={cn(composer["times"], composer["signups"])}
-                  role="group"
-                  aria-label="How people sign up"
-                >
-                  {SPOT_MINUTES.map((minutes) => (
-                    <Toggle
-                      key={minutes}
-                      className={composer["chip"]}
-                      pressed={lineup === minutes}
-                      onPressedChange={() => setLineup(minutes)}
-                    >
-                      {minutes}-min spots here
-                    </Toggle>
-                  ))}
-                  <Toggle
-                    className={composer["chip"]}
-                    pressed={lineup === null}
-                    onPressedChange={() => setLineup(null)}
-                  >
-                    On another site
-                  </Toggle>
-                </div>
+              <Line label="Sign-up link" problem={linkProblem}>
+                <Input
+                  variant="surface"
+                  className={composer["text"]}
+                  aria-label="Sign-up link"
+                  aria-required
+                  aria-invalid={Boolean(linkProblem)}
+                  required
+                  inputMode="url"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={2000}
+                  placeholder="Paste the page people sign up on"
+                  value={url}
+                  onChange={(event) => {
+                    setUrl(event.target.value);
+                    setLinkProblem(null);
+                  }}
+                />
               </Line>
-              {lineup === null ? (
-                <Line label="Where to sign up">
-                  <Input
-                    variant="surface"
-                    className={composer["text"]}
-                    aria-label="Where to sign up"
-                    inputMode="url"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    maxLength={2000}
-                    placeholder="Paste a link"
-                    value={url}
-                    onChange={(event) => setUrl(event.target.value)}
-                  />
-                </Line>
-              ) : null}
               {problem ? (
                 <p role="alert" className={composer["failed"]}>
                   {problem}

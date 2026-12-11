@@ -66,8 +66,8 @@ export function isShellPlaceCurrent(
 }
 
 // Art-directed pages draw their own room and keep the one top bar (or hide
-// it): Tuesday nights and an event's stage screen.
-const OWN_CHROME = /^\/(?:tuesdays(?:\/|$)|events\/[^/]+\/stage(?:\/|$))/u;
+// it): Tuesday nights.
+const OWN_CHROME = /^\/tuesdays(?:\/|$)/u;
 
 /** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
 export function keepsOwnChrome(pathname: string): boolean {

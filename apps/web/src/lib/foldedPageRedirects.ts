@@ -2,8 +2,9 @@
  * Pages folded into another page on December 10, 2026. The week, today and
  * the weekend are views of /events; checking an address happens on
  * /projects; /field was only ever a redirect to the map. The vision page (once
- * Build Season) was cut the same day and goes home. Old links, printed QR
- * codes included, answer 301 here.
+ * Build Season) was cut the same day and goes home. An event's stage screen
+ * went with its lineup on December 11 and answers with the event. Old links,
+ * printed QR codes included, answer 301 here.
  */
 const EXACT = new Map([
   ["/field", "/"],
@@ -19,6 +20,10 @@ export function foldedPageRedirect(url: URL): URL | null {
   const pathname = url.pathname.replace(/(.)\/+$/u, "$1");
   if (/^\/(?:vision|build-season)(?:\/|$)/u.test(pathname)) {
     return new URL("/", url.href);
+  }
+  const stage = /^(\/events\/[^/]+)\/stage$/u.exec(pathname);
+  if (stage?.[1]) {
+    return new URL(stage[1], url.href);
   }
   if (pathname === "/check") {
     const next = new URL("/projects", url.href);

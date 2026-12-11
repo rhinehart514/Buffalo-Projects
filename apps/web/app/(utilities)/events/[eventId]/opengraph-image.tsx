@@ -7,6 +7,7 @@ import { cleanEventName, titleVenue } from "./eventPageMeta";
 
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
+import { eventOrganizerUrl } from "@/events/topicPages";
 import {
   eventDayLabel,
   eventStartLabel,
@@ -82,7 +83,7 @@ export default async function EventCard({
   const venue = view ? titleVenue(view.venue, view.host) : null;
   const source = !record
     ? "Every event in Buffalo and WNY, from its source"
-    : record.organizationRecord?.lineup
+    : eventOrganizerUrl(record) === null
       ? `Posted by ${clipText(record.host, 40)}`
       : `From ${clipText(record.host, 40)}’s own ${record.feedId === null ? "page" : "calendar"}`;
 

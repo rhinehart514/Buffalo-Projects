@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ClientRequestError } from "@/lib/http/clientRequest";
-import { cn } from "@/lib/utils";
 import { listedMatches } from "@/organizations/listedRole";
 import type {
   OrganizationOffering,
@@ -75,9 +74,6 @@ type Gaps = {
   link: string | null;
 };
 
-/** Spot lengths offered for an event's lineup, in minutes. */
-const SPOT_MINUTES = [3, 5, 10] as const;
-
 const NO_GAPS: Gaps = {
   name: null,
   about: null,
@@ -119,14 +115,6 @@ export function OfferingEditor({
   const words = KIND_WORDS[kind];
   const [title, setTitle] = useState(offering?.title ?? started ?? "");
   const [url, setUrl] = useState(offering?.url ?? "");
-  // An event's sign-up can be its own page: people take a spot in the lineup.
-  const [lineup, setLineup] = useState<number | null>(
-    startKind !== "event"
-      ? null
-      : offering
-        ? (offering.lineup?.slotMinutes ?? null)
-        : 3,
-  );
   const [description, setDescription] = useState(offering?.description ?? "");
   // null: figures that can't be read as pay yet.
   const [pay, setPay] = useState<string | null>(offering?.pay ?? "");
@@ -159,7 +147,6 @@ export function OfferingEditor({
   async function post(form: FormEvent<HTMLFormElement>) {
     form.preventDefault();
     const link = tidyLink(url);
-    const onPage = event && lineup !== null;
     const found: Gaps = {
       name: title.trim() ? null : `${words.name}.`,
       about: description.trim()
@@ -172,20 +159,19 @@ export function OfferingEditor({
         job && pay === null
           ? "Use figures, like 19 to 21. A higher figure goes second."
           : null,
-      link:
-        link || onPage
-          ? null
-          : url.trim()
-            ? "That isn’t a web link. Paste the page’s address."
-            : job
-              ? "Paste the page people apply on."
-              : "Paste the page people sign up on.",
+      link: link
+        ? null
+        : url.trim()
+          ? "That isn’t a web link. Paste the page’s address."
+          : job
+            ? "Paste the page people apply on."
+            : "Paste the page people sign up on.",
     };
     setGaps(found);
     const first = (["name", "about", "when", "pay", "link"] as const).find(
       (key) => found[key],
     );
-    if (first || (!link && !onPage)) {
+    if (first || !link) {
       form.currentTarget
         .querySelector<HTMLElement>(`[data-part="${first ?? "link"}"]`)
         ?.focus();
@@ -210,7 +196,7 @@ export function OfferingEditor({
           description,
           audience: offering?.audience ?? "",
           action: job ? "Apply" : "Register",
-          url: onPage ? null : link,
+          url: link,
           deadline: offering?.deadline ?? null,
           maintainerId: offering?.maintainerId ?? null,
           ...(job
@@ -219,7 +205,6 @@ export function OfferingEditor({
               ? {
                   startsAt: starts ? new Date(starts).toISOString() : null,
                   venue: place.trim() || null,
-                  lineup: onPage ? { slotMinutes: lineup } : null,
                 }
               : {}),
         },
@@ -402,70 +387,29 @@ export function OfferingEditor({
               />
             </Line>
           )}
-          {event ? (
-            <Line
-              label="How people sign up"
-              aside={
-                lineup !== null ? (
-                  <span className={composer["readBack"]}>
-                    Each spot about {lineup} minutes
-                  </span>
-                ) : null
-              }
-            >
-              <div
-                className={cn(composer["times"], composer["signups"])}
-                role="group"
-                aria-label="How people sign up"
-              >
-                {SPOT_MINUTES.map((minutes) => (
-                  <Toggle
-                    key={minutes}
-                    className={composer["chip"]}
-                    pressed={lineup === minutes}
-                    onPressedChange={() => {
-                      setLineup(minutes);
-                      setGaps((now) => ({ ...now, link: null }));
-                    }}
-                  >
-                    {minutes}-min spots here
-                  </Toggle>
-                ))}
-                <Toggle
-                  className={composer["chip"]}
-                  pressed={lineup === null}
-                  onPressedChange={() => setLineup(null)}
-                >
-                  On another site
-                </Toggle>
-              </div>
-            </Line>
-          ) : null}
-          {event && lineup !== null ? null : (
-            <Line
-              label={job ? "Where to apply" : "Where to sign up"}
-              problem={gaps.link}
-            >
-              <Input
-                variant="surface"
-                className={composer["text"]}
-                data-part="link"
-                aria-label={job ? "Where to apply" : "Where to sign up"}
-                aria-invalid={Boolean(gaps.link)}
-                inputMode="url"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={2000}
-                autoComplete="off"
-                placeholder="Paste a link"
-                value={url}
-                onChange={(change) => {
-                  setUrl(change.target.value);
-                  setGaps((now) => ({ ...now, link: null }));
-                }}
-              />
-            </Line>
-          )}
+          <Line
+            label={job ? "Where to apply" : "Where to sign up"}
+            problem={gaps.link}
+          >
+            <Input
+              variant="surface"
+              className={composer["text"]}
+              data-part="link"
+              aria-label={job ? "Where to apply" : "Where to sign up"}
+              aria-invalid={Boolean(gaps.link)}
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={2000}
+              autoComplete="off"
+              placeholder="Paste a link"
+              value={url}
+              onChange={(change) => {
+                setUrl(change.target.value);
+                setGaps((now) => ({ ...now, link: null }));
+              }}
+            />
+          </Line>
           {error ? (
             <p role="alert" className={composer["failed"]}>
               {error}
@@ -478,9 +422,7 @@ export function OfferingEditor({
             {job
               ? "Shows wherever Buffalo jobs do."
               : event
-                ? lineup !== null
-                  ? "Shows on Buffalo’s calendar and This week. People take a spot on its page, and you run the lineup from there."
-                  : "Shows on Buffalo’s calendar and This week."
+                ? "Shows on Buffalo’s calendar and This week."
                 : "Shows on your page."}
           </p>
           <Button

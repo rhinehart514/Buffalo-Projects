@@ -58,7 +58,7 @@ export interface OrganizationRecordRead {
     readonly title: string;
     readonly description: string;
     readonly audience: string;
-    /** Null only for an event people sign up for on its own page. */
+    /** Null only for an older event hosted on its own page. */
     readonly url: string | null;
     readonly deadline: string | null;
     readonly pay: string | null;
@@ -66,7 +66,6 @@ export interface OrganizationRecordRead {
     readonly startsAt: string | null;
     readonly endsAt: string | null;
     readonly venue: string | null;
-    readonly lineup: { readonly slotMinutes: number } | null;
     readonly publishedAt: string | null;
     readonly updatedAt: string;
   }[];
@@ -182,7 +181,6 @@ export async function readOrganizationRecord(
         startsAt: published.startsAt ?? null,
         endsAt: published.endsAt ?? null,
         venue: published.venue ?? null,
-        lineup: published.lineup ?? null,
         publishedAt: published.publishedAt,
         updatedAt: published.updatedAt,
       })),
@@ -258,7 +256,6 @@ export function organizationEventRecord(
               startsAt: offering.startsAt,
               endsAt: offering.endsAt,
               venue: offering.venue,
-              lineup: offering.lineup,
               updatedAt: offering.updatedAt,
             },
           ]

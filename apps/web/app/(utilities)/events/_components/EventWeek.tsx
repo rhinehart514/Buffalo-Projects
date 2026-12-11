@@ -779,7 +779,6 @@ function Card({
         {card.admission === "free" ? (
           <i className={styles["tag"]}>FREE</i>
         ) : null}
-        {card.native ? <i className={styles["tag"]}>SPOTS</i> : null}
       </span>
       <span className={styles["cardMain"]}>
         <b className={styles["cardName"]}>{card.name}</b>
@@ -989,10 +988,6 @@ function CardInspector({
             rel="noopener"
           >
             Register with the host ↗
-          </ButtonLink>
-        ) : card.native ? (
-          <ButtonLink size="sm" render={<Link href={card.path} />}>
-            Take a spot
           </ButtonLink>
         ) : null}
         <ButtonLink

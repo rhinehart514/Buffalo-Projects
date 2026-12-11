@@ -23,6 +23,7 @@ import {
 import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
 import { eventVenueLabel } from "./venues";
 
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -51,7 +52,7 @@ export interface EventListRow {
   readonly admission: "free" | "paid" | null;
   /**
    * The organizer's page: their ticket link when published, else the event
-   * page. Null for a native event, where people take a spot on our page.
+   * page. Null for an event hosted here, with no page elsewhere.
    */
   readonly organizerUrl: string | null;
   /** Where the listing was read, as a host name ("eventbrite.com"); null if unreadable. */
@@ -62,14 +63,15 @@ export interface EventListRow {
 
 /**
  * Where a person registers: the ticket link the source published, else the
- * organizer's event page. Null for a native event, whose lineup is on ours.
+ * organizer's event page. Null for an event hosted here, whose only page is ours.
  */
 export function eventOrganizerUrl(
-  event: Pick<PublishedEvent, "organizationRecord" | "sourceUrl" | "ticketUrl">,
+  event: Pick<PublishedEvent, "sourceUrl" | "ticketUrl">,
 ): string | null {
-  return event.organizationRecord?.lineup
-    ? null
-    : (event.ticketUrl ?? event.sourceUrl);
+  return (
+    event.ticketUrl ??
+    (event.sourceUrl.startsWith(`${PUBLIC_SITE_URL}/`) ? null : event.sourceUrl)
+  );
 }
 
 /** "buffalo.edu" from a URL, as a person would type it. */

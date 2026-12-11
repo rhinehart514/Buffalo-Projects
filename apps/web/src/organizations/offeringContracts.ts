@@ -1,4 +1,17 @@
 import { z } from "zod";
+
+const offeringUrl = z
+  .string({ error: "Add the link where people act on it." })
+  .trim()
+  .url()
+  .max(2000)
+  .refine((value) => {
+    const u = new URL(value);
+    return (
+      ["http:", "https:"].includes(u.protocol) && !u.username && !u.password
+    );
+  }, "Use an HTTP or HTTPS link without credentials.");
+
 const offeringBaseFields = z
   .object({
     title: z.string().trim().min(1).max(160),
@@ -14,22 +27,8 @@ const offeringBaseFields = z
     description: z.string().trim().min(1).max(2000),
     audience: z.string().trim().max(1000),
     action: z.enum(["Apply", "Register", "Visit", "Inquire", "Volunteer"]),
-    /**
-     * Where people act on it. Null only for an event people sign up for on
-     * its own Buffalo Projects page (`lineup`), which needs no link out.
-     */
-    url: z
-      .string()
-      .trim()
-      .url()
-      .max(2000)
-      .refine((value) => {
-        const u = new URL(value);
-        return (
-          ["http:", "https:"].includes(u.protocol) && !u.username && !u.password
-        );
-      }, "Use an HTTP or HTTPS link without credentials.")
-      .nullable(),
+    /** Where people act on it. Null only on an older event hosted here. */
+    url: offeringUrl.nullable(),
     deadline: z.string().datetime().nullable(),
     maintainerId: z.string().max(200).nullable(),
     /** Job: pay exactly as the Organization states it. Never estimated. */
@@ -42,10 +41,7 @@ const offeringBaseFields = z
     endsAt: z.string().datetime({ offset: true }).nullable().optional(),
     /** Event: where it happens, in the Organization's words. */
     venue: z.string().trim().min(1).max(160).nullable().optional(),
-    /**
-     * Event: people take a spot in the night's lineup on the event's own page,
-     * each spot about this many minutes. A native event.
-     */
+    /** Retired with the event lineup (12/11); still stored, read so old docs parse. */
     lineup: z
       .object({ slotMinutes: z.number().int().min(1).max(30) })
       .strict()
@@ -55,13 +51,16 @@ const offeringBaseFields = z
   .strict();
 
 /**
- * What an Organization may say about each kind. Pay and location belong to a
- * job, a start, end and venue to an event, so a role never carries a date and
- * an event never carries pay. An event needs a start to be published (see
- * `offeringIsPublishable`), but an older draft without one stays valid.
+ * What an Organization may say about each kind. Every offering links to where
+ * people act on it. Pay and location belong to a job, a start, end and venue
+ * to an event, so a role never carries a date and an event never carries pay.
+ * An event needs a start to be published (see `offeringIsPublishable`), but an
+ * older draft without one stays valid.
  */
-export const offeringFieldsSchema = offeringBaseFields.superRefine(
-  (fields, context) => {
+export const offeringFieldsSchema = offeringBaseFields
+  .omit({ lineup: true })
+  .extend({ url: offeringUrl })
+  .superRefine((fields, context) => {
     const misplaced = (names: readonly (keyof typeof fields)[], kind: string) =>
       names
         .filter((name) => fields[name] != null)
@@ -76,14 +75,7 @@ export const offeringFieldsSchema = offeringBaseFields.superRefine(
       misplaced(["pay", "location"], "a job");
     }
     if (fields.kind !== "event") {
-      misplaced(["startsAt", "endsAt", "venue", "lineup"], "an event");
-    }
-    if (fields.url === null && !(fields.kind === "event" && fields.lineup)) {
-      context.addIssue({
-        code: "custom",
-        path: ["url"],
-        message: "Add the link where people act on it.",
-      });
+      misplaced(["startsAt", "endsAt", "venue"], "an event");
     }
     if (
       fields.endsAt &&
@@ -96,8 +88,7 @@ export const offeringFieldsSchema = offeringBaseFields.superRefine(
         message: "An event ends after it starts.",
       });
     }
-  },
-);
+  });
 
 /** An event with no start can't be placed on a calendar, so it can't go public. */
 export function offeringIsPublishable(
