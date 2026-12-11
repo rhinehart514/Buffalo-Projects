@@ -22,11 +22,21 @@ export type PublicReadModelPart = keyof typeof PUBLIC_READ_MODEL_TAGS;
 /**
  * Safety net when a write path misses invalidation. Writes invalidate by tag,
  * so this only bounds a missed invalidation. Next gives a page the shortest
- * revalidate of anything it reads, so this must not undercut the hourly ISR
- * pages that read it (/, /jobs, /events): at 300s they regenerated every five
- * minutes, about 1 MB of ISR writes each time.
+ * revalidate of anything it reads, so this must not undercut the pages that
+ * read it: at 300s the hourly pages (/, /jobs, /events) regenerated every five
+ * minutes. What Organizations say about jobs is read by every job page, which
+ * is cached for a day, so it gets a day: an Organization's edit reaches job
+ * pages within a day (its own page within five minutes).
  */
-const PUBLIC_READ_MODEL_REVALIDATE_SECONDS = 3600;
+const PUBLIC_READ_MODEL_REVALIDATE_SECONDS: Record<
+  PublicReadModelPart,
+  number
+> = {
+  organizations: 3600,
+  organizationRecord: 86_400,
+  spaces: 3600,
+  cohortSessions: 3600,
+};
 
 /** How long concurrent cold reads in one instance share a single load. */
 const INFLIGHT_SHARE_MS = 10_000;
@@ -74,7 +84,7 @@ export async function cachedPublicRead<T>(
   const read = sharedLoad(part, () =>
     unstable_cache(() => retryTransient(load), [tag, "v1"], {
       tags: [tag],
-      revalidate: PUBLIC_READ_MODEL_REVALIDATE_SECONDS,
+      revalidate: PUBLIC_READ_MODEL_REVALIDATE_SECONDS[part],
     })(),
   );
   try {
