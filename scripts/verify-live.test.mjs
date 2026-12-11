@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
+import { planRollout, runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
 
 const BASE = "https://example.test";
 
@@ -207,4 +207,31 @@ test("waits for App Hosting's rollout of the commit and reports how it ended", a
       ),
     );
   assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher: failed }), "FAILED");
+});
+
+test("the hourly deploy rolls out main once: skips what's live, waits on a build, never rebuilds a failure", async () => {
+  const site = (live, builds) => async (url) =>
+    url.includes("/api/health")
+      ? new Response(JSON.stringify({ status: "ok", sha: live }))
+      : new Response(JSON.stringify({ builds }));
+  const plan = (fetcher) =>
+    planRollout({ base: "https://example.test", sha: "abc", token: "t", fetcher });
+  const build = (hash, state) => ({ name: `b-${state}`, state, source: { codebase: { hash } } });
+
+  assert.equal(await plan(site("abc", [])), "live");
+  assert.equal(await plan(site("old", [build("old", "READY")])), "create");
+  assert.equal(await plan(site("old", [build("abc", "BUILDING")])), "wait");
+  assert.equal(await plan(site("old", [build("abc", "READY")])), "wait");
+  assert.equal(await plan(site("old", [build("abc", "FAILED")])), "failed");
+  // A retry after a failure is already building: wait on it.
+  assert.equal(
+    await plan(site("old", [build("abc", "BUILDING"), build("abc", "FAILED")])),
+    "wait",
+  );
+  // An unreachable site still gets its rollout.
+  const down = async (url) => {
+    if (url.includes("/api/health")) throw new Error("ECONNRESET");
+    return new Response(JSON.stringify({ builds: [] }));
+  };
+  assert.equal(await plan(down), "create");
 });

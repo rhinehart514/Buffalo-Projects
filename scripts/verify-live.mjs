@@ -4,6 +4,9 @@
 // after any deploy.
 //
 //   node scripts/verify-live.mjs                     smoke the live site now
+//   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --plan <sha>
+//                                                    print live, failed, wait
+//                                                    or create (deploy.yml)
 //   node scripts/verify-live.mjs --sha <sha> --wait 40
 //                                                    wait up to 40 minutes for
 //                                                    /api/health to report <sha>
@@ -55,9 +58,8 @@ const BACKEND =
   "https://firebaseapphosting.googleapis.com/v1beta/projects/buffalo-projects-4ca32/locations/us-central1/backends/web";
 
 /**
- * Waits for App Hosting's automatic rollout of `sha` (the backend follows
- * main through its GitHub connection). Returns "SUCCEEDED", a failure state,
- * or "TIMEOUT".
+ * Waits for App Hosting's git rollout of `sha` (deploy.yml starts it).
+ * Returns "SUCCEEDED", a failure state, or "TIMEOUT".
  */
 export async function waitForRollout({
   sha,
@@ -101,6 +103,46 @@ export async function waitForRollout({
     if (Date.now() >= deadline) return "TIMEOUT";
     await sleep(intervalMs);
   }
+}
+
+/**
+ * Decides what the hourly deploy does with `sha`, the head of main. App
+ * Hosting doesn't roll out pushes on its own: each rollout is a seven-minute
+ * build, a cold server and an emptied CDN, so merges ship together at most
+ * once an hour. Returns:
+ *   "live"   /api/health already serves it (the daily refresh may have)
+ *   "failed" a build of it already failed: don't rebuild it every hour
+ *   "wait"   a build or rollout of it is already under way
+ *   "create" start a rollout of it
+ */
+export async function planRollout({
+  base,
+  sha,
+  token,
+  fetcher = fetch,
+}) {
+  try {
+    const response = await get(fetcher, `${base}/api/health?at=${Date.now()}`);
+    if (response.ok && (await response.json()).sha === sha) return "live";
+  } catch {
+    // An unreachable site still gets its rollout.
+  }
+  const response = await fetcher(
+    `${BACKEND}/builds?pageSize=50&orderBy=create_time%20desc`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`App Hosting builds answered ${response.status}`);
+  }
+  const builds = ((await response.json()).builds ?? []).filter(
+    (b) => b.source?.codebase?.hash === sha,
+  );
+  if (builds.some((b) => b.state === "BUILDING")) return "wait";
+  if (builds.some((b) => b.state === "FAILED")) return "failed";
+  return builds.length ? "wait" : "create";
 }
 
 /** The surfaces a release must not break. Each returns null or a failure. */
@@ -222,6 +264,16 @@ async function main() {
     /\/$/u,
     "",
   );
+  const planSha = flag("--plan");
+  if (planSha) {
+    const token = process.env.GCP_ACCESS_TOKEN;
+    if (!token) {
+      console.error("verify-live: --plan needs GCP_ACCESS_TOKEN.");
+      process.exit(1);
+    }
+    console.log(await planRollout({ base, sha: planSha, token }));
+    return;
+  }
   const rolloutSha = flag("--rollout");
   if (rolloutSha) {
     const token = process.env.GCP_ACCESS_TOKEN;
