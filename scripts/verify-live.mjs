@@ -7,6 +7,8 @@
 //   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --plan <sha>
 //                                                    print live, failed, wait
 //                                                    or create (deploy.yml)
+//   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --create <sha>
+//                                                    build and roll out <sha>
 //   node scripts/verify-live.mjs --sha <sha> --wait 40
 //                                                    wait up to 40 minutes for
 //                                                    /api/health to report <sha>
@@ -145,6 +147,44 @@ export async function planRollout({
   return builds.length ? "wait" : "create";
 }
 
+/**
+ * Starts a rollout of commit `sha` through the App Hosting API: a build of
+ * that commit from the backend's GitHub link, and a rollout of the build,
+ * which App Hosting starts once the build is ready. App Hosting's own agent
+ * reads the repository, so the caller needs App Hosting rights only (the
+ * Firebase CLI also reads the Developer Connect link first, which would need
+ * a grant near GitHub tokens). Returns the build's name.
+ */
+export async function createRollout({
+  sha,
+  token,
+  fetcher = fetch,
+  now = new Date(),
+}) {
+  // App Hosting ids: lowercase, start with a letter, 3 to 30 characters.
+  const id = `gh-${sha.slice(0, 9)}-${now.getTime().toString(36)}`;
+  const post = async (path, body) => {
+    const response = await fetcher(`${BACKEND}/${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      throw new Error(
+        `App Hosting ${path.split("?")[0]} answered ${response.status}: ${(await response.text()).slice(0, 300)}`,
+      );
+    }
+  };
+  const build = `${BACKEND.replace("https://firebaseapphosting.googleapis.com/v1beta/", "")}/builds/${id}`;
+  await post(`builds?buildId=${id}`, { source: { codebase: { commit: sha } } });
+  await post(`rollouts?rolloutId=${id}`, { build });
+  return build;
+}
+
 /** The surfaces a release must not break. Each returns null or a failure. */
 export function smokeChecks(base) {
   return [
@@ -272,6 +312,17 @@ async function main() {
       process.exit(1);
     }
     console.log(await planRollout({ base, sha: planSha, token }));
+    return;
+  }
+  const createSha = flag("--create");
+  if (createSha) {
+    const token = process.env.GCP_ACCESS_TOKEN;
+    if (!token) {
+      console.error("verify-live: --create needs GCP_ACCESS_TOKEN.");
+      process.exit(1);
+    }
+    const build = await createRollout({ sha: createSha, token });
+    console.log(`verify-live: started ${build.split("/").at(-1)} for ${createSha}.`);
     return;
   }
   const rolloutSha = flag("--rollout");

@@ -24,15 +24,16 @@ export type PublicReadModelPart = keyof typeof PUBLIC_READ_MODEL_TAGS;
  * so this only bounds a missed invalidation. Next gives a page the shortest
  * revalidate of anything it reads, so this must not undercut the pages that
  * read it: at 300s the hourly pages (/, /jobs, /events) regenerated every five
- * minutes. What Organizations say about jobs is read by every job page, which
- * is cached for a day, so it gets a day: an Organization's edit reaches job
- * pages within a day (its own page within five minutes).
+ * minutes. Every job page, cached for a day, reads the Organization directory
+ * and what Organizations say about jobs, so both get a day. A write
+ * invalidates them at once on the instance that saved it; other instances and
+ * the CDN catch up within a day.
  */
 const PUBLIC_READ_MODEL_REVALIDATE_SECONDS: Record<
   PublicReadModelPart,
   number
 > = {
-  organizations: 3600,
+  organizations: 86_400,
   organizationRecord: 86_400,
   spaces: 3600,
   cohortSessions: 3600,
