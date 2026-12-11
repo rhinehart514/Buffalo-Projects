@@ -32,13 +32,10 @@ export const publicToolNames = [
   "check_project_address",
 ].sort();
 
-export function assertToolContract(tools, intelligence = false) {
-  const expected = intelligence
-    ? [...publicToolNames, "inspect_buffalo_context", "discover_buffalo"].sort()
-    : publicToolNames;
+export function assertToolContract(tools) {
   assert.deepEqual(
     tools.map(({ name }) => name).sort(),
-    expected,
+    publicToolNames,
     "Public tool inventory changed; no protected/private commands may appear",
   );
   for (const tool of tools) {
@@ -209,17 +206,14 @@ export function createPacedFetch(fetchImpl = fetch, intervalMs = 6_500) {
   };
 }
 
-export async function runPluginAcceptance(
-  client,
-  { allowEmpty = false, intelligence = false } = {},
-) {
+export async function runPluginAcceptance(client, { allowEmpty = false } = {}) {
   assert.equal(
     client.getServerVersion()?.name,
     "io.github.rhinehart514/buffalo-projects",
     "Connect to combined /mcp",
   );
   const { tools } = await client.listTools();
-  assertToolContract(tools, intelligence);
+  assertToolContract(tools);
   const listed = await client.listResources();
   assert(
     listed.resources.some(({ uri }) => uri === discoveryResourceUri),
@@ -379,7 +373,7 @@ export async function runPluginAcceptance(
 
 async function main() {
   const args = process.argv.slice(2);
-  const knownFlags = new Set(["--allow-empty", "--intelligence"]);
+  const knownFlags = new Set(["--allow-empty"]);
   assert(
     args.filter((arg) => !arg.startsWith("--")).length <= 1,
     "Provide one base URL",
@@ -424,7 +418,6 @@ async function main() {
     );
     const result = await runPluginAcceptance(client, {
       allowEmpty: args.includes("--allow-empty"),
-      intelligence: args.includes("--intelligence"),
     });
     console.log(
       JSON.stringify(

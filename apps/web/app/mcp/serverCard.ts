@@ -17,8 +17,7 @@ export const PUBLIC_MCP_DESCRIPTION =
 
 /**
  * The tools `/mcp` registers, for the card, llms.txt and the agent pages.
- * publicServer.test.ts fails when this and tools/list disagree. Intelligence
- * tools register only behind BUFFALO_INTELLIGENCE_ENABLED and are left out.
+ * publicServer.test.ts fails when this and tools/list disagree.
  */
 export const PUBLIC_MCP_TOOLS = [
   "find_what_matters",

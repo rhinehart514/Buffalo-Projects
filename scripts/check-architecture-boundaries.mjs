@@ -34,7 +34,6 @@ const WEB_APPLICATION_LAYERS = new Set([
   "profile",
   "record",
   "embeds",
-  "intelligence",
   "next-steps",
   "alerts",
   // The email door composes auth with every module's intent handler.

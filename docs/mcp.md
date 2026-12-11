@@ -124,8 +124,6 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 | ---------------------------- | ----------------------------------------------------- | --------------------------------- |
 | `show_buffalo_opportunities` | Renders a shortlist card for chosen Job and Event ids | `jobs`, `events` (1-10 ids total) |
 
-Intelligence tools register only when `BUFFALO_INTELLIGENCE_ENABLED=1`. They are not in the count.
-
 ## Contracts worth knowing
 
 - **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.

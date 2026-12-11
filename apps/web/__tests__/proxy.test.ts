@@ -48,7 +48,7 @@ describe("proxy", () => {
     ["/manage/organizations/example/invitation?invitation=one", "/app"],
     ["/manage/spaces/example", "/app"],
     ["/manage/cohorts/example", "/app"],
-    ["/manage/intelligence", "/admin/intelligence"],
+    ["/manage/intelligence", "/admin"],
     ["/manage/actions", "/admin"],
   ])("sends the retired workspace address %s to %s for good", (path, to) => {
     const response = proxy(request(path));
@@ -60,7 +60,7 @@ describe("proxy", () => {
       expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
   });
-  it.each(["/app", "/app/settings", "/admin", "/admin/intelligence"])(
+  it.each(["/app", "/app/settings", "/admin"])(
     "requires sign in for %s",
     (path) => {
       const response = proxy(request(path));
@@ -195,24 +195,6 @@ describe("proxy", () => {
     expect(response.status).toBe(301);
     const location = new URL(response.headers.get("location")!);
     expect(`${location.pathname}${location.search}`).toBe(to);
-  });
-  it("answers a real 404 for chat and discovery while intelligence is off", () => {
-    const previous = process.env["BUFFALO_INTELLIGENCE_ENABLED"];
-    try {
-      delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
-      for (const path of ["/chat", "/intelligence", "/intelligence/abc"]) {
-        expect(proxy(request(path)).status).toBe(404);
-      }
-      expect(proxy(request("/chatgpt")).status).toBe(200);
-      process.env["BUFFALO_INTELLIGENCE_ENABLED"] = "1";
-      expect(proxy(request("/chat")).status).toBe(200);
-    } finally {
-      if (previous === undefined) {
-        delete process.env["BUFFALO_INTELLIGENCE_ENABLED"];
-      } else {
-        process.env["BUFFALO_INTELLIGENCE_ENABLED"] = previous;
-      }
-    }
   });
   it.each([
     ["/open-cohort", "/tuesdays"],

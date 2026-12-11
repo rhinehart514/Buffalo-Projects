@@ -11,7 +11,6 @@
  * fall back to the bundled copy. Tests pass the env they mean explicitly.
  */
 export const LIVE_SERVICE_ENV_KEYS = [
-  "AI_GATEWAY_API_KEY",
   "ANTHROPIC_API_KEY",
   "FIREBASE_SERVICE_ACCOUNT_BASE64",
   "GEMINI_API_KEY",

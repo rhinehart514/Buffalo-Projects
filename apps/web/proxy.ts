@@ -193,22 +193,6 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(folded, 301));
   }
 
-  // Chat and discovery search exist only while BUFFALO_INTELLIGENCE_ENABLED is
-  // on. Their pages call notFound() behind the root loading boundary, which
-  // streams a 200, so answer the real 404 here before the page mounts.
-  if (
-    (pathname === "/chat" ||
-      pathname === "/intelligence" ||
-      pathname.startsWith("/intelligence/")) &&
-    process.env["BUFFALO_INTELLIGENCE_ENABLED"] !== "1"
-  ) {
-    return applySecurityHeaders(
-      NextResponse.rewrite(new URL("/_not-found", request.url), {
-        status: 404,
-      }),
-    );
-  }
-
   // A closed posting's page is not rebuilt, so its URL would 404. Send it,
   // permanently, to the closest page that still exists (its role, employer,
   // or field). Live postings and the static jobs routes pass through.
@@ -258,14 +242,10 @@ export function proxy(request: NextRequest) {
   // The /manage workspace was retired on November 15, 2026 (ADR 0006). Its
   // operator pages land in /admin; everything else lands on /app.
   if (pathname === "/manage" || pathname.startsWith("/manage/")) {
-    // Opportunity outcomes (/manage/actions) retired on 11/29; it opens admin.
-    const operatorPage = MANAGE_OPERATOR_PAGE.exec(pathname)?.[1];
+    // Opportunity outcomes (/manage/actions) retired on 11/29 and
+    // intelligence on 12/11; both open admin.
     const destination = new URL(
-      operatorPage === "intelligence"
-        ? "/admin/intelligence"
-        : operatorPage
-          ? "/admin"
-          : "/app",
+      MANAGE_OPERATOR_PAGE.test(pathname) ? "/admin" : "/app",
       request.url,
     );
     return applySecurityHeaders(NextResponse.redirect(destination, 308));

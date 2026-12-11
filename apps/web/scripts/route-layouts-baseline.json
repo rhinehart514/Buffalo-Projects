@@ -1,4 +1,4 @@
 {
-  "offLayout": ["/admin", "/admin/intelligence", "/app", "/chat"],
+  "offLayout": ["/admin", "/app"],
   "ownTitle": ["/organizations/[slug]/corrections"]
 }
