@@ -126,9 +126,41 @@ describe("job facet gating", () => {
     expect(isInternship(job({ employmentType: "internship" }))).toBe(true);
   });
 
+  it("finds tech occupations across industries without including retail front ends", () => {
+    const occupation = {
+      code: "15-1252.00",
+      socCode: "15-1252",
+      title: "Software Developers",
+    };
+    const developer = job({ occupation, title: "Front End Developer" });
+    const page = getJobFacetPage(
+      "tech",
+      withJobs([
+        developer,
+        job({ occupation, title: "Team Captain (Front End)" }),
+        job({ occupation: null, title: "Technology Sales" }),
+        job({
+          occupation: {
+            code: "29-1141.00",
+            socCode: "29-1141",
+            title: "Registered Nurses",
+          },
+        }),
+      ]),
+    );
+    expect(page?.projection.data.jobs).toEqual([developer]);
+    expect(page?.projection.data.collection.indexable).toBe(false);
+  });
+
   it("keeps the facet paths out of the closed-job redirects", () => {
     const table = retiredJobRedirectTable();
-    for (const slug of ["part-time", "remote", "no-degree", "internships"]) {
+    for (const slug of [
+      "part-time",
+      "remote",
+      "no-degree",
+      "internships",
+      "tech",
+    ]) {
       expect(retiredJobDestination(slug, table)).toBeNull();
     }
   });

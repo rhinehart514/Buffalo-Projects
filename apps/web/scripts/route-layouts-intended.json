@@ -49,6 +49,7 @@
   "/jobs/part-time/[town]": "Index",
   "/jobs/pay": "Read",
   "/jobs/remote": "Index",
+  "/jobs/tech": "Index",
   "/jobs/role": "Index",
   "/jobs/role/[role]": "Index",
   "/jobs/search": "Index",

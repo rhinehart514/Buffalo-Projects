@@ -55,6 +55,7 @@ export function OnetAttribution() {
 const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
   "part-time": "Part-time jobs",
   "full-time": "Full-time jobs",
+  tech: "Tech jobs",
   remote: "Remote and hybrid jobs",
   "no-degree": "Jobs without a degree",
   internships: "Internships",
