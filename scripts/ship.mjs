@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // One command from local change to live: commit the named paths, push (the
 // pre-push hook typechecks), open the PR and turn on auto-merge. CI is the
-// gate; when it passes GitHub merges, App Hosting rolls the merge out, and
-// .github/workflows/deploy.yml confirms it live. Nobody waits.
+// gate; when it passes GitHub merges, and .github/workflows/deploy.yml rolls
+// main out within the hour and confirms it live. Nobody waits.
 //
 //   mise exec -- pnpm ship -m "feat(jobs): ..." -- <paths>
 //   mise exec -- pnpm ship                    already committed: push and PR
@@ -120,7 +120,7 @@ function main() {
 
   const subjects = git(["log", "--format=- %s", "origin/main..HEAD"]);
   const title = options.title ?? git(["log", "-1", "--format=%s"]);
-  const body = `${subjects}\n\nShipped with \`pnpm ship\`: CI gates the merge, App Hosting rolls out the merge and deploy.yml confirms it live.`;
+  const body = `${subjects}\n\nShipped with \`pnpm ship\`: CI gates the merge, and deploy.yml rolls it out within the hour and confirms it live.`;
 
   // The repository is public: PR text gets the same scan CI's privacy check runs.
   const scratch = mkdtempSync(join(tmpdir(), "ship-"));
@@ -152,7 +152,7 @@ function main() {
     run("gh", ["pr", "merge", branch, "--auto", "--squash", "--delete-branch"]);
   }
   process.stdout.write(
-    `\nship: ${url || "(dry run)"}\n${options.merge ? "Auto-merge is on: it merges when CI passes, then App Hosting rolls it out and deploy.yml confirms it live." : "Opened without auto-merge."}\n`,
+    `\nship: ${url || "(dry run)"}\n${options.merge ? "Auto-merge is on: it merges when CI passes, then deploy.yml rolls it out within the hour and confirms it live." : "Opened without auto-merge."}\n`,
   );
 }
 

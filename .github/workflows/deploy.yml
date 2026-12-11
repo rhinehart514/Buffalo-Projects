@@ -1,17 +1,23 @@
-# Confirms each production deploy. App Hosting rolls out main on its own
-# (the backend follows main through its GitHub connection). On every push to
-# main, which the PR's CI already gated, this waits for App Hosting's rollout
-# of that commit, fails if the rollout fails, then smoke-tests
-# buffaloprojects.com. Its runs are
-# GitHub's record of what reached production.
+# Ships main to production, at most once an hour. App Hosting does not roll out
+# pushes on its own: every rollout is a seven-minute build, a cold server and
+# an emptied CDN, and a busy day of one rollout per merge (25-30) was most of
+# the Google bill. So merges wait for the next hour, and go out together.
+#
+# Each run asks scripts/verify-live.mjs --plan what to do with main's head:
+# only a smoke test if /api/health already serves it (the daily refresh
+# deploys main too), nothing if a build of it already failed (its first run went red; the
+# next merge gets a new commit), wait if a build is under way, otherwise start
+# a rollout. Then it waits for the rollout and smoke-tests buffaloprojects.com.
+# Its runs are GitHub's record of what reached production. Need it live now?
+# Run this workflow by hand (gh workflow run deploy.yml).
 #
 # Auth is keyless: GitHub's OIDC token is exchanged through the `github`
 # workload identity pool, whose provider only trusts this repository's main
-# branch, for the read-only github-deploy service account.
+# branch, for the github-deploy service account (App Hosting developer).
 name: deploy
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "41 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,33 +34,48 @@ jobs:
     environment:
       name: production
       url: https://buffaloprojects.com
-    env:
-      SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.SHA }}
-      - name: Skip if main has moved on
-        id: latest
-        run: |
-          head=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$head" != "$SHA" ]; then
-            echo "main is at $head; that commit's own run confirms it."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Read main's head
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: google-github-actions/auth@v2
         id: gcp
-        if: steps.latest.outputs.skip != 'true'
         with:
           workload_identity_provider: projects/743505028738/locations/global/workloadIdentityPools/github/providers/buffalo-projects
           service_account: github-deploy@buffalo-projects-4ca32.iam.gserviceaccount.com
           token_format: access_token
       - uses: actions/setup-node@v4
-        if: steps.latest.outputs.skip != 'true'
         with:
           node-version-file: .nvmrc
-      - name: Wait for App Hosting's rollout, then smoke-test it
-        if: steps.latest.outputs.skip != 'true'
+      - name: Decide
+        id: plan
         env:
           GCP_ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          SHA: ${{ steps.head.outputs.sha }}
+        run: |
+          plan=$(node scripts/verify-live.mjs --plan "$SHA")
+          echo "plan=$plan" >> "$GITHUB_OUTPUT"
+          case "$plan" in
+            live) echo "production already serves $SHA." ;;
+            failed) echo "::warning::App Hosting already failed to build $SHA; not rebuilding it. Fix forward or roll back (docs/operations.md#rollback)." ;;
+            wait) echo "a build of $SHA is under way; waiting on it." ;;
+            create) echo "rolling out $SHA." ;;
+          esac
+      - name: Roll out main
+        if: steps.plan.outputs.plan == 'create'
+        env:
+          SHA: ${{ steps.head.outputs.sha }}
+        run: >-
+          npx --yes firebase-tools@15.39.0 apphosting:rollouts:create web
+          --git-commit "$SHA" --force --non-interactive
+          --project buffalo-projects-4ca32
+      - name: Wait for the rollout, then smoke-test it
+        if: steps.plan.outputs.plan == 'create' || steps.plan.outputs.plan == 'wait'
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          SHA: ${{ steps.head.outputs.sha }}
         run: node scripts/verify-live.mjs --rollout "$SHA" --wait 45
+      - name: Smoke-test what's already live
+        if: steps.plan.outputs.plan == 'live'
+        run: node scripts/verify-live.mjs
