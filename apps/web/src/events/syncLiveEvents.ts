@@ -22,10 +22,14 @@ import { isMissingCacheContext } from "@/lib/publicReadCache";
 export const LIVE_EVENTS_TAG = "snapshots:events";
 
 /**
- * Safety net if a publish never reaches the revalidate route: pages pick up a
- * new version within the hour anyway. One pointer read per hour per cache.
+ * Safety net if a publish never reaches the revalidate route. The daily
+ * refresh also rolls out a new build, which starts with an empty cache, so a
+ * day is enough. It must not be shorter: Next gives a page the shortest
+ * revalidate of anything it reads, and every jobs page's sidebar counts read
+ * this pointer, so at an hour the daily job pages expired hourly and the
+ * server re-rendered each about three times a day.
  */
-const LIVE_EVENTS_REVALIDATE_SECONDS = 3600;
+const LIVE_EVENTS_REVALIDATE_SECONDS = 86_400;
 
 type StorageSource = Extract<SnapshotSource, { kind: "storage" }>;
 
