@@ -38,13 +38,7 @@ Never point local work at production credentials.
 
 ## Check it
 
-| Command                           | What it runs                                                                              |
-| --------------------------------- | ----------------------------------------------------------------------------------------- |
-| `scripts/check`                   | Lint ratchets, design-system lint, architecture boundaries, script tests (under a minute) |
-| `pnpm verify:quick`               | Typecheck, lint, unit tests                                                               |
-| `pnpm ship -m "<msg>" -- <paths>` | Commits only those paths, opens the PR and turns on auto-merge                            |
-
-CI (`.github/workflows/ci.yml`) is the gate: its `gate` job needs fast checks, related tests, unit tests, deep checks and the production build. E2E and changed-file coverage run on every PR but report only. Merging to `main` deploys; `deploy.yml` confirms the rollout. Lefthook runs lint on commit and typecheck plus related tests on push. Use the pinned Node through `mise exec -- pnpm …`.
+`mise exec -- scripts/check` is the fast gate (under a minute). `pnpm check` is what CI runs. `pnpm ship -m "<msg>" -- <paths>` commits those paths, opens the PR and turns on auto-merge. The full gate is in [operations](docs/operations.md#gate).
 
 ## Start here
 
@@ -56,13 +50,13 @@ CI (`.github/workflows/ci.yml`) is the gate: its `gate` job needs fast checks, r
 
 ## Workspaces
 
-| Path                        | What it is                                                     |
-| --------------------------- | -------------------------------------------------------------- |
-| `apps/web`                  | Next.js site, HTTP and MCP routes, every domain                |
-| `apps/mcp`, `apps/cli`      | Owner-authorized builder tools                                 |
-| `packages/schema`           | Shared Project record, Organization and job pay contracts      |
-| `packages/*`                | Builder tooling, capability and rendering boundaries           |
-| `plugins/buffalo-discovery` | Assistant plugin for jobs and events                           |
+| Path                        | What it is                                                |
+| --------------------------- | --------------------------------------------------------- |
+| `apps/web`                  | Next.js site, HTTP and MCP routes, every domain           |
+| `apps/mcp`, `apps/cli`      | Owner-authorized builder tools                            |
+| `packages/schema`           | Shared Project record, Organization and job pay contracts |
+| `packages/*`                | Builder tooling, capability and rendering boundaries      |
+| `plugins/buffalo-discovery` | Assistant plugin for jobs and events                      |
 
 ## Docs
 

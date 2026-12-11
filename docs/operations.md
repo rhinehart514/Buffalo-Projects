@@ -10,14 +10,14 @@ CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the 
 
 ### Gate
 
-| Step                              | What runs                                                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| pre-commit (`lefthook.yml`)       | ESLint, design-system lint, the anti-slop ratchet and Prettier, on staged files                                                                                    |
-| pre-push (`scripts/pre-push.mjs`) | typecheck only; CI runs lint and tests on the PR                                                                                                                   |
-| `scripts/check`                   | the fast gate: ratchets, design-system lint, architecture boundaries, script tests (`--full` adds `pnpm verify:quick`)                                             |
-| `pnpm verify:quick`               | typecheck, lint, script and unit tests, no coverage and no build. The working loop                                                                                 |
-| CI / `pnpm verify`                | the release gate: production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, production build, public and analytics Chromium E2E |
-| nightly (`hygiene.yml`)           | `pnpm check:hygiene`: knip and depcheck. Dead code and unused dependencies never hold a release                                                                    |
+| Step                              | What runs                                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| pre-commit (`lefthook.yml`)       | ESLint, design-system lint, the anti-slop ratchet and Prettier, on staged files                                         |
+| pre-push (`scripts/pre-push.mjs`) | typecheck, the launch-surface check and route layouts                                                                   |
+| `scripts/check`                   | the fast local gate: ratchets, workspace lint (architecture boundaries, UI drift), design-system lint, script tests     |
+| `pnpm check`                      | what CI's fast job runs: `scripts/check` plus typecheck, web ESLint, stylelint, launch surface and design-system checks |
+| CI (`ci.yml`)                     | `pnpm check`, then by tier: unit tests, `check.mjs --deep-extra`, the production build; E2E and coverage report only    |
+| nightly (`hygiene.yml`)           | knip and depcheck. Dead code and unused dependencies never hold a release                                               |
 
 - CI runs `node scripts/verify.mjs --no-audit --no-deep --no-coverage --strict` for the production build and, in a separate report-only job the gate doesn't wait on, E2E. `--strict` turns any `SKIP` into a failure. The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.

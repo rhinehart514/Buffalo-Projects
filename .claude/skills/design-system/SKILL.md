@@ -5,7 +5,7 @@ description: How Buffalo Projects' web design system is structured, its conventi
 
 # Design system
 
-Paths are relative to `apps/web`. The look: a near-white canvas, white cards raised on a layered shadow ring (lines only divide), Cal Sans for names and numbers, Geist for everything else, one blue for actions and what is live. Controls are 32px high with an 8px radius, tags 6px, wells 10px, cards 16px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
+Paths are relative to `apps/web`. The look: a near-white canvas, white cards raised on a layered shadow ring (lines only divide), Funnel Display for names and numbers, Funnel Sans for everything else, one blue for actions and what is live. Controls are 32px high with an 8px radius, tags 6px, wells 10px, cards 16px. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP): its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is where components and layouts are designed, and the code implements them. Values are the exception: they live only in `src/styles/foundations.css`, drawn in the Library's `Foundations A` and `Foundations B` boards. The product is light only. For a component or layout, the Library is the intent: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
 
 ## Layers
 
@@ -16,7 +16,6 @@ Paths are relative to `apps/web`. The look: a near-white canvas, white cards rai
 | Molecules   | Molecules (`kpzJX`)                             | `src/components/patterns`    | the same three                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Organisms   | Organisms (`XPYoH`)                             | the owning domain folder     | none yet: an organism a second domain needs moves to `patterns`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Pages       | Pages (`piyFe`): Index, Detail, Workspace, Form | `app/**/page.tsx`            | `routes:layouts` (in `verify:design-system`): which of the four each route renders; `scripts/route-layouts-baseline.json` lists the routes on none and may only shrink, `scripts/route-layouts-intended.json` names the layout every route is meant to become, and `EXEMPT` lists the art-directed routes. Index, Detail and Form have their components in `src/components/patterns` (`IndexPage`, `DetailPage`, `FormPage`); Workspace has none yet, so register it in `LIBRARY_LAYOUTS` in the change that builds it. A Read route counts only when its `DetailPage` has no `side` |
-| What ships  | –                                               | the live site                | `ui:measure` then `ui:ratchet`: distinct text styles, sizes, weights, colours, radii, shadows and spacing on 15 routes at 390 and 1440; `scripts/ui-distinct-baseline.json` (Nov 27, production: 124 text styles, 37 sizes, 8 weights at 1440) may only go down                                                                                                                                                                                                                                                                                                                      |
 
 Work goes bottom-up: a layer is not redesigned while a value its parts use is still undecided. Order: type, colour, space and radius, atoms, molecules, the four layouts, routes.
 
@@ -48,7 +47,7 @@ The rules every layout follows (decided 2026-12-03):
 - Crumbs, title and content start on the `--page-gutter` left edge. Nothing is centred in its pane; Form is the only centred column.
 - The ground is `canvas` on every layout. The rail is a plain column on it, no fill and no line, and starts on the head's top line.
 - Crumbs are one line of links above the title (the page itself is not a crumb) that sticks under the shell at `top: var(--layout-nav-offset)`. Anything else that sticks goes under them: `calc(var(--layout-nav-offset) + var(--size-touch))`.
-- The page title is `text-page` Cal Sans at 400, `leading-tight`, `tracking-display`. A section heading is `text-title` Cal Sans at 400, with no band behind it and no inset.
+- The page title is `text-page` Funnel Display at 400, `leading-tight`, `tracking-display`. A section heading is `text-title` Funnel Display at 400, with no band behind it and no inset.
 - Running text stops at `--page-measure`.
 
 The shared parts, which the layouts already render; reach for them only to build a layout:
@@ -137,7 +136,7 @@ The Library is the only place a decision lives. Everything else is a question st
 2. **Decide at the lowest layer.** A pick lands in the lowest band it changes: a typeface or colour is a Foundations token, a row shape is an Atom or Molecule. Bands above inherit it. A Molecule, Organism or Page never introduces a value, face or shape its Atoms don't already have.
 3. **Jacob picks, and the pick is written down.** Add a line to the Decisions plate at the top of Foundations: date, question, answer, why, and what went to Archive. A decision that isn't on that plate hasn't been made.
 4. **Close the loop the same day.** Move the winner into the Library, move every variant (the control included) to Archive, and delete the Explore frame. An Explore frame whose question is already answered is debt, and so is a second look on the Library's variables: the Library renders in one look.
-5. **Then code.** `foundations.css` (and its mirror in `src/tokens/foundations.ts` if the value is a color), then the primitive and its Cosmos fixture, then the atom's Coverage row, through the build loop below. Measure the routes before and after (`ui:measure`, `ui:ratchet`) and record any count that fell.
+5. **Then code.** `foundations.css` (and its mirror in `src/tokens/foundations.ts` if the value is a color), then the primitive and its Cosmos fixture, then the atom's Coverage row, through the build loop below.
 6. **Every Foundations plate says what is ours.** Next to `Borrowed:` (the convention we took from another product), an `Ours:` line names the trait that comes from this product: the record, its sources, the region. A plate with nothing under `Ours:` is the next thing to explore.
 
 Not: a new look, theme value or one-off style added to the Library to try something. Use: an Explore frame with one question.
@@ -152,7 +151,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 
 - Primitives: `src/components/ui`, one file per component, named for what it is (`Plate`, `Tag`). They know nothing about the product.
 - Patterns: `src/components/patterns`, one way the product reads or behaves, built from primitives (`Detail`, `Sheet`, `Panel`, `Empty`, `Say`).
-- Composites: the owning domain folder (`src/profile`, `src/organizations`, `src/waitlist` …) or the route under `app/`.
+- Composites: the owning domain folder (`src/profile`, `src/organizations` …) or the route under `app/`.
 - Imports go one way: `ui` → `patterns` → domain and `app`. `ui` and `patterns` never import a domain folder.
 - A composite moves down to `patterns` or `ui` once a second domain needs it, and gets its line in `src/components/INDEX.md` in the same change.
 
@@ -217,7 +216,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - No class string built with a template literal: use `cn()`.
 - No `!` important modifier and no `[&_svg]:…` reach-in selector on a primitive: add the variant.
 - No hand-built `fixed inset-0` layer, `role="dialog"`, `role="menu"` or `<dialog>`: use `Sheet` to make or change something, `Panel` for a non-modal panel in place, `DropdownMenu` for actions. Exception: the three menus and the vision folder dialog in the `hand-rolled overlay` baseline, which only go down.
-- No `Dialog.Root` assembled in a feature: use `Sheet`. Exception: the three existing uses (`DeleteAccountDialog`, the spaces register screen, `MapIntroduction`).
+- No `Dialog.Root` assembled in a feature: use `Sheet`. Exception: `MapIntroduction`.
 - No `toast()` from `sonner`: use `say()` from `@/components/patterns/Say/say` with `undo` or `irreversible: true`.
 - No inline `<path d="…">` icon outside `src/components/ui` and `src/icons`: add an entry to `ui/Icon.tsx`. Exception: illustrations listed in `ILLUSTRATION_FILES`, and charts drawn from data.
 - No `title=` tooltip: use `Tooltip` beside an `aria-label`.
@@ -232,13 +231,12 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - No status dot or pill: use `StatusWord`. Exception: `Freshness`, the mark beside a record that says whether its source still lists it; its word is its accessible name and the list's group heading says it too.
 - No `var(--x)` that nothing defines, and no fallback standing in for a definition: point at the role that renders the same value.
 - No new sign-up or sign-in form: use `EmailDoorField` from `src/emailDoor`, and never say "magic link".
-- No import from `src/profile/parts` other than `useReturnFocus` and `AnswerPanel`: the audit names each part's new home.
 
 ## Tokens
 
-`src/styles/foundations.css` is the one source. Its `@theme` resets Tailwind's palette, type scale, radii, shadows and easings, so a class names a foundations value or does not compile. `src/tokens/foundations.ts` mirrors the colors and motion for email, Open Graph images, the manifest and Motion; `foundations.test.ts` fails if the two drift. Map tile colors (`CARTOGRAPHY`) live beside them and are not product colors. The `/vision` art palette lives in `src/tokens/buildSeasonSurfaces.css` and `buildSeason.ts`, scoped to that page.
+`src/styles/foundations.css` is the one source. Its `@theme` resets Tailwind's palette, type scale, radii, shadows and easings, so a class names a foundations value or does not compile. `src/tokens/foundations.ts` mirrors the colors and motion for email, Open Graph images, the manifest and Motion; `foundations.test.ts` fails if the two drift. Map tile colors (`CARTOGRAPHY`) live beside them and are not product colors.
 
-- Cal Sans's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal; everything else keeps tabular figures.
+- The display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal; everything else keeps tabular figures.
 - A value used in one place that is not a design decision (a map marker's size, a layout offset) is a literal or a local custom property in that module, never a new foundation token.
 
 ## Checks
@@ -252,11 +250,10 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 
 Run against a local production build before and after; each defaults to 15 public routes at 390 and 1440, writes to `apps/web/tmp/ui/`, and exits 1 on a difference.
 
-| Tool                                          | Proves                                                                                |
-| --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `ui:snapshot` (`--diff`)                      | Every visible element's computed style, text and box. This is the proof               |
-| `ui:screens` (`--compare --threshold 32`)     | Full-page pixels, with red-marked diffs                                               |
-| `ui:measure` (`--compare`), then `ui:ratchet` | Frequency of type, colour, radius, shadow, spacing, control heights, focus and motion |
+| Tool                                      | Proves                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------- |
+| `ui:snapshot` (`--diff`)                  | Every visible element's computed style, text and box. This is the proof |
+| `ui:screens` (`--compare --threshold 32`) | Full-page pixels, with red-marked diffs                                 |
 
 The server must render the same bytes each run: checked-in snapshots, the Firestore emulator, and a frozen clock. From `apps/web`:
 
