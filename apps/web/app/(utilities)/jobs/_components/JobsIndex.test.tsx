@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderPage, screen } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { JobsIndex } from "./JobsIndex";
@@ -8,6 +10,11 @@ import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 // The organization record is read once and kept; a no-op read keeps the
 // test off the network.
 beforeAll(() => ensureOrganizationRecord(0, async () => undefined));
+
+/** The grid keeps its sort in the address, so the list renders under nuqs. */
+function render(page: ReactElement) {
+  return renderPage(page, { wrapper: NuqsTestingAdapter });
+}
 
 const chips = () =>
   screen

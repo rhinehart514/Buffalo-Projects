@@ -54,13 +54,16 @@ describe("public events index", () => {
     });
     const recurring = events.find((event) => event.id === "wnyva-forums-2026");
     const dated = events.find((event) => event.id === "wnyva-forum-20260916");
-    const infosec = events.filter((event) =>
-      event.id.startsWith("infosec-716-"),
+    // Only Infosec 716's meetups form the series; a happy hour stands apart.
+    const infosec = events.filter(
+      (event) =>
+        event.id.startsWith("infosec-716-") && /\bmeetup\b/i.test(event.name),
     );
 
     expect(recurring).toBeDefined();
     expect(dated).toBeDefined();
     expect(recurring!.seriesId).toBe(dated!.seriesId);
+    expect(infosec.length).toBeGreaterThan(1);
     expect(new Set(infosec.map((event) => event.seriesId)).size).toBe(1);
     expect(eventUpcomingDate(recurring!, "2026-08-17")).toBe("2026-09-16");
   });

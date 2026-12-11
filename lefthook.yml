@@ -13,7 +13,7 @@ pre-commit:
     design-system:
       root: "apps/web/"
       glob: "apps/web/{app,src}/**.tsx"
-      run: pnpm exec oxlint -c oxlint.design.config.ts {staged_files}
+      run: pnpm exec oxlint -c oxlint.design.config.ts --no-error-on-unmatched-pattern {staged_files}
     anti-slop:
       glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
       run: node scripts/check-anti-slop-baseline.mjs --files {staged_files}
