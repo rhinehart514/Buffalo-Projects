@@ -246,10 +246,7 @@ async function configuredPartition(
       observed: result.jobs.length,
       reason: authoritative
         ? failureSummary || null
-        : config.adapter === "workable-xml-stream"
-          ? failureSummary ||
-            "Global syndication inventory is not employer closure evidence"
-          : "JSON-LD configuration proves a detail page, not a complete source inventory",
+        : "JSON-LD configuration proves a detail page, not a complete source inventory",
       authoritative,
       goneJobIds: result.goneDetails
         .map((failure) => stableJobId(sourceId, failure.externalId))

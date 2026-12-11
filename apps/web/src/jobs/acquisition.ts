@@ -22,12 +22,8 @@ export async function collectConfiguredSource(
   options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
   const rateLimit = { waits: 0, waitMs: 0 };
-  const defaults =
-    config.adapter === "workable-xml-stream"
-      ? { timeoutMs: 120_000, maxResponseBytes: 1_500_000_000 }
-      : DEFAULT_ACQUISITION_OPTIONS;
   const result = await collectWithAdapter(config, {
-    ...defaults,
+    ...DEFAULT_ACQUISITION_OPTIONS,
     ...options,
     rateLimit,
   });

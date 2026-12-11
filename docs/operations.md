@@ -204,7 +204,7 @@ pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline
 - Pay is shown only when the posting states it.
 - To retire a source, set its `paused` entry in `sourceDefinitions.json` (`{ "pausedOn": "YYYY-MM-DD", "reason": "..." }`). Paused postings leave public reads.
 
-Not wired: the Workable global feed (HTTP 429, no authoritative closure evidence), `haley-rss` candidates and SUNY campus-directory discovery stay manual until identity, current worksite and publication scope are reviewed. Oracle recruiting (CE) endpoints are internal-use per Oracle's docs, so the Oracle collector is not dispatched.
+Not collected: Workable's global feed (HTTP 429, no closure evidence), Haley RSS, SUNY campus directories and Oracle recruiting (internal-use per Oracle). Their collectors were deleted 12/11; git history has them.
 
 ### robots.txt
 

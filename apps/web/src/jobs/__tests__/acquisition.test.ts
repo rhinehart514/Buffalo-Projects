@@ -42,28 +42,13 @@ const ukg: RuntimeCollectorConfig = {
   boardUrl: "https://recruiting.ultipro.com/FIX1000FIXT/JobBoard/fixture",
 };
 
-const workable: RuntimeCollectorConfig = {
-  adapter: "workable-xml-stream",
-  canonicalSourceId: "workable-fixture",
-  sourceId: "workable-fixture",
-  organization: "Workable global job board",
-  pagination: { type: "single-stream", parameters: [] },
-};
-
-const haley: RuntimeCollectorConfig = {
-  adapter: "haley-rss",
-  canonicalSourceId: "haley-fixture",
-  organization: "Haley Fixture Agency",
-  feedUrl: "https://jobs.example.com/rss/rss.smpl?ff=1",
-  pagination: { type: "single-response", parameters: [] },
-};
-
 /** One approved config per adapter, plus fixtures for adapters with none. */
 const ONE_PER_ADAPTER = [
   ...new Map(
-    [...JOB_COLLECTOR_CONFIGS, lever, peopleAdmin, ukg, workable, haley].map(
-      (config) => [config.adapter, config],
-    ),
+    [...JOB_COLLECTOR_CONFIGS, lever, peopleAdmin, ukg].map((config) => [
+      config.adapter,
+      config,
+    ]),
   ).values(),
 ];
 
@@ -77,7 +62,6 @@ describe("collectConfiguredSource", () => {
       "erie-county-job-postings",
       "findly-search-api",
       "greenhouse-board-api",
-      "haley-rss",
       "icims-career-site",
       "icims-portal",
       "infor-landmark-jobs",
@@ -100,7 +84,6 @@ describe("collectConfiguredSource", () => {
       "target-job-search",
       "ukg-pro-recruiting",
       "wordpress-rest",
-      "workable-xml-stream",
       "workday-cxs",
     ]);
   });
