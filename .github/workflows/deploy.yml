@@ -4,8 +4,8 @@
 # the Google bill. So merges wait for the next hour, and go out together.
 #
 # Each run asks scripts/verify-live.mjs --plan what to do with main's head:
-# nothing if /api/health already serves it (the daily refresh deploys main
-# too), nothing if a build of it already failed (its first run went red; the
+# only a smoke test if /api/health already serves it (the daily refresh
+# deploys main too), nothing if a build of it already failed (its first run went red; the
 # next merge gets a new commit), wait if a build is under way, otherwise start
 # a rollout. Then it waits for the rollout and smoke-tests buffaloprojects.com.
 # Its runs are GitHub's record of what reached production. Need it live now?
@@ -76,3 +76,6 @@ jobs:
           GCP_ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
           SHA: ${{ steps.head.outputs.sha }}
         run: node scripts/verify-live.mjs --rollout "$SHA" --wait 45
+      - name: Smoke-test what's already live
+        if: steps.plan.outputs.plan == 'live'
+        run: node scripts/verify-live.mjs
