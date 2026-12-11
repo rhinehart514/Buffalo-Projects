@@ -17,7 +17,7 @@ const job = (name, fields = {}) => ({
 
 test("the job list is read from schedule-crons.sh, every row with a route", () => {
   const jobs = readScheduledJobs(readFileSync(SCHEDULE_SCRIPT, "utf8"));
-  assert.ok(jobs.length >= 4);
+  assert.ok(jobs.length >= 3);
   for (const entry of jobs) {
     assert.match(entry.path, /^\/api\/cron\/[a-z-]+$/);
     assert.equal(entry.schedule.split(" ").length, 5);

@@ -1170,17 +1170,13 @@ describe("handoffs", () => {
     });
   });
 
-  it("opens a skill run's task already handed to its runner", () => {
+  it("opens a task already handed to someone's agent", () => {
     const opened = plan(ana, {
-      clientId: "run-r1",
+      clientId: "t-r1",
       kind: "task",
-      title: "Run seo",
-      data: {
-        run: { id: "r1", skill: "seo" },
-        assignee: { holderId: "ben", label: "swarm" },
-      },
+      title: "Check seo",
+      data: { assignee: { holderId: "ben", label: "swarm" } },
     }).opens!;
-    expect(opened.run).toEqual({ id: "r1", skill: "seo" });
     expect(opened.assignee).toEqual({ holderId: "ben", label: "swarm" });
   });
 });

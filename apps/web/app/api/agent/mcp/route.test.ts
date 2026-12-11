@@ -124,19 +124,13 @@ describe("/api/agent/mcp", () => {
     expect(initialized.headers.get("mcp-session-id")).toBeNull();
     expect(initialized.headers.get("Cache-Control")).toBe("private, no-store");
     expect(body.result?.serverInfo?.name).toBe("buffalo-projects-record");
-    expect(body.result?.instructions).toContain("buffalo.wait");
+    expect(body.result?.instructions).toContain("buffalo.portfolio");
 
     const names = await toolNames(post, AGENT_KEY);
-    for (const name of [
-      ...RECORD_TOOL_NAMES,
-      "buffalo.wait",
-      "buffalo.board",
-      "buffalo.pipeline_start",
-      "buffalo.funding",
-    ]) {
+    for (const name of [...RECORD_TOOL_NAMES, "buffalo.funding"]) {
       expect(names).toContain(name);
     }
-    expect(names).toHaveLength(26);
+    expect(names).toHaveLength(11);
   });
 
   it("serves an account key the record while it is open", async () => {

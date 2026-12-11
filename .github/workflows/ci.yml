@@ -73,7 +73,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
-      - run: pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web mcp:build:apps
+      - run: pnpm --filter @buffalo/web mcp:build:discovery
       # Only the tests whose import graph reaches a changed file.
       - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --changed "${{ github.event.pull_request.base.sha }}" --passWithNoTests
 
@@ -96,7 +96,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
-      - run: pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web mcp:build:apps
+      - run: pnpm --filter @buffalo/web mcp:build:discovery
       - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --shard=${{ matrix.shard }}/3
 
   deep:

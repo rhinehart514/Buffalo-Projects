@@ -23,11 +23,12 @@ const fromSource = (
   actor: { kind: "source", sourceId: "src1", adapter: "github" },
   sourceId: "src1",
 });
+// read/write.ts readSiteInto writes as the site adapter, not as a job.
 const nightly = (projectId: string, days: number): AdoptionEvent => ({
   projectId,
   kind: "check",
   recordedAt: daysAgo(days),
-  actor: { kind: "system", job: "watch" },
+  actor: { kind: "source", sourceId: "site1", adapter: "site" },
   sourceId: "site1",
 });
 const byAgent = (projectId: string, days: number): AdoptionEvent => ({
@@ -61,11 +62,11 @@ describe("isEvidence", () => {
     expect(isEvidence({ ...fromSource("p", 1), sourceId: null })).toBe(true);
   });
 
-  it("counts the nightly watch's site check", () => {
+  it("counts the nightly site read's check", () => {
     expect(isEvidence(nightly("p", 1))).toBe(true);
   });
 
-  it("never counts a person, an agent, grid sync or another system job", () => {
+  it("never counts a person, an agent or a system job", () => {
     expect(isEvidence(byAgent("p", 1))).toBe(false);
     expect(
       isEvidence({
@@ -77,12 +78,6 @@ describe("isEvidence", () => {
       isEvidence({
         ...nightly("p", 1),
         actor: { kind: "system", job: "grid-sync" },
-      }),
-    ).toBe(false);
-    expect(
-      isEvidence({
-        ...nightly("p", 1),
-        kind: "task",
       }),
     ).toBe(false);
   });
@@ -122,20 +117,6 @@ describe("adoptionReport", () => {
     ]).weeks.at(-1)!;
     expect(current.evidenceBuilders).toBe(2);
     expect(current.evidenceBuildersBeyondNightly).toBe(1);
-  });
-
-  it("treats the nightly record-read's site checks as the nightly check too", () => {
-    // read/write.ts readSiteInto writes as the site adapter, not as a job.
-    const siteRead: AdoptionEvent = {
-      projectId: "p-alice",
-      kind: "check",
-      recordedAt: daysAgo(1),
-      actor: { kind: "source", sourceId: "site1", adapter: "site" },
-      sourceId: "site1",
-    };
-    const current = report([siteRead]).weeks.at(-1)!;
-    expect(current.evidenceBuilders).toBe(1);
-    expect(current.evidenceBuildersBeyondNightly).toBe(0);
   });
 
   it("ignores events outside the window and in the future", () => {

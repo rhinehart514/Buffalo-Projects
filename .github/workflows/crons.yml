@@ -3,9 +3,9 @@
 # missed a scheduled run, is paused or is missing. A failed run is the alarm:
 # GitHub emails the owner, so a dead night never goes unnoticed again.
 #
-# 12:30 UTC follows record-watches (04:17) and record-read (09:30) with their
-# retries done; 22:00 UTC follows data-freshness (15:00). record-notices runs
-# hourly and is judged on its latest hour.
+# 12:30 UTC follows record-read (09:30) with its retries done; 22:00 UTC
+# follows data-freshness (15:00). record-notices runs hourly and is judged on
+# its latest hour.
 #
 # Auth is the same keyless path as deploy.yml: the `github` workload identity
 # pool, which only trusts this repository's main, as github-deploy@. That

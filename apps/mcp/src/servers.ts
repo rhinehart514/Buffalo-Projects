@@ -19,7 +19,7 @@ const RECORD_INSTRUCTIONS = [
   "",
   "Rules: everything you record is private and attributed to this key. Each surface in the brief (repo, site, users, money, outreach, public) is Free, Free with undo, Ask first or Never. For Ask first, call buffalo.ask and wait for a person; never do a Never. Only a person publishes, changes a project's status or answers requests.",
   "",
-  "This connection keeps no session: pass briefVersion on writes, and to hear about changes call buffalo.wait with its last cursor as since.",
+  "This connection keeps no session: pass briefVersion on writes, and to catch up on changes pass buffalo.project the changesCursor from your last read as since.",
 ].join("\n");
 
 /**

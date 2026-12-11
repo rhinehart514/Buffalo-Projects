@@ -82,17 +82,6 @@ const runner = {
   holderId: minted.data.key.holderId,
   label: minted.data.key.label,
 };
-await api("PUT", "/api/agent-keys/self/skills", runner.token, {
-  skills: [
-    {
-      name: "seo-audit",
-      description: "Audit search basics",
-      hash: "a1b2c3d4e5f6",
-      posts: [],
-    },
-  ],
-});
-
 const browser = await chromium.launch();
 const page = await (
   await browser.newContext({ viewport: { width: 1440, height: 1000 } })
@@ -151,27 +140,13 @@ await step(
 );
 
 await step(
-  "ask: a person runs a skill on the project from the screen",
-  async () => {
-    await page.getByRole("button", { name: "Run a skill" }).click();
-    await page
-      .getByRole("combobox", { name: "Skill and who runs it" })
-      .selectOption({ label: `seo-audit · Dev’s ${runner.label}` });
-    await page.getByRole("button", { name: "Run", exact: true }).click();
-    await page.getByText(/sent out/u).waitFor();
-    await page.getByText("Runs here").waitFor();
-  },
-);
-
-await step(
   "trust: the agent's inbox holds exactly what was handed to it",
   async () => {
     const inbox = await api("GET", "/api/projects/inbox", runner.token);
     const mine = inbox.data.items
       .filter((i) => i.projectId === project.id)
-      .map((i) => (i.run ? `run:${i.run.skill}` : i.title))
-      .sort();
-    expectEqual(mine, ["Check the security headers", "run:seo-audit"], "inbox");
+      .map((i) => i.title);
+    expectEqual(mine, ["Check the security headers"], "inbox");
   },
 );
 
@@ -250,16 +225,13 @@ await step(
 
 await step("truth: the project page shows what the agent did", async () => {
   await page.goto(`${BASE}/app/p/${project.id}`);
-  await page.getByText("SEO audit", { exact: true }).waitFor();
   await page.getByText("all present").first().waitFor();
-  await page.getByText(/2 done this week/u).waitFor();
+  await page.getByText(/1 done this week/u).waitFor();
   const work = await page
     .locator("section[aria-labelledby=work] li")
     .allInnerTexts();
   if (work.some((w) => /security headers/u.test(w)))
     throw new Error("the handed task is still open");
-  if ((await page.getByText("Runs here").count()) > 0)
-    throw new Error("the finished run still shows as running");
 });
 
 await step("truth: the board row agrees with the project page", async () => {
@@ -268,13 +240,8 @@ await step("truth: the board row agrees with the project page", async () => {
     has: page.locator(`a[data-row-link="${project.id}"]`),
   });
   await row.waitFor();
-  const text = await row.innerText();
-  if (!/All pass/u.test(text))
-    throw new Error(`health on the board: ${text.replace(/\s+/gu, " ")}`);
   const brief = await api("GET", `/api/projects/${project.id}`);
-  const open = brief.data.openLoops.filter(
-    (l) => l.needs === "any" && !l.run,
-  ).length;
+  const open = brief.data.openLoops.filter((l) => l.needs === "any").length;
   const shown = Number(
     (
       await row
@@ -305,9 +272,7 @@ await step(
     );
     for (const r of rows) {
       const brief = await api("GET", `/api/projects/${r.id}`);
-      const open = brief.data.openLoops.filter(
-        (l) => l.needs === "any" && !l.run,
-      ).length;
+      const open = brief.data.openLoops.filter((l) => l.needs === "any").length;
       const shown = Number(r.work.trim() || 0);
       if (shown !== open)
         throw new Error(
@@ -500,96 +465,6 @@ await step(
     ) {
       throw new Error("no Approved decision in History");
     }
-  },
-);
-
-await step(
-  "wake: handing work to an agent wakes its long read at once",
-  async () => {
-    const start = await api(
-      "GET",
-      "/api/projects/signals?wait=0",
-      runner.token,
-    );
-    const cursor = start.data.cursor;
-    const waiting = api(
-      "GET",
-      `/api/projects/signals?since=${encodeURIComponent(cursor)}&wait=20`,
-      runner.token,
-    );
-    const begun = Date.now();
-    await api("POST", `/api/projects/${project.id}/events`, me, {
-      events: [
-        {
-          clientId: `wake-${stamp}`,
-          kind: "task",
-          title: "Check robots.txt",
-          data: {
-            assignee: { holderId: runner.holderId, label: runner.label },
-          },
-        },
-      ],
-    });
-    const woke = await waiting;
-    const kinds = (woke.data.signals ?? []).map((signal) => signal.kind);
-    if (!kinds.includes("handed"))
-      throw new Error(`woke with ${JSON.stringify(woke.data).slice(0, 200)}`);
-    if (Date.now() - begun > 15_000)
-      throw new Error("the read waited out its timeout instead of waking");
-  },
-);
-
-await step(
-  "chain: an agent's finished hop hands the next hop the result",
-  async () => {
-    const started = await api(
-      "POST",
-      `/api/projects/${project.id}/pipelines`,
-      me,
-      {
-        title: "Draft the pilot email",
-        clientId: `chain-${stamp}`,
-        hops: [
-          { to: { holderId: runner.holderId, label: runner.label } },
-          { to: { holderId: runner.holderId, label: null } },
-        ],
-      },
-    );
-    expectEqual(started.status, 200, "start a chain");
-    let brief = await api("GET", `/api/projects/${project.id}`);
-    const first = brief.data.openLoops.find(
-      (l) =>
-        l.assignee?.label === runner.label &&
-        /Draft the pilot email/u.test(l.title),
-    );
-    if (!first) throw new Error("hop 1 was not handed to the agent");
-    await api("POST", `/api/projects/${project.id}/events`, runner.token, {
-      events: [
-        {
-          clientId: `draft-${stamp}`,
-          kind: "note",
-          title: "Draft: three lines, one ask",
-        },
-      ],
-    });
-    const closed = await api(
-      "POST",
-      `/api/projects/${project.id}/loops/${first.id}`,
-      runner.token,
-      {
-        action: "close",
-        outcome: "done",
-      },
-    );
-    expectEqual(closed.status, 200, "agent closes its hop");
-    brief = await api("GET", `/api/projects/${project.id}`);
-    const second = brief.data.openLoops.find(
-      (l) =>
-        l.assignee?.holderId === runner.holderId &&
-        l.assignee?.label === null &&
-        l.id !== first.id,
-    );
-    if (!second) throw new Error("hop 2 never reached the person");
   },
 );
 

@@ -118,7 +118,7 @@ function rootFiles(ref, repoRoot) {
           build:
             'pnpm --filter "./packages/**" -r --if-present build && pnpm --filter "./apps/*" -r build',
           typecheck: "pnpm build && pnpm -r typecheck",
-          test: "pnpm --filter buffalo-projects-mcp build:app && vitest run --config vitest.packages.config.ts",
+          test: "vitest run --config vitest.packages.config.ts",
           smoke: "pnpm --filter buffalo-projects-mcp smoke",
         },
         devDependencies: { vitest: rootPackage.devDependencies.vitest },

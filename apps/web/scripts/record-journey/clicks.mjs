@@ -121,17 +121,6 @@ await step("board: open a row in place and follow its link", async () => {
     .click();
 });
 
-await step("board: group view folds and unfolds", async () => {
-  await page.getByRole("button", { name: "By group" }).click();
-  const header = page.locator("th[scope=rowgroup] button").first();
-  const before = await page.locator("tbody th[scope=row]").count();
-  await header.click();
-  const folded = await page.locator("tbody th[scope=row]").count();
-  if (folded >= before) throw new Error("folding hid nothing");
-  await header.click();
-  await page.getByRole("button", { name: "All projects" }).click();
-});
-
 await step("board: search finds and opens a project", async () => {
   await page
     .getByRole("searchbox", { name: "Search every project" })
@@ -167,28 +156,6 @@ await step("board: add an agent, copy its key, switch it off", async () => {
       throw new Error("revoked key still listed");
     });
   await page.keyboard.press("Escape");
-});
-
-await step("board: run a skill once on every project", async () => {
-  await page.getByRole("button", { name: "Run a skill" }).click();
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await page.getByText(/sent out/u).waitFor();
-});
-
-await step("board: expand a run and stop a schedule", async () => {
-  await page
-    .locator("section[aria-labelledby=runs-title] li button[aria-expanded]")
-    .first()
-    .click();
-  await page
-    .locator("section[aria-labelledby=runs-title] a[href^='/app/p/']")
-    .first()
-    .waitFor();
-  const stop = page.getByRole("button", { name: "Stop" }).first();
-  if (await stop.count()) {
-    await stop.click();
-    await page.getByText("Stopped").waitFor();
-  }
 });
 
 await step("board: create a project and land on it", async () => {
@@ -370,26 +337,6 @@ await step(
       .waitFor();
   },
 );
-
-await step("project: add to a group and remove it", async () => {
-  const input = page
-    .getByRole("combobox", { name: "Add to a group" })
-    .or(page.getByRole("textbox", { name: "Add to a group" }));
-  await input.fill("Studio");
-  await input.press("Enter");
-  await page.getByRole("button", { name: "Remove from Studio" }).waitFor();
-  await page.getByRole("button", { name: "Remove from Studio" }).click();
-  await page
-    .getByRole("button", { name: "Remove from Studio" })
-    .waitFor({ state: "detached" });
-});
-
-await step("project: run a skill on this project", async () => {
-  await page.getByRole("button", { name: "Run a skill" }).click();
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await page.getByText(/sent out/u).waitFor();
-  await page.getByText("Runs here").waitFor();
-});
 
 await step(
   "project: public sheet switch moves at once, both ways",

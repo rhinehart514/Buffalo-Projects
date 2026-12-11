@@ -100,7 +100,7 @@ async function unseenRecordNews(
   const floor = cursorAt(now.getTime() - RECORD_LOOKBACK_MS);
   const since = after && after > floor ? after : floor;
   const grant = personGrant(uid);
-  const read = await readSignals(db, grant, { since, waitSeconds: 0 }, now);
+  const read = await readSignals(db, grant, since, now);
   if (read.signals.length === 0) {
     return read;
   }

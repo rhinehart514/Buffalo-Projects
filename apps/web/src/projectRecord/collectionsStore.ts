@@ -17,19 +17,10 @@ export const RECORD_COLLECTIONS = Object.freeze({
   cursors: "recordCursors",
   /** What is handed to whom, one document per open item, for one-query inboxes. */
   inbox: "recordInbox",
-  runs: "recordRuns",
   /** Which brief version each agent key last read, per project. */
   briefReads: "recordBriefReads",
-  /** A fix that worked, kept so it can be applied to every project with the same finding. */
-  recipes: "recordRecipes",
-  /** Checks the record reruns on a schedule, reopening work when they fail again. */
-  watches: "recordWatches",
-  /** What changed for whom, one document per person or agent per change, for event-driven agents. */
+  /** What changed for whom, one document per person per change, for the notices email. */
   signals: "recordSignals",
-  /** What a shipped change moved, measured before and after. */
-  outcomes: "recordOutcomes",
-  /** One piece of work passed along a chain of hands, per project. */
-  pipelines: "recordPipelines",
   /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
   shareLinks: "recordShareLinks",
   /** Someone asking to work on a project, until an owner answers. */
@@ -40,7 +31,7 @@ export const RECORD_COLLECTIONS = Object.freeze({
   oauthCodes: "recordOAuthCodes",
 });
 
-/** Storage helpers for the named stores beside this one (recipeStore.ts, ...). */
+/** Storage helpers for the named stores beside this one (signalStore.ts, ...). */
 export function projectRef(db: Firestore, projectId: string) {
   return db.collection(RECORD_COLLECTIONS.projects).doc(projectId);
 }

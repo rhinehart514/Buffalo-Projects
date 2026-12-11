@@ -146,12 +146,12 @@ const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
 // The project record's collections belong to its stores alone: store.ts, and
-// one named store per capability (recipeStore.ts, watchStore.ts, ...) built on
+// one named store per capability (signalStore.ts, oauthStore.ts, ...) built on
 // store.ts's helpers. Routes, tests and scripts go through their functions.
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
 const PROJECT_RECORD_COLLECTION_PATTERN =
-  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordRuns|recordBriefReads|recordRecipes|recordWatches|recordSignals|recordOutcomes|recordPipelines|recordOAuthClients|recordOAuthCodes)["'`]/u;
+  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes)["'`]/u;
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",

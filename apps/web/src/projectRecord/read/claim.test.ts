@@ -104,7 +104,6 @@ describe("claiming what GitHub shows", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const { projectIds } = await claimFromGitHub(
@@ -168,7 +167,6 @@ describe("claiming what GitHub shows", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const input = {
@@ -209,7 +207,6 @@ describe("the nightly read", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const { projectIds } = await claimFromGitHub(
@@ -265,7 +262,6 @@ describe("deleting a project", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const { projectId } = await addAddressProject(
@@ -292,7 +288,6 @@ describe("deleting a project", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const { projectId } = await addRepoProject(
@@ -331,9 +326,7 @@ describe("deleting a project", () => {
     await deleteProject(fixture.db, personGrant("ana"), projectId);
     const left = [...fixture.values.keys()].filter(
       (path) =>
-        path.includes(projectId) ||
-        path.startsWith("recordSourceKeys/") ||
-        path.startsWith("recordWatches/"),
+        path.includes(projectId) || path.startsWith("recordSourceKeys/"),
     );
     expect(left).toEqual([]);
     const again = await addRepoProject(
@@ -375,7 +368,6 @@ describe("adding a source to a project you already have", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const projectId = await idea(fixture, "ana");
@@ -412,7 +404,6 @@ describe("adding a source to a project you already have", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     const projectId = await idea(fixture, "ana");
@@ -433,7 +424,6 @@ describe("adding a source to a project you already have", () => {
       fetcher: w.fetch,
       token: null,
       site: w.site,
-      probePorts: w.probePorts,
       patchBuilder,
     };
     await addRepoProject(fixture.db, "ben", "ana/tool", now, deps);

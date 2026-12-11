@@ -8,14 +8,14 @@
     "pnpm": ">=10.0.0 <11.0.0"
   },
   "scripts": {
-    "dev": "pnpm mcp:build:discovery && pnpm mcp:build:apps && next dev --webpack",
+    "dev": "pnpm mcp:build:discovery && next dev --webpack",
     "dev:emulator": "cross-env NEXT_PUBLIC_FIREBASE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo FIRESTORE_EMULATOR_HOST=localhost:8180 FIREBASE_AUTH_EMULATOR_URL=http://localhost:9099 FIREBASE_AUTH_EMULATOR_HOST=localhost:9099 FIREBASE_STORAGE_EMULATOR_HOST=localhost:9199 next dev --webpack",
-    "build": "pnpm snapshots prepare-build && pnpm mcp:build:discovery && pnpm mcp:build:apps && pnpm jobs:redirects && node scripts/verify-env.mjs && next build --webpack && node scripts/start-standalone.mjs --prepare",
+    "build": "pnpm snapshots prepare-build && pnpm mcp:build:discovery && pnpm jobs:redirects && node scripts/verify-env.mjs && next build --webpack && node scripts/start-standalone.mjs --prepare",
     "verify:production-env": "node scripts/verify-env.mjs --production",
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "start": "node scripts/start-standalone.mjs",
     "start:standalone": "node scripts/start-standalone.mjs",
-    "typecheck": "pnpm mcp:build:discovery && pnpm mcp:build:apps && tsc --noEmit -p tsconfig.json",
+    "typecheck": "pnpm mcp:build:discovery && tsc --noEmit -p tsconfig.json",
     "typecheck:jobs": "tsc --noEmit -p tsconfig.jobs.json",
     "test:design-system": "node --test scripts/audit-ui-drift.test.mjs scripts/audit-ui-drift-tokens.test.mjs scripts/route-layouts.test.mjs scripts/cosmos-coverage.test.mjs scripts/build-brand-dots.test.mjs",
     "routes:layouts": "node scripts/route-layouts.mjs",
@@ -27,7 +27,7 @@
     "knip:runtime": "knip --config knip.runtime.json --include files",
     "depcheck": "depcheck --skip-missing=true --ignores=\"@tailwindcss/postcss,tailwindcss,@types/react-dom,@vitest/coverage-v8,autoprefixer,eslint-import-resolver-typescript,postcss,postcss-load-config,tw-animate-css,react-cosmos-plugin-vite\"",
     "cycles": "madge --circular --warning --extensions ts,tsx --ts-config tsconfig.json --exclude '(^|/)(__tests__/|.*\\.(test|spec)\\.)' app src",
-    "test": "pnpm mcp:build:discovery && pnpm mcp:build:apps && vitest run --coverage",
+    "test": "pnpm mcp:build:discovery && vitest run --coverage",
     "test:rules": "node scripts/test-rules-isolated.mjs",
     "test:record": "node scripts/test-project-record-isolated.mjs",
     "test:watch": "vitest",
@@ -88,7 +88,6 @@
     "mcp:usage": "node scripts/mcp-usage.mjs",
     "adoption": "tsx scripts/adoption.ts",
     "mcp:build:discovery": "node ../mcp/scripts/build-discovery-app.mjs",
-    "mcp:build:apps": "node ../mcp/scripts/build-app.mjs",
     "record:journey": "node scripts/record-journey/clicks.mjs && W=390 node scripts/record-journey/clicks.mjs && node scripts/record-journey/value.mjs"
   },
   "lint-staged": {

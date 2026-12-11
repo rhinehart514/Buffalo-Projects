@@ -266,7 +266,6 @@ export * from "./building";
 export * from "./projectText";
 
 export * from "./projectImport";
-export * from "./agentSkills";
 
 export * from "./jobPay";
 
@@ -274,9 +273,6 @@ export * from "./discoverySearch";
 
 export * from "./projectRecord";
 export * from "./recordBriefText";
-export * from "./recordPipelines";
-export * from "./recordRecipes";
 export * from "./recordSignals";
 export * from "./recordCompany";
 export * from "./recordChanges";
-export * from "./recordOutcomes";

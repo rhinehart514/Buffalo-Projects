@@ -3,7 +3,7 @@ import { agentMcpMethodNotAllowed, createAgentMcpPostHandler } from "./handler";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const runtime = "nodejs";
-// buffalo.wait holds a call open for up to 25 seconds, plus the tool's own reads.
+// A tool call makes a few reads of its own (buffalo.project makes four).
 export const maxDuration = 60;
 
 export const POST = createAgentMcpPostHandler();

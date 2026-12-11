@@ -29,12 +29,11 @@
     "directory": "apps/mcp"
   },
   "scripts": {
-    "build": "node scripts/build-app.mjs && tsup",
-    "build:app": "node scripts/build-app.mjs",
-    "prepublishOnly": "node scripts/build-app.mjs && tsup",
+    "build": "tsup",
+    "prepublishOnly": "tsup",
     "start": "tsx src/index.ts",
-    "smoke": "node scripts/build-app.mjs && tsx src/smoke.ts",
-    "typecheck": "node scripts/build-app.mjs && tsc --noEmit -p tsconfig.json"
+    "smoke": "tsx src/smoke.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.4",

@@ -1,7 +1,5 @@
 import type { Actor, EventKind } from "@buffalo/schema";
 
-import { WATCH_JOB } from "./core";
-
 // The two numbers that decide the builder side (docs/product.md, Builders,
 // "What we count"), counted weekly and for non-admins only:
 //   1. builders whose project record updated from evidence in the last 7 days
@@ -68,8 +66,8 @@ const INTERNAL_KINDS: ReadonlySet<EventKind> = new Set([
 /**
  * Whether an event was read from a connected source rather than typed or
  * written by an agent: the source's own adapter wrote it (commits, releases,
- * deploys, orders, readings, checks), or the record's nightly watch read the
- * site itself. Agents, people, grid sync and other system jobs never count.
+ * deploys, orders, readings, checks). Agents, people and system jobs never
+ * count.
  */
 export function isEvidence(event: AdoptionEvent): boolean {
   if (INTERNAL_KINDS.has(event.kind)) {
@@ -81,15 +79,13 @@ export function isEvidence(event: AdoptionEvent): boolean {
     // sourceId empty; one naming a different source proves nothing.
     return event.sourceId === null || event.sourceId === actor.sourceId;
   }
-  return (
-    actor.kind === "system" && actor.job === WATCH_JOB && event.kind === "check"
-  );
+  return false;
 }
 
 /**
  * The scheduled site read, which runs whether or not the builder does
- * anything: the watch job's checks, and the checks the nightly record-read
- * writes through the site adapter (read/write.ts, readSiteInto).
+ * anything: the checks the nightly record-read writes through the site
+ * adapter (read/write.ts, readSiteInto), and any system job's.
  */
 function isNightlyCheck(event: AdoptionEvent): boolean {
   const { actor } = event;

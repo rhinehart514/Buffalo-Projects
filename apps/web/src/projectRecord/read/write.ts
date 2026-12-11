@@ -9,7 +9,6 @@ import type { EventInput, RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { RecordRuleBroken } from "../core";
-import type { ProbePorts } from "../siteProbe";
 import {
   readProjectFacts,
   recordEvents,
@@ -36,7 +35,6 @@ import {
 /** What reading needs from the outside world; tests pass their own. */
 export interface ReadDeps extends GitHubReadDeps {
   readonly site?: AddressCheckDeps;
-  readonly probePorts?: ProbePorts;
   /** Fills a Builder's empty fields; the Builder service's own by default. */
   readonly patchBuilder?: (uid: string, patch: BuilderPatch) => Promise<void>;
 }

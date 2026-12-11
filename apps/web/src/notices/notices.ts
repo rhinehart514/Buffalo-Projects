@@ -23,12 +23,10 @@ export interface Notice {
 
 const MOST = 6;
 
-/** How each kind of record news reads to a person; agent-only kinds are left out. */
-const RECORD_SAYS: Partial<
-  Record<
-    RecordSignal["kind"],
-    { readonly lead: string; readonly asks: boolean }
-  >
+/** How each kind of record news reads to a person. */
+const RECORD_SAYS: Record<
+  RecordSignal["kind"],
+  { readonly lead: string; readonly asks: boolean }
 > = {
   "request-opened": { lead: "Waiting on your yes: ", asks: true },
   question: { lead: "Waiting on your answer: ", asks: true },
@@ -65,17 +63,13 @@ export function composeNotice(input: {
       : [];
   });
   const site = new URL(input.tableUrl).origin;
-  const fromRecord = (input.record ?? []).flatMap((signal) => {
+  const fromRecord = (input.record ?? []).map((signal) => {
     const says = RECORD_SAYS[signal.kind];
-    return says
-      ? [
-          {
-            id: signal.id,
-            says: `${says.lead}${signal.title} (${signal.projectName}) ${site}/app/p/${signal.projectId}`,
-            asks: says.asks,
-          },
-        ]
-      : [];
+    return {
+      id: signal.id,
+      says: `${says.lead}${signal.title} (${signal.projectName}) ${site}/app/p/${signal.projectId}`,
+      asks: says.asks,
+    };
   });
   // What waits on the person comes first.
   const items = [...fromExchanges, ...fromRecord].sort(

@@ -7,7 +7,6 @@ import { sendNotices } from "@/notices/store";
 import { readSignals } from "@/projectRecord/signalStore";
 import {
   actOnLoop,
-  changeBrief,
   changeProjectMembers,
   createProject,
   markSeen,
@@ -19,7 +18,7 @@ import {
 } from "@/projectRecord/store";
 import type { OutgoingEmail } from "@/services/mailer";
 
-/** News reaches the person or agent it's for, in the same write as the change. */
+/** News reaches the person it's for, in the same write as the change. */
 
 let db: Firestore;
 const jo = personGrant("sig-jo");
@@ -73,14 +72,13 @@ const news = async (
   projectId: string,
   since = START,
 ) =>
-  (await readSignals(db, grant, { since, waitSeconds: 0 }, at(30))).signals
+  (await readSignals(db, grant, since, at(30))).signals
     .filter((signal) => signal.projectId === projectId)
     .map((signal) => [signal.kind, signal.title]);
 
 describe("signals", () => {
-  it("tell an agent work was handed to it, and nobody about their own move", async () => {
+  it("tell a person work was handed to them, and nobody about their own move", async () => {
     const project = await shared("Signals handed");
-    const koda = await agentOf("sig-nia", "koda");
     const [opened] = await recordEvents(
       db,
       jo,
@@ -90,32 +88,19 @@ describe("signals", () => {
           clientId: "t",
           kind: "task",
           title: "Add security headers",
-          data: { assignee: { holderId: "sig-nia", label: "koda" } },
+          data: { assignee: { holderId: "sig-nia", label: null } },
         },
       ],
       at(1),
     );
-    expect(await news(koda, project.id)).toEqual([
+    expect(await news(nia, project.id)).toEqual([
       ["handed", "Add security headers"],
     ]);
     expect(await news(jo, project.id)).toEqual([]);
-    expect(await news(nia, project.id)).toEqual([]);
-    // Handing it on tells the next hand; finishing it tells whoever wrote it.
-    const grid = await agentOf("sig-jo", "grid");
+    // Finishing it tells whoever wrote it.
     await actOnLoop(
       db,
-      koda,
-      project.id,
-      opened!.loopId!,
-      { action: "assign", to: { holderId: "sig-jo", label: "grid" } },
-      at(2),
-    );
-    expect(await news(grid, project.id)).toEqual([
-      ["handed", "Add security headers"],
-    ]);
-    await actOnLoop(
-      db,
-      grid,
+      nia,
       project.id,
       opened!.loopId!,
       { action: "close", outcome: "done", evidence: [] },
@@ -126,10 +111,31 @@ describe("signals", () => {
     ]);
   });
 
-  it("put an agent's request in front of every owner and its answer in front of the agent", async () => {
+  it("tell nobody when work is handed to an agent", async () => {
+    const project = await shared("Signals to an agent");
+    const koda = await agentOf("sig-nia", "koda");
+    await recordEvents(
+      db,
+      jo,
+      project.id,
+      [
+        {
+          clientId: "t",
+          kind: "task",
+          title: "Rotate the push key",
+          data: { assignee: { holderId: "sig-nia", label: "koda" } },
+        },
+      ],
+      at(1),
+    );
+    expect(await news(koda, project.id)).toEqual([]);
+    expect(await news(nia, project.id)).toEqual([]);
+  });
+
+  it("put an agent's request in front of every owner", async () => {
     const project = await shared("Signals asks");
     const koda = await agentOf("sig-nia", "asker");
-    const [asked] = await recordEvents(
+    await recordEvents(
       db,
       koda,
       project.id,
@@ -149,119 +155,10 @@ describe("signals", () => {
     expect(await news(nia, project.id)).toEqual([
       ["request-opened", "Email the pilot family"],
     ]);
-    const before = await readSignals(
-      db,
-      koda,
-      { since: START, waitSeconds: 0 },
-      at(30),
-    );
-    await actOnLoop(
-      db,
-      nia,
-      project.id,
-      asked!.loopId!,
-      { action: "close", outcome: "dropped", evidence: [] },
-      at(2),
-    );
-    expect(await news(koda, project.id, before.cursor)).toEqual([
-      ["request-answered", "Declined: Email the pilot family"],
-    ]);
-    // From the new cursor there's nothing more.
-    const after = await readSignals(
-      db,
-      koda,
-      { since: before.cursor, waitSeconds: 0 },
-      at(30),
-    );
-    expect(
-      (
-        await readSignals(
-          db,
-          koda,
-          { since: after.cursor, waitSeconds: 0 },
-          at(30),
-        )
-      ).signals,
-    ).toEqual([]);
-  });
-
-  it("tell every member's agents the brief changed, but not when an agent only proposes", async () => {
-    const project = await shared("Signals brief");
-    const koda = await agentOf("sig-nia", "reader");
-    await changeBrief(
-      db,
-      koda,
-      project.id,
-      {
-        op: "propose",
-        section: "who",
-        text: "Carers",
-        reason: "Three interviews",
-      },
-      at(1),
-    );
-    expect(await news(koda, project.id)).toEqual([]);
-    await changeBrief(
-      db,
-      jo,
-      project.id,
-      { op: "boundary", surface: "money", setting: "ask" },
-      at(2),
-    );
-    expect(await news(koda, project.id)).toEqual([
-      ["brief-changed", "Boundary: money ask"],
-    ]);
-  });
-
-  it("hold a read open until news arrives", async () => {
-    const project = await shared("Signals wait");
-    const koda = await agentOf("sig-nia", "waiter");
-    const start = await readSignals(
-      db,
-      koda,
-      { since: START, waitSeconds: 0 },
-      at(30),
-    );
-    const started = Date.now();
-    const waiting = readSignals(
-      db,
-      koda,
-      { since: start.cursor, waitSeconds: 10 },
-      at(30),
-    );
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    await recordEvents(
-      db,
-      jo,
-      project.id,
-      [
-        {
-          clientId: "w",
-          kind: "task",
-          title: "Rotate the push key",
-          data: { assignee: { holderId: "sig-nia", label: "waiter" } },
-        },
-      ],
-      at(4),
-    );
-    const heard = await waiting;
-    expect(heard.signals.map((s) => [s.kind, s.title])).toEqual([
-      ["handed", "Rotate the push key"],
-    ]);
-    expect(Date.now() - started).toBeLessThan(8_000);
-    // With nothing new it gives up when the wait runs out, keeping its place.
-    const quiet = await readSignals(
-      db,
-      koda,
-      { since: heard.cursor, waitSeconds: 1 },
-      at(30),
-    );
-    expect(quiet).toEqual({ signals: [], cursor: heard.cursor });
   });
 
   it("drop the news of a project someone has left", async () => {
     const project = await shared("Signals left");
-    const koda = await agentOf("sig-nia", "leaver");
     await recordEvents(
       db,
       jo,
@@ -271,12 +168,12 @@ describe("signals", () => {
           clientId: "l",
           kind: "task",
           title: "Check the shop",
-          data: { assignee: { holderId: "sig-nia", label: "leaver" } },
+          data: { assignee: { holderId: "sig-nia", label: null } },
         },
       ],
       at(1),
     );
-    expect(await news(koda, project.id)).toHaveLength(1);
+    expect(await news(nia, project.id)).toHaveLength(1);
     await changeProjectMembers(
       db,
       jo,
@@ -284,7 +181,7 @@ describe("signals", () => {
       { remove: ["sig-nia"] },
       at(2),
     );
-    expect(await news(koda, project.id)).toEqual([]);
+    expect(await news(nia, project.id)).toEqual([]);
   });
 
   it("put an agent's decision in front of the owners, who alone can close it", async () => {
@@ -307,7 +204,7 @@ describe("signals", () => {
 
   it("hand serious work the record raised itself to the owners when nobody holds it", async () => {
     const project = await shared("Signals nightly");
-    const nightly = systemGrant("watch", "sig-jo");
+    const nightly = systemGrant("record-read", "sig-jo");
     await recordEvents(
       db,
       nightly,

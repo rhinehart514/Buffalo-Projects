@@ -14,7 +14,6 @@ import {
   loadProject,
   mintAgentKey,
   personGrant,
-  readBrief,
   readChanges,
   recordEvents,
   verifyAgentKey,
@@ -62,9 +61,7 @@ const news = async (
   grant: Parameters<typeof readSignals>[1],
   projectId: string,
 ) =>
-  (
-    await readSignals(db, grant, { since: START, waitSeconds: 0 }, at(59))
-  ).signals
+  (await readSignals(db, grant, START, at(59))).signals
     .filter((signal) => signal.projectId === projectId)
     .map((signal) => [signal.kind, signal.title]);
 
@@ -108,7 +105,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
     expect(start.changes).toEqual([]);
     expect(start.cursor).not.toBeNull();
 
-    // A ships. B wakes on it; A never hears about its own move.
+    // A ships.
     await recordEvents(
       db,
       agentA,
@@ -124,13 +121,6 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       ],
       at(1),
     );
-    expect(await news(agentB, id)).toContainEqual([
-      "shipped",
-      "Shipped: v2 live with sign-in",
-    ]);
-    expect(
-      (await news(agentA, id)).filter(([kind]) => kind === "shipped"),
-    ).toEqual([]);
 
     // B catches up on exactly what changed, from the cursor it held.
     const caughtUp = await readChanges(db, agentB, id, {
@@ -164,7 +154,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       ).changes,
     ).toEqual([]);
 
-    // A real check turning red, then green again, reaches B.
+    // A records a check going red, then green again.
     for (const [minute, result] of [
       [2, "pass"],
       [3, "fail"],
@@ -185,13 +175,6 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
         at(minute),
       );
     }
-    const checkNews = (await news(agentB, id)).filter(([kind]) =>
-      String(kind).startsWith("check-"),
-    );
-    expect(checkNews).toEqual([
-      ["check-failed", "Smoke test fail"],
-      ["check-fixed", "Smoke test pass"],
-    ]);
 
     // B proposes company facts; a malformed one is refused with the fix.
     await expect(
@@ -360,11 +343,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       at(11),
     );
 
-    // B hears it and sees it, so it never sends the same application twice.
-    expect(await news(agentB, id)).toContainEqual([
-      "submitted",
-      `Jo sent the ${program.name} application`,
-    ]);
+    // B sees it, so it never sends the same application twice.
     const after = await readProjectFunding(db, agentB, id, {
       programId: program.id,
       today,
@@ -409,30 +388,5 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
         now: at(13),
       }),
     ).rejects.toThrow();
-  });
-
-  it("tells everyone once when an active project goes quiet", async () => {
-    const created = await createProject(
-      db,
-      jo,
-      { name: "Quiet one", line: "", status: "active" },
-      at(0),
-    );
-    await changeProjectMembers(
-      db,
-      jo,
-      created.id,
-      { add: { "tf-nia": "owner" } },
-      at(0),
-    );
-    const later = new Date(at(0).getTime() + 15 * 86_400_000);
-    await readBrief(db, jo, created.id, later);
-    await readBrief(db, nia, created.id, later);
-    const quiet = (await news(nia, created.id)).filter(
-      ([kind]) => kind === "quiet",
-    );
-    expect(quiet).toEqual([
-      ["quiet", "Nothing moved on Quiet one for 14 days"],
-    ]);
   });
 });

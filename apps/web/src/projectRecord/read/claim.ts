@@ -20,7 +20,6 @@ import {
   saveRepoCandidates,
   type RepoCandidate,
 } from "../store";
-import { watch } from "../watchStore";
 
 import {
   countRecentCommits,
@@ -198,7 +197,7 @@ async function ensureRepoProject(
   return { projectId: project.id, limited: repo.limited };
 }
 
-/** Attach a site to a project, read it now and watch it every night. */
+/** Attach a site to a project and read it now; the nightly read keeps it current. */
 async function ensureSite(
   db: Firestore,
   uid: string,
@@ -224,11 +223,6 @@ async function ensureSite(
     throw error;
   }
   await readSiteInto(db, uid, projectId, source, now, deps);
-  try {
-    await watch(db, grant, projectId, { site: true }, now, deps.probePorts);
-  } catch (error) {
-    console.error("[record-read] nightly watch not set", error);
-  }
 }
 
 /** A pasted address that isn't a repository: its own private project. */
@@ -505,11 +499,6 @@ export async function attachAddress(
       now,
     );
     await readSiteInto(db, uid, projectId, source, now, deps);
-    try {
-      await watch(db, grant, projectId, { site: true }, now, deps.probePorts);
-    } catch (error) {
-      console.error("[record-read] nightly watch not set", error);
-    }
     return { kind: "site", label: site.hostname.replace(/^www\./u, "") };
   }
   if (!fullName) {
