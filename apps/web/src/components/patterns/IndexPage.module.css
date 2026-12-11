@@ -61,6 +61,23 @@
   }
 }
 
+/* A record open beside the listings (Grid's peek, from 1440px) takes the
+   rail's room: the rail steps aside until it closes, so the list keeps its
+   columns instead of being squeezed between the two. */
+@media (min-width: 1440px) {
+  .body[data-aside]:has([data-beside]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "head"
+      "listings"
+      "more";
+  }
+  .body[data-aside]:has([data-beside]) .aside {
+    display: none;
+  }
+}
+
 /* A block, not a grid, so the jump bar can stick the whole list long. */
 .listings > * + * {
   margin-top: var(--page-section);

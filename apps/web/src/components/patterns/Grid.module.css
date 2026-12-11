@@ -296,7 +296,7 @@
    instead of over it. The shell makes room (PublicShell `.body`, keyed on the
    panel's `data-beside`), so every column, pay included, stays readable,
    and the panel floats inset like the sidebar. */
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .peek {
     top: calc(var(--layout-nav-offset) + var(--spacing) * 3);
     right: calc(var(--spacing) * 3);

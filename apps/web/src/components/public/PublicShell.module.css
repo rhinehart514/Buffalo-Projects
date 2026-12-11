@@ -35,7 +35,7 @@
 
 /* A record open beside a Grid (picked 2026-12-10): wide enough for both, the
    page and its search dock move over so the panel covers nothing. */
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .body:has([data-beside]) {
     padding-inline-end: calc(
       var(--container-drawer) + var(--spacing) * 8 - var(--page-gutter)
