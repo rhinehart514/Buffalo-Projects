@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planRollout, runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
+import { createRollout, planRollout, runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
 
 const BASE = "https://example.test";
 
@@ -234,4 +234,24 @@ test("the hourly deploy rolls out main once: skips what's live, waits on a build
     return new Response(JSON.stringify({ builds: [] }));
   };
   assert.equal(await plan(down), "create");
+});
+
+test("starts a build of the commit, then a rollout of that build, with an id App Hosting accepts", async () => {
+  const calls = [];
+  const fetcher = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) });
+    return new Response("{}");
+  };
+  const sha = "8a3f33b16b84aeb0655292e4c5d825150b3a3cdb";
+  const build = await createRollout({ sha, token: "t", fetcher, now: new Date("2026-12-11T13:00:00Z") });
+  const id = build.split("/").at(-1);
+  assert.match(id, /^[a-z][a-z0-9-]{2,29}$/u);
+  assert.ok(calls[0].url.endsWith(`/builds?buildId=${id}`));
+  assert.deepEqual(calls[0].body, { source: { codebase: { commit: sha } } });
+  assert.ok(calls[1].url.endsWith(`/rollouts?rolloutId=${id}`));
+  assert.deepEqual(calls[1].body, { build });
+  assert.ok(build.startsWith("projects/buffalo-projects-4ca32/locations/us-central1/backends/web/builds/"));
+
+  const refused = async () => new Response("no", { status: 403 });
+  await assert.rejects(createRollout({ sha, token: "t", fetcher: refused }), /answered 403/u);
 });

@@ -66,10 +66,8 @@ jobs:
         if: steps.plan.outputs.plan == 'create'
         env:
           SHA: ${{ steps.head.outputs.sha }}
-        run: >-
-          npx --yes firebase-tools@15.39.0 apphosting:rollouts:create web
-          --git-commit "$SHA" --force --non-interactive
-          --project buffalo-projects-4ca32
+          GCP_ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
+        run: node scripts/verify-live.mjs --create "$SHA"
       - name: Wait for the rollout, then smoke-test it
         if: steps.plan.outputs.plan == 'create' || steps.plan.outputs.plan == 'wait'
         env:
