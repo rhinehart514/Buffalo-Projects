@@ -180,7 +180,7 @@ claude mcp add --transport http buffalo https://buffaloprojects.com/api/agent/mc
   --header "Authorization: Bearer bpk_your_agent_key"
 ```
 
-Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`. The npx server still works for clients that only run local commands: set `BUFFALO_PROJECT_RECORD=1` and pass the key as `BUFFALO_TOKEN`. npm's `latest` tag is behind until the package is published again.
+Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_servers.buffalo]` with `url` and `http_headers`.
 
 ### Sign in instead of pasting a key
 
