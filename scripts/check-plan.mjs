@@ -94,7 +94,6 @@ export function checkPlan(
     antiSlop,
     workspaceLint,
     ...(profile === "deep" ? [pnpm("adapter tools", "test:tools")] : []),
-    pnpm("runtime packages", "verify:runtime-packages"),
     ...(profile === "deep"
       ? [pnpm("adapter packages", "verify:adapter-packages")]
       : []),

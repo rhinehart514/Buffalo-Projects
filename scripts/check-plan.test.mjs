@@ -10,7 +10,6 @@ test("deep checks retain the release obligations without duplicate web typecheck
     "lint:anti-slop",
     "lint:workspace",
     "test:tools",
-    "verify:runtime-packages",
     "verify:adapter-packages",
     "typecheck",
   ]) {

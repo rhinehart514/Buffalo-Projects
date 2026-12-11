@@ -5,7 +5,6 @@ import { ImageResponse } from "next/og";
 
 import { cleanEventName, titleVenue } from "./eventPageMeta";
 
-import { compilePublishedEventObject } from "@/composition/runtime";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@/events/venuePhoto";
 import { clipText, SHARE_CARD_SIZE, SHARE_CARD_TYPE } from "@/lib/shareCard";
 import { landmarkPhoto } from "@/places/photos";
+import { eventView } from "@/surfaces/events";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
 export const runtime = "nodejs";
@@ -57,8 +57,7 @@ export default async function EventCard({
     readEventContext(),
   ]);
   const record = context.events.find((event) => event.id === eventId);
-  const compiled = record ? compilePublishedEventObject(record) : null;
-  const view = record && compiled?.ok ? compiled.view : null;
+  const view = record ? eventView(record) : null;
   const date = record
     ? (eventUpcomingDate(record, context.today) ??
       record.occurrenceDates[0] ??

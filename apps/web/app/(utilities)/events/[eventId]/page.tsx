@@ -23,10 +23,9 @@ import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { nativeEventFor } from "@/composition/nativeEvents";
 import {
-  compilePublishedEventObject,
   type ComposedEventObject,
   findComposedOrganization,
-} from "@/composition/runtime";
+} from "@/composition/objects";
 import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
 import {
   endedEventStructuredData,
@@ -79,6 +78,7 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 import { GoingPanel } from "@/presence/GoingPanel";
+import { eventView } from "@/surfaces/events";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 // Events published since the build render on first visit (readEventContext);
@@ -963,9 +963,5 @@ function composeEvent(
   if (!record) {
     return null;
   }
-  const compiled = compilePublishedEventObject(record);
-  if (!compiled.ok) {
-    throw new Error(`Published Event failed composition: ${compiled.message}`);
-  }
-  return { record, surface: compiled.surface, view: compiled.view };
+  return { record, view: eventView(record) };
 }

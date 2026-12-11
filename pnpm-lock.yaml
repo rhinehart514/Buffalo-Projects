@@ -158,12 +158,6 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@buffalo/capability-runtime':
-        specifier: workspace:*
-        version: link:../../packages/capability-runtime
-      '@buffalo/module-contracts':
-        specifier: workspace:*
-        version: link:../../packages/module-contracts
       '@buffalo/projection-contracts':
         specifier: workspace:*
         version: link:../../packages/projection-contracts
@@ -173,9 +167,6 @@ importers:
       '@buffalo/schema':
         specifier: workspace:*
         version: link:../../packages/schema
-      '@buffalo/surface-runtime':
-        specifier: workspace:*
-        version: link:../../packages/surface-runtime
       '@modelcontextprotocol/sdk':
         specifier: 1.32.1
         version: 1.32.1(zod@4.6.6)
@@ -436,34 +427,6 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
 
-  packages/capability-runtime:
-    dependencies:
-      '@buffalo/module-contracts':
-        specifier: workspace:*
-        version: link:../module-contracts
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.13.3
-      typescript:
-        specifier: ~5.8.2
-        version: 5.8.3
-      vitest:
-        specifier: 3.2.7
-        version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
-
-  packages/module-contracts:
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.13.3
-      typescript:
-        specifier: ~5.8.2
-        version: 5.8.3
-      vitest:
-        specifier: 3.2.7
-        version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
-
   packages/project-client:
     dependencies:
       '@buffalo/schema':
@@ -522,22 +485,6 @@ importers:
       zod:
         specifier: ^4.1.12
         version: 4.6.6
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.13.3
-      typescript:
-        specifier: ~5.8.2
-        version: 5.8.3
-      vitest:
-        specifier: 3.2.7
-        version: 3.2.7(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@24.13.3)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
-
-  packages/surface-runtime:
-    dependencies:
-      '@buffalo/module-contracts':
-        specifier: workspace:*
-        version: link:../module-contracts
     devDependencies:
       '@types/node':
         specifier: ^24.0.0

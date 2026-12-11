@@ -13,17 +13,11 @@ const NODE_BUILTINS = new Set([
 ]);
 
 const SHARED_PACKAGE_PURE_PACKAGES = new Map([
-  ["@buffalo/module-contracts", "packages/module-contracts"],
   ["@buffalo/projection-contracts", "packages/projection-contracts"],
-  ["@buffalo/capability-runtime", "packages/capability-runtime"],
-  ["@buffalo/surface-runtime", "packages/surface-runtime"],
 ]);
 
 const SHARED_PACKAGE_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
-  ["@buffalo/module-contracts", new Set()],
   ["@buffalo/projection-contracts", new Set()],
-  ["@buffalo/capability-runtime", new Set(["@buffalo/module-contracts"])],
-  ["@buffalo/surface-runtime", new Set(["@buffalo/module-contracts"])],
 ]);
 
 const SHARED_PACKAGE_PRODUCTION_COMPOSITION = new Map(
@@ -49,7 +43,7 @@ const INFRASTRUCTURE_SPECIFIER_PATTERNS = [
 ];
 
 const KERNEL_CONTRACT_PATH_PATTERNS = [
-  /^packages\/(?:core|kernel|contracts|module-contracts|projection-contracts|schema)(?:\/|$)/u,
+  /^packages\/(?:core|kernel|contracts|projection-contracts|schema)(?:\/|$)/u,
   /^packages\/[^/]+\/src\/(?:kernel|contracts)(?:\/|$)/u,
 ];
 
@@ -598,14 +592,6 @@ function domainBoundaryViolation(code, file, imported) {
   );
 }
 
-function runtimeStorageViolation(file, imported) {
-  return violation(
-    "runtime-app-storage-import",
-    file,
-    `surface and capability runtimes cannot reach application storage or adapters; found ${imported}`,
-  );
-}
-
 function surfaceStorageViolation(file, imported) {
   return violation(
     "surface-app-storage-import",
@@ -686,11 +672,7 @@ async function checkSharedPackageBoundaries(root, files) {
           ),
         );
       } else if (isAppPackageSpecifier(dependency)) {
-        if (isKernelOrContractsFile(directory)) {
-          violations.push(kernelContractsAppViolation(packagePath, dependency));
-        } else {
-          violations.push(runtimeStorageViolation(packagePath, dependency));
-        }
+        violations.push(kernelContractsAppViolation(packagePath, dependency));
       }
     }
 
@@ -749,21 +731,6 @@ async function checkSharedPackageBoundaries(root, files) {
           }
         }
 
-        if (
-          importedPath &&
-          isAppStoragePath(importedPath) &&
-          (packageName === "@buffalo/capability-runtime" ||
-            packageName === "@buffalo/surface-runtime")
-        ) {
-          violations.push(runtimeStorageViolation(file, importedPath));
-        }
-        if (
-          isAppPackageSpecifier(specifier) &&
-          (packageName === "@buffalo/capability-runtime" ||
-            packageName === "@buffalo/surface-runtime")
-        ) {
-          violations.push(runtimeStorageViolation(file, specifier));
-        }
       }
     }
   }
@@ -804,8 +771,8 @@ async function checkSharedPackageBoundaries(root, files) {
         if (
           isUnderPath(importedPath, "apps/web/src/map") ||
           isUnderPath(importedPath, "apps/web/src/surfaces") ||
-          importedPath === "apps/web/src/composition/runtime.ts" ||
-          specifier === "@/composition/runtime" ||
+          importedPath === "apps/web/src/composition/objects.ts" ||
+          specifier === "@/composition/objects" ||
           isDistributionAdapterPath(importedPath)
         ) {
           violations.push(
@@ -865,19 +832,6 @@ async function checkSharedPackageBoundaries(root, files) {
 
     for (const specifier of extractModuleSpecifiers(source)) {
       const importedPath = importedPathForSpecifier(root, file, specifier);
-      const importsSurfaceRuntime =
-        matchesPackageSpecifier(specifier, "@buffalo/surface-runtime") ||
-        (importedPath && isUnderPath(importedPath, "packages/surface-runtime"));
-      if (importsSurfaceRuntime) {
-        violations.push(
-          domainBoundaryViolation(
-            "domain-surface-runtime-import",
-            file,
-            importedPath ?? specifier,
-          ),
-        );
-      }
-
       const importsCompositionRoot =
         (importedPath &&
           isUnderPath(importedPath, "apps/web/src/composition")) ||
@@ -943,7 +897,7 @@ async function checkSharedPackageBoundaries(root, files) {
     const source = await readFile(join(root, file), "utf8");
     for (const required of contract.required) {
       const name = required.name;
-      const from = required.from ?? contract.from ?? "@/composition/runtime";
+      const from = required.from ?? contract.from ?? "@/composition/objects";
       const compositionImports = namedImportsFrom(source, from);
       if (!compositionImports.has(name)) {
         violations.push(
@@ -997,15 +951,6 @@ async function checkSharedPackageBoundaries(root, files) {
         await readFile(join(root, packagePath), "utf8"),
       );
       for (const dependency of packageDependencies(packageJson)) {
-        if (matchesPackageSpecifier(dependency, "@buffalo/surface-runtime")) {
-          violations.push(
-            domainBoundaryViolation(
-              "domain-surface-runtime-import",
-              packagePath,
-              dependency,
-            ),
-          );
-        }
         if (isAppPackageSpecifier(dependency)) {
           violations.push(
             domainBoundaryViolation(

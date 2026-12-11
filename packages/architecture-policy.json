@@ -1,9 +1,6 @@
 {
   "nonDomainPackages": [
-    "packages/module-contracts",
     "packages/projection-contracts",
-    "packages/capability-runtime",
-    "packages/surface-runtime",
     "packages/project-client",
     "packages/projectmd",
     "packages/scanner",

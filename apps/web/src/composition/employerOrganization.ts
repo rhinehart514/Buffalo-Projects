@@ -1,6 +1,6 @@
 import "server-only";
 
-import { findComposedOrganization } from "./runtime";
+import { findComposedOrganization } from "./objects";
 
 import { employerPageFolds } from "@/organizations/employerPage";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";

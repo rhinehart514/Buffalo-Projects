@@ -1,12 +1,10 @@
-import { z } from "zod";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventDetailPage, { generateStaticParams } from "./page";
 
-import * as runtime from "@/composition/runtime";
+import * as runtime from "@/composition/objects";
 import * as eventRead from "@/events/readContext";
-import * as eventCapabilities from "@/events/capabilities";
 import type { PublishedEvent } from "@/events/schema";
 import { getPublicEvents } from "@/events/publicIndex";
 
@@ -31,20 +29,11 @@ beforeEach(async () => {
         ),
       }),
     );
-  const capabilitySpy = vi
-    .spyOn(eventCapabilities, "findPublishedEvent")
-    .mockImplementation((input) => {
-      const { id } = z.object({ id: z.string() }).parse(input);
-      return id === eventId
-        ? { ...fixtureRecord, relevance }
-        : (context.events.find((event) => event.id === id) ?? null);
-    });
   const organizationSpy = vi
     .spyOn(runtime, "findComposedOrganization")
     .mockResolvedValue(null);
   restoreSpies = [
     () => eventSpy.mockRestore(),
-    () => capabilitySpy.mockRestore(),
     () => organizationSpy.mockRestore(),
   ];
 });

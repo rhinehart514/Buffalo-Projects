@@ -5,7 +5,7 @@
     "app/{manifest,robots,sitemap}.{ts,tsx}",
     "tests/**/*.ts",
     "vitest.rules.config.ts",
-    "src/composition/runtime.ts",
+    "src/composition/objects.ts",
     "scripts/**/*.{ts,mjs}",
     "scripts/check-no-emoji-commit-msg.mjs",
     "src/distribution/slack/{bot,service,cli}.mjs",
@@ -19,12 +19,9 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "@buffalo/capability-runtime",
-    "@buffalo/module-contracts",
     "@buffalo/projectmd",
     "@buffalo/projection-contracts",
     "@buffalo/schema",
-    "@buffalo/surface-runtime",
     "buffalo-projects-mcp",
     "tailwindcss",
     "tw-animate-css"

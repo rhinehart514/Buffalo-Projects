@@ -1,4 +1,4 @@
-import { findComposedJob } from "@/composition/runtime";
+import { findComposedJob } from "@/composition/objects";
 import { employerStatedPay } from "@/jobs/trust";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {

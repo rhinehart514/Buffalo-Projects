@@ -32,7 +32,7 @@ import { Mark } from "@/components/ui/Mark";
 import {
   findComposedJob,
   findComposedOrganization,
-} from "@/composition/runtime";
+} from "@/composition/objects";
 import { AskAboutJob } from "@/exchanges/ui/AskAboutJob";
 import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";

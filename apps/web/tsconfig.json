@@ -11,12 +11,6 @@
       "@/*": ["./src/*"],
       "@/utils": ["./src/utils/*"],
       "@/lib/*": ["./src/lib/*"],
-      "@buffalo/capability-runtime": [
-        "../../packages/capability-runtime/src/index.ts"
-      ],
-      "@buffalo/module-contracts": [
-        "../../packages/module-contracts/src/index.ts"
-      ],
       "@buffalo/project-client": ["../../packages/project-client/src/index.ts"],
       "@buffalo/projectmd": ["../../packages/projectmd/src/index.ts"],
       "@buffalo/scanner": ["../../packages/scanner/src/index.ts"],
@@ -25,9 +19,6 @@
       ],
       "@buffalo/schema": ["../../packages/schema/src/index.ts"],
       "@buffalo/schema/*": ["../../packages/schema/src/*"],
-      "@buffalo/surface-runtime": [
-        "../../packages/surface-runtime/src/index.ts"
-      ],
       "buffalo-projects-mcp/servers": ["../mcp/src/servers.ts"]
     },
     "forceConsistentCasingInFileNames": true,

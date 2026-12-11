@@ -37,7 +37,6 @@ test("path aliases for packages that stayed private are dropped", () => {
   const paths = {
     "@buffalo/schema": ["packages/schema/src/index.ts"],
     "@buffalo/core/*": ["packages/core/src/*"],
-    "@buffalo/surface-runtime": ["packages/surface-runtime/src/index.ts"],
   };
   const exported = new Set(["packages/schema/src/index.ts", "packages/core/src"]);
   assert.deepEqual(Object.keys(prunePaths(paths, (path) => exported.has(path))), [
