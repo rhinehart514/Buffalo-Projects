@@ -288,6 +288,12 @@ describe("reading occupations", () => {
     expect(matches(nurse, { occupation: "29" })).toBe(true);
     expect(matches(job(), { occupation: "15" })).toBe(false);
     expect(matches(developer, { techOnly: true })).toBe(true);
+    expect(
+      matches(
+        { ...developer, title: "Team Captain (Front End)" },
+        { techOnly: true },
+      ),
+    ).toBe(false);
     expect(matches(nurse, { techOnly: true })).toBe(false);
     expect(matches(job(), { techOnly: true })).toBe(false);
   });

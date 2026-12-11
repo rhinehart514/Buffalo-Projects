@@ -234,8 +234,7 @@ export function EntryLevelItView({
           <p className={local["note"]}>
             No current opening in the index fits
             {credential ? ` ${credential.label}` : " these credentials"} right
-            now. Browse{" "}
-            <Link href="/jobs/sector/technology">technology jobs</Link> or{" "}
+            now. Browse <Link href="/jobs/tech">all tech jobs</Link> or{" "}
             <Link href="/new-this-week">what is new this week</Link>.
           </p>
         ) : (

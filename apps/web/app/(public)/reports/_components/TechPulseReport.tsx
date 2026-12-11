@@ -638,9 +638,9 @@ function Methodology({
         and{" "}
         <Link
           className="focus-blue text-ink underline underline-offset-4"
-          href="/jobs"
+          href="/jobs/tech"
         >
-          current openings
+          current tech openings
         </Link>
         .
       </p>

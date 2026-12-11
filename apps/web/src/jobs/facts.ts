@@ -1,6 +1,6 @@
 import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
 
-import { isTechOccupation, majorGroup, socCode } from "./occupations";
+import { isTechOpening, majorGroup, socCode } from "./occupations";
 import { isPlausiblePay } from "./payPlausibility";
 import { ANNUAL_FACTOR } from "./payUnits";
 import {
@@ -332,7 +332,7 @@ export function occupationMajorGroup(job: PublishedJob): string | null {
  */
 export function isTechJob(job: PublishedJob): boolean {
   const occupation = jobOccupation(job);
-  return occupation !== null && isTechOccupation(occupation.code);
+  return occupation !== null && isTechOpening(occupation.code, job.title);
 }
 
 export interface JobFactFilters {

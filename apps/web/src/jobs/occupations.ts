@@ -77,3 +77,17 @@ export function isTechOccupation(onetSocCode: string): boolean {
     Object.hasOwn(TECH_ENABLED_SOC_CODES, soc)
   );
 }
+
+/** A retail front end can be miscoded as web development. Apply the same
+ * exclusion to published listings on the site, REST and MCP. */
+export function isTechOpening(
+  code: string,
+  title: string | null | undefined,
+): boolean {
+  return (
+    isTechOccupation(code) &&
+    !/\b(?:cashier|checkout|team captain|store associate)\b.*\bfront[ -]end\b/iu.test(
+      title ?? "",
+    )
+  );
+}

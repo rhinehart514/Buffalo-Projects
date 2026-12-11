@@ -365,7 +365,7 @@ describe("public discovery metadata", () => {
     expect(
       paths.every(
         (path) =>
-          /^\/jobs(?:\/(?:part-time|full-time|remote|no-degree|internships)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
+          /^\/jobs(?:\/(?:part-time|full-time|remote|no-degree|internships|tech)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
             path,
           ) || /^\/events(?:\/[a-z0-9-]+)*(?:\?when=weekend)?$/u.test(path),
       ),

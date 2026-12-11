@@ -21,6 +21,7 @@ import {
   type JobCollectionRelatedGroup,
 } from "./jobCollections";
 
+import { isTechOpening } from "@/jobs/occupations";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 import { lastPathSegment } from "@/lib/pathSegment";
@@ -30,8 +31,9 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 /**
  * Job pages cut by one published field instead of by employer, town, field or
  * role: part-time (Buffalo-wide and per town), remote and hybrid, no degree
- * required, and internships, plus full-time and part-time town pages. Each page lists only openings whose record
- * carries the field; nothing is read from titles or guessed. A page is
+ * required, tech occupations and internships, plus full-time and part-time town
+ * pages. Each page lists only openings whose record
+ * carries the field. A title alone never qualifies a job. A page is
  * indexable only while it has enough openings to be worth a search result,
  * and every answer on it is counted from its own openings.
  */
@@ -39,6 +41,7 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 export type RegionalJobFacet =
   | "part-time"
   | "full-time"
+  | "tech"
   | "remote"
   | "no-degree"
   | "internships";
@@ -120,6 +123,17 @@ export const JOB_FACETS: Readonly<Record<JobFacet, FacetDefinition>> = {
     whoQuestion: (scope) => `Who is hiring part-time ${scope}?`,
     payQuestion: (scope) => `How much do part-time jobs ${scope} pay?`,
     rolesQuestion: (scope) => `What part-time jobs are open ${scope}?`,
+  },
+  tech: {
+    path: "/jobs/tech",
+    matches: (job) =>
+      !!job.occupation && isTechOpening(job.occupation.code, job.title),
+    titleLead: "Tech Jobs",
+    heading: "Tech jobs",
+    opening: ["tech opening", "tech openings"],
+    whoQuestion: (scope) => `Who is hiring for tech jobs ${scope}?`,
+    payQuestion: (scope) => `How much do tech jobs ${scope} pay?`,
+    rolesQuestion: (scope) => `Which tech roles are open ${scope}?`,
   },
   remote: {
     path: "/jobs/remote",
@@ -617,6 +631,7 @@ export function listIndexableJobFacetPages(
   const facets: readonly RegionalJobFacet[] = [
     "part-time",
     "full-time",
+    "tech",
     "remote",
     "no-degree",
     "internships",
@@ -716,6 +731,8 @@ export function jobFacetBasis(facet: JobFacet): string {
       return "Listed when the employer's hiring system or the posting itself calls the role full-time.";
     case "part-time":
       return "Listed when the employer's hiring system or the posting itself calls the role part-time.";
+    case "tech":
+      return "Find software development, IT support and data jobs across industries. We group openings by the work involved, including tech roles at banks, hospitals and other employers.";
     case "remote":
       return "Listed when the posting, as read from its own words, describes the role as remote or hybrid. Hybrid roles still expect some days on site.";
     case "no-degree":
@@ -802,6 +819,7 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
     });
   }
   if (
+    page.facet === "tech" ||
     page.facet === "internships" ||
     page.facet === "no-degree" ||
     page.facet === "remote"

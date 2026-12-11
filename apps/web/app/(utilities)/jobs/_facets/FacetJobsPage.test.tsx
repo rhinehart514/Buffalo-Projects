@@ -16,6 +16,7 @@ import PartTimeJobsPage from "../part-time/page";
 import FullTimeTownJobsPage, {
   generateMetadata as fullTimeMetadata,
 } from "../full-time/[town]/page";
+import TechJobsPage from "../tech/page";
 import RemoteJobsPage from "../remote/page";
 import NoDegreeJobsPage from "../no-degree/page";
 import InternshipsPage from "../internships/page";
@@ -141,6 +142,7 @@ const graphSchema = z.object({
 
 describe("head hub rendering and metadata", () => {
   it.each([
+    ["tech", TechJobsPage],
     ["remote", RemoteJobsPage],
     ["no-degree", NoDegreeJobsPage],
     ["internships", InternshipsPage],
