@@ -13,7 +13,7 @@
  * Callers are keyed hashes of the client's network address, so one caller is
  * one network (a home, an office, or an AI provider's shared egress), not
  * necessarily one person. Requests from our own tools carry a `firstParty`
- * name (the Slack bot polls every ten minutes) and count as yours.
+ * name and count as yours.
  *
  * Who counts as using it: a caller that only connects (initialize, discovery)
  * is a probe, usually a scanner or a directory checking we're up. A caller

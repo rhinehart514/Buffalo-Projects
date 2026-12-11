@@ -29,7 +29,6 @@ const WEB_APPLICATION_LAYERS = new Set([
   "queries",
   "surfaces",
   "adapters",
-  "distribution",
   "map",
   "profile",
   "record",

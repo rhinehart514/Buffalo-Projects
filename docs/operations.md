@@ -181,7 +181,7 @@ Each run saves a dated JSON and `latest.json` in the local logs directory. Each 
 
 Not covered by `pnpm status`; re-measure fresh before quoting: search clicks (`seo gsc --site=buffaloprojects.com`), GA4 (consent gating undercounts), Firestore counts (accounts, Projects, claims, `alertEmailSubscriptions`), outside MCP use (`pnpm --filter @buffalo/web mcp:usage [--since 30d]`; quote readers, returning readers and real reads, never raw requests or callers; see [mcp](mcp.md#changing-mcp)), live coverage (`/api/jobs?limit=1`), and the published-job error rate (`apps/web/src/data/reports/jobs-accuracy-history.json`).
 
-GA4 is the only client-side analytics, and it loads only after a visitor accepts. Each page view carries a `content_group` (`home`, `jobs`, `events`, `organizations`, `builders`, `asks`, `data`, `other`; `analyticsContentGroup` in `services/analyticsPolicy.ts`), so new and returning visitors can be compared by section. `source_opened` is the click through to a listing's source. Links we send carry campaign tags: alert digest emails use `utm_source=alerts&utm_medium=email&utm_campaign=digest`, Slack feeds use `utm_source=wny-slack&utm_medium=digest`.
+GA4 is the only client-side analytics, and it loads only after a visitor accepts. Each page view carries a `content_group` (`home`, `jobs`, `events`, `organizations`, `builders`, `asks`, `data`, `other`; `analyticsContentGroup` in `services/analyticsPolicy.ts`), so new and returning visitors can be compared by section. `source_opened` is the click through to a listing's source. Links we send carry campaign tags: alert digest emails use `utm_source=alerts&utm_medium=email&utm_campaign=digest`.
 
 ## Sources
 
@@ -321,56 +321,6 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s|$NIGHTLY_RETRY"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
-
-## Slack bot
-
-`@Buffalo` answers Buffalo events and jobs questions in a Slack workspace. Its code is `apps/web/src/distribution/slack/`. It answers only where `access.json` allows, which defaults to a private test channel and the pilot users. Widening is a settings change.
-
-How a question is read and answered: [architecture](architecture.md#slack-and-wny-pulse).
-
-It runs as a local launchd agent in Socket Mode (`com.buffaloprojects.slack-events`), so the machine must be awake and online.
-
-```sh
-node apps/web/src/distribution/slack/service.mjs status      # connected, running, reader, access switches
-node apps/web/src/distribution/slack/service.mjs restart
-node apps/web/src/distribution/slack/service.mjs feedback    # ratings and notes, newest first
-node apps/web/src/distribution/slack/service.mjs channels    # public channel inventory (needs channels:read)
-node apps/web/src/distribution/slack/service.mjs install     # freeze this checkout's code and reload
-```
-
-`install` reads the bot and app tokens from files named by `BP_SLACK_BOT_TOKEN_FILE` and `BP_SLACK_APP_TOKEN_FILE`, bundles the current code (keeping the previous build as `app-previous`) and reloads launchd. Checkout edits do not reach the running bot until the next install. Never delete `state/requests.json` to fix a problem: it causes duplicate replies.
-
-### Access and settings
-
-Settings are files in the bot's local config directory, mode 0600, re-read every minute.
-
-| File                                   | Controls                                                                                                                                                 | Default                 |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `access.json`                          | `channels`, `directMessages`, `slashCommand`, `slashVisibility`, `allMembers`, `welcome`, `home`, `unfurl`, `feedback`. An invalid file means pilot only | pilot only, feedback on |
-| `understanding.json` + `anthropic-key` | The Claude reader: `enabled`, `model`, `dailyCalls`. Only the addressed message and prior structured filters are sent, never channel history             | off                     |
-| `judgment.json` + `typesafe-key`       | Jev ordering of event results (`dailyCalls`, `allowedSourceIds`, `allowRequestText`). It never reads what a message means                                | off                     |
-
-To widen access: add channels or flip switches in `access.json`. DMs, `/buffalo`, buttons, the Home tab, welcome DMs and link previews also need the scopes and events in `manifest.json` applied to the Slack app (App Manifest), a reinstall to the workspace, then the matching switch.
-
-Feedback buttons (_Helpful_ / _Not helpful_, `feedback.mjs`) store the structured search, never message text. Interactive payloads route by prefix in `actions.mjs` (`feedback:`, `pulse:`); prefixes end in `:` and may not overlap.
-
-### Scheduled posts
-
-Nothing is scheduled. Every post is a draft that goes out only through the exact-content approval in `approval.mjs`.
-
-```sh
-node apps/web/src/distribution/slack/cli.mjs this-week <out.json> [COUNTS.json]   # next 7 days of events + new openings
-node apps/web/src/distribution/slack/cli.mjs events-today <out.json>              # today and tomorrow; null when empty
-node apps/web/src/distribution/slack/cli.mjs jobs-today <out.json>                # up to 12 new openings; null when empty
-node apps/web/src/distribution/slack/cli.mjs send /absolute/draft.json APPROVED_SHA256
-node apps/web/src/distribution/slack/cli.mjs jobs-confirm /absolute/draft.json    # only after a confirmed send
-```
-
-`jobs-confirm` is the only step that advances the posted-roles memory, so a preview or failed send never hides a role. Never send a `null` draft. `pulse`, `pulse-results` and `ship-friday-rescue` also preview drafts; the monthly poll's raw tally holds user ids and is never published.
-
-### Checks
-
-`node --test apps/web/src/distribution/slack/*.test.mjs apps/web/src/distribution/slack/feeds/*.test.mjs` covers the runtime. `node apps/web/src/distribution/slack/eval/run.mjs questions.json [--model]` asks 83 questions through the real runtime with live data and a fake Slack, and checks each reply against its source rows. Never show `heldout.json` to whoever tunes the reader.
 
 ### Checking the project record end to end
 
