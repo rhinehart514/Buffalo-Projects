@@ -160,6 +160,8 @@ export async function createRollout({
   token,
   fetcher = fetch,
   now = new Date(),
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  rolloutRetryDelaysMs = [1000, 2000, 4000, 8000, 15000],
 }) {
   // App Hosting ids: lowercase, start with a letter, 3 to 30 characters.
   const id = `gh-${sha.slice(0, 9)}-${now.getTime().toString(36)}`;
@@ -181,8 +183,22 @@ export async function createRollout({
   };
   const build = `${BACKEND.replace("https://firebaseapphosting.googleapis.com/v1beta/", "")}/builds/${id}`;
   await post(`builds?buildId=${id}`, { source: { codebase: { commit: sha } } });
-  await post(`rollouts?rolloutId=${id}`, { build });
-  return build;
+  // A new build can take a moment to become visible to rollout validation,
+  // which answers 400 or 404 meanwhile (the Firebase CLI retries the same
+  // way). Without the rollout the build would sit there and every later run
+  // would wait on it.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await post(`rollouts?rolloutId=${id}`, { build });
+      return build;
+    } catch (error) {
+      const wait = rolloutRetryDelaysMs[attempt];
+      if (wait === undefined || !/answered (400|404):/u.test(error.message)) {
+        throw error;
+      }
+      await sleep(wait);
+    }
+  }
 }
 
 /** The surfaces a release must not break. Each returns null or a failure. */

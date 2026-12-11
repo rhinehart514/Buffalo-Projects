@@ -254,4 +254,29 @@ test("starts a build of the commit, then a rollout of that build, with an id App
 
   const refused = async () => new Response("no", { status: 403 });
   await assert.rejects(createRollout({ sha, token: "t", fetcher: refused }), /answered 403/u);
+
+  // The new build isn't visible to the rollout yet: retried, then created.
+  let rolloutTries = 0;
+  const lagging = async (url) => {
+    if (url.includes("/rollouts?")) {
+      rolloutTries += 1;
+      if (rolloutTries < 3) return new Response("build not found", { status: 400 });
+    }
+    return new Response("{}");
+  };
+  const quick = { token: "t", sleep: async () => {} };
+  await createRollout({ ...quick, sha, fetcher: lagging });
+  assert.equal(rolloutTries, 3);
+
+  // It stays invisible: gives up after the bounded retries.
+  rolloutTries = 0;
+  const never = async (url) => {
+    if (url.includes("/rollouts?")) {
+      rolloutTries += 1;
+      return new Response("build not found", { status: 400 });
+    }
+    return new Response("{}");
+  };
+  await assert.rejects(createRollout({ ...quick, sha, fetcher: never }), /answered 400/u);
+  assert.equal(rolloutTries, 6);
 });
