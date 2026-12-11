@@ -108,12 +108,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "...(detail ? { detail: detail.slice(0, 240) } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 2
-      },
-      {
         "file": "apps/web/src/builders/accountLifecycle.ts",
         "context": "...(status === \"deleted\"",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
@@ -964,42 +958,6 @@
       {
         "file": "apps/web/app/api/cohort-interest/handler.ts",
         "context": "typeof rawExploration === \"string\" && rawExploration.trim()",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "if (!response.body || typeof response.body.getReader !== \"function\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "if (typeof capturedAt !== \"string\" || !ISO_DATE_PATTERN.test(capturedAt)) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "return typeof relationship === \"string\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "typeof candidate?.organization === \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "typeof candidate.candidate.uncertainty === \"string\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/scripts/cache-job-source-images.mjs",
-        "context": "value !== null && typeof value === \"object\" && !Array.isArray(value);",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },

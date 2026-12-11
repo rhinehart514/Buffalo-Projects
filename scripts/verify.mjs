@@ -167,7 +167,7 @@ const FULL_STEPS = [
       "firestore",
       "--project",
       "demo-buffalo-ci",
-      "pnpm test:e2e:public --reporter=line",
+      "pnpm test:e2e --reporter=line",
     ),
     env: () => ({
       ...gateClockEnv(),
