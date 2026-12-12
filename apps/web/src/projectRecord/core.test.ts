@@ -1081,49 +1081,24 @@ describe("the brief", () => {
 });
 
 describe("the next stage", () => {
-  it("lists what's left: lines only a person writes, and the evidence agents bring", () => {
-    const brief = {
-      version: 2,
-      lines: [
-        {
-          id: "x",
-          section: "making" as const,
-          text: "A pill clicker",
-          by: ana,
-          at: now.toISOString(),
-          state: "kept" as const,
-        },
-      ],
-      boundaries: {},
-    };
-    const critical = {
-      ...plan(koda, {
-        clientId: "c",
-        kind: "finding",
-        title: "Docroot lists files",
-        data: { severity: "critical" },
-      }).opens!,
-      severity: "critical" as const,
-    };
-    const next = nextStageOf(
-      project({ brief }),
-      "building",
-      [site],
-      [critical],
-    )!;
+  it("lists only the evidence Stage counts, never a line a person types", () => {
+    const next = nextStageOf(project(), "building", [site])!;
     expect(next.to).toBe("live");
-    expect(next.items.map((i) => [i.label, i.done, i.who])).toEqual([
-      ["What you're making", true, "you"],
-      ["What you promise users", false, "you"],
-      ["A site linked", true, "agents"],
-      ["The site passes a real check", false, "agents"],
-      ["Critical: Docroot lists files", false, "agents"],
+    expect(next.items).toEqual([
+      { label: "A site linked", done: true },
+      {
+        label: "The site passes a real check, or a deploy is read",
+        done: false,
+      },
     ]);
-    expect(next.items[4]!.loopId).toBe(critical.id);
+    expect(nextStageOf(project(), "idea", [])!.items[0]).toEqual({
+      label: "A repo linked",
+      done: false,
+    });
     expect(
-      nextStageOf(project({ status: "paused" }), "building", [], []),
+      nextStageOf(project({ status: "paused" }), "building", []),
     ).toBeNull();
-    expect(nextStageOf(project(), "paid", [], [])).toBeNull();
+    expect(nextStageOf(project(), "paid", [])).toBeNull();
   });
 });
 

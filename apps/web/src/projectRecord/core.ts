@@ -670,11 +670,6 @@ export interface ProjectState {
 export interface NextStageItem {
   readonly label: string;
   readonly done: boolean;
-  /** Who can close it: only a person, or agents and the evidence they bring. */
-  readonly who: "you" | "agents";
-  /** The brief section a person fills to close it. */
-  readonly section: BriefSection | null;
-  readonly loopId: string | null;
 }
 
 export interface NextStage {
@@ -1023,12 +1018,7 @@ export function foldState(input: {
       input.project.status,
       input.project.brief.boundaries,
     ),
-    nextStage: nextStageOf(
-      input.project,
-      stage,
-      input.sources,
-      input.openLoops,
-    ),
+    nextStage: nextStageOf(input.project, stage, input.sources),
     stage,
     publicStage,
     lastMovementAt: movement,
@@ -1042,52 +1032,25 @@ export function foldState(input: {
 }
 
 /**
- * The finish line for the next stage: the evidence the stage itself counts,
- * plus the lines only an owner can write. Agents can see exactly what's left.
+ * The finish line for the next stage: exactly the evidence `stageFrom` counts,
+ * nothing a person types. Stage moves on what a source shows, so the list
+ * never asks for prose it would not count.
  */
 export function nextStageOf(
-  project: Pick<RecordProject, "status" | "brief">,
+  project: Pick<RecordProject, "status">,
   stage: Stage,
   sources: readonly Pick<RecordSource, "kind">[],
-  openLoops: readonly RecordLoop[],
 ): NextStage | null {
   if (project.status !== "active" || stage === "paid") {
     return null;
   }
-  const written = (section: string) =>
-    project.brief.lines.some(
-      (line) => line.state === "kept" && line.section === section,
-    );
-  const you = (label: string, section: BriefSection): NextStageItem => ({
-    label,
-    done: written(section),
-    who: "you",
-    section,
-    loopId: null,
-  });
-  const agents = (label: string, done: boolean): NextStageItem => ({
-    label,
-    done,
-    who: "agents",
-    section: null,
-    loopId: null,
-  });
-  const critical = openLoops.find((loop) => loop.severity === "critical");
-  const noCritical: NextStageItem = {
-    label: critical ? `Critical: ${critical.title}` : "Nothing critical open",
-    done: !critical,
-    who: "agents",
-    section: null,
-    loopId: critical?.id ?? null,
-  };
+  const has = (kind: SourceKind) => sources.some((s) => s.kind === kind);
   if (stage === "idea") {
     return {
       to: "building",
       items: [
-        you("The problem", "problem"),
-        you("Who it's for", "who"),
-        you("What would prove it", "proof"),
-        agents("A repo linked", false),
+        { label: "A repo linked", done: has("repo") },
+        { label: "A commit read from it", done: false },
       ],
     };
   }
@@ -1095,14 +1058,11 @@ export function nextStageOf(
     return {
       to: "live",
       items: [
-        you("What you're making", "making"),
-        you("What you promise users", "promise"),
-        agents(
-          "A site linked",
-          sources.some((s) => s.kind === "site"),
-        ),
-        agents("The site passes a real check", false),
-        noCritical,
+        { label: "A site linked", done: has("site") },
+        {
+          label: "The site passes a real check, or a deploy is read",
+          done: false,
+        },
       ],
     };
   }
@@ -1110,20 +1070,13 @@ export function nextStageOf(
     return {
       to: "used",
       items: [
-        you("Who uses it", "users"),
-        you("What must not break", "mustNotBreak"),
-        agents("A user count recorded", false),
-        noCritical,
+        { label: "A count of users, customers or installs", done: false },
       ],
     };
   }
   return {
     to: "paid",
-    items: [
-      you("The price", "price"),
-      agents("A live payment recorded", false),
-      noCritical,
-    ],
+    items: [{ label: "A live payment", done: false }],
   };
 }
 
