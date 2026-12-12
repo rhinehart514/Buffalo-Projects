@@ -158,14 +158,14 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds eleven tools over a builder's own projects. They are served only hosted, with no install: `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`). There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds five tools over a builder's own projects. They are served only hosted, with no install: `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`). There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
 It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
 
 - An agent key (`bpk_…`, from Add an agent) or an account key (`bp_…`) gets the record tools, acting as that key. Every write carries the `briefVersion` it was made under.
-- A new agent is oriented by the server's `instructions` (portfolio, then project, then inbox). `buffalo.portfolio` adds a `next` line: the call to make with the first project's id, or, with no projects, where they come from. Every `projectId` and `loopId` parameter says where to get one, and a 404 names `buffalo.portfolio`.
+- A new agent is oriented by the server's `instructions` (projects, then one project, then its funding). `buffalo.project` with no `projectId` lists every reachable project and adds a `next` line: the call to make with the first project's id, or, with no projects, where they come from. Every `projectId` parameter says where to get one, and a 404 says to list projects first.
 - Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
 The hosted route keeps no session, so it carries state in the calls. Every write sends the `briefVersion` that `buffalo.project` returned; a write without it is refused, and one under an older version gets the changed brief back. To catch up on what changed, pass `buffalo.project` the `changesCursor` from the last read as `since`.
@@ -195,26 +195,21 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the UR
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-| Tool                | What it does                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| `buffalo.portfolio` | Every reachable project with state, open loops and what needs a person                                 |
-| `buffalo.project`   | The project's brief first (Markdown and version), then its record; with `since`, what changed after it |
-| `buffalo.record`    | Append up to 50 events, idempotent by `clientId`, private and attributed                               |
-| `buffalo.loop`      | Claim (a lapsing lease), release or close a loop with evidence                                         |
-| `buffalo.attach`    | Attach a source; fails if another project holds it                                                     |
-| `buffalo.update`    | Name or line, checked against the project's revision                                                   |
-| `buffalo.inbox`     | Open items handed to this agent or its person, across every project                                    |
-| `buffalo.hand`      | Hand an open item to a person or one of their agents, or take it back                                  |
-| `buffalo.propose`   | Propose a line for a brief section; it waits for a person to accept it                                 |
-| `buffalo.ask`       | Ask before crossing an Ask-first boundary; check the answer by `loopId`                                |
-| `buffalo.funding`   | Open `/funding` programs for the project, or one program's packet                                      |
+| Tool              | What it does                                                                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `buffalo.project` | With no id, every reachable project with its Stage; with one, its brief (Markdown and version), its record and what moves its Stage next; with `since`, what changed after it |
+| `buffalo.record`  | Append up to 50 events, idempotent by `clientId`, private and attributed                                                                                                      |
+| `buffalo.attach`  | Attach a source; fails if another project holds it                                                                                                                            |
+| `buffalo.update`  | Name or line, checked against the project's revision                                                                                                                          |
+| `buffalo.funding` | Open `/funding` programs for the project, or one program's packet                                                                                                             |
+
+What moves a project's Stage next lists only the evidence Stage counts (a linked repo's commits; a passing site check or a deploy; a count of users; a live payment), never a line a person writes.
 
 ### The brief and boundaries
 
 Each project has a brief: short lines owners write (agents only propose them), with sections that follow the stage. Its boundaries say what agents may touch: the repo, the site, users and their data, money, messages to people and the public page, each Free, Free with undo, Ask first or Never. The stage sets the defaults and owners override one surface at a time; a paused or archived project lets nothing be touched. `GET /api/projects/:id/brief` answers with the brief, its boundaries, what's left before the next stage and the same text as Markdown (`?format=md`, version in the `x-buffalo-brief` header). The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same rules.
 
 - **Version on every write.** A kept line or boundary change moves the brief's version. Agents send `x-buffalo-brief: <version>` with each write; a write under an older version is refused with 409 until the agent reads the brief again. The MCP tools keep the version this session read per project, send it, and on a refusal return the new brief instead of retrying.
-- **Asking.** `buffalo.ask` records a `request` event with `{ surface, preview? }`. It opens an item only a person answers: approved closes it done, declined closes it dropped, and the answer is written as a decision. A request for a Never surface is refused.
 - **Shipping with undo.** A `deploy` or `release` may carry `{ surface, undo }`, saying how to take it back.
 - **Agents and open work.** An agent may take its own items, items handed to it, and work another agent or a source raised. A person's own work reaches an agent only when someone hands it over. Only a person changes a project's status.
 
@@ -226,7 +221,7 @@ These are not on the public `/mcp` endpoint.
 
 `buffalo.project` with `since` (the `changesCursor` from an earlier read) returns `changes`: everything recorded on the project after it, oldest first, each with when it happened, its kind, who did it (agent label and the person holding the key), a summary, its data (a check's result, a deploy's undo, a submission's program), its source and when that source last stood behind it. Every read returns a fresh `changesCursor`, so a teammate's agent catches up without anyone writing a status message. The cursor never passes a minute before now: a change from the last minute can come again with the same id, so a write that commits late is never skipped. An empty project still returns a cursor to follow. HTTP: `GET /api/projects/:id/changes?since=`.
 
-Company facts are the brief's `company` section, one `key: value` per line: `place`, `founded`, `team_size`, `raised`, `sector`, `certifications`, with the same places and sectors `/funding` rules decide on. A malformed line is refused with the format. People write them; an agent proposes one with `buffalo.propose` and the owners hear it as a question to confirm. A key keeps one line: a newer one replaces the older.
+Company facts are the brief's `company` section, one `key: value` per line: `place`, `founded`, `team_size`, `raised`, `sector`, `certifications`, with the same places and sectors `/funding` rules decide on. A malformed line is refused with the format. People write them on the project. A key keeps one line: a newer one replaces the older.
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. Without a program it lists every open program, open to this project first by its confirmed company facts, marks the ones someone on the project already applied to, and asks each missing fact once across all of them. With one it returns the program's packet: each stated rule quoted from the organizer's page, answered by a confirmed fact (who confirmed it, when) or asked; what the page says; what the record shows with sources and dates; and earlier submissions. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 

@@ -183,7 +183,7 @@ function companyLines(lines: readonly CompanyFactLine[]) {
 }
 
 const HOW =
-  "Draft from these answers and the evidence only; never invent one. Ask a person the missing questions once (they write each as a Company facts line, or you propose it with buffalo.propose section company and an owner accepts it). Show the draft to a person; they send it to the program themselves. After they do, record it with buffalo.record kind submission, data { programId, receiptUrl }.";
+  "Draft from these answers and the evidence only; never invent one. Ask a person the missing questions once; they write each as a Company facts line on the project. Show the draft to a person; they send it to the program themselves. After they do, record it with buffalo.record kind submission, data { programId, receiptUrl }.";
 
 /** Every open program for this Project, open to it first, with what's still unanswered. */
 export function fundingOverview(

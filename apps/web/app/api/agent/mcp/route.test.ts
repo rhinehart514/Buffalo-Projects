@@ -46,7 +46,7 @@ const initialize = {
   clientInfo: { name: "agent-mcp-test", version: "1.0.0" },
 };
 
-const portfolioCall = { name: "buffalo.portfolio", arguments: {} };
+const portfolioCall = { name: "buffalo.project", arguments: {} };
 interface ToolCall {
   name: string;
   arguments: {
@@ -123,13 +123,15 @@ describe("/api/agent/mcp", () => {
     expect(initialized.headers.get("mcp-session-id")).toBeNull();
     expect(initialized.headers.get("Cache-Control")).toBe("private, no-store");
     expect(body.result?.serverInfo?.name).toBe("buffalo-projects-record");
-    expect(body.result?.instructions).toContain("buffalo.portfolio");
+    expect(body.result?.instructions).toContain(
+      "buffalo.project with no projectId",
+    );
 
     const names = await toolNames(post, AGENT_KEY);
     for (const name of [...RECORD_TOOL_NAMES, "buffalo.funding"]) {
       expect(names).toContain(name);
     }
-    expect(names).toHaveLength(11);
+    expect(names).toHaveLength(5);
   });
 
   it("serves an account key the same record, and nothing else", async () => {
@@ -200,15 +202,15 @@ describe("/api/agent/mcp", () => {
     // 1. initialize: the instructions name the first three calls, in order.
     const init = await reply(await post(rpc("initialize", initialize, auth)));
     const instructions = init.result?.instructions ?? "";
-    expect(instructions.indexOf("buffalo.portfolio")).toBeLessThan(
-      instructions.indexOf("buffalo.project {"),
-    );
+    expect(
+      instructions.indexOf("buffalo.project with no projectId"),
+    ).toBeLessThan(instructions.indexOf("buffalo.project {"));
     expect(instructions).toContain("briefVersion");
 
     // 2. tools/list: every id an agent must pass says where it comes from.
     const listed = await reply(await post(rpc("tools/list", undefined, auth)));
     for (const tool of listed.result?.tools ?? []) {
-      for (const key of ["projectId", "loopId"]) {
+      for (const key of ["projectId"]) {
         const property = tool.inputSchema.properties?.[key];
         if (property) {
           expect(property.description, `${tool.name}.${key}`).toBeTruthy();
@@ -270,7 +272,7 @@ describe("/api/agent/mcp", () => {
       ),
     );
     expect(wrong.result?.isError).toBe(true);
-    expect(text(wrong)).toContain("buffalo.portfolio");
+    expect(text(wrong)).toContain("buffalo.project with no projectId");
   });
 
   it("tells an agent with no projects where they come from", async () => {

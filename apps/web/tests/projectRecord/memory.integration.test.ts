@@ -143,7 +143,7 @@ describe("shared memory", () => {
       [{ clientId: "d", kind: "decision", title: "Stripe secret plan" }],
       at(3),
     );
-    // An agent's way across: buffalo.portfolio, then each project's events.
+    // An agent's way across: buffalo.project with no id, then each project's events.
     const reached = (await readPortfolio(db, ana, at(4))).map(
       (row) => row.project.id,
     );

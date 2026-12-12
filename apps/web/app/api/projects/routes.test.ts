@@ -253,9 +253,7 @@ describe("project record routes", () => {
         },
         nextStage: {
           to: "building",
-          items: [
-            { label: "Who it's for", done: false, who: "you", loopId: null },
-          ],
+          items: [{ label: "A repo linked", done: false }],
         },
       },
       openLoops: [],
@@ -274,7 +272,7 @@ describe("project record routes", () => {
     expect(text).toContain("Brief v3 · Idea");
     expect(text).toContain("- Pills get missed");
     expect(text).toContain("- Money: Never. do not touch it.");
-    expect(text).toContain("- Who it's for (a person writes this)");
+    expect(text).toContain("- A repo linked");
 
     const change = vi
       .spyOn(store, "changeBrief")
