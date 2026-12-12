@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomBytes } from "crypto";
 
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { RECORD_COLLECTIONS } from "./collectionsStore";
@@ -18,6 +18,18 @@ const linkSchema = z.object({
   ownerUid: z.string().min(1),
   createdAt: z.string(),
 });
+
+/**
+ * The whole-project link this document holds, or null. A document that
+ * names a result, whatever the value, opens one result at most and never
+ * the project: nothing here reads it, counts it or lets it ask to join.
+ */
+function projectLink(doc: DocumentSnapshot) {
+  if (doc.get("result") !== undefined) {
+    return null;
+  }
+  return linkSchema.safeParse(doc.data()).data ?? null;
+}
 
 /** 32 url-safe characters; nobody finds a project by guessing one. */
 const tokenSchema = z.string().regex(/^[\w-]{32}$/u);
@@ -52,11 +64,8 @@ export async function shareLinkOf(
   projectId: string,
 ): Promise<string | null> {
   await ownedProject(db, grant, projectId);
-  const snap = await links(db)
-    .where("projectId", "==", projectId)
-    .limit(1)
-    .get();
-  return snap.docs[0]?.id ?? null;
+  const snap = await links(db).where("projectId", "==", projectId).get();
+  return snap.docs.find((row) => projectLink(row))?.id ?? null;
 }
 
 /** Turn the link on; the same link comes back while it stays on. */
@@ -79,7 +88,7 @@ export async function turnOnShareLink(
   return token;
 }
 
-/** Take the project back: every link to it stops working. */
+/** Withdraw the whole-project link. Result links are managed separately. */
 export async function turnOffShareLink(
   db: Firestore,
   grant: ActorGrant,
@@ -89,7 +98,9 @@ export async function turnOffShareLink(
   const snap = await links(db).where("projectId", "==", projectId).get();
   const batch = db.batch();
   for (const doc of snap.docs) {
-    batch.delete(doc.ref);
+    if (projectLink(doc)) {
+      batch.delete(doc.ref);
+    }
   }
   await batch.commit();
 }
@@ -104,10 +115,8 @@ export async function projectForShareLink(
     return null;
   }
   const snap = await links(db).doc(parsed.data).get();
-  const link = linkSchema.safeParse(snap.data());
-  return link.success
-    ? { projectId: link.data.projectId, ownerUid: link.data.ownerUid }
-    : null;
+  const link = projectLink(snap);
+  return link ? { projectId: link.projectId, ownerUid: link.ownerUid } : null;
 }
 
 /** Opens closer together than this are one visit. */
@@ -133,15 +142,16 @@ export async function recordShareLinkOpen(
   }
   const ref = links(db).doc(parsed.data);
   return db.runTransaction(async (transaction) => {
-    const data = (await transaction.get(ref)).data();
-    const link = linkSchema.safeParse(data);
-    if (!link.success) {
+    const snap = await transaction.get(ref);
+    const data = snap.data();
+    const link = projectLink(snap);
+    if (!link) {
       return false;
     }
     if (readerUid) {
-      const project = await loadProject(db, link.data.projectId);
+      const project = await loadProject(db, link.projectId);
       if (
-        readerUid === link.data.ownerUid ||
+        readerUid === link.ownerUid ||
         project.members[readerUid] !== undefined
       ) {
         return false;

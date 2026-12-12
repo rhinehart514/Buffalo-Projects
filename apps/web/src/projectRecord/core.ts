@@ -135,7 +135,9 @@ export function authorize(
   project: Pick<RecordProject, "id" | "members" | "brief">,
   action: RecordAction,
 ): void {
-  const role = project.members[grant.principalId];
+  const role = Object.hasOwn(project.members, grant.principalId)
+    ? project.members[grant.principalId]
+    : undefined;
   if (!role) {
     throw new RecordRuleBroken("not-found", "Project is unavailable");
   }
@@ -150,6 +152,12 @@ export function authorize(
   }
   if (role === "viewer" && action !== "read") {
     throw new RecordRuleBroken("forbidden", "Viewers can only read");
+  }
+  if (role === "contributor" && !["read", "record", "loops"].includes(action)) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only an owner can change project settings",
+    );
   }
   // An agent that worked from an older brief may be breaking a newer rule.
   if (

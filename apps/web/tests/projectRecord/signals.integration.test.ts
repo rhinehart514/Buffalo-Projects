@@ -2,16 +2,20 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { askThroughLink, createAskLink } from "@/exchanges/store";
+import { openExchangeSchema } from "@/exchanges/contracts";
+import { pooledAskId } from "@/exchanges/pool";
+import { answerPooledAsks, joinPool } from "@/exchanges/poolStore";
+import { createExchange } from "@/exchanges/store";
 import { sendNotices } from "@/notices/store";
 import { readSignals } from "@/projectRecord/signalStore";
 import {
   actOnLoop,
   changeProjectMembers,
+  child,
   createProject,
-  markSeen,
   mintAgentKey,
   personGrant,
+  RECORD_COLLECTIONS,
   recordEvents,
   systemGrant,
   verifyAgentKey,
@@ -297,12 +301,38 @@ describe("signals", () => {
       ],
       at(2),
     );
-    await markSeen(db, personGrant("mail-ada"), project.id, at(3));
-    await run();
+    // When the owner last looked, as stored before the 12/10 cleanup cut the
+    // seen route (#357); notices still read it.
+    await child(db, project.id, RECORD_COLLECTIONS.cursors, "mail-ada").set({
+      seenAt: at(3).toISOString(),
+    });
+    expect((await run()).find((r) => r.uid === "mail-ada")?.outcome).toBe(
+      "nothing",
+    );
     expect(sent).toHaveLength(1);
+    // What comes after that look is still mailed.
+    await recordEvents(
+      db,
+      koda,
+      project.id,
+      [
+        {
+          clientId: "m3",
+          kind: "request",
+          title: "Pin the launch tweet",
+          data: { surface: "public" },
+        },
+      ],
+      at(4),
+    );
+    await run();
+    expect(sent.map((email) => email.subject)).toEqual([
+      "Waiting on your yes: Post the launch note (Signals mail)",
+      "Waiting on your yes: Pin the launch tweet (Signals mail)",
+    ]);
   });
 
-  it("never resends an open question once the record news beside it is told", async () => {
+  it("never resends a job question's answer once the record news beside it is told", async () => {
     const project = await createProject(
       db,
       personGrant("mail-bo"),
@@ -325,9 +355,26 @@ describe("signals", () => {
         addressFor: (uid) =>
           Promise.resolve(uid === "mail-bo" ? "bo@example.test" : null),
       });
-    await askThroughLink(
-      await createAskLink("mail-bo", db),
-      { from: "Priya", question: "Free in January?" },
+    // "Ask about this job", answered by the employer for everyone who asked.
+    const asked = await createExchange(
+      "mail-bo",
+      openExchangeSchema.parse({
+        kind: "question",
+        subject: "Is the January start date firm?",
+        with: {
+          kind: "organization",
+          name: "Lakeside Bakery",
+          organizationSlug: "sig-lakeside-bakery",
+        },
+        about: { jobId: "sig-baker-1" },
+        sent: true,
+      }),
+      { db, now: new Date() },
+    );
+    expect(await joinPool("mail-bo", asked, { db })).toBe(true);
+    await answerPooledAsks(
+      [pooledAskId("sig-lakeside-bakery", "sig-baker-1")],
+      "Yes, January 5.",
       { db, now: new Date() },
     );
     await recordEvents(
@@ -346,9 +393,16 @@ describe("signals", () => {
     );
     await run();
     expect(sent).toHaveLength(1);
-    // The question is still open and the record news is still within a day,
-    // but both were told: the next hour sends nothing.
-    await run();
+    // One message carries both.
+    expect(sent[0]?.text).toContain(
+      "Lakeside Bakery answered: Yes, January 5.",
+    );
+    expect(sent[0]?.text).toContain("Ship the pricing page");
+    // The answer is still unseen and the record news is still within a day,
+    // but both were told: the next hour has nothing to send or hold.
+    expect((await run()).find((r) => r.uid === "mail-bo")?.outcome).toBe(
+      "nothing",
+    );
     expect(sent).toHaveLength(1);
   });
 });

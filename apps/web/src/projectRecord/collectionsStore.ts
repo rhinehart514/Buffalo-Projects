@@ -7,6 +7,8 @@ import type { Firestore } from "firebase-admin/firestore";
  */
 export const RECORD_COLLECTIONS = Object.freeze({
   projects: "projectRecords",
+  boards: "recordSharedBoards",
+  boardAccess: "recordBoardAccess",
   sources: "recordSources",
   events: "recordEvents",
   loops: "recordLoops",

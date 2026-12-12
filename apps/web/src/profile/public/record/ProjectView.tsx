@@ -30,27 +30,9 @@ function day(iso: string): string {
 /** How long a shared project must be on screen before it counts as opened. */
 const SEEN_AFTER_MS = 3000;
 
-/**
- * One project as a visitor reads it: what its sources said, newest first,
- * each line with where it came from and when it was checked. Only published
- * lines. Visitors arrive only by an owner's share link; the owner's own
- * projects open as ProjectRoom.
- */
-export function ProjectView({
-  page,
-  viaLink = false,
-  link = null,
-}: {
-  page: ProjectPage;
-  /** Opened from a link its owner sent: the builder's page isn't reachable. */
-  viaLink?: boolean;
-  /** The link it was opened from, so someone who works on it can ask to join. */
-  link?: string | null;
-}) {
-  const { builder, project } = page;
-
+function useSharedOpen(link: string | null) {
   useEffect(() => {
-    if (!viaLink || !link) {
+    if (!link) {
       return;
     }
     // Counted only once the page has been on screen for a moment: a scanner
@@ -88,21 +70,46 @@ export function ProjectView({
         window.clearTimeout(timer);
       }
     };
-  }, [viaLink, link]);
+  }, [link]);
+}
+
+/**
+ * What a project link carries to the browser: the project's own evidence.
+ * Never who owns it, their handle or their name (a first account's name is
+ * read from its email), and never the address of anyone's own page.
+ */
+export interface SharedProject {
+  readonly name: string;
+  readonly description: string;
+  readonly stage: ProjectPage["project"]["stage"];
+  readonly picture: string | null;
+  readonly lastSourcedAt: string | null;
+  readonly sources: ProjectPage["project"]["sources"];
+  readonly facts: ProjectPage["project"]["facts"];
+  readonly lines: ProjectPage["project"]["lines"];
+}
+
+/**
+ * One project as someone its owner sent it to reads it: what its sources
+ * said, newest first, each line with where it came from and when it was
+ * checked. Only published lines. The owner's own projects open as
+ * ProjectRoom.
+ */
+export function ProjectView({
+  project,
+  link,
+}: {
+  project: SharedProject;
+  /** The link it was opened from, so someone who works on it can ask to join. */
+  link: string;
+}) {
+  useSharedOpen(link);
 
   const lines = project.lines.filter((line) => line.published);
   const stage = STAGE[project.stage];
   return (
     <DetailPage
-      trail={
-        viaLink
-          ? [{ label: builder.name }, { label: project.name }]
-          : [
-              { label: "Projects", href: "/projects" },
-              { label: builder.name, href: builder.path },
-              { label: project.name },
-            ]
-      }
+      trail={[{ label: "Sent to you" }, { label: project.name }]}
       side={
         <>
           <DetailProperties>
@@ -151,11 +158,9 @@ export function ProjectView({
               ))}
             </DetailProperties>
           ) : null}
-          {link ? (
-            <DetailProperties title="Work on this">
-              <JoinFromLink link={link} />
-            </DetailProperties>
-          ) : null}
+          <DetailProperties title="Work on this">
+            <JoinFromLink link={link} />
+          </DetailProperties>
         </>
       }
     >
