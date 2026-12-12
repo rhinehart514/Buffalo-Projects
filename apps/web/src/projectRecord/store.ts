@@ -57,6 +57,11 @@ import {
   type ProjectState,
 } from "./core";
 import {
+  forgetBoardGrants,
+  leaveSharedBoards,
+  removeBoardPins,
+} from "./sharedBoardsStore";
+import {
   deleteProjectSignals,
   signalChanged,
   signalOpened,
@@ -212,6 +217,10 @@ export async function changeProjectMembers(
         ),
       ),
     );
+    await forgetBoardGrants(tx, db, projectId, [
+      ...Object.keys(change.add ?? {}),
+      ...(change.remove ?? []),
+    ]);
     for (const doc of handed.flatMap((snap) => snap.docs)) {
       tx.delete(doc.ref);
     }
@@ -550,6 +559,7 @@ export async function recordEvents(
         const loop = loops.get(plan.closes.loopId)!;
         // Resolving is closing: the same rule and the same side effects.
         authorizeLoopAction(grant.actor, loop);
+        guardRequest(grant, project, loop, true);
         const next = recordLoopSchema.parse(
           closeLoop(loop, grant.actor, now, "done", [plan.event.id]),
         );
@@ -592,6 +602,38 @@ export async function recordEvents(
   });
 }
 
+/**
+ * An agent's request is answered by an owner, in person; nobody else claims,
+ * hands on, resolves or closes it. A request asked with a review snapshot
+ * can be declined here but not approved: approving it means checking the
+ * snapshot, which only the release that wrote it knows how to do.
+ */
+function guardRequest(
+  grant: ActorGrant,
+  project: RecordProject,
+  loop: RecordLoop,
+  approving: boolean,
+): void {
+  if (loop.kind !== "request") {
+    return;
+  }
+  if (
+    grant.actor.kind !== "person" ||
+    project.members[grant.principalId] !== "owner"
+  ) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only an owner can answer a request.",
+    );
+  }
+  if (approving && loop.review !== undefined) {
+    throw new RecordRuleBroken(
+      "conflict",
+      "This request can't be approved right now. Decline it and ask for a new one.",
+    );
+  }
+}
+
 export async function actOnLoop(
   db: Firestore,
   grant: ActorGrant,
@@ -610,6 +652,12 @@ export async function actOnLoop(
     }
     const loop = recordLoopSchema.parse(snap.data());
     authorizeLoopAction(grant.actor, loop);
+    guardRequest(
+      grant,
+      project,
+      loop,
+      action.action === "close" && action.outcome === "done",
+    );
     if (
       action.action === "assign" &&
       action.to &&
@@ -1757,6 +1805,7 @@ export async function leaveProjectRecords(
     .where("holderId", "==", uid)
     .get();
   await Promise.all(codes.docs.map((doc) => doc.ref.delete()));
+  await leaveSharedBoards(db, uid, now);
   const labels = new Set<string>();
   let keysRevoked = await revokeHeldKeys(db, uid, now, labels);
 
@@ -1772,6 +1821,7 @@ export async function leaveProjectRecords(
       if (!project.members[uid]) {
         return false;
       }
+      await forgetBoardGrants(tx, db, project.id, [uid]);
       const kept = withoutPerson(project, uid);
       if (!kept) {
         return true;
@@ -1852,6 +1902,7 @@ export async function leaveProjectRecords(
 
 /** A project nobody else is on: its source claims first, then the whole tree. */
 async function deleteProjectTree(db: Firestore, projectId: string) {
+  await removeBoardPins(db, projectId);
   const base = projectRef(db, projectId);
   const sources = await base.collection(RECORD_COLLECTIONS.sources).get();
   const keyRefs = sources.docs.flatMap((d) => {
@@ -1869,12 +1920,17 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   }
   await batch.commit();
   // What lives beside the project and names it goes with it.
-  const joins = await db
-    .collection(RECORD_COLLECTIONS.joins)
-    .where("projectId", "==", projectId)
-    .get();
-  for (const doc of joins.docs) {
-    await doc.ref.delete();
+  for (const name of [
+    RECORD_COLLECTIONS.joins,
+    RECORD_COLLECTIONS.shareLinks,
+  ]) {
+    const held = await db
+      .collection(name)
+      .where("projectId", "==", projectId)
+      .get();
+    for (const doc of held.docs) {
+      await doc.ref.delete();
+    }
   }
   await db.recursiveDelete(base);
 }

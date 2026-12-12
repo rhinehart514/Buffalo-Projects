@@ -16,6 +16,8 @@ if (
 }
 
 export default defineConfig({
+  // Pages render here too (sharedLinkPage), with React's own JSX runtime.
+  esbuild: { jsx: "automatic" },
   resolve: {
     alias: {
       "@": path.join(root, "src"),

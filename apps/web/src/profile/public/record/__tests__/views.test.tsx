@@ -60,7 +60,12 @@ beforeEach(() => {
 
 describe("ProjectView", () => {
   it("shows a visitor only published lines, each with its source and when it was checked", () => {
-    frame(<ProjectView page={projectPage(false)} />);
+    frame(
+      <ProjectView
+        project={projectPage(false).project}
+        link={"a".repeat(32)}
+      />,
+    );
     expect(
       screen.getByRole("heading", { level: 1, name: "TruckMap" }),
     ).toBeVisible();
@@ -73,6 +78,9 @@ describe("ProjectView", () => {
     expect(
       screen.queryByRole("button", { name: /Delete|Unlink|Copy/u }),
     ).toBeNull();
+    // Nobody's name or page: the owner here is Ada Okafor at /b/ada.
+    expect(screen.queryByText(/Ada Okafor/u)).toBeNull();
+    expect(document.querySelector('a[href^="/b/"]')).toBeNull();
   });
 });
 

@@ -197,6 +197,8 @@ export function createFirestoreFixture() {
       orderBy: (field: string, direction: string) =>
         query({ ...state, order: { field, direction } }),
       limit: (limit: number) => query({ ...state, limit }),
+      /** Picking fields only saves bytes; the fixture hands back whole documents. */
+      select: () => query(state),
     };
   }
 

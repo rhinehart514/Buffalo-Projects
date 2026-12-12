@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ProjectView } from "@/profile/public/record/ProjectView";
-import { readSharedProject } from "@/projectRecord/publicRead";
+import {
+  ProjectView,
+  type SharedProject,
+} from "@/profile/public/record/ProjectView";
+import {
+  readSharedProject,
+  type ProjectPage,
+} from "@/projectRecord/publicRead";
 import { projectForShareLink } from "@/projectRecord/shareLinks";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -16,6 +22,24 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
+/**
+ * Only the project's own evidence crosses to the browser. The owner's name,
+ * handle, contact and page address stay here, so nothing in the page or its
+ * payload says who anyone is.
+ */
+function sharedProject({ project }: ProjectPage): SharedProject {
+  return {
+    name: project.name,
+    description: project.description,
+    stage: project.stage,
+    picture: project.picture,
+    lastSourcedAt: project.lastSourcedAt,
+    sources: project.sources,
+    facts: project.facts,
+    lines: project.lines.filter((line) => line.published),
+  };
+}
+
 /** One project, read-only, opened from the link its owner sent. No account. */
 export default async function SharedProjectPage({
   params,
@@ -28,5 +52,5 @@ export default async function SharedProjectPage({
   if (!page) {
     notFound();
   }
-  return <ProjectView page={page} viaLink link={token} />;
+  return <ProjectView project={sharedProject(page)} link={token} />;
 }

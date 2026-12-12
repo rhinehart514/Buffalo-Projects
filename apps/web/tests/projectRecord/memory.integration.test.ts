@@ -5,13 +5,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   attachSource,
   changeProjectMembers,
+  child,
   createProject,
   findProjectBySource,
-  markSeen,
+  listEvents,
   personGrant,
   readBrief,
-  readFeed,
+  readChanges,
   readPortfolio,
+  readSeen,
+  RECORD_COLLECTIONS,
   recordEvents,
   setPublished,
   systemGrant,
@@ -24,6 +27,21 @@ const ana = personGrant("m-ana");
 const ben = personGrant("m-ben");
 const outsider = personGrant("m-out");
 const at = (minutes: number) => new Date(Date.UTC(2026, 11, 6, 12, minutes));
+
+/**
+ * When a person last looked at a project, as stored. Nothing has written it
+ * since the 12/10 cleanup (#357) cut the seen route; cursors stored before
+ * then are still read by the brief and by notices.
+ */
+const lookedAt = (
+  store: Firestore,
+  uid: string,
+  projectId: string,
+  when: Date,
+) =>
+  child(store, projectId, RECORD_COLLECTIONS.cursors, uid).set({
+    seenAt: when.toISOString(),
+  });
 
 beforeAll(() => {
   db = getFirestore(
@@ -49,7 +67,7 @@ describe("shared memory", () => {
       { add: { "m-ben": "owner" } },
       at(0),
     );
-    await markSeen(db, ana, project.id, at(1));
+    await lookedAt(db, "m-ana", project.id, at(1));
     await recordEvents(
       db,
       ana,
@@ -66,14 +84,14 @@ describe("shared memory", () => {
     );
     const brief = await readBrief(db, ana, project.id, at(4));
     expect(brief.seen).toEqual({ at: at(1).toISOString(), newByOthers: 1 });
-    await markSeen(db, ana, project.id, at(5));
+    await lookedAt(db, "m-ana", project.id, at(5));
     expect(
       (await readBrief(db, ana, project.id, at(6))).seen?.newByOthers,
     ).toBe(0);
     expect((await readBrief(db, ben, project.id, at(6))).seen?.at).toBeNull();
   });
 
-  it("searches decisions across every project a founder is on, and nowhere else", async () => {
+  it("finds decisions across every project a founder is on, and nowhere else", async () => {
     const a = await createProject(
       db,
       ana,
@@ -125,12 +143,47 @@ describe("shared memory", () => {
       [{ clientId: "d", kind: "decision", title: "Stripe secret plan" }],
       at(3),
     );
-    const items = await readFeed(db, ana, {
-      kinds: ["decision"],
-      query: "stripe",
-      limit: 20,
-    });
-    expect(items.map((i) => i.project.name)).toEqual(["Feed B", "Feed A"]);
+    // An agent's way across: buffalo.portfolio, then each project's events.
+    const reached = (await readPortfolio(db, ana, at(4))).map(
+      (row) => row.project.id,
+    );
+    expect(reached).toEqual(expect.arrayContaining([a.id, b.id]));
+    expect(reached).not.toContain(hidden.id);
+    const decided = (
+      await Promise.all(
+        reached.map(
+          async (id) => (await listEvents(db, ana, id, { limit: 100 })).events,
+        ),
+      )
+    )
+      .flat()
+      .filter((event) => event.kind === "decision")
+      .map((event) => event.title);
+    expect(decided).toEqual(
+      expect.arrayContaining([
+        "Use Stripe for pricing pilots",
+        "Stripe test mode off before launch",
+      ]),
+    );
+    expect(decided).not.toContain("Stripe secret plan");
+    // The outsider's decision is there, and none of its reads open to Ana.
+    expect(
+      (await listEvents(db, outsider, hidden.id, { limit: 100 })).events.map(
+        (event) => event.title,
+      ),
+    ).toContain("Stripe secret plan");
+    for (const read of [
+      () => readBrief(db, ana, hidden.id, at(4)),
+      () => listEvents(db, ana, hidden.id, { limit: 100 }),
+      () =>
+        readChanges(db, ana, hidden.id, {
+          since: undefined,
+          limit: 100,
+          now: at(4),
+        }),
+    ]) {
+      await expect(read()).rejects.toMatchObject({ code: "not-found" });
+    }
   });
 
   it("publishes only what a person picks, only kinds that may be public, never from a key", async () => {
@@ -271,10 +324,14 @@ describe("shared memory", () => {
       [{ clientId: "n", kind: "note", title: "Through the proxy" }],
       at(1),
     );
-    await markSeen(lazy, ana, project.id, at(2));
+    await lookedAt(lazy, "m-ana", project.id, at(2));
     const brief = await readBrief(lazy, ana, project.id, at(3));
     expect(brief.recent.map((e) => e.title)).toContain("Through the proxy");
     expect(brief.seen?.at).toBe(at(2).toISOString());
+    // Notices read the same cursor in a batch (getAll) through the proxy.
+    expect(await readSeen(lazy, ana, [project.id])).toEqual({
+      [project.id]: at(2).toISOString(),
+    });
   });
 
   it("creates a project once per caller id, and never across holders", async () => {
