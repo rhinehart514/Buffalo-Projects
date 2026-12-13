@@ -324,4 +324,4 @@ Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extra
 
 ### Checking the project record end to end
 
-With the local emulator server running, `RECORD_JOURNEY_URL=http://localhost:<port> pnpm --filter @buffalo/web record:journey` clicks every control on Projects and one project at 1440 and 390 wide. Then a person hands work to an agent, the real `buffalo work` CLI does it as that agent, and the screens are checked against the record: the board matches each project, an agent at Report is refused someone else's work, and opening a project clears what was new. It archives what it made.
+With the local emulator server running, `RECORD_JOURNEY_URL=http://localhost:<port> pnpm --filter @buffalo/web record:journey` clicks every control on Projects and one project at 1440 and 390 wide and checks the screens against the record. It archives what it made.

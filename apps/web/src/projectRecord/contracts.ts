@@ -8,10 +8,6 @@ import { z } from "zod";
 export const trendDaySchema = z.object({
   day: z.string(),
   stage: z.number(),
-  open: z.number(),
-  serious: z.number(),
-  opened: z.number(),
-  closed: z.number(),
   pass: z.number(),
   checks: z.number(),
   activity: z.number(),

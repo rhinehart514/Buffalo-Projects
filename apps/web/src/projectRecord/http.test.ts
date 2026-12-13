@@ -46,7 +46,7 @@ describe("authenticateRecord", () => {
       ),
     ).toMatchObject({
       actor: { kind: "agent", holderId: "ana", label: "Account key" },
-      scopes: ["read", "record", "loops", "sources"],
+      scopes: ["read", "record", "sources"],
     });
     expect(
       await authenticateRecord(request({ Cookie: "session=ok" }), ports),
@@ -124,34 +124,21 @@ describe("recordRoute", () => {
     ).toBe(401);
   });
 
-  it("carries the brief version an agent cites, and only an agent's", async () => {
-    const seen: (number | undefined)[] = [];
-    const op = async (grant: ActorGrant) => {
-      seen.push(grant.briefVersion);
-      return new Response("ok");
-    };
-    await recordRoute(
+  it("ignores an old brief header: nothing is refused for an older brief", async () => {
+    const seen: ActorGrant[] = [];
+    const response = await recordRoute(
       request({
         Authorization: "Bearer bpk_koda01.secret",
-        "x-buffalo-brief": "7",
+        "x-buffalo-brief": "1",
       }),
-      op,
+      async (grant) => {
+        seen.push(grant);
+        return new Response("ok");
+      },
       { ports },
     );
-    await recordRoute(
-      request({
-        Authorization: "Bearer bpk_koda01.secret",
-        "x-buffalo-brief": "nope",
-      }),
-      op,
-      { ports },
-    );
-    await recordRoute(
-      request({ Cookie: "session=ok", "x-buffalo-brief": "7" }),
-      op,
-      { ports },
-    );
-    expect(seen).toEqual([7, undefined, undefined]);
+    expect(response.status).toBe(200);
+    expect(seen).toEqual([koda]);
   });
 
   it("lets a person click through a screen faster than the site-wide limit", async () => {

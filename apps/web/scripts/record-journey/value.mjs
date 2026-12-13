@@ -1,18 +1,8 @@
-// Does the record deliver what it says, end to end? A person asks on the
-// screen, a real agent (the buffalo CLI) does the work, and the screens tell
-// the truth about it: the board agrees with each project, permissions hold,
-// and looking clears what was new. Same server as clicks.mjs.
-import { execFile } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { promisify } from "node:util";
-
-import { chromium } from "@playwright/test";
-
-const run = promisify(execFile);
+// Does the record deliver what it says, end to end? A person keeps a
+// project, their agent records on it with its own key, retired kinds and
+// brief ops are refused with what to do instead, and a teammate's agent
+// catches up from the changes feed. API only. Same server as clicks.mjs.
 const BASE = process.env["RECORD_JOURNEY_URL"] ?? "http://localhost:3000";
-const WEB = new URL("../../", import.meta.url).pathname;
 const stamp = Date.now().toString(36);
 const results = [];
 const made = [];
@@ -75,396 +65,110 @@ const project = created.data.project;
 made.push(project.id);
 const minted = await api("POST", "/api/agent-keys", me, {
   label: `runner-${stamp}`,
-  scopes: ["read", "record", "loops"],
+  scopes: ["read", "record"],
 });
-const runner = {
-  token: minted.data.token,
-  holderId: minted.data.key.holderId,
-  label: minted.data.key.label,
-};
-const browser = await chromium.launch();
-const page = await (
-  await browser.newContext({ viewport: { width: 1440, height: 1000 } })
-).newPage();
-page.setDefaultTimeout(30_000);
-page.setDefaultNavigationTimeout(60_000);
-await page.goto(`${BASE}/signin?redirect=%2Fapp%2Fportfolio`);
-await page.getByText("Use a password").click();
-await page.locator("input[type=email]").fill("dev@buffaloprojects.test");
-await page.locator("input[type=password]").fill("BuffaloDev1");
-await page
-  .locator("form:has(input[type=password]) button[type=submit]")
-  .click();
-await page.waitForURL(/app\/portfolio/u, { timeout: 60_000 });
+const runner = minted.data.token;
 
+let cursor = "";
 await step(
-  "redirect: /app opens the board for someone the record is open to",
+  "catch up: an agent's first read gives a changes cursor",
   async () => {
-    await page.goto(`${BASE}/app`);
-    await page.waitForURL(/app\/portfolio/u);
-    await page.goto(`${BASE}/app?classic`);
-    if (!/\/app\?classic/u.test(page.url()))
-      throw new Error(`classic went to ${page.url()}`);
-  },
-);
-
-let taskLoop = "";
-await step(
-  "ask: a person writes a task and hands it to the agent on screen",
-  async () => {
-    await page.goto(`${BASE}/app/p/${project.id}`);
-    const box = page.getByRole("textbox", { name: "Write on this project" });
-    await box.click();
-    await page.getByRole("radio", { name: "Task" }).click();
-    await box.fill("Check the security headers");
-    await page.getByRole("button", { name: "Record" }).click();
-    await page.getByText("Task recorded").waitFor();
-    await page
-      .getByRole("button", { name: /Check the security headers/u })
-      .click();
-    await page
-      .getByRole("combobox", { name: "Give to" })
-      .first()
-      .selectOption({ label: `Dev’s ${runner.label}` });
-    await page.getByText(`Handed to Dev’s ${runner.label}`).waitFor();
-    const brief = await api("GET", `/api/projects/${project.id}`);
-    taskLoop = brief.data.openLoops.find(
-      (l) => l.title === "Check the security headers",
-    ).id;
-    expectEqual(
-      brief.data.openLoops.find((l) => l.id === taskLoop).assignee,
-      { holderId: runner.holderId, label: runner.label },
-      "assignee",
+    const start = await api(
+      "GET",
+      `/api/projects/${project.id}/changes`,
+      runner,
     );
+    expectEqual(start.status, 200, "changes");
+    cursor = start.data.changesCursor;
+    if (!cursor) throw new Error("no changesCursor");
   },
 );
 
-await step(
-  "trust: the agent's inbox holds exactly what was handed to it",
-  async () => {
-    const inbox = await api("GET", "/api/projects/inbox", runner.token);
-    const mine = inbox.data.items
-      .filter((i) => i.projectId === project.id)
-      .map((i) => i.title);
-    expectEqual(mine, ["Check the security headers"], "inbox");
-  },
-);
-
-await step(
-  "trust: at Report, the agent can't take a person's own work",
-  async () => {
-    const [mineOnly] =
-      (
-        await api("POST", `/api/projects/${project.id}/events`, me, {
-          events: [
-            {
-              clientId: `own-${stamp}`,
-              kind: "task",
-              title: "A person's own task",
-            },
-          ],
-        })
-      ).data.results ?? [];
-    const brief = await api("GET", `/api/projects/${project.id}`);
-    const own = brief.data.openLoops.find(
-      (l) => l.title === "A person's own task",
-    );
-    const claim = await api(
-      "POST",
-      `/api/projects/${project.id}/loops/${own.id}`,
-      runner.token,
-      { action: "claim", minutes: 30 },
-    );
-    expectEqual(claim.status, 403, "claim at Report");
-    void mineOnly;
-  },
-);
-
-let cli = "";
-await step(
-  "value: the real buffalo CLI does the work as that agent",
-  async () => {
-    const empty = mkdtempSync(join(tmpdir(), "bp-work-"));
-    const out = await run(
-      "mise",
-      [
-        "exec",
-        "--",
-        "pnpm",
-        "exec",
-        "tsx",
-        "../cli/src/index.ts",
-        "work",
-        "--remote",
-        BASE,
-        "--roots",
-        empty,
-        "--timeout",
-        "2",
-        "--agent",
-        "printf 'Looked at it.\\nRESULT: pass: all present\\n'",
+await step("record: the agent records a note, attributed to it", async () => {
+  const wrote = await api(
+    "POST",
+    `/api/projects/${project.id}/events`,
+    runner,
+    {
+      events: [
+        { clientId: `note-${stamp}`, kind: "note", title: "Checked headers" },
       ],
-      {
-        cwd: WEB,
-        env: { ...process.env, BUFFALO_TOKEN: runner.token },
-        timeout: 240_000,
-      },
-    ).catch((error) => ({
-      stdout: error.stdout ?? "",
-      stderr: `${error.stderr ?? ""}\n${error.message}`,
-    }));
-    cli = `${out.stdout}\n${out.stderr}`;
-    const inbox = await api("GET", "/api/projects/inbox", runner.token);
-    const left = inbox.data.items.filter((i) => i.projectId === project.id);
-    if (left.length)
-      throw new Error(
-        `still waiting: ${left.map((i) => i.title).join(", ")}\n${cli.slice(-400)}`,
-      );
-  },
-);
-
-await step("truth: the project page shows what the agent did", async () => {
-  await page.goto(`${BASE}/app/p/${project.id}`);
-  await page.getByText("all present").first().waitFor();
-  await page.getByText(/1 done this week/u).waitFor();
-  const work = await page
-    .locator("section[aria-labelledby=work] li")
-    .allInnerTexts();
-  if (work.some((w) => /security headers/u.test(w)))
-    throw new Error("the handed task is still open");
-});
-
-await step("truth: the board row agrees with the project page", async () => {
-  await page.goto(`${BASE}/app/portfolio`);
-  const row = page.locator("tbody tr", {
-    has: page.locator(`a[data-row-link="${project.id}"]`),
-  });
-  await row.waitFor();
-  const brief = await api("GET", `/api/projects/${project.id}`);
-  const open = brief.data.openLoops.filter((l) => l.needs === "any").length;
-  const shown = Number(
-    (
-      await row
-        .locator("td[data-col=work] [class*=figure]")
-        .first()
-        .innerText()
-        .catch(() => "0")
-    ).trim() || 0,
+    },
   );
-  expectEqual(shown, open, "open work on the board vs the project");
+  expectEqual(wrote.status, 200, "note");
 });
 
 await step(
-  "truth: every board row's open work and condition match its project",
+  "rules: retired kinds are refused with what to record instead",
   async () => {
-    const rows = await page.locator("a[data-row-link]").evaluateAll((links) =>
-      links.slice(0, 6).map((a) => {
-        const tr = a.closest("tr");
-        return {
-          id: a.getAttribute("data-row-link"),
-          work:
-            tr.querySelector("td[data-col=work] [class*=figure]")
-              ?.textContent ?? "0",
-          condition:
-            tr.querySelector("td[data-col=condition]")?.textContent ?? "",
-        };
-      }),
-    );
-    for (const r of rows) {
-      const brief = await api("GET", `/api/projects/${r.id}`);
-      const open = brief.data.openLoops.filter((l) => l.needs === "any").length;
-      const shown = Number(r.work.trim() || 0);
-      if (shown !== open)
+    for (const kind of ["task", "question", "finding", "request", "next"]) {
+      const refused = await api(
+        "POST",
+        `/api/projects/${project.id}/events`,
+        runner,
+        {
+          events: [{ clientId: `${kind}-${stamp}`, kind, title: `A ${kind}` }],
+        },
+      );
+      if (refused.status < 400 || !/note/u.test(JSON.stringify(refused.data)))
         throw new Error(
-          `${brief.data.project.name}: board says ${shown}, project has ${open}`,
-        );
-      const asks = brief.data.openLoops.some((l) => l.needs === "person");
-      if (asks !== /Your call/u.test(r.condition))
-        throw new Error(
-          `${brief.data.project.name}: condition ${r.condition} with asks=${asks}`,
+          `${kind}: ${refused.status} ${JSON.stringify(refused.data).slice(0, 160)}`,
         );
     }
   },
 );
 
 await step(
-  "truth: opening a project clears what's new on its row",
-  async () => {
-    await page.goto(`${BASE}/app/p/${project.id}`);
-    await page.waitForTimeout(3500);
-    await page.goto(`${BASE}/app/portfolio`);
-    const row = page.locator("tbody tr", {
-      has: page.locator(`a[data-row-link="${project.id}"]`),
-    });
-    await row.waitFor();
-    const change = await row.locator("td[data-col=change]").innerText();
-    if (!/Nothing new/u.test(change))
-      throw new Error(`after looking: ${change}`);
-  },
-);
-
-let briefVersion = 0;
-await step(
-  "rules: an agent reads the brief, proposes a line, and only a person keeps it",
+  "brief: notes read without a version or boundaries, and only a person writes",
   async () => {
     const md = await fetch(
       `${BASE}/api/projects/${project.id}/brief?format=md`,
-      {
-        headers: { authorization: `Bearer ${runner.token}` },
-      },
+      { headers: { authorization: `Bearer ${runner}` } },
     );
-    briefVersion = Number(md.headers.get("x-buffalo-brief"));
-    const text = await md.text();
-    if (!/## What you may touch/u.test(text))
-      throw new Error(`no boundaries in: ${text.slice(0, 200)}`);
-    const proposed = await api(
+    expectEqual(md.status, 200, "brief");
+    if (md.headers.get("x-buffalo-brief") !== null)
+      throw new Error("the brief still sends a version header");
+    if (/What you may touch|Ask first/u.test(await md.text()))
+      throw new Error("the brief still lists boundaries");
+    const agentWrite = await api(
       "POST",
       `/api/projects/${project.id}/brief`,
-      runner.token,
-      {
-        op: "propose",
-        section: "problem",
-        text: "Owners can't see what agents may touch",
-        reason: "From the journey",
-      },
+      runner,
+      { op: "write", section: "problem", text: "An agent writing notes" },
     );
-    expectEqual(proposed.status, 200, "propose");
-    const kept = await api(
+    expectEqual(agentWrite.status, 403, "agent write");
+    const propose = await api(
       "POST",
       `/api/projects/${project.id}/brief`,
-      runner.token,
-      {
-        op: "write",
-        section: "problem",
-        text: "An agent writing its own rules",
-      },
+      runner,
+      { op: "propose", section: "problem", text: "A proposal" },
     );
-    expectEqual(kept.status, 403, "agent write");
-    const line = proposed.data.project.brief.lines.find(
-      (l) => l.state === "proposed",
-    );
-    const accepted = await api(
+    if (propose.status < 400) throw new Error("propose was accepted");
+    const personWrite = await api(
       "POST",
       `/api/projects/${project.id}/brief`,
       me,
-      {
-        op: "accept",
-        lineId: line.id,
-      },
+      { op: "write", section: "problem", text: "Kilns crack" },
     );
-    expectEqual(
-      accepted.data.project.brief.version,
-      briefVersion + 1,
-      "version after accept",
-    );
+    expectEqual(personWrite.status, 200, "person write");
   },
 );
 
 await step(
-  "rules: an agent on an older brief is turned away until it reads again",
+  "catch up: the changes feed returns the note and nothing retired",
   async () => {
-    const note = (id) => ({
-      events: [
-        { clientId: `${id}-${stamp}`, kind: "note", title: "Checked headers" },
-      ],
-    });
-    const stale = await api(
-      "POST",
-      `/api/projects/${project.id}/events`,
-      runner.token,
-      note("old"),
-      {
-        "x-buffalo-brief": String(briefVersion),
-      },
+    const changes = await api(
+      "GET",
+      `/api/projects/${project.id}/changes?since=${encodeURIComponent(cursor)}`,
+      runner,
     );
-    expectEqual(stale.status, 409, "write from the old brief");
-    const fresh = await api(
-      "POST",
-      `/api/projects/${project.id}/events`,
-      runner.token,
-      note("new"),
-      {
-        "x-buffalo-brief": String(briefVersion + 1),
-      },
+    expectEqual(changes.status, 200, "changes");
+    const kinds = changes.data.changes.map((change) => change.kind);
+    if (!kinds.includes("note")) throw new Error(`no note in ${kinds}`);
+    const stale = kinds.filter((kind) =>
+      ["loop", "task", "question", "finding", "request", "next"].includes(kind),
     );
-    expectEqual(fresh.status, 200, "write from the current brief");
-  },
-);
-
-await step(
-  "rules: Never can't even be asked for; Ask first waits for a person",
-  async () => {
-    const never = await api(
-      "POST",
-      `/api/projects/${project.id}/events`,
-      runner.token,
-      {
-        events: [
-          {
-            clientId: `users-${stamp}`,
-            kind: "request",
-            title: "Export every user",
-            data: { surface: "users" },
-          },
-        ],
-      },
-    );
-    expectEqual(never.status, 403, "asking for a Never surface");
-    const asked = await api(
-      "POST",
-      `/api/projects/${project.id}/events`,
-      runner.token,
-      {
-        events: [
-          {
-            clientId: `outreach-${stamp}`,
-            kind: "request",
-            title: "Email the pilot family about the fix",
-            data: {
-              surface: "outreach",
-              preview: "https://example.com/preview",
-            },
-          },
-        ],
-      },
-    );
-    expectEqual(asked.status, 200, "asking for an Ask-first surface");
-    const loopId = asked.data.results[0].loopId;
-    const self = await api(
-      "POST",
-      `/api/projects/${project.id}/loops/${loopId}`,
-      runner.token,
-      {
-        action: "close",
-        outcome: "done",
-      },
-    );
-    expectEqual(self.status, 403, "an agent approving itself");
-    await page.goto(`${BASE}/app/p/${project.id}`);
-    const ask = page
-      .locator("main")
-      .getByText("Email the pilot family about the fix");
-    await ask.waitFor();
-    await page
-      .locator("main")
-      .getByRole("button", { name: "Approve" })
-      .first()
-      .click();
-    await page
-      .locator("main")
-      .getByText("Email the pilot family about the fix")
-      .waitFor({ state: "detached" })
-      .catch(() => undefined);
-    const brief = await api("GET", `/api/projects/${project.id}`);
-    if (brief.data.openLoops.some((l) => l.id === loopId))
-      throw new Error("the request is still open after Approve");
-    if (
-      !brief.data.recent.some(
-        (e) => e.title === "Approved: Email the pilot family about the fix",
-      )
-    ) {
-      throw new Error("no Approved decision in History");
-    }
+    if (stale.length) throw new Error(`retired kinds came back: ${stale}`);
   },
 );
 
@@ -485,6 +189,4 @@ for (const r of results)
   console.log(
     `${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.note ? `\n      ${r.note}` : ""}`,
   );
-if (results.some((r) => !r.ok)) console.log(`\nCLI said:\n${cli.slice(-1500)}`);
-await browser.close();
 process.exitCode = results.every((r) => r.ok) ? 0 : 1;

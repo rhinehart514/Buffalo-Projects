@@ -9,15 +9,11 @@ import { z } from "zod";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
+import { fundingProgramPath } from "@/funding/catalog";
+import type { FundingFitState } from "@/funding/fit";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
-import {
-  readProjectBoard,
-  sayNext,
-  takeProgram,
-  type ProjectBoard,
-} from "@/projectRecord/board";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
-import { finishItem, handItem, handTask } from "@/projectRecord/hand";
+import { readProjectFunding } from "@/projectRecord/funding";
 import {
   answerJoin,
   askToJoin,
@@ -58,6 +54,7 @@ import {
   updateProject,
 } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
+import { calendarDay } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
 /*
@@ -375,136 +372,55 @@ export async function answerJoinAsk(
   );
 }
 
-/** One project's board: lanes, who has what, and the money open to it. */
-export async function readBoard(
-  token: string,
-  projectId: string,
-): Promise<OwnerResult<ProjectBoard>> {
-  return asOwner(token, "read the board", (subject) =>
-    readProjectBoard(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      new Date(),
-    ),
-  );
+/** One program open on /funding today, and whether the project's facts meet its rules. */
+export interface ProgramOpenToIt {
+  readonly id: string;
+  readonly name: string;
+  readonly organizer: string;
+  readonly path: string;
+  readonly fit: Exclude<FundingFitState, "not-for-you">;
+  readonly submitted: boolean;
 }
 
-const nextSchema = z.string().trim().min(1).max(280);
-
-/** The signed-in person's own Next on a project, in their words. */
-export async function saySignedInNext(
+/** The programs open to a project by its company facts: the same read its agents get from buffalo.funding. */
+export async function fundingOpenTo(
   token: string,
   projectId: string,
-  text: string,
-): Promise<OwnerResult<ProjectBoard>> {
-  const said = nextSchema.safeParse(text);
-  if (!said.success) {
-    return { ok: false, error: "Say it in a line: up to 280 characters." };
-  }
-  const done = await asOwner(token, "save what’s next", (subject) =>
-    sayNext(
+): Promise<OwnerResult<readonly ProgramOpenToIt[]>> {
+  return asOwner(token, "read the funding open to it", async (subject) => {
+    const now = new Date();
+    const overview = await readProjectFunding(
       adminDb,
       personGrant(subject.uid),
       recordIdSchema.parse(projectId),
-      said.data,
-      new Date(),
-    ),
-  );
-  return done.ok ? readBoard(token, projectId) : done;
-}
-
-/** Take an open program for the project: one item, handed to the person who took it. */
-export async function takeFundingProgram(
-  token: string,
-  projectId: string,
-  programId: string,
-): Promise<OwnerResult<ProjectBoard>> {
-  const done = await asOwner(token, "take it", (subject) =>
-    takeProgram(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      z.string().trim().min(1).max(120).parse(programId),
-      new Date(),
-    ),
-  );
-  return done.ok ? readBoard(token, projectId) : done;
-}
-
-const laneTextSchema = z.string().trim().min(1).max(200);
-
-/** Say a new item and hand it to someone on the project (yourself included). */
-export async function handSomething(
-  token: string,
-  projectId: string,
-  text: string,
-  to: string,
-): Promise<OwnerResult<ProjectBoard>> {
-  const said = laneTextSchema.safeParse(text);
-  if (!said.success) {
-    return { ok: false, error: "Say it in a line: up to 200 characters." };
-  }
-  const done = await asOwner(token, "hand it over", (subject) =>
-    handTask(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      said.data,
-      recordIdSchema.parse(to),
-      new Date(),
-    ),
-  );
-  return done.ok ? readBoard(token, projectId) : done;
-}
-
-/** Hand an open item on to someone else on the project. */
-export async function handOn(
-  token: string,
-  projectId: string,
-  loopId: string,
-  to: string,
-): Promise<OwnerResult<ProjectBoard>> {
-  const done = await asOwner(token, "hand it on", (subject) =>
-    handItem(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      recordIdSchema.parse(loopId),
-      recordIdSchema.parse(to),
-      new Date(),
-    ),
-  );
-  return done.ok ? readBoard(token, projectId) : done;
-}
-
-/** Mark an open item done. */
-export async function finishOpenItem(
-  token: string,
-  projectId: string,
-  loopId: string,
-): Promise<OwnerResult<ProjectBoard>> {
-  const done = await asOwner(token, "mark it done", (subject) =>
-    finishItem(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      recordIdSchema.parse(loopId),
-      new Date(),
-    ),
-  );
-  return done.ok ? readBoard(token, projectId) : done;
+      { programId: undefined, today: calendarDay(now), now },
+    );
+    if (!("programs" in overview)) {
+      return [];
+    }
+    return overview.programs.flatMap((program) =>
+      program.fit === "not-for-you"
+        ? []
+        : [
+            {
+              id: program.id,
+              name: program.name,
+              organizer: program.organizer,
+              path: fundingProgramPath(program.id),
+              fit: program.fit,
+              submitted: program.submitted,
+            },
+          ],
+    );
+  });
 }
 
 export interface CompanyFactRow {
   readonly lineId: string;
   readonly text: string;
-  /** Kept counts; proposed waits for an owner, with the agent's reason. */
-  readonly state: "kept" | "proposed";
-  readonly reason: string;
 }
 
-/** The project's company facts: what's confirmed, and what an agent proposed. */
+/** The project's company facts, as its people wrote them. */
 export async function companyFacts(
   token: string,
   projectId: string,
@@ -513,37 +429,25 @@ export async function companyFacts(
     const project = await loadProject(adminDb, recordIdSchema.parse(projectId));
     authorize(personGrant(subject.uid), project, "read");
     return project.brief.lines
-      .filter((line) => line.section === "company")
-      .map((line) => ({
-        lineId: line.id,
-        text: line.text,
-        state: line.state,
-        reason: line.reason ?? "",
-      }));
+      .filter((line) => line.section === "company" && line.state === "kept")
+      .map((line) => ({ lineId: line.id, text: line.text }));
   });
 }
 
-const companyChangeSchema = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("accept"), lineId: recordIdSchema }),
-  z.object({ op: z.literal("dismiss"), lineId: recordIdSchema }),
-  z.object({ op: z.literal("write"), text: z.string().trim().min(1).max(400) }),
-]);
+const companyLineSchema = z.string().trim().min(1).max(400);
 
-/** Confirm or dismiss an agent's company fact, or write one: an owner's act, in person. */
+/** Write one company fact: a person's act, in person. */
 export async function changeCompanyFact(
   token: string,
   projectId: string,
-  change: z.input<typeof companyChangeSchema>,
+  text: string,
 ): Promise<OwnerResult<readonly CompanyFactRow[]>> {
-  const parsed = companyChangeSchema.parse(change);
   const done = await asOwner(token, "change the company facts", (subject) =>
     changeBrief(
       adminDb,
       personGrant(subject.uid),
       recordIdSchema.parse(projectId),
-      parsed.op === "write"
-        ? { op: "write", section: "company", text: parsed.text }
-        : parsed,
+      { op: "write", section: "company", text: companyLineSchema.parse(text) },
       new Date(),
     ),
   );

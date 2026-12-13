@@ -18,7 +18,7 @@ function grantFor(keyId: string): ActorGrant {
   return {
     actor: { kind: "agent", keyId, holderId: "uid-1", label: "Claude" },
     principalId: "uid-1",
-    scopes: ["read", "record", "loops"],
+    scopes: ["read", "record"],
     projectIds: null,
   };
 }
@@ -182,13 +182,18 @@ describe("/api/agent/mcp", () => {
           });
         }
         if (path === "/api/projects/p1/brief") {
-          return Response.json({ version: 2, markdown: "# Koda\nFree: repo" });
+          return Response.json({ markdown: "# Koda\nWho it's for: nurses" });
         }
         if (path === "/api/projects/p1/changes") {
           return Response.json({ changes: [], cursor: "c1", more: false });
         }
+        if (path === "/api/projects/p1/events") {
+          return Response.json({
+            results: [{ id: "e1", clientId: "n1", outcome: "recorded" }],
+          });
+        }
         if (path === "/api/projects/p1") {
-          return Response.json({ project, openLoops: [] });
+          return Response.json({ project });
         }
         return Response.json(
           { error: "Project is unavailable" },
@@ -205,7 +210,7 @@ describe("/api/agent/mcp", () => {
     expect(
       instructions.indexOf("buffalo.project with no projectId"),
     ).toBeLessThan(instructions.indexOf("buffalo.project {"));
-    expect(instructions).toContain("briefVersion");
+    expect(instructions).not.toMatch(/briefVersion|loop|board|boundar/iu);
 
     // 2. tools/list: every id an agent must pass says where it comes from.
     const listed = await reply(await post(rpc("tools/list", undefined, auth)));
@@ -226,7 +231,7 @@ describe("/api/agent/mcp", () => {
       'buffalo.project { projectId: "p1" }',
     );
 
-    // 4. The brief, with the version writes carry.
+    // 4. The project: its owners' notes, its record and a changes cursor.
     const read = await reply(
       await post(
         rpc(
@@ -236,12 +241,16 @@ describe("/api/agent/mcp", () => {
         ),
       ),
     );
-    expect(JSON.parse(text(read))).toMatchObject({
-      briefVersion: 2,
+    const project1 = JSON.parse(text(read));
+    expect(project1).toMatchObject({
+      brief: "# Koda\nWho it's for: nurses",
       changesCursor: "c1",
+      record: { project },
     });
+    expect(project1).not.toHaveProperty("briefVersion");
+    expect(project1).not.toHaveProperty("board");
 
-    // 5. A write without that version is turned away with the fix, not a stack.
+    // 5. Its first write goes straight through: no session, nothing to carry.
     const write = await reply(
       await post(
         rpc(
@@ -259,7 +268,8 @@ describe("/api/agent/mcp", () => {
         ),
       ),
     );
-    expect(text(write)).toContain("send its briefVersion");
+    expect(write.result?.isError).not.toBe(true);
+    expect(text(write)).toContain("recorded");
 
     // 6. A wrong id says where the right ones are.
     const wrong = await reply(

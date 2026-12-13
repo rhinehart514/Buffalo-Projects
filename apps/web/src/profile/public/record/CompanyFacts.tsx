@@ -17,7 +17,6 @@ import { ownerToken } from "./ownerClient";
 import styles from "./Record.module.css";
 
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
@@ -38,13 +37,10 @@ function startYears(now: Date = new Date()): number[] {
   return Array.from({ length: last - 1949 }, (_, index) => last - index);
 }
 
-/** What the kept lines say, newest line per key winning. */
+/** What the lines say, newest line per key winning. */
 function keptFacts(rows: readonly CompanyFactRow[]): Facts {
   let facts: Facts = {};
   for (const row of rows) {
-    if (row.state !== "kept") {
-      continue;
-    }
     const parsed = parseCompanyLine(row.text);
     if (parsed.ok) {
       facts = { ...facts, ...parsed.facts };
@@ -53,51 +49,18 @@ function keptFacts(rows: readonly CompanyFactRow[]): Facts {
   return facts;
 }
 
-/** A company line in plain words: "City of Buffalo", "Team of 4". */
-export function plainFact(text: string): string {
-  const parsed = parseCompanyLine(text);
-  if (!parsed.ok) {
-    return text;
-  }
-  const { facts } = parsed;
-  switch (parsed.key) {
-    case "place":
-      return facts.place
-        ? `Based in: ${FUNDING_PLACE_LABELS[facts.place]}`
-        : text;
-    case "founded":
-      return facts.founded === "not-started"
-        ? "Not operating yet"
-        : facts.founded
-          ? `Started ${facts.founded.month ? `${facts.founded.month}/` : ""}${facts.founded.year}`
-          : text;
-    case "team_size":
-      return `Team of ${facts.teamSize}`;
-    case "raised":
-      return facts.raised
-        ? `Raised $${facts.raised.toLocaleString("en-US")}`
-        : "Raised nothing from investors";
-    case "sector":
-      return facts.sector
-        ? `Sector: ${FUNDING_SECTOR_LABELS[facts.sector]}`
-        : text;
-    case "certifications": {
-      const held = (facts.certifications ?? []).filter(
-        (each) => each !== "none",
-      );
-      return held.length === 0
-        ? "No certifications"
-        : `Certified ${held.map((each) => each.toUpperCase()).join(" and ")}`;
-    }
-  }
-}
-
 /**
  * What programs ask about the company, said once for every teammate's agent.
- * Each answer saves as it changes. An agent's proposal waits here, in plain
- * words, until an owner confirms it.
+ * Each answer saves as it changes.
  */
-export function CompanyFacts({ projectId }: { projectId: string }) {
+export function CompanyFacts({
+  projectId,
+  onSaved,
+}: {
+  projectId: string;
+  /** After a fact is kept: what depends on the facts reads them again. */
+  onSaved?: () => void;
+}) {
   const [rows, setRows] = useState<readonly CompanyFactRow[]>([]);
   const [working, setWorking] = useState(false);
   const [team, setTeam] = useState("");
@@ -124,27 +87,25 @@ export function CompanyFacts({ projectId }: { projectId: string }) {
     setRaised(facts.raised === undefined ? "" : String(facts.raised));
   }, [facts.teamSize, facts.raised]);
 
-  async function change(
-    next: Parameters<typeof changeCompanyFact>[2],
-  ): Promise<boolean> {
+  async function change(text: string) {
     setWorking(true);
     const result = await changeCompanyFact(
       await ownerToken(),
       projectId,
-      next,
+      text,
     ).catch(() => ({ ok: false as const, error: "Couldn’t save that." }));
     setWorking(false);
     if (!result.ok) {
       failed(result.error);
-      return false;
+      return;
     }
     setRows(result.value);
-    return true;
+    onSaved?.();
   }
 
   const write = (key: string, value: string) => {
     if (value) {
-      void change({ op: "write", text: `${key}: ${value}` });
+      void change(`${key}: ${value}`);
     }
   };
 
@@ -165,29 +126,8 @@ export function CompanyFacts({ projectId }: { projectId: string }) {
     write("certifications", next.size ? [...next].join(",") : "none");
   };
 
-  const proposed = rows.filter((row) => row.state === "proposed");
   return (
     <div className={styles["badge"]}>
-      {proposed.map((row) => (
-        <span key={row.lineId} className={styles["ownerCell"]}>
-          <span>{plainFact(row.text)}?</span>
-          <Button
-            size="sm"
-            disabled={working}
-            onClick={() => void change({ op: "accept", lineId: row.lineId })}
-          >
-            Confirm
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={working}
-            onClick={() => void change({ op: "dismiss", lineId: row.lineId })}
-          >
-            Not right
-          </Button>
-        </span>
-      ))}
       <div className={styles["facts"]}>
         <label>
           <span aria-hidden="true">Based in</span>

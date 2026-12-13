@@ -3,10 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { EditableName, projectFrame } from "./frame";
+import { FrameBody, projectFrame } from "./frame";
 import { markLeaving } from "./leaving";
 import { ProjectInspector } from "./panes";
-import { HandBar, ProjectBoard, useBoard } from "./ProjectBoard";
 import styles from "./projects.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -16,15 +15,18 @@ import { Face } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Switch } from "@/components/ui/Switch";
 import { canvasFonts } from "@/fonts/funnel";
+import { FUNDING_FIT_LABELS } from "@/funding/fit";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
+  fundingOpenTo,
   readYourProjects,
   relinkSource,
   renameProject,
   unlinkSource,
+  type ProgramOpenToIt,
   type YourProject,
 } from "@/profile/public/record/ownerActions";
 import {
@@ -85,13 +87,9 @@ export function ProjectRoom({
     void readItem().catch(() => undefined);
   }, [readItem]);
 
-  const { board, setBoard, reload: readBoardAgain } = useBoard(page.project.id);
-
   const reload = useCallback(() => {
-    void Promise.all([owner.reload(), readItem(), readBoardAgain()]).catch(
-      () => undefined,
-    );
-  }, [owner, readItem, readBoardAgain]);
+    void Promise.all([owner.reload(), readItem()]).catch(() => undefined);
+  }, [owner, readItem]);
 
   const goTo = (id: string) =>
     document
@@ -205,11 +203,14 @@ export function ProjectRoom({
     </>
   );
 
+  const { programs, read: readFunding } = useFundingOpen(project.id);
+
   const own = (
     <>
+      <FundingOpen programs={programs} />
       <section className={styles["pane"]} id="company-facts">
         <h3 className={styles["paneHead"]}>Company facts</h3>
-        <CompanyFacts projectId={project.id} />
+        <CompanyFacts projectId={project.id} onSaved={readFunding} />
       </section>
       <section className={styles["pane"]}>
         <Button variant="ghost" size="xs" onClick={remove}>
@@ -277,25 +278,19 @@ export function ProjectRoom({
           </Button>
         </nav>
         <div className={styles["roomFrame"]}>
-          <h1 className={styles["name"]}>
-            {frame ? (
-              <EditableName name={project.name} onRename={rename} />
-            ) : (
-              project.name
-            )}
-          </h1>
-          <ProjectBoard
-            name={project.name}
-            board={board}
-            onBoard={setBoard}
-            onPaste={() => {
-              setAttaching(true);
-              goTo("sources");
-            }}
-            onFacts={() => goTo("company-facts")}
-          />
+          {frame ? (
+            <FrameBody
+              frame={frame}
+              onPaste={() => {
+                setAttaching(true);
+                goTo("sources");
+              }}
+              onRename={rename}
+            />
+          ) : (
+            <h1 className={styles["name"]}>{project.name}</h1>
+          )}
         </div>
-        <HandBar board={board} onBoard={setBoard} onSource={reload} />
         <section className={styles["timeline"]} aria-label="What happened">
           <p className={styles["noteLabel"]}>
             What happened · {project.lines.length}
@@ -370,6 +365,86 @@ export function ProjectRoom({
         {panes}
       </aside>
     </main>
+  );
+}
+
+const PROGRAMS = 5;
+
+/**
+ * The programs open on /funding today that this project's company facts
+ * don't rule out: the same read its agents get. Held by the room, so it
+ * survives the panes moving into the inspector, and read again whenever a
+ * company fact is kept.
+ */
+function useFundingOpen(projectId: string) {
+  const [programs, setPrograms] = useState<
+    readonly ProgramOpenToIt[] | "unread" | null
+  >(null);
+  const [asked, setAsked] = useState(0);
+  const read = useCallback(() => setAsked((count) => count + 1), []);
+  useEffect(() => {
+    let live = true;
+    void ownerToken()
+      .then((token) => fundingOpenTo(token, projectId))
+      .catch(() => ({ ok: false as const }))
+      .then((result) => {
+        if (live) {
+          setPrograms(result.ok ? result.value : "unread");
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [projectId, asked]);
+  return { programs, read };
+}
+
+/** Read only; each program opens on /funding. */
+function FundingOpen({
+  programs,
+}: {
+  programs: readonly ProgramOpenToIt[] | "unread" | null;
+}) {
+  return (
+    <section className={styles["pane"]} aria-busy={programs === null}>
+      <h3 className={styles["paneHead"]}>Funding open to it</h3>
+      {programs === null ? (
+        <p className={styles["quiet"]}>Reading what’s open today…</p>
+      ) : programs === "unread" ? (
+        <p className={styles["quiet"]}>
+          Couldn’t read what’s open right now. Everything open is on Funding.
+        </p>
+      ) : programs.length === 0 ? (
+        <p className={styles["quiet"]}>
+          Nothing open today fits its company facts.
+        </p>
+      ) : (
+        <ul className={cn(styles["list"], styles["programs"])}>
+          {programs.slice(0, PROGRAMS).map((program) => (
+            <li key={program.id}>
+              <span>
+                <Link href={program.path} className={styles["noteName"]}>
+                  {program.name}
+                </Link>
+                <small>{program.organizer}</small>
+              </span>
+              <span className={styles["figure"]}>
+                {program.submitted
+                  ? "Applied"
+                  : FUNDING_FIT_LABELS[program.fit]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href="/funding" className={styles["more"]}>
+        {programs !== null &&
+        programs !== "unread" &&
+        programs.length > PROGRAMS
+          ? `All ${programs.length} on Funding`
+          : "Everything open on Funding"}
+      </Link>
+    </section>
   );
 }
 

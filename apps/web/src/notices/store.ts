@@ -50,7 +50,7 @@ export async function setNoticeMuted(
 }
 
 /**
- * News alone (work handed back, someone joining) is sent at most this often per
+ * News alone (someone joining) is sent at most this often per
  * person, so a busy afternoon is one message, not twenty. A question waiting on
  * an answer is never held.
  */

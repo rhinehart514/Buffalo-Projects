@@ -14,8 +14,9 @@ import {
   turnOnShareLink,
 } from "./shareLinks";
 import { changeSharedBoard } from "./sharedBoardsStore";
+import { EVENT_KIND_RULES } from "@buffalo/schema";
+
 import {
-  actOnLoop,
   attachSource,
   changeBrief,
   changeProjectMembers,
@@ -35,13 +36,15 @@ import {
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-// The next release stores three shapes this one never writes: a contributor
-// on a project (granted through a shared board), an agent's request carrying
-// a review snapshot, and a link that opens one result. This release must
-// read all of them, give a contributor ordinary work and nothing an owner
-// holds, leave agents' requests to owners, never open a project from a
-// result link, and keep a revocation or a deletion true on every later
-// release. It never writes any of the three itself.
+// Two neighbors write shapes this release never writes. The next release
+// stores a contributor on a project (granted through a shared board) and a
+// link that opens one result. The release before 12/12 stored the
+// coordination layer: open loops (an agent's request with a review snapshot
+// among them), work handed to someone, each person's Next, the brief version
+// each agent read, and keys with the loops scope. This release reads all of
+// it without error, acts on none of it, gives a contributor ordinary work and
+// nothing an owner holds, never opens a project from a result link, and
+// keeps a revocation or a deletion true on every later release.
 
 const T0 = new Date("2026-12-12T15:00:00.000Z");
 const at = (minutes: number) => new Date(T0.getTime() + minutes * 60_000);
@@ -66,6 +69,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** A key as the release before 12/12 minted it, with the loops scope. */
 async function agentOf(db: Firestore, holderId: string, projectId: string) {
   const { token } = await mintAgentKey(
     db,
@@ -80,25 +84,135 @@ async function agentOf(db: Firestore, holderId: string, projectId: string) {
   return (await verifyAgentKey(db, token, T0))!;
 }
 
-async function ask(db: Firestore, agent: ActorGrant, id: string, key: string) {
-  const [asked] = await recordEvents(
-    db,
-    agent,
-    id,
-    [
-      {
-        clientId: key,
-        kind: "request",
-        title: `Post the launch note (${key})`,
-        data: { surface: "outreach" },
-      },
-    ],
-    at(2),
-  );
-  return asked!.loopId!;
+type Values = ReturnType<typeof createFirestoreFixture>["values"];
+
+/** An agent's request as the release before 12/12 stored it: an event and its open loop. */
+function storeRequest(
+  values: Values,
+  projectId: string,
+  agent: ActorGrant,
+  loopId: string,
+  review: typeof LOOP_SNAPSHOT | null,
+) {
+  const base = `${RECORD_COLLECTIONS.projects}/${projectId}`;
+  values.set(`${base}/${RECORD_COLLECTIONS.events}/${loopId}`, {
+    id: loopId,
+    projectId,
+    kind: "request",
+    title: `Post the launch note (${loopId})`,
+    body: null,
+    at: at(2).toISOString(),
+    recordedAt: at(2).toISOString(),
+    actor: agent.actor,
+    holderId: agent.principalId,
+    sourceId: null,
+    url: null,
+    data: { surface: "outreach" },
+    contentHash: "0".repeat(64),
+    supersedeKey: null,
+    loopId,
+    expiresAt: null,
+    published: false,
+  });
+  values.set(`${base}/${RECORD_COLLECTIONS.loops}/${loopId}`, {
+    id: loopId,
+    projectId,
+    kind: "request",
+    needs: "person",
+    title: `Post the launch note (${loopId})`,
+    state: "open",
+    openedBy: agent.actor,
+    openedAt: at(2).toISOString(),
+    openEventId: loopId,
+    claim: null,
+    outcome: null,
+    closedBy: null,
+    closedAt: null,
+    evidence: [],
+    revision: 1,
+    assignee: { holderId: "cam", label: null },
+  });
+  if (review) {
+    values.set(`${base}/${RECORD_COLLECTIONS.loops}/${loopId}`, {
+      ...values.get(`${base}/${RECORD_COLLECTIONS.loops}/${loopId}`),
+      review,
+    });
+  }
 }
 
-/** A project as the next release leaves it: every new shape stored. */
+/** What the release before 12/12 left beside a project. */
+function storeCoordination(values: Values, projectId: string) {
+  const base = `${RECORD_COLLECTIONS.projects}/${projectId}`;
+  values.set(`${RECORD_COLLECTIONS.inbox}/${projectId}_legacy`, {
+    holderId: "cam",
+    label: null,
+    projectId,
+    projectName: "Seeded",
+    loopId: "legacy",
+    kind: "request",
+    title: "Post the launch note (legacy)",
+    severity: null,
+    state: "open",
+    assignedAt: at(2).toISOString(),
+  });
+  values.set(`${base}/${RECORD_COLLECTIONS.events}/next1`, {
+    id: "next1",
+    projectId,
+    kind: "next",
+    title: "Ship the form",
+    body: null,
+    at: at(2).toISOString(),
+    recordedAt: at(2).toISOString(),
+    actor: { kind: "person", id: "ana" },
+    holderId: "ana",
+    sourceId: null,
+    url: null,
+    data: null,
+    contentHash: "0".repeat(64),
+    supersedeKey: "next||person:ana",
+    loopId: null,
+    expiresAt: null,
+    published: false,
+  });
+  values.set(`${base}/${RECORD_COLLECTIONS.events}/loop1`, {
+    id: "loop1",
+    projectId,
+    kind: "loop",
+    title: "Claimed: Post the launch note (legacy)",
+    body: null,
+    at: at(2).toISOString(),
+    recordedAt: at(2).toISOString(),
+    actor: { kind: "person", id: "cam" },
+    holderId: "cam",
+    sourceId: null,
+    url: null,
+    data: null,
+    contentHash: "0".repeat(64),
+    supersedeKey: null,
+    loopId: "legacy",
+    expiresAt: null,
+    published: false,
+  });
+  values.set(`${base}/${RECORD_COLLECTIONS.briefReads}/helper`, {
+    holderId: "ana",
+    label: "helper",
+    version: 1,
+    at: at(2).toISOString(),
+  });
+  values.set(`${RECORD_COLLECTIONS.signals}/handed1`, {
+    id: "handed1",
+    recipient: "p:cam",
+    kind: "handed",
+    projectId,
+    projectName: "Seeded",
+    loopId: "legacy",
+    title: "Post the launch note (legacy)",
+    by: { kind: "person", id: "ana" },
+    at: at(2).toISOString(),
+  });
+}
+
+/** A project as its neighbors leave it: every shape this release never writes, stored. */
 async function launched() {
   const fixture = createFirestoreFixture();
   const { db, values } = fixture;
@@ -134,26 +248,34 @@ async function launched() {
     at(1),
   );
   const agent = await agentOf(db, "ana", id);
-  const reviewed = await ask(db, agent, id, "reviewed");
-  const legacy = await ask(db, agent, id, "legacy");
-  const loopPath = `${RECORD_COLLECTIONS.projects}/${id}/${RECORD_COLLECTIONS.loops}/${reviewed}`;
-  values.set(loopPath, { ...values.get(loopPath), review: LOOP_SNAPSHOT });
+  storeRequest(values, id, agent, "reviewed", LOOP_SNAPSHOT);
+  storeRequest(values, id, agent, "legacy", null);
+  storeCoordination(values, id);
   values.set(`${RECORD_COLLECTIONS.shareLinks}/${RESULT_TOKEN}`, {
     projectId: id,
     ownerUid: "ana",
-    result: { eventId: reviewed, digest: "a".repeat(64) },
+    result: { eventId: "reviewed", digest: "a".repeat(64) },
     createdAt: at(3).toISOString(),
   });
-  return { ...fixture, id, boardId, agent, reviewed, legacy };
+  return { ...fixture, id, boardId, agent };
+}
+
+/** Everything stored for the coordination layer, by path. */
+function coordinationLeft(values: Values) {
+  return [...values.keys()].filter(
+    (path) =>
+      path.includes(`/${RECORD_COLLECTIONS.loops}/`) ||
+      path.includes(`/${RECORD_COLLECTIONS.briefReads}/`) ||
+      path.startsWith(`${RECORD_COLLECTIONS.inbox}/`) ||
+      path === `${RECORD_COLLECTIONS.signals}/handed1`,
+  );
 }
 
 /** Roles as stored, whatever release wrote them. */
 const memberRolesSchema = z.record(z.string(), z.string());
 
-/** What only the next release writes, so a test can say none of it was. */
-function launchOnlyWrites(
-  values: ReturnType<typeof createFirestoreFixture>["values"],
-) {
+/** What only a neighbor writes, so a test can say this release wrote none of it. */
+function launchOnlyWrites(values: Values) {
   const found: string[] = [];
   for (const [path, doc] of values) {
     if (
@@ -171,8 +293,17 @@ function launchOnlyWrites(
     ) {
       found.push(`${path}: contributor`);
     }
-    if (path.includes(`/${RECORD_COLLECTIONS.loops}/`) && "review" in doc) {
-      found.push(`${path}: review`);
+    if (path.includes(`/${RECORD_COLLECTIONS.loops}/`)) {
+      found.push(`${path}: loop`);
+    }
+    if (
+      path.startsWith(`${RECORD_COLLECTIONS.inbox}/`) ||
+      path.includes(`/${RECORD_COLLECTIONS.briefReads}/`)
+    ) {
+      found.push(`${path}: coordination`);
+    }
+    if (path.includes(`/${RECORD_COLLECTIONS.events}/`) && doc["loopId"]) {
+      found.push(`${path}: loop event`);
     }
     if (
       path.startsWith(`${RECORD_COLLECTIONS.shareLinks}/`) &&
@@ -184,7 +315,7 @@ function launchOnlyWrites(
   return found;
 }
 
-describe("records the next release writes, read by this one", () => {
+describe("records its neighbors write, read by this one", () => {
   it("opens every member's portfolio, project and owned list, and the agent's", async () => {
     const { db, id, agent } = await launched();
     expect((await loadProject(db, id)).members).toEqual({
@@ -214,23 +345,15 @@ describe("records the next release writes, read by this one", () => {
       at(5),
     );
     expect(note!.outcome).toBe("recorded");
-    const [task] = await recordEvents(
-      db,
-      cam,
-      id,
-      [{ clientId: "t1", kind: "task", title: "Fix the form" }],
-      at(5),
-    );
     await expect(
-      actOnLoop(
+      recordEvents(
         db,
         cam,
         id,
-        task!.loopId!,
-        { action: "claim", minutes: 30 },
+        [{ clientId: "t1", kind: "task", title: "Fix the form" }],
         at(5),
       ),
-    ).resolves.toMatchObject({ state: "claimed" });
+    ).rejects.toMatchObject({ code: "invalid" });
 
     const { revision } = await loadProject(db, id);
     const owners = [
@@ -267,7 +390,7 @@ describe("records the next release writes, read by this one", () => {
             db,
             cam,
             id,
-            { op: "boundary", surface: "money", setting: "free" },
+            { op: "write", section: "price", text: "Free" },
             at(6),
           ),
       ],
@@ -312,65 +435,45 @@ describe("records the next release writes, read by this one", () => {
     expect(await readPortfolio(db, cam, at(8))).toEqual([]);
   });
 
-  it("leaves an agent's request to an owner, and won't approve one it can't check", async () => {
-    const { db, id, agent, reviewed, legacy } = await launched();
-    const close = (outcome: "done" | "dropped") =>
-      ({ action: "close", outcome, evidence: [] }) as const;
-    for (const grant of [cam, vic, agent]) {
-      for (const action of [
-        close("done"),
-        close("dropped"),
-        { action: "claim", minutes: 30 } as const,
-        { action: "assign", to: { holderId: "cam", label: null } } as const,
-      ]) {
-        await expect(
-          actOnLoop(db, grant, id, reviewed, action, at(9)),
-        ).rejects.toMatchObject({ code: "forbidden" });
-      }
+  it("reads stored loops, requests, Next and old keys without error, and acts on none of them", async () => {
+    const { db, id, agent, values } = await launched();
+    const before = coordinationLeft(values);
+    expect(before).toHaveLength(5);
+    for (const grant of [ana, cam, vic, agent]) {
+      const brief = await readBrief(db, grant, id, at(9));
+      expect(brief.state.attention.map((item) => item.why)).toEqual([]);
+      expect(brief.recent.map((event) => event.kind)).toContain("request");
+    }
+    // The stored loops scope reads and records, and opens nothing.
+    const [noted] = await recordEvents(
+      db,
+      agent,
+      id,
+      [{ clientId: "n1", kind: "note", title: "Posted it" }],
+      at(10),
+    );
+    expect(noted!.outcome).toBe("recorded");
+    for (const kind of ["request", "next", "task"] as const) {
       await expect(
         recordEvents(
           db,
-          grant,
+          ana,
           id,
-          [
-            {
-              clientId: "r1",
-              kind: "decision",
-              title: "Yes",
-              resolves: legacy,
-            },
-          ],
-          at(9),
+          [{ clientId: kind, kind, title: "x" }],
+          at(10),
         ),
-      ).rejects.toMatchObject({ code: "forbidden" });
+      ).rejects.toMatchObject({
+        code: "invalid",
+        message: EVENT_KIND_RULES[kind].retired,
+      });
     }
-    // A snapshot this release can't check is never approved here.
-    await expect(
-      actOnLoop(db, ana, id, reviewed, close("done"), at(10)),
-    ).rejects.toMatchObject({ code: "conflict" });
-    await expect(
-      recordEvents(
-        db,
-        ana,
-        id,
-        [
-          {
-            clientId: "r2",
-            kind: "decision",
-            title: "Yes",
-            resolves: reviewed,
-          },
-        ],
-        at(10),
+    // Nothing this release did touched what was stored.
+    expect(coordinationLeft(values)).toEqual(before);
+    expect(
+      values.get(
+        `${RECORD_COLLECTIONS.projects}/${id}/${RECORD_COLLECTIONS.loops}/reviewed`,
       ),
-    ).rejects.toMatchObject({ code: "conflict" });
-    // The owner can always decline it, and answers older asks as before.
-    await expect(
-      actOnLoop(db, ana, id, reviewed, close("dropped"), at(11)),
-    ).resolves.toMatchObject({ state: "closed", outcome: "dropped" });
-    await expect(
-      actOnLoop(db, ana, id, legacy, close("done"), at(11)),
-    ).resolves.toMatchObject({ state: "closed", outcome: "done" });
+    ).toMatchObject({ state: "open", review: LOOP_SNAPSHOT });
   });
 
   it("never opens, counts or joins the whole project from a result link", async () => {
@@ -536,10 +639,17 @@ describe("revocation and deletion hold on every later release", () => {
     });
   });
 
-  it("deletes a project with its pins, its result link and its project link", async () => {
+  it("takes a person's stored handed work when they're taken off a project", async () => {
+    const { db, id, values } = await launched();
+    await changeProjectMembers(db, ana, id, { remove: ["cam"] }, at(15));
+    expect(values.has(`${RECORD_COLLECTIONS.inbox}/${id}_legacy`)).toBe(false);
+  });
+
+  it("deletes a project with its pins, its result link, its project link and everything stored before 12/12", async () => {
     const { db, id, boardId, values } = await launched();
     const projectLink = await turnOnShareLink(db, ana, id, at(20));
     await deleteProject(db, ana, id);
+    expect(coordinationLeft(values)).toEqual([]);
     const board = values.get(`${RECORD_COLLECTIONS.boards}/${boardId}`);
     expect(JSON.stringify(board)).not.toContain(id);
     expect(values.has(`${RECORD_COLLECTIONS.shareLinks}/${RESULT_TOKEN}`)).toBe(
@@ -556,6 +666,7 @@ describe("revocation and deletion hold on every later release", () => {
     await leaveProjectRecords(db, "vic", at(21));
     await leaveProjectRecords(db, "ana", at(22));
     expect(values.has(`${RECORD_COLLECTIONS.projects}/${id}`)).toBe(false);
+    expect(coordinationLeft(values)).toEqual([]);
     expect(values.has(`${RECORD_COLLECTIONS.shareLinks}/${RESULT_TOKEN}`)).toBe(
       false,
     );
@@ -564,7 +675,7 @@ describe("revocation and deletion hold on every later release", () => {
 });
 
 describe("what this release writes", () => {
-  it("never writes a contributor, a review snapshot, a result link or a board", async () => {
+  it("never writes a contributor, a result link, a board or anything of the coordination layer", async () => {
     const { db, values } = createFirestoreFixture();
     const { id } = await createProject(
       db,
@@ -580,43 +691,37 @@ describe("what this release writes", () => {
       at(1),
     );
     const agent = await agentOf(db, "ana", id);
-    const asked = await ask(db, agent, id, "legacy");
-    await actOnLoop(
+    await recordEvents(
+      db,
+      agent,
+      id,
+      [{ clientId: "n", kind: "note", title: "Shipped it" }],
+      at(2),
+    );
+    await recordEvents(
       db,
       ana,
       id,
-      asked,
-      { action: "close", outcome: "done", evidence: [] },
+      [{ clientId: "d", kind: "decision", title: "Drop the free tier" }],
+      at(2),
+    );
+    await readBrief(db, agent, id, at(3));
+    await changeBrief(
+      db,
+      ana,
+      id,
+      { op: "write", section: "problem", text: "Pills get missed" },
       at(3),
     );
-    const [task] = await recordEvents(
-      db,
-      ana,
-      id,
-      [
-        {
-          clientId: "t",
-          kind: "task",
-          title: "Ship it",
-          data: { assignee: { holderId: "ola", label: null } },
-        },
-      ],
-      at(4),
-    );
-    await actOnLoop(
-      db,
-      personGrant("ola"),
-      id,
-      task!.loopId!,
-      { action: "close", outcome: "done", evidence: [] },
-      at(5),
-    );
+    expect(
+      values.get(`${RECORD_COLLECTIONS.projects}/${id}`)?.["brief"],
+    ).toMatchObject({ version: 2, boundaries: {} });
     const link = await turnOnShareLink(db, ana, id, at(6));
     expect(await recordShareLinkOpen(db, link, at(7), stranger)).toBe(true);
     await turnOffShareLink(db, ana, id);
     await changeProjectMembers(db, ana, id, { remove: ["vic"] }, at(8));
     await leaveProjectRecords(db, "ola", at(9));
-    expect(values.size).toBeGreaterThan(10);
+    expect(values.size).toBeGreaterThan(8);
     expect(launchOnlyWrites(values)).toEqual([]);
     await deleteProject(db, ana, id);
     expect(launchOnlyWrites(values)).toEqual([]);

@@ -5,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import {
-  actOnLoop,
   attachSource,
   changeProjectMembers,
   createProject,
@@ -22,7 +21,7 @@ import {
 /**
  * Runs against a real, isolated Firestore emulator. These are the promises
  * the record makes to 100 concurrent agents: no lost writes, no duplicates on
- * retry, one winner per claim, one owner per source.
+ * retry, one owner per source.
  */
 
 let db: Firestore;
@@ -41,7 +40,7 @@ function agent(n: number, holder = "ana"): ActorGrant {
   return {
     actor,
     principalId: holder,
-    scopes: ["read", "record", "loops", "sources"],
+    scopes: ["read", "record", "sources"],
     projectIds: null,
   };
 }
@@ -165,125 +164,6 @@ describe("concurrent writes", () => {
       now(),
     );
     expect(other[0]?.outcome).toBe("recorded");
-  });
-
-  it("gives a loop to exactly one of 50 agents racing to claim it", async () => {
-    const project = await shared("Claims");
-    const [opened] = await recordEvents(
-      db,
-      agent(1),
-      project.id,
-      [{ clientId: "f", kind: "finding", title: "Checkout returns 500" }],
-      now(),
-    );
-    const loopId = opened!.loopId!;
-    const race = await settle(
-      Array.from({ length: 50 }, (_, n) =>
-        actOnLoop(
-          db,
-          agent(100 + n),
-          project.id,
-          loopId,
-          { action: "claim", minutes: 30 },
-          now(),
-        ),
-      ),
-    );
-    expect(race.ok).toHaveLength(1);
-    // As with sources: under contention Firestore may give up on a transaction
-    // (409 "busy", retried by the caller); never a second holder.
-    for (const failure of race.failed) {
-      expect(["taken", "busy"]).toContain(outcomeOf(failure));
-    }
-    await expect(
-      actOnLoop(
-        db,
-        agent(999),
-        project.id,
-        loopId,
-        { action: "claim", minutes: 30 },
-        now(),
-      ),
-    ).rejects.toMatchObject({ code: "taken" });
-    const winner = race.ok[0]!.claim!.actor;
-    const winnerGrant = agent(
-      Number(winner.kind === "agent" ? winner.keyId.slice(5) : -1),
-    );
-    const closed = await actOnLoop(
-      db,
-      winnerGrant,
-      project.id,
-      loopId,
-      { action: "close", outcome: "done", evidence: [] },
-      now(),
-    );
-    expect(closed.state).toBe("closed");
-    await expect(
-      actOnLoop(
-        db,
-        agent(1),
-        project.id,
-        loopId,
-        { action: "claim", minutes: 30 },
-        now(),
-      ),
-    ).rejects.toMatchObject({ code: "conflict" });
-  });
-
-  it("lets only one of two founders close the same decision, and a retry of the winner stays a duplicate", async () => {
-    const project = await shared("Decisions");
-    const [proposal] = await recordEvents(
-      db,
-      agent(1),
-      project.id,
-      [{ clientId: "p", kind: "decision", title: "Raise the price" }],
-      now(),
-    );
-    const resolve = (grant: ActorGrant) =>
-      recordEvents(
-        db,
-        grant,
-        project.id,
-        [
-          {
-            clientId: "yes",
-            kind: "decision",
-            title: "Yes, raise it",
-            resolves: proposal!.loopId!,
-          },
-        ],
-        now(),
-      );
-    const race = await settle([resolve(ben), resolve(cleo)]);
-    expect(race.ok).toHaveLength(1);
-    const loop = (
-      await db
-        .collection(RECORD_COLLECTIONS.projects)
-        .doc(project.id)
-        .collection(RECORD_COLLECTIONS.loops)
-        .doc(proposal!.loopId!)
-        .get()
-    ).data()!;
-    expect(loop["state"]).toBe("closed");
-    const winner = loop["closedBy"].id === "ben" ? ben : cleo;
-    const retry = await resolve(winner);
-    expect(retry[0]?.outcome).toBe("duplicate");
-    await expect(
-      recordEvents(
-        db,
-        agent(2),
-        project.id,
-        [
-          {
-            clientId: "agent-yes",
-            kind: "decision",
-            title: "Agreed",
-            resolves: proposal!.loopId!,
-          },
-        ],
-        now(),
-      ),
-    ).rejects.toBeInstanceOf(RecordRuleBroken);
   });
 
   it("lets one repo belong to one project no matter how many founders attach it at once", async () => {
@@ -463,9 +343,16 @@ describe("identity and access", () => {
     }
     await recordEvents(
       isolated,
-      owners[1]!,
+      agent(1, "p-ben"),
       projects[5]!.id,
-      [{ clientId: "q", kind: "question", title: "Ship hardware v2?" }],
+      [
+        {
+          clientId: "smoke",
+          kind: "check",
+          title: "Smoke: checkout fails",
+          data: { name: "smoke", result: "fail" },
+        },
+      ],
       now(),
     );
     const started = Date.now();

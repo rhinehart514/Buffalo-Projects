@@ -1,5 +1,10 @@
 import { initializeApp } from "firebase-admin/app";
-import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  getFirestore,
+  Timestamp,
+  type Firestore,
+} from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { openExchangeSchema } from "@/exchanges/contracts";
@@ -8,17 +13,15 @@ import { answerPooledAsks, joinPool } from "@/exchanges/poolStore";
 import { createExchange } from "@/exchanges/store";
 import { sendNotices } from "@/notices/store";
 import { readSignals } from "@/projectRecord/signalStore";
+import { answerJoin, askToJoin } from "@/projectRecord/joins";
+import { turnOnShareLink } from "@/projectRecord/shareLinks";
 import {
-  actOnLoop,
   changeProjectMembers,
   child,
   createProject,
-  mintAgentKey,
   personGrant,
   RECORD_COLLECTIONS,
   recordEvents,
-  systemGrant,
-  verifyAgentKey,
 } from "@/projectRecord/store";
 import type { OutgoingEmail } from "@/services/mailer";
 
@@ -57,18 +60,11 @@ async function shared(name: string) {
   );
 }
 
-async function agentOf(holder: string, label: string) {
-  const { token } = await mintAgentKey(
-    db,
-    holder,
-    { label, scopes: ["read", "record", "loops"], projectIds: null },
-    at(0),
-  );
-  const grant = await verifyAgentKey(db, token, at(0));
-  if (!grant) {
-    throw new Error("key did not verify");
-  }
-  return grant;
+/** Someone sent the project's link asks to join, and an owner says yes. */
+async function joinedBy(projectId: string, uid: string, minute: number) {
+  const link = await turnOnShareLink(db, jo, projectId, at(minute));
+  await askToJoin(db, uid, link, at(minute));
+  await answerJoin(db, jo, projectId, uid, true, at(minute + 1));
 }
 
 const news = async (
@@ -81,170 +77,73 @@ const news = async (
     .map((signal) => [signal.kind, signal.title]);
 
 describe("signals", () => {
-  it("tell a person work was handed to them, and nobody about their own move", async () => {
-    const project = await shared("Signals handed");
-    const [opened] = await recordEvents(
-      db,
-      jo,
-      project.id,
-      [
-        {
-          clientId: "t",
-          kind: "task",
-          title: "Add security headers",
-          data: { assignee: { holderId: "sig-nia", label: null } },
-        },
-      ],
-      at(1),
-    );
-    expect(await news(nia, project.id)).toEqual([
-      ["handed", "Add security headers"],
-    ]);
-    expect(await news(jo, project.id)).toEqual([]);
-    // Finishing it tells whoever wrote it.
-    await actOnLoop(
-      db,
-      nia,
-      project.id,
-      opened!.loopId!,
-      { action: "close", outcome: "done", evidence: [] },
-      at(3),
-    );
-    expect(await news(jo, project.id)).toEqual([
-      ["came-back", "Done: Add security headers"],
-    ]);
-  });
-
-  it("tell nobody when work is handed to an agent", async () => {
-    const project = await shared("Signals to an agent");
-    const koda = await agentOf("sig-nia", "koda");
-    await recordEvents(
-      db,
-      jo,
-      project.id,
-      [
-        {
-          clientId: "t",
-          kind: "task",
-          title: "Rotate the push key",
-          data: { assignee: { holderId: "sig-nia", label: "koda" } },
-        },
-      ],
-      at(1),
-    );
-    expect(await news(koda, project.id)).toEqual([]);
-    expect(await news(nia, project.id)).toEqual([]);
-  });
-
-  it("put an agent's request in front of every owner", async () => {
-    const project = await shared("Signals asks");
-    const koda = await agentOf("sig-nia", "asker");
-    await recordEvents(
-      db,
-      koda,
-      project.id,
-      [
-        {
-          clientId: "r",
-          kind: "request",
-          title: "Email the pilot family",
-          data: { surface: "outreach" },
-        },
-      ],
-      at(1),
-    );
-    expect(await news(jo, project.id)).toEqual([
-      ["request-opened", "Email the pilot family"],
-    ]);
-    expect(await news(nia, project.id)).toEqual([
-      ["request-opened", "Email the pilot family"],
+  it("tell everyone on a project that someone joined, and nobody about their own move", async () => {
+    const project = await shared("Signals joined");
+    await joinedBy(project.id, "sig-max", 1);
+    const told = await news(nia, project.id);
+    expect(told.map(([kind]) => kind)).toEqual(["join-asked", "joined"]);
+    expect(String(told[1]?.[1])).toContain("is on Signals joined");
+    // Jo said yes: Jo hears the ask, never the join Jo made.
+    expect((await news(jo, project.id)).map(([kind]) => kind)).toEqual([
+      "join-asked",
     ]);
   });
 
   it("drop the news of a project someone has left", async () => {
     const project = await shared("Signals left");
-    await recordEvents(
-      db,
-      jo,
-      project.id,
-      [
-        {
-          clientId: "l",
-          kind: "task",
-          title: "Check the shop",
-          data: { assignee: { holderId: "sig-nia", label: null } },
-        },
-      ],
-      at(1),
-    );
-    expect(await news(nia, project.id)).toHaveLength(1);
+    await joinedBy(project.id, "sig-lee", 1);
+    expect(await news(nia, project.id)).toHaveLength(2);
     await changeProjectMembers(
       db,
       jo,
       project.id,
       { remove: ["sig-nia"] },
+      at(3),
+    );
+    expect(await news(nia, project.id)).toEqual([]);
+  });
+
+  it("skip news of a kind retired on 12/12, and still move the reader past it", async () => {
+    const project = await shared("Signals retired");
+    await db
+      .collection(RECORD_COLLECTIONS.signals)
+      .doc("sig-retired")
+      .set({
+        id: "sig-retired",
+        recipient: "p:sig-nia",
+        kind: "handed",
+        projectId: project.id,
+        projectName: project.name,
+        loopId: "old",
+        title: "Add security headers",
+        by: { kind: "person", id: "sig-jo" },
+        at: at(1).toISOString(),
+        seq: FieldValue.serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(Date.now() + 86_400_000),
+      });
+    const read = await readSignals(db, nia, START, at(30));
+    expect(read.signals.filter((s) => s.projectId === project.id)).toEqual([]);
+    expect(read.cursor).not.toBe(START);
+    // Nothing a person or agent records sends news now.
+    await recordEvents(
+      db,
+      jo,
+      project.id,
+      [{ clientId: "n", kind: "note", title: "Shipped" }],
       at(2),
     );
     expect(await news(nia, project.id)).toEqual([]);
   });
 
-  it("put an agent's decision in front of the owners, who alone can close it", async () => {
-    const project = await shared("Signals decision");
-    const koda = await agentOf("sig-nia", "decider");
-    await recordEvents(
-      db,
-      koda,
-      project.id,
-      [{ clientId: "d", kind: "decision", title: "Drop the waitlist page" }],
-      at(1),
-    );
-    expect(await news(jo, project.id)).toEqual([
-      ["question", "Drop the waitlist page"],
-    ]);
-    expect(await news(nia, project.id)).toEqual([
-      ["question", "Drop the waitlist page"],
-    ]);
-  });
-
-  it("hand serious work the record raised itself to the owners when nobody holds it", async () => {
-    const project = await shared("Signals nightly");
-    const nightly = systemGrant("record-read", "sig-jo");
-    await recordEvents(
-      db,
-      nightly,
-      project.id,
-      [
-        {
-          clientId: "cb",
-          kind: "task",
-          title: "Came back: Homepage loads",
-          data: { severity: "high" },
-        },
-        {
-          clientId: "low",
-          kind: "task",
-          title: "Tidy the footer",
-          data: { severity: "low" },
-        },
-      ],
-      at(1),
-    );
-    expect(await news(jo, project.id)).toEqual([
-      ["handed", "Came back: Homepage loads"],
-    ]);
-    expect(await news(nia, project.id)).toEqual([
-      ["handed", "Came back: Homepage loads"],
-    ]);
-  });
-
   it("email an owner what is waiting on them, once, and not what they already looked at", async () => {
+    const ada = personGrant("mail-ada");
     const project = await createProject(
       db,
-      personGrant("mail-ada"),
+      ada,
       { name: "Signals mail", line: "", status: "active" },
       at(0),
     );
-    const koda = await agentOf("mail-ada", "mailer");
+    const link = await turnOnShareLink(db, ada, project.id, at(0));
     const sent: OutgoingEmail[] = [];
     const run = () =>
       sendNotices({
@@ -260,47 +159,22 @@ describe("signals", () => {
         addressFor: (uid) =>
           Promise.resolve(uid === "mail-ada" ? "ada@example.test" : null),
       });
-    await recordEvents(
-      db,
-      koda,
-      project.id,
-      [
-        {
-          clientId: "m",
-          kind: "request",
-          title: "Post the launch note",
-          data: { surface: "public" },
-        },
-      ],
-      at(1),
-    );
+    await askToJoin(db, "mail-max", link, at(1));
     await run();
     expect(sent).toHaveLength(1);
     expect(sent[0]?.to).toBe("ada@example.test");
-    expect(sent[0]?.subject).toBe(
-      "Waiting on your yes: Post the launch note (Signals mail)",
+    expect(sent[0]?.subject).toMatch(
+      /^Waiting on your yes: .+ works on Signals mail and asked to join \(Signals mail\)$/u,
     );
     expect(sent[0]?.text).toContain(
       `https://buffaloprojects.com/app/p/${project.id}`,
     );
+    expect(sent[0]?.text).not.toContain("handed");
     // The same news is never sent twice.
     await run();
     expect(sent).toHaveLength(1);
     // News the owner already saw on the project page isn't mailed.
-    await recordEvents(
-      db,
-      koda,
-      project.id,
-      [
-        {
-          clientId: "m2",
-          kind: "request",
-          title: "Tweet the launch",
-          data: { surface: "public" },
-        },
-      ],
-      at(2),
-    );
+    await askToJoin(db, "mail-mo", link, at(2));
     // When the owner last looked, as stored before the 12/10 cleanup cut the
     // seen route (#357); notices still read it.
     await child(db, project.id, RECORD_COLLECTIONS.cursors, "mail-ada").set({
@@ -311,35 +185,20 @@ describe("signals", () => {
     );
     expect(sent).toHaveLength(1);
     // What comes after that look is still mailed.
-    await recordEvents(
-      db,
-      koda,
-      project.id,
-      [
-        {
-          clientId: "m3",
-          kind: "request",
-          title: "Pin the launch tweet",
-          data: { surface: "public" },
-        },
-      ],
-      at(4),
-    );
+    await askToJoin(db, "mail-mia", link, at(4));
     await run();
-    expect(sent.map((email) => email.subject)).toEqual([
-      "Waiting on your yes: Post the launch note (Signals mail)",
-      "Waiting on your yes: Pin the launch tweet (Signals mail)",
-    ]);
+    expect(sent).toHaveLength(2);
   });
 
   it("never resends a job question's answer once the record news beside it is told", async () => {
+    const bo = personGrant("mail-bo");
     const project = await createProject(
       db,
-      personGrant("mail-bo"),
+      bo,
       { name: "Signals mixed", line: "", status: "active" },
       at(0),
     );
-    const koda = await agentOf("mail-bo", "mixer");
+    const link = await turnOnShareLink(db, bo, project.id, at(0));
     const sent: OutgoingEmail[] = [];
     const run = () =>
       sendNotices({
@@ -377,27 +236,14 @@ describe("signals", () => {
       "Yes, January 5.",
       { db, now: new Date() },
     );
-    await recordEvents(
-      db,
-      koda,
-      project.id,
-      [
-        {
-          clientId: "x",
-          kind: "request",
-          title: "Ship the pricing page",
-          data: { surface: "public" },
-        },
-      ],
-      at(1),
-    );
+    await askToJoin(db, "mail-kit", link, at(1));
     await run();
     expect(sent).toHaveLength(1);
     // One message carries both.
     expect(sent[0]?.text).toContain(
       "Lakeside Bakery answered: Yes, January 5.",
     );
-    expect(sent[0]?.text).toContain("Ship the pricing page");
+    expect(sent[0]?.text).toContain("asked to join");
     // The answer is still unseen and the record news is still within a day,
     // but both were told: the next hour has nothing to send or hold.
     expect((await run()).find((r) => r.uid === "mail-bo")?.outcome).toBe(

@@ -1,16 +1,19 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { EVENT_KIND_RULES } from "@buffalo/schema";
+
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import {
   attachSource,
+  changeBrief,
   changeProjectMembers,
   createProject,
   leaveProjectRecords,
   loadProject,
   mintAgentKey,
   personGrant,
-  readInbox,
+  readBrief,
   recordEvents,
   verifyAgentKey,
 } from "./store";
@@ -25,7 +28,6 @@ function recordFixture() {
 }
 
 const ana = personGrant("ana");
-const ben = personGrant("ben");
 
 async function project(
   db: Firestore,
@@ -64,105 +66,157 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("resolving an item is closing it", () => {
-  async function handedTask(db: Firestore) {
-    const id = await project(db, "Shop", { ben: "owner" });
-    const [opened] = await recordEvents(
-      db,
-      ana,
-      id,
-      [
-        {
-          clientId: "t1",
-          kind: "task",
-          title: "Fix the checkout",
-          data: { assignee: { holderId: "ben", label: null } },
-        },
-      ],
-      T0,
-    );
-    return { id, loopId: opened!.loopId! };
-  }
+/** Work handed to someone before 12/12, as it is still stored. */
+function seedHanded(
+  seed: ReturnType<typeof recordFixture>["seed"],
+  projectId: string,
+  loopId: string,
+  to: { holderId: string; label: string | null },
+) {
+  seed(`recordInbox/${projectId}_${loopId}`, {
+    ...to,
+    projectId,
+    projectName: "Stored",
+    loopId,
+    kind: "task",
+    title: "Handed before 12/12",
+    severity: null,
+    state: "open",
+    assignedAt: T0.toISOString(),
+  });
+}
 
-  it("keeps an agent off a person's handed work", async () => {
+describe("writes after 12/12", () => {
+  it("refuse every retired kind with its fix, and write nothing", async () => {
+    const { db, values } = recordFixture();
+    const id = await project(db, "Shop", { ben: "owner" });
+    const before = values.size;
+    for (const kind of [
+      "task",
+      "question",
+      "finding",
+      "request",
+      "next",
+    ] as const) {
+      await expect(
+        recordEvents(db, ana, id, [{ clientId: kind, kind, title: "x" }], T0),
+      ).rejects.toMatchObject({
+        code: "invalid",
+        message: EVENT_KIND_RULES[kind].retired,
+      });
+    }
+    expect(values.size).toBe(before);
+    expect(
+      [...values.keys()].filter(
+        (path) =>
+          path.includes("/recordLoops/") || path.startsWith("recordInbox/"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("let a key minted with the loops scope still read and record, and nothing more", async () => {
     const { db } = recordFixture();
-    const { id, loopId } = await handedTask(db);
-    const koda = await key(db, {
+    const id = await project(db, "Shop");
+    const old = await key(db, {
       scopes: ["read", "record", "loops"],
       projectIds: null,
     });
-    await expect(
-      recordEvents(
-        db,
-        koda,
-        id,
-        [{ clientId: "n1", kind: "note", title: "Done", resolves: loopId }],
-        later(1),
-      ),
-    ).rejects.toBeInstanceOf(RecordRuleBroken);
-  });
-
-  it("clears the handoff and tells whoever wrote it", async () => {
-    const { db, values } = recordFixture();
-    const { id, loopId } = await handedTask(db);
-    expect(await readInbox(db, ben)).toHaveLength(1);
-
-    await recordEvents(
+    await expect(readBrief(db, old, id, later(1))).resolves.toBeTruthy();
+    const [noted] = await recordEvents(
       db,
-      ben,
+      old,
       id,
-      [{ clientId: "n1", kind: "note", title: "Shipped", resolves: loopId }],
+      [{ clientId: "n1", kind: "note", title: "Shipped the form" }],
       later(1),
     );
-    expect(await readInbox(db, ben)).toEqual([]);
-    const news = [...values.values()].filter(
-      (doc) => doc["kind"] === "came-back" && doc["loopId"] === loopId,
-    );
-    expect(news).toMatchObject([{ recipient: "p:ana" }]);
+    expect(noted).toEqual({
+      id: noted!.id,
+      clientId: "n1",
+      outcome: "recorded",
+    });
+    await expect(
+      attachSource(
+        db,
+        old,
+        id,
+        { kind: "site", ref: "example.com", countsPublicly: false },
+        later(1),
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
   });
-});
 
-describe("handoffs follow who is on the project", () => {
-  it("drops what was handed to someone once they leave", async () => {
-    const { db, values, seed } = recordFixture();
-    const id = await project(db, "Shop", { ben: "owner" });
-    await recordEvents(
+  it("write the brief only from a person, keeping what is stored", async () => {
+    const { db, values } = recordFixture();
+    const id = await project(db, "Shop");
+    const path = `projectRecords/${id}`;
+    const stored = values.get(path)!;
+    values.set(path, {
+      ...stored,
+      brief: {
+        version: 2,
+        boundaries: { money: "ask" },
+        lines: [
+          {
+            id: "p1",
+            section: "who",
+            text: "An agent's guess",
+            by: { kind: "agent", keyId: "k", holderId: "ana", label: "koda" },
+            at: T0.toISOString(),
+            state: "proposed",
+            reason: "",
+          },
+        ],
+      },
+    });
+    const written = await changeBrief(
       db,
       ana,
       id,
-      [
-        {
-          clientId: "t1",
-          kind: "task",
-          title: "Fix the checkout",
-          data: { assignee: { holderId: "ben", label: null } },
-        },
-      ],
-      T0,
+      { op: "write", section: "who", text: "Carers" },
+      later(1),
     );
-    // A stale entry the store never cleaned, for a project ben isn't on.
-    const elsewhere = await project(db, "Elsewhere");
-    seed(`recordInbox/${elsewhere}_x`, {
-      holderId: "ben",
-      label: null,
-      projectId: elsewhere,
-      projectName: "Elsewhere",
-      loopId: "x",
-      kind: "task",
-      title: "Not yours",
-      severity: null,
-      state: "open",
-      assignedAt: T0.toISOString(),
+    // Readers see the owners' notes only.
+    expect(written.brief.boundaries).toEqual({});
+    expect(written.brief.lines.map((line) => line.text)).toEqual(["Carers"]);
+    const read = await readBrief(db, ana, id, later(1));
+    expect(read.project.brief).toEqual(written.brief);
+    expect(read).not.toHaveProperty("openLoops");
+    expect(read).not.toHaveProperty("briefReads");
+    // Storage keeps what the release before 12/12 reads, version moved on.
+    expect(values.get(path)?.["brief"]).toMatchObject({
+      version: 3,
+      boundaries: { money: "ask" },
+      lines: [{ id: "p1", state: "proposed" }, { text: "Carers" }],
     });
-    expect((await readInbox(db, ben)).map((i) => i.projectId)).toEqual([id]);
+    const koda = await key(db, {
+      scopes: ["read", "record"],
+      projectIds: null,
+    });
+    await expect(
+      changeBrief(
+        db,
+        koda,
+        id,
+        { op: "write", section: "who", text: "Mine" },
+        later(1),
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
+  });
+});
+
+describe("work handed before 12/12 follows who is on the project", () => {
+  it("drops what was handed to someone once they leave", async () => {
+    const { db, values, seed } = recordFixture();
+    const id = await project(db, "Shop", { ben: "owner" });
+    seedHanded(seed, id, "t1", { holderId: "ben", label: null });
+    seedHanded(seed, id, "t2", { holderId: "ana", label: null });
 
     await changeProjectMembers(db, ana, id, { remove: ["ben"] }, later(1));
-    expect(await readInbox(db, ben)).toEqual([]);
     expect(
       [...values.keys()].filter((path) =>
         path.startsWith(`recordInbox/${id}_`),
       ),
-    ).toEqual([]);
+    ).toEqual([`recordInbox/${id}_t2`]);
   });
 });
 
@@ -186,26 +240,8 @@ describe("when an account is deleted", () => {
       { label: "koda", scopes: ["read", "record"], projectIds: null },
       T0,
     );
-    await recordEvents(
-      db,
-      ben,
-      coOwned,
-      [
-        {
-          clientId: "t1",
-          kind: "task",
-          title: "For koda",
-          data: { assignee: { holderId: "ana", label: "koda" } },
-        },
-        {
-          clientId: "t2",
-          kind: "task",
-          title: "For ben",
-          data: { assignee: { holderId: "ben", label: null } },
-        },
-      ],
-      T0,
-    );
+    seedHanded(seed, coOwned, "t1", { holderId: "ana", label: "koda" });
+    seedHanded(seed, coOwned, "t2", { holderId: "ben", label: null });
     seed("recordSignals/s1", { recipient: "p:ana", projectId: coOwned });
     seed("recordSignals/s2", { recipient: "p:ben", projectId: coOwned });
     return { ...fixture, alone, coOwned, watched, token };
@@ -261,7 +297,12 @@ describe("when an account is deleted", () => {
     await leaveProjectRecords(world.db, "ana", later(1));
     const coOwned = await loadProject(world.db, world.coOwned);
     expect(() => authorize(ana, coOwned, "read")).toThrow(RecordRuleBroken);
-    expect(await readInbox(world.db, ana)).toEqual([]);
+    expect(
+      [...world.values.entries()].filter(
+        ([path, doc]) =>
+          path.startsWith("recordInbox/") && doc["holderId"] === "ana",
+      ),
+    ).toEqual([]);
   });
 
   it("can run again after a partial failure without undoing anyone else", async () => {

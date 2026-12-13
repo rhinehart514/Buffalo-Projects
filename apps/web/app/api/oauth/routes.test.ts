@@ -116,7 +116,7 @@ describe("POST /api/oauth/token", () => {
     site: () => SITE,
     exchange: async (input) => {
       traded.push(input);
-      return { token: "bpk_new.secret", scope: "read record loops" };
+      return { token: "bpk_new.secret", scope: "read record" };
     },
   });
 
@@ -130,7 +130,7 @@ describe("POST /api/oauth/token", () => {
       expect(await response.json()).toEqual({
         access_token: "bpk_new.secret",
         token_type: "Bearer",
-        scope: "read record loops",
+        scope: "read record",
       });
     }
     expect(traded).toContainEqual({

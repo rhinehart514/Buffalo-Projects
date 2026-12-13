@@ -193,13 +193,18 @@ describe("shared memory", () => {
       { name: "Public", line: "", status: "active" },
       at(0),
     );
-    const [release, finding] = await recordEvents(
+    const [release, applied] = await recordEvents(
       db,
       ana,
       project.id,
       [
         { clientId: "r", kind: "release", title: "v1 is out" },
-        { clientId: "f", kind: "finding", title: "Bug in checkout" },
+        {
+          clientId: "s",
+          kind: "submission",
+          title: "Applied to a grant",
+          data: { programId: "a-grant" },
+        },
       ],
       at(1),
     );
@@ -208,7 +213,7 @@ describe("shared memory", () => {
         db,
         ana,
         project.id,
-        [release!.id, finding!.id],
+        [release!.id, applied!.id],
         true,
         at(2),
       ),
@@ -269,42 +274,39 @@ describe("shared memory", () => {
     ).toBeNull();
   });
 
-  it("shows a founder's answer in the portfolio at once, not after the cache lapses", async () => {
+  it("shows a fixed check in the portfolio at once, not after the cache lapses", async () => {
     const project = await createProject(
       db,
       ana,
       { name: "Fresh", line: "", status: "active" },
       at(0),
     );
-    const [asked] = await recordEvents(
-      db,
-      ana,
-      project.id,
-      [{ clientId: "q", kind: "question", title: "Price it at $49?" }],
-      at(1),
-    );
+    const nightly = systemGrant("nightly", "m-ana");
+    const smoke = (clientId: string, result: "pass" | "fail", minute: number) =>
+      recordEvents(
+        db,
+        nightly,
+        project.id,
+        [
+          {
+            clientId,
+            kind: "check",
+            title: `Smoke: ${result}`,
+            data: { name: "smoke", result },
+          },
+        ],
+        at(minute),
+      );
+    await smoke("c1", "fail", 1);
     const before = await readPortfolio(db, ana, at(2));
     expect(
-      before.find((row) => row.project.id === project.id)?.state.open.person,
-    ).toBe(1);
-    await recordEvents(
-      db,
-      ana,
-      project.id,
-      [
-        {
-          clientId: "a",
-          kind: "decision",
-          title: "Yes, $49",
-          resolves: asked!.loopId!,
-        },
-      ],
-      at(3),
-    );
+      before.find((row) => row.project.id === project.id)?.state.failingChecks,
+    ).toHaveLength(1);
+    await smoke("c2", "pass", 3);
     const after = await readPortfolio(db, ana, at(3));
     expect(
-      after.find((row) => row.project.id === project.id)?.state.open.person,
-    ).toBe(0);
+      after.find((row) => row.project.id === project.id)?.state.failingChecks,
+    ).toEqual([]);
   });
 
   it("reads through the app's lazy Firestore proxy, not only a plain client", async () => {

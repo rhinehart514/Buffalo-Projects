@@ -1,9 +1,11 @@
+import { BUILDER_TOOLS } from "../../(public)/developers/content";
 import { PUBLIC_MCP_TOOLS } from "../../mcp/serverCard";
 
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
 import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import { AGENT_MCP_URL } from "@/projectRecord/connect";
 
 /** Machine-readable public facts for agents and crawlers. */
 
@@ -12,7 +14,7 @@ export const revalidate = 3600;
 const PUBLIC_FACTS = {
   name: "Buffalo Projects",
   description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, source-backed Organization pages, and checking a project by its address are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
-  version: "8",
+  version: "9",
   site: PUBLIC_SITE_URL,
   current_status: {
     organizations:
@@ -78,6 +80,14 @@ const PUBLIC_FACTS = {
     developers: publicPageUrl("/developers"),
     cli_package: "buffalo-projects",
     mcp_package: "buffalo-projects-mcp",
+    builder_mcp: {
+      address: AGENT_MCP_URL,
+      sign_in:
+        "MCP authorization (OAuth 2.1 with PKCE), or an agent key the builder makes in Settings. A signed-in key reads and records; attaching sources and renaming need a key made in Settings with those scopes.",
+      tools: BUILDER_TOOLS.map((tool) => tool.name),
+      stage:
+        "Stage moves only on evidence a source shows: a linked repository's commits, a passing site check or deploy, a count of users, a live payment. What an agent records never moves it.",
+    },
   },
   machine_context: {
     agents_md: publicPageUrl("/agents.md"),

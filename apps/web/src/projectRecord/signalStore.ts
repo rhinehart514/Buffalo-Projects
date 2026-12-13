@@ -1,9 +1,9 @@
 import {
   recordProjectSchema,
   recordSignalSchema,
+  signalKindSchema,
   SIGNAL_LIMITS,
   type Actor,
-  type RecordLoop,
   type RecordProject,
   type RecordSignal,
   type SignalKind,
@@ -51,7 +51,6 @@ interface SignalInput {
   readonly project: RecordProject;
   readonly recipients: readonly string[];
   readonly kind: SignalKind;
-  readonly loopId: string | null;
   readonly title: string;
   readonly by: Actor;
   readonly now: Date;
@@ -66,7 +65,8 @@ interface SignalWrite {
   readonly kind: SignalKind;
   readonly projectId: string;
   readonly projectName: string;
-  readonly loopId: string | null;
+  /** Always null: the release before 12/12 requires the field. */
+  readonly loopId: null;
   readonly title: string;
   readonly by: Actor;
   readonly at: string;
@@ -101,7 +101,7 @@ function signalDocs(
           kind: input.kind,
           projectId: input.project.id,
           projectName: input.project.name,
-          loopId: input.loopId,
+          loopId: null,
           title: input.title.slice(0, 280),
           by: input.by,
           at: input.now.toISOString(),
@@ -117,124 +117,6 @@ function signalDocs(
 function write(tx: Transaction, db: Firestore, input: SignalInput): void {
   for (const doc of signalDocs(input)) {
     tx.set(signalsOf(db).doc(doc.id), doc.data);
-  }
-}
-
-/** An agent proposed a company fact: the owners accept or dismiss it. */
-export function signalProposed(
-  tx: Transaction,
-  db: Firestore,
-  project: RecordProject,
-  proposal: { readonly lineId: string; readonly text: string },
-  by: Actor,
-  now: Date,
-): void {
-  write(tx, db, {
-    project,
-    loopId: null,
-    title: `Company fact to confirm: ${proposal.text}`,
-    by,
-    now,
-    recipients: owners(project).map((uid) => `p:${uid}`),
-    kind: "question",
-    key: `proposed:${proposal.lineId}`,
-  });
-}
-
-/** Who hears that an item now sits with someone: the person it was handed to. */
-function handedTo(loop: RecordLoop): string[] {
-  const to = loop.assignee;
-  return to && to.label === null ? [`p:${to.holderId}`] : [];
-}
-
-/** A loop just opened: the person it was handed to, or the owners it asks. */
-export function signalOpened(
-  tx: Transaction,
-  db: Firestore,
-  project: RecordProject,
-  loop: RecordLoop,
-  by: Actor,
-  now: Date,
-): void {
-  const base = { project, loopId: loop.id, title: loop.title, by, now };
-  if (loop.assignee) {
-    write(tx, db, {
-      ...base,
-      recipients: handedTo(loop),
-      kind: "handed",
-      key: `${loop.id}:open`,
-    });
-  }
-  const toOwners = owners(project).map((uid) => `p:${uid}`);
-  // Anything only a person can close (a request, a question, an agent's
-  // decision) reaches the owners, who are the only ones able to close it.
-  if (loop.kind === "request" || loop.needs === "person") {
-    write(tx, db, {
-      ...base,
-      recipients: toOwners,
-      kind: loop.kind === "request" ? "request-opened" : "question",
-      key: `${loop.id}:open`,
-    });
-    return;
-  }
-  // Serious work the record raised itself (a nightly check that came back)
-  // with nobody to hand it to lands with the owners.
-  if (
-    !loop.assignee &&
-    loop.openedBy.kind === "system" &&
-    (loop.severity === "high" || loop.severity === "critical")
-  ) {
-    write(tx, db, {
-      ...base,
-      recipients: toOwners,
-      kind: "handed",
-      key: `${loop.id}:open`,
-    });
-  }
-}
-
-/** A loop moved: handed on, answered, or finished by someone other than who wrote it. */
-export function signalChanged(
-  tx: Transaction,
-  db: Firestore,
-  project: RecordProject,
-  before: RecordLoop,
-  after: RecordLoop,
-  by: Actor,
-  now: Date,
-): void {
-  const base = { project, loopId: after.id, by, now };
-  if (after.assignee && after.revision !== before.revision) {
-    const moved =
-      before.assignee?.holderId !== after.assignee.holderId ||
-      before.assignee.label !== after.assignee.label;
-    if (moved) {
-      write(tx, db, {
-        ...base,
-        title: after.title,
-        recipients: handedTo(after),
-        kind: "handed",
-        key: `${after.id}:${after.revision}`,
-      });
-    }
-  }
-  if (after.state !== "closed" || before.state === "closed") {
-    return;
-  }
-  // The agent that asked reads the answer from the record itself.
-  if (after.kind === "request") {
-    return;
-  }
-  const outcome = after.outcome === "done" ? "done" : "dropped";
-  const writer = recipientOf(after.openedBy);
-  if (writer) {
-    write(tx, db, {
-      ...base,
-      title: `${outcome === "done" ? "Done" : "Dropped"}: ${after.title}`,
-      recipients: [writer],
-      kind: "came-back",
-      key: `${after.id}:closed`,
-    });
   }
 }
 
@@ -257,7 +139,6 @@ export function signalJoin(
 ): void {
   write(tx, db, {
     project,
-    loopId: null,
     title: change.title,
     by: change.by,
     now: change.now,
@@ -270,7 +151,7 @@ export function signalJoin(
   });
 }
 
-/** A project undone (a rolled-back move) takes its news with it. */
+/** A deleted project takes its news with it. */
 export async function deleteProjectSignals(
   db: Firestore,
   projectId: string,
@@ -299,8 +180,14 @@ function stampOf(cursor: string): Timestamp {
   return new Timestamp(Number(seconds), Number(nanos));
 }
 
-/** A signal as stored: its commit time is the cursor, and it lapses. */
+/**
+ * A signal as stored: its commit time is the cursor, and it lapses. Signals
+ * written before 12/12 carry a loop and may be of a retired kind; those parse
+ * here and are skipped.
+ */
 const storedSignalSchema = recordSignalSchema.omit({ cursor: true }).extend({
+  kind: z.string(),
+  loopId: z.string().nullable().optional(),
   seq: z.instanceof(Timestamp),
   expiresAt: z.instanceof(Timestamp),
 });
@@ -316,8 +203,7 @@ function stored(docs: readonly QueryDocumentSnapshot[]): StoredSignal[] {
 
 /**
  * What changed for this person after `since`, on projects they can still
- * read. Without `since` it starts from now: what's already waiting is the
- * inbox's job.
+ * read. Without `since` it starts from now.
  */
 export async function readSignals(
   db: Firestore,
@@ -360,12 +246,14 @@ export async function readSignals(
     }
   }
   return {
-    signals: live
-      .filter((signal) => open.has(signal.projectId))
-      .map(({ seq, expiresAt: _, ...signal }) => ({
-        ...signal,
-        cursor: cursorOf(seq),
-      })),
+    signals: live.flatMap(
+      ({ seq, expiresAt: _, loopId: __, kind, ...signal }) => {
+        const live = signalKindSchema.safeParse(kind);
+        return live.success && open.has(signal.projectId)
+          ? [{ ...signal, kind: live.data, cursor: cursorOf(seq) }]
+          : [];
+      },
+    ),
     // News the reader can't see (a project it left, a retired kind) still moves its cursor.
     cursor: cursorOf(last instanceof Timestamp ? last : from),
   };

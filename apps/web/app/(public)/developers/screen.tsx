@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import cliPackage from "../../../../cli/package.json";
 
 import {
+  BUILDER_TOOLS,
   CLAUDE_CODE_COMMANDS,
   GENERIC_MCP_CONFIG,
   JOBS_CURL,
@@ -472,6 +473,26 @@ function BuilderMcp() {
         agent its own key, listed in Settings under Your agents, where you can
         switch it off.
       </p>
+      <p className={cn("mt-5", prose)}>
+        Your agent keeps working in its own tools and records what happened
+        here. A project&rsquo;s Stage moves only on evidence its sources show: a
+        linked repository&rsquo;s commits, a passing site check or deploy, a
+        count of users, a live payment. Nothing an agent writes moves it.
+      </p>
+      <h3 className="mt-10 text-body font-medium text-ink">Five tools</h3>
+      <dl
+        aria-label="Builder MCP tools"
+        className="mt-4 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"
+      >
+        {BUILDER_TOOLS.map((tool) => (
+          <div key={tool.name} className="contents">
+            <dt>
+              <Code>{tool.name}</Code>
+            </dt>
+            <dd className="text-ink-2">{tool.does}</dd>
+          </div>
+        ))}
+      </dl>
       <dl className="mt-6 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
         <dt className="font-medium text-ink">Address</dt>
         <dd className="break-words font-sans text-control text-ink-2">
@@ -593,9 +614,9 @@ function AccountTools() {
               leaves only by a link its owner turns on and sends.
             </ContractItem>
             <ContractItem title="Write">
-              Hosted changes require authenticated owner authority. Agents must
-              still stop for explicit approval before recording or publishing
-              consequential work.
+              An agent records what happened and links sources with a key its
+              person made or approved. Publishing, membership and pausing a
+              project stay with a person.
             </ContractItem>
             <ContractItem title="Current scope">
               Projects and the approved connections already exposed by each
