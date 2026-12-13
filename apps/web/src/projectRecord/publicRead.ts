@@ -410,7 +410,7 @@ function compose(
   viaLink = false,
 ): ProjectView | null {
   const { project, sources, events, sourceFacts } = parts;
-  const state = foldState({ project, sources, events, openLoops: [], now });
+  const state = foldState({ project, sources, events, now });
   // The world's view: null unless public; only published, publishable events.
   const world = publicView({ project, state, events });
   if (!owner && !world && !viaLink) {

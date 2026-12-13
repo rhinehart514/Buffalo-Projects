@@ -1,7 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
+import { RECORD_TOOL_NAMES } from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
 
 import cliPackage from "../../../../../cli/package.json";
+import { BUILDER_TOOLS } from "../content";
 import { metadata } from "../page";
 import { DevelopersScreen } from "../screen";
 
@@ -211,6 +213,25 @@ describe("DevelopersScreen", () => {
         "Codex (~/.codex/config.toml) setup with a key",
       ).textContent,
     ).toContain(`url = "${url}"`);
+    // The five tools the server registers, and Stage moved only by evidence.
+    expect(BUILDER_TOOLS.map((tool) => tool.name).sort()).toEqual(
+      [...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+    );
+    const tools = within(section).getByLabelText("Builder MCP tools");
+    for (const tool of BUILDER_TOOLS) {
+      expect(within(tools).getByText(tool.name)).toBeVisible();
+    }
+    expect(section.textContent).toContain("Stage moves only on evidence");
+    for (const retired of [
+      /loop/iu,
+      /inbox/iu,
+      /hand (it|work)/iu,
+      /boundar/iu,
+      /buffalo work/u,
+      /brief version/iu,
+    ]) {
+      expect(section.textContent).not.toMatch(retired);
+    }
     // Hosted only: no local server that installs a stale npm package.
     expect(section.textContent).not.toContain("npx");
     expect(section.textContent).not.toContain("made under Sources");

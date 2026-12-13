@@ -15,7 +15,7 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
-/** GET /api/projects/:id: the brief (state, sources, open loops, recent events, who asked to join). */
+/** GET /api/projects/:id: the record (state, sources, recent events, people, who asked to join). */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
@@ -24,13 +24,6 @@ export function GET(request: Request, context: RouteContext) {
       ...brief.project.memberIds,
       ...brief.recent.flatMap((event) =>
         event.holderId ? [event.holderId] : [],
-      ),
-      ...brief.openLoops.flatMap((loop) =>
-        loop.openedBy.kind === "person"
-          ? [loop.openedBy.id]
-          : loop.openedBy.kind === "agent"
-            ? [loop.openedBy.holderId]
-            : [],
       ),
     ]);
     // Who asked to join shows to its owners and their agents; a viewer sees none.

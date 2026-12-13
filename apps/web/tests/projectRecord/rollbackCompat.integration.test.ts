@@ -14,7 +14,6 @@ import {
 } from "@/projectRecord/shareLinks";
 import { changeSharedBoard } from "@/projectRecord/sharedBoardsStore";
 import {
-  actOnLoop,
   changeProjectMembers,
   createProject,
   deleteProject,
@@ -23,16 +22,19 @@ import {
   mintAgentKey,
   personGrant,
   readBrief,
+  readChanges,
   readPortfolio,
   recordEvents,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
 /**
- * The records the next release stores (a contributor granted through a
- * board, a request's review snapshot, a one-result link), read and cleaned up
- * by this release on real Firestore: its queries, transactions and recursive
- * deletes, which the unit fixture only imitates (rollbackCompat.test.ts).
+ * The records its neighbors store (from the next release, a contributor
+ * granted through a board and a one-result link; from before 12/12, an open
+ * request with its review snapshot, handed work, the brief versions agents
+ * read, keys with the loops scope), read and cleaned up by this release on
+ * real Firestore: its queries, transactions and recursive deletes, which the
+ * unit fixture only imitates (rollbackCompat.test.ts).
  */
 
 let db: Firestore;
@@ -93,32 +95,81 @@ async function launched(prefix: string) {
     at(1),
   );
   const agent = (await verifyAgentKey(db, minted.token, at(1)))!;
-  const [asked] = await recordEvents(
-    db,
-    agent,
-    id,
-    [
-      {
-        clientId: "ask",
-        kind: "request",
-        title: "Post the launch note",
-        data: { surface: "outreach" },
-      },
-    ],
-    at(2),
-  );
-  const loopId = asked!.loopId!;
+  // What the release before 12/12 stored for an agent's request.
+  const loopId = `${prefix}-ask`;
   const project = db.collection(RECORD_COLLECTIONS.projects).doc(id);
+  await project
+    .collection(RECORD_COLLECTIONS.events)
+    .doc(loopId)
+    .set({
+      id: loopId,
+      projectId: id,
+      kind: "request",
+      title: "Post the launch note",
+      body: null,
+      at: at(2).toISOString(),
+      recordedAt: at(2).toISOString(),
+      actor: agent.actor,
+      holderId: owner.principalId,
+      sourceId: null,
+      url: null,
+      data: { surface: "outreach" },
+      contentHash: "0".repeat(64),
+      supersedeKey: null,
+      loopId,
+      expiresAt: null,
+      published: false,
+    });
   await project
     .collection(RECORD_COLLECTIONS.loops)
     .doc(loopId)
-    .update({
+    .set({
+      id: loopId,
+      projectId: id,
+      kind: "request",
+      needs: "person",
+      title: "Post the launch note",
+      state: "open",
+      openedBy: agent.actor,
+      openedAt: at(2).toISOString(),
+      openEventId: loopId,
       review: {
         projectRevision: 3,
         briefVersion: 1,
         artifact: null,
         surface: "outreach",
       },
+      claim: null,
+      outcome: null,
+      closedBy: null,
+      closedAt: null,
+      evidence: [],
+      revision: 1,
+      assignee: { holderId: contributor.principalId, label: null },
+    });
+  await db
+    .collection(RECORD_COLLECTIONS.inbox)
+    .doc(`${id}_${loopId}`)
+    .set({
+      holderId: contributor.principalId,
+      label: null,
+      projectId: id,
+      projectName: "Seeded",
+      loopId,
+      kind: "request",
+      title: "Post the launch note",
+      severity: null,
+      state: "open",
+      assignedAt: at(2).toISOString(),
+    });
+  await project
+    .collection(RECORD_COLLECTIONS.briefReads)
+    .doc(agent.actor.kind === "agent" ? agent.actor.keyId : "agent")
+    .set({
+      holderId: owner.principalId,
+      label: "helper",
+      version: 1,
+      at: at(2).toISOString(),
     });
   const resultToken = `${prefix}-result-token-0123456789abcdef`.slice(0, 32);
   await db
@@ -127,13 +178,24 @@ async function launched(prefix: string) {
     .set({
       projectId: id,
       ownerUid: owner.principalId,
-      result: { eventId: asked!.id, digest: "a".repeat(64) },
+      result: { eventId: loopId, digest: "a".repeat(64) },
       createdAt: at(3).toISOString(),
     });
   return { id, owner, contributor, agent, boardId, loopId, resultToken };
 }
 
-describe("the next release's records on real Firestore", () => {
+/** What is still stored of the coordination layer for one project. */
+async function coordinationLeft(id: string) {
+  const project = db.collection(RECORD_COLLECTIONS.projects).doc(id);
+  const [loops, reads, inbox] = await Promise.all([
+    project.collection(RECORD_COLLECTIONS.loops).get(),
+    project.collection(RECORD_COLLECTIONS.briefReads).get(),
+    db.collection(RECORD_COLLECTIONS.inbox).where("projectId", "==", id).get(),
+  ]);
+  return loops.size + reads.size + inbox.size;
+}
+
+describe("its neighbors' records on real Firestore", () => {
   it("opens every member's portfolio and project, and the agent's", async () => {
     const { id, owner, contributor, agent } = await launched("rc-read");
     for (const grant of [
@@ -152,39 +214,39 @@ describe("the next release's records on real Firestore", () => {
     ).toEqual([id]);
   });
 
-  it("leaves the request to its owner and the result link closed", async () => {
-    const { id, owner, contributor, loopId, resultToken } =
-      await launched("rc-ask");
-    await expect(
-      actOnLoop(
-        db,
-        contributor,
-        id,
-        loopId,
-        { action: "close", outcome: "dropped", evidence: [] },
-        at(5),
-      ),
-    ).rejects.toMatchObject({ code: "forbidden" });
-    await expect(
-      actOnLoop(
-        db,
-        owner,
-        id,
-        loopId,
-        { action: "close", outcome: "done", evidence: [] },
-        at(5),
-      ),
-    ).rejects.toMatchObject({ code: "conflict" });
-    await expect(
-      actOnLoop(
-        db,
-        owner,
-        id,
-        loopId,
-        { action: "close", outcome: "dropped", evidence: [] },
-        at(6),
-      ),
-    ).resolves.toMatchObject({ outcome: "dropped" });
+  it("reads the stored request and Next without acting on them, and keeps the result link closed", async () => {
+    const { id, owner, agent, loopId, resultToken } = await launched("rc-ask");
+    expect(await coordinationLeft(id)).toBe(3);
+    const brief = await readBrief(db, owner, id, at(5));
+    expect(brief.recent.map((event) => event.id)).toContain(loopId);
+    expect(brief.state.attention).toEqual([]);
+    const { changes } = await readChanges(db, agent, id, {
+      since: `${at(0).toISOString()}~0`,
+      limit: 100,
+      now: at(30),
+    });
+    expect(changes.map((change) => change.kind)).not.toContain("request");
+    expect(changes.length).toBeGreaterThan(0);
+    // The stored loops scope still records; nothing it writes opens anything.
+    const [noted] = await recordEvents(
+      db,
+      agent,
+      id,
+      [{ clientId: "posted", kind: "note", title: "Posted the launch note" }],
+      at(6),
+    );
+    expect(noted!.outcome).toBe("recorded");
+    expect(
+      (
+        await db
+          .collection(RECORD_COLLECTIONS.projects)
+          .doc(id)
+          .collection(RECORD_COLLECTIONS.loops)
+          .doc(loopId)
+          .get()
+      ).data(),
+    ).toMatchObject({ state: "open", revision: 1 });
+    expect(await coordinationLeft(id)).toBe(3);
 
     const linkRef = db
       .collection(RECORD_COLLECTIONS.shareLinks)
@@ -247,10 +309,19 @@ describe("the next release's records on real Firestore", () => {
     );
   });
 
-  it("deletes accounts and projects with nothing left on boards or links", async () => {
+  it("deletes accounts and projects with nothing left on boards, links or the coordination layer", async () => {
     const { id, owner, contributor, boardId, resultToken } =
       await launched("rc-gone");
     await leaveProjectRecords(db, contributor.principalId, at(12));
+    // Work handed to the account goes with it.
+    expect(
+      (
+        await db
+          .collection(RECORD_COLLECTIONS.inbox)
+          .where("holderId", "==", contributor.principalId)
+          .get()
+      ).size,
+    ).toBe(0);
     const boards = db.collection(RECORD_COLLECTIONS.boards);
     expect(
       (
@@ -263,6 +334,7 @@ describe("the next release's records on real Firestore", () => {
       contributor.principalId,
     );
     await deleteProject(db, owner, id);
+    expect(await coordinationLeft(id)).toBe(0);
     expect(
       (await boards.where("pinnedIds", "array-contains", id).get()).size,
     ).toBe(0);
@@ -277,7 +349,7 @@ describe("the next release's records on real Firestore", () => {
     ).toBe(false);
   });
 
-  it("writes none of the next release's shapes from its own flows", async () => {
+  it("writes none of its neighbors' shapes from its own flows", async () => {
     const owner = personGrant("rc-own-ana");
     const { id } = await createProject(
       db,
@@ -303,28 +375,17 @@ describe("the next release's records on real Firestore", () => {
       at(1),
     );
     const agent = (await verifyAgentKey(db, minted.token, at(1)))!;
-    const [asked] = await recordEvents(
+    await recordEvents(
       db,
       agent,
       id,
       [
-        {
-          clientId: "ask",
-          kind: "request",
-          title: "Deploy the site",
-          data: { surface: "site" },
-        },
+        { clientId: "deploy", kind: "deploy", title: "Deployed the site" },
+        { clientId: "decide", kind: "note", title: "Drop the free tier" },
       ],
       at(2),
     );
-    await actOnLoop(
-      db,
-      owner,
-      id,
-      asked!.loopId!,
-      { action: "close", outcome: "done", evidence: [] },
-      at(3),
-    );
+    await readBrief(db, agent, id, at(3));
     const link = await turnOnShareLink(db, owner, id, at(4));
     await recordShareLinkOpen(db, link, at(5), "rc-own-sol");
     await leaveProjectRecords(db, "rc-own-ola", at(6));
@@ -333,10 +394,9 @@ describe("the next release's records on real Firestore", () => {
     expect(Object.values((await loadProject(db, id)).members)).not.toContain(
       "contributor",
     );
-    const loops = await project.collection(RECORD_COLLECTIONS.loops).get();
-    expect(loops.docs.filter((doc) => doc.get("review") !== undefined)).toEqual(
-      [],
-    );
+    expect(await coordinationLeft(id)).toBe(0);
+    const events = await project.collection(RECORD_COLLECTIONS.events).get();
+    expect(events.docs.filter((doc) => doc.get("loopId") !== null)).toEqual([]);
     const links = await db
       .collection(RECORD_COLLECTIONS.shareLinks)
       .where("projectId", "==", id)

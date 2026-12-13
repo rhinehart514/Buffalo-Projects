@@ -80,7 +80,7 @@ describe("sign in from an agent", () => {
     const grant = await verifyAgentKey(db, issued.token, now);
     expect(grant).toMatchObject({
       principalId: "o-ana",
-      scopes: ["read", "record", "loops"],
+      scopes: ["read", "record"],
       actor: { kind: "agent", label: "Claude (signed in)" },
     });
 

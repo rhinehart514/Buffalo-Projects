@@ -57,6 +57,17 @@ describe("discovery", () => {
       token_endpoint_auth_methods_supported: ["none"],
     });
   });
+
+  it("offers read and record, never the loops scope retired on 12/12", () => {
+    expect(protectedResourceMetadata(SITE).scopes_supported).toEqual([
+      "read",
+      "record",
+    ]);
+    expect(authorizationServerMetadata(SITE).scopes_supported).toEqual([
+      "read",
+      "record",
+    ]);
+  });
 });
 
 describe("redirects", () => {

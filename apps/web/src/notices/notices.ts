@@ -28,10 +28,6 @@ const RECORD_SAYS: Record<
   RecordSignal["kind"],
   { readonly lead: string; readonly asks: boolean }
 > = {
-  "request-opened": { lead: "Waiting on your yes: ", asks: true },
-  question: { lead: "Waiting on your answer: ", asks: true },
-  handed: { lead: "Yours now: ", asks: false },
-  "came-back": { lead: "", asks: false },
   "join-asked": { lead: "Waiting on your yes: ", asks: true },
   joined: { lead: "", asks: false },
 };
@@ -102,7 +98,7 @@ export function composeNotice(input: {
       "",
       `Your table: ${input.tableUrl}`,
       "",
-      "You get this when something on your projects needs you or moved while you were away: an agent waiting on your yes or your answer, work handed to you or back, someone asking to join, or an answer to a question you asked about a job. Turn it off in Settings, under Alerts.",
+      "You get this when something on your projects needs you or moved while you were away: someone asking to join, someone joining, or an answer to a question you asked about a job. Turn it off in Settings, under Alerts.",
     ].join("\n"),
   };
 }

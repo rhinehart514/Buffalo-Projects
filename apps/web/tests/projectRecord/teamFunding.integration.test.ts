@@ -5,9 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { listOpenFunding } from "@/funding/catalog";
 import { readProjectFunding } from "@/projectRecord/funding";
-import { readSignals } from "@/projectRecord/signalStore";
 import {
-  actOnLoop,
   changeBrief,
   changeProjectMembers,
   createProject,
@@ -22,16 +20,15 @@ import { todayIso } from "@/time/buffaloDate";
 
 /**
  * Two people on one Project, each with their own agent key. Agent A ships,
- * agent B wakes on it and catches up from the record, both agents' people
- * confirm company facts once, and a real /funding program becomes a draft a
- * person sends, recorded so neither agent sends it twice.
+ * agent B wakes on it and catches up from the record, the people write
+ * company facts once, and a real /funding program becomes a draft a person
+ * sends, recorded so neither agent sends it twice.
  */
 
 let db: Firestore;
 const jo = personGrant("tf-jo");
 const nia = personGrant("tf-nia");
 const at = (minutes: number) => new Date(Date.UTC(2026, 11, 8, 14, minutes));
-const START = "0.000000000";
 
 beforeAll(() => {
   db = getFirestore(
@@ -47,7 +44,7 @@ async function agentOf(holder: string, label: string) {
   const { token } = await mintAgentKey(
     db,
     holder,
-    { label, scopes: ["read", "record", "loops"], projectIds: null },
+    { label, scopes: ["read", "record"], projectIds: null },
     at(0),
   );
   const grant = await verifyAgentKey(db, token, at(0));
@@ -56,14 +53,6 @@ async function agentOf(holder: string, label: string) {
   }
   return grant;
 }
-
-const news = async (
-  grant: Parameters<typeof readSignals>[1],
-  projectId: string,
-) =>
-  (await readSignals(db, grant, START, at(59))).signals
-    .filter((signal) => signal.projectId === projectId)
-    .map((signal) => [signal.kind, signal.title]);
 
 /** A program on /funding today whose stated rules decide on where a company is. */
 function aRealProgram(today: string) {
@@ -116,7 +105,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
           kind: "deploy",
           title: "v2 live with sign-in",
           url: "https://team-funding.example.test/",
-          data: { surface: "site", undo: "redeploy v1" },
+          data: { undo: "redeploy v1" },
         },
       ],
       at(1),
@@ -134,7 +123,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       url: "https://team-funding.example.test/",
       holderId: "tf-jo",
       by: { kind: "agent", label: "claude-code" },
-      delta: { surface: "site", undo: "redeploy v1" },
+      delta: { undo: "redeploy v1" },
     });
     // A change under a minute old comes again (same id), so a write still
     // committing is never skipped; once it settles, nothing repeats.
@@ -176,49 +165,41 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       );
     }
 
-    // B proposes company facts; a malformed one is refused with the fix.
+    // An agent never writes the brief; it records what it heard as a note.
     await expect(
       changeBrief(
         db,
         agentB,
         id,
-        { op: "propose", section: "company", text: "place: buffalo" },
+        { op: "write", section: "company", text: "place: buffalo-city" },
+        at(5),
+      ),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    // People write company facts; a malformed one is refused with the fix.
+    await expect(
+      changeBrief(
+        db,
+        nia,
+        id,
+        { op: "write", section: "company", text: "place: buffalo" },
         at(5),
       ),
     ).rejects.toThrow(/place takes one of buffalo-city/u);
-    const proposed = [
+    for (const text of [
       "place: buffalo-city",
       "founded: 2025-03",
       "team_size: 3",
       "raised: 0",
       "sector: software",
       "certifications: none",
-    ];
-    for (const text of proposed) {
+    ]) {
       await changeBrief(
         db,
-        agentB,
+        jo,
         id,
-        {
-          op: "propose",
-          section: "company",
-          text,
-          reason: "Nia said so in chat",
-        },
-        at(5),
+        { op: "write", section: "company", text },
+        at(6),
       );
-    }
-    // The owners hear each one; nothing counts until a person accepts it.
-    const asked = (await news(jo, id)).filter(([kind]) => kind === "question");
-    expect(asked).toContainEqual([
-      "question",
-      "Company fact to confirm: place: buffalo-city",
-    ]);
-    expect(companyFactsOf((await loadProject(db, id)).brief).lines).toEqual([]);
-    for (const line of (await loadProject(db, id)).brief.lines) {
-      if (line.state === "proposed") {
-        await changeBrief(db, jo, id, { op: "accept", lineId: line.id }, at(6));
-      }
     }
     // A person corrects one fact: one line per key, the newer one stands.
     await changeBrief(
@@ -299,32 +280,7 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
     expect(draft).toContain("place: buffalo-city");
     expect(draft).toContain("Deploy: v2 live with sign-in");
 
-    // Sending is outreach: A asks, a person approves and sends it themselves.
-    const [request] = await recordEvents(
-      db,
-      agentA,
-      id,
-      [
-        {
-          clientId: `ask-${program.id}`,
-          kind: "request",
-          title: `Send the ${program.name} application`,
-          data: {
-            surface: "outreach",
-            preview: "https://team-funding.example.test/draft",
-          },
-        },
-      ],
-      at(9),
-    );
-    await actOnLoop(
-      db,
-      jo,
-      id,
-      request!.loopId!,
-      { action: "close", outcome: "done", evidence: [] },
-      at(10),
-    );
+    // A person sends it themselves; A records that they did.
     await recordEvents(
       db,
       agentA,

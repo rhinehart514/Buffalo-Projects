@@ -12,11 +12,7 @@ import { Loader2 } from "@/icons";
 import { authenticatedFetch } from "@/lib/http/clientFetch";
 import { useAuthStore } from "@/stores/authStore";
 
-const MAY = [
-  "Read your projects",
-  "Write updates to your projects",
-  "Take and close work",
-] as const;
+const MAY = ["Read your projects", "Write updates to your projects"] as const;
 
 const NEVER = [
   "Publish anything",

@@ -16,6 +16,7 @@ const actions = vi.hoisted(() => ({
   attachToProject: vi.fn(),
   companyFacts: vi.fn(),
   changeCompanyFact: vi.fn(),
+  fundingOpenTo: vi.fn(),
   projectPeople: vi.fn(),
   joinState: vi.fn(),
   answerJoinAsk: vi.fn(),
@@ -120,6 +121,7 @@ describe("ProjectRoom", () => {
     });
     for (const read of [
       actions.companyFacts,
+      actions.fundingOpenTo,
       actions.projectPeople,
       actions.joinState,
     ]) {
@@ -227,6 +229,94 @@ describe("ProjectRoom", () => {
       ),
     );
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
+  });
+
+  it("heads the room with its frame: Stage now, and what moves it next", async () => {
+    await room();
+    expect(screen.getByRole("list", { name: /^Stage: / })).toBeVisible();
+    expect(screen.getByText("Next")).toBeVisible();
+    // The team board is gone: no week, no who-has-what, no hand bar.
+    expect(screen.queryByText(/Who has what/u)).toBeNull();
+    expect(
+      screen.queryByRole("textbox", { name: /Hand something/u }),
+    ).toBeNull();
+  });
+
+  it("lists the funding open to it, read only, each linking to /funding", async () => {
+    actions.fundingOpenTo.mockResolvedValue({
+      ok: true,
+      value: [
+        {
+          id: "43north",
+          name: "43North",
+          organizer: "43North",
+          path: "/funding/43north",
+          fit: "open",
+          submitted: false,
+        },
+        {
+          id: "launch-ny",
+          name: "Launch NY",
+          organizer: "Launch NY",
+          path: "/funding/launch-ny",
+          fit: "unknown",
+          submitted: false,
+        },
+      ],
+    });
+    await room();
+    const program = await screen.findByRole("link", { name: "43North" });
+    expect(program).toHaveAttribute("href", "/funding/43north");
+    expect(screen.getByText("Open to you")).toBeVisible();
+    expect(screen.getByText("Needs an answer")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Everything open on Funding" }),
+    ).toHaveAttribute("href", "/funding");
+    expect(screen.queryByRole("button", { name: /Take/u })).toBeNull();
+  });
+
+  it("says when nothing open fits its facts", async () => {
+    actions.fundingOpenTo.mockResolvedValue({ ok: true, value: [] });
+    await room();
+    expect(
+      await screen.findByText("Nothing open today fits its company facts."),
+    ).toBeVisible();
+  });
+
+  it("reads the funding again once a company fact is kept", async () => {
+    const user = userEvent.setup();
+    actions.companyFacts.mockResolvedValue({ ok: true, value: [] });
+    actions.fundingOpenTo.mockResolvedValue({ ok: true, value: [] });
+    actions.changeCompanyFact.mockResolvedValueOnce({
+      ok: true,
+      value: [{ lineId: "l1", text: "place: buffalo-city" }],
+    });
+    await room();
+    await screen.findByText("Nothing open today fits its company facts.");
+    const reads = actions.fundingOpenTo.mock.calls.length;
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Based in" }),
+      "buffalo-city",
+    );
+    await waitFor(() =>
+      expect(actions.fundingOpenTo.mock.calls.length).toBe(reads + 1),
+    );
+  });
+
+  it("says it couldn't read the funding instead of saying nothing fits", async () => {
+    actions.fundingOpenTo.mockResolvedValue({
+      ok: false,
+      error: "unavailable",
+    });
+    await room();
+    expect(
+      await screen.findByText(
+        "Couldn’t read what’s open right now. Everything open is on Funding.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByText("Nothing open today fits its company facts."),
+    ).toBeNull();
   });
 
   it("deletes the project and returns to your projects", async () => {

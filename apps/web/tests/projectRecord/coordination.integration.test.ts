@@ -2,23 +2,19 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { RecordRuleBroken } from "@/projectRecord/core";
 import {
-  actOnLoop,
   changeBrief,
   changeProjectMembers,
   createProject,
   mintAgentKey,
   personGrant,
-  readInbox,
   readBrief,
-  readPortfolio,
   recordEvents,
   updateProject,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
-/** People handing work to each other's agents. */
+/** People and their agents on one project after 12/12: notes, evidence, no gate. */
 
 let db: Firestore;
 const jo = personGrant("c-jo");
@@ -63,60 +59,8 @@ async function agentOf(holder: string, label: string) {
   return grant;
 }
 
-describe("handoffs", () => {
-  it("puts work handed to one person's agent in that agent's inbox only, and clears it when done", async () => {
-    const project = await sharedProject("Handoff");
-    const niaKoda = await agentOf("c-nia", "koda");
-    const joGrid = await agentOf("c-jo", "grid");
-    const [opened] = await recordEvents(
-      db,
-      jo,
-      project.id,
-      [{ clientId: "headers", kind: "task", title: "Add security headers" }],
-      at(1),
-    );
-    const loopId = opened!.loopId!;
-    await actOnLoop(
-      db,
-      jo,
-      project.id,
-      loopId,
-      { action: "assign", to: { holderId: "c-nia", label: "koda" } },
-      at(2),
-    );
-    expect((await readInbox(db, niaKoda)).map((i) => i.title)).toEqual([
-      "Add security headers",
-    ]);
-    expect(await readInbox(db, joGrid)).toEqual([]);
-    // Another agent can't take what was handed to koda.
-    await expect(
-      actOnLoop(
-        db,
-        joGrid,
-        project.id,
-        loopId,
-        { action: "claim", minutes: 30 },
-        at(4),
-      ),
-    ).rejects.toBeInstanceOf(RecordRuleBroken);
-    // koda can close it: it was handed to it.
-    await actOnLoop(
-      db,
-      niaKoda,
-      project.id,
-      loopId,
-      { action: "close", outcome: "done", evidence: [] },
-      at(5),
-    );
-    expect(await readInbox(db, niaKoda)).toEqual([]);
-    const [row] = (await readPortfolio(db, jo, at(6))).filter(
-      (r) => r.project.id === project.id,
-    );
-    expect(row?.state.flow.closed.at(-1)).toBe(1);
-    expect(row?.trend.at(-1)).toMatchObject({ day: "2026-12-07", closed: 1 });
-  });
-
-  it("keeps an agent from changing status or the brief, from a person's unhanded work, and from an old brief", async () => {
+describe("people and agents after 12/12", () => {
+  it("keeps an agent from changing status or the brief, and never refuses it for an older brief", async () => {
     const project = await sharedProject("Ceiling");
     const niaKoda = await agentOf("c-nia", "koda");
     const manager = {
@@ -137,28 +81,10 @@ describe("handoffs", () => {
         db,
         { ...manager, scopes: [...manager.scopes] },
         project.id,
-        { op: "boundary", surface: "money", setting: "free" },
+        { op: "write", section: "problem", text: "Mine" },
         at(1),
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
-    const [opened] = await recordEvents(
-      db,
-      jo,
-      project.id,
-      [{ clientId: "t", kind: "task", title: "Ship pricing" }],
-      at(2),
-    );
-    await expect(
-      actOnLoop(
-        db,
-        niaKoda,
-        project.id,
-        opened!.loopId!,
-        { action: "claim", minutes: 30 },
-        at(3),
-      ),
-    ).rejects.toMatchObject({ code: "forbidden" });
-    // A person changes the brief; an agent still on the old one is turned away.
     const written = await changeBrief(
       db,
       jo,
@@ -166,114 +92,41 @@ describe("handoffs", () => {
       { op: "write", section: "problem", text: "Pricing confuses people" },
       at(4),
     );
-    expect(written.brief.version).toBe(2);
-    await expect(
-      recordEvents(
-        db,
-        { ...niaKoda, briefVersion: 1 },
-        project.id,
-        [{ clientId: "n", kind: "note", title: "Saw it" }],
-        at(5),
-      ),
-    ).rejects.toMatchObject({ code: "conflict" });
-    await recordEvents(
+    expect(written.brief).toMatchObject({ version: 2, boundaries: {} });
+    // An agent that read version 1 writes as before.
+    const [noted] = await recordEvents(
       db,
-      { ...niaKoda, briefVersion: 2 },
+      niaKoda,
       project.id,
       [{ clientId: "n", kind: "note", title: "Saw it" }],
       at(5),
     );
-  });
-
-  it("lets agents propose lines a person accepts, ask before crossing a line, and never ask for what's Never", async () => {
-    const project = await sharedProject("Asks");
-    const niaKoda = await agentOf("c-nia", "koda");
-    const proposed = await changeBrief(
-      db,
-      niaKoda,
-      project.id,
-      {
-        op: "propose",
-        section: "who",
-        text: "Carers of older parents",
-        reason: "Three interviews",
-      },
-      at(1),
-    );
-    expect(proposed.brief.version).toBe(1);
-    const line = proposed.brief.lines[0]!;
-    const accepted = await changeBrief(
-      db,
-      jo,
-      project.id,
-      { op: "accept", lineId: line.id },
-      at(2),
-    );
-    expect(accepted.brief).toMatchObject({
-      version: 2,
-      lines: [{ state: "kept", text: "Carers of older parents" }],
-    });
-    // Users are Never at every stage by default: nothing to ask.
+    expect(noted!.outcome).toBe("recorded");
     await expect(
       recordEvents(
         db,
         niaKoda,
         project.id,
-        [
-          {
-            clientId: "u",
-            kind: "request",
-            title: "Email every user",
-            data: { surface: "users" },
-          },
-        ],
-        at(3),
+        [{ clientId: "t", kind: "task", title: "Ship pricing" }],
+        at(5),
       ),
-    ).rejects.toMatchObject({ code: "forbidden" });
-    const [asked] = await recordEvents(
-      db,
-      niaKoda,
-      project.id,
-      [
-        {
-          clientId: "o",
-          kind: "request",
-          title: "Email the pilot family about the new dispenser",
-          data: {
-            surface: "outreach",
-            preview: "https://preview.example.com/email",
-          },
-        },
-      ],
-      at(3),
-    );
-    await expect(
-      actOnLoop(
-        db,
-        niaKoda,
-        project.id,
-        asked!.loopId!,
-        { action: "close", outcome: "done", evidence: [] },
-        at(4),
-      ),
-    ).rejects.toMatchObject({ code: "forbidden" });
-    await actOnLoop(
-      db,
-      jo,
-      project.id,
-      asked!.loopId!,
-      { action: "close", outcome: "done", evidence: [] },
-      at(5),
-    );
+    ).rejects.toMatchObject({ code: "invalid" });
     const read = await readBrief(db, jo, project.id, at(6));
-    expect(read.recent.map((e) => e.title)).toContain(
-      "Approved: Email the pilot family about the new dispenser",
-    );
-    // The agent read the brief; the person sees which version.
-    await readBrief(db, niaKoda, project.id, at(7));
-    const again = await readBrief(db, jo, project.id, at(8));
-    expect(again.briefReads).toEqual([
-      expect.objectContaining({ label: "koda", version: 2 }),
+    expect(read.project.brief.lines.map((line) => line.text)).toEqual([
+      "Pricing confuses people",
     ]);
+    // Nothing of the coordination layer is written.
+    const base = db.collection("projectRecords").doc(project.id);
+    for (const name of ["recordLoops", "recordBriefReads"]) {
+      expect((await base.collection(name).get()).empty, name).toBe(true);
+    }
+    expect(
+      (
+        await db
+          .collection("recordInbox")
+          .where("projectId", "==", project.id)
+          .get()
+      ).empty,
+    ).toBe(true);
   });
 });

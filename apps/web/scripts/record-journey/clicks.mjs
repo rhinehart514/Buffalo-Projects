@@ -195,75 +195,6 @@ await step(
   },
 );
 
-await step(
-  "project: c focuses the composer, a trailing ? makes it a question",
-  async () => {
-    await page.locator("h1").click();
-    await page.keyboard.press("c");
-    const focused = await page.evaluate(() =>
-      document.activeElement?.hasAttribute("data-composer"),
-    );
-    if (!focused) throw new Error("c did not focus the composer");
-    await page.keyboard.type("Ship on Tuesday?");
-    await page
-      .getByRole("radio", { name: "Question", checked: true })
-      .waitFor();
-    await page.getByRole("textbox", { name: "Write on this project" }).fill("");
-  },
-);
-
-await step("project: ask a question, answer it in place", async () => {
-  const box = page.getByRole("textbox", { name: "Write on this project" });
-  await box.click();
-  await page.getByRole("radio", { name: "Question" }).click();
-  await box.fill("Open on Sundays?");
-  await page.getByRole("button", { name: "Record" }).click();
-  await page.getByText("Question recorded").waitFor();
-  await page.getByRole("button", { name: "Open on Sundays?" }).click();
-  await page
-    .getByRole("textbox", { name: /Answer: Open on Sundays/u })
-    .fill("No, weekdays only.");
-  await page.getByRole("button", { name: "Answer", exact: true }).click();
-  await page.getByText("Answered").waitFor();
-  // The decision keeps the question it answered.
-  await page.getByText("Answers: Open on Sundays?").first().waitFor();
-});
-
-await step(
-  "project: add a task, take it, hand it on, take it back, finish it",
-  async () => {
-    const box = page.getByRole("textbox", { name: "Write on this project" });
-    await box.click();
-    await page.getByRole("radio", { name: "Task" }).click();
-    await box.fill("Order kiln shelves");
-    await page.getByRole("button", { name: "Record" }).click();
-    await page.getByText("Task recorded").waitFor();
-    await page.getByRole("button", { name: /Order kiln shelves/u }).click();
-    await page.getByRole("button", { name: "Take" }).click();
-    await page.getByText("Yours for two hours").waitFor();
-    const give = page.getByRole("combobox", { name: "Give to" }).first();
-    await give.waitFor();
-    const options = await give.locator("option").allInnerTexts();
-    const agent = options.find((o) => /’s /u.test(o));
-    if (!agent) throw new Error(`no agent to hand to: ${options.join(", ")}`);
-    await give.selectOption({ label: agent });
-    await page.getByText(new RegExp(`Handed to ${agent}`, "u")).waitFor();
-    await page
-      .getByRole("combobox", { name: "Give to" })
-      .first()
-      .selectOption({ label: "Take back" });
-    await page.getByText("Taken back").waitFor();
-    await page
-      .getByRole("button", { name: "Done", exact: true })
-      .first()
-      .click();
-    await page
-      .getByText(/^Done$/u)
-      .first()
-      .waitFor();
-  },
-);
-
 await step("project: history filters and bursts", async () => {
   for (const name of ["People", "Agents", "All"]) {
     await page.getByRole("radio", { name }).last().click();
@@ -308,33 +239,6 @@ await step(
     await edit.fill("");
     await edit.press("Enter");
     await line.waitFor({ state: "detached" });
-  },
-);
-
-await step(
-  "project: loosen a boundary, then put it back to the stage's default",
-  async () => {
-    // Each surface is one chip; its menu holds the four settings.
-    const money = () =>
-      page.getByRole("button", { name: /^Agents and Money:/u });
-    await money().click();
-    await page.getByRole("menuitemradio", { name: /^Ask first/u }).click();
-    await page
-      .getByRole("button", { name: "Agents and Money: Ask first" })
-      .waitFor();
-    await page.reload();
-    await page
-      .getByRole("button", { name: "Agents and Money: Ask first" })
-      .click();
-    await page
-      .getByRole("menuitemradio", { name: /^Ask first/u, checked: true })
-      .waitFor();
-    await page
-      .getByRole("menuitem", { name: /^Back to the stage’s default/u })
-      .click();
-    await page
-      .getByRole("button", { name: "Agents and Money: Never" })
-      .waitFor();
   },
 );
 
@@ -435,23 +339,6 @@ await step(
     await page.waitForURL(/app\/p\//u);
   },
 );
-
-await step("board: your call answers and handed items finish", async () => {
-  await board();
-  const calls = page.locator("section[aria-labelledby=calls-title] li");
-  if ((await calls.count()) === 0) {
-    await page.getByText("Nothing needs you.").waitFor();
-    return;
-  }
-  const first = calls.first();
-  const answer = first.getByRole("button", { name: "Answer" });
-  if (await answer.count()) {
-    await answer.click();
-    await first.getByRole("textbox").fill("Yes. Decided in the journey.");
-    await first.getByRole("button", { name: "Answer" }).last().click();
-    await page.getByText("Answered").waitFor();
-  }
-});
 
 await step("tidy: archive the journey's project", async () => {
   await page.goto(projectUrl);

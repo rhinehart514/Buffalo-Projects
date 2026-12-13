@@ -4,51 +4,37 @@ import {
   EVENT_KIND_RULES,
   agentKeySchema,
   recordEventSchema,
-  recordLoopSchema,
   recordProjectSchema,
   recordSourceSchema,
   type Actor,
   type AgentKey,
-  type Assignee,
   type EventInput,
-  type LoopAction,
   type RecordEvent,
-  type RecordLoop,
   type RecordProject,
   type RecordSource,
   type SourceKind,
-  boundariesFor,
-  recordStageSchema,
-  requestDataSchema,
   type BriefOp,
   changesCursorOf,
+  isLiveChange,
   recordChangeOf,
   type ChangesResponse,
 } from "@buffalo/schema";
-import type {
-  DocumentReference,
-  Firestore,
-  Transaction,
-} from "firebase-admin/firestore";
+import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { trendSchema } from "./contracts";
 import {
   applyBriefOp,
-  assignLoop,
   authorize,
-  authorizeLoopAction,
   changeMembers,
-  claimLoop,
+  storedTrendDay,
   trendWith,
   type TrendDay,
-  closeLoop,
   contentHash,
   foldState,
   planEvent,
   RecordRuleBroken,
-  releaseLoop,
   sha256,
   sourceKey,
   storedEventId,
@@ -61,18 +47,13 @@ import {
   leaveSharedBoards,
   removeBoardPins,
 } from "./sharedBoardsStore";
-import {
-  deleteProjectSignals,
-  signalChanged,
-  signalOpened,
-  signalProposed,
-} from "./signalStore";
+import { deleteProjectSignals } from "./signalStore";
 
 export { child, projectRef, RECORD_COLLECTIONS };
 
 const STATE_FRESH_MS = 5 * 60_000;
 /** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 10;
+const FOLD_VERSION = 11;
 const RECENT_EVENTS = 200;
 
 /** Reads a project, inside `tx` when one is given. (No duck-typing: the app's
@@ -117,7 +98,7 @@ export async function createProject(
     if (existing.exists) {
       const project = recordProjectSchema.parse(existing.data());
       authorize(grant, project, "read");
-      return project;
+      return ownersNotes(project);
     }
   }
   const project: RecordProject = recordProjectSchema.parse({
@@ -161,7 +142,7 @@ export async function updateProject(
     if (patch.status !== undefined && grant.actor.kind === "agent") {
       throw new RecordRuleBroken(
         "forbidden",
-        "Only a person changes a project's status; ask with a question",
+        "Only a person changes a project's status; record a note saying why it should change",
       );
     }
     if (project.revision !== patch.expectedRevision) {
@@ -190,7 +171,7 @@ export async function updateProject(
       `Updated ${Object.keys(fields).join(", ")}`,
       `rev${next.revision}`,
     );
-    return next;
+    return ownersNotes(next);
   });
 }
 
@@ -205,17 +186,23 @@ export async function changeProjectMembers(
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "members");
     const members = changeMembers(project, change);
-    // What was handed to someone who left stops reaching them.
+    // Work handed to someone who left (stored before 12/12) goes with them.
     const gone = Object.keys(project.members).filter((uid) => !members[uid]);
     const handed = await Promise.all(
-      gone.map((uid) =>
+      gone.flatMap((uid) => [
         tx.get(
           db
             .collection(RECORD_COLLECTIONS.inbox)
             .where("projectId", "==", projectId)
             .where("holderId", "==", uid),
         ),
-      ),
+        // Which of their agents read the brief, kept before 12/12, goes too.
+        tx.get(
+          projectRef(db, projectId)
+            .collection(RECORD_COLLECTIONS.briefReads)
+            .where("holderId", "==", uid),
+        ),
+      ]),
     );
     await forgetBoardGrants(tx, db, projectId, [
       ...Object.keys(change.add ?? {}),
@@ -242,7 +229,7 @@ export async function changeProjectMembers(
       "Changed who is on this project",
       `rev${next.revision}`,
     );
-    return next;
+    return ownersNotes(next);
   });
 }
 
@@ -252,10 +239,10 @@ export function writeInternalEvent(
   projectId: string,
   actor: Actor,
   now: Date,
-  kind: "project" | "source" | "loop",
+  kind: "project" | "source",
   title: string,
   discriminator: string,
-  extra: { loopId?: string; sourceId?: string } = {},
+  extra: { sourceId?: string } = {},
 ): void {
   const id = sha256(`${projectId}\n${kind}\n${discriminator}`).slice(0, 40);
   const event: RecordEvent = {
@@ -278,7 +265,7 @@ export function writeInternalEvent(
     data: null,
     contentHash: sha256(`${kind}\n${title}\n${discriminator}`),
     supersedeKey: null,
-    loopId: extra.loopId ?? null,
+    loopId: null,
     expiresAt: null,
     published: false,
   };
@@ -388,13 +375,12 @@ export interface RecordResult {
   readonly id: string;
   readonly clientId: string;
   readonly outcome: "recorded" | "duplicate";
-  readonly loopId: string | null;
 }
 
 /**
  * Append events in one transaction. A retry with the same clientId and the
  * same content is a no-op; the same clientId with different content is a
- * conflict. Loops open and close atomically with the events that cause them.
+ * conflict.
  */
 export async function recordEvents(
   db: Firestore,
@@ -422,59 +408,24 @@ export async function recordEvents(
     if (project.status === "archived") {
       throw new RecordRuleBroken("conflict", "This project is archived");
     }
-    const requests = inputs.filter((input) => input.kind === "request");
-    if (requests.length) {
-      const boundaries = boundariesFor(
-        await stageOf(db, projectId, tx),
-        project.status,
-        project.brief.boundaries,
-      );
-      for (const request of requests) {
-        const data = requestDataSchema.safeParse(request.data).data;
-        if (data && boundaries[data.surface] === "never") {
-          throw new RecordRuleBroken(
-            "forbidden",
-            `Agents never touch ${data.surface} on this project; nothing to ask`,
-          );
-        }
-      }
-    }
     const sourceIds = [
       ...new Set(
         inputs.map((i) => i.sourceId).filter((v): v is string => Boolean(v)),
       ),
     ];
-    const loopIds = [
-      ...new Set(
-        inputs.map((i) => i.resolves).filter((v): v is string => Boolean(v)),
-      ),
-    ];
-    const reads: DocumentReference[] = [
-      ...sourceIds.map((id) =>
-        child(db, projectId, RECORD_COLLECTIONS.sources, id),
-      ),
-      ...loopIds.map((id) =>
-        child(db, projectId, RECORD_COLLECTIONS.loops, id),
-      ),
-    ];
-    const readSnaps = reads.length ? await tx.getAll(...reads) : [];
+    const sourceSnaps = sourceIds.length
+      ? await tx.getAll(
+          ...sourceIds.map((id) =>
+            child(db, projectId, RECORD_COLLECTIONS.sources, id),
+          ),
+        )
+      : [];
     const sources = new Map<string, RecordSource>();
-    const loops = new Map<string, RecordLoop>();
-    for (const snap of readSnaps) {
-      if (!snap.exists) {
-        continue;
-      }
-      if (snap.ref.parent.id === RECORD_COLLECTIONS.sources) {
+    for (const snap of sourceSnaps) {
+      if (snap.exists) {
         sources.set(snap.id, recordSourceSchema.parse(snap.data()));
-      } else {
-        loops.set(snap.id, recordLoopSchema.parse(snap.data()));
       }
     }
-    if (loopIds.length) {
-      authorize(grant, project, "loops");
-    }
-    // Look for retries first: a retry of an event that already closed its
-    // loop must come back as a duplicate, not as a conflict.
     const ids = inputs.map((input) =>
       storedEventId(projectId, grant.actor, input.clientId),
     );
@@ -494,24 +445,23 @@ export async function recordEvents(
       }
       return [];
     });
-    const plans = fresh.map((input) =>
+    const events = fresh.map((input) =>
       planEvent({
         projectId,
         actor: grant.actor,
         event: input,
         now,
         sources,
-        resolvable: input.resolves ? (loops.get(input.resolves) ?? null) : null,
       }),
     );
-    const latestRefs = plans
-      .filter((p) => p.event.supersedeKey)
-      .map((p) =>
+    const latestRefs = events
+      .filter((event) => event.supersedeKey)
+      .map((event) =>
         child(
           db,
           projectId,
           RECORD_COLLECTIONS.latest,
-          sha256(p.event.supersedeKey!).slice(0, 40),
+          sha256(event.supersedeKey!).slice(0, 40),
         ),
       );
     const latestSnaps = latestRefs.length ? await tx.getAll(...latestRefs) : [];
@@ -522,223 +472,35 @@ export async function recordEvents(
       ]),
     );
 
-    const closing = new Set<string>();
-    const recorded = new Map<string, RecordResult>();
-    for (const plan of plans) {
+    for (const event of events) {
       tx.create(
-        child(db, projectId, RECORD_COLLECTIONS.events, plan.event.id),
-        recordEventSchema.parse(plan.event),
+        child(db, projectId, RECORD_COLLECTIONS.events, event.id),
+        recordEventSchema.parse(event),
       );
-      if (plan.opens) {
-        tx.create(
-          child(db, projectId, RECORD_COLLECTIONS.loops, plan.opens.id),
-          recordLoopSchema.parse(plan.opens),
-        );
-        if (plan.opens.assignee) {
-          if (!project.members[plan.opens.assignee.holderId]) {
-            throw new RecordRuleBroken(
-              "invalid",
-              "Hand work only to someone on the project",
-            );
-          }
-          tx.set(
-            inboxRef(db, projectId, plan.opens.id),
-            inboxEntry(project, plan.opens, plan.opens.assignee, now),
-          );
-        }
-        signalOpened(tx, db, project, plan.opens, grant.actor, now);
-      }
-      if (plan.closes) {
-        if (closing.has(plan.closes.loopId)) {
-          throw new RecordRuleBroken(
-            "conflict",
-            "Two events in one write close the same loop",
-          );
-        }
-        closing.add(plan.closes.loopId);
-        const loop = loops.get(plan.closes.loopId)!;
-        // Resolving is closing: the same rule and the same side effects.
-        authorizeLoopAction(grant.actor, loop);
-        guardRequest(grant, project, loop, true);
-        const next = recordLoopSchema.parse(
-          closeLoop(loop, grant.actor, now, "done", [plan.event.id]),
-        );
-        tx.set(child(db, projectId, RECORD_COLLECTIONS.loops, loop.id), next);
-        tx.delete(inboxRef(db, projectId, loop.id));
-        signalChanged(tx, db, project, loop, next, grant.actor, now);
-      }
-      if (plan.event.supersedeKey) {
+      if (event.supersedeKey) {
         const ref = child(
           db,
           projectId,
           RECORD_COLLECTIONS.latest,
-          sha256(plan.event.supersedeKey).slice(0, 40),
+          sha256(event.supersedeKey).slice(0, 40),
         );
-        if ((latestAt.get(ref.id) ?? "") < plan.event.at) {
-          tx.set(ref, plan.event);
-          latestAt.set(ref.id, plan.event.at);
+        if ((latestAt.get(ref.id) ?? "") < event.at) {
+          tx.set(ref, event);
+          latestAt.set(ref.id, event.at);
         }
       }
-      recorded.set(plan.event.id, {
-        id: plan.event.id,
-        clientId: "",
-        outcome: "recorded",
-        loopId: plan.event.loopId,
-      });
     }
-    const results: RecordResult[] = inputs.map((input, index) => {
-      const id = ids[index]!;
-      const prior = existing[index]!;
-      return prior.exists
-        ? {
-            id,
-            clientId: input.clientId,
-            outcome: "duplicate",
-            loopId: (prior.get("loopId") as string | null) ?? null,
-          }
-        : { ...recorded.get(id)!, clientId: input.clientId };
-    });
-    return results;
+    return inputs.map((input, index) => ({
+      id: ids[index]!,
+      clientId: input.clientId,
+      outcome: existing[index]!.exists ? "duplicate" : "recorded",
+    }));
   });
 }
 
 /**
- * An agent's request is answered by an owner, in person; nobody else claims,
- * hands on, resolves or closes it. A request asked with a review snapshot
- * can be declined here but not approved: approving it means checking the
- * snapshot, which only the release that wrote it knows how to do.
- */
-function guardRequest(
-  grant: ActorGrant,
-  project: RecordProject,
-  loop: RecordLoop,
-  approving: boolean,
-): void {
-  if (loop.kind !== "request") {
-    return;
-  }
-  if (
-    grant.actor.kind !== "person" ||
-    project.members[grant.principalId] !== "owner"
-  ) {
-    throw new RecordRuleBroken(
-      "forbidden",
-      "Only an owner can answer a request.",
-    );
-  }
-  if (approving && loop.review !== undefined) {
-    throw new RecordRuleBroken(
-      "conflict",
-      "This request can't be approved right now. Decline it and ask for a new one.",
-    );
-  }
-}
-
-export async function actOnLoop(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  loopId: string,
-  action: LoopAction,
-  now: Date,
-): Promise<RecordLoop> {
-  return db.runTransaction(async (tx) => {
-    const project = await loadProject(db, projectId, tx);
-    authorize(grant, project, "loops");
-    const ref = child(db, projectId, RECORD_COLLECTIONS.loops, loopId);
-    const snap = await tx.get(ref);
-    if (!snap.exists) {
-      throw new RecordRuleBroken("not-found", "That loop is unavailable");
-    }
-    const loop = recordLoopSchema.parse(snap.data());
-    authorizeLoopAction(grant.actor, loop);
-    guardRequest(
-      grant,
-      project,
-      loop,
-      action.action === "close" && action.outcome === "done",
-    );
-    if (
-      action.action === "assign" &&
-      action.to &&
-      !project.members[action.to.holderId]
-    ) {
-      throw new RecordRuleBroken(
-        "invalid",
-        "Hand work only to someone on the project",
-      );
-    }
-    const next =
-      action.action === "claim"
-        ? claimLoop(loop, grant.actor, now, action.minutes)
-        : action.action === "release"
-          ? releaseLoop(loop, grant.actor, now)
-          : action.action === "assign"
-            ? assignLoop(loop, action.to)
-            : closeLoop(
-                loop,
-                grant.actor,
-                now,
-                action.outcome,
-                action.evidence,
-              );
-    tx.set(ref, recordLoopSchema.parse(next));
-    signalChanged(tx, db, project, loop, next, grant.actor, now);
-    const inbox = inboxRef(db, projectId, loopId);
-    if (next.state === "closed" || !next.assignee) {
-      tx.delete(inbox);
-    } else {
-      tx.set(inbox, inboxEntry(project, next, next.assignee, now));
-    }
-    writeInternalEvent(
-      tx,
-      db,
-      projectId,
-      grant.actor,
-      now,
-      "loop",
-      `${action.action === "close" ? `Closed (${action.outcome})` : action.action === "claim" ? "Claimed" : action.action === "assign" ? (action.to ? `Handed to ${action.to.label ?? "a person"}` : "Taken back") : "Released"}: ${loop.title}`.slice(
-        0,
-        280,
-      ),
-      `${loopId}:${next.revision}`,
-      { loopId },
-    );
-    // An answered request is a decision: the next time, it's already made.
-    if (loop.kind === "request" && action.action === "close") {
-      writeInternalEvent(
-        tx,
-        db,
-        projectId,
-        grant.actor,
-        now,
-        "project",
-        `${action.outcome === "done" ? "Approved" : "Declined"}: ${loop.title}`.slice(
-          0,
-          280,
-        ),
-        `answer:${loopId}`,
-        { loopId },
-      );
-    }
-    return next;
-  });
-}
-
-/** The stage the last fold saw; a project never folded counts as an idea. */
-async function stageOf(db: Firestore, projectId: string, tx: Transaction) {
-  const snap = await tx.get(
-    projectRef(db, projectId)
-      .collection(RECORD_COLLECTIONS.state)
-      .doc("current"),
-  );
-  return recordStageSchema.catch("idea").parse(snap.get("state.stage"));
-}
-
-/**
- * Change a project's brief. People write, accept and set boundaries; agents
- * only propose. A kept change moves the version, and agents that cite an
- * older one are turned away until they read it again.
+ * Change a project's brief: the owners' notes. Only a person writes a line,
+ * and a kept change moves the version the release before 12/12 reads.
  */
 export async function changeBrief(
   db: Firestore,
@@ -749,7 +511,7 @@ export async function changeBrief(
 ): Promise<RecordProject> {
   return db.runTransaction(async (tx) => {
     const project = await loadProject(db, projectId, tx);
-    authorize(grant, project, op.op === "propose" ? "record" : "manage");
+    authorize(grant, project, "manage");
     const { brief, summary } = applyBriefOp(
       project.brief,
       op,
@@ -757,9 +519,6 @@ export async function changeBrief(
       now,
       () => randomUUID().replace(/-/gu, "").slice(0, 20),
     );
-    if (brief === project.brief) {
-      return project;
-    }
     const next = recordProjectSchema.parse({
       ...project,
       brief,
@@ -767,80 +526,39 @@ export async function changeBrief(
       revision: project.revision + 1,
     });
     tx.set(projectRef(db, projectId), next);
-    if (op.op === "propose" && op.section === "company") {
-      const added = brief.lines.at(-1);
-      if (added?.state === "proposed") {
-        signalProposed(
-          tx,
-          db,
-          next,
-          { lineId: added.id, text: added.text },
-          grant.actor,
-          now,
-        );
-      }
-    }
-    if (summary) {
-      writeInternalEvent(
-        tx,
-        db,
-        projectId,
-        grant.actor,
-        now,
-        "project",
-        `${summary}`.slice(0, 280),
-        `brief${brief.version}`,
-      );
-    }
-    return next;
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      grant.actor,
+      now,
+      "project",
+      summary.slice(0, 280),
+      `brief${brief.version}`,
+    );
+    return ownersNotes(next);
   });
 }
 
-/** Remember which brief an agent read, at most once an hour per version. */
-async function rememberBriefRead(
-  db: Firestore,
-  grant: ActorGrant,
-  project: RecordProject,
-  now: Date,
-): Promise<void> {
-  if (grant.actor.kind !== "agent") {
-    return;
-  }
-  const ref = child(
-    db,
-    project.id,
-    RECORD_COLLECTIONS.briefReads,
-    grant.actor.keyId,
-  );
-  const held = await ref.get();
-  const version = project.brief.version;
-  if (
-    held.exists &&
-    held.get("version") === version &&
-    now.getTime() - Date.parse(String(held.get("at"))) < 3_600_000
-  ) {
-    return;
-  }
-  await ref.set({
-    holderId: grant.actor.holderId,
-    label: grant.actor.label,
-    version,
-    at: now.toISOString(),
-  });
-}
-
-export interface BriefRead {
-  readonly holderId: string;
-  readonly label: string;
-  readonly version: number;
-  readonly at: string;
+/**
+ * A project as readers see it: the brief's kept lines only. Stored proposed
+ * lines and boundaries stay in storage for the release before 12/12.
+ */
+function ownersNotes(project: RecordProject): RecordProject {
+  return {
+    ...project,
+    brief: {
+      version: project.brief.version,
+      lines: project.brief.lines.filter((line) => line.state === "kept"),
+      boundaries: {},
+    },
+  };
 }
 
 export interface ProjectBrief {
   readonly project: RecordProject;
   readonly sources: readonly RecordSource[];
   readonly state: ProjectState;
-  readonly openLoops: readonly RecordLoop[];
   readonly recent: readonly RecordEvent[];
   /** Recorded days, oldest first. */
   readonly trend: readonly TrendDay[];
@@ -849,19 +567,12 @@ export interface ProjectBrief {
     readonly at: string | null;
     readonly newByOthers: number;
   } | null;
-  /** For a person: which agents read the brief lately, and which version. */
-  readonly briefReads: readonly BriefRead[];
 }
 
 async function readParts(db: Firestore, project: RecordProject, now: Date) {
   const base = projectRef(db, project.id);
-  const [sources, loops, recent, latest] = await Promise.all([
+  const [sources, recent, latest] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
-    base
-      .collection(RECORD_COLLECTIONS.loops)
-      .where("state", "in", ["open", "claimed"])
-      .limit(500)
-      .get(),
     base
       .collection(RECORD_COLLECTIONS.events)
       .orderBy("recordedAt", "desc")
@@ -872,7 +583,6 @@ async function readParts(db: Firestore, project: RecordProject, now: Date) {
   const parsedSources = sources.docs.map((d) =>
     recordSourceSchema.parse(d.data()),
   );
-  const openLoops = loops.docs.map((d) => recordLoopSchema.parse(d.data()));
   const recentEvents = recent.docs.map((d) =>
     recordEventSchema.parse(d.data()),
   );
@@ -884,10 +594,9 @@ async function readParts(db: Firestore, project: RecordProject, now: Date) {
     project,
     sources: parsedSources,
     events: [...recentEvents, ...latestEvents],
-    openLoops,
     now,
   });
-  return { sources: parsedSources, openLoops, recent: recentEvents, state };
+  return { sources: parsedSources, recent: recentEvents, state };
 }
 
 export async function readBrief(
@@ -898,15 +607,8 @@ export async function readBrief(
 ): Promise<ProjectBrief> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
-  const [parts, reads, cursor] = await Promise.all([
+  const [parts, cursor] = await Promise.all([
     readParts(db, project, now),
-    grant.actor.kind === "person"
-      ? projectRef(db, projectId)
-          .collection(RECORD_COLLECTIONS.briefReads)
-          .orderBy("at", "desc")
-          .limit(20)
-          .get()
-      : null,
     grant.actor.kind === "person"
       ? child(
           db,
@@ -943,14 +645,7 @@ export async function readBrief(
       fold: FOLD_VERSION,
     })
     .catch(() => undefined);
-  await rememberBriefRead(db, grant, project, now).catch(() => undefined);
-  const briefReads: BriefRead[] = (reads?.docs ?? []).map((d) => ({
-    holderId: String(d.get("holderId")),
-    label: String(d.get("label")),
-    version: Number(d.get("version")),
-    at: String(d.get("at")),
-  }));
-  return { project, ...parts, seen, trend, briefReads };
+  return { project: ownersNotes(project), ...parts, seen, trend };
 }
 
 /** When this person last looked at each project; null for never. */
@@ -1053,7 +748,11 @@ export async function readChanges(
   // cursor stops at the settle line so the last minute is read again.
   const cursor =
     more && last ? changesCursorOf(last) : laterCursor(options.since, settled);
-  return { changes: page.map(recordChangeOf), cursor, more };
+  return {
+    changes: page.filter(isLiveChange).map(recordChangeOf),
+    cursor,
+    more,
+  };
 }
 
 function laterCursor(a: string, b: string): string {
@@ -1113,8 +812,8 @@ export async function readPortfolio(
         .collection(RECORD_COLLECTIONS.state)
         .doc("current");
       // A cached state is good until anything is recorded after it was folded
-      // (every write, loop change included, appends an event), and for a few
-      // minutes at most, since claims lapse and projects go quiet with time.
+      // (every write appends an event), and for a few minutes at most, since
+      // agents' cursors lapse and projects go quiet with time.
       const [cached, newest] = await Promise.all([
         cacheRef.get(),
         projectRef(db, project.id)
@@ -1320,7 +1019,7 @@ export function systemGrant(job: string, onBehalfOf: string): ActorGrant {
   return {
     actor: { kind: "system", job },
     principalId: onBehalfOf,
-    scopes: ["read", "record", "loops", "sources", "manage"],
+    scopes: ["read", "record", "sources", "manage"],
     projectIds: null,
   };
 }
@@ -1355,11 +1054,6 @@ export async function findProjectBySource(
   return source.exists
     ? { project, source: recordSourceSchema.parse(source.data()) }
     : null;
-}
-
-export interface FeedItem {
-  readonly project: { readonly id: string; readonly name: string };
-  readonly event: RecordEvent;
 }
 
 /**
@@ -1412,324 +1106,6 @@ export async function setPublished(
   });
 }
 
-/*
- * Migration from the legacy builder records. Only the migration calls these:
- * a read of what it already wrote, membership for projects it created, and
- * an undo that removes only its own documents.
- */
-
-export interface MigrationFootprint {
-  readonly project: RecordProject | null;
-  readonly sourceKeys: ReadonlySet<string>;
-  readonly eventIds: ReadonlySet<string>;
-  readonly closedLoopIds: ReadonlySet<string>;
-}
-
-const NO_FOOTPRINT: MigrationFootprint = {
-  project: null,
-  sourceKeys: new Set(),
-  eventIds: new Set(),
-  closedLoopIds: new Set(),
-};
-
-async function footprintOf(
-  db: Firestore,
-  projectId: string,
-): Promise<MigrationFootprint> {
-  const snap = await projectRef(db, projectId).get();
-  if (!snap.exists) {
-    return NO_FOOTPRINT;
-  }
-  const base = projectRef(db, projectId);
-  const [sources, events, closed] = await Promise.all([
-    base.collection(RECORD_COLLECTIONS.sources).get(),
-    base.collection(RECORD_COLLECTIONS.events).select().get(),
-    base
-      .collection(RECORD_COLLECTIONS.loops)
-      .where("state", "==", "closed")
-      .select()
-      .get(),
-  ]);
-  return {
-    project: recordProjectSchema.parse(snap.data()),
-    sourceKeys: new Set(
-      sources.docs.map((d) => recordSourceSchema.parse(d.data()).key),
-    ),
-    eventIds: new Set(events.docs.map((d) => d.id)),
-    closedLoopIds: new Set(closed.docs.map((d) => d.id)),
-  };
-}
-
-/** What already exists for each project id. Reads only. */
-export async function readMigrationFootprint(
-  db: Firestore,
-  projectIds: readonly string[],
-): Promise<Map<string, MigrationFootprint>> {
-  const out = new Map<string, MigrationFootprint>();
-  const queue = [...projectIds];
-  const worker = async () => {
-    for (let id = queue.shift(); id; id = queue.shift()) {
-      out.set(id, await footprintOf(db, id));
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, worker));
-  return out;
-}
-
-function createdByJob(project: RecordProject, job: string): boolean {
-  return project.createdBy.kind === "system" && project.createdBy.job === job;
-}
-
-/**
- * Adds the people a legacy project already had. Only on a project this job
- * created, never removes anyone and never lowers an owner to a viewer.
- */
-export async function importProjectMembers(
-  db: Firestore,
-  job: string,
-  projectId: string,
-  members: Readonly<Record<string, "owner" | "viewer">>,
-  now: Date,
-): Promise<RecordProject> {
-  return db.runTransaction(async (tx) => {
-    const project = await loadProject(db, projectId, tx);
-    if (!createdByJob(project, job)) {
-      throw new RecordRuleBroken(
-        "forbidden",
-        "Only the import that created a project adds its people",
-      );
-    }
-    const add = Object.fromEntries(
-      Object.entries(members).filter(([uid]) => !project.members[uid]),
-    );
-    if (Object.keys(add).length === 0) {
-      return project;
-    }
-    const merged = changeMembers(project, { add });
-    const next = recordProjectSchema.parse({
-      ...project,
-      members: merged,
-      memberIds: Object.keys(merged),
-      updatedAt: now.toISOString(),
-      revision: project.revision + 1,
-    });
-    tx.set(projectRef(db, projectId), next);
-    writeInternalEvent(
-      tx,
-      db,
-      projectId,
-      { kind: "system", job },
-      now,
-      "project",
-      "Brought over who was on this project",
-      `rev${next.revision}`,
-    );
-    return next;
-  });
-}
-
-export type RollbackOutcome =
-  | { readonly outcome: "deleted"; readonly documents: number }
-  | { readonly outcome: "absent" }
-  | { readonly outcome: "kept"; readonly reason: string };
-
-/**
- * Deletes a project this job created, but only while everything in it is
- * still the job's own: its events (by id, or internal ones it wrote), the
- * loops those events opened, and the sources it attached. Anything a person
- * or agent added since keeps the whole project in place.
- */
-export async function rollbackMigratedProject(
-  db: Firestore,
-  job: string,
-  projectId: string,
-  ownEventIds: ReadonlySet<string>,
-): Promise<RollbackOutcome> {
-  const base = projectRef(db, projectId);
-  const snap = await base.get();
-  if (!snap.exists) {
-    return { outcome: "absent" };
-  }
-  const project = recordProjectSchema.parse(snap.data());
-  if (!createdByJob(project, job)) {
-    return { outcome: "kept", reason: "not created by the migration" };
-  }
-  const [events, loops, sources, latest, state, cursors] = await Promise.all(
-    [
-      RECORD_COLLECTIONS.events,
-      RECORD_COLLECTIONS.loops,
-      RECORD_COLLECTIONS.sources,
-      RECORD_COLLECTIONS.latest,
-      RECORD_COLLECTIONS.state,
-      RECORD_COLLECTIONS.cursors,
-    ].map((name) => base.collection(name).get()),
-  );
-  const isJob = (actor: Actor) => actor.kind === "system" && actor.job === job;
-  const ownEvent = (event: RecordEvent) =>
-    ownEventIds.has(event.id) ||
-    (EVENT_KIND_RULES[event.kind].internal === true && isJob(event.actor));
-  const foreign =
-    events!.docs.some((d) => !ownEvent(recordEventSchema.parse(d.data()))) ||
-    loops!.docs.some(
-      (d) => !ownEventIds.has(recordLoopSchema.parse(d.data()).openEventId),
-    ) ||
-    sources!.docs.some(
-      (d) => !isJob(recordSourceSchema.parse(d.data()).attachedBy),
-    ) ||
-    latest!.docs.some((d) => !ownEventIds.has(String(d.get("id")))) ||
-    !cursors!.empty;
-  if (foreign) {
-    return { outcome: "kept", reason: "changed by someone since the move" };
-  }
-  const keyRefs = sources!.docs.map((d) =>
-    db
-      .collection(RECORD_COLLECTIONS.sourceKeys)
-      .doc(sha256(recordSourceSchema.parse(d.data()).key)),
-  );
-  const keySnaps = keyRefs.length ? await db.getAll(...keyRefs) : [];
-  // Keys first and the project last, so an interrupted undo can run again.
-  const refs = [
-    ...keySnaps
-      .filter((k) => k.exists && k.get("projectId") === projectId)
-      .map((k) => k.ref),
-    ...[events!, loops!, sources!, latest!, state!].flatMap((q) =>
-      q.docs.map((d) => d.ref),
-    ),
-  ];
-  for (let i = 0; i < refs.length; i += 400) {
-    const batch = db.batch();
-    for (const ref of refs.slice(i, i + 400)) {
-      batch.delete(ref);
-    }
-    await batch.commit();
-  }
-  await deleteProjectSignals(db, projectId);
-  await base.delete();
-  return { outcome: "deleted", documents: refs.length + 1 };
-}
-
-/* Handoffs: one inbox document per item handed to someone. */
-
-function inboxRef(db: Firestore, projectId: string, loopId: string) {
-  return db.collection(RECORD_COLLECTIONS.inbox).doc(`${projectId}_${loopId}`);
-}
-
-function inboxEntry(
-  project: Pick<RecordProject, "id" | "name">,
-  loop: RecordLoop,
-  to: Assignee,
-  now: Date,
-) {
-  return {
-    holderId: to.holderId,
-    label: to.label,
-    projectId: project.id,
-    projectName: project.name,
-    loopId: loop.id,
-    kind: loop.kind,
-    title: loop.title,
-    severity: loop.severity ?? null,
-    state: loop.state,
-    assignedAt: now.toISOString(),
-  };
-}
-
-export interface InboxItem {
-  readonly projectId: string;
-  readonly projectName: string;
-  readonly loopId: string;
-  readonly kind: RecordLoop["kind"];
-  readonly title: string;
-  readonly severity: RecordLoop["severity"] | null;
-  readonly label: string | null;
-  readonly assignedAt: string;
-}
-
-/**
- * What has been handed to this caller: for an agent, items handed to it by
- * name or to its person; for a person, items handed to them.
- */
-export async function readInbox(
-  db: Firestore,
-  grant: ActorGrant,
-): Promise<InboxItem[]> {
-  if (grant.actor.kind !== "person" && grant.actor.kind !== "agent") {
-    return [];
-  }
-  const label = grant.actor.kind === "agent" ? grant.actor.label : null;
-  // Read only what's handed to this agent by name, and to its person: a busy
-  // person's other agents never crowd its own work out of the window.
-  const labels = label === null ? [null] : [label, null];
-  const snaps = await Promise.all(
-    labels.map((wanted) =>
-      db
-        .collection(RECORD_COLLECTIONS.inbox)
-        .where("holderId", "==", grant.principalId)
-        .where("label", "==", wanted)
-        .limit(500)
-        .get(),
-    ),
-  );
-  const docs = snaps.flatMap((snap) => snap.docs);
-  const reachable = await readableProjects(
-    db,
-    grant,
-    docs.map((doc) => String(doc.get("projectId"))),
-  );
-  return docs
-    .filter((doc) => reachable.has(String(doc.get("projectId"))))
-    .map((doc) => ({
-      projectId: String(doc.get("projectId")),
-      projectName: String(doc.get("projectName")),
-      loopId: String(doc.get("loopId")),
-      kind: recordLoopSchema.shape.kind.parse(doc.get("kind")),
-      title: String(doc.get("title")),
-      severity:
-        recordLoopSchema.shape.severity.parse(
-          doc.get("severity") ?? undefined,
-        ) ?? null,
-      label: doc.get("label") === null ? null : String(doc.get("label")),
-      assignedAt: String(doc.get("assignedAt")),
-    }))
-    .filter((item) =>
-      grant.actor.kind === "agent"
-        ? item.label === null || item.label === label
-        : item.label === null,
-    )
-    .sort((a, b) => a.assignedAt.localeCompare(b.assignedAt));
-}
-
-/**
- * The projects among `ids` this grant can read right now, by id, checked
- * against the project itself: membership and a key's projects both count.
- */
-async function readableProjects(
-  db: Firestore,
-  grant: ActorGrant,
-  ids: readonly string[],
-): Promise<Map<string, RecordProject>> {
-  const unique = [...new Set(ids)];
-  const snaps = unique.length
-    ? await db.getAll(...unique.map((id) => projectRef(db, id)))
-    : [];
-  const open = new Map<string, RecordProject>();
-  for (const snap of snaps) {
-    const project = snap.exists
-      ? recordProjectSchema.safeParse(snap.data()).data
-      : undefined;
-    if (!project) {
-      continue;
-    }
-    try {
-      authorize(grant, project, "read");
-      open.set(project.id, project);
-    } catch {
-      // Left it, or the key doesn't reach it.
-    }
-  }
-  return open;
-}
-
 /* Trends: one line per day per project, kept beside the cached state. */
 
 async function rememberDay(
@@ -1746,7 +1122,7 @@ async function rememberDay(
     const days = trendWith(before, state, now);
     // Written only when today's line moved, so a screen polling doesn't write.
     if (JSON.stringify(days.at(-1)) !== JSON.stringify(before.at(-1))) {
-      await ref.set({ days });
+      await ref.set({ days: days.map(storedTrendDay) });
     }
     return days;
   } catch {
@@ -1821,10 +1197,19 @@ export async function leaveProjectRecords(
       if (!project.members[uid]) {
         return false;
       }
+      // Every read before forgetBoardGrants writes.
+      const briefReads = await tx.get(
+        projectRef(db, project.id)
+          .collection(RECORD_COLLECTIONS.briefReads)
+          .where("holderId", "==", uid),
+      );
       await forgetBoardGrants(tx, db, project.id, [uid]);
       const kept = withoutPerson(project, uid);
       if (!kept) {
         return true;
+      }
+      for (const read of briefReads.docs) {
+        tx.delete(read.ref);
       }
       const next = recordProjectSchema.parse({
         ...kept,
@@ -1854,6 +1239,7 @@ export async function leaveProjectRecords(
     }
   }
 
+  // Work handed to the account before 12/12, still stored, goes with it.
   const handed = await db
     .collection(RECORD_COLLECTIONS.inbox)
     .where("holderId", "==", uid)
@@ -1932,6 +1318,7 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
       await doc.ref.delete();
     }
   }
+  await deleteProjectSignals(db, projectId);
   await db.recursiveDelete(base);
 }
 
@@ -2116,8 +1503,8 @@ export async function saveReadCursor(
 
 /**
  * An owner deletes a project: its sources (so they can be attached again),
- * events, open items, what was handed to anyone and what any source
- * showed. A person's act, never a key's; viewers can't.
+ * events, any open items and handed work stored before 12/12, and what any
+ * source showed. A person's act, never a key's; viewers can't.
  */
 export async function deleteProject(
   db: Firestore,
@@ -2146,136 +1533,4 @@ export async function deleteProject(
     await batch.commit();
   }
   await deleteProjectTree(db, projectId);
-}
-
-/**
- * The events recorded on a project since a moment, newest first, up to a
- * bound: a week's activity read whole, not cut at the brief's recent window.
- * The caller has already authorized the read.
- */
-export async function readEventsSince(
-  db: Firestore,
-  projectId: string,
-  since: string,
-  limit: number,
-): Promise<RecordEvent[]> {
-  const snap = await projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.events)
-    .where("recordedAt", ">=", since)
-    .orderBy("recordedAt", "desc")
-    .limit(limit)
-    .get();
-  return snap.docs.map((d) => recordEventSchema.parse(d.data()));
-}
-
-/**
- * The newest event of one superseding kind per writer (each person's Next),
- * however long ago it was recorded. The caller has already authorized the read.
- */
-export async function readLatestOfKind(
-  db: Firestore,
-  projectId: string,
-  kind: RecordEvent["kind"],
-): Promise<RecordEvent[]> {
-  const snap = await projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.latest)
-    .where("kind", "==", kind)
-    .limit(500)
-    .get();
-  return snap.docs.map((d) => recordEventSchema.parse(d.data()));
-}
-
-const CLAIM_SETTLE_MS = 60_000;
-const claimSchema = z.object({
-  by: z.string(),
-  at: z.string(),
-  loopId: z.string().nullable(),
-});
-
-/**
- * One holder per key on a project, whoever asks: the first person to claim it
- * holds it until the item they made is no longer open. A claim still being
- * made (no item yet) holds for a minute, so a crashed claim frees itself.
- * Returns "mine" when the caller may go on (a fresh claim, or their own),
- * with the item they already hold, if any; "taken" when someone else holds it.
- */
-export async function claimOnProject(
-  db: Firestore,
-  projectId: string,
-  key: string,
-  by: string,
-  now: Date,
-): Promise<
-  | {
-      readonly state: "mine";
-      readonly loopId: string | null;
-      /** When this claim was made: what names the item it makes. */
-      readonly at: string;
-    }
-  | { readonly state: "taken" }
-> {
-  const ref = child(db, projectId, RECORD_COLLECTIONS.state, `claim:${key}`);
-  return db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    const held = snap.exists ? claimSchema.safeParse(snap.data()) : null;
-    if (held?.success) {
-      const { by: holder, loopId, at: heldAt } = held.data;
-      if (loopId) {
-        const loop = await tx.get(
-          child(db, projectId, RECORD_COLLECTIONS.loops, loopId),
-        );
-        const open =
-          loop.exists &&
-          ["open", "claimed"].includes(String(loop.get("state")));
-        if (open) {
-          return holder === by
-            ? { state: "mine" as const, loopId, at: heldAt }
-            : { state: "taken" as const };
-        }
-      } else if (
-        now.getTime() - Date.parse(String(snap.get("at"))) <
-        CLAIM_SETTLE_MS
-      ) {
-        return holder === by
-          ? {
-              state: "mine" as const,
-              loopId: null,
-              at: heldAt,
-            }
-          : { state: "taken" as const };
-      }
-    }
-    const at = now.toISOString();
-    tx.set(ref, { by, at, loopId: null });
-    return { state: "mine" as const, loopId: null, at };
-  });
-}
-
-/** The item a claim made: it holds the key until that item closes. */
-export async function settleClaim(
-  db: Firestore,
-  projectId: string,
-  key: string,
-  loopId: string,
-): Promise<void> {
-  await child(db, projectId, RECORD_COLLECTIONS.state, `claim:${key}`).set(
-    { loopId },
-    { merge: true },
-  );
-}
-
-/** A claim that failed before it made its item lets go at once. */
-export async function dropClaim(
-  db: Firestore,
-  projectId: string,
-  key: string,
-  by: string,
-): Promise<void> {
-  const ref = child(db, projectId, RECORD_COLLECTIONS.state, `claim:${key}`);
-  await db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    if (snap.exists && snap.get("by") === by && !snap.get("loopId")) {
-      tx.delete(ref);
-    }
-  });
 }

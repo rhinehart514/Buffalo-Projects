@@ -1,29 +1,27 @@
-import type {
-  Actor,
-  RecordEvent,
-  RecordLoop,
-  RecordProject,
-  RecordSource,
+import {
+  EVENT_KIND_RULES,
+  eventKindSchema,
+  isRetiredKind,
+  type Actor,
+  type RecordEvent,
+  type RecordProject,
+  type RecordSource,
 } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import {
   applyBriefOp,
-  assignLoop,
   authorize,
-  authorizeLoopAction,
   changeMembers,
-  claimLoop,
-  closeLoop,
   contentHash,
   foldState,
   nextStageOf,
   planEvent,
   publicView,
   RecordRuleBroken,
-  releaseLoop,
   sourceKey,
   storedEventId,
+  storedTrendDay,
   trendWith,
   withoutPerson,
   type ActorGrant,
@@ -119,7 +117,7 @@ describe("authorize", () => {
     expectRule(
       () =>
         authorize(
-          key(["read", "record", "loops", "sources", "manage"]),
+          key(["read", "record", "sources", "manage"]),
           project(),
           "publish",
         ),
@@ -128,7 +126,7 @@ describe("authorize", () => {
     expectRule(
       () =>
         authorize(
-          key(["read", "record", "loops", "sources", "manage"]),
+          key(["read", "record", "sources", "manage"]),
           project(),
           "members",
         ),
@@ -138,6 +136,26 @@ describe("authorize", () => {
       () => authorize(key(["read"], ["other"]), project(), "read"),
       "not-found",
     );
+  });
+
+  it("gives a stored loops scope nothing beyond read and record", () => {
+    const old = key(["read", "record", "loops"]);
+    expect(() => authorize(old, project(), "read")).not.toThrow();
+    expect(() => authorize(old, project(), "record")).not.toThrow();
+    expectRule(() => authorize(old, project(), "sources"), "forbidden");
+    expectRule(() => authorize(old, project(), "manage"), "forbidden");
+    expectRule(() => authorize(key(["loops"]), project(), "read"), "forbidden");
+    expectRule(
+      () => authorize(key(["loops"]), project(), "record"),
+      "forbidden",
+    );
+  });
+
+  it("never refuses a write for the brief's version", () => {
+    const newer = project({ brief: { version: 9, lines: [], boundaries: {} } });
+    expect(() =>
+      authorize(key(["read", "record"]), newer, "record"),
+    ).not.toThrow();
   });
 
   it("drops a key's access the moment its holder leaves the project", () => {
@@ -205,72 +223,41 @@ const noSources = new Map<string, RecordSource>();
 const plan = (
   actor: Actor,
   event: Parameters<typeof planEvent>[0]["event"],
-  resolvable: RecordLoop | null = null,
   sources = noSources,
-) => planEvent({ projectId: "p1", actor, event, now, sources, resolvable });
+) => planEvent({ projectId: "p1", actor, event, now, sources });
 
 describe("planEvent", () => {
-  it("opens a loop anyone can take for a finding, and one only a person can close for a question", () => {
-    const finding = plan(koda, {
-      clientId: "f1",
-      kind: "finding",
-      title: "Checkout returns 500",
-    });
-    expect(finding.opens).toMatchObject({
-      kind: "finding",
-      needs: "any",
-      state: "open",
-    });
-    const question = plan(koda, {
-      clientId: "q1",
-      kind: "question",
-      title: "Raise price to $49?",
-    });
-    expect(question.opens).toMatchObject({ needs: "person" });
-  });
+  it.each(eventKindSchema.options.filter(isRetiredKind))(
+    "refuses a %s from anyone, naming what to do instead",
+    (kind) => {
+      for (const actor of [ana, koda]) {
+        try {
+          plan(actor, { clientId: "r", kind, title: "Old habit" });
+          throw new Error("expected a refusal");
+        } catch (error) {
+          expect(error).toMatchObject({
+            code: "invalid",
+            message: EVENT_KIND_RULES[kind].retired,
+          });
+        }
+      }
+    },
+  );
 
-  it("turns an agent's decision into a proposal a person must close", () => {
-    const proposal = plan(koda, {
+  it("leaves decisions to people and never opens a loop", () => {
+    expect(() =>
+      plan(koda, {
+        clientId: "d1",
+        kind: "decision",
+        title: "Drop the free tier",
+      }),
+    ).toThrow("Only a person records a decision; record a note instead");
+    const decided = plan(ana, {
       clientId: "d1",
       kind: "decision",
       title: "Drop the free tier",
     });
-    expect(proposal.opens).toMatchObject({ kind: "decision", needs: "person" });
-    const made = plan(ana, {
-      clientId: "d2",
-      kind: "decision",
-      title: "Drop the free tier",
-    });
-    expect(made.opens).toBeNull();
-  });
-
-  it("lets only a person resolve a person loop", () => {
-    const loop = plan(koda, {
-      clientId: "d1",
-      kind: "decision",
-      title: "Drop the free tier",
-    }).opens!;
-    expectRule(
-      () =>
-        plan(
-          swarm,
-          {
-            clientId: "x",
-            kind: "decision",
-            title: "Agreed",
-            resolves: loop.id,
-          },
-          loop,
-        ),
-      "forbidden",
-    );
-    expect(
-      plan(
-        ben,
-        { clientId: "x", kind: "decision", title: "Agreed", resolves: loop.id },
-        loop,
-      ).closes,
-    ).toEqual({ loopId: loop.id });
+    expect(decided).toMatchObject({ kind: "decision", loopId: null });
   });
 
   it("enforces who writes each kind, data shapes, sources and dates", () => {
@@ -330,14 +317,14 @@ describe("planEvent", () => {
       title: "Smoke",
       data: { name: "smoke", result: "pass" },
     });
-    expect(a.event.supersedeKey).toBe(b.event.supersedeKey);
+    expect(a.supersedeKey).toBe(b.supersedeKey);
     const focus = plan(koda, {
       clientId: "3",
       kind: "focus",
       title: "On checkout",
       data: { paths: ["app/checkout"] },
     });
-    expect(focus.event.expiresAt).toBe("2026-12-06T12:30:00.000Z");
+    expect(focus.expiresAt).toBe("2026-12-06T12:30:00.000Z");
   });
 
   it("starts every event private and attributes agents to their holder", () => {
@@ -346,49 +333,8 @@ describe("planEvent", () => {
       kind: "note",
       title: "Deployed pricing page",
     });
-    expect(note.event.published).toBe(false);
-    expect(note.event.holderId).toBe("ana");
-  });
-});
-
-describe("loops", () => {
-  const open = plan(koda, {
-    clientId: "f1",
-    kind: "finding",
-    title: "Checkout 500",
-  }).opens!;
-
-  it("give a claim to one actor at a time, and lapse on their own", () => {
-    const held = claimLoop(open, koda, now, 30);
-    expectRule(() => claimLoop(held, swarm, now, 30), "taken");
-    const later = new Date(now.getTime() + 31 * 60_000);
-    expect(claimLoop(held, swarm, later, 30).claim?.actor).toEqual(swarm);
-    expect(claimLoop(held, koda, now, 60).claim?.until).toBe(
-      "2026-12-06T13:00:00.000Z",
-    );
-  });
-
-  it("close only for the holder or a person, and stay closed", () => {
-    const held = claimLoop(open, koda, now, 30);
-    expectRule(() => closeLoop(held, swarm, now, "done", []), "taken");
-    const closed = closeLoop(held, koda, now, "done", ["e1"]);
-    expect(closed).toMatchObject({
-      state: "closed",
-      outcome: "done",
-      evidence: ["e1"],
-      claim: null,
-    });
-    expectRule(() => closeLoop(closed, ana, now, "done", []), "conflict");
-    expect(closeLoop(held, ana, now, "dropped", []).closedBy).toEqual(ana);
-  });
-
-  it("release only for the holder", () => {
-    const held = claimLoop(open, koda, now, 30);
-    expectRule(() => releaseLoop(held, swarm, now), "conflict");
-    expect(releaseLoop(held, koda, now)).toMatchObject({
-      state: "open",
-      claim: null,
-    });
+    expect(note.published).toBe(false);
+    expect(note.holderId).toBe("ana");
   });
 });
 
@@ -434,7 +380,7 @@ describe("foldState", () => {
     attachedAt: "2026-11-01T00:00:00.000Z",
   };
   const ev = (actor: Actor, input: Parameters<typeof planEvent>[0]["event"]) =>
-    plan(actor, input, null, new Map([["s1", repo]])).event;
+    plan(actor, input, new Map([["s1", repo]]));
 
   it("computes stage from evidence and keeps private evidence off the public stage", () => {
     const events = [
@@ -458,7 +404,6 @@ describe("foldState", () => {
       project: project(),
       sources: [repo],
       events,
-      openLoops: [],
       now,
     });
     expect(state.stage).toBe("paid");
@@ -470,15 +415,13 @@ describe("foldState", () => {
     const typed = plan(
       koda,
       { clientId: "t", kind: "deploy", title: "v1 live", sourceId: "s1" },
-      null,
       new Map([["s1", shown]]),
-    ).event;
+    );
     const fold = (events: (typeof typed)[]) =>
       foldState({
         project: project(),
         sources: [shown],
         events,
-        openLoops: [],
         now,
       }).publicStage;
     const attachedOnly = fold([]);
@@ -486,9 +429,8 @@ describe("foldState", () => {
     const fromSource = plan(
       { kind: "source", sourceId: "s1", adapter: "github" },
       { clientId: "s", kind: "deploy", title: "v1 live", sourceId: "s1" },
-      null,
       new Map([["s1", shown]]),
-    ).event;
+    );
     expect(fold([fromSource])).not.toBe(attachedOnly);
   });
 
@@ -499,7 +441,6 @@ describe("foldState", () => {
         project: project(),
         sources: [shown],
         events,
-        openLoops: [],
         now,
       });
     expect(fold([]).stage).toBe("idea");
@@ -512,51 +453,19 @@ describe("foldState", () => {
         title: "Add checkout",
         sourceId: "s1",
       },
-      null,
       new Map([["s1", shown]]),
-    ).event;
+    );
     expect(fold([read]).publicStage).toBe("building");
     // An agent can say it committed; only the repository's own read counts in public.
     const said = plan(
       koda,
       { clientId: "c", kind: "commit", title: "Add checkout", sourceId: "s1" },
-      null,
       new Map([["s1", shown]]),
-    ).event;
+    );
     expect(fold([said]).publicStage).toBe("idea");
   });
 
-  it("puts only what needs a person, serious work nobody took and failures in front of people", () => {
-    const fresh = plan(koda, {
-      clientId: "a",
-      kind: "finding",
-      title: "Fresh",
-      data: { severity: "high" },
-    }).opens!;
-    const stale = {
-      ...plan(koda, {
-        clientId: "b",
-        kind: "finding",
-        title: "Stale",
-        data: { severity: "high" },
-      }).opens!,
-      openedAt: "2026-11-20T00:00:00.000Z",
-    };
-    // Old but minor: agent exhaust stays in the work list, never in front of a person.
-    const minor = {
-      ...plan(koda, {
-        clientId: "m",
-        kind: "finding",
-        title: "Minor",
-        data: { severity: "low" },
-      }).opens!,
-      openedAt: "2026-11-20T00:00:00.000Z",
-    };
-    const ask = plan(koda, {
-      clientId: "c",
-      kind: "question",
-      title: "Price?",
-    }).opens!;
+  it("puts only real failures and a quiet project in front of people", () => {
     const failing = ev(koda, {
       clientId: "d",
       kind: "check",
@@ -576,16 +485,44 @@ describe("foldState", () => {
       project: project(),
       sources: [],
       events: [failing, fixed],
-      openLoops: [fresh, stale, minor, ask],
       now,
     });
-    expect(state.attention.map((a) => a.why).sort()).toEqual([
-      "needs-person",
-      "quiet",
-      "unclaimed",
+    expect(state.attention).toEqual([
+      {
+        why: "quiet",
+        title: "Nothing has moved in two weeks",
+        since: "2026-11-01T00:00:00.000Z",
+      },
     ]);
     expect(state.failingChecks).toEqual([]);
-    expect(state.open).toEqual({ any: 3, person: 1, claimed: 0 });
+    for (const gone of [
+      "open",
+      "openBySeverity",
+      "next",
+      "flow",
+      "assigned",
+      "boundaries",
+    ]) {
+      expect(state).not.toHaveProperty(gone);
+    }
+  });
+
+  it("counts stored history of retired kinds as nothing", () => {
+    const stored = (kind: RecordEvent["kind"]): RecordEvent => ({
+      ...ev(ana, { clientId: kind, kind: "note", title: "Stored" }),
+      kind,
+      loopId: kind === "loop" ? "l1" : null,
+    });
+    const state = foldState({
+      project: project({ createdAt: "2026-12-05T00:00:00.000Z" }),
+      sources: [],
+      events: (
+        ["task", "question", "finding", "request", "next", "loop"] as const
+      ).map(stored),
+      now,
+    });
+    expect(state.activity.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(state.attention).toEqual([]);
   });
 
   it("never raises an alarm for a simulated check, and names short checks as acronyms", () => {
@@ -605,7 +542,6 @@ describe("foldState", () => {
       project: project(),
       sources: [],
       events: [opinion, seo],
-      openLoops: [],
       now,
     });
     expect(state.failingChecks.map((c) => c.name)).toEqual(["seo"]);
@@ -633,7 +569,6 @@ describe("foldState", () => {
       project: project(),
       sources: [],
       events: [focus, note],
-      openLoops: [],
       now,
     });
     expect(state.activeAgents.map((a) => a.label)).toEqual(["swarm"]);
@@ -654,65 +589,7 @@ describe("foldState for the workbench", () => {
     attachedAt: "2026-11-01T00:00:00.000Z",
   };
   const ev = (actor: Actor, input: Parameters<typeof planEvent>[0]["event"]) =>
-    plan(actor, input, null, new Map([["s2", site]])).event;
-
-  it("carries a finding's severity onto its loop, and leaves it off when unsaid", () => {
-    const rated = plan(koda, {
-      clientId: "f",
-      kind: "finding",
-      title: "No password reset",
-      data: { severity: "high" },
-    });
-    expect(rated.opens?.severity).toBe("high");
-    const unrated = plan(koda, { clientId: "g", kind: "finding", title: "x" });
-    expect(unrated.opens).not.toHaveProperty("severity");
-    expectRule(
-      () =>
-        plan(koda, {
-          clientId: "h",
-          kind: "finding",
-          title: "x",
-          data: { severity: "urgent" },
-        }),
-      "invalid",
-    );
-  });
-
-  it("counts open work by severity, names the newest task and who holds it", () => {
-    const high = plan(koda, {
-      clientId: "a",
-      kind: "finding",
-      title: "A",
-      data: { severity: "high" },
-    }).opens!;
-    const loose = plan(koda, {
-      clientId: "b",
-      kind: "finding",
-      title: "B",
-    }).opens!;
-    const older = {
-      ...plan(ana, { clientId: "c", kind: "task", title: "Old step" }).opens!,
-      openedAt: "2026-12-01T00:00:00.000Z",
-    };
-    const newest = {
-      ...plan(ana, { clientId: "d", kind: "task", title: "Ship pricing" })
-        .opens!,
-      state: "claimed" as const,
-      claim: { actor: swarm, until: "2026-12-06T13:00:00.000Z" },
-    };
-    const state = foldState({
-      project: project(),
-      sources: [],
-      events: [],
-      openLoops: [high, loose, older, newest],
-      now,
-    });
-    expect(state.openBySeverity).toMatchObject({ high: 1, unrated: 3 });
-    expect(state.next).toMatchObject({
-      title: "Ship pricing",
-      claimedBy: swarm,
-    });
-  });
+    plan(actor, input, new Map([["s2", site]]));
 
   it("keeps the newest result of every check, real ones first, and reads a site that passes as live", () => {
     const seo = ev(koda, {
@@ -731,7 +608,6 @@ describe("foldState for the workbench", () => {
       project: project(),
       sources: [site],
       events: [board, seo],
-      openLoops: [],
       now,
     });
     expect(state.checks.map((c) => [c.name, c.simulated])).toEqual([
@@ -748,7 +624,6 @@ describe("foldState for the workbench", () => {
         project: project(),
         sources: [site],
         events: [board],
-        openLoops: [],
         now,
       }).stage,
     ).toBe("idea");
@@ -772,7 +647,6 @@ describe("foldState for the workbench", () => {
       project: project(),
       sources: [],
       events: [today, lastWeek, longAgo],
-      openLoops: [],
       now,
     });
     expect(state.activity).toHaveLength(14);
@@ -788,7 +662,6 @@ describe("publicView", () => {
       project: project(),
       sources: [],
       events: [],
-      openLoops: [],
       now,
     });
     expect(publicView({ project: project(), state, events: [] })).toBeNull();
@@ -796,14 +669,16 @@ describe("publicView", () => {
       clientId: "1",
       kind: "release",
       title: "v2",
-    }).event;
+    });
     const hidden = plan(ana, {
       clientId: "2",
       kind: "note",
       title: "Private thought",
-    }).event;
+    });
+    // A finding stored before 12/12, published by mistake, still never shows.
     const finding = {
-      ...plan(koda, { clientId: "3", kind: "finding", title: "Bug" }).event,
+      ...plan(koda, { clientId: "3", kind: "note", title: "Bug" }),
+      kind: "finding" as const,
       published: true,
     };
     const view = publicView({
@@ -826,70 +701,13 @@ const site: RecordSource = {
   attachedBy: ana,
   attachedAt: "2026-11-01T00:00:00.000Z",
 };
-const deployEvent = plan(koda, {
-  clientId: "d",
-  kind: "deploy",
-  title: "v1 live",
-}).event;
-
-describe("what agents may do", () => {
-  const all = key(["read", "record", "loops", "sources", "manage"]);
-
-  it("lets an agent take its own work, what it was handed and other agents' work, never a person's unhanded work", () => {
-    const mine = plan(koda, {
-      clientId: "a",
-      kind: "finding",
-      title: "Mine",
-    }).opens!;
-    const theirs = plan(swarm, {
-      clientId: "b",
-      kind: "finding",
-      title: "Theirs",
-    }).opens!;
-    const persons = plan(ana, {
-      clientId: "c",
-      kind: "task",
-      title: "Ana's",
-    }).opens!;
-    authorizeLoopAction(koda, mine);
-    authorizeLoopAction(koda, theirs);
-    expectRule(() => authorizeLoopAction(koda, persons), "forbidden");
-    // Handed over, it's the agent's to do.
-    authorizeLoopAction(
-      koda,
-      assignLoop(persons, { holderId: "ana", label: "koda" }),
-    );
-    // Handed to someone else, it stays theirs.
-    expectRule(
-      () =>
-        authorizeLoopAction(
-          koda,
-          assignLoop(theirs, { holderId: "ben", label: "swarm" }),
-        ),
-      "taken",
-    );
-    authorizeLoopAction(ana, persons);
-  });
-
-  it("turns away an agent's write from an older brief, never a read", () => {
-    const newer = project({ brief: { version: 4, lines: [], boundaries: {} } });
-    authorize({ ...all, briefVersion: 4 }, newer, "record");
-    authorize({ ...all, briefVersion: 2 }, newer, "read");
-    expectRule(
-      () => authorize({ ...all, briefVersion: 2 }, newer, "record"),
-      "conflict",
-    );
-    // Not citing a version is allowed; the page shows which version it read.
-    authorize(all, newer, "record");
-  });
-});
 
 describe("the brief", () => {
   const empty = { version: 1, lines: [], boundaries: {} } as const;
   let n = 0;
   const id = () => `l${(n += 1)}`;
 
-  it("lets people write and agents only propose, and moves the version only for kept changes", () => {
+  it("lets only a person write, and moves the version with every change", () => {
     const written = applyBriefOp(
       empty,
       { op: "write", section: "problem", text: "Pills get missed" },
@@ -903,75 +721,61 @@ describe("the brief", () => {
       state: "kept",
       by: ana,
     });
-    expectRule(
-      () =>
-        applyBriefOp(
-          written.brief,
-          { op: "write", section: "who", text: "Carers" },
-          koda,
-          now,
-          id,
-        ),
-      "forbidden",
-    );
-    const proposed = applyBriefOp(
-      written.brief,
-      {
-        op: "propose",
-        section: "who",
-        text: "Adult children",
-        reason: "From 3 interviews",
-      },
-      koda,
-      now,
-      id,
-    );
-    expect(proposed.brief.version).toBe(2);
-    const line = proposed.brief.lines.find((l) => l.state === "proposed")!;
-    expect(line).toMatchObject({ by: koda, reason: "From 3 interviews" });
-    // The same proposal twice is one.
-    expect(
+    expect(written.brief.boundaries).toEqual({});
+    try {
       applyBriefOp(
-        proposed.brief,
-        { op: "propose", section: "who", text: "Adult children" },
+        written.brief,
+        { op: "write", section: "who", text: "Carers" },
         koda,
         now,
         id,
-      ).brief,
-    ).toBe(proposed.brief);
-    const accepted = applyBriefOp(
-      proposed.brief,
-      { op: "accept", lineId: line.id },
+      );
+      throw new Error("expected a refusal");
+    } catch (error) {
+      expect(error).toMatchObject({
+        code: "forbidden",
+        message: "Only a person writes the brief; record a note instead",
+      });
+    }
+  });
+
+  it("leaves stored proposals and boundaries as they were, and never edits a proposal", () => {
+    const stored = {
+      version: 3,
+      boundaries: { money: "ask" as const },
+      lines: [
+        {
+          id: "p1",
+          section: "who" as const,
+          text: "Adult children",
+          by: koda,
+          at: now.toISOString(),
+          state: "proposed" as const,
+          reason: "From 3 interviews",
+        },
+      ],
+    };
+    const written = applyBriefOp(
+      stored,
+      { op: "write", section: "who", text: "Carers" },
       ana,
       now,
       id,
-    );
-    expect(accepted.brief.version).toBe(3);
-    expect(accepted.brief.lines.find((l) => l.id === line.id)).toMatchObject({
-      state: "kept",
-      by: ana,
-      proposedBy: koda,
-    });
+    ).brief;
+    expect(written.version).toBe(4);
+    expect(written.boundaries).toEqual({ money: "ask" });
+    expect(written.lines[0]).toEqual(stored.lines[0]);
     expectRule(
       () =>
         applyBriefOp(
-          accepted.brief,
-          { op: "accept", lineId: line.id },
+          stored,
+          { op: "write", section: "who", text: "Mine now", lineId: "p1" },
           ana,
           now,
           id,
         ),
-      "invalid",
+      "not-found",
     );
-    const dismissed = applyBriefOp(
-      proposed.brief,
-      { op: "dismiss", lineId: line.id },
-      ana,
-      now,
-      id,
-    );
-    expect(dismissed.brief.lines).toHaveLength(1);
-    expect(dismissed.brief.version).toBe(2);
   });
 
   it("edits and removes a line in place", () => {
@@ -1014,70 +818,6 @@ describe("the brief", () => {
       "not-found",
     );
   });
-
-  it("lets only a person set a boundary, and returns it to the stage's default", () => {
-    const tight = applyBriefOp(
-      empty,
-      { op: "boundary", surface: "repo", setting: "ask" },
-      ana,
-      now,
-      id,
-    ).brief;
-    expect(tight).toMatchObject({ version: 2, boundaries: { repo: "ask" } });
-    expectRule(
-      () =>
-        applyBriefOp(
-          tight,
-          { op: "boundary", surface: "repo", setting: "free" },
-          koda,
-          now,
-          id,
-        ),
-      "forbidden",
-    );
-    expect(
-      applyBriefOp(
-        tight,
-        { op: "boundary", surface: "repo", setting: null },
-        ana,
-        now,
-        id,
-      ).brief.boundaries,
-    ).toEqual({});
-  });
-
-  it("sets boundaries by stage, and a paused project lets nothing be touched", () => {
-    const at = (
-      stage: "idea" | "live",
-      status: "active" | "paused" = "active",
-      boundaries = {},
-    ) =>
-      foldState({
-        project: project({
-          status,
-          brief: { version: 1, lines: [], boundaries },
-        }),
-        sources: stage === "live" ? [site] : [],
-        events: stage === "live" ? [deployEvent] : [],
-        openLoops: [],
-        now,
-      }).boundaries;
-    expect(at("idea")).toMatchObject({
-      repo: "free",
-      money: "never",
-      outreach: "ask",
-    });
-    expect(at("live")).toMatchObject({
-      repo: "undo",
-      site: "undo",
-      money: "ask",
-      users: "never",
-    });
-    expect(at("live", "active", { money: "never" }).money).toBe("never");
-    expect(Object.values(at("live", "paused", { repo: "free" }))).toEqual(
-      Array(6).fill("never"),
-    );
-  });
 });
 
 describe("the next stage", () => {
@@ -1102,80 +842,30 @@ describe("the next stage", () => {
   });
 });
 
-describe("handoffs", () => {
-  it("keeps an item handed to one agent away from every other agent", () => {
-    const loop = assignLoop(
-      plan(ana, { clientId: "t", kind: "task", title: "Fix headers" }).opens!,
-      { holderId: "ben", label: "swarm" },
-    );
-    expectRule(() => claimLoop(loop, koda, now, 30), "taken");
-    expect(claimLoop(loop, swarm, now, 30).claim?.actor).toEqual(swarm);
-    // A person can always step in.
-    expect(claimLoop(loop, ana, now, 30).state).toBe("claimed");
-    // Handed to Ben himself: any of Ben's agents may take it.
-    const toBen = assignLoop(loop, { holderId: "ben", label: null });
-    expect(claimLoop(toBen, swarm, now, 30).state).toBe("claimed");
-    expectRule(() => claimLoop(toBen, koda, now, 30), "taken");
-  });
-
-  it("starts a new hand fresh and never hands a person's question to an agent", () => {
-    const task = plan(ana, {
-      clientId: "t",
-      kind: "task",
-      title: "Ship",
-    }).opens!;
-    const held = claimLoop(task, koda, now, 30);
-    const handed = assignLoop(held, { holderId: "ben", label: "swarm" });
-    expect(handed.state).toBe("open");
-    expect(handed.claim).toBeNull();
-    const question = plan(koda, {
-      clientId: "q",
-      kind: "question",
-      title: "Price?",
-    }).opens!;
-    expectRule(
-      () => assignLoop(question, { holderId: "ben", label: "swarm" }),
-      "invalid",
-    );
-    expect(
-      assignLoop(question, { holderId: "ben", label: null }).assignee,
-    ).toEqual({
-      holderId: "ben",
-      label: null,
-    });
-  });
-
-  it("opens a task already handed to someone's agent", () => {
-    const opened = plan(ana, {
-      clientId: "t-r1",
-      kind: "task",
-      title: "Check seo",
-      data: { assignee: { holderId: "ben", label: "swarm" } },
-    }).opens!;
-    expect(opened.assignee).toEqual({ holderId: "ben", label: "swarm" });
-  });
-});
-
 describe("trends", () => {
-  it("keeps one line per day, today's rewritten, and counts work opened and closed", () => {
-    const opened = plan(koda, {
-      clientId: "f",
-      kind: "finding",
-      title: "Broken",
-      data: { severity: "critical" },
-    });
+  it("keeps one line per day, today's rewritten, and stores open work as 0 for the release before", () => {
     const state = foldState({
       project: project(),
       sources: [],
-      events: [opened.event],
-      openLoops: [opened.opens!],
+      events: [plan(ana, { clientId: "n", kind: "note", title: "Did it" })],
       now,
     });
-    expect(state.flow.opened.at(-1)).toBe(1);
     const first = trendWith([], state, now);
     const again = trendWith(first, state, now);
     expect(again).toHaveLength(1);
-    expect(again[0]).toMatchObject({ day: "2026-12-06", open: 1, serious: 1 });
+    expect(again[0]).toEqual({
+      day: "2026-12-06",
+      stage: 0,
+      pass: 0,
+      checks: 0,
+      activity: 1,
+    });
+    expect(storedTrendDay(again[0]!)).toMatchObject({
+      open: 0,
+      serious: 0,
+      opened: 0,
+      closed: 0,
+    });
     const tomorrow = new Date(now.getTime() + 86_400_000);
     expect(trendWith(again, state, tomorrow).map((d) => d.day)).toEqual([
       "2026-12-06",

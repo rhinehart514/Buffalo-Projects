@@ -13,8 +13,8 @@ interface RouteContext {
 }
 
 /**
- * GET /api/projects/:id/brief: what the project is and what agents may touch,
- * versioned. `?format=md` answers with the Markdown an agent's context file holds.
+ * GET /api/projects/:id/brief: the owners' notes and what moves Stage next.
+ * `?format=md` answers with the Markdown an agent's context file holds.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
@@ -33,23 +33,20 @@ export function GET(request: Request, context: RouteContext) {
         headers: {
           "content-type": "text/markdown; charset=utf-8",
           "cache-control": "no-store",
-          "x-buffalo-brief": String(read.project.brief.version),
         },
       });
     }
     return buildJson({
-      version: read.project.brief.version,
       stage: read.state.stage,
       status: read.project.status,
-      brief: read.project.brief,
-      boundaries: read.state.boundaries,
+      notes: read.project.brief.lines.filter((line) => line.state === "kept"),
       nextStage: read.state.nextStage,
       markdown,
     });
   });
 }
 
-/** POST /api/projects/:id/brief { op, ... }: one change. Agents may only propose. */
+/** POST /api/projects/:id/brief { op, ... }: one change to the owners' notes, a person's act. */
 export function POST(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);

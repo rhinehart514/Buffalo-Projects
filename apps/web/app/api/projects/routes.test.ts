@@ -35,31 +35,8 @@ const state = {
   quiet: false,
   measures: [],
   failingChecks: [],
-  open: { any: 0, person: 0, claimed: 0 },
   attention: [],
   activeAgents: [],
-};
-const loop = {
-  id: "l1",
-  projectId: "p1",
-  kind: "finding" as const,
-  needs: "any" as const,
-  title: "Checkout returns 500",
-  state: "open" as const,
-  openedBy: {
-    kind: "agent" as const,
-    keyId: "k1",
-    holderId: "builder-1",
-    label: "koda",
-  },
-  openedAt: "2026-12-01T00:00:00.000Z",
-  openEventId: "l1",
-  claim: null,
-  outcome: null,
-  closedBy: null,
-  closedAt: null,
-  evidence: [],
-  revision: 1,
 };
 const person = { kind: "person", id: "builder-1" };
 
@@ -72,7 +49,6 @@ const spies = {
     project,
     sources: [],
     state,
-    openLoops: [loop],
     recent: [],
     seen: { at: null, newByOthers: 0 },
   }),
@@ -82,9 +58,7 @@ const spies = {
     .mockResolvedValue({ events: [], next: null }),
   record: vi
     .spyOn(store, "recordEvents")
-    .mockResolvedValue([
-      { id: "e1", clientId: "c1", outcome: "recorded", loopId: null },
-    ]),
+    .mockResolvedValue([{ id: "e1", clientId: "c1", outcome: "recorded" }]),
   attach: vi.spyOn(store, "attachSource").mockResolvedValue({
     id: "s1",
     projectId: "p1",
@@ -97,7 +71,6 @@ const spies = {
     attachedAt: "2026-12-01T00:00:00.000Z",
   }),
   detach: vi.spyOn(store, "detachSource").mockResolvedValue(undefined),
-  loop: vi.spyOn(store, "actOnLoop").mockResolvedValue(loop),
   publish: vi.spyOn(store, "setPublished").mockResolvedValue(1),
   lookup: vi.spyOn(store, "findProjectBySource").mockResolvedValue(null),
   keys: vi.spyOn(store, "listAgentKeys").mockResolvedValue([]),
@@ -119,7 +92,6 @@ const spies = {
   joinAsks: vi
     .spyOn(joins, "readJoinAsks")
     .mockResolvedValue({ people: [], asks: [] }),
-  inbox: vi.spyOn(store, "readInbox").mockResolvedValue([]),
 };
 
 const base = "https://buffaloprojects.com/api";
@@ -131,12 +103,10 @@ const projects = await import("./route");
 const one = await import("./[projectId]/route");
 const events = await import("./[projectId]/events/route");
 const sources = await import("./[projectId]/sources/route");
-const loops = await import("./[projectId]/loops/[loopId]/route");
 const publish = await import("./[projectId]/publish/route");
 const lookup = await import("./lookup/route");
 const keys = await import("../agent-keys/route");
 const self = await import("../agent-keys/self/route");
-const inbox = await import("./inbox/route");
 const briefRoute = await import("./[projectId]/brief/route");
 
 beforeEach(() => vi.clearAllMocks());
@@ -195,7 +165,7 @@ describe("project record routes", () => {
       params({ projectId: "p1" }),
     );
     expect(read.status).toBe(200);
-    expect(spies.people).toHaveBeenCalledWith(["builder-1", "builder-1"]);
+    expect(spies.people).toHaveBeenCalledWith(["builder-1"]);
     expect(await read.json()).toMatchObject({ joinAsks: [] });
     expect(
       (
@@ -223,7 +193,7 @@ describe("project record routes", () => {
     );
   });
 
-  it("reads the brief as data or as the Markdown an agent's context file holds, and changes it one op at a time", async () => {
+  it("reads the brief as the owners' notes, as data or Markdown, with no boundaries or version header", async () => {
     const brief = {
       version: 3,
       lines: [
@@ -235,44 +205,52 @@ describe("project record routes", () => {
           at: "2026-12-01T00:00:00.000Z",
           state: "kept" as const,
         },
+        {
+          id: "b2",
+          section: "problem" as const,
+          text: "An old proposal",
+          by: { kind: "person" as const, id: "builder-1" },
+          at: "2026-12-01T00:00:00.000Z",
+          state: "proposed" as const,
+        },
       ],
       boundaries: { money: "never" as const },
     };
-    spies.brief.mockResolvedValueOnce({
+    const read = {
       project: { ...project, brief },
       sources: [],
       state: {
         ...state,
-        boundaries: {
-          repo: "free",
-          site: "free",
-          users: "never",
-          money: "never",
-          outreach: "ask",
-          public: "ask",
-        },
         nextStage: {
-          to: "building",
+          to: "building" as const,
           items: [{ label: "A repo linked", done: false }],
         },
       },
-      openLoops: [],
       recent: [],
       seen: null,
       trend: [],
-      briefReads: [],
-    });
+    };
+    spies.brief.mockResolvedValueOnce(read).mockResolvedValueOnce(read);
     const md = await briefRoute.GET(
       new Request(`${base}/projects/p1/brief?format=md`),
       params({ projectId: "p1" }),
     );
     expect(md.status).toBe(200);
-    expect(md.headers.get("x-buffalo-brief")).toBe("3");
+    expect(md.headers.get("x-buffalo-brief")).toBeNull();
     const text = await md.text();
-    expect(text).toContain("Brief v3 · Idea");
     expect(text).toContain("- Pills get missed");
-    expect(text).toContain("- Money: Never. do not touch it.");
     expect(text).toContain("- A repo linked");
+    expect(text).not.toMatch(/Never|Ask first|boundar/iu);
+
+    const data = await briefRoute.GET(
+      new Request(`${base}/projects/p1/brief`),
+      params({ projectId: "p1" }),
+    );
+    const body = await data.json();
+    expect(body).not.toHaveProperty("boundaries");
+    expect(body).not.toHaveProperty("version");
+    expect(body.notes).toEqual([brief.lines[0]]);
+    expect(body.nextStage).toMatchObject({ to: "building" });
 
     const change = vi
       .spyOn(store, "changeBrief")
@@ -280,7 +258,7 @@ describe("project record routes", () => {
     const posted = await briefRoute.POST(
       jsonRequest(
         `${base}/projects/p1/brief`,
-        JSON.stringify({ op: "boundary", surface: "repo", setting: "ask" }),
+        JSON.stringify({ op: "write", section: "problem", text: "Doses" }),
       ),
       params({ projectId: "p1" }),
     );
@@ -289,17 +267,17 @@ describe("project record routes", () => {
       expect.anything(),
       expect.anything(),
       "p1",
-      { op: "boundary", surface: "repo", setting: "ask" },
+      { op: "write", section: "problem", text: "Doses" },
       expect.any(Date),
     );
-    const bad = await briefRoute.POST(
+    const boundary = await briefRoute.POST(
       jsonRequest(
         `${base}/projects/p1/brief`,
-        JSON.stringify({ op: "boundary", surface: "moon", setting: "ask" }),
+        JSON.stringify({ op: "boundary", surface: "repo", setting: "ask" }),
       ),
       params({ projectId: "p1" }),
     );
-    expect(bad.status).toBe(400);
+    expect(boundary.status).toBe(400);
   });
 
   it("maps a broken rule to its status", async () => {
@@ -357,7 +335,7 @@ describe("project record routes", () => {
     ).toBe(400);
   });
 
-  it("attaches and detaches sources, and moves loops", async () => {
+  it("attaches and detaches sources", async () => {
     expect(
       (
         await sources.POST(
@@ -384,22 +362,6 @@ describe("project record routes", () => {
       expect.anything(),
       "p1",
       "s1",
-      expect.any(Date),
-    );
-    const claim = await loops.POST(
-      jsonRequest(
-        `${base}/projects/p1/loops/l1`,
-        JSON.stringify({ action: "claim" }),
-      ),
-      params({ projectId: "p1", loopId: "l1" }),
-    );
-    expect(claim.status).toBe(200);
-    expect(spies.loop).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      "p1",
-      "l1",
-      { action: "claim", minutes: 30 },
       expect.any(Date),
     );
   });
@@ -429,7 +391,7 @@ describe("project record routes", () => {
     expect(spies.mint).toHaveBeenCalledWith(
       expect.anything(),
       "builder-1",
-      { label: "koda", scopes: ["read", "record", "loops"], projectIds: null },
+      { label: "koda", scopes: ["read", "record"], projectIds: null },
       expect.any(Date),
     );
     expect(
@@ -466,12 +428,5 @@ describe("project record routes", () => {
     ).toBe(200);
     const who = await self.GET(new Request(`${base}/agent-keys/self`));
     expect(await who.json()).toEqual({ actor: person, scopes: "person" });
-  });
-
-  it("reads the inbox", async () => {
-    expect(
-      (await inbox.GET(new Request(`${base}/projects/inbox`))).status,
-    ).toBe(200);
-    expect(spies.inbox).toHaveBeenCalled();
   });
 });

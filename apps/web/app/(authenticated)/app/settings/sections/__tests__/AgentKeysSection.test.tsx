@@ -64,6 +64,8 @@ describe("AgentKeysSection", () => {
     render(<AgentKeysSection api={api} />);
     await user.click(await screen.findByRole("button", { name: "Make a key" }));
     await user.type(screen.getByRole("textbox", { name: "Name" }), "koda");
+    // Work is no longer taken or closed through Buffalo: no such scope to grant.
+    expect(screen.queryByRole("checkbox", { name: /close work/u })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Add agent" }));
     expect(await screen.findByText("bpk_secret_once")).toBeVisible();
     expect(api.minted).toEqual([["koda", "read", "record"]]);

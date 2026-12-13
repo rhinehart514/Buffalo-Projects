@@ -11,15 +11,16 @@ export const RECORD_COLLECTIONS = Object.freeze({
   boardAccess: "recordBoardAccess",
   sources: "recordSources",
   events: "recordEvents",
+  /** Open items from before 12/12: stored only, deleted with their project. */
   loops: "recordLoops",
   latest: "recordLatest",
   state: "recordState",
   sourceKeys: "recordSourceKeys",
   agentKeys: "recordAgentKeys",
   cursors: "recordCursors",
-  /** What is handed to whom, one document per open item, for one-query inboxes. */
+  /** Work handed to someone before 12/12: stored only, deleted with them or the project. */
   inbox: "recordInbox",
-  /** Which brief version each agent key last read, per project. */
+  /** Which brief version each agent read before 12/12: stored only, deleted with the project. */
   briefReads: "recordBriefReads",
   /** What changed for whom, one document per person per change, for the notices email. */
   signals: "recordSignals",

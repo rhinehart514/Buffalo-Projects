@@ -8,7 +8,7 @@ import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
 /**
  * DELETE /api/projects/:id through its real handler: who may delete, and
  * that the store's delete is the one call it makes. The store's own delete
- * (sources, events, inbox) runs against the emulator in tests/projectRecord.
+ * (sources, events and all else stored under it) runs against the emulator in tests/projectRecord.
  */
 
 const access = stubBuildRouteAccess();
@@ -74,7 +74,7 @@ describe("DELETE /api/projects/:id", () => {
         label: "koda",
       },
       principalId: "builder-1",
-      scopes: ["read", "record", "loops", "sources", "manage"],
+      scopes: ["read", "record", "sources", "manage"],
       projectIds: null,
     });
     const response = await route.DELETE(

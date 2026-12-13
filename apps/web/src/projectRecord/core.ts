@@ -7,13 +7,8 @@ import {
   measureDataSchema,
   namedDataSchema,
   orderDataSchema,
-  severityDataSchema,
-  taskDataSchema,
-  boundariesFor,
   RECORD_BRIEF_LIMITS,
   type Actor,
-  type Assignee,
-  type Boundaries,
   type BriefOp,
   type BriefSection,
   companyKeyOf,
@@ -23,10 +18,8 @@ import {
   type AgentScope,
   type EventInput,
   type RecordEvent,
-  type RecordLoop,
   type RecordProject,
   type RecordSource,
-  type Severity,
   type SourceKind,
 } from "@buffalo/schema";
 
@@ -49,7 +42,6 @@ export class RecordRuleBroken extends Error {
 export type RecordAction =
   | "read"
   | "record"
-  | "loops"
   | "sources"
   | "manage"
   | "members"
@@ -71,14 +63,11 @@ export interface ActorGrant {
   readonly principalId: string;
   readonly scopes: readonly AgentScope[] | "person";
   readonly projectIds: readonly string[] | null;
-  /** The brief version an agent says it worked from, when it says. */
-  readonly briefVersion?: number;
 }
 
 const ACTION_SCOPE: Readonly<Record<RecordAction, AgentScope | null>> = {
   read: "read",
   record: "record",
-  loops: "loops",
   sources: "sources",
   manage: "manage",
   // Membership and publishing are a person's acts, never a key's.
@@ -86,53 +75,10 @@ const ACTION_SCOPE: Readonly<Record<RecordAction, AgentScope | null>> = {
   publish: null,
 };
 
-/** Is this agent the one an item was handed to (or one of that person's agents)? */
-export function isAssignedTo(
-  assignee: Assignee | null | undefined,
-  actor: Actor,
-): boolean {
-  if (!assignee) {
-    return false;
-  }
-  if (actor.kind === "person") {
-    return assignee.holderId === actor.id;
-  }
-  if (actor.kind !== "agent") {
-    return false;
-  }
-  return (
-    assignee.holderId === actor.holderId &&
-    (assignee.label === null || assignee.label === actor.label)
-  );
-}
-
-/**
- * What an agent may do to one open item: its own, anything handed to it, and
- * any unhanded work another agent or a source raised. A person's own work
- * reaches an agent only when someone hands it over.
- */
-export function authorizeLoopAction(actor: Actor, loop: RecordLoop): void {
-  if (actor.kind !== "agent") {
-    return;
-  }
-  if (sameActor(loop.openedBy, actor) || isAssignedTo(loop.assignee, actor)) {
-    return;
-  }
-  if (loop.assignee) {
-    throw new RecordRuleBroken("taken", "This was handed to someone else");
-  }
-  if (loop.openedBy.kind === "person") {
-    throw new RecordRuleBroken(
-      "forbidden",
-      "A person wrote this; it reaches an agent only when someone hands it over",
-    );
-  }
-}
-
 /** The one authorization rule for private project data. */
 export function authorize(
   grant: ActorGrant,
-  project: Pick<RecordProject, "id" | "members" | "brief">,
+  project: Pick<RecordProject, "id" | "members">,
   action: RecordAction,
 ): void {
   const role = Object.hasOwn(project.members, grant.principalId)
@@ -153,21 +99,10 @@ export function authorize(
   if (role === "viewer" && action !== "read") {
     throw new RecordRuleBroken("forbidden", "Viewers can only read");
   }
-  if (role === "contributor" && !["read", "record", "loops"].includes(action)) {
+  if (role === "contributor" && action !== "read" && action !== "record") {
     throw new RecordRuleBroken(
       "forbidden",
       "Only an owner can change project settings",
-    );
-  }
-  // An agent that worked from an older brief may be breaking a newer rule.
-  if (
-    action !== "read" &&
-    grant.briefVersion !== undefined &&
-    grant.briefVersion < project.brief.version
-  ) {
-    throw new RecordRuleBroken(
-      "conflict",
-      `The brief changed (v${grant.briefVersion} to v${project.brief.version}); read it again`,
     );
   }
 }
@@ -246,7 +181,8 @@ export function contentHash(input: EventInput): string {
     input.body ?? null,
     input.at ?? null,
     input.sourceId ?? null,
-    input.resolves ?? null,
+    // Where `resolves` was before 12/12: a retry still hashes the same.
+    null,
     input.url ?? null,
     input.data ?? null,
   ]);
@@ -278,16 +214,9 @@ export function holderOf(actor: Actor): string | null {
   return null;
 }
 
-export interface EventPlan {
-  readonly event: RecordEvent;
-  readonly opens: RecordLoop | null;
-  /** A loop this event closes, with the closing actor. */
-  readonly closes: { readonly loopId: string } | null;
-}
-
 /**
- * Decide what one event does. Kinds share storage but not behavior: who may
- * write it, what it opens or closes, and whether a newer one replaces it.
+ * Decide what one event is. Kinds share storage but not behavior: who may
+ * write it, and whether a newer one replaces it.
  */
 export function planEvent(input: {
   readonly projectId: string;
@@ -295,10 +224,12 @@ export function planEvent(input: {
   readonly event: EventInput;
   readonly now: Date;
   readonly sources: ReadonlyMap<string, RecordSource>;
-  readonly resolvable: RecordLoop | null;
-}): EventPlan {
+}): RecordEvent {
   const { actor, event, now } = input;
   const rule = EVENT_KIND_RULES[event.kind];
+  if (rule.retired) {
+    throw new RecordRuleBroken("invalid", rule.retired);
+  }
   if (rule.internal) {
     throw new RecordRuleBroken(
       "invalid",
@@ -308,7 +239,9 @@ export function planEvent(input: {
   if (!rule.writers.includes(actor.kind)) {
     throw new RecordRuleBroken(
       "forbidden",
-      `A ${actor.kind} cannot record a ${event.kind}`,
+      actor.kind === "agent" && rule.writers.includes("person")
+        ? `Only a person records a ${event.kind}; record a note instead`
+        : `A ${actor.kind} cannot record a ${event.kind}`,
     );
   }
   if (event.sourceId && !input.sources.has(event.sourceId)) {
@@ -342,36 +275,6 @@ export function planEvent(input: {
     ? `${event.kind}|${event.sourceId ?? ""}|${name || actorNamespace(actor)}`
     : null;
 
-  // An agent's decision is a proposal a person must close.
-  const opensRule =
-    event.kind === "decision" && actor.kind !== "person"
-      ? { kind: "decision" as const, needs: "person" as const }
-      : (rule.opens ?? null);
-
-  let closes: EventPlan["closes"] = null;
-  if (event.resolves) {
-    const loop = input.resolvable;
-    if (!loop || loop.state === "closed") {
-      throw new RecordRuleBroken(
-        "conflict",
-        "That loop is already closed or missing",
-      );
-    }
-    if (event.kind !== "decision" && event.kind !== "note") {
-      throw new RecordRuleBroken(
-        "invalid",
-        "Only a decision or note can resolve a loop",
-      );
-    }
-    if (loop.needs === "person" && actor.kind !== "person") {
-      throw new RecordRuleBroken(
-        "forbidden",
-        "Only a person can resolve this loop",
-      );
-    }
-    closes = { loopId: loop.id };
-  }
-
   const stored: RecordEvent = {
     id,
     projectId: input.projectId,
@@ -387,163 +290,13 @@ export function planEvent(input: {
     data,
     contentHash: contentHash(event),
     supersedeKey,
-    loopId: opensRule ? id : (closes?.loopId ?? null),
+    loopId: null,
     expiresAt: rule.ttlMinutes
       ? new Date(now.getTime() + rule.ttlMinutes * 60_000).toISOString()
       : null,
     published: false,
   };
-  const opens: RecordLoop | null = opensRule
-    ? {
-        id,
-        projectId: input.projectId,
-        kind: opensRule.kind,
-        needs: opensRule.needs,
-        title: event.title,
-        state: "open",
-        openedBy: actor,
-        openedAt: stored.recordedAt,
-        openEventId: id,
-        claim: null,
-        outcome: null,
-        closedBy: null,
-        closedAt: null,
-        evidence: [],
-        revision: 1,
-      }
-    : null;
-  // The loop keeps a severity and a hand only when the event gave them.
-  const severity = severityDataSchema.safeParse(data).data?.severity;
-  if (opens && severity) {
-    opens.severity = severity;
-  }
-  const task =
-    event.kind === "task" ? taskDataSchema.safeParse(data).data : null;
-  if (opens && task?.severity) {
-    opens.severity = task.severity;
-  }
-  if (opens && task?.assignee) {
-    opens.assignee = task.assignee;
-  }
-  return { event: stored, opens, closes };
-}
-
-function sameActor(left: Actor, right: Actor): boolean {
-  return actorNamespace(left) === actorNamespace(right);
-}
-
-/** A lease, not an assignment: it lapses on its own. */
-export function claimLoop(
-  loop: RecordLoop,
-  actor: Actor,
-  now: Date,
-  minutes: number,
-): RecordLoop {
-  if (loop.state === "closed") {
-    throw new RecordRuleBroken("conflict", "This loop is closed");
-  }
-  if (loop.needs === "person" && actor.kind !== "person") {
-    throw new RecordRuleBroken("forbidden", "Only a person can take this loop");
-  }
-  // Handed to someone: only they (or a person) take it.
-  if (
-    loop.assignee &&
-    actor.kind !== "person" &&
-    !isAssignedTo(loop.assignee, actor)
-  ) {
-    throw new RecordRuleBroken("taken", "This was handed to someone else");
-  }
-  const held = loop.claim && Date.parse(loop.claim.until) > now.getTime();
-  if (held && loop.claim && !sameActor(loop.claim.actor, actor)) {
-    throw new RecordRuleBroken("taken", "Someone else holds this loop");
-  }
-  return {
-    ...loop,
-    state: "claimed",
-    claim: {
-      actor,
-      until: new Date(now.getTime() + minutes * 60_000).toISOString(),
-    },
-    revision: loop.revision + 1,
-  };
-}
-
-export function releaseLoop(
-  loop: RecordLoop,
-  actor: Actor,
-  now: Date,
-): RecordLoop {
-  const held = loop.claim && Date.parse(loop.claim.until) > now.getTime();
-  if (
-    loop.state !== "claimed" ||
-    !loop.claim ||
-    (held && !sameActor(loop.claim.actor, actor))
-  ) {
-    throw new RecordRuleBroken("conflict", "You do not hold this loop");
-  }
-  return { ...loop, state: "open", claim: null, revision: loop.revision + 1 };
-}
-
-/** Hand an open item to a person or one of their agents, or take it back (null). */
-export function assignLoop(loop: RecordLoop, to: Assignee | null): RecordLoop {
-  if (loop.state === "closed") {
-    throw new RecordRuleBroken("conflict", "This loop is closed");
-  }
-  if (loop.needs === "person" && to?.label) {
-    throw new RecordRuleBroken(
-      "invalid",
-      "Only a person can answer this; hand it to a person",
-    );
-  }
-  return {
-    ...loop,
-    assignee: to,
-    // A new hand starts fresh: an old lease never blocks it.
-    state: "open",
-    claim: null,
-    revision: loop.revision + 1,
-  };
-}
-
-/**
- * Closing needs the claim, or no live claim at all. A person who owns the
- * Project can always close; a person-only loop never closes from a key.
- */
-export function closeLoop(
-  loop: RecordLoop,
-  actor: Actor,
-  now: Date,
-  outcome: "done" | "dropped",
-  evidence: readonly string[],
-): RecordLoop {
-  if (loop.state === "closed") {
-    throw new RecordRuleBroken("conflict", "This loop is already closed");
-  }
-  if (loop.needs === "person" && actor.kind !== "person") {
-    throw new RecordRuleBroken(
-      "forbidden",
-      "Only a person can close this loop",
-    );
-  }
-  const held = loop.claim && Date.parse(loop.claim.until) > now.getTime();
-  if (
-    held &&
-    loop.claim &&
-    !sameActor(loop.claim.actor, actor) &&
-    actor.kind !== "person"
-  ) {
-    throw new RecordRuleBroken("taken", "Someone else holds this loop");
-  }
-  return {
-    ...loop,
-    state: "closed",
-    outcome,
-    closedBy: actor,
-    closedAt: now.toISOString(),
-    claim: null,
-    evidence: [...new Set([...loop.evidence, ...evidence])].slice(0, 20),
-    revision: loop.revision + 1,
-  };
+  return stored;
 }
 
 /** Owners are equal. The last owner cannot leave without someone taking over. */
@@ -619,11 +372,6 @@ export interface ProjectState {
     at: string;
     sourceId: string | null;
   }[];
-  readonly open: {
-    readonly any: number;
-    readonly person: number;
-    readonly claimed: number;
-  };
   readonly attention: readonly AttentionItem[];
   readonly activeAgents: readonly {
     label: string;
@@ -638,31 +386,9 @@ export interface ProjectState {
     title: string;
     at: string;
   }[];
-  /** Open findings and tasks by severity; `unrated` when nobody said. */
-  readonly openBySeverity: Readonly<Record<Severity | "unrated", number>>;
-  /** The newest open task: what the project does next, and who has it. */
-  readonly next: {
-    title: string;
-    loopId: string;
-    claimedBy: Actor | null;
-  } | null;
   /** Things recorded on each of the last 14 days, oldest first. */
   readonly activity: readonly number[];
-  /** Work opened and closed on each of the last 14 days, oldest first. */
-  readonly flow: {
-    readonly opened: readonly number[];
-    readonly closed: readonly number[];
-  };
-  /** Open items handed to someone, and to whom. */
-  readonly assigned: readonly {
-    loopId: string;
-    title: string;
-    holderId: string;
-    label: string | null;
-  }[];
   readonly sources: readonly { kind: SourceKind; label: string }[];
-  /** What agents may touch now: the stage's defaults with owners' overrides. */
-  readonly boundaries: Boundaries;
   /** What stands between this project and its next stage. */
   readonly nextStage: NextStage | null;
 }
@@ -677,13 +403,11 @@ export interface NextStage {
   readonly items: readonly NextStageItem[];
 }
 
+/** What needs a person's eye: a real check failing, or nothing moving. */
 export interface AttentionItem {
-  readonly why: "needs-person" | "unclaimed" | "failing" | "quiet";
+  readonly why: "failing" | "quiet";
   readonly title: string;
-  readonly loopId: string | null;
   readonly since: string;
-  /** What kind of open item it is: a request is approved, a question answered. */
-  readonly kind: RecordLoop["kind"] | null;
 }
 
 const DAY = 86_400_000;
@@ -747,10 +471,6 @@ function stageFrom(
 }
 
 /**
- * Everything a person or agent needs to understand a Project at a glance,
- * computed from sources, recent events and open loops. Stores nothing.
- */
-/**
  * Whether a source itself stands behind this event: the source's own adapter
  * wrote it. Anyone with
  * access can set `sourceId` on a note or a typed measure, so naming a source
@@ -770,11 +490,14 @@ export function sourceStandsBehind(
   return null;
 }
 
+/**
+ * Everything a person or agent needs to understand a Project at a glance,
+ * computed from its sources and recent events. Stores nothing.
+ */
 export function foldState(input: {
   readonly project: RecordProject;
   readonly sources: readonly RecordSource[];
   readonly events: readonly RecordEvent[];
-  readonly openLoops: readonly RecordLoop[];
   readonly now: Date;
 }): ProjectState {
   const { now } = input;
@@ -846,57 +569,19 @@ export function foldState(input: {
       ? [{ name: check.name, at: e.at, sourceId: e.sourceId }]
       : [];
   });
-  const isHeld = (loop: RecordLoop) =>
-    loop.state === "claimed" &&
-    loop.claim !== null &&
-    Date.parse(loop.claim.until) > now.getTime();
-  const open = {
-    any: input.openLoops.filter((l) => l.needs === "any" && !isHeld(l)).length,
-    person: input.openLoops.filter((l) => l.needs === "person").length,
-    claimed: input.openLoops.filter(isHeld).length,
-  };
   const attention: AttentionItem[] = [];
-  for (const loop of input.openLoops) {
-    if (loop.needs === "person") {
-      attention.push({
-        why: "needs-person",
-        title: loop.title,
-        loopId: loop.id,
-        since: loop.openedAt,
-        kind: loop.kind,
-      });
-    } else if (
-      // Agents raise far more than people should read: only serious work
-      // nobody has picked up in a day reaches a person.
-      (loop.severity === "critical" || loop.severity === "high") &&
-      !isHeld(loop) &&
-      Date.parse(loop.openedAt) < now.getTime() - DAY
-    ) {
-      attention.push({
-        why: "unclaimed",
-        title: loop.title,
-        loopId: loop.id,
-        since: loop.openedAt,
-        kind: loop.kind,
-      });
-    }
-  }
   for (const check of failingChecks) {
     attention.push({
       why: "failing",
       title: `${checkName(check.name)} check is failing`,
-      loopId: null,
       since: check.at,
-      kind: null,
     });
   }
   if (quiet) {
     attention.push({
       why: "quiet",
       title: "Nothing has moved in two weeks",
-      loopId: null,
       since: movement ?? input.project.createdAt,
-      kind: null,
     });
   }
   attention.sort((a, b) => a.since.localeCompare(b.since));
@@ -940,30 +625,12 @@ export function foldState(input: {
         Number(a.simulated) - Number(b.simulated) ||
         a.name.localeCompare(b.name),
     );
-  const openBySeverity: Record<Severity | "unrated", number> = {
-    critical: 0,
-    high: 0,
-    medium: 0,
-    low: 0,
-    info: 0,
-    unrated: 0,
-  };
-  for (const loop of input.openLoops) {
-    if (loop.kind === "finding" || loop.kind === "task") {
-      openBySeverity[loop.severity ?? "unrated"] += 1;
-    }
-  }
-  const nextTask = input.openLoops
-    .filter((loop) => loop.kind === "task")
-    .sort((a, b) => b.openedAt.localeCompare(a.openedAt))[0];
   const today = Math.floor(now.getTime() / DAY);
   const perDay = new Map<number, number>();
   for (const event of live) {
-    if (
-      EVENT_KIND_RULES[event.kind].internal ||
-      event.kind === "focus" ||
-      event.kind === "next"
-    ) {
+    // Bookkeeping, an agent's cursor and history of retired kinds never count.
+    const rule = EVENT_KIND_RULES[event.kind];
+    if (rule.internal || rule.retired || event.kind === "focus") {
       continue;
     }
     const daysAgo = today - Math.floor(Date.parse(event.at) / DAY);
@@ -973,51 +640,10 @@ export function foldState(input: {
     { length: 14 },
     (_, index) => perDay.get(13 - index) ?? 0,
   );
-  const openedPerDay = new Map<number, number>();
-  const closedPerDay = new Map<number, number>();
-  for (const event of live) {
-    const daysAgo = today - Math.floor(Date.parse(event.recordedAt) / DAY);
-    if (event.loopId === event.id) {
-      openedPerDay.set(daysAgo, (openedPerDay.get(daysAgo) ?? 0) + 1);
-    } else if (event.kind === "loop" && event.title.startsWith("Closed")) {
-      closedPerDay.set(daysAgo, (closedPerDay.get(daysAgo) ?? 0) + 1);
-    }
-  }
-  const flow = {
-    opened: Array.from({ length: 14 }, (_, i) => openedPerDay.get(13 - i) ?? 0),
-    closed: Array.from({ length: 14 }, (_, i) => closedPerDay.get(13 - i) ?? 0),
-  };
-  const assigned = input.openLoops.flatMap((loop) =>
-    loop.assignee
-      ? [
-          {
-            loopId: loop.id,
-            title: loop.title,
-            holderId: loop.assignee.holderId,
-            label: loop.assignee.label,
-          },
-        ]
-      : [],
-  );
   return {
     checks,
-    openBySeverity,
-    next: nextTask
-      ? {
-          title: nextTask.title,
-          loopId: nextTask.id,
-          claimedBy: isHeld(nextTask) ? (nextTask.claim?.actor ?? null) : null,
-        }
-      : null,
     activity,
-    flow,
-    assigned,
     sources: input.sources.map((s) => ({ kind: s.kind, label: s.label })),
-    boundaries: boundariesFor(
-      stage,
-      input.project.status,
-      input.project.brief.boundaries,
-    ),
     nextStage: nextStageOf(input.project, stage, input.sources),
     stage,
     publicStage,
@@ -1025,7 +651,6 @@ export function foldState(input: {
     quiet,
     measures,
     failingChecks,
-    open,
     attention,
     activeAgents: [...agents.values()].sort((a, b) => b.at.localeCompare(a.at)),
   };
@@ -1080,7 +705,6 @@ export function nextStageOf(
   };
 }
 
-/** One change to a brief, applied. Writing, accepting and boundaries are a person's. */
 /** A company line must say one fact a program can use; the error names the format. */
 function checkCompanyLine(section: BriefSection, text: string): void {
   if (section !== "company" || text === "") {
@@ -1111,113 +735,32 @@ function oneLinePerCompanyKey(
   );
 }
 
+/** A person writes, replaces or removes one line of the owners' notes. */
 export function applyBriefOp(
   brief: RecordBrief,
   op: BriefOp,
   actor: Actor,
   now: Date,
   newId: () => string,
-): { readonly brief: RecordBrief; readonly summary: string | null } {
+): { readonly brief: RecordBrief; readonly summary: string } {
   const at = now.toISOString();
-  if (op.op === "write" || op.op === "propose") {
-    checkCompanyLine(op.section, op.text);
-  }
-  if (op.op === "propose") {
-    if (actor.kind !== "agent") {
-      throw new RecordRuleBroken(
-        "invalid",
-        "People write lines; agents propose them",
-      );
-    }
-    const same = brief.lines.some(
-      (line) => line.section === op.section && line.text === op.text,
-    );
-    if (same) {
-      return { brief, summary: null };
-    }
-    const waiting = brief.lines.filter((line) => line.state === "proposed");
-    if (waiting.length >= RECORD_BRIEF_LIMITS.proposals) {
-      throw new RecordRuleBroken(
-        "invalid",
-        "Too many proposals are waiting; a person has to answer some first",
-      );
-    }
-    return {
-      brief: {
-        ...brief,
-        lines: [
-          ...brief.lines,
-          {
-            id: newId(),
-            section: op.section,
-            text: op.text,
-            by: actor,
-            at,
-            state: "proposed",
-            // Firestore refuses an undefined field: a line without a reason has none.
-            reason: op.reason ?? "",
-          },
-        ],
-      },
-      summary: null,
-    };
-  }
   if (actor.kind !== "person") {
     throw new RecordRuleBroken(
       "forbidden",
-      "Only a person changes the brief; propose a line instead",
+      "Only a person writes the brief; record a note instead",
     );
   }
+  checkCompanyLine(op.section, op.text);
   const bump = (lines: RecordBrief["lines"], summary: string) => ({
     brief: { ...brief, lines, version: brief.version + 1 },
     summary,
   });
-  if (op.op === "boundary") {
-    const { [op.surface]: _, ...rest } = brief.boundaries;
-    const boundaries =
-      op.setting === null ? rest : { ...rest, [op.surface]: op.setting };
-    return {
-      brief: { ...brief, boundaries, version: brief.version + 1 },
-      summary: `Boundary: ${op.surface} ${op.setting ?? "back to the stage's default"}`,
-    };
-  }
-  const found =
-    "lineId" in op && op.lineId
-      ? brief.lines.find((line) => line.id === op.lineId)
-      : undefined;
-  if ("lineId" in op && op.lineId && !found) {
+  // A stored proposed line is never read, so it can't be replaced either.
+  const found = op.lineId
+    ? brief.lines.find((line) => line.id === op.lineId && line.state === "kept")
+    : undefined;
+  if (op.lineId && !found) {
     throw new RecordRuleBroken("not-found", "That line is gone");
-  }
-  if (op.op === "dismiss") {
-    if (found?.state !== "proposed") {
-      throw new RecordRuleBroken(
-        "invalid",
-        "Only a proposed line can be dismissed",
-      );
-    }
-    return {
-      brief: { ...brief, lines: brief.lines.filter((l) => l.id !== op.lineId) },
-      summary: null,
-    };
-  }
-  if (op.op === "accept") {
-    if (found?.state !== "proposed") {
-      throw new RecordRuleBroken(
-        "invalid",
-        "Only a proposed line can be accepted",
-      );
-    }
-    return bump(
-      oneLinePerCompanyKey(
-        brief.lines.map((line) =>
-          line.id === op.lineId
-            ? { ...line, state: "kept", by: actor, at, proposedBy: line.by }
-            : line,
-        ),
-        found.id,
-      ),
-      `Accepted: ${found.text}`,
-    );
   }
   if (found) {
     if (op.text === "") {
@@ -1306,10 +849,6 @@ export function publicView(input: {
 export interface TrendDay {
   readonly day: string;
   readonly stage: number;
-  readonly open: number;
-  readonly serious: number;
-  readonly opened: number;
-  readonly closed: number;
   readonly pass: number;
   readonly checks: number;
   readonly activity: number;
@@ -1329,14 +868,9 @@ export function trendWith(
 ): TrendDay[] {
   const day = now.toISOString().slice(0, 10);
   const real = state.checks.filter((check) => !check.simulated);
-  const by = state.openBySeverity;
   const line: TrendDay = {
     day,
     stage: STAGE_ORDER.indexOf(state.stage),
-    open: Object.values(by).reduce((a, b) => a + b, 0),
-    serious: by.critical + by.high,
-    opened: state.flow.opened.at(-1) ?? 0,
-    closed: state.flow.closed.at(-1) ?? 0,
     pass: real.filter((check) => check.result === "pass").length,
     checks: real.length,
     activity: state.activity.at(-1) ?? 0,
@@ -1344,6 +878,14 @@ export function trendWith(
   return [...before.filter((d) => d.day !== day), line]
     .sort((a, b) => a.day.localeCompare(b.day))
     .slice(-TREND_DAYS);
+}
+
+/**
+ * A day as stored. The release before 12/12 requires its open-work counts
+ * and would drop the whole history without them, so they stay, always 0.
+ */
+export function storedTrendDay(day: TrendDay) {
+  return { ...day, open: 0, serious: 0, opened: 0, closed: 0 };
 }
 
 /** Who wrote the legacy migration's records. */
