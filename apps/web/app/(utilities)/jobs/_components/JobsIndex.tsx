@@ -14,6 +14,7 @@ import {
 } from "@/components/patterns/IndexPage";
 import type { JobsShow } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
@@ -176,10 +177,17 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const withPay = jobs.filter((job) => job.pay).length;
   // The same week /new-this-week lists: first seen in the last seven days,
   // not counting a board's first read.
-  const newIds = new Set(
-    selectNewThisWeek(projection).jobs.map((job) => job.id),
+  const update = selectNewThisWeek(projection);
+  const firstSeen = new Map(
+    update.jobs.map((job) => [job.id, Date.parse(job.firstSeenAt)]),
   );
-  const newThisWeek = jobs.filter((job) => newIds.has(job.id)).length;
+  // When each opening in this list that is new this week was first seen, so
+  // a returning reader's browser can count what came since they looked.
+  const newInList = jobs.flatMap((job) => {
+    const at = firstSeen.get(job.id);
+    return at === undefined ? [] : [at];
+  });
+  const newThisWeek = newInList.length;
   const checked = projection.data.jobsEvidence.checkedAt;
 
   const filters: IndexFilter[] = [
@@ -293,6 +301,10 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         }
       >
         <div className={styles["list"]}>
+          <JobsSinceYouLooked
+            firstSeen={newInList}
+            windowStart={Date.parse(update.since)}
+          />
           <section aria-label="Current openings" className={styles["openings"]}>
             {jobs.length ? (
               <JobList

@@ -1,6 +1,31 @@
-/* The source check under a role opened beside the jobs grid. */
+/* The verdict at the top of a role opened beside the jobs grid: the source
+   check, the pay as a figure, then Apply. */
+.verdict {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
 .check {
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+}
+.pay {
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.pay:not([data-unstated]) {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+/* The town, small and last: context, not the answer. */
+.town {
+  max-width: 240px;
 }

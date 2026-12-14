@@ -40,16 +40,14 @@ function requisitionKey(job: RequisitionFields): string {
   return [job.employer, job.title, job.location].map(normalizeText).join("|");
 }
 
-/**
- * Collapse requisitions a viewer cannot tell apart into one entry, keeping
- * the list's order (a group sits where its first member was).
- */
-export function groupRequisitions<T extends RequisitionFields>(
+/** Members sharing a key, in the list's order (a group sits where its first member was). */
+function groupBy<T extends RequisitionFields>(
   jobs: readonly T[],
+  keyOf: (job: T) => string,
 ): RequisitionGroup<T>[] {
   const groups = new Map<string, T[]>();
   for (const job of jobs) {
-    const key = requisitionKey(job);
+    const key = keyOf(job);
     const existing = groups.get(key);
     if (existing) {
       existing.push(job);
@@ -62,4 +60,52 @@ export function groupRequisitions<T extends RequisitionFields>(
     title: members[0]!.title,
     jobs: members,
   }));
+}
+
+/**
+ * A title without the store it names: chains post one requisition per store
+ * ("Store Associate #18 Orchard Park", "Cake Decorator Store #24"), and a
+ * reader looking for the role sees the same job. Titles without a store
+ * number are returned as published.
+ */
+export function roleTitle(title: string): string {
+  return title.replace(/[\s,–-]*(?:store\s*)?#\s*\d+.*$/iu, "").trim() || title;
+}
+
+/** Same employer and role as a reader sees them, at whichever store. */
+function roleKey(job: RequisitionFields): string {
+  return [job.employer, roleTitle(job.title)].map(normalizeText).join("|");
+}
+
+/**
+ * One employer's same role posted at several places (a chain's "Store
+ * Associate" at each store) as one entry, keeping the list's order. The
+ * group's title is the role without a store.
+ */
+export function groupRoles<T extends RequisitionFields>(
+  jobs: readonly T[],
+): RequisitionGroup<T>[] {
+  return groupBy(jobs, roleKey).map((group) => ({
+    ...group,
+    title: roleTitle(group.title),
+  }));
+}
+
+/** How many places a group names: each store or location once. */
+export function placeCount(jobs: readonly RequisitionFields[]): number {
+  return new Set(
+    jobs.map(
+      (job) => `${normalizeText(job.title)}|${normalizeText(job.location)}`,
+    ),
+  ).size;
+}
+
+/**
+ * Collapse requisitions a viewer cannot tell apart into one entry, keeping
+ * the list's order (a group sits where its first member was).
+ */
+export function groupRequisitions<T extends RequisitionFields>(
+  jobs: readonly T[],
+): RequisitionGroup<T>[] {
+  return groupBy(jobs, requisitionKey);
 }
