@@ -61,7 +61,8 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   const live = m.happened.reduce((total, w) => total + w.live, 0);
   const sessions = m.sessions.reduce((a, b) => a + b, 0);
   const typical = typicalMinutes(m.sessionMinutes);
-  const help = r.agentHelp;
+  // Agent help counts only once a repository has commits to count.
+  const help = r.agentHelp.overall === null ? null : r.agentHelp;
   const agentNames = help?.agents.map((a) => a.agent).join(", ");
   return [
     {
@@ -138,7 +139,9 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
         ? agentNames
           ? `with ${agentNames}`
           : "no agent named"
-        : "needs GitHub",
+        : r.connected.includes("repo")
+          ? "no commits yet"
+          : "needs GitHub",
       chart: (height, title) =>
         help ? (
           <ShareArea

@@ -2,7 +2,8 @@ import { recordIdSchema, sourceAttachSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
-import { attachSource, detachSource } from "@/projectRecord/store";
+import { attachAndRead } from "@/projectRecord/read/start";
+import { detachSource } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -12,21 +13,16 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
-/** POST /api/projects/:id/sources { kind, ref, label?, countsPublicly? } */
+/**
+ * POST /api/projects/:id/sources { kind, ref, label?, countsPublicly? }: a
+ * repo or site is read now, so its history is in before the nightly read.
+ */
 export function POST(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
     const input = await readRecordBody(request, sourceAttachSchema);
     return buildJson(
-      {
-        source: await attachSource(
-          adminDb,
-          grant,
-          projectId,
-          input,
-          new Date(),
-        ),
-      },
+      await attachAndRead(adminDb, grant, projectId, input, new Date()),
       201,
     );
   });

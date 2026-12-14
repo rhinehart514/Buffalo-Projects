@@ -101,10 +101,8 @@ const COLUMNS = (
   ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
 ).map((key) => ({ key, label: FORMULAS[key].name }));
 
-/** Where a project's sources are connected: its page, at Sources. */
-function connectHref(item: YourProject): string {
-  return `${item.project.path}#sources`;
-}
+/** Where sources are connected: the Sources page. */
+const SOURCES_HREF = "/sources";
 
 /** What every measured project's stamp says: whose word, read when. */
 export function stampOf(
@@ -249,7 +247,7 @@ export function ProjectsTable({
                       sources={FILLS_PROJECT}
                       action={
                         <ButtonLink
-                          href={connectHref(item)}
+                          href={SOURCES_HREF}
                           variant="secondary"
                           size="xs"
                         >
@@ -342,7 +340,7 @@ function PhoneCharts({
       <EmptySlot
         sources={FILLS_PROJECT}
         action={
-          <ButtonLink href={connectHref(item)} variant="secondary" size="xs">
+          <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
             Connect a source
           </ButtonLink>
         }
@@ -432,7 +430,9 @@ function Lead({
   );
   const liveAll = live.reduce((a, b) => a + b, 0);
 
-  const helped = measured.flatMap((r) => (r.agentHelp ? [r.agentHelp] : []));
+  const helped = measured.flatMap((r) =>
+    r.agentHelp.overall === null ? [] : [r.agentHelp],
+  );
   const commits = Array.from({ length: WEEKS }, (_, w) =>
     helped.reduce((sum, h) => sum + (h.commits[w] ?? 0), 0),
   );
@@ -580,11 +580,7 @@ function ProjectPeek({
           <EmptySlot
             sources={FILLS_PROJECT}
             action={
-              <ButtonLink
-                href={connectHref(item)}
-                variant="secondary"
-                size="xs"
-              >
+              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
                 Connect a source
               </ButtonLink>
             }

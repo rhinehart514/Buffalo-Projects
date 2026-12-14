@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds eight tools over a builder's own projects and teams. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these eight, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds nine tools over a builder's own projects and teams. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these nine, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -69,7 +69,15 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the UR
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-The record tools: `apps/mcp/src/recordTools.ts`; the team tools: `apps/mcp/src/teamTools.ts`.
+The record tools: `apps/mcp/src/recordTools.ts`; starting projects: `apps/mcp/src/startTool.ts`; the team tools: `apps/mcp/src/teamTools.ts`.
+
+### Starting projects
+
+A builder says "put my projects in Buffalo Projects" and their agent calls `buffalo.start` once with up to ten projects: each a `clientId`, a name, one line, and optionally a `repo` (owner/name or a GitHub URL) and a `site`. Each is one `POST /api/projects` (`projectRecord/read/start.ts`): a private, active project owned by the key's own person, its sources attached and read before the call returns, so a repository's twelve weeks are on the charts the same day. Repeats are safe: the same `clientId`, or a repo already on one of the person's projects, returns that project (`started: false`). A repo or site on anyone else's project is refused before anything is made, without saying whose. A call stops starting new ones after 20 seconds and lists the rest in `remaining`; calling again with the same list finishes it.
+
+Who may start one (`assertCanStart` in `projectRecord/store.ts`): a person, a key with `manage`, or a key with `record` and no project limit (what sign-in mints). A key starts only `active` projects, for its own person, and needs `sources` to name a repo or site. A revoked key starts nothing. Only a person deletes a project, which frees its repo to be started again.
+
+`buffalo.attach` reads a GitHub repo or a site right away too, instead of waiting for the nightly read; `history` says `read`, `nightly` (GitHub said wait, tonight's read fills it) or `unreadable` (GitHub doesn't show it publicly).
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
@@ -89,7 +97,7 @@ A `decision` is a person's; an agent that sends one is told to record a note. No
 
 Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage.
 
-`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source wrote itself (`sourceStandsBehind`); `connected` is empty when no source is, and agent help is `null` until it is measured. The readings also carry `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
+`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source's own reader wrote (`readBySource`), private sources such as Stripe and Plausible included, since only the project's people and their agents read them (a public card and a Team's table read public sources only); `connected` is empty when no source is, and `agentHelp` is the same weekly share as the top-level `agentHelp`, from the same evidence. The readings also carry `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
 
 `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 

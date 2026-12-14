@@ -13,7 +13,12 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import { agentHelp, type AgentHelp } from "./agentHelp";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { authorize, sourceStandsBehind, type ActorGrant } from "./core";
+import {
+  authorize,
+  readBySource,
+  sourceStandsBehind,
+  type ActorGrant,
+} from "./core";
 import {
   MEASURE_DAYS,
   QUIET_DAYS,
@@ -30,9 +35,12 @@ import {
 import { loadProject, readProjectFacts } from "./store";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
-// from evidence a connected source wrote itself (`sourceStandsBehind`), plus
-// the one plain fact that heads it. What the table, the project page and
-// buffalo.project show. Never a number someone typed.
+// from evidence a connected source wrote itself (`readBySource`), plus the
+// one plain fact that heads it. What the table, the project page and
+// buffalo.project show to the project's own people. A private source
+// (Stripe, Plausible, a private repo) counts there only when the caller asks
+// for `privateSources`; a public card and a Team's table never do. Never a
+// number someone typed.
 
 /** The kinds of evidence the timeline draws, one lane each, in plain words. */
 export const LANES = ["made", "live", "checked", "used", "sold"] as const;
@@ -83,7 +91,10 @@ export interface ProjectReadings {
   /** The first day of the twelve-week window, Buffalo date (YYYY-MM-DD). */
   readonly from: string;
   readonly measures: ProjectMeasures;
-  /** Kinds of connected sources whose evidence counts. Empty: nothing to read. */
+  /**
+   * Kinds of connected sources whose evidence counts (private ones only with
+   * `privateSources`). Empty: nothing to read.
+   */
   readonly connected: readonly SourceKind[];
   /** Per lane, how many pieces of evidence landed each day, oldest first. */
   readonly lanes: Readonly<Record<Lane, readonly number[]>>;
@@ -97,10 +108,10 @@ export interface ProjectReadings {
   /** One true fact about the project, never advice. */
   readonly focus: string;
   /**
-   * Of the commits its repositories recorded, how many an AI agent co-wrote,
-   * week by week (agentHelp.ts). Null without a connected repository.
+   * Of the commits its repositories recorded, the share an AI agent co-wrote,
+   * week by week (agentHelp.ts), from the same evidence as the measures.
    */
-  readonly agentHelp: AgentHelp | null;
+  readonly agentHelp: AgentHelp;
   /** When a source was last read for this project; null before any read. */
   readonly checkedAt: string | null;
   /**
@@ -197,17 +208,26 @@ export function readingsFrom(
     readonly status?: ProjectStatus;
     /** Older evidence for the skeleton, from before the twelve weeks. */
     readonly history?: readonly RecordEvent[];
+    /**
+     * Count what a private source read itself too (Stripe, Plausible): only
+     * for the project's own people and their agents.
+     */
+    readonly privateSources?: boolean;
     /** When each source was last read, as the reader stored it. */
     readonly readAt?: readonly string[];
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
-  const byId = new Map(sources.map((source) => [source.id, source]));
-  const sourced = events.filter(
-    (event) =>
-      sourceStandsBehind(event, byId.get(event.sourceId ?? "") ?? null) !==
-      null,
-  );
+  const counted = options.privateSources
+    ? sources
+    : sources.filter((source) => source.countsPublicly);
+  const byId = new Map(counted.map((source) => [source.id, source]));
+  const sourced = events.filter((event) => {
+    const source = byId.get(event.sourceId ?? "") ?? null;
+    return options.privateSources
+      ? readBySource(event, source)
+      : sourceStandsBehind(event, source) !== null;
+  });
   const measures = projectMeasures(sourced.flatMap(asMeasureEvent), now);
   const today = buffaloDay(now.getTime());
   const first = today - MEASURE_DAYS + 1;
@@ -228,11 +248,7 @@ export function readingsFrom(
   const sinceEvidence = lastEvidenceAt
     ? today - buffaloDay(Date.parse(lastEvidenceAt))
     : null;
-  const connected = [
-    ...new Set(
-      sources.filter((source) => source.countsPublicly).map((s) => s.kind),
-    ),
-  ];
+  const connected = [...new Set(counted.map((source) => source.kind))];
   const lastCheck = sourced
     .filter((event) => event.kind === "check")
     .sort((a, b) => a.at.localeCompare(b.at))
@@ -258,23 +274,28 @@ export function readingsFrom(
       failedCheck:
         check?.result === "fail" && !check.simulated ? check.name : null,
     }),
-    agentHelp: connected.includes("repo") ? agentHelp(sourced, now) : null,
+    agentHelp: agentHelp(sourced, now),
     checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
     skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
   };
 }
 
-/** A project's readings, for anyone who may read the project. */
+/**
+ * A project's readings, for anyone who may read the project. Pass
+ * `privateSources` only where the reader is the project's own people or their
+ * agents, never for something shown to others.
+ */
 export async function readProjectReadings(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
   now: Date,
+  options: { readonly privateSources?: boolean } = {},
 ): Promise<ProjectReadings> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
-  return readReadingsAfterCheck(db, project, now);
+  return readReadingsAfterCheck(db, project, now, options);
 }
 
 /**
@@ -286,6 +307,7 @@ export async function readReadingsAfterCheck(
   db: Firestore,
   project: { readonly id: string; readonly status: ProjectStatus },
   now: Date,
+  options: { readonly privateSources?: boolean } = {},
 ): Promise<ProjectReadings> {
   const base = projectRef(db, project.id);
   const since = new Date(
@@ -339,6 +361,7 @@ export async function readReadingsAfterCheck(
     {
       status: project.status,
       history: parseEvents(historyDocs),
+      privateSources: options.privateSources ?? false,
       readAt: facts.map((fact) => fact.readAt),
     },
   );
