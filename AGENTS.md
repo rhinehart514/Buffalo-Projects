@@ -20,7 +20,7 @@ Every one of these happened.
 4. **`src/data/*.json` isn't live.** Production reads Cloud Storage; check `/api/jobs?limit=1` and its `coverage`. Tests never assert counts from the live corpus: that stopped the daily refresh twice.
 5. **Secret Manager is the source of env values** (`gcloud secrets versions access`). A host's env download returns placeholders like `[SENSITIVE]`, which broke refresh email for five days.
 6. **Never type into Jacob's logged-in apps.** No keystrokes or clicks in his browser tabs; never press Enter in a messaging app.
-7. **The checkout is shared.** Stage and commit by path, never `git add -A`. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). No extra worktrees. Old branch tips and stashes are under `refs/archive/`.
+7. **The checkout is shared.** Stage and commit by path, never `git add -A`. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). Don't make full clones: a throwaway copy is `git worktree add`, and you stop its servers and remove it when done (about 50 forgotten clones filled the disk on 12/13). Old branch tips and stashes are under `refs/archive/`.
 8. **Never edit a lint baseline to get green.**
 9. **Gates open when Jacob sets them.** Never flip or revert a gate variable. Nothing about a builder is public, and there is no gate to open it.
 10. **469 Franklin is independently operated.** Never say we own or run it. Public copy never names or positions against other Buffalo programs.
