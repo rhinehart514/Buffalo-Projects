@@ -5,6 +5,7 @@ import { RecordRuleBroken } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { readJoinAsks } from "@/projectRecord/joins";
 import { readPeople } from "@/projectRecord/people";
+import { readProjectReadings } from "@/projectRecord/readings";
 import { deleteProject, readBrief, updateProject } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -15,11 +16,19 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
-/** GET /api/projects/:id: the record (state, sources, recent events, people, who asked to join). */
+/**
+ * GET /api/projects/:id: the record (state, sources, recent events, people,
+ * who asked to join) and its measures over twelve weeks, read only from
+ * evidence its connected sources wrote.
+ */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
-    const brief = await readBrief(adminDb, grant, projectId, new Date());
+    const now = new Date();
+    const [brief, measures] = await Promise.all([
+      readBrief(adminDb, grant, projectId, now),
+      readProjectReadings(adminDb, grant, projectId, now),
+    ]);
     const people = await readPeople([
       ...brief.project.memberIds,
       ...brief.recent.flatMap((event) =>
@@ -36,7 +45,7 @@ export function GET(request: Request, context: RouteContext) {
         throw error;
       },
     );
-    return buildJson({ ...brief, people, joinAsks });
+    return buildJson({ ...brief, people, joinAsks, measures });
   });
 }
 

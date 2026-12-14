@@ -6,13 +6,13 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 
 ## Endpoints
 
-| Endpoint                                        | Use                                                                                                 | Auth                                        |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks                | None. Rate-limited, public projections only |
-| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                    | None                                        |
+| Endpoint                                        | Use                                                                                                                                        | Auth                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks                                                       | None. Rate-limited, public projections only |
+| `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                                                           | None                                        |
 | `https://buffaloprojects.com/api/agent/mcp`     | Every public tool plus a builder's own Projects ([record tools](#project-record-tools-builder-mcp-beta)); `/mcp` answers the same to a key | OAuth sign-in or a key                      |
-| `apps/cli`                                      | The `buffalo` command: a builder's own Projects, run locally                                        | Local, owner-authorized                     |
-| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                                   | Local; not this transport                   |
+| `apps/cli`                                      | The `buffalo` command: a builder's own Projects, run locally                                                                               | Local, owner-authorized                     |
+| `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                                                                          | Local; not this transport                   |
 
 ## Connect
 
@@ -81,7 +81,9 @@ A `decision` is a person's; an agent that sends one is told to record a note. No
 
 ### The brief
 
-Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
+Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage.
+
+`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source wrote itself (`sourceStandsBehind`); `connected` is empty when no source is, and agent help is `null` until it is measured. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
 
 `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 
