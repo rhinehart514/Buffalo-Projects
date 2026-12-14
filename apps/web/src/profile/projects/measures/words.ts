@@ -88,43 +88,18 @@ export function typicalMinutes(
   return known[Math.floor(known.length / 2)] ?? null;
 }
 
-/** Each measure: its name, what it is in a sentence, and how it is worked out. */
+/**
+ * Each measure: its name, and how it is worked out in one line under its
+ * chart. The chart's chip carries the exact value for each day or week.
+ */
 export const FORMULAS = {
-  days: {
-    name: "Days worked",
-    formula:
-      "A day counts when a connected source read any progress that day, Buffalo time. The number is days in the last 28.",
-  },
-  pace: {
-    name: "Pace",
-    formula:
-      "Days worked this week, divided by the average week over the last four. 1.0× is usual. It waits for 5 days worked in those four weeks before it says anything.",
-  },
-  quiet: {
-    name: "Quiet",
-    formula:
-      "Days since a connected source last read any progress. Fourteen days or more shows amber and greys the row.",
-  },
-  happened: {
-    name: "Went live",
-    formula:
-      "Each week: the days something went live (a launch or a new version) in blue, against the days with progress in grey, and days something sold once a payments source is connected.",
-  },
-  sessions: {
-    name: "Sessions",
-    formula:
-      "Progress less than 90 minutes apart is one sitting. A sitting with one piece of progress counts as 15 minutes. Typical length is the middle sitting.",
-  },
-  when: {
-    name: "When",
-    formula:
-      "Every piece of progress by weekday and hour, Buffalo time. Late night is 10pm to 6am.",
-  },
-  agents: {
-    name: "Agent help",
-    formula:
-      "Of the work saved in its repositories each week, the share whose own note names an AI agent (Claude, Cursor, Copilot and others) as co-author. Read from GitHub.",
-  },
+  days: { name: "Days worked", line: "days with progress ÷ last 28" },
+  pace: { name: "Pace", line: "this week ÷ average of the last 4" },
+  quiet: { name: "Quiet", line: "days since progress; amber at 14" },
+  happened: { name: "Went live", line: "live days ÷ work days, a week each" },
+  sessions: { name: "Sessions", line: "progress under 90 min apart is one" },
+  when: { name: "When", line: "progress by weekday × hour" },
+  agents: { name: "Agent help", line: "agent co-authored ÷ saved work" },
 } as const;
 
 export type MeasureKey = keyof typeof FORMULAS;

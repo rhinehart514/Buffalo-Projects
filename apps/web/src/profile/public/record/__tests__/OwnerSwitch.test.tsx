@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ownerPage, projectPage } from "./fixtures";
@@ -215,6 +216,9 @@ describe("OwnerSwitch", () => {
           <p>Not found</p>
         </OwnerSwitch>
       </NextRouterFrame>,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Project settings" }),
     );
     expect(
       await screen.findByRole("button", { name: "Delete this project" }),

@@ -1,6 +1,8 @@
 import { agentKeyInputSchema, recordIdSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
+import { changeAgentKey } from "@/projectRecord/agents";
+import { agentKeyPatchSchema } from "@/projectRecord/agentsContract";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import {
   listAgentKeys,
@@ -46,6 +48,25 @@ export function DELETE(request: Request) {
         new URL(request.url).searchParams.get("id"),
       );
       await revokeAgentKey(adminDb, grant.principalId, keyId, new Date());
+      return buildJson({ ok: true });
+    },
+    { personOnly: true },
+  );
+}
+
+/**
+ * PATCH /api/agent-keys?id= { name?, projectIds? }: rename an agent or change
+ * which projects it reaches. Person only, so no key can widen itself.
+ */
+export function PATCH(request: Request) {
+  return recordRoute(
+    request,
+    async (grant) => {
+      const keyId = recordIdSchema.parse(
+        new URL(request.url).searchParams.get("id"),
+      );
+      const patch = await readRecordBody(request, agentKeyPatchSchema);
+      await changeAgentKey(adminDb, grant.principalId, keyId, patch);
       return buildJson({ ok: true });
     },
     { personOnly: true },

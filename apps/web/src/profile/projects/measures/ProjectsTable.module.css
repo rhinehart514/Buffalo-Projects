@@ -68,11 +68,6 @@
   gap: 12px;
 }
 
-.peekCharts {
-  display: grid;
-  gap: 20px;
-}
-
 /* Peek beside the table, as beside every list. */
 .peek {
   position: fixed;

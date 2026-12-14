@@ -107,6 +107,13 @@ export interface ProjectReadings {
   readonly connected: readonly SourceKind[];
   /** Per lane, how many pieces of evidence landed each day, oldest first. */
   readonly lanes: Readonly<Record<Lane, readonly number[]>>;
+  /**
+   * Per counted source, how many pieces of evidence it wrote each day,
+   * oldest first: what Sources draws for each source.
+   */
+  readonly sourceDays: Readonly<Record<string, readonly number[]>>;
+  /** People a site's analytics said it reached, each day, oldest first. */
+  readonly reached: readonly number[];
   /** Pieces of evidence each week: the raw activity, beside days worked. */
   readonly weekEvents: readonly number[];
   readonly lastEvidenceAt: string | null;
@@ -304,6 +311,29 @@ export function readingsFrom(
   const today = buffaloDay(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const lanes = laneDays(sourced, first);
+  const sourceDays: Record<string, number[]> = Object.fromEntries(
+    counted.map((source) => [
+      source.id,
+      Array.from({ length: MEASURE_DAYS }, () => 0),
+    ]),
+  );
+  const reached = Array.from({ length: MEASURE_DAYS }, () => 0);
+  for (const event of sourced) {
+    const day = buffaloDay(Date.parse(event.at)) - first;
+    if (day < 0 || day >= MEASURE_DAYS) {
+      continue;
+    }
+    const days = sourceDays[event.sourceId ?? ""];
+    if (days) {
+      days[day]! += 1;
+    }
+    if (event.kind === "measure") {
+      const data = measureDataSchema.safeParse(event.data).data;
+      if (data && /^people reached$/iu.test(data.name)) {
+        reached[day]! += data.value;
+      }
+    }
+  }
   const weekEvents = Array.from({ length: MEASURE_DAYS / 7 }, (_, w) =>
     LANES.reduce(
       (total, lane) =>
@@ -336,6 +366,8 @@ export function readingsFrom(
     measures,
     connected,
     lanes,
+    sourceDays,
+    reached,
     weekEvents,
     lastEvidenceAt,
     sinceEvidence,

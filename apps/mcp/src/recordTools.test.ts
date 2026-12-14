@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { FUNDING_TOOL_NAMES } from "./fundingTools.js";
+import { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
 import { RECORD_TOOL_NAMES } from "./recordTools.js";
 import { createProjectRecordMcpServer } from "./servers.js";
 import { TEAM_TOOL_NAMES } from "./teamTools.js";
@@ -30,18 +31,18 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list six record tools plus funding and the two team tools, with honest annotations", async () => {
+  it("list six record tools plus funding and the two team tools and handoffs, with honest annotations", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
     const names: readonly string[] = RECORD_TOOL_NAMES;
     // The record, funding and teams, nothing else: no scanner or legacy project tools.
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES].sort(),
+      [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(6);
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(12);
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -393,6 +394,49 @@ describe("a new agent's first calls", () => {
     expect(JSON.parse(first?.text ?? "{}").next).toContain(
       'buffalo.project { projectId: "p1" } (Koda)',
     );
+  });
+
+  it("read who else works here with the portfolio, and never miss the portfolio for it", async () => {
+    const agents = {
+      agents: [{ id: "koda01", name: "Koda", you: true, weeks: [] }],
+      recent: [],
+    };
+    const paths: string[] = [];
+    connectedWith(
+      vi.fn(async (input: string | URL | Request) => {
+        const path = new URL(new Request(input).url).pathname;
+        paths.push(path);
+        return path === "/api/agents"
+          ? Response.json(agents)
+          : Response.json({
+              projects: [{ project: { id: "p1", name: "Koda" }, state: {} }],
+            });
+      }),
+    );
+    const read = async () => {
+      const result = await withClient((client) =>
+        client.callTool({ name: "buffalo.project", arguments: {} }),
+      );
+      const [first] = z
+        .array(z.object({ text: z.string() }))
+        .parse(result.content);
+      return z
+        .record(z.string(), z.json())
+        .parse(JSON.parse(first?.text ?? "{}"));
+    };
+    expect((await read())["agents"]).toEqual(agents);
+    expect(paths.sort()).toEqual(["/api/agents", "/api/projects"]);
+
+    connectedWith(
+      vi.fn(async (input: string | URL | Request) =>
+        new URL(new Request(input).url).pathname === "/api/agents"
+          ? Response.json({ error: "This key cannot read" }, { status: 403 })
+          : Response.json({ projects: [] }),
+      ),
+    );
+    const fallback = await read();
+    expect(fallback["agents"]).toBeUndefined();
+    expect(fallback["next"]).toContain("No projects reach this key yet");
   });
 
   it("turn a wrong project id into a pointer at listing projects", async () => {

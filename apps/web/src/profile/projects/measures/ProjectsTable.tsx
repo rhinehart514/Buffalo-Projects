@@ -17,6 +17,15 @@ import {
 
 import { CrosshairProvider, MeasureCell, measureViews } from "./charts";
 import { Lead } from "./Lead";
+import {
+  LEAD_KEYS,
+  MeasureFigure,
+  ProjectLadder,
+  ProjectTimeline,
+  REST_KEYS,
+  SOURCES_HREF,
+  UsedFigure,
+} from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
 import {
   arrangeRows,
@@ -40,6 +49,7 @@ import {
   ChartTable,
   EmptySlot,
   EvidenceBody,
+  FigureGrid,
   RowHead,
   SinceMark,
   SourceStamp,
@@ -79,7 +89,8 @@ function subscribePhone(onChange: () => void): () => void {
   return () => query.removeEventListener("change", onChange);
 }
 
-function usePhone(): boolean {
+/** True under 768px, where a chart table becomes a list. */
+export function usePhone(): boolean {
   return useSyncExternalStore(
     subscribePhone,
     () => window.matchMedia(PHONE).matches,
@@ -91,7 +102,7 @@ function usePhone(): boolean {
  * A plain click on a project's name opens it in Peek; a click that asks for
  * a new tab or window still goes to its page.
  */
-function peekInstead(event: MouseEvent, open: () => void) {
+export function peekInstead(event: MouseEvent, open: () => void) {
   if (
     event.metaKey ||
     event.ctrlKey ||
@@ -119,9 +130,6 @@ const NONE: Readonly<Record<string, ProjectReadings>> = {};
 const COLUMNS = (
   ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
 ).map((key) => ({ key, label: FORMULAS[key].name }));
-
-/** Where sources are connected: the Sources page. */
-const SOURCES_HREF = "/sources";
 
 /** What every measured project's stamp says: whose word, read when. */
 export function stampOf(
@@ -707,20 +715,42 @@ function ProjectPeek({
         </PeekAction>
       }
     >
-      <StageGlyph stage={item.project.stage} word />
+      <ProjectLadder stage={item.project.stage} r={r} compact />
       {stamp ? <SourceStamp {...stamp} /> : null}
       {r && r.connected.length ? (
-        <div className={styles["peekCharts"]}>
-          {measureViews(r).map((view) => (
-            <MeasureCell
-              key={view.key}
-              view={view}
-              height={36}
-              title={item.project.name}
-              named
-            />
-          ))}
-        </div>
+        <>
+          <FigureGrid label="Measures" columns={2}>
+            {measureViews(r)
+              .filter((view) => LEAD_KEYS.includes(view.key))
+              .map((view) => (
+                <MeasureFigure
+                  key={view.key}
+                  view={view}
+                  height={36}
+                  title={item.project.name}
+                />
+              ))}
+          </FigureGrid>
+          <ProjectTimeline
+            r={r}
+            height={14}
+            title={item.project.name}
+            compact
+          />
+          <FigureGrid label="More measures" columns={2}>
+            {measureViews(r)
+              .filter((view) => REST_KEYS.includes(view.key))
+              .map((view) => (
+                <MeasureFigure
+                  key={view.key}
+                  view={view}
+                  height={36}
+                  title={item.project.name}
+                />
+              ))}
+            <UsedFigure r={r} height={36} />
+          </FigureGrid>
+        </>
       ) : (
         <PeekNote>
           <EmptySlot

@@ -32,6 +32,7 @@ import {
   EvidenceTip,
 } from "@/components/patterns/Instrument";
 import {
+  agentMark,
   FILLS_LIVE,
   FILLS_PROGRESS,
   FILLS_SAVED,
@@ -57,6 +58,8 @@ export interface MeasureView {
   readonly value: string;
   /** Said under the value where the measure is named (Peek, a phone row). */
   readonly sub: string;
+  /** Marks said in place of the unit's names where there's room (agents). */
+  readonly marks?: readonly Marked[] | undefined;
   /** Amber: slower than usual, or quiet for fourteen days or more. */
   readonly tone?: "warn" | undefined;
   readonly chart: (height: number, title?: string) => ReactNode;
@@ -164,6 +167,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
     {
       key: "agents",
       value: help ? percent(help.overall) : "–",
+      marks: help?.agents.map((a) => agentMark(a.agent)),
       sub: help
         ? agentNames
           ? `with ${agentNames}`

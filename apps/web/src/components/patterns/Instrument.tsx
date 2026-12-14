@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { PageCrumbs } from "./PageHead";
+import { PageCrumbs, type PageCrumb } from "./PageHead";
 
 import { Button } from "@/components/ui/Button";
 import { Freshness } from "@/components/ui/Freshness";
@@ -14,10 +14,12 @@ import {
   Broadcast,
   CaretRight,
   Coins,
+  GitCommitHorizontal,
   Globe,
   Hammer,
   Lightbulb,
   Plugs,
+  Rocket,
   Users,
 } from "@/icons";
 import { SourceMark, type SourceMarkName } from "@/icons/SourceMark";
@@ -51,6 +53,11 @@ export interface SourceStampProps {
   readonly staleAfterHours?: number;
   /** Fixed in tests and fixtures; the page's render time otherwise. */
   readonly now?: Date;
+  /**
+   * `row`: inside a row that already names the source (Sources), only the
+   * time shows; the whole line stays its accessible name.
+   */
+  readonly size?: "line" | "row";
 }
 
 const STAMP_TIME = new Intl.DateTimeFormat("en-US", {
@@ -66,27 +73,44 @@ export function SourceStamp({
   checkedAt,
   staleAfterHours = 48,
   now = new Date(),
+  size = "line",
 }: SourceStampProps) {
   const checked = checkedAt ? new Date(checkedAt) : null;
   const valid = checked && !Number.isNaN(checked.getTime()) ? checked : null;
   const stale =
     !valid || now.getTime() - valid.getTime() > staleAfterHours * 3_600_000;
   return (
-    <p className={styles["stamp"]} data-slot="source-stamp">
+    <p
+      className={styles["stamp"]}
+      data-slot="source-stamp"
+      data-size={size}
+      data-stale={stale ? "" : undefined}
+    >
       <Freshness
         state={stale ? "stale" : "current"}
         size="sm"
         label={stale ? "Checked on an earlier day" : "Checked recently"}
       />
-      <span>
-        From {from}
-        {valid && checkedAt ? (
-          <>
-            {" · checked "}
+      {size === "row" ? (
+        <span>
+          <span className="sr-only">From {from} · checked </span>
+          {valid && checkedAt ? (
             <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
-          </>
-        ) : null}
-      </span>
+          ) : (
+            "Not read yet"
+          )}
+        </span>
+      ) : (
+        <span>
+          From {from}
+          {valid && checkedAt ? (
+            <>
+              {" · checked "}
+              <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
+            </>
+          ) : null}
+        </span>
+      )}
     </p>
   );
 }
@@ -99,12 +123,15 @@ export function SourceStamp({
  * sits before the button (a range switch), never a second blue button.
  */
 export function PageBar({
+  crumbs = [],
   title,
   purpose,
   stamp = null,
   tools = null,
   action = null,
 }: {
+  /** Where a record sits, outermost first: Projects, before its name. */
+  crumbs?: readonly PageCrumb[];
   title: string;
   purpose: string;
   stamp?: SourceStampProps | null;
@@ -114,7 +141,7 @@ export function PageBar({
 }) {
   return (
     <PageCrumbs
-      crumbs={[]}
+      crumbs={crumbs}
       title={title}
       purpose={purpose}
       actions={
@@ -179,10 +206,12 @@ export function Figure({
   delta,
   when,
   evidence,
+  note,
 }: {
   label: string;
   value?: string;
-  unit?: string | undefined;
+  /** A short unit, or the marks it is read from (agents' logos). */
+  unit?: ReactNode;
   tone?: "warn" | undefined;
   chart?: ReactNode;
   empty?: ReactNode;
@@ -195,6 +224,8 @@ export function Figure({
   when?: string | null | undefined;
   /** What the number is made of: an EvidenceTip's name and body. */
   evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
+  /** How it is worked out, one mono line under the chart (a record page). */
+  note?: string | undefined;
 }) {
   return (
     <div
@@ -233,6 +264,7 @@ export function Figure({
           <div className={styles["figureChart"]}>{chart}</div>
         </>
       )}
+      {note ? <p className={styles["figureNote"]}>{note}</p> : null}
     </div>
   );
 }
@@ -287,6 +319,30 @@ export function LeadSentence({
       <p className={styles["sentenceText"]}>{children}</p>
       <div className={styles["figureChart"]}>{chart}</div>
     </div>
+  );
+}
+
+/**
+ * Figures on the same hairlines as the lead row, further down a page or in
+ * Peek: the same Figure at a smaller chart, two or four to a row.
+ */
+export function FigureGrid({
+  label,
+  columns = 4,
+  children,
+}: {
+  label: string;
+  columns?: 2 | 4;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={styles["figures"]}
+      data-columns={columns}
+      aria-label={label}
+    >
+      {children}
+    </section>
   );
 }
 
@@ -447,7 +503,11 @@ export function AgentPresence({
   );
 }
 
-/** A cell: its exact value in mono over its chart. `warn` turns it amber. */
+/**
+ * A cell: its exact value in mono over its chart. `warn` turns it amber.
+ * Without a value (a row of glyphs that says it all), the line stays so the
+ * charts beside it still line up.
+ */
 export function ChartCell({
   value,
   tone,
@@ -455,7 +515,7 @@ export function ChartCell({
   evidence,
   children,
 }: {
-  value: string;
+  value?: string | undefined;
   tone?: "warn" | undefined;
   /** Something arrived here since the last look: outlined once, then gone. */
   changed?: boolean;
@@ -471,12 +531,17 @@ export function ChartCell({
         data-tone={tone}
         data-changed={changed ? "" : undefined}
       >
-        {evidence ? (
+        {evidence && value ? (
           <EvidenceTip label={evidence.label} value={value}>
             {evidence.body}
           </EvidenceTip>
         ) : (
-          <span className={styles["cellValue"]}>{value}</span>
+          <span
+            className={styles["cellValue"]}
+            aria-hidden={value ? undefined : true}
+          >
+            {value ?? " "}
+          </span>
         )}
         {children}
       </div>
@@ -760,6 +825,7 @@ export function EmptySlot({
   action = null,
   size = "row",
   words,
+  compact = false,
 }: {
   sources: readonly { readonly name: BrandMarkName; readonly label: string }[];
   /** "Connect a source": a secondary ButtonLink. */
@@ -768,6 +834,11 @@ export function EmptySlot({
   size?: "row" | "cell";
   /** Shorter words where the marks already name each source (a cell). */
   words?: string;
+  /**
+   * Inside one table cell: the marks and the action only, on a dashed
+   * baseline; "From Stripe" stays the slot's accessible words.
+   */
+  compact?: boolean;
 }) {
   const names = sources.map((source) => source.label);
   const from =
@@ -775,7 +846,11 @@ export function EmptySlot({
       ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`
       : (names[0] ?? "a source");
   return (
-    <div className={styles["empty"]} data-size={size}>
+    <div
+      className={styles["empty"]}
+      data-size={size}
+      data-compact={compact ? "" : undefined}
+    >
       <span className={styles["emptyMarks"]}>
         {sources.map((source) => (
           <BrandMark
@@ -786,7 +861,9 @@ export function EmptySlot({
           />
         ))}
       </span>
-      <span className={styles["emptyWords"]}>{words ?? `From ${from}`}</span>
+      <span className={compact ? "sr-only" : styles["emptyWords"]}>
+        {words ?? `From ${from}`}
+      </span>
       {action}
     </div>
   );
@@ -806,5 +883,181 @@ export function BarButton({
     <Button size="sm" aria-expanded={pressed} onClick={onClick}>
       {label}
     </Button>
+  );
+}
+
+/* ---------- Stage ladder ---------- */
+
+const STAGES: readonly StageName[] = [
+  "idea",
+  "building",
+  "live",
+  "used",
+  "paid",
+];
+
+export interface Marked {
+  readonly name: BrandMarkName;
+  readonly label: string;
+}
+
+/**
+ * Where a record stands on the five Stage rungs: done in ink, the current
+ * rung in blue, each rung not reached yet a dashed slot with the marks of
+ * the sources that would fill it. `reached` dates a rung from the evidence
+ * that filled it. `compact` (Peek) keeps the marks and drops the words.
+ */
+export function StageLadder({
+  stage,
+  reached = {},
+  fills = {},
+  compact = false,
+}: {
+  stage: StageName;
+  reached?: Partial<
+    Record<StageName, { readonly at: string; readonly mark: Marked }>
+  >;
+  fills?: Partial<Record<StageName, readonly Marked[]>>;
+  compact?: boolean;
+}) {
+  const at = STAGES.indexOf(stage);
+  return (
+    <ol
+      className={styles["ladder"]}
+      data-compact={compact ? "" : undefined}
+      aria-label={`Stage: ${STAGE[stage].word}`}
+    >
+      {STAGES.map((rung, index) => {
+        const { word, glyph: Glyph } = STAGE[rung];
+        const state = index < at ? "done" : index === at ? "current" : "ahead";
+        const evidence = reached[rung];
+        const from = fills[rung] ?? [];
+        return (
+          <li
+            key={rung}
+            className={styles["rung"]}
+            data-state={state}
+            aria-current={state === "current" ? "step" : undefined}
+          >
+            <span className={styles["rungBar"]} aria-hidden="true" />
+            <span className={styles["rungName"]}>
+              <Glyph size={16} aria-hidden="true" />
+              {word}
+            </span>
+            {state !== "ahead" && evidence ? (
+              <span className={styles["rungFact"]}>
+                <BrandMark
+                  name={evidence.mark.name}
+                  label={`From ${evidence.mark.label}`}
+                  size={12}
+                />
+                {compact ? null : (
+                  <time dateTime={evidence.at}>{dayOf(evidence.at)}</time>
+                )}
+              </span>
+            ) : state === "ahead" && from.length ? (
+              <span className={styles["rungSlot"]}>
+                {from.map((mark) => (
+                  <BrandMark
+                    key={mark.name}
+                    name={mark.name}
+                    label={mark.label}
+                    size={12}
+                  />
+                ))}
+                {compact ? null : (
+                  <span>
+                    From {from.map((mark) => mark.label).join(" or ")}
+                  </span>
+                )}
+              </span>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const DAY = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "short",
+  day: "numeric",
+});
+
+function dayOf(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : DAY.format(date);
+}
+
+/* ---------- record rows ---------- */
+
+export interface RecordRowItem {
+  readonly id: string;
+  /** When it happened: an instant. */
+  readonly at: string;
+  readonly title: string;
+  readonly href?: string | null;
+  /** Going live draws the rocket in blue; anything else is progress. */
+  readonly live: boolean;
+  /** The source that wrote it. */
+  readonly mark: Marked;
+}
+
+/**
+ * A few dated facts from the record, each with the mark of the source that
+ * wrote it: the date, a rocket when it went live (a commit glyph
+ * otherwise), the title, the source. Never a running log.
+ */
+export function RecordRows({
+  label,
+  rows,
+}: {
+  label: string;
+  rows: readonly RecordRowItem[];
+}) {
+  return (
+    <ol className={styles["records"]} aria-label={label}>
+      {rows.map((row) => (
+        <li
+          key={row.id}
+          className={styles["record"]}
+          data-live={row.live ? "" : undefined}
+        >
+          <time className={styles["recordDate"]} dateTime={row.at}>
+            {dayOf(row.at)}
+          </time>
+          <span
+            className={styles["recordKind"]}
+            role="img"
+            aria-label={row.live ? "Went live" : "Progress"}
+          >
+            {row.live ? (
+              <Rocket size={16} aria-hidden="true" />
+            ) : (
+              <GitCommitHorizontal size={16} aria-hidden="true" />
+            )}
+          </span>
+          <span className={styles["recordTitle"]}>
+            {row.href ? (
+              <a
+                href={row.href}
+                rel="nofollow noopener noreferrer"
+                target="_blank"
+              >
+                {row.title}
+              </a>
+            ) : (
+              row.title
+            )}
+          </span>
+          <BrandMark
+            name={row.mark.name}
+            label={`From ${row.mark.label}`}
+            size={12}
+          />
+        </li>
+      ))}
+    </ol>
   );
 }

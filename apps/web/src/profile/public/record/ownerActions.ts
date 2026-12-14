@@ -15,6 +15,7 @@ import type { FundingFitState } from "@/funding/fit";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
+import { readWaiting, type Waiting } from "@/projectRecord/handoffStore";
 import {
   answerJoin,
   askToJoin,
@@ -107,6 +108,15 @@ async function asOwner<T>(
     logger.error(`[owner] ${what} failed`, error);
     return { ok: false, error: `Couldn’t ${what}. Try again.` };
   }
+}
+
+/** Every open handoff waiting on the signed-in person, oldest first. */
+export async function readWaitingOnYou(
+  token: string,
+): Promise<OwnerResult<Waiting>> {
+  return asOwner(token, "read what is waiting on you", (subject) =>
+    readWaiting(adminDb, personGrant(subject.uid)),
+  );
 }
 
 /** The signed-in builder's own page, everything on it; null for anyone else's. */
