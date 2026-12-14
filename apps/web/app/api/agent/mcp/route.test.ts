@@ -5,6 +5,9 @@
 import { RECORD_TOOL_NAMES } from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { handlePublicMcpRequest } from "../../../mcp/handler";
+import { PUBLIC_MCP_IDENTITY, PUBLIC_MCP_TOOLS } from "../../../mcp/serverCard";
+
 import { createAgentMcpPostHandler } from "./handler";
 import { DELETE, GET } from "./route";
 
@@ -112,7 +115,7 @@ afterEach(() => {
 });
 
 describe("/api/agent/mcp", () => {
-  it("serves an agent key the project record over stateless Streamable HTTP", async () => {
+  it("serves an agent key every public tool and its project record over stateless Streamable HTTP", async () => {
     const post = handler();
     const initialized = await post(
       rpc("initialize", initialize, { Authorization: `Bearer ${AGENT_KEY}` }),
@@ -122,23 +125,40 @@ describe("/api/agent/mcp", () => {
     expect(initialized.status).toBe(200);
     expect(initialized.headers.get("mcp-session-id")).toBeNull();
     expect(initialized.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(body.result?.serverInfo?.name).toBe("buffalo-projects-record");
+    expect(body.result?.serverInfo?.name).toBe(PUBLIC_MCP_IDENTITY.name);
     expect(body.result?.instructions).toContain(
       "buffalo.project with no projectId",
     );
 
     const names = await toolNames(post, AGENT_KEY);
-    for (const name of [...RECORD_TOOL_NAMES, "buffalo.funding"]) {
-      expect(names).toContain(name);
-    }
-    expect(names).toHaveLength(5);
+    expect(names.sort()).toEqual(
+      [...PUBLIC_MCP_TOOLS, ...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+    );
   });
 
-  it("serves an account key the same record, and nothing else", async () => {
+  it("serves an account key the same tools", async () => {
     const names = await toolNames(handler(), ACCOUNT_KEY);
     expect(names.sort()).toEqual(
-      [...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+      [...PUBLIC_MCP_TOOLS, ...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
     );
+  });
+
+  it("is one server: /mcp with a key answers exactly as this route", async () => {
+    const post = handler();
+    const viaPublic = await handlePublicMcpRequest(
+      rpc("tools/list", undefined, { Authorization: `Bearer ${AGENT_KEY}` }),
+      {
+        enforceRateLimit: async () => ({ allowed: true }),
+        createServer: () => {
+          throw new Error("a keyed call never builds the accountless server");
+        },
+        keyed: post,
+      },
+    );
+    const names = ((await reply(viaPublic)).result?.tools ?? []).map(
+      (tool) => tool.name,
+    );
+    expect(names.sort()).toEqual((await toolNames(post, AGENT_KEY)).sort());
   });
 
   it("runs each tool as the key's owner against the site's own API", async () => {

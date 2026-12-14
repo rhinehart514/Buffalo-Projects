@@ -10,7 +10,7 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks                | None. Rate-limited, public projections only |
 | `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                    | None                                        |
-| `https://buffaloprojects.com/api/agent/mcp`     | A builder's own Projects, from their agent ([record tools](#project-record-tools-builder-mcp-beta)) | OAuth sign-in or a key                      |
+| `https://buffaloprojects.com/api/agent/mcp`     | Every public tool plus a builder's own Projects ([record tools](#project-record-tools-builder-mcp-beta)); `/mcp` answers the same to a key | OAuth sign-in or a key                      |
 | `apps/cli`                                      | The `buffalo` command: a builder's own Projects, run locally                                        | Local, owner-authorized                     |
 | `buffalo-projects-tools` (separate public repo) | Job-application helper with local candidate state                                                   | Local; not this transport                   |
 
@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds five tools over a builder's own projects. They are served only hosted, with no install: `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`). There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds five tools over a builder's own projects. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these five, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -65,7 +65,7 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can.
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record and sources (`OAUTH_SCOPES`), so it can attach a source as well as record.
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
