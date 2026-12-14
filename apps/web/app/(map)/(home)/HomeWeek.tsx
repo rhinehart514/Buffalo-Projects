@@ -13,6 +13,7 @@ import { SectionHead } from "@/components/patterns/PageHead";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import { Mark } from "@/components/ui/Mark";
+import { JobsSinceYouLooked, NewSinceDot } from "@/jobs/SinceYouLooked";
 import { compactPay } from "@/map/compactPay";
 import { MAP_PATH } from "@/map/view";
 import { organizationMark } from "@/organizations/marks";
@@ -72,7 +73,7 @@ export function HomeWeek({
   /** Every open job today, for the link to the full list. */
   jobsOpen: number;
 }) {
-  const { figures, events, jobs, closing } = week;
+  const { figures, events, jobDays, closing } = week;
   const day = formatBuffaloDate(week.today, {
     weekday: "long",
     year: undefined,
@@ -157,7 +158,7 @@ export function HomeWeek({
           </ul>
         </section>
       ) : null}
-      {jobs.length > 0 ? (
+      {jobDays.length > 0 ? (
         <section aria-labelledby="home-jobs" className={styles["section"]}>
           <SectionHead
             id="home-jobs"
@@ -165,24 +166,45 @@ export function HomeWeek({
             count={figures.newJobs}
             aside={<AllLink href="/new-this-week">All new jobs</AllLink>}
           />
-          <IndexRows label="New jobs this week">
-            {jobs.map((job) => (
-              <IndexRow
-                key={job.id}
-                href={job.path}
-                mark={
-                  <Mark
-                    name={job.employer}
-                    src={organizationMark(job.employer)?.src}
-                  />
-                }
-                title={job.title}
-                meta={[job.employer, job.pay ? compactPay(job.pay) : null]
-                  .filter(Boolean)
-                  .join(" · ")}
-              />
+          <JobsSinceYouLooked
+            firstSeen={week.firstSeen}
+            windowStart={week.newSince}
+          />
+          <div className={styles["jobDays"]}>
+            {jobDays.map((day) => (
+              <section
+                key={day.day}
+                aria-label={`First seen ${day.label}`}
+                className={styles["jobDay"]}
+              >
+                <h3 className={styles["jobDayHead"]}>
+                  <span>{day.label}</span>
+                  <span className={styles["jobDayCount"]}>
+                    {number(day.count)} new
+                  </span>
+                </h3>
+                <IndexRows label={`New jobs first seen ${day.label}`}>
+                  {day.jobs.map((job) => (
+                    <IndexRow
+                      key={job.id}
+                      href={job.path}
+                      mark={
+                        <Mark
+                          name={job.employer}
+                          src={organizationMark(job.employer)?.src}
+                        />
+                      }
+                      title={job.title}
+                      meta={[job.employer, job.pay ? compactPay(job.pay) : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      side={<NewSinceDot at={job.firstSeen} />}
+                    />
+                  ))}
+                </IndexRows>
+              </section>
             ))}
-          </IndexRows>
+          </div>
         </section>
       ) : null}
       {closing.length > 0 ? (

@@ -179,3 +179,32 @@
     transition: none;
   }
 }
+
+/* New jobs by the day they first appeared: the day, how many came, then a
+   few of them. */
+.jobDays {
+  display: grid;
+  gap: 16px;
+}
+.jobDay {
+  display: grid;
+  gap: 4px;
+}
+.jobDayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+.jobDayCount {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
