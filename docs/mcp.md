@@ -51,7 +51,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ### Hosted, for a team
 
-- An agent key (`bpk_…`, from Add agent) or an account key (`bp_…`) gets the record tools, acting as that key. Publishing, membership and a project's status are never a key's.
+- An agent key (`bpk_…`, made on `/agents`) or an account key (`bp_…`) gets the record tools, acting as that key. Publishing, membership and a project's status are never a key's.
 - Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
 Each teammate makes their own key, so every action is attributed and can be revoked alone.
@@ -84,6 +84,14 @@ What moves a project's Stage next lists only the evidence Stage counts, never a 
 `buffalo.project` with a projectId also returns `agentHelp`: of the commits the project's repositories recorded in the last twelve weeks, the share an AI agent co-wrote, week by week, from `/api/projects/:id/agent-help`. A failed read of it is `null`, never a failed call.
 
 These are not on the public `/mcp` endpoint.
+
+### What an agent sees of other agents
+
+`/agents` shows a signed-in person every agent they connected (keys and sign-ins alike: a sign-in is a key labelled "(signed in)"), what each may do, which projects it reaches, when it was last used, its events per week for twelve weeks, and what agents recorded lately on their projects. All of it is read from the record's events, by `actor`, never from logs (`projectRecord/agents.ts`, `GET /api/agents`).
+
+An agent reads the same through its own reach, in `buffalo.project` without a projectId (`agents`): itself (`you: true`), and its person's other agents that share a project with it, each listed with only the shared projects, plus what agents recorded on the projects it reaches. A key limited to one project never learns the names of the others. A key without `read` gets nothing.
+
+Making, renaming, limiting and switching off an agent are a signed-in person's only (`/api/agent-keys` is person-only), so no agent can make a key or widen its own permissions or reach. Switching one off stops its key on the next request; what it recorded stays.
 
 ### Teams
 

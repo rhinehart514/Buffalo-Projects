@@ -83,7 +83,7 @@ const PUBLIC_FACTS = {
     builder_mcp: {
       address: AGENT_MCP_URL,
       sign_in:
-        "MCP authorization (OAuth 2.1 with PKCE), or an agent key the builder makes in Settings. A signed-in key reads and records; attaching sources and renaming need a key made in Settings with those scopes.",
+        "MCP authorization (OAuth 2.1 with PKCE), or an agent key the builder makes on Agents (/agents). A signed-in agent reads, records and connects sources; creating and pausing projects needs a key made there with that scope.",
       tools: BUILDER_TOOLS.map((tool) => tool.name),
       stage:
         "Stage moves only on evidence a source shows: a linked repository's commits, a passing site check or deploy, a count of users, a live payment. What an agent records never moves it.",

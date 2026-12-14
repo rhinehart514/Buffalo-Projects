@@ -307,6 +307,8 @@ describe("the search bar's target", () => {
     "/signin",
     "/projects",
     "/b/ada/x",
+    "/sources",
+    "/agents",
     // These lists filter as you type in a field of their own.
     "/organizations",
     "/funding",

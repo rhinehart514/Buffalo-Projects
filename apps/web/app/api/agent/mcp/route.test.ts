@@ -196,8 +196,10 @@ describe("/api/agent/mcp", () => {
 
     expect(called.status).toBe(200);
     expect(body.result?.isError).not.toBe(true);
+    // The portfolio and the agents on it, both as the key itself.
     expect(calls).toEqual([
       { url: `${BASE_URL}/api/projects`, authorization: `Bearer ${AGENT_KEY}` },
+      { url: `${BASE_URL}/api/agents`, authorization: `Bearer ${AGENT_KEY}` },
     ]);
   });
 

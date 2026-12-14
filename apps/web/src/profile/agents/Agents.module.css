@@ -1,0 +1,232 @@
+/*
+ * Agents: one row per connected agent on a hairline, its facts in two
+ * columns, its twelve weeks as a small bar chart at the row's far end. Edits
+ * open in place under the row.
+ */
+
+.agents {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.agent {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* The chart sits at the far end beside the name and facts; everything
+   else (actions, an edit open in place) stays in the first column. */
+.agent > * {
+  grid-column: 1;
+}
+
+@media (min-width: 640px) {
+  .agent {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .agent > .chart {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.agentWho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.agentName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+}
+
+.facts dt {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-body);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  margin-left: calc(var(--spacing) * -2);
+}
+
+/* Twelve bars, this week last; an empty week is a hairline on the floor. */
+.chart {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  flex: none;
+}
+
+.bars rect {
+  fill: var(--color-ink-2);
+}
+
+.bars rect[data-empty] {
+  fill: var(--color-line-strong);
+}
+
+.chartCaption {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.edit {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  max-width: 480px;
+}
+
+.picker {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: calc(var(--spacing) * 2);
+  padding: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+}
+
+.note,
+.empty {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  color: var(--color-error-ink);
+}
+
+.notice p {
+  margin: 0;
+}
+
+/* The rail: connect by address first, a key second. */
+.rail {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.railTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.keyBlock {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+}
+
+.keyBlock > .edit {
+  justify-self: stretch;
+}
+
+.subTitle {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.snippet {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.secret {
+  display: block;
+  margin: 0;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (max-width: 639px) {
+  .chart {
+    justify-items: start;
+  }
+
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* A finger gets the phone floor on every control in a row and the rail. */
+@media (pointer: coarse) {
+  .actions :where(button),
+  .formActions :where(button),
+  .keyBlock :where(button) {
+    min-height: var(--size-touch);
+  }
+}

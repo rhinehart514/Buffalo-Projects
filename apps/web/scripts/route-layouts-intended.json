@@ -73,5 +73,6 @@
   "/support": "Read",
   "/signin/link": "Form",
   "/tuesdays": "Special",
-  "/x/[token]": "Form"
+  "/x/[token]": "Form",
+  "/agents": "Detail"
 }
