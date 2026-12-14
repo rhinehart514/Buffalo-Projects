@@ -1,7 +1,7 @@
 import productionCompositionPolicy from "../apps/web/src/composition/architecturePolicy.json" with { type: "json" };
 import packageArchitecturePolicy from "../packages/architecture-policy.json" with { type: "json" };
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx"]);
@@ -23,6 +23,8 @@ const DOMAIN_PACKAGE_EXCLUSIONS = new Set(
   packageArchitecturePolicy.nonDomainPackages,
 );
 
+// Every folder in apps/web/src sits in exactly one of these three lists and has
+// a row in docs/architecture.md; checkWebFolderRegistry holds both true.
 // Mixed-read workflows and interface folders sit above the record-owning domains.
 const WEB_APPLICATION_LAYERS = new Set([
   "composition",
@@ -37,34 +39,25 @@ const WEB_APPLICATION_LAYERS = new Set([
   "alerts",
   // The email door composes auth with every module's intent handler.
   "emailDoor",
+  // Citation kits read query projections of jobs and reports.
+  "citations",
+  // Search demand records what the Map's search was asked.
+  "demand",
 ]);
 const WEB_DOMAIN_OWNERS = new Set([
   "domain",
-  "domains",
-  "modules",
   "builders",
   "jobs",
   "events",
-  "procurement",
-  "permits",
   "funding",
-  "training",
-  "place",
   "places",
-  "organization",
   "organizations",
-  "agentDelegation",
-  "auth",
-  "buildSeason",
-  "connections",
+  "publicData",
   "changes",
-  "discovery",
   "inbox",
+  "incubator",
   "ops",
   "presence",
-  "projectAsks",
-  "projectEngagements",
-  "projectModel",
   "projectRecord",
   "publicRecords",
   "reports",
@@ -74,6 +67,32 @@ const WEB_DOMAIN_OWNERS = new Set([
   "teams",
   "interest",
   "notices",
+]);
+// Shared plumbing and shared UI with no domain of its own.
+const WEB_INFRASTRUCTURE = new Set([
+  "lib",
+  "services",
+  "utils",
+  "stores",
+  "types",
+  "fonts",
+  "icons",
+  "middleware",
+  "test",
+  "data",
+  "time",
+  "components",
+  "tokens",
+  "styles",
+  "cosmos",
+]);
+
+// These domains learn about a person's projects only through the record's two
+// read doors; none reads its stores or keeps a copy.
+const PROJECT_RECORD_READERS = ["exchanges", "presence", "next-steps"];
+const PROJECT_RECORD_READ_DOORS = new Set([
+  "apps/web/src/projectRecord/owned",
+  "apps/web/src/projectRecord/publicRead",
 ]);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
@@ -87,7 +106,7 @@ const DISTRIBUTION_ADAPTER_PATH_PATTERNS = [
 ];
 
 const APP_STORAGE_PATH_PATTERNS = [
-  /^apps\/(?:web|cli|mcp)\/src\/(?:services|builders|projects|stores|storage|persistence|repositories?|database|db|data)(?:\/|\.|$)/u,
+  /^apps\/(?:web|cli|mcp)\/src\/(?:services|builders|stores|storage|persistence|repositories?|database|db|data)(?:\/|\.|$)/u,
   /^apps\/web\/src\/lib\/(?:firebase|firestore|storage|persistence|repositories?|database|db)(?:\/|\.|$)/u,
   /^apps\/web\/app\/api(?:\/|$)/u,
 ];
@@ -210,6 +229,13 @@ const RETIRED_STORAGE_REFERENCES = new Map([
       "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
       "apps/web/src/builders/deletion.ts",
       "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
+    ]),
+  ],
+  [
+    "projectExchanges",
+    new Set([
+      "apps/web/src/builders/deletion.ts",
+      "apps/web/tests/building/deletion.integration.test.ts",
     ]),
   ],
 ]);
@@ -548,6 +574,15 @@ function isQueryLayerFile(path) {
   return isUnderPath(path, "apps/web/src/queries") && !isTestOrScriptFile(path);
 }
 
+// Pure constants and identity functions (no storage, no imports beyond time/
+// and zod) the Map may read straight from a domain.
+const MAP_PURE_DOMAIN_IMPORTS = new Set([
+  "apps/web/src/incubator/openCohort",
+  "apps/web/src/incubator/weeklyNight",
+  "apps/web/src/publicData/organizationIdentity",
+  "apps/web/src/publicData/placeResolver",
+]);
+
 function isMapRendererFile(path) {
   return isUnderPath(path, "apps/web/src/map") && !isTestOrScriptFile(path);
 }
@@ -605,7 +640,6 @@ async function checkSharedPackageBoundaries(root, files) {
         }
         if (
           isUnderPath(importedPath, "apps/web/src/services") ||
-          isUnderPath(importedPath, "apps/web/src/projects") ||
           isUnderPath(importedPath, "apps/web/src/stores") ||
           isUnderPath(importedPath, "apps/web/app/api")
         ) {
@@ -633,13 +667,37 @@ async function checkSharedPackageBoundaries(root, files) {
               "apps/web/src/jobs/listingTrust",
               "apps/web/src/jobs/listingTrust.ts",
             ].includes(importedPath)
+          ) &&
+          !MAP_PURE_DOMAIN_IMPORTS.has(
+            importedPath.replace(/\.[cm]?[jt]sx?$/u, ""),
           )
         ) {
           violations.push(
             violation(
               "map-query-bypass",
               file,
-              `Map is a renderer over query projections and cannot import ${importedPath}`,
+              `Map is a renderer over query projections and cannot import ${importedPath}; read it through a query in queries/, or add a pure, storage-free module to MAP_PURE_DOMAIN_IMPORTS`,
+            ),
+          );
+        }
+      }
+    }
+
+    const recordReader = /^apps\/web\/src\/([^/]+)\//u.exec(file)?.[1];
+    if (PROJECT_RECORD_READERS.includes(recordReader)) {
+      for (const specifier of extractModuleSpecifiers(source)) {
+        const importedPath = importedPathForSpecifier(root, file, specifier);
+        const door = importedPath?.replace(/\.[cm]?[jt]sx?$/u, "");
+        if (
+          door &&
+          isUnderPath(door, "apps/web/src/projectRecord") &&
+          !PROJECT_RECORD_READ_DOORS.has(door)
+        ) {
+          violations.push(
+            violation(
+              "project-record-read-door",
+              file,
+              `${recordReader}/ reads the project record only through projectRecord/owned.ts or projectRecord/publicRead.ts; add what you need there instead of importing ${importedPath}`,
             ),
           );
         }
@@ -691,6 +749,20 @@ async function checkSharedPackageBoundaries(root, files) {
             "domain-query-layer-import",
             file,
             importedPath ?? specifier,
+          ),
+        );
+      }
+
+      if (
+        (importedPath && isUnderPath(importedPath, "apps/web/src/profile")) ||
+        specifier === "@/profile" ||
+        specifier.startsWith("@/profile/")
+      ) {
+        violations.push(
+          violation(
+            "domain-profile-import",
+            file,
+            `domain owners cannot import the Profile (${importedPath ?? specifier}); only routes compose it. Move the shared piece into the domain or compose both in the route`,
           ),
         );
       }
@@ -1105,6 +1177,113 @@ async function checkCanonicalRecordBoundaries(root, files) {
   return violations;
 }
 
+const ARCHITECTURE_DOC = "docs/architecture.md";
+
+async function directoryNames(root, directory) {
+  const entries = await readdir(join(root, directory), { withFileTypes: true });
+  return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+}
+
+async function pathExists(root, path) {
+  try {
+    await readFile(join(root, path));
+    return true;
+  } catch (error) {
+    return error?.code === "EISDIR";
+  }
+}
+
+// docs/architecture.md is the registry of apps/web/src: every folder has an
+// owner row and one layer here, and every path the doc names exists. Runs only
+// where the doc exists, so fixtures without it skip the registry.
+async function checkWebFolderRegistry(root) {
+  let doc;
+  try {
+    doc = await readFile(join(root, ARCHITECTURE_DOC), "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return [];
+    throw error;
+  }
+  const violations = [];
+  const self = "scripts/check-architecture-boundaries.mjs";
+  const folders = await directoryNames(root, "apps/web/src");
+  const lists = { WEB_DOMAIN_OWNERS, WEB_APPLICATION_LAYERS, WEB_INFRASTRUCTURE };
+  const owned = new Set(
+    doc
+      .split("\n")
+      .filter((line) => line.startsWith("|"))
+      .flatMap((line) => [...(line.split("|")[2] ?? "").matchAll(/`([^`/]+)\//gu)])
+      .map((match) => match[1]),
+  );
+  for (const folder of folders) {
+    const homes = Object.keys(lists).filter((name) => lists[name].has(folder));
+    if (homes.length !== 1) {
+      violations.push(
+        violation(
+          "web-folder-layer",
+          self,
+          `apps/web/src/${folder}/ is in ${homes.join(" and ") || "no list"}; put it in exactly one of ${Object.keys(lists).join(", ")}`,
+        ),
+      );
+    }
+    if (!owned.has(folder)) {
+      violations.push(
+        violation(
+          "web-folder-undocumented",
+          ARCHITECTURE_DOC,
+          `apps/web/src/${folder}/ has no owner; add \`${folder}/\` to the Owns cell of its domain's row`,
+        ),
+      );
+    }
+  }
+  for (const [name, list] of Object.entries(lists)) {
+    for (const folder of list) {
+      if (!folders.includes(folder)) {
+        violations.push(
+          violation(
+            "web-folder-dead-entry",
+            self,
+            `${name} names ${folder}, which is not a folder in apps/web/src; delete the entry`,
+          ),
+        );
+      }
+    }
+  }
+  // Doc paths: under apps/web/src unless they start with apps/, packages/ or
+  // scripts/ (the doc's own rule). Route paths (leading /) are not files.
+  for (const [, token] of doc.matchAll(/`([^`\s]+\/[^`\s]*)`/gu)) {
+    if (token.startsWith("/") || token.includes("<")) continue;
+    const rooted = /^(?:apps|packages|scripts)\//u.test(token)
+      ? token
+      : `apps/web/src/${token}`;
+    const [, head, alternatives, tail] = /^(.*?)(?:\{([^}]*)\}(.*))?$/u.exec(rooted);
+    const paths = alternatives
+      ? alternatives.split(",").map((part) => `${head}${part}${tail}`)
+      : [rooted];
+    for (const path of paths) {
+      const pattern = new RegExp(
+        `^${basename(path).replace(/\./gu, "\\.").replace(/\*/gu, ".*")}$`,
+        "u",
+      );
+      const exists = path.includes("*")
+        ? (await readdir(join(root, dirname(path))).catch(() => [])).some(
+            (entry) => pattern.test(entry),
+          )
+        : await pathExists(root, path);
+      if (!exists) {
+        violations.push(
+          violation(
+            "architecture-doc-path-missing",
+            ARCHITECTURE_DOC,
+            `\`${token}\` resolves to ${path}, which does not exist; fix the path (apps/web/src unless it starts with apps/, packages/ or scripts/) or delete it`,
+          ),
+        );
+      }
+    }
+  }
+  return violations;
+}
+
 export async function collectArchitectureViolations(root = process.cwd()) {
   const absoluteRoot = resolve(root);
   const files = [
@@ -1118,6 +1297,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),
+    ...(await checkWebFolderRegistry(absoluteRoot)),
   ].sort(
     (a, b) => a.file.localeCompare(b.file) || a.code.localeCompare(b.code),
   );

@@ -117,20 +117,15 @@ test("keeps domain modules away from app composition and authored surfaces", asy
 
 for (const owner of [
   "projectRecord",
-  "projectModel",
-  "agentDelegation",
   "changes",
-  "projectAsks",
-  "projectEngagements",
-  "buildSeason",
-  "discovery",
+  "incubator",
   "inbox",
   "ops",
   "presence",
+  "publicData",
   "reports",
   "searchNotifications",
   "triage",
-  "auth",
 ]) {
   test(`enforces every outward dependency boundary for ${owner}`, async () => {
     const file = `apps/web/src/${owner}/inverted.ts`;
@@ -170,8 +165,8 @@ test("keeps authored app surfaces away from persistence and services", async () 
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/surfaces/jobs.ts":
-      'import { saveProject } from "@/projects/service";\nexport { saveProject };\n',
-    "apps/web/src/projects/service.ts":
+      'import { saveProject } from "@/services/projectService";\nexport { saveProject };\n',
+    "apps/web/src/services/projectService.ts":
       "export const saveProject = () => undefined;\n",
   });
 
@@ -214,7 +209,7 @@ test("keeps query projections above domains and below interface renderers", asyn
     "apps/web/src/jobs/inverted.ts":
       'import { projection } from "@/queries/projectField";\nexport { projection };\n',
     "apps/web/src/queries/projectField.ts":
-      'import { render } from "@/map/data";\nimport { save } from "@/projects/repository";\nexport { render, save };\n',
+      'import { render } from "@/map/data";\nimport { save } from "@/stores/repository";\nexport { render, save };\n',
     "apps/web/src/map/data.ts":
       'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
   });
@@ -835,4 +830,98 @@ test("keeps shared web components below every feature and domain", async () => {
       "apps/web/src/components/ui/Thumb.tsx",
     ],
   );
+});
+
+test("keeps every domain owner from importing the Profile", async () => {
+  const root = await fixture({
+    "apps/web/src/notices/send.ts":
+      'import { ProjectsHome } from "@/profile/projects/ProjectsHome";\nexport { ProjectsHome };\n',
+    "apps/web/app/(authenticated)/projects/page.tsx":
+      'import { ProjectsHome } from "@/profile/projects/ProjectsHome";\nexport default ProjectsHome;\n',
+  });
+
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "domain-profile-import")
+      .map((item) => item.file),
+    ["apps/web/src/notices/send.ts"],
+  );
+});
+
+test("keeps Exchanges, Presence and Next steps on the project record's read doors", async () => {
+  const root = await fixture({
+    "apps/web/src/presence/store.ts":
+      'import { readOwnedProjects } from "@/projectRecord/owned";\nimport { publicProject } from "../projectRecord/publicRead";\nexport { readOwnedProjects, publicProject };\n',
+    "apps/web/src/next-steps/service.ts":
+      'import { readProject } from "@/projectRecord/store";\nexport { readProject };\n',
+    "apps/web/src/exchanges/ask.ts":
+      'import { authorize } from "../projectRecord/core.ts";\nexport { authorize };\n',
+    "apps/web/src/exchanges/ask.test.ts":
+      'import { seed } from "@/projectRecord/store";\nexport { seed };\n',
+  });
+
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "project-record-read-door")
+      .map((item) => item.file),
+    ["apps/web/src/exchanges/ask.ts", "apps/web/src/next-steps/service.ts"],
+  );
+});
+
+test("keeps stored ask responses to account deletion", async () => {
+  const root = await fixture({
+    "apps/web/src/builders/deletion.ts":
+      'export const links = [{ collection: "projectExchanges" }];\n',
+    "apps/web/src/exchanges/responses.ts":
+      'export const collection = "projectExchanges";\n',
+  });
+
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "retired-storage-owner")
+      .map((item) => item.file),
+    ["apps/web/src/exchanges/responses.ts"],
+  );
+});
+
+test("holds docs/architecture.md and the layer lists to the real apps/web/src folders", async () => {
+  const root = await fixture({
+    "docs/architecture.md": [
+      "| Domain | Owns | Rules |",
+      "| --- | --- | --- |",
+      "| Jobs | `jobs/`, `scripts/check.mjs` | Opt-outs in `mystery/x.ts` |",
+      "",
+      "Paths: `jobs/index.ts`, `jobs/{index,gone}.ts`, `jobs/ind*.ts`, `/api/jobs`, `app/mcp`.",
+    ].join("\n"),
+    "scripts/check.mjs": "",
+    "apps/web/src/jobs/index.ts": "export const jobs = [];\n",
+    "apps/web/src/mystery/x.ts": "export const x = 1;\n",
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  const found = (code) =>
+    violations
+      .filter((item) => item.code === code)
+      .map((item) => item.message.split(" ")[0]);
+  assert.deepEqual(found("web-folder-layer"), ["apps/web/src/mystery/"]);
+  // The folder sits in Rules, not Owns, so it still has no owner.
+  assert.deepEqual(found("web-folder-undocumented"), ["apps/web/src/mystery/"]);
+  assert.ok(found("web-folder-dead-entry").includes("WEB_DOMAIN_OWNERS"));
+  assert.ok(
+    !violations.some(
+      (item) =>
+        item.code === "web-folder-dead-entry" && / jobs,/u.test(item.message),
+    ),
+  );
+  assert.deepEqual(found("architecture-doc-path-missing"), [
+    "`jobs/{index,gone}.ts`",
+    "`app/mcp`",
+  ]);
+});
+
+test("skips the folder registry where there is no architecture doc", async () => {
+  const root = await fixture({
+    "apps/web/src/mystery/x.ts": "export const x = 1;\n",
+  });
+  assert.deepEqual(await collectArchitectureViolations(root), []);
 });

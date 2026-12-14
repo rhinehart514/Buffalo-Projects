@@ -1,53 +1,107 @@
-import { readdirSync, existsSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const sourcePaths = [
-  "apps/cli/src",
-  "apps/mcp/src",
-  ...readdirSync(new URL("../packages/", import.meta.url))
-    .map((name) => `packages/${name}/src`)
-    .filter((path) => existsSync(path)),
-  "scripts",
-  "tools/oxlint",
-];
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 
-const lint = spawnSync(
-  "pnpm",
-  ["exec", "oxlint", "--config", ".oxlintrc.tools.json", ...sourcePaths],
-  { stdio: "inherit" },
-);
-
-if (lint.status !== 0) {
-  process.exit(lint.status ?? 1);
+/** A dev server with a custom NEXT_DIST_DIR appends its types folder to the committed tsconfig. */
+export function tsconfigLeaks(path, tsconfig) {
+  return (tsconfig.include ?? [])
+    .filter((entry) => entry.startsWith(".next-") || entry.includes("node_modules/.cache"))
+    .map((entry) => `${path}: remove ${entry}; a local dev server added it`);
 }
 
-const architecture = spawnSync(
-  "node",
-  ["scripts/check-architecture-boundaries.mjs"],
-  { stdio: "inherit" },
-);
-
-if (architecture.status !== 0) {
-  process.exit(architecture.status ?? 1);
+export function openAiDependencies(path, pkg) {
+  const fields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
+  return fields
+    .flatMap((field) => Object.keys(pkg[field] ?? {}))
+    .filter((name) => /openai/iu.test(name))
+    .map((name) => `${path}: ${name}: No OpenAI dependency (docs/architecture.md, Reading sources)`);
 }
 
-const growth = spawnSync("node", ["scripts/check-anti-slop-growth.mjs"], {
-  stdio: "inherit",
-});
+// pnpm's own commands; `pnpm run <x>` and anything else name a script.
+const PNPM_BUILTINS = new Set(["add", "audit", "create", "dlx", "exec", "i", "install", "link", "list", "ls", "outdated", "pack", "publish", "rebuild", "remove", "store", "update", "why"]);
 
-if (growth.status !== 0) {
-  process.exit(growth.status ?? 1);
+/** Every `pnpm <script>` in backticks or a code fence names a script that exists where it runs. */
+export function docCommandErrors(path, text, rootScripts, webScripts) {
+  // A doc that says its paths are relative to apps/web runs bare pnpm there.
+  const bareScripts = text.includes("relative to `apps/web`") ? webScripts : rootScripts;
+  const errors = [];
+  let fenced = false;
+  text.split("\n").forEach((line, index) => {
+    if (line.trimStart().startsWith("```")) return void (fenced = !fenced);
+    const code = fenced ? [line] : [...line.matchAll(/`([^`]+)`/gu)].map((match) => match[1]);
+    for (const span of code) {
+      for (const [, filter, run, script] of span.matchAll(/\bpnpm(?:\s+--filter\s+(\S+))?\s+(run\s+)?([a-z][a-z0-9:-]*)/gu)) {
+        if (!run && PNPM_BUILTINS.has(script)) continue;
+        const at = `${path}:${index + 1}`;
+        if (filter === "@buffalo/web") {
+          if (!webScripts.includes(script)) errors.push(`${at}: \`pnpm --filter @buffalo/web ${script}\`: no such script in apps/web/package.json`);
+        } else if (filter === undefined && !bareScripts.includes(script)) {
+          errors.push(bareScripts === rootScripts && webScripts.includes(script)
+            ? `${at}: \`pnpm ${script}\` is not a root script; write \`pnpm --filter @buffalo/web ${script}\``
+            : `${at}: \`pnpm ${script}\`: no such script`);
+        }
+      }
+    }
+  });
+  return errors;
 }
 
-// The one run of the UI drift audit in both `scripts/check` and `pnpm check`.
-const uiDrift = spawnSync(
-  "node",
-  ["apps/web/scripts/audit-ui-drift.mjs", "--check"],
-  {
-    stdio: "inherit",
-  },
-);
-
-if (uiDrift.status !== 0) {
-  process.exit(uiDrift.status ?? 1);
+/** Baseline keys name files; a moved or deleted file leaves a key nothing matches. */
+export function staleBaselineKeys(path, baseline, exists) {
+  const entries = [...Object.values(baseline.categories ?? {}).flat(), ...(baseline.suppressions ?? [])];
+  const files = new Set(entries.map((entry) => entry.file));
+  return [...files].filter((file) => !exists(file)).map((file) => `rename or remove key ${file} in ${path}`);
 }
+
+function workspaceChecks() {
+  const packageDirs = readFileSync(join(ROOT, "pnpm-workspace.yaml"), "utf8")
+    .split("\n")
+    .flatMap((line) => /^\s+-\s+"?([^"\s]+)\/\*"?\s*$/u.exec(line)?.[1] ?? [])
+    .flatMap((dir) => readdirSync(join(ROOT, dir)).map((name) => `${dir}/${name}`));
+  const manifests = ["package.json", ...packageDirs.map((dir) => `${dir}/package.json`)].filter((path) => existsSync(join(ROOT, path)));
+  const skills = readdirSync(join(ROOT, ".claude/skills")).map((name) => `.claude/skills/${name}/SKILL.md`);
+  const docs = ["AGENTS.md", "DESIGN.md", ...readdirSync(join(ROOT, "docs")).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`), ...skills];
+  const rootScripts = Object.keys(readJson("package.json").scripts);
+  const webScripts = Object.keys(readJson("apps/web/package.json").scripts);
+  return [
+    ...tsconfigLeaks("apps/web/tsconfig.json", readJson("apps/web/tsconfig.json")),
+    ...manifests.flatMap((path) => openAiDependencies(path, readJson(path))),
+    ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docCommandErrors(path, readFileSync(join(ROOT, path), "utf8"), rootScripts, webScripts)),
+    ...staleBaselineKeys(".anti-slop-baseline.json", readJson(".anti-slop-baseline.json"), (file) => existsSync(join(ROOT, file))),
+    ...staleBaselineKeys("apps/web/scripts/ui-drift-baseline.json", readJson("apps/web/scripts/ui-drift-baseline.json"), (file) => existsSync(join(ROOT, "apps/web", file))),
+  ];
+}
+
+function run(command, args) {
+  const result = spawnSync(command, args, { stdio: "inherit", cwd: ROOT });
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+function main() {
+  const errors = workspaceChecks();
+  if (errors.length > 0) {
+    process.stderr.write(`${errors.join("\n")}\n`);
+    process.exit(1);
+  }
+  const sourcePaths = [
+    "apps/cli/src",
+    "apps/mcp/src",
+    ...readdirSync(join(ROOT, "packages"))
+      .map((name) => `packages/${name}/src`)
+      .filter((path) => existsSync(join(ROOT, path))),
+    "scripts",
+    "tools/oxlint",
+  ];
+  run("pnpm", ["exec", "oxlint", "--config", ".oxlintrc.tools.json", ...sourcePaths]);
+  run("node", ["scripts/check-architecture-boundaries.mjs"]);
+  run("node", ["scripts/check-anti-slop-growth.mjs"]);
+  // The one run of the UI drift audit in both `scripts/check` and `pnpm check`.
+  run("node", ["apps/web/scripts/audit-ui-drift.mjs", "--check"]);
+}
+
+const invoked = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : null;
+if (invoked === import.meta.url) main();

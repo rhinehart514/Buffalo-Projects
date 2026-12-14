@@ -8,6 +8,7 @@ import {
   collectUiDrift,
   compareUiDriftToBaseline,
   createUiDriftBaseline,
+  UI_DRIFT_FINDING_FIXES,
   uiDriftBaselineTotals,
   undefinedCustomPropertyErrors,
 } from "./audit-ui-drift.mjs";
@@ -66,6 +67,97 @@ test("enforces layered imports", async () => {
   const report = collectUiDrift(root);
   assert.equal(report.totals.get("ui import outside foundation"), 1);
   assert.equal(report.totals.get("ui barrel import"), 1);
+});
+
+test("patterns import components, lib, icons, styles, tokens and utils, never a domain folder", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/patterns/Fine.tsx":
+      'import { Button } from "@/components/ui/Button";\nimport { Spin } from "@/components/motion/spin";\nimport { X } from "@/icons";\nimport { cn } from "@/lib/utils";\nimport { log } from "@/utils/logger";\nexport const Fine = () => null;\n',
+    "src/components/patterns/Leak.tsx":
+      'import { jobTitle } from "@/jobs/title";\nimport { Face } from "../../profile/Face";\nexport const Leak = () => null;\n',
+  });
+
+  const leaks = collectUiDrift(root).findings.filter(
+    (finding) => finding.name === "ui import outside foundation",
+  );
+  assert.deepEqual(
+    leaks.map((finding) => [finding.file, finding.value]),
+    [
+      ["src/components/patterns/Leak.tsx", "@/jobs/title"],
+      ["src/components/patterns/Leak.tsx", "../../profile/Face"],
+    ],
+  );
+  assert.match(
+    UI_DRIFT_FINDING_FIXES["ui import outside foundation"],
+    /patterns import only/u,
+  );
+});
+
+test("light only, live text in link blue, status text in its ink", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/jobs/Row.tsx":
+      'export const Row = <p className="dark:bg-ink hover:text-live text-warn text-error/80">x</p>;\n',
+    "src/jobs/Fine.tsx":
+      'const themes = { dark: "embed-dark" };\nexport const Fine = <p className="text-link bg-live text-warn-ink text-error-ink border-error">x</p>;\n',
+    "src/jobs/row.module.css":
+      ".when { color: var(--color-live); }\n.dot { background: var(--color-live); outline-color: var(--color-live); }\n.bad { color: var(--color-warn); }\n.good { color: var(--color-warn-ink); }\n@media (prefers-color-scheme: dark) { .x { opacity: 1; } }\n",
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("dark mode"), 2);
+  assert.equal(report.totals.get("live text"), 2);
+  assert.equal(report.totals.get("status text without ink"), 3);
+  assert.equal(
+    report.findings.some((finding) => finding.file === "src/jobs/Fine.tsx"),
+    false,
+  );
+  assert.match(UI_DRIFT_FINDING_FIXES["live text"], /text-link/u);
+  assert.match(UI_DRIFT_FINDING_FIXES["status text without ink"], /-ink/u);
+  assert.match(UI_DRIFT_FINDING_FIXES["dark mode"], /light only/u);
+});
+
+test("a primitive keeps no CSS module, no title= tooltip and no magic link copy", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/ui/Rows.module.css": ".row { display: grid; }\n",
+    "src/components/patterns/Grid.module.css": ".grid { display: grid; }\n",
+    "src/jobs/Pay.tsx":
+      'export const Pay = ({ pay }) => (\n  <span\n    className="pay"\n    title={pay}\n  >\n    {pay}\n  </span>\n);\nexport const Map = <iframe title="Map" src="/m" />;\nexport const Head = <DetailHead title="Jobs" />;\n',
+    "src/emailDoor/copy.ts":
+      'export const lead = "We sent you a magic link.";\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.deepEqual(
+    report.findings
+      .filter((finding) =>
+        [
+          "ui primitive css module",
+          "title tooltip",
+          "magic link copy",
+        ].includes(finding.name),
+      )
+      .map((finding) => [finding.name, finding.file, finding.value]),
+    [
+      [
+        "ui primitive css module",
+        "src/components/ui/Rows.module.css",
+        "Rows.module.css",
+      ],
+      ["magic link copy", "src/emailDoor/copy.ts", "magic link"],
+      ["title tooltip", "src/jobs/Pay.tsx", "<span title=>"],
+    ],
+  );
+  assert.match(
+    UI_DRIFT_FINDING_FIXES["ui primitive css module"],
+    /component-foundation\.css/u,
+  );
+  assert.match(UI_DRIFT_FINDING_FIXES["title tooltip"], /Tooltip/u);
 });
 
 test("names the replacement when code imports a retired container, label or empty state", async () => {

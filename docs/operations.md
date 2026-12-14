@@ -4,39 +4,30 @@ How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (
 
 ## Release
 
-CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the change by `scripts/ci-tier.mjs`. A prose-only PR runs nothing. A small app change runs the fast checks (`pnpm check`) and the unit tests whose imports reach a changed file, in a few minutes. Dependencies, config, contracts, data, an added or removed route, or more than 30 files get the full tier: fast checks, the deep checks, every unit test in three shards, changed-file coverage (report-only) and production build plus E2E, in parallel. The one required check is `gate`, so auto-merge waits for whatever the tier ran. Main is not rerun on merge; a nightly full run catches anything the fast lane let through. `deploy.yml` rolls out `main` at most once an hour, so the merges of that hour ship together, and App Hosting keeps the previous rollout when a build fails (see Deploy).
+CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the change by `scripts/ci-tier.mjs`. The one required check is `gate`, so auto-merge waits for whatever the tier ran.
 
-`mise exec -- pnpm ship -m "type(scope): what" -- <paths>` is the whole path: it commits only those paths, pushes (pre-push typechecks and runs the launch-surface and route-layout checks), opens the PR with a privacy scan of its text and turns on auto-merge. When CI passes GitHub merges. At minute 41 of every hour `.github/workflows/deploy.yml` rolls out `main`'s head if production doesn't serve it yet, waits for that rollout to succeed and smoke-tests the live site. Nobody runs `firebase deploy` or watches a rollout by hand; merged is shipped once the next `deploy.yml` run is green. For an urgent fix, `gh workflow run deploy.yml` ships it now.
+`mise exec -- pnpm ship -m "type(scope): what" -- <paths>` is the whole path (`scripts/ship.mjs`). Nobody runs `firebase deploy` or watches a rollout by hand; merged is shipped once the next `deploy.yml` run is green. For an urgent fix, `gh workflow run deploy.yml` ships it now.
 
 ### Gate
 
-| Step                              | What runs                                                                                                               |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| pre-commit (`lefthook.yml`)       | ESLint, design-system lint, the anti-slop ratchet and Prettier, on staged files                                         |
-| pre-push (`scripts/pre-push.mjs`) | typecheck, the launch-surface check and route layouts                                                                   |
-| `scripts/check`                   | the fast local gate: ratchets, workspace lint (architecture boundaries, UI drift), design-system lint, script tests     |
-| `pnpm check`                      | what CI's fast job runs: `scripts/check` plus typecheck, web ESLint, stylelint, launch surface and design-system checks |
-| CI (`ci.yml`)                     | `pnpm check`, then by tier: unit tests, `check.mjs --deep-extra`, the production build; E2E and coverage report only    |
-| nightly (`hygiene.yml`)           | knip and depcheck. Dead code and unused dependencies never hold a release                                               |
+The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`scripts/check` and `pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release.
 
-- CI runs `node scripts/verify.mjs --no-audit --no-deep --no-coverage --strict` for the production build and, in a separate report-only job the gate doesn't wait on, E2E. `--strict` turns any `SKIP` into a failure. The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
+- The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
-- Narrow or continue a run with `--no-audit`, `--no-deep`, `--no-coverage`, `--no-build`, `--no-e2e`, `--keep-going`, `--strict`.
 - `LEFTHOOK=0` skips the hooks in an emergency. It never skips `pnpm verify`.
 - Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms. A public MCP addition needs a protocol test and a production tool-list check after deploy.
 - Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.
 
 ### Deploy
 
-Production is Firebase App Hosting: backend `web`, `us-central1`, project `buffalo-projects-4ca32`. DNS is on Cloudflare.
+Production is Firebase App Hosting (`apphosting.yaml`, `.firebaserc`). DNS is on Cloudflare.
 
-- `apphosting.yaml` at the repository root is the App Hosting config. The backend's root is the repository, because the Next.js adapter wants a lockfile beside the app; the build is `pnpm run build` and the server is Next's standalone output via `apps/web/scripts/start-standalone.mjs`.
 - Every value lives in Secret Manager under its env name; `apphosting.yaml` only names it. To change one: `gcloud secrets versions add NAME --data-file=-`, then roll out. A new secret also needs `firebase apphosting:secrets:grantaccess NAME --backend web`.
 - The backend is connected to GitHub (Developer Connect connection `apphosting-github-2`, repository link `rhinehart514-buffalo-projects`) with automatic rollouts off (2026-12-11). One rollout per merge was 25-30 builds on a busy day, each a cold server and an emptied CDN, and most of the Google bill; `deploy.yml` batches them hourly instead. A manual rollout of a commit is `firebase apphosting:rollouts:create web --git-commit <sha>`. The daily refresh still uploads source with `firebase deploy --only apphosting:web` after it publishes a snapshot, because jobs are baked into the build; it writes the commit to `.build-sha` first, so `/api/health` reports it.
-- `deploy.yml` runs hourly and by hand. `scripts/verify-live.mjs --plan` decides from `/api/health` and the App Hosting API: only the smoke test when production already serves `main`'s head (the daily refresh deploys it too), nothing but a warning when a build of that commit already failed (it isn't rebuilt every hour), wait when a build of it exists, otherwise `verify-live.mjs --create` starts a build and rollout through the App Hosting API (the Firebase CLI would also need to read the Developer Connect link). It then waits for the rollout (failing if it fails) and smoke-tests. It signs in keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as `github-deploy@` (`roles/firebaseapphosting.developer`). Its runs are GitHub's record of what reached production.
+- `deploy.yml` runs hourly and by hand (`scripts/verify-live.mjs`). It signs in keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as `github-deploy@` (`roles/firebaseapphosting.developer`). Its runs are GitHub's record of what reached production.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
 - The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and that hour's `deploy.yml` goes red.
-- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh` (UTC schedules, bearer `CRON_SECRET` from Secret Manager). A new job is created paused; rerunning the script updates jobs in place and never resumes one; `--resume` turns every job on. A failed attempt is retried with backoff (nightly jobs 5 times over about two hours, the hourly one twice), and every cron route is safe to call twice. The [cron alarm](#cron-alarm) catches what retries don't.
+- Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh`. Every cron route is safe to call twice. The [cron alarm](#cron-alarm) catches what retries don't.
 - Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by App Hosting's CDN (see [CDN](#cdn)) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
 
@@ -46,13 +37,13 @@ DNS for `buffaloprojects.com` points straight at App Hosting, with nothing in fr
 
 ### Deploy alarm
 
-On. Every build bakes the deployed commit in from `.build-sha` (`next.config.mjs`), `/api/health` reports it as `sha`, and the daily `/api/cron/data-freshness` check (`ops/deployLag.ts`) compares it with `main` on GitHub and emails `ADMIN_EMAILS` when `main` carries undeployed commits for more than 3 hours. A build deployed without `.build-sha` reports `deploy: unchecked`.
+On (`apps/web/src/ops/deployLag.ts`).
 
 The refresh is the alarm that works: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
 
 ### Cron alarm
 
-`.github/workflows/crons.yml` runs `scripts/check-crons.mjs` at 12:30 and 22:00 UTC. It reads Cloud Scheduler's record of every job in `scripts/schedule-crons.sh` and fails, so GitHub emails the owner, when a job's last attempt failed after its retries, it missed its last scheduled run by 10 minutes, it is paused, or it is missing. `pnpm status` shows the same verdicts under Crons. A `data-freshness` failure can also mean stale data or deploy lag: that route answers 503 when either alarm is up.
+`.github/workflows/crons.yml` runs `scripts/check-crons.mjs`, which says what fails it.
 
 - Run it by hand: `node scripts/check-crons.mjs` (local gcloud login). Rerun a failed job: `gcloud scheduler jobs run <name> --location=us-central1 --project=buffalo-projects-4ca32`.
 - The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Until it's granted the workflow fails with a 403 that says so.
@@ -61,11 +52,11 @@ The refresh is the alarm that works: it fails with an email if the live API does
 
 `hi@buffaloprojects.com` is the public contact and security address. Cloudflare Email Routing (the zone's DNS is on Cloudflare) forwards it, and every other apex address, to the owner's inbox. The site's own mail sends from `mail.buffaloprojects.com` through Resend and doesn't depend on it.
 
-`.github/workflows/mail.yml` runs `scripts/check-mail.mjs` daily at 13:40 UTC and fails, so GitHub emails the owner, when the apex MX stops pointing only at Cloudflare, SPF isn't exactly one record that includes Cloudflare, the Cloudflare or Resend DKIM key or the DMARC record goes missing, Resend's bounce path (`send.mail`) loses its MX, or the registration expires within 60 days. Each red line names the fix. Run it by hand with `node scripts/check-mail.mjs`; it needs no credentials.
+`.github/workflows/mail.yml` runs `scripts/check-mail.mjs` daily. Each red line names the fix. Run it by hand with `node scripts/check-mail.mjs`; it needs no credentials.
 
 ### Verify after deploy
 
-Merged is not shipped until a `deploy.yml` run is green for that commit or a later one, usually within the hour: it proves `/api/health` serves that commit and that `/api/jobs?limit=1`, `/jobs`, one `/jobs/*` page and MCP `tools/list` answer. A timeout or 502-504 from a cold instance gets three tries in about 90 seconds; any other failure fails at once. `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
+Merged is not shipped until a `deploy.yml` run is green for that commit or a later one (`scripts/verify-live.mjs`). `pnpm verify:live` runs the same smoke by hand. Check by hand only the route, API or MCP output the change itself touched.
 
 Record the SHA you verified and whether it was preview or production. A release report says what changed, what passed, what failed, what is unavailable, and which public behavior was checked.
 
@@ -97,10 +88,10 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 `scripts/refresh-data.sh` is the daily jobs and events refresh.
 
 1. Collect jobs and events, then validate the snapshots, including a unit-test pass over the new data. Any failure stops the publish.
-2. Publish. With `SNAPSHOT_SOURCE=storage` (current) it writes to Cloud Storage and redeploys `main` with an App Hosting rollout of `APPHOSTING_BACKEND`, which storage mode requires (the runner's gcloud credentials). With `bundled` it commits the snapshots to `main`. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
+2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until the live API serves the new snapshot.
 4. Notify search engines (below).
-5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), through Resend when `RESEND_API_KEY` is set, SMTP otherwise, only once production serves the new snapshot. Each send carries an idempotency key per recipient and digest window, so a rerun within 24 hours never mails the same digest twice. A failed send or record fails the run and its alert email without skipping the steps after it. `UNSUBSCRIBE_SECRET` must match production's.
+5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), only once production serves the new snapshot. Each send carries an idempotency key per recipient and digest window, so a rerun within 24 hours never mails the same digest twice. `UNSUBSCRIBE_SECRET` must match production's.
 
 A source that fails keeps its previous postings for 5 days (`MAX_RETAINED_SOURCE_AGE_DAYS`), then they are removed as `evidence-too-old`.
 
@@ -121,11 +112,9 @@ launchctl kickstart gui/$(id -u)/com.buffaloprojects.refresh   # the installed j
 scripts/refresh-data-local.sh --no-push                        # refresh without publishing
 scripts/refresh-data-local.sh --no-push --force                # even if today's already succeeded
 pnpm jobs:refresh                                              # jobs only
-pnpm events:refresh                                            # events only (EVENTS_SOURCE_PAGES=off skips page reads)
-pnpm data:triage                                               # what needs attention
+pnpm --filter @buffalo/web events:refresh                       # events only (EVENTS_SOURCE_PAGES=off skips page reads)
+pnpm --filter @buffalo/web data:triage                          # what needs attention
 ```
-
-Pulling the published snapshots (storage mode) retries four times, waiting 1, 2 and 4 minutes, so a network blip or a brief Cloud Storage error doesn't cost the day. If it still fails the run stops before collecting anything, and the summary names the cause: billing disabled on the Google Cloud project, expired runner credentials, no bucket access, or the network. Fix that, then kickstart the job.
 
 `--accept-growth` and `--accept-drop` on the local wrapper override the snapshot size guards. Do not use them to make a failing run pass.
 
@@ -137,7 +126,7 @@ Pulling the published snapshots (storage mode) retries four times, waiting 1, 2 
 
 ### Search engine notification
 
-After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify --base=HEAD~1`. It diffs previous and new data the way the sitemap does.
+After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify`, against the snapshot production served before (`--base-dir` in storage mode, `--base=HEAD~1` when bundled). It diffs previous and new data the way the sitemap does.
 
 - Google's Indexing API gets `URL_UPDATED` for new or changed job pages with JobPosting data (newest first), then `URL_DELETED` for closed ones, at most 200 per run. It is never sent other page types.
 - IndexNow (Bing, Yandex, others) gets one batch of every changed job, collection and event page.
@@ -153,35 +142,11 @@ One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BAS
 
 ## Status
 
-`pnpm status` answers "is anything broken, and what is waiting on me?" It is read-only apart from `git fetch origin main` and exits 1 when anything is red. Code in `scripts/status/`; tests with `pnpm test:status`.
-
-```sh
-pnpm status              # summary: red, warnings, waiting on you, numbers
-pnpm status --json       # the full snapshot
-pnpm status --quiet      # only red items
-pnpm status --no-fetch   # skip the git fetch
-```
-
-Each run saves a dated JSON and `latest.json` in the local logs directory. Each section runs alone; a failed probe reports `unknown` and the rest still run.
-
-| Section        | Source                                                                                            | Red when                                                                                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Refresh        | newest daily refresh log, jobs/events reports, `data-triage.json`                                 | no log for 30h; run `aborted` (the alert names the cause); a pipeline failed; a step failed while the run said done; jobs validation errors. A lease stand-down only warns     |
-| Freshness      | live snapshot age from `/api/jobs?limit=1` (`coverage.snapshotGeneratedAt`), `/api/health?deep=1` | live snapshot older than 36h (warn past 26h, a missed daily publish); health not `ok`. Data reaches production through Cloud Storage, not commits, so commit age isn't checked |
-| Crons          | Cloud Scheduler job records (`scripts/check-crons.mjs`, local gcloud login)                       | a job's last attempt failed, it missed its last scheduled run, or it is paused or missing                                                                                      |
-| Waiting on you | `gh pr list`, local branches, `git worktree list`                                                 | never red                                                                                                                                                                      |
-| Owed setup     | key names in `refresh.env`                                                                        | `TYPESAFE_API_KEY` or `FIREBASE_SERVICE_ACCOUNT_BASE64` missing                                                                                                                |
-| Trust          | newest accuracy audit in `founder/trust/`                                                         | error rate 25%+ (warn at 10% or when 14+ days old)                                                                                                                             |
-| Usage          | `search-demand.json`                                                                              | never red                                                                                                                                                                      |
-
-- Env key names are read, never values.
-- A worktree is listed as safe to prune only when it is not the main checkout, is unlocked, clean, untouched for 24 hours, and on `origin/main` (or its PR merged). Remove with `git worktree remove <path>`; merged branches with `git branch -d`.
-- `BUFFALO_STATUS_REPO` points the status at another checkout.
-- `node scripts/status/notify.mjs --dry-run` previews a macOS notification of the red count. It is not wired into the refresh.
+`pnpm status` answers "is anything broken, and what is waiting on me?" Code in `scripts/status/`; tests with `pnpm test:status`.
 
 Not covered by `pnpm status`; re-measure fresh before quoting: search clicks (`seo gsc --site=buffaloprojects.com`), GA4 (consent gating undercounts), Firestore counts (accounts, Projects, claims, `alertEmailSubscriptions`), outside MCP use (`pnpm --filter @buffalo/web mcp:usage [--since 30d]`; quote readers, returning readers and real reads, never raw requests or callers; see [mcp](mcp.md#changing-mcp)), live coverage (`/api/jobs?limit=1`), and the published-job error rate (`apps/web/src/data/reports/jobs-accuracy-history.json`).
 
-GA4 is the only client-side analytics, and it loads only after a visitor accepts. Each page view carries a `content_group` (`home`, `jobs`, `events`, `organizations`, `builders`, `asks`, `data`, `other`; `analyticsContentGroup` in `services/analyticsPolicy.ts`), so new and returning visitors can be compared by section. `source_opened` is the click through to a listing's source. Links we send carry campaign tags: alert digest emails use `utm_source=alerts&utm_medium=email&utm_campaign=digest`.
+GA4 is the only client-side analytics, and it loads only after a visitor accepts.
 
 ## Sources
 
@@ -192,7 +157,7 @@ Discovery output is a candidate, not an approved source. Keep the source URL, te
 The runtime definition is `apps/web/src/jobs/sourceDefinitions.json`. `jobs/collectorConfigs.ts` parses it at load against each adapter's schema, so a bad key fails the first test run or build, not a refresh.
 
 ```sh
-pnpm jobs:robots                                                         # every active source against robots.txt
+pnpm --filter @buffalo/web jobs:robots                                  # every active source against robots.txt
 pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --source=<source-id>
 pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline-dir=<dir> --source=<ids>
 ```
@@ -210,19 +175,9 @@ Not collected: Workable's global feed (HTTP 429, no closure evidence), Haley RSS
 
 Every job and event read checks the source's robots.txt in code (`apps/web/src/lib/http/robots.ts`, inside `fetchTextWithStatus`). A new source cannot skip it.
 
-| robots.txt                                                                                                                       | Result                                                                                                            |
-| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Rules match the product token (`BuffaloProjectsJobsCollector`, `BuffaloProjectsEventsCollector`, `BuffaloProjectsAccuracyAudit`) | Longest `Allow`/`Disallow` wins, `Allow` on a tie; otherwise the `*` group applies. Cached 24h per origin         |
-| 4xx (not 429)                                                                                                                    | No rules, everything allowed                                                                                      |
-| 5xx, timeout, failure, or over 512 KiB                                                                                           | Nothing on the host is fetched (`robots_unavailable`); asked again after 10 minutes                               |
-| 429                                                                                                                              | Back off (Retry-After, else 5/10/20 s), holding the host's throttle group; then `robots_unavailable` for 1 minute |
-| Cloudflare bot challenge (`cf-mitigated: challenge`)                                                                             | Fails as `challenged` with no retry; that host (not its throttle group) closes for an hour                        |
-
-- A refused read throws `robots_disallowed` or `robots_unavailable`. The source keeps its previous postings for 5 days; data triage names the cause `robots-txt` (or `auth-or-bot-wall`), and the audit reports the job `robots-disallowed`.
-- All `*.myworkdayjobs.com` tenants share one throttle group (`hostThrottle.ts`): a 429 pauses them all, but a bot challenge closes only the tenant that sent it.
 - Redirects a fetch follows itself are not rechecked. Adapters that follow redirects by hand check every hop.
 
-When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page), ask the employer for a feed or permission, or pause the source. Run `pnpm jobs:robots` after adding a source and before restoring a paused one. It is read-only, exits 1 if anything is blocked or unknown, and takes `--json`.
+When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page), ask the employer for a feed or permission, or pause the source. Run `pnpm --filter @buffalo/web jobs:robots` after adding a source and before restoring a paused one.
 
 ### Withheld and rejected sources
 
@@ -250,16 +205,7 @@ Job sources left unread: Oracle-hosted boards (Dollar General: Oracle calls the 
 
 Both audits are read-only unless told otherwise, read each source one request at a time per host (1.5 s apart) as `BuffaloProjectsAccuracyAudit/1.0`, and never file issues, push or deploy. An unreadable page is `unverifiable` with a reason, never counted as exact or as an error.
 
-| Command                               | What it does                                                                                                                                                                                                                                             |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm jobs:audit`                     | Weekly sample of about 45 jobs from the jobs snapshot; prints only                                                                                                                                                                                       |
-| `pnpm jobs:audit --write`             | Also writes `apps/web/src/data/reports/jobs-accuracy-<week>.json` and `jobs-accuracy-history.json` (the public [methodology](https://buffaloprojects.com/methodology/jobs-and-events#accuracy) page reads these). Commit both and merge through the gate |
-| `--week=2026-W43`                     | Rerun a named week (the week is the sampling seed). `--write --replace` overwrites                                                                                                                                                                       |
-| `--rendered`                          | Also compare each job's live page (`--site=` for a preview): posted date, employment type, JSON-LD `baseSalary`. Listed beside the report, not counted                                                                                                   |
-| `--source=<id>[,<id>] [--count=10]`   | Spot-check named sources after changing a reader. Refuses `--write`                                                                                                                                                                                      |
-| `pnpm events:audit`                   | Up to 40 events in the next 30 days; prints only                                                                                                                                                                                                         |
-| `--sample=60 --days=14 --seed=<date>` | Size, window and seed (default today)                                                                                                                                                                                                                    |
-| `--json --out=<file>`                 | JSON output, and write it to a file                                                                                                                                                                                                                      |
+Flags: `apps/web/scripts/jobs-accuracy-audit.ts` and `apps/web/scripts/events-accuracy-audit.ts` (`pnpm jobs:audit`, `pnpm events:audit`).
 
 Kill switches: `JOBS_ACCURACY_AUDIT=off` and `EVENTS_ACCURACY_AUDIT=off` exit without fetching. To take the public number down, remove its section from the methodology page; reports stay as history.
 
@@ -288,7 +234,7 @@ Against the schema.org Event data on the source page (Meetup, Luma, Eventbrite, 
 
 Refresh-time checks that complement it:
 
-- `pnpm events:refresh` reads each Meetup event page for its venue and each Luma calendar's item list for location.
+- `pnpm --filter @buffalo/web events:refresh` reads each Meetup event page for its venue and each Luma calendar's item list for location.
 - Every upcoming hand-curated row's cited page is re-read (`src/events/curatedCheck.ts`). A 404/410, a cancelled status, or a healthy Meetup calendar that no longer lists the date hides the row. A failed read never does. If more than 30% (and more than two) of one host's rows look removed in a run, none are hidden. Date and venue disagreements are flagged in `artifacts/events-refresh-report.json` and `data:triage`, not edited.
 - Page reads are cached 20 hours and capped at 250 a run. `sourceCheckedAt` means only "the last time a refresh successfully read this event's source"; a failed read never sets it. The published `checkedAt` prefers it and event pages show it as "Last checked".
 
@@ -321,7 +267,3 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s|$NIGHTLY_RETRY"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
-
-### Checking the project record end to end
-
-With the local emulator server running, `RECORD_JOURNEY_URL=http://localhost:<port> pnpm --filter @buffalo/web record:journey` clicks every control on Projects and one project at 1440 and 390 wide and checks the screens against the record. It archives what it made.

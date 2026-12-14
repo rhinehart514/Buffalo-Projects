@@ -74,6 +74,16 @@ function https(value, label) {
   );
 }
 
+/** PUBLIC_MCP_TOOLS, read from its TypeScript source: the tools `/mcp` registers. */
+export async function readPublicMcpTools(
+  source = new URL("../apps/web/app/mcp/serverCard.ts", import.meta.url),
+) {
+  const text = await readFile(source, "utf8");
+  const list = /export const PUBLIC_MCP_TOOLS = \[([^\]]*)\]/.exec(text);
+  assert(list, "serverCard.ts: PUBLIC_MCP_TOOLS array not found");
+  return [...list[1].matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
+}
+
 /** Validate only this package's supported contract, offline; not an OpenAI review substitute. */
 export async function validatePackage(
   root = pluginRoot,
@@ -287,6 +297,12 @@ export async function validatePackage(
     /^---\nname: buffalo-seeker\ndescription: [^\n]+\n---\n/.test(skill),
     "Valid skill name and description required",
   );
+  const publicTools = await readPublicMcpTools();
+  for (const [, tool] of skill.matchAll(/`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/g))
+    assert(
+      publicTools.includes(tool),
+      `SKILL.md names ${tool}, which the public MCP no longer has`,
+    );
   const dependency = contents(
     "skills/buffalo-seeker/agents/openai.yaml",
   ).toString("utf8");
