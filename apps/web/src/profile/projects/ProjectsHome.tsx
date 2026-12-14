@@ -11,17 +11,21 @@ import {
 } from "react";
 
 import { failed } from "./frame";
+import { suggest, type Suggestion } from "./intent";
 import { takeKeepHandoff } from "./keepHandoff";
 import { useLeaving } from "./leaving";
 import {
   ProjectsTable,
   stampOf,
   type Readings,
+  type TableHandle,
 } from "./measures/ProjectsTable";
+import type { RowView } from "./measures/rows";
 import { ImportPanel, WAYS, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 
 import { Link } from "@/components/common/Link";
+import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -31,8 +35,11 @@ import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import {
   addRepository,
   keepYourProject,
+  lookAtYourProjects,
+  readYourNews,
   readYourProjects,
   readYourReadings,
+  setBackBurner,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
@@ -44,6 +51,9 @@ import { useAuthStore } from "@/stores/authStore";
  * of every project you are on, each column a chart of our own measures read
  * from its connected sources. Adding opens under the bar.
  */
+
+/** How often an open page checks for records that arrived. */
+const POLL_MS = 45_000;
 
 type Yours =
   | { readonly status: "loading" }
@@ -77,15 +87,30 @@ export function ProjectsHome({
   const [adding, setAdding] = useState(Boolean(add || start.trim() || keep));
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
+  const table = useRef<TableHandle>(null);
+  const [typed, setTyped] = useState("");
+  const [view, setView] = useState<RowView>({ kind: "all" });
+  // When the person last looked before this sitting: what arrived after it
+  // rises, marked. Read once a sitting; undefined until it is.
+  const since = useRef<string | null | undefined>(undefined);
+  const [lookedAt, setLookedAt] = useState<string | null>(null);
+  const polled = useRef<string>(new Date().toISOString());
 
   const readMeasures = useCallback(async (ids: readonly string[]) => {
     if (!ids.length) {
       setReadings({ status: "ready", value: {} });
       return;
     }
-    const read = await readYourReadings(await ownerToken(), ids).catch(() => ({
-      ok: false as const,
-    }));
+    const token = await ownerToken();
+    if (since.current === undefined) {
+      const looked = await lookAtYourProjects(token).catch(() => null);
+      since.current = looked?.ok ? looked.value : null;
+      setLookedAt(since.current);
+    }
+    polled.current = new Date().toISOString();
+    const read = await readYourReadings(token, ids, since.current).catch(
+      () => ({ ok: false as const }),
+    );
     setReadings(
       read.ok ? { status: "ready", value: read.value } : { status: "failed" },
     );
@@ -192,6 +217,176 @@ export function ProjectsHome({
     }
   }, [initialized, uid, keep, start, load, keepIt, router]);
 
+  // Records that arrive while the page is open move into their cells: a
+  // small check a minute for anything new, then only the projects that
+  // moved are read again.
+  const readingIds = useMemo(
+    () =>
+      yours.status === "ready" && yours.value
+        ? yours.value.projects
+            .filter((item) => item.project.status !== "paused")
+            .map((item) => item.project.id)
+        : [],
+    [yours],
+  );
+  useEffect(() => {
+    if (!readingIds.length) {
+      return undefined;
+    }
+    const tick = async () => {
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+      const token = await ownerToken();
+      const after = polled.current;
+      polled.current = new Date().toISOString();
+      const news = await readYourNews(token, readingIds, after).catch(
+        () => null,
+      );
+      if (!news?.ok || !news.value.length) {
+        // Still re-render, so an agent's thirty minutes run out on time.
+        setReadings((current) => ({ ...current }));
+        return;
+      }
+      const fresh = await readYourReadings(
+        token,
+        news.value,
+        since.current ?? null,
+      ).catch(() => null);
+      if (fresh?.ok) {
+        setReadings((current) =>
+          current.status === "ready"
+            ? { status: "ready", value: { ...current.value, ...fresh.value } }
+            : current,
+        );
+      }
+    };
+    const timer = window.setInterval(() => void tick(), POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [readingIds]);
+
+  const openAdd = useCallback((words = "") => {
+    setAdding(true);
+    if (words) {
+      setSaid(words);
+    }
+    window.requestAnimationFrame(() => field.current?.focus());
+  }, []);
+
+  const moveToBackBurner = useCallback(
+    async (projectId: string, name: string, on: boolean) => {
+      const moved = await setBackBurner(await ownerToken(), projectId, on);
+      if (!moved.ok) {
+        failed(moved.error);
+        return;
+      }
+      await load();
+      say({
+        look: "toast",
+        text: on
+          ? `${name} is on the back burner.`
+          : `${name} is back in the table.`,
+        undo: () =>
+          void (async () => {
+            const back = await setBackBurner(
+              await ownerToken(),
+              projectId,
+              !on,
+            );
+            if (back.ok) {
+              await load();
+            } else {
+              failed(back.error);
+            }
+          })(),
+      });
+    },
+    [load],
+  );
+
+  const intentProjects = useMemo(
+    () =>
+      (yours.status === "ready" && yours.value ? yours.value.projects : []).map(
+        (item) => ({
+          id: item.project.id,
+          name: item.project.name,
+          backBurner: item.project.status === "paused",
+        }),
+      ),
+    [yours],
+  );
+  const suggestions = useMemo(
+    () => suggest(typed, intentProjects),
+    [typed, intentProjects],
+  );
+  const run = useCallback(
+    (suggestion: Suggestion | undefined) => {
+      if (!suggestion) {
+        return;
+      }
+      const intent = suggestion.intent;
+      const previous = view;
+      const narrow = (next: RowView, words: string) => {
+        setView(next);
+        say({
+          look: "toast",
+          text: words,
+          undo: () => setView(previous),
+        });
+      };
+      switch (intent.kind) {
+        case "filter":
+          setView({ kind: "filter", text: intent.text });
+          return;
+        case "quiet":
+          setTyped("");
+          narrow(
+            { kind: "quiet", days: intent.days },
+            `Showing projects quiet ${intent.days} days or more.`,
+          );
+          return;
+        case "moving":
+          setTyped("");
+          narrow({ kind: "moving" }, "Showing projects moving this week.");
+          return;
+        case "connect":
+          setTyped("");
+          router.push(
+            `/sources?connect=${intent.service}&project=${encodeURIComponent(intent.project.id)}`,
+          );
+          return;
+        case "backBurner":
+          setTyped("");
+          void moveToBackBurner(
+            intent.project.id,
+            intent.project.name,
+            intent.on,
+          );
+          return;
+        case "open": {
+          setTyped("");
+          const item = (
+            yours.status === "ready" && yours.value ? yours.value.projects : []
+          ).find((p) => p.project.id === intent.project.id);
+          if (item) {
+            router.push(item.project.path);
+          }
+          return;
+        }
+        case "peek":
+          setTyped("");
+          setView({ kind: "all" });
+          table.current?.peek(intent.project.id);
+          return;
+        case "add":
+          setTyped("");
+          openAdd(intent.text);
+          return;
+      }
+    },
+    [view, router, moveToBackBurner, openAdd, yours],
+  );
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const words = said.trim();
@@ -229,6 +424,26 @@ export function ProjectsHome({
         title="Projects"
         purpose="Every project, measured from its sources"
         stamp={stamp}
+        tools={
+          all.length ? (
+            <CommandField
+              value={typed}
+              onChange={(next) => {
+                setTyped(next);
+                if (!next.trim() && view.kind === "filter") {
+                  setView({ kind: "all" });
+                }
+              }}
+              suggestions={suggestions.map((item, index) => ({
+                key: `${index}:${item.label}`,
+                label: item.label,
+              }))}
+              onRun={(index) => run(suggestions[index])}
+              label="Find a project or type what to do"
+              placeholder="Find or do"
+            />
+          ) : null
+        }
         action={
           empty ? null : (
             <Button
@@ -243,7 +458,9 @@ export function ProjectsHome({
               }}
             >
               <Icon name="plus" size={16} />
-              Add project
+              <span>
+                Add <span className={styles["addWord"]}>project</span>
+              </span>
             </Button>
           )
         }
@@ -322,6 +539,26 @@ export function ProjectsHome({
         ) : null}
         {projects.length ? (
           <ProjectsTable
+            handle={table}
+            view={view}
+            narrowed={
+              view.kind === "quiet" || view.kind === "moving" ? (
+                <>
+                  {view.kind === "quiet"
+                    ? `Showing projects quiet ${view.days} days or more.`
+                    : "Showing projects moving this week."}{" "}
+                  <Button
+                    variant="link"
+                    size="xs"
+                    onClick={() => setView({ kind: "all" })}
+                  >
+                    Show all
+                  </Button>
+                </>
+              ) : null
+            }
+            since={lookedAt}
+            onAdd={() => openAdd()}
             projects={projects}
             readings={readings}
             onRetry={() =>

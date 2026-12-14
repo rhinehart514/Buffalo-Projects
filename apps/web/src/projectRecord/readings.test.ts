@@ -113,6 +113,28 @@ describe("readingsFrom", () => {
     expect(r.measures.happened.at(-1)?.live).toBe(1);
   });
 
+  it("reports going live only once a source has shown it can, so a repo without deploys shows no 0", () => {
+    const quietRepo = readingsFrom([repo], [event(0), event(3)], NOW);
+    expect(quietRepo.reports).toEqual({
+      progress: true,
+      live: false,
+      saved: true,
+    });
+    // A release from before the twelve weeks still says the repo can report it.
+    const older = { ...event(0, "release"), at: "2026-06-01T17:00:00.000Z" };
+    const released = readingsFrom([repo], [event(0)], NOW, {
+      history: [older],
+    });
+    expect(released.reports.live).toBe(true);
+    expect(released.measures.happened.every((w) => w.live === 0)).toBe(true);
+  });
+
+  it("reports no progress from a visitors source alone", () => {
+    const stats: RecordSource = { ...repo, id: "s2", kind: "analytics" };
+    const r = readingsFrom([stats], [], NOW, { privateSources: true });
+    expect(r.reports).toEqual({ progress: false, live: false, saved: false });
+  });
+
   it("says no source is connected rather than showing a zero", () => {
     const r = readingsFrom([], [], NOW);
     expect(r.connected).toEqual([]);

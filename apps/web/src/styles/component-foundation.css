@@ -749,6 +749,11 @@
 )[data-ending-style] {
   transition-duration: var(--duration-exit);
 }
+/* A reading popover (what a number is made of): small, 12px in. */
+[data-slot="popover-popup"][data-size="tip"] {
+  padding: calc(var(--spacing) * 3);
+  max-width: min(320px, calc(100vw - 24px));
+}
 /* A menu item's 6px curve sits 6px inside the menu's 12px one. */
 :is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
   padding: 6px;

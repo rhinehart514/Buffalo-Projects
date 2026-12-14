@@ -15,6 +15,7 @@ import {
 import {
   BrandMark,
   EmptySlot,
+  EvidenceBody,
   Figure,
   StageLadder,
   type StageName,
@@ -115,6 +116,24 @@ export function MeasureFigure({
       tone={view.tone}
       chart={view.chart(height, title)}
       note={noted ? FORMULAS[view.key].line : undefined}
+      empty={
+        view.empty ? (
+          <EmptySlot sources={view.empty} words={view.emptyWords} />
+        ) : undefined
+      }
+      evidence={
+        view.empty
+          ? undefined
+          : {
+              label: view.evidence.label,
+              body: (
+                <EvidenceBody
+                  head={view.evidence.head}
+                  records={view.evidence.records}
+                />
+              ),
+            }
+      }
     />
   );
 }

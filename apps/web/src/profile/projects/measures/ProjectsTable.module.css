@@ -16,7 +16,7 @@
   outline: none;
 }
 
-/* A phone: each project two charts deep, the rest in Peek. */
+/* A phone: each project four compact charts deep, the rest in Peek. */
 .phoneRows {
   display: grid;
   margin-inline: calc(var(--page-gutter) * -1);
@@ -48,8 +48,24 @@
 
 .phoneCharts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.phoneFold {
+  display: grid;
+  gap: 8px;
+}
+
+.phoneFoldButton {
+  justify-self: start;
+  min-height: var(--size-touch);
+}
+
+.phoneFoldStrips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 /* Peek beside the table, as beside every list. */
