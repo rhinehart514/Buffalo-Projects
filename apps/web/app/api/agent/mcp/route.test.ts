@@ -3,6 +3,7 @@
 // not the one Node's Request accepts.
 
 import {
+  HANDOFF_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
@@ -140,6 +141,7 @@ describe("/api/agent/mcp", () => {
         ...RECORD_TOOL_NAMES,
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
+        ...HANDOFF_TOOL_NAMES,
       ].sort(),
     );
   });
@@ -152,6 +154,7 @@ describe("/api/agent/mcp", () => {
         ...RECORD_TOOL_NAMES,
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
+        ...HANDOFF_TOOL_NAMES,
       ].sort(),
     );
   });
