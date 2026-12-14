@@ -10,6 +10,7 @@ import { z } from "zod";
 import { resolveBaseUrl } from "./context.js";
 import { content } from "./format.js";
 import { registerFundingTools } from "./fundingTools.js";
+import { registerHandoffTools } from "./handoffTools.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 
 /**
@@ -206,4 +207,5 @@ export function registerRecordTools(server: McpServer): void {
       }),
   });
   registerFundingTools(server);
+  registerHandoffTools(server);
 }

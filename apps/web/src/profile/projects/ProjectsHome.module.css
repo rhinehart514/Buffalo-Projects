@@ -58,6 +58,27 @@
   font-weight: var(--font-weight-medium);
 }
 
+.waitingList {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+}
+
+.waitingItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.waitingMeta {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
 .waitingNone {
   color: var(--color-ink-3);
   font-size: var(--text-body);

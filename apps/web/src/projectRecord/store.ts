@@ -45,6 +45,12 @@ import {
   type ProjectState,
 } from "./core";
 import {
+  forgetHandoffsOf,
+  handBackRevokedKey,
+  readOpenHandoffs,
+  writeLeavingHandoffs,
+} from "./handoffStore";
+import {
   forgetBoardGrants,
   leaveSharedBoards,
   removeBoardPins,
@@ -206,6 +212,10 @@ export async function changeProjectMembers(
         ),
       ]),
     );
+    // Open handoffs that waited on someone who left are handed on.
+    const openHandoffs = gone.length
+      ? await readOpenHandoffs(db, tx, projectId)
+      : [];
     await forgetBoardGrants(tx, db, projectId, [
       ...Object.keys(change.add ?? {}),
       ...(change.remove ?? []),
@@ -213,6 +223,7 @@ export async function changeProjectMembers(
     for (const doc of handed.flatMap((snap) => snap.docs)) {
       tx.delete(doc.ref);
     }
+    writeLeavingHandoffs(tx, openHandoffs, gone, members, now);
     const next = recordProjectSchema.parse({
       ...project,
       members,
@@ -1043,6 +1054,8 @@ export async function revokeAgentKey(
       tx.update(ref, { revokedAt: now.toISOString() });
     }
   });
+  // Work handed to the key goes to the person who held it.
+  await handBackRevokedKey(db, keyId, now);
 }
 
 /** Resolve a bearer token to a grant. Looks up by id, compares in constant time. */
@@ -1292,6 +1305,7 @@ export async function leaveProjectRecords(
           .collection(RECORD_COLLECTIONS.briefReads)
           .where("holderId", "==", uid),
       );
+      const openHandoffs = await readOpenHandoffs(db, tx, project.id);
       await forgetBoardGrants(tx, db, project.id, [uid]);
       const kept = withoutPerson(project, uid);
       if (!kept) {
@@ -1300,6 +1314,7 @@ export async function leaveProjectRecords(
       for (const read of briefReads.docs) {
         tx.delete(read.ref);
       }
+      writeLeavingHandoffs(tx, openHandoffs, [uid], kept.members, now);
       const next = recordProjectSchema.parse({
         ...kept,
         updatedAt: now.toISOString(),
@@ -1366,6 +1381,9 @@ export async function leaveProjectRecords(
   // A code traded just before it was deleted above mints its key moments
   // later; this last pass switches that one off too.
   keysRevoked += await revokeHeldKeys(db, uid, now, labels);
+  // Handoffs they asked for or were handed go; their moves on others' stay
+  // without them.
+  await forgetHandoffsOf(db, uid);
   return {
     keysRevoked,
     projectsLeft,
@@ -1398,6 +1416,7 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   for (const name of [
     RECORD_COLLECTIONS.joins,
     RECORD_COLLECTIONS.shareLinks,
+    RECORD_COLLECTIONS.handoffs,
   ]) {
     const held = await db
       .collection(name)

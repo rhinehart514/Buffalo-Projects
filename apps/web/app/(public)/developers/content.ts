@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's five tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's eight tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -207,5 +207,17 @@ export const BUILDER_TOOLS: readonly {
   {
     name: "buffalo.funding",
     does: "Programs open on /funding for this project by its company facts, or one program’s packet to draft from. A person sends the application.",
+  },
+  {
+    name: "buffalo.handoffs",
+    does: "What waits on this agent, oldest first, or one project’s handoffs: what’s asked, who asked, its state and every move.",
+  },
+  {
+    name: "buffalo.handoff",
+    does: "Give a person or an agent on the project something to do. Attributed to the agent; one that needs consent only a person finishes.",
+  },
+  {
+    name: "buffalo.handoff_state",
+    does: "Move a handoff: working, needs a person, done, failed or canceled, with a message and links to what was made.",
   },
 ];

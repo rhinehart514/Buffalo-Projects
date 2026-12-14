@@ -25,11 +25,13 @@ import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import {
   addRepository,
   keepYourProject,
+  readWaitingOnYou,
   readYourProjects,
   readYourReadings,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import type { WaitingHandoff } from "@/projectRecord/handoffStore";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
@@ -61,6 +63,7 @@ export function ProjectsHome({
   const [said, setSaid] = useState(start);
   const [yours, setYours] = useState<Yours>({ status: "loading" });
   const [readings, setReadings] = useState<Readings>({ status: "loading" });
+  const [waiting, setWaiting] = useState<readonly WaitingHandoff[]>([]);
   const [keeping, setKeeping] = useState(false);
   const [way, setWay] = useState<Way | null>(
     add === "github" ? "github" : null,
@@ -93,6 +96,14 @@ export function ProjectsHome({
         ? { status: "ready", value: result.value }
         : { status: "failed", error: result.error },
     );
+    // What waits on you is its own read: a miss leaves the strip as it was.
+    void readWaitingOnYou(token)
+      .then((read) => {
+        if (read.ok) {
+          setWaiting(read.value.waiting);
+        }
+      })
+      .catch(() => undefined);
     if (result.ok) {
       void readMeasures(
         (result.value?.projects ?? []).map((item) => item.project.id),
@@ -263,7 +274,25 @@ export function ProjectsHome({
           <h2 id="waiting-on-you" className={styles["waitingTitle"]}>
             Waiting on you
           </h2>
-          <p className={styles["waitingNone"]}>Nothing is waiting on you.</p>
+          {waiting.length ? (
+            <ol className={styles["waitingList"]}>
+              {waiting.map((item) => {
+                const path = projects.find(
+                  (row) => row.project.id === item.projectId,
+                )?.project.path;
+                return (
+                  <li key={item.id} className={styles["waitingItem"]}>
+                    {path ? <a href={path}>{item.ask}</a> : item.ask}
+                    <span className={styles["waitingMeta"]}>
+                      {item.projectName} · {item.stateWords}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className={styles["waitingNone"]}>Nothing is waiting on you.</p>
+          )}
         </section>
 
         {yours.status === "failed" ? (

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { FUNDING_TOOL_NAMES } from "./fundingTools.js";
+import { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
 import { RECORD_TOOL_NAMES } from "./recordTools.js";
 import { createProjectRecordMcpServer } from "./servers.js";
 
@@ -29,18 +30,18 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list four record tools plus funding, with honest annotations", async () => {
+  it("list four record tools plus funding and handoffs, with honest annotations", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
     const names: readonly string[] = RECORD_TOOL_NAMES;
     // The record and funding, nothing else: no scanner or legacy project tools.
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [...names, ...FUNDING_TOOL_NAMES].sort(),
+      [...names, ...FUNDING_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(4);
-    expect(tools).toHaveLength(5);
+    expect(tools).toHaveLength(8);
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });

@@ -30,6 +30,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "builders/owner/privateContext/alerts",
   "searchDemand/signal-1",
   "searchDemandReports/latest",
+  "projectRecords/project-1",
+  "recordHandoffs/handoff-1",
 ] as const;
 
 const RETIRED_PATHS = [

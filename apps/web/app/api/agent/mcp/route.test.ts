@@ -2,7 +2,10 @@
 // The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
 // not the one Node's Request accepts.
 
-import { RECORD_TOOL_NAMES } from "buffalo-projects-mcp/servers";
+import {
+  HANDOFF_TOOL_NAMES,
+  RECORD_TOOL_NAMES,
+} from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { handlePublicMcpRequest } from "../../../mcp/handler";
@@ -132,14 +135,24 @@ describe("/api/agent/mcp", () => {
 
     const names = await toolNames(post, AGENT_KEY);
     expect(names.sort()).toEqual(
-      [...PUBLIC_MCP_TOOLS, ...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+      [
+        ...PUBLIC_MCP_TOOLS,
+        ...RECORD_TOOL_NAMES,
+        "buffalo.funding",
+        ...HANDOFF_TOOL_NAMES,
+      ].sort(),
     );
   });
 
   it("serves an account key the same tools", async () => {
     const names = await toolNames(handler(), ACCOUNT_KEY);
     expect(names.sort()).toEqual(
-      [...PUBLIC_MCP_TOOLS, ...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+      [
+        ...PUBLIC_MCP_TOOLS,
+        ...RECORD_TOOL_NAMES,
+        "buffalo.funding",
+        ...HANDOFF_TOOL_NAMES,
+      ].sort(),
     );
   });
 

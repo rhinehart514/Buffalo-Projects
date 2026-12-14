@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds five tools over a builder's own projects. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these five, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds eight tools over a builder's own projects. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these eight, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -69,7 +69,7 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the UR
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-The five tools: `apps/mcp/src/recordTools.ts`.
+The record tools and funding: `apps/mcp/src/recordTools.ts`; handoffs: `apps/mcp/src/handoffTools.ts`.
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
@@ -96,6 +96,16 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 Company facts are the brief's `company` section. People write them on the project.
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
+
+### Handoffs
+
+Work handed between people and agents on a project, in the A2A task shape (12/14). Rules: [architecture](architecture.md#project-record).
+
+- `buffalo.handoffs` (read): without `projectId`, what waits on this key (open work handed to it that it can act on now, oldest first, with `counts` per project) and what it `asked`; with `projectId`, that project's handoffs, open first (`all: true` adds finished ones). `GET /api/handoffs`, `GET /api/projects/:id/handoffs?state=all`.
+- `buffalo.handoff`: hand work to a person on the project or to an agent key that reaches it, with a `clientId` you would reuse on retry. `POST /api/projects/:id/handoffs`.
+- `buffalo.handoff_state`: move one, with a message and links. `PATCH /api/projects/:id/handoffs/:handoffId`.
+
+Every handoff and move is attributed to the key. An agent never marks completed one that `needsPerson`: it moves it to `input-required` with what is ready, and a person finishes it. A2A between builders comes first; the open A2A protocol follows.
 
 ## Changing MCP
 
