@@ -14,11 +14,15 @@ import {
   type PasswordChangeRequest,
 } from "./sections/AccountSection";
 import { AlertsSection } from "./sections/AlertsSection";
-import { DangerSection } from "./sections/DangerSection";
+import { DangerSection, type DeletionWords } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { ExposureSection } from "./sections/ExposureSection";
 import { IdentitySection } from "./sections/IdentitySection";
 
+import {
+  accountDeletionPreviewSchema,
+  deletionPreviewWords,
+} from "@/builders/deletionPreviewContract";
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
@@ -50,7 +54,10 @@ export default function SettingsPage() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteUnderstood, setDeleteUnderstood] = useState(false);
+  const [deletionWords, setDeletionWords] = useState<
+    DeletionWords | null | "failed"
+  >(null);
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
   const loaded = originalBuilder !== null;
@@ -119,6 +126,38 @@ export default function SettingsPage() {
       controller.abort();
     };
   }, [uid, authLoading, attempt]);
+  // What deleting would remove, counted from the account's own records, so
+  // the line before the button and the confirm say it exactly.
+  const hasBuilder = Boolean(originalBuilder);
+  useEffect(() => {
+    if (!uid || !hasBuilder) {
+      return;
+    }
+    // Counted again when the confirm opens, so it says what goes right now.
+    const controller = new AbortController();
+    void clientRequest<unknown>(
+      "/api/builder/me/deletion",
+      {
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(20000),
+        ]),
+      },
+      "Could not count what deletion removes.",
+    )
+      .then((body) => {
+        const preview = accountDeletionPreviewSchema.safeParse(body);
+        setDeletionWords(
+          preview.success ? deletionPreviewWords(preview.data) : "failed",
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setDeletionWords("failed");
+        }
+      });
+    return () => controller.abort();
+  }, [uid, hasBuilder, deleteOpen]);
   // Reauthenticate the current Firebase user with their password and return a
   // fresh ID token. Returns null when reauth fails (treat as bad password).
   const reauthAndGetToken = async (
@@ -238,13 +277,7 @@ export default function SettingsPage() {
     if (deletingRef.current) {
       return;
     }
-    if (deleteConfirmText !== originalBuilder?.handle) {
-      say({
-        look: "toast",
-        tone: "failed",
-        text: "Handle does not match.",
-        irreversible: true,
-      });
+    if (!deleteUnderstood || !originalBuilder?.handle) {
       return;
     }
 
@@ -396,18 +429,21 @@ export default function SettingsPage() {
               </SettingsLine>
             </SectionCard>
             <AlertsSection />
-            <DangerSection onDelete={() => setDeleteOpen(true)} />
+            <DangerSection
+              words={deletionWords}
+              onDelete={() => setDeleteOpen(true)}
+            />
             <DeleteAccountDialog
               open={deleteOpen}
               onOpenChange={(open) => {
                 setDeleteOpen(open);
                 if (!open) {
-                  setDeleteConfirmText("");
+                  setDeleteUnderstood(false);
                 }
               }}
-              builderHandle={originalBuilder.handle ?? ""}
-              confirmText={deleteConfirmText}
-              setConfirmText={setDeleteConfirmText}
+              words={deletionWords}
+              understood={deleteUnderstood}
+              setUnderstood={setDeleteUnderstood}
               onConfirm={() => {
                 void handleDelete();
               }}

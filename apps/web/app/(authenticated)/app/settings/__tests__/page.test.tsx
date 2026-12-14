@@ -23,6 +23,16 @@ const builder = {
   oneLiner: "Makes maps",
   email: "owner@test.local",
 };
+const preview = {
+  projectsDeleted: 3,
+  projectsLeft: 0,
+  agentKeys: 2,
+  savedItems: 5,
+  savedSearches: 0,
+  follows: 0,
+  teamsDeleted: 0,
+  teamsLeft: 0,
+};
 beforeEach(() => {
   vi.clearAllMocks();
   // jsdom lays nothing out, so it has no scrolling to a section.
@@ -33,7 +43,9 @@ beforeEach(() => {
     vi.fn(async (path: string) =>
       path.includes("agent-keys")
         ? Response.json({ keys: [] })
-        : Response.json({ builder }),
+        : path.includes("/me/deletion")
+          ? Response.json(preview)
+          : Response.json({ builder }),
     ),
   );
 });
@@ -151,4 +163,32 @@ it("keeps a failed load retryable instead of presenting account setup", async ()
   );
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("owner@test.local")).toBeVisible();
+});
+it("names what deleting removes, and the confirm needs a box that repeats the count", async () => {
+  const user = userEvent.setup();
+  render(<SettingsPage />);
+  expect(
+    await screen.findByText(
+      "Erases 3 projects, 5 saved items and your profile, for good. 2 agent keys stop working.",
+    ),
+  ).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Delete everything" }));
+  const dialog = await screen.findByRole("dialog");
+  const erase = screen.getByRole("button", { name: "Delete forever" });
+  expect(erase).toBeDisabled();
+  expect(dialog).toHaveTextContent("Erases 3 projects, 5 saved items");
+  await user.click(
+    screen.getByRole("checkbox", {
+      name: "I understand my 3 projects will be deleted",
+    }),
+  );
+  expect(erase).toBeEnabled();
+  await user.click(erase);
+  const deletes = vi
+    .mocked(fetch)
+    .mock.calls.filter(([, init]) => init?.method === "DELETE");
+  expect(deletes).toHaveLength(1);
+  expect(new Headers(deletes[0]?.[1]?.headers).get("X-Confirm-Delete")).toBe(
+    "owner",
+  );
 });

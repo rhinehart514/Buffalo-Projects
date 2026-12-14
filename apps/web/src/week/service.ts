@@ -24,6 +24,7 @@ import { jobHistory } from "@/changes/jobHistoryLedger";
 import { getPublicMapObjectInspectors } from "@/composition/publicMap";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { readPublishedJob } from "@/jobs/publicRead";
+import { savedOpportunitySchema } from "@/next-steps/contracts";
 import { loadNextSteps } from "@/next-steps/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
@@ -74,16 +75,22 @@ export async function readHiddenKeys(
   );
 }
 
+/** The fields of a save that the week compares; a save missing one is skipped. */
+const savedFactsSchema = savedOpportunitySchema.pick({
+  id: true,
+  kind: true,
+  title: true,
+  organization: true,
+  href: true,
+  facts: true,
+});
+
 /** What a saved item's source says now against what it said when saved. */
 async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
-  const saved = (await loadNextSteps(uid)).items as Array<{
-    id: string;
-    kind: "job" | "event" | "venue";
-    title: string;
-    organization: string;
-    href: string;
-    facts: string[];
-  }>;
+  const saved = (await loadNextSteps(uid)).items.flatMap((item) => {
+    const parsed = savedFactsSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
   if (saved.length === 0) {
     return [];
   }

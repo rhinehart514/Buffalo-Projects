@@ -14,7 +14,10 @@
  * A message is shown only where its look's host is mounted.
  */
 
+import { createElement } from "react";
 import { toast, type ExternalToast } from "sonner";
+
+import { UndoCountdown } from "./UndoCountdown";
 
 /** How long a message holds. */
 export const SAID_FOR_MS = 4200;
@@ -37,6 +40,8 @@ interface SaidText {
   readonly action?: { label: string; onClick: () => void } | undefined;
   /** A failure: stays as long as an undo does, with a way to dismiss it. */
   readonly keep?: boolean | undefined;
+  /** Toast look with undo: count the seconds left to undo down on the toast. */
+  readonly countdown?: boolean | undefined;
 }
 
 export type Said = SaidText &
@@ -92,6 +97,21 @@ function sayAsToast(said: Said) {
           ? toast.info
           : toast;
   const options = toastOptions(said);
+  if (options && said.undo && said.countdown) {
+    // The countdown, not sonner's timer (which pauses on hover), ends it.
+    const id = `say-${Date.now()}-${Math.random()}`;
+    const until = Date.now() + UNDO_FOR_MS;
+    show(said.text, {
+      ...options,
+      id,
+      duration: Number.POSITIVE_INFINITY,
+      description: createElement(UndoCountdown, {
+        until,
+        onDone: () => toast.dismiss(id),
+      }),
+    });
+    return;
+  }
   if (options) {
     show(said.text, options);
   } else {
