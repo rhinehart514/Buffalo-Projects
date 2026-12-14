@@ -466,12 +466,15 @@
   min-width: 0;
 }
 
+/* Two lines at most: a health fact reads whole, a long commit is cut. */
 .evidenceTitle {
+  display: -webkit-box;
   overflow: hidden;
   min-width: 0;
   color: var(--color-ink-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 a.evidenceTitle {
