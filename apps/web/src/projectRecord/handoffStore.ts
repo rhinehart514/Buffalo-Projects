@@ -354,17 +354,25 @@ export async function listProjectHandoffs(
   }
   const project = recordProjectSchema.parse(snap.data());
   authorize(grant, project, "read");
-  let query = handoffs(db).where("projectId", "==", projectId);
-  if (options.openOnly) {
-    query = query.where("open", "==", true);
-  }
-  const [found, canHandTo] = await Promise.all([
-    query.limit(500).get(),
+  const ofProject = handoffs(db).where("projectId", "==", projectId);
+  // Open ones are read on their own (a project holds at most 200), so a long
+  // finished history never crowds them out; finished ones are a sample.
+  const [openSnap, allSnap, canHandTo] = await Promise.all([
+    ofProject
+      .where("open", "==", true)
+      .limit(HANDOFF_LIMITS.openPerProject)
+      .get(),
+    options.openOnly ? null : ofProject.limit(500).get(),
     readHandoffTargets(db, grant, project),
   ]);
+  const byId = new Map<string, Handoff>();
+  for (const snap of [openSnap, allSnap]) {
+    for (const { handoff } of snap ? parsed(snap) : []) {
+      byId.set(handoff.id, handoff);
+    }
+  }
   return {
-    handoffs: parsed(found)
-      .map(({ handoff }) => handoff)
+    handoffs: [...byId.values()]
       .sort(
         (a, b) =>
           Number(b.open) - Number(a.open) ||
@@ -575,26 +583,35 @@ export function writeLeavingHandoffs(
   return changed;
 }
 
-/** A revoked key's open work goes to the person who held it. */
+/**
+ * A revoked key's open work goes to the person who held it. Each one is
+ * read again in its own transaction, so a handoff moved or deleted since
+ * the query is never overwritten or brought back.
+ */
 export async function handBackRevokedKey(
   db: Firestore,
   keyId: string,
   now: Date,
 ): Promise<number> {
-  const open = parsed(
-    await handoffs(db)
-      .where("assignee", "==", `a:${keyId}`)
-      .where("open", "==", true)
-      .limit(500)
-      .get(),
-  );
+  const open = await handoffs(db)
+    .where("assignee", "==", `a:${keyId}`)
+    .where("open", "==", true)
+    .limit(500)
+    .get();
   let changed = 0;
-  for (const { ref, handoff } of open) {
-    const next = afterKeyRevoked(handoff, keyId, now);
-    if (next) {
-      await ref.set(next);
-      changed += 1;
-    }
+  for (const doc of open.docs) {
+    const moved = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(doc.ref);
+      const handoff = snap.exists
+        ? handoffSchema.safeParse(snap.data()).data
+        : undefined;
+      const next = handoff ? afterKeyRevoked(handoff, keyId, now) : null;
+      if (next) {
+        tx.set(doc.ref, next);
+      }
+      return next !== null;
+    });
+    changed += Number(moved);
   }
   return changed;
 }

@@ -296,10 +296,13 @@ export function moveHandoff(
   if (unchanged) {
     return handoff;
   }
-  if (handoff.history.length >= HANDOFF_LIMITS.history) {
+  // A full history still takes the move that finishes it, keeping the
+  // latest moves, so a handoff can always be closed.
+  const finishing = HANDOFF_TERMINAL.has(update.state);
+  if (handoff.history.length >= HANDOFF_LIMITS.history && !finishing) {
     throw new RecordRuleBroken(
       "conflict",
-      "This handoff has moved too many times; finish it and call buffalo.handoff for the rest",
+      `This handoff has moved too many times. Finish it (${MOVE} with state "completed", "failed" or "canceled") and call buffalo.handoff for the rest`,
     );
   }
   const at = now.toISOString();
@@ -315,7 +318,7 @@ export function moveHandoff(
           by: actor,
           message: update.message ?? update.consent?.ask ?? null,
         },
-      ],
+      ].slice(-HANDOFF_LIMITS.history),
       artifacts: mergeArtifacts(handoff.artifacts, update.artifacts ?? []),
       consent: consentAfterMove(handoff.consent, update, actor, at),
       updatedAt: at,

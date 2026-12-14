@@ -12,6 +12,7 @@ import {
 } from "@buffalo/schema";
 
 import { RecordRuleBroken, type ActorGrant } from "./core";
+import { moveHandoff, planHandoff } from "./handoffs";
 import {
   answerHandoff,
   createHandoff,
@@ -593,6 +594,43 @@ describe("moving a handoff", () => {
     );
     expect(answered.turn).toBe("theirs");
     expect((await readWaiting(db, koda.grant)).total).toBe(1);
+  });
+
+  it("always takes the move that finishes a handoff, even with a full history", () => {
+    const start = planHandoff({
+      projectId: "p1",
+      grant: ana,
+      create: ask({ kind: "person", id: "bo" }),
+      to: { kind: "person", id: "bo" },
+      now: T0,
+    });
+    let handoff = start;
+    for (let i = 1; i < 100; i += 1) {
+      handoff = moveHandoff(
+        handoff,
+        bo.actor,
+        { state: "working", message: `step ${i}` },
+        at(i),
+      );
+    }
+    expect(handoff.history).toHaveLength(100);
+    expect(() =>
+      moveHandoff(
+        handoff,
+        bo.actor,
+        { state: "working", message: "more" },
+        at(101),
+      ),
+    ).toThrow(RecordRuleBroken);
+    const done = moveHandoff(
+      handoff,
+      bo.actor,
+      { state: "completed" },
+      at(102),
+    );
+    expect(done.state).toBe("completed");
+    expect(done.history).toHaveLength(100);
+    expect(done.history.at(-1)?.state).toBe("completed");
   });
 
   it("lets an agent finish ordinary work handed to it", async () => {
