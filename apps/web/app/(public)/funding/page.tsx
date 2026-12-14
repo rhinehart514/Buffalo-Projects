@@ -37,8 +37,6 @@ import {
 } from "@/funding/display";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { landmarkPhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Money and programs for Buffalo founders";
@@ -140,7 +138,6 @@ export default function FundingPage() {
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title={TITLE}
-      band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
       figures={[
         { value: programs.length.toLocaleString("en-US"), label: "open" },
         {

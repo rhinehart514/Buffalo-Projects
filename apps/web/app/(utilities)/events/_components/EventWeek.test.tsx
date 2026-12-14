@@ -103,7 +103,7 @@ describe("the week", () => {
 
   it("shows all seven days with no when", () => {
     renderWeek();
-    expect(screen.getByText(/THIS WEEK · WED 9–TUE 15/u)).toBeInTheDocument();
+    expect(screen.getByText(/This week · Wed 9–Tue 15/u)).toBeInTheDocument();
     expect(
       within(desktopWeek()).getByRole("link", { name: /Event tuesday/u }),
     ).toBeInTheDocument();
@@ -112,7 +112,7 @@ describe("the week", () => {
   it("narrows to the weekend for ?when=weekend", () => {
     renderWeek("?when=weekend");
     expect(
-      screen.getByText(/THIS WEEKEND · FRI 11–SUN 13/u),
+      screen.getByText(/This weekend · Fri 11–Sun 13/u),
     ).toBeInTheDocument();
     const grid = desktopWeek();
     expect(
@@ -161,19 +161,18 @@ describe("the week", () => {
 
   it("narrows to today for ?when=today", () => {
     renderWeek("?when=today");
-    expect(screen.getByText(/TODAY · WED 9/u)).toBeInTheDocument();
+    expect(screen.getByText(/Today · Wed 9/u)).toBeInTheDocument();
     expect(
       within(desktopWeek()).queryByRole("link", { name: /Event friday/u }),
     ).not.toBeInTheDocument();
   });
 
-  it("leads with the downtown skyline in ink and the week's three counts", () => {
+  it("names the week in the page bar with its three counts, no band above", () => {
     const { container } = renderWeek();
-    const band = container.querySelector("figure img");
-    expect(band).toHaveAttribute("src", "/ink/erie-basin.png");
-    expect(container.querySelector("figcaption")).toHaveTextContent(
-      "Reading Tom",
-    );
+    // Linear's frame (2026-12-11): a list opens on its page bar, not a band.
+    expect(container.querySelector("figure img")).toBeNull();
+    const bar = container.querySelector("[data-page-bar]");
+    expect(bar).toHaveTextContent("Events in Buffalo");
     const figure = (label: string) =>
       screen.getByText(label, { selector: "dt" }).nextElementSibling
         ?.textContent;

@@ -142,8 +142,11 @@
 }
 
 /* What fits you: a few questions above the list, answered in place. */
+/* The list fills the pane; the questions keep the frame's width, so six
+   selects never stretch past what an answer needs. */
 .fit {
   display: grid;
+  max-width: var(--page-max);
   gap: 16px;
   padding: 20px;
   border: 1px solid transparent;

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { ConfirmedTime } from "./ConfirmedTime";
 import styles from "./JobCollectionPage.module.css";
 import { peekJob } from "./peekJob";
 
@@ -22,8 +21,6 @@ import {
 } from "@/components/patterns/IndexPage";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
-import { EMPLOYMENT_TYPE_WORDS } from "@/jobs/postingDistinctions";
-import { EmploymentTypeSchema } from "@/jobs/schema";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -64,14 +61,7 @@ export function jobFreshness(
   return checked - posted < DAY_MS ? "new" : "current";
 }
 
-type JobColumn =
-  | "role"
-  | "employer"
-  | "where"
-  | "kind"
-  | "pay"
-  | "posted"
-  | "confirmed";
+type JobColumn = "role" | "employer" | "where" | "pay" | "posted";
 
 // Beside the page rail the grid is about 720px wide, so the role, employer
 // and pay keep the room and the rest step aside: a job's title is what a
@@ -84,7 +74,7 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortable: true,
     phone: "title",
   },
-  { key: "employer", header: "Employer", width: "md", sortable: true },
+  { key: "employer", header: "Employer", width: "lg", sortable: true },
   {
     key: "where",
     header: "Where",
@@ -92,7 +82,6 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortable: true,
     hideBelow: "lg",
   },
-  { key: "kind", header: "Kind", width: "sm", hideBelow: "lg" },
   {
     key: "pay",
     header: "Pay",
@@ -111,22 +100,9 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortFirst: "desc",
     hideBelow: "md",
   },
-  {
-    key: "confirmed",
-    header: "Confirmed",
-    width: "sm",
-    sortable: true,
-    sortFirst: "desc",
-    hideBelow: "lg",
-  },
 ];
 
 const BULK: GridBulkActions = [{ kind: "copy-links", label: "Copy links" }];
-
-function kindWord(job: BuffaloNowJob): string {
-  const type = EmploymentTypeSchema.safeParse(job.employmentType);
-  return (type.success ? EMPLOYMENT_TYPE_WORDS[type.data] : undefined) ?? "—";
-}
 
 function shortDate(value: string | null | undefined): string {
   return value
@@ -144,27 +120,24 @@ function Pay({ job }: { job: BuffaloNowJob }) {
   );
 }
 
-/** The source check: its mark, then when it was. */
-function Confirmed({ job }: { job: BuffaloNowJob }) {
-  const freshness = jobFreshness(job);
+/**
+ * When it was posted. The page bar says every row was checked today, so a
+ * row only marks the exception: one carried from an earlier check.
+ */
+function Posted({ job }: { job: BuffaloNowJob }) {
   const confirmation = job.sourceConfirmation;
-  if (!freshness || !confirmation) {
-    return <>—</>;
+  const date = shortDate(job.postedAt);
+  if (!confirmation || jobFreshness(job) !== "stale") {
+    return <>{date}</>;
   }
   return (
     <span className={styles["confirmed"]}>
       <Freshness
-        state={freshness}
+        state="stale"
         size="sm"
-        label={
-          freshness === "new"
-            ? "New: posted within a day of this check"
-            : freshness === "stale"
-              ? `Last confirmed ${formatBuffaloDate(confirmation.at, { year: undefined })}`
-              : "Confirmed at the source"
-        }
+        label={`Last confirmed ${formatBuffaloDate(confirmation.at, { year: undefined })}`}
       />
-      <ConfirmedTime at={confirmation.at} precision="day" month="short" bare />
+      {date}
     </span>
   );
 }
@@ -197,7 +170,6 @@ function jobSort(job: BuffaloNowJob): GridRow<JobColumn>["sort"] {
     where: job.city ?? job.location,
     pay: job.annualMinimumPay ?? null,
     posted: job.postedAt ?? null,
-    confirmed: job.sourceConfirmation?.at ?? null,
   };
 }
 
@@ -211,10 +183,8 @@ function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
       role: <Link href={job.detailPath}>{job.title}</Link>,
       employer: job.employer,
       where: job.city ?? job.location ?? "—",
-      kind: kindWord(job),
       pay: <Pay job={job} />,
-      posted: shortDate(job.postedAt),
-      confirmed: <Confirmed job={job} />,
+      posted: <Posted job={job} />,
     },
     pictures: employerPicture(job.employer),
     sort: jobSort(job),
@@ -240,10 +210,8 @@ function requisitionRow(
       role: `${group.title}, ${group.jobs.length} openings`,
       employer: first.employer,
       where: first.city ?? first.location ?? "—",
-      kind: kindWord(first),
       pay: pays.size === 1 ? <Pay job={first} /> : "Varies",
-      posted: shortDate(newest.postedAt),
-      confirmed: <Confirmed job={newest} />,
+      posted: <Posted job={newest} />,
     },
     pictures: employerPicture(first.employer),
     sort: jobSort(newest),
@@ -261,10 +229,8 @@ function requisitionRow(
         ),
         employer: "",
         where: "",
-        kind: "",
         pay: <Pay job={job} />,
-        posted: shortDate(job.postedAt),
-        confirmed: <Confirmed job={job} />,
+        posted: <Posted job={job} />,
       },
       sort: jobSort(job),
       actions: applyAction(job),

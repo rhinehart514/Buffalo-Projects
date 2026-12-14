@@ -26,18 +26,15 @@
 .credit {
   margin: calc(var(--spacing) * 3) 0 0;
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 
 /* Under the one blue action: who said it and when we last read them. */
 .checked {
   margin: calc(var(--spacing) * 2) 0 0;
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--tracking-micro);
   line-height: var(--leading-ui);
 }

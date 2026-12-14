@@ -323,8 +323,6 @@
   font-size: var(--text-micro);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 
 .dayTile strong {
@@ -504,8 +502,6 @@
   color: var(--color-ink-3);
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 
 .detailsText {

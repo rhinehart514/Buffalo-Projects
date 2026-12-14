@@ -310,14 +310,10 @@ describe("JobCollectionPage", () => {
     expect(fresh).toHaveTextContent("Varies");
     const first = foldedRow("General Duty Nurse at Lakeside Health, opening 1");
     expect(first).toHaveTextContent("Not posted");
-    // Posted the day of the check that found it.
-    expect(
-      first
-        .querySelector('[data-slot="freshness"]')
-        ?.getAttribute("aria-label"),
-    ).toBe("New: posted within a day of this check");
-    expect(first).toHaveTextContent(/today|yesterday|Oct 1/);
-    expect(first).not.toHaveTextContent(/\bon Oct/);
+    // The row says when it was posted; a fresh opening carries no mark, only a
+    // stale one does.
+    expect(first).toHaveTextContent("Oct 2");
+    expect(first.querySelector('[data-slot="freshness"]')).toBeNull();
     expect(
       foldedRow("General Duty Nurse at Lakeside Health, opening 2"),
     ).toHaveTextContent("$40/hr");

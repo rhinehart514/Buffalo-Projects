@@ -8,7 +8,7 @@
   --ruler: calc(var(--spacing) * 14);
   --inspector: calc(var(--spacing) * 72);
 
-  padding: calc(var(--spacing) * 8) var(--page-gutter) 0;
+  padding: var(--page-top) var(--page-gutter) 0;
   font-family: var(--font-sans);
   font-size: var(--text-control);
   color: var(--color-ink);
@@ -21,24 +21,13 @@
 .host,
 .ruler,
 .listTime {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
-/* ── The band: Fountain Plaza in ink, edge to edge above the title ───── */
-.band {
-  margin: calc(var(--spacing) * -8) calc(var(--page-gutter) * -1)
-    calc(var(--spacing) * 10);
-}
-
-.band figure {
-  margin: 0;
-}
-
-/* ── The head: the title, the week's numbers, the chips ─────────────── */
+/* ── The head: the week it shows and the chips; the title and the week's
+   numbers are in the page bar ───────────────────────────────────────── */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -48,48 +37,6 @@
   margin-bottom: calc(var(--spacing) * 6);
 }
 
-.titleBlock {
-  display: grid;
-  gap: calc(var(--spacing) * 1);
-}
-
-/* Up to three counts level with the title; the label reads under each. */
-.figures {
-  display: flex;
-  gap: calc(var(--spacing) * 7);
-  margin: 0;
-}
-
-.figures div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-}
-
-.figures dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-number);
-  line-height: var(--leading-tight);
-}
-
-.figures dt {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
-  color: var(--color-ink-2);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-page);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--text-hero--letter-spacing);
-  line-height: var(--text-page--line-height);
-}
-
 .figure {
   display: grid;
   gap: calc(var(--spacing) * 0.5);
@@ -97,9 +44,8 @@
 }
 
 .figure span {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
   color: var(--color-ink-3);
 }
 
@@ -117,26 +63,39 @@
   margin-left: 0;
 }
 
+/* The jobs list's chips: a 32px outline, the current one on the well like
+   the sidebar's picked place. */
 .filter {
   display: inline-flex;
   align-items: center;
-  height: calc(var(--spacing) * 7);
+  height: var(--size-control);
   padding: 0 calc(var(--spacing) * 3);
-  border: 0;
+  border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-control);
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   font: inherit;
-  font-size: var(--text-meta);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
   color: var(--color-ink-2);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .filter:hover {
+    border-color: var(--color-ink-3);
+    color: var(--color-ink);
+  }
 }
 
 .filter[aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-card);
+  border-color: var(--color-line-strong);
+  background: var(--color-well);
+  color: var(--color-ink);
 }
 
 /* ── The week: a ruler and seven days ────────────────────────────────── */
@@ -312,6 +271,7 @@
 }
 
 .cardMain {
+  container-type: inline-size;
   display: flex;
   gap: calc(var(--spacing) * 2);
   align-items: flex-start;
@@ -326,7 +286,7 @@
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-control--line-height);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -352,6 +312,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* A narrow day gives the name the whole card: the picture goes, so no word
+   breaks in half. */
+@container (max-width: 179px) {
+  .thumb {
+    display: none;
+  }
 }
 
 /* The host's whole name, on two lines when the day is narrow. */
@@ -428,9 +396,8 @@
   display: flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
   color: var(--color-link);
   white-space: nowrap;
 }
@@ -515,9 +482,8 @@
   border: 0;
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
   color: var(--color-ink-3);
   cursor: pointer;
 }
@@ -559,10 +525,8 @@
 
 .facts dt {
   padding-top: 1px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
@@ -591,10 +555,8 @@
   padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-2);
   text-decoration: none;
 }
@@ -706,22 +668,6 @@
 
 /* Phone: one day at a time, the days as a strip. */
 @media (max-width: 899px) {
-  .page {
-    padding-top: calc(var(--spacing) * 5);
-  }
-
-  .band {
-    margin-top: calc(var(--spacing) * -5);
-  }
-
-  .figures div {
-    align-items: flex-start;
-  }
-
-  .title {
-    font-size: var(--text-title);
-  }
-
   /* Every chip stays in view: the row wraps instead of scrolling off. */
   .chips {
     width: 100%;
@@ -764,9 +710,8 @@
   }
 
   .stripDay span {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-micro);
-    letter-spacing: var(--text-micro--letter-spacing);
     color: var(--color-ink-3);
   }
 
@@ -846,9 +791,7 @@
   border: 0;
   background: none;
   color: var(--color-link);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   cursor: pointer;
 }

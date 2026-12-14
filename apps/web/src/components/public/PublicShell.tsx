@@ -188,12 +188,14 @@ function Account({ row = false }: { row?: boolean }) {
 }
 
 /**
- * The public site's frame, as the Library's sidebar draws it. At 1024px and
- * wider a 232px sidebar holds the brand, the places with their counts, and
+ * The public site's frame: Linear's, as shadcn's inset sidebar. At 1024px
+ * and wider a 256px sidebar holds the brand, the search, the places with
+ * their counts, and
  * your avatar menu (settings, sign out) at its foot. Narrower, a compact top
- * bar opens the same places in a sheet. Every page ends with the one search
- * bar, which searches the list you are on (12/10); a page with its own field
- * (the map, the Projects canvas) keeps that one instead. Art-directed pages
+ * bar opens the same places in a sheet. The one search, which searches the
+ * list you are on (12/10), sits at the top of the sidebar on a wide screen
+ * and at the foot of the page on a phone; a page with its own field (the
+ * map, the Projects canvas) keeps that one instead. Art-directed pages
  * keep the top bar.
  */
 export function PublicShell({
@@ -211,7 +213,8 @@ export function PublicShell({
   const home = useHomeHref();
   const [menu, setMenu] = useState(false);
   const search = siteSearchFor(pathname, counts);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const sideSearchRef = useRef<HTMLInputElement>(null);
+  const dockSearchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (ownChrome) {
@@ -230,8 +233,14 @@ export function PublicShell({
         return;
       }
       // One search field: a page that brings its own (the canvas bar on
-      // Projects) takes the shortcut; otherwise the bar at the foot.
-      const field = pageOwnField() ?? searchRef.current;
+      // Projects) takes the shortcut; otherwise whichever of the
+      // sidebar field and the foot bar is showing at this width.
+      const field =
+        pageOwnField() ??
+        [sideSearchRef.current, dockSearchRef.current].find(
+          (input) => input?.offsetParent,
+        ) ??
+        sideSearchRef.current;
       if (!field) {
         return;
       }
@@ -269,6 +278,15 @@ export function PublicShell({
             <span className={styles["word"]}>Buffalo Projects</span>
           </Link>
         </div>
+        {search ? (
+          <Suspense fallback={null}>
+            <PublicShellSearch
+              ref={sideSearchRef}
+              search={search}
+              placement="side"
+            />
+          </Suspense>
+        ) : null}
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
@@ -306,7 +324,11 @@ export function PublicShell({
         {children}
         {search ? (
           <Suspense fallback={null}>
-            <PublicShellSearch ref={searchRef} search={search} />
+            <PublicShellSearch
+              ref={dockSearchRef}
+              search={search}
+              placement="dock"
+            />
           </Suspense>
         ) : null}
       </div>

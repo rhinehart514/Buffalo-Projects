@@ -14,6 +14,7 @@ import {
 import styles from "./EventWeek.module.css";
 
 import { Link } from "@/components/common/Link";
+import { PageCrumbs } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import {
@@ -32,8 +33,6 @@ import {
   type WeekWhen,
   weekDatesFor,
 } from "@/events/week";
-import { landmarkPhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 
 /*
  * The week (picked 2026-12-09): seven days side by side, each night out a
@@ -463,33 +462,34 @@ function WeekBody({
       data-picked={picked ? "" : undefined}
       style={{ "--days": shown.length } as CSSProperties}
     >
-      <div className={styles["band"]}>
-        <PlaceBand photo={landmarkPhoto("erie-basin")} tone="ink" />
-      </div>
+      <PageCrumbs
+        crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+        title={
+          searched ? `Events matching “${query?.trim()}”` : "Events in Buffalo"
+        }
+        figures={figures.map((figure) => ({
+          label: figure.label,
+          value: figure.value.toLocaleString("en-US"),
+        }))}
+        actions={
+          <>
+            <Link href={mapPath}>Map</Link>
+            <a href={calendarPath}>Add to calendar</a>
+          </>
+        }
+      />
       <header className={styles["head"]}>
-        <div className={styles["titleBlock"]}>
-          <h1 className={styles["title"]}>
-            {searched
-              ? `Events matching “${query?.trim()}”`
-              : "Events in Buffalo"}
-          </h1>
-          <p className={styles["figure"]} aria-live="polite">
-            <span>
-              {filtered
-                ? `${total.toLocaleString("en-US")} OF ${listed.toLocaleString("en-US")} `
-                : ""}
-              {period.toUpperCase()} · {span}
-            </span>
-          </p>
-        </div>
-        <dl className={styles["figures"]}>
-          {figures.map((figure) => (
-            <div key={figure.label}>
-              <dt>{figure.label}</dt>
-              <dd>{figure.value.toLocaleString("en-US")}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className={styles["figure"]} aria-live="polite">
+          <span>
+            {filtered
+              ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
+              : ""}
+            {filtered
+              ? period
+              : period.charAt(0).toUpperCase() + period.slice(1)}{" "}
+            · {span}
+          </span>
+        </p>
         <div className={styles["chips"]}>
           <div role="group" aria-label="When" className={styles["chips"]}>
             {(
@@ -531,12 +531,6 @@ function WeekBody({
               </Button>
             ))}
           </div>
-          <Link className={styles["filter"]} href={mapPath}>
-            Map
-          </Link>
-          <a className={styles["filter"]} href={calendarPath}>
-            Add to calendar
-          </a>
         </div>
       </header>
 
@@ -558,7 +552,7 @@ function WeekBody({
                   aria-label={`${day.label}, ${count} events`}
                 >
                   <span className={styles["weekday"]}>
-                    {day.date === today ? "TODAY" : day.weekday}
+                    {day.date === today ? "Today" : day.weekday}
                   </span>
                   <b>{day.day}</b>
                   <span className={styles["count"]}>{count}</span>
@@ -671,7 +665,7 @@ function WeekBody({
                     void setDay(day.date === today ? null : day.date)
                   }
                 >
-                  <span>{day.date === today ? "TODAY" : day.weekday}</span>
+                  <span>{day.date === today ? "Today" : day.weekday}</span>
                   <b>{day.day}</b>
                   <span>{count}</span>
                 </Button>

@@ -122,10 +122,8 @@
 
 .dateMonth {
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-meta);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 
 .dateDay {
@@ -143,11 +141,9 @@
 
 .when {
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--tracking-micro);
   line-height: var(--leading-ui);
-  text-transform: uppercase;
 }
 
 .when[data-today] {

@@ -12,36 +12,59 @@ export interface PageCrumb {
 }
 
 /**
- * Where a page sits, outermost first, without the page itself: its title
- * names it. One line on the page's gutter that sticks under the shell while
- * the page scrolls, so it must be a direct child of the page, never inside
- * a grid cell. `actions` sit at its far end.
+ * The page bar: where a page sits, outermost first, in one 48px line across
+ * the pane that sticks under the shell while the page scrolls (Linear's
+ * frame, shadcn's header height, 2026-12-11). A list names itself in it:
+ * `title` is then the page's h1 and `figures` its counts beside it. A record
+ * leaves `title` out and opens with its own PageHead. Must be a direct child
+ * of the page, never inside a grid cell. `actions` sit at its far end.
  */
 export function PageCrumbs({
   crumbs,
+  title = null,
+  figures = [],
   actions = null,
 }: {
   crumbs: readonly PageCrumb[];
+  /** The page's own name, as its h1, when the page has no PageHead title. */
+  title?: ReactNode;
+  /** Up to three counts beside the title: "3,880 open". */
+  figures?: readonly PageFigure[];
   actions?: ReactNode;
 }) {
-  if (!crumbs.length && !actions) {
+  if (!crumbs.length && !actions && !title) {
     return null;
   }
   return (
-    <div className={styles["crumbs"]}>
-      <nav aria-label="Breadcrumb">
-        <ol>
-          {crumbs.map((crumb, index) => (
-            <li key={`${crumb.label}-${index}`}>
-              {crumb.href ? (
-                <Link href={crumb.href}>{crumb.label}</Link>
-              ) : (
-                <span>{crumb.label}</span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
+    <div className={styles["crumbs"]} data-page-bar="">
+      <div className={styles["trail"]}>
+        {crumbs.length ? (
+          <nav aria-label="Breadcrumb" data-titled={title ? "" : undefined}>
+            <ol>
+              {crumbs.map((crumb, index) => (
+                <li key={`${crumb.label}-${index}`}>
+                  {crumb.href ? (
+                    <Link href={crumb.href}>{crumb.label}</Link>
+                  ) : (
+                    <span>{crumb.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
+        {title ? <h1 className={styles["barTitle"]}>{title}</h1> : null}
+        {title && figures.length > 0 ? (
+          <dl className={styles["barFigures"]}>
+            {figures.slice(0, 3).map((figure) => (
+              <div key={figure.label}>
+                <dt>{figure.label}</dt>
+                <dd>{figure.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
       {actions ? <div className={styles["crumbActions"]}>{actions}</div> : null}
     </div>
   );
@@ -58,14 +81,15 @@ export interface PageFigure {
 }
 
 export function PageHead({
-  title,
+  title = null,
   summary = null,
   actions = null,
   figures = [],
   className,
   children = null,
 }: {
-  title: ReactNode;
+  /** Left out when the page bar already names the page (an Index). */
+  title?: ReactNode;
   /** Up to three numbers beside the title, each counted today. */
   figures?: readonly PageFigure[];
   /** One line under the title: counts, or what the record is in a sentence. */
@@ -90,9 +114,9 @@ export function PageHead({
             ))}
           </dl>
         </div>
-      ) : (
+      ) : title ? (
         <h1 className={styles["title"]}>{title}</h1>
-      )}
+      ) : null}
       {actions ? (
         <div className={styles["summaryRow"]}>
           {summary ? <p className={styles["summary"]}>{summary}</p> : null}

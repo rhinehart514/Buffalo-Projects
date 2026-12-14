@@ -61,7 +61,7 @@
 @media (min-width: 1024px) {
   .side {
     position: sticky;
-    top: calc(var(--layout-nav-offset) + var(--size-touch));
+    top: calc(var(--layout-nav-offset) + var(--size-header));
     margin-top: calc(var(--spacing) * 2);
   }
 }

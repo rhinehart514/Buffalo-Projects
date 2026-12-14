@@ -1033,7 +1033,7 @@ function UrlSortedGrid<Key extends string>(props: GridProps<Key>) {
 }
 
 /**
- * A dense table of records: 32px rows, fixed column widths, a sticky header,
+ * A table of records: 40px rows (shadcn's table), fixed column widths, a sticky header,
  * sortable columns kept in `?sort=`, an optional checkbox and row number,
  * up to two actions a row and a selection bar of up to four. J and K move
  * between rows, X ticks one, Space opens it beside the grid; Escape closes
