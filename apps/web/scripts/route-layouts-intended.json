@@ -9,6 +9,7 @@
   "/b/[handle]/[project]": "Detail",
   "/c/[cardId]": "Read",
   "/projects": "Special",
+  "/sources": "Index",
   "/s/[token]": "Detail",
   "/chatgpt": "Read",
   "/cli/login": "Form",

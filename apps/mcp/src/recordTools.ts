@@ -2,6 +2,7 @@ import {
   agentEventInputSchema,
   agentEventKindSchema,
   changesCursorSchema,
+  keyConnectorSchema,
   sourceKindSchema,
 } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -100,8 +101,13 @@ export const RECORD_TOOL_NAMES = [
   "buffalo.project",
   "buffalo.record",
   "buffalo.attach",
+  "buffalo.connect",
   "buffalo.update",
 ] as const;
+
+const connectLinksSchema = z.looseObject({
+  connectLinks: z.record(z.string(), z.string()),
+});
 
 export function registerRecordTools(server: McpServer): void {
   register(server, {
@@ -186,6 +192,45 @@ export function registerRecordTools(server: McpServer): void {
         method: "POST",
         body: JSON.stringify({ kind, ref, label }),
       }),
+  });
+  register(server, {
+    name: "buffalo.connect",
+    title: "Connect a source Buffalo Projects reads itself",
+    readOnly: false,
+    description: `Connect Stripe (payments, customers) or Plausible (people reached) to a project so Buffalo Projects reads it every night and charts what the source says. With key: a read-only key you hold for your person (Stripe: a restricted key, rk_live_ or rk_test_, with Read on Charges and Customers, never an sk_ secret key; Plausible: a Stats API key plus site, e.g. example.com). It is checked, stored sealed, never shown again (only its last four characters), and read once right away. Without key: returns connectLink, a page your person opens to paste the key themselves; hand it to them. Numbers you report with buffalo.record are never charted; only what the source itself says is. Needs the sources scope and a project your person owns. ${RECORD_RULE}`,
+    schema: z
+      .object({
+        projectId: projectIdInputSchema,
+        connector: keyConnectorSchema,
+        key: z.string().min(8).max(400).optional(),
+        site: z.string().min(3).max(253).optional(),
+      })
+      .strict(),
+    handler: async ({ projectId, connector, key, site }) => {
+      if (!key) {
+        const read = connectLinksSchema.parse(
+          await call(
+            `/api/projects/${projectId}/connections`,
+            "read the project's sources",
+          ),
+        );
+        return {
+          connected: false,
+          connectLink: read.connectLinks[connector] ?? null,
+          next: "Give your person connectLink. They paste the key there; nothing is read until they do.",
+        };
+      }
+      return call(
+        `/api/projects/${projectId}/connections`,
+        "connect the source",
+        {
+          method: "POST",
+          body: JSON.stringify(
+            site ? { connector, key, site } : { connector, key },
+          ),
+        },
+      );
+    },
   });
   register(server, {
     name: "buffalo.update",

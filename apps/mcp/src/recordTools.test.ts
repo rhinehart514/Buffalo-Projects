@@ -30,7 +30,7 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list four record tools plus funding and the two team tools, with honest annotations", async () => {
+  it("list five record tools plus funding and the two team tools, with honest annotations", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
@@ -40,8 +40,8 @@ describe("project record tools", () => {
       [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
-    expect(record).toHaveLength(4);
-    expect(tools).toHaveLength(7);
+    expect(record).toHaveLength(5);
+    expect(tools).toHaveLength(8);
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -427,5 +427,102 @@ describe("a new agent's first calls", () => {
         }
       }
     }
+  });
+});
+
+describe("buffalo.connect", () => {
+  // Built at run time so no committed line looks like a real key to a scanner.
+  const KEY = ["rk", "test", "abcdefghijklmnopWXYZ"].join("_");
+  function connected(fetchMock: ReturnType<typeof vi.fn>) {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_BASE_URL", "https://buffaloprojects.com");
+    vi.stubGlobal("fetch", fetchMock);
+  }
+
+  it("sends a key it holds to the project's connections, and the answer never echoes it", async () => {
+    const sent: { path: string; method: string; body: unknown }[] = [];
+    connected(
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        sent.push({
+          path: new URL(request.url).pathname,
+          method: request.method,
+          body: await request.json(),
+        });
+        return Response.json(
+          {
+            source: { id: "s1", kind: "payments", label: "Stripe" },
+            connection: { sourceId: "s1", last4: "WXYZ", state: "reading" },
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.connect",
+        arguments: {
+          projectId: "p1",
+          connector: "stripe",
+          key: KEY,
+        },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(sent).toEqual([
+      {
+        path: "/api/projects/p1/connections",
+        method: "POST",
+        body: { connector: "stripe", key: KEY },
+      },
+    ]);
+    expect(JSON.stringify(result.content)).not.toContain("abcdefghijklmnop");
+    expect(JSON.stringify(result.content)).toContain("WXYZ");
+  });
+
+  it("without a key, returns the link the person opens to finish", async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        connections: [],
+        connectLinks: {
+          plausible:
+            "https://buffaloprojects.com/sources?connect=plausible&project=p1",
+        },
+      }),
+    );
+    connected(fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.connect",
+        arguments: { projectId: "p1", connector: "plausible" },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(JSON.stringify(result.content)).toContain(
+      "sources?connect=plausible&project=p1",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a connector it doesn't read before anything leaves the machine", async () => {
+    const fetchMock = vi.fn();
+    connected(fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.connect",
+        arguments: { projectId: "p1", connector: "ga4", key: "x".repeat(20) },
+      }),
+    );
+    expect(result.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("says agent-reported numbers are never charted", async () => {
+    const tools = await withClient(
+      async (client) => (await client.listTools()).tools,
+    );
+    const tool = tools.find((t) => t.name === "buffalo.connect");
+    expect(tool?.description).toContain("never charted");
+    expect(tool?.description).toMatch(/never an sk_ secret key/u);
   });
 });

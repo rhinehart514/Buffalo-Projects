@@ -480,14 +480,28 @@ export function sourceStandsBehind(
   event: RecordEvent,
   source: RecordSource | null,
 ): "source" | "check" | null {
-  if (!source?.countsPublicly || event.sourceId !== source.id) {
+  if (!source?.countsPublicly || !readBySource(event, source)) {
     return null;
   }
+  return event.kind === "check" ? "check" : "source";
+}
+
+/**
+ * Whether this source's own reader wrote the event, whether or not it counts
+ * on a public page: what a project's own charts read. A number a person or an
+ * agent reports, even naming the source, is never this.
+ */
+export function readBySource(
+  event: RecordEvent,
+  source: RecordSource | null,
+): boolean {
   const { actor } = event;
-  if (actor.kind === "source" && actor.sourceId === source.id) {
-    return event.kind === "check" ? "check" : "source";
-  }
-  return null;
+  return (
+    source !== null &&
+    event.sourceId === source.id &&
+    actor.kind === "source" &&
+    actor.sourceId === source.id
+  );
 }
 
 /**
