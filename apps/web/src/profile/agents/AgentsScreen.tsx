@@ -11,7 +11,13 @@ import {
 } from "react";
 
 import styles from "./Agents.module.css";
-import { agentsApi, type AgentsApi } from "./agentsApi";
+import {
+  agentHelpKey,
+  agentsApi,
+  agentsViewKey,
+  readAgentHelp,
+  type AgentsApi,
+} from "./agentsApi";
 
 import {
   CrosshairProvider,
@@ -56,6 +62,7 @@ import {
   Users,
 } from "@/icons";
 import { agentMarkOf } from "@/profile/marks";
+import { useOwnerRead } from "@/profile/ownerReads";
 import { usePhone } from "@/profile/projects/measures/ProjectsTable";
 import { percent } from "@/profile/projects/measures/words";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -213,41 +220,37 @@ export function AgentsBody({
   onSignedOut: () => void;
 }) {
   const phone = usePhone();
-  const [view, setView] = useState<AgentsView | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [help, setHelp] = useState<Help>({ status: "loading" });
+  // Your agents and their help come from the cache every signed-in page
+  // shares: shown at once when held, read again behind them.
+  const viewRead = useOwnerRead(ready ? uid : null, agentsViewKey(api), () =>
+    api.read(),
+  );
+  const view = viewRead.value ?? null;
+  const error = viewRead.error;
+  const ids = view ? view.projects.map((project) => project.id) : null;
+  const helpRead = useOwnerRead(
+    ready ? uid : null,
+    ids ? agentHelpKey(api, ids) : null,
+    () => readAgentHelp(api, ids ?? []),
+  );
+  const help: Help = helpRead.value
+    ? { status: "ready", value: helpRead.value }
+    : helpRead.error
+      ? { status: "failed" }
+      : { status: "loading" };
   const [connecting, setConnecting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   // Switched off this visit: the row stays, greyed, so you see it took.
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
 
-  const reload = useCallback(async () => {
-    try {
-      const next = await api.read();
-      setView(next);
-      setError(null);
-      const ids = next.projects.map((project) => project.id);
-      if (!ids.length) {
-        setHelp({ status: "ready", value: {} });
-        return;
-      }
-      const read = await api.help(ids).catch(() => null);
-      setHelp(read ? { status: "ready", value: read } : { status: "failed" });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Your agents didn’t load.");
-    }
-  }, [api]);
+  const reload = () =>
+    Promise.all([viewRead.again(), helpRead.again()]).then(() => undefined);
 
   useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    if (!uid) {
+    if (ready && !uid) {
       onSignedOut();
-      return;
     }
-    void reload();
-  }, [ready, uid, reload, onSignedOut]);
+  }, [ready, uid, onSignedOut]);
 
   const agents = useMemo(() => view?.agents ?? [], [view]);
   const empty = view !== null && agents.length === 0;

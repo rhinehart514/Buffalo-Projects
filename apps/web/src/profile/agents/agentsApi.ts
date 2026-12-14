@@ -1,4 +1,5 @@
 import { clientRequest } from "@/lib/http/clientRequest";
+import { sourceOf } from "@/profile/ownerReads";
 import type { AgentHelp } from "@/projectRecord/agentHelp";
 import {
   agentsViewSchema,
@@ -26,6 +27,33 @@ export interface AgentsApi {
   help(
     projectIds: readonly string[],
   ): Promise<Readonly<Record<string, AgentHelp>> | null>;
+}
+
+/** Where the Agents page's reads are held in the shared signed-in cache. */
+export function agentsViewKey(api: AgentsApi): string {
+  return `agents:${sourceOf(api)}`;
+}
+
+export function agentHelpKey(
+  api: AgentsApi,
+  projectIds: readonly string[],
+): string {
+  return `agentHelp:${sourceOf(api)}:${projectIds.join(",")}`;
+}
+
+/** Agent help for these projects, or a throw so the cache keeps the last. */
+export async function readAgentHelp(
+  api: AgentsApi,
+  projectIds: readonly string[],
+): Promise<Readonly<Record<string, AgentHelp>>> {
+  if (!projectIds.length) {
+    return {};
+  }
+  const read = await api.help(projectIds).catch(() => null);
+  if (!read) {
+    throw new Error("Agent help didn’t load.");
+  }
+  return read;
 }
 
 const keyPath = (id: string) => `/api/agent-keys?id=${encodeURIComponent(id)}`;

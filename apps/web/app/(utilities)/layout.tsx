@@ -6,6 +6,7 @@ import { SurfaceProviders } from "../surface-providers";
 import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShell } from "@/components/public/PublicShell";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
+import { SignedInWarmup } from "@/profile/SignedInWarmup";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 
 /**
@@ -23,6 +24,7 @@ export default async function PublicUtilitiesLayout({
       <SurfaceProviders>
         <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink">
           <PublicMeasurement />
+          <SignedInWarmup />
           <PublicShell counts={await shellCounts()}>
             <main id="main-content" className="flex-1">
               {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { LaneChart, type MeasureView } from "./charts";
 import styles from "./MeasuresOpen.module.css";
@@ -12,6 +12,7 @@ import {
   type MeasureKey,
 } from "./words";
 
+import { Link } from "@/components/common/Link";
 import {
   BrandMark,
   EmptySlot,
@@ -22,9 +23,10 @@ import {
 } from "@/components/patterns/Instrument";
 import { ButtonLink } from "@/components/ui/Button";
 import { FILLS_STAGE, kindMark, type Marked } from "@/profile/marks";
-import { readYourReadings } from "@/profile/public/record/ownerActions";
-import { ownerToken } from "@/profile/public/record/ownerClient";
+import { readingsKey, readReadings, useHeldReads } from "@/profile/ownerData";
+import { peekOwnerRead } from "@/profile/ownerReads";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import { useAuthStore } from "@/stores/authStore";
 
 /*
  * One project's measures as the project page and its Peek both draw them:
@@ -40,27 +42,30 @@ export type Read =
 
 /** One project's readings, read for its own page. */
 export function useProjectReadings(projectId: string) {
-  const [read, setRead] = useState<Read>({ status: "loading" });
-  const [asked, setAsked] = useState(0);
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  useHeldReads();
   useEffect(() => {
-    let live = true;
-    void ownerToken()
-      .then((token) => readYourReadings(token, [projectId]))
-      .catch(() => ({ ok: false as const }))
-      .then((result) => {
-        if (live) {
-          setRead(
-            result.ok
-              ? { status: "ready", value: result.value[projectId] ?? null }
-              : { status: "failed" },
-          );
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, [projectId, asked]);
-  return { read, again: () => setAsked((n) => n + 1) };
+    if (uid) {
+      void readReadings(uid, [projectId]);
+    }
+  }, [uid, projectId]);
+  const held = peekOwnerRead<ProjectReadings | null>(
+    uid,
+    readingsKey(projectId),
+  );
+  const read: Read = held.at
+    ? { status: "ready", value: held.value ?? null }
+    : held.error
+      ? { status: "failed" }
+      : { status: "loading" };
+  return {
+    read,
+    again: () => {
+      if (uid) {
+        void readReadings(uid, [projectId], null, { force: true });
+      }
+    },
+  };
 }
 
 /** Where sources are connected: the Sources page. */
@@ -173,7 +178,12 @@ export function UsedFigure({
           <EmptySlot
             sources={sources}
             action={
-              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+              <ButtonLink
+                href={SOURCES_HREF}
+                render={<Link href={SOURCES_HREF} />}
+                variant="secondary"
+                size="xs"
+              >
                 Connect
               </ButtonLink>
             }

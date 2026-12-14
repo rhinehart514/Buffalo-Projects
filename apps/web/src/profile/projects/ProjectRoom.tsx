@@ -44,11 +44,16 @@ import { Settings } from "@/icons";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { FILLS_PROJECT, kindMark, kindMarks } from "@/profile/marks";
+import {
+  fetchYourProjects,
+  PROJECTS,
+  useYourProjects,
+} from "@/profile/ownerData";
+import { readOwner } from "@/profile/ownerReads";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
   fundingOpenTo,
-  readYourProjects,
   relinkSource,
   renameProject,
   unlinkSource,
@@ -64,6 +69,7 @@ import { ProjectPeople } from "@/profile/public/record/People";
 import { ShareLink } from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OwnerControls {
@@ -94,27 +100,30 @@ export function ProjectRoom({
   const router = useRouter();
   const [project, setProject] = useState(page.project);
   useEffect(() => setProject(page.project), [page.project]);
+  // Its row in Your projects, from the cache every signed-in page shares.
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const yours = useYourProjects(uid).value;
+  const held = useMemo(() => {
+    const index = (yours?.projects ?? []).findIndex(
+      (each) => each.project.id === page.project.id,
+    );
+    const value = yours?.projects[index];
+    return value ? { value, index } : null;
+  }, [yours, page.project.id]);
   const [item, setItem] = useState<{
     readonly value: YourProject;
     readonly index: number;
-  } | null>(null);
+  } | null>(held);
+  useEffect(() => setItem(held), [held]);
   const [attaching, setAttaching] = useState(false);
 
-  const readItem = useCallback(async () => {
-    const result = await readYourProjects(await ownerToken());
-    if (!result.ok || !result.value) {
-      return;
-    }
-    const index = result.value.projects.findIndex(
-      (each) => each.project.id === page.project.id,
-    );
-    const value = result.value.projects[index];
-    setItem(value ? { value, index } : null);
-  }, [page.project.id]);
-
-  useEffect(() => {
-    void readItem().catch(() => undefined);
-  }, [readItem]);
+  const readItem = useCallback(
+    () =>
+      uid
+        ? readOwner(uid, PROJECTS, fetchYourProjects, { force: true })
+        : Promise.resolve(),
+    [uid],
+  );
 
   const reload = useCallback(() => {
     void Promise.all([owner.reload(), readItem()]).catch(() => undefined);
@@ -514,7 +523,11 @@ function NextRung({
   }
   if (stage === "live" || stage === "used") {
     return (
-      <ButtonLink href={SOURCES_HREF} size="sm">
+      <ButtonLink
+        href={SOURCES_HREF}
+        render={<Link href={SOURCES_HREF} />}
+        size="sm"
+      >
         {stage === "live" ? "Connect a visitor counter" : "Connect payments"}
       </ButtonLink>
     );
@@ -538,7 +551,12 @@ function UnconnectedSlot({ connected }: { connected: readonly string[] }) {
     <EmptySlot
       sources={missing}
       action={
-        <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+        <ButtonLink
+          href={SOURCES_HREF}
+          render={<Link href={SOURCES_HREF} />}
+          variant="secondary"
+          size="xs"
+        >
           Connect
         </ButtonLink>
       }
