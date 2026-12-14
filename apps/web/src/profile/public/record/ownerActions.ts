@@ -24,6 +24,7 @@ import {
   type ProjectPerson,
 } from "@/projectRecord/joins";
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
+import { forkInputSchema, forkProject } from "@/projectRecord/lineage";
 import {
   readBuilderPage,
   readProjectPage,
@@ -197,6 +198,55 @@ export async function renameProject(
       new Date(),
     );
     return { name: renamed.name };
+  });
+}
+
+/**
+ * Move one of your projects to the back burner, or bring it back: stored as
+ * status paused, so it leaves the main table and its sources aren't read
+ * nightly. A person's move; its record stays.
+ */
+export async function setBackBurner(
+  token: string,
+  projectId: string,
+  onBackBurner: boolean,
+): Promise<OwnerResult<{ readonly onBackBurner: boolean }>> {
+  return asOwner(
+    token,
+    onBackBurner ? "move it to the back burner" : "bring it back",
+    async (subject) => {
+      const id = recordIdSchema.parse(projectId);
+      const project = await loadProject(adminDb, id);
+      const moved = await updateProject(
+        adminDb,
+        personGrant(subject.uid),
+        id,
+        {
+          expectedRevision: project.revision,
+          status: onBackBurner ? "paused" : "active",
+        },
+        new Date(),
+      );
+      return { onBackBurner: moved.status === "paused" };
+    },
+  );
+}
+
+/** Start a new project from one you own: its notes come along, nothing else. */
+export async function forkYourProject(
+  token: string,
+  projectId: string,
+  name?: string,
+): Promise<OwnerResult<{ readonly projectId: string }>> {
+  return asOwner(token, "fork it", async (subject) => {
+    const fork = await forkProject(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      forkInputSchema.parse(name === undefined ? {} : { name }),
+      new Date(),
+    );
+    return { projectId: fork.id };
   });
 }
 

@@ -1,9 +1,11 @@
 import { projectPatchSchema, recordIdSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
+import { projectCardsOpen, readOwnCard } from "@/projectRecord/cards";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { readJoinAsks } from "@/projectRecord/joins";
+import { readLineage } from "@/projectRecord/lineage";
 import { readPeople } from "@/projectRecord/people";
 import { readProjectReadings } from "@/projectRecord/readings";
 import { deleteProject, readBrief, updateProject } from "@/projectRecord/store";
@@ -18,16 +20,20 @@ interface RouteContext {
 
 /**
  * GET /api/projects/:id: the record (state, sources, recent events, people,
- * who asked to join) and its measures over twelve weeks, read only from
- * evidence its connected sources wrote.
+ * who asked to join), its measures over twelve weeks and skeleton slots, read
+ * only from evidence its connected sources wrote, and its lineage (what it
+ * was forked from, what was forked from it). With PROJECT_CARDS_OPEN=1 only,
+ * its card.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
     const now = new Date();
-    const [brief, measures] = await Promise.all([
+    const [brief, measures, lineage, card] = await Promise.all([
       readBrief(adminDb, grant, projectId, now),
       readProjectReadings(adminDb, grant, projectId, now),
+      readLineage(adminDb, grant, projectId),
+      projectCardsOpen() ? readOwnCard(adminDb, grant, projectId) : undefined,
     ]);
     const people = await readPeople([
       ...brief.project.memberIds,
@@ -45,7 +51,9 @@ export function GET(request: Request, context: RouteContext) {
         throw error;
       },
     );
-    return buildJson({ ...brief, people, joinAsks, measures });
+    const read = { ...brief, people, joinAsks, measures, lineage };
+    // Off, the key is absent: nothing says cards exist.
+    return buildJson(card === undefined ? read : { ...read, card });
   });
 }
 

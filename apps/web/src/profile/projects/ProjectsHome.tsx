@@ -17,6 +17,7 @@ import { ProjectsTable, type Readings } from "./measures/ProjectsTable";
 import { ImportPanel, WAYS, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 
+import { Link } from "@/components/common/Link";
 import { PageCrumbs } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -95,7 +96,9 @@ export function ProjectsHome({
     );
     if (result.ok) {
       void readMeasures(
-        (result.value?.projects ?? []).map((item) => item.project.id),
+        (result.value?.projects ?? [])
+          .filter((item) => item.project.status !== "paused")
+          .map((item) => item.project.id),
       );
     }
   }, [readMeasures]);
@@ -186,15 +189,24 @@ export function ProjectsHome({
   };
 
   const leaving = useLeaving();
-  const projects = useMemo(
+  const all = useMemo(
     () =>
       yours.status === "ready" && yours.value
         ? yours.value.projects.filter((item) => !leaving.has(item.project.id))
         : [],
     [yours, leaving],
   );
+  // The back burner (status paused) leaves the main table; its record stays.
+  const projects = useMemo(
+    () => all.filter((item) => item.project.status !== "paused"),
+    [all],
+  );
+  const backBurner = useMemo(
+    () => all.filter((item) => item.project.status === "paused"),
+    [all],
+  );
   const reading = yours.status === "loading";
-  const empty = yours.status === "ready" && projects.length === 0;
+  const empty = yours.status === "ready" && all.length === 0;
 
   return (
     <div className={styles["page"]}>
@@ -293,6 +305,18 @@ export function ProjectsHome({
             Twelve weeks, Buffalo time. Every chart reads what a connected
             source wrote; nothing is typed. Rows grey after 14 days without
             progress.
+          </p>
+        ) : null}
+        {backBurner.length ? (
+          <p className={styles["note"]}>
+            On the back burner, its sources not read nightly:{" "}
+            {backBurner.map((item, index) => (
+              <span key={item.project.id}>
+                {index ? ", " : null}
+                <Link href={item.project.path}>{item.project.name}</Link>
+              </span>
+            ))}
+            .
           </p>
         ) : null}
       </div>
