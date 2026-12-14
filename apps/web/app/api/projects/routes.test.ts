@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordRuleBroken } from "@/projectRecord/core";
 import * as joins from "@/projectRecord/joins";
+import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
 import * as readings from "@/projectRecord/readings";
 import * as store from "@/projectRecord/store";
@@ -98,6 +99,9 @@ const spies = {
   joinAsks: vi
     .spyOn(joins, "readJoinAsks")
     .mockResolvedValue({ people: [], asks: [] }),
+  lineage: vi
+    .spyOn(lineage, "readLineage")
+    .mockResolvedValue({ from: null, forks: [] }),
 };
 
 const base = "https://buffaloprojects.com/api";
