@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds five tools over a builder's own projects. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these five, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds seven tools over a builder's own projects and teams. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these seven, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -65,17 +65,21 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record and sources (`OAUTH_SCOPES`), so it can attach a source as well as record.
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record, sources and team (`OAUTH_SCOPES`), so it can attach a source and read its person's teams as well as record. A connection made before 12/14 has no team scope until it signs in again.
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-The five tools: `apps/mcp/src/recordTools.ts`.
+The record tools: `apps/mcp/src/recordTools.ts`; the team tools: `apps/mcp/src/teamTools.ts`.
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
 `buffalo.project` with a projectId also returns `agentHelp`: of the commits the project's repositories recorded in the last twelve weeks, the share an AI agent co-wrote, week by week, from `/api/projects/:id/agent-help`. A failed read of it is `null`, never a failed call.
 
 These are not on the public `/mcp` endpoint.
+
+### Teams
+
+`buffalo.team` without a `teamId` lists the teams the key's person is on; with one it reads the team's table (`GET /api/teams/:id`): each project's measures (`TEAM_FORMULA_FIELDS` in `packages/schema/src/team.ts`), focus and weekly days and evidence, the team's columns with each cell (a formula's value, or a written value with who wrote it), its saved views (`grouping` returns one view's groups), and the team's readings: projects really worked on by days and by raw activity, and where the days went. `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it. Both need the `team` scope on a key with no project limit. No tool creates a team, invites, or changes who is on one: those are a signed-in person's, on `/api/teams`. Nothing measures a person.
 
 ### What an agent records
 

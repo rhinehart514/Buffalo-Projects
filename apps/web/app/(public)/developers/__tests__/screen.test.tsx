@@ -1,5 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
-import { RECORD_TOOL_NAMES } from "buffalo-projects-mcp/servers";
+import {
+  RECORD_TOOL_NAMES,
+  TEAM_TOOL_NAMES,
+} from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
 
 import cliPackage from "../../../../../cli/package.json";
@@ -213,9 +216,9 @@ describe("DevelopersScreen", () => {
         "Codex (~/.codex/config.toml) setup with a key",
       ).textContent,
     ).toContain(`url = "${url}"`);
-    // The five tools the server registers, and Stage moved only by evidence.
+    // The seven tools the server registers, and Stage moved only by evidence.
     expect(BUILDER_TOOLS.map((tool) => tool.name).sort()).toEqual(
-      [...RECORD_TOOL_NAMES, "buffalo.funding"].sort(),
+      [...RECORD_TOOL_NAMES, "buffalo.funding", ...TEAM_TOOL_NAMES].sort(),
     );
     const tools = within(section).getByLabelText("Builder MCP tools");
     for (const tool of BUILDER_TOOLS) {

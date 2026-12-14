@@ -1398,6 +1398,7 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   for (const name of [
     RECORD_COLLECTIONS.joins,
     RECORD_COLLECTIONS.shareLinks,
+    RECORD_COLLECTIONS.teamLinks,
   ]) {
     const held = await db
       .collection(name)

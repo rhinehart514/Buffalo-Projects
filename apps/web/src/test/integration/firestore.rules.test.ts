@@ -30,6 +30,12 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "builders/owner/privateContext/alerts",
   "searchDemand/signal-1",
   "searchDemandReports/latest",
+  // Teams (12/14): read and changed only through /api/teams.
+  "teams/team-1",
+  "teamMembers/team-1_owner",
+  "teamInvites/invite-hash-1",
+  "teamValues/team-1_column-1_project-1",
+  "recordTeamLinks/project-1",
 ] as const;
 
 const RETIRED_PATHS = [
@@ -117,6 +123,40 @@ describe("Firestore server-owned boundary", () => {
   it("keeps current product records behind Admin-SDK APIs", async () => {
     await seed(ACTIVE_SERVER_OWNED_PATHS);
     await expectClosed(ACTIVE_SERVER_OWNED_PATHS);
+  });
+
+  it("keeps a team closed to its own members' browsers", async () => {
+    // The member's own documents, naming them, still open nothing client-side.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "teams/team-1"), { name: "Studio" });
+      await setDoc(doc(db, "teamMembers/team-1_owner"), {
+        teamId: "team-1",
+        uid: "owner",
+        role: "owner",
+      });
+      await setDoc(doc(db, "teamValues/team-1_column-1_project-1"), {
+        teamId: "team-1",
+        byUid: "owner",
+        value: "Friday",
+      });
+    });
+    const memberDb = testEnv.authenticatedContext("owner").firestore();
+    for (const path of [
+      "teams/team-1",
+      "teamMembers/team-1_owner",
+      "teamValues/team-1_column-1_project-1",
+    ]) {
+      await assertFails(getDoc(doc(memberDb, path)));
+      await assertFails(setDoc(doc(memberDb, path), { role: "owner" }));
+    }
+    await assertFails(
+      setDoc(doc(memberDb, "teamMembers/team-1_intruder"), {
+        teamId: "team-1",
+        uid: "intruder",
+        role: "owner",
+      }),
+    );
   });
 
   it("keeps retained product namespaces tombstoned", async () => {

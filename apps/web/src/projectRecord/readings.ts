@@ -241,6 +241,19 @@ export async function readProjectReadings(
 ): Promise<ProjectReadings> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
+  return readReadingsAfterCheck(db, projectId, now);
+}
+
+/**
+ * The readings themselves, with no check of who asks. Only for a caller that
+ * has already decided the asker may read them: readProjectReadings above, and
+ * a Team's table for a project its owners put in the team (teamLinksStore.ts).
+ */
+export async function readReadingsAfterCheck(
+  db: Firestore,
+  projectId: string,
+  now: Date,
+): Promise<ProjectReadings> {
   const base = projectRef(db, projectId);
   const since = new Date(
     now.getTime() - (MEASURE_DAYS + 1) * DAY_MS,
