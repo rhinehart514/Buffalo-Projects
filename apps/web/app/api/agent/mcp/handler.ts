@@ -1,18 +1,20 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import {
-  createProjectRecordMcpServer,
-  withHostedRequestContext,
-} from "buffalo-projects-mcp/servers";
+import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
 
+import { createPublicMcpServer } from "../../../mcp/publicServer";
+
+import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
 import {
   assertPublicMcpOrigin,
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
+import { ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
+import { logMcpUsage } from "@/ops/mcpUsage";
 import type { ActorGrant } from "@/projectRecord/core";
 import { authenticateRecord } from "@/projectRecord/http";
 import {
@@ -92,8 +94,8 @@ export interface AgentMcpDependencies {
   limitIp: (request: Request) => Promise<McpRateLimitResult>;
   limit: typeof enforceApiRateLimit;
   authenticate: (request: Request) => Promise<ActorGrant | null>;
-  /** Agent keys and account keys both get the project record. */
-  createServer: () => McpServer;
+  /** Agent keys and account keys both get the public tools and the project record. */
+  createServer: (request: Request) => McpServer;
   baseUrl: () => string;
 }
 
@@ -101,12 +103,20 @@ const defaultDependencies: AgentMcpDependencies = {
   limitIp: enforceMcpIpLimit,
   limit: enforceApiRateLimit,
   authenticate: (request) => authenticateRecord(request),
-  createServer: createProjectRecordMcpServer,
+  createServer: (request) =>
+    createPublicMcpServer({
+      jobs: {
+        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
+      },
+      record: true,
+    }),
   baseUrl: getSiteUrl,
 };
 
 /**
- * The builder MCP over stateless Streamable HTTP. Every request carries its
+ * The MCP for a caller with a key, over stateless Streamable HTTP: every
+ * public tool plus the key owner's project record, at `/mcp` and at
+ * `/api/agent/mcp` alike. Every request carries its
  * key; the tools call the site's own APIs with that key, so they act as the
  * key's owner and every gate on those APIs still applies.
  */
@@ -148,7 +158,8 @@ export function createAgentMcpPostHandler(
       return request;
     }
 
-    const server = dependencies.createServer();
+    await logMcpUsage(request, new URL(request.url).pathname);
+    const server = dependencies.createServer(request);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

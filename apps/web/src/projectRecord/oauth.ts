@@ -20,7 +20,7 @@ export const PROTECTED_RESOURCE_METADATA_PATH = `/.well-known/oauth-protected-re
 export const CODE_TTL_MS = 5 * 60_000;
 
 /** What a signed-in agent may do: the same default every new agent key gets. */
-export const OAUTH_SCOPES = ["read", "record"] as const;
+export const OAUTH_SCOPES = ["read", "record", "sources"] as const;
 
 export function resourceUrl(site: string): string {
   return `${site}${AGENT_MCP_PATH}`;

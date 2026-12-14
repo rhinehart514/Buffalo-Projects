@@ -1,4 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+  RECORD_INSTRUCTIONS,
+  registerRecordTools,
+} from "buffalo-projects-mcp/servers";
 
 import { describePublicMcp } from "./manifest";
 import { PUBLIC_MCP_IDENTITY } from "./serverCard";
@@ -47,6 +51,11 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly federalFunding?: FederalFundingMcpOptions;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
+  /**
+   * A caller with a key also gets their own projects' record tools: one
+   * server, so an agent connects once and reaches everything it may.
+   */
+  readonly record?: boolean;
 }
 
 const INSTRUCTIONS = [
@@ -72,10 +81,13 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     discoveryApp,
     federalFunding,
     projectCheck,
+    record,
     ...organizationOptions
   } = options;
   const server = new McpServer(PUBLIC_MCP_IDENTITY, {
-    instructions: INSTRUCTIONS,
+    instructions: record
+      ? `${INSTRUCTIONS}\n\n${RECORD_INSTRUCTIONS}`
+      : INSTRUCTIONS,
   });
   registerOrganizationMcpTools(server, organizationOptions);
   server.registerTool(
@@ -107,6 +119,9 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
+  if (record) {
+    registerRecordTools(server);
+  }
   server.registerResource(
     "public-capabilities",
     "buffalo://capabilities",
@@ -117,8 +132,9 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       mimeType: "application/json",
     },
     async (uri) => {
+      // The manifest describes the accountless server, never a key's tools.
       const manifest = await describePublicMcp(() =>
-        createPublicMcpServer(options),
+        createPublicMcpServer({ ...options, record: false }),
       );
       return {
         contents: [

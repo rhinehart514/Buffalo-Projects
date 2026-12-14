@@ -2,6 +2,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 
+import { createAgentMcpPostHandler } from "../api/agent/mcp/handler";
+
 import { leanToolListBody } from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
 
@@ -32,9 +34,12 @@ interface PublicMcpRouteDependencies {
   enforceRateLimit: (request: Request) => Promise<McpRateLimitResult>;
   /** Receives the admitted request: report_job_issue spends its caller's budget. */
   createServer: (request: Request) => McpServer;
+  /** A request carrying a key: the same server as /api/agent/mcp. */
+  keyed: (request: Request) => Promise<Response>;
 }
 const defaultDependencies: PublicMcpRouteDependencies = {
   enforceRateLimit: enforceMcpIpLimit,
+  keyed: createAgentMcpPostHandler(),
   // Reports share POST /api/jobs/reports' per-IP budget and store.
   createServer: (request) =>
     createPublicMcpServer({
@@ -55,10 +60,18 @@ async function isToolsList(request: Request): Promise<boolean> {
   }
 }
 
+/** A key (agent or account) on /mcp gets the same server as /api/agent/mcp. */
+const hasKey = (request: Request) =>
+  /^Bearer bpk?_\S+$/u.test(request.headers.get("Authorization") ?? "");
+
 export async function handlePublicMcpRequest(
   request: Request,
-  dependencies: PublicMcpRouteDependencies = defaultDependencies,
+  overrides: Partial<PublicMcpRouteDependencies> = {},
 ): Promise<Response> {
+  const dependencies = { ...defaultDependencies, ...overrides };
+  if (hasKey(request)) {
+    return dependencies.keyed(request);
+  }
   let admitted: Request;
   try {
     assertPublicMcpOrigin(request);
