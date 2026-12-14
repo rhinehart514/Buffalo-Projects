@@ -20,6 +20,15 @@ import {
   type ActorGrant,
 } from "./core";
 import {
+  arrivedSince,
+  evidenceOf,
+  presenceOf,
+  type Arrived,
+  type Evidence,
+  type EvidenceWindow,
+  type Presence,
+} from "./glance";
+import {
   MEASURE_DAYS,
   QUIET_DAYS,
   projectMeasures,
@@ -121,6 +130,67 @@ export interface ProjectReadings {
   readonly backBurner: boolean;
   /** Skeleton slots, each filled only by evidence a source wrote itself. */
   readonly skeleton: readonly SkeletonTrackSlots[];
+  /**
+   * Which measures a connected source can report at all. False: no source
+   * that could say it is connected, so a screen shows the empty slot naming
+   * one, never a 0. A 0 shows only when a source that reports it read none.
+   */
+  readonly reports: MeasureReports;
+  /**
+   * What each number is made of (glance.ts): counts by kind and source, and
+   * the newest few records, per window a measure reads.
+   */
+  readonly evidence: Readonly<Record<EvidenceWindow, Evidence>>;
+  /** What arrived since the caller's `since`; null when nothing did or none was asked. */
+  readonly arrived: Arrived | null;
+  /**
+   * The agent on it now: a focus recorded in the last thirty minutes. Only
+   * for the project's own people (`privateSources`); null otherwise.
+   */
+  readonly presence: Presence | null;
+}
+
+export interface MeasureReports {
+  /** Days worked, pace, sessions, when and quiet: any source but visitors. */
+  readonly progress: boolean;
+  /**
+   * Went live: a deploy source, or a repository that has ever shown a
+   * release or a production deploy (a repo with neither can't say).
+   */
+  readonly live: boolean;
+  /** Agent help: the share of saved work, read from a repository. */
+  readonly saved: boolean;
+}
+
+/** Kinds whose evidence counts as progress (visitors are a reading, not work). */
+const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
+  "repo",
+  "deploy",
+  "site",
+  "device",
+  "store",
+  "business",
+  "doc",
+  "tool",
+  "payments",
+]);
+
+/** Which measures these sources can report, from what they have ever shown. */
+export function measureReports(
+  connected: readonly SourceKind[],
+  skeleton: readonly SkeletonTrackSlots[],
+  liveInWindow: boolean,
+): MeasureReports {
+  const liveSlot = skeleton.some((track) =>
+    track.slots.some((slot) => slot.id === "live" && slot.filled),
+  );
+  return {
+    progress: connected.some((kind) => PROGRESS_KINDS.has(kind)),
+    live:
+      connected.includes("deploy") ||
+      (connected.includes("repo") && (liveInWindow || liveSlot)),
+    saved: connected.includes("repo"),
+  };
 }
 
 function laneDays(
@@ -215,6 +285,8 @@ export function readingsFrom(
     readonly privateSources?: boolean;
     /** When each source was last read, as the reader stored it. */
     readonly readAt?: readonly string[];
+    /** When the reader last looked: what arrived after it comes back as `arrived`. */
+    readonly since?: string | null;
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
@@ -256,6 +328,9 @@ export function readingsFrom(
   const check = lastCheck
     ? checkDataSchema.safeParse(lastCheck.data).data
     : undefined;
+  const skeleton = skeletonOf(sources, [...(options.history ?? []), ...events]);
+  const isLive = (event: RecordEvent) => laneOf(event) === "live";
+  const isProgress = (event: RecordEvent) => asMeasureEvent(event).length > 0;
   return {
     from: new Date((first + 0.5) * DAY_MS).toISOString().slice(0, 10),
     measures,
@@ -277,7 +352,22 @@ export function readingsFrom(
     agentHelp: agentHelp(sourced, now),
     checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
-    skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
+    skeleton,
+    reports: measureReports(
+      connected,
+      skeleton,
+      lanes.live.some((n) => n > 0),
+    ),
+    evidence: evidenceOf(sourced, counted, {
+      days: MEASURE_DAYS,
+      dayOf: (event) => buffaloDay(Date.parse(event.at)) - first,
+      isLive,
+      isProgress,
+    }),
+    arrived: options.since
+      ? arrivedSince(sourced, options.since, { isLive, isProgress })
+      : null,
+    presence: options.privateSources ? presenceOf(events, now) : null,
   };
 }
 
@@ -291,7 +381,10 @@ export async function readProjectReadings(
   grant: ActorGrant,
   projectId: string,
   now: Date,
-  options: { readonly privateSources?: boolean } = {},
+  options: {
+    readonly privateSources?: boolean;
+    readonly since?: string | null;
+  } = {},
 ): Promise<ProjectReadings> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
@@ -307,7 +400,10 @@ export async function readReadingsAfterCheck(
   db: Firestore,
   project: { readonly id: string; readonly status: ProjectStatus },
   now: Date,
-  options: { readonly privateSources?: boolean } = {},
+  options: {
+    readonly privateSources?: boolean;
+    readonly since?: string | null;
+  } = {},
 ): Promise<ProjectReadings> {
   const base = projectRef(db, project.id);
   const since = new Date(
@@ -363,6 +459,7 @@ export async function readReadingsAfterCheck(
       history: parseEvents(historyDocs),
       privateSources: options.privateSources ?? false,
       readAt: facts.map((fact) => fact.readAt),
+      since: options.since ?? null,
     },
   );
 }

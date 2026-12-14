@@ -155,7 +155,7 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 6. `ink-3` reads on `card` and `canvas`. Inside a `well`, metadata uses `ink-2`.
 7. Type. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
-9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses.
+9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses, except an agent at work on a record right now (`AgentPresence`): its ring breathes, and stands still under reduced motion.
 10. Imagery: the halftone grain elevators sit on home only; a list never opens on a photo or a stat block. A record may carry its place's photo in colour. A photo carries a 1px `outline` edge inset by 1px; a logo or mark on transparency takes none.
 11. A `:hover` style sits inside `@media (hover: hover)`, so a tap on touch never leaves it stuck.
 12. A line measure is `calc(60 * var(--ch))` (Funnel Sans) or `calc(16 * var(--ch-display))` (Funnel Display), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
@@ -183,3 +183,16 @@ Jacob picked the Instrument frame for every signed-in page: Projects, a project 
 5. **Stage is a glyph.** Idea a bulb, Building a hammer, Live a signal, Used people, Paid coins, on a 24px well tile. The word is its name and tooltip; Peek and a record print it beside the glyph.
 6. **Nothing unsourced.** A measure with no source shows the `EmptySlot`: the marks of the sources that would fill it, "From GitHub or a site", and Connect. Never a sketch number, never a row of dots or a caption explaining the chart.
 7. **One stamp.** Freshness is `SourceStamp`, "From GitHub · checked Dec 14, 6:12 AM", absolute times, no "ask" on signed-in pages.
+
+### Interactions (2026-12-14)
+
+The record answers before anyone asks. Every interaction is computed from sourced records, the same way each time: no advice, no guesses.
+
+1. **Honest cells.** A measure the project's sources cannot report shows its `EmptySlot` in the cell (the marks of what would fill it, "From releases or deploys"). A 0 appears only when a connected source reported zero.
+2. **Since you last looked.** The last look is kept on the person's own record, after a sitting of 30 minutes. Rows with new records rise to the top with "since Tue" in link colour under the name; each changed cell is outlined once (2.8s, then gone). Lead figures carry a signed delta against last week ("+2", "−19 pts").
+3. **Quiet projects fold.** Two or more projects with no evidence for 14 days or more fold into one row, "3 quiet · 68 to 80 days", with a small strip each; the row opens them in place.
+4. **One clock.** One crosshair through the lead row and every chart in the table. Hover a week anywhere and the lead figures restate for that week, its label in link colour; the arrow keys step through weeks and Escape returns to now.
+5. **Evidence on hover.** Every number opens what it is made of on hover or focus (a tap on a phone): counts by kind and source, then the newest three records, linked. This replaces captions under numbers.
+6. **Live presence.** An agent's focus line from the last 30 minutes shows under the project's name beside the agent's mark, its ring breathing. Records that arrive while the page is open fade into their cells without a reload.
+7. **Keyboard first.** J and K move between rows, Space opens Peek (which follows J and K), Enter opens the project, A adds one, / and ⌘K reach the page's `CommandField`, whose fixed rules map words to actions ("connect stripe to rodentradar", "quiet over 30 days", "back burner company kernel"). A narrowed table says so under the lead row with Show all. Every change gets a toast with Undo.
+8. **Motion.** Short and for a reason: an outline, a fade, a breathing ring. Nothing moves layout; under reduced motion nothing travels or pulses.

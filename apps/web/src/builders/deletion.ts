@@ -29,6 +29,7 @@ const ACCOUNT_ROOT_COLLECTIONS = [
   "exchangeAttention", // marker that someone moved on one of the account's exchanges
   "presenceCalendarOwners", // the person's private calendar link
   "recordRepoCandidates", // repositories offered to the person to add
+  "projectsVisits", // when the person last looked at Projects
 ] as const;
 
 /** Storage prefixes that are owned directly by an account. */

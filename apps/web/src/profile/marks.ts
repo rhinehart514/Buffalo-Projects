@@ -53,6 +53,26 @@ export const FILLS_PROJECT: readonly Marked[] = kindMarks([
   "analytics",
 ]);
 
+/** What reports going live: GitHub releases, or deploys GitHub hears of. */
+export const FILLS_LIVE: readonly Marked[] = [
+  { name: "github", label: "GitHub releases" },
+  { name: "vercel", label: "Vercel" },
+  { name: "netlify", label: "Netlify" },
+];
+
+/** What reports progress (days worked, pace, sessions, when, quiet). */
+export const FILLS_PROGRESS: readonly Marked[] = kindMarks(["repo", "site"]);
+
+/** What reports agent help: saved work in a repository. */
+export const FILLS_SAVED: readonly Marked[] = kindMarks(["repo"]);
+
+/** One line for a cell, where the marks already name each source. */
+export const FILLS_WORDS = {
+  live: "From releases or deploys",
+  progress: "From GitHub or a site",
+  saved: "From GitHub",
+} as const;
+
 /** "GitHub", "GitHub and Stripe", "GitHub, a site and Stripe". */
 export function markWords(marks: readonly Marked[]): string {
   const words = marks.map((mark) => mark.label);

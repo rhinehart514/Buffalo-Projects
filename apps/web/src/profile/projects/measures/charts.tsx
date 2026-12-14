@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import styles from "./measures.module.css";
 import {
   dayWord,
+  countsWords,
+  evidenceRecords,
   FORMULAS,
   hourWord,
   paceWord,
@@ -24,7 +26,18 @@ import {
   SinceBullet,
   WeekBars,
 } from "@/components/patterns/Chart";
-import { EmptySlot } from "@/components/patterns/Instrument";
+import {
+  EmptySlot,
+  EvidenceBody,
+  EvidenceTip,
+} from "@/components/patterns/Instrument";
+import {
+  FILLS_LIVE,
+  FILLS_PROGRESS,
+  FILLS_SAVED,
+  FILLS_WORDS,
+  type Marked,
+} from "@/profile/marks";
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
@@ -47,6 +60,22 @@ export interface MeasureView {
   /** Amber: slower than usual, or quiet for fourteen days or more. */
   readonly tone?: "warn" | undefined;
   readonly chart: (height: number, title?: string) => ReactNode;
+  /**
+   * No connected source can report this measure: the sources that would.
+   * The cell shows the empty slot naming them, never the value.
+   */
+  readonly empty?: readonly Marked[] | undefined;
+  /** The empty slot's one line in a cell. */
+  readonly emptyWords?: string | undefined;
+  /** What the value is made of, for an EvidenceTip. */
+  readonly evidence: MeasureEvidence;
+}
+
+export interface MeasureEvidence {
+  /** The number named for a screen reader: "Days worked, 25 of 28". */
+  readonly label: string;
+  readonly head: string;
+  readonly records: ReturnType<typeof evidenceRecords>;
 }
 
 /** Days since the last evidence, said short: "today", "3d". */
@@ -64,7 +93,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   // Agent help counts only once a repository has commits to count.
   const help = r.agentHelp.overall === null ? null : r.agentHelp;
   const agentNames = help?.agents.map((a) => a.agent).join(", ");
-  return [
+  const views: Omit<MeasureView, "evidence">[] = [
     {
       key: "days",
       value: `${m.daysWorked}/28`,
@@ -139,9 +168,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
         ? agentNames
           ? `with ${agentNames}`
           : "no agent named"
-        : r.connected.includes("repo")
-          ? "no commits yet"
-          : "needs GitHub",
+        : "nothing saved in 12 weeks",
       chart: (height, title) =>
         help ? (
           <ShareArea
@@ -158,7 +185,12 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
             })}
           />
         ) : (
-          <EmptySlot sources={[{ name: "github", label: "GitHub" }]} />
+          <span
+            className={styles["none"]}
+            role="img"
+            aria-label="Agent help: nothing saved in twelve weeks."
+            style={{ height }}
+          />
         ),
     },
     {
@@ -238,6 +270,74 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       ),
     },
   ];
+  const ev = r.evidence;
+  const thisWeek = m.weekDays.at(-1) ?? 0;
+  const said: Record<MeasureKey, { head: string; from: keyof typeof ev }> = {
+    days: {
+      head: `${m.daysWorked} of 28 days: ${countsWords(ev.days28)}`,
+      from: "days28",
+    },
+    pace: {
+      head: `${times(thisWeek, "day")} with progress this week: ${countsWords(ev.week)}`,
+      from: "week",
+    },
+    happened: {
+      head: `${times(live, "day")} went live in 12 weeks: ${countsWords(ev.live)}`,
+      from: "live",
+    },
+    agents: {
+      head: help
+        ? `${help.agentCommits.reduce((a, b) => a + b, 0)} of ${help.commits.reduce((a, b) => a + b, 0)} saved with an agent${agentNames ? ` (${help.agents.map((a) => `${a.agent} ${a.commits}`).join(", ")})` : ""}`
+        : "Nothing saved in 12 weeks",
+      from: "saved",
+    },
+    sessions: {
+      head: `${times(sessions, "session")} in 12 weeks: ${countsWords(ev.all)}`,
+      from: "all",
+    },
+    when: {
+      head: `${m.busiestHour === null ? "No busiest hour yet" : `Busiest at ${hourWord(m.busiestHour)}`}: ${countsWords(ev.all)}`,
+      from: "all",
+    },
+    quiet: {
+      head:
+        r.lastEvidenceAt === null
+          ? "Nothing read in 12 weeks"
+          : `Last progress ${dayWord(r.from, 83 - (r.sinceEvidence ?? 0))}`,
+      from: "all",
+    },
+  };
+  return views.map((base) => {
+    const view: MeasureView = {
+      ...base,
+      evidence: {
+        label: `${FORMULAS[base.key].name}, ${base.value}: what it is made of`,
+        head: said[base.key].head,
+        records: evidenceRecords(ev[said[base.key].from]),
+      },
+    };
+    const need = needOf(view.key);
+    return r.reports[need]
+      ? view
+      : {
+          ...view,
+          value: "–",
+          tone: undefined,
+          empty: FILLS[need],
+          emptyWords: FILLS_WORDS[need],
+        };
+  });
+}
+
+const FILLS = {
+  live: FILLS_LIVE,
+  progress: FILLS_PROGRESS,
+  saved: FILLS_SAVED,
+} as const;
+
+/** Which report a measure needs from a connected source. */
+function needOf(key: MeasureKey): keyof ProjectReadings["reports"] {
+  return key === "happened" ? "live" : key === "agents" ? "saved" : "progress";
 }
 
 /** A measure's value over its chart, named above it in Peek and on a phone. */
@@ -246,22 +346,47 @@ export function MeasureCell({
   height = 28,
   title,
   named = false,
+  compact = false,
+  changed = false,
 }: {
   view: MeasureView;
   height?: number;
   title?: string;
   named?: boolean;
+  /** A phone row: the name and value only, no words under them. */
+  compact?: boolean;
+  /** Something arrived here since the last look: outlined once. */
+  changed?: boolean;
 }) {
   return (
-    <div className={styles["cell"]} data-tone={view.tone}>
+    <div
+      className={styles["cell"]}
+      data-tone={view.tone}
+      data-changed={changed ? "" : undefined}
+    >
       {named ? (
         <span className={styles["cellName"]}>{FORMULAS[view.key].name}</span>
       ) : null}
-      <span className={styles["figureLine"]}>
-        <span className={styles["figure"]}>{view.value}</span>
-        {named ? <span className={styles["sub"]}>{view.sub}</span> : null}
-      </span>
-      {view.chart(height, title)}
+      {view.empty ? (
+        <EmptySlot sources={view.empty} size="cell" words={view.emptyWords} />
+      ) : (
+        <>
+          <span className={styles["figureLine"]}>
+            <span className={styles["figure"]}>
+              <EvidenceTip label={view.evidence.label} value={view.value}>
+                <EvidenceBody
+                  head={view.evidence.head}
+                  records={view.evidence.records}
+                />
+              </EvidenceTip>
+            </span>
+            {named && !compact ? (
+              <span className={styles["sub"]}>{view.sub}</span>
+            ) : null}
+          </span>
+          {view.chart(height, title)}
+        </>
+      )}
     </div>
   );
 }

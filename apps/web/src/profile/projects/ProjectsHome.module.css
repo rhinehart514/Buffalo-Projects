@@ -50,3 +50,15 @@
   color: var(--color-ink-3);
   font-size: var(--text-micro);
 }
+
+/* On a phone the bar button says "Add"; "project" stays for screen readers. */
+@media (max-width: 767px) {
+  .addWord {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -330,7 +330,7 @@ describe("deleteAccountData", () => {
     ]);
   });
 
-  it("removes the person's presence marks, calendar links and repository suggestions", async () => {
+  it("removes the person's presence marks, calendar links, repository suggestions and last look at Projects", async () => {
     setLinkedDocuments("presenceMarks.uid", [
       {
         path: "presenceMarks/builder-1_night",
@@ -349,6 +349,7 @@ describe("deleteAccountData", () => {
         "presenceCalendars/feed-token",
         "presenceCalendarOwners/builder-1",
         "recordRepoCandidates/builder-1",
+        "projectsVisits/builder-1",
       ]),
     );
     expect(queryCalls).toEqual(
