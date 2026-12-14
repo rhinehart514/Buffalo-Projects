@@ -46,6 +46,10 @@ describe("project record tools", () => {
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
+    // An agent learns where the health score is and what moves it.
+    expect(
+      record.find((t) => t.name === "buffalo.project")?.description,
+    ).toMatch(/record\.measures\.health .*Only what a source read moves it/u);
     expect(
       record.find((t) => t.name === "buffalo.record")?.annotations,
     ).toMatchObject({

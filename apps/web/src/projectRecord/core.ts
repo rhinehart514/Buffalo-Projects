@@ -347,7 +347,7 @@ export function withoutPerson(
 }
 
 export type Stage = RecordStage;
-const STAGE_ORDER: readonly Stage[] = [
+export const STAGE_ORDER: readonly Stage[] = [
   "idea",
   "building",
   "live",
@@ -421,7 +421,8 @@ const MOVEMENT_KINDS = new Set([
   "note",
 ]);
 
-function stageFrom(
+/** The Stage the given evidence proves: what foldState counts. */
+export function stageFrom(
   events: readonly RecordEvent[],
   sources: readonly RecordSource[],
 ): Stage {
