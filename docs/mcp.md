@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds nine tools over a builder's own projects and teams. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these nine, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds twelve tools over a builder's own projects, teams and handoffs. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these twelve, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -69,7 +69,7 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the UR
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-The record tools: `apps/mcp/src/recordTools.ts`; starting projects: `apps/mcp/src/startTool.ts`; the team tools: `apps/mcp/src/teamTools.ts`.
+The record tools: `apps/mcp/src/recordTools.ts`; starting projects: `apps/mcp/src/startTool.ts`; the team tools: `apps/mcp/src/teamTools.ts`; handoffs: `apps/mcp/src/handoffTools.ts`.
 
 ### Starting projects
 
@@ -114,6 +114,21 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 Company facts are the brief's `company` section. People write them on the project.
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
+
+### Handoffs
+
+Work handed between people and agents on a project, in the A2A task shape (12/14). Rules: [architecture](architecture.md#project-record). Every handoff an agent reads carries `turn` (yours, theirs, a-person, done), `next` (the exact call to make, also sent as the first text block) and `link` (`/h/:id`, the page a person opens).
+
+- `buffalo.handoffs` (read). No arguments: `waiting` (this key's move, oldest first: work handed to it, and questions on what it or its person asked), `asked`, `forYourPerson` (what waits on the person holding the key, such as an approval, each with its link), `counts` and a `cursor`; with `since: cursor`, also `changed` (everything of the key's that moved, finished ones too). The cursor trails now by a minute, so an item can come twice. `projectId`: the project's handoffs and `canHandTo`, its owners and contributors and every live key of theirs that reaches it and can record, by name and id, never an email. `handoffId`: one handoff, with the names of the people it mentions. `GET /api/handoffs?since=`, `GET /api/projects/:id/handoffs?state=all`, `GET /api/handoffs/:id`.
+- `buffalo.handoff`: hand work to a `to` from `canHandTo`, with a `clientId` you would reuse on retry. `POST /api/projects/:id/handoffs`.
+- `buffalo.handoff_state`: move one, with a message and links. With `input-required`, `consent: { ask }` asks a person to approve one step (publishing, sending, applying). `PATCH /api/projects/:id/handoffs/:handoffId`.
+- Prompt `hand_off_work` (`ask?`, `projectId?`): walks an agent through handing work off or picking it up.
+
+Only a signed-in person approves or declines, on `/h/:id` (`POST /api/handoffs/:id/consent`, person only; no key reaches it). The approval is recorded as that person and the agent reads it on its next call. A `needsPerson` handoff is finished by a person, or by its agent once a person approved. A person's own agent answers, accepts or cancels what that person asked for. Every move is attributed to the key. Errors name the call to make instead.
+
+The server is stateless JSON, so it cannot ask the person through MCP elicitation inside a tool call; the link is how approval works in every client.
+
+`pnpm --filter @buffalo/web record:handoffs` runs real agents (`AGENT=claude` or `codex`) through five handoffs against a local emulator-backed server; setup is in the script's header.
 
 ## Changing MCP
 
