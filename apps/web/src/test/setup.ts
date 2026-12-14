@@ -12,31 +12,6 @@ configure({ asyncUtilTimeout: 5000 });
 // local env file holds. Tests opt in per case with vi.stubEnv.
 clearLiveServiceKeys();
 
-// NumberFlow draws its digits in a declarative shadow root, which jsdom leaves
-// inside an inert <template>, so no query can read the number. Tests read the
-// number as text, formatted the way NumberFlow formats it.
-vi.mock("@number-flow/react", async () => {
-  const { createElement } = await import("react");
-  return {
-    default: ({
-      value,
-      prefix = "",
-      suffix = "",
-      format,
-    }: {
-      value: number;
-      prefix?: string;
-      suffix?: string;
-      format?: Intl.NumberFormatOptions;
-    }) =>
-      createElement(
-        "span",
-        null,
-        `${prefix}${new Intl.NumberFormat("en-US", format).format(value)}${suffix}`,
-      ),
-  };
-});
-
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
 const suppressedStderrPatterns = [/Could not parse CSS stylesheet/];
 

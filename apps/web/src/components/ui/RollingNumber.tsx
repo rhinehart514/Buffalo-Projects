@@ -92,7 +92,11 @@ export function RollingNumber({
   }
   return (
     <span data-slot="rolling-number">
+      {/* The number as text, for assistive tech and for find-in-page; the
+          rolling digits beside it are drawn in a shadow root and only seen. */}
+      <span className="sr-only">{text}</span>
       <NumberFlow
+        aria-hidden="true"
         value={read.value}
         suffix={read.suffix || undefined}
         format={{ maximumFractionDigits: 1, useGrouping: true }}
@@ -103,8 +107,6 @@ export function RollingNumber({
               opacityTiming: { duration: spin.duration, easing: "ease-out" },
             }
           : {})}
-        // NumberFlow writes the number for assistive tech; the change is said
-        // by the page's own delta, not here.
       />
       {change ? (
         <span key={change.id} data-slot="rolling-change" aria-hidden="true">
