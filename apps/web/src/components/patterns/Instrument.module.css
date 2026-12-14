@@ -320,11 +320,11 @@
 
 .presenceMark::after {
   position: absolute;
-  inset: -3px;
+  inset: calc(var(--spacing) * -0.75);
   border-radius: var(--radius-pill);
   box-shadow: 0 0 0 1px var(--color-line-active);
   content: "";
-  animation: breathe 2.4s var(--ease-out) infinite;
+  animation: breathe calc(var(--duration-settle) * 11) var(--ease-out) infinite;
 }
 
 @keyframes breathe {
@@ -386,7 +386,8 @@
   border-radius: var(--radius-tag);
   outline: 1px solid transparent;
   outline-offset: 4px;
-  animation: arrived 2.8s var(--ease-out) 0.3s 1 both;
+  animation: arrived calc(var(--duration-settle) * 13) var(--ease-out)
+    var(--duration-settle) 1 both;
 }
 
 @keyframes arrived {

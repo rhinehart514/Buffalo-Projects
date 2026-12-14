@@ -50,7 +50,8 @@
   border-radius: var(--radius-tag);
   outline: 1px solid transparent;
   outline-offset: 4px;
-  animation: arrived 2.8s var(--ease-out) 0.3s 1 both;
+  animation: arrived calc(var(--duration-settle) * 13) var(--ease-out)
+    var(--duration-settle) 1 both;
 }
 
 @keyframes arrived {

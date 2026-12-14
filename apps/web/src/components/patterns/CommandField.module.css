@@ -27,7 +27,8 @@
 }
 
 .list {
-  width: min(calc(var(--spacing) * 96), calc(100vw - var(--spacing) * 6));
+  width: calc(var(--spacing) * 96);
+  max-width: var(--available-width);
   margin: 0;
   padding: calc(var(--spacing) * 1);
   border: 1px solid transparent;
