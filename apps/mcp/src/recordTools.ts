@@ -88,7 +88,7 @@ function withNext(raw: Json): Json {
   const site = resolveBaseUrl().replace(/\/+$/u, "");
   const next = first
     ? `Read a project before working on it: buffalo.project { projectId: "${first.id}" } (${first.name}) returns its record, its owners' notes and what moves its Stage next.`
-    : `No projects reach this key yet. Its person adds one by pasting a repo or site at ${site}/check and continuing with GitHub, or the key was limited to projects that are gone; see ${site}/app/settings#agents. Nothing else here has anything to act on until then; tell your person.`;
+    : `No projects reach this key yet. Its person adds one by pasting a repo or site at ${site}/check and continuing with GitHub, or the key was limited to projects that are gone; see ${site}/agents. Nothing else here has anything to act on until then; tell your person.`;
   return jsonSchema.parse({ ...parsed.data, next });
 }
 
@@ -104,7 +104,7 @@ export function registerRecordTools(server: McpServer): void {
     name: "buffalo.project",
     title: "Read your projects, or one project",
     readOnly: true,
-    description: `Start here. Without projectId: every project you can reach, each with its Stage and failing checks; projects[].project.id is the projectId every other tool takes, and next says what to call after it. With projectId: the project's owners' notes (brief, Markdown), its record (state, sources, latest events, people), what moves its Stage next (only evidence a source shows: a linked repo's commits, a passing site check or deploy, a user count, a live payment), and changesCursor. Pass since (the changesCursor from your last read) to also get changes: everything recorded after it, oldest first, each with when, its kind, who did it, a summary, its data and its source. Changes from the last minute can come again with the same id: skip ids you already handled. ${RECORD_RULE}`,
+    description: `Start here. Without projectId: every project you can reach, each with its Stage and failing checks; projects[].project.id is the projectId every other tool takes, and next says what to call after it; agents lists your person's agents that share your projects (you: true is you), what each may do and its weekly events, and agents.recent what agents recorded lately. Only your person adds, changes or switches off an agent. With projectId: the project's owners' notes (brief, Markdown), its record (state, sources, latest events, people), what moves its Stage next (only evidence a source shows: a linked repo's commits, a passing site check or deploy, a user count, a live payment), and changesCursor. Pass since (the changesCursor from your last read) to also get changes: everything recorded after it, oldest first, each with when, its kind, who did it, a summary, its data and its source. Changes from the last minute can come again with the same id: skip ids you already handled. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema.optional(),
@@ -113,7 +113,15 @@ export function registerRecordTools(server: McpServer): void {
       .strict(),
     handler: async ({ projectId, since }) => {
       if (!projectId) {
-        return withNext(await call("/api/projects", "read your projects"));
+        // Who else works here, read through this key's own reach. A missed
+        // read never blocks the portfolio.
+        const [portfolio, agents] = await Promise.all([
+          call("/api/projects", "read your projects"),
+          call("/api/agents", "read your agents").catch(() => null),
+        ]);
+        const read = withNext(portfolio);
+        const fields = z.record(z.string(), z.json()).safeParse(read);
+        return agents && fields.success ? { ...fields.data, agents } : read;
       }
       const changesPath = `/api/projects/${projectId}/changes${since ? `?since=${encodeURIComponent(since)}` : ""}`;
       const [brief, record, changes] = await Promise.all([

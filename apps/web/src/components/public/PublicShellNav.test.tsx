@@ -122,8 +122,12 @@ describe("PublicShellNav account", () => {
       "href",
       "/app/settings",
     );
+    expect(places.getByRole("link", { name: "Agents" })).toHaveAttribute(
+      "href",
+      "/agents",
+    );
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Your projects", "Saved", "Settings"],
+      ["Your projects", "Saved", "Agents", "Settings"],
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
