@@ -39,6 +39,10 @@ describe("GET /api/cron/record-read", () => {
   it("reads every project with a source when the scheduler calls", async () => {
     const response = await call("Bearer night-secret");
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ projects: 0, events: 0 });
+    expect(await response.json()).toEqual({
+      projects: 0,
+      events: 0,
+      keyedSources: 0,
+    });
   });
 });

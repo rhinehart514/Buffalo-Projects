@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's seven tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's eight tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -199,6 +199,10 @@ export const BUILDER_TOOLS: readonly {
   {
     name: "buffalo.attach",
     does: "Link a repository, site or other source. What it shows is the evidence Stage moves on.",
+  },
+  {
+    name: "buffalo.connect",
+    does: "Connect Stripe or Plausible with a read-only key, or hand your person a link to paste it. Buffalo Projects reads the source every night and charts only what it says.",
   },
   {
     name: "buffalo.update",
