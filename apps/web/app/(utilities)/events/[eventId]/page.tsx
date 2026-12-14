@@ -58,7 +58,6 @@ import {
   admissionWord,
   eventDayLabel,
   eventStartLabel,
-  venuePhoto,
 } from "@/events/venuePhoto";
 import { eventVenueLabel, isVenuePlaceholder } from "@/events/venues";
 import { targetIdFromHref } from "@/interest/contracts";
@@ -376,11 +375,6 @@ function EndedEventListing({
       subtitle={`Hosted by ${ended.host} · ${dateLabel}`}
       summary={`Took place on ${dateLabel}.${venueSentence(place?.label ?? null)}`}
       host={ended.host}
-      photo={venuePhoto({
-        name: ended.name,
-        venue: ended.venue ?? "",
-        host: ended.host,
-      })}
       aside={
         <div className={styles["aside"]}>
           <h2 className={styles["asideTitle"]}>What’s next</h2>
@@ -686,7 +680,6 @@ export default async function EventDetailPage({ params }: Props) {
       }
       summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.${venueSentence(venue)}`}
       host={host?.displayName ?? view.host}
-      photo={hostPicture ? null : venuePhoto(record)}
       picture={hostPicture}
       figures={eventFigures(
         record,

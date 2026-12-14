@@ -32,7 +32,6 @@ import {
   fundingDueSoon,
   fundingEligibilityQuotes,
   fundingPlace,
-  fundingTown,
   fundingWhen,
   sourceHost,
 } from "@/funding/display";
@@ -44,8 +43,6 @@ import {
 } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationEntityId } from "@/organizations/search";
-import { landmarkPhoto, placePhoto, type PlacePhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
@@ -85,20 +82,6 @@ function initials(name: string): string {
     .join("");
 }
 
-/**
- * The program's own place: Rochester's river when its location fact puts it
- * in Rochester, else its town's photo; none when its page names no town.
- */
-function coverPhoto(program: FundingProgram): PlacePhoto | null {
-  const town = fundingTown(program);
-  if (!town) {
-    return null;
-  }
-  return town.slug === "rochester"
-    ? landmarkPhoto("rochester")
-    : placePhoto(town.slug);
-}
-
 /** Up to three of what its page states: the amount, the date, where. */
 function programFigures(program: FundingProgram): PageFigure[] {
   const amount = fundingAmount(program);
@@ -131,7 +114,6 @@ export default async function FundingProgramPage({
   const pageUrl = publicPageUrl(fundingProgramPath(program.id));
   const organization = await organizerPage(program);
   const daysLeft = fundingDaysLeft(program, today);
-  const cover = coverPhoto(program);
   const inTheirWords = fundingEligibilityQuotes(program);
   const quoted = new Set(inTheirWords);
   const otherFacts = program.facts.filter((fact) => !quoted.has(fact.quote));
@@ -172,9 +154,6 @@ export default async function FundingProgramPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <DetailPage
-        cover={
-          cover ? <PlaceBand photo={cover} tone="color" size="cover" /> : null
-        }
         trail={[
           { label: "Money and programs", href: FUNDING_PATH },
           { label: program.name },

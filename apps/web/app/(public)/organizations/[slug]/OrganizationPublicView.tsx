@@ -38,8 +38,6 @@ import {
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
-import { placePhoto, type PlacePhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 import { ClaimPrompt } from "@/profile/OrganizationClaim";
 import {
   OrganizationTeamProvider,
@@ -295,30 +293,6 @@ function BenchmarkSection({
 }
 
 /**
- * The photo of a town its own roles and events are listed in: the first
- * listed place we hold a photo for, in colour. Never a guess at where it is
- * based; none when no listed place has one.
- */
-export function organizationTownPhoto(
-  observedLocations: readonly string[],
-): PlacePhoto | null {
-  for (const label of observedLocations) {
-    for (const place of label.split(";")) {
-      const town = place.split(",")[0]?.trim() ?? "";
-      const slug = town
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/gu, "-")
-        .replace(/^-|-$/gu, "");
-      const photo = slug ? placePhoto(slug) : null;
-      if (photo) {
-        return photo;
-      }
-    }
-  }
-  return null;
-}
-
-/**
  * Up to three numbers beside its name, from its own listings today: open
  * roles, how many of them were first listed this week, and the share that
  * post pay. None for an organization with no open roles.
@@ -455,7 +429,6 @@ export function OrganizationPublicView({
     .map((event) => ({ event, date: nextOccurrence(event) }))
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
   const eventSite = oneEventSite(events, sources);
-  const townPhoto = organizationTownPhoto(projection.observedLocations);
   const mark = (
     <Mark
       name={organization.displayName}
@@ -553,13 +526,8 @@ export function OrganizationPublicView({
         { label: organization.displayName },
       ]}
       side={side}
-      cover={
-        townPhoto ? (
-          <PlaceBand photo={townPhoto} tone="color" size="cover" mark={mark} />
-        ) : null
-      }
     >
-      {townPhoto ? null : <p className={styles["kind"]}>{mark}</p>}
+      <p className={styles["kind"]}>{mark}</p>
       <DetailHead
         title={organization.displayName}
         figures={organizationFigures({

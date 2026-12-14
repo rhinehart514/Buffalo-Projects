@@ -309,7 +309,7 @@ describe("Job detail evidence", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("quotes what the posting says about pay and shows its town's photo in colour", async () => {
+  it("quotes what the posting says about pay, with no town photo", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SNAPSHOT_AT);
     const projection = getBuffaloNowProjection();
@@ -338,7 +338,7 @@ describe("Job detail evidence", () => {
     expect(section).toHaveTextContent(`“${quoteWords(job.facts.pay!.quote!)}”`);
     expect(
       container.querySelector('img[src="/places/buffalo.jpg"]'),
-    ).not.toBeNull();
+    ).toBeNull();
     expect(container.querySelector('img[src="/ink/buffalo.png"]')).toBeNull();
   });
 

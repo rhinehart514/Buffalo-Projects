@@ -24,7 +24,6 @@ import { Icon } from "@/components/ui/Icon";
 export function DetailPage({
   trail,
   actions,
-  cover = null,
   side,
   sideFirst = false,
   children,
@@ -34,9 +33,6 @@ export function DetailPage({
   trail: readonly PageCrumb[];
   /** A few quiet actions at the crumbs' far end. */
   actions?: ReactNode;
-  /** The record's own picture across the top, above the crumbs, in colour
-   * with its credit (`PlaceBand tone="color"`). */
-  cover?: ReactNode;
   /** The record's properties. Without them the page is Read: one column on
    * the gutter for a report, guide or doc. */
   side?: ReactNode;
@@ -48,7 +44,6 @@ export function DetailPage({
 }) {
   return (
     <div className={styles["page"]}>
-      {cover ? <div className={styles["cover"]}>{cover}</div> : null}
       <PageCrumbs crumbs={trail.slice(0, -1)} actions={actions} />
       <div
         className={styles["panes"]}

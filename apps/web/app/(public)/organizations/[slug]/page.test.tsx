@@ -14,7 +14,6 @@ vi.mock("@/organizations/offerings", () => ({
 import {
   OrganizationPublicView,
   organizationFigures,
-  organizationTownPhoto,
 } from "./OrganizationPublicView";
 import { createOrganizationPage, generateMetadata } from "./view";
 const OrganizationPage = createOrganizationPage(async () => new Map());
@@ -445,40 +444,12 @@ describe("OrganizationPage", () => {
     expect(within(roles).queryByRole("slider")).not.toBeInTheDocument();
   });
 
-  it("puts its town's photo across the top with its mark on it", () => {
+  it("shows its mark and no town photo", () => {
     const { container } = render(
       <OrganizationPublicView projection={projection} />,
     );
-    const cover = container.querySelector("figure");
-    expect(cover).toHaveAttribute("data-tone", "color");
-    expect(cover?.querySelector("img")).toHaveAttribute(
-      "src",
-      "/places/buffalo.jpg",
-    );
-    expect(cover?.querySelector('[data-slot="mark"]')).not.toBeNull();
-  });
-
-  it("shows no cover when no listed place has a photo", () => {
-    const { container } = render(
-      <OrganizationPublicView
-        projection={{
-          ...projection,
-          observedLocations: ["Remote", "Ithaca, NY"],
-        }}
-      />,
-    );
     expect(container.querySelector("figure")).toBeNull();
     expect(container.querySelector('[data-slot="mark"]')).not.toBeNull();
-  });
-
-  it("finds the town photo from listed places only", () => {
-    expect(organizationTownPhoto(["Amherst, NY; Lockport, NY"])?.src).toBe(
-      "/places/lockport.jpg",
-    );
-    expect(organizationTownPhoto(["East Aurora, NY"])?.src).toBe(
-      "/places/east-aurora.jpg",
-    );
-    expect(organizationTownPhoto([])).toBeNull();
   });
 
   it("says open roles, new this week and the share that post pay", () => {

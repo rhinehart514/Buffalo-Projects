@@ -219,7 +219,7 @@ describe("event detail page", () => {
     expect(figure("Cost")).toBe("Free");
   });
 
-  it("shows the venue's photo in colour when the host published no picture", async () => {
+  it("shows no venue photo, only the host's logo, when the host published no picture", async () => {
     relevance = undefined;
     fixtureRecord = {
       ...fixtureRecord,
@@ -230,9 +230,8 @@ describe("event detail page", () => {
       imageSourceUrl: null,
     };
     await renderPage();
-    const cover = document.querySelector('img[src="/places/sheas.jpg"]');
-    expect(cover).not.toBeNull();
-    expect(document.body).toHaveTextContent("Michael Barera");
+    expect(document.querySelector('img[src="/places/sheas.jpg"]')).toBeNull();
+    expect(document.querySelector('[data-slot="mark"]')).not.toBeNull();
   });
 
   it("keeps the host's own picture instead of the venue's", async () => {

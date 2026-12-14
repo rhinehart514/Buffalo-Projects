@@ -13,12 +13,10 @@ import styles from "@/components/public/PublicDetail.module.css";
 import { Mark } from "@/components/ui/Mark";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { organizationMark } from "@/organizations/marks";
-import type { PlacePhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 
 /**
- * One event on the Detail layout, as the record's seven parts: its venue's
- * photo in colour across the top with the host's logo on it, the name with
+ * One event on the Detail layout, as the record's parts: the host's logo
+ * beside what kind of event it is, the name with
  * its date, start and stated cost beside it, the facts, what the source said
  * in its own words, and the one action to the organizer down the side.
  */
@@ -29,7 +27,6 @@ export function EventRecord({
   subtitle,
   summary,
   host,
-  photo,
   picture = null,
   figures = [],
   aside,
@@ -40,10 +37,8 @@ export function EventRecord({
   title: string;
   subtitle: string;
   summary: ReactNode;
-  /** Who hosts it: the logo on the cover, by the name it goes by. */
+  /** Who hosts it: its logo in the head, by the name it goes by. */
   host: string;
-  /** The venue's photo; none when the event shows the host's own picture. */
-  photo: PlacePhoto | null;
   /** The host's own picture, under the head, when the event has one. */
   picture?: ReactNode;
   figures?: readonly PageFigure[];
@@ -55,16 +50,6 @@ export function EventRecord({
     <DetailTransition>
       <DetailPage
         trail={[{ label: "Events", href: "/events" }, { label: title }]}
-        cover={
-          photo ? (
-            <PlaceBand
-              photo={photo}
-              tone="color"
-              size="cover"
-              mark={logo ? <Mark name={host} src={logo.src} size="lg" /> : null}
-            />
-          ) : null
-        }
         side={aside}
         sideFirst
       >
@@ -76,6 +61,7 @@ export function EventRecord({
           />
         ))}
         <div className={styles["top"]}>
+          <Mark name={host} src={logo?.src} size="lg" />
           <p className={styles["eyebrow"]}>{eyebrow}</p>
         </div>
         <DetailHead title={title} lede={subtitle} figures={figures}>

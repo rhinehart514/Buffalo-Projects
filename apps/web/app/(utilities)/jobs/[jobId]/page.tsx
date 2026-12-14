@@ -28,7 +28,6 @@ import type { PageFigure } from "@/components/patterns/PageHead";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
-import { Mark } from "@/components/ui/Mark";
 import {
   findComposedJob,
   findComposedOrganization,
@@ -101,8 +100,6 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
-import { placePhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
@@ -588,17 +585,6 @@ export default async function JobDetailPage({ params }: Props) {
   const postedBy = postedByLine(record);
   const note = organizationNote(record);
   const alsoListedAt = record.organizationRecord?.alsoListedAt ?? null;
-  // The town's own photo in colour, the employer's logo on its edge; a town
-  // without a photo shows none.
-  const townPhoto = townSlug ? placePhoto(townSlug) : null;
-  const cover = townPhoto ? (
-    <PlaceBand
-      photo={townPhoto}
-      tone="color"
-      size="cover"
-      mark={<Mark name={employer} src={mark?.src} size="lg" />}
-    />
-  ) : null;
   // Only what the source gave: posted pay, a stated work mode, its deadline.
   const applyBy = deadlineDay(compiledJob.deadline);
   const figures: PageFigure[] = [
@@ -612,7 +598,6 @@ export default async function JobDetailPage({ params }: Props) {
 
   return (
     <PublicDetail
-      cover={cover}
       figures={figures}
       after={
         <PostingSays quotes={postingQuotes(record.facts, Boolean(pay))}>

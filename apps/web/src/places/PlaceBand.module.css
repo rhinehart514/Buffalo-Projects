@@ -1,14 +1,9 @@
-/* A place printed across the page: low on a list, taller on a record. The
+/* A place printed across the page: low on home, taller on the projects door. The
    credit sits under the picture's right edge, small and always there. */
 .band {
   position: relative;
   margin: 0 0 calc(var(--spacing) * 6);
 }
-/* A logo on the edge needs its overhang cleared before the crumbs. */
-.band:has(.mark) {
-  margin-bottom: calc(var(--spacing) * 12);
-}
-/* Only the picture itself: a logo in `.mark` keeps its own size and fit. */
 .band > img {
   display: block;
   width: 100%;
@@ -42,14 +37,4 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-}
-/* Beside a logo the credit keeps to the right of it. */
-.band:has(.mark) figcaption {
-  max-width: calc(100% - var(--page-gutter) * 2 - 96px);
-}
-/* The logo stands on the picture's lower edge, half over it. */
-.mark {
-  position: absolute;
-  left: var(--page-gutter);
-  bottom: calc(var(--spacing) * -8);
 }

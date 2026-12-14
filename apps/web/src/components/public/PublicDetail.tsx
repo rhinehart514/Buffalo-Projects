@@ -30,9 +30,6 @@ interface PublicDetailProps {
     /** Where the picture came from, under it. */
     credit?: ReactNode;
   };
-  /** The record's place across the top, in colour (`PlaceBand`); the
-   * record's own logo then stands on it instead of beside the eyebrow. */
-  cover?: ReactNode;
   /** Up to three facts as figures beside the title. */
   figures?: readonly PageFigure[];
   /** Sections after the facts, such as what the posting says. */
@@ -97,36 +94,33 @@ export function PublicDetail({
   subtitle,
   summary,
   media,
-  cover = null,
   figures,
   after = null,
   section,
   aside,
 }: PublicDetailProps) {
-  const picture =
-    media.src && !cover ? (
-      <figure className={styles["figure"]} data-kind={kind}>
-        <div
-          className={styles["media"]}
-          data-contain={String(Boolean(media.contain))}
-        >
-          <img
-            src={media.src}
-            alt={media.alt ?? ""}
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-        {media.credit ? (
-          <figcaption className={styles["credit"]}>{media.credit}</figcaption>
-        ) : null}
-      </figure>
-    ) : null;
+  const picture = media.src ? (
+    <figure className={styles["figure"]} data-kind={kind}>
+      <div
+        className={styles["media"]}
+        data-contain={String(Boolean(media.contain))}
+      >
+        <img
+          src={media.src}
+          alt={media.alt ?? ""}
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
+      {media.credit ? (
+        <figcaption className={styles["credit"]}>{media.credit}</figcaption>
+      ) : null}
+    </figure>
+  ) : null;
   return (
     <DetailTransition>
       <DetailPage
         trail={[{ label: backLabel, href: backHref }, { label: title }]}
-        cover={cover}
         side={aside}
         sideFirst
       >
