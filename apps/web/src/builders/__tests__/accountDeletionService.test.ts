@@ -265,6 +265,13 @@ describe("deleteAccountData", () => {
           listCollections: async () => [],
         },
       ]),
+      // A save remembers the facts it compares against; it goes with the account.
+      childCollection("builders/builder-1/savedOpportunities", [
+        {
+          path: "builders/builder-1/savedOpportunities/event:night-market",
+          listCollections: async () => [],
+        },
+      ]),
     ]);
   });
 
@@ -306,6 +313,7 @@ describe("deleteAccountData", () => {
       expect.arrayContaining([
         "builders/builder-1",
         "builders/builder-1/projects/project-1",
+        "builders/builder-1/savedOpportunities/event:night-market",
         "users/builder-1",
         "builderSearchIndex/builder-1",
         "handleIndex/builder-one",

@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 const mocks = vi.hoisted(() => {
   const ref = { delete: vi.fn(), set: vi.fn(), get: vi.fn() };
@@ -217,4 +218,111 @@ it("validates private note size and does not recreate a concurrently removed ite
     ).status,
   ).toBe(404);
   expect(mocks.transaction.update).not.toHaveBeenCalled();
+});
+it("remembers an event's when and where at save time, to compare later", async () => {
+  mocks.projection.mockResolvedValue({
+    data: {
+      item: {
+        id: "event:one",
+        kind: "event",
+        title: "Public title",
+        organization: "Host",
+        summary: "Public description",
+        locationLabel: "Silo City",
+        facts: ["Fri, Dec 18, 6 PM", "Silo City"],
+      },
+    },
+  });
+  await PUT(req({ action: "save", id: "event:one" }));
+  expect(mocks.transaction.set).toHaveBeenCalledWith(
+    mocks.ref,
+    expect.objectContaining({
+      watched: { kind: "event", when: "Fri, Dec 18, 6 PM", venue: "Silo City" },
+    }),
+  );
+});
+const restored = {
+  id: "event:one",
+  kind: "event",
+  title: "Public title",
+  organization: "Host",
+  summary: "Public description",
+  location: "Silo City",
+  facts: [],
+  href: "/events?item=event%3Aone",
+  savedAt: "2026-12-01T00:00:00.000Z",
+  projectId: null,
+  note: "bring a friend",
+  watched: { kind: "event", when: "Fri, Dec 18, 6 PM", venue: "Silo City" },
+};
+it("undoes a remove under the viewer's own account, keeping when it was saved", async () => {
+  expect((await PUT(req({ action: "restore", item: restored }))).status).toBe(
+    200,
+  );
+  expect(mocks.doc).toHaveBeenCalledWith("viewer");
+  expect(mocks.transaction.set).toHaveBeenCalledWith(mocks.ref, restored);
+  // Saved again in between: the newer save stays.
+  mocks.transaction.set.mockClear();
+  mocks.transaction.get.mockResolvedValue({ exists: true });
+  await PUT(req({ action: "restore", item: restored }));
+  expect(mocks.transaction.set).not.toHaveBeenCalled();
+});
+it("refuses an undo that links someone else's project or is unsigned", async () => {
+  expect(
+    (
+      await PUT(
+        req({ action: "restore", item: { ...restored, projectId: "theirs" } }),
+      )
+    ).status,
+  ).toBe(404);
+  mocks.verifyBuilderSubject.mockResolvedValue(null);
+  expect((await PUT(req({ action: "restore", item: restored }))).status).toBe(
+    401,
+  );
+  expect(mocks.transaction.set).not.toHaveBeenCalled();
+});
+it("reads what changed since each save, and nothing for saves that remembered nothing", async () => {
+  const docs = [
+    { id: "event:one", data: () => restored },
+    {
+      id: "event:old",
+      data: () => ({ ...restored, id: "event:old", watched: undefined }),
+    },
+  ];
+  mocks.collection.mockImplementation((name: string) =>
+    name === "savedOpportunities"
+      ? { orderBy: () => ({ get: async () => ({ docs }) }) }
+      : { doc: mocks.doc },
+  );
+  mocks.doc.mockImplementation((id: string) =>
+    id === "viewer"
+      ? { collection: mocks.collection }
+      : { get: async () => ({ exists: false }) },
+  );
+  mocks.projection.mockImplementation(async (id: string) => ({
+    data: {
+      item: {
+        id,
+        kind: "event",
+        title: "Public title",
+        organization: "Host",
+        summary: "Public description",
+        locationLabel: "Canalside",
+        facts: ["Sat, Dec 19, 7 PM", "Canalside"],
+      },
+    },
+  }));
+  const response = await GET(new Request("http://localhost"));
+  const body = z
+    .object({
+      items: z.array(
+        z.object({ id: z.string(), changed: z.array(z.string()) }),
+      ),
+    })
+    .parse(await response.json());
+  expect(body.items.map(({ id, changed }) => ({ id, changed }))).toEqual([
+    { id: "event:one", changed: ["new time", "new place"] },
+    { id: "event:old", changed: [] },
+  ]);
+  expect(mocks.projection).toHaveBeenCalledTimes(1);
 });

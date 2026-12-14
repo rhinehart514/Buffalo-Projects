@@ -3,7 +3,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { useEffect, useRef } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "./Button";
 
@@ -125,6 +125,10 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
+  /** Keeps the confirm off until the person has done what it asks (ticked a box). */
+  confirmDisabled?: boolean;
+  /** What the person must do before confirming, under the description. */
+  children?: ReactNode;
   onConfirm: () => void;
 }
 
@@ -137,6 +141,8 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   destructive = false,
   loading = false,
+  confirmDisabled = false,
+  children,
   onConfirm,
 }: ConfirmDialogProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -176,6 +182,7 @@ export function ConfirmDialog({
               {description}
             </Dialog.Description>
           )}
+          {children}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Dialog.Close
               render={
@@ -194,7 +201,7 @@ export function ConfirmDialog({
               type="button"
               variant={destructive ? "destructive" : "primary"}
               size="md"
-              disabled={loading}
+              disabled={loading || confirmDisabled}
               status={loading ? "pending" : undefined}
               onClick={onConfirm}
               className={cn(
