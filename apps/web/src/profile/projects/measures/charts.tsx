@@ -72,13 +72,8 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
     {
       key: "health",
       value: h.score === null ? "–" : String(h.score),
-      sub:
-        h.score === null
-          ? h.expected
-            ? "needs a source for its parts"
-            : "scored from Building"
-          : `${h.scored} of ${h.expected} ${h.expected === 1 ? "part" : "parts"} scored`,
-      tone: h.score !== null && h.score < 50 ? "warn" : undefined,
+      sub: h.score === null ? "scored from Building" : "of 100",
+      tone: h.score !== null && h.score < 40 ? "warn" : undefined,
       chart: (height, title) => (
         <LineChart
           label={`Health: ${h.score === null ? "not scored yet" : `${h.score} of 100`}.`}

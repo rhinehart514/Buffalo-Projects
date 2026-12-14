@@ -2,6 +2,7 @@ import type { RecordEvent, RecordSource, SourceKind } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import { HEALTH_FORMULA } from "./health";
+import { USAGE_NAME } from "./skeleton";
 import { readingsFrom } from "./readings";
 
 // 11:30pm in Buffalo on Sunday, December 14, 2026.
@@ -63,33 +64,53 @@ const commits = (sourceId: string, days: readonly number[]) =>
   days.map((d) => event(sourceId, d, "commit"));
 
 describe("health", () => {
-  it("scores nothing for a project with no source, and names the formula", () => {
+  /** Every day in the last `days` days except the ones listed. */
+  const everyDay = (days: number, skip: (d: number) => boolean = () => false) =>
+    Array.from({ length: days }, (_, d) => d).filter((d) => !skip(d));
+
+  it("scores nothing before Building, and names the formula", () => {
     const { health } = readingsFrom([], [], NOW);
     expect(health.formula).toBe(HEALTH_FORMULA);
     expect(health.stage).toBe("idea");
     expect(health.score).toBeNull();
     expect(health.expected).toBe(0);
+    expect(health.urgent).toEqual([]);
   });
 
-  it("measures a project at Building on shipping alone, against its Stage", () => {
+  it("keeps 100 out of reach: steady daily work for twelve weeks still isn't full marks", () => {
+    const repo = source("r", "repo");
+    const { health } = readingsFrom([repo], commits("r", everyDay(84)), NOW);
+    expect(health.stage).toBe("building");
+    const shipping = health.parts.find((p) => p.id === "shipping")!;
+    expect(shipping.checks.map((c) => c.state)).toEqual([
+      "met",
+      "met",
+      "partly",
+    ]);
+    // Holding level earns half the slope: growing half again is the bar.
+    expect(health.score).toBe(83);
+    expect(health.score).toBeLessThan(100);
+  });
+
+  it("measures a project at Building on shipping alone, on a sliding scale", () => {
     const repo = source("r", "repo");
     const { health } = readingsFrom(
       [repo],
       commits("r", [0, 1, 2, 3, 8, 9, 15, 16, 22, 23, 30, 40]),
       NOW,
     );
-    expect(health.stage).toBe("building");
-    expect(health.track).toBe("software");
     expect(health.expected).toBe(1);
-    const shipping = health.parts.find((p) => p.id === "shipping")!;
-    expect(shipping.expected).toBe(true);
-    expect(shipping.checks.map((c) => c.state)).toEqual(["met", "met", "met"]);
-    expect(shipping.score).toBe(100);
-    expect(health.score).toBe(100);
+    const [level, steady, slope] = health.parts[0]!.checks;
+    expect(level!.fact).toBe("Progress on 10 of the last 28 days");
+    expect(level!.earned).toBeCloseTo(10 / 24, 2);
+    expect(steady!.fact).toBe("Progress in 6 of the last 12 weeks");
+    expect(steady!.earned).toBe(0.5);
+    expect(slope!.state).toBe("met");
     // Production is a later Stage's part: shown, not counted.
     expect(health.parts.find((p) => p.id === "production")!.expected).toBe(
       false,
     );
+    expect(health.score).toBe(health.parts[0]!.score);
   });
 
   it("draws its line from what had been read by the end of each week", () => {
@@ -106,25 +127,6 @@ describe("health", () => {
     expect(health.weeks[8]).not.toBeNull();
   });
 
-  it("gives partial credit and says what the evidence showed", () => {
-    const repo = source("r", "repo");
-    const { health } = readingsFrom(
-      [repo],
-      commits("r", [0, 1, 2, 3, 4, 30, 31, 32, 33, 34, 35, 36, 37, 38]),
-      NOW,
-    );
-    const [level, steady, slope] = health.parts.find(
-      (p) => p.id === "shipping",
-    )!.checks;
-    expect(level!.state).toBe("partly");
-    expect(level!.fact).toBe("Progress on 5 of the last 28 days");
-    expect(steady!.earned).toBe(0.25);
-    expect(slope!.state).toBe("partly");
-    expect(slope!.fact).toBe(
-      "5 days in the last 4 weeks, 9 days the 4 weeks before",
-    );
-  });
-
   it("never counts what a person typed naming a source", () => {
     const repo = source("r", "repo");
     const { health } = readingsFrom(
@@ -139,7 +141,7 @@ describe("health", () => {
     expect(health.parts.find((p) => p.id === "shipping")!.score).toBe(0);
   });
 
-  it("scores Production and Usage once it is Live, and leaves a part with no source unscored", () => {
+  it("scores an expected part with no source as 0: unproven is not healthy", () => {
     const repo = source("r", "repo");
     const site = source("s", "site");
     const { health } = readingsFrom(
@@ -157,21 +159,60 @@ describe("health", () => {
       NOW,
     );
     expect(health.stage).toBe("live");
-    const production = health.parts.find((p) => p.id === "production")!;
-    expect(production.checks.map((c) => c.state)).toEqual([
-      "met",
-      "partly",
-      "met",
-    ]);
-    expect(production.score).toBe(83);
-    const usage = health.parts.find((p) => p.id === "usage")!;
-    // A site alone counts no one: Usage waits for a source that does.
-    expect(usage.score).toBeNull();
-    expect(usage.checks[0]!.state).toBe("no-source");
-    expect(usage.checks[0]!.fills).toContain("analytics");
     expect(health.expected).toBe(3);
+    const usage = health.parts.find((p) => p.id === "usage")!;
+    // A site alone counts no one.
+    expect(usage.score).toBeNull();
     expect(health.scored).toBe(2);
-    expect(health.score).toBe(Math.round((100 + 83) / 2));
+    const shipping = health.parts.find((p) => p.id === "shipping")!.score!;
+    const production = health.parts.find((p) => p.id === "production")!.score!;
+    expect(health.score).toBe(Math.round((shipping + production + 0) / 3));
+  });
+
+  it("names at most three urgent things, quiet first, each with what it costs and no advice", () => {
+    const repo = source("r", "repo");
+    const site = source("s", "site");
+    const { health } = readingsFrom(
+      [repo, site],
+      [
+        ...commits("r", [20, 22, 25, 29, 33]),
+        event("r", 21, "deploy", null, "source", "Production deploy"),
+        event("s", 20, "check", {
+          name: "site",
+          result: "fail",
+          simulated: false,
+        }),
+      ],
+      NOW,
+    );
+    expect(health.urgent.length).toBeLessThanOrEqual(3);
+    expect(health.urgent.map((u) => u.why)).toEqual([
+      "quiet",
+      "broken",
+      "not-connected",
+    ]);
+    expect(health.urgent[0]!.fact).toBe("No progress read in 20 days");
+    expect(health.urgent[1]!.fact).toBe("Its site failed its latest check");
+    expect(health.urgent[2]!.fact).toBe("Usage has no source, so it scores 0");
+    expect(health.urgent[2]!.fills).toContain("analytics");
+    expect(health.urgent[2]!.points).toBe(33);
+    for (const u of health.urgent) {
+      expect(u.points).toBeGreaterThan(0);
+      expect(u.fact).not.toMatch(/\b(should|try|consider|you need)\b/iu);
+    }
+  });
+
+  it("never counts a lost point twice: quiet holds all of Shipping's", () => {
+    const repo = source("r", "repo");
+    // Busy a month ago, quiet for 20 days: Shipping is also slowing.
+    const { health } = readingsFrom(
+      [repo],
+      commits("r", [20, 22, 25, 29, 33, 35, 36, 38, 40, 42]),
+      NOW,
+    );
+    expect(health.urgent.map((u) => u.why)).toEqual(["quiet"]);
+    const listed = health.urgent.reduce((t, u) => t + u.points, 0);
+    expect(listed).toBeLessThanOrEqual(100 - health.score! + 1);
   });
 
   it("adds people reached per day, and reads payments as money, only for the project's own people", () => {
@@ -204,12 +245,15 @@ describe("health", () => {
     expect(own.stage).toBe("paid");
     const usage = own.parts.find((p) => p.id === "usage")!;
     expect(usage.checks[0]!.fact).toBe("40 people reached in the last 4 weeks");
-    expect(usage.checks[1]!.state).toBe("met");
+    // Forty people is a start on a log scale, far from ten thousand.
+    expect(usage.checks[0]!.earned).toBeGreaterThan(0.3);
+    expect(usage.checks[0]!.earned).toBeLessThan(0.5);
     const revenue = own.parts.find((p) => p.id === "revenue")!;
     expect(revenue.expected).toBe(true);
     expect(revenue.checks[0]!.fact).toBe("$100 in the last 4 weeks");
-    expect(revenue.checks.map((c) => c.state)).toEqual(["met", "met", "met"]);
+    expect(revenue.checks[2]!.state).toBe("met");
     expect(own.funding).toEqual({ meets: 2, unknown: 1, open: 9 });
+    expect(own.score).toBeLessThan(70);
 
     // A shared view: private sources don't count, and nothing about money shows.
     const shared = readingsFrom(
@@ -246,5 +290,37 @@ describe("health", () => {
     expect(health.parts.find((p) => p.id === "usage")!.checks[0]!.fact).toBe(
       "4 customers now",
     );
+  });
+
+  it("never costs a project for lacking a repo: a site, a counter and Stripe score as what they read", () => {
+    const site = source("s", "site");
+    const analytics = source("a", "analytics");
+    const payments = source("pay", "payments");
+    const { health } = readingsFrom(
+      [site, analytics, payments],
+      [
+        event("s", 0, "check", {
+          name: "site",
+          result: "pass",
+          simulated: false,
+        }),
+        ...[1, 3, 6, 9, 12, 16, 20, 26, 33, 41].map((d) =>
+          event("pay", d, "order", { amount: 40, currency: "USD", live: true }),
+        ),
+        ...everyDay(28).map((d) =>
+          event("a", d, "measure", { name: USAGE_NAME, value: 30, unit: "" }),
+        ),
+      ],
+      NOW,
+    );
+    expect(health.track).toBe("made");
+    expect(health.stage).toBe("paid");
+    const shipping = health.parts.find((p) => p.id === "shipping")!;
+    expect(shipping.score).not.toBeNull();
+    expect(shipping.checks.every((c) => c.state !== "no-source")).toBe(true);
+    for (const u of health.urgent) {
+      expect(u.fills).not.toContain("repo");
+      expect(u.fact).not.toMatch(/repo|commit|deploy|GitHub/iu);
+    }
   });
 });

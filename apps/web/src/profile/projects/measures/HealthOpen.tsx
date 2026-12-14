@@ -3,18 +3,21 @@
 import styles from "./HealthOpen.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { kindMarks, markWords } from "@/profile/marks";
 import type {
   HealthCheck,
   HealthFunding,
   HealthPart,
+  HealthUrgent,
   ProjectHealth,
 } from "@/projectRecord/health";
 
 /*
- * A project's health opened up (docs/product.md, 12/14): the score, then each
- * part as lines of its checks, every check saying what its source showed.
+ * A project's health opened up (docs/product.md, 12/14): the few things
+ * costing it most, then each part as lines of its checks, every check saying
+ * what its source showed.
  * Facts only: a check never says what to do, and one no source answers names
  * the sources that would.
  */
@@ -58,7 +61,9 @@ function CheckLine({
         {check.fact ?? `Read from ${fillWords(check)}`}
       </span>
       <StatusWord status={state.tone} className={styles["state"]}>
-        {state.word}
+        {check.state === "partly"
+          ? `${Math.round(check.earned * 100)}%`
+          : state.word}
       </StatusWord>
       <span className={styles["bar"]}>
         Full marks: {check.label.charAt(0).toLowerCase()}
@@ -127,6 +132,52 @@ function fundingLine(funding: HealthFunding): string | null {
     : `${meets}.`;
 }
 
+const URGENT: Readonly<
+  Record<HealthUrgent["why"], { tone: TelemetryTone; word: string }>
+> = {
+  quiet: { tone: "building", word: "Quiet" },
+  broken: { tone: "failed", word: "Broken" },
+  "not-connected": { tone: "idle", word: "Not connected" },
+  slowing: { tone: "building", word: "Slowing" },
+  "below-the-bar": { tone: "queued", word: "Below the bar" },
+};
+
+/** One urgent thing: why, the fact, and the points it costs. */
+function UrgentLine({
+  urgent,
+  onConnect,
+}: {
+  urgent: HealthUrgent;
+  onConnect: () => void;
+}) {
+  const why = URGENT[urgent.why];
+  return (
+    <li className={styles["urgent"]}>
+      <StatusWord status={why.tone} className={styles["why"]}>
+        {why.word}
+      </StatusWord>
+      <span className={styles["fact"]}>
+        {urgent.fact}
+        {urgent.why === "not-connected" ? (
+          <>
+            {" · "}
+            <Button variant="link" size="xs" onClick={onConnect}>
+              Connect
+            </Button>
+          </>
+        ) : null}
+      </span>
+      <span className={styles["cost"]}>
+        −{urgent.points} {urgent.points === 1 ? "point" : "points"}
+      </span>
+    </li>
+  );
+}
+
+/**
+ * A project's health on its own page: only what is urgent (at most three
+ * things, each with what it costs), then every check folded away.
+ */
 export function HealthOpen({
   health,
   onConnect,
@@ -140,33 +191,58 @@ export function HealthOpen({
     ...health.parts.filter((p) => p.expected),
     ...health.parts.filter((p) => !p.expected),
   ];
+  const checks = parts.reduce((n, p) => n + p.checks.length, 0);
   return (
-    <section className={styles["health"]} aria-label="Health">
-      <div className={styles["head"]}>
-        <h2 className={styles["name"]}>Health</h2>
-        <p className={styles["score"]}>
-          {health.score === null ? "–" : health.score}
-          <span className={styles["of"]}>
-            {health.score === null ? "" : " of 100"}
-          </span>
-        </p>
+    <section className={styles["health"]} aria-labelledby="health-head">
+      <h2 id="health-head" className={styles["name"]}>
+        {health.score === null
+          ? "Health is scored from Building"
+          : `What costs its health most, at ${STAGE_WORD[health.stage]}`}
+      </h2>
+      {health.score === null ? null : health.urgent.length ? (
+        <ul className={styles["urgents"]}>
+          {health.urgent.map((urgent) => (
+            <UrgentLine
+              key={urgent.why + urgent.fact}
+              urgent={urgent}
+              onConnect={onConnect}
+            />
+          ))}
+        </ul>
+      ) : (
         <p className={styles["says"]}>
-          {health.expected === 0
-            ? "Scored from Building, once a source reads progress."
-            : `${health.scored} of ${health.expected} ${health.expected === 1 ? "part" : "parts"} a ${STAGE_WORD[health.stage]} project is measured on ${health.scored === 1 ? "has" : "have"} a source.`}
+          Nothing urgent: every check its Stage asks for is at least halfway to
+          its bar.
         </p>
-        {funding ? <p className={styles["says"]}>{funding}</p> : null}
-      </div>
-      <div className={styles["parts"]}>
-        {parts.map((part) => (
-          <PartBlock
-            key={part.id}
-            part={part}
-            stage={health.stage}
-            onConnect={onConnect}
-          />
-        ))}
-      </div>
+      )}
+      {funding ? <p className={styles["says"]}>{funding}</p> : null}
+      {checks ? (
+        <Collapsible.Root>
+          <Collapsible.Trigger
+            render={<Button variant="link" size="xs" />}
+            className={styles["more"]}
+          >
+            Every check ({checks}) and how it is worked out
+          </Collapsible.Trigger>
+          <Collapsible.Panel hiddenUntilFound className={styles["panel"]}>
+            <p className={styles["bar"]}>
+              Each check earns up to full marks on a sliding scale; full marks
+              are set where few projects reach them. A part its Stage expects
+              with no source scores 0. Formula {health.formula}.
+            </p>
+            <div className={styles["parts"]}>
+              {parts.map((part) => (
+                <PartBlock
+                  key={part.id}
+                  part={part}
+                  stage={health.stage}
+                  onConnect={onConnect}
+                />
+              ))}
+            </div>
+          </Collapsible.Panel>
+        </Collapsible.Root>
+      ) : null}
     </section>
   );
 }

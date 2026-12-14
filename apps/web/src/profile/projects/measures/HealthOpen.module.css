@@ -2,34 +2,58 @@
 
 .health {
   display: grid;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-line);
+  gap: 12px;
 }
 
-.head {
+.urgents {
   display: grid;
-  gap: 4px;
+  gap: 8px;
+  /* Each cost stays beside its fact on a wide screen. */
+  max-width: 96ch;
+}
+
+.urgent {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.why {
+  font-size: var(--text-micro);
+}
+
+.cost {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  justify-self: start;
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+@media (max-width: 767px) {
+  .urgent {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .urgent .fact {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .name {
   color: var(--color-ink-2);
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
-}
-
-.score {
-  color: var(--color-ink);
-  font-size: var(--text-number);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--leading-tight);
-}
-
-.of {
-  color: var(--color-ink-3);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-normal);
 }
 
 .says {

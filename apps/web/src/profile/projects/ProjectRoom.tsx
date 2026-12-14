@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { EditableName, projectFrame } from "./frame";
 import { markLeaving } from "./leaving";
 import { CrosshairProvider, measureViews } from "./measures/charts";
+import { HealthOpen } from "./measures/HealthOpen";
 import {
   LEAD_KEYS,
   MeasureFigure,
@@ -368,6 +369,12 @@ export function ProjectRoom({
           </section>
           {r && r.connected.length ? (
             <>
+              <section className={room["band"]}>
+                <HealthOpen
+                  health={r.health}
+                  onConnect={() => openSettings(true)}
+                />
+              </section>
               <section className={room["band"]} aria-label="Twelve weeks">
                 <ProjectTimeline r={r} height={20} title={project.name} />
               </section>
