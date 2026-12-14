@@ -2,7 +2,7 @@ export const JOBS_PARAMETERS: readonly { name: string; values: string }[] = [
   {
     name: "q",
     values:
-      "Words matched against title, employer, and location. Up to 120 characters. Aliases: query, search.",
+      "Words matched against title, employer, location, and the skills, licenses and occupation read from the posting. Up to 120 characters. Aliases: query, search.",
   },
   {
     name: "kind",
@@ -37,6 +37,11 @@ export const JOBS_PARAMETERS: readonly { name: string; values: string }[] = [
     values: 'O*NET-SOC code or prefix, such as "15-1252" or "29".',
   },
   { name: "skill", values: "One skill tag, up to 40 characters." },
+  {
+    name: "id",
+    values:
+      "Posting IDs to read directly, repeated or comma-separated, up to 50. An ID missing from the result is no longer active. Alias: ids.",
+  },
   { name: "techOnly", values: "true returns technology roles only." },
   {
     name: "license",

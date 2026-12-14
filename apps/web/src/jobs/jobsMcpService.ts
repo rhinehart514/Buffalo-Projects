@@ -60,7 +60,7 @@ export const InterpretedJobFiltersSchema = searchJobsMcpInputSchema
       .string()
       .optional()
       .describe(
-        "Words from the query that a title, employer, or place must contain.",
+        "Words from the query that a title, employer, place, skill, license or occupation must contain.",
       ),
   });
 export type InterpretedJobFilters = z.infer<typeof InterpretedJobFiltersSchema>;
