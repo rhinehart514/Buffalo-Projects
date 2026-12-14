@@ -479,7 +479,7 @@ function BuilderMcp() {
         linked repository&rsquo;s commits, a passing site check or deploy, a
         count of users, a live payment. Nothing an agent writes moves it.
       </p>
-      <h3 className="mt-10 text-body font-medium text-ink">Five tools</h3>
+      <h3 className="mt-10 text-body font-medium text-ink">Seven tools</h3>
       <dl
         aria-label="Builder MCP tools"
         className="mt-4 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"

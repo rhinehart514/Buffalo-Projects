@@ -49,6 +49,31 @@ export function shellPlaces(): ShellPlace[] {
   return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, FUNDING];
 }
 
+/** A place that is the signed-in person's own, above Buffalo's places. */
+export interface YourPlace {
+  readonly key: "projects" | "saved";
+  readonly href: string;
+  readonly label: string;
+}
+
+/**
+ * Signed in, your own places lead the sidebar (12/14): Projects, the home,
+ * then what you saved. Sources and Agents join between them once their
+ * routes ship; Settings and your profile stay in the avatar menu.
+ */
+export const YOUR_PLACES: readonly YourPlace[] = [
+  { key: "projects", href: PROJECTS_PATH, label: "Projects" },
+  { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
+];
+
+/** Whether your place holds the page at `pathname`. */
+export function isYourPlaceCurrent(
+  place: YourPlace,
+  pathname: string,
+): boolean {
+  return place.key === "projects" && PROJECT_PATH.test(pathname);
+}
+
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),

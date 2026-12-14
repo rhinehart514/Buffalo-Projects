@@ -81,6 +81,7 @@ export const SCOPE_WORDS = {
   record: "Add to the record",
   sources: "Connect sources",
   manage: "Create and pause projects",
+  team: "Read your teams and fill in their columns",
   loops: "Nothing (retired)",
 } as const satisfies Record<z.infer<typeof agentScopeSchema>, string>;
 

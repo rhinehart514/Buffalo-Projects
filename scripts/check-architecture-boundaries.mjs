@@ -1,7 +1,15 @@
 import productionCompositionPolicy from "../apps/web/src/composition/architecturePolicy.json" with { type: "json" };
 import packageArchitecturePolicy from "../packages/architecture-policy.json" with { type: "json" };
 import { readdir, readFile } from "node:fs/promises";
-import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import {
+  basename,
+  dirname,
+  extname,
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx"]);
@@ -170,11 +178,9 @@ const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
 const PROJECT_RECORD_COLLECTION_PATTERN =
-  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes)["'`]/u;
+  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes|recordSourceSecrets|recordTeamLinks)["'`]/u;
 
-const MCP_RAW_FETCH_OWNERS = new Set([
-  "apps/mcp/src/hosted.ts",
-]);
+const MCP_RAW_FETCH_OWNERS = new Set(["apps/mcp/src/hosted.ts"]);
 
 // These authenticated owner endpoints intentionally return a newly issued
 // link credential as a sibling of their already-redacted domain object. No
@@ -1181,7 +1187,9 @@ const ARCHITECTURE_DOC = "docs/architecture.md";
 
 async function directoryNames(root, directory) {
   const entries = await readdir(join(root, directory), { withFileTypes: true });
-  return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  return entries
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
 }
 
 async function pathExists(root, path) {
@@ -1207,12 +1215,18 @@ async function checkWebFolderRegistry(root) {
   const violations = [];
   const self = "scripts/check-architecture-boundaries.mjs";
   const folders = await directoryNames(root, "apps/web/src");
-  const lists = { WEB_DOMAIN_OWNERS, WEB_APPLICATION_LAYERS, WEB_INFRASTRUCTURE };
+  const lists = {
+    WEB_DOMAIN_OWNERS,
+    WEB_APPLICATION_LAYERS,
+    WEB_INFRASTRUCTURE,
+  };
   const owned = new Set(
     doc
       .split("\n")
       .filter((line) => line.startsWith("|"))
-      .flatMap((line) => [...(line.split("|")[2] ?? "").matchAll(/`([^`/]+)\//gu)])
+      .flatMap((line) => [
+        ...(line.split("|")[2] ?? "").matchAll(/`([^`/]+)\//gu),
+      ])
       .map((match) => match[1]),
   );
   for (const folder of folders) {
@@ -1256,7 +1270,9 @@ async function checkWebFolderRegistry(root) {
     const rooted = /^(?:apps|packages|scripts)\//u.test(token)
       ? token
       : `apps/web/src/${token}`;
-    const [, head, alternatives, tail] = /^(.*?)(?:\{([^}]*)\}(.*))?$/u.exec(rooted);
+    const [, head, alternatives, tail] = /^(.*?)(?:\{([^}]*)\}(.*))?$/u.exec(
+      rooted,
+    );
     const paths = alternatives
       ? alternatives.split(",").map((part) => `${head}${part}${tail}`)
       : [rooted];

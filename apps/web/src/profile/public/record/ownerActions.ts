@@ -24,6 +24,7 @@ import {
   type ProjectPerson,
 } from "@/projectRecord/joins";
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
+import { forkInputSchema, forkProject } from "@/projectRecord/lineage";
 import {
   readBuilderPage,
   readProjectPage,
@@ -35,6 +36,10 @@ import {
   attachAddress,
   listRepoCandidates,
 } from "@/projectRecord/read/claim";
+import {
+  readProjectReadings,
+  type ProjectReadings,
+} from "@/projectRecord/readings";
 import {
   shareLinkOf,
   turnOffShareLink,
@@ -193,6 +198,55 @@ export async function renameProject(
       new Date(),
     );
     return { name: renamed.name };
+  });
+}
+
+/**
+ * Move one of your projects to the back burner, or bring it back: stored as
+ * status paused, so it leaves the main table and its sources aren't read
+ * nightly. A person's move; its record stays.
+ */
+export async function setBackBurner(
+  token: string,
+  projectId: string,
+  onBackBurner: boolean,
+): Promise<OwnerResult<{ readonly onBackBurner: boolean }>> {
+  return asOwner(
+    token,
+    onBackBurner ? "move it to the back burner" : "bring it back",
+    async (subject) => {
+      const id = recordIdSchema.parse(projectId);
+      const project = await loadProject(adminDb, id);
+      const moved = await updateProject(
+        adminDb,
+        personGrant(subject.uid),
+        id,
+        {
+          expectedRevision: project.revision,
+          status: onBackBurner ? "paused" : "active",
+        },
+        new Date(),
+      );
+      return { onBackBurner: moved.status === "paused" };
+    },
+  );
+}
+
+/** Start a new project from one you own: its notes come along, nothing else. */
+export async function forkYourProject(
+  token: string,
+  projectId: string,
+  name?: string,
+): Promise<OwnerResult<{ readonly projectId: string }>> {
+  return asOwner(token, "fork it", async (subject) => {
+    const fork = await forkProject(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      forkInputSchema.parse(name === undefined ? {} : { name }),
+      new Date(),
+    );
+    return { projectId: fork.id };
   });
 }
 
@@ -614,4 +668,41 @@ export async function keepYourProject(
   return asOwner(token, "keep it", (subject) =>
     keepProject(adminDb, subject.uid, keepSaidSchema.parse(said), new Date()),
   );
+}
+
+const readingIdsSchema = z.array(recordIdSchema).max(200);
+
+/**
+ * Our own measures of each project, read from what its connected sources
+ * wrote: a project the person may not read is left out, never guessed.
+ */
+export async function readYourReadings(
+  token: string,
+  projectIds: readonly string[],
+): Promise<OwnerResult<Readonly<Record<string, ProjectReadings>>>> {
+  return asOwner(token, "read your measures", async (subject) => {
+    const now = new Date();
+    const grant = personGrant(subject.uid);
+    const read = await Promise.all(
+      readingIdsSchema.parse(projectIds).map(async (id) => {
+        try {
+          const entry: [string, ProjectReadings] = [
+            id,
+            await readProjectReadings(adminDb, grant, id, now),
+          ];
+          return entry;
+        } catch (error) {
+          if (error instanceof RecordRuleBroken) {
+            return null;
+          }
+          throw error;
+        }
+      }),
+    );
+    return Object.fromEntries(
+      read.filter(
+        (entry): entry is [string, ProjectReadings] => entry !== null,
+      ),
+    );
+  });
 }

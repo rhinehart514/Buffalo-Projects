@@ -37,7 +37,7 @@ import { timeAgo } from "@/time/ago";
 
 type Project = AgentsView["projects"][number];
 
-const KEY_SCOPES = ["read", "record", "sources", "manage"] as const;
+const KEY_SCOPES = ["read", "record", "sources", "manage", "team"] as const;
 const DEFAULT_SCOPES: readonly string[] = ["read", "record"];
 
 /** Where a line of activity opens: the project's own room. */

@@ -12,9 +12,9 @@ import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import {
+  Activity,
   BookmarkSimple,
   Bot,
-  Home,
   Plus,
   Settings,
   UserRound,
@@ -32,12 +32,11 @@ const SIGNED_OUT_PLACES = [
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
-// Your projects open straight on the canvas, no hop through a page; what you
-// saved sits beside them, as it does in the sidebar, and the agents working
-// on them after.
+// Signed in, Projects and Saved lead the sidebar (12/14); the menu keeps
+// what is about you: your settings, and Sources (what each project's charts
+// read) and Agents (who works on them) until the sidebar carries them.
 const OWN_PLACES = [
-  { href: "/projects", label: "Your projects", icon: Home },
-  { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
+  { href: "/sources", label: "Sources", icon: Activity },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;

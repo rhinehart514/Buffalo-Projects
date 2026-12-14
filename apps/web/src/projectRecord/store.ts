@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   EVENT_KIND_RULES,
   agentKeySchema,
+  commitDataSchema,
   recordEventSchema,
   recordProjectSchema,
   recordSourceSchema,
@@ -37,6 +38,7 @@ import {
   RecordRuleBroken,
   sha256,
   sourceKey,
+  sourceStandsBehind,
   storedEventId,
   withoutPerson,
   type ActorGrant,
@@ -48,6 +50,12 @@ import {
   removeBoardPins,
 } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
+import {
+  deleteHolderSourceSecrets,
+  deleteProjectSourceSecrets,
+  deleteSourceSecretIn,
+  heldSecretsIn,
+} from "./sourceSecretStore";
 
 export { child, projectRef, RECORD_COLLECTIONS };
 
@@ -204,12 +212,17 @@ export async function changeProjectMembers(
         ),
       ]),
     );
+    // Keys someone brought leave the project with them.
+    const keys = await heldSecretsIn(tx, db, projectId, gone);
     await forgetBoardGrants(tx, db, projectId, [
       ...Object.keys(change.add ?? {}),
       ...(change.remove ?? []),
     ]);
     for (const doc of handed.flatMap((snap) => snap.docs)) {
       tx.delete(doc.ref);
+    }
+    for (const ref of keys) {
+      tx.delete(ref);
     }
     const next = recordProjectSchema.parse({
       ...project,
@@ -357,6 +370,8 @@ export async function detachSource(
       db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
     );
     tx.delete(ref);
+    // A key brought for this source is withdrawn with it.
+    deleteSourceSecretIn(tx, db, sourceId);
     writeInternalEvent(
       tx,
       db,
@@ -496,6 +511,93 @@ export async function recordEvents(
       outcome: existing[index]!.exists ? "duplicate" : "recorded",
     }));
   });
+}
+
+/**
+ * Adds which AI agents helped to commits a repository's own reader recorded
+ * before the record kept that (12/14). Only a commit this same source wrote,
+ * with no data yet and everything else it said unchanged, gains the agents
+ * its message names; anything else is left as it is. Running it again
+ * changes nothing. Returns how many commits it changed.
+ */
+export async function addCommitAgents(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  inputs: readonly EventInput[],
+): Promise<number> {
+  const commits = inputs.filter(
+    (input) =>
+      input.kind === "commit" && commitDataSchema.safeParse(input.data).success,
+  );
+  if (grant.actor.kind !== "source" || commits.length === 0) {
+    return 0;
+  }
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(db, projectId, tx);
+    authorize(grant, project, "record");
+    const refs = commits.map((input) =>
+      child(
+        db,
+        projectId,
+        RECORD_COLLECTIONS.events,
+        storedEventId(projectId, grant.actor, input.clientId),
+      ),
+    );
+    const snaps = await tx.getAll(...refs);
+    let changed = 0;
+    snaps.forEach((snap, index) => {
+      const input = commits[index]!;
+      const { data: _agents, ...without } = input;
+      if (
+        snap.exists &&
+        snap.get("kind") === "commit" &&
+        snap.get("data") === null &&
+        snap.get("contentHash") === contentHash(without)
+      ) {
+        tx.update(snap.ref, {
+          data: commitDataSchema.parse(input.data),
+          contentHash: contentHash(input),
+        });
+        changed += 1;
+      }
+    });
+    return changed;
+  });
+}
+
+/**
+ * Which of these events this actor already recorded, by clientId, with the
+ * data each carries: how a dry run says what a write would add, writing nothing.
+ */
+export async function readRecordedByClientId(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  clientIds: readonly string[],
+): Promise<Map<string, { readonly data: unknown }>> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "read");
+  const found = new Map<string, { readonly data: unknown }>();
+  for (let i = 0; i < clientIds.length; i += 200) {
+    const chunk = clientIds.slice(i, i + 200);
+    const snaps = await db.getAll(
+      ...chunk.map((clientId) =>
+        child(
+          db,
+          projectId,
+          RECORD_COLLECTIONS.events,
+          storedEventId(projectId, grant.actor, clientId),
+        ),
+      ),
+    );
+    snaps.forEach((snap, index) => {
+      if (snap.exists) {
+        found.set(chunk[index]!, { data: snap.get("data") ?? null });
+      }
+    });
+  }
+  return found;
 }
 
 /**
@@ -789,6 +891,24 @@ export interface PortfolioRow {
 }
 
 /** Every project an actor can reach, each with its cached state (at most 30 s old). */
+/** Every project a person is on, by name; nothing folded. */
+export async function projectsOf(
+  db: Firestore,
+  uid: string,
+): Promise<RecordProject[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", uid)
+    .limit(1000)
+    .get();
+  return snap.docs
+    .flatMap((d) => {
+      const project = recordProjectSchema.safeParse(d.data()).data;
+      return project ? [project] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function readPortfolio(
   db: Firestore,
   grant: ActorGrant,
@@ -1181,6 +1301,8 @@ export async function leaveProjectRecords(
     .where("holderId", "==", uid)
     .get();
   await Promise.all(codes.docs.map((doc) => doc.ref.delete()));
+  // Every source key the account brought, on any project, before anything reads one.
+  await deleteHolderSourceSecrets(db, uid);
   await leaveSharedBoards(db, uid, now);
   const labels = new Set<string>();
   let keysRevoked = await revokeHeldKeys(db, uid, now, labels);
@@ -1306,19 +1428,22 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   }
   await batch.commit();
   // What lives beside the project and names it goes with it.
-  for (const name of [
-    RECORD_COLLECTIONS.joins,
-    RECORD_COLLECTIONS.shareLinks,
-  ]) {
-    const held = await db
-      .collection(name)
-      .where("projectId", "==", projectId)
-      .get();
+  for (const [name, field] of [
+    [RECORD_COLLECTIONS.joins, "projectId"],
+    [RECORD_COLLECTIONS.shareLinks, "projectId"],
+    [RECORD_COLLECTIONS.cards, "projectId"],
+    [RECORD_COLLECTIONS.teamLinks, "projectId"],
+    // A fork's link to where it came from, both ways: nowhere to go once gone.
+    [RECORD_COLLECTIONS.lineage, "childId"],
+    [RECORD_COLLECTIONS.lineage, "parentId"],
+  ] as const) {
+    const held = await db.collection(name).where(field, "==", projectId).get();
     for (const doc of held.docs) {
       await doc.ref.delete();
     }
   }
   await deleteProjectSignals(db, projectId);
+  await deleteProjectSourceSecrets(db, projectId);
   await db.recursiveDelete(base);
 }
 
@@ -1329,7 +1454,7 @@ export function sourceAdapterGrant(
   uid: string,
   projectId: string,
   sourceId: string,
-  adapter: "github" | "site",
+  adapter: "github" | "site" | "stripe" | "plausible",
 ): ActorGrant {
   return {
     actor: { kind: "source", sourceId, adapter },
@@ -1357,6 +1482,40 @@ export async function readProjectSources(
       return source ? [source] : [];
     }),
   };
+}
+
+/** The most events one sourced read returns: twelve busy weeks fit. */
+const SOURCED_EVENTS_MAX = 5_000;
+
+/**
+ * Events of these kinds that happened since `since` and that a source the
+ * project holds itself stands behind (`sourceStandsBehind`), oldest first.
+ * What a person or agent typed never comes back.
+ */
+export async function readSourcedEvents(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  since: Date,
+  kinds: ReadonlySet<RecordEvent["kind"]>,
+): Promise<RecordEvent[]> {
+  const { sources } = await readProjectSources(db, grant, projectId);
+  const byId = new Map(sources.map((source) => [source.id, source]));
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .where("at", ">=", since.toISOString())
+    .orderBy("at", "asc")
+    .limit(SOURCED_EVENTS_MAX)
+    .get();
+  return snap.docs.flatMap((d) => {
+    const event = recordEventSchema.safeParse(d.data()).data;
+    return event &&
+      kinds.has(event.kind) &&
+      event.sourceId !== null &&
+      sourceStandsBehind(event, byId.get(event.sourceId) ?? null) !== null
+      ? [event]
+      : [];
+  });
 }
 
 /** Facts a source showed that are words, not numbers or events: language, license, a price. */

@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's five tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's eight tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -201,11 +201,23 @@ export const BUILDER_TOOLS: readonly {
     does: "Link a repository, site or other source. What it shows is the evidence Stage moves on.",
   },
   {
+    name: "buffalo.connect",
+    does: "Connect Stripe or Plausible with a read-only key, or hand your person a link to paste it. Buffalo Projects reads the source every night and charts only what it says.",
+  },
+  {
     name: "buffalo.update",
     does: "Change a project’s name or one line, checked against its current revision.",
   },
   {
     name: "buffalo.funding",
     does: "Programs open on /funding for this project by its company facts, or one program’s packet to draft from. A person sends the application.",
+  },
+  {
+    name: "buffalo.team",
+    does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
+  },
+  {
+    name: "buffalo.column",
+    does: "Write one value in a team’s column for one of its projects, shown as yours and never charted. Only a person changes who is on a team.",
   },
 ];

@@ -113,10 +113,10 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Straight to the canvas: no hop through a builder page first.
-    expect(places.getByRole("link", { name: "Your projects" })).toHaveAttribute(
-      "href",
-      "/projects",
+    // Projects and Saved lead the sidebar (12/14); the menu keeps Sources and
+    // Agents until the sidebar carries them, and Settings.
+    expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      ["Sources", "Agents", "Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
@@ -125,9 +125,6 @@ describe("PublicShellNav account", () => {
     expect(places.getByRole("link", { name: "Agents" })).toHaveAttribute(
       "href",
       "/agents",
-    );
-    expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Your projects", "Saved", "Agents", "Settings"],
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();

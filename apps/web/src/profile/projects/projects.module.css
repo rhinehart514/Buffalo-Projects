@@ -1039,7 +1039,8 @@
     order: 0;
   }
 
-  .roomFrame {
+  .roomFrame,
+  .roomMeasures {
     order: 1;
   }
 

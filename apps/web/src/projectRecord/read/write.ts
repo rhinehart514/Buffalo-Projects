@@ -10,7 +10,9 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import { RecordRuleBroken } from "../core";
 import {
+  addCommitAgents,
   readProjectFacts,
+  readRecordedByClientId,
   recordEvents,
   sourceAdapterGrant,
   writeSourceFacts,
@@ -19,6 +21,7 @@ import {
 } from "../store";
 
 import {
+  HISTORY_DAYS,
   readGitHubRepo,
   readPagePicture,
   type GitHubReadDeps,
@@ -37,7 +40,15 @@ export interface ReadDeps extends GitHubReadDeps {
   readonly site?: AddressCheckDeps;
   /** Fills a Builder's empty fields; the Builder service's own by default. */
   readonly patchBuilder?: (uid: string, patch: BuilderPatch) => Promise<void>;
+  /** Read a repository's whole twelve weeks again, not only since its last read. */
+  readonly fullHistory?: boolean;
 }
+
+const DAY_MS = 86_400_000;
+/** A nightly read always covers the last 30 days, so its counts stay whole. */
+const NIGHTLY_DAYS = 30;
+/** And a week before its last read, so commits pushed late are still caught. */
+const OVERLAP_DAYS = 7;
 
 const EVENTS_PER_WRITE = 50;
 const SITE_CHECK = "Site answers";
@@ -52,17 +63,44 @@ function day(now: Date): string {
 }
 
 /**
+ * Where a repository read starts. A first read, or a full one, goes back the
+ * whole twelve weeks; after that a night reads the last 30 days, or from a
+ * week before its last whole read when that was longer ago.
+ */
+export function historySince(
+  now: Date,
+  lastReadAt: string | null,
+  full = false,
+): Date {
+  const furthest = now.getTime() - HISTORY_DAYS * DAY_MS;
+  const last = lastReadAt ? Date.parse(lastReadAt) : Number.NaN;
+  if (full || !Number.isFinite(last)) {
+    return new Date(furthest);
+  }
+  return new Date(
+    Math.max(
+      furthest,
+      Math.min(
+        now.getTime() - NIGHTLY_DAYS * DAY_MS,
+        last - OVERLAP_DAYS * DAY_MS,
+      ),
+    ),
+  );
+}
+
+/**
  * Append events, counting only the new ones. A chunk that conflicts (a
  * release renamed since, say) is retried one event at a time, so one changed
- * line never keeps the rest out.
+ * line never keeps the rest out; the ones that still conflict are returned.
  */
-async function writeEvents(
+export async function writeEvents(
   db: Firestore,
   grant: ReturnType<typeof sourceAdapterGrant>,
   projectId: string,
   inputs: readonly EventInput[],
   now: Date,
-): Promise<number> {
+): Promise<{ recorded: number; conflicts: EventInput[] }> {
+  const conflicts: EventInput[] = [];
   let recorded = 0;
   for (let i = 0; i < inputs.length; i += EVENTS_PER_WRITE) {
     const chunk = inputs.slice(i, i + EVENTS_PER_WRITE);
@@ -90,11 +128,12 @@ async function writeEvents(
           ) {
             throw inner;
           }
+          conflicts.push(input);
         }
       }
     }
   }
-  return recorded;
+  return { recorded, conflicts };
 }
 
 /** Numbers recorded as measures, written only when they changed since the last read. */
@@ -181,13 +220,25 @@ export function repoFactLines(repo: GitHubRepoDetail): FactLine[] {
     });
   }
   if (repo.commits !== null) {
+    const monthAgo = Date.parse(repo.readAt) - NIGHTLY_DAYS * DAY_MS;
+    const recent = repo.commits.filter((c) => Date.parse(c.at) >= monthAgo);
+    // Capped inside the month: there were at least this many, maybe more.
+    const short = repo.commitsCapped && recent.length === repo.commits.length;
     lines.push({
       name: "commits30d",
-      text: repo.commitsCapped
-        ? "100 or more commits in the last 30 days"
-        : `${plural(repo.commits.length, "commit", "commits")} in the last 30 days`,
+      text: short
+        ? `${recent.length} or more commits in the last 30 days`
+        : `${plural(recent.length, "commit", "commits")} in the last 30 days`,
       source: `${repo.url}/commits`,
     });
+    if (repo.commitsCapped) {
+      const oldest = repo.commits.at(-1)?.at.slice(0, 10);
+      lines.push({
+        name: "commitsCapped",
+        text: `Read the latest ${repo.commits.length} commits${oldest ? `, back to ${oldest}` : ""}; older ones were not read`,
+        source: `${repo.url}/commits`,
+      });
+    }
   }
   for (const pkg of repo.packages) {
     lines.push({
@@ -199,20 +250,11 @@ export function repoFactLines(repo: GitHubRepoDetail): FactLine[] {
   return lines;
 }
 
-/** Everything a repository read becomes, written by the repository itself. */
-export async function writeRepoRead(
-  db: Firestore,
-  uid: string,
-  projectId: string,
-  source: RecordSource,
+/** The commits, releases and production deploys a repository read shows, as events. */
+export function repoEvents(
+  sourceId: string,
   repo: GitHubRepoDetail,
-  now: Date,
-): Promise<number> {
-  const grant = sourceAdapterGrant(uid, projectId, source.id, "github");
-  const previous =
-    (await readProjectFacts(db, projectId)).find(
-      (facts) => facts.sourceId === source.id,
-    )?.values ?? {};
+): EventInput[] {
   const events: EventInput[] = [];
   for (const commit of repo.commits ?? []) {
     events.push({
@@ -220,21 +262,26 @@ export async function writeRepoRead(
       kind: "commit",
       title: clip(commit.message),
       at: commit.at,
-      sourceId: source.id,
+      sourceId,
       url: commit.url,
+      // Only when an agent helped: a commit without one hashes as it always did.
+      data: commit.agents.length ? { agents: [...commit.agents] } : undefined,
     });
   }
-  if (repo.release) {
-    const { tag, name } = repo.release;
+  const releases = new Map(repo.releases.map((r) => [r.tag, r]));
+  if (repo.release && !releases.has(repo.release.tag)) {
+    releases.set(repo.release.tag, repo.release);
+  }
+  for (const { tag, name, at, url } of releases.values()) {
     events.push({
       clientId: `release:${tag}`,
       kind: "release",
       title: clip(
         name && name !== tag ? `Released ${tag}: ${name}` : `Released ${tag}`,
       ),
-      at: repo.release.at,
-      sourceId: source.id,
-      url: repo.release.url,
+      at,
+      sourceId,
+      url,
     });
   }
   for (const deployment of repo.deployments) {
@@ -243,10 +290,46 @@ export async function writeRepoRead(
       kind: "deploy",
       title: clip(`Deployed to ${deployment.environment}`),
       at: deployment.at,
-      sourceId: source.id,
+      sourceId,
       url: deployment.url,
     });
   }
+  return events;
+}
+
+async function sourceFactsOf(
+  db: Firestore,
+  projectId: string,
+  sourceId: string,
+): Promise<SourceFacts | null> {
+  return (
+    (await readProjectFacts(db, projectId)).find(
+      (facts) => facts.sourceId === sourceId,
+    ) ?? null
+  );
+}
+
+/** What one repository write did: new events, and earlier commits that gained their agents. */
+export interface RepoWrite {
+  readonly events: number;
+  readonly agentsAdded: number;
+}
+
+/** Everything a repository read becomes, written by the repository itself. */
+export async function writeRepoRead(
+  db: Firestore,
+  uid: string,
+  projectId: string,
+  source: RecordSource,
+  repo: GitHubRepoDetail,
+  now: Date,
+  known?: SourceFacts | null,
+): Promise<RepoWrite> {
+  const grant = sourceAdapterGrant(uid, projectId, source.id, "github");
+  const prior =
+    known === undefined ? await sourceFactsOf(db, projectId, source.id) : known;
+  const previous = prior?.values ?? {};
+  const events = repoEvents(source.id, repo);
   const measures = changedMeasures(
     source.id,
     repo.url,
@@ -276,23 +359,27 @@ export async function writeRepoRead(
     ],
     now,
   );
-  const recorded = await writeEvents(
+  const { recorded, conflicts } = await writeEvents(
     db,
     grant,
     projectId,
     [...events, ...measures.inputs],
     now,
   );
+  // A commit read before agents were kept conflicts on its new data: add it.
+  const agentsAdded = await addCommitAgents(db, grant, projectId, conflicts);
   const facts: SourceFacts = {
     sourceId: source.id,
     kind: "repo",
-    readAt: repo.readAt,
+    // A read GitHub stopped partway keeps the last whole read's time, so the
+    // next night starts from there and nothing in between is skipped.
+    readAt: repo.limited && prior ? prior.readAt : repo.readAt,
     lines: repoFactLines(repo),
     picture: repo.picture,
     values: measures.values,
   };
   await writeSourceFacts(db, grant, projectId, facts);
-  return recorded;
+  return { events: recorded, agentsAdded };
 }
 
 /** Read a repository now and write what it showed. */
@@ -305,10 +392,22 @@ export async function readRepoInto(
   now: Date,
   deps: ReadDeps = {},
   listed?: GitHubRepo,
-): Promise<{ events: number; limited: boolean; repo: GitHubRepoDetail }> {
-  const repo = await readGitHubRepo(fullName, { ...deps, now, listed });
-  const events = await writeRepoRead(db, uid, projectId, source, repo, now);
-  return { events, limited: repo.limited, repo };
+): Promise<
+  RepoWrite & { limited: boolean; capped: boolean; repo: GitHubRepoDetail }
+> {
+  const known = await sourceFactsOf(db, projectId, source.id);
+  const since = historySince(now, known?.readAt ?? null, deps.fullHistory);
+  const repo = await readGitHubRepo(fullName, { ...deps, now, listed, since });
+  const wrote = await writeRepoRead(
+    db,
+    uid,
+    projectId,
+    source,
+    repo,
+    now,
+    known,
+  );
+  return { ...wrote, limited: repo.limited, capped: repo.commitsCapped, repo };
 }
 
 /**
@@ -338,7 +437,7 @@ export async function readSiteInto(
   const grant = sourceAdapterGrant(uid, projectId, source.id, "site");
   const status = check.site?.status ?? null;
   const answered = status !== null && status < 400;
-  const events = await writeEvents(
+  const { recorded: events } = await writeEvents(
     db,
     grant,
     projectId,
@@ -379,4 +478,58 @@ export async function readSiteInto(
     values: {},
   });
   return { events, read: true, name: check.name };
+}
+
+/** What a full read of one repository found, and what writing it would add. */
+export interface RepoPreview {
+  readonly commits: number;
+  readonly agentCommits: number;
+  readonly releases: number;
+  readonly deploys: number;
+  /** Events a write would add. */
+  readonly events: number;
+  /** Earlier commits a write would add agent help to. */
+  readonly agentsAdded: number;
+  readonly capped: boolean;
+  readonly limited: boolean;
+}
+
+/** Read a repository's whole twelve weeks and say what writing it would add; writes nothing. */
+export async function previewRepoRead(
+  db: Firestore,
+  uid: string,
+  projectId: string,
+  source: RecordSource,
+  fullName: string,
+  now: Date,
+  deps: ReadDeps = {},
+): Promise<RepoPreview> {
+  const repo = await readGitHubRepo(fullName, {
+    ...deps,
+    now,
+    since: historySince(now, null, true),
+  });
+  const events = repoEvents(source.id, repo);
+  const recorded = await readRecordedByClientId(
+    db,
+    sourceAdapterGrant(uid, projectId, source.id, "github"),
+    projectId,
+    events.map((event) => event.clientId),
+  );
+  const commits = repo.commits ?? [];
+  return {
+    commits: commits.length,
+    agentCommits: commits.filter((c) => c.agents.length).length,
+    releases: repo.releases.length,
+    deploys: repo.deployments.length,
+    events: events.filter((e) => !recorded.has(e.clientId)).length,
+    agentsAdded: events.filter(
+      (e) =>
+        e.kind === "commit" &&
+        e.data !== undefined &&
+        recorded.get(e.clientId)?.data === null,
+    ).length,
+    capped: repo.commitsCapped,
+    limited: repo.limited,
+  };
 }

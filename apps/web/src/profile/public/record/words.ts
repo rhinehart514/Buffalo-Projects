@@ -31,6 +31,8 @@ const SOURCE_WORD: Readonly<Record<SourceKind, string>> = {
   business: "Business",
   doc: "Doc",
   tool: "Tool",
+  payments: "Payments",
+  analytics: "Visitors",
 };
 
 /** "github.com/ada/puck": where a line came from, short enough to read. */

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FrameBody, projectFrame } from "./frame";
 import { markLeaving } from "./leaving";
+import { MeasuresOpen, useProjectReadings } from "./measures/MeasuresOpen";
 import { ProjectInspector } from "./panes";
 import styles from "./projects.module.css";
 
@@ -204,6 +205,7 @@ export function ProjectRoom({
   );
 
   const { programs, read: readFunding } = useFundingOpen(project.id);
+  const readings = useProjectReadings(project.id);
 
   const own = (
     <>
@@ -229,6 +231,7 @@ export function ProjectRoom({
       onAdded={() => {
         setAttaching(false);
         reload();
+        readings.again();
       }}
       people={people}
       extra={own}
@@ -290,6 +293,16 @@ export function ProjectRoom({
           ) : (
             <h1 className={styles["name"]}>{project.name}</h1>
           )}
+        </div>
+        <div className={styles["roomMeasures"]}>
+          <MeasuresOpen
+            read={readings.read}
+            again={readings.again}
+            onConnect={() => {
+              setAttaching(true);
+              goTo("sources");
+            }}
+          />
         </div>
         <section className={styles["timeline"]} aria-label="What happened">
           <p className={styles["noteLabel"]}>

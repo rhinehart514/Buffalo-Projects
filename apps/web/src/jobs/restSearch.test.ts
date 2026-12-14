@@ -194,6 +194,24 @@ describe("REST Jobs search through published admission", () => {
     });
   });
 
+  it("reads postings by ID, repeated or comma-separated, without paging", () => {
+    const postings = ["a", "b", "c"].map((externalId) =>
+      makePosting({ externalId, title: `Opening ${externalId}` }),
+    );
+    setSupply(postings);
+    const [a, , c] = postings.map((posting) => posting.id ?? "");
+
+    expect(
+      search(`?id=${a}&id=${c}`)
+        .jobs.map((job) => job.id)
+        .sort(),
+    ).toEqual([a, c].sort());
+    expect(search(`?ids=${a},missing`).jobs.map((job) => job.id)).toEqual([a]);
+    expect(() =>
+      search(`?id=${Array.from({ length: 51 }, (_, i) => `x${i}`).join(",")}`),
+    ).toThrow("id accepts at most 50 postings");
+  });
+
   it("excludes expired and stale postings even when the supply result contains them", () => {
     const expired = makePosting({
       externalId: "expired",

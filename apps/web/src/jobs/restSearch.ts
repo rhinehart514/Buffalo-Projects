@@ -130,6 +130,24 @@ function parseSkill(raw: string | null): string | null {
   return value || null;
 }
 
+const MAX_IDS = 50;
+
+/** Posting IDs, repeated (`id=a&id=b`) or comma-separated, up to 50. */
+function parseIds(searchParams: URLSearchParams): ReadonlySet<string> | null {
+  const ids = ["id", "ids"]
+    .flatMap((name) => searchParams.getAll(name))
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (ids.length === 0) {
+    return null;
+  }
+  if (ids.length > MAX_IDS) {
+    throw new InvalidJobsQueryError(`id accepts at most ${MAX_IDS} postings`);
+  }
+  return new Set(ids);
+}
+
 const OCCUPATION_PREFIX = /^\d{2}(?:-\d{1,4}(?:\.\d{2})?)?$/;
 
 function parseOccupation(raw: string | null): string | null {
@@ -252,6 +270,7 @@ export function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
     sort:
       parseEnum(readAlias(searchParams, ["sort"], "sort"), "sort", JOB_SORTS) ??
       "newest",
+    ids: parseIds(searchParams),
     cursor: parseCursor(readAlias(searchParams, ["cursor"], "cursor")),
     limit: parseLimit(readAlias(searchParams, ["limit"], "limit")),
   };

@@ -5,14 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   agentState,
   failed,
-  host,
   PROOF,
   shortAgo,
   shortDate,
-  type Draft,
   type FrameModel,
 } from "./frame";
-import { markKeepHandoff } from "./keepHandoff";
 import styles from "./projects.module.css";
 
 import { say } from "@/components/patterns/Say/say";
@@ -20,7 +17,6 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Input } from "@/components/ui/Input";
-import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Bot, Github, Globe, PenLine } from "@/icons";
 import { cn } from "@/lib/utils";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -459,76 +455,6 @@ export function SourceAdder({
         </Button>
       </form>
     </div>
-  );
-}
-
-export function DraftInspector({
-  draft,
-  onClear,
-}: {
-  draft: Draft;
-  onClear: () => void;
-}) {
-  const read = draft.kind === "address" ? draft.check : null;
-  const githubKeep = `/api/auth/github?redirect=${encodeURIComponent(
-    `/projects?keep=${encodeURIComponent(draft.said)}`,
-  )}${draft.kind === "address" ? `&address=${encodeURIComponent(draft.said)}` : ""}`;
-  return (
-    <>
-      <section className={styles["pane"]}>
-        <h2 className={styles["paneTitle"]}>Draft · not kept yet</h2>
-        <p className={styles["quiet"]}>
-          Keep it with your email or GitHub and it’s yours. Only you see it, and
-          nobody else does unless you send them a link.
-        </p>
-      </section>
-      {read?.status === "checked" && read.lines.length > 0 ? (
-        <section className={styles["pane"]}>
-          <h3 className={styles["paneHead"]}>Read from {host(draft.said)}</h3>
-          <ul className={styles["list"]}>
-            {read.lines.map((line) => (
-              <li key={`${line.tone}:${line.text}`} data-tone={line.tone}>
-                <span>{line.text}</span>
-                <a
-                  href={line.source}
-                  rel="nofollow noopener noreferrer"
-                  target="_blank"
-                  className={styles["figure"]}
-                >
-                  {host(line.source)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      <section className={styles["pane"]}>
-        <h3 className={styles["paneHead"]}>Keep it</h3>
-        <div className={styles["keep"]}>
-          <EmailDoorField
-            intent={{ kind: "keepProject", payload: { said: draft.said } }}
-            returnTo="/projects"
-            actionLabel="Keep with email"
-            submitLabel="Keep"
-            sentNote="Open the link and this project is yours."
-            startOpen
-          />
-          <ButtonLink
-            href={githubKeep}
-            onClick={() => markKeepHandoff(draft.said)}
-            variant="secondary"
-            size="sm"
-            className={styles["wide"]}
-          >
-            <Github aria-hidden="true" />
-            Keep with GitHub
-          </ButtonLink>
-          <Button variant="link" size="xs" onClick={onClear}>
-            Clear the draft
-          </Button>
-        </div>
-      </section>
-    </>
   );
 }
 
