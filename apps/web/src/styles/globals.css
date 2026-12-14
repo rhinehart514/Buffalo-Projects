@@ -302,6 +302,14 @@
   navigation: none;
 }
 
+/* Peek putting its record in the address is not a move between pages: the
+   page holds still and Peek draws its own motion (ProjectsTable). */
+:root[data-peek-address]::view-transition-group(*),
+:root[data-peek-address]::view-transition-old(*),
+:root[data-peek-address]::view-transition-new(*) {
+  animation: none;
+}
+
 /* Root crossfade tuned to the house motion language (EASE.out, ~butter).
    The browser default is 0.25s ease — close, but this keeps page-level
    motion on the same curve as component motion. */
@@ -569,6 +577,42 @@ details[open] [data-bp-disclosure-content] {
 [data-sonner-toast] {
   @apply rounded-well bg-ink font-sans text-control font-medium text-inverse;
   box-shadow: var(--shadow-float);
+}
+
+/* An Undo's window, running out along the toast's foot. It holds while the
+   toasts are pointed at, as sonner's own timer does. */
+/* ::before, and the toaster in the selector: sonner's own ::after fills the
+   gap between expanded toasts. */
+[data-sonner-toaster] [data-sonner-toast].said-undo::before {
+  position: absolute;
+  z-index: 0;
+  inset: auto 12px 0;
+  width: auto;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-ink-3);
+  content: "";
+  opacity: 0.5;
+  transform-origin: left;
+  animation: toast-runs var(--said-for, 20000ms) linear both;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast].said-undo[data-expanded="true"]::before,
+[data-sonner-toaster] [data-sonner-toast].said-undo:focus-within::before {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast].said-undo::before {
+    animation: none;
+  }
+}
+
+@keyframes toast-runs {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 /* ── Accessibility: forced colors (Windows High Contrast) ───────────────

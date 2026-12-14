@@ -14,7 +14,7 @@ import { FirstStep } from "./FirstStep";
 import { failed } from "./frame";
 import { suggest, type Suggestion } from "./intent";
 import { takeKeepHandoff } from "./keepHandoff";
-import { useLeaving } from "./leaving";
+import { deleteWithUndo, useLeaving } from "./leaving";
 import {
   ProjectsTable,
   stampOf,
@@ -603,6 +603,7 @@ export function ProjectsHome({
             }
             since={lookedAt}
             onAdd={() => openAdd()}
+            onDelete={(item) => deleteWithUndo(item.project)}
             projects={projects}
             readings={readings}
             onRetry={() =>
