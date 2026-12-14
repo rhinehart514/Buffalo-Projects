@@ -6,6 +6,7 @@ import {
   type EventKind,
   type ProjectStatus,
   type RecordEvent,
+  type RecordProject,
   type RecordSource,
   type SourceKind,
 } from "@buffalo/schema";
@@ -17,8 +18,15 @@ import {
   authorize,
   readBySource,
   sourceStandsBehind,
+  stageFrom,
   type ActorGrant,
 } from "./core";
+import { fundingCountOf } from "./funding";
+import {
+  projectHealth,
+  type HealthFunding,
+  type ProjectHealth,
+} from "./health";
 import {
   MEASURE_DAYS,
   QUIET_DAYS,
@@ -33,6 +41,8 @@ import {
   type SkeletonTrackSlots,
 } from "./skeleton";
 import { loadProject, readProjectFacts } from "./store";
+
+import { calendarDay } from "@/time/buffaloDate";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
@@ -121,6 +131,11 @@ export interface ProjectReadings {
   readonly backBurner: boolean;
   /** Skeleton slots, each filled only by evidence a source wrote itself. */
   readonly skeleton: readonly SkeletonTrackSlots[];
+  /**
+   * Its health (health.ts): parts of checks against its Stage, from the same
+   * evidence as the measures; funding counted beside it for its own people.
+   */
+  readonly health: ProjectHealth;
 }
 
 function laneDays(
@@ -199,6 +214,40 @@ export function focusLine(input: {
   return `${measures.daysWorked} of the last 28 days had progress.`;
 }
 
+/**
+ * Health now, and at the end of each of the last twelve weeks over what had
+ * been read by then, so its line shows how it got here.
+ */
+function healthOverWeeks(
+  sources: readonly RecordSource[],
+  sourced: readonly RecordEvent[],
+  history: readonly RecordEvent[],
+  now: Date,
+  funding: HealthFunding | null,
+): ProjectHealth {
+  const at = (then: Date) => {
+    const by = (event: RecordEvent) => Date.parse(event.at) <= then.getTime();
+    const events = sourced.filter(by);
+    return projectHealth({
+      sources,
+      sourced: events,
+      measures: projectMeasures(events.flatMap(asMeasureEvent), then),
+      // Stage from any time: a payment read last year still proves Paid.
+      stage: stageFrom([...history.filter(by), ...events], sources),
+      now: then,
+      funding,
+    });
+  };
+  const weeks = Array.from(
+    { length: MEASURE_DAYS / 7 - 1 },
+    (_, w) =>
+      at(new Date(now.getTime() - (MEASURE_DAYS / 7 - 1 - w) * 7 * DAY_MS))
+        .score,
+  );
+  const current = at(now);
+  return { ...current, weeks: [...weeks, current.score] };
+}
+
 /** Readings from a project's sources and events: pure, so tests hold it. */
 export function readingsFrom(
   sources: readonly RecordSource[],
@@ -215,6 +264,8 @@ export function readingsFrom(
     readonly privateSources?: boolean;
     /** When each source was last read, as the reader stored it. */
     readonly readAt?: readonly string[];
+    /** Open funding programs its confirmed facts meet, for its own people. */
+    readonly funding?: HealthFunding | null;
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
@@ -222,12 +273,13 @@ export function readingsFrom(
     ? sources
     : sources.filter((source) => source.countsPublicly);
   const byId = new Map(counted.map((source) => [source.id, source]));
-  const sourced = events.filter((event) => {
+  const bySource = (event: RecordEvent) => {
     const source = byId.get(event.sourceId ?? "") ?? null;
     return options.privateSources
       ? readBySource(event, source)
       : sourceStandsBehind(event, source) !== null;
-  });
+  };
+  const sourced = events.filter(bySource);
   const measures = projectMeasures(sourced.flatMap(asMeasureEvent), now);
   const today = buffaloDay(now.getTime());
   const first = today - MEASURE_DAYS + 1;
@@ -278,6 +330,13 @@ export function readingsFrom(
     checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
     skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
+    health: healthOverWeeks(
+      counted,
+      sourced,
+      (options.history ?? []).filter(bySource),
+      now,
+      options.funding ?? null,
+    ),
   };
 }
 
@@ -305,7 +364,12 @@ export async function readProjectReadings(
  */
 export async function readReadingsAfterCheck(
   db: Firestore,
-  project: { readonly id: string; readonly status: ProjectStatus },
+  project: {
+    readonly id: string;
+    readonly status: ProjectStatus;
+    /** The owners' notes, for the funding count; only with privateSources. */
+    readonly brief?: RecordProject["brief"];
+  },
   now: Date,
   options: { readonly privateSources?: boolean } = {},
 ): Promise<ProjectReadings> {
@@ -363,6 +427,10 @@ export async function readReadingsAfterCheck(
       history: parseEvents(historyDocs),
       privateSources: options.privateSources ?? false,
       readAt: facts.map((fact) => fact.readAt),
+      funding:
+        options.privateSources && project.brief
+          ? fundingCountOf(project.brief, calendarDay(now))
+          : null,
     },
   );
 }

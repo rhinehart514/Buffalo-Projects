@@ -8,6 +8,7 @@ import {
   MeasureCell,
   measureViews,
 } from "./charts";
+import { HealthOpen } from "./HealthOpen";
 import styles from "./MeasuresOpen.module.css";
 import { dateWord, FORMULAS, LANE_WORDS } from "./words";
 
@@ -108,6 +109,7 @@ export function MeasuresOpen({
     <CrosshairProvider>
       <section className={styles["open"]} aria-label="Measures">
         <p className={styles["focus"]}>{r.focus}</p>
+        <HealthOpen health={r.health} onConnect={onConnect} />
         <div className={styles["timeline"]}>
           <h2 className={styles["head"]}>Twelve weeks</h2>
           {lanes.map((lane) => (

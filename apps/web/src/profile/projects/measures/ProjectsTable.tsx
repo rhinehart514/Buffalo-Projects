@@ -99,7 +99,16 @@ const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
 /** The table's columns, in measureViews' order. */
 const COLUMNS = (
-  ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
+  [
+    "health",
+    "days",
+    "pace",
+    "happened",
+    "agents",
+    "sessions",
+    "when",
+    "quiet",
+  ] as const
 ).map((key) => ({ key, label: FORMULAS[key].name }));
 
 /** Where sources are connected: the Sources page. */
@@ -351,7 +360,7 @@ function PhoneCharts({
   return (
     <div className={styles["phoneCharts"]}>
       {measureViews(r)
-        .filter((view) => view.key === "days" || view.key === "happened")
+        .filter((view) => view.key === "health" || view.key === "days")
         .map((view) => (
           <MeasureCell
             key={view.key}

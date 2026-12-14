@@ -64,7 +64,36 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   // Agent help counts only once a repository has commits to count.
   const help = r.agentHelp.overall === null ? null : r.agentHelp;
   const agentNames = help?.agents.map((a) => a.agent).join(", ");
+  const h = r.health;
   return [
+    {
+      key: "health",
+      value: h.score === null ? "–" : String(h.score),
+      sub:
+        h.score === null
+          ? h.expected
+            ? "needs a source for its parts"
+            : "scored from Building"
+          : `${h.scored} of ${h.expected} ${h.expected === 1 ? "part" : "parts"} scored`,
+      tone: h.score !== null && h.score < 50 ? "warn" : undefined,
+      chart: (height, title) => (
+        <LineChart
+          label={`Health: ${h.score === null ? "not scored yet" : `${h.score} of 100`}.`}
+          values={h.weeks}
+          usual={50}
+          unit="week"
+          height={height}
+          title={title}
+          tip={(w) => {
+            const score = h.weeks[w] ?? null;
+            return {
+              when: weekWord(r.from, w),
+              value: score === null ? "Not scored" : `${score} of 100`,
+            };
+          }}
+        />
+      ),
+    },
     {
       key: "days",
       value: `${m.daysWorked}/28`,

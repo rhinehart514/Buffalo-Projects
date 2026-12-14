@@ -86,6 +86,11 @@ export function typicalMinutes(
 
 /** Each measure: its name, what it is in a sentence, and how it is worked out. */
 export const FORMULAS = {
+  health: {
+    name: "Health",
+    formula:
+      "Each part (Shipping, Production, Usage, Revenue) is a few checks read from connected sources: how much, how steady, and rising or falling against the four weeks before. A part scores the share of its checks met, out of the checks a source can answer. The score is the average of the parts its Stage expects: Shipping from Building, Production and Usage from Live, Revenue from Paid. Something made or sold off a screen skips Production and counts Revenue from Used.",
+  },
   days: {
     name: "Days worked",
     formula:
