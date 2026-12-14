@@ -4,6 +4,7 @@ import {
   recordEventSchema,
   recordSourceSchema,
   type EventKind,
+  type ProjectStatus,
   type RecordEvent,
   type RecordSource,
   type SourceKind,
@@ -18,6 +19,13 @@ import {
   projectMeasures,
   type ProjectMeasures,
 } from "./measures";
+import {
+  NOT_PRODUCTION,
+  SKELETON_KINDS,
+  skeletonOf,
+  USAGE_NAME,
+  type SkeletonTrackSlots,
+} from "./skeleton";
 import { loadProject } from "./store";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
@@ -38,16 +46,10 @@ const LANE_OF: Partial<Record<EventKind, Lane>> = {
   order: "sold",
 };
 
-/** Measures that count people using the thing; stars, issues and the like don't. */
-const USAGE_MEASURE =
-  /^(users?|customers?|installs?|units in field|visitors?|people reached)$/iu;
-/** A deploy stored before 12/14 may be a preview: it's progress, not going live. */
-const NOT_PRODUCTION = /\b(preview|staging|development|dev|test)\b/iu;
-
 function laneOf(event: RecordEvent): Lane | null {
   if (event.kind === "measure") {
     const data = measureDataSchema.safeParse(event.data).data;
-    return data && USAGE_MEASURE.test(data.name) ? "used" : null;
+    return data && USAGE_NAME.test(data.name) ? "used" : null;
   }
   if (event.kind === "deploy" && NOT_PRODUCTION.test(event.title)) {
     return "made";
@@ -72,6 +74,8 @@ function asMeasureEvent(event: RecordEvent) {
 /** Evidence is read a page at a time, newest first, up to this much. */
 const PAGE = 2000;
 const WINDOW_LIMIT = 20_000;
+/** Older evidence read per kind for the skeleton. */
+const HISTORY_PER_KIND = 200;
 const DAY_MS = 86_400_000;
 
 export interface ProjectReadings {
@@ -93,6 +97,13 @@ export interface ProjectReadings {
   readonly focus: string;
   /** Agent help is not measured yet: null until it is. */
   readonly agentHelp: null;
+  /**
+   * On the back burner (stored as status paused): out of the main table, its
+   * sources not read nightly, its record kept. Only a person moves it.
+   */
+  readonly backBurner: boolean;
+  /** Skeleton slots, each filled only by evidence a source wrote itself. */
+  readonly skeleton: readonly SkeletonTrackSlots[];
 }
 
 function laneDays(
@@ -137,6 +148,7 @@ const longDate = new Intl.DateTimeFormat("en-US", {
  * connected, slowing, moving. Facts only; it never says what to do.
  */
 export function focusLine(input: {
+  readonly backBurner?: boolean;
   readonly connected: readonly SourceKind[];
   readonly measures: ProjectMeasures;
   readonly lastEvidenceAt: string | null;
@@ -144,6 +156,9 @@ export function focusLine(input: {
   readonly failedCheck: string | null;
 }): string {
   const { measures } = input;
+  if (input.backBurner) {
+    return "On the back burner: its sources aren’t read nightly.";
+  }
   if (
     input.lastEvidenceAt &&
     input.sinceEvidence !== null &&
@@ -172,7 +187,13 @@ export function readingsFrom(
   sources: readonly RecordSource[],
   events: readonly RecordEvent[],
   now: Date,
+  options: {
+    readonly status?: ProjectStatus;
+    /** Older evidence for the skeleton, from before the twelve weeks. */
+    readonly history?: readonly RecordEvent[];
+  } = {},
 ): ProjectReadings {
+  const backBurner = options.status === "paused";
   const byId = new Map(sources.map((source) => [source.id, source]));
   const sourced = events.filter(
     (event) =>
@@ -221,6 +242,7 @@ export function readingsFrom(
     sinceEvidence,
     quiet: sinceEvidence === null || sinceEvidence >= QUIET_DAYS,
     focus: focusLine({
+      backBurner,
       connected,
       measures,
       lastEvidenceAt,
@@ -229,6 +251,8 @@ export function readingsFrom(
         check?.result === "fail" && !check.simulated ? check.name : null,
     }),
     agentHelp: null,
+    backBurner,
+    skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
   };
 }
 
@@ -241,7 +265,7 @@ export async function readProjectReadings(
 ): Promise<ProjectReadings> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
-  return readReadingsAfterCheck(db, projectId, now);
+  return readReadingsAfterCheck(db, project, now);
 }
 
 /**
@@ -251,10 +275,10 @@ export async function readProjectReadings(
  */
 export async function readReadingsAfterCheck(
   db: Firestore,
-  projectId: string,
+  project: { readonly id: string; readonly status: ProjectStatus },
   now: Date,
 ): Promise<ProjectReadings> {
-  const base = projectRef(db, projectId);
+  const base = projectRef(db, project.id);
   const since = new Date(
     now.getTime() - (MEASURE_DAYS + 1) * DAY_MS,
   ).toISOString();
@@ -273,20 +297,35 @@ export async function readReadingsAfterCheck(
     }
     return docs;
   };
-  const [sources, eventDocs] = await Promise.all([
+  // A slot filled before the twelve weeks stays filled: a sample of each
+  // kind of evidence a slot reads, from any time.
+  const readHistory = () =>
+    Promise.all(
+      SKELETON_KINDS.map((kind) =>
+        base
+          .collection(RECORD_COLLECTIONS.events)
+          .where("kind", "==", kind)
+          .limit(HISTORY_PER_KIND)
+          .get(),
+      ),
+    ).then((snaps) => snaps.flatMap((snap) => snap.docs));
+  const [sources, eventDocs, historyDocs] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
     readWindow(),
+    readHistory(),
   ]);
-  const events = { docs: eventDocs };
+  const parseEvents = (docs: typeof eventDocs) =>
+    docs.flatMap((doc) => {
+      const parsed = recordEventSchema.safeParse(doc.data());
+      return parsed.success ? [parsed.data] : [];
+    });
   return readingsFrom(
     sources.docs.flatMap((doc) => {
       const parsed = recordSourceSchema.safeParse(doc.data());
       return parsed.success ? [parsed.data] : [];
     }),
-    events.docs.flatMap((doc) => {
-      const parsed = recordEventSchema.safeParse(doc.data());
-      return parsed.success ? [parsed.data] : [];
-    }),
+    parseEvents(eventDocs),
     now,
+    { status: project.status, history: parseEvents(historyDocs) },
   );
 }

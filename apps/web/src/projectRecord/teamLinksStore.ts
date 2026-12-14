@@ -178,7 +178,7 @@ export async function readTeamProjects(
           line: project.line,
           status: project.status,
         },
-        readings: await readReadingsAfterCheck(db, project.id, now),
+        readings: await readReadingsAfterCheck(db, project, now),
       });
     }
   };

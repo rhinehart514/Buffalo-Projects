@@ -32,6 +32,10 @@ export const RECORD_COLLECTIONS = Object.freeze({
   oauthClients: "recordOAuthClients",
   /** One-time sign-in codes, stored by hash, deleted when traded. */
   oauthCodes: "recordOAuthCodes",
+  /** Where a forked project came from, one document per fork, keyed by the fork's id. */
+  lineage: "recordLineage",
+  /** An owner's opt-in card for a project, behind PROJECT_CARDS_OPEN. */
+  cards: "recordCards",
   /** Which Team a project is in, one document per project, by its id; deleted with the project. */
   teamLinks: "recordTeamLinks",
 });

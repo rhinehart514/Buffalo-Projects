@@ -309,7 +309,23 @@ describe("buffalo.project measures", () => {
             connected: ["repo"],
             focus: "12 of the last 28 days had progress.",
             measures: { daysWorked: 12, pace: [null, 1.2] },
+            backBurner: false,
+            skeleton: [
+              {
+                track: "software",
+                slots: [
+                  {
+                    id: "sold",
+                    label: "A first sale",
+                    filled: false,
+                    evidence: null,
+                    fills: ["store", "business"],
+                  },
+                ],
+              },
+            ],
           },
+          lineage: { from: { id: "p0", name: "Older" }, forks: [] },
         });
       }),
     );
@@ -326,6 +342,12 @@ describe("buffalo.project measures", () => {
     const text = JSON.stringify(result.content);
     expect(text).toContain("12 of the last 28 days had progress.");
     expect(text).toContain('\\"daysWorked\\": 12');
+    // Skeleton slots, the back burner and lineage reach agents as people see them.
+    expect(project?.description).toContain("record.measures.skeleton");
+    expect(project?.description).toContain("back burner");
+    expect(text).toContain('\\"label\\": \\"A first sale\\"');
+    expect(text).toContain('\\"backBurner\\": false');
+    expect(text).toContain('\\"name\\": \\"Older\\"');
   });
 });
 

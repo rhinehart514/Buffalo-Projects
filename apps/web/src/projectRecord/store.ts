@@ -1395,15 +1395,16 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   }
   await batch.commit();
   // What lives beside the project and names it goes with it.
-  for (const name of [
-    RECORD_COLLECTIONS.joins,
-    RECORD_COLLECTIONS.shareLinks,
-    RECORD_COLLECTIONS.teamLinks,
-  ]) {
-    const held = await db
-      .collection(name)
-      .where("projectId", "==", projectId)
-      .get();
+  for (const [name, field] of [
+    [RECORD_COLLECTIONS.joins, "projectId"],
+    [RECORD_COLLECTIONS.shareLinks, "projectId"],
+    [RECORD_COLLECTIONS.cards, "projectId"],
+    [RECORD_COLLECTIONS.teamLinks, "projectId"],
+    // A fork's link to where it came from, both ways: nowhere to go once gone.
+    [RECORD_COLLECTIONS.lineage, "childId"],
+    [RECORD_COLLECTIONS.lineage, "parentId"],
+  ] as const) {
+    const held = await db.collection(name).where(field, "==", projectId).get();
     for (const doc of held.docs) {
       await doc.ref.delete();
     }
