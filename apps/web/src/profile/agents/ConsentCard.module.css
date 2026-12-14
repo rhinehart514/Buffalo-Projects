@@ -1,0 +1,105 @@
+/* The consent card: two marks joined, who it acts as, what it gets, what
+   it never can, Allow and Cancel. */
+
+.head {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.marks {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.join {
+  width: 20px;
+  height: 0;
+  border-top: 1px dashed var(--color-line-strong);
+}
+
+.who {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.agent {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.section {
+  display: grid;
+  gap: 10px;
+}
+
+.lines {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.lines[data-never] > li {
+  color: var(--color-ink-2);
+}
+
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.lines[data-never] .glyph {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-3);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

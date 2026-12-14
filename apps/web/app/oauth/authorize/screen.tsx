@@ -10,19 +10,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { Loader2 } from "@/icons";
 import { authenticatedFetch } from "@/lib/http/clientFetch";
+import { ConsentCard } from "@/profile/agents/ConsentCard";
+import { OAUTH_CONSENT } from "@/projectRecord/consentLines";
 import { useAuthStore } from "@/stores/authStore";
-
-const MAY = [
-  "Read your projects",
-  "Write updates to your projects",
-  "Read your teams and fill in their columns",
-] as const;
-
-const NEVER = [
-  "Publish anything",
-  "Change who is on a project or a team",
-  "See your password",
-] as const;
 
 const decisionSchema = z.object({
   redirect: z.string().optional(),
@@ -135,57 +125,44 @@ export function AuthorizeScreen({
             </p>
           </Plate>
         ) : (
-          <Plate radius="lg" padding="lg" className="flex flex-col gap-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <p className="eyebrow-strong">It can</p>
-                <ul className="flex flex-col gap-1 text-body text-ink">
-                  {MAY.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <p className="eyebrow-strong">It can&rsquo;t</p>
-                <ul className="flex flex-col gap-1 text-body text-ink-2">
-                  {NEVER.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <p className="text-control leading-body text-ink-2">
-              Signed in as {user.email ?? "you"}. It shows on Agents as &ldquo;
-              {clientName}&rdquo;, with what it records, and you can switch it
-              off there any time.
-            </p>
-            {error ? (
-              <p role="alert" className="text-body text-ink">
-                {error}
-              </p>
-            ) : null}
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                size="md"
-                status={status === "allowing" ? "pending" : "idle"}
-                disabled={busy}
-                onClick={() => void decide(true)}
-              >
-                Allow
-              </Button>
-              <Button
-                type="button"
-                size="md"
-                variant="secondary"
-                status={status === "declining" ? "pending" : "idle"}
-                disabled={busy}
-                onClick={() => void decide(false)}
-              >
-                Don&rsquo;t allow
-              </Button>
-            </div>
-          </Plate>
+          <ConsentCard
+            agent={clientName}
+            can={OAUTH_CONSENT.can}
+            cannot={OAUTH_CONSENT.cannot}
+            signedInAs={user.email ?? "you"}
+            note={
+              <>
+                That is everything it gets: signing in grants all of it, so
+                there is nothing to pick. It shows on Agents as &ldquo;
+                {clientName}&rdquo;, with every call it makes, and you can
+                switch it off there any time.
+              </>
+            }
+            error={error}
+            actions={
+              <>
+                <Button
+                  type="button"
+                  size="md"
+                  status={status === "allowing" ? "pending" : "idle"}
+                  disabled={busy}
+                  onClick={() => void decide(true)}
+                >
+                  Allow
+                </Button>
+                <Button
+                  type="button"
+                  size="md"
+                  variant="secondary"
+                  status={status === "declining" ? "pending" : "idle"}
+                  disabled={busy}
+                  onClick={() => void decide(false)}
+                >
+                  Cancel
+                </Button>
+              </>
+            }
+          />
         )}
       </div>
     </FormPage>
