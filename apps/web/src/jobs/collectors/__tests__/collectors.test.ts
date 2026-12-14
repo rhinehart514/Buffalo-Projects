@@ -61,6 +61,52 @@ describe("public jobs collectors", () => {
     allowedHostRelation: "exact" as const,
   };
 
+  it("reads a challenged Workday board from its sitemap and each posting's detail, never the search", async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const board = "https://careers.example.test/en-US/External_Career_Site";
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${board}/job/Buffalo-NY/Digital-Product-Analyst_R-39258</loc></url>
+  <url><loc>${board}/job/Wilmington-DE/Teller_R-1</loc></url>
+  <url><loc>${board}/job/Hybrid-Career/Data-Engineer_R-2</loc></url>
+</urlset>`;
+    const fetcher: CollectorFetcher = async (url, init) => {
+      calls.push({ url, init });
+      return url.endsWith("/siteMap.xml")
+        ? htmlResponse(sitemap)
+        : jsonResponse(workdayDetail);
+    };
+
+    const result = await collectWorkdayJobsResult(
+      {
+        host: "https://careers.example.test",
+        tenant: "example",
+        board: "External_Career_Site",
+        sourceId: "example-workday",
+        organization: "Example Employer",
+        discovery: "sitemap",
+      },
+      { fetcher },
+    );
+
+    expect(calls.some((call) => call.init?.method === "POST")).toBe(false);
+    expect(calls.map((call) => call.url)).toEqual([
+      `${board}/siteMap.xml`,
+      "https://careers.example.test/wday/cxs/example/External_Career_Site/job/Buffalo-NY/Digital-Product-Analyst_R-39258",
+      "https://careers.example.test/wday/cxs/example/External_Career_Site/job/Hybrid-Career/Data-Engineer_R-2",
+    ]);
+    expect(result.jobs).toHaveLength(2);
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "R-39258",
+      title: "Digital Product Analyst",
+      location: "Buffalo, NY",
+    });
+    // A sitemap need not list every opening: partial, so none are taken as closed.
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
+    expect(result.evidence?.outOfScopeCount).toBe(1);
+  });
+
   it("collects Workday CXS pages and details with bounded POST pagination", async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     const fetcher: CollectorFetcher = async (url, init) => {

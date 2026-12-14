@@ -1,7 +1,9 @@
+import { historySentence, hostHistory } from "./hostHistory";
 import { eventPath, getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   MIN_INDEXABLE_SERIES_UPCOMING,
+  type PastEventEntry,
   listEventSeries,
   seriesPath,
 } from "./series";
@@ -16,6 +18,7 @@ import {
   newestFirstSeen,
   topicHosts,
   upcomingTopicEvents,
+  weekBucket,
   type DatedTopicEvent,
   type EventTopic,
   type EventTopicSlug,
@@ -151,6 +154,13 @@ export interface TopicPageModel {
   /** Recurring programs and venues in this topic that have their own page. */
   readonly series: readonly IndexLink[];
   readonly venues: readonly IndexLink[];
+  /** Questions a searcher asks about this topic, answered from listed and past dates only. */
+  readonly answers: readonly TopicAnswer[];
+}
+
+export interface TopicAnswer {
+  readonly question: string;
+  readonly answer: string;
 }
 
 export interface IndexLink {
@@ -220,6 +230,7 @@ export function buildTopicPage(
   events: readonly PublishedEvent[],
   today: string,
   hostSlug: HostSlugLookup,
+  past: readonly PastEventEntry[] = [],
 ): TopicPageModel {
   const dated = upcomingTopicEvents(topic, events, today);
   const rows = dated.map((entry) => toRow(entry, hostSlug));
@@ -252,7 +263,110 @@ export function buildTopicPage(
     lastModified: newestCheckedAt(dated),
     rows,
     ...topicHubLinks(topic, events, today),
+    answers: topicAnswers(topic, dated, events, today, past),
   };
+}
+
+const ANSWER_EVENTS = 3;
+const ANSWER_HOSTS = 5;
+
+function listSentence(items: readonly string[]): string {
+  if (items.length <= 1) {
+    return items[0] ?? "";
+  }
+  return `${items.slice(0, -1).join("; ")}; and ${items.at(-1)}`;
+}
+
+function shortDate(date: string): string {
+  return formatBuffaloDate(date, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: undefined,
+  });
+}
+
+/**
+ * The questions people ask an assistant about a kind of event in Buffalo,
+ * answered only from the dates hosts listed and the past dates on record.
+ * Nothing is estimated: a host's record is stated only when it has past dates.
+ */
+export function topicAnswers(
+  topic: EventTopic,
+  dated: readonly DatedTopicEvent[],
+  events: readonly PublishedEvent[],
+  today: string,
+  past: readonly PastEventEntry[],
+): TopicAnswer[] {
+  if (dated.length === 0) {
+    return [];
+  }
+  // "Tech & AI events" reads "tech & AI events"; "UB events" keeps its capitals.
+  const noun = /^.[a-z]/u.test(topic.heading)
+    ? topic.heading.charAt(0).toLowerCase() + topic.heading.slice(1)
+    : topic.heading;
+  const where = "in Buffalo and Western New York";
+  const answers: TopicAnswer[] = [];
+
+  const thisWeek = dated.filter(
+    ({ date }) => weekBucket(date, today) === "this-week",
+  );
+  const named = (rows: readonly DatedTopicEvent[]) =>
+    rows
+      .slice(0, ANSWER_EVENTS)
+      .map(
+        ({ event, date }) =>
+          `${event.name} (${event.host}, ${shortDate(date)})`,
+      );
+  const later = dated.length - thisWeek.length;
+  answers.push({
+    question: `What ${noun} are on ${where} this week?`,
+    answer:
+      thisWeek.length > 0
+        ? `${thisWeek.length} this week: ${listSentence(named(thisWeek))}.${later > 0 ? ` ${later} more ${later === 1 ? "is" : "are"} listed after this week.` : ""}`
+        : `None are listed this week. The next: ${listSentence(named(dated))}.`,
+  });
+
+  const hosts = new Map<string, number>();
+  for (const { event } of dated) {
+    hosts.set(event.host, (hosts.get(event.host) ?? 0) + 1);
+  }
+  const hostLines = [...hosts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, ANSWER_HOSTS)
+    .map(([host, count]) => {
+      const record = hostHistory(host, events, today, past);
+      // "12 past events on record since March 2026." without its "Next on" line.
+      const history = record
+        ? historySentence(record, "event", today)
+            ?.split(". ")[0]
+            ?.replace(/\.$/u, "")
+        : null;
+      return history
+        ? `${host}: ${count} upcoming, ${history}`
+        : `${host}: ${count} upcoming`;
+    });
+  answers.push({
+    question: `Who hosts ${noun} ${where}?`,
+    answer: `${hosts.size === 1 ? "One host has" : `${hosts.size} hosts have`} dates listed now. ${listSentence(hostLines)}.`,
+  });
+
+  const free = dated.filter(({ event }) => event.admission === "free").length;
+  const paid = dated.filter(({ event }) => event.admission === "paid").length;
+  const silent = dated.length - free - paid;
+  answers.push({
+    question: `Are ${noun} ${where} free?`,
+    answer:
+      free + paid === 0
+        ? `None of the ${dated.length} upcoming states free admission or a price. Check with the host before you go.`
+        : `Of ${dated.length} upcoming, ${free} ${free === 1 ? "lists" : "list"} free admission and ${paid} ${paid === 1 ? "lists" : "list"} a price; ${silent} ${silent === 1 ? "doesn't" : "don't"} say. Check with the host before you go.`,
+  });
+
+  answers.push({
+    question: `How can I keep up with new ${noun} ${where}?`,
+    answer: `This list is rebuilt from each host's own calendar every day. Subscribe to its calendar feed at ${PUBLIC_SITE_URL}/events/calendar.ics?topic=${topic.slug} and new dates appear in your calendar app.`,
+  });
+  return answers;
 }
 
 export interface TopicSummary extends TopicLink {

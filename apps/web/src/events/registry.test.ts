@@ -60,7 +60,6 @@ describe("event source registry", () => {
     expect(new Set(priorities).size).toBe(EVENT_FEEDS.length);
     expect(priorities).toEqual([...priorities].sort((a, b) => a! - b!));
     expect(EVENT_FEEDS.slice(-14).map((feed) => feed.id)).toEqual([
-      "tribe-buffalo-naval-park",
       "jsonld-town-ballroom",
       "squarespace-kavinoky",
       "squarespace-road-less-traveled",
@@ -74,6 +73,7 @@ describe("event source registry", () => {
       "tribe-clarence-chamber",
       "tribe-feedmore-wny",
       "tribe-wny-prism",
+      "meetup-bit-haven-hackerspace",
     ]);
   });
 

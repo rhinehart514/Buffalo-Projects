@@ -699,6 +699,14 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
       { horizonDays: 120 },
     ),
   },
+  {
+    priority: 41,
+    feed: meetupGroup("bit-haven-hackerspace", "Bit Haven Hackerspace", {
+      eventFamily: "Bit Haven Hackerspace",
+      type: "hackerspace tech meetup",
+      audience: "programmers, makers and tinkerers",
+    }),
+  },
 ];
 
 export const EVENT_FEEDS: readonly EventFeed[] = EVENT_SOURCE_DEFINITIONS.map(

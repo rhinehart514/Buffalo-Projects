@@ -40,6 +40,7 @@ const CollectorSchema = z.discriminatedUnion("adapter", [
     maxPages: count.optional(),
     maxJobs: count.optional(),
     includeDetails: z.boolean().optional(),
+    discovery: z.enum(["search", "sitemap"]).optional(),
   }),
   adapter("lever-postings-api", {
     companySlug: z.string(),

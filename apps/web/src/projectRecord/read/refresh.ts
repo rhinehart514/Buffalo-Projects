@@ -19,10 +19,16 @@ import {
 } from "../store";
 
 import { GitHubLimited, GitHubMissing } from "./github";
-import { readRepoInto, readSiteInto, type ReadDeps } from "./write";
+import {
+  previewRepoRead,
+  readRepoInto,
+  readSiteInto,
+  type ReadDeps,
+} from "./write";
 
 const READ_JOB = "record-read";
 const CURSOR = "nightly";
+const HISTORY_CURSOR = "history-backfill";
 const REPO_KEY = "repo:github.com/";
 /** New projects stop being started after this long; the route may run 240s. */
 const RUN_BUDGET_MS = 200_000;
@@ -32,12 +38,8 @@ interface Refreshed {
   readonly limited: boolean;
 }
 
-async function refreshOne(
-  db: Firestore,
-  projectId: string,
-  now: Date,
-  deps: ReadDeps,
-): Promise<Refreshed> {
+/** An active project's owner and sources; null when the record does nothing for it. */
+async function readable(db: Firestore, projectId: string) {
   const project = await loadProject(db, projectId).catch(() => null);
   const owner = project?.memberIds.find(
     (uid) => project.members[uid] === "owner",
@@ -49,13 +51,27 @@ async function refreshOne(
     !owner ||
     !projectRecordEnabledFor(owner)
   ) {
-    return { events: 0, limited: false };
+    return null;
   }
   const { sources } = await readProjectSources(
     db,
     systemGrant(READ_JOB, owner),
     projectId,
   );
+  return { owner, sources };
+}
+
+async function refreshOne(
+  db: Firestore,
+  projectId: string,
+  now: Date,
+  deps: ReadDeps,
+): Promise<Refreshed> {
+  const found = await readable(db, projectId);
+  if (!found) {
+    return { events: 0, limited: false };
+  }
+  const { owner, sources } = found;
   let events = 0;
   let limited = false;
   for (const source of sources) {
@@ -143,4 +159,137 @@ export async function refreshAllPublicSources(
   // Reaching the end of the list starts the next night from the beginning.
   await saveReadCursor(db, CURSOR, last === ids.at(-1) ? null : last, now);
   return { projects, events };
+}
+
+/** What a history backfill found and wrote (or would write): counts only. */
+export interface HistoryBackfill {
+  readonly projects: number;
+  readonly repos: number;
+  readonly commits: number;
+  readonly agentCommits: number;
+  readonly releases: number;
+  readonly deploys: number;
+  readonly events: number;
+  readonly agentsAdded: number;
+  readonly capped: number;
+  readonly missing: number;
+  /** GitHub said stop; a rerun carries on from here. */
+  readonly limited: boolean;
+  /** Every project was reached. */
+  readonly done: boolean;
+}
+
+/**
+ * Read every attached repository's whole twelve weeks once (12/14), so charts
+ * start full and earlier commits gain their agent help. A dry run reads
+ * GitHub and counts what a write would add, writing nothing. A write is
+ * idempotent and resumable: it saves where it got to after each project and
+ * starts after it next time, until it reaches the end.
+ */
+export async function backfillRepoHistory(
+  db: Firestore,
+  now: Date,
+  options: ReadDeps & {
+    readonly execute: boolean;
+    /** Stop after this many projects; a write carries on next run. */
+    readonly limit?: number | undefined;
+  },
+): Promise<HistoryBackfill> {
+  const { execute, limit = Number.POSITIVE_INFINITY, ...deps } = options;
+  const ids = await listReadableProjectIds(db);
+  const after = execute ? await readCursor(db, HISTORY_CURSOR) : null;
+  const todo = ids.filter((id) => after === null || id > after);
+  const total = {
+    projects: 0,
+    repos: 0,
+    commits: 0,
+    agentCommits: 0,
+    releases: 0,
+    deploys: 0,
+    events: 0,
+    agentsAdded: 0,
+    capped: 0,
+    missing: 0,
+  };
+  let limited = false;
+  let reached = 0;
+  for (const projectId of todo) {
+    if (reached >= limit) {
+      break;
+    }
+    const found = await readable(db, projectId);
+    const repos = (found?.sources ?? []).filter(
+      (source) => source.kind === "repo" && source.key.startsWith(REPO_KEY),
+    );
+    for (const source of repos) {
+      const fullName = source.key.slice(REPO_KEY.length);
+      try {
+        if (execute) {
+          const read = await readRepoInto(
+            db,
+            found!.owner,
+            projectId,
+            source,
+            fullName,
+            now,
+            { ...deps, fullHistory: true },
+          );
+          const commits = read.repo.commits ?? [];
+          total.commits += commits.length;
+          total.agentCommits += commits.filter((c) => c.agents.length).length;
+          total.releases += read.repo.releases.length;
+          total.deploys += read.repo.deployments.length;
+          total.events += read.events;
+          total.agentsAdded += read.agentsAdded;
+          total.capped += read.capped ? 1 : 0;
+          limited ||= read.limited;
+        } else {
+          const read = await previewRepoRead(
+            db,
+            found!.owner,
+            projectId,
+            source,
+            fullName,
+            now,
+            deps,
+          );
+          total.commits += read.commits;
+          total.agentCommits += read.agentCommits;
+          total.releases += read.releases;
+          total.deploys += read.deploys;
+          total.events += read.events;
+          total.agentsAdded += read.agentsAdded;
+          total.capped += read.capped ? 1 : 0;
+          limited ||= read.limited;
+        }
+        total.repos += 1;
+      } catch (error) {
+        if (error instanceof GitHubLimited) {
+          limited = true;
+        } else if (error instanceof GitHubMissing) {
+          total.missing += 1;
+        } else {
+          throw error;
+        }
+      }
+      if (limited) {
+        break;
+      }
+    }
+    // A project GitHub stopped partway is read again next run.
+    if (limited) {
+      break;
+    }
+    total.projects += found ? 1 : 0;
+    reached += 1;
+    if (execute) {
+      await saveReadCursor(
+        db,
+        HISTORY_CURSOR,
+        projectId === ids.at(-1) ? null : projectId,
+        now,
+      );
+    }
+  }
+  return { ...total, limited, done: !limited && reached === todo.length };
 }

@@ -8,9 +8,11 @@ import {
   listStructuredData,
 } from "../../_components/topicData";
 
-import { IndexLinks } from "@/components/patterns/IndexPage";
+import { IndexAnswers, IndexLinks } from "@/components/patterns/IndexPage";
+import { collectPastEventEntries } from "@/events/history";
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
+import { answersJsonLd } from "@/events/hubPages";
 import { readEventContext } from "@/events/readContext";
 import { buildTopicPage, topicLink } from "@/events/topicPages";
 import {
@@ -20,6 +22,7 @@ import {
   findEventTopic,
 } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
 export const dynamicParams = false;
@@ -38,9 +41,16 @@ async function loadPage(slug: string) {
   if (!topic) {
     return null;
   }
-  const { events } = await readEventContext();
+  const { events, records, firstSeen } = await readEventContext();
+  const today = todayIso();
   return {
-    page: buildTopicPage(topic, events, todayIso(), hostSlugLookup()),
+    page: buildTopicPage(
+      topic,
+      events,
+      today,
+      hostSlugLookup(),
+      collectPastEventEntries(today, records, firstSeen),
+    ),
     events,
   };
 }
@@ -74,24 +84,30 @@ export default async function EventTopicPage({ params }: Props) {
   const holidays = seasonalEvents(events, todayIso()).some(
     (section) => section.rows.length > 0,
   );
+  const list = listStructuredData({
+    path,
+    name: heading,
+    description: page.description,
+    crumbs: [
+      { name: "Buffalo events", path: "/events" },
+      { name: topic.heading, path },
+    ],
+    rows: page.rows,
+  });
+  const structuredData = {
+    ...list,
+    "@graph": [
+      ...list["@graph"],
+      ...(page.answers.length > 0
+        ? [answersJsonLd(page.answers, `${PUBLIC_SITE_URL}${path}`)]
+        : []),
+    ],
+  };
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(
-            listStructuredData({
-              path,
-              name: heading,
-              description: page.description,
-              crumbs: [
-                { name: "Buffalo events", path: "/events" },
-                { name: topic.heading, path },
-              ],
-              rows: page.rows,
-            }),
-          ),
-        }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <EventListView
         title={heading}
@@ -103,6 +119,10 @@ export default async function EventTopicPage({ params }: Props) {
         aside={<p>{topic.summary}</p>}
         more={
           <>
+            <IndexAnswers
+              title={`${topic.heading} in Buffalo: common questions`}
+              answers={page.answers}
+            />
             <IndexLinks
               title="Everything on in Buffalo"
               links={[

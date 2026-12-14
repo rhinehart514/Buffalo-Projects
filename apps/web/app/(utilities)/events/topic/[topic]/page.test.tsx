@@ -97,6 +97,8 @@ describe("event topic page", () => {
       "CollectionPage",
       "ItemList",
       "BreadcrumbList",
+      // The common questions, answered from the listed dates, once any exist.
+      ...(rows.length > 0 ? ["FAQPage"] : []),
     ]);
     expect(graph[1]!.itemListElement).toHaveLength(Math.min(rows.length, 100));
     expect(JSON.stringify(graph)).not.toContain('"@type":"Event"');

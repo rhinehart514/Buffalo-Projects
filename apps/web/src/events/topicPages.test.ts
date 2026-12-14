@@ -119,6 +119,63 @@ describe("buildTopicPage", () => {
   });
 });
 
+describe("topic answers", () => {
+  const tech = findEventTopic("tech")!;
+  const free = [
+    event("a", "developer meetup", "2026-10-22", { admission: "free" }),
+    event("b", "security meetup", "2026-10-24", {
+      host: "Infosec Example",
+      admission: "paid",
+    }),
+    event("c", "web developer meetup", "2026-11-12"),
+  ];
+
+  it("answers this week, hosts, cost and follow-up from listed dates only", () => {
+    const page = buildTopicPage(tech, free, today, noHosts, [
+      {
+        id: "old-1",
+        date: "2026-08-20",
+        sourceKey: "s",
+        host: "Example Host",
+        name: "Old night",
+      },
+      {
+        id: "old-2",
+        date: "2026-09-17",
+        sourceKey: "s",
+        host: "Example Host",
+        name: "Old night",
+      },
+    ]);
+    const [week, hosts, cost, follow] = page.answers;
+    expect(week!.question).toBe(
+      "What tech & AI events are on in Buffalo and Western New York this week?",
+    );
+    expect(week!.answer).toBe(
+      "2 this week: Event a (Example Host, Thu, Oct 22); and Event b (Infosec Example, Sat, Oct 24). 1 more is listed after this week.",
+    );
+    expect(hosts!.answer).toBe(
+      "2 hosts have dates listed now. Example Host: 2 upcoming, 2 past events on record since August 2026, with a listed date in every month from August 2026 to November 2026; and Infosec Example: 1 upcoming.",
+    );
+    expect(cost!.answer).toBe(
+      "Of 3 upcoming, 1 lists free admission and 1 lists a price; 1 doesn't say. Check with the host before you go.",
+    );
+    expect(follow!.answer).toContain("/events/calendar.ics?topic=tech");
+  });
+
+  it("names the next dates when nothing is on this week, and says nothing for an empty topic", () => {
+    const later = [event("c", "web developer meetup", "2026-11-12")];
+    const answers = buildTopicPage(tech, later, today, noHosts).answers;
+    expect(answers[0]!.answer).toBe(
+      "None are listed this week. The next: Event c (Example Host, Thu, Nov 12).",
+    );
+    expect(answers[2]!.answer).toBe(
+      "None of the 1 upcoming states free admission or a price. Check with the host before you go.",
+    );
+    expect(buildTopicPage(tech, [], today, noHosts).answers).toEqual([]);
+  });
+});
+
 describe("indexableEventListPages", () => {
   it("lists only pages with enough events, dated by the newest source read", () => {
     expect(indexableEventListPages(events, today)).toEqual([

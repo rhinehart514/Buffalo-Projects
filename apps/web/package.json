@@ -62,6 +62,7 @@
     "refresh:run": "tsx scripts/refresh-run.ts",
     "data:demand": "tsx --conditions=react-server scripts/search-demand.ts",
     "alerts:digest": "tsx --conditions=react-server scripts/alerts-digest.ts",
+    "record:backfill-history": "tsx --conditions=react-server scripts/backfill-repo-history.ts",
     "seo:freshness": "tsx scripts/seo-freshness.ts",
     "firebase:legacy:delete": "tsx scripts/delete-legacy-accounts.ts",
     "coverage:hotspots": "node scripts/coverage-summary.mjs 80",

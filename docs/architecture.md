@@ -85,6 +85,8 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - Each project carries a brief (`brief` on the project: lines and a version): owners' notes, written only by a person in `changeBrief()`, including the `company` facts. It gates no write and never moves Stage. Stored boundaries and proposed lines still parse and are never shown; a write keeps storing `boundaries: {}` and moving the version so the previous release reads it. `nextStageOf()` lists the evidence that stands between a project and its next stage.
 - Signals are written inside the record's own transactions.
 - Trends: each project keeps one line per day (the `trend` documents under `recordState`) written when its state refolds and the day's line moved.
+- A linked repository is read by its own reader (`projectRecord/read/`), so every commit, release and deploy it writes is one `sourceStandsBehind` counts. The first read, and the one-time backfill, go back twelve weeks (`HISTORY_DAYS`, the charts' window); the nightly `/api/cron/record-read` reads the last 30 days, or from a week before its last whole read. A read stops at 2,500 commits and says so (`commitsCapped`, a `commitsCapped` fact line). Only production deployments are read; a preview never went live.
+- A commit whose Co-Authored-By trailer names an AI agent stores which agents, by family, never a person (`commitAgents()`, `commitDataSchema`). Commits recorded before 12/14 gain it once, in place, when a read sees them again (`addCommitAgents()`); nothing else about a stored event changes. `projectRecord/agentHelp.ts` is the pure weekly share, read at `/api/projects/:id/agent-help` and returned as `agentHelp` by `buffalo.project`.
 
 ### Exchanges
 
