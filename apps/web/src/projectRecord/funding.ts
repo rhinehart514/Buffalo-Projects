@@ -1,13 +1,20 @@
-import { companyFactsOf, submissionDataSchema } from "@buffalo/schema";
+import {
+  companyFactsOf,
+  submissionDataSchema,
+  type RecordProject,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import type { ActorGrant } from "./core";
 import { RecordRuleBroken } from "./core";
+import type { HealthFunding } from "./health";
 import { readBrief, readSubmissions, type ProjectBrief } from "./store";
 
 import { getOpenFunding, listOpenFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
+import { fundingFit } from "@/funding/fit";
 import {
+  fundingAnswersOf,
   fundingOverview,
   fundingPacket,
   type PacketEvidence,
@@ -124,4 +131,23 @@ export async function readProjectFunding(
     );
   }
   return fundingPacket(program, input);
+}
+
+/**
+ * How many programs open today a project's confirmed company facts meet, and
+ * how many ask a fact it hasn't confirmed: the count beside its health score.
+ */
+export function fundingCountOf(
+  brief: RecordProject["brief"],
+  today: string,
+  programs?: readonly FundingProgram[],
+): HealthFunding {
+  const answers = fundingAnswersOf(companyFactsOf(brief).facts, today);
+  const open = listOpenFunding(today, programs);
+  const fits = open.map((program) => fundingFit(program, answers).state);
+  return {
+    meets: fits.filter((state) => state === "open").length,
+    unknown: fits.filter((state) => state === "unknown").length,
+    open: open.length,
+  };
 }

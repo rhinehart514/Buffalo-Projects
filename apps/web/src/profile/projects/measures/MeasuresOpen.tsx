@@ -67,12 +67,17 @@ export const SOURCES_HREF = "/sources";
 
 /** The four that lead a project, then the rest, in the table's order. */
 export const LEAD_KEYS: readonly MeasureKey[] = [
+  "health",
   "days",
-  "pace",
   "happened",
   "agents",
 ];
-export const REST_KEYS: readonly MeasureKey[] = ["sessions", "when", "quiet"];
+export const REST_KEYS: readonly MeasureKey[] = [
+  "pace",
+  "sessions",
+  "when",
+  "quiet",
+];
 
 /** A measure as a Figure: its name, value, unit and chart, the same everywhere. */
 export function MeasureFigure({

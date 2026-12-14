@@ -1,0 +1,118 @@
+/* A project's health opened up on its own page (12/14). */
+
+.health {
+  display: grid;
+  gap: 12px;
+}
+
+.urgents {
+  display: grid;
+  gap: 8px;
+  /* Each cost stays beside its fact on a wide screen. */
+  max-width: 96ch;
+}
+
+.urgent {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.why {
+  font-size: var(--text-micro);
+}
+
+.cost {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  justify-self: start;
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+@media (max-width: 767px) {
+  .urgent {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .urgent .fact {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.name {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+
+.says {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px 32px;
+}
+
+.part {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.partHead {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.partScore {
+  font-variant-numeric: tabular-nums;
+}
+
+.checks {
+  display: grid;
+  gap: 10px;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+}
+
+.fact {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+}
+
+.check[data-state="no-source"] .fact {
+  color: var(--color-ink-2);
+}
+
+.state {
+  font-size: var(--text-micro);
+}
+
+.bar {
+  grid-column: 1 / -1;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
