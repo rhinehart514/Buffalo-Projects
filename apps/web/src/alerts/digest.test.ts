@@ -254,6 +254,18 @@ describe("matchSavedSearch", () => {
     expect(fits).toHaveBeenCalledOnce();
   });
 
+  it("never emails a row the person marked not for me on Your week", async () => {
+    const shown = await matchSavedSearch(items, saved("nurse jobs"), null);
+    expect(shown.entries).toHaveLength(1);
+    const hidden = await matchSavedSearch(
+      items,
+      saved("nurse jobs"),
+      null,
+      new Set(["organization:roswell\u001fnurse"]),
+    );
+    expect(hidden.entries).toEqual([]);
+  });
+
   it("keeps precise matches when the judge fails", async () => {
     const digest = await matchSavedSearch(items, saved("nurse jobs"), () =>
       Promise.reject(new Error("timeout")),

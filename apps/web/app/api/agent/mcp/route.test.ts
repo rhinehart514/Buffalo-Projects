@@ -6,6 +6,7 @@ import {
   HANDOFF_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
+  WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -142,6 +143,7 @@ describe("/api/agent/mcp", () => {
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
+        ...WEEK_TOOL_NAMES,
       ].sort(),
     );
   });
@@ -155,6 +157,7 @@ describe("/api/agent/mcp", () => {
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
+        ...WEEK_TOOL_NAMES,
       ].sort(),
     );
   });

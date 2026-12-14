@@ -51,17 +51,21 @@ export function shellPlaces(): ShellPlace[] {
 
 /** A place that is the signed-in person's own, above Buffalo's places. */
 export interface YourPlace {
-  readonly key: "projects" | "saved";
+  readonly key: "week" | "projects" | "saved";
   readonly href: string;
   readonly label: string;
 }
 
+export const WEEK_PATH = "/week";
+
 /**
- * Signed in, your own places lead the sidebar (12/14): Projects, the home,
- * then what you saved. Sources and Agents join between them once their
- * routes ship; Settings and your profile stay in the avatar menu.
+ * Signed in, your own places lead the sidebar (12/14): Your week (what is
+ * new for what you follow, and what you applied to), Projects, then what
+ * you saved. Sources and Agents join once their routes ship; Settings and
+ * your profile stay in the avatar menu.
  */
 export const YOUR_PLACES: readonly YourPlace[] = [
+  { key: "week", href: WEEK_PATH, label: "Your week" },
   { key: "projects", href: PROJECTS_PATH, label: "Projects" },
   { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
 ];
@@ -71,6 +75,9 @@ export function isYourPlaceCurrent(
   place: YourPlace,
   pathname: string,
 ): boolean {
+  if (place.key === "week") {
+    return /^\/week(?:\/|$)/u.test(pathname);
+  }
   return place.key === "projects" && PROJECT_PATH.test(pathname);
 }
 
