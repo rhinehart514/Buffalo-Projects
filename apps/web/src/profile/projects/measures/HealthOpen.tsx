@@ -49,18 +49,22 @@ function fillWords(...checks: readonly HealthCheck[]): string {
 
 function CheckLine({
   check,
+  counted,
   onConnect,
 }: {
   check: HealthCheck;
+  /** False under a part its Stage doesn't count yet: a fact, never a loss. */
+  counted: boolean;
   onConnect: () => void;
 }) {
   const state = STATE[check.state];
+  const tone = counted ? state.tone : "idle";
   return (
     <li className={styles["check"]} data-state={check.state}>
       <span className={styles["fact"]}>
         {check.fact ?? `Read from ${fillWords(check)}`}
       </span>
-      <StatusWord status={state.tone} className={styles["state"]}>
+      <StatusWord status={tone} className={styles["state"]}>
         {check.state === "partly"
           ? `${Math.round(check.earned * 100)}%`
           : state.word}
@@ -95,7 +99,8 @@ function PartBlock({
       <h3 className={styles["partHead"]}>
         <span>{part.label}</span>
         <span className={styles["partScore"]}>
-          {part.score === null ? "–" : part.score}
+          {/* Not counted yet: no number, so nothing reads as a loss. */}
+          {part.score === null || !part.expected ? "–" : part.score}
         </span>
       </h3>
       {part.expected ? null : (
@@ -113,7 +118,12 @@ function PartBlock({
       ) : (
         <ul className={styles["checks"]}>
           {part.checks.map((check) => (
-            <CheckLine key={check.id} check={check} onConnect={onConnect} />
+            <CheckLine
+              key={check.id}
+              check={check}
+              counted={part.expected}
+              onConnect={onConnect}
+            />
           ))}
         </ul>
       )}
