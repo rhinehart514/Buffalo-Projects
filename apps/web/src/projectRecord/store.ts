@@ -1399,6 +1399,7 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
     [RECORD_COLLECTIONS.joins, "projectId"],
     [RECORD_COLLECTIONS.shareLinks, "projectId"],
     [RECORD_COLLECTIONS.cards, "projectId"],
+    [RECORD_COLLECTIONS.teamLinks, "projectId"],
     // A fork's link to where it came from, both ways: nowhere to go once gone.
     [RECORD_COLLECTIONS.lineage, "childId"],
     [RECORD_COLLECTIONS.lineage, "parentId"],

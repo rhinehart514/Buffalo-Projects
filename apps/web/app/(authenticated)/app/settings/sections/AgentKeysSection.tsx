@@ -32,6 +32,7 @@ const SCOPES = [
   { value: "record", label: "Write updates to your projects" },
   { value: "sources", label: "Link repos and sites" },
   { value: "manage", label: "Create and pause projects" },
+  { value: "team", label: "Read your teams and fill in their columns" },
 ] as const;
 
 const DEFAULT_SCOPES: readonly string[] = ["read", "record"];

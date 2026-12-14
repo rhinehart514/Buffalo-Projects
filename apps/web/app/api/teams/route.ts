@@ -1,12 +1,24 @@
 import { recordRequest } from "@/exchanges/http";
 import { buildJson } from "@/lib/http/response";
-import { readTeam, teamsOf } from "@/teams/store";
+import { recordRoute, readRecordBody } from "@/projectRecord/http";
+import { adminDb } from "@/services/firebaseAdmin";
+import { createTeamInputSchema } from "@/teams/contracts";
+import { createTeam, readTeam, teamsOf } from "@/teams/store";
+import { listTeams } from "@/teams/tableStore";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** GET /api/teams: the teams you're on, with your role on each. */
+/**
+ * GET /api/teams: the teams you're on, with your role on each. An agent key
+ * with the team scope gets its person's teams the same way.
+ */
 export function GET(request: Request) {
+  if ((request.headers.get("Authorization") ?? "").startsWith("Bearer bpk_")) {
+    return recordRoute(request, async (grant) =>
+      buildJson({ teams: await listTeams(adminDb, grant) }),
+    );
+  }
   return recordRequest(request, async (uid) => {
     const memberships = await teamsOf(uid);
     const teams = await Promise.all(
@@ -21,4 +33,21 @@ export function GET(request: Request) {
       ),
     });
   });
+}
+
+/** POST /api/teams { name }: a signed-in person starts a team, as its owner. */
+export function POST(request: Request) {
+  return recordRoute(
+    request,
+    async (grant) => {
+      const { name } = await readRecordBody(request, createTeamInputSchema);
+      return buildJson(
+        {
+          team: await createTeam(adminDb, grant.principalId, name, new Date()),
+        },
+        201,
+      );
+    },
+    { personOnly: true },
+  );
 }

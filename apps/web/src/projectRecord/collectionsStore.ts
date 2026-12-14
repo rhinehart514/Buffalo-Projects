@@ -36,6 +36,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   lineage: "recordLineage",
   /** An owner's opt-in card for a project, behind PROJECT_CARDS_OPEN. */
   cards: "recordCards",
+  /** Which Team a project is in, one document per project, by its id; deleted with the project. */
+  teamLinks: "recordTeamLinks",
 });
 
 /** Storage helpers for the named stores beside this one (signalStore.ts, ...). */
