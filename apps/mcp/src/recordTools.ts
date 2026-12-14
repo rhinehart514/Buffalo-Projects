@@ -15,6 +15,7 @@ import { registerHandoffTools } from "./handoffTools.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 import { registerStartTool } from "./startTool.js";
 import { registerTeamTools } from "./teamTools.js";
+import { registerWeekTools } from "./weekTools.js";
 
 /**
  * The project record for agents: four tools over one shared record, plus
@@ -274,4 +275,5 @@ export function registerRecordTools(server: McpServer): void {
   registerFundingTools(server);
   registerHandoffTools(server);
   registerTeamTools(server);
+  registerWeekTools(server);
 }

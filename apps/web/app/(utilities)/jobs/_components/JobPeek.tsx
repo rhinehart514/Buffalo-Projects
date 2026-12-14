@@ -129,6 +129,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
                 <OutboundLink
                   url={view.continuationUrl}
                   goPath={outboundPathForDetail(view.detailPath)}
+                  data-apply-job={record.id}
                 >
                   {applyLabel(confirmation.sourceIsEmployer)}
                 </OutboundLink>

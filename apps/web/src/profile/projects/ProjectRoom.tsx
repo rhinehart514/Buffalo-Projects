@@ -373,17 +373,26 @@ export function ProjectRoom({
           </LeadRow>
         )}
         <div className={room["body"]}>
+          {r && r.connected.length ? (
+            <section className={room["band"]}>
+              <HealthOpen
+                health={r.health}
+                fixes={{
+                  projectId: project.id,
+                  onAdded: () => {
+                    reload();
+                    readings.again();
+                  },
+                  onConnect: () => openSettings(true),
+                }}
+              />
+            </section>
+          ) : null}
           <section className={room["band"]} aria-label="Stage">
             <ProjectLadder stage={stage} r={r ?? undefined} />
           </section>
           {r && r.connected.length ? (
             <>
-              <section className={room["band"]}>
-                <HealthOpen
-                  health={r.health}
-                  onConnect={() => openSettings(true)}
-                />
-              </section>
               <section className={room["band"]} aria-label="Twelve weeks">
                 <ProjectTimeline r={r} height={20} title={project.name} />
               </section>

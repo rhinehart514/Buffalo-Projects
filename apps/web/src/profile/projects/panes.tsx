@@ -11,6 +11,7 @@ import {
   type FrameModel,
 } from "./frame";
 import styles from "./projects.module.css";
+import { RepoPicker, type Adding } from "./RepoPicker";
 
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
@@ -329,9 +330,12 @@ export function SourceAdder({
   focus,
   onAdded,
   quiet = false,
+  repos = true,
 }: {
   projectId: string;
   focus: boolean;
+  /** Off where a site is asked for: no repositories to tap. */
+  repos?: boolean;
   /** With the label of what was read. */
   onAdded: (label: string) => void;
   /** The page says what was read in place, so no toast. */
@@ -412,7 +416,7 @@ export function SourceAdder({
 
   return (
     <div className={styles["adder"]}>
-      {candidates.status === "ready" && candidates.list.length > 0 ? (
+      {repos && candidates.status === "ready" && candidates.list.length > 0 ? (
         <ul
           className={cn(styles["list"], styles["repos"])}
           aria-label="Your repositories"
@@ -491,60 +495,39 @@ export function SourceAdder({
 export function ImportPanel({
   signedIn,
   ready,
+  repos,
+  adding,
+  onRepos,
   focus,
   onAddress,
   bare = false,
+  github: withGitHub = true,
   onClose,
 }: {
   signedIn: boolean;
   /** The builder exists: a new account's is made on the first read. */
   ready: boolean;
+  /** Your repositories not yet on a project, read once the builder exists. */
+  repos: Candidates;
+  /** How far adding the ticked repositories has got, while it runs. */
+  adding: Adding | null;
+  onRepos: (fullNames: readonly string[]) => void;
   focus: Way | null;
   onAddress: (address: string) => Promise<void>;
   /** Drawn inside the empty canvas's frame, which already says what this is. */
   bare?: boolean;
+  /** Off when the page already shows your repositories above. */
+  github?: boolean;
   onClose: (() => void) | null;
 }) {
-  const [candidates, setCandidates] = useState<Candidates>({
-    status: "loading",
-  });
   const [address, setAddress] = useState("");
   const [working, setWorking] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!signedIn || !ready) {
-      return;
-    }
-    let live = true;
-    void ownerToken()
-      .then(repositoryCandidates)
-      .then((result) => {
-        if (live) {
-          setCandidates({
-            status: "ready",
-            list: result.ok ? result.value.slice(0, 5) : [],
-          });
-        }
-      })
-      .catch(() => live && setCandidates({ status: "ready", list: [] }));
-    return () => {
-      live = false;
-    };
-  }, [signedIn, ready]);
 
   const take = async (what: string) => {
     setWorking(what);
     try {
       await onAddress(what);
       setAddress("");
-      setCandidates((now) =>
-        now.status === "ready"
-          ? {
-              status: "ready",
-              list: now.list.filter((item) => item.fullName !== what),
-            }
-          : now,
-      );
     } finally {
       setWorking(null);
     }
@@ -570,65 +553,43 @@ export function ImportPanel({
         </section>
       )}
 
-      <section
-        className={styles["pane"]}
-        data-focus={focus === "github" ? "" : undefined}
-      >
-        <h3 className={styles["paneHead"]}>
-          <Github aria-hidden="true" /> From GitHub
-        </h3>
-        {signedIn &&
-        candidates.status === "ready" &&
-        candidates.list.length > 0 ? (
-          <ul
-            className={cn(styles["list"], styles["repos"])}
-            aria-label="Your repositories"
-          >
-            {candidates.list.map((repo) => (
-              <li key={repo.fullName}>
-                <span>
-                  {repo.name}
-                  <small>
-                    {repo.commits30d
-                      ? `${repo.commits30d} commits this month`
-                      : "Quiet this month"}
-                    {repo.pushedAt ? ` · ${pushed(repo.pushedAt)}` : ""}
-                  </small>
-                </span>
-                <Button
-                  variant="outline"
-                  size="xs"
-                  disabled={working !== null}
-                  status={working === repo.fullName ? "pending" : "idle"}
-                  working="Reading"
-                  onClick={() => void take(repo.fullName)}
-                >
-                  Import
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : signedIn && candidates.status === "loading" ? (
-          <p className={styles["quiet"]}>Reading your repositories…</p>
-        ) : (
-          <>
-            <p className={styles["quiet"]}>
-              {signedIn
-                ? "Connect GitHub and your repositories line up here, busiest first."
-                : "Code on GitHub? Sign in and pick a repository."}
-            </p>
-            <ButtonLink
-              href={github}
-              variant="secondary"
-              size="sm"
-              className={styles["wide"]}
-            >
-              <Github aria-hidden="true" />
-              Continue with GitHub
-            </ButtonLink>
-          </>
-        )}
-      </section>
+      {withGitHub ? (
+        <section
+          className={styles["pane"]}
+          data-focus={focus === "github" ? "" : undefined}
+        >
+          <h3 className={styles["paneHead"]}>
+            <Github aria-hidden="true" /> From GitHub
+          </h3>
+          {signedIn && repos.status === "ready" && repos.list.length > 0 ? (
+            <RepoPicker
+              candidates={repos.list}
+              startTicked={false}
+              adding={adding}
+              onAdd={onRepos}
+            />
+          ) : signedIn && repos.status === "loading" ? (
+            <p className={styles["quiet"]}>Reading your repositories…</p>
+          ) : (
+            <>
+              <p className={styles["quiet"]}>
+                {signedIn
+                  ? "Connect GitHub and your repositories line up here, busiest first."
+                  : "Code on GitHub? Sign in and pick a repository."}
+              </p>
+              <ButtonLink
+                href={github}
+                variant="secondary"
+                size="sm"
+                className={styles["wide"]}
+              >
+                <Github aria-hidden="true" />
+                Continue with GitHub
+              </ButtonLink>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <section
         className={styles["pane"]}
@@ -710,10 +671,4 @@ export function ImportPanel({
       </section>
     </>
   );
-}
-
-/** "5h ago" while it's recent, the date once it's older. */
-function pushed(iso: string): string {
-  const when = shortAgo(iso);
-  return /\d[mhd]$/.test(when) ? `${when} ago` : when;
 }
