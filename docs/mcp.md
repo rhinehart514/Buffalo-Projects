@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds eight tools over a builder's own projects. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these eight, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds ten tools over a builder's own projects, teams and handoffs. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these ten, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -65,17 +65,21 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record and sources (`OAUTH_SCOPES`), so it can attach a source as well as record.
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record, sources and team (`OAUTH_SCOPES`), so it can attach a source and read its person's teams as well as record. A connection made before 12/14 has no team scope until it signs in again.
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-The record tools and funding: `apps/mcp/src/recordTools.ts`; handoffs: `apps/mcp/src/handoffTools.ts`.
+The record tools: `apps/mcp/src/recordTools.ts`; the team tools: `apps/mcp/src/teamTools.ts`; handoffs: `apps/mcp/src/handoffTools.ts`.
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
 `buffalo.project` with a projectId also returns `agentHelp`: of the commits the project's repositories recorded in the last twelve weeks, the share an AI agent co-wrote, week by week, from `/api/projects/:id/agent-help`. A failed read of it is `null`, never a failed call.
 
 These are not on the public `/mcp` endpoint.
+
+### Teams
+
+`buffalo.team` without a `teamId` lists the teams the key's person is on; with one it reads the team's table (`GET /api/teams/:id`): each project's measures (`TEAM_FORMULA_FIELDS` in `packages/schema/src/team.ts`), focus and weekly days and evidence, the team's columns with each cell (a formula's value, or a written value with who wrote it), its saved views (`grouping` returns one view's groups), and the team's readings: projects really worked on by days and by raw activity, and where the days went. `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it. Both need the `team` scope on a key with no project limit. No tool creates a team, invites, or changes who is on one: those are a signed-in person's, on `/api/teams`. Nothing measures a person.
 
 ### What an agent records
 
@@ -85,7 +89,7 @@ A `decision` is a person's; an agent that sends one is told to record a note. No
 
 Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage.
 
-`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source wrote itself (`sourceStandsBehind`); `connected` is empty when no source is, and agent help is `null` until it is measured. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
+`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source wrote itself (`sourceStandsBehind`); `connected` is empty when no source is, and agent help is `null` until it is measured. The readings also carry `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
 
 `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 
@@ -99,13 +103,18 @@ Company facts are the brief's `company` section. People write them on the projec
 
 ### Handoffs
 
-Work handed between people and agents on a project, in the A2A task shape (12/14). Rules: [architecture](architecture.md#project-record).
+Work handed between people and agents on a project, in the A2A task shape (12/14). Rules: [architecture](architecture.md#project-record). Every handoff an agent reads carries `turn` (yours, theirs, a-person, done), `next` (the exact call to make, also sent as the first text block) and `link` (`/h/:id`, the page a person opens).
 
-- `buffalo.handoffs` (read): without `projectId`, what waits on this key (open work handed to it that it can act on now, oldest first, with `counts` per project) and what it `asked`; with `projectId`, that project's handoffs, open first (`all: true` adds finished ones). `GET /api/handoffs`, `GET /api/projects/:id/handoffs?state=all`.
-- `buffalo.handoff`: hand work to a person on the project or to an agent key that reaches it, with a `clientId` you would reuse on retry. `POST /api/projects/:id/handoffs`.
-- `buffalo.handoff_state`: move one, with a message and links. `PATCH /api/projects/:id/handoffs/:handoffId`.
+- `buffalo.handoffs` (read). No arguments: `waiting` (this key's move, oldest first: work handed to it, and questions on what it or its person asked), `asked`, `forYourPerson` (what waits on the person holding the key, such as an approval, each with its link), `counts` and a `cursor`; with `since: cursor`, also `changed` (everything of the key's that moved, finished ones too). The cursor trails now by a minute, so an item can come twice. `projectId`: the project's handoffs and `canHandTo`, its owners and contributors and every live key of theirs that reaches it and can record, by name and id, never an email. `handoffId`: one handoff, with the names of the people it mentions. `GET /api/handoffs?since=`, `GET /api/projects/:id/handoffs?state=all`, `GET /api/handoffs/:id`.
+- `buffalo.handoff`: hand work to a `to` from `canHandTo`, with a `clientId` you would reuse on retry. `POST /api/projects/:id/handoffs`.
+- `buffalo.handoff_state`: move one, with a message and links. With `input-required`, `consent: { ask }` asks a person to approve one step (publishing, sending, applying). `PATCH /api/projects/:id/handoffs/:handoffId`.
+- Prompt `hand_off_work` (`ask?`, `projectId?`): walks an agent through handing work off or picking it up.
 
-Every handoff and move is attributed to the key. An agent never marks completed one that `needsPerson`: it moves it to `input-required` with what is ready, and a person finishes it. A2A between builders comes first; the open A2A protocol follows.
+Only a signed-in person approves or declines, on `/h/:id` (`POST /api/handoffs/:id/consent`, person only; no key reaches it). The approval is recorded as that person and the agent reads it on its next call. A `needsPerson` handoff is finished by a person, or by its agent once a person approved. A person's own agent answers, accepts or cancels what that person asked for. Every move is attributed to the key. Errors name the call to make instead.
+
+The server is stateless JSON, so it cannot ask the person through MCP elicitation inside a tool call; the link is how approval works in every client.
+
+`pnpm --filter @buffalo/web record:handoffs` runs real agents (`AGENT=claude` or `codex`) through five handoffs against a local emulator-backed server; setup is in the script's header.
 
 ## Changing MCP
 

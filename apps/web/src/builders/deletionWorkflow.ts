@@ -16,6 +16,7 @@ import {
   revokeAndLeaveNetworkIdentities,
 } from "@/publicData/networkIdentityDeletion";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { departTeams } from "@/teams/store";
 import { logger } from "@/utils/logger";
 
 async function prepareNetworkDeletion(uid: string) {
@@ -49,6 +50,9 @@ async function executeAccountDeletion(
   // Agent keys stop working and the person leaves every project record
   // before anything else goes, so nothing acts as them in between.
   const record = await leaveProjectRecords(adminDb, uid, new Date());
+  // Then every team: one they alone owned passes on, one they were alone on
+  // goes, and projects no owner left on a team owns go back to their owners.
+  await departTeams(adminDb, uid);
   // Firestore discovery and deletion must finish before Auth is removed.
   const account = await deleteAccountData(uid, confirmedHandle);
   try {

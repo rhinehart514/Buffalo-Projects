@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's eight tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's ten tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -210,14 +210,22 @@ export const BUILDER_TOOLS: readonly {
   },
   {
     name: "buffalo.handoffs",
-    does: "What waits on this agent, oldest first, or one project’s handoffs: what’s asked, who asked, its state and every move.",
+    does: "What is this agent’s move and what waits on its person, or one project’s handoffs and who on it can take one. Each says the next call and the link a person opens.",
   },
   {
     name: "buffalo.handoff",
-    does: "Give a person or an agent on the project something to do. Attributed to the agent; one that needs consent only a person finishes.",
+    does: "Give a person or an agent on the project something to do. Attributed to the agent; when the last step is a person’s to allow, it finishes only after they approve.",
   },
   {
     name: "buffalo.handoff_state",
-    does: "Move a handoff: working, needs a person, done, failed or canceled, with a message and links to what was made.",
+    does: "Move a handoff: take it, ask a question, ask a person to approve a step, done with links to what was made, failed with why, or canceled.",
+  },
+  {
+    name: "buffalo.team",
+    does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
+  },
+  {
+    name: "buffalo.column",
+    does: "Write one value in a team’s column for one of its projects, shown as yours and never charted. Only a person changes who is on a team.",
   },
 ];

@@ -17,6 +17,7 @@ import { ProjectsTable, type Readings } from "./measures/ProjectsTable";
 import { ImportPanel, WAYS, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 
+import { Link } from "@/components/common/Link";
 import { PageCrumbs } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -106,7 +107,9 @@ export function ProjectsHome({
       .catch(() => undefined);
     if (result.ok) {
       void readMeasures(
-        (result.value?.projects ?? []).map((item) => item.project.id),
+        (result.value?.projects ?? [])
+          .filter((item) => item.project.status !== "paused")
+          .map((item) => item.project.id),
       );
     }
   }, [readMeasures]);
@@ -197,15 +200,24 @@ export function ProjectsHome({
   };
 
   const leaving = useLeaving();
-  const projects = useMemo(
+  const all = useMemo(
     () =>
       yours.status === "ready" && yours.value
         ? yours.value.projects.filter((item) => !leaving.has(item.project.id))
         : [],
     [yours, leaving],
   );
+  // The back burner (status paused) leaves the main table; its record stays.
+  const projects = useMemo(
+    () => all.filter((item) => item.project.status !== "paused"),
+    [all],
+  );
+  const backBurner = useMemo(
+    () => all.filter((item) => item.project.status === "paused"),
+    [all],
+  );
   const reading = yours.status === "loading";
-  const empty = yours.status === "ready" && projects.length === 0;
+  const empty = yours.status === "ready" && all.length === 0;
 
   return (
     <div className={styles["page"]}>
@@ -276,19 +288,17 @@ export function ProjectsHome({
           </h2>
           {waiting.length ? (
             <ol className={styles["waitingList"]}>
-              {waiting.map((item) => {
-                const path = projects.find(
-                  (row) => row.project.id === item.projectId,
-                )?.project.path;
-                return (
-                  <li key={item.id} className={styles["waitingItem"]}>
-                    {path ? <a href={path}>{item.ask}</a> : item.ask}
-                    <span className={styles["waitingMeta"]}>
-                      {item.projectName} · {item.stateWords}
-                    </span>
-                  </li>
-                );
-              })}
+              {waiting.map((item) => (
+                <li key={item.id} className={styles["waitingItem"]}>
+                  <a href={`/h/${item.id}`}>{item.ask}</a>
+                  <span className={styles["waitingMeta"]}>
+                    {item.projectName} ·{" "}
+                    {item.consent?.status === "pending"
+                      ? "Needs your approval"
+                      : item.stateWords}
+                  </span>
+                </li>
+              ))}
             </ol>
           ) : (
             <p className={styles["waitingNone"]}>Nothing is waiting on you.</p>
@@ -322,6 +332,18 @@ export function ProjectsHome({
             Twelve weeks, Buffalo time. Every chart reads what a connected
             source wrote; nothing is typed. Rows grey after 14 days without
             progress.
+          </p>
+        ) : null}
+        {backBurner.length ? (
+          <p className={styles["note"]}>
+            On the back burner, its sources not read nightly:{" "}
+            {backBurner.map((item, index) => (
+              <span key={item.project.id}>
+                {index ? ", " : null}
+                <Link href={item.project.path}>{item.project.name}</Link>
+              </span>
+            ))}
+            .
           </p>
         ) : null}
       </div>

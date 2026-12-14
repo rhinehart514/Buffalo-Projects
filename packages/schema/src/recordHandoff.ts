@@ -13,6 +13,8 @@ export const HANDOFF_LIMITS = Object.freeze({
   ask: 200,
   detail: 2000,
   message: 1000,
+  /** What a person is asked to approve, in a line or two. */
+  consent: 300,
   url: 2000,
   artifacts: 20,
   artifactsPerMove: 5,
@@ -117,6 +119,25 @@ export const handoffMoveSchema = z
   .strict();
 export type HandoffMove = z.infer<typeof handoffMoveSchema>;
 
+/**
+ * A person's approval for one step that is theirs to allow: publishing,
+ * sending, applying. An agent asks; only a signed-in person answers, on the
+ * handoff's page. While it is pending the handoff needs a person.
+ */
+export const handoffConsentSchema = z
+  .object({
+    ask: z.string().trim().min(1).max(HANDOFF_LIMITS.consent),
+    status: z.enum(["pending", "approved", "declined"]),
+    askedAt: iso,
+    askedBy: actorSchema,
+    answeredAt: iso.nullable(),
+    /** Always a person. */
+    answeredBy: actorSchema.nullable(),
+    note: z.string().max(HANDOFF_LIMITS.message).nullable(),
+  })
+  .strict();
+export type HandoffConsent = z.infer<typeof handoffConsentSchema>;
+
 export const handoffSchema = z
   .object({
     id,
@@ -134,6 +155,8 @@ export const handoffSchema = z
     state: handoffStateSchema,
     history: z.array(handoffMoveSchema).min(1).max(HANDOFF_LIMITS.history),
     artifacts: z.array(handoffArtifactSchema).max(HANDOFF_LIMITS.artifacts),
+    /** The last approval asked for, if any. */
+    consent: handoffConsentSchema.nullable().default(null),
     createdAt: iso,
     updatedAt: iso,
     /* Stored for queries; computed from the fields above on every write. */
@@ -172,9 +195,27 @@ export const handoffUpdateSchema = z
       .array(handoffArtifactSchema)
       .max(HANDOFF_LIMITS.artifactsPerMove)
       .optional(),
+    /**
+     * With state input-required: the one step a person must approve, such
+     * as "Publish this post to the project's page". A person approves or
+     * declines it at the handoff's link.
+     */
+    consent: z
+      .object({ ask: z.string().trim().min(1).max(HANDOFF_LIMITS.consent) })
+      .strict()
+      .optional(),
   })
   .strict();
 export type HandoffUpdate = z.infer<typeof handoffUpdateSchema>;
+
+/** A person's answer to an approval: one tap, with an optional note. */
+export const handoffAnswerSchema = z
+  .object({
+    approve: z.boolean(),
+    note: z.string().trim().min(1).max(HANDOFF_LIMITS.message).optional(),
+  })
+  .strict();
+export type HandoffAnswer = z.infer<typeof handoffAnswerSchema>;
 
 /** What a handoff shows outside storage: no query fields. */
 export type HandoffView = Omit<

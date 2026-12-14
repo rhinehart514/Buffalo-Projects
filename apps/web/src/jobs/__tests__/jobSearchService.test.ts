@@ -115,6 +115,13 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
       workMode: { value: "unstated", confidence: 0.7 },
       seniority: { value: "entry", confidence: 0.94 },
       builderFit: { value: 0.67, confidence: 0.8 },
+      occupation: {
+        value: {
+          code: "13-1161.00",
+          title: "Market Research Analysts and Marketing Specialists",
+        },
+        confidence: 0.9,
+      },
     }),
     classifiedPosting("builder", {
       degree: null,
@@ -298,6 +305,12 @@ describe("published Jobs search", () => {
   it.each([
     ["text", { search: "tapecon" }, 1],
     ["text, matching word starts only", { search: "apecon" }, 0],
+    ["text naming a skill the posting asks for", { search: "python" }, 1],
+    [
+      "text naming the classified occupation",
+      { search: "market research analyst" },
+      1,
+    ],
     ["location", { location: "buffalo" }, 1],
     [
       "employer or job board",

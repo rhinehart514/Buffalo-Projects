@@ -58,16 +58,18 @@ describe("discovery", () => {
     });
   });
 
-  it("offers read, record and sources, never the loops scope retired on 12/12", () => {
+  it("offers read, record, sources and team, never the loops scope retired on 12/12", () => {
     expect(protectedResourceMetadata(SITE).scopes_supported).toEqual([
       "read",
       "record",
       "sources",
+      "team",
     ]);
     expect(authorizationServerMetadata(SITE).scopes_supported).toEqual([
       "read",
       "record",
       "sources",
+      "team",
     ]);
   });
 });

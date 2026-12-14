@@ -7,6 +7,7 @@ import { FUNDING_TOOL_NAMES } from "./fundingTools.js";
 import { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
 import { RECORD_TOOL_NAMES } from "./recordTools.js";
 import { createProjectRecordMcpServer } from "./servers.js";
+import { TEAM_TOOL_NAMES } from "./teamTools.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -30,18 +31,18 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list four record tools plus funding and handoffs, with honest annotations", async () => {
+  it("list four record tools plus funding and the two team tools and handoffs, with honest annotations", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
     const names: readonly string[] = RECORD_TOOL_NAMES;
-    // The record and funding, nothing else: no scanner or legacy project tools.
+    // The record, funding and teams, nothing else: no scanner or legacy project tools.
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [...names, ...FUNDING_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
+      [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(4);
-    expect(tools).toHaveLength(8);
+    expect(tools).toHaveLength(10);
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -225,7 +226,20 @@ describe("project record tools", () => {
     const help = {
       commits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4],
       agentCommits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4],
-      share: [null, null, null, null, null, null, null, null, null, null, 0.5, 1],
+      share: [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        0.5,
+        1,
+      ],
       overall: 5 / 6,
       agents: [{ agent: "Claude", commits: 5 }],
     };
@@ -296,7 +310,23 @@ describe("buffalo.project measures", () => {
             connected: ["repo"],
             focus: "12 of the last 28 days had progress.",
             measures: { daysWorked: 12, pace: [null, 1.2] },
+            backBurner: false,
+            skeleton: [
+              {
+                track: "software",
+                slots: [
+                  {
+                    id: "sold",
+                    label: "A first sale",
+                    filled: false,
+                    evidence: null,
+                    fills: ["store", "business"],
+                  },
+                ],
+              },
+            ],
           },
+          lineage: { from: { id: "p0", name: "Older" }, forks: [] },
         });
       }),
     );
@@ -313,6 +343,12 @@ describe("buffalo.project measures", () => {
     const text = JSON.stringify(result.content);
     expect(text).toContain("12 of the last 28 days had progress.");
     expect(text).toContain('\\"daysWorked\\": 12');
+    // Skeleton slots, the back burner and lineage reach agents as people see them.
+    expect(project?.description).toContain("record.measures.skeleton");
+    expect(project?.description).toContain("back burner");
+    expect(text).toContain('\\"label\\": \\"A first sale\\"');
+    expect(text).toContain('\\"backBurner\\": false');
+    expect(text).toContain('\\"name\\": \\"Older\\"');
   });
 });
 

@@ -19,3 +19,4 @@ export * from "./recordSignals";
 export * from "./recordCompany";
 export * from "./recordChanges";
 export * from "./recordHandoff";
+export * from "./team";

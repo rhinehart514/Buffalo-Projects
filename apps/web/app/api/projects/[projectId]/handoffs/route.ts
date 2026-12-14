@@ -15,16 +15,19 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
-/** GET /api/projects/:id/handoffs?state=open|all: open first, newest first. */
+/**
+ * GET /api/projects/:id/handoffs?state=open|all: open first, newest first,
+ * and canHandTo: who on the project a handoff can go to.
+ */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
     const state = new URL(request.url).searchParams.get("state");
-    return buildJson({
-      handoffs: await listProjectHandoffs(adminDb, grant, projectId, {
+    return buildJson(
+      await listProjectHandoffs(adminDb, grant, projectId, {
         openOnly: state !== "all",
       }),
-    });
+    );
   });
 }
 

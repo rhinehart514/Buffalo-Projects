@@ -89,6 +89,7 @@
     "mcp:usage": "node scripts/mcp-usage.mjs",
     "adoption": "tsx scripts/adoption.ts",
     "mcp:build:discovery": "node ../mcp/scripts/build-discovery-app.mjs",
+    "record:handoffs": "node scripts/record-journey/handoffs.mjs",
     "record:journey": "node scripts/record-journey/clicks.mjs && W=390 node scripts/record-journey/clicks.mjs && node scripts/record-journey/value.mjs"
   },
   "lint-staged": {

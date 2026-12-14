@@ -2,7 +2,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
+import { HANDOFF_PROMPT_NAME, HANDOFF_TOOL_NAMES } from "./handoffTools.js";
 import type { Json } from "./hosted.js";
 import { createProjectRecordMcpServer } from "./servers.js";
 
@@ -90,8 +90,9 @@ describe("handoff tools", () => {
       "input-required",
     );
     expect(byName.get("buffalo.handoff_state")?.description).toMatch(
-      /only a person marks it completed/u,
+      /Only a signed-in person approves consent/u,
     );
+    expect(byName.get("buffalo.handoff")?.description).toContain("canHandTo");
     const states = JSON.stringify(
       byName.get("buffalo.handoff_state")?.inputSchema,
     );
@@ -107,23 +108,66 @@ describe("handoff tools", () => {
     expect(states).not.toContain('"submitted"');
   });
 
-  it("read what waits on this key, or one project's handoffs", async () => {
-    const seen = recordFetch({ waiting: [], counts: {}, total: 0, asked: [] });
-    await withClient(async (client) => {
-      await client.callTool({ name: "buffalo.handoffs", arguments: {} });
+  it("read what waits on this key, changes since a cursor, one project's, or one handoff", async () => {
+    const seen = recordFetch({
+      waiting: [{ id: "h1", next: "Take it" }],
+      forYourPerson: [],
+      changed: null,
+      cursor: "2026-12-14T14:59:00.000Z",
+    });
+    const first = await withClient(async (client) => {
+      const read = await client.callTool({
+        name: "buffalo.handoffs",
+        arguments: {},
+      });
+      await client.callTool({
+        name: "buffalo.handoffs",
+        arguments: { since: "2026-12-14T14:59:00.000Z" },
+      });
       await client.callTool({
         name: "buffalo.handoffs",
         arguments: { projectId: "p1", all: true },
       });
+      await client.callTool({
+        name: "buffalo.handoffs",
+        arguments: { handoffId: "h1" },
+      });
+      return read;
     });
     expect(seen.map(({ method, path, auth }) => [method, path, auth])).toEqual([
       ["GET", "/api/handoffs", `Bearer ${KEY}`],
+      [
+        "GET",
+        "/api/handoffs?since=2026-12-14T14%3A59%3A00.000Z",
+        `Bearer ${KEY}`,
+      ],
       ["GET", "/api/projects/p1/handoffs?state=all", `Bearer ${KEY}`],
+      ["GET", "/api/handoffs/h1", `Bearer ${KEY}`],
     ]);
+    // The count rides first, before the JSON.
+    expect(JSON.stringify(first.content)).toContain("Your move (1)");
   });
 
-  it("hand off work with this key and a clientId", async () => {
+  it("refuse a since that is not a cursor before anything leaves the machine", async () => {
     const seen = recordFetch();
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.handoffs",
+        arguments: { since: "yesterday" },
+      }),
+    );
+    expect(result.isError).toBe(true);
+    expect(seen).toEqual([]);
+  });
+
+  it("hand off work with this key and a clientId, with the next step first", async () => {
+    const seen = recordFetch({
+      handoff: {
+        id: "h1",
+        next: "Waiting on a person",
+        link: "https://x/h/h1",
+      },
+    });
     const result = await withClient((client) =>
       client.callTool({
         name: "buffalo.handoff",
@@ -137,6 +181,10 @@ describe("handoff tools", () => {
       }),
     );
     expect(result.isError).toBeFalsy();
+    expect((result.content as unknown[])[0]).toEqual({
+      type: "text",
+      text: "Next: Waiting on a person",
+    });
     expect(seen).toEqual([
       {
         method: "POST",
@@ -163,6 +211,7 @@ describe("handoff tools", () => {
           state: "input-required",
           message: "Draft ready to send",
           artifacts: [{ url: "https://example.com/draft" }],
+          consent: { ask: "Send the launch email to the beta list" },
         },
       }),
     );
@@ -175,6 +224,7 @@ describe("handoff tools", () => {
           state: "input-required",
           message: "Draft ready to send",
           artifacts: [{ url: "https://example.com/draft" }],
+          consent: { ask: "Send the launch email to the beta list" },
         },
       },
     ]);
@@ -214,5 +264,23 @@ describe("handoff tools", () => {
     );
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toContain("needs a person");
+  });
+
+  it("offer a prompt that walks through handing off and picking up work", async () => {
+    const { prompts, handing, picking } = await withClient(async (client) => ({
+      prompts: (await client.listPrompts()).prompts,
+      handing: await client.getPrompt({
+        name: HANDOFF_PROMPT_NAME,
+        arguments: { ask: "Review the deck", projectId: "p1" },
+      }),
+      picking: await client.getPrompt({ name: HANDOFF_PROMPT_NAME }),
+    }));
+    expect(prompts.map((prompt) => prompt.name)).toContain(HANDOFF_PROMPT_NAME);
+    const text = (result: typeof handing) =>
+      result.messages.map((message) => JSON.stringify(message.content)).join();
+    expect(text(handing)).toContain("Review the deck");
+    expect(text(handing)).toContain("canHandTo");
+    expect(text(picking)).toContain("forYourPerson");
+    expect(text(picking)).toContain("never");
   });
 });

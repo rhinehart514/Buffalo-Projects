@@ -13,8 +13,10 @@ import {
 
 import { RecordRuleBroken, type ActorGrant } from "./core";
 import {
+  answerHandoff,
   createHandoff,
   listProjectHandoffs,
+  readHandoff,
   readWaiting,
   updateHandoff,
 } from "./handoffStore";
@@ -145,7 +147,8 @@ describe("handing off work", () => {
     );
     expect(again.id).toBe(first.id);
     expect(
-      await listProjectHandoffs(db, ana, projectId, { openOnly: true }),
+      (await listProjectHandoffs(db, ana, projectId, { openOnly: true }))
+        .handoffs,
     ).toHaveLength(1);
   });
 
@@ -311,7 +314,7 @@ describe("moving a handoff", () => {
     expect(canceled.stateWords).toBe("Canceled");
   });
 
-  it("never lets an agent mark done what needs a person's consent", async () => {
+  it("lets an agent finish what needs consent only after a person approved", async () => {
     const { db, projectId } = await setup();
     const koda = await agentOf(db, "bo");
     const { id } = await createHandoff(
@@ -340,6 +343,18 @@ describe("moving a handoff", () => {
       ),
       "forbidden",
     );
+    // Consent rides only with needs a person.
+    await rejected(
+      updateHandoff(
+        db,
+        koda.grant,
+        projectId,
+        id,
+        { state: "working", consent: { ask: "Send it" } },
+        at(2),
+      ),
+      "invalid",
+    );
     const needs = await updateHandoff(
       db,
       koda.grant,
@@ -347,26 +362,237 @@ describe("moving a handoff", () => {
       id,
       {
         state: "input-required",
-        message: "Draft ready to send",
+        consent: { ask: "Send the launch post to the list" },
         artifacts: [{ url: "https://x.dev/draft" }],
       },
       at(2),
     );
     expect(needs.stateWords).toBe("Needs a person");
-    // The person behind the agent, and who asked, both see it waiting.
+    expect(needs.consent).toMatchObject({ status: "pending" });
+    expect(needs.turn).toBe("a-person");
+    expect(needs.next).toContain(needs.link);
+    expect(needs.link).toMatch(new RegExp(`/h/${id}$`, "u"));
+    // Both people behind it see the approval as theirs; the agent's person
+    // also sees it through the agent.
     expect((await readWaiting(db, bo)).waiting.map((h) => h.id)).toEqual([id]);
     expect((await readWaiting(db, ana)).waiting.map((h) => h.id)).toEqual([id]);
-    // A person finishes it.
+    const fromAgent = await readWaiting(db, koda.grant);
+    expect(fromAgent.waiting).toEqual([]);
+    expect(fromAgent.forYourPerson.map((h) => h.id)).toEqual([id]);
+    // Still pending: the agent can't finish, and can never approve.
+    await rejected(
+      updateHandoff(
+        db,
+        koda.grant,
+        projectId,
+        id,
+        { state: "completed" },
+        at(3),
+      ),
+      "forbidden",
+    );
+    await rejected(
+      answerHandoff(db, koda.grant, id, { approve: true }, at(3)),
+      "forbidden",
+    );
+    await rejected(
+      answerHandoff(db, cy, id, { approve: true }, at(3)),
+      "not-found",
+    );
+    const approved = await answerHandoff(
+      db,
+      bo,
+      id,
+      { approve: true, note: "Go" },
+      at(3),
+    );
+    expect(approved).toMatchObject({
+      state: "working",
+      consent: {
+        status: "approved",
+        answeredBy: { kind: "person", id: "bo" },
+        note: "Go",
+      },
+    });
+    await rejected(
+      answerHandoff(db, ana, id, { approve: false }, at(4)),
+      "conflict",
+    );
+    const read = (await readWaiting(db, koda.grant)).waiting;
+    expect(read.map((h) => h.id)).toEqual([id]);
+    expect(read[0]?.next).toContain("Approved");
+    const done = await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "completed", artifacts: [{ url: "https://x.dev/sent" }] },
+      at(5),
+    );
+    expect(done.state).toBe("completed");
+    expect((await readWaiting(db, bo)).total).toBe(0);
+  });
+
+  it("tells an agent a decline, withdraws an unanswered ask when it moves on, and lets a person finish", async () => {
+    const { db, projectId } = await setup();
+    const koda = await agentOf(db, "bo");
+    const { id } = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "agent", keyId: koda.keyId }, { needsPerson: true }),
+      T0,
+    );
+    const consent = { ask: "Apply to the program" };
+    await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "input-required", consent },
+      at(1),
+    );
+    const declined = await answerHandoff(
+      db,
+      ana,
+      id,
+      { approve: false, note: "Not this round" },
+      at(2),
+    );
+    expect(declined.consent?.status).toBe("declined");
+    const [mine] = (await readWaiting(db, koda.grant)).waiting;
+    expect(mine?.next).toContain("Declined");
+    expect(mine?.next).toContain("Not this round");
+    await rejected(
+      updateHandoff(
+        db,
+        koda.grant,
+        projectId,
+        id,
+        { state: "completed" },
+        at(3),
+      ),
+      "forbidden",
+    );
+    await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "input-required", consent },
+      at(3),
+    );
+    const withdrawn = await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "working", message: "Changing the draft" },
+      at(4),
+    );
+    expect(withdrawn.consent).toBeNull();
     const done = await updateHandoff(
       db,
       bo,
       projectId,
       id,
       { state: "completed" },
-      at(3),
+      at(5),
     );
     expect(done.state).toBe("completed");
-    expect((await readWaiting(db, bo)).total).toBe(0);
+  });
+
+  it("lets a person's own agent answer what that person asked, but never approve", async () => {
+    const { db, projectId } = await setup();
+    const koda = await agentOf(db, "bo");
+    const anaAgent = await agentOf(db, "ana", "ana-agent");
+    const { id } = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "agent", keyId: koda.keyId }, { needsPerson: true }),
+      T0,
+    );
+    await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "input-required", message: "Which list?" },
+      at(1),
+    );
+    const [mine] = (await readWaiting(db, anaAgent.grant)).waiting;
+    expect(mine).toMatchObject({ id, turn: "yours" });
+    const answered = await updateHandoff(
+      db,
+      anaAgent.grant,
+      projectId,
+      id,
+      { state: "working", message: "The beta list" },
+      at(2),
+    );
+    expect(answered.history.at(-1)?.by).toMatchObject({
+      keyId: anaAgent.keyId,
+    });
+    await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "input-required", consent: { ask: "Send it" } },
+      at(3),
+    );
+    const read = await readWaiting(db, anaAgent.grant);
+    expect(read.waiting).toEqual([]);
+    expect(read.forYourPerson.map((h) => h.id)).toEqual([id]);
+    await rejected(
+      updateHandoff(
+        db,
+        anaAgent.grant,
+        projectId,
+        id,
+        { state: "completed" },
+        at(4),
+      ),
+      "forbidden",
+    );
+  });
+
+  it("puts a question on who asked, as their move", async () => {
+    const { db, projectId } = await setup();
+    const koda = await agentOf(db, "bo");
+    const { id } = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "agent", keyId: koda.keyId }),
+      T0,
+    );
+    await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "input-required", message: "Which list?" },
+      at(1),
+    );
+    const [asked] = (await readWaiting(db, ana)).waiting;
+    expect(asked).toMatchObject({ id, turn: "yours" });
+    expect(asked?.next).toContain('state: "working"');
+    await rejected(
+      answerHandoff(db, ana, id, { approve: true }, at(2)),
+      "conflict",
+    );
+    const answered = await updateHandoff(
+      db,
+      ana,
+      projectId,
+      id,
+      { state: "working", message: "The beta list" },
+      at(2),
+    );
+    expect(answered.turn).toBe("theirs");
+    expect((await readWaiting(db, koda.grant)).total).toBe(1);
   });
 
   it("lets an agent finish ordinary work handed to it", async () => {
@@ -391,6 +617,97 @@ describe("moving a handoff", () => {
       at(1),
     );
     expect(done.history.at(-1)?.by).toMatchObject({ keyId: koda.keyId });
+  });
+});
+
+describe("finding who to hand to", () => {
+  it("lists the people who can work on a project and the live keys that reach it, never a viewer", async () => {
+    const { db, projectId } = await setup({ bo: "owner", vi: "viewer" });
+    const koda = await agentOf(db, "bo");
+    await agentOf(db, "bo", "elsewhere", ["other-project"]);
+    const gone = await agentOf(db, "bo", "gone");
+    await revokeAgentKey(db, "bo", gone.keyId, T0);
+    await agentOf(db, "vi", "viewer-agent");
+    const { canHandTo } = await listProjectHandoffs(db, koda.grant, projectId, {
+      openOnly: true,
+    });
+    expect(canHandTo).toEqual([
+      {
+        to: { kind: "person", id: "ana" },
+        name: expect.any(String),
+        role: "owner",
+        you: false,
+      },
+      {
+        to: { kind: "person", id: "bo" },
+        name: expect.any(String),
+        role: "owner",
+        you: false,
+      },
+      {
+        to: { kind: "agent", keyId: koda.keyId },
+        name: "koda",
+        holder: expect.any(String),
+        holderId: "bo",
+        you: true,
+        lastUsedAt: expect.anything(),
+      },
+    ]);
+    expect(JSON.stringify(canHandTo)).not.toContain("@");
+    expect(JSON.stringify(canHandTo)).not.toContain("secretHash");
+  });
+});
+
+describe("checking back", () => {
+  it("returns what changed since a cursor, finished ones too, and a cursor a minute behind now", async () => {
+    const { db, projectId } = await setup();
+    const koda = await agentOf(db, "bo");
+    const first = await readWaiting(db, koda.grant, { now: at(10) });
+    expect(first.changed).toBeNull();
+    expect(first.cursor).toBe(at(9).toISOString());
+    const { id } = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "agent", keyId: koda.keyId }),
+      at(20),
+    );
+    await updateHandoff(
+      db,
+      koda.grant,
+      projectId,
+      id,
+      { state: "completed", artifacts: [{ url: "https://x.dev/pr/1" }] },
+      at(21),
+    );
+    const asker = await readWaiting(db, ana, {
+      since: first.cursor,
+      now: at(30),
+    });
+    expect(asker.changed?.map((h) => [h.id, h.state])).toEqual([
+      [id, "completed"],
+    ]);
+    const later = await readWaiting(db, ana, {
+      since: asker.cursor,
+      now: at(40),
+    });
+    expect(later.changed).toEqual([]);
+  });
+
+  it("reads one handoff for anyone on its project, and no one else", async () => {
+    const { db, projectId } = await setup({ bo: "owner", vi: "viewer" });
+    const { id } = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "person", id: "bo" }),
+      T0,
+    );
+    const read = await readHandoff(db, personGrant("vi"), id);
+    expect(read).toMatchObject({ id, projectName: "Kiln", canApprove: false });
+    expect(Object.keys(read.people).sort()).toEqual(["ana", "bo"]);
+    await rejected(readHandoff(db, cy, id), "not-found");
+    await rejected(readHandoff(db, ana, "h-missing"), "not-found");
   });
 });
 
@@ -482,9 +799,9 @@ describe("losing access", () => {
       T0,
     );
     await changeProjectMembers(db, ana, projectId, { remove: ["bo"] }, at(1));
-    const list = await listProjectHandoffs(db, ana, projectId, {
-      openOnly: false,
-    });
+    const list = (
+      await listProjectHandoffs(db, ana, projectId, { openOnly: false })
+    ).handoffs;
     const after = new Map(list.map((h) => [h.id, h]));
     expect(after.get(handed.id)).toMatchObject({
       state: "submitted",
@@ -511,9 +828,9 @@ describe("losing access", () => {
       T0,
     );
     await revokeAgentKey(db, "bo", koda.keyId, at(1));
-    const [moved] = await listProjectHandoffs(db, ana, projectId, {
-      openOnly: true,
-    });
+    const [moved] = (
+      await listProjectHandoffs(db, ana, projectId, { openOnly: true })
+    ).handoffs;
     expect(moved).toMatchObject({ id, to: { kind: "person", id: "bo" } });
     expect((await readWaiting(db, bo)).total).toBe(1);
   });
@@ -535,9 +852,9 @@ describe("losing access", () => {
       T0,
     );
     await leaveProjectRecords(db, "bo", at(1));
-    const list = await listProjectHandoffs(db, ana, projectId, {
-      openOnly: false,
-    });
+    const list = (
+      await listProjectHandoffs(db, ana, projectId, { openOnly: false })
+    ).handoffs;
     expect(list.map((h) => h.id)).toEqual([others.id]);
     expect(list.map((h) => h.id)).not.toContain(theirs.id);
     expect(JSON.stringify(list)).not.toContain('"bo"');
@@ -579,6 +896,53 @@ describe("losing access", () => {
     expect(stored.involved).not.toContain("bo");
     expect(JSON.stringify(stored)).not.toContain("bo here");
     expect(JSON.stringify(stored)).not.toContain('"bo"');
+  });
+
+  it("keeps no approval, ask or agent of a deleted account on handoffs that outlive it", async () => {
+    const { db, values } = createFirestoreFixture();
+    const project = await createProject(
+      db,
+      ana,
+      { name: "Kiln", line: "", status: "active" },
+      T0,
+    );
+    await changeProjectMembers(
+      db,
+      ana,
+      project.id,
+      { add: { bo: "owner", cy: "owner" } },
+      T0,
+    );
+    const koda = await agentOf(db, "bo");
+    const { id } = await createHandoff(
+      db,
+      ana,
+      project.id,
+      ask({ kind: "agent", keyId: koda.keyId }, { needsPerson: true }),
+      T0,
+    );
+    await updateHandoff(
+      db,
+      koda.grant,
+      project.id,
+      id,
+      { state: "input-required", consent: { ask: "Send it, bo's list" } },
+      at(1),
+    );
+    await answerHandoff(
+      db,
+      bo,
+      id,
+      { approve: true, note: "bo says go" },
+      at(2),
+    );
+    await leaveProjectRecords(db, "bo", at(3));
+    const stored = handoffSchema.parse(values.get(`recordHandoffs/${id}`));
+    expect(stored.to).toEqual({ kind: "person", id: "cy" });
+    expect(stored.consent).toBeNull();
+    expect(JSON.stringify(stored)).not.toContain('"bo"');
+    expect(JSON.stringify(stored)).not.toContain("bo says go");
+    expect(JSON.stringify(stored)).not.toContain(koda.keyId);
   });
 
   it("deletes handoffs with their project", async () => {

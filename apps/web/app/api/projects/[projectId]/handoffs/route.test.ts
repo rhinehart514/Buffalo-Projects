@@ -17,33 +17,48 @@ import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 const access = stubBuildRouteAccess();
 
-const view = handoffView(
-  planHandoff({
-    projectId: "p1",
-    grant: personGrant("builder-1"),
-    create: handoffCreateSchema.parse({
-      clientId: "c1",
-      ask: "Review the deck",
-      to: { kind: "person", id: "bo" },
-    }),
+const planned = planHandoff({
+  projectId: "p1",
+  grant: personGrant("builder-1"),
+  create: handoffCreateSchema.parse({
+    clientId: "c1",
+    ask: "Review the deck",
     to: { kind: "person", id: "bo" },
-    now: new Date("2026-12-14T15:00:00.000Z"),
   }),
-);
+  to: { kind: "person", id: "bo" },
+  now: new Date("2026-12-14T15:00:00.000Z"),
+});
+const view = {
+  ...handoffView(planned),
+  projectName: "Kiln",
+  link: "https://buffaloprojects.com/h/x",
+  turn: "theirs" as const,
+  next: "Who it is handed to has it.",
+};
 const create = vi.spyOn(handoffStore, "createHandoff").mockResolvedValue(view);
 const list = vi
   .spyOn(handoffStore, "listProjectHandoffs")
-  .mockResolvedValue([view]);
+  .mockResolvedValue({ handoffs: [view], canHandTo: [] });
 const update = vi.spyOn(handoffStore, "updateHandoff").mockResolvedValue(view);
 const waiting = vi.spyOn(handoffStore, "readWaiting").mockResolvedValue({
   waiting: [],
   counts: {},
   total: 0,
   asked: [],
+  forYourPerson: [],
+  changed: null,
+  cursor: "2026-12-14T14:59:00.000Z",
 });
+const read = vi
+  .spyOn(handoffStore, "readHandoff")
+  .mockResolvedValue({ ...view, canApprove: true, people: {} });
+const answer = vi.spyOn(handoffStore, "answerHandoff").mockResolvedValue(view);
 const projectRoute = await import("./route");
 const oneRoute = await import("./[handoffId]/route");
 const mineRoute = await import("../../../handoffs/route");
+const byIdRoute = await import("../../../handoffs/[handoffId]/route");
+const consentRoute =
+  await import("../../../handoffs/[handoffId]/consent/route");
 
 const base = "https://buffaloprojects.com/api/projects/p1/handoffs";
 const params = { params: Promise.resolve({ projectId: "p1" }) };
@@ -68,7 +83,7 @@ describe("handoff routes", () => {
   it("lists a project's open handoffs, or all of them", async () => {
     const open = await projectRoute.GET(new Request(base), params);
     expect(open.status).toBe(200);
-    expect(await open.json()).toEqual({ handoffs: [view] });
+    expect(await open.json()).toEqual({ handoffs: [view], canHandTo: [] });
     expect(list).toHaveBeenLastCalledWith(expect.anything(), person, "p1", {
       openOnly: true,
     });
@@ -160,13 +175,61 @@ describe("handoff routes", () => {
       new Request("https://buffaloprojects.com/api/handoffs"),
     );
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
+    expect(await response.json()).toMatchObject({
       waiting: [],
-      counts: {},
       total: 0,
-      asked: [],
+      changed: null,
     });
-    expect(waiting).toHaveBeenCalledWith(expect.anything(), person);
+    expect(waiting).toHaveBeenCalledWith(expect.anything(), person, {
+      since: null,
+    });
+    const since = "2026-12-14T14:59:00.000Z";
+    await mineRoute.GET(
+      new Request(`https://buffaloprojects.com/api/handoffs?since=${since}`),
+    );
+    expect(waiting).toHaveBeenLastCalledWith(expect.anything(), person, {
+      since,
+    });
+    const bad = await mineRoute.GET(
+      new Request("https://buffaloprojects.com/api/handoffs?since=yesterday"),
+    );
+    expect(bad.status).toBe(400);
+  });
+
+  it("reads one handoff by id, and takes a person's approval", async () => {
+    const one = { params: Promise.resolve({ handoffId: "h1" }) };
+    const response = await byIdRoute.GET(
+      new Request("https://buffaloprojects.com/api/handoffs/h1"),
+      one,
+    );
+    expect(response.status).toBe(200);
+    expect(read).toHaveBeenCalledWith(expect.anything(), person, "h1");
+    const approved = await consentRoute.POST(
+      json(
+        "POST",
+        JSON.stringify({ approve: true, note: "Go" }),
+        "https://buffaloprojects.com/api/handoffs/h1/consent",
+      ),
+      one,
+    );
+    expect(approved.status).toBe(200);
+    expect(answer).toHaveBeenCalledWith(
+      expect.anything(),
+      person,
+      "h1",
+      { approve: true, note: "Go" },
+      expect.any(Date),
+    );
+    const malformed = await consentRoute.POST(
+      json(
+        "POST",
+        JSON.stringify({ approve: "yes" }),
+        "https://buffaloprojects.com/api/handoffs/h1/consent",
+      ),
+      one,
+    );
+    expect(malformed.status).toBe(400);
+    expect(answer).toHaveBeenCalledTimes(1);
   });
 
   it("is closed to anyone signed out", async () => {

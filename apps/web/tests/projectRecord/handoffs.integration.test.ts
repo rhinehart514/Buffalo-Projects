@@ -106,7 +106,7 @@ describe("handoffs on Firestore", () => {
       koda,
       projectId,
       made.id,
-      { state: "input-required", message: "Draft is ready" },
+      { state: "input-required", consent: { ask: "Send the draft" } },
       at(3),
     );
     const waiting = await readWaiting(db, bo);
@@ -129,7 +129,8 @@ describe("handoffs on Firestore", () => {
     ]);
     expect((await readWaiting(db, bo)).total).toBe(0);
     expect(
-      await listProjectHandoffs(db, ana, projectId, { openOnly: true }),
+      (await listProjectHandoffs(db, ana, projectId, { openOnly: true }))
+        .handoffs,
     ).toEqual([]);
   });
 
@@ -158,9 +159,9 @@ describe("handoffs on Firestore", () => {
       at(1),
     );
     await leaveProjectRecords(db, "h-bo", at(2));
-    const left = await listProjectHandoffs(db, ana, projectId, {
-      openOnly: false,
-    });
+    const left = (
+      await listProjectHandoffs(db, ana, projectId, { openOnly: false })
+    ).handoffs;
     expect(left.map((h) => h.id)).toEqual([handed.id]);
     expect(left[0]).toMatchObject({
       to: { kind: "person", id: "h-cy" },

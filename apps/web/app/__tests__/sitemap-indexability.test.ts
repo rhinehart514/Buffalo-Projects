@@ -35,6 +35,10 @@ describe("sitemap detail pages", async () => {
   const entries = await sitemap();
   const paths = entries.map((entry) => new URL(entry.url).pathname);
 
+  it("never lists a project card, whether cards are on or off", () => {
+    expect(paths.filter((path) => path.startsWith("/c/"))).toEqual([]);
+  });
+
   it("lists only job pages that are indexable and self-canonical", async () => {
     const jobPaths = paths.filter((path) => JOB_PATHS.has(path));
     expect(jobPaths.length).toBeGreaterThan(0);
