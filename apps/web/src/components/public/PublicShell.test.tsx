@@ -240,6 +240,8 @@ describe("PublicShell", () => {
         </PublicShell>
       </NextRouterFrame>,
     );
+    // The field lives behind the bar's one button, Add project.
+    fireEvent.click(screen.getByRole("button", { name: "Add project" }));
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });

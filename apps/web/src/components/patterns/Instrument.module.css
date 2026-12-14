@@ -1,0 +1,343 @@
+/* The Instrument frame (12/14): the bar, one lead row, a chart table. Flat
+   on the pane in Linear's geometry; hairlines only where they line up data
+   (between figures, between rows). Type: 30 figures, 14 rows, 12 labels,
+   12 mono values. */
+
+/* ---------- bar ---------- */
+
+.barEnd {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.barStamp {
+  display: contents;
+}
+
+@media (max-width: 1023px) {
+  .barStamp {
+    display: none;
+  }
+}
+
+.stamp {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+
+/* ---------- lead row ---------- */
+
+/* Right under the bar, across the whole pane, on hairlines that line up
+   the figures. */
+.lead {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: calc(var(--spacing) * -4) calc(var(--page-gutter) * -1) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.figure,
+.sentence {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  padding: calc(var(--spacing) * 4) var(--page-gutter);
+}
+
+.figure + .figure {
+  border-left: 1px solid var(--color-line);
+}
+
+.figureLabel {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.figureLine {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+}
+
+.figureValue {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.figure[data-tone="warn"] .figureValue {
+  color: var(--color-warn-ink);
+}
+
+.figureUnit {
+  overflow: hidden;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figureChart {
+  align-self: end;
+  min-width: 0;
+}
+
+.sentence {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-rows: auto;
+  align-items: end;
+}
+
+.sentenceText {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+}
+
+@media (max-width: 1023px) {
+  .lead {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .lead:has(> .sentence) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figure:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .figure:nth-child(n + 3) {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@media (max-width: 767px) {
+  .figure {
+    padding-inline: var(--page-gutter);
+  }
+
+  .sentence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- chart table ---------- */
+
+/* The table fills the pane; narrower than its columns it scrolls sideways
+   with the row heads held at the left edge. */
+.scroller {
+  margin-inline: calc(var(--page-gutter) * -1);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: calc(var(--spacing) * 260);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--page-gutter);
+}
+
+.table th,
+.table td {
+  padding: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  height: var(--size-row);
+  padding-block: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  vertical-align: middle;
+}
+
+.table thead th:first-child,
+.rowHead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: calc(var(--spacing) * 60);
+  padding-left: var(--page-gutter);
+  background: var(--color-canvas);
+}
+
+.row {
+  transition: background-color var(--duration-micro);
+}
+
+.opens {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .opens:hover,
+  .opens:hover .rowHead {
+    background: var(--color-canvas);
+  }
+}
+
+.row[data-selected],
+.row[data-selected] .rowHead {
+  background: var(--color-live-tint);
+}
+
+.row[data-selected] .rowHead {
+  box-shadow: inset 2px 0 0 var(--color-live);
+}
+
+/* Fourteen days without evidence: the row greys. */
+.row[data-quiet] > * {
+  opacity: 0.55;
+}
+
+.head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--size-row);
+}
+
+.headGlyph {
+  display: inline-flex;
+  flex: none;
+}
+
+.headName {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headMarks {
+  display: inline-flex;
+  flex: none;
+  gap: calc(var(--spacing) * 1);
+  margin-left: auto;
+  color: var(--color-ink-3);
+}
+
+.cellBox {
+  min-width: 0;
+}
+
+.cell {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+}
+
+.cellValue {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+
+.cell[data-tone="warn"] .cellValue {
+  color: var(--color-warn-ink);
+}
+
+.none {
+  display: block;
+  height: calc(var(--spacing) * 7);
+  border-bottom: 1px dashed var(--color-line-strong);
+}
+
+.span {
+  vertical-align: middle;
+}
+
+/* ---------- marks ---------- */
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-2);
+}
+
+.stage {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+}
+
+.stage[data-stage="live"],
+.stage[data-stage="used"],
+.stage[data-stage="paid"] {
+  color: var(--color-ink);
+}
+
+.stageWord {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+/* ---------- empty slot ---------- */
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-width: 0;
+  min-height: calc(var(--spacing) * 7);
+}
+
+.emptyMarks {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink-3);
+}
+
+.emptyWords {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}

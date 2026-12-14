@@ -11,6 +11,7 @@ import {
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
+import { agentHelp, type AgentHelp } from "./agentHelp";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, sourceStandsBehind, type ActorGrant } from "./core";
 import {
@@ -26,7 +27,7 @@ import {
   USAGE_NAME,
   type SkeletonTrackSlots,
 } from "./skeleton";
-import { loadProject } from "./store";
+import { loadProject, readProjectFacts } from "./store";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
 // from evidence a connected source wrote itself (`sourceStandsBehind`), plus
@@ -95,8 +96,13 @@ export interface ProjectReadings {
   readonly quiet: boolean;
   /** One true fact about the project, never advice. */
   readonly focus: string;
-  /** Agent help is not measured yet: null until it is. */
-  readonly agentHelp: null;
+  /**
+   * Of the commits its repositories recorded, how many an AI agent co-wrote,
+   * week by week (agentHelp.ts). Null without a connected repository.
+   */
+  readonly agentHelp: AgentHelp | null;
+  /** When a source was last read for this project; null before any read. */
+  readonly checkedAt: string | null;
   /**
    * On the back burner (stored as status paused): out of the main table, its
    * sources not read nightly, its record kept. Only a person moves it.
@@ -191,6 +197,8 @@ export function readingsFrom(
     readonly status?: ProjectStatus;
     /** Older evidence for the skeleton, from before the twelve weeks. */
     readonly history?: readonly RecordEvent[];
+    /** When each source was last read, as the reader stored it. */
+    readonly readAt?: readonly string[];
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
@@ -250,7 +258,8 @@ export function readingsFrom(
       failedCheck:
         check?.result === "fail" && !check.simulated ? check.name : null,
     }),
-    agentHelp: null,
+    agentHelp: connected.includes("repo") ? agentHelp(sourced, now) : null,
+    checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
     skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
   };
@@ -309,10 +318,11 @@ export async function readReadingsAfterCheck(
           .get(),
       ),
     ).then((snaps) => snaps.flatMap((snap) => snap.docs));
-  const [sources, eventDocs, historyDocs] = await Promise.all([
+  const [sources, eventDocs, historyDocs, facts] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
     readWindow(),
     readHistory(),
+    readProjectFacts(db, project.id),
   ]);
   const parseEvents = (docs: typeof eventDocs) =>
     docs.flatMap((doc) => {
@@ -326,6 +336,10 @@ export async function readReadingsAfterCheck(
     }),
     parseEvents(eventDocs),
     now,
-    { status: project.status, history: parseEvents(historyDocs) },
+    {
+      status: project.status,
+      history: parseEvents(historyDocs),
+      readAt: facts.map((fact) => fact.readAt),
+    },
   );
 }
