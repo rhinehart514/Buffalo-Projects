@@ -21,12 +21,15 @@ import {
   ChartTable,
   EmptySlot,
   Figure,
+  FigureGrid,
   LeadRow,
   LeadSentence,
   PageBar,
+  RecordRows,
   RowHead,
   SourceStamp,
   StageGlyph,
+  StageLadder,
 } from "@/components/patterns/Instrument";
 import { Button, ButtonLink } from "@/components/ui/Button";
 
@@ -231,6 +234,76 @@ function InstrumentFrame() {
             from="GitHub"
             checkedAt="2026-12-10T11:12:00Z"
             now={NOW}
+          />
+        </div>
+      </FixtureSection>
+      <FixtureSection title="A record: Stage ladder, figure grid, record rows">
+        <StageLadder
+          stage="live"
+          reached={{
+            building: {
+              at: "2026-09-21T15:00:00Z",
+              mark: { name: "github", label: "GitHub" },
+            },
+            live: {
+              at: "2026-09-23T15:00:00Z",
+              mark: { name: "github", label: "GitHub" },
+            },
+          }}
+          fills={{
+            used: [
+              { name: "plausible", label: "Plausible" },
+              { name: "site", label: "a site" },
+            ],
+            paid: [{ name: "stripe", label: "Stripe" }],
+          }}
+        />
+        <div className="mt-6">
+          <FigureGrid label="Two to a row" columns={2}>
+            <Figure
+              label="Sessions"
+              value="157"
+              unit="sessions"
+              note="progress under 90 min apart is one"
+              chart={
+                <WeekBars
+                  label="Sessions"
+                  values={weeks}
+                  tone="base"
+                  height={36}
+                  tip={tip}
+                />
+              }
+            />
+            <Figure
+              label="People using it"
+              empty={
+                <EmptySlot
+                  sources={[{ name: "plausible", label: "Plausible" }]}
+                />
+              }
+            />
+          </FigureGrid>
+        </div>
+        <div className="mt-6">
+          <RecordRows
+            label="Latest from its record"
+            rows={[
+              {
+                id: "a",
+                at: "2026-12-14T15:00:00Z",
+                title: "Fixture: a version went live",
+                live: true,
+                mark: { name: "github", label: "GitHub" },
+              },
+              {
+                id: "b",
+                at: "2026-12-13T15:00:00Z",
+                title: "Fixture: saved work",
+                live: false,
+                mark: { name: "github", label: "GitHub" },
+              },
+            ]}
           />
         </div>
       </FixtureSection>

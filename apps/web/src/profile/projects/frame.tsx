@@ -244,6 +244,8 @@ export function EditableName({
           event.preventDefault();
           void finish();
         } else if (event.key === "Escape") {
+          // Escape leaves the name, not the sheet it sits in.
+          event.stopPropagation();
           setValue(name);
           setEditing(false);
         }
