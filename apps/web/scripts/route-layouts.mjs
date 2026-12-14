@@ -75,7 +75,7 @@ export const OUTSIDE_LIBRARY = {
 export const EXEMPT = [
   "/tuesdays", // Tuesday nights, art-directed
   "/events", // the full-screen map; its list lives in the map's own panel
-  "/projects", // Your projects, a full-screen canvas of frames (12/9)
+  "/projects", // Projects, the signed-in home: a table of charts filling the pane (12/14)
   "/map", // the full-screen map, moved from / on 12/10
 ];
 

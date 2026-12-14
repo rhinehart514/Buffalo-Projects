@@ -36,6 +36,10 @@ import {
   listRepoCandidates,
 } from "@/projectRecord/read/claim";
 import {
+  readProjectReadings,
+  type ProjectReadings,
+} from "@/projectRecord/readings";
+import {
   shareLinkOf,
   turnOffShareLink,
   turnOnShareLink,
@@ -614,4 +618,41 @@ export async function keepYourProject(
   return asOwner(token, "keep it", (subject) =>
     keepProject(adminDb, subject.uid, keepSaidSchema.parse(said), new Date()),
   );
+}
+
+const readingIdsSchema = z.array(recordIdSchema).max(200);
+
+/**
+ * Our own measures of each project, read from what its connected sources
+ * wrote: a project the person may not read is left out, never guessed.
+ */
+export async function readYourReadings(
+  token: string,
+  projectIds: readonly string[],
+): Promise<OwnerResult<Readonly<Record<string, ProjectReadings>>>> {
+  return asOwner(token, "read your measures", async (subject) => {
+    const now = new Date();
+    const grant = personGrant(subject.uid);
+    const read = await Promise.all(
+      readingIdsSchema.parse(projectIds).map(async (id) => {
+        try {
+          const entry: [string, ProjectReadings] = [
+            id,
+            await readProjectReadings(adminDb, grant, id, now),
+          ];
+          return entry;
+        } catch (error) {
+          if (error instanceof RecordRuleBroken) {
+            return null;
+          }
+          throw error;
+        }
+      }),
+    );
+    return Object.fromEntries(
+      read.filter(
+        (entry): entry is [string, ProjectReadings] => entry !== null,
+      ),
+    );
+  });
 }

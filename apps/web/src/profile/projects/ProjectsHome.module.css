@@ -1,0 +1,69 @@
+/* Projects, the signed-in home: the page bar, the field, what waits on you,
+   then the table filling the pane (12/14). */
+
+.page {
+  min-height: calc(100svh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+}
+
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ask > input {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.import {
+  max-width: 680px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.waitingTitle {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.waitingNone {
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+}
+
+.note {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}

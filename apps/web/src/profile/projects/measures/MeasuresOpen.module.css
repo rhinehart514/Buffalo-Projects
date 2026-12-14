@@ -1,0 +1,71 @@
+/* A project's measures opened up on its own page (12/14). */
+
+.open {
+  display: grid;
+  gap: 20px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.focus {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.quiet {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.head {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+
+.timeline {
+  display: grid;
+  gap: 8px;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.laneName {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.measures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-line);
+}
+
+.measure {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.formula {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
