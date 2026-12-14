@@ -1,9 +1,11 @@
 import { citationKitPath, CITATION_KIT_PATH } from "@/citations/kit";
-import { citationOccupations } from "@/citations/live";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { citationOccupationJobs, citationOccupations } from "@/citations/live";
+import { newestFirstSeen } from "@/jobs/publicPages";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
-export function citationKitPublicPage(): PublicPageDescriptor {
+export function citationKitPublicPage(
+  lastModified?: string,
+): PublicPageDescriptor {
   return {
     discovery: {
       llms: {
@@ -13,7 +15,7 @@ export function citationKitPublicPage(): PublicPageDescriptor {
       },
     },
     path: CITATION_KIT_PATH,
-    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    lastModified,
     changeFrequency: "daily",
     priority: 0.5,
   };
@@ -24,14 +26,16 @@ export function citationKitPublicPage(): PublicPageDescriptor {
  * state figures renders noindex, so it stays out of the sitemap.
  */
 export function citationKitPublicPages(): PublicPageDescriptor[] {
+  // Each kit is dated by its newest posting, the index by the newest of all.
+  const jobs = citationOccupationJobs();
   return [
-    citationKitPublicPage(),
+    citationKitPublicPage(newestFirstSeen([...jobs.values()].flat())),
     ...citationOccupations()
       .filter((occupation) => occupation.openings > 0)
       .map(
         (occupation): PublicPageDescriptor => ({
           path: citationKitPath(occupation.socCode),
-          lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+          lastModified: newestFirstSeen(jobs.get(occupation.socCode) ?? []),
           changeFrequency: "daily",
           priority: 0.4,
         }),

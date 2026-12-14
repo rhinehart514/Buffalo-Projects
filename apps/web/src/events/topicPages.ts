@@ -13,6 +13,7 @@ import {
   eventTopicsFor,
   groupByWeek,
   newestCheckedAt,
+  newestFirstSeen,
   topicHosts,
   upcomingTopicEvents,
   type DatedTopicEvent,
@@ -263,6 +264,7 @@ export interface TopicSummary extends TopicLink {
 export function summarizeTopics(
   events: readonly PublishedEvent[],
   today: string,
+  firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): TopicSummary[] {
   return EVENT_TOPICS.map((topic) => {
     const dated = upcomingTopicEvents(topic, events, today);
@@ -270,20 +272,21 @@ export function summarizeTopics(
       ...topicLink(topic),
       count: dated.length,
       indexable: dated.length >= MIN_INDEXABLE_TOPIC_EVENTS,
-      lastModified: newestCheckedAt(dated),
+      lastModified: newestFirstSeen(dated, firstSeenAt),
     };
   });
 }
 
 /**
- * The topic pages a sitemap should list: only those with enough
- * upcoming events to be indexable, each dated by its newest source read.
+ * The topic pages a sitemap should list: only those with enough upcoming
+ * events to be indexable, each dated by its newest listing's first appearance.
  */
 export function indexableEventListPages(
   events: readonly PublishedEvent[] = getPublicEvents(),
   today = todayIso(),
+  firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): { path: string; lastModified: string | undefined }[] {
-  return summarizeTopics(events, today)
+  return summarizeTopics(events, today, firstSeenAt)
     .filter((topic) => topic.indexable)
     .map((topic) => ({ path: topic.path, lastModified: topic.lastModified }));
 }

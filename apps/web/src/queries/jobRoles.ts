@@ -164,6 +164,15 @@ function summarize(group: RoleGroup): JobRoleSummary {
   };
 }
 
+/** Each role page's openings by path, so the sitemap can date it by its newest. */
+export function jobsByRolePath(
+  jobs: readonly BuffaloNowJob[],
+): ReadonlyMap<string, readonly BuffaloNowJob[]> {
+  return new Map(
+    roleGroups(jobs).map((group) => [rolePath(group.title), group.jobs]),
+  );
+}
+
 /** Every role with a current opening, most openings first. */
 export function listJobRoles(projection: {
   data: { jobs: readonly BuffaloNowJob[] };

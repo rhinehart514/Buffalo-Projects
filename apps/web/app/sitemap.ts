@@ -29,7 +29,7 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listIndexableJobFacetPages } from "@/queries/jobFacets";
-import { listJobRoles, payByRole } from "@/queries/jobRoles";
+import { jobsByRolePath, listJobRoles, payByRole } from "@/queries/jobRoles";
 import { reportPublicPages } from "@/reports/publicPages";
 
 export const revalidate = 3600;
@@ -76,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     context.events,
   );
   const roles = listJobRoles(projection);
+  const roleJobs = jobsByRolePath(projection.data.jobs);
   return sitemapEntries([
     ...staticPublicPages(context),
     ...reportPublicPages().slice(2),
@@ -86,7 +87,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         getPublicJobs(),
         FIRST_SEEN_LEDGER.jobs,
       ).total,
-      roles,
+      roles: roles.map((role) => ({
+        path: role.path,
+        indexable: role.indexable,
+        jobs: roleJobs.get(role.path) ?? [],
+      })),
       hasPayByRole:
         payByRole(roles.filter((role) => role.indexable)).length > 0,
       facets: listIndexableJobFacetPages(projection),

@@ -546,6 +546,17 @@ export function topicHosts(rows: readonly DatedTopicEvent[]): TopicHost[] {
     );
 }
 
+/** The newest listing's first appearance, so lastmod moves only on a new event. */
+export function newestFirstSeen(
+  rows: readonly DatedTopicEvent[],
+  firstSeenAt: (event: PublishedEvent) => string | undefined = () => undefined,
+): string | undefined {
+  return rows
+    .map(({ event }) => firstSeenAt(event) ?? event.checkedAt)
+    .sort()
+    .at(-1);
+}
+
 /** The newest source read among the listed events, for sitemap lastModified. */
 export function newestCheckedAt(
   rows: readonly DatedTopicEvent[],
