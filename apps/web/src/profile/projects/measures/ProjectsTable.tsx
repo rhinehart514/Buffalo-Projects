@@ -134,10 +134,12 @@ export function ProjectsTable({
   const phone = usePhone();
   const [open, setOpen] = useState<string | null>(null);
   const pushed = useRef(false);
+  const home = useRef<string | null>(null);
   const read: Readonly<Record<string, ProjectReadings>> =
     readings.status === "ready" ? readings.value : NONE;
 
   const show = useCallback((item: YourProject) => {
+    home.current ??= window.location.pathname + window.location.search;
     setOpen(item.project.id);
     if (window.location.pathname !== item.project.path) {
       window.history.pushState(null, "", item.project.path);
@@ -148,18 +150,24 @@ export function ProjectsTable({
     if (pushed.current) {
       pushed.current = false;
       window.history.back();
+    } else if (home.current) {
+      window.history.replaceState(null, "", home.current);
     }
     setOpen(null);
   }, []);
-  // Back closes Peek, as it does beside every list.
+  // Back and forward keep Peek and the address in step: the project at the
+  // address opens, anything else closes Peek (as usePeek in Grid does).
   useEffect(() => {
     const onPop = () => {
-      pushed.current = false;
-      setOpen(null);
+      const item = projects.find(
+        (candidate) => candidate.project.path === window.location.pathname,
+      );
+      pushed.current = Boolean(item);
+      setOpen(item ? item.project.id : null);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [projects]);
 
   const opened = projects.find((item) => item.project.id === open) ?? null;
 

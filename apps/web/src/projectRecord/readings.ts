@@ -1,5 +1,6 @@
 import {
   checkDataSchema,
+  measureDataSchema,
   recordEventSchema,
   recordSourceSchema,
   type EventKind,
@@ -33,13 +34,44 @@ const LANE_OF: Partial<Record<EventKind, Lane>> = {
   deploy: "live",
   release: "live",
   check: "checked",
-  measure: "used",
   reading: "used",
   order: "sold",
 };
 
-/** The most evidence one project's window is read from. */
-const WINDOW_LIMIT = 5000;
+/** Measures that count people using the thing; stars, issues and the like don't. */
+const USAGE_MEASURE =
+  /^(users?|customers?|installs?|units in field|visitors?|people reached)$/iu;
+/** A deploy stored before 12/14 may be a preview: it's progress, not going live. */
+const NOT_PRODUCTION = /\b(preview|staging|development|dev|test)\b/iu;
+
+function laneOf(event: RecordEvent): Lane | null {
+  if (event.kind === "measure") {
+    const data = measureDataSchema.safeParse(event.data).data;
+    return data && USAGE_MEASURE.test(data.name) ? "used" : null;
+  }
+  if (event.kind === "deploy" && NOT_PRODUCTION.test(event.title)) {
+    return "made";
+  }
+  return LANE_OF[event.kind] ?? null;
+}
+
+/**
+ * What the measures read: a snapshot of a number (stars, visitors) is not a
+ * day worked, and a preview deploy is progress but did not go live.
+ */
+function asMeasureEvent(event: RecordEvent) {
+  if (event.kind === "measure" || event.kind === "reading") {
+    return [];
+  }
+  if (event.kind === "deploy" && NOT_PRODUCTION.test(event.title)) {
+    return [{ kind: "commit" as const, at: event.at }];
+  }
+  return [{ kind: event.kind, at: event.at }];
+}
+
+/** Evidence is read a page at a time, newest first, up to this much. */
+const PAGE = 2000;
+const WINDOW_LIMIT = 20_000;
 const DAY_MS = 86_400_000;
 
 export interface ProjectReadings {
@@ -71,7 +103,7 @@ function laneDays(
     LANES.map((lane) => [lane, Array.from({ length: MEASURE_DAYS }, () => 0)]),
   ) as Record<Lane, number[]>;
   for (const event of events) {
-    const lane = LANE_OF[event.kind];
+    const lane = laneOf(event);
     const day = buffaloDay(Date.parse(event.at)) - first;
     if (lane && day >= 0 && day < MEASURE_DAYS) {
       lanes[lane][day]! += 1;
@@ -147,7 +179,7 @@ export function readingsFrom(
       sourceStandsBehind(event, byId.get(event.sourceId ?? "") ?? null) !==
       null,
   );
-  const measures = projectMeasures(sourced, now);
+  const measures = projectMeasures(sourced.flatMap(asMeasureEvent), now);
   const today = buffaloDay(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const lanes = laneDays(sourced, first);
@@ -213,14 +245,26 @@ export async function readProjectReadings(
   const since = new Date(
     now.getTime() - (MEASURE_DAYS + 1) * DAY_MS,
   ).toISOString();
-  const [sources, events] = await Promise.all([
+  const window = base
+    .collection(RECORD_COLLECTIONS.events)
+    .where("at", ">=", since)
+    .orderBy("at", "desc");
+  const readWindow = async () => {
+    // Newest first, so a very busy project keeps its recent evidence.
+    const docs = [];
+    let page = await window.limit(PAGE).get();
+    docs.push(...page.docs);
+    while (page.size === PAGE && docs.length < WINDOW_LIMIT) {
+      page = await window.startAfter(page.docs.at(-1)!).limit(PAGE).get();
+      docs.push(...page.docs);
+    }
+    return docs;
+  };
+  const [sources, eventDocs] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
-    base
-      .collection(RECORD_COLLECTIONS.events)
-      .where("at", ">=", since)
-      .limit(WINDOW_LIMIT)
-      .get(),
+    readWindow(),
   ]);
+  const events = { docs: eventDocs };
   return readingsFrom(
     sources.docs.flatMap((doc) => {
       const parsed = recordSourceSchema.safeParse(doc.data());

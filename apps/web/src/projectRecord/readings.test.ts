@@ -67,6 +67,29 @@ describe("readingsFrom", () => {
     expect(r.from).toBe("2026-09-22");
   });
 
+  it("charts only usage measures as people using it, and never counts a snapshot as a day worked", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(0, "measure", "source", { name: "stars", value: 0, unit: "" }),
+        event(1, "measure", "source", { name: "users", value: 12, unit: "" }),
+      ],
+      NOW,
+    );
+    expect(r.lanes.used.at(-1)).toBe(0);
+    expect(r.lanes.used.at(-2)).toBe(1);
+    expect(r.measures.daysWorked).toBe(0);
+  });
+
+  it("counts a preview deploy as progress, not as going live", () => {
+    const preview = { ...event(0, "deploy"), title: "Deployed to Preview" };
+    const r = readingsFrom([repo], [preview, event(1, "deploy")], NOW);
+    expect(r.measures.daysWorked).toBe(2);
+    expect(r.lanes.live.at(-1)).toBe(0);
+    expect(r.lanes.made.at(-1)).toBe(1);
+    expect(r.measures.happened.at(-1)?.live).toBe(1);
+  });
+
   it("says no source is connected rather than showing a zero", () => {
     const r = readingsFrom([], [], NOW);
     expect(r.connected).toEqual([]);
