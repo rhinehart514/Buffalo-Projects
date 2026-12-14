@@ -91,6 +91,7 @@ export function ProjectsHome({
   // The field and the ways in, under the bar: open when asked, when a
   // handoff or a typed idea arrives, and always while there is no project.
   const [adding, setAdding] = useState(Boolean(add || start.trim() || keep));
+  const [landed, setLanded] = useState<string | null>(null);
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const table = useRef<TableHandle>(null);
@@ -437,11 +438,15 @@ export function ProjectsHome({
         ? held.connected.length === 0
         : item.project.sources.length === 0;
     });
-  const first = unread
-    ? projects.reduce((newest, item) =>
-        (item.since ?? "") > (newest.since ?? "") ? item : newest,
-      )
-    : null;
+  // Once a source is added, the step stays to say what it proved until
+  // the person moves on to the table.
+  const first =
+    (landed ? projects.find((item) => item.project.id === landed) : null) ??
+    (unread
+      ? projects.reduce((newest, item) =>
+          (item.since ?? "") > (newest.since ?? "") ? item : newest,
+        )
+      : null);
 
   const open = adding || empty;
   const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
@@ -569,7 +574,11 @@ export function ProjectsHome({
           <FirstStep
             key={first.project.id}
             item={first}
-            onAdded={() => void load()}
+            onAdded={() => {
+              setLanded(first.project.id);
+              void load();
+            }}
+            onDone={() => setLanded(null)}
           />
         ) : null}
         {projects.length > (first && !adding ? 1 : 0) ? (

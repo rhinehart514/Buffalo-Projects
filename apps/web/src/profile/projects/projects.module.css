@@ -475,6 +475,12 @@
   min-width: 0;
 }
 
+.problem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
+}
+
 .inline > input {
   flex: 1;
   min-width: 0;
