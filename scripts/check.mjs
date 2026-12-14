@@ -1,5 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { checkPlan } from "./check-plan.mjs";
+import { readFileSync } from "node:fs";
+
+const wanted = readFileSync(new URL("../.nvmrc", import.meta.url), "utf8").trim();
+if (process.version.slice(1) !== wanted) {
+  console.error(`check: this repo needs Node ${wanted}, not ${process.version}. Run it through mise: mise exec -- pnpm check`);
+  process.exit(1);
+}
 
 const profile = process.argv.includes("--deep")
   ? "deep"

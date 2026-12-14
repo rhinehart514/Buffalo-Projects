@@ -12,6 +12,7 @@ import { runBaselineGrowthCheck } from "../../../scripts/baseline-growth.mjs";
 
 import {
   collectUiArchitectureFindings,
+  UI_ARCHITECTURE_FINDING_FIXES,
   UI_ARCHITECTURE_FINDING_NAMES,
 } from "./ui-architecture-policy.mjs";
 import {
@@ -122,7 +123,36 @@ const VISUAL_CHECKS = [
     name: "pulsing UI affordance",
     pattern: /\banimate-(?:ping|pulse)\b/g,
   },
+  {
+    name: "dark mode",
+    pattern: /(?<![\w-])dark:(?=[\w[!-])|prefers-color-scheme:\s*dark/gu,
+    fix: "the product is light only: delete the dark: variant or the prefers-color-scheme: dark block",
+  },
+  {
+    name: "live text",
+    pattern:
+      /(?<![\w-])text-live(?![\w-])|(?<![\w-])color:\s*var\(--color-live\)/gu,
+    fix: "live text is text-link (var(--color-link)); live is for dots, lines and halos only",
+  },
+  {
+    name: "status text without ink",
+    pattern:
+      /(?<![\w-])text-(?:warn|error)(?![\w-])|(?<![\w-])color:\s*var\(--color-(?:warn|error)\)/gu,
+    fix: "status text is text-warn-ink or text-error-ink (var(--color-warn-ink), var(--color-error-ink)); warn and error are for the dot and edge",
+  },
 ];
+
+/** The fix each ratcheted finding names when it fails --check. */
+export const UI_DRIFT_FINDING_FIXES = {
+  ...Object.fromEntries(
+    VISUAL_CHECKS.filter((check) => check.fix).map((check) => [
+      check.name,
+      check.fix,
+    ]),
+  ),
+  ...UI_ARCHITECTURE_FINDING_FIXES,
+  ...UI_TOKEN_FINDING_FIXES,
+};
 
 const nativeControlPattern =
   /<(?:button|input|textarea|select)\b(?=[^>]*className=)[^>]*>/g;
@@ -589,8 +619,8 @@ export function runUiDriftAudit({
       console.error(`  ${finding.sample}`);
     }
     for (const name of new Set(newFindings.map((finding) => finding.name))) {
-      if (UI_TOKEN_FINDING_FIXES[name]) {
-        console.error(`\nFix [${name}]: ${UI_TOKEN_FINDING_FIXES[name]}.`);
+      if (UI_DRIFT_FINDING_FIXES[name]) {
+        console.error(`\nFix [${name}]: ${UI_DRIFT_FINDING_FIXES[name]}.`);
       }
     }
     console.error(

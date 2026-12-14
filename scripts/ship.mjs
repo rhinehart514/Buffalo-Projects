@@ -23,6 +23,8 @@ const GENERATED = [
   "apps/web/next-env.d.ts",
 ];
 
+const CONVENTIONAL = /^(feat|fix|refactor|perf|docs|test|chore|ci|build|style|revert)(\([^)]+\))?!?: .+/u;
+
 export function parseArgs(argv) {
   const separator = argv.indexOf("--");
   const flags = separator === -1 ? argv : argv.slice(0, separator);
@@ -31,8 +33,12 @@ export function parseArgs(argv) {
     const index = flags.indexOf(name);
     return index === -1 ? undefined : flags[index + 1];
   };
+  const message = value("-m") ?? value("--message");
+  if (message !== undefined && !CONVENTIONAL.test(message)) {
+    throw new Error("ship: -m must be `type(scope): what` (feat, fix, refactor, perf, docs, test, chore, ci, build, style, revert)");
+  }
   return {
-    message: value("-m") ?? value("--message"),
+    message,
     title: value("--title"),
     merge: !flags.includes("--no-merge"),
     dryRun: flags.includes("--dry-run"),
@@ -57,7 +63,13 @@ function git(args, options = {}) {
 }
 
 function main() {
-  const options = parseArgs(process.argv.slice(2));
+  let options;
+  try {
+    options = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    process.stderr.write(`${error.message}\n`);
+    process.exit(1);
+  }
   const run = (command, args, extra = {}) => {
     const shown = `${command} ${args.join(" ")}`.split("\n")[0].slice(0, 160);
     process.stdout.write(`\n> ${shown}\n`);

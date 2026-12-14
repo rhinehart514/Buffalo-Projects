@@ -2,7 +2,7 @@
 
 Free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads any project's site or repository by its address. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
 
-The code registers **21 tools** on `/mcp`. That is a count from the source, not a production reading. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`; production `tools/list` is what's live. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
@@ -31,130 +31,19 @@ Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
 ## Listings
 
-`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). That name, the version and the description are also what `initialize` returns in `serverInfo` and what `/.well-known/mcp.json` lists, from `PUBLIC_MCP_IDENTITY` in `app/mcp/serverCard.ts`; `app/mcp/serverCard.test.ts` fails when they drift. The registry name is GitHub-namespaced, so it stays. The card and the agent pages list the tools from `PUBLIC_MCP_TOOLS` in `app/mcp/serverCard.ts`, which `publicServer.test.ts` checks against `tools/list`. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`, authenticated by GitHub OIDC. The registry refuses a version it already has, so bump `version` with any change. Directories that copy from the registry (PulseMCP, Glama, GitHub's MCP listing) follow from it.
-
-Every listing points at `/mcp?via=<listing>` (`registry`, `glama`, `mcpso`, `smithery`, `claude`, `chatgpt`), so `pnpm mcp:usage` credits callers to the listing that sent them.
-
-## Transport
-
-- `POST` carries protocol requests. Responses are not cached.
-- `GET` and `DELETE` return 405 on `/mcp`. A browser GET is not a health check.
-- `OPTIONS` returns 204.
-- `/mcp` has a per-IP budget, 120 requests a minute by default.
+`server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). The registry name is GitHub-namespaced, so it stays. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`. The registry refuses a version it already has, so bump `version` with any change.
 
 ## Tools on `/mcp`
 
-Every tool but `report_job_issue` is read-only, and inputs are strict: unknown arguments are rejected.
+Names, arguments and limits: the tool list above and each tool's schema in `tools/list`.
 
-### Organizations (`src/organizations/mcp.ts`)
+`coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs.
 
-| Tool                         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                             | Key args                                                          |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `find_what_matters`          | Plain-language search across jobs and events. Returns the filters it understood, per-criterion checks, at most one clarifying question. Time words ("tonight", "this week", "this weekend", "next week", "this month") become a Buffalo-local date window in `when`; for an events-only request, topic words ("tech", "startups", "music", "free") filter by the same `/events/topic` rules as `search_events` and come back in `topics` | `request`, `kinds`, `clarified`, `limit` (1-12, default 6)        |
-| `find_organizations`         | Find Organizations, or browse every one with no `query`                                                                                                                                                                                                                                                                                                                                                                                  | `query` (optional), `limit` (max 50), `cursor`                    |
-| `get_organization`           | One Organization with its current Jobs and Events                                                                                                                                                                                                                                                                                                                                                                                        | `idOrSlug`                                                        |
-| `list_organization_activity` | Current Jobs and Events tied to an Organization                                                                                                                                                                                                                                                                                                                                                                                          | `organizationId`, `include` (`jobs`, `events`), `limit` (max 100) |
-
-Organization output is contract `2.0.0`: Jobs and Events only. The `buffalo://organizations/{id}` resource template is the one resource template. `find_what_matters` is registered in `app/mcp/publicServer.ts` from `src/map/publicMcp.ts`.
-
-### Jobs (`src/jobs/jobsMcpService.ts`)
-
-| Tool               | What it does                                                                                | Key args                                                                                                                                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_jobs`      | Search active openings, plus `employers`: the ten employers with the most of what matched   | `query`, `location`, `employer`, `opportunityKind`, `sector`, `workMode`, `sourceTier`, `minPay`, `compensationPeriod`, `payDisclosed`, `newSince`, `sort`, `cursor`, `limit` (max 50, default 20), `detail` (`summary` leaves out `facts`; `full`), `coverageDetail` (`full` default; `compact`) |
-| `get_job`          | One opening                                                                                 | `id`                                                                                                                                                                                                                                                                                              |
-| `list_job_sources` | Sources in the snapshot, a page at a time: health and counts; quality with `detail: "full"` | `detail`, `limit` (max 150, default 50), `cursor`                                                                                                                                                                                                                                                 |
-| `report_job_issue` | Report a wrong listing. The one tool that isn't a read                                      | `jobId`, `reason`, `note`                                                                                                                                                                                                                                                                         |
-
-`coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs: `coverage` keeps `checkedAt`, `evidenceStatus` and the healthy, failed and stale source and active, matching and returned posting counts, and each `unreadSources` entry keeps `organization`, `status` and `lastSuccessfulAt` without `reason`. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs. The default `full` is unchanged; `list_job_sources` has every reason.
-
-`search_jobs` has more filters than listed (`seniority`, `skill`, `shift`, `entryLevel`, `noDegreeRequired` and others). The schema in `packages/schema/src/discoverySearch.ts` is the source.
-
-A `limit` above a tool's maximum returns the maximum instead of an error (`cappedLimit` in `packages/schema/src/discoverySearch.ts`); `pagination.limit` reports the one used. List tools keep their default results small enough for clients that cap one tool result (Claude Code at about 25K tokens): per-item detail sits behind `detail: "full"` or the matching get tool.
-
-Text results are compact JSON: every tool puts its whole result in the text block as well as `structuredContent`, for clients that read only text. The public `tools/list` response drops what its schemas say twice (`$schema`, property titles, a date regex beside its `format`, safe-integer bounds) in `app/mcp/leanToolList.ts`; names, types, enums, required fields and descriptions are untouched.
-
-### Reports and pay (`src/adapters/mcp/reportsMcp.ts`, `/mcp` only)
-
-| Tool              | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Key args                                                                                             |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `get_jobs_report` | One edition of a monthly report with the numbers its page shows, its period, sources, page and CSV URLs, and every edition in `editions`. `buffalo-jobs` is `/reports/buffalo-jobs`: openings, employers, sectors, posted pay, listing age, like-for-like change, coverage against BLS estimates, corrections. `tech-hiring` is the WNY tech hiring edition: tech and all postings by employer, occupation, seniority and work mode, opened and closed, advertised pay | `report` (`buffalo-jobs` default, `tech-hiring`), `edition` (`YYYY-MM`, default newest)              |
-| `get_pay_by_role` | The `/jobs/pay` table: per role and pay period (hourly or yearly, never mixed), postings and employers, lowest, typical and highest posted pay, as of the newest check                                                                                                                                                                                                                                                                                                 | `role` (title words or SOC code), `period` (`hour`, `year`), `limit` (max 100, default 25), `offset` |
-
-Both read what the pages read: the frozen editions in `src/reports` and `payByRole` over the current openings. They return aggregates and links, never job rows; the CSV stays a link. An unknown month returns `jobs: null` or `techHiring: null` with the list of editions. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay.
-
-### Events (`src/events/mcp.ts`)
-
-| Tool                 | What it does                                                                                                     | Key args                                                                                                                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_events`      | Upcoming events, soonest first; a summary per event unless `detail: "full"`                                      | `topic` (the `/events/topic/{slug}` topics), `query`, `from`, `to`, `host`, `venue` (an `/events/venue/{slug}` slug, URL or the place's name), `type`, `offset`, `limit` (max 50, default 10), `detail` |
-| `get_event`          | One event                                                                                                        | `id`                                                                                                                                                                                                    |
-| `get_event_history`  | A host's past and upcoming date counts and recurring programs                                                    | `host`                                                                                                                                                                                                  |
-| `list_event_sources` | Source runs, a page at a time, and the feeds and pages read; collector and observed counts with `detail: "full"` | `detail`, `limit` (max 200, default 50), `cursor`                                                                                                                                                       |
-
-`venue` groups events the way the venue pages do (`eventVenue` in `src/events/venuePages.ts`), so a known venue's other names find it too; `coverage.venue` echoes the slug it was read as and its page.
-
-### Projects (`src/projectRecord/check/checkMcp.ts`)
-
-| Tool                    | What it does                                                                                                | Key args  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | --------- |
-| `check_project_address` | Checks any address now, no account: Stage from what it shows, and each line with its source. Stores nothing | `address` |
-
-### Funding (`src/funding/mcp.ts`)
-
-| Tool                  | What it does                                                                                                                                                                                                                                                                                                                     | Key args                                                                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_funding`      | Open grants, loans, investment, competitions, accelerators and incubators for WNY founders, soonest first                                                                                                                                                                                                                        | `query`, `kind`, `deadlineBefore`, `noEquity`, `limit` (max 50, default 20). Words no program mentions are dropped and reported in `relaxed` |
-| `check_funding_fit`   | Which open programs a company qualifies for by each one's stated rules, open ones first, every rule with its quote. Takes plain answers ("Buffalo", a team of `4`, `18` months, `"$500k"`) or the `/funding` values, and returns them as read in `understood`; an answer it can't read is refused with the values, never guessed | `place`, `age`, `team`, `raised`, `sector`, `mwbeCertified` (all optional), `kind`, `includeNotForYou`, `limit`                              |
-| `get_funding_program` | One open program with every fact quoted from its source; null once its deadline passed                                                                                                                                                                                                                                           | `id` (or a `/funding/{id}` URL)                                                                                                              |
-
-Every fact carries the organizer's own words in `quote` and the day it was found there in `checkedAt`. `noEquityStated` is true only when the program's page says it takes no equity.
-
-### Federal money (`src/funding/federal/mcp.ts`)
-
-| Tool                  | What it does                                                                                                                                                  | Key args                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `find_funding_calls`  | Grants.gov calls open or forecast to small businesses, each with what its Assistance Listings paid WNY recipients (USAspending). SBIR/STTR-titled calls first | `query`, `agency`, `wnyRecord` (default `wny-wins`), `status`, `closingBy`, `limit` (max 25) |
-| `list_federal_buyers` | Agencies or NAICS industries that paid WNY small businesses through contracts, with SAM.gov open-solicitation links and the largest matching awards           | `by` (`agency` or `industry`), `query`, `limit` (max 25)                                     |
-
-Both read the same twice-daily cached snapshot as the federal section of `/funding` and return a `coverage` block naming which source answered.
-
-### Other
-
-| Tool                         | What it does                                          | Key args                          |
-| ---------------------------- | ----------------------------------------------------- | --------------------------------- |
-| `show_buffalo_opportunities` | Renders a shortlist card for chosen Job and Event ids | `jobs`, `events` (1-10 ids total) |
+`get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows; the CSV stays a link. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay. `noEquityStated` is true only when the program's page says it takes no equity.
 
 ## Contracts worth knowing
 
-- **`firstSeenAt` vs `postedAt`.** `firstSeenAt` is when Buffalo Projects first indexed the opening. `postedAt` is the source's own date, when it gives one. They differ when a source omits a date or we start reading an employer with older postings.
-- **`newSince`.** Filters on `firstSeenAt`, not `postedAt`. Pass the previous search's `coverage.checkedAt` to get only openings added since, with none skipped or repeated.
-- **`sort`.** `newest` (default) or `builder-fit`.
-- **Pagination.** Jobs use an opaque `cursor`: follow `nextCursor` even when a filtered page is empty. Events use `offset`, and `pagination.nextOffset` is `null` on the last page. `list_job_sources`, `list_event_sources` and `find_organizations` take `cursor` and return `pagination.nextCursor`, `null` on the last page.
-- **Event times.** Event results carry `start` and `end` in Buffalo local time as ISO 8601 with the offset (`2026-12-12T18:00:00-05:00`) and `timeZone: "America/New_York"`. `start` is the date alone when the host stated no time; `end` is `null` unless the host stated one. Organization events also carry `startsAt`, an instant: local midnight when no time was stated.
-- **Unknown ids return null, not an error.** `get_event` gives `event: null`, `get_job` gives `job: null`, `get_event_history` gives `history: null`.
-- **`report_job_issue`.** Stores one report for maintainers. It never changes the listing, isn't idempotent, and shares 20 reports an hour per address with `POST /api/jobs/reports`. Reasons: `closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, `other`. `app/mcp/manifest.ts` admits it as the one non-read tool; any other non-read registration fails the capability manifest.
 - **Authority.** The credited employer or organizer is authoritative. These tools never apply, register, contact anyone or rank a candidate. Send non-identifying criteria only.
-
-## Example calls
-
-```json
-{
-  "name": "search_jobs",
-  "arguments": {
-    "sector": "manufacturing",
-    "newSince": "2026-11-20T00:00:00Z",
-    "limit": 20
-  }
-}
-```
-
-```json
-{
-  "name": "search_events",
-  "arguments": { "query": "manufacturing", "from": "2026-12-01", "limit": 10 }
-}
-```
 
 ## Project record tools (builder MCP, beta)
 
@@ -162,13 +51,10 @@ Both read the same twice-daily cached snapshot as the federal section of `/fundi
 
 ### Hosted, for a team
 
-It's stateless Streamable HTTP and POST only. Send `Authorization: Bearer <key>` on every request. A missing or bad key gets 401 with a JSON-RPC error and a `WWW-Authenticate` header pointing at sign-in, and nothing is served anonymously.
+- An agent key (`bpk_…`, from Add agent) or an account key (`bp_…`) gets the record tools, acting as that key. Publishing, membership and a project's status are never a key's.
+- Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
-- An agent key (`bpk_…`, from Add an agent) or an account key (`bp_…`) gets the record tools, acting as that key. A key carries scopes: `read` (`buffalo.project`, `buffalo.funding`), `record` (`buffalo.record`), `sources` (`buffalo.attach`) and `manage` (`buffalo.update`). A key made by sign-in gets `read` and `record`, so `buffalo.attach` and `buffalo.update` answer 403 to it; a key made in Settings starts with the same two and can be given `sources` and `manage` there. Publishing, membership and a project's status are never a key's. A key stored with the older `loops` scope gets nothing more from it.
-- A new agent is oriented by the server's `instructions` (projects, then one project, then its funding). `buffalo.project` with no `projectId` lists every reachable project and adds a `next` line: the call to make with the first project's id, or, with no projects, where they come from. Every `projectId` parameter says where to get one, and a 404 says to list projects first.
-- Limits: the shared per-IP MCP budget, then 120 messages a minute per key. Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
-
-The hosted route keeps no session, so it carries state in the calls: to catch up on what changed, pass `buffalo.project` the `changesCursor` from the last read as `since`. Each teammate makes their own key, so every action is attributed and can be revoked alone.
+Each teammate makes their own key, so every action is attributed and can be revoked alone.
 
 ```bash
 claude mcp add --transport http buffalo https://buffaloprojects.com/api/agent/mcp \
@@ -179,55 +65,41 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Saying yes mints an ordinary agent key labeled "<app> (signed in)" with scopes `read` and `record`; it is listed under Agent keys in Settings and switched off there like any other. Only a signed-in person can approve, and an agent key never can.
-
-| Path                                                  | What it is                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `/.well-known/oauth-protected-resource/api/agent/mcp` | RFC 9728 resource metadata (also at `/.well-known/oauth-protected-resource`)   |
-| `/.well-known/oauth-authorization-server`             | RFC 8414 metadata: S256 only, public clients, `authorization_code` only        |
-| `POST /api/oauth/register`                            | RFC 7591 registration: a name and redirects (https, loopback http, app scheme) |
-| `/oauth/authorize`                                    | The consent page; a bad request is explained there, never redirected           |
-| `POST /api/oauth/token`                               | Trades a five-minute, one-try code for the key; no refresh token               |
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can.
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
-| Tool              | What it does                                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `buffalo.project` | With no id, every reachable project with its Stage; with one, its owners' notes (Markdown), its record and what moves its Stage next; with `since`, what changed after it |
-| `buffalo.record`  | Append up to 50 events, idempotent by `clientId`, private and attributed                                                                                                  |
-| `buffalo.attach`  | Attach a source; fails if another project holds it                                                                                                                        |
-| `buffalo.update`  | Name or line, checked against the project's revision                                                                                                                      |
-| `buffalo.funding` | Open `/funding` programs for the project, or one program's packet                                                                                                         |
+The five tools: `apps/mcp/src/recordTools.ts`.
 
-What moves a project's Stage next lists only the evidence Stage counts (a linked repo's commits; a passing site check or a deploy; a count of users; a live payment), never a line a person writes.
+What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
 These are not on the public `/mcp` endpoint.
 
 ### What an agent records
 
-`buffalo.record` writes `note`, `check`, `measure`, `commit`, `release`, `deploy`, `focus` (what the agent is working on now; it expires in 30 minutes) and `submission`; `order` and `reading` come from sources. A `deploy` or `release` may carry `undo`, saying how to take it back. A `decision` is a person's; an agent that sends one is told to record a note. The tool's input lists only the kinds an agent writes (`agentEventKindSchema`). `task`, `question`, `finding`, `request` and `next` are retired: a write of one is refused with an error that says to record a note and keep work items in the builder's own tracker. Nothing recorded opens work for anyone. The kinds and the refusal live in one place, `EVENT_KIND_RULES` in `packages/schema`.
+A `decision` is a person's; an agent that sends one is told to record a note. Nothing recorded opens work for anyone. The kinds and the refusal live in one place, `EVENT_KIND_RULES` in `packages/schema`.
 
 ### The brief
 
-Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage. Only a person writes a line. The ops `propose`, `accept`, `dismiss` and `boundary` are refused with what to do instead, and a read shows kept lines only. `GET /api/projects/:id/brief` answers with the notes and what's left before the next stage, and the same as Markdown with `?format=md`. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
+Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
 
-`buffalo setup` does the folder in one command: it links the folder to its project (`--project`, `.buffalo/state.json`, or the project the repo's `origin` is attached to, via `/api/projects/lookup`), writes `.buffalo/context.md`, adds `@.buffalo/context.md` to `CLAUDE.md` and installs the Claude Code hooks. With no project it lists the login's projects with their ids. `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
+`buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 
 ### Changes and funding
 
-`buffalo.project` with `since` (the `changesCursor` from an earlier read) returns `changes`: every event recorded on the project after it, oldest first, each with when it happened, its kind, who did it (agent label and the person holding the key), a summary, its data (a check's result, a deploy's undo, a submission's program), its source and when that source last stood behind it. Changes carry recorded events only, never open work. Every read returns a fresh `changesCursor`, so a teammate's agent catches up without anyone writing a status message. The cursor never passes a minute before now: a change from the last minute can come again with the same id, so a write that commits late is never skipped. An empty project still returns a cursor to follow. HTTP: `GET /api/projects/:id/changes?since=`.
+Every read returns a fresh `changesCursor`, so a teammate's agent catches up without anyone writing a status message. The cursor never passes a minute before now: a change from the last minute can come again with the same id, so a write that commits late is never skipped.
 
-Company facts are the brief's `company` section, one `key: value` per line: `place`, `founded`, `team_size`, `raised`, `sector`, `certifications`, with the same places and sectors `/funding` rules decide on. A malformed line is refused with the format. People write them on the project. A key keeps one line: a newer one replaces the older.
+Company facts are the brief's `company` section. People write them on the project.
 
-`buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. Without a program it lists every open program, open to this project first by its confirmed company facts, marks the ones someone on the project already applied to, and asks each missing fact once across all of them. With one it returns the program's packet: each stated rule quoted from the organizer's page, answered by a confirmed fact (who confirmed it, when) or asked; what the page says; what the record shows with sources and dates; and earlier submissions. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
+`buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 
 ## Changing MCP
 
 1. A new public read ships to MCP in the same change, registered where its endpoint composes tools (`apps/web/app/mcp/publicServer.ts`).
-2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`. It runs the real handler and SDK, and checks the tool list against `PUBLIC_MCP_TOOLS`, invalid input, and that the retired Jobs and Events URLs answer 308 to `/mcp`.
+2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`.
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
-5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Flags: `--since 30d`, `--json`, `--self-check`. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as yours, never as outside use.
+5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as yours, never as outside use.
    - Quote readers and real reads, not callers. A probe only connects (scanners, directories checking we're up). An agent lists or calls tools. A real read is any tool call except `get_buffalo_projects_vision`, which directories called on connect until it was cut on 12/10; the script still discounts it for older lines. Readers back another day is the retention number.
    - Each listing points at `/mcp?via=<listing>`, and the report credits callers to it under "by listing". `via` is a lowercase slug of up to 40 characters, and anything else is dropped.
    - Usage lines are kept ten years in the `mcp-usage` log bucket, filled by the `mcp-usage` sink from 12/7/2026. The default bucket keeps 30 days. The report reads both and removes duplicates. Lines before 11/30/2026 were never collected.

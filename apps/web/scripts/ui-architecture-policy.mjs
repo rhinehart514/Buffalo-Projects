@@ -37,11 +37,21 @@ const PROFILE_PART_HOMES = {
   SayContext: "say() from @/components/patterns/Say/say",
   FLOAT: "@/components/motion/float",
 };
+const PATTERNS_PREFIX = "src/components/patterns/";
 const UI_FOUNDATION_IMPORT_PREFIXES = [
   UI_PREFIX,
   "src/icons/",
   "src/lib/",
   "src/styles/",
+];
+/** docs/architecture.md: patterns import only these, never a domain folder. */
+const PATTERNS_FOUNDATION_IMPORT_PREFIXES = [
+  "src/components/",
+  "src/icons/",
+  "src/lib/",
+  "src/styles/",
+  "src/tokens/",
+  "src/utils/",
 ];
 
 /**
@@ -148,19 +158,26 @@ const OVERLAY_OWNER_PREFIXES = [
 ];
 const overlayPattern =
   /\brole\s*=\s*\{?\s*["'`](dialog|alertdialog|menu)["'`]|<dialog\b/gu;
+// Features build on Sheet, never on an assembled Dialog (components/INDEX.md).
 const OVERLAY_FIXES = {
   dialog:
-    'role="dialog": use Sheet (modal) or Panel (non-modal, in place) from @/components/patterns, or Dialog/Popover from @/components/ui',
+    'role="dialog": use Sheet (modal) or Panel (non-modal, in place) from @/components/patterns, or Popover from @/components/ui',
   alertdialog:
-    'role="alertdialog": use ConfirmDialog or Dialog from @/components/ui/Dialog',
+    'role="alertdialog": use ConfirmDialog from @/components/ui/Dialog',
   menu: 'role="menu": use DropdownMenu from @/components/ui/DropdownMenu',
-  element:
-    "<dialog>: use Sheet from @/components/patterns/Sheet or Dialog from @/components/ui/Dialog",
+  element: "<dialog>: use Sheet from @/components/patterns/Sheet",
 };
+// A native title= tooltip on an element; an iframe's title is its name.
+const titleTooltipPattern =
+  /<(?!iframe\b)([a-z][a-z0-9]*)\b(?:[^<>{}]|\{[^{}]*\})*?\stitle=/gu;
+const magicLinkPattern = /\bmagic[\s-]link/giu;
 
 export const UI_ARCHITECTURE_FINDING_NAMES = [
   ...BOUNDARY_CHECKS.map((check) => check.name),
   "ui import outside foundation",
+  "ui primitive css module",
+  "title tooltip",
+  "magic link copy",
   "retired ui component import",
   "legacy React wrapper pattern",
   "ui primitive data-slot missing",
@@ -168,6 +185,18 @@ export const UI_ARCHITECTURE_FINDING_NAMES = [
   "inline svg icon",
   "retired profile part",
 ];
+
+/** The fix each finding names when it fails the ratchet. */
+export const UI_ARCHITECTURE_FINDING_FIXES = {
+  "ui import outside foundation":
+    "ui imports only ui/, icons/, lib/ and styles/; patterns import only components/, icons/, lib/, styles/, tokens/ and utils/. Pass the domain value in as a prop, or move the shared part down",
+  "ui primitive css module":
+    "move the primitive's material into src/styles/component-foundation.css, keyed on its data-slot, and delete the module",
+  "title tooltip":
+    "use Tooltip from @/components/ui/Tooltip beside an aria-label; title= never shows on touch or keyboard",
+  "magic link copy":
+    'say what happens ("we email you a link to sign in"); sign-in forms are EmailDoorField from src/emailDoor',
+};
 
 function lineNumberAt(source, index) {
   return source.slice(0, index).split(/\r?\n/).length;
@@ -205,6 +234,12 @@ function internalImportTarget(file, specifier) {
 
 function isUiFoundationTarget(target) {
   return UI_FOUNDATION_IMPORT_PREFIXES.some(
+    (prefix) => target === prefix.slice(0, -1) || target.startsWith(prefix),
+  );
+}
+
+function isPatternsFoundationTarget(target) {
+  return PATTERNS_FOUNDATION_IMPORT_PREFIXES.some(
     (prefix) => target === prefix.slice(0, -1) || target.startsWith(prefix),
   );
 }
@@ -287,6 +322,45 @@ export function collectUiArchitectureFindings({ file, source }) {
     }
   }
 
+  if (file.startsWith(UI_PREFIX) && file.endsWith(".module.css")) {
+    findings.push({
+      file,
+      line: 1,
+      name: "ui primitive css module",
+      value: file.slice(UI_PREFIX.length),
+      context: "a primitive's material lives in component-foundation.css",
+      sample: "a primitive's material lives in component-foundation.css",
+    });
+  }
+
+  if (/\.[jt]sx$/u.test(file)) {
+    for (const match of source.matchAll(titleTooltipPattern)) {
+      findings.push(
+        findingAt({
+          file,
+          source,
+          index: match.index ?? 0,
+          name: "title tooltip",
+          value: `<${match[1]} title=>`,
+        }),
+      );
+    }
+  }
+
+  if (/\.[jt]sx?$/u.test(file)) {
+    for (const match of source.matchAll(magicLinkPattern)) {
+      findings.push(
+        findingAt({
+          file,
+          source,
+          index: match.index ?? 0,
+          name: "magic link copy",
+          value: match[0],
+        }),
+      );
+    }
+  }
+
   if (expectsUiDataSlot(file) && !source.includes("data-slot")) {
     findings.push({
       file,
@@ -354,7 +428,11 @@ export function collectUiArchitectureFindings({ file, source }) {
           }),
         );
       }
-      if (file.startsWith(UI_PREFIX) && !isUiFoundationTarget(target)) {
+      if (
+        (file.startsWith(UI_PREFIX) && !isUiFoundationTarget(target)) ||
+        (file.startsWith(PATTERNS_PREFIX) &&
+          !isPatternsFoundationTarget(target))
+      ) {
         findings.push(
           findingAt({
             file,

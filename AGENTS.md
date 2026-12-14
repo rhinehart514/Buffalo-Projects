@@ -14,28 +14,28 @@ The live, verified record of every startup, builder and opportunity in Buffalo a
 
 Every one of these happened.
 
-1. **Merging to `main` deploys.** To ship, run `mise exec -- pnpm ship -m "<conventional message>" -- <the paths you changed>` and end the turn; it commits only those paths, scans the PR text, opens the PR and turns on auto-merge. Ask first only when CI fails outside your diff, or the change touches secrets, `apphosting.yaml` env, Firebase rules, a gate variable, production data, partner commitments or email to people outside the team. A red `deploy.yml` run means it isn't live.
+1. **Merging to `main` deploys within the hour** (`deploy.yml`). To ship, run `mise exec -- pnpm ship -m "<conventional message>" -- <the paths you changed>` and end the turn; it commits only those paths, scans the PR text, opens the PR and turns on auto-merge. Ask first only when CI fails outside your diff, or the change touches secrets, `apphosting.yaml` env, Firebase rules, a gate variable, production data, partner commitments or email to people outside the team. A red `deploy.yml` run means it isn't live.
 2. **This repo is public.** No secrets, env values, personal emails, home paths, private logs or customer data in commits, fixtures, issues or PR text.
 3. **Only what a source said.** Estimated salaries once showed as employer pay for two months. Employers in `apps/web/src/jobs/employerOptOuts.ts` stay out until they consent.
 4. **`src/data/*.json` isn't live.** Production reads Cloud Storage; check `/api/jobs?limit=1` and its `coverage`. Tests never assert counts from the live corpus: that stopped the daily refresh twice.
 5. **Secret Manager is the source of env values** (`gcloud secrets versions access`). A host's env download returns placeholders like `[SENSITIVE]`, which broke refresh email for five days.
 6. **Never type into Jacob's logged-in apps.** No keystrokes or clicks in his browser tabs; never press Enter in a messaging app.
-7. **The checkout is shared.** Stage and commit by path, never `git add -A`. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`) and restore `tsconfig.json` before committing. No extra worktrees. Old branch tips and stashes are under `refs/archive/`.
-8. **Pinned Node only:** `mise exec -- pnpm …`. Never edit a lint baseline to get green.
+7. **The checkout is shared.** Stage and commit by path, never `git add -A`. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). No extra worktrees. Old branch tips and stashes are under `refs/archive/`.
+8. **Never edit a lint baseline to get green.**
 9. **Gates open when Jacob sets them.** Never flip or revert a gate variable. Nothing about a builder is public, and there is no gate to open it.
 10. **469 Franklin is independently operated.** Never say we own or run it. Public copy never names or positions against other Buffalo programs.
 11. **Notes aren't decisions.** `founder/` (untracked) is research; a decision exists once it's in [product](docs/product.md).
 
 ## Done means
 
-- `scripts/check` passes (CI runs `pnpm check` and gates `main`). Say what didn't run.
+- `mise exec -- pnpm check` passes (CI gates `main` on it). Say what didn't run.
 - You named which of these your change touched and checked it: MCP parity for anything readable (a public MCP change needs a protocol test and a production `tools/list` check); public data (`/data/jobs`, `/api/jobs`, sitemap, JSON-LD); the daily refresh; builders, organizations and claims; opt-outs; shared contracts (`packages/schema`, MCP composition, navigation, Firebase rules, refresh and build scripts); screens at 390, 1440, 1920 and 2560 wide.
 - Owner-data changes cover authorization, withdrawal and deletion.
 
 ## Where things live
 
-- Find the owner in [architecture](docs/architecture.md) before creating a file; nothing fits, add the row in the same change. Moving a file under `apps/web/src` means renaming its keys in `.anti-slop-baseline.json` and `apps/web/scripts/ui-drift-baseline.json`.
-- AI is the fallback behind a zod contract per record, never the backbone. No OpenAI dependency.
+- Find the owner in [architecture](docs/architecture.md) before creating a file; nothing fits, add the row in the same change.
+- AI is the fallback behind a zod contract per record, never the backbone.
 - UI rules: the `design-system` skill and [DESIGN.md](DESIGN.md). Framework code: read `node_modules/next/dist/docs/` first.
 - Corrected twice? Make it a check whose error names the fix, not another line here.
 - Docs describe what exists. Plans, status reports and research stay out of the repo.

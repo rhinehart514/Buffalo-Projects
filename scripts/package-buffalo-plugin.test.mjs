@@ -23,6 +23,7 @@ import {
   crc32,
   packageFiles,
   pluginRoot,
+  readPublicMcpTools,
   remoteURL,
 } from "./package-buffalo-plugin.mjs";
 
@@ -248,6 +249,18 @@ test("missing skill metadata or mismatched MCP dependency fails installed-refere
     "dependencies: []",
   );
   await assert.rejects(validatePackage(root), /MCP dependency/);
+});
+
+test("the skill names only tools the public MCP still has", async (t) => {
+  const { root } = await fixture(t),
+    skillPath = path.join(root, "skills/buffalo-seeker/SKILL.md");
+  const skill = await readFile(skillPath, "utf8");
+  assert.ok((await readPublicMcpTools()).includes("search_jobs"));
+  await writeFile(skillPath, `${skill}\nUse \`minAnnualPay\` and \`book_space\`.\n`);
+  await assert.rejects(
+    validatePackage(root),
+    /SKILL\.md names book_space, which the public MCP no longer has/,
+  );
 });
 
 test("partial host evaluation inventories and unsupported metadata cannot pass", async (t) => {

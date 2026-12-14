@@ -11,6 +11,15 @@
         "count": 1
       }
     ],
+    "dark mode": [
+      {
+        "file": "src/styles/component-foundation.css",
+        "value": "prefers-color-scheme: dark",
+        "context": "@media (prefers-color-scheme: dark) {",
+        "sample": "@media (prefers-color-scheme: dark) {",
+        "count": 1
+      }
+    ],
     "hand-rolled overlay": [],
     "hardcoded color": [
       {
@@ -1462,6 +1471,66 @@
         "count": 1
       }
     ],
+    "live text": [
+      {
+        "file": "app/(map)/(home)/HomeWeek.module.css",
+        "value": "color: var(--color-live)",
+        "context": "color: var(--color-live);",
+        "sample": "color: var(--color-live);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/guides/_components/GuidePage.tsx",
+        "value": "text-live",
+        "context": "className=\"focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live\"",
+        "sample": "className=\"focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live\"",
+        "count": 2
+      },
+      {
+        "file": "app/(public)/guides/buffalo-jobs/page.tsx",
+        "value": "text-live",
+        "context": "className=\"focus-blue inline-flex min-h-8 items-center text-body text-ink underline decoration-line-strong underline-offset-4 hover:text-live\"",
+        "sample": "className=\"focus-blue inline-flex min-h-8 items-center text-body text-ink underline decoration-line-strong underline-offset-4 hover:text-live\"",
+        "count": 1
+      },
+      {
+        "file": "src/citations/diagrams.module.css",
+        "value": "color: var(--color-live)",
+        "context": "color: var(--color-live);",
+        "sample": "color: var(--color-live);",
+        "count": 1
+      },
+      {
+        "file": "src/components/patterns/Say/SayToaster.tsx",
+        "value": "text-live",
+        "context": "success: \"group-[.toast]:[&_[data-icon]]:text-live\",",
+        "sample": "success: \"group-[.toast]:[&_[data-icon]]:text-live\",",
+        "count": 1
+      }
+    ],
+    "status text without ink": [
+      {
+        "file": "src/components/patterns/Say/SayToaster.tsx",
+        "value": "text-error",
+        "context": "error: \"group-[.toast]:[&_[data-icon]]:text-error\",",
+        "sample": "error: \"group-[.toast]:[&_[data-icon]]:text-error\",",
+        "count": 1
+      },
+      {
+        "file": "src/map/PublicMapCanvas.module.css",
+        "value": "color: var(--color-error)",
+        "context": "color: var(--color-error);",
+        "sample": "color: var(--color-error);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/component-foundation.css",
+        "value": "color: var(--color-warn)",
+        "context": "color: var(--color-warn);",
+        "sample": "color: var(--color-warn);",
+        "count": 1
+      }
+    ],
     "suppressed focus style": [
       {
         "file": "src/profile/Instrument.module.css",
@@ -1489,6 +1558,66 @@
         "value": ":focus-visible {\n  outline: none",
         "context": ".screen main[tabindex]:focus-visible {",
         "sample": ".screen main[tabindex]:focus-visible {",
+        "count": 1
+      }
+    ],
+    "title tooltip": [
+      {
+        "file": "app/(utilities)/jobs/_components/JobCollectionPage.tsx",
+        "value": "<span title=>",
+        "context": "<span title={job.pay}>{compactPay(job.pay)}</span>",
+        "sample": "<span title={job.pay}>{compactPay(job.pay)}</span>",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/PublicShell.tsx",
+        "value": "<span title=>",
+        "context": "<span",
+        "sample": "<span",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Face.tsx",
+        "value": "<span title=>",
+        "context": "<span",
+        "sample": "<span",
+        "count": 1
+      },
+      {
+        "file": "src/map/MapSearchResults.tsx",
+        "value": "<span title=>",
+        "context": "<span className={styles[\"pay\"]} title={first.pay ?? undefined}>",
+        "sample": "<span className={styles[\"pay\"]} title={first.pay ?? undefined}>",
+        "count": 1
+      },
+      {
+        "file": "src/profile/projects/frame.tsx",
+        "value": "<li title=>",
+        "context": "<li",
+        "sample": "<li",
+        "count": 1
+      },
+      {
+        "file": "src/profile/projects/panes.tsx",
+        "value": "<span title=>",
+        "context": "<span className={styles[\"sourceLabel\"]} title={source.label}>",
+        "sample": "<span className={styles[\"sourceLabel\"]} title={source.label}>",
+        "count": 1
+      }
+    ],
+    "ui primitive css module": [
+      {
+        "file": "src/components/ui/LinkPending.module.css",
+        "value": "LinkPending.module.css",
+        "context": "a primitive's material lives in component-foundation.css",
+        "sample": "a primitive's material lives in component-foundation.css",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/Rows.module.css",
+        "value": "Rows.module.css",
+        "context": "a primitive's material lives in component-foundation.css",
+        "sample": "a primitive's material lives in component-foundation.css",
         "count": 1
       }
     ],
