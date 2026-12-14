@@ -202,6 +202,40 @@ describe("health", () => {
     }
   });
 
+  it("lists everything holding the score back, the most points first, with what is already met", () => {
+    const repo = source("r", "repo");
+    const { health } = readingsFrom(
+      [repo],
+      [
+        ...commits("r", everyDay(14)),
+        event("r", 2, "deploy", null, "source", "Production deploy"),
+      ],
+      NOW,
+    );
+    expect(health.score).not.toBeNull();
+    const points = health.gaps.map((g) => g.points);
+    expect(points).toEqual([...points].sort((a, b) => b - a));
+    // With the score, the gaps account for the whole hundred, give or take rounding.
+    const held = points.reduce((t, p) => t + p, 0);
+    expect(Math.abs(held + health.score! - 100)).toBeLessThanOrEqual(
+      health.gaps.length,
+    );
+    // Every urgent thing is one of them.
+    for (const u of health.urgent) {
+      expect(health.gaps).toContainEqual(expect.objectContaining(u));
+    }
+    const site = health.gaps.find((g) => g.check === "production.answers");
+    expect(site?.why).toBe("not-connected");
+    expect(site?.fills).toEqual(["site"]);
+    const checked = health.parts
+      .filter((p) => p.expected)
+      .flatMap((p) => p.checks);
+    expect(health.done).toBe(checked.filter((c) => c.state === "met").length);
+    for (const g of health.gaps) {
+      expect(g.fact).not.toMatch(/\b(should|try|consider|you need)\b/iu);
+    }
+  });
+
   it("never counts a lost point twice: quiet holds all of Shipping's", () => {
     const repo = source("r", "repo");
     // Busy a month ago, quiet for 20 days: Shipping is also slowing.

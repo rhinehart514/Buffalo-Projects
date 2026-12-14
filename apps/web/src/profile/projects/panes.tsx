@@ -330,9 +330,12 @@ export function SourceAdder({
   focus,
   onAdded,
   quiet = false,
+  repos = true,
 }: {
   projectId: string;
   focus: boolean;
+  /** Off where a site is asked for: no repositories to tap. */
+  repos?: boolean;
   /** With the label of what was read. */
   onAdded: (label: string) => void;
   /** The page says what was read in place, so no toast. */
@@ -413,7 +416,7 @@ export function SourceAdder({
 
   return (
     <div className={styles["adder"]}>
-      {candidates.status === "ready" && candidates.list.length > 0 ? (
+      {repos && candidates.status === "ready" && candidates.list.length > 0 ? (
         <ul
           className={cn(styles["list"], styles["repos"])}
           aria-label="Your repositories"
