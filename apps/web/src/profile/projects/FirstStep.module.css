@@ -1,0 +1,76 @@
+/* A builder's first sitting: the kept project, one step, what each source
+   proves. One column, the width of a sentence, under the page bar. */
+
+.step {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  max-width: 560px;
+  padding-block: calc(var(--spacing) * 8);
+}
+
+.head {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.kept {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.ladder {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.ladder li {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 20) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  padding-block: calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.ladder li[data-now] {
+  color: var(--color-ink);
+}
+
+.word {
+  font-weight: var(--font-weight-medium);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--text-body--line-height);
+}
+
+.quiet a {
+  color: var(--color-link);
+}

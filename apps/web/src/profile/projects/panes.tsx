@@ -675,7 +675,7 @@ export function ImportPanel({
         <p className={styles["quiet"]}>
           {signedIn ? (
             <>
-              Type it in the bar below <kbd className={styles["kbd"]}>/</kbd>. A
+              Type it in the bar above <kbd className={styles["kbd"]}>/</kbd>. A
               sentence is enough; it stays an Idea until a source shows more.
             </>
           ) : (
