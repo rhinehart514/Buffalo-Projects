@@ -11,6 +11,15 @@ import {
 } from "react";
 
 import { CrosshairProvider, MeasureCell, measureViews } from "./charts";
+import {
+  LEAD_KEYS,
+  MeasureFigure,
+  ProjectLadder,
+  ProjectTimeline,
+  REST_KEYS,
+  SOURCES_HREF,
+  UsedFigure,
+} from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
 import { FORMULAS, percent, times, weekWord } from "./words";
 
@@ -24,6 +33,7 @@ import {
   ChartTable,
   EmptySlot,
   Figure,
+  FigureGrid,
   LeadRow,
   RowHead,
   SourceStamp,
@@ -101,9 +111,6 @@ const NONE: Readonly<Record<string, ProjectReadings>> = {};
 const COLUMNS = (
   ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
 ).map((key) => ({ key, label: FORMULAS[key].name }));
-
-/** Where sources are connected: the Sources page. */
-const SOURCES_HREF = "/sources";
 
 /** What every measured project's stamp says: whose word, read when. */
 export function stampOf(
@@ -562,20 +569,42 @@ function ProjectPeek({
         </PeekAction>
       }
     >
-      <StageGlyph stage={item.project.stage} word />
+      <ProjectLadder stage={item.project.stage} r={r} compact />
       {stamp ? <SourceStamp {...stamp} /> : null}
       {r && r.connected.length ? (
-        <div className={styles["peekCharts"]}>
-          {measureViews(r).map((view) => (
-            <MeasureCell
-              key={view.key}
-              view={view}
-              height={36}
-              title={item.project.name}
-              named
-            />
-          ))}
-        </div>
+        <>
+          <FigureGrid label="Measures" columns={2}>
+            {measureViews(r)
+              .filter((view) => LEAD_KEYS.includes(view.key))
+              .map((view) => (
+                <MeasureFigure
+                  key={view.key}
+                  view={view}
+                  height={36}
+                  title={item.project.name}
+                />
+              ))}
+          </FigureGrid>
+          <ProjectTimeline
+            r={r}
+            height={14}
+            title={item.project.name}
+            compact
+          />
+          <FigureGrid label="More measures" columns={2}>
+            {measureViews(r)
+              .filter((view) => REST_KEYS.includes(view.key))
+              .map((view) => (
+                <MeasureFigure
+                  key={view.key}
+                  view={view}
+                  height={36}
+                  title={item.project.name}
+                />
+              ))}
+            <UsedFigure r={r} height={36} />
+          </FigureGrid>
+        </>
       ) : (
         <PeekNote>
           <EmptySlot
