@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
 import { PageCrumbs, type PageCrumb } from "./PageHead";
@@ -401,6 +401,7 @@ export function ChartRow({
   quiet = false,
   active = false,
   arrived = false,
+  index,
   onOpen,
   children,
 }: {
@@ -411,12 +412,17 @@ export function ChartRow({
   active?: boolean;
   /** Something arrived since the person last looked: raised to the top. */
   arrived?: boolean;
+  /** Its place in the table, so its charts draw in a beat after the row above. */
+  index?: number | undefined;
   onOpen?: (() => void) | undefined;
   children: ReactNode;
 }) {
   return (
     <tr
       className={cn(styles["row"], onOpen && styles["opens"])}
+      style={
+        index === undefined ? undefined : ({ "--row": index } as CSSProperties)
+      }
       data-quiet={quiet ? "" : undefined}
       data-selected={selected ? "" : undefined}
       data-active={active ? "" : undefined}
@@ -512,16 +518,19 @@ export function ChartCell({
   value,
   tone,
   changed = false,
+  side = false,
   evidence,
   children,
 }: {
   value?: string | undefined;
   tone?: "warn" | undefined;
+  /** The value to the right of its chart: an instrument drawn at its own size. */
+  side?: boolean;
   /** Something arrived here since the last look: outlined once, then gone. */
   changed?: boolean;
   /** What the value is made of: an `EvidenceTip`'s body, opened from the value. */
   evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
-  /** The chart, one of the six in Chart.tsx. */
+  /** The chart, one of those in Chart.tsx. */
   children: ReactNode;
 }) {
   return (
@@ -530,6 +539,7 @@ export function ChartCell({
         className={styles["cell"]}
         data-tone={tone}
         data-changed={changed ? "" : undefined}
+        data-side={side ? "" : undefined}
       >
         {evidence && value ? (
           <EvidenceTip label={evidence.label} value={value}>

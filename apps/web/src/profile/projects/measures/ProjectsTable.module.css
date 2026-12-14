@@ -48,7 +48,9 @@
 
 .phoneCharts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Each instrument at its own size: a seal, two grids, an hourglass. */
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
   gap: 12px;
 }
 
@@ -127,4 +129,20 @@
   overflow-y: auto;
   padding: 0 20px 24px;
   overscroll-behavior: contain;
+}
+
+/* A lead figure drawn as one face per project: seals, or hourglasses. */
+.faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  min-height: 40px;
+}
+
+@media (min-width: 768px) {
+  .faces {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
 }

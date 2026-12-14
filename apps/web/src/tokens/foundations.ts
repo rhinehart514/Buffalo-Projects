@@ -11,6 +11,7 @@ export const FOUNDATIONS = {
   ink: "#09090B",
   ink2: "#52525B",
   ink3: "#71717A",
+  glyph: "#3F3F46",
   inverse: "#FFFFFF",
   brand: "#51ABF6",
   brandOn: "#F5F4EF",

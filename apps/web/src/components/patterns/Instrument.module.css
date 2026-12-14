@@ -519,6 +519,24 @@ a.evidenceTitle {
   opacity: 0;
 }
 
+/* A row of instruments sits on its middle line. */
+.row:has([data-side]) > * {
+  vertical-align: middle;
+}
+
+/* An instrument first, its value to its right, both on the row's middle. */
+.cell[data-side] {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 13);
+}
+
+.cell[data-side] > :first-child {
+  order: 1;
+  justify-self: start;
+}
+
 .cell[data-tone="warn"] .cellValue {
   color: var(--color-warn-ink);
 }
@@ -526,7 +544,7 @@ a.evidenceTitle {
 .none {
   display: block;
   height: calc(var(--spacing) * 7);
-  border-bottom: 1px dashed var(--color-line-strong);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .span {

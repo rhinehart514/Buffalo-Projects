@@ -2,9 +2,16 @@
 
 import { useMemo } from "react";
 
+import { ProjectSeal, sinceWord } from "./charts";
+import styles from "./ProjectsTable.module.css";
 import { percent, times, weekWord } from "./words";
 
-import { ShareArea, useClock, WeekBars } from "@/components/patterns/Chart";
+import {
+  Hourglass,
+  ShareArea,
+  useClock,
+  WeekBars,
+} from "@/components/patterns/Chart";
 import {
   deltaOf,
   EmptySlot,
@@ -28,6 +35,18 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 
 const WEEKS = 12;
 const LEAD_CHART = 40;
+/** More projects than this, and Moving and Quiet draw weeks, not faces. */
+const FACES = 12;
+
+/** Days quiet as of the end of week `w`; null with nothing read before it. */
+function quietAtWeek(r: ProjectReadings, w: number): number | null {
+  if (w === WEEKS - 1) {
+    return r.sinceEvidence;
+  }
+  const end = w * 7 + 6;
+  const last = r.measures.days.slice(0, end + 1).lastIndexOf(1);
+  return last === -1 ? null : end - last;
+}
 
 type Reads =
   | { readonly status: "loading" }
@@ -116,9 +135,6 @@ export function Lead({
 
   // Went live sums only projects with a source that can say so.
   const going = measured.filter(({ r }) => r.reports.live);
-  const made = Array.from({ length: WEEKS }, (_, i) =>
-    sum(going.map(({ r }) => r.measures.happened[i]?.made ?? 0)),
-  );
   const live = Array.from({ length: WEEKS }, (_, i) =>
     sum(going.map(({ r }) => r.measures.happened[i]?.live ?? 0)),
   );
@@ -214,16 +230,30 @@ export function Lead({
         unit={`of ${n}`}
         delta={prior === null ? null : deltaOf(moving[w], moving[prior])}
         chart={
-          <WeekBars
-            label={`Moving: ${moving[w] ?? 0} of ${n} projects had progress ${at ?? "this week"}.`}
-            values={moving}
-            max={n}
-            height={LEAD_CHART}
-            tip={(i) => ({
-              when: weekWord(from, i),
-              value: `${moving[i] ?? 0} of ${n} moving`,
-            })}
-          />
+          n <= FACES ? (
+            <span className={styles["faces"]}>
+              {measured.map(({ item, r }) => (
+                <ProjectSeal
+                  key={item.project.id}
+                  r={r}
+                  name={item.project.name}
+                  size={28}
+                  faded={!(r.measures.weekDays[w] ?? 0)}
+                />
+              ))}
+            </span>
+          ) : (
+            <WeekBars
+              label={`Moving: ${moving[w] ?? 0} of ${n} projects had progress ${at ?? "this week"}.`}
+              values={moving}
+              max={n}
+              height={LEAD_CHART}
+              tip={(i) => ({
+                when: weekWord(from, i),
+                value: `${moving[i] ?? 0} of ${n} moving`,
+              })}
+            />
+          )
         }
       />
       <Figure
@@ -247,11 +277,10 @@ export function Lead({
           <WeekBars
             label={`Went live: ${times(liveAll, "day")} something went live across your projects in twelve weeks.`}
             values={live}
-            behind={made}
             height={LEAD_CHART}
             tip={(i) => ({
               when: weekWord(from, i),
-              value: `${live[i] ?? 0} of ${made[i] ?? 0} work days went live`,
+              value: `${times(live[i] ?? 0, "day")} went live`,
             })}
           />
         }
@@ -300,21 +329,45 @@ export function Lead({
         tone={quietAt ? "warn" : undefined}
         delta={prior === null ? null : deltaOf(quiet[w], quiet[prior])}
         chart={
-          <WeekBars
-            label={`Quiet fourteen days or more: ${quietNow} of ${n} projects.`}
-            values={quiet}
-            max={n}
-            tone="base"
-            warn={quiet.map((_, i) => i === WEEKS - 1 && quietNow > 0)}
-            height={LEAD_CHART}
-            tip={(i) => ({
-              when: weekWord(from, i),
-              value:
-                i * 7 + 6 < QUIET_DAYS - 1
-                  ? "Too early to tell"
-                  : `${quiet[i] ?? 0} of ${n} quiet 14+ days`,
-            })}
-          />
+          n <= FACES ? (
+            <span className={styles["faces"]}>
+              {measured.map(({ item, r }) => {
+                const days = quietAtWeek(r, w);
+                return (
+                  <Hourglass
+                    key={item.project.id}
+                    label={`${item.project.name}: ${days === null ? "nothing read" : `${sinceWord(days)} quiet`}.`}
+                    days={days}
+                    after={QUIET_DAYS}
+                    title={item.project.name}
+                    tip={{
+                      when: at ?? "Today",
+                      value:
+                        days === null
+                          ? "Nothing read"
+                          : `${sinceWord(days)} quiet`,
+                    }}
+                  />
+                );
+              })}
+            </span>
+          ) : (
+            <WeekBars
+              label={`Quiet fourteen days or more: ${quietNow} of ${n} projects.`}
+              values={quiet}
+              max={n}
+              tone="base"
+              warn={quiet.map((_, i) => i === WEEKS - 1 && quietNow > 0)}
+              height={LEAD_CHART}
+              tip={(i) => ({
+                when: weekWord(from, i),
+                value:
+                  i * 7 + 6 < QUIET_DAYS - 1
+                    ? "Too early to tell"
+                    : `${quiet[i] ?? 0} of ${n} quiet 14+ days`,
+              })}
+            />
+          )
         }
       />
     </LeadRow>

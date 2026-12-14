@@ -18,7 +18,7 @@
 }
 
 .base {
-  stroke: var(--color-line-strong);
+  stroke: var(--color-line);
   stroke-width: 1;
 }
 
@@ -150,4 +150,344 @@
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the pictogram instruments ---------- */
+
+/* An instrument is drawn at its own size, not its cell's. */
+.fixed {
+  display: inline-flex;
+  width: auto;
+}
+
+.fixed > .svg {
+  width: auto;
+  max-width: none;
+}
+
+/* An empty day, an empty week or an unknown hour is nothing: only this. */
+.faint {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.glyph {
+  fill: var(--color-glyph);
+}
+
+.glyphLive {
+  fill: var(--color-live);
+}
+
+.gridWeek {
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+.gridWeek[data-dim] {
+  opacity: 0.25;
+}
+
+.strokeGlyph,
+.strokeWarn {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.strokeGlyph {
+  stroke: var(--color-glyph);
+}
+
+.strokeWarn {
+  stroke: var(--color-warn);
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--color-well);
+  stroke-width: 3;
+}
+
+.ringArc {
+  fill: none;
+  stroke: var(--color-glyph);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--duration-settle) var(--ease-out);
+  animation: chart-sweep var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.sealTrack,
+.sealScore,
+.sealScoreWarn {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.sealTrack {
+  stroke: var(--color-well);
+}
+
+.sealScore,
+.sealScoreWarn {
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--duration-settle) var(--ease-out);
+  animation: chart-sweep var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.sealScore {
+  stroke: var(--color-glyph);
+}
+
+.sealScoreWarn {
+  stroke: var(--color-warn);
+}
+
+.sparkOn {
+  fill: var(--color-ink-2);
+}
+
+.sparkOff {
+  fill: var(--color-line-strong);
+}
+
+.sky {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+}
+
+.fillGlyph {
+  fill: var(--color-glyph);
+}
+
+.ray {
+  stroke: var(--color-glyph);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.inkGlyph {
+  fill: var(--color-ink-3);
+  stroke: var(--color-ink-3);
+}
+
+.inkWarn {
+  fill: var(--color-warn);
+  stroke: var(--color-warn);
+}
+
+.inkOff {
+  fill: var(--color-line-strong);
+  stroke: var(--color-line-strong);
+}
+
+.sand {
+  transition: transform var(--duration-settle) var(--ease-out);
+  animation: chart-pour var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.sandNone {
+  display: none;
+}
+
+/* The seal: a project's twelve weeks, one tick a day. */
+.seal {
+  display: block;
+  flex: none;
+  overflow: visible;
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+.seal[data-faded] {
+  opacity: 0.35;
+}
+
+.spin {
+  transform-origin: center;
+  transform-box: view-box;
+  animation: chart-spin-in var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.tickOn,
+.tickOff,
+.tickLive,
+.tickQuiet {
+  stroke-linecap: round;
+}
+
+.tickOn {
+  stroke: var(--color-glyph);
+}
+
+.tickLive {
+  stroke: var(--color-live);
+}
+
+.tickOff {
+  stroke: var(--color-hover);
+}
+
+.tickQuiet {
+  stroke: var(--color-ink-3);
+  opacity: 0.6;
+}
+
+.sealDot {
+  fill: var(--color-ink-3);
+  opacity: 0.6;
+}
+
+/* Hovering the row, the link or the card a seal heads turns it once. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  tr:hover .spin,
+  a:hover > * .spin,
+  li:hover .spin {
+    animation: chart-spin var(--duration-settle) var(--ease-out);
+  }
+}
+
+/* ---------- drawing in, once per load ---------- */
+
+/* Row r starts r × 24ms in (held at six rows); mark i of a chart i × 2ms
+   later; each draws in 180ms. The last mark lands before 400ms. Only a
+   `from` keyframe, so a chart that never animates is still right. */
+@property --row {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --i {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.pop,
+.grow,
+.tilt,
+.ringArc,
+.sealScore,
+.sealScoreWarn,
+.rise,
+.sand,
+.spin {
+  --chart-delay: calc(
+    min(var(--row), 6) * var(--duration-stagger-row) + var(--i) *
+      var(--duration-stagger-glyph)
+  );
+}
+
+.pop {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: chart-pop var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.grow {
+  transform-origin: bottom;
+  transform-box: fill-box;
+  animation: chart-grow var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.tilt {
+  transform-origin: 14px 14px;
+  transition: transform var(--duration-settle) var(--ease-snap);
+  animation: chart-tilt var(--duration-draw) var(--ease-snap) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+.rise {
+  animation: chart-rise var(--duration-draw) var(--ease-out) backwards;
+  animation-delay: var(--chart-delay);
+}
+
+@keyframes chart-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes chart-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes chart-tilt {
+  from {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes chart-sweep {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes chart-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes chart-pour {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes chart-spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-100deg) scale(0.82);
+  }
+}
+
+@keyframes chart-spin {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: every travel, scale, turn and pour is a fade. */
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .grow,
+  .tilt,
+  .ringArc,
+  .sealScore,
+  .sealScoreWarn,
+  .rise,
+  .sand,
+  .spin {
+    animation-name: chart-fade;
+    animation-timing-function: var(--ease-out);
+  }
+
+  .tilt,
+  .ringArc,
+  .sealScore,
+  .sealScoreWarn,
+  .sand {
+    transition: none;
+  }
 }

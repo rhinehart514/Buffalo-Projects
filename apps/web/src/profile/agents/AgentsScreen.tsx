@@ -15,6 +15,7 @@ import { agentsApi, type AgentsApi } from "./agentsApi";
 
 import {
   CrosshairProvider,
+  Hourglass,
   ShareArea,
   SinceBullet,
   WeekBars,
@@ -744,8 +745,9 @@ function AgentTableRow({
         <ChartCell
           value={days === 0 ? "today" : `${days}d`}
           tone={days >= 14 ? "warn" : undefined}
+          side
         >
-          <SinceBullet
+          <Hourglass
             label={`${agent.name} last recorded ${days === 0 ? "today" : `${plural(days, "day")} ago`}.`}
             days={days}
             title={agent.name}
