@@ -97,7 +97,49 @@ describe("readingsFrom", () => {
       "No source is connected, so nothing has been read yet.",
     );
     expect(r.quiet).toBe(true);
-    expect(r.agentHelp).toBeNull();
+    expect(r.agentHelp.overall).toBeNull();
+  });
+
+  it("counts what a private source read itself for the project's people, never for anyone else", () => {
+    const stripe: RecordSource = {
+      ...repo,
+      id: "s2",
+      kind: "payments",
+      key: "stripe:acct_1",
+      label: "Stripe",
+      url: null,
+      countsPublicly: false,
+    };
+    const order = {
+      ...event(0, "order"),
+      actor: { kind: "source", sourceId: "s2", adapter: "stripe" },
+      sourceId: "s2",
+    } as RecordEvent;
+    const typed = {
+      ...event(1, "order", "person"),
+      sourceId: "s2",
+    } as RecordEvent;
+    const own = readingsFrom([stripe], [order, typed], NOW, {
+      privateSources: true,
+    });
+    expect(own.connected).toEqual(["payments"]);
+    expect(own.lanes.sold.at(-1)).toBe(1);
+    expect(own.lanes.sold.at(-2)).toBe(0);
+    expect(own.focus).not.toMatch(/No source is connected/u);
+    // A public card and a Team's table never read a private source.
+    const shown = readingsFrom([stripe], [order, typed], NOW);
+    expect(shown.connected).toEqual([]);
+    expect(shown.lanes.sold.every((n) => n === 0)).toBe(true);
+  });
+
+  it("reads agent help from the commits its repositories wrote, the same evidence as the measures", () => {
+    const helped = event(0, "commit", "source", { agents: ["Claude"] });
+    const typed = event(1, "commit", "person", { agents: ["Codex"] });
+    const r = readingsFrom([repo], [helped, event(2), typed], NOW);
+    expect(r.agentHelp.commits.at(-1)).toBe(2);
+    expect(r.agentHelp.agentCommits.at(-1)).toBe(1);
+    expect(r.agentHelp.overall).toBe(0.5);
+    expect(r.agentHelp.agents).toEqual([{ agent: "Claude", commits: 1 }]);
   });
 
   it("states how long it has been quiet first", () => {
