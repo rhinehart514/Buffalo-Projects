@@ -608,6 +608,10 @@ export const projectCreateSchema = z
     name: trimmed(RECORD_LIMITS.nameLength),
     line: z.string().trim().max(RECORD_LIMITS.lineLength).default(""),
     status: projectStatusSchema.default("active"),
+    /** A repository to attach and read now (owner/name or its URL). */
+    repo: trimmed(500).optional(),
+    /** A public site to attach and check now. */
+    site: trimmed(500).optional(),
   })
   .strict();
 

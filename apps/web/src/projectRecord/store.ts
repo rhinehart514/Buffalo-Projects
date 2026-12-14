@@ -79,6 +79,28 @@ export async function loadProject(
   return recordProjectSchema.parse(snap.data());
 }
 
+/**
+ * Who may start a project. A person, a key that manages projects, or a key
+ * that records with no project limit: it starts a private, active project
+ * owned by the key's own person, never anyone else's. Only a person or a
+ * managing key starts one paused or archived.
+ */
+export function assertCanStart(
+  grant: ActorGrant,
+  status: RecordProject["status"],
+): void {
+  if (grant.scopes === "person" || grant.scopes.includes("manage")) {
+    return;
+  }
+  if (
+    !grant.scopes.includes("record") ||
+    grant.projectIds !== null ||
+    status !== "active"
+  ) {
+    throw new RecordRuleBroken("forbidden", "This key cannot create projects");
+  }
+}
+
 export async function createProject(
   db: Firestore,
   grant: ActorGrant,
@@ -89,13 +111,11 @@ export async function createProject(
     /** A stable id (an import's legacy id): creating it twice returns the first. */
     id?: string;
     /** A caller's own id, scoped to its holder so nobody can claim another's. */
-    clientId?: string;
+    clientId?: string | undefined;
   },
   now: Date,
 ): Promise<RecordProject> {
-  if (grant.scopes !== "person" && !grant.scopes.includes("manage")) {
-    throw new RecordRuleBroken("forbidden", "This key cannot create projects");
-  }
+  assertCanStart(grant, input.status);
   const stableId =
     input.id ??
     (input.clientId

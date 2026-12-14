@@ -12,6 +12,7 @@ import { resolveBaseUrl } from "./context.js";
 import { content } from "./format.js";
 import { registerFundingTools } from "./fundingTools.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
+import { registerStartTool } from "./startTool.js";
 import { registerTeamTools } from "./teamTools.js";
 
 /**
@@ -93,12 +94,13 @@ function withNext(raw: Json): Json {
   const site = resolveBaseUrl().replace(/\/+$/u, "");
   const next = first
     ? `Read a project before working on it: buffalo.project { projectId: "${first.id}" } (${first.name}) returns its record, its owners' notes and what moves its Stage next.`
-    : `No projects reach this key yet. Its person adds one by pasting a repo or site at ${site}/check and continuing with GitHub, or the key was limited to projects that are gone; see ${site}/app/settings#agents. Nothing else here has anything to act on until then; tell your person.`;
+    : `No projects reach this key yet. Start your person's projects with buffalo.start (name, one line, and their repo or site); they can also add one at ${site}/projects.`;
   return jsonSchema.parse({ ...parsed.data, next });
 }
 
 export const RECORD_TOOL_NAMES = [
   "buffalo.project",
+  "buffalo.start",
   "buffalo.record",
   "buffalo.attach",
   "buffalo.connect",
@@ -178,7 +180,7 @@ export function registerRecordTools(server: McpServer): void {
     name: "buffalo.attach",
     title: "Attach a source to a project",
     readOnly: false,
-    description: `Attach a repo, deploy, site, device, store, business, doc or tool to a project. One source belongs to one project; attaching one that another project holds fails. ${RECORD_RULE}`,
+    description: `Attach a repo, deploy, site, device, store, business, doc or tool to a project. A GitHub repo's last twelve weeks, or a site, are read now (history says read, nightly or unreadable). One source belongs to one project; attaching one that another project holds fails. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema,
@@ -190,7 +192,15 @@ export function registerRecordTools(server: McpServer): void {
     handler: ({ projectId, kind, ref, label }) =>
       call(`/api/projects/${projectId}/sources`, "attach the source", {
         method: "POST",
-        body: JSON.stringify({ kind, ref, label }),
+        // A repo or site the record reads itself stands behind its charts,
+        // as when a person adds it on the site.
+        body: JSON.stringify({
+          kind,
+          ref,
+          label,
+          countsPublicly: kind === "repo" || kind === "site",
+        }),
+        timeoutMs: 25_000,
       }),
   });
   register(server, {
@@ -251,6 +261,7 @@ export function registerRecordTools(server: McpServer): void {
         body: JSON.stringify(patch),
       }),
   });
+  registerStartTool(server);
   registerFundingTools(server);
   registerTeamTools(server);
 }
