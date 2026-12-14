@@ -2,7 +2,10 @@ import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { FIRST_SEEN_LEDGER, jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import {
   annualMinimumPay,
+  jobLicenses,
+  jobOccupation,
   matchesFactFilters,
+  skillTags,
   type SeniorityLevel,
 } from "@/jobs/facts";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
@@ -81,16 +84,29 @@ export interface JobSearchQuery {
   entryLevel?: boolean;
   /** Only postings Buffalo Projects first published after this time. */
   newSince: Date | null;
+  /** Only these posting IDs, so a caller holding IDs reads them without paging the index. */
+  ids?: ReadonlySet<string> | null;
   sort: JobSort;
   cursor: string | null;
   limit: number;
 }
 
+/**
+ * What a typed search reads: the title and employer, then what the posting
+ * asks for in its own words (skills, licenses, "entry level") and the
+ * occupation Jev classified it as, so "SQL" or "data analyst" finds a role
+ * titled "Regional Analytics Analyst". Full description text stays out:
+ * nearly every posting mentions Excel or "support".
+ */
 function searchableFields(posting: PublishedJob, includeDisplay: boolean) {
   return [
     posting.title,
     posting.employer,
     posting.source.organization,
+    ...skillTags(posting),
+    ...jobLicenses(posting),
+    posting.facts.entryLevel ? "entry level" : null,
+    jobOccupation(posting)?.title,
     ...(includeDisplay ? [posting.location.display] : []),
     posting.location.city,
     posting.location.region,
@@ -113,6 +129,9 @@ function matchesQuery(
   includeDisplay: boolean,
 ): boolean {
   // Field comparisons first: word matching is the costly part of the scan.
+  if (query.ids && !query.ids.has(posting.id ?? "")) {
+    return false;
+  }
   if (
     query.opportunityKind !== null &&
     posting.opportunityKind !== query.opportunityKind
