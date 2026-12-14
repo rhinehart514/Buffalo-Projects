@@ -14,8 +14,10 @@
  * A message is shown only where its look's host is mounted.
  */
 
-import type { CSSProperties } from "react";
+import { createElement, type CSSProperties } from "react";
 import { toast, type ExternalToast } from "sonner";
+
+import { UndoCountdown } from "./UndoCountdown";
 
 /** How long a message holds. */
 export const SAID_FOR_MS = 4200;
@@ -43,6 +45,8 @@ interface SaidText {
    * dismissed. Where a change waits on its Undo (a delete), it goes now.
    */
   readonly gone?: (() => void) | undefined;
+  /** Toast look with undo: count the seconds left to undo down on the toast. */
+  readonly countdown?: boolean | undefined;
 }
 
 export type Said = SaidText &
@@ -76,8 +80,9 @@ function toastOptions(said: Said): ExternalToast | null {
     said.action ??
     (said.undo ? { label: "Undo", onClick: said.undo } : undefined);
   const options: ExternalToast = {};
-  if (said.undo) {
-    // Its time runs out along its foot (globals.css), so Undo's window shows.
+  if (said.undo && !said.countdown) {
+    // Its time runs out along its foot (globals.css), so Undo's window shows;
+    // a toast that counts its seconds in words shows it once, not twice.
     options.className = "said-undo";
     options.style = { "--said-for": `${UNDO_FOR_MS}ms` } as CSSProperties;
   }
@@ -107,6 +112,21 @@ function sayAsToast(said: Said) {
           ? toast.info
           : toast;
   const options = toastOptions(said);
+  if (options && said.undo && said.countdown) {
+    // The countdown, not sonner's timer (which pauses on hover), ends it.
+    const id = `say-${Date.now()}-${Math.random()}`;
+    const until = Date.now() + UNDO_FOR_MS;
+    show(said.text, {
+      ...options,
+      id,
+      duration: Number.POSITIVE_INFINITY,
+      description: createElement(UndoCountdown, {
+        until,
+        onDone: () => toast.dismiss(id),
+      }),
+    });
+    return;
+  }
   if (options) {
     show(said.text, options);
   } else {

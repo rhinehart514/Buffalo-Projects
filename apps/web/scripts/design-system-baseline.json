@@ -6,7 +6,6 @@
     "app/(authenticated)/admin/tabs/InboxQueue.tsx": 1,
     "app/(authenticated)/admin/tabs/LogsTab.tsx": 1,
     "app/(authenticated)/app/settings/components/AvatarUpload.tsx": 1,
-    "app/(authenticated)/app/settings/sections/DeleteAccountDialog.tsx": 4,
     "app/(public)/developers/parts.tsx": 1,
     "app/(public)/organizations/OrganizationIndex.tsx": 1,
     "app/cli/login/screen.tsx": 3,

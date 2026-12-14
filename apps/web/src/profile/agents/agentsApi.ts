@@ -2,7 +2,9 @@ import { clientRequest } from "@/lib/http/clientRequest";
 import { sourceOf } from "@/profile/ownerReads";
 import type { AgentHelp } from "@/projectRecord/agentHelp";
 import {
+  agentCallsViewSchema,
   agentsViewSchema,
+  type AgentCallsView,
   type AgentsView,
 } from "@/projectRecord/agentsContract";
 import { mintedKeySchema } from "@/projectRecord/contracts";
@@ -20,6 +22,8 @@ export interface AgentsApi {
     patch: { name?: string; projectIds?: readonly string[] | null },
   ): Promise<void>;
   revoke(id: string): Promise<void>;
+  /** The calls agents made since `since` (an ISO time), or the whole log with its strip. */
+  readCalls(since: string | null): Promise<AgentCallsView>;
   /**
    * How much of each project's saved work an agent co-wrote, read from the
    * Co-Authored-By lines its repository's commits carry; null when it failed.
@@ -87,6 +91,15 @@ export const agentsApi: AgentsApi = {
   },
   async revoke(id) {
     await clientRequest(keyPath(id), { method: "DELETE" });
+  },
+  async readCalls(since) {
+    return agentCallsViewSchema.parse(
+      await clientRequest<unknown>(
+        `/api/agents/calls${since ? `?since=${encodeURIComponent(since)}` : ""}`,
+        { cache: "no-store" },
+        "The log didn’t load.",
+      ),
+    );
   },
   async help(projectIds) {
     // Loaded on use: the server action is only reached from a signed-in page.

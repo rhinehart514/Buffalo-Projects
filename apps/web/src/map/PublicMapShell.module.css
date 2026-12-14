@@ -1605,3 +1605,10 @@
     line-height: var(--leading-ui);
   }
 }
+
+/* Saved view: what changed since the item was saved. */
+.resultCopy .resultChanged {
+  margin-top: 4px;
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}

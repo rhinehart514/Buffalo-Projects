@@ -90,6 +90,13 @@ function fakeApi(
       calls.push(["revoke", id]);
     }),
     help: vi.fn(async () => help),
+    readCalls: vi.fn(async () => ({
+      calls: [],
+      hours: null,
+      hoursCapped: false,
+      hourAt: NOW,
+      at: NOW,
+    })),
   };
 }
 
