@@ -176,8 +176,9 @@ export interface MeasureReports {
   /** Days worked, pace, sessions, when and quiet: any source but visitors. */
   readonly progress: boolean;
   /**
-   * Went live: a deploy source, or a repository that has ever shown a
-   * release or a production deploy (a repo with neither can't say).
+   * Went live: a deploy source; a channel, package or events page, whose
+   * every item is dated going out; or a repository or shop that has ever
+   * shown a release (one with none can't say).
    */
   readonly live: boolean;
   /** Agent help: the share of saved work, read from a repository. */
@@ -200,6 +201,13 @@ const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
   "events",
 ]);
 
+/** Kinds whose every read item is something put out with its date. */
+const PUBLISHED_KINDS: ReadonlySet<SourceKind> = new Set([
+  "channel",
+  "package",
+  "events",
+]);
+
 /** Which measures these sources can report, from what they have ever shown. */
 export function measureReports(
   connected: readonly SourceKind[],
@@ -213,7 +221,10 @@ export function measureReports(
     progress: connected.some((kind) => PROGRESS_KINDS.has(kind)),
     live:
       connected.includes("deploy") ||
-      (connected.includes("repo") && (liveInWindow || liveSlot)),
+      // Every video, post, version or event hosted is dated going live.
+      connected.some((kind) => PUBLISHED_KINDS.has(kind)) ||
+      ((connected.includes("repo") || connected.includes("store")) &&
+        (liveInWindow || liveSlot)),
     saved: connected.includes("repo"),
   };
 }

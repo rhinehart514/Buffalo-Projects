@@ -38,7 +38,12 @@ describe("project record tools", () => {
     const names: readonly string[] = RECORD_TOOL_NAMES;
     // The record, funding and teams, nothing else: no scanner or legacy project tools.
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
+      [
+        ...names,
+        ...FUNDING_TOOL_NAMES,
+        ...TEAM_TOOL_NAMES,
+        ...HANDOFF_TOOL_NAMES,
+      ].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(6);
@@ -141,6 +146,47 @@ describe("project record tools", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain("recorded");
+  });
+
+  it("attach a channel, package, events page or campaign that the record reads itself", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const bodies: unknown[] = [];
+    const fetchMock = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        expect(new URL(request.url).pathname).toBe("/api/projects/p1/sources");
+        bodies.push(await request.json());
+        return Response.json({ id: "s1", history: "read" });
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await withClient(async (client) => {
+      const tools = (await client.listTools()).tools;
+      const attach = tools.find((tool) => tool.name === "buffalo.attach");
+      const schema = JSON.stringify(attach?.inputSchema);
+      for (const kind of ["channel", "package", "events", "campaign"]) {
+        expect(schema).toContain(`"${kind}"`);
+        expect(attach?.description).toContain(kind);
+      }
+      expect(attach?.description).toContain("attach unread");
+      const result = await client.callTool({
+        name: "buffalo.attach",
+        arguments: {
+          projectId: "p1",
+          kind: "channel",
+          ref: "https://www.youtube.com/@koda",
+        },
+      });
+      expect(result.isError).toBeFalsy();
+    });
+    expect(bodies).toEqual([
+      {
+        kind: "channel",
+        ref: "https://www.youtube.com/@koda",
+        countsPublicly: true,
+      },
+    ]);
   });
 
   it("pass the record's refusal of a retired kind back to the agent", async () => {

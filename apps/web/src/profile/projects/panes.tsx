@@ -55,8 +55,8 @@ export const WAYS: readonly {
   },
   {
     way: "site",
-    label: "Add a site",
-    short: "Site",
+    label: "Add a link",
+    short: "Link",
     icon: <Globe aria-hidden="true" />,
   },
   {
@@ -208,7 +208,8 @@ export function ProjectInspector({
           </ul>
         ) : (
           <p className={styles["quiet"]}>
-            None yet. A repository or a site is what moves its Stage.
+            None yet. A repo, site, shop, channel, package or events page is
+            what moves its Stage.
           </p>
         )}
         <SourceAdder
@@ -452,13 +453,13 @@ export function SourceAdder({
       >
         <Input
           ref={field}
-          aria-label="A repository or site for this project"
+          aria-label="A link for this project"
           value={address}
           onChange={(event) => {
             setAddress(event.target.value);
             setProblem(null);
           }}
-          placeholder="github.com/you/repo or yoursite.com"
+          placeholder="A repo, site, shop, channel, package or events page"
           maxLength={500}
           disabled={working !== null}
         />
@@ -635,7 +636,7 @@ export function ImportPanel({
         data-focus={focus === "site" ? "" : undefined}
       >
         <h3 className={styles["paneHead"]}>
-          <Globe aria-hidden="true" /> A site or a repo link
+          <Globe aria-hidden="true" /> A link to what you made
         </h3>
         <form
           className={styles["inline"]}
@@ -647,10 +648,10 @@ export function ImportPanel({
           }}
         >
           <Input
-            aria-label="A site or repository address"
+            aria-label="A link to what you made"
             value={address}
             onChange={(event) => setAddress(event.target.value)}
-            placeholder="yoursite.com or github.com/you/repo"
+            placeholder="Your site, repo, shop, YouTube, Substack, npm, Luma or Meetup"
             maxLength={500}
             autoFocus={focus === "site"}
             disabled={working !== null}
@@ -668,8 +669,8 @@ export function ImportPanel({
         </form>
         <p className={styles["quiet"]}>
           {signedIn
-            ? "A site that passes its check counts as Live."
-            : "Paste your website or GitHub link. We’ll show what we find there."}
+            ? "Read from its own page: commits, videos, posts, products, releases or events hosted."
+            : "Paste a link to what you made. We’ll show what we find there."}
         </p>
       </section>
 
