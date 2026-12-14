@@ -173,8 +173,6 @@
 .noteLabel {
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
@@ -246,8 +244,6 @@
   border-top: calc(var(--spacing) * 1) solid var(--color-well);
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
@@ -271,8 +267,6 @@
   padding-top: 1px;
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
@@ -390,15 +384,12 @@
   width: calc(var(--spacing) * 6);
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
 .figure {
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
   white-space: nowrap;
 }
@@ -506,8 +497,6 @@
 .waysLabel {
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
@@ -922,8 +911,6 @@
   margin: 0;
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 

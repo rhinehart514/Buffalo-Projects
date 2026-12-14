@@ -78,11 +78,9 @@
 .factLabel {
   margin: 0 0 calc(var(--spacing) * 2);
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
   line-height: var(--leading-ui);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 
 .factText {

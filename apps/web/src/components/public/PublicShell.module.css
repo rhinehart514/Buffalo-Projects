@@ -1,13 +1,15 @@
-/* The public site's frame, as the Library's sidebar draws it. From 1024px a
-   232px sidebar floats left of the page as a card on the canvas, the same
-   card on every place, the Projects canvas included; below that a 56px top bar holds
-   the brand, search, You and the menu. --layout-nav-offset says how much
+/* The public site's frame: Linear's, at shadcn's scale (2026-12-11), drawn
+   as shadcn's inset sidebar. From 1024px a 256px sidebar sits flush on the
+   well and the page is one pane inset 8px beside it, raised on the card
+   shadow; the same frame on every place, the Projects canvas included.
+   Below that a 56px top bar holds the brand, You and the menu. --layout-nav-offset says how much
    fixed bar sits over the page at this width, so pages that clear or stick
    under it read one value whichever chrome they got. */
 
 .shell {
   --shell-bar: 56px;
-  --shell-side: 244px; /* the 232 card and its 12 inset */
+  --shell-side: 256px; /* shadcn SIDEBAR_WIDTH, 16rem */
+  --shell-inset: 8px; /* the pane's inset: shadcn m-2 */
   display: flex;
   min-height: 100svh;
   flex: 1;
@@ -18,13 +20,19 @@
   --layout-nav-offset: var(--shell-bar);
 }
 
+/* The page's ground is white (2026-12-11, Linear's pane): inside it the
+   canvas role is the card white, so every layout's sticky bars and grounds
+   follow without naming it. The grey stays outside, under the sidebar. */
 .body {
+  --color-canvas: var(--color-card);
+
   display: flex;
   min-width: 0;
   min-height: 100svh;
   flex: 1;
   flex-direction: column;
   padding-top: var(--layout-nav-offset);
+  background: var(--color-canvas);
 }
 
 @media print {
@@ -96,10 +104,10 @@
   [data-shell-control]:is([data-slot="button"], [data-slot="button-link"]) {
   display: flex;
   width: 100%;
-  min-height: 32px;
+  min-height: var(--size-control);
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   padding: 0 8px;
   border-radius: var(--radius-control);
   color: var(--color-ink-2);
@@ -178,19 +186,16 @@
 
 .head {
   display: flex;
+  height: var(--size-header);
   align-items: center;
-  padding: 4px 8px 14px;
-}
-
-.places {
-  margin-top: 4px;
+  padding: 0 8px;
 }
 
 .places ul,
 .menu ul {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -215,8 +220,10 @@
     display: grid;
     grid-template-columns: var(--shell-side) minmax(0, 1fr);
     align-items: start;
+    background: var(--color-well);
   }
 
+  /* Flush on the well: no card, no edge. */
   .side {
     position: sticky;
     z-index: var(--z-rail);
@@ -224,14 +231,21 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    top: 12px;
-    height: calc(100dvh - 24px);
+    top: 0;
+    height: 100dvh;
     flex-direction: column;
-    gap: 2px;
-    margin: 12px 0 12px 12px;
-    padding: 16px 12px;
-    border-radius: var(--radius-card);
-    background: var(--color-card);
+    gap: 4px;
+    padding: 8px;
+  }
+
+  /* The pane: the page, raised beside the sidebar. It clips, never
+     scrolls, so the window still scrolls and sticky bars stick to it. */
+  .shell[data-chrome="side"] > .body {
+    min-height: calc(100svh - var(--shell-inset) * 2);
+    margin: var(--shell-inset) var(--shell-inset) var(--shell-inset) 0;
+    overflow: clip;
+    border: 1px solid transparent;
+    border-radius: var(--radius-menu);
     box-shadow: var(--shadow-card);
   }
 
@@ -311,8 +325,35 @@
   pointer-events: none;
 }
 
-.shell:has([data-shell-bar]) .searchDock {
+.shell:has([data-shell-bar]) :is(.searchDock, .searchSide) {
   display: none;
+}
+
+/* The sidebar's field, from 1024px: 32px, shadcn's small input. */
+.searchSide {
+  display: none;
+  margin: 0 0 calc(var(--spacing) * 2);
+}
+.searchSide .search {
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 2);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+}
+.searchSide .search:focus-within {
+  box-shadow: var(--shadow-card), var(--shadow-focus);
+}
+.searchSide .search [data-slot="input"] {
+  height: var(--size-control);
+  font-size: var(--text-control);
+}
+@media (min-width: 1024px) {
+  .shell[data-chrome="side"] .searchSide {
+    display: block;
+  }
+  .shell[data-chrome="side"] .searchDock {
+    display: none;
+  }
 }
 
 .search {

@@ -1,10 +1,10 @@
 /*
   Buffalo Projects foundations: the only place a design value is written.
-  Light only. Funnel Display for names and numbers, Funnel Sans for
-  everything read or pressed, Geist Mono for small labels. Surfaces separate by elevation: a card rises off the canvas on a
-  layered shadow ring (a 1px ring, lift, then depth), a thing that floats on
-  the larger float shadow, and a 1px line is kept for structure only:
-  dividers, rows, table cells, inputs and selected edges. Buffalo Blue is
+  Light only, Linear's geometry (Jacob, 2026-12-14). Funnel Display for
+  names and numbers, Funnel Sans for everything read or pressed and for
+  labels, Geist Mono for figures in a column. Surfaces are flat: a 1px
+  hairline draws every edge, small radii, and only things that float
+  (menus, popovers, drawers, modals, toasts) cast a shadow. Buffalo Blue is
   the action and the live signal.
 
   The namespace resets below remove Tailwind's default palette, type scale,
@@ -82,26 +82,26 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --text-*: initial;
-  --text-micro: 0.6875rem; /* 11 uppercase labels */
-  --text-micro--line-height: 1.2;
-  --text-micro--letter-spacing: 0.04em;
+  --text-micro: 0.75rem; /* 12 labels, sentence case */
+  --text-micro--line-height: 1.3;
+  --text-micro--letter-spacing: 0em;
   --text-meta: 0.75rem; /* 12 metadata and tags */
   --text-meta--line-height: 1.3;
-  --text-control: 0.8125rem; /* 13 buttons, controls, technical strings */
+  --text-control: 0.875rem; /* 14 buttons, controls, technical strings: shadcn text-sm (2026-12-11) */
   --text-control--line-height: 1.3;
   --text-body: 0.875rem; /* 14 body and row titles */
   --text-body--line-height: 1.5;
-  --text-title: 1.25rem; /* 20 display section and card titles */
-  --text-title--line-height: 1.2;
+  --text-title: 1rem; /* 16 display section and card titles: shadcn text-base (2026-12-11) */
+  --text-title--line-height: 1.3;
   --text-title--letter-spacing: -0.01em;
-  --text-number: 1.75rem; /* 28 display hero numbers */
-  --text-number--line-height: 1.1;
-  --text-page: 2rem; /* 32 display page titles */
-  --text-page--line-height: 1.1;
+  --text-number: 1.5rem; /* 24 display hero numbers: shadcn text-2xl */
+  --text-number--line-height: 1.15;
+  --text-page: 1.5rem; /* 24 display page titles: shadcn text-2xl */
+  --text-page--line-height: 1.2;
   --text-page--letter-spacing: -0.01em;
-  --text-lede: 1.125rem; /* 18 the lede under a display heading */
-  --text-hero: 2.5rem; /* 40 display */
-  --text-hero--line-height: 1.08;
+  --text-lede: 1rem; /* 16 the lede under a display heading */
+  --text-hero: 1.875rem; /* 30 display: shadcn text-3xl */
+  --text-hero--line-height: 1.15;
   --text-hero--letter-spacing: -0.01em;
 
   --font-weight-*: initial;
@@ -117,26 +117,22 @@
   --tracking-*: initial;
   --tracking-display: -0.01em;
   --tracking-normal: 0em;
-  --tracking-micro: 0.04em;
+  --tracking-micro: 0em;
 
   /* Shape */
   --radius-*: initial;
-  --radius-tag: 6px; /* tags, badges, pills inside controls */
-  --radius-control: 8px; /* buttons, inputs, menu items */
-  --radius-well: 10px; /* wells, inner panels, segmented track */
-  --radius-menu: 12px; /* menus, popovers */
-  --radius-card: 16px; /* cards, modals */
+  --radius-tag: 4px; /* tags, badges, pills inside controls */
+  --radius-control: 6px; /* buttons, inputs, menu items */
+  --radius-well: 8px; /* wells, inner panels, segmented track: 4px thumbs at 4px */
+  --radius-menu: 10px; /* menus, popovers: 4px items at 6px */
+  --radius-card: 10px; /* cards, modals */
   --radius-pill: 9999px;
 
   --shadow-*: initial;
-  --shadow-card:
-    0 0 0 1px oklch(0% 0 0 / 6%), 0 1px 2px -1px oklch(0% 0 0 / 6%),
-    0 2px 4px 0 oklch(0% 0 0 / 4%); /* cards: ring, lift, depth */
-  --shadow-card-hover:
-    0 0 0 1px oklch(0% 0 0 / 8%), 0 1px 2px -1px oklch(0% 0 0 / 8%),
-    0 2px 4px 0 oklch(0% 0 0 / 6%); /* a card that opens something, hovered */
+  --shadow-card: 0 0 0 1px oklch(0% 0 0 / 8%); /* cards: a hairline, no lift */
+  --shadow-card-hover: 0 0 0 1px oklch(0% 0 0 / 14%); /* a card that opens something, hovered */
   --shadow-float:
-    0 0 0 1px oklch(0% 0 0 / 6%), 0 12px 32px oklch(0% 0 0 / 10%); /* menus, popovers, drawers, modals, toasts */
+    0 0 0 1px oklch(0% 0 0 / 8%), 0 4px 16px oklch(0% 0 0 / 8%); /* menus, popovers, drawers, modals, toasts */
   --shadow-knob: 0 1px 2px oklch(0% 0 0 / 15%); /* switch knob */
   --shadow-focus:
     0 0 0 1px var(--color-action), 0 0 0 4px oklch(62.4% 0.206 255 / 25%); /* :focus-visible */
@@ -262,6 +258,8 @@
   --size-input: 36px;
   --size-cta: 40px;
   --size-touch: 44px;
+  --size-row: 40px; /* a table row: shadcn TableHead h-10 (2026-12-11) */
+  --size-header: 48px; /* the page bar under the shell: shadcn --header-height */
 
   /* The smallest type a field may have on a touch screen: below it iOS
      zooms the page on focus. Pixels: it is iOS's fixed threshold, not a
@@ -272,13 +270,15 @@
 
   /* The page frame every layout (Index, Detail, Read, Form, Workspace) sits
      in: one side margin, one top, one rail, one reading measure. Decided
-     2026-12-03: every page title starts on the gutter, never centred. */
-  --page-gutter: clamp(1rem, 4vw, 3rem); /* 16 on a phone, 48 from 1200 */
-  --page-top: clamp(1.5rem, 3vw, 3rem); /* above the page head */
-  --page-bottom: 7.5rem; /* below the last section */
+     2026-12-03: every page title starts on the gutter, never centred.
+     2026-12-11: Linear's frame at shadcn's scale, the dashboard block's
+     px-4 lg:px-6 and gap-4 md:gap-6. */
+  --page-gutter: clamp(1rem, 2vw, 1.5rem); /* 16 on a phone, 24 from 1200 */
+  --page-top: clamp(1rem, 2vw, 1.5rem); /* under the page bar */
+  --page-bottom: 4rem; /* below the last section */
   --page-rail: var(--container-rail); /* 320 side column, from 1024 */
-  --page-rail-gap: 3rem; /* between the column and the rail */
-  --page-section: 3rem; /* between one section of a page and the next */
+  --page-rail-gap: 1.5rem; /* between the column and the rail */
+  --page-section: 2rem; /* between one section of a page and the next */
   --page-measure: calc(70 * var(--ch)); /* longest line of running text */
   --page-max: var(--container-page); /* the frame stops growing */
 

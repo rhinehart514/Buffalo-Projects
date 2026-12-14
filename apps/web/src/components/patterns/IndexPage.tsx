@@ -34,8 +34,9 @@ export interface IndexJump {
 }
 
 /**
- * The Index layout: a list of records. Every listing page shares it: crumbs,
- * the title, one line of counts, then the listings straight away. Facts sit
+ * The Index layout: a list of records. Every listing page shares it: the
+ * page bar naming the list with its counts (Linear's frame, 2026-12-11), one
+ * line under it, then the listings straight away. Facts sit
  * in the rail beside the head and listings from 1024px and after the
  * listings on a phone; answers and link lists come after the listings.
  */
@@ -61,12 +62,12 @@ export function IndexPage({
   title: string;
   /** One short line of counts under the heading. */
   summary: ReactNode;
-  /** Quiet links beside the counts, such as a calendar subscription. */
+  /** Quiet links at the page bar's far end, such as Map or a calendar. */
   actions?: ReactNode;
   /** The picture across the top of the page, above the crumbs: a place
    * printed in ink, with its credit (`PlaceBand`). */
   band?: ReactNode;
-  /** Up to three numbers beside the title, each counted today. */
+  /** Up to three counts beside the title in the page bar, each counted today. */
   figures?: readonly PageFigure[];
   /** A photo of the page's place under the heading, with its credit. */
   photo?: ReactNode;
@@ -94,15 +95,14 @@ export function IndexPage({
         />
       ) : null}
       {band ? <div className={styles["band"]}>{band}</div> : null}
-      <PageCrumbs crumbs={crumbs} />
+      <PageCrumbs
+        crumbs={crumbs}
+        title={title}
+        figures={figures}
+        actions={actions}
+      />
       <div className={styles["body"]} data-aside={aside ? "" : undefined}>
-        <PageHead
-          className={styles["head"]}
-          title={title}
-          summary={summary}
-          actions={actions}
-          figures={figures}
-        >
+        <PageHead className={styles["head"]} summary={summary}>
           {photo}
         </PageHead>
         <div className={styles["listings"]}>

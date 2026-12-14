@@ -146,9 +146,17 @@ describe("PublicShell", () => {
     }
   });
 
-  it("ends every page with one search bar, and Cmd+K and / focus it", async () => {
+  it("gives every page one search field, and Cmd+K and / focus it", async () => {
     renderShell("/about");
-    const bar = screen.getByRole("search", { name: "Search Buffalo jobs" });
+    // The sidebar holds it on a desktop and a bar at the foot on a phone; CSS
+    // shows one of the two, so the sidebar's comes first.
+    const bars = screen.getAllByRole("search", { name: "Search Buffalo jobs" });
+    expect(bars).toHaveLength(2);
+    const bar = bars[0]!;
+    expect(bar.closest("[data-site-search]")).toHaveAttribute(
+      "data-site-search",
+      "side",
+    );
     expect(bar).toHaveAttribute("action", "/jobs");
     expect(bar).toHaveAttribute("method", "get");
     const field = within(bar).getByRole("searchbox");
@@ -191,12 +199,11 @@ describe("PublicShell", () => {
         </PublicShell>
       </NextRouterFrame>,
     );
-    expect(screen.getByRole("searchbox")).toHaveAttribute(
-      "placeholder",
-      "Search 3,723 jobs",
-    );
-    // On the list it searches, an empty search clears the filter.
-    expect(screen.getByRole("searchbox")).not.toBeRequired();
+    for (const field of screen.getAllByRole("searchbox")) {
+      expect(field).toHaveAttribute("placeholder", "Search 3,723 jobs");
+      // On the list it searches, an empty search clears the filter.
+      expect(field).not.toBeRequired();
+    }
   });
 
   it("gives Cmd+K to a page's own search field instead of the palette", async () => {

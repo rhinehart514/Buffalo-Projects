@@ -270,7 +270,7 @@ export function buildEventWeek(
         month: undefined,
         day: undefined,
         year: undefined,
-      }).toUpperCase(),
+      }),
       day: String(Number(date.slice(8, 10))),
       label: formatBuffaloDate(date, {
         weekday: "long",

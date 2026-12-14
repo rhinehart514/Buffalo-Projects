@@ -1,5 +1,5 @@
-/* The dense grid: 32px rows on one white plate, fixed column widths, a
-   sticky header. Widths are steps, never measured from content, so sorting
+/* The grid: 40px rows (shadcn's table, 2026-12-11) straight on the page,
+   no plate (Linear's list), fixed column widths, a sticky header. Widths are steps, never measured from content, so sorting
    and ticking rows never move a column. */
 .root {
   container-type: inline-size;
@@ -7,11 +7,25 @@
 }
 
 .frame {
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
   background: var(--color-card);
-  padding: 4px;
-  box-shadow: var(--shadow-card);
+}
+
+/* A row's checkbox shows when the row is pointed at or focused, or once
+   anything is ticked; until then the column is quiet room (Linear). */
+@media (hover: hover) {
+  .table:not(:has(.row[data-selected])) .select [data-slot="checkbox"] {
+    opacity: 0;
+    transition: opacity var(--duration-micro) var(--ease-out);
+  }
+  .table:not(:has(.row[data-selected]))
+    .row:is(:hover, :focus-within)
+    .select
+    [data-slot="checkbox"],
+  .table:not(:has(.row[data-selected]))
+    thead:is(:hover, :focus-within)
+    [data-slot="checkbox"] {
+    opacity: 1;
+  }
 }
 
 .table {
@@ -50,12 +64,12 @@
 }
 
 /* Header */
-/* Sticks under the page's crumbs row (PageCrumbs, --size-touch high). */
+/* Sticks under the page bar (PageCrumbs, --size-header high). */
 .table thead th {
   position: sticky;
   z-index: var(--z-rail);
-  top: calc(var(--layout-nav-offset) + var(--size-touch));
-  height: var(--size-control);
+  top: calc(var(--layout-nav-offset) + var(--size-header));
+  height: var(--size-row);
   border-bottom: 1px solid var(--color-line);
   background: var(--color-card);
   color: var(--color-ink-3);
@@ -100,7 +114,7 @@
 
 /* Rows */
 .row {
-  height: var(--size-control);
+  height: var(--size-row);
   border-radius: var(--radius-control);
   outline: none;
   cursor: default;
@@ -109,7 +123,7 @@
   cursor: pointer;
 }
 .row > td {
-  height: var(--size-control);
+  height: var(--size-row);
   border-bottom: 1px solid var(--color-line);
   vertical-align: middle;
 }
@@ -134,6 +148,7 @@
 
 .cell {
   padding: 0 8px;
+  color: var(--color-ink-2);
 }
 .cell[data-sorted] {
   background: color-mix(in oklab, var(--color-well) 70%, transparent);
@@ -205,8 +220,25 @@
 /* A row's actions show where the pointer or focus is, or on the picked row
    (Library: Record Row). A touch screen keeps them, having no hover. */
 @media (hover: hover) {
+  /* With a pointer the actions hold no column: they rise over the row's end
+     where the pointer is, as Linear's do, so no empty band runs down the
+     list's right edge. */
+  .table :is(th, td).actions {
+    position: relative;
+    width: 0;
+    padding: 0;
+  }
   .row .actionList {
+    position: absolute;
+    top: 50%;
+    right: var(--spacing);
+    padding-left: calc(var(--spacing) * 2);
+    background: var(--color-hover);
+    box-shadow: -16px 0 12px -4px var(--color-hover);
+    width: max-content;
+    white-space: nowrap;
     opacity: 0;
+    translate: 0 -50%;
     transition: opacity var(--duration-micro) var(--ease-out);
   }
   .row:hover .actionList,
@@ -356,7 +388,7 @@
 }
 
 /* A touch screen wide enough for the table (a tablet, a touch laptop): the
-   dense 32px row is too small a target, so rows and their small controls grow
+   40px row is too small a target, so rows and their small controls grow
    to a fingertip. Widths stay as they are, so no column moves. */
 @media (pointer: coarse) and (min-width: 768px) {
   .row,

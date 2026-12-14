@@ -65,8 +65,6 @@
   color: var(--color-link);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: var(--text-meta);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 
 .cursor {

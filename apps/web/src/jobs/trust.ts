@@ -137,6 +137,19 @@ function inEmployerWordingChecked(text: string): string {
 }
 
 /**
+ * Wording with something in it once markup is gone: a pay field of
+ * "<p>&nbsp;</p>" is an empty editor box, not the employer's wording.
+ */
+function saysSomething(text: string | null): boolean {
+  return Boolean(
+    text
+      ?.replace(/<[^>]*>/gu, " ")
+      .replace(/&[#\w]+;/gu, " ")
+      .match(/[\p{L}\p{N}]/u),
+  );
+}
+
+/**
  * Pay the employer published: the hiring system's pay field, else the range
  * quoted from the employer's own description. Null means the employer did not
  * post pay. Never an estimate: a pay field marked estimated,
@@ -159,7 +172,7 @@ export function employerStatedPay(
       hasAmounts && (period === "unknown" || isPlausiblePay(min, max, period));
     const zeroOnly =
       hasAmounts && [min, max].every((value) => value === null || value <= 0);
-    if (!zeroOnly && (readAsRate || original)) {
+    if (!zeroOnly && (readAsRate || saysSomething(original))) {
       const structured = formatCompensation(job as PublishedJob);
       if (structured !== "Not listed") {
         // Pay the employer posted that is not a rate ("$4,500 per 3 credit

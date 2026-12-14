@@ -8,11 +8,16 @@
   background: var(--color-canvas);
 }
 
-/* The band runs edge to edge of the pane, above the crumbs, and scrolls
-   away with the page. */
+/* A list with columns fills the pane, as Linear's does: columns use the
+   width, so only a page of cards and plates stops at the frame. */
+.page:has(table) {
+  max-width: none;
+}
+
+/* The band runs edge to edge of the pane, above the page bar, and scrolls
+   away with the page. Only the home page keeps one (2026-12-11). */
 .band {
-  margin: calc(var(--page-top) * -1) calc(var(--page-gutter) * -1)
-    var(--page-top);
+  margin: calc(var(--page-top) * -1) calc(var(--page-gutter) * -1) 0;
 }
 
 /* The rail starts on the head's top line; on a phone it follows the
@@ -26,7 +31,7 @@
     "listings"
     "aside"
     "more";
-  row-gap: calc(var(--spacing) * 8);
+  row-gap: calc(var(--spacing) * 4);
 }
 .head {
   grid-area: head;
@@ -38,12 +43,12 @@
 .aside {
   grid-area: aside;
   min-width: 0;
-  margin-top: calc(var(--page-section) - var(--spacing) * 8);
+  margin-top: calc(var(--page-section) - var(--spacing) * 4);
 }
 .more {
   grid-area: more;
   min-width: 0;
-  margin-top: calc(var(--page-section) - var(--spacing) * 8);
+  margin-top: calc(var(--page-section) - var(--spacing) * 4);
 }
 @media (min-width: 1024px) {
   .body[data-aside] {
@@ -65,6 +70,10 @@
 .listings > * + * {
   margin-top: var(--page-section);
 }
+.listings > .jump + *,
+.listings > .toolbar + * {
+  margin-top: 0;
+}
 .listings > .jump + * {
   margin-top: calc(var(--spacing) * 4);
 }
@@ -73,7 +82,7 @@
 .jump {
   position: sticky;
   z-index: var(--z-rail);
-  top: calc(var(--layout-nav-offset) + var(--size-touch));
+  top: calc(var(--layout-nav-offset) + var(--size-header));
   padding-block: calc(var(--spacing) * 2);
   background: var(--color-canvas);
 }
@@ -93,12 +102,12 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--spacing) * 2);
-  min-height: var(--size-cta);
-  padding: 0 calc(var(--spacing) * 3.5);
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   background: var(--color-card);
   color: var(--color-ink);
-  font-size: var(--text-body);
+  font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
   white-space: nowrap;
@@ -140,8 +149,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 16px;
   align-items: center;
-  min-height: 64px;
-  padding: 12px;
+  min-height: 56px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
 }
 .row[data-marked] {
@@ -260,16 +269,16 @@
   display: grid;
   gap: calc(var(--spacing) * 3);
   scroll-margin-top: calc(
-    var(--layout-nav-offset) + var(--size-touch) + var(--size-cta) +
+    var(--layout-nav-offset) + var(--size-header) + var(--size-control) +
       calc(var(--spacing) * 6)
   );
 }
 .rest summary {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--size-control);
   margin-top: 4px;
-  padding: 0 16px;
+  padding: 0 calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   background: var(--color-card);
   color: var(--color-ink);
@@ -300,7 +309,7 @@
 /* The rail */
 .aside {
   display: grid;
-  gap: calc(var(--spacing) * 10);
+  gap: calc(var(--spacing) * 6);
   align-content: start;
 }
 .aside > p {
@@ -322,7 +331,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--size-control);
   padding: 0 4px;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -332,8 +341,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   background: var(--color-card);
   color: var(--color-ink);
@@ -450,7 +459,7 @@
   }
 }
 
-/* The toolbar: filter chips on one line, as the Library's Filter Chip. */
+/* The toolbar: filter chips on one line, at shadcn's small button (h-8, text-sm). */
 .toolbar {
   margin-bottom: calc(var(--spacing) * 4);
 }
@@ -471,15 +480,15 @@
 
 .chip {
   display: inline-flex;
-  height: calc(var(--spacing) * 7);
+  height: var(--size-control);
   align-items: center;
-  gap: calc(var(--spacing) * 1.25);
-  padding: 0 calc(var(--spacing) * 2.5);
+  gap: calc(var(--spacing) * 1.5);
+  padding: 0 calc(var(--spacing) * 3);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-control);
   background: var(--color-card);
   color: var(--color-ink-2);
-  font-size: var(--text-meta);
+  font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
   white-space: nowrap;
@@ -499,7 +508,9 @@
   }
 }
 
+/* The current chip takes the sidebar's picked look: the well, no colour. */
 .chip[aria-current="page"] {
-  border-color: var(--color-action);
+  border-color: var(--color-line-strong);
+  background: var(--color-well);
   color: var(--color-ink);
 }

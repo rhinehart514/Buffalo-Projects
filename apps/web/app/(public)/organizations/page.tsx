@@ -16,8 +16,6 @@ import { IndexPage } from "@/components/patterns/IndexPage";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
-import { landmarkPhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 
 const DESCRIPTION =
   "Start with jobs and events. Build a foundation for more of what your organization can offer through Buffalo Projects.";
@@ -77,7 +75,6 @@ export default async function OrganizationsPage() {
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title="Organizations"
-      band={<PlaceBand photo={landmarkPhoto("medical-campus")} />}
       figures={directoryFigures(organizations)}
       summary="Buffalo employers, nonprofits and groups, with the roles and events they have open right now."
       structuredData={structuredData}

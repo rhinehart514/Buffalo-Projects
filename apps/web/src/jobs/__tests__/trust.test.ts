@@ -239,6 +239,11 @@ describe("employerStatedPay", () => {
     );
   });
 
+  it("treats an empty editor box as no pay, not as the employer's wording", () => {
+    // GTI Fabrication's pay field, as published 12/14.
+    expect(employerStatedPay(worded("<p>&nbsp;</p>"))).toBeNull();
+  });
+
   it("keeps employer wording that is not a rate as written", () => {
     expect(employerStatedPay(worded("$4,500 per 3 credit hour course"))).toBe(
       "$4,500 per 3 credit hour course (employer’s wording)",

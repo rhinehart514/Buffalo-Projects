@@ -280,8 +280,6 @@
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
 .dateTile[data-selected] {
   background: var(--signal);

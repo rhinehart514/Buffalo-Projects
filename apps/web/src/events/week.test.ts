@@ -50,7 +50,7 @@ describe("buildEventWeek", () => {
       "2026-12-14",
       "2026-12-15",
     ]);
-    expect(week.days[0]!.weekday).toBe("WED");
+    expect(week.days[0]!.weekday).toBe("Wed");
     const [item] = week.days[1]!.hours[18]!;
     const card = itemCards(item!)[0]!;
     expect(card.start).toBe(18 * 60);

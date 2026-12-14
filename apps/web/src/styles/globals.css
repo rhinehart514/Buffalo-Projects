@@ -85,7 +85,7 @@
      cut); smaller headings are row titles and read in Funnel Sans. */
   h1,
   h2 {
-    @apply font-display font-normal;
+    @apply font-display font-medium;
   }
 
   h1 {

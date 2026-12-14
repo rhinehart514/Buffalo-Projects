@@ -13,8 +13,11 @@ import { writeMapUrl } from "@/map/usePublicMapUrl";
 import { MAP_PATH } from "@/map/view";
 
 /**
- * The one search on the site: a bar at the foot of the page, white on the
- * canvas, that searches the list you are on (`siteSearchFor`). A plain GET
+ * The one search on the site, which searches the list you are on
+ * (`siteSearchFor`): a field at the top of the sidebar on a wide screen
+ * (`placement="side"`, Linear's frame, 2026-12-11), a bar at the foot of
+ * the page on a phone (`placement="dock"`); the shell renders both and
+ * shows the one that fits. A plain GET
  * form, so it works before the page wakes up and every search is a link.
  * ⌘K and "/" focus it. On the list it searches, it shows the search
  * already made there and keeps the chip that is on (`?show=`), so it is the
@@ -24,9 +27,11 @@ import { MAP_PATH } from "@/map/view";
  */
 export function PublicShellSearch({
   search,
+  placement,
   ref,
 }: {
   search: SiteSearch;
+  placement: "side" | "dock";
   ref?: Ref<HTMLInputElement>;
 }) {
   const pathname = usePathname();
@@ -45,7 +50,10 @@ export function PublicShellSearch({
     hidden.set("show", show);
   }
   return (
-    <div className={styles["searchDock"]} data-site-search>
+    <div
+      className={styles[placement === "side" ? "searchSide" : "searchDock"]}
+      data-site-search={placement}
+    >
       <form
         role="search"
         aria-label={search.label}
@@ -72,7 +80,7 @@ export function PublicShellSearch({
             : undefined
         }
       >
-        <MagnifyingGlass size={18} aria-hidden />
+        <MagnifyingGlass size={placement === "side" ? 16 : 18} aria-hidden />
         {[...hidden].map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}

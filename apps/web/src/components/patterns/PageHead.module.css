@@ -1,6 +1,12 @@
-/* The head every layout opens with: crumbs that stick under the shell, the
-   page's one title, a line under it. All of it starts on the page gutter. */
+/* The head every layout opens with: the page bar that sticks under the
+   shell, then the page's one title and a line under it. All of it starts on
+   the page gutter. */
 
+/* The page bar (2026-12-11): Linear's frame at shadcn's 48px header height.
+   Its ground and its bottom line run the full width of the pane, past the
+   page's max width: the ground as a shadow and the line as a border image,
+   both pushed out sideways and clipped to the bar's height (the pane clips
+   their sides). */
 .crumbs {
   position: sticky;
   top: var(--layout-nav-offset);
@@ -10,8 +16,87 @@
   justify-content: space-between;
   gap: calc(var(--spacing) * 4);
   min-width: 0;
-  min-height: var(--size-touch);
+  min-height: var(--size-header);
+  margin: calc(var(--page-top) * -1) 0 calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
+  border-image: linear-gradient(var(--color-line), var(--color-line)) 0 0 1 0 /
+    0 0 1px 0 / 0 100vmax;
   background: var(--color-canvas);
+  box-shadow: 0 0 0 100vmax var(--color-canvas);
+  clip-path: inset(0 -100vmax);
+}
+/* Under a band or a cover the bar starts where they end. */
+.crumbs:not(:first-of-type) {
+  margin-top: 0;
+}
+.trail {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+/* A titled bar names the page after its trail: "Buffalo Projects / Jobs". */
+.trail nav[data-titled] li:last-child::after {
+  content: "/";
+  padding-inline: calc(var(--spacing) * 2) 0;
+  color: var(--color-line-strong);
+}
+.barTitle {
+  flex: none;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+.barFigures {
+  display: flex;
+  min-width: 0;
+  gap: calc(var(--spacing) * 2);
+  margin: 0 0 0 calc(var(--spacing) * 2);
+  overflow: hidden;
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+/* The label comes first for assistive tech; the eye reads the number first. */
+.barFigures div {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: var(--spacing);
+}
+.barFigures dd {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+/* A dot between counts; ::after lands on the left of a reversed row. */
+.barFigures div + div::after {
+  content: "·";
+  margin-inline-end: calc(var(--spacing) * 2);
+  color: var(--color-ink-3);
+}
+.barFigures dt::first-letter {
+  text-transform: lowercase;
+}
+/* On a phone the shell's own bar already names the site, so a titled page
+   bar drops its trail and keeps the page's name and its first count: one
+   line, never a clipped third figure. */
+@media (max-width: 639px) {
+  .trail {
+    flex-wrap: wrap;
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .trail nav[data-titled] {
+    display: none;
+  }
+  .barTitle {
+    flex: 0 1 auto;
+  }
+  .barFigures div + div {
+    display: none;
+  }
 }
 .crumbs nav {
   min-width: 0;
@@ -61,13 +146,30 @@
   align-items: center;
   gap: var(--spacing);
 }
+/* A page's quiet links (Map, a calendar) as ghost buttons at the bar's end. */
+.crumbActions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+@media (hover: hover) {
+  .crumbActions > a:hover {
+    background: var(--color-well);
+    color: var(--color-ink);
+  }
+}
 
 /* The title */
 .head {
   display: grid;
   gap: calc(var(--spacing) * 2);
   min-width: 0;
-  margin-top: calc(var(--spacing) * 2);
 }
 .title {
   margin: 0;
@@ -102,7 +204,7 @@
 .actions a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--size-cta);
+  min-height: var(--size-control);
   color: var(--color-link);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -173,8 +275,6 @@
 }
 .figures dt {
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
 }
