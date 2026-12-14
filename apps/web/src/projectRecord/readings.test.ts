@@ -52,6 +52,29 @@ function event(
 }
 
 describe("readingsFrom", () => {
+  it("counts each source's evidence by day and sums the people a site reached", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(0),
+        event(0),
+        event(3),
+        event(1, "measure", "source", {
+          name: "people reached",
+          value: 40,
+          unit: "people",
+        }),
+      ],
+      NOW,
+    );
+    const days = r.sourceDays["s1"] ?? [];
+    expect(days).toHaveLength(MEASURE_DAYS);
+    expect(days.at(-1)).toBe(2);
+    expect(days.at(-4)).toBe(1);
+    expect(r.reached.at(-2)).toBe(40);
+    expect(r.reached.reduce((a, b) => a + b, 0)).toBe(40);
+  });
+
   it("counts only what a connected source wrote itself, never what a person typed naming it", () => {
     const r = readingsFrom(
       [repo],

@@ -1,7 +1,12 @@
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+/* Sources' own parts (12/14, the coverage map): the bar, lead row and chart
+   tables are components/patterns/Instrument. Here: the empty cells, the
+   named tiles, the source list, the panel beside the map and the phone. */
+
+.page {
+  min-height: calc(100svh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  color: var(--color-ink);
+  background: var(--color-canvas);
 }
 
 .loading {
@@ -10,22 +15,390 @@
   gap: 12px;
 }
 
-.actions {
-  display: inline-flex;
-  gap: 4px;
+.open {
+  border-radius: var(--radius-tag);
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 
-.note {
-  max-width: 60ch;
-  margin: 0;
+.open:focus-visible,
+.phoneOpen:focus-visible,
+.phoneSourceName:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+/* An empty cell stays quiet until its row is pointed at or focused. */
+.emptyCell {
+  color: var(--color-ink-3);
+}
+
+.emptyCell :where(a, button) {
+  opacity: 0.55;
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+tr:focus-within > .emptyCell :where(a, button),
+.emptyCell :where(a, button):focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  tr:hover > .emptyCell :where(a, button) {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyCell :where(a, button) {
+    transition: none;
+  }
+}
+
+/* ---------- tiles: a project's cells, named ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 4px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+}
+
+.tile[data-state="empty"] {
+  border: 1px dashed var(--color-line-strong);
+  background: transparent;
+}
+
+.tile[data-state="fill"] {
+  border: 1.5px solid var(--color-live);
+  background: var(--color-live-tint);
+}
+
+.tileName {
+  overflow: hidden;
   color: var(--color-ink-2);
-  font-size: var(--text-control);
-  line-height: var(--leading-body);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tileValue {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile[data-tone="warn"] .tileValue {
+  color: var(--color-warn-ink);
+}
+
+.tileEmpty {
+  display: inline-flex;
+  gap: 6px;
+  align-items: flex-end;
+  align-self: end;
+  color: var(--color-ink-3);
+}
+
+.tile[data-state="fill"] .tileEmpty {
+  color: var(--color-link);
+}
+
+/* ---------- phone map ---------- */
+
+.phoneMap {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.phoneRows {
+  display: grid;
+  justify-self: stretch;
+  margin-inline: calc(var(--page-gutter) * -1);
+}
+
+.phoneRows > li {
+  display: grid;
+  gap: 8px;
+  padding: 12px var(--page-gutter) 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.phoneOpen {
+  display: grid;
+  min-height: var(--size-touch);
+  align-content: center;
+  border-radius: var(--radius-tag);
+  text-align: left;
+}
+
+/* ---------- the source list ---------- */
+
+.listSection {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.listSection > :not(button) {
+  justify-self: stretch;
+}
+
+.sectionLabel {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.projectCell {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.readCell {
+  white-space: nowrap;
+}
+
+.readLine {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.stateWord {
+  color: var(--color-warn-ink);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.foldMarks {
+  display: inline-flex;
+  gap: 4px;
+  color: var(--color-ink-3);
+}
+
+.phoneSources {
+  display: grid;
+  margin-inline: calc(var(--page-gutter) * -1);
+}
+
+.phoneSources > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px var(--page-gutter);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.phoneSourceName {
+  display: grid;
+  min-height: var(--size-touch);
+  align-content: center;
+  min-width: 0;
+  border-radius: var(--radius-tag);
+  text-align: left;
+}
+
+.phoneSourceName > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phoneSourceProject {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.agentLine {
+  margin: 16px 0 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.agentLine code {
+  padding: 1px 4px;
+  border-radius: var(--radius-tag);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+}
+
+/* ---------- the panel beside the map ---------- */
+
+.panel {
+  position: fixed;
+  z-index: var(--z-drawer);
+  top: var(--layout-nav-offset);
+  right: 0;
+  bottom: var(--bp-consent-offset);
+  display: flex;
+  width: min(var(--container-drawer), 100vw);
+  flex-direction: column;
+  border: 1px solid transparent;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-card);
+}
+
+@media (min-width: 1280px) {
+  .panel {
+    top: calc(var(--layout-nav-offset) + var(--spacing) * 3);
+    right: calc(var(--spacing) * 3);
+    bottom: calc(var(--bp-consent-offset) + var(--spacing) * 3);
+    border-left: 0;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-float);
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 0 20px;
+}
+
+.panelKeys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.panelScroll {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 20px 32px;
+  overscroll-behavior: contain;
+}
+
+.panelSheet {
+  display: grid;
+  gap: 20px;
+  max-height: 80dvh;
+  overflow-y: auto;
+  padding: 0 20px 24px;
+  overscroll-behavior: contain;
+}
+
+.asked {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--color-ink-2);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.keyForm {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.line {
+  display: grid;
+  gap: 6px;
+}
+
+.lineLabel {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
 }
 
 .howTo {
   margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
   line-height: var(--leading-body);
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-warn-ink);
+  font-size: var(--text-meta);
+}
+
+.promise {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.repoLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.repoMarks {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--color-ink-3);
+}
+
+.panelRows {
+  display: grid;
+}
+
+.panelRows > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.panelRowName {
+  overflow: hidden;
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reason {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--color-warn-ink);
+  font-size: var(--text-meta);
 }
