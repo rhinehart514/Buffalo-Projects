@@ -15,6 +15,7 @@ import { PUBLIC_MCP_IDENTITY, PUBLIC_MCP_TOOLS } from "../../../mcp/serverCard";
 import { createAgentMcpPostHandler } from "./handler";
 import { DELETE, GET } from "./route";
 
+import type { AgentCallInput } from "@/projectRecord/agentCallStore";
 import type { ActorGrant } from "@/projectRecord/core";
 
 const AGENT_KEY = "bpk_abc123.secretsecretsecretsecret";
@@ -35,8 +36,15 @@ const keys = new Map([
   [ACCOUNT_KEY, grantFor("account:uid-1")],
 ]);
 
+const recorded: { keyId: string; calls: readonly AgentCallInput[] }[] = [];
+
 function handler() {
   return createAgentMcpPostHandler({
+    recordCalls: async (grant, calls) => {
+      if (grant.actor.kind === "agent" && calls.length) {
+        recorded.push({ keyId: grant.actor.keyId, calls });
+      }
+    },
     limitIp: async () => ({ allowed: true }),
     limit: async () => ({ allowed: true }),
     authenticate: async (request) =>
@@ -88,6 +96,7 @@ interface RpcReply {
     instructions?: string;
     tools?: {
       name: string;
+      description?: string;
       inputSchema: {
         properties?: Record<string, { description?: string }>;
       };
@@ -116,6 +125,7 @@ async function toolNames(
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  recorded.length = 0;
 });
 
 describe("/api/agent/mcp", () => {
@@ -204,6 +214,46 @@ describe("/api/agent/mcp", () => {
       { url: `${BASE_URL}/api/projects`, authorization: `Bearer ${AGENT_KEY}` },
       { url: `${BASE_URL}/api/agents`, authorization: `Bearer ${AGENT_KEY}` },
     ]);
+    // One row for the person's Agents page, as the key that called.
+    expect(recorded).toEqual([
+      {
+        keyId: "abc123",
+        calls: [{ tool: "buffalo.project", args: {}, ok: true }],
+      },
+    ]);
+  });
+
+  it("logs each record tool call with whether it went through, and no public one", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({ error: "Project is unavailable" }, { status: 404 }),
+      ),
+    );
+    const auth = { Authorization: `Bearer ${AGENT_KEY}` };
+    const refused = await handler()(
+      rpc(
+        "tools/call",
+        { name: "buffalo.project", arguments: { projectId: "p1" } },
+        auth,
+      ),
+    );
+    expect((await reply(refused)).result?.isError).toBe(true);
+    await handler()(rpc("tools/list", undefined, auth));
+    expect(recorded).toEqual([
+      {
+        keyId: "abc123",
+        calls: [
+          { tool: "buffalo.project", args: { projectId: "p1" }, ok: false },
+        ],
+      },
+    ]);
+
+    const listed = await handler()(rpc("tools/list", undefined, auth));
+    const project = (await reply(listed)).result?.tools?.find(
+      (tool) => tool.name === "buffalo.project",
+    );
+    expect(project?.description).toContain("agents.calls");
   });
 
   it("walks a new agent from initialize to its first real task with no human help", async () => {

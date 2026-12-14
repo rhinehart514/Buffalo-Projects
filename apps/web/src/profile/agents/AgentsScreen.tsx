@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { AgentLog } from "./AgentLog";
 import styles from "./Agents.module.css";
 import {
   agentHelpKey,
@@ -361,6 +362,9 @@ export function AgentsBody({
             </ChartTable>
           )}
         </CrosshairProvider>
+        {view ? (
+          <AgentLog key={uid ?? ""} api={api} initial={view.calls ?? null} />
+        ) : null}
       </div>
       {opened && view ? (
         <AgentPeek
