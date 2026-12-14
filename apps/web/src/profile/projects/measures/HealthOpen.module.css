@@ -5,28 +5,51 @@
   gap: 12px;
 }
 
-.urgents {
+.gaps {
   display: grid;
-  gap: 8px;
-  /* Each cost stays beside its fact on a wide screen. */
-  max-width: 96ch;
+  /* Each fix stays beside its fact on a wide screen. */
+  max-width: 112ch;
+  border-top: 1px solid var(--color-line);
 }
 
-.urgent {
+/* Points, why, the fact, its fix: one row a gap, ranked. */
+.gap {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: 40px 104px minmax(0, 1fr) auto;
+  gap: 4px 12px;
   align-items: baseline;
+  min-height: 40px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.points {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.fix {
+  justify-self: end;
+}
+
+.adder {
+  grid-column: 3 / -1;
+  padding-top: 4px;
+  max-width: 64ch;
+}
+
+.done {
+  display: grid;
+  gap: 4px;
+  padding-top: 6px;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
 }
 
 .why {
   font-size: var(--text-micro);
-}
-
-.cost {
-  color: var(--color-ink-2);
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
 }
 
 .more {
@@ -40,13 +63,17 @@
 }
 
 @media (max-width: 767px) {
-  .urgent {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .gap {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
   }
 
-  .urgent .fact {
-    grid-column: 1 / -1;
+  .gap .fact {
+    grid-column: 2 / -1;
     grid-row: 2;
+  }
+
+  .adder {
+    grid-column: 1 / -1;
   }
 }
 
