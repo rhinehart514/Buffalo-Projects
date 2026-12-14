@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's eight tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's nine tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -193,12 +193,16 @@ export const BUILDER_TOOLS: readonly {
     does: "Your projects with their Stage. One project: its owners’ notes, its record, and what moves its Stage next. With since: what changed after your last read.",
   },
   {
+    name: "buffalo.start",
+    does: "Start your projects, up to ten at a time, each with its repository and site. Private to you; a repository’s last twelve weeks are read right away.",
+  },
+  {
     name: "buffalo.record",
     does: "Record what happened: notes, decisions, checks, measures, commits, deploys, releases, submissions. Private, attributed to the agent and the person who owns it.",
   },
   {
     name: "buffalo.attach",
-    does: "Link a repository, site or other source. What it shows is the evidence Stage moves on.",
+    does: "Link a repository, site or other source, read right away. What it shows is the evidence Stage moves on.",
   },
   {
     name: "buffalo.connect",

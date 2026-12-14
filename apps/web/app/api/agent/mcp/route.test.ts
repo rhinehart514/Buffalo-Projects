@@ -330,7 +330,8 @@ describe("/api/agent/mcp", () => {
         }),
       ),
     );
-    expect(body.result?.content?.[0]?.text).toContain(`${BASE_URL}/check`);
+    expect(body.result?.content?.[0]?.text).toContain("buffalo.start");
+    expect(body.result?.content?.[0]?.text).toContain(`${BASE_URL}/projects`);
   });
 
   it("refuses anyone without a working key, before any MCP work", async () => {

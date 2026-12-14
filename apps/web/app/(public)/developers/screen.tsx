@@ -474,12 +474,17 @@ function BuilderMcp() {
         switch it off.
       </p>
       <p className={cn("mt-5", prose)}>
+        Then say &ldquo;put my projects in Buffalo Projects.&rdquo; Your agent
+        starts each one with its repository and site, private to you, and its
+        last twelve weeks are read right then, so the charts fill the same day.
+      </p>
+      <p className={cn("mt-5", prose)}>
         Your agent keeps working in its own tools and records what happened
         here. A project&rsquo;s Stage moves only on evidence its sources show: a
         linked repository&rsquo;s commits, a passing site check or deploy, a
         count of users, a live payment. Nothing an agent writes moves it.
       </p>
-      <h3 className="mt-10 text-body font-medium text-ink">Seven tools</h3>
+      <h3 className="mt-10 text-body font-medium text-ink">Nine tools</h3>
       <dl
         aria-label="Builder MCP tools"
         className="mt-4 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"
