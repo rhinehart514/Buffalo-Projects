@@ -128,7 +128,16 @@ const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
 /** The table's columns, in measureViews' order. */
 const COLUMNS = (
-  ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
+  [
+    "health",
+    "days",
+    "pace",
+    "happened",
+    "agents",
+    "sessions",
+    "when",
+    "quiet",
+  ] as const
 ).map((key) => ({ key, label: FORMULAS[key].name }));
 
 /** What every measured project's stamp says: whose word, read when. */
@@ -631,7 +640,7 @@ function ProjectHead({
 }
 
 /** The measures a phone row keeps: four, compact, the rest in Peek. */
-const PHONE_KEYS = new Set(["days", "happened", "agents", "quiet"]);
+const PHONE_KEYS = new Set(["health", "days", "happened", "quiet"]);
 
 /** A phone's row: the head (opens Peek), then four compact charts. */
 function PhoneRow({

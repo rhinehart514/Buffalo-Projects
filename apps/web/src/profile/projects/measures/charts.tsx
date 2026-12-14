@@ -96,7 +96,31 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   // Agent help counts only once a repository has commits to count.
   const help = r.agentHelp.overall === null ? null : r.agentHelp;
   const agentNames = help?.agents.map((a) => a.agent).join(", ");
+  const h = r.health;
   const views: Omit<MeasureView, "evidence">[] = [
+    {
+      key: "health",
+      value: h.score === null ? "–" : String(h.score),
+      sub: h.score === null ? "scored from Building" : "of 100",
+      tone: h.score !== null && h.score < 40 ? "warn" : undefined,
+      chart: (height, title) => (
+        <LineChart
+          label={`Health: ${h.score === null ? "not scored yet" : `${h.score} of 100`}.`}
+          values={h.weeks}
+          usual={50}
+          unit="week"
+          height={height}
+          title={title}
+          tip={(w) => {
+            const score = h.weeks[w] ?? null;
+            return {
+              when: weekWord(r.from, w),
+              value: score === null ? "Not scored" : `${score} of 100`,
+            };
+          }}
+        />
+      ),
+    },
     {
       key: "days",
       value: `${m.daysWorked}/28`,
@@ -172,7 +196,9 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
         ? agentNames
           ? `with ${agentNames}`
           : "no agent named"
-        : "nothing saved in 12 weeks",
+        : r.connected.includes("repo")
+          ? "no commits yet"
+          : "needs GitHub",
       chart: (height, title) =>
         help ? (
           <ShareArea
@@ -276,7 +302,10 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   ];
   const ev = r.evidence;
   const thisWeek = m.weekDays.at(-1) ?? 0;
-  const said: Record<MeasureKey, { head: string; from: keyof typeof ev }> = {
+  const said: Record<
+    Exclude<MeasureKey, "health">,
+    { head: string; from: keyof typeof ev }
+  > = {
     days: {
       head: `${m.daysWorked} of 28 days: ${countsWords(ev.days28)}`,
       from: "days28",
@@ -311,17 +340,36 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       from: "all",
     },
   };
+  // Health is made of its checks: the few costing it most, with the points.
+  const healthEvidence = {
+    head:
+      h.score === null
+        ? "Scored from Building, against its Stage"
+        : h.urgent.length
+          ? `${h.score} of 100 against its Stage; costing it most:`
+          : `${h.score} of 100 against its Stage; nothing urgent`,
+    records: h.urgent.slice(0, 3).map((item, index) => ({
+      key: `${item.part}:${index}`,
+      title: item.fact,
+      when: `−${item.points} pts`,
+      href: null,
+    })),
+  };
   return views.map((base) => {
     const view: MeasureView = {
       ...base,
       evidence: {
         label: `${FORMULAS[base.key].name}, ${base.value}: what it is made of`,
-        head: said[base.key].head,
-        records: evidenceRecords(ev[said[base.key].from]),
+        ...(base.key === "health"
+          ? healthEvidence
+          : {
+              head: said[base.key].head,
+              records: evidenceRecords(ev[said[base.key].from]),
+            }),
       },
     };
     const need = needOf(view.key);
-    return r.reports[need]
+    return need === null || r.reports[need]
       ? view
       : {
           ...view,
@@ -340,7 +388,11 @@ const FILLS = {
 } as const;
 
 /** Which report a measure needs from a connected source. */
-function needOf(key: MeasureKey): keyof ProjectReadings["reports"] {
+function needOf(key: MeasureKey): keyof ProjectReadings["reports"] | null {
+  // Health has its own "scored from Building"; it never waits on one source.
+  if (key === "health") {
+    return null;
+  }
   return key === "happened" ? "live" : key === "agents" ? "saved" : "progress";
 }
 

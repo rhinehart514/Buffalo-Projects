@@ -114,7 +114,14 @@ export function changedKeys(r: RowReading | undefined): Set<MeasureKey> {
     return keys;
   }
   if (arrived.progress) {
-    for (const key of ["days", "pace", "sessions", "when", "quiet"] as const) {
+    for (const key of [
+      "health",
+      "days",
+      "pace",
+      "sessions",
+      "when",
+      "quiet",
+    ] as const) {
       keys.add(key);
     }
   }

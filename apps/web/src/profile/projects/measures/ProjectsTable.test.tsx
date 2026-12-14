@@ -1,4 +1,8 @@
 import { render, screen } from "@testing-library/react";
+import {
+  AppRouterContext,
+  type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { expect, it } from "vitest";
 
 import { measureViews } from "./charts";
@@ -8,6 +12,16 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
 import { readingsFrom, type ProjectReadings } from "@/projectRecord/readings";
 
 const NOW = new Date("2026-12-15T04:30:00Z");
+
+// The table opens a project on Enter, so it needs an app router to render.
+const router: AppRouterInstance = {
+  back: () => undefined,
+  forward: () => undefined,
+  refresh: () => undefined,
+  push: () => undefined,
+  replace: () => undefined,
+  prefetch: () => undefined,
+};
 
 function project(id: string, name: string): YourProject {
   return {
@@ -76,14 +90,16 @@ it("shows each project's agent help as the share of commits an agent co-wrote", 
 
 it("sends Connect a source to Sources, and sums agent help across projects", () => {
   render(
-    <ProjectsTable
-      projects={[project("p1", "Koda"), project("p2", "Quiet one")]}
-      readings={{
-        status: "ready",
-        value: { p1: readings(3, 4), p2: readingsFrom([], [], NOW) },
-      }}
-      onRetry={() => undefined}
-    />,
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p1", "Koda"), project("p2", "Quiet one")]}
+        readings={{
+          status: "ready",
+          value: { p1: readings(3, 4), p2: readingsFrom([], [], NOW) },
+        }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
   );
   for (const link of screen.getAllByRole("link", {
     name: "Connect a source",

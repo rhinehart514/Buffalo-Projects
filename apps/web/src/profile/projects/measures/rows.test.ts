@@ -74,7 +74,7 @@ it("narrows to moving rows", () => {
 describe("changedKeys", () => {
   it("marks the progress cells when progress arrived", () => {
     expect([...changedKeys(read.c)].sort()).toEqual(
-      ["days", "pace", "quiet", "sessions", "when"].sort(),
+      ["health", "days", "pace", "quiet", "sessions", "when"].sort(),
     );
     expect(changedKeys(read.a).size).toBe(0);
   });

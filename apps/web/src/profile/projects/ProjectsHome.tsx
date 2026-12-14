@@ -459,7 +459,7 @@ export function ProjectsHome({
             >
               <Icon name="plus" size={16} />
               <span>
-                Add<span className={styles["addWord"]}> project</span>
+                Add <span className={styles["addWord"]}>project</span>
               </span>
             </Button>
           )
