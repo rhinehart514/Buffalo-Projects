@@ -21,6 +21,7 @@
     "scripts/monthly-jobs-edition.ts",
     "scripts/jobs-accuracy-audit.ts",
     "scripts/alerts-digest.ts",
+    "scripts/backfill-repo-history.ts",
     "scripts/search-demand.ts",
     "scripts/notify-search-engines.ts",
     "scripts/refresh-run.ts",

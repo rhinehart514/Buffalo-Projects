@@ -14,7 +14,6 @@ import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import {
   Activity,
   BookmarkSimple,
-  Home,
   Plus,
   Settings,
   UserRound,
@@ -32,13 +31,11 @@ const SIGNED_OUT_PLACES = [
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
-// Your projects open straight on the canvas, no hop through a page; what you
-// saved sits beside them, as it does in the sidebar. Sources is what each
-// project's charts read.
+// Signed in, Projects and Saved lead the sidebar (12/14); the menu keeps
+// what is about you: your settings, and Sources (what each project's charts
+// read) until the sidebar carries it.
 const OWN_PLACES = [
-  { href: "/projects", label: "Your projects", icon: Home },
   { href: "/sources", label: "Sources", icon: Activity },
-  { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

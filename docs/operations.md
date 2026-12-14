@@ -124,6 +124,21 @@ pnpm --filter @buffalo/web data:triage                          # what needs att
 - Jobs and events are independent. If one fails, the other is still validated and published, and the run ends as a failure naming `failedSources`, whether the other published, and the failed step's output.
 - The 15:00 UTC `data-freshness` check is the backstop.
 
+### Repository history backfill
+
+The nightly `/api/cron/record-read` reads each repository's last 30 days. A project's first read goes back twelve weeks; projects attached before 12/14 got that once from `apps/web/scripts/backfill-repo-history.ts`, which also adds agent help to commits recorded earlier. It prints counts only.
+
+```bash
+secret() { gcloud secrets versions access latest --secret="$1" --project=buffalo-projects-4ca32; }
+export FIREBASE_SERVICE_ACCOUNT_BASE64="$(secret FIREBASE_SERVICE_ACCOUNT_BASE64)"
+# The sign-in app's credentials raise GitHub's limit to 5,000 an hour.
+export GITHUB_CLIENT_ID="$(secret GITHUB_CLIENT_ID)" GITHUB_CLIENT_SECRET="$(secret GITHUB_CLIENT_SECRET)"
+mise exec -- pnpm --filter @buffalo/web record:backfill-history             # dry run: reads GitHub, writes nothing
+mise exec -- pnpm --filter @buffalo/web record:backfill-history --execute   # write; rerun until it prints "Done"
+```
+
+Writing is idempotent and resumable: it saves its place after each project (`recordReadCursors/history-backfill`) and carries on from there when GitHub stops it or `--limit=<n>` cuts it short. A second full run writes nothing.
+
 ### Search engine notification
 
 After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify`, against the snapshot production served before (`--base-dir` in storage mode, `--base=HEAD~1` when bundled). It diffs previous and new data the way the sitemap does.

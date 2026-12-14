@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's five tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's seven tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -207,5 +207,13 @@ export const BUILDER_TOOLS: readonly {
   {
     name: "buffalo.funding",
     does: "Programs open on /funding for this project by its company facts, or one program’s packet to draft from. A person sends the application.",
+  },
+  {
+    name: "buffalo.team",
+    does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
+  },
+  {
+    name: "buffalo.column",
+    does: "Write one value in a team’s column for one of its projects, shown as yours and never charted. Only a person changes who is on a team.",
   },
 ];

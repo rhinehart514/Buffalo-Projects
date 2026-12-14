@@ -9,6 +9,7 @@ import "server-only";
 // raises that to 5,000 and is sent only to api.github.com as a header. When
 // GitHub says stop (403 or 429), reading stops and returns what it has.
 
+import { commitAgentSchema, type CommitAgent } from "@buffalo/schema";
 import { z } from "zod";
 
 import { publicFetch } from "@/projectRecord/check/picture";
@@ -21,6 +22,17 @@ const DAY_MS = 86_400_000;
 /** Repositories pushed longer ago than this are not offered. */
 const ACTIVE_DAYS = 180;
 const COMMIT_DAYS = 30;
+/** Twelve weeks: how far back a repository's history is read (the charts' window). */
+export const HISTORY_DAYS = 84;
+/**
+ * A read stops after this many pages of 100: a busier repository is read back
+ * only that far, and says so (`commitsCapped`). 2,500 commits, at most 25
+ * calls, covers twelve weeks of the busiest repository attached on 12/14.
+ */
+const COMMIT_PAGES = 25;
+const RELEASE_PAGES = 3;
+const DEPLOYMENT_PAGES = 5;
+const PAGE = 100;
 const MAX_HTML_BYTES = 1_000_000;
 /** Pictures that are badges, not the project. */
 const BADGE_RE =
@@ -61,6 +73,8 @@ export interface GitHubCommit {
   readonly message: string;
   readonly at: string;
   readonly url: string;
+  /** AI agents a Co-Authored-By trailer names; empty when none. */
+  readonly agents: readonly CommitAgent[];
 }
 
 export interface GitHubRelease {
@@ -70,6 +84,7 @@ export interface GitHubRelease {
   readonly url: string;
 }
 
+/** A deployment to production; previews and other environments are never read. */
 export interface GitHubDeployment {
   readonly id: string;
   readonly environment: string;
@@ -86,10 +101,17 @@ export interface PublishedPackage {
 }
 
 export interface GitHubRepoDetail extends GitHubRepo {
-  /** Commits in the last 30 days, newest first; null when GitHub didn't say. */
+  /** Where this read's history starts: commits, releases and deploys since then. */
+  readonly since: string;
+  /** Commits since `since`, newest first; null when GitHub didn't say. */
   readonly commits: readonly GitHubCommit[] | null;
+  /** The read stopped at its page cap before reaching `since`. */
   readonly commitsCapped: boolean;
+  /** The latest release, however old. */
   readonly release: GitHubRelease | null;
+  /** Every release since `since`, newest first. */
+  readonly releases: readonly GitHubRelease[];
+  /** Production deployments since `since`, newest first. */
   readonly deployments: readonly GitHubDeployment[];
   /** How many people contributed, never who. */
   readonly contributors: number | null;
@@ -105,6 +127,8 @@ export interface GitHubReadDeps {
   /** Authorization header value; defaults to `githubServerAuthorization()`. Null reads unauthenticated. */
   readonly token?: string | null;
   readonly now?: Date;
+  /** Where a repository read's history starts; twelve weeks back by default, never further. */
+  readonly since?: Date;
 }
 
 /** GitHub said stop (403 or 429) before anything could be read. */
@@ -171,6 +195,8 @@ const commitAnswerSchema = z.object({
 
 const releaseAnswerSchema = z.object({
   tag_name: z.string().min(1),
+  draft: z.boolean().nullish(),
+  prerelease: z.boolean().nullish(),
   name: maybeText,
   published_at: maybeText,
   created_at: maybeText,
@@ -180,6 +206,8 @@ const releaseAnswerSchema = z.object({
 const deploymentAnswerSchema = z.object({
   id: z.union([z.number(), z.string()]),
   environment: maybeText,
+  production_environment: z.boolean().nullish(),
+  transient_environment: z.boolean().nullish(),
   created_at: maybeText,
 });
 
@@ -211,6 +239,8 @@ const pypiAnswerSchema = z.object({
 });
 
 const listSchema = z.array(z.unknown());
+/** One entry of a list GitHub answered, not yet read as any shape. */
+type ListItem = z.infer<typeof listSchema>[number];
 
 interface Reader {
   readonly fetcher: typeof fetch;
@@ -481,39 +511,139 @@ export async function readGitHubRepos(
 // ---------------------------------------------------------------------------
 // One repository, read in full
 
+/**
+ * Every page of a list, newest first, until a short page, `enough` says the
+ * rest is older than wanted, or `pages` is reached. A page GitHub won't give
+ * ends the list with what came before it; null when the first page failed.
+ */
+async function readPages(
+  reader: Reader,
+  path: string,
+  pages: number,
+  enough: (page: readonly unknown[]) => boolean = () => false,
+): Promise<{ items: unknown[]; capped: boolean } | "missing" | null> {
+  const items: unknown[] = [];
+  for (let page = 1; page <= pages; page += 1) {
+    const answer = await ask(
+      reader,
+      page === 1 ? path : `${path}&page=${page}`,
+    );
+    if (page === 1 && answer.status === "missing") {
+      return "missing";
+    }
+    const list = await bodyAs(answer, listSchema);
+    if (!list) {
+      return page === 1 ? null : { items, capped: false };
+    }
+    items.push(...list);
+    if (list.length < PAGE || enough(list)) {
+      return { items, capped: false };
+    }
+  }
+  return { items, capped: true };
+}
+
+/** One Co-Authored-By trailer's agent, by its name or address; null for a person. */
+function trailerAgent(name: string, email: string): CommitAgent | null {
+  const both = `${name} <${email}>`;
+  if (
+    /@anthropic\.com$/iu.test(email) ||
+    /^claude(?:[\s-]+(?:code|ai|opus|sonnet|haiku|fable|instant|\d[\w.]*))+$/iu.test(
+      name,
+    )
+  ) {
+    return "Claude";
+  }
+  const named: readonly (readonly [CommitAgent, RegExp])[] = [
+    ["Codex", /\bcodex\b/iu],
+    ["ChatGPT", /\bchatgpt\b/iu],
+    ["Copilot", /\bcopilot\b/iu],
+    ["Cursor", /\bcursor(?:agent|-agent)?\b|@cursor\.(?:com|sh)\b/iu],
+    ["Gemini", /\bgemini\b/iu],
+    ["Jules", /google-labs-jules|\bjules\[bot\]|jules@google\.com/iu],
+    ["Devin", /devin-ai|@devin\.ai\b|^devin\s+ai\b/iu],
+    ["Aider", /\baider\b/iu],
+    ["Amp", /@ampcode\.com\b/iu],
+    ["Cline", /\bcline\b/iu],
+    ["OpenHands", /openhands|all-hands\.dev/iu],
+    ["Windsurf", /windsurf|codeium/iu],
+  ];
+  for (const [agent, pattern] of named) {
+    if (pattern.test(both)) {
+      return agent;
+    }
+  }
+  return /@openai\.com$/iu.test(email) ? "Codex" : null;
+}
+
+/**
+ * The AI agents a commit message names as co-authors, from its
+ * Co-Authored-By trailers only (any case). A person named there is never
+ * kept: only which agent families helped.
+ */
+export function commitAgents(message: string): CommitAgent[] {
+  const found = new Set<CommitAgent>();
+  for (const match of message.matchAll(
+    /^[ \t]*co-authored-by[ \t]*:[ \t]*([^\n<]*?)[ \t]*(?:<([^>\n]*)>)?[ \t]*$/gimu,
+  )) {
+    const agent = trailerAgent(match[1] ?? "", (match[2] ?? "").trim());
+    if (agent) {
+      found.add(agent);
+    }
+  }
+  return commitAgentSchema.options.filter((agent) => found.has(agent));
+}
+
+function commitOf(item: ListItem): GitHubCommit | null {
+  const parsed = commitAnswerSchema.safeParse(item);
+  if (!parsed.success) {
+    return null;
+  }
+  const { sha, html_url: url, commit } = parsed.data;
+  const at = isoOf(commit?.author?.date) ?? isoOf(commit?.committer?.date);
+  if (!at) {
+    return null;
+  }
+  const full = commit?.message ?? "";
+  const message =
+    full.split("\n")[0]!.trim().slice(0, 200) || `Commit ${sha.slice(0, 7)}`;
+  return {
+    sha: sha.slice(0, 64),
+    message,
+    at,
+    url: url.slice(0, 400),
+    agents: commitAgents(full.slice(0, 20_000)),
+  };
+}
+
 async function readCommits(
   reader: Reader,
   base: string,
-): Promise<GitHubCommit[] | null> {
-  const since = new Date(
-    reader.now.getTime() - COMMIT_DAYS * DAY_MS,
-  ).toISOString();
-  const answer = await ask(
+  since: Date,
+  pages = COMMIT_PAGES,
+): Promise<{ commits: GitHubCommit[] | null; capped: boolean }> {
+  const read = await readPages(
     reader,
-    `${base}/commits?since=${since}&per_page=100`,
+    `${base}/commits?since=${since.toISOString()}&per_page=${PAGE}`,
+    pages,
   );
-  if (answer.status === "missing") {
-    return [];
+  if (read === "missing") {
+    return { commits: [], capped: false };
   }
-  const list = await bodyAs(answer, listSchema);
-  if (!list) {
-    return null;
+  if (!read) {
+    return { commits: null, capped: false };
   }
-  return list.flatMap((item) => {
-    const parsed = commitAnswerSchema.safeParse(item);
-    if (!parsed.success) {
+  const seen = new Set<string>();
+  const commits = read.items.flatMap((item) => {
+    const commit = commitOf(item);
+    // A push between pages can repeat one at a page's edge.
+    if (!commit || seen.has(commit.sha)) {
       return [];
     }
-    const { sha, html_url: url, commit } = parsed.data;
-    const at = isoOf(commit?.author?.date) ?? isoOf(commit?.committer?.date);
-    if (!at) {
-      return [];
-    }
-    const message =
-      (commit?.message ?? "").split("\n")[0]!.trim().slice(0, 200) ||
-      `Commit ${sha.slice(0, 7)}`;
-    return [{ sha: sha.slice(0, 64), message, at, url: url.slice(0, 400) }];
+    seen.add(commit.sha);
+    return [commit];
   });
+  return { commits, capped: read.capped };
 }
 
 /** How many commits a repository had in the last 30 days (one call; null if unknown). */
@@ -522,23 +652,26 @@ export async function countRecentCommits(
   deps: GitHubReadDeps = {},
 ): Promise<number | null> {
   const reader = readerOf(deps);
-  const commits = await readCommits(reader, `/repos/${fullName}`);
+  const { commits } = await readCommits(
+    reader,
+    `/repos/${fullName}`,
+    new Date(reader.now.getTime() - COMMIT_DAYS * DAY_MS),
+    1,
+  );
   if (reader.limited) {
     throw new GitHubLimited();
   }
   return commits ? commits.length : null;
 }
 
-async function readRelease(
-  reader: Reader,
-  base: string,
-): Promise<GitHubRelease | null> {
-  const release = await bodyAs(
-    await ask(reader, `${base}/releases/latest`),
-    releaseAnswerSchema,
-  );
-  const at = isoOf(release?.published_at) ?? isoOf(release?.created_at);
-  return release && at
+function releaseOf(item: ListItem): GitHubRelease | null {
+  const parsed = releaseAnswerSchema.safeParse(item);
+  if (!parsed.success || parsed.data.draft || parsed.data.prerelease) {
+    return null;
+  }
+  const release = parsed.data;
+  const at = isoOf(release.published_at) ?? isoOf(release.created_at);
+  return at
     ? {
         tag: release.tag_name.slice(0, 100),
         name: text(release.name, 200),
@@ -548,34 +681,102 @@ async function readRelease(
     : null;
 }
 
+/** Releases newest first, drafts and prereleases left out, as `/releases/latest` does. */
+async function readReleases(
+  reader: Reader,
+  base: string,
+  since: Date,
+): Promise<{ latest: GitHubRelease | null; releases: GitHubRelease[] }> {
+  const older = (item: ListItem) => {
+    const at = releaseOf(item)?.at;
+    return at !== undefined && Date.parse(at) < since.getTime();
+  };
+  const read = await readPages(
+    reader,
+    `${base}/releases?per_page=${PAGE}`,
+    RELEASE_PAGES,
+    (page) => page.length > 0 && older(page.at(-1)),
+  );
+  const all = (read && read !== "missing" ? read.items : [])
+    .map(releaseOf)
+    .filter((release): release is GitHubRelease => release !== null)
+    .sort((a, b) => b.at.localeCompare(a.at));
+  return {
+    latest: all[0] ?? null,
+    releases: all.filter((r) => Date.parse(r.at) >= since.getTime()),
+  };
+}
+
+/**
+ * Whether a deployment went live: GitHub's production flag, or an environment
+ * named for production (Vercel's "Production – app", Netlify's "production",
+ * GitHub Pages). Previews, staging and transient environments never count.
+ */
+export function isProductionDeployment(
+  environment: string | null,
+  flags: {
+    readonly production?: boolean | null | undefined;
+    readonly transient?: boolean | null | undefined;
+  } = {},
+): boolean {
+  if (flags.transient === true) {
+    return false;
+  }
+  if (flags.production === true) {
+    return true;
+  }
+  return /^(?:production|prod|live|github-pages)\b/iu.test(
+    (environment ?? "production").trim(),
+  );
+}
+
 async function readDeployments(
   reader: Reader,
   base: string,
   repoUrl: string,
+  since: Date,
 ): Promise<GitHubDeployment[]> {
-  const list = await bodyAs(
-    await ask(reader, `${base}/deployments?per_page=20`),
-    listSchema,
+  const atOf = (item: ListItem) => {
+    const parsed = deploymentAnswerSchema.safeParse(item);
+    return parsed.success ? isoOf(parsed.data.created_at) : null;
+  };
+  const read = await readPages(
+    reader,
+    `${base}/deployments?per_page=${PAGE}`,
+    DEPLOYMENT_PAGES,
+    (page) => {
+      const at = atOf(page.at(-1));
+      return at !== null && Date.parse(at) < since.getTime();
+    },
   );
-  const cutoff = reader.now.getTime() - COMMIT_DAYS * DAY_MS;
-  return (list ?? [])
-    .flatMap((item) => {
-      const parsed = deploymentAnswerSchema.safeParse(item);
-      const at = parsed.success ? isoOf(parsed.data.created_at) : null;
-      if (!parsed.success || !at || Date.parse(at) < cutoff) {
-        return [];
-      }
-      const environment = text(parsed.data.environment, 80) ?? "production";
-      return [
-        {
-          id: String(parsed.data.id),
-          environment,
-          at,
-          url: `${repoUrl}/deployments/${encodeURIComponent(environment)}`,
-        },
-      ];
-    })
-    .slice(0, 10);
+  const seen = new Set<string>();
+  return (read && read !== "missing" ? read.items : []).flatMap((item) => {
+    const parsed = deploymentAnswerSchema.safeParse(item);
+    const at = parsed.success ? isoOf(parsed.data.created_at) : null;
+    if (!parsed.success || !at || Date.parse(at) < since.getTime()) {
+      return [];
+    }
+    const environment = text(parsed.data.environment, 80) ?? "production";
+    const id = String(parsed.data.id);
+    if (
+      seen.has(id) ||
+      !isProductionDeployment(environment, {
+        production: parsed.data.production_environment,
+        transient: parsed.data.transient_environment,
+      })
+    ) {
+      return [];
+    }
+    seen.add(id);
+    return [
+      {
+        id,
+        environment,
+        at,
+        url: `${repoUrl}/deployments/${encodeURIComponent(environment)}`,
+      },
+    ];
+  });
 }
 
 /** The number of contributors, from the last page GitHub's Link header names. */
@@ -887,17 +1088,26 @@ export async function readGitHubRepo(
     }
   }
   const base = `/repos/${repo.fullName}`;
-  const commits = await readCommits(reader, base);
-  const release = await readRelease(reader, base);
-  const deployments = await readDeployments(reader, base, repo.url);
+  const furthest = reader.now.getTime() - HISTORY_DAYS * DAY_MS;
+  const since = new Date(
+    Math.min(
+      reader.now.getTime(),
+      Math.max(furthest, deps.since?.getTime() ?? furthest),
+    ),
+  );
+  const { commits, capped } = await readCommits(reader, base, since);
+  const { latest, releases } = await readReleases(reader, base, since);
+  const deployments = await readDeployments(reader, base, repo.url, since);
   const contributors = await readContributorCount(reader, base);
   const packages = await readPackages(reader, base, repo.fullName);
   const picture = await readPicture(reader, base, repo);
   return {
     ...repo,
+    since: since.toISOString(),
     commits,
-    commitsCapped: (commits?.length ?? 0) >= 100,
-    release,
+    commitsCapped: capped,
+    release: latest,
+    releases,
     deployments,
     contributors,
     picture,

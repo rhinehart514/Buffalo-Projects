@@ -445,6 +445,30 @@ export const orderDataSchema = z
   })
   .strict();
 
+/**
+ * The AI agents a commit names in a Co-Authored-By trailer, by family; never
+ * a person's name or address.
+ */
+export const commitAgentSchema = z.enum([
+  "Aider",
+  "Amp",
+  "ChatGPT",
+  "Claude",
+  "Cline",
+  "Codex",
+  "Copilot",
+  "Cursor",
+  "Devin",
+  "Gemini",
+  "Jules",
+  "OpenHands",
+  "Windsurf",
+]);
+export type CommitAgent = z.infer<typeof commitAgentSchema>;
+export const commitDataSchema = z
+  .object({ agents: z.array(commitAgentSchema).min(1).max(5) })
+  .strict();
+
 /** Any kind's data that carries a name: the key a newer event supersedes by. */
 export const namedDataSchema = z.looseObject({ name: z.string() });
 
@@ -465,6 +489,7 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventKind, z.ZodType>> = {
   reading: readingDataSchema,
   focus: focusDataSchema,
   order: orderDataSchema,
+  commit: commitDataSchema.optional(),
   deploy: shipDataSchema.optional(),
   release: shipDataSchema.optional(),
   submission: submissionDataSchema,
@@ -535,7 +560,9 @@ export type RecordEvent = z.infer<typeof recordEventSchema>;
 
 /**
  * What an agent key may do. Publishing and membership are never scopes.
- * "loops" is stored on keys minted before 12/12 and grants nothing.
+ * "loops" is stored on keys minted before 12/12 and grants nothing. "team"
+ * (12/14) reads the holder's teams' tables and writes their value columns;
+ * it never creates a team or changes who is on one.
  */
 export const agentScopeSchema = z.enum([
   "read",
@@ -543,6 +570,7 @@ export const agentScopeSchema = z.enum([
   "loops",
   "sources",
   "manage",
+  "team",
 ]);
 export type AgentScope = z.infer<typeof agentScopeSchema>;
 

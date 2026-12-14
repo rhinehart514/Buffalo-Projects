@@ -11,10 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { PenLine } from "@/icons";
-import {
-  looksLikeAddress,
-  type DoorCheck,
-} from "@/profile/projectsHomeContracts";
+import { looksLikeAddress } from "@/profile/projectsHomeContracts";
 import { timeAgo } from "@/profile/public/components/checkedAgo";
 import type {
   ProjectAgent,
@@ -26,14 +23,6 @@ import { STAGE, STAGE_ORDER } from "@/profile/public/record/words";
  * One project as a frame: the same object on the canvas, in the phone stack
  * and at the head of its own page. Also the small words every pane shares.
  */
-
-export type Draft =
-  | { readonly kind: "idea"; readonly said: string }
-  | {
-      readonly kind: "address";
-      readonly said: string;
-      readonly check: DoorCheck | null;
-    };
 
 /** An agent counts as at work for ten minutes after it last wrote. */
 export const WORKING_FOR_MS = 10 * 60 * 1000;
@@ -298,37 +287,6 @@ export function projectFrame(item: YourProject, index: number): FrameModel {
       })),
     draft: false,
     busy: false,
-  };
-}
-
-export function draftFrame(draft: Draft, kept: number): FrameModel {
-  const read = draft.kind === "address" ? draft.check : null;
-  const stage: RecordStage = read?.status === "checked" ? read.stage : "idea";
-  return {
-    id: "draft",
-    number: `P-${String(kept + 1).padStart(2, "0")}`,
-    name:
-      draft.kind === "idea"
-        ? draft.said
-        : read?.status === "checked"
-          ? read.name
-          : host(draft.said),
-    href: null,
-    kicker: draft.kind === "address" && !read ? "reading" : "draft",
-    stage,
-    now:
-      draft.kind === "idea"
-        ? `your words, ${shortDate(new Date().toISOString())}`
-        : read?.status === "checked"
-          ? `read just now from ${host(draft.said)}`
-          : "reading…",
-    next:
-      read?.status === "checked" && read.next
-        ? { text: read.next, paste: null }
-        : NEXT[stage],
-    cursors: [],
-    draft: true,
-    busy: draft.kind === "address" && !read,
   };
 }
 
