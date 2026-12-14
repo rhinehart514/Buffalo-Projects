@@ -146,11 +146,13 @@ describe("PublicShell", () => {
     const yours = within(lists[0]!).getAllByRole("link");
     expect(yours.map((link) => link.textContent)).toEqual([
       "Your projects",
+      "Sources",
       "Saved",
     ]);
     expect(yours[0]).toHaveAttribute("href", "/projects");
     expect(yours[0]).toHaveAttribute("aria-current", "page");
-    expect(yours[1]).toHaveAttribute("href", "/map?saved=1");
+    expect(yours[1]).toHaveAttribute("href", "/sources");
+    expect(yours[2]).toHaveAttribute("href", "/map?saved=1");
     // Projects is listed once, as yours; Buffalo's places follow it.
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),

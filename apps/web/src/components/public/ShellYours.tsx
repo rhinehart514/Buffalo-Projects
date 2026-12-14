@@ -2,7 +2,6 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
-import { PROJECTS_PATH } from "./publicNavigation";
 import styles from "./ShellYours.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -59,7 +58,7 @@ export function YoursStrip() {
   let says: ReactNode = null;
   if (yours && !yours.sourced) {
     says = (
-      <Link href={PROJECTS_PATH} className={styles["ask"]}>
+      <Link href="/sources" className={styles["ask"]}>
         Connect a source to count your days
       </Link>
     );

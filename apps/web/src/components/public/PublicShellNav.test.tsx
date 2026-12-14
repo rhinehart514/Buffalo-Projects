@@ -113,10 +113,10 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Projects and Saved lead the sidebar (12/14); the menu keeps Sources
-    // until the sidebar carries it, and Settings.
+    // Your projects, Sources and Saved lead the sidebar (12/14); the menu
+    // keeps Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Sources", "Settings"],
+      ["Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",

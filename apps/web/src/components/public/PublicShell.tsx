@@ -35,6 +35,7 @@ import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { initials } from "@/components/ui/initials";
 import {
+  Activity,
   BookmarkSimple,
   Briefcase,
   Buildings,
@@ -140,6 +141,7 @@ const YOUR_ICONS: Record<
   ComponentType<{ size?: number; "aria-hidden"?: boolean }>
 > = {
   projects: GridFour,
+  sources: Activity,
   saved: BookmarkSimple,
 };
 
