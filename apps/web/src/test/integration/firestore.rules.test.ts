@@ -30,6 +30,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "builders/owner/privateContext/alerts",
   "searchDemand/signal-1",
   "searchDemandReports/latest",
+  // Sealed source keys: read only by the server's reader, never a browser.
+  "recordSourceSecrets/source-1",
 ] as const;
 
 const RETIRED_PATHS = [

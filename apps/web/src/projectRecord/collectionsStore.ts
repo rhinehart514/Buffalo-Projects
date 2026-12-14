@@ -32,6 +32,11 @@ export const RECORD_COLLECTIONS = Object.freeze({
   oauthClients: "recordOAuthClients",
   /** One-time sign-in codes, stored by hash, deleted when traded. */
   oauthCodes: "recordOAuthCodes",
+  /**
+   * Read-only keys a builder brought for a source, sealed; read only by the
+   * nightly reader, never sent to a browser or an agent. One per source.
+   */
+  sourceSecrets: "recordSourceSecrets",
 });
 
 /** Storage helpers for the named stores beside this one (signalStore.ts, ...). */

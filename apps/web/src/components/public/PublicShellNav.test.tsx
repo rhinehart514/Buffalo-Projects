@@ -123,7 +123,7 @@ describe("PublicShellNav account", () => {
       "/app/settings",
     );
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Your projects", "Saved", "Settings"],
+      ["Your projects", "Sources", "Saved", "Settings"],
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();

@@ -56,7 +56,7 @@ function day(now: Date): string {
  * release renamed since, say) is retried one event at a time, so one changed
  * line never keeps the rest out.
  */
-async function writeEvents(
+export async function writeEvents(
   db: Firestore,
   grant: ReturnType<typeof sourceAdapterGrant>,
   projectId: string,

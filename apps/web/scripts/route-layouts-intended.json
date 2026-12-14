@@ -8,6 +8,7 @@
   "/b/[handle]": "Detail",
   "/b/[handle]/[project]": "Detail",
   "/projects": "Special",
+  "/sources": "Index",
   "/s/[token]": "Detail",
   "/chatgpt": "Read",
   "/cli/login": "Form",

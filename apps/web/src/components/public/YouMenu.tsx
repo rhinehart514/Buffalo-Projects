@@ -12,6 +12,7 @@ import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import {
+  Activity,
   BookmarkSimple,
   Home,
   Plus,
@@ -32,9 +33,11 @@ const SIGNED_OUT_PLACES = [
 ] as const;
 
 // Your projects open straight on the canvas, no hop through a page; what you
-// saved sits beside them, as it does in the sidebar.
+// saved sits beside them, as it does in the sidebar. Sources is what each
+// project's charts read.
 const OWN_PLACES = [
   { href: "/projects", label: "Your projects", icon: Home },
+  { href: "/sources", label: "Sources", icon: Activity },
   { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;

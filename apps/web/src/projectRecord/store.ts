@@ -48,6 +48,12 @@ import {
   removeBoardPins,
 } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
+import {
+  deleteHolderSourceSecrets,
+  deleteProjectSourceSecrets,
+  deleteSourceSecretIn,
+  heldSecretsIn,
+} from "./sourceSecretStore";
 
 export { child, projectRef, RECORD_COLLECTIONS };
 
@@ -204,12 +210,17 @@ export async function changeProjectMembers(
         ),
       ]),
     );
+    // Keys someone brought leave the project with them.
+    const keys = await heldSecretsIn(tx, db, projectId, gone);
     await forgetBoardGrants(tx, db, projectId, [
       ...Object.keys(change.add ?? {}),
       ...(change.remove ?? []),
     ]);
     for (const doc of handed.flatMap((snap) => snap.docs)) {
       tx.delete(doc.ref);
+    }
+    for (const ref of keys) {
+      tx.delete(ref);
     }
     const next = recordProjectSchema.parse({
       ...project,
@@ -357,6 +368,8 @@ export async function detachSource(
       db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
     );
     tx.delete(ref);
+    // A key brought for this source is withdrawn with it.
+    deleteSourceSecretIn(tx, db, sourceId);
     writeInternalEvent(
       tx,
       db,
@@ -789,6 +802,24 @@ export interface PortfolioRow {
 }
 
 /** Every project an actor can reach, each with its cached state (at most 30 s old). */
+/** Every project a person is on, by name; nothing folded. */
+export async function projectsOf(
+  db: Firestore,
+  uid: string,
+): Promise<RecordProject[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", uid)
+    .limit(1000)
+    .get();
+  return snap.docs
+    .flatMap((d) => {
+      const project = recordProjectSchema.safeParse(d.data()).data;
+      return project ? [project] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function readPortfolio(
   db: Firestore,
   grant: ActorGrant,
@@ -1181,6 +1212,8 @@ export async function leaveProjectRecords(
     .where("holderId", "==", uid)
     .get();
   await Promise.all(codes.docs.map((doc) => doc.ref.delete()));
+  // Every source key the account brought, on any project, before anything reads one.
+  await deleteHolderSourceSecrets(db, uid);
   await leaveSharedBoards(db, uid, now);
   const labels = new Set<string>();
   let keysRevoked = await revokeHeldKeys(db, uid, now, labels);
@@ -1319,6 +1352,7 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
     }
   }
   await deleteProjectSignals(db, projectId);
+  await deleteProjectSourceSecrets(db, projectId);
   await db.recursiveDelete(base);
 }
 
@@ -1329,7 +1363,7 @@ export function sourceAdapterGrant(
   uid: string,
   projectId: string,
   sourceId: string,
-  adapter: "github" | "site",
+  adapter: "github" | "site" | "stripe" | "plausible",
 ): ActorGrant {
   return {
     actor: { kind: "source", sourceId, adapter },
