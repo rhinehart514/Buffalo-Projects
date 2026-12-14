@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { FirstStep } from "./FirstStep";
 import { failed } from "./frame";
 import { suggest, type Suggestion } from "./intent";
 import { takeKeepHandoff } from "./keepHandoff";
@@ -90,6 +91,7 @@ export function ProjectsHome({
   // The field and the ways in, under the bar: open when asked, when a
   // handoff or a typed idea arrives, and always while there is no project.
   const [adding, setAdding] = useState(Boolean(add || start.trim() || keep));
+  const [landed, setLanded] = useState<string | null>(null);
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const table = useRef<TableHandle>(null);
@@ -421,6 +423,31 @@ export function ProjectsHome({
   const reading = yours.status === "loading";
   const empty = yours.status === "ready" && all.length === 0;
 
+  // A first sitting: nothing of theirs reads a source yet, so the table
+  // would be blanks. The newest project and its one step stand in for it.
+  // Its readings decide once held, so a source just added keeps this in
+  // place until the table has the charts it read, never a row of blanks.
+  const unread =
+    projects.length > 0 &&
+    projects.every((item) => {
+      const held =
+        readings.status === "ready"
+          ? readings.value[item.project.id]
+          : undefined;
+      return held
+        ? held.connected.length === 0
+        : item.project.sources.length === 0;
+    });
+  // Once a source is added, the step stays to say what it proved until
+  // the person moves on to the table.
+  const first =
+    (landed ? projects.find((item) => item.project.id === landed) : null) ??
+    (unread
+      ? projects.reduce((newest, item) =>
+          (item.since ?? "") > (newest.since ?? "") ? item : newest,
+        )
+      : null);
+
   const open = adding || empty;
   const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
 
@@ -543,7 +570,18 @@ export function ProjectsHome({
             Opening your projects…
           </p>
         ) : null}
-        {projects.length ? (
+        {first && !adding ? (
+          <FirstStep
+            key={first.project.id}
+            item={first}
+            onAdded={() => {
+              setLanded(first.project.id);
+              void load();
+            }}
+            onDone={() => setLanded(null)}
+          />
+        ) : null}
+        {projects.length > (first && !adding ? 1 : 0) ? (
           <ProjectsTable
             handle={table}
             view={view}

@@ -380,7 +380,10 @@ function Table({
 
   return (
     <>
-      <Lead projects={projects} readings={readings} />
+      {/* Figures across projects say nothing the one row doesn't. */}
+      {projects.length > 1 ? (
+        <Lead projects={projects} readings={readings} />
+      ) : null}
       {narrowed ? <p className={styles["note"]}>{narrowed}</p> : null}
       {readings.status === "failed" ? (
         <p className={styles["note"]} role="status">

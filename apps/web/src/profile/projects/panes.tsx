@@ -328,16 +328,23 @@ export function SourceAdder({
   projectId,
   focus,
   onAdded,
+  quiet = false,
 }: {
   projectId: string;
   focus: boolean;
-  onAdded: () => void;
+  /** With the label of what was read. */
+  onAdded: (label: string) => void;
+  /** The page says what was read in place, so no toast. */
+  quiet?: boolean;
 }) {
   const [candidates, setCandidates] = useState<Candidates>({
     status: "loading",
   });
   const [address, setAddress] = useState("");
   const [working, setWorking] = useState<string | null>(null);
+  // Said under the field when quiet: a toast is easy to miss on a page
+  // with one question on it.
+  const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -366,6 +373,7 @@ export function SourceAdder({
 
   const take = async (what: string) => {
     setWorking(what);
+    setProblem(null);
     try {
       const added = await attachToProject(
         await ownerToken(),
@@ -373,7 +381,11 @@ export function SourceAdder({
         what,
       ).catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
       if (!added.ok) {
-        failed(added.error);
+        if (quiet) {
+          setProblem(added.error);
+        } else {
+          failed(added.error);
+        }
         return;
       }
       setAddress("");
@@ -385,12 +397,14 @@ export function SourceAdder({
             }
           : now,
       );
-      say({
-        look: "toast",
-        text: `${added.value.label} added and read.`,
-        irreversible: true,
-      });
-      onAdded();
+      if (!quiet) {
+        say({
+          look: "toast",
+          text: `${added.value.label} added and read.`,
+          irreversible: true,
+        });
+      }
+      onAdded(added.value.label);
     } finally {
       setWorking(null);
     }
@@ -440,7 +454,10 @@ export function SourceAdder({
           ref={field}
           aria-label="A repository or site for this project"
           value={address}
-          onChange={(event) => setAddress(event.target.value)}
+          onChange={(event) => {
+            setAddress(event.target.value);
+            setProblem(null);
+          }}
           placeholder="github.com/you/repo or yoursite.com"
           maxLength={500}
           disabled={working !== null}
@@ -456,6 +473,11 @@ export function SourceAdder({
           Add
         </Button>
       </form>
+      {problem ? (
+        <p className={styles["problem"]} role="alert">
+          {problem}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -675,7 +697,7 @@ export function ImportPanel({
         <p className={styles["quiet"]}>
           {signedIn ? (
             <>
-              Type it in the bar below <kbd className={styles["kbd"]}>/</kbd>. A
+              Type it in the bar above <kbd className={styles["kbd"]}>/</kbd>. A
               sentence is enough; it stays an Idea until a source shows more.
             </>
           ) : (
