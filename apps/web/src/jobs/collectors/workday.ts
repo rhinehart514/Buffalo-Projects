@@ -23,11 +23,14 @@ import {
   type CollectorResult,
   type WorkdayCollectorConfig,
 } from "./types";
+import { parseXmlDocument, xmlChildText, xmlChildren } from "./xml";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
+  CollectorError,
   fetchJson,
   fetchJsonWithStatus,
+  fetchTextWithStatus,
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
@@ -240,6 +243,142 @@ export async function fetchWorkdayPosting(
   return workdayRawPosting(config, source, { externalPath }, detail);
 }
 
+/** The board's sitemap, the one each tenant's robots.txt names for crawlers. */
+export function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
+  return `${trimEndSlash(config.host)}/${workdayLocale(config)}/${config.board}/siteMap.xml`;
+}
+
+/**
+ * The posting paths a board's sitemap lists, as "/job/{place}/{title}_{req}",
+ * with the place the path names ("Buffalo-NY" reads "Buffalo, NY").
+ */
+export function workdaySitemapPostings(
+  xml: string,
+  config: WorkdayCollectorConfig,
+): { externalPath: string; place: string | null }[] {
+  const root = parseXmlDocument(xml).documentElement;
+  if (root.localName !== "urlset") {
+    throw new CollectorError(
+      `Workday sitemap root was <${root.localName}>, not <urlset>`,
+      "invalid_response",
+    );
+  }
+  const marker = `/${config.board}/job/`;
+  const paths = new Map<string, string | null>();
+  for (const entry of xmlChildren(root, "url")) {
+    const loc = xmlChildText(entry, "loc");
+    const at = loc?.indexOf(marker) ?? -1;
+    if (!loc || at < 0) {
+      continue;
+    }
+    const externalPath = loc
+      .slice(at + config.board.length + 1)
+      .split(/[?#]/u)[0]!;
+    const segment = externalPath.split("/")[2] ?? "";
+    const city = /^(.+)-([A-Z]{2})$/u.exec(segment);
+    paths.set(
+      externalPath,
+      city ? `${city[1]!.replaceAll("-", " ")}, ${city[2]}` : null,
+    );
+  }
+  return [...paths].map(([externalPath, place]) => ({ externalPath, place }));
+}
+
+/**
+ * Discovery for tenants whose search answers with a Cloudflare bot challenge
+ * (since 2026-11-16): the board's sitemap, which robots.txt lists for
+ * crawlers, then each posting's CXS detail, the same read the search path
+ * makes. The search is never sent. A sitemap need not list every opening, so
+ * the read is partial: openings it leaves out are not taken as closed.
+ */
+async function collectWorkdaySitemapJobs(
+  config: WorkdayCollectorConfig,
+  source: ReturnType<typeof buildSource>,
+  options: CollectorFetchOptions,
+): Promise<CollectorResult> {
+  const sitemapUrl = workdaySitemapUrl(config);
+  const maxJobs = boundedInteger(config.maxJobs, 1000, 1000);
+  let postings: { externalPath: string; place: string | null }[];
+  let httpStatus: number;
+  try {
+    const response = await fetchTextWithStatus(sitemapUrl, {
+      ...options,
+      ...hostPolicyForUrl(sitemapUrl),
+      headers: { Accept: "application/xml, text/xml", ...options.headers },
+    });
+    httpStatus = response.status;
+    postings = workdaySitemapPostings(response.text, config);
+  } catch (error) {
+    return collectorResult(
+      [],
+      0,
+      null,
+      [],
+      [collectorFailure(error, "listing", canonicalUrl(sitemapUrl))],
+    );
+  }
+
+  // A path that names a place outside WNY is skipped before its detail is
+  // read; one that names none ("Hybrid-Career") is read and placed by detail.
+  const inScope = postings.filter(
+    ({ place }) => place === null || isWnyLocationText(place),
+  );
+  const jobs: RawJobPosting[] = [];
+  const detailFailures: CollectorFailure[] = [];
+  for (const { externalPath } of inScope.slice(0, maxJobs)) {
+    const externalId = workdayExternalId({}, externalPath);
+    try {
+      const detail = await fetchWorkdayDetail(config, externalPath, options);
+      // The search row's first bullet is the requisition id; the detail
+      // carries the same one, so a job keeps its id whichever way it was found.
+      const requisition = stringField(detail, "jobReqId");
+      jobs.push(
+        workdayRawPosting(
+          config,
+          source,
+          { externalPath, bulletFields: requisition ? [requisition] : [] },
+          detail,
+        ),
+      );
+    } catch (error) {
+      detailFailures.push({
+        ...collectorFailure(
+          error,
+          "detail",
+          canonicalUrl(workdayDetailEndpoint(config, externalPath)),
+          externalId,
+        ),
+        kind: "detail",
+      });
+    }
+  }
+
+  const failures: CollectorFailure[] = [
+    {
+      kind: "listing",
+      code: "truncated",
+      message: `Workday search is challenged; read ${Math.min(inScope.length, maxJobs)} WNY postings from the ${postings.length} the board's sitemap lists, which need not be every opening`,
+      httpStatus,
+      url: canonicalUrl(sitemapUrl),
+      externalId: null,
+    },
+  ];
+  const result = collectorResult(
+    jobs,
+    1 + Math.min(inScope.length, maxJobs),
+    httpStatus,
+    detailFailures,
+    failures,
+    true,
+  );
+  result.evidence = {
+    sourceTotal: null,
+    outOfScopeCount: postings.length - inScope.length,
+    partialReasons: ["sitemap discovery"],
+  };
+  return result;
+}
+
 export async function collectWorkdayJobsResult(
   config: WorkdayCollectorConfig,
   options: CollectorFetchOptions = {},
@@ -254,6 +393,9 @@ export async function collectWorkdayJobsResult(
     sourceUrl,
     "Workday CXS",
   );
+  if (config.discovery === "sitemap") {
+    return collectWorkdaySitemapJobs(config, source, options);
+  }
   const pageSize = boundedInteger(config.pageSize, 20, 100);
   const maxPages = boundedInteger(config.maxPages, DEFAULT_MAX_PAGES, 50);
   const maxJobs = boundedInteger(config.maxJobs, pageSize * maxPages, 1000);

@@ -177,7 +177,7 @@ Every job and event read checks the source's robots.txt in code (`apps/web/src/l
 
 - Redirects a fetch follows itself are not rechecked. Adapters that follow redirects by hand check every hop.
 
-When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page), ask the employer for a feed or permission, or pause the source. Run `pnpm --filter @buffalo/web jobs:robots` after adding a source and before restoring a paused one.
+When a source is blocked, never change the collector, URL, user agent or TLS client to get past a rule or challenge. Find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml`; SuccessFactors sites read `/search/` and each `/job/` page; Workday tenants whose search is challenged set `"discovery": "sitemap"` and read the board's robots-listed `siteMap.xml`, then each posting's detail), ask the employer for a feed or permission, or pause the source. Run `pnpm --filter @buffalo/web jobs:robots` after adding a source and before restoring a paused one.
 
 ### Withheld and rejected sources
 

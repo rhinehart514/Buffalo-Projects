@@ -78,6 +78,11 @@ export interface WorkdayCollectorConfig extends CollectorSourceOptions {
   maxPages?: number;
   maxJobs?: number;
   includeDetails?: boolean;
+  /**
+   * "sitemap" reads the board's robots-listed sitemap instead of the search,
+   * for tenants whose search answers with a bot challenge.
+   */
+  discovery?: "search" | "sitemap";
   /** Listing rows whose `locationsText` fails this check are skipped. */
   listingInScope?: (locationsText: string | null) => boolean;
   /**
