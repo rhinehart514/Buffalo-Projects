@@ -6,18 +6,23 @@ import "server-only";
 // full of what those sources show. Nothing is published; running it again
 // adds nothing new.
 
+import { RECORD_LIMITS, type SourceKind } from "@buffalo/schema";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RecordRuleBroken } from "../core";
+import { RecordRuleBroken, sha256, sourceKey } from "../core";
 import {
   attachSource,
   attachedRepos,
   createProject,
   findProjectBySource,
+  loadProject,
   loadRepoCandidates,
   personGrant,
+  RECORD_COLLECTIONS,
   saveRepoCandidates,
+  systemGrant,
+  updateProject,
   type RepoCandidate,
 } from "../store";
 
@@ -33,7 +38,13 @@ import {
   type GitHubRepoDetail,
 } from "./github";
 import { isWnyLocation, WNY_PLACE_LINE } from "./place";
-import { readSiteInto, writeRepoRead, type ReadDeps } from "./write";
+import { classifyAddress, type PublicSource } from "./public";
+import {
+  readPublicInto,
+  readSiteInto,
+  writeRepoRead,
+  type ReadDeps,
+} from "./write";
 
 import { patchBuilder, type BuilderPatch } from "@/builders/service";
 import { checkableAddress } from "@/projectRecord/check/addressCheck";
@@ -253,6 +264,75 @@ async function ensureSiteProject(
   return project.id;
 }
 
+/**
+ * A channel, package, store, events page or campaign pasted on its own: its
+ * own private project, named by what its service calls it once read.
+ */
+async function ensurePublicProject(
+  db: Firestore,
+  uid: string,
+  known: PublicSource,
+  now: Date,
+  deps: ReadDeps,
+): Promise<string | null> {
+  const grant = personGrant(uid);
+  const found = await findProjectBySource(db, grant, known.kind, known.ref);
+  if (found) {
+    return found.project.id;
+  }
+  const held = await db
+    .collection(RECORD_COLLECTIONS.sourceKeys)
+    .doc(sha256(sourceKey(known.kind, known.ref)))
+    .get();
+  if (held.exists) {
+    return null;
+  }
+  const project = await createProject(
+    db,
+    grant,
+    {
+      name: known.label.slice(0, 120),
+      line: "",
+      status: "active",
+      clientId: `${known.kind}:${known.ref.toLowerCase()}`.slice(0, 120),
+    },
+    now,
+  );
+  const source = await attachSource(
+    db,
+    grant,
+    project.id,
+    {
+      kind: known.kind,
+      ref: known.ref,
+      label: known.label,
+      countsPublicly: true,
+    },
+    now,
+  );
+  const read = await readPublicInto(db, uid, project.id, source, now, deps);
+  // The service's own name for it ("Marques Brownlee", "Buffalo WordPress
+  // Users"), written by the reader, never shown as the person's words.
+  const name = read.name?.trim();
+  if (name && name !== project.name) {
+    const current = await loadProject(db, project.id);
+    await updateProject(
+      db,
+      systemGrant("record-read", uid),
+      project.id,
+      {
+        expectedRevision: current.revision,
+        name: name.slice(0, RECORD_LIMITS.nameLength),
+        line:
+          current.line ||
+          (read.description ?? "").slice(0, RECORD_LIMITS.lineLength),
+      },
+      now,
+    );
+  }
+  return project.id;
+}
+
 /** Rank by commits in the last 30 days, counting only the most recently pushed. */
 async function rank(
   repos: readonly GitHubRepo[],
@@ -454,7 +534,10 @@ export async function addAddressProject(
   if (repo) {
     return addRepoProject(db, uid, `${repo.owner}/${repo.repo}`, now, deps);
   }
-  const projectId = await ensureSiteProject(db, uid, url, now, deps);
+  const known = await classifyAddress(url, { fetcher: deps.publicFetcher });
+  const projectId = known
+    ? await ensurePublicProject(db, uid, known, now, deps)
+    : await ensureSiteProject(db, uid, url, now, deps);
   if (!projectId) {
     throw new RecordRuleBroken(
       "taken",
@@ -477,7 +560,7 @@ export async function attachAddress(
   address: string,
   now: Date,
   deps: ReadDeps = {},
-): Promise<{ kind: "repo" | "site"; label: string }> {
+): Promise<{ kind: SourceKind; label: string }> {
   const grant = personGrant(uid);
   const typed = address.trim();
   let fullName: string | null = null;
@@ -489,6 +572,25 @@ export async function attachAddress(
     const repo = url ? githubRepoOf(url) : null;
     fullName = repo ? `${repo.owner}/${repo.repo}` : null;
     site = repo ? null : url;
+  }
+  const known = site
+    ? await classifyAddress(site, { fetcher: deps.publicFetcher })
+    : null;
+  if (known) {
+    const source = await attachSource(
+      db,
+      grant,
+      projectId,
+      {
+        kind: known.kind,
+        ref: known.ref,
+        label: known.label,
+        countsPublicly: true,
+      },
+      now,
+    );
+    await readPublicInto(db, uid, projectId, source, now, deps);
+    return { kind: known.kind, label: source.label };
   }
   if (site) {
     const source = await attachSource(

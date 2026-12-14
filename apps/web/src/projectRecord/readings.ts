@@ -195,6 +195,9 @@ const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
   "doc",
   "tool",
   "payments",
+  "channel",
+  "package",
+  "events",
 ]);
 
 /** Which measures these sources can report, from what they have ever shown. */

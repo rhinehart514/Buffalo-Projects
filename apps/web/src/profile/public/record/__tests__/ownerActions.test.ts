@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { SourceKind } from "@buffalo/schema";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ownerPage, projectPage } from "./fixtures";
@@ -31,7 +32,7 @@ const claim = vi.hoisted(() => ({
 vi.mock("@/projectRecord/read/claim", () => claim);
 interface StoredSource {
   readonly id: string;
-  readonly kind: "repo" | "site";
+  readonly kind: SourceKind;
   readonly key: string;
   readonly label: string;
   readonly url: string | null;

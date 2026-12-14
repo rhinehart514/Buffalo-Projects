@@ -4,6 +4,7 @@ import {
   RECORD_LIMITS,
   recordIdSchema,
   sourceKindSchema,
+  type SourceKind,
 } from "@buffalo/schema";
 import { z } from "zod";
 
@@ -284,9 +285,7 @@ export async function attachToProject(
   token: string,
   projectId: string,
   address: string,
-): Promise<
-  OwnerResult<{ readonly kind: "repo" | "site"; readonly label: string }>
-> {
+): Promise<OwnerResult<{ readonly kind: SourceKind; readonly label: string }>> {
   return asOwner(token, "add that source", async (subject) =>
     attachAddress(
       adminDb,
