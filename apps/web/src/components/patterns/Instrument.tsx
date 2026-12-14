@@ -51,6 +51,11 @@ export interface SourceStampProps {
   readonly staleAfterHours?: number;
   /** Fixed in tests and fixtures; the page's render time otherwise. */
   readonly now?: Date;
+  /**
+   * `row`: inside a row that already names the source (Sources), only the
+   * time shows; the whole line stays its accessible name.
+   */
+  readonly size?: "line" | "row";
 }
 
 const STAMP_TIME = new Intl.DateTimeFormat("en-US", {
@@ -66,27 +71,44 @@ export function SourceStamp({
   checkedAt,
   staleAfterHours = 48,
   now = new Date(),
+  size = "line",
 }: SourceStampProps) {
   const checked = checkedAt ? new Date(checkedAt) : null;
   const valid = checked && !Number.isNaN(checked.getTime()) ? checked : null;
   const stale =
     !valid || now.getTime() - valid.getTime() > staleAfterHours * 3_600_000;
   return (
-    <p className={styles["stamp"]} data-slot="source-stamp">
+    <p
+      className={styles["stamp"]}
+      data-slot="source-stamp"
+      data-size={size}
+      data-stale={stale ? "" : undefined}
+    >
       <Freshness
         state={stale ? "stale" : "current"}
         size="sm"
         label={stale ? "Checked on an earlier day" : "Checked recently"}
       />
-      <span>
-        From {from}
-        {valid && checkedAt ? (
-          <>
-            {" · checked "}
+      {size === "row" ? (
+        <span>
+          <span className="sr-only">From {from} · checked </span>
+          {valid && checkedAt ? (
             <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
-          </>
-        ) : null}
-      </span>
+          ) : (
+            "Not read yet"
+          )}
+        </span>
+      ) : (
+        <span>
+          From {from}
+          {valid && checkedAt ? (
+            <>
+              {" · checked "}
+              <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
+            </>
+          ) : null}
+        </span>
+      )}
     </p>
   );
 }
@@ -506,10 +528,16 @@ export function StageGlyph({
 export function EmptySlot({
   sources,
   action = null,
+  compact = false,
 }: {
   sources: readonly { readonly name: BrandMarkName; readonly label: string }[];
   /** "Connect a source": a secondary ButtonLink. */
   action?: ReactNode;
+  /**
+   * Inside one table cell: the marks and the action only, on a dashed
+   * baseline; "From Stripe" stays the slot's accessible words.
+   */
+  compact?: boolean;
 }) {
   const names = sources.map((source) => source.label);
   const from =
@@ -517,7 +545,7 @@ export function EmptySlot({
       ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`
       : (names[0] ?? "a source");
   return (
-    <div className={styles["empty"]}>
+    <div className={styles["empty"]} data-compact={compact ? "" : undefined}>
       <span className={styles["emptyMarks"]}>
         {sources.map((source) => (
           <BrandMark
@@ -527,7 +555,9 @@ export function EmptySlot({
           />
         ))}
       </span>
-      <span className={styles["emptyWords"]}>From {from}</span>
+      <span className={compact ? "sr-only" : styles["emptyWords"]}>
+        From {from}
+      </span>
       {action}
     </div>
   );
