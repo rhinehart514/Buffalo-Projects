@@ -38,6 +38,7 @@ import {
   Briefcase,
   Buildings,
   Calendar,
+  CalendarDots,
   CaretUpDown,
   CurrencyDollar,
   GridFour,
@@ -135,6 +136,7 @@ const YOUR_ICONS: Record<
   YourPlace["key"],
   ComponentType<{ size?: number; "aria-hidden"?: boolean }>
 > = {
+  week: CalendarDots,
   projects: GridFour,
   saved: BookmarkSimple,
 };

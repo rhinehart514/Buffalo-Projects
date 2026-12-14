@@ -1,4 +1,4 @@
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentReference, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 // When a person last looked at Projects (docs/product.md, 12/14), so rows
@@ -24,12 +24,23 @@ const visitSchema = z.object({
  * look of the sitting before, or null on the first look ever. A look within
  * thirty minutes of the last continues the same sitting.
  */
-export async function lookAtProjects(
+export function lookAtProjects(
   db: Firestore,
   uid: string,
   now: Date,
 ): Promise<string | null> {
-  const ref = db.collection(PROJECTS_VISITS).doc(uid);
+  return lookAt(db, db.collection(PROJECTS_VISITS).doc(uid), now);
+}
+
+/**
+ * Records a look at one place, kept in `ref`, and returns the end of the
+ * sitting before (null on the first look ever). Your week keeps its own.
+ */
+export function lookAt(
+  db: Firestore,
+  ref: DocumentReference,
+  now: Date,
+): Promise<string | null> {
   return db.runTransaction(async (transaction) => {
     const stored = visitSchema.safeParse((await transaction.get(ref)).data());
     const at = now.toISOString();
@@ -41,4 +52,10 @@ export async function lookAtProjects(
     transaction.set(ref, { seenAt: at, since });
     return since;
   });
+}
+
+/** The look a place compares against, read without recording a new one. */
+export async function lastLook(ref: DocumentReference): Promise<string | null> {
+  const stored = visitSchema.safeParse((await ref.get()).data());
+  return stored.success ? stored.data.since : null;
 }

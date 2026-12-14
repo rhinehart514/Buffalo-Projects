@@ -75,5 +75,6 @@
   "/signin/link": "Form",
   "/tuesdays": "Special",
   "/x/[token]": "Form",
-  "/agents": "Special"
+  "/agents": "Special",
+  "/week": "Special"
 }

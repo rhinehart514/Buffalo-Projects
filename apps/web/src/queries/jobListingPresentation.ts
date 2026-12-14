@@ -73,8 +73,12 @@ export function roleTitle(title: string): string {
 }
 
 /** Same employer and role as a reader sees them, at whichever store. */
+export function roleKeyOf(employer: string | null, title: string): string {
+  return [employer, roleTitle(title)].map(normalizeText).join("|");
+}
+
 function roleKey(job: RequisitionFields): string {
-  return [job.employer, roleTitle(job.title)].map(normalizeText).join("|");
+  return roleKeyOf(job.employer, job.title);
 }
 
 /**
