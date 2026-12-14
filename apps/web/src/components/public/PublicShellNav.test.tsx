@@ -113,14 +113,18 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Projects and Saved lead the sidebar (12/14); the menu keeps Sources
-    // until the sidebar carries it, and Settings.
+    // Projects and Saved lead the sidebar (12/14); the menu keeps Sources and
+    // Agents until the sidebar carries them, and Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Sources", "Settings"],
+      ["Sources", "Agents", "Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/app/settings",
+    );
+    expect(places.getByRole("link", { name: "Agents" })).toHaveAttribute(
+      "href",
+      "/agents",
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();

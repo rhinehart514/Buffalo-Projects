@@ -396,6 +396,49 @@ describe("a new agent's first calls", () => {
     );
   });
 
+  it("read who else works here with the portfolio, and never miss the portfolio for it", async () => {
+    const agents = {
+      agents: [{ id: "koda01", name: "Koda", you: true, weeks: [] }],
+      recent: [],
+    };
+    const paths: string[] = [];
+    connectedWith(
+      vi.fn(async (input: string | URL | Request) => {
+        const path = new URL(new Request(input).url).pathname;
+        paths.push(path);
+        return path === "/api/agents"
+          ? Response.json(agents)
+          : Response.json({
+              projects: [{ project: { id: "p1", name: "Koda" }, state: {} }],
+            });
+      }),
+    );
+    const read = async () => {
+      const result = await withClient((client) =>
+        client.callTool({ name: "buffalo.project", arguments: {} }),
+      );
+      const [first] = z
+        .array(z.object({ text: z.string() }))
+        .parse(result.content);
+      return z
+        .record(z.string(), z.json())
+        .parse(JSON.parse(first?.text ?? "{}"));
+    };
+    expect((await read())["agents"]).toEqual(agents);
+    expect(paths.sort()).toEqual(["/api/agents", "/api/projects"]);
+
+    connectedWith(
+      vi.fn(async (input: string | URL | Request) =>
+        new URL(new Request(input).url).pathname === "/api/agents"
+          ? Response.json({ error: "This key cannot read" }, { status: 403 })
+          : Response.json({ projects: [] }),
+      ),
+    );
+    const fallback = await read();
+    expect(fallback["agents"]).toBeUndefined();
+    expect(fallback["next"]).toContain("No projects reach this key yet");
+  });
+
   it("turn a wrong project id into a pointer at listing projects", async () => {
     connectedWith(
       vi.fn(async () =>

@@ -3,13 +3,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
-import { SectionCard, SettingsWaiting } from "./components/SettingsAtoms";
+import {
+  SectionCard,
+  SettingsLine,
+  SettingsWaiting,
+} from "./components/SettingsAtoms";
 import {
   AccountSection,
   type EmailChangeRequest,
   type PasswordChangeRequest,
 } from "./sections/AccountSection";
-import { AgentKeysSection } from "./sections/AgentKeysSection";
 import { AlertsSection } from "./sections/AlertsSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
@@ -19,7 +22,7 @@ import { IdentitySection } from "./sections/IdentitySection";
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { getIdToken } from "@/lib/http/getIdToken";
@@ -28,6 +31,10 @@ import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import fi from "@/profile/Instrument.module.css";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
+
+/** Where your agents are now; old links to their section land there. */
+const AGENTS_PATH = "/agents";
+const MOVED_TO_AGENTS = new Set(["agents", "sources", "assistant-key"]);
 
 /** Where a section a link can name used to be, now under Account. */
 const FOLDED_INTO_ACCOUNT = new Set(["privacy", "vouches"]);
@@ -49,9 +56,10 @@ export default function SettingsPage() {
   const loaded = originalBuilder !== null;
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    // Connections, then Sources, folded into Agent keys.
-    if (hash === "sources" || hash === "assistant-key") {
-      window.history.replaceState(null, "", "#agents");
+    // Agent keys (once Connections, then Sources) moved to their own page.
+    if (MOVED_TO_AGENTS.has(hash)) {
+      router.replace(AGENTS_PATH);
+      return;
     }
     if (FOLDED_INTO_ACCOUNT.has(hash)) {
       window.history.replaceState(null, "", "#account");
@@ -373,7 +381,20 @@ export default function SettingsPage() {
                 onSaved={setOriginalBuilder}
               />
             </SectionCard>
-            <AgentKeysSection />
+            <SectionCard id="agent-keys" title="Agents">
+              <SettingsLine
+                name="Your agents"
+                says="Connect one, see what each recorded, limit it to some projects or switch it off."
+              >
+                <ButtonLink
+                  variant="secondary"
+                  size="sm"
+                  render={<Link href={AGENTS_PATH} />}
+                >
+                  Open Agents
+                </ButtonLink>
+              </SettingsLine>
+            </SectionCard>
             <AlertsSection />
             <DangerSection onDelete={() => setDeleteOpen(true)} />
             <DeleteAccountDialog

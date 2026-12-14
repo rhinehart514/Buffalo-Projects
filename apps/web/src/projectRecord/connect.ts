@@ -7,7 +7,7 @@ import { PUBLIC_SITE_URL } from "@/lib/publicPages";
  */
 export const AGENT_MCP_URL = `${PUBLIC_SITE_URL}/api/agent/mcp`;
 
-/** An agent key from Settings, under Your agents. */
+/** An agent key, made on Agents. */
 export const AGENT_KEY_PLACEHOLDER = "bpk_your_agent_key";
 
 export interface ConnectSnippet {
