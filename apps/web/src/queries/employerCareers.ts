@@ -175,6 +175,8 @@ export interface EmployerLocationPage {
   readonly location: string;
   readonly count: number;
   readonly indexable: boolean;
+  /** The town's openings, so the sitemap can date the page by its newest. */
+  readonly jobs: readonly BuffaloNowJob[];
 }
 
 /** Every employer-by-town page; the sitemap keeps the indexable ones. */
@@ -192,6 +194,12 @@ export function listEmployerLocationPages(
       location: town.slug,
       count: town.count,
       indexable: town.employerTownPath !== null,
+      jobs: jobs.filter(
+        (job) =>
+          job.city &&
+          job.locationPath &&
+          lastPathSegment(job.locationPath) === town.slug,
+      ),
     })),
   );
 }

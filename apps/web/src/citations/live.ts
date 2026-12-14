@@ -69,6 +69,14 @@ const openingsByOccupation = cache(() => {
   return { groups, asOf: latestCheck ?? projection.generatedAt };
 });
 
+/** Today's openings per occupation with a kit, so the sitemap can date each kit. */
+export function citationOccupationJobs(): ReadonlyMap<
+  string,
+  readonly BuffaloNowJob[]
+> {
+  return openingsByOccupation().groups;
+}
+
 export interface CitationOccupation {
   readonly socCode: string;
   readonly title: string;

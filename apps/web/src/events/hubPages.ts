@@ -23,6 +23,7 @@ import {
   eventTimeLabel,
   groupByWeek,
   newestCheckedAt,
+  newestFirstSeen,
   topicHosts,
   type DatedTopicEvent,
 } from "./topics";
@@ -557,17 +558,6 @@ export function weekendAnswers(
     });
   }
   return answers;
-}
-
-/** The newest listing's first appearance, so lastmod moves only on a new event. */
-function newestFirstSeen(
-  rows: readonly DatedTopicEvent[],
-  firstSeenAt: (event: PublishedEvent) => string | undefined = () => undefined,
-): string | undefined {
-  return rows
-    .map(({ event }) => firstSeenAt(event) ?? event.checkedAt)
-    .sort()
-    .at(-1);
 }
 
 /** Series and venue pages a sitemap should list. */

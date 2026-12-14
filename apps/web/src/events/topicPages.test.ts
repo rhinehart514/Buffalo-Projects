@@ -132,4 +132,13 @@ describe("indexableEventListPages", () => {
       summarizeTopics(events, today).find((t) => t.slug === "maker"),
     ).toMatchObject({ count: 0, indexable: false });
   });
+
+  it("dates a page by its newest listing's first appearance, not the daily source read", () => {
+    const firstSeen = "2026-10-20T08:00:00.000Z";
+    const pages = indexableEventListPages(events, today, () => firstSeen);
+    expect(pages.map((page) => page.lastModified)).toEqual([
+      firstSeen,
+      firstSeen,
+    ]);
+  });
 });

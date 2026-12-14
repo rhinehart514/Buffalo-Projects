@@ -20,7 +20,7 @@ export function eventPageDescriptors(context: {
   const firstSeenAt = (event: { id: string }) =>
     firstSeen[event.id]?.firstSeenAt;
   const past = collectPastEventEntries(today, records, firstSeen);
-  const lists = indexableEventListPages(events, today);
+  const lists = indexableEventListPages(events, today, firstSeenAt);
   const hubs = indexableEventHubPages(events, today, past, firstSeenAt);
   const holidays = indexableHolidayPages(events, today, firstSeenAt);
   const indexed = searchIndexedEventIds(events, today);

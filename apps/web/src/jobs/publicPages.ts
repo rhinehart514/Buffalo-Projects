@@ -28,14 +28,17 @@ export function jobIndexPage(): PublicPageDescriptor {
   };
 }
 
-/** The newest first-seen time among a hub's openings: when it last gained one. */
-function newestFirstSeen(
-  jobs: readonly {
-    id: string | null;
-    sourceId: string;
-    title: string | null;
-  }[],
-): string {
+type JobIdentityRow = {
+  id: string | null;
+  sourceId: string;
+  title: string | null;
+};
+
+/**
+ * The newest first-seen time among a hub's openings: when it last gained one.
+ * A lastmod that moves on every refresh teaches Google to ignore it.
+ */
+export function newestFirstSeen(jobs: readonly JobIdentityRow[]): string {
   return (
     jobs.reduce((newest, job) => {
       const seen = jobFirstSeenAt(job, PUBLISHED_JOBS_SNAPSHOT.generatedAt);
@@ -49,21 +52,18 @@ export interface JobPublicPageInputs {
     employer: string;
     location: string;
     indexable: boolean;
+    jobs: readonly JobIdentityRow[];
   }[];
   entryLevelItTotal: number;
-  roles: readonly { path: string; indexable: boolean }[];
+  roles: readonly {
+    path: string;
+    indexable: boolean;
+    jobs: readonly JobIdentityRow[];
+  }[];
   hasPayByRole: boolean;
   facets: readonly {
     path: string;
-    projection: {
-      data: {
-        jobs: readonly {
-          id: string | null;
-          sourceId: string;
-          title: string | null;
-        }[];
-      };
-    };
+    projection: { data: { jobs: readonly JobIdentityRow[] } };
   }[];
 }
 
@@ -97,7 +97,7 @@ export function jobPublicPages(
       ),
   ).map((collection) => ({
     path: `/jobs/employer/${collection.slug}`,
-    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    lastModified: newestFirstSeen(collection.jobs),
     changeFrequency: "daily",
     priority: 0.65,
   }));
@@ -105,7 +105,7 @@ export function jobPublicPages(
     .filter((page) => page.indexable)
     .map((page) => ({
       path: `/jobs/employer/${page.employer}/${page.location}`,
-      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      lastModified: newestFirstSeen(page.jobs),
       changeFrequency: "daily",
       priority: 0.6,
     }));
@@ -128,7 +128,7 @@ export function jobPublicPages(
       ),
   ).map((collection) => ({
     path: `/jobs/sector/${collection.slug}`,
-    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    lastModified: newestFirstSeen(collection.jobs),
     changeFrequency: "daily",
     priority: 0.65,
   }));
@@ -146,13 +146,14 @@ export function jobPublicPages(
       : [];
   // Role pages, their index, and the pay table, each only while indexable.
   const roles = inputs.roles.filter((role) => role.indexable);
+  const allRoleJobs = roles.flatMap((role) => role.jobs);
   const rolePages: PublicPageDescriptor[] = [
-    ...(roles.length ? ["/jobs/role"] : []),
-    ...(inputs.hasPayByRole ? ["/jobs/pay"] : []),
-    ...roles.map((role) => role.path),
-  ].map((path) => ({
-    path: `${path}`,
-    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    ...(roles.length ? [{ path: "/jobs/role", jobs: allRoleJobs }] : []),
+    ...(inputs.hasPayByRole ? [{ path: "/jobs/pay", jobs: allRoleJobs }] : []),
+    ...roles,
+  ].map(({ path, jobs }) => ({
+    path,
+    lastModified: newestFirstSeen(jobs),
     changeFrequency: "daily",
     priority: 0.6,
   }));
