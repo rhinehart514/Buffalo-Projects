@@ -470,8 +470,8 @@ function BuilderMcp() {
       <p className={cn("mt-5", prose)}>
         Add the address to Claude, ChatGPT, Claude Code, Cursor or VS Code and
         sign in when it asks. Nothing to paste after that: saying yes makes the
-        agent its own key, listed in Settings under Your agents, where you can
-        switch it off.
+        agent its own key, listed on Agents with what it recorded, where you can
+        rename it, limit it to some projects or switch it off.
       </p>
       <p className={cn("mt-5", prose)}>
         Your agent keeps working in its own tools and records what happened
@@ -516,10 +516,10 @@ function BuilderMcp() {
         ))}
       </div>
       <p className={cn("mt-10", prose)}>
-        A client that can&rsquo;t sign in takes a key instead: make one in
-        Settings under Your agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and
-        send it in an <Code>Authorization: Bearer</Code> header. A request
-        without one is refused.
+        A client that can&rsquo;t sign in takes a key instead: make one on
+        Agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and send it in an{" "}
+        <Code>Authorization: Bearer</Code> header. A request without one is
+        refused.
       </p>
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         {hostedSnippets(AGENT_KEY_PLACEHOLDER).map((snippet) => (

@@ -45,7 +45,7 @@ function unauthorized(site: string): Response {
   const response = failure(
     401,
     -32001,
-    `Not signed in. Add ${site}/api/agent/mcp to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/app/settings#agents. A key that stopped working was revoked: sign in again.`,
+    `Not signed in. Add ${site}/api/agent/mcp to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
   );
   response.headers.set(
     "WWW-Authenticate",
