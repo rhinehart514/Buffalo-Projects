@@ -31,6 +31,7 @@ import {
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { useShellYoursStore } from "@/profile/shellYoursStore";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
@@ -100,6 +101,8 @@ export function ProjectsHome({
           .filter((item) => item.project.status !== "paused")
           .map((item) => item.project.id),
       );
+      // A project kept, renamed or let go here shows in the sidebar too.
+      void useShellYoursStore.getState().refresh();
     }
   }, [readMeasures]);
 

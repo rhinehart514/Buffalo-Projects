@@ -173,7 +173,7 @@ describe("PublicShellNav bar", () => {
       "Buffalo Projects home",
       "Jobs",
       "Events",
-      "Projects",
+      "Start a project",
       "Organizations",
       "Funding",
       "Search Buffalo jobs, events and organizations",
@@ -186,12 +186,11 @@ describe("PublicShellNav bar", () => {
     );
   });
 
-  it("always offers Projects", () => {
+  it("always offers to start a project", () => {
     renderNavigation("/projects");
-    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      screen.getByRole("link", { name: "Start a project" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("searches into the Map and opens Saved on the Map", () => {

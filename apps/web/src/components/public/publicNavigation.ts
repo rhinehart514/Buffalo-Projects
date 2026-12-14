@@ -29,10 +29,13 @@ const ORGANIZATIONS: ShellPlace = {
   href: "/organizations",
   label: "Organizations",
 };
+// Never a bare "Projects": on a site called Buffalo Projects it reads as a
+// list of Buffalo's projects (12/14). Signed out it is where one starts;
+// signed in, Your projects leads the sidebar (YOUR_PLACES).
 const PROJECTS: ShellPlace = {
   key: "projects",
   href: PROJECTS_PATH,
-  label: "Projects",
+  label: "Start a project",
 };
 const FUNDING: ShellPlace = {
   key: "funding",
@@ -62,7 +65,7 @@ export interface YourPlace {
  * routes ship; Settings and your profile stay in the avatar menu.
  */
 export const YOUR_PLACES: readonly YourPlace[] = [
-  { key: "projects", href: PROJECTS_PATH, label: "Projects" },
+  { key: "projects", href: PROJECTS_PATH, label: "Your projects" },
   { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
 ];
 
