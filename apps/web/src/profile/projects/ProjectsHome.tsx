@@ -31,14 +31,21 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
+import {
+  fetchLookedAt,
+  fetchYourProjects,
+  heldReadings,
+  LOOKED,
+  PROJECTS,
+  readReadings,
+  useHeldReads,
+  useYourProjects,
+} from "@/profile/ownerData";
+import { peekOwnerRead, readOwner } from "@/profile/ownerReads";
 import {
   addRepository,
   keepYourProject,
-  lookAtYourProjects,
   readYourNews,
-  readYourProjects,
-  readYourReadings,
   setBackBurner,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
@@ -76,8 +83,6 @@ export function ProjectsHome({
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const [said, setSaid] = useState(start);
-  const [yours, setYours] = useState<Yours>({ status: "loading" });
-  const [readings, setReadings] = useState<Readings>({ status: "loading" });
   const [keeping, setKeeping] = useState(false);
   const [way, setWay] = useState<Way | null>(
     add === "github" ? "github" : null,
@@ -90,52 +95,76 @@ export function ProjectsHome({
   const table = useRef<TableHandle>(null);
   const [typed, setTyped] = useState("");
   const [view, setView] = useState<RowView>({ kind: "all" });
-  // When the person last looked before this sitting: what arrived after it
-  // rises, marked. Read once a sitting; undefined until it is.
-  const since = useRef<string | null | undefined>(undefined);
-  const [lookedAt, setLookedAt] = useState<string | null>(null);
   const polled = useRef<string>(new Date().toISOString());
+  // A beat for the poll to re-render on, so an agent's thirty minutes run
+  // out on time.
+  const [, setBeat] = useState(0);
 
-  const readMeasures = useCallback(async (ids: readonly string[]) => {
-    if (!ids.length) {
-      setReadings({ status: "ready", value: {} });
-      return;
+  // Your projects and their readings come from the cache every signed-in
+  // page shares: shown at once when held, read again behind them.
+  const projectsRead = useYourProjects(initialized ? uid : null);
+  const yours = useMemo<Yours>(
+    () =>
+      projectsRead.value !== undefined
+        ? { status: "ready", value: projectsRead.value }
+        : projectsRead.error
+          ? { status: "failed", error: projectsRead.error }
+          : { status: "loading" },
+    [projectsRead.value, projectsRead.error],
+  );
+  const readingIds = useMemo(
+    () =>
+      (projectsRead.value?.projects ?? [])
+        .filter((item) => item.project.status !== "paused")
+        .map((item) => item.project.id),
+    [projectsRead.value],
+  );
+  // Re-renders as each reading lands.
+  useHeldReads();
+  // When the person last looked before this sitting: what arrived after it
+  // rises, marked. Read once a sitting (held across pages, so coming back
+  // keeps the marks); undefined until it is.
+  const looked = peekOwnerRead<string | null>(uid, LOOKED);
+  const since = looked.at ? (looked.value ?? null) : undefined;
+  const lookedAt = since ?? null;
+  useEffect(() => {
+    if (uid && !peekOwnerRead(uid, LOOKED).at) {
+      void readOwner(uid, LOOKED, fetchLookedAt);
     }
-    const token = await ownerToken();
-    if (since.current === undefined) {
-      const looked = await lookAtYourProjects(token).catch(() => null);
-      since.current = looked?.ok ? looked.value : null;
-      setLookedAt(since.current);
+  }, [uid]);
+  // Until the marks are read, the plain readings (the same charts) show.
+  const readings: Readings =
+    projectsRead.value === undefined
+      ? { status: "loading" }
+      : heldReadings(uid, readingIds, lookedAt);
+  useEffect(() => {
+    if (uid && readingIds.length && since !== undefined) {
+      polled.current = new Date().toISOString();
+      void readReadings(uid, readingIds, since);
     }
-    polled.current = new Date().toISOString();
-    const read = await readYourReadings(token, ids, since.current).catch(
-      () => ({ ok: false as const }),
-    );
-    setReadings(
-      read.ok ? { status: "ready", value: read.value } : { status: "failed" },
-    );
-  }, []);
+  }, [uid, readingIds, since]);
+
+  const readMeasures = useCallback(
+    async (ids: readonly string[]) => {
+      if (uid && ids.length) {
+        await readReadings(uid, ids, since ?? null, { force: true });
+      }
+    },
+    [uid, since],
+  );
 
   const load = useCallback(async () => {
-    const token = await ownerToken();
-    let result = await readYourProjects(token);
-    // A new account may not have its Builder yet: make it, then read again.
-    if ((!result.ok || result.value === null) && (await ensureOwnBuilder())) {
-      result = await readYourProjects(await ownerToken());
+    if (!uid) {
+      return;
     }
-    setYours(
-      result.ok
-        ? { status: "ready", value: result.value }
-        : { status: "failed", error: result.error },
+    await readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
+    const value = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
+    await readMeasures(
+      (value?.projects ?? [])
+        .filter((item) => item.project.status !== "paused")
+        .map((item) => item.project.id),
     );
-    if (result.ok) {
-      void readMeasures(
-        (result.value?.projects ?? [])
-          .filter((item) => item.project.status !== "paused")
-          .map((item) => item.project.id),
-      );
-    }
-  }, [readMeasures]);
+  }, [uid, readMeasures]);
 
   const keepIt = useCallback(
     async (text: string) => {
@@ -190,9 +219,6 @@ export function ProjectsHome({
     if (!initialized || !uid) {
       return;
     }
-    void load().catch(() =>
-      setYours({ status: "failed", error: "Your projects didn’t load." }),
-    );
     if (ran.current) {
       return;
     }
@@ -220,17 +246,8 @@ export function ProjectsHome({
   // Records that arrive while the page is open move into their cells: a
   // small check a minute for anything new, then only the projects that
   // moved are read again.
-  const readingIds = useMemo(
-    () =>
-      yours.status === "ready" && yours.value
-        ? yours.value.projects
-            .filter((item) => item.project.status !== "paused")
-            .map((item) => item.project.id)
-        : [],
-    [yours],
-  );
   useEffect(() => {
-    if (!readingIds.length) {
+    if (!uid || !readingIds.length || since === undefined) {
       return undefined;
     }
     const tick = async () => {
@@ -244,26 +261,15 @@ export function ProjectsHome({
         () => null,
       );
       if (!news?.ok || !news.value.length) {
-        // Still re-render, so an agent's thirty minutes run out on time.
-        setReadings((current) => ({ ...current }));
+        setBeat((beat) => beat + 1);
         return;
       }
-      const fresh = await readYourReadings(
-        token,
-        news.value,
-        since.current ?? null,
-      ).catch(() => null);
-      if (fresh?.ok) {
-        setReadings((current) =>
-          current.status === "ready"
-            ? { status: "ready", value: { ...current.value, ...fresh.value } }
-            : current,
-        );
-      }
+      // Only the projects that moved, into the same cache every page reads.
+      await readReadings(uid, news.value, since, { force: true });
     };
     const timer = window.setInterval(() => void tick(), POLL_MS);
     return () => window.clearInterval(timer);
-  }, [readingIds]);
+  }, [uid, readingIds, since]);
 
   const openAdd = useCallback((words = "") => {
     setAdding(true);

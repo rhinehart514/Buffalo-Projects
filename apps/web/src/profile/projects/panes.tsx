@@ -12,6 +12,7 @@ import {
 } from "./frame";
 import styles from "./projects.module.css";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
@@ -240,6 +241,7 @@ export function ProjectInspector({
             </ul>
             <ButtonLink
               href={item.project.path}
+              render={<Link href={item.project.path} />}
               variant="secondary"
               size="sm"
               className={styles["wide"]}

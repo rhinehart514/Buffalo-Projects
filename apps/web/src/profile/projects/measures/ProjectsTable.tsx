@@ -561,7 +561,12 @@ function Row({
           <EmptySlot
             sources={FILLS_PROJECT}
             action={
-              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+              <ButtonLink
+                href={SOURCES_HREF}
+                render={<Link href={SOURCES_HREF} />}
+                variant="secondary"
+                size="xs"
+              >
                 Connect a source
               </ButtonLink>
             }
@@ -672,7 +677,12 @@ function PhoneRow({
         <EmptySlot
           sources={FILLS_PROJECT}
           action={
-            <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+            <ButtonLink
+              href={SOURCES_HREF}
+              render={<Link href={SOURCES_HREF} />}
+              variant="secondary"
+              size="xs"
+            >
               Connect a source
             </ButtonLink>
           }
@@ -718,7 +728,11 @@ function ProjectPeek({
       subtitle={item.project.description || undefined}
       action={
         <PeekAction>
-          <ButtonLink href={item.project.path} size="sm">
+          <ButtonLink
+            href={item.project.path}
+            render={<Link href={item.project.path} />}
+            size="sm"
+          >
             Open the project
           </ButtonLink>
         </PeekAction>
@@ -765,7 +779,12 @@ function ProjectPeek({
           <EmptySlot
             sources={FILLS_PROJECT}
             action={
-              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+              <ButtonLink
+                href={SOURCES_HREF}
+                render={<Link href={SOURCES_HREF} />}
+                variant="secondary"
+                size="xs"
+              >
                 Connect a source
               </ButtonLink>
             }

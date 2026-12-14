@@ -309,8 +309,56 @@
   animation: bp-route-exit var(--duration-exit) var(--ease-exit) both;
 }
 
+/* 180ms: inside the 150-200ms a move between pages gets, never longer. */
 ::view-transition-new(.bp-route) {
-  animation: bp-route-enter var(--duration-settle) var(--ease-out) both;
+  animation: bp-route-enter 180ms var(--ease-out) both;
+}
+
+/* The shell holds still across every move, Linear's way: the sidebar and
+   the phone bar are captured on their own and drawn new at once, so they
+   never fade or lift with the page, even between page groups that mount
+   the shell anew. The page bar keeps its place while its words cross-fade
+   and only the page under it rises. */
+[data-public-sidebar] {
+  view-transition-name: bp-shell-side;
+}
+
+[data-public-bar] {
+  view-transition-name: bp-shell-bar;
+}
+
+[data-page-bar] {
+  view-transition-name: bp-page-bar;
+}
+
+::view-transition-group(bp-shell-side),
+::view-transition-group(bp-shell-bar),
+::view-transition-group(bp-page-bar) {
+  animation: none;
+  z-index: 2;
+}
+
+::view-transition-old(bp-shell-side),
+::view-transition-old(bp-shell-bar) {
+  display: none;
+}
+
+::view-transition-new(bp-shell-side),
+::view-transition-new(bp-shell-bar) {
+  animation: none;
+}
+
+::view-transition-old(bp-page-bar) {
+  animation: bp-route-exit var(--duration-exit) var(--ease-exit) both;
+}
+
+::view-transition-new(bp-page-bar) {
+  animation: bp-page-fade 180ms var(--ease-out) both;
+}
+
+/* Clicks during a move reach the page instead of the overlay. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* Shared elements (project card → project hero) get the slower settle

@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NOW, project, projectPage } from "./fixtures";
 
+import type { User } from "firebase/auth";
+
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 const actions = vi.hoisted(() => ({
@@ -40,6 +42,8 @@ vi.mock("@/components/patterns/Say/say", () => ({
 }));
 
 const { ProjectView } = await import("../ProjectView");
+const { forgetOwnerReads } = await import("@/profile/ownerReads");
+const { useAuthStore } = await import("@/stores/authStore");
 const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
 
 const reload = vi.fn(async () => undefined);
@@ -106,6 +110,9 @@ async function room(router = recordingRouter(), settings = true) {
 
 describe("ProjectRoom", () => {
   beforeEach(() => {
+    // The room reads its row from the cache the signed-in pages share.
+    forgetOwnerReads();
+    useAuthStore.setState({ user: { uid: "ada" } as User, initialized: true });
     actions.readYourProjects.mockResolvedValue({
       ok: true,
       value: {

@@ -18,8 +18,16 @@ import {
   useReaderHandle,
   type SubscribeToOwnerAuth,
 } from "@/profile/owner";
+import { projectKey } from "@/profile/ownerData";
+import {
+  peekOwnerRead,
+  sourceOf,
+  useOwnerReads,
+  writeOwner,
+} from "@/profile/ownerReads";
 import { ProjectRoom } from "@/profile/projects/ProjectRoom";
 import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 
 export interface OwnerReads {
   readonly page: (
@@ -39,6 +47,12 @@ const READS: OwnerReads = {
   project: readOwnProject,
   token: ownerToken,
 };
+
+/** Where a project read is held: the shared entry, unless reads are injected. */
+function heldKeyOf(reads: OwnerReads, handle: string, projectId: string) {
+  const key = projectKey(handle, projectId);
+  return reads === READS ? key : `${key}#${sourceOf(reads)}`;
+}
 
 type Owned =
   | { readonly kind: "builder"; readonly page: BuilderPage }
@@ -102,6 +116,16 @@ export function OwnerSwitch({
     reads,
   });
   const [owned, setOwned] = useState<Owned | null>(null);
+  // Your project as last read on this visit, shown at once while it is read
+  // again: the cache every signed-in page shares, kept per person.
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  useOwnerReads();
+  const heldKey = where.projectId
+    ? heldKeyOf(reads, where.handle, where.projectId)
+    : null;
+  const held = heldKey
+    ? (peekOwnerRead<ProjectPage | null>(uid, heldKey).value ?? null)
+    : null;
   // An owner's read that came back empty or failed: show the visitor's page.
   const [readFailed, setReadFailed] = useState(false);
   // The read itself broke (network, expired sign-in), as opposed to "not yours".
@@ -112,6 +136,9 @@ export function OwnerSwitch({
     if (where.projectId) {
       const read = await reads.project(token, where.handle, where.projectId);
       const found = read.ok && read.value ? read.value : null;
+      if (uid && read.ok) {
+        writeOwner(uid, heldKeyOf(reads, where.handle, where.projectId), found);
+      }
       setOwned(found ? { kind: "project", page: found } : null);
       setReadFailed(!found);
       setReadError(read.ok ? null : read.error);
@@ -122,7 +149,7 @@ export function OwnerSwitch({
     setOwned(found ? { kind: "builder", page: found } : null);
     setReadFailed(!found);
     setReadError(read.ok ? null : read.error);
-  }, [reads, where]);
+  }, [reads, where, uid]);
 
   useEffect(() => {
     // A new address starts undecided: never the last page's view under it.
@@ -165,6 +192,9 @@ export function OwnerSwitch({
   }
   if (owned?.kind === "project") {
     return <ProjectRoom page={owned.page} owner={{ reload }} />;
+  }
+  if (held && ownership !== "visitor" && !readFailed && readError === null) {
+    return <ProjectRoom page={held} owner={{ reload }} />;
   }
   // Your own page failed to load: say so and offer another try, never the 404.
   if (ownership === "owner" && readError !== null && pending !== undefined) {
