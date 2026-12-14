@@ -33,6 +33,25 @@ function ownersOf(project: RecordProject): string[] {
   );
 }
 
+/**
+ * The project, or null only when it is really gone. Any other failure (a
+ * timeout, a busy database) is thrown, so a passing error never takes a
+ * project out of its team or the values written about it.
+ */
+async function projectOrGone(
+  db: Firestore,
+  projectId: string,
+): Promise<RecordProject | null> {
+  try {
+    return await loadProject(db, projectId);
+  } catch (error) {
+    if (error instanceof RecordRuleBroken && error.code === "not-found") {
+      return null;
+    }
+    throw error;
+  }
+}
+
 function personOwning(grant: ActorGrant, project: RecordProject) {
   return (
     grant.scopes === "person" &&
@@ -165,7 +184,7 @@ export async function readTeamProjects(
   const queue = [...all];
   const worker = async () => {
     for (let link = queue.shift(); link; link = queue.shift()) {
-      const project = await loadProject(db, link.projectId).catch(() => null);
+      const project = await projectOrGone(db, link.projectId);
       if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
         await links(db).doc(link.projectId).delete();
         released.push(link.projectId);
@@ -201,7 +220,7 @@ export async function releaseOwnerlessProjects(
 ): Promise<string[]> {
   const released: string[] = [];
   for (const link of await teamLinks(db, teamId)) {
-    const project = await loadProject(db, link.projectId).catch(() => null);
+    const project = await projectOrGone(db, link.projectId);
     if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
       await links(db).doc(link.projectId).delete();
       released.push(link.projectId);
