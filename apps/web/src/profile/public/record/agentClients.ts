@@ -32,6 +32,11 @@ export function agentClients(
       code: `claude mcp add --transport http buffalo ${url}`,
     },
     {
+      client: "Codex",
+      steps: "Run both: the second opens the browser to sign in.",
+      code: `codex mcp add buffalo --url ${url} && codex mcp login buffalo`,
+    },
+    {
       client: "Cursor",
       code: JSON.stringify({ mcpServers: { buffalo: { url } } }),
     },

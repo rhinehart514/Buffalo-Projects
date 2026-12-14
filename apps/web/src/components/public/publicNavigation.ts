@@ -173,8 +173,9 @@ function counted(noun: string, count: ShellCount | undefined): string {
 }
 
 // Signed-in and sign-in screens carry no search: nothing on them is a list.
+// Sources and Agents are signed-in places like Projects.
 const NO_SITE_SEARCH =
-  /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli)(?:\/|$)/u;
+  /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli|sources|agents)(?:\/|$)/u;
 
 // Lists that filter as you type in a field of their own: the bar would be a
 // second box searching the same thing, so it steps aside there. Their

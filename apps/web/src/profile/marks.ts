@@ -1,4 +1,8 @@
-import type { CommitAgent, SourceKind } from "@buffalo/schema";
+import {
+  commitAgentSchema,
+  type CommitAgent,
+  type SourceKind,
+} from "@buffalo/schema";
 
 import type { BrandMarkName, Marked } from "@/components/patterns/Instrument";
 
@@ -88,3 +92,24 @@ export const FILLS_STAGE: Readonly<
   used: kindMarks(["analytics", "site"]),
   paid: kindMarks(["payments"]),
 };
+
+/**
+ * The agent a connected agent's name says it is ("Claude", "Cursor on my
+ * laptop"), or null when the name says none: its family, for its mark.
+ */
+export function agentFamilyOf(name: string): CommitAgent | null {
+  const words = name.toLowerCase();
+  return (
+    commitAgentSchema.options.find((agent) =>
+      words.includes(agent.toLowerCase()),
+    ) ?? null
+  );
+}
+
+/** The mark for a connected agent by its name; the robot when it names none. */
+export function agentMarkOf(name: string): Marked {
+  const family = agentFamilyOf(name);
+  return family
+    ? { ...agentMark(family), label: name }
+    : { name: "agent", label: name };
+}
