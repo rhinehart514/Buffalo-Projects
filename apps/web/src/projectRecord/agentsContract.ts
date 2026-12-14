@@ -13,7 +13,13 @@ export const agentRowSchema = z.object({
   /** null: every project its person is on, now and later. */
   projects: z.array(z.object({ id: z.string(), name: z.string() })).nullable(),
   createdAt: z.string(),
+  /** When its key last reached the server, a read or a write, to the hour. */
   lastUsedAt: z.string().nullable(),
+  /**
+   * When it last recorded something in the window, read from the same events
+   * as weeks, so the two always agree; null when weeks is all zeros.
+   */
+  lastRecordedAt: z.string().nullable(),
   /** Events it recorded each week, oldest first, the last ending now. */
   weeks: z.array(z.number()),
   /** The agent asking (only ever true when an agent reads this). */

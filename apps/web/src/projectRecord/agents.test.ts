@@ -144,6 +144,10 @@ describe("readAgents", () => {
     });
     expect(byName.get("Claude")!.weeks.slice(-2)).toEqual([1, 1]);
     expect(byName.get("Claude")!.weeks.reduce((a, b) => a + b)).toBe(2);
+    // Last recorded reads the same events as the chart: the 90-day line is
+    // outside both.
+    expect(byName.get("Claude")!.lastRecordedAt).toBe(daysAgo(1).toISOString());
+    expect(byName.get("Cursor")!.lastRecordedAt).toBe(daysAgo(2).toISOString());
     expect(byName.get("Cursor")).toMatchObject({
       via: "key",
       projects: [{ id: beta, name: "Beta" }],

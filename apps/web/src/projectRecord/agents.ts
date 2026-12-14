@@ -128,6 +128,7 @@ export async function readAgents(
   const events = await agentEvents(db, projectIds, since);
 
   const weeks = new Map<string, number[]>();
+  const lastRecorded = new Map<string, string>();
   for (const event of events) {
     if (event.actor.kind !== "agent") {
       continue;
@@ -141,6 +142,10 @@ export async function readAgents(
       Array.from({ length: AGENT_WEEKS }, () => 0);
     row[week] = (row[week] ?? 0) + 1;
     weeks.set(event.actor.keyId, row);
+    const last = lastRecorded.get(event.actor.keyId);
+    if (!last || event.recordedAt > last) {
+      lastRecorded.set(event.actor.keyId, event.recordedAt);
+    }
   }
 
   const self = grant.actor.kind === "agent" ? grant.actor.keyId : null;
@@ -182,13 +187,16 @@ export async function readAgents(
               })),
         createdAt: key.createdAt,
         lastUsedAt: key.lastUsedAt,
+        lastRecordedAt: lastRecorded.get(key.id) ?? null,
         weeks: row,
         you: key.id === self,
       },
     ];
   });
   agents.sort((a, b) =>
-    (b.lastUsedAt ?? b.createdAt).localeCompare(a.lastUsedAt ?? a.createdAt),
+    (b.lastRecordedAt ?? b.createdAt).localeCompare(
+      a.lastRecordedAt ?? a.createdAt,
+    ),
   );
 
   // An event keeps the label its key had when it was written; a renamed

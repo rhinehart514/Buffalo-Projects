@@ -18,6 +18,7 @@ const view = (): AgentsView => ({
       projects: null,
       createdAt: NOW,
       lastUsedAt: NOW,
+      lastRecordedAt: NOW,
       weeks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3],
       you: false,
     },
@@ -28,7 +29,9 @@ const view = (): AgentsView => ({
       scopes: ["read"],
       projects: [{ id: "p2", name: "Beta" }],
       createdAt: NOW,
-      lastUsedAt: null,
+      // It read a minute ago and recorded nothing: the row says so, like its chart.
+      lastUsedAt: NOW,
+      lastRecordedAt: null,
       weeks: Array.from({ length: 12 }, () => 0),
       you: false,
     },
@@ -98,7 +101,13 @@ it("lists each agent with what it may do, what it reaches, and its twelve weeks"
   ).toBeVisible();
   const cursor = screen.getByRole("heading", { name: "Cursor" }).closest("li")!;
   expect(within(cursor).getByText("Beta")).toBeVisible();
-  expect(within(cursor).getByText(/^Not yet/u)).toBeVisible();
+  expect(within(cursor).getByText(/^Nothing yet · added/u)).toBeVisible();
+  expect(
+    within(cursor).getByRole("img", {
+      name: /^0 events recorded in 12 weeks/u,
+    }),
+  ).toBeVisible();
+  expect(within(claude).getByText("Last recorded")).toBeVisible();
 });
 
 it("says what agents recorded lately, linking to the project", async () => {

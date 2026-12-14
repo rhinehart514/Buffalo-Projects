@@ -364,11 +364,11 @@ function AgentItem({
           <dd>{reachWords(agent)}</dd>
         </div>
         <div>
-          <dt>Last used</dt>
+          <dt>Last recorded</dt>
           <dd>
-            {agent.lastUsedAt
-              ? timeAgo(agent.lastUsedAt)
-              : `Not yet · added ${timeAgo(agent.createdAt)}`}
+            {agent.lastRecordedAt
+              ? timeAgo(agent.lastRecordedAt)
+              : `Nothing yet · added ${timeAgo(agent.createdAt)}`}
           </dd>
         </div>
       </dl>
