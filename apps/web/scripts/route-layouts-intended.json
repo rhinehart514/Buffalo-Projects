@@ -5,6 +5,7 @@
   "/app": "Workspace",
   "/app/settings": "Form",
   "/ask/[token]": "Form",
+  "/h/[handoffId]": "Form",
   "/b/[handle]": "Detail",
   "/b/[handle]/[project]": "Detail",
   "/c/[cardId]": "Read",
