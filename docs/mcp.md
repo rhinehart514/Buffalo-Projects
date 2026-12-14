@@ -73,6 +73,8 @@ The five tools: `apps/mcp/src/recordTools.ts`.
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
+`buffalo.project` with a projectId also returns `agentHelp`: of the commits the project's repositories recorded in the last twelve weeks, the share an AI agent co-wrote, week by week, from `/api/projects/:id/agent-help`. A failed read of it is `null`, never a failed call.
+
 These are not on the public `/mcp` endpoint.
 
 ### What an agent records
