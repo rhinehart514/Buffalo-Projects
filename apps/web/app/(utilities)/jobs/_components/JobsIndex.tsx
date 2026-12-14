@@ -38,7 +38,6 @@ import {
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
-import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const TITLE = "Buffalo NY Jobs & WNY Careers | Buffalo Projects";
 const DESCRIPTION =
@@ -247,12 +246,21 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
       : []),
   ];
 
-  const summary = [
-    plural(employers, "employer"),
-    checked ? `checked ${formatBuffaloDate(checked)}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const summary = query
+    ? `${plural(jobs.length, "open job")} matching your search, each linked to where it was posted.`
+    : "Who’s hiring in Buffalo and WNY, each job linked to where it was posted.";
+  // An empty list has no one to credit, so it gets no stamp.
+  const stamp =
+    employers === 0
+      ? null
+      : {
+          from:
+            employers === 1
+              ? "1 employer’s postings"
+              : `${employers.toLocaleString("en-US")} employers’ postings`,
+          checkedAt: checked ?? null,
+          ask: true,
+        };
 
   return (
     <>
@@ -265,6 +273,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         title={query ? `Jobs matching “${query}”` : "Jobs"}
         figures={figures}
         summary={summary}
+        stamp={stamp}
         actions={
           <>
             {query ? <Link href={jobsHref("", show)}>All jobs</Link> : null}

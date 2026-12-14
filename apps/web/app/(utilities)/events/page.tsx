@@ -112,6 +112,14 @@ function itemListJsonLd(
   };
 }
 
+/** How many hosts the listed events come from, as a count to read. */
+function organizers(events: EventReadContext["events"]): string {
+  const hosts = new Set(
+    events.map((event) => event.host?.trim()).filter(Boolean),
+  );
+  return hosts.size.toLocaleString("en-US");
+}
+
 /** Holidays first, then each topic, then the busiest venues and series. */
 function eventBrowseLinks({ events, today }: EventReadContext) {
   return [
@@ -160,6 +168,11 @@ export default async function EventsPage() {
         week={week}
         calendarPath="/events/calendar.ics"
         mapPath="/map?layers=event"
+        stamp={{
+          from: `${organizers(eventContext.events)} organizers’ own pages`,
+          checkedAt: eventContext.snapshot.generatedAt,
+          ask: true,
+        }}
       />
       <section aria-labelledby="events-browse" className={styles["questions"]}>
         <h2 id="events-browse">Browse Buffalo events</h2>

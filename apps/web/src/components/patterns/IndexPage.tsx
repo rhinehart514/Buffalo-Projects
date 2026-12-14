@@ -10,6 +10,7 @@ import {
   PageCrumbs,
   PageHead,
   SectionHead,
+  type SourceStampProps,
 } from "@/components/patterns/PageHead";
 import { Properties, Property } from "@/components/patterns/Properties";
 import { LinkPending } from "@/components/ui/LinkPending";
@@ -44,6 +45,7 @@ export function IndexPage({
   crumbs,
   title,
   summary,
+  stamp = null,
   actions = null,
   band = null,
   figures = [],
@@ -60,8 +62,10 @@ export function IndexPage({
   /** Steps above this page; the heading names the page itself. */
   crumbs: readonly IndexCrumb[];
   title: string;
-  /** One short line of counts under the heading. */
+  /** One line under the heading, in the section's own voice. */
   summary: ReactNode;
+  /** Whose word the list is and when we last checked it, under the summary. */
+  stamp?: SourceStampProps | null;
   /** Quiet links at the page bar's far end, such as Map or a calendar. */
   actions?: ReactNode;
   /** The picture across the top of the page, above the crumbs: a place
@@ -102,7 +106,7 @@ export function IndexPage({
         actions={actions}
       />
       <div className={styles["body"]} data-aside={aside ? "" : undefined}>
-        <PageHead className={styles["head"]} summary={summary}>
+        <PageHead className={styles["head"]} summary={summary} stamp={stamp}>
           {photo}
         </PageHead>
         <div className={styles["listings"]}>

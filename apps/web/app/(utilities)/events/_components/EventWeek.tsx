@@ -14,7 +14,11 @@ import {
 import styles from "./EventWeek.module.css";
 
 import { Link } from "@/components/common/Link";
-import { PageCrumbs } from "@/components/patterns/PageHead";
+import {
+  PageCrumbs,
+  SourceStamp,
+  type SourceStampProps,
+} from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import {
@@ -185,6 +189,8 @@ interface WeekProps {
   readonly week: Week;
   readonly calendarPath: string;
   readonly mapPath: string;
+  /** Whose word the week is and when we last checked: `SourceStamp`. */
+  readonly stamp?: SourceStampProps | undefined;
 }
 
 /** The pick, the filter, the days shown and the phone's day: in the address. */
@@ -277,6 +283,7 @@ function WeekBody({
   week,
   calendarPath,
   mapPath,
+  stamp,
   state,
 }: WeekProps & { readonly state: WeekState }) {
   const {
@@ -479,6 +486,10 @@ function WeekBody({
         }
       />
       <header className={styles["head"]}>
+        <div className={styles["lede"]}>
+          <p className={styles["voice"]}>Worth leaving the house for.</p>
+          {stamp ? <SourceStamp {...stamp} /> : null}
+        </div>
         <p className={styles["figure"]} aria-live="polite">
           <span>
             {filtered
