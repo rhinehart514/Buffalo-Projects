@@ -32,7 +32,7 @@ import {
   USAGE_NAME,
   type SkeletonTrackSlots,
 } from "./skeleton";
-import { loadProject } from "./store";
+import { loadProject, readProjectFacts } from "./store";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
@@ -112,6 +112,8 @@ export interface ProjectReadings {
    * week by week (agentHelp.ts), from the same evidence as the measures.
    */
   readonly agentHelp: AgentHelp;
+  /** When a source was last read for this project; null before any read. */
+  readonly checkedAt: string | null;
   /**
    * On the back burner (stored as status paused): out of the main table, its
    * sources not read nightly, its record kept. Only a person moves it.
@@ -211,6 +213,8 @@ export function readingsFrom(
      * for the project's own people and their agents.
      */
     readonly privateSources?: boolean;
+    /** When each source was last read, as the reader stored it. */
+    readonly readAt?: readonly string[];
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
@@ -271,6 +275,7 @@ export function readingsFrom(
         check?.result === "fail" && !check.simulated ? check.name : null,
     }),
     agentHelp: agentHelp(sourced, now),
+    checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
     skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
   };
@@ -335,10 +340,11 @@ export async function readReadingsAfterCheck(
           .get(),
       ),
     ).then((snaps) => snaps.flatMap((snap) => snap.docs));
-  const [sources, eventDocs, historyDocs] = await Promise.all([
+  const [sources, eventDocs, historyDocs, facts] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
     readWindow(),
     readHistory(),
+    readProjectFacts(db, project.id),
   ]);
   const parseEvents = (docs: typeof eventDocs) =>
     docs.flatMap((doc) => {
@@ -356,6 +362,7 @@ export async function readReadingsAfterCheck(
       status: project.status,
       history: parseEvents(historyDocs),
       privateSources: options.privateSources ?? false,
+      readAt: facts.map((fact) => fact.readAt),
     },
   );
 }

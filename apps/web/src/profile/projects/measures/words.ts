@@ -97,29 +97,29 @@ export const FORMULAS = {
       "Days worked this week, divided by the average week over the last four. 1.0× is usual. It waits for 5 days worked in those four weeks before it says anything.",
   },
   quiet: {
-    name: "Quiet stretches",
+    name: "Quiet",
     formula:
-      "Each run of days with nothing read between two days of progress. Fourteen days or more shows orange; a stretch still going is hollow.",
+      "Days since a connected source last read any progress. Fourteen days or more shows amber and greys the row.",
   },
   happened: {
-    name: "What happened",
+    name: "Went live",
     formula:
-      "Each week: days with progress, days something went live (a launch or a new version), and days something sold, once a payments source is connected.",
+      "Each week: the days something went live (a launch or a new version) in blue, against the days with progress in grey, and days something sold once a payments source is connected.",
   },
   sessions: {
-    name: "Work sessions",
+    name: "Sessions",
     formula:
       "Progress less than 90 minutes apart is one sitting. A sitting with one piece of progress counts as 15 minutes. Typical length is the middle sitting.",
   },
   when: {
-    name: "When you work",
+    name: "When",
     formula:
       "Every piece of progress by weekday and hour, Buffalo time. Late night is 10pm to 6am.",
   },
   agents: {
     name: "Agent help",
     formula:
-      "Of each week's commits its repositories recorded, the share whose message names an AI agent as co-author (a Co-Authored-By line).",
+      "Of the work saved in its repositories each week, the share whose own note names an AI agent (Claude, Cursor, Copilot and others) as co-author. Read from GitHub.",
   },
 } as const;
 

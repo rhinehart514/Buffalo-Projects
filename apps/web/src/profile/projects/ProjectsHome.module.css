@@ -1,5 +1,5 @@
-/* Projects, the signed-in home: the page bar, the field, what waits on you,
-   then the table filling the pane (12/14). */
+/* Projects, the signed-in home (12/14): the page bar, the add panel when
+   open, then the lead row and the table across the whole pane. */
 
 .page {
   min-height: calc(100svh - var(--layout-nav-offset));
@@ -10,7 +10,18 @@
 
 .body {
   display: grid;
-  gap: 16px;
+  gap: 0;
+}
+
+.body > .note {
+  padding-block: 12px;
+}
+
+.add {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .ask {
@@ -33,34 +44,6 @@
 
 .import {
   max-width: 680px;
-  padding: 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-}
-
-.waiting {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: baseline;
-  padding: 12px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-}
-
-.waitingTitle {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.waitingNone {
-  color: var(--color-ink-3);
-  font-size: var(--text-body);
 }
 
 .note {

@@ -68,7 +68,7 @@ function readings(helped: number, commits: number): ProjectReadings {
 it("shows each project's agent help as the share of commits an agent co-wrote", () => {
   const agents = measureViews(readings(1, 4)).find((v) => v.key === "agents")!;
   expect(agents.value).toBe("25%");
-  expect(agents.sub).toBe("of commits");
+  expect(agents.sub).toBe("with Claude");
   const none = measureViews(readings(0, 0)).find((v) => v.key === "agents")!;
   expect(none.value).toBe("–");
   expect(none.sub).toBe("no commits yet");
@@ -91,10 +91,9 @@ it("sends Connect a source to Sources, and sums agent help across projects", () 
     expect(link).toHaveAttribute("href", "/sources");
   }
   // The band reads every project: 3 of 4 commits had an agent co-author.
-  expect(screen.getByText("of commits had an agent co-author")).toBeVisible();
   expect(
-    screen.getAllByRole("img", {
-      name: "Agent help: an agent co-wrote 75% of commits in twelve weeks.",
-    }).length,
-  ).toBeGreaterThan(0);
+    screen.getByRole("img", {
+      name: "Agent help: 75% of the work saved across your repositories had an AI agent as co-author.",
+    }),
+  ).toBeInTheDocument();
 });
