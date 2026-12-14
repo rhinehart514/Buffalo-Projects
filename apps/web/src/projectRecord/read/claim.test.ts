@@ -25,6 +25,8 @@ import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const now = new Date("2026-12-08T12:00:00.000Z");
 const since = "2026-11-08T12:00:00.000Z";
+/** A first read goes back twelve weeks; a night, 30 days. */
+const history = "2026-09-15T12:00:00.000Z";
 const commitsUrl = (repo: string) =>
   `https://api.github.com/repos/ana/${repo}/commits?since=${since}&per_page=100`;
 const commit = (repo: string, sha: string, message: string, day: number) => ({
@@ -36,38 +38,54 @@ const commit = (repo: string, sha: string, message: string, day: number) => ({
   },
 });
 
-function web(extra: Parameters<typeof fakeWeb>[0] = {}) {
-  return fakeWeb({
-    "https://api.github.com/users/ana": json({
-      login: "ana",
-      name: "Ana Ruiz",
-      avatar_url: "https://avatars.githubusercontent.com/u/1",
-      bio: "Makes tools",
-      blog: "ana.dev",
-      location: "Buffalo, NY",
-      html_url: "https://github.com/ana",
-    }),
-    "https://api.github.com/repos/ana/live": json(repoAnswer("ana/live")),
-    "https://api.github.com/users/ana/repos?type=owner&sort=pushed&per_page=100&page=1":
-      json([
-        repoAnswer("ana/live"),
-        repoAnswer("ana/tool", { homepage: null }),
-        repoAnswer("ana/quiet", { homepage: null }),
-        repoAnswer("ana/extra", { homepage: null }),
-      ]),
-    [commitsUrl("live")]: json([commit("live", "aaaaaaa1", "Add checkout", 7)]),
-    [commitsUrl("tool")]: json([
-      commit("tool", "bbbbbbb1", "First", 5),
-      commit("tool", "bbbbbbb2", "Second", 6),
-    ]),
-    [commitsUrl("quiet")]: json([]),
-    [commitsUrl("extra")]: json([commit("extra", "ccccccc1", "Start", 4)]),
-    "https://live.example.com/": text(
-      '<html><head><title>Live</title><meta property="og:image" content="https://live.example.com/card.png"></head><body>$12 a month</body></html>',
-      "text/html",
+/** Every commits answer, for both the 30-day and the twelve-week read. */
+function withHistory(routes: Parameters<typeof fakeWeb>[0]) {
+  return {
+    ...routes,
+    ...Object.fromEntries(
+      Object.entries(routes)
+        .filter(([url]) => url.includes(`/commits?since=${since}`))
+        .map(([url, reply]) => [url.replace(since, history), reply]),
     ),
-    ...extra,
-  });
+  };
+}
+
+function web(extra: Parameters<typeof fakeWeb>[0] = {}) {
+  return fakeWeb(
+    withHistory({
+      "https://api.github.com/users/ana": json({
+        login: "ana",
+        name: "Ana Ruiz",
+        avatar_url: "https://avatars.githubusercontent.com/u/1",
+        bio: "Makes tools",
+        blog: "ana.dev",
+        location: "Buffalo, NY",
+        html_url: "https://github.com/ana",
+      }),
+      "https://api.github.com/repos/ana/live": json(repoAnswer("ana/live")),
+      "https://api.github.com/users/ana/repos?type=owner&sort=pushed&per_page=100&page=1":
+        json([
+          repoAnswer("ana/live"),
+          repoAnswer("ana/tool", { homepage: null }),
+          repoAnswer("ana/quiet", { homepage: null }),
+          repoAnswer("ana/extra", { homepage: null }),
+        ]),
+      [commitsUrl("live")]: json([
+        commit("live", "aaaaaaa1", "Add checkout", 7),
+      ]),
+      [commitsUrl("tool")]: json([
+        commit("tool", "bbbbbbb1", "First", 5),
+        commit("tool", "bbbbbbb2", "Second", 6),
+      ]),
+      [commitsUrl("quiet")]: json([]),
+      [commitsUrl("extra")]: json([commit("extra", "ccccccc1", "Start", 4)]),
+      "https://live.example.com/": text(
+        '<html><head><title>Live</title><meta property="og:image" content="https://live.example.com/card.png"></head><body>$12 a month</body></html>',
+        "text/html",
+      ),
+      ...extra,
+    }),
+  );
 }
 
 function setup() {
