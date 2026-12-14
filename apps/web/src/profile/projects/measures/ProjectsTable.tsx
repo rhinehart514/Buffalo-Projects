@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -159,6 +160,101 @@ export function stampOf(
   };
 }
 
+/** A project's row in the table or the phone list. */
+function rowOf(projectId: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[data-row="${projectId.replace(/["\\]/gu, "\\$&")}"]`,
+  );
+}
+
+/** Focus a project's row: the link on its name. */
+function focusRow(projectId: string) {
+  rowOf(projectId)?.querySelector<HTMLElement>("a")?.focus();
+}
+
+/**
+ * Change the address for Peek without the page's crossfade: the App Router
+ * treats any history change as a move between pages, and its root
+ * transition would fade the whole screen over Peek's own motion.
+ */
+function addressOnly(change: () => void) {
+  const root = document.documentElement;
+  root.setAttribute("data-peek-address", "");
+  change();
+  window.setTimeout(() => root.removeAttribute("data-peek-address"), 400);
+}
+
+/** A motion token's value, read from foundations.css. */
+function token(name: string): string {
+  return window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+}
+
+/**
+ * Peek grows out of the row it opened from: it starts as that row's band,
+ * in the selected row's tint, and opens to its full height, its contents
+ * coming in as it lands. Opened from elsewhere, or under reduced motion, it fades.
+ */
+function useGrowFrom(
+  panel: { readonly current: HTMLElement | null },
+  inside: { readonly current: HTMLElement | null },
+  from: DOMRect | null,
+) {
+  const start = useRef(from);
+  useLayoutEffect(() => {
+    const node = panel.current;
+    // jsdom has no Web Animations.
+    if (!node || !("animate" in node)) {
+      return undefined;
+    }
+    const duration = Number.parseFloat(token("--duration-settle")) || 220;
+    const easing = token("--ease-out") || "ease-out";
+    const rect = start.current;
+    if (
+      !rect ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const fade = node.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration,
+        easing,
+      });
+      return () => fade.cancel();
+    }
+    const box = node.getBoundingClientRect();
+    const height = Math.min(rect.height, box.height);
+    const top = Math.min(Math.max(rect.top - box.top, 0), box.height - height);
+    const bottom = Math.max(0, box.height - top - height);
+    const round = window.getComputedStyle(node).borderTopLeftRadius || "0px";
+    // The selected row's tint, made opaque so nothing shows through.
+    const live = token("--color-live") || "transparent";
+    const card = token("--color-card") || "white";
+    const grow = node.animate(
+      [
+        {
+          clipPath: `inset(${top}px 0px ${bottom}px 0px round 0px)`,
+          backgroundColor: `color-mix(in oklab, ${live} 8%, ${card})`,
+        },
+        {
+          clipPath: `inset(0px 0px 0px 0px round ${round})`,
+          backgroundColor: card,
+        },
+      ],
+      // A drawer entering: --duration-settle with --ease-settle.
+      { duration, easing: token("--ease-settle") || easing },
+    );
+    const come = inside.current?.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }],
+      { duration, easing: "linear" },
+    );
+    return () => {
+      grow.cancel();
+      come?.cancel();
+    };
+  }, [panel, inside]);
+}
+
 /** What a page outside the table may ask it to do. */
 export interface TableHandle {
   /** Open this project in Peek. */
@@ -172,6 +268,7 @@ export function ProjectsTable({
   view = ALL,
   since = null,
   onAdd,
+  onDelete,
   handle,
   narrowed,
 }: {
@@ -186,6 +283,8 @@ export function ProjectsTable({
   since?: string | null;
   /** A pressed: open Add project. */
   onAdd?: () => void;
+  /** Delete pressed in Peek: the page deletes it, with Undo. */
+  onDelete?: (item: YourProject) => void;
   handle?: Ref<TableHandle>;
 }) {
   return (
@@ -197,6 +296,7 @@ export function ProjectsTable({
         view={view}
         since={since}
         onAdd={onAdd}
+        onDelete={onDelete}
         handle={handle}
         narrowed={narrowed}
       />
@@ -213,6 +313,7 @@ function Table({
   view,
   since,
   onAdd,
+  onDelete,
   handle,
   narrowed,
 }: {
@@ -223,6 +324,7 @@ function Table({
   view: RowView;
   since: string | null;
   onAdd?: (() => void) | undefined;
+  onDelete?: ((item: YourProject) => void) | undefined;
   handle?: Ref<TableHandle> | undefined;
 }) {
   const phone = usePhone();
@@ -237,25 +339,49 @@ function Table({
   const loading = readings.status === "loading";
   useClockKeys(!phone);
 
+  // Which project Peek has open, read by show without waiting a render.
+  const openRef = useRef<string | null>(null);
+  // The row Peek opened from: it grows out of that row's band.
+  const from = useRef<DOMRect | null>(null);
   const show = useCallback((item: YourProject) => {
     home.current ??= window.location.pathname + window.location.search;
+    const walking = openRef.current !== null;
+    if (!walking) {
+      from.current = rowOf(item.project.id)?.getBoundingClientRect() ?? null;
+    }
+    openRef.current = item.project.id;
     setOpen(item.project.id);
     setActive(item.project.id);
-    if (window.location.pathname !== item.project.path) {
-      window.history.pushState(null, "", item.project.path);
-      pushed.current = true;
-    } else {
-      window.history.replaceState(null, "", item.project.path);
-    }
+    // One history entry for the whole visit: walking replaces it, so Back
+    // (or Esc) lands on Your projects, not on the project before.
+    addressOnly(() => {
+      if (window.location.pathname !== item.project.path) {
+        if (walking && pushed.current) {
+          window.history.replaceState(null, "", item.project.path);
+        } else {
+          window.history.pushState(null, "", item.project.path);
+          pushed.current = true;
+        }
+      } else {
+        window.history.replaceState(null, "", item.project.path);
+      }
+    });
   }, []);
-  const close = useCallback(() => {
-    if (pushed.current) {
-      pushed.current = false;
-      window.history.back();
-    } else if (home.current) {
-      window.history.replaceState(null, "", home.current);
-    }
+  /** Close Peek; focus goes back to the open project's row. */
+  const close = useCallback((focus: string | null = openRef.current) => {
+    addressOnly(() => {
+      if (pushed.current) {
+        pushed.current = false;
+        window.history.back();
+      } else if (home.current) {
+        window.history.replaceState(null, "", home.current);
+      }
+    });
+    openRef.current = null;
     setOpen(null);
+    if (focus) {
+      window.requestAnimationFrame(() => focusRow(focus));
+    }
   }, []);
   useImperativeHandle(
     handle,
@@ -277,7 +403,8 @@ function Table({
         (candidate) => candidate.project.path === window.location.pathname,
       );
       pushed.current = Boolean(item);
-      setOpen(item ? item.project.id : null);
+      openRef.current = item ? item.project.id : null;
+      setOpen(openRef.current);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -311,7 +438,12 @@ function Table({
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
-        isTyping(event.target) ||
+        // Peek is a dialog, but its keys are the table's: they walk it.
+        (isTyping(event.target) &&
+          !(
+            event.target instanceof HTMLElement &&
+            event.target.closest("[data-project-peek]")
+          )) ||
         (event.target instanceof HTMLElement &&
           event.target.closest("a, button") &&
           (event.key === " " || event.key === "Enter"))
@@ -320,16 +452,19 @@ function Table({
       }
       const at = order.findIndex((item) => item.project.id === active);
       const key = event.key.toLowerCase();
-      if (key === "j" || key === "k") {
+      // While Peek is open, the arrows walk it too, as J and K do.
+      const down = key === "j" || (open !== null && key === "arrowdown");
+      const up = key === "k" || (open !== null && key === "arrowup");
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        close();
+      } else if (down || up) {
         event.preventDefault();
         const next =
           order[
             at === -1
               ? 0
-              : Math.min(
-                  order.length - 1,
-                  Math.max(0, at + (key === "j" ? 1 : -1)),
-                )
+              : Math.min(order.length - 1, Math.max(0, at + (down ? 1 : -1)))
           ];
         if (next) {
           setActive(next.project.id);
@@ -489,7 +624,22 @@ function Table({
           item={opened}
           r={read[opened.project.id]}
           phone={phone}
-          onClose={close}
+          from={from.current}
+          onClose={() => close()}
+          onDelete={
+            onDelete
+              ? () => {
+                  // Focus lands on the row that takes its place.
+                  const at = order.findIndex(
+                    (item) => item.project.id === opened.project.id,
+                  );
+                  const next = order[at + 1] ?? order[at - 1] ?? null;
+                  close(next?.project.id ?? null);
+                  setActive(next?.project.id ?? null);
+                  onDelete(opened);
+                }
+              : undefined
+          }
         />
       ) : null}
     </>
@@ -517,6 +667,7 @@ function Row({
   const changed = changedKeys(r);
   return (
     <ChartRow
+      rowId={item.project.id}
       quiet={Boolean(r?.quiet)}
       selected={selected}
       active={active}
@@ -666,7 +817,7 @@ function PhoneRow({
 }) {
   const changed = changedKeys(r);
   return (
-    <li data-quiet={r?.quiet ? "" : undefined}>
+    <li data-row={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
       <Link
         href={item.project.path}
         className={styles["phoneOpen"]}
@@ -717,13 +868,33 @@ function ProjectPeek({
   item,
   r,
   phone,
+  from,
   onClose,
+  onDelete,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   phone: boolean;
+  /** The row it opened from. */
+  from: DOMRect | null;
   onClose: () => void;
+  onDelete?: (() => void) | undefined;
 }) {
+  const panel = useRef<HTMLElement | null>(null);
+  const inside = useRef<HTMLDivElement | null>(null);
+  const scroll = useRef<HTMLDivElement | null>(null);
+  useGrowFrom(panel, inside, phone ? null : from);
+  // Walking to another project starts it at its top.
+  useEffect(() => {
+    if (scroll.current) {
+      scroll.current.scrollTop = 0;
+    }
+  }, [item.project.id]);
+  const remove = onDelete ? (
+    <Button variant="ghost" size="xs" onClick={onDelete}>
+      Delete project
+    </Button>
+  ) : null;
   const stamp = r ? stampOf({ [item.project.id]: r }) : null;
   const body = (
     <Peek
@@ -800,7 +971,10 @@ function ProjectPeek({
     return (
       <div data-instrument="">
         <Sheet title={item.project.name} hideTitle onClose={onClose}>
-          <div className={styles["peekSheet"]}>{body}</div>
+          <div className={styles["peekSheet"]}>
+            {body}
+            {remove}
+          </div>
         </Sheet>
       </div>
     );
@@ -808,27 +982,37 @@ function ProjectPeek({
   return (
     <Panel
       as="aside"
+      ref={panel}
       aria-label={item.project.name}
       className={styles["peek"]}
+      data-project-peek=""
       onEscape={onClose}
-      initial={{ opacity: 0, x: 16 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.22 }}
+      // Focus goes back to the row of the project open when it closes, which
+      // the arrows may have moved; the table sends it there.
+      returnFocus={false}
     >
-      <div className={styles["peekHead"]}>
-        <span className={styles["peekKeys"]}>
-          <Key>Esc</Key> closes
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Close"
-          onClick={onClose}
-        >
-          <Icon name="x" size={16} />
-        </Button>
+      <div ref={inside} className={styles["peekInside"]}>
+        <div className={styles["peekHead"]}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <Icon name="x" size={16} />
+          </Button>
+        </div>
+        <div ref={scroll} className={styles["peekScroll"]}>
+          {body}
+        </div>
+        <div className={styles["peekFoot"]}>
+          <span className={styles["peekKeys"]}>
+            <Key>↑</Key>
+            <Key>↓</Key> move <Key>Esc</Key> closes
+          </span>
+          {remove}
+        </div>
       </div>
-      <div className={styles["peekScroll"]}>{body}</div>
     </Panel>
   );
 }

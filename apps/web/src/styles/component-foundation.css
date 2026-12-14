@@ -1711,3 +1711,39 @@ body:has(.bp-system[data-material="workspace"]) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* RollingNumber: the change beside a number that just changed, held, then
+   faded once. Never looping; reduced motion shows it still, then it goes. */
+
+[data-slot="rolling-number"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="rolling-change"] {
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  animation: rolling-change 1600ms var(--ease-out) both;
+}
+
+@keyframes rolling-change {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="rolling-change"] {
+    animation: none;
+  }
+}

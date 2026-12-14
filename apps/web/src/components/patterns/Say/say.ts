@@ -14,7 +14,7 @@
  * A message is shown only where its look's host is mounted.
  */
 
-import { createElement } from "react";
+import { createElement, type CSSProperties } from "react";
 import { toast, type ExternalToast } from "sonner";
 
 import { UndoCountdown } from "./UndoCountdown";
@@ -40,6 +40,11 @@ interface SaidText {
   readonly action?: { label: string; onClick: () => void } | undefined;
   /** A failure: stays as long as an undo does, with a way to dismiss it. */
   readonly keep?: boolean | undefined;
+  /**
+   * The Undo window closed without Undo: its time ran out or it was
+   * dismissed. Where a change waits on its Undo (a delete), it goes now.
+   */
+  readonly gone?: (() => void) | undefined;
   /** Toast look with undo: count the seconds left to undo down on the toast. */
   readonly countdown?: boolean | undefined;
 }
@@ -75,6 +80,16 @@ function toastOptions(said: Said): ExternalToast | null {
     said.action ??
     (said.undo ? { label: "Undo", onClick: said.undo } : undefined);
   const options: ExternalToast = {};
+  if (said.undo && !said.countdown) {
+    // Its time runs out along its foot (globals.css), so Undo's window shows;
+    // a toast that counts its seconds in words shows it once, not twice.
+    options.className = "said-undo";
+    options.style = { "--said-for": `${UNDO_FOR_MS}ms` } as CSSProperties;
+  }
+  if (said.gone) {
+    options.onAutoClose = said.gone;
+    options.onDismiss = said.gone;
+  }
   if (said.detail) {
     options.description = said.detail;
   }

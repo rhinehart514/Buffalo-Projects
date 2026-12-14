@@ -258,6 +258,17 @@
   box-shadow: inset 2px 0 0 var(--color-ink-3);
 }
 
+/* Open in Peek wins over the keyboard's row: the arrows walk Peek, and the
+   row it shows keeps the tint Peek grew out of. */
+.row[data-active][data-selected],
+.row[data-active][data-selected] .rowHead {
+  background: var(--color-live-tint);
+}
+
+.row[data-active][data-selected] .rowHead {
+  box-shadow: inset 2px 0 0 var(--color-live);
+}
+
 /* Fourteen days without evidence: the row greys. */
 .row[data-quiet] > * {
   opacity: 0.55;

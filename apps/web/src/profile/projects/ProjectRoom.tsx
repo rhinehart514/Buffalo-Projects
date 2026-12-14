@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { EditableName, projectFrame } from "./frame";
-import { markLeaving } from "./leaving";
+import { deleteWithUndo } from "./leaving";
 import { CrosshairProvider, measureViews } from "./measures/charts";
 import { HealthOpen } from "./measures/HealthOpen";
 import {
@@ -60,11 +60,7 @@ import {
   type ProgramOpenToIt,
   type YourProject,
 } from "@/profile/public/record/ownerActions";
-import {
-  deleteProjectLater,
-  ownerToken,
-  publishLines,
-} from "@/profile/public/record/ownerClient";
+import { ownerToken, publishLines } from "@/profile/public/record/ownerClient";
 import { ProjectPeople } from "@/profile/public/record/People";
 import { ShareLink } from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
@@ -210,24 +206,7 @@ export function ProjectRoom({
   }
 
   function remove() {
-    const later = deleteProjectLater(project.id);
-    markLeaving(project.id, true);
-    say({
-      look: "toast",
-      tone: "done",
-      text: `${project.name} deleted`,
-      detail: "Its sources can be added again.",
-      undo: () => {
-        later.undo();
-        markLeaving(project.id, false);
-        router.push(project.path);
-      },
-    });
-    // Once deleted it stays marked: it's gone, and the canvas's next read agrees.
-    later.done.catch(() => {
-      markLeaving(project.id, false);
-      failed(`Couldn’t delete ${project.name}.`);
-    });
+    deleteWithUndo(project, { onUndo: () => router.push(project.path) });
     router.push("/projects");
   }
 

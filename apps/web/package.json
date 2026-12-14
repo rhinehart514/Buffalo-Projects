@@ -104,6 +104,7 @@
     "@base-ui/react": "1.9.0",
     "@buffalo/schema": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.1",
+    "@number-flow/react": "^0.6.2",
     "@phosphor-icons/react": "2.1.10",
     "@typesafe-ai/sdk": "^0.6.0",
     "@upstash/ratelimit": "^2.0.6",

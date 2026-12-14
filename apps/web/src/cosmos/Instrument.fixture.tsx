@@ -40,6 +40,7 @@ import {
   StageLadder,
 } from "@/components/patterns/Instrument";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 
 /*
  * Fixture values only, drawn from a fixed pattern so every capture matches.
@@ -325,8 +326,29 @@ function InstrumentFrame() {
 function Interactions() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("connect stripe");
+  const [count, setCount] = useState(12);
   return (
     <>
+      <div className="mb-4 flex items-center gap-3">
+        {/* RollingNumber: press to change the count; it rolls, with the change beside it. */}
+        <span className="text-page">
+          <RollingNumber text={String(count)} />
+        </span>
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => setCount(count + 2)}
+        >
+          Add 2
+        </Button>
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => setCount(count - 1)}
+        >
+          Take 1
+        </Button>
+      </div>
       <div className="mb-4 w-96">
         <CommandField
           value={typed}

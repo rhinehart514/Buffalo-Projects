@@ -157,7 +157,8 @@ it("draws each agent as a row of glyphs and charts: may, reaches, recorded, last
 
 it("leads with four figures in a quiet week", async () => {
   signedIn(fakeApi());
-  expect(await screen.findByText("25%")).toBeVisible();
+  // The figure is said once as text and drawn again by its rolling digits.
+  expect((await screen.findAllByText("25%"))[0]).toBeVisible();
   const lead = screen.getByRole("region", { name: "Your agents" });
   expect(within(lead).getByText("Recording this week")).toBeVisible();
   expect(within(lead).getByText("Recorded")).toBeVisible();
