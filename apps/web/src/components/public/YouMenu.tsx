@@ -14,6 +14,7 @@ import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import {
   Activity,
   BookmarkSimple,
+  Bot,
   Plus,
   Settings,
   UserRound,
@@ -33,9 +34,10 @@ const SIGNED_OUT_PLACES = [
 
 // Signed in, Projects and Saved lead the sidebar (12/14); the menu keeps
 // what is about you: your settings, and Sources (what each project's charts
-// read) until the sidebar carries it.
+// read) and Agents (who works on them) until the sidebar carries them.
 const OWN_PLACES = [
   { href: "/sources", label: "Sources", icon: Activity },
+  { href: "/agents", label: "Agents", icon: Bot },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

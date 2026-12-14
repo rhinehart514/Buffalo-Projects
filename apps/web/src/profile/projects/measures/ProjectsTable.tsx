@@ -60,7 +60,8 @@ function subscribePhone(onChange: () => void): () => void {
   return () => query.removeEventListener("change", onChange);
 }
 
-function usePhone(): boolean {
+/** True under 768px, where a chart table becomes a list. */
+export function usePhone(): boolean {
   return useSyncExternalStore(
     subscribePhone,
     () => window.matchMedia(PHONE).matches,
@@ -72,7 +73,7 @@ function usePhone(): boolean {
  * A plain click on a project's name opens it in Peek; a click that asks for
  * a new tab or window still goes to its page.
  */
-function peekInstead(event: MouseEvent, open: () => void) {
+export function peekInstead(event: MouseEvent, open: () => void) {
   if (
     event.metaKey ||
     event.ctrlKey ||

@@ -77,6 +77,7 @@ export const EXEMPT = [
   "/events", // the full-screen map; its list lives in the map's own panel
   "/projects", // Projects, the signed-in home: a table of charts filling the pane (12/14)
   "/sources", // Sources, the coverage map: the same table seen from below (12/14)
+  "/agents", // Agents: the same Instrument frame, a table of charts filling the pane (12/14)
   "/map", // the full-screen map, moved from / on 12/10
 ];
 

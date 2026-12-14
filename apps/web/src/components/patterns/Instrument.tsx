@@ -333,13 +333,17 @@ export function RowHead({
   );
 }
 
-/** A cell: its exact value in mono over its chart. `warn` turns it amber. */
+/**
+ * A cell: its exact value in mono over its chart. `warn` turns it amber.
+ * Without a value (a row of glyphs that says it all), the line stays so the
+ * charts beside it still line up.
+ */
 export function ChartCell({
   value,
   tone,
   children,
 }: {
-  value: string;
+  value?: string | undefined;
   tone?: "warn" | undefined;
   /** The chart, one of the six in Chart.tsx. */
   children: ReactNode;
@@ -347,7 +351,12 @@ export function ChartCell({
   return (
     <td className={styles["cellBox"]}>
       <div className={styles["cell"]} data-tone={tone}>
-        <span className={styles["cellValue"]}>{value}</span>
+        <span
+          className={styles["cellValue"]}
+          aria-hidden={value ? undefined : true}
+        >
+          {value ?? "\u00a0"}
+        </span>
         {children}
       </div>
     </td>
