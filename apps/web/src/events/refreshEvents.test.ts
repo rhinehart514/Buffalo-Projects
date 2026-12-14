@@ -90,6 +90,8 @@ const addedFeedIds = new Set([
   "tribe-clarence-chamber",
   "tribe-feedmore-wny",
   "tribe-wny-prism",
+  // Tech community calendars, December 14, 2026.
+  "meetup-bit-haven-hackerspace",
 ]);
 
 function digest(value: Awaited<ReturnType<typeof refreshEvents>>) {

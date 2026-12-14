@@ -55,7 +55,7 @@ const TECH_NAME =
   /\b(?:artificial intelligence|machine learning|python|javascript|rust|wordpress|hackathon|cybersecurity|infosec|robotics|game dev\w*)\b/iu;
 // Hosts whose every listing is a technology community's own event.
 const TECH_HOST =
-  /\b(?:techbuffalo|buffalo game space|infosec 716|code and coffee|rust meetup|wordpress meetup|ub ?hacking|ubnetdef|ub acm|ub forge|devops buffalo|data science community|women in tech|infotech wny|buffaio|makeopensource)\b/iu;
+  /\b(?:techbuffalo|buffalo game space|infosec 716|code and coffee|rust meetup|wordpress meetup|ub ?hacking|ubnetdef|ub acm|ub forge|devops buffalo|data science community|women in tech|infotech wny|buffaio|makeopensource|bit haven)\b/iu;
 
 const STARTUP_TYPE =
   /\b(?:founders?|startups?|entrepreneur\w*|investors?|pitch|venture|incubat\w*|accelerator|demo day|innovation|business plan|capital)\b/iu;
