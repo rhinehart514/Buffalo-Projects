@@ -1,48 +1,122 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import styles from "./Agents.module.css";
 import { agentsApi, type AgentsApi } from "./agentsApi";
 
-import { Link } from "@/components/common/Link";
 import {
-  DetailEvent,
-  DetailFeed,
-  DetailHead,
-  DetailPage,
-  DetailSection,
-} from "@/components/patterns/Detail";
+  CrosshairProvider,
+  ShareArea,
+  SinceBullet,
+  WeekBars,
+} from "@/components/patterns/Chart";
+import {
+  BrandMark,
+  ChartCell,
+  ChartCellNone,
+  ChartRow,
+  ChartTable,
+  EmptySlot,
+  Figure,
+  LeadRow,
+  LeadSentence,
+  PageBar,
+  RowHead,
+} from "@/components/patterns/Instrument";
+import { Panel } from "@/components/patterns/Panel";
+import { Peek, PeekAction, PeekSection } from "@/components/patterns/Peek";
 import { say } from "@/components/patterns/Say/say";
+import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Field } from "@/components/ui/Field";
-import { initials } from "@/components/ui/initials";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Tag } from "@/components/ui/Tag";
-import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
+import { Switch } from "@/components/ui/Switch";
+import { Tooltip } from "@/components/ui/Tooltip";
 import {
-  kindVerb,
+  Eye,
+  FolderOpen,
+  KeyRound,
+  Layers3,
+  PenLine,
+  Plugs,
+  UserCheck,
+  Users,
+} from "@/icons";
+import { agentMarkOf } from "@/profile/marks";
+import { usePhone } from "@/profile/projects/measures/ProjectsTable";
+import { percent } from "@/profile/projects/measures/words";
+import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
+import type { AgentHelp } from "@/projectRecord/agentHelp";
+import {
   SCOPE_WORDS,
-  type AgentActivity,
   type AgentRow,
   type AgentsView,
 } from "@/projectRecord/agentsContract";
 import { AGENT_MCP_URL, hostedSnippets } from "@/projectRecord/connect";
 import { useAuthStore } from "@/stores/authStore";
-import { timeAgo } from "@/time/ago";
+
+/*
+ * Agents (12/14, the Instrument frame): the bar with one blue "Connect an
+ * agent", one lead row, then one table where every column is a chart or a
+ * row of glyphs: what each agent may do, which projects it reaches, what it
+ * recorded a week for twelve weeks, how long since it last recorded, and its
+ * switch. A row opens a panel beside the table to rename it, limit it to
+ * some projects or switch it off. Activity is read from the records each key
+ * wrote; agent help from the Co-Authored-By lines on a repository's commits.
+ */
 
 type Project = AgentsView["projects"][number];
+type Scope = AgentRow["scopes"][number];
 
-const KEY_SCOPES = ["read", "record", "sources", "manage", "team"] as const;
+const WEEKS = 12;
+const WEEK_MS = 7 * 86_400_000;
+const DAY_MS = 86_400_000;
+const ROW_CHART = 28;
+const LEAD_CHART = 40;
+const PEEK_CHART = 36;
+/** Help is news once a project has this many commits in twelve weeks. */
+const NEWS_COMMITS = 20;
+/** And agents co-wrote at least this share of them. */
+const NEWS_SHARE = 0.5;
+
+type KeyScope = "read" | "record" | "sources" | "manage" | "team";
 const DEFAULT_SCOPES: readonly string[] = ["read", "record"];
 
-/** Where a line of activity opens: the project's own room. */
-export const projectHref = (projectId: string) =>
-  `/app?project=${encodeURIComponent(projectId)}`;
+/** What each permission looks like: one glyph, its words its name. */
+const MAY: readonly { scope: KeyScope; glyph: ReactNode }[] = [
+  { scope: "read", glyph: <Eye size={16} aria-hidden="true" /> },
+  { scope: "record", glyph: <PenLine size={16} aria-hidden="true" /> },
+  { scope: "sources", glyph: <Plugs size={16} aria-hidden="true" /> },
+  { scope: "manage", glyph: <FolderOpen size={16} aria-hidden="true" /> },
+  { scope: "team", glyph: <Users size={16} aria-hidden="true" /> },
+];
+
+const COLUMNS = [
+  { key: "may", label: "May" },
+  { key: "reach", label: "Reaches" },
+  { key: "recorded", label: "Recorded" },
+  { key: "last", label: "Last recorded" },
+  { key: "on", label: "On" },
+] as const;
+
+const short = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "short",
+  day: "numeric",
+});
 
 function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
@@ -59,10 +133,37 @@ function plural(count: number, one: string, many = `${one}s`) {
   return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
+const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+
+/** "Week to Dec 14": the seven days ending `week` weeks before the end. */
+function weekTo(endAt: string, week: number): string {
+  const end = Date.parse(endAt) - (WEEKS - 1 - week) * WEEK_MS;
+  return `Week to ${short.format(end)}`;
+}
+
+/** Whole days since an instant; null when there is none. */
+function daysSince(at: string | null, endAt: string): number | null {
+  if (!at) {
+    return null;
+  }
+  return Math.max(0, Math.floor((Date.parse(endAt) - Date.parse(at)) / DAY_MS));
+}
+
+/** "3 in 4" when a share sits on a plain fraction, else "77% of". */
+export function shareWords(share: number): string {
+  const plain = [
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 5],
+    [9, 10],
+  ].find(([n, d]) => Math.abs(share - n! / d!) <= 0.03);
+  return plain ? `${plain[0]} in ${plain[1]}` : `${percent(share)} of`;
+}
+
 /**
- * Agents: every agent connected to your projects, what each may do and
- * reach, what it recorded over twelve weeks, and a way to stop it. Agents are
- * people's tools here, so the page reads them from the record, never logs.
+ * Agents: signed in only. The screen reads the session and sends anyone
+ * else to sign in; everything else is AgentsBody.
  */
 export function AgentsScreen({ api = agentsApi }: { api?: AgentsApi }) {
   const router = useRouter();
@@ -91,6 +192,14 @@ export function AgentsScreen({ api = agentsApi }: { api?: AgentsApi }) {
   );
 }
 
+type Help =
+  | { readonly status: "loading" }
+  | {
+      readonly status: "ready";
+      readonly value: Readonly<Record<string, AgentHelp>>;
+    }
+  | { readonly status: "failed" };
+
 /** The page itself, given who is signed in; it never reads the session. */
 export function AgentsBody({
   api,
@@ -103,13 +212,27 @@ export function AgentsBody({
   ready: boolean;
   onSignedOut: () => void;
 }) {
+  const phone = usePhone();
   const [view, setView] = useState<AgentsView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [help, setHelp] = useState<Help>({ status: "loading" });
+  const [connecting, setConnecting] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  // Switched off this visit: the row stays, greyed, so you see it took.
+  const [off, setOff] = useState<ReadonlySet<string>>(new Set());
 
   const reload = useCallback(async () => {
     try {
-      setView(await api.read());
+      const next = await api.read();
+      setView(next);
       setError(null);
+      const ids = next.projects.map((project) => project.id);
+      if (!ids.length) {
+        setHelp({ status: "ready", value: {} });
+        return;
+      }
+      const read = await api.help(ids).catch(() => null);
+      setHelp(read ? { status: "ready", value: read } : { status: "failed" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your agents didn’t load.");
     }
@@ -126,322 +249,710 @@ export function AgentsBody({
     void reload();
   }, [ready, uid, reload, onSignedOut]);
 
-  const agents = view?.agents ?? [];
-  const recorded = agents.reduce(
-    (sum, agent) => sum + agent.weeks.reduce((a, b) => a + b, 0),
-    0,
+  const agents = useMemo(() => view?.agents ?? [], [view]);
+  const empty = view !== null && agents.length === 0;
+  const showConnect = connecting || empty;
+  const opened = agents.find((agent) => agent.id === open) ?? null;
+
+  const switchOff = useCallback(
+    async (agent: AgentRow) => {
+      try {
+        await api.revoke(agent.id);
+        setOff((current) => new Set(current).add(agent.id));
+        say({
+          text: `${agent.name} switched off. What it recorded stays.`,
+          irreversible: true,
+        });
+      } catch (err) {
+        failed(err instanceof Error ? err.message : "Couldn’t switch it off.");
+      }
+    },
+    [api],
   );
 
   return (
-    <DetailPage
-      trail={[{ label: "Agents" }]}
-      sideFirst={view !== null && agents.length === 0}
-      side={
-        <ConnectRail
-          api={api}
-          projects={view?.projects ?? []}
-          onMinted={() => void reload()}
-        />
-      }
-    >
-      <DetailHead
+    <div className={styles["page"]}>
+      <PageBar
         title="Agents"
-        lede="Every agent connected to your projects: what it may do, what it recorded, and a way to stop it."
-        figures={
-          view
-            ? [
-                {
-                  value: agents.length.toLocaleString("en-US"),
-                  label: "connected",
-                },
-                {
-                  value: recorded.toLocaleString("en-US"),
-                  label: "recorded in 12 weeks",
-                },
-              ]
-            : undefined
+        purpose="What each agent may do and did"
+        action={
+          empty ? null : (
+            <Button
+              size="sm"
+              aria-expanded={showConnect}
+              aria-controls="connect-agent"
+              onClick={() => setConnecting(!showConnect)}
+            >
+              <Icon name="plus" size={16} />
+              Connect an agent
+            </Button>
+          )
         }
       />
-      <DetailSection
-        id="agents-connected"
-        title="Connected"
-        count={view ? agents.length : undefined}
-      >
+      <div className={styles["body"]}>
+        {showConnect ? (
+          <ConnectPanel
+            api={api}
+            projects={view?.projects ?? []}
+            onMinted={() => void reload()}
+          />
+        ) : null}
         {error ? (
-          <div className={styles["notice"]} role="alert">
-            <p>{error}</p>
-            <Button variant="secondary" size="sm" onClick={() => void reload()}>
+          <p className={styles["note"]} role="alert">
+            {error}{" "}
+            <Button variant="link" size="xs" onClick={() => void reload()}>
               Try again
             </Button>
-          </div>
-        ) : view === null ? (
-          <Waiting />
-        ) : agents.length === 0 ? (
-          <p className={styles["empty"]}>
-            No agent connected yet. Add the address on this page to Claude,
-            ChatGPT, Cursor or Codex and say yes when it asks; it shows here
-            under its own name.
           </p>
-        ) : (
-          <ul className={styles["agents"]}>
-            {agents.map((agent) => (
-              <AgentItem
-                key={agent.id}
-                agent={agent}
-                projects={view.projects}
-                api={api}
-                onChanged={() => void reload()}
-              />
-            ))}
-          </ul>
-        )}
-      </DetailSection>
-      <DetailSection
-        id="agents-recent"
-        title="Recent activity"
-        count={view ? view.recent.length : undefined}
-      >
-        {view === null ? null : view.recent.length === 0 ? (
-          <p className={styles["empty"]}>
-            Nothing recorded by an agent in the last twelve weeks.
-          </p>
-        ) : (
-          <DetailFeed>
-            {view.recent.map((line) => (
-              <ActivityLine key={`${line.projectId}/${line.id}`} line={line} />
-            ))}
-          </DetailFeed>
-        )}
-      </DetailSection>
-    </DetailPage>
-  );
-}
-
-function Waiting() {
-  return (
-    <div
-      className={styles["agents"]}
-      aria-busy="true"
-      aria-label="Loading your agents"
-    >
-      {[0, 1].map((row) => (
-        <div key={row} className={styles["agent"]}>
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="mt-2 h-3 w-64" />
-        </div>
-      ))}
+        ) : null}
+        <CrosshairProvider>
+          {view === null && !error ? (
+            <LeadRow label="Your agents" busy>
+              {[
+                "Recording this week",
+                "Recorded",
+                "Agent help",
+                "Last recorded",
+              ].map((label) => (
+                <Figure
+                  key={label}
+                  label={label}
+                  empty={<Skeleton variant="block" />}
+                />
+              ))}
+            </LeadRow>
+          ) : view ? (
+            <Lead view={view} help={help} />
+          ) : null}
+          {agents.length === 0 ? null : phone ? (
+            <ul className={styles["phoneRows"]} aria-label="Your agents">
+              {agents.map((agent) => (
+                <PhoneRow
+                  key={agent.id}
+                  agent={agent}
+                  endAt={view?.weeksEndAt ?? ""}
+                  off={off.has(agent.id)}
+                  onOpen={() => setOpen(agent.id)}
+                  onOff={() => void switchOff(agent)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <ChartTable
+              caption="Your agents: what each may do and reach, and what it recorded over twelve weeks"
+              head="Agent"
+              columns={COLUMNS}
+            >
+              {agents.map((agent) => (
+                <AgentTableRow
+                  key={agent.id}
+                  agent={agent}
+                  total={view?.projects.length ?? 0}
+                  endAt={view?.weeksEndAt ?? ""}
+                  off={off.has(agent.id)}
+                  selected={agent.id === open}
+                  onOpen={() => setOpen(agent.id)}
+                  onOff={() => void switchOff(agent)}
+                />
+              ))}
+            </ChartTable>
+          )}
+        </CrosshairProvider>
+      </div>
+      {opened && view ? (
+        <AgentPeek
+          key={opened.id}
+          agent={opened}
+          projects={view.projects}
+          endAt={view.weeksEndAt}
+          off={off.has(opened.id)}
+          phone={phone}
+          api={api}
+          onChanged={() => void reload()}
+          onOff={() => void switchOff(opened)}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </div>
   );
 }
 
-function ActivityLine({ line }: { line: AgentActivity }) {
-  const verb = kindVerb(line.kind);
+/* ---------- the lead row ---------- */
+
+/** The project whose agent help is news: the most co-written, if enough. */
+function newsOf(
+  view: AgentsView,
+  help: Readonly<Record<string, AgentHelp>>,
+): { name: string; help: AgentHelp } | null {
+  const best = view.projects
+    .flatMap((project) => {
+      const h = help[project.id];
+      return h && h.overall !== null ? [{ name: project.name, help: h }] : [];
+    })
+    .filter(
+      (item) =>
+        sum(item.help.commits) >= NEWS_COMMITS &&
+        (item.help.overall ?? 0) >= NEWS_SHARE,
+    )
+    .sort((a, b) => sum(b.help.agentCommits) - sum(a.help.agentCommits));
+  return best[0] ?? null;
+}
+
+/**
+ * One sentence when there is news (agents co-wrote most of a busy
+ * project's changes), else four figures. The fourth figure's slot is where
+ * "waiting on you" lands once handoffs have a source.
+ */
+function Lead({ view, help }: { view: AgentsView; help: Help }) {
+  const { agents, weeksEndAt: endAt } = view;
+  const news = help.status === "ready" ? newsOf(view, help.value) : null;
+
+  if (news) {
+    const { commits, agentCommits, share, overall } = news.help;
+    const words = `Agents helped make ${shareWords(overall ?? 0)} changes to ${news.name}`;
+    return (
+      <LeadRow label="Your agents">
+        <LeadSentence
+          chart={
+            <ShareArea
+              label={`${words}: ${sum(agentCommits)} of ${sum(commits)} commits in twelve weeks had an AI agent as co-author.`}
+              values={share}
+              height={LEAD_CHART}
+              title={news.name}
+              tip={(w) => ({
+                when: weekTo(endAt, w),
+                value:
+                  share[w] === null || share[w] === undefined
+                    ? "Nothing saved"
+                    : `${percent(share[w] ?? null)} · ${agentCommits[w] ?? 0} of ${commits[w] ?? 0}`,
+              })}
+            />
+          }
+        >
+          {words}
+        </LeadSentence>
+      </LeadRow>
+    );
+  }
+
+  if (!agents.length) {
+    return null;
+  }
+
+  const n = agents.length;
+  const active = Array.from(
+    { length: WEEKS },
+    (_, w) => agents.filter((agent) => (agent.weeks[w] ?? 0) > 0).length,
+  );
+  const recorded = Array.from({ length: WEEKS }, (_, w) =>
+    sum(agents.map((agent) => agent.weeks[w] ?? 0)),
+  );
+  const recordedAll = sum(recorded);
+
+  const helped =
+    help.status === "ready"
+      ? Object.values(help.value).filter((h) => h.overall !== null)
+      : [];
+  const commits = Array.from({ length: WEEKS }, (_, w) =>
+    sum(helped.map((h) => h.commits[w] ?? 0)),
+  );
+  const agentCommits = Array.from({ length: WEEKS }, (_, w) =>
+    sum(helped.map((h) => h.agentCommits[w] ?? 0)),
+  );
+  const share = commits.map((c, w) => (c ? (agentCommits[w] ?? 0) / c : null));
+  const commitsAll = sum(commits);
+  const helpAll = commitsAll ? sum(agentCommits) / commitsAll : null;
+
+  const last = agents
+    .map((agent) => agent.lastRecordedAt)
+    .filter((at): at is string => at !== null)
+    .sort()
+    .at(-1);
+  const lastDays = daysSince(last ?? null, endAt);
+
   return (
-    <DetailEvent
-      mark={initials(line.agentName)}
-      line={
-        <>
-          {verb}: {line.title}
-        </>
+    <LeadRow label="Your agents">
+      <Figure
+        label="Recording this week"
+        value={String(active[WEEKS - 1] ?? 0)}
+        unit={`of ${n}`}
+        chart={
+          <WeekBars
+            label={`Recording this week: ${active[WEEKS - 1] ?? 0} of ${n} agents recorded something.`}
+            values={active}
+            max={n}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekTo(endAt, w),
+              value: `${active[w] ?? 0} of ${n} recording`,
+            })}
+          />
+        }
+      />
+      <Figure
+        label="Recorded"
+        value={recordedAll.toLocaleString("en-US")}
+        unit="in 12 weeks"
+        chart={
+          <WeekBars
+            label={`Recorded: ${plural(recordedAll, "record")} written by your agents in twelve weeks.`}
+            values={recorded}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekTo(endAt, w),
+              value: plural(recorded[w] ?? 0, "record"),
+            })}
+          />
+        }
+      />
+      <Figure
+        label="Agent help"
+        value={percent(helpAll)}
+        unit={helpAll === null ? undefined : "of saved work"}
+        empty={
+          help.status === "loading" ? (
+            <Skeleton variant="block" />
+          ) : helped.length ? undefined : (
+            <EmptySlot sources={[{ name: "github", label: "GitHub" }]} />
+          )
+        }
+        chart={
+          <ShareArea
+            label={`Agent help: ${percent(helpAll)} of the work saved across your repositories had an AI agent as co-author.`}
+            values={share}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekTo(endAt, w),
+              value:
+                share[w] === null || share[w] === undefined
+                  ? "Nothing saved"
+                  : `${percent(share[w] ?? null)} · ${agentCommits[w] ?? 0} of ${commits[w] ?? 0}`,
+            })}
+          />
+        }
+      />
+      <Figure
+        label="Last recorded"
+        value={
+          lastDays === null ? "–" : lastDays === 0 ? "today" : `${lastDays}d`
+        }
+        unit={lastDays === null || lastDays === 0 ? undefined : "ago"}
+        tone={lastDays !== null && lastDays >= 14 ? "warn" : undefined}
+        chart={
+          <SinceBullet
+            label={
+              lastDays === null
+                ? "Last recorded: nothing yet."
+                : `Last recorded: ${lastDays === 0 ? "today" : `${plural(lastDays, "day")} ago`}.`
+            }
+            days={lastDays}
+            height={LEAD_CHART}
+            tip={
+              last
+                ? { when: short.format(Date.parse(last)), value: "Last record" }
+                : null
+            }
+          />
+        }
+      />
+    </LeadRow>
+  );
+}
+
+/* ---------- the table ---------- */
+
+/** What an agent may do, a glyph each; what it may not, faint. */
+function MayGlyphs({ scopes }: { scopes: readonly Scope[] }) {
+  return (
+    <ul className={styles["may"]} aria-label="What it may do">
+      {MAY.map(({ scope, glyph }) => {
+        const may = scopes.includes(scope);
+        const words = may
+          ? SCOPE_WORDS[scope]
+          : `Not: ${SCOPE_WORDS[scope].toLowerCase()}`;
+        return (
+          <li key={scope}>
+            <Tooltip label={words}>
+              <span
+                className={styles["glyph"]}
+                data-off={may ? undefined : ""}
+                role="img"
+                aria-label={words}
+              >
+                {glyph}
+              </span>
+            </Tooltip>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** All your projects (a stack), or some (a folder), named in its tooltip. */
+function ReachGlyph({ agent }: { agent: AgentRow }) {
+  const words =
+    agent.projects === null
+      ? "Every project you’re on, now and later"
+      : agent.projects.length
+        ? agent.projects.map((project) => project.name).join(", ")
+        : "No project you’re still on";
+  return (
+    <Tooltip label={words}>
+      <span
+        className={styles["glyph"]}
+        role="img"
+        aria-label={`Reaches: ${words}`}
+      >
+        {agent.projects === null ? (
+          <Layers3 size={16} aria-hidden="true" />
+        ) : (
+          <FolderOpen size={16} aria-hidden="true" />
+        )}
+      </span>
+    </Tooltip>
+  );
+}
+
+function reachValue(agent: AgentRow, total: number): string {
+  return agent.projects === null
+    ? `All ${total}`
+    : `${agent.projects.length} of ${total}`;
+}
+
+/** Its mark, its name (opens the panel) and how it connected, as a glyph. */
+function AgentHead({ agent, onOpen }: { agent: AgentRow; onOpen: () => void }) {
+  const mark = agentMarkOf(agent.name);
+  const via =
+    agent.via === "sign-in"
+      ? "Connected by signing in"
+      : "Connected with a key";
+  return (
+    <RowHead
+      glyph={<BrandMark name={mark.name} label={mark.label} size={20} />}
+      name={
+        <Button
+          variant="link"
+          size="sm"
+          aria-haspopup="dialog"
+          onClick={onOpen}
+        >
+          {agent.name}
+        </Button>
       }
-      when={timeAgo(line.at, Date.now(), "short")}
-      note={
-        <>
-          {line.agentName}
-          {line.yours ? "" : ", a teammate’s agent,"} on{" "}
-          <Link href={projectHref(line.projectId)}>{line.projectName}</Link>
-        </>
+      marks={
+        <Tooltip label={via}>
+          <span className={styles["via"]} role="img" aria-label={via}>
+            {agent.via === "sign-in" ? (
+              <UserCheck size={12} aria-hidden="true" />
+            ) : (
+              <KeyRound size={12} aria-hidden="true" />
+            )}
+          </span>
+        </Tooltip>
       }
     />
   );
 }
 
-/** Twelve weeks of what one agent recorded, a bar a week, this week last. */
-export function WeeksChart({ weeks }: { weeks: readonly number[] }) {
-  const total = weeks.reduce((a, b) => a + b, 0);
-  const peak = Math.max(1, ...weeks);
-  const thisWeek = weeks.at(-1) ?? 0;
-  const label = `${plural(total, "event")} recorded in 12 weeks, ${thisWeek.toLocaleString("en-US")} this week`;
+function RecordedChart({
+  agent,
+  endAt,
+  height,
+}: {
+  agent: AgentRow;
+  endAt: string;
+  height: number;
+}) {
+  const total = sum(agent.weeks);
   return (
-    <figure className={styles["chart"]}>
-      <svg
-        viewBox="0 0 120 28"
-        width="120"
-        height="28"
-        role="img"
-        aria-label={label}
-        className={styles["bars"]}
-      >
-        {weeks.map((count, index) => {
-          const height = count === 0 ? 1 : Math.max(3, (count / peak) * 28);
-          return (
-            <rect
-              // Twelve fixed weeks: the position is the identity.
-              key={index}
-              x={index * 10 + 1}
-              y={28 - height}
-              width={8}
-              height={height}
-              rx={1}
-              data-empty={count === 0 ? "" : undefined}
-            />
-          );
-        })}
-      </svg>
-      <figcaption className={styles["chartCaption"]}>
-        {total === 0
-          ? "Nothing in 12 weeks"
-          : `${plural(total, "event")} · 12 weeks`}
-      </figcaption>
-    </figure>
+    <WeekBars
+      label={`${agent.name} recorded ${plural(total, "thing")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
+      values={agent.weeks}
+      height={height}
+      title={agent.name}
+      tip={(w) => ({
+        when: weekTo(endAt, w),
+        value: plural(agent.weeks[w] ?? 0, "record"),
+      })}
+    />
   );
 }
 
-function reachWords(agent: AgentRow): string {
-  if (agent.projects === null) {
-    return "All your projects, now and later";
-  }
-  if (agent.projects.length === 0) {
-    return "No projects you’re still on";
-  }
-  const names = agent.projects.map((project) => project.name);
-  return names.length <= 3
-    ? names.join(", ")
-    : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
+function OnSwitch({
+  agent,
+  off,
+  onOff,
+}: {
+  agent: AgentRow;
+  off: boolean;
+  onOff: () => void;
+}) {
+  return (
+    <Switch
+      label={
+        off ? `${agent.name} is off` : `${agent.name} is on; switch it off`
+      }
+      checked={!off}
+      disabled={off}
+      onChange={(next) => {
+        if (!next) {
+          onOff();
+        }
+      }}
+    />
+  );
 }
 
-function AgentItem({
+function AgentTableRow({
+  agent,
+  total,
+  endAt,
+  off,
+  selected,
+  onOpen,
+  onOff,
+}: {
+  agent: AgentRow;
+  total: number;
+  endAt: string;
+  off: boolean;
+  selected: boolean;
+  onOpen: () => void;
+  onOff: () => void;
+}) {
+  const days = daysSince(agent.lastRecordedAt, endAt);
+  return (
+    <ChartRow
+      head={<AgentHead agent={agent} onOpen={onOpen} />}
+      selected={selected}
+      quiet={off}
+      onOpen={onOpen}
+    >
+      <ChartCell>
+        <MayGlyphs scopes={agent.scopes} />
+      </ChartCell>
+      <ChartCell value={reachValue(agent, total)}>
+        <ReachGlyph agent={agent} />
+      </ChartCell>
+      <ChartCell value={sum(agent.weeks).toLocaleString("en-US")}>
+        <RecordedChart agent={agent} endAt={endAt} height={ROW_CHART} />
+      </ChartCell>
+      {days === null ? (
+        <ChartCellNone label={`${agent.name} has recorded nothing yet`} />
+      ) : (
+        <ChartCell
+          value={days === 0 ? "today" : `${days}d`}
+          tone={days >= 14 ? "warn" : undefined}
+        >
+          <SinceBullet
+            label={`${agent.name} last recorded ${days === 0 ? "today" : `${plural(days, "day")} ago`}.`}
+            days={days}
+            title={agent.name}
+            tip={{
+              when: short.format(Date.parse(agent.lastRecordedAt ?? endAt)),
+              value: "Last record",
+            }}
+          />
+        </ChartCell>
+      )}
+      <ChartCell>
+        <OnSwitch agent={agent} off={off} onOff={onOff} />
+      </ChartCell>
+    </ChartRow>
+  );
+}
+
+function PhoneRow({
+  agent,
+  endAt,
+  off,
+  onOpen,
+  onOff,
+}: {
+  agent: AgentRow;
+  endAt: string;
+  off: boolean;
+  onOpen: () => void;
+  onOff: () => void;
+}) {
+  return (
+    <li data-quiet={off ? "" : undefined}>
+      <div className={styles["phoneHead"]}>
+        <AgentHead agent={agent} onOpen={onOpen} />
+        <OnSwitch agent={agent} off={off} onOff={onOff} />
+      </div>
+      <div className={styles["phoneCharts"]}>
+        <MayGlyphs scopes={agent.scopes} />
+        <div className={styles["phoneChart"]}>
+          <span className={styles["phoneValue"]}>
+            {sum(agent.weeks).toLocaleString("en-US")}
+          </span>
+          <RecordedChart agent={agent} endAt={endAt} height={ROW_CHART} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/* ---------- the panel: rename, limit, switch off ---------- */
+
+function AgentPeek({
   agent,
   projects,
+  endAt,
+  off,
+  phone,
   api,
   onChanged,
+  onOff,
+  onClose,
 }: {
   agent: AgentRow;
   projects: readonly Project[];
+  endAt: string;
+  off: boolean;
+  phone: boolean;
   api: AgentsApi;
   onChanged: () => void;
+  onOff: () => void;
+  onClose: () => void;
 }) {
-  const [editing, setEditing] = useState<"name" | "reach" | null>(null);
-  const [busy, setBusy] = useState(false);
-  const headingId = useId();
+  const mark = agentMarkOf(agent.name);
+  const [busy, setBusy] = useState<"name" | "reach" | null>(null);
 
   async function run(
+    which: "name" | "reach",
     work: () => Promise<void>,
     done: string,
     fallback: string,
   ) {
-    setBusy(true);
+    setBusy(which);
     try {
       await work();
       say({ text: done, irreversible: true });
-      setEditing(null);
       onChanged();
     } catch (err) {
       failed(err instanceof Error ? err.message : fallback);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
-  return (
-    <li className={styles["agent"]} aria-labelledby={headingId}>
-      <div className={styles["agentWho"]}>
-        <h3 id={headingId} className={styles["agentName"]}>
-          {agent.name}
-        </h3>
-        <Tag tone="muted" size="sm">
-          {agent.via === "sign-in" ? "Signed in" : "Key"}
-        </Tag>
-      </div>
-      <WeeksChart weeks={agent.weeks} />
-      <dl className={styles["facts"]}>
-        <div>
-          <dt>May</dt>
-          <dd>{agent.scopes.map((scope) => SCOPE_WORDS[scope]).join(" · ")}</dd>
+  const body = (
+    <Peek
+      title={agent.name}
+      subtitle={`${agent.via === "sign-in" ? "Signed in" : "Key"} · added ${short.format(Date.parse(agent.createdAt))}`}
+      mark={<BrandMark name={mark.name} label={mark.label} size={20} />}
+      action={
+        <PeekAction>
+          <label className={styles["switchLine"]}>
+            <OnSwitch agent={agent} off={off} onOff={onOff} />
+            <span>{off ? "Off. What it recorded stays." : "On"}</span>
+          </label>
+        </PeekAction>
+      }
+    >
+      <PeekSection title="Recorded">
+        <div className={styles["peekChart"]}>
+          <span className={styles["phoneValue"]}>
+            {sum(agent.weeks).toLocaleString("en-US")} in 12 weeks
+          </span>
+          <RecordedChart agent={agent} endAt={endAt} height={PEEK_CHART} />
         </div>
-        <div>
-          <dt>Reaches</dt>
-          <dd>{reachWords(agent)}</dd>
-        </div>
-        <div>
-          <dt>Last recorded</dt>
-          <dd>
-            {agent.lastRecordedAt
-              ? timeAgo(agent.lastRecordedAt)
-              : `Nothing yet · added ${timeAgo(agent.createdAt)}`}
-          </dd>
-        </div>
-      </dl>
-      {editing === "name" ? (
-        <RenameForm
-          agent={agent}
-          busy={busy}
-          onCancel={() => setEditing(null)}
-          onSave={(name) =>
-            void run(
-              () => api.change(agent.id, { name }),
-              `Renamed to ${name}`,
-              "Couldn’t rename it.",
-            )
-          }
-        />
-      ) : editing === "reach" ? (
-        <ReachForm
-          agent={agent}
-          projects={projects}
-          busy={busy}
-          onCancel={() => setEditing(null)}
-          onSave={(projectIds) =>
-            void run(
-              () => api.change(agent.id, { projectIds }),
-              projectIds === null
-                ? `${agent.name} reaches all your projects`
-                : `${agent.name} reaches ${plural(projectIds.length, "project")}`,
-              "Couldn’t change its projects.",
-            )
-          }
-        />
-      ) : (
-        <div className={styles["actions"]}>
-          <Button variant="ghost" size="sm" onClick={() => setEditing("name")}>
-            Rename
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setEditing("reach")}>
-            Choose projects
-          </Button>
-          <ConfirmButton
-            label="Switch off"
-            confirm={`Switch ${agent.name} off for good`}
-            busy={busy}
-            onConfirm={() =>
+      </PeekSection>
+      <PeekSection title="May">
+        <ul className={styles["mayList"]}>
+          {MAY.filter(({ scope }) => agent.scopes.includes(scope)).map(
+            ({ scope, glyph }) => (
+              <li key={scope}>
+                <span className={styles["glyph"]} aria-hidden="true">
+                  {glyph}
+                </span>
+                {SCOPE_WORDS[scope]}
+              </li>
+            ),
+          )}
+        </ul>
+      </PeekSection>
+      {off ? null : (
+        <>
+          <RenameForm
+            agent={agent}
+            busy={busy === "name"}
+            onSave={(name) =>
               void run(
-                async () => {
-                  await api.revoke(agent.id);
-                  // Its row is about to go: keep the keyboard on the list.
-                  const heading = document.getElementById("agents-connected");
-                  heading?.setAttribute("tabindex", "-1");
-                  heading?.focus();
-                },
-                `${agent.name} switched off. What it recorded stays.`,
-                "Couldn’t switch it off.",
+                "name",
+                () => api.change(agent.id, { name }),
+                `Renamed to ${name}`,
+                "Couldn’t rename it.",
               )
             }
           />
-        </div>
+          <ReachForm
+            agent={agent}
+            projects={projects}
+            busy={busy === "reach"}
+            onSave={(projectIds) =>
+              void run(
+                "reach",
+                () => api.change(agent.id, { projectIds }),
+                projectIds === null
+                  ? `${agent.name} reaches all your projects`
+                  : `${agent.name} reaches ${plural(projectIds.length, "project")}`,
+                "Couldn’t change its projects.",
+              )
+            }
+          />
+        </>
       )}
-    </li>
+    </Peek>
+  );
+
+  if (phone) {
+    return (
+      <div data-instrument="">
+        <Sheet title={agent.name} hideTitle onClose={onClose}>
+          <div className={styles["peekSheet"]}>{body}</div>
+        </Sheet>
+      </div>
+    );
+  }
+  return (
+    <Panel
+      as="aside"
+      aria-label={agent.name}
+      className={styles["peek"]}
+      onEscape={onClose}
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.22 }}
+    >
+      <div className={styles["peekHead"]}>
+        <span className={styles["peekKeys"]}>
+          <Key>Esc</Key> closes
+        </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <Icon name="x" size={16} />
+        </Button>
+      </div>
+      <div className={styles["peekScroll"]}>{body}</div>
+    </Panel>
   );
 }
 
 function RenameForm({
   agent,
   busy,
-  onCancel,
   onSave,
 }: {
   agent: AgentRow;
   busy: boolean;
-  onCancel: () => void;
   onSave: (name: string) => void;
 }) {
   const [name, setName] = useState(agent.name);
@@ -458,27 +969,24 @@ function RenameForm({
     >
       <Field.Root>
         <Field.Label>Name</Field.Label>
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          maxLength={agent.via === "sign-in" ? 48 : 60}
-          autoFocus
-        />
+        <span className={styles["inline"]}>
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={agent.via === "sign-in" ? 48 : 60}
+          />
+          <Button
+            type="submit"
+            variant="secondary"
+            size="sm"
+            status={busy ? "pending" : "idle"}
+            working="Saving"
+            disabled={!clean || clean === agent.name}
+          >
+            Rename
+          </Button>
+        </span>
       </Field.Root>
-      <div className={styles["formActions"]}>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          size="sm"
-          status={busy ? "pending" : "idle"}
-          working="Saving"
-          disabled={!clean || clean === agent.name}
-        >
-          Save name
-        </Button>
-      </div>
     </form>
   );
 }
@@ -487,19 +995,22 @@ function ReachForm({
   agent,
   projects,
   busy,
-  onCancel,
   onSave,
 }: {
   agent: AgentRow;
   projects: readonly Project[];
   busy: boolean;
-  onCancel: () => void;
   onSave: (projectIds: string[] | null) => void;
 }) {
   const [all, setAll] = useState(agent.projects === null);
   const [picked, setPicked] = useState<readonly string[]>(
     agent.projects?.map((project) => project.id) ?? [],
   );
+  const same =
+    all === (agent.projects === null) &&
+    (all ||
+      (picked.length === (agent.projects?.length ?? 0) &&
+        picked.every((id) => agent.projects?.some((p) => p.id === id))));
   return (
     <form
       className={styles["edit"]}
@@ -515,18 +1026,16 @@ function ReachForm({
         onAll={setAll}
         onPicked={setPicked}
       />
-      <div className={styles["formActions"]}>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
+      <div>
         <Button
           type="submit"
+          variant="secondary"
           size="sm"
           status={busy ? "pending" : "idle"}
           working="Saving"
-          disabled={!all && picked.length === 0}
+          disabled={same || (!all && picked.length === 0)}
         >
-          Save projects
+          Limit to these
         </Button>
       </div>
     </form>
@@ -548,7 +1057,7 @@ function ProjectPicker({
 }) {
   return (
     <fieldset className={styles["picker"]}>
-      <legend className={styles["legend"]}>It reaches</legend>
+      <legend className={styles["legend"]}>Reaches</legend>
       <Checkbox
         label="All my projects, now and later"
         checked={all}
@@ -577,7 +1086,10 @@ function ProjectPicker({
   );
 }
 
-function ConnectRail({
+/* ---------- connecting ---------- */
+
+/** Under the bar: the address for any agent, or a key you paste. */
+function ConnectPanel({
   api,
   projects,
   onMinted,
@@ -591,13 +1103,13 @@ function ConnectRail({
     null,
   );
   return (
-    <section className={styles["rail"]} aria-labelledby="agents-connect">
-      <h2 id="agents-connect" className={styles["railTitle"]}>
-        Connect an agent
-      </h2>
+    <section
+      id="connect-agent"
+      className={styles["connect"]}
+      aria-label="Connect an agent"
+    >
       <ConnectAgent showConnected={false} folded />
       <div className={styles["keyBlock"]}>
-        <h3 className={styles["subTitle"]}>Or make a key</h3>
         {minted ? (
           <MintedKey
             {...minted}
@@ -617,19 +1129,10 @@ function ConnectRail({
             }}
           />
         ) : (
-          <>
-            <p className={styles["note"]}>
-              For a client that can’t sign in: a key you paste, with only the
-              permissions and projects you pick.
-            </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setAdding(true)}
-            >
-              Make a key
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+            <KeyRound size={16} aria-hidden="true" />
+            Make a key
+          </Button>
         )}
       </div>
     </section>
@@ -691,20 +1194,24 @@ function MakeKey({
         />
       </Field.Root>
       <fieldset className={styles["picker"]}>
-        <legend className={styles["legend"]}>It may</legend>
-        {KEY_SCOPES.map((scope) => (
-          <Checkbox
-            key={scope}
-            label={SCOPE_WORDS[scope]}
-            checked={scopes.includes(scope)}
-            onCheckedChange={(checked) =>
-              setScopes((current) =>
-                checked
-                  ? [...current, scope]
-                  : current.filter((value) => value !== scope),
-              )
-            }
-          />
+        <legend className={styles["legend"]}>May</legend>
+        {MAY.map(({ scope, glyph }) => (
+          <span key={scope} className={styles["mayPick"]}>
+            <span className={styles["glyph"]} aria-hidden="true">
+              {glyph}
+            </span>
+            <Checkbox
+              label={SCOPE_WORDS[scope]}
+              checked={scopes.includes(scope)}
+              onCheckedChange={(checked) =>
+                setScopes((current) =>
+                  checked
+                    ? [...current, scope]
+                    : current.filter((value) => value !== scope),
+                )
+              }
+            />
+          </span>
         ))}
       </fieldset>
       <ProjectPicker
@@ -720,6 +1227,7 @@ function MakeKey({
         </Button>
         <Button
           type="submit"
+          variant="secondary"
           size="sm"
           status={working ? "pending" : "idle"}
           working="Making"
@@ -732,6 +1240,7 @@ function MakeKey({
   );
 }
 
+/** The key, shown once: it is never stored where it can be read again. */
 function MintedKey({
   label,
   token,
@@ -762,7 +1271,7 @@ function MintedKey({
         >
           Copy key
         </Button>
-        <Button size="sm" onClick={onDone}>
+        <Button variant="secondary" size="sm" onClick={onDone}>
           Done
         </Button>
       </div>

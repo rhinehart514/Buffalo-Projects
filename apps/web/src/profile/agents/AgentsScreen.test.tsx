@@ -3,8 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 
 import type { AgentsApi } from "./agentsApi";
-import { AgentsBody } from "./AgentsScreen";
+import { AgentsBody, shareWords } from "./AgentsScreen";
 
+import type { AgentHelp } from "@/projectRecord/agentHelp";
 import type { AgentsView } from "@/projectRecord/agentsContract";
 
 const NOW = new Date().toISOString();
@@ -56,7 +57,24 @@ const view = (): AgentsView => ({
   weeksEndAt: NOW,
 });
 
-function fakeApi(): AgentsApi & { calls: unknown[][] } {
+function helpOf(commits: number, helped: number): AgentHelp {
+  const weekly = Array.from({ length: 12 }, () => 0);
+  const c = [...weekly];
+  const a = [...weekly];
+  c[11] = commits;
+  a[11] = helped;
+  return {
+    commits: c,
+    agentCommits: a,
+    share: c.map((n, w) => (n ? (a[w] ?? 0) / n : null)),
+    overall: commits ? helped / commits : null,
+    agents: helped ? [{ agent: "Claude", commits: helped }] : [],
+  };
+}
+
+function fakeApi(
+  help: Record<string, AgentHelp> = { p1: helpOf(4, 1) },
+): AgentsApi & { calls: unknown[][] } {
   const calls: unknown[][] = [];
   return {
     calls,
@@ -71,6 +89,7 @@ function fakeApi(): AgentsApi & { calls: unknown[][] } {
     revoke: vi.fn(async (id) => {
       calls.push(["revoke", id]);
     }),
+    help: vi.fn(async () => help),
   };
 }
 
@@ -80,56 +99,86 @@ function signedIn(api: AgentsApi) {
   );
 }
 
-it("lists each agent with what it may do, what it reaches, and its twelve weeks", async () => {
+const rowOf = async (name: string) =>
+  (await screen.findByRole("button", { name })).closest("tr")!;
+
+it("draws each agent as a row of glyphs and charts: may, reaches, recorded, last, on", async () => {
   signedIn(fakeApi());
-  const claude = (
-    await screen.findByRole("heading", { name: "Claude" })
-  ).closest("li")!;
-  expect(within(claude).getByText("Signed in")).toBeVisible();
+  const claude = await rowOf("Claude");
+  expect(within(claude).getByRole("img", { name: "Claude" })).toBeVisible();
   expect(
-    within(claude).getByText(
-      "Read your projects · Add to the record · Connect sources",
-    ),
+    within(claude).getByRole("img", { name: "Connected by signing in" }),
   ).toBeVisible();
   expect(
-    within(claude).getByText("All your projects, now and later"),
+    within(claude).getByRole("img", { name: "Read your projects" }),
+  ).toBeVisible();
+  expect(
+    within(claude).getByRole("img", { name: "Connect sources" }),
   ).toBeVisible();
   expect(
     within(claude).getByRole("img", {
-      name: "6 events recorded in 12 weeks, 3 this week",
+      name: "Not: create and pause projects",
     }),
   ).toBeVisible();
-  const cursor = screen.getByRole("heading", { name: "Cursor" }).closest("li")!;
-  expect(within(cursor).getByText("Beta")).toBeVisible();
-  expect(within(cursor).getByText(/^Nothing yet · added/u)).toBeVisible();
+  expect(within(claude).getByText("All 2")).toBeVisible();
+  expect(
+    within(claude).getByRole("img", {
+      name: "Claude recorded 6 things in 12 weeks, 3 this week.",
+    }),
+  ).toBeVisible();
+  expect(within(claude).getByText("today")).toBeVisible();
+  expect(
+    within(claude).getByRole("switch", {
+      name: "Claude is on; switch it off",
+    }),
+  ).toBeChecked();
+
+  const cursor = await rowOf("Cursor");
+  expect(within(cursor).getByText("1 of 2")).toBeVisible();
+  expect(
+    within(cursor).getByRole("img", { name: "Reaches: Beta" }),
+  ).toBeVisible();
+  expect(
+    within(cursor).getByRole("img", { name: "Connected with a key" }),
+  ).toBeVisible();
   expect(
     within(cursor).getByRole("img", {
-      name: /^0 events recorded in 12 weeks/u,
+      name: "Cursor has recorded nothing yet",
     }),
   ).toBeVisible();
-  expect(within(claude).getByText("Last recorded")).toBeVisible();
 });
 
-it("says what agents recorded lately, linking to the project", async () => {
+it("leads with four figures in a quiet week", async () => {
   signedIn(fakeApi());
-  expect(
-    await screen.findByText("Recorded a deploy: Shipped the login page"),
-  ).toBeVisible();
-  expect(screen.getByRole("link", { name: "Alpha" })).toHaveAttribute(
-    "href",
-    "/app?project=p1",
-  );
+  expect(await screen.findByText("25%")).toBeVisible();
+  const lead = screen.getByRole("region", { name: "Your agents" });
+  expect(within(lead).getByText("Recording this week")).toBeVisible();
+  expect(within(lead).getByText("Recorded")).toBeVisible();
+  expect(within(lead).getByText("Last recorded")).toBeVisible();
 });
 
-it("renames an agent and limits it to some projects, in place", async () => {
+it("leads with one sentence when agents made most of a busy project", async () => {
+  signedIn(fakeApi({ p1: helpOf(40, 30) }));
+  expect(
+    await screen.findByText("Agents helped make 3 in 4 changes to Alpha"),
+  ).toBeVisible();
+  const lead = screen.getByRole("region", { name: "Your agents" });
+  expect(within(lead).queryByText("Recording this week")).toBeNull();
+});
+
+it("says a share as a plain fraction when it is one", () => {
+  expect(shareWords(0.77)).toBe("3 in 4");
+  expect(shareWords(0.5)).toBe("1 in 2");
+  expect(shareWords(0.58)).toBe("58% of");
+});
+
+it("opens a row beside the table to rename it and limit it to some projects", async () => {
   const user = userEvent.setup();
   const api = fakeApi();
   signedIn(api);
-  const claude = (
-    await screen.findByRole("heading", { name: "Claude" })
-  ).closest("li")!;
-  await user.click(within(claude).getByRole("button", { name: "Rename" }));
-  const name = within(claude).getByRole("textbox", { name: "Name" });
+  await user.click(await screen.findByRole("button", { name: "Claude" }));
+  const panel = screen.getByRole("dialog", { name: "Claude" });
+  const name = within(panel).getByRole("textbox", { name: "Name" });
   await user.clear(name);
   await user.type(name, "Claude at work{Enter}");
   await waitFor(() =>
@@ -141,45 +190,39 @@ it("renames an agent and limits it to some projects, in place", async () => {
   );
 
   await user.click(
-    within(claude).getByRole("button", { name: "Choose projects" }),
-  );
-  await user.click(
-    within(claude).getByRole("checkbox", {
+    within(panel).getByRole("checkbox", {
       name: "All my projects, now and later",
     }),
   );
-  await user.click(within(claude).getByRole("checkbox", { name: "Alpha" }));
+  await user.click(within(panel).getByRole("checkbox", { name: "Alpha" }));
   await user.click(
-    within(claude).getByRole("button", { name: "Save projects" }),
+    within(panel).getByRole("button", { name: "Limit to these" }),
   );
   await waitFor(() =>
     expect(api.calls).toContainEqual(["change", "k1", { projectIds: ["p1"] }]),
   );
 });
 
-it("switches an agent off only after asking", async () => {
+it("switches an agent off the moment its switch is flipped, and keeps the row greyed", async () => {
   const user = userEvent.setup();
   const api = fakeApi();
   signedIn(api);
-  const cursor = (
-    await screen.findByRole("heading", { name: "Cursor" })
-  ).closest("li")!;
-  await user.click(within(cursor).getByRole("button", { name: "Switch off" }));
-  expect(api.calls).toEqual([]);
+  const cursor = await rowOf("Cursor");
   await user.click(
-    within(cursor).getByRole("button", { name: "Switch Cursor off for good" }),
+    within(cursor).getByRole("switch", { name: "Cursor is on; switch it off" }),
   );
   await waitFor(() => expect(api.calls).toContainEqual(["revoke", "k2"]));
-  await waitFor(() =>
-    expect(screen.getByRole("heading", { name: /^Connected/u })).toHaveFocus(),
-  );
+  const off = within(cursor).getByRole("switch", { name: "Cursor is off" });
+  expect(off).not.toBeChecked();
+  expect(cursor).toHaveAttribute("data-quiet");
 });
 
 it("makes a key with the permissions and projects picked, and shows it once", async () => {
   const user = userEvent.setup();
   const api = fakeApi();
   signedIn(api);
-  await screen.findByRole("heading", { name: "Claude" });
+  await screen.findByRole("button", { name: "Claude" });
+  await user.click(screen.getByRole("button", { name: "Connect an agent" }));
   await user.click(screen.getByRole("button", { name: "Make a key" }));
   await user.type(screen.getByRole("textbox", { name: "Name" }), "Laptop");
   await user.click(screen.getByRole("checkbox", { name: "Add to the record" }));
@@ -195,6 +238,16 @@ it("makes a key with the permissions and projects picked, and shows it once", as
     ]),
   );
   expect(await screen.findByText("bpk_new.secret")).toBeVisible();
+});
+
+it("opens the way to connect when there is no agent yet", async () => {
+  const api = fakeApi();
+  api.read = vi.fn(async () => ({ ...view(), agents: [] }));
+  signedIn(api);
+  expect(
+    await screen.findByRole("region", { name: "Connect an agent" }),
+  ).toBeVisible();
+  expect(screen.queryByRole("table")).toBeNull();
 });
 
 it("sends someone signed out to sign in", async () => {

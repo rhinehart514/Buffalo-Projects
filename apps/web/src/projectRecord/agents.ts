@@ -19,9 +19,9 @@ import { RecordRuleBroken, type ActorGrant } from "./core";
 
 export const AGENT_WEEKS = 12;
 const WEEK_MS = 7 * 86_400_000;
-/** Projects read for activity, and events read from each in the window. */
+/** Projects read for activity, and agent events read from each. */
 const PROJECTS_READ = 60;
-const EVENTS_PER_PROJECT = 1500;
+const EVENTS_PER_PROJECT = 5000;
 const RECENT_SHOWN = 30;
 /** What sign-in appends to the client's name (`keyLabelFor` in oauth.ts). */
 export const SIGNED_IN_SUFFIX = " (signed in)";
@@ -80,15 +80,21 @@ async function agentEvents(
   const events: RecordEvent[] = [];
   const worker = async () => {
     for (let id = queue.shift(); id; id = queue.shift()) {
+      // Only what agents wrote: a busy repository's own events (thousands of
+      // commits and deploys) would otherwise crowd agents' records out of
+      // the window. An equality filter needs no composite index.
       const snap = await projectRef(db, id)
         .collection(RECORD_COLLECTIONS.events)
-        .where("recordedAt", ">=", since)
-        .orderBy("recordedAt", "desc")
+        .where("actor.kind", "==", "agent")
         .limit(EVENTS_PER_PROJECT)
         .get();
       for (const doc of snap.docs) {
         const event = recordEventSchema.safeParse(doc.data());
-        if (event.success && counts(event.data)) {
+        if (
+          event.success &&
+          counts(event.data) &&
+          event.data.recordedAt >= since
+        ) {
           events.push(event.data);
         }
       }

@@ -94,7 +94,7 @@ function withNext(raw: Json): Json {
   const site = resolveBaseUrl().replace(/\/+$/u, "");
   const next = first
     ? `Read a project before working on it: buffalo.project { projectId: "${first.id}" } (${first.name}) returns its record, its owners' notes and what moves its Stage next.`
-    : `No projects reach this key yet. Start your person's projects with buffalo.start (name, one line, and their repo or site), or the key was limited to projects that are gone; see ${site}/agents.`;
+    : `No projects reach this key yet. Start your person's projects with buffalo.start (name, one line, and their repo or site); they can also add one at ${site}/projects. If they have projects, this key was limited to ones that are gone; see ${site}/agents.`;
   return jsonSchema.parse({ ...parsed.data, next });
 }
 
