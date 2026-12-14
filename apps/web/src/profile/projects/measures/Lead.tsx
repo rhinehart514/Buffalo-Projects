@@ -339,6 +339,7 @@ export function Lead({
                     label={`${item.project.name}: ${days === null ? "nothing read" : `${sinceWord(days)} quiet`}.`}
                     days={days}
                     after={QUIET_DAYS}
+                    fit
                     title={item.project.name}
                     tip={{
                       when: at ?? "Today",

@@ -700,6 +700,7 @@ function FixedFrame({
   title,
   tip,
   pick,
+  fit = false,
   children,
 }: {
   label: string;
@@ -708,6 +709,8 @@ function FixedFrame({
   title?: string | undefined;
   tip: (index: number) => ChartTip | null;
   pick?: (x: number, y: number) => { index: number; day?: number } | null;
+  /** Shrinks with its box, keeping its shape: a row of faces on a phone. */
+  fit?: boolean;
   children: ReactNode;
 }) {
   const { set } = useContext(CrosshairContext);
@@ -732,6 +735,7 @@ function FixedFrame({
   return (
     <div
       className={cn(styles["chart"], styles["fixed"])}
+      data-fit={fit ? "" : undefined}
       role="img"
       aria-label={label}
       onPointerMove={move}
@@ -1018,12 +1022,15 @@ export function Hourglass({
   days,
   after = 14,
   height = 24,
+  fit = false,
   title,
   tip,
 }: Omit<ChartProps, "height"> & {
   readonly days: number | null;
   readonly after?: number;
   readonly height?: number;
+  /** Shrinks with its box: one of a row of faces. */
+  readonly fit?: boolean;
   readonly tip: ChartTip | null;
 }) {
   const width = Math.round((height * 20) / 24);
@@ -1034,6 +1041,7 @@ export function Hourglass({
       height={height}
       title={title}
       tip={() => tip}
+      fit={fit}
     >
       <HourglassGlyph
         fallen={days === null ? 0 : days / after}
@@ -1055,7 +1063,8 @@ export function Hourglass({
  * A project's face: one tick a day for twelve weeks, clockwise from the top,
  * long on a busy day and blue on a day it went live. A quiet project's seal
  * is smaller, its idle days left out and its ticks muted, so it never reads
- * as an empty avatar. It turns once when its row is hovered.
+ * as an empty avatar; a muted ring holds it, so a project with one day of
+ * work never reads as a stray mark. It turns once when its row is hovered.
  */
 export function Seal({
   label,
@@ -1139,6 +1148,8 @@ export function Seal({
     >
       {ringed ? (
         <circle className={styles["sealTrack"]} cx={c} cy={c} r={ring} />
+      ) : quiet ? (
+        <circle className={styles["sealTrack"]} cx={c} cy={c} r={r1} />
       ) : null}
       {score ? (
         <circle

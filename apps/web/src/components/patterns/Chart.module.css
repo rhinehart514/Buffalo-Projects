@@ -165,6 +165,16 @@
   max-width: none;
 }
 
+.fixed[data-fit] {
+  display: flex;
+  width: 100%;
+}
+
+.fixed[data-fit] > .svg {
+  width: 100%;
+  height: auto;
+}
+
 /* An empty day, an empty week or an unknown hour is nothing: only this. */
 .faint {
   stroke: var(--color-line);

@@ -8,8 +8,10 @@ const reading = (
   sinceEvidence: number | null,
   progressArrived = 0,
   progress = true,
+  checkedAt: string | null = "2026-12-14T06:00:00Z",
 ): RowReading => ({
   sinceEvidence,
+  checkedAt,
   arrived: progressArrived
     ? {
         since: "2026-12-12T12:00:00Z",
@@ -53,6 +55,25 @@ describe("arrangeRows", () => {
 
   it("never folds a project with no source that reports progress", () => {
     const { folded } = arrangeRows(rows, read, { kind: "all" });
+    expect(folded.map((r) => r.id)).not.toContain("e");
+  });
+
+  it("folds a project read with nothing in twelve weeks, last", () => {
+    const withNone = { ...read, e: reading(null) };
+    const { folded } = arrangeRows(rows, withNone, { kind: "all" });
+    expect(folded.map((r) => r.id)).toEqual(["d", "b", "e"]);
+    expect(foldLabel(folded, withNone)).toBe("3 quiet · 68+ days");
+  });
+
+  it("names a fold read with nothing in twelve weeks in weeks", () => {
+    const none = { b: reading(null), d: reading(null) };
+    const { folded } = arrangeRows(rows, none, { kind: "all" });
+    expect(foldLabel(folded, none)).toBe("2 quiet · 12+ weeks");
+  });
+
+  it("keeps a project up until its source is first read", () => {
+    const unread = { ...read, e: reading(null, 0, true, null) };
+    const { folded } = arrangeRows(rows, unread, { kind: "all" });
     expect(folded.map((r) => r.id)).not.toContain("e");
   });
 

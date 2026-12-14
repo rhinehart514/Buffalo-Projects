@@ -132,17 +132,25 @@
 }
 
 /* A lead figure drawn as one face per project: seals, or hourglasses. */
+/* One line of faces: each at its own size while there is room, all
+   narrowing together when there isn't (seven fit in a phone's tile). */
 .faces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  display: grid;
+  grid-auto-columns: minmax(0, max-content);
+  grid-auto-flow: column;
+  gap: 4px;
   align-items: center;
+  justify-content: start;
   min-height: 40px;
+}
+
+.faces > svg {
+  width: 100%;
+  height: auto;
 }
 
 @media (min-width: 768px) {
   .faces {
-    flex-wrap: nowrap;
-    overflow: hidden;
+    gap: 8px;
   }
 }
