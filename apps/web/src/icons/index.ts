@@ -132,4 +132,9 @@ export {
   EnvelopeIcon as Mail,
   FunnelSimpleIcon as ListFilter,
   SlackLogoIcon as SlackLogo,
+  BroadcastIcon as Broadcast,
+  CoinsIcon as Coins,
+  HammerIcon as Hammer,
+  LightbulbIcon as Lightbulb,
+  PlugsIcon as Plugs,
 } from "@phosphor-icons/react/ssr";

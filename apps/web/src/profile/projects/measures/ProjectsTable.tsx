@@ -8,22 +8,27 @@ import {
   useState,
   useSyncExternalStore,
   type MouseEvent,
-  type ReactNode,
 } from "react";
 
-import {
-  AgentHelpChart,
-  CrosshairProvider,
-  MeasureCell,
-  measureViews,
-  ReallyWorkingChart,
-  WentLiveChart,
-  WhereDaysWentChart,
-} from "./charts";
+import { CrosshairProvider, MeasureCell, measureViews } from "./charts";
 import styles from "./ProjectsTable.module.css";
-import { FORMULAS, percent, times } from "./words";
+import { FORMULAS, percent, times, weekWord } from "./words";
 
 import { Link } from "@/components/common/Link";
+import { ShareArea, WeekBars } from "@/components/patterns/Chart";
+import {
+  BrandMark,
+  ChartCell,
+  ChartRow,
+  ChartRowSpan,
+  ChartTable,
+  EmptySlot,
+  Figure,
+  LeadRow,
+  RowHead,
+  SourceStamp,
+  StageGlyph,
+} from "@/components/patterns/Instrument";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekNote } from "@/components/patterns/Peek";
 import { Sheet } from "@/components/patterns/Sheet";
@@ -31,24 +36,23 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { FILLS_PROJECT, kindMarks, markWords } from "@/profile/marks";
 import type { YourProject } from "@/profile/public/record/ownerActions";
-import { STAGE, STAGE_ORDER } from "@/profile/public/record/words";
-import {
-  projectsReallyWorkedOn,
-  projectsReallyWorkedOnByWeek,
-} from "@/projectRecord/measures";
+import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * The signed-in home's table (12/14): one row per project, every column a
- * chart of our own measures, a band of charts across all of them above it,
- * and one crosshair through every chart. A row opens Peek beside the table.
+ * The signed-in home's body (12/14, the Instrument frame): a lead row of
+ * four figures across every project, then one row per project where every
+ * column is a chart of our own measures, one crosshair through all of them.
+ * A row opens Peek beside the table. Built from components/patterns/
+ * Instrument and Chart; nothing here is drawn by hand.
  */
 
 const PHONE = "(max-width: 767px)";
 const WEEKS = 12;
 const ROW_CHART = 28;
-const BAND_CHART = 40;
+const LEAD_CHART = 40;
 
 function subscribePhone(onChange: () => void): () => void {
   const query = window.matchMedia(PHONE);
@@ -92,34 +96,31 @@ export type Readings =
 
 const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
-const COLUMNS = [
-  "days",
-  "pace",
-  "quiet",
-  "happened",
-  "sessions",
-  "when",
-  "agents",
-] as const;
+/** The table's columns, in measureViews' order. */
+const COLUMNS = (
+  ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
+).map((key) => ({ key, label: FORMULAS[key].name }));
 
-/** Where a project's sources are connected: its page, at Sources. */
-function connectHref(item: YourProject): string {
-  return `${item.project.path}#sources`;
-}
+/** Where sources are connected: the Sources page. */
+const SOURCES_HREF = "/sources";
 
-/** "Live · active", "Building · quiet 16d", "Idea · no source". */
-function rowMeta(item: YourProject, r: ProjectReadings | undefined): string {
-  const stage = STAGE[item.project.stage].word;
-  if (!r) {
-    return stage;
+/** What every measured project's stamp says: whose word, read when. */
+export function stampOf(
+  read: Readonly<Record<string, ProjectReadings>>,
+): { from: string; checkedAt: string | null } | null {
+  const all = Object.values(read).filter((r) => r.connected.length);
+  if (!all.length) {
+    return null;
   }
-  if (!r.connected.length) {
-    return `${stage} · no source`;
-  }
-  if (r.sinceEvidence === null) {
-    return `${stage} · nothing read yet`;
-  }
-  return r.quiet ? `${stage} · quiet ${r.sinceEvidence}d` : `${stage} · active`;
+  return {
+    from: markWords(kindMarks(all.flatMap((r) => r.connected))),
+    checkedAt:
+      all
+        .map((r) => r.checkedAt)
+        .filter((at): at is string => at !== null)
+        .sort()
+        .at(-1) ?? null,
+  };
 }
 
 export function ProjectsTable({
@@ -137,6 +138,7 @@ export function ProjectsTable({
   const home = useRef<string | null>(null);
   const read: Readonly<Record<string, ProjectReadings>> =
     readings.status === "ready" ? readings.value : NONE;
+  const loading = readings.status === "loading";
 
   const show = useCallback((item: YourProject) => {
     home.current ??= window.location.pathname + window.location.search;
@@ -173,7 +175,7 @@ export function ProjectsTable({
 
   return (
     <CrosshairProvider>
-      <Band projects={projects} readings={readings} />
+      <Lead projects={projects} readings={readings} />
       {readings.status === "failed" ? (
         <p className={styles["note"]} role="status">
           Your measures didn’t load.{" "}
@@ -193,50 +195,72 @@ export function ProjectsTable({
                   className={styles["phoneOpen"]}
                   onClick={(event) => peekInstead(event, () => show(item))}
                 >
-                  <span className={styles["name"]}>{item.project.name}</span>
-                  <span className={styles["meta"]}>{rowMeta(item, r)}</span>
+                  <ProjectHead item={item} r={r} />
                 </Link>
-                <RowCharts
-                  item={item}
-                  r={r}
-                  loading={readings.status === "loading"}
-                  only={["days", "pace"]}
-                />
+                <PhoneCharts item={item} r={r} loading={loading} />
               </li>
             );
           })}
         </ul>
       ) : (
-        <div className={styles["scroller"]}>
-          <table className={styles["table"]}>
-            <caption className="sr-only">
-              Your projects, each measured over twelve weeks from its connected
-              sources
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Project</th>
-                {COLUMNS.map((key) => (
-                  <th scope="col" key={key}>
-                    {FORMULAS[key].name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {projects.map((item) => (
-                <Row
-                  key={item.project.id}
-                  item={item}
-                  r={read[item.project.id]}
-                  loading={readings.status === "loading"}
-                  selected={item.project.id === open}
-                  onOpen={() => show(item)}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ChartTable
+          caption="Your projects, each measured over twelve weeks from its connected sources"
+          head="Project"
+          columns={COLUMNS}
+        >
+          {projects.map((item) => {
+            const r = read[item.project.id];
+            return (
+              <ChartRow
+                key={item.project.id}
+                quiet={Boolean(r?.quiet)}
+                selected={item.project.id === open}
+                onOpen={() => show(item)}
+                head={
+                  <ProjectHead
+                    item={item}
+                    r={r}
+                    onOpen={() => show(item)}
+                    link
+                  />
+                }
+              >
+                {loading && !r ? (
+                  COLUMNS.map((column) => (
+                    <td key={column.key}>
+                      <Skeleton variant="text" />
+                    </td>
+                  ))
+                ) : r && r.connected.length ? (
+                  measureViews(r).map((view) => (
+                    <ChartCell
+                      key={view.key}
+                      value={view.value}
+                      tone={view.tone}
+                    >
+                      {view.chart(ROW_CHART, item.project.name)}
+                    </ChartCell>
+                  ))
+                ) : (
+                  <ChartRowSpan span={COLUMNS.length}>
+                    <EmptySlot
+                      sources={FILLS_PROJECT}
+                      action={
+                        <ButtonLink
+                          href={SOURCES_HREF}
+                          variant="secondary"
+                          size="xs"
+                        >
+                          Connect a source
+                        </ButtonLink>
+                      }
+                    />
+                  </ChartRowSpan>
+                )}
+              </ChartRow>
+            );
+          })}
+        </ChartTable>
       )}
       {opened ? (
         <ProjectPeek
@@ -250,104 +274,83 @@ export function ProjectsTable({
   );
 }
 
-function Row({
+/** A project's Stage glyph, its name and the marks of what feeds it. */
+function ProjectHead({
   item,
   r,
-  loading,
-  selected,
   onOpen,
+  link = false,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
-  loading: boolean;
-  selected: boolean;
-  onOpen: () => void;
+  onOpen?: () => void;
+  link?: boolean;
 }) {
-  return (
-    <tr
-      className={styles["row"]}
-      data-quiet={r?.quiet ? "" : undefined}
-      data-selected={selected ? "" : undefined}
+  const name = link ? (
+    <Link
+      href={item.project.path}
+      className={styles["open"]}
       onClick={(event) => {
-        // A link inside the row (Connect a source) goes where it says.
-        if (!(event.target as HTMLElement).closest("a, button")) {
-          onOpen();
+        event.stopPropagation();
+        if (onOpen) {
+          peekInstead(event, onOpen);
         }
       }}
     >
-      <th scope="row" className={styles["project"]}>
-        <Link
-          href={item.project.path}
-          className={styles["open"]}
-          onClick={(event) => {
-            event.stopPropagation();
-            peekInstead(event, onOpen);
-          }}
-        >
-          <span className={styles["name"]}>{item.project.name}</span>
-        </Link>
-        <span className={styles["meta"]}>{rowMeta(item, r)}</span>
-      </th>
-      {loading && !r ? (
-        COLUMNS.map((key) => (
-          <td key={key}>
-            <Skeleton variant="text" />
-          </td>
-        ))
-      ) : r && r.connected.length ? (
-        measureViews(r).map((view) => (
-          <td key={view.key}>
-            <MeasureCell
-              view={view}
-              height={ROW_CHART}
-              title={item.project.name}
-            />
-          </td>
-        ))
-      ) : (
-        <td colSpan={COLUMNS.length} className={styles["connect"]}>
-          <span>
-            Nothing is read for {item.project.name} until a source is connected.
-            Its repository, site or store fills every chart here.
-          </span>
-          <ButtonLink href={connectHref(item)} variant="secondary" size="xs">
-            Connect a source
-          </ButtonLink>
-        </td>
-      )}
-    </tr>
+      {item.project.name}
+    </Link>
+  ) : (
+    item.project.name
+  );
+  return (
+    <RowHead
+      glyph={<StageGlyph stage={item.project.stage} />}
+      name={name}
+      marks={
+        r && r.connected.length
+          ? kindMarks(r.connected).map((mark) => (
+              <BrandMark
+                key={mark.name}
+                name={mark.name}
+                label={`From ${mark.label}`}
+                size={12}
+              />
+            ))
+          : null
+      }
+    />
   );
 }
 
-/** The two charts a phone row keeps, or the way to connect a source. */
-function RowCharts({
+/** The two charts a phone row keeps, or the empty slot. */
+function PhoneCharts({
   item,
   r,
   loading,
-  only,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   loading: boolean;
-  only: readonly (typeof COLUMNS)[number][];
 }) {
   if (loading && !r) {
     return <Skeleton variant="block" />;
   }
   if (!r || !r.connected.length) {
     return (
-      <div className={styles["phoneConnect"]}>
-        <span>Nothing is read until a source is connected.</span>
-        <ButtonLink href={connectHref(item)} variant="secondary" size="xs">
-          Connect a source
-        </ButtonLink>
-      </div>
+      <EmptySlot
+        sources={FILLS_PROJECT}
+        action={
+          <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+            Connect a source
+          </ButtonLink>
+        }
+      />
     );
   }
   return (
     <div className={styles["phoneCharts"]}>
       {measureViews(r)
-        .filter((view) => only.includes(view.key))
+        .filter((view) => view.key === "days" || view.key === "happened")
         .map((view) => (
           <MeasureCell
             key={view.key}
@@ -361,9 +364,23 @@ function RowCharts({
   );
 }
 
-/* ---------- the band across every project ---------- */
+/* ---------- the lead row across every project ---------- */
 
-function Band({
+/** Weeks with no progress read in the fourteen days to that week's end. */
+function quietByWeek(rs: readonly ProjectReadings[]): number[] {
+  return Array.from({ length: WEEKS }, (_, w) => {
+    const end = w * 7 + 6;
+    if (end < QUIET_DAYS - 1) {
+      return 0;
+    }
+    return rs.filter(
+      (r) =>
+        !r.measures.days.slice(end - QUIET_DAYS + 1, end + 1).some(Boolean),
+    ).length;
+  });
+}
+
+function Lead({
   projects,
   readings,
 }: {
@@ -376,163 +393,149 @@ function Band({
     }
     return projects.flatMap((item) => {
       const r = readings.value[item.project.id];
-      return r && r.connected.length ? [{ item, r }] : [];
+      return r && r.connected.length ? [r] : [];
     });
   }, [projects, readings]);
 
   if (readings.status === "loading") {
     return (
-      <div className={styles["band"]} aria-busy="true">
-        {[0, 1, 2, 3].map((n) => (
-          <div key={n} className={styles["bandCard"]}>
-            <Skeleton variant="text" />
-            <Skeleton variant="block" />
-          </div>
-        ))}
-      </div>
+      <LeadRow label="Across your projects" busy>
+        {["Moving this week", "Went live", "Agent help", "Quiet 14+ days"].map(
+          (label) => (
+            <Figure
+              key={label}
+              label={label}
+              empty={<Skeleton variant="block" />}
+            />
+          ),
+        )}
+      </LeadRow>
     );
   }
   if (!measured.length) {
     return null;
   }
-  const from = measured[0]!.r.from;
-  const byDays = projectsReallyWorkedOnByWeek(
-    measured.map(({ r }) => r.measures),
-  );
-  const byActivity = Array.from({ length: WEEKS }, (_, w) =>
-    projectsReallyWorkedOn(measured.map(({ r }) => r.weekEvents[w] ?? 0)),
-  );
-  const lastKnown = (values: readonly (number | null)[]) =>
-    [...values].reverse().find((v) => v !== null) ?? null;
-  const nowDays = lastKnown(byDays);
-  const nowActivity = lastKnown(byActivity);
+  const n = measured.length;
+  const from = measured[0]!.from;
 
-  const recent = measured
-    .map(({ item, r }) => ({
-      name: item.project.name,
-      days:
-        (r.measures.weekDays[WEEKS - 1] ?? 0) +
-        (r.measures.weekDays[WEEKS - 2] ?? 0),
-    }))
-    .sort((a, b) => b.days - a.days)[0];
-
+  const moving = Array.from(
+    { length: WEEKS },
+    (_, w) => measured.filter((r) => (r.measures.weekDays[w] ?? 0) > 0).length,
+  );
   const made = Array.from({ length: WEEKS }, (_, w) =>
-    measured.reduce(
-      (sum, { r }) => sum + (r.measures.happened[w]?.made ?? 0),
-      0,
-    ),
+    measured.reduce((sum, r) => sum + (r.measures.happened[w]?.made ?? 0), 0),
   );
   const live = Array.from({ length: WEEKS }, (_, w) =>
-    measured.reduce(
-      (sum, { r }) => sum + (r.measures.happened[w]?.live ?? 0),
-      0,
-    ),
+    measured.reduce((sum, r) => sum + (r.measures.happened[w]?.live ?? 0), 0),
   );
-  const madeAll = made.reduce((a, b) => a + b, 0);
   const liveAll = live.reduce((a, b) => a + b, 0);
 
-  return (
-    <div className={styles["band"]}>
-      <BandCard
-        label="Projects you’re really working on"
-        value={nowDays === null ? "–" : nowDays.toFixed(1)}
-        sub={
-          nowActivity === null
-            ? "by days worked"
-            : `by raw activity it looks like ${nowActivity.toFixed(1)}`
-        }
-      >
-        <ReallyWorkingChart
-          byDays={byDays}
-          byActivity={byActivity}
-          height={BAND_CHART}
-        />
-      </BandCard>
-      <BandCard
-        label="Where the days went"
-        value={recent && recent.days ? `${recent.days}d` : "–"}
-        sub={
-          recent && recent.days
-            ? `to ${recent.name} in 2 weeks`
-            : "no days worked in 2 weeks"
-        }
-      >
-        <WhereDaysWentChart
-          projects={measured.map(({ item, r }) => ({
-            name: item.project.name,
-            weekDays: r.measures.weekDays,
-          }))}
-          from={from}
-          height={BAND_CHART}
-        />
-      </BandCard>
-      <BandCard label="Agent help" value="–" sub="nothing measured yet">
-        <AgentHelpChart height={BAND_CHART} />
-      </BandCard>
-      <BandCard
-        label="Went live"
-        value={madeAll ? percent(liveAll / madeAll) : "–"}
-        sub={
-          madeAll ? "of work days had something go live" : "no days worked yet"
-        }
-      >
-        <WentLiveChart
-          made={made}
-          live={live}
-          from={from}
-          height={BAND_CHART}
-        />
-      </BandCard>
-    </div>
+  const helped = measured.flatMap((r) =>
+    r.agentHelp.overall === null ? [] : [r.agentHelp],
   );
-}
+  const commits = Array.from({ length: WEEKS }, (_, w) =>
+    helped.reduce((sum, h) => sum + (h.commits[w] ?? 0), 0),
+  );
+  const agentCommits = Array.from({ length: WEEKS }, (_, w) =>
+    helped.reduce((sum, h) => sum + (h.agentCommits[w] ?? 0), 0),
+  );
+  const share = commits.map((c, w) => (c ? (agentCommits[w] ?? 0) / c : null));
+  const commitsAll = commits.reduce((a, b) => a + b, 0);
+  const helpAll = commitsAll
+    ? agentCommits.reduce((a, b) => a + b, 0) / commitsAll
+    : null;
 
-function BandCard({
-  label,
-  value,
-  sub,
-  children,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  children: ReactNode;
-}) {
+  const quiet = quietByWeek(measured);
+  const quietNow = measured.filter((r) => r.quiet).length;
+
   return (
-    <section className={styles["bandCard"]} aria-label={label}>
-      <h2 className={styles["bandLabel"]}>{label}</h2>
-      <p className={styles["bandFigure"]}>
-        <span className={styles["bandValue"]}>{value}</span>
-        <span className={styles["bandSub"]}>{sub}</span>
-      </p>
-      {children}
-    </section>
+    <LeadRow label="Across your projects">
+      <Figure
+        label="Moving this week"
+        value={String(moving[WEEKS - 1] ?? 0)}
+        unit={`of ${n}`}
+        chart={
+          <WeekBars
+            label={`Moving this week: ${moving[WEEKS - 1] ?? 0} of ${n} projects had progress.`}
+            values={moving}
+            max={n}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekWord(from, w),
+              value: `${moving[w] ?? 0} of ${n} moving`,
+            })}
+          />
+        }
+      />
+      <Figure
+        label="Went live"
+        value={String(liveAll)}
+        unit="days in 12 weeks"
+        chart={
+          <WeekBars
+            label={`Went live: ${times(liveAll, "day")} something went live across your projects in twelve weeks.`}
+            values={live}
+            behind={made}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekWord(from, w),
+              value: `${live[w] ?? 0} of ${made[w] ?? 0} work days went live`,
+            })}
+          />
+        }
+      />
+      <Figure
+        label="Agent help"
+        value={percent(helpAll)}
+        unit={helpAll === null ? undefined : "of saved work"}
+        empty={
+          helped.length ? undefined : (
+            <EmptySlot sources={[{ name: "github", label: "GitHub" }]} />
+          )
+        }
+        chart={
+          <ShareArea
+            label={`Agent help: ${percent(helpAll)} of the work saved across your repositories had an AI agent as co-author.`}
+            values={share}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekWord(from, w),
+              value:
+                share[w] === null || share[w] === undefined
+                  ? "Nothing saved"
+                  : `${percent(share[w] ?? null)} · ${agentCommits[w] ?? 0} of ${commits[w] ?? 0}`,
+            })}
+          />
+        }
+      />
+      <Figure
+        label="Quiet 14+ days"
+        value={String(quietNow)}
+        unit={`of ${n}`}
+        tone={quietNow ? "warn" : undefined}
+        chart={
+          <WeekBars
+            label={`Quiet fourteen days or more: ${quietNow} of ${n} projects.`}
+            values={quiet}
+            max={n}
+            tone="base"
+            warn={quiet.map((_, w) => w === WEEKS - 1 && quietNow > 0)}
+            height={LEAD_CHART}
+            tip={(w) => ({
+              when: weekWord(from, w),
+              value:
+                w * 7 + 6 < QUIET_DAYS - 1
+                  ? "Too early to tell"
+                  : `${quiet[w] ?? 0} of ${n} quiet 14+ days`,
+            })}
+          />
+        }
+      />
+    </LeadRow>
   );
 }
 
 /* ---------- Peek ---------- */
-
-/** Idea → Paid, the project's Stage marked: read from evidence, never typed. */
-export function StageLadder({
-  stage,
-}: {
-  stage: YourProject["project"]["stage"];
-}) {
-  const at = STAGE_ORDER.indexOf(stage);
-  return (
-    <ol className={styles["ladder"]} aria-label={`Stage: ${STAGE[stage].word}`}>
-      {STAGE_ORDER.map((step, index) => (
-        <li
-          key={step}
-          data-reached={index <= at ? "" : undefined}
-          aria-current={index === at ? "step" : undefined}
-        >
-          {STAGE[step].word}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 function ProjectPeek({
   item,
@@ -545,6 +548,7 @@ function ProjectPeek({
   phone: boolean;
   onClose: () => void;
 }) {
+  const stamp = r ? stampOf({ [item.project.id]: r }) : null;
   const body = (
     <Peek
       title={item.project.name}
@@ -557,8 +561,8 @@ function ProjectPeek({
         </PeekAction>
       }
     >
-      <StageLadder stage={item.project.stage} />
-      {r ? <p className={styles["focus"]}>{r.focus}</p> : null}
+      <StageGlyph stage={item.project.stage} word />
+      {stamp ? <SourceStamp {...stamp} /> : null}
       {r && r.connected.length ? (
         <div className={styles["peekCharts"]}>
           {measureViews(r).map((view) => (
@@ -573,16 +577,16 @@ function ProjectPeek({
         </div>
       ) : (
         <PeekNote>
-          No source is connected, so there is nothing to chart.{" "}
-          <Link href={connectHref(item)}>Connect a source</Link>
+          <EmptySlot
+            sources={FILLS_PROJECT}
+            action={
+              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+                Connect a source
+              </ButtonLink>
+            }
+          />
         </PeekNote>
       )}
-      {r && r.connected.length ? (
-        <PeekNote>
-          {times(r.connected.length, "source")} read. Every chart is what they
-          wrote; nothing here is typed.
-        </PeekNote>
-      ) : null}
     </Peek>
   );
   if (phone) {

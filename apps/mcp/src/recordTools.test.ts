@@ -31,7 +31,7 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list four record tools plus funding and the two team tools and handoffs, with honest annotations", async () => {
+  it("list six record tools plus funding and the two team tools and handoffs, with honest annotations", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
@@ -41,8 +41,8 @@ describe("project record tools", () => {
       [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
-    expect(record).toHaveLength(4);
-    expect(tools).toHaveLength(10);
+    expect(record).toHaveLength(6);
+    expect(tools).toHaveLength(12);
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -372,7 +372,8 @@ describe("a new agent's first calls", () => {
     );
     expect(result.isError ?? false).toBe(false);
     expect(text(result)).toContain("No projects reach this key yet");
-    expect(text(result)).toContain("https://buffaloprojects.com/check");
+    expect(text(result)).toContain("buffalo.start");
+    expect(text(result)).toContain("https://buffaloprojects.com/projects");
   });
 
   it("name the next call with the first project's id", async () => {
@@ -428,5 +429,247 @@ describe("a new agent's first calls", () => {
         }
       }
     }
+  });
+});
+
+describe("buffalo.connect", () => {
+  // Built at run time so no committed line looks like a real key to a scanner.
+  const KEY = ["rk", "test", "abcdefghijklmnopWXYZ"].join("_");
+  function connected(fetchMock: ReturnType<typeof vi.fn>) {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_BASE_URL", "https://buffaloprojects.com");
+    vi.stubGlobal("fetch", fetchMock);
+  }
+
+  it("sends a key it holds to the project's connections, and the answer never echoes it", async () => {
+    const sent: { path: string; method: string; body: unknown }[] = [];
+    connected(
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        sent.push({
+          path: new URL(request.url).pathname,
+          method: request.method,
+          body: await request.json(),
+        });
+        return Response.json(
+          {
+            source: { id: "s1", kind: "payments", label: "Stripe" },
+            connection: { sourceId: "s1", last4: "WXYZ", state: "reading" },
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.connect",
+        arguments: {
+          projectId: "p1",
+          connector: "stripe",
+          key: KEY,
+        },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(sent).toEqual([
+      {
+        path: "/api/projects/p1/connections",
+        method: "POST",
+        body: { connector: "stripe", key: KEY },
+      },
+    ]);
+    expect(JSON.stringify(result.content)).not.toContain("abcdefghijklmnop");
+    expect(JSON.stringify(result.content)).toContain("WXYZ");
+  });
+
+  it("without a key, returns the link the person opens to finish", async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        connections: [],
+        connectLinks: {
+          plausible:
+            "https://buffaloprojects.com/sources?connect=plausible&project=p1",
+        },
+      }),
+    );
+    connected(fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.connect",
+        arguments: { projectId: "p1", connector: "plausible" },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(JSON.stringify(result.content)).toContain(
+      "sources?connect=plausible&project=p1",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a connector it doesn't read before anything leaves the machine", async () => {
+    const fetchMock = vi.fn();
+    connected(fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.connect",
+        arguments: { projectId: "p1", connector: "ga4", key: "x".repeat(20) },
+      }),
+    );
+    expect(result.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("says agent-reported numbers are never charted", async () => {
+    const tools = await withClient(
+      async (client) => (await client.listTools()).tools,
+    );
+    const tool = tools.find((t) => t.name === "buffalo.connect");
+    expect(tool?.description).toContain("never charted");
+    expect(tool?.description).toMatch(/never an sk_ secret key/u);
+  });
+});
+
+describe("buffalo.start", () => {
+  function connectedWith(fetchMock: ReturnType<typeof vi.fn>) {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_BASE_URL", "https://buffaloprojects.com");
+    vi.stubGlobal("fetch", fetchMock);
+  }
+
+  const answer = z.object({
+    results: z.array(z.looseObject({ clientId: z.string() })),
+    remaining: z.array(z.string()),
+    next: z.string(),
+  });
+
+  function read(result: Awaited<ReturnType<Client["callTool"]>>) {
+    const [first] = z
+      .array(z.object({ text: z.string() }))
+      .parse(result.content);
+    return answer.parse(JSON.parse(first?.text ?? "{}"));
+  }
+
+  it("starts several projects in one call, each its own request, and keeps going past a refusal", async () => {
+    const sent: unknown[] = [];
+    connectedWith(
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        expect(new URL(request.url).pathname).toBe("/api/projects");
+        expect(request.method).toBe("POST");
+        expect(request.headers.get("authorization")).toBe(
+          "Bearer bpk_koda01.secretsecretsecretsecret",
+        );
+        const body = z
+          .object({ clientId: z.string(), name: z.string() })
+          .passthrough()
+          .parse(await request.json());
+        sent.push(body);
+        if (body.clientId === "github:ana/taken") {
+          return Response.json(
+            {
+              error: "ana/taken already belongs to another project",
+              code: "taken",
+            },
+            { status: 409 },
+          );
+        }
+        return Response.json(
+          {
+            project: { id: `p-${body.name}`, name: body.name, line: "" },
+            started: true,
+            sources: [
+              { kind: "repo", label: "ana/live", history: "read" },
+              { kind: "site", label: "live.example.com", history: "nightly" },
+            ],
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.start",
+        arguments: {
+          projects: [
+            {
+              clientId: "github:ana/live",
+              name: "Live",
+              line: "A live thing",
+              repo: "ana/live",
+              site: "https://live.example.com",
+            },
+            { clientId: "github:ana/taken", name: "Taken", repo: "ana/taken" },
+            { clientId: "idea:van", name: "Van" },
+          ],
+        },
+      }),
+    );
+    expect(result.isError ?? false).toBe(false);
+    expect(sent).toEqual([
+      {
+        clientId: "github:ana/live",
+        name: "Live",
+        line: "A live thing",
+        repo: "ana/live",
+        site: "https://live.example.com",
+      },
+      { clientId: "github:ana/taken", name: "Taken", repo: "ana/taken" },
+      { clientId: "idea:van", name: "Van" },
+    ]);
+    const { results, remaining, next } = read(result);
+    expect(remaining).toEqual([]);
+    expect(results[0]).toMatchObject({
+      projectId: "p-Live",
+      started: true,
+      sources: [
+        { label: "ana/live", history: "read" },
+        { label: "live.example.com", history: "nightly" },
+      ],
+    });
+    expect(results[1]).toEqual({
+      clientId: "github:ana/taken",
+      error:
+        "ana/taken already belongs to another project. It is not on any project of your person's, so retrying or reading their projects won't help, and whose it is stays private. Tell your person.",
+    });
+    expect(results[2]).toMatchObject({ projectId: "p-Van" });
+    expect(next).toContain("Some weren't started");
+    expect(next).toContain('buffalo.project { projectId: "p-Live" }');
+  });
+
+  it("refuses more than ten in a call and anything but its own fields", async () => {
+    const fetchMock = vi.fn();
+    connectedWith(fetchMock);
+    const many = Array.from({ length: 11 }, (_, index) => ({
+      clientId: `c${index}`,
+      name: `P${index}`,
+    }));
+    const tooMany = await withClient((client) =>
+      client.callTool({ name: "buffalo.start", arguments: { projects: many } }),
+    );
+    expect(tooMany.isError).toBe(true);
+    const owner = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.start",
+        arguments: {
+          projects: [{ clientId: "c", name: "P", ownerId: "someone-else" }],
+        },
+      }),
+    );
+    expect(owner.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("is listed as an idempotent write that says it is private", async () => {
+    const tools = await withClient(
+      async (client) => (await client.listTools()).tools,
+    );
+    const start = tools.find((tool) => tool.name === "buffalo.start");
+    expect(start?.annotations).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+    });
+    expect(start?.description).toContain("private");
+    expect(start?.description).toContain("nothing becomes public");
   });
 });

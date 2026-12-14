@@ -15,6 +15,7 @@ export const RECORD_INSTRUCTIONS = [
   "",
   "First calls, in order:",
   "1. buffalo.project with no projectId: every project you can reach. projects[].project.id is the projectId the other tools take; its next field says what to call after it.",
+  "   To bring your person's projects in, call buffalo.start once with all of them (name, one line, repo, site): each is private to them and its repo's twelve weeks are read now.",
   "2. buffalo.project { projectId }: the record, what moves its Stage next and the owners' notes.",
   "3. buffalo.funding { projectId }: the programs open to it, and one program's packet to draft from.",
   "4. buffalo.team: the teams your person is on; with a teamId, the team's table of projects and their measures. buffalo.column writes in a team's value column.",

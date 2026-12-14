@@ -698,7 +698,9 @@ export async function readYourReadings(
         try {
           const entry: [string, ProjectReadings] = [
             id,
-            await readProjectReadings(adminDb, grant, id, now),
+            await readProjectReadings(adminDb, grant, id, now, {
+              privateSources: true,
+            }),
           ];
           return entry;
         } catch (error) {

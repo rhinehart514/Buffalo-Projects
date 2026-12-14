@@ -217,7 +217,7 @@ describe("DevelopersScreen", () => {
         "Codex (~/.codex/config.toml) setup with a key",
       ).textContent,
     ).toContain(`url = "${url}"`);
-    // The ten tools the server registers, and Stage moved only by evidence.
+    // The twelve tools the server registers, and Stage moved only by evidence.
     expect(BUILDER_TOOLS.map((tool) => tool.name).sort()).toEqual(
       [
         ...RECORD_TOOL_NAMES,

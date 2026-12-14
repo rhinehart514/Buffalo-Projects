@@ -171,3 +171,15 @@ Four, and every route is one of them or exempt on purpose (`apps/web/scripts/rou
 - **Form**: one task in one centred column, no box: narrow 480, default 680, wide 1000.
 
 The bar, title and content start on the gutter; only Form centres. A record's bar holds its trail and its title opens the pane under it. The page title is `text-page`; a section heading is `text-title`, with no band behind it and no inset.
+
+## Signed-in frame (Instrument, 2026-12-14)
+
+Jacob picked the Instrument frame for every signed-in page: Projects, a project and its Peek, Sources and Agents. One frame so no page drifts; each page chooses only its body. Built from `components/patterns/Instrument` and `components/patterns/Chart`; their props are in `src/components/INDEX.md`.
+
+1. **One head.** `PageBar`: title, a purpose of six words or fewer, the proof stamp, one blue button. Under it exactly one `LeadRow`: up to four `Figure`s (a label of three words or fewer, the number at 30, a short unit, a chart), or one `LeadSentence` built from data with one hero chart in the same slot. The lead row and the table run edge to edge across the pane on hairlines that line up their figures.
+2. **Only six charts.** Day strip, line against usual, week bars, share area, heat grid, since bullet. Blue is the measure, grey the baseline, amber "needs a look" (a measure below usual, quiet fourteen days or more). One 1px crosshair through every time chart in a `CrosshairProvider`; the chart under the pointer shows a chip with the date and the exact value. Every chart has an accessible name that says its headline value. A measure is drawn the same way wherever it appears.
+3. **Every column a chart.** A record list is a `ChartTable`: a `RowHead` (Stage glyph, name, the marks of what feeds it), then a mono value over its chart in each cell. No words under values in the table; Peek and a phone row may name the measure.
+4. **Real marks for real things.** A source or an agent is its own logo (`BrandMark`, Simple Icons 16.41.0, CC0 and MIT, monochrome in `currentColor`, never recoloured, never larger than our own name). A kind with no single service takes the product glyph: a site the globe, an agent the robot, any other source the plugs. ChatGPT and Codex use the robot: OpenAI's terms need written permission for the Blossom. Everything else is one icon family, Phosphor through `@/icons`, or the product's own `Icon`.
+5. **Stage is a glyph.** Idea a bulb, Building a hammer, Live a signal, Used people, Paid coins, on a 24px well tile. The word is its name and tooltip; Peek and a record print it beside the glyph.
+6. **Nothing unsourced.** A measure with no source shows the `EmptySlot`: the marks of the sources that would fill it, "From GitHub or a site", and Connect. Never a sketch number, never a row of dots or a caption explaining the chart.
+7. **One stamp.** Freshness is `SourceStamp`, "From GitHub · checked Dec 14, 6:12 AM", absolute times, no "ask" on signed-in pages.

@@ -13,32 +13,36 @@ import {
 import { failed } from "./frame";
 import { takeKeepHandoff } from "./keepHandoff";
 import { useLeaving } from "./leaving";
-import { ProjectsTable, type Readings } from "./measures/ProjectsTable";
+import {
+  ProjectsTable,
+  stampOf,
+  type Readings,
+} from "./measures/ProjectsTable";
 import { ImportPanel, WAYS, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 
 import { Link } from "@/components/common/Link";
-import { PageCrumbs } from "@/components/patterns/PageHead";
+import { PageBar } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import {
   addRepository,
   keepYourProject,
-  readWaitingOnYou,
   readYourProjects,
   readYourReadings,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
-import type { WaitingHandoff } from "@/projectRecord/handoffStore";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
- * Projects, the signed-in home (12/14): what you are building, what is
- * waiting on you, then one table of every project you are on, each column a
- * chart of our own measures read from its connected sources.
+ * Projects, the signed-in home (12/14, the Instrument frame): the bar with
+ * one blue "Add project", four figures across every project, then one table
+ * of every project you are on, each column a chart of our own measures read
+ * from its connected sources. Adding opens under the bar.
  */
 
 type Yours =
@@ -64,11 +68,13 @@ export function ProjectsHome({
   const [said, setSaid] = useState(start);
   const [yours, setYours] = useState<Yours>({ status: "loading" });
   const [readings, setReadings] = useState<Readings>({ status: "loading" });
-  const [waiting, setWaiting] = useState<readonly WaitingHandoff[]>([]);
   const [keeping, setKeeping] = useState(false);
   const [way, setWay] = useState<Way | null>(
     add === "github" ? "github" : null,
   );
+  // The field and the ways in, under the bar: open when asked, when a
+  // handoff or a typed idea arrives, and always while there is no project.
+  const [adding, setAdding] = useState(Boolean(add || start.trim() || keep));
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
 
@@ -97,14 +103,6 @@ export function ProjectsHome({
         ? { status: "ready", value: result.value }
         : { status: "failed", error: result.error },
     );
-    // What waits on you is its own read: a miss leaves the strip as it was.
-    void readWaitingOnYou(token)
-      .then((read) => {
-        if (read.ok) {
-          setWaiting(read.value.waiting);
-        }
-      })
-      .catch(() => undefined);
     if (result.ok) {
       void readMeasures(
         (result.value?.projects ?? [])
@@ -124,6 +122,7 @@ export function ProjectsHome({
           return;
         }
         setSaid("");
+        setAdding(false);
         say({
           look: "toast",
           text: "Kept. Only you see it.",
@@ -156,6 +155,7 @@ export function ProjectsHome({
         irreversible: true,
       });
       setWay(null);
+      setAdding(false);
       await load();
     },
     [load],
@@ -178,6 +178,7 @@ export function ProjectsHome({
       } else {
         // A link someone sent: put the words in the field and let them choose.
         setSaid(keep);
+        setAdding(true);
         router.replace("/projects");
         field.current?.focus();
         say({
@@ -219,91 +220,92 @@ export function ProjectsHome({
   const reading = yours.status === "loading";
   const empty = yours.status === "ready" && all.length === 0;
 
+  const open = adding || empty;
+  const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
+
   return (
     <div className={styles["page"]}>
-      <PageCrumbs
-        crumbs={[]}
+      <PageBar
         title="Projects"
-        figures={
-          reading
-            ? []
-            : [
-                {
-                  value: projects.length,
-                  label: projects.length === 1 ? "project" : "projects",
-                },
-              ]
+        purpose="Every project, measured from its sources"
+        stamp={stamp}
+        action={
+          empty ? null : (
+            <Button
+              size="sm"
+              aria-expanded={open}
+              aria-controls="add-project"
+              onClick={() => {
+                setAdding(!open);
+                if (!open) {
+                  window.requestAnimationFrame(() => field.current?.focus());
+                }
+              }}
+            >
+              <Icon name="plus" size={16} />
+              Add project
+            </Button>
+          )
         }
       />
       <div className={styles["body"]}>
-        <form className={styles["ask"]} onSubmit={submit}>
-          <Input
-            ref={field}
-            name="said"
-            value={said}
-            onChange={(event) => setSaid(event.target.value)}
-            aria-label="What are you building? An idea in a sentence, or a link to what you made"
-            placeholder="What are you building? An idea, or a link to what you made"
-            // The shell gives ⌘K and / to this field instead of its search.
-            data-shell-bar=""
-            maxLength={500}
-            autoComplete="off"
-          />
-          <Button type="submit" disabled={keeping}>
-            Add
-          </Button>
-          <div className={styles["ways"]} role="group" aria-label="Add from">
-            {WAYS.filter((item) => item.way !== "idea").map((item) => (
-              <Button
-                key={item.way}
-                type="button"
-                variant={way === item.way ? "secondary" : "ghost"}
-                size="xs"
-                aria-pressed={way === item.way}
-                aria-label={item.label}
-                onClick={() => setWay(way === item.way ? null : item.way)}
-              >
-                {item.icon}
-                {item.short}
+        {open ? (
+          <section
+            id="add-project"
+            className={styles["add"]}
+            aria-label="Add a project"
+          >
+            <form className={styles["ask"]} onSubmit={submit}>
+              <Input
+                ref={field}
+                name="said"
+                value={said}
+                onChange={(event) => setSaid(event.target.value)}
+                aria-label="What are you building? An idea in a sentence, or a link to what you made"
+                placeholder="What are you building? An idea, or a link to what you made"
+                // The shell gives ⌘K and / to this field instead of its search.
+                data-shell-bar=""
+                maxLength={500}
+                autoComplete="off"
+              />
+              <Button type="submit" disabled={keeping}>
+                Add
               </Button>
-            ))}
-          </div>
-        </form>
-        {way !== null || empty ? (
-          <div className={styles["import"]}>
-            <ImportPanel
-              signedIn={Boolean(uid)}
-              ready={yours.status === "ready"}
-              focus={way}
-              onAddress={addAddress}
-              onClose={empty ? null : () => setWay(null)}
-              bare={empty}
-            />
-          </div>
+              <div
+                className={styles["ways"]}
+                role="group"
+                aria-label="Add from"
+              >
+                {WAYS.filter((item) => item.way !== "idea").map((item) => (
+                  <Button
+                    key={item.way}
+                    type="button"
+                    variant={way === item.way ? "secondary" : "ghost"}
+                    size="xs"
+                    aria-pressed={way === item.way}
+                    aria-label={item.label}
+                    onClick={() => setWay(way === item.way ? null : item.way)}
+                  >
+                    {item.icon}
+                    {item.short}
+                  </Button>
+                ))}
+              </div>
+            </form>
+            {way !== null || empty ? (
+              <div className={styles["import"]}>
+                <ImportPanel
+                  signedIn={Boolean(uid)}
+                  ready={yours.status === "ready"}
+                  focus={way}
+                  onAddress={addAddress}
+                  onClose={empty ? null : () => setWay(null)}
+                  bare={empty}
+                />
+              </div>
+            ) : null}
+          </section>
         ) : null}
-
-        <section className={styles["waiting"]} aria-labelledby="waiting-on-you">
-          <h2 id="waiting-on-you" className={styles["waitingTitle"]}>
-            Waiting on you
-          </h2>
-          {waiting.length ? (
-            <ol className={styles["waitingList"]}>
-              {waiting.map((item) => (
-                <li key={item.id} className={styles["waitingItem"]}>
-                  <a href={`/h/${item.id}`}>{item.ask}</a>
-                  <span className={styles["waitingMeta"]}>
-                    {item.projectName} ·{" "}
-                    {item.consent?.status === "pending"
-                      ? "Needs your approval"
-                      : item.stateWords}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className={styles["waitingNone"]}>Nothing is waiting on you.</p>
-          )}
-        </section>
 
         {yours.status === "failed" ? (
           <p className={styles["note"]} role="status">
@@ -327,23 +329,15 @@ export function ProjectsHome({
             }
           />
         ) : null}
-        {projects.length ? (
-          <p className={styles["note"]}>
-            Twelve weeks, Buffalo time. Every chart reads what a connected
-            source wrote; nothing is typed. Rows grey after 14 days without
-            progress.
-          </p>
-        ) : null}
         {backBurner.length ? (
           <p className={styles["note"]}>
-            On the back burner, its sources not read nightly:{" "}
+            Back burner:{" "}
             {backBurner.map((item, index) => (
               <span key={item.project.id}>
                 {index ? ", " : null}
                 <Link href={item.project.path}>{item.project.name}</Link>
               </span>
             ))}
-            .
           </p>
         ) : null}
       </div>

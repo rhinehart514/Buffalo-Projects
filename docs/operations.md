@@ -126,7 +126,7 @@ pnpm --filter @buffalo/web data:triage                          # what needs att
 
 ### Repository history backfill
 
-The nightly `/api/cron/record-read` reads each repository's last 30 days. A project's first read goes back twelve weeks; projects attached before 12/14 got that once from `apps/web/scripts/backfill-repo-history.ts`, which also adds agent help to commits recorded earlier. It prints counts only.
+The nightly `/api/cron/record-read` reads each repository's last 30 days. A repository is read when it's attached, by a person or an agent, and that first read goes back twelve weeks; projects attached before 12/14 got that once from `apps/web/scripts/backfill-repo-history.ts`, which also adds agent help to commits recorded earlier. It prints counts only.
 
 ```bash
 secret() { gcloud secrets versions access latest --secret="$1" --project=buffalo-projects-4ca32; }

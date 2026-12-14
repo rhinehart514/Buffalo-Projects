@@ -31,7 +31,10 @@ export function GET(request: Request, context: RouteContext) {
     const now = new Date();
     const [brief, measures, lineage, card] = await Promise.all([
       readBrief(adminDb, grant, projectId, now),
-      readProjectReadings(adminDb, grant, projectId, now),
+      // The project's people and their agents: private sources count.
+      readProjectReadings(adminDb, grant, projectId, now, {
+        privateSources: true,
+      }),
       readLineage(adminDb, grant, projectId),
       projectCardsOpen() ? readOwnCard(adminDb, grant, projectId) : undefined,
     ]);

@@ -11,7 +11,14 @@ import { Button } from "@/components/ui/Button";
 import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { BookmarkSimple, Plus, Settings, UserRound, Users } from "@/icons";
+import {
+  Activity,
+  BookmarkSimple,
+  Plus,
+  Settings,
+  UserRound,
+  Users,
+} from "@/icons";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -25,8 +32,10 @@ const SIGNED_OUT_PLACES = [
 ] as const;
 
 // Signed in, Projects and Saved lead the sidebar (12/14); the menu keeps
-// what is about you: your settings.
+// what is about you: your settings, and Sources (what each project's charts
+// read) until the sidebar carries it.
 const OWN_PLACES = [
+  { href: "/sources", label: "Sources", icon: Activity },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

@@ -246,8 +246,38 @@ export const sourceKindSchema = z.enum([
   "business",
   "doc",
   "tool",
+  /** Payments read with a read-only key (Stripe), added 12/14. */
+  "payments",
+  /** Visitors read with a stats key (Plausible), added 12/14. */
+  "analytics",
 ]);
 export type SourceKind = z.infer<typeof sourceKindSchema>;
+
+/**
+ * Sources Buffalo Projects reads itself with a read-only key the builder (or
+ * their agent) brings. The key is stored sealed and never shown again; what
+ * the source says is written by its own adapter, so a number an agent only
+ * reports never stands in for it.
+ */
+export const keyConnectorSchema = z.enum(["stripe", "plausible"]);
+export type KeyConnector = z.infer<typeof keyConnectorSchema>;
+
+/** The source kind each key connector attaches as. */
+export const KEY_CONNECTOR_KIND: Readonly<Record<KeyConnector, SourceKind>> = {
+  stripe: "payments",
+  plausible: "analytics",
+};
+
+export const sourceConnectSchema = z
+  .object({
+    connector: keyConnectorSchema,
+    /** A read-only key: a Stripe restricted key, or a Plausible Stats API key. */
+    key: z.string().trim().min(8).max(400),
+    /** Plausible only: the site as it is named in Plausible, e.g. example.com. */
+    site: z.string().trim().min(3).max(253).optional(),
+  })
+  .strict();
+export type SourceConnectInput = z.infer<typeof sourceConnectSchema>;
 
 export const recordSourceSchema = z
   .object({
@@ -578,6 +608,10 @@ export const projectCreateSchema = z
     name: trimmed(RECORD_LIMITS.nameLength),
     line: z.string().trim().max(RECORD_LIMITS.lineLength).default(""),
     status: projectStatusSchema.default("active"),
+    /** A repository to attach and read now (owner/name or its URL). */
+    repo: trimmed(500).optional(),
+    /** A public site to attach and check now. */
+    site: trimmed(500).optional(),
   })
   .strict();
 
