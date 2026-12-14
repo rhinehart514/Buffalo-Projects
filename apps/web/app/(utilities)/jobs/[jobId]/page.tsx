@@ -767,6 +767,7 @@ export default async function JobDetailPage({ params }: Props) {
                   <OutboundLink
                     url={applyAt}
                     goPath={outboundPathForDetail(compiledJob.detailPath)}
+                    data-apply-job={composed.record.id}
                   >
                     {applyLabel(confirmation.sourceIsEmployer)}
                   </OutboundLink>

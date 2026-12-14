@@ -8,6 +8,7 @@ import { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
 import { RECORD_TOOL_NAMES } from "./recordTools.js";
 import { createProjectRecordMcpServer } from "./servers.js";
 import { TEAM_TOOL_NAMES } from "./teamTools.js";
+import { WEEK_TOOL_NAMES } from "./weekTools.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -31,18 +32,27 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list six record tools plus funding and the two team tools and handoffs, with honest annotations", async () => {
+  it("list six record tools plus funding, the two team tools, handoffs and the week, with honest annotations", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
     const names: readonly string[] = RECORD_TOOL_NAMES;
     // The record, funding and teams, nothing else: no scanner or legacy project tools.
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [...names, ...FUNDING_TOOL_NAMES, ...TEAM_TOOL_NAMES, ...HANDOFF_TOOL_NAMES].sort(),
+      [
+        ...names,
+        ...FUNDING_TOOL_NAMES,
+        ...TEAM_TOOL_NAMES,
+        ...HANDOFF_TOOL_NAMES,
+        ...WEEK_TOOL_NAMES,
+      ].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(6);
-    expect(tools).toHaveLength(12);
+    expect(tools).toHaveLength(13);
+    expect(
+      tools.find((t) => t.name === "buffalo.week")?.annotations,
+    ).toMatchObject({ readOnlyHint: true });
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -141,6 +151,40 @@ describe("project record tools", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain("recorded");
+  });
+
+  it("read the person's week with their key, and never write it", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_week.secret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const week = {
+      since: "2026-12-09T15:00:00.000Z",
+      checkedAt: "2026-12-14T11:00:00.000Z",
+      days: [],
+      searches: [],
+      savedChanges: [],
+      applications: [],
+    };
+    const fetcher = vi.fn().mockResolvedValue(Response.json(week));
+    vi.stubGlobal("fetch", fetcher);
+
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.week", arguments: {} }),
+    );
+
+    const [input, init] = fetcher.mock.calls[0] as [
+      string | URL | Request,
+      RequestInit | undefined,
+    ];
+    const request = new Request(input, init);
+    expect(request.url).toBe("https://buffaloprojects.com/api/week");
+    expect(request.method).toBe("GET");
+    expect(request.headers.get("authorization")).toBe("Bearer bpk_week.secret");
+    const text = z
+      .array(z.object({ type: z.literal("text"), text: z.string() }))
+      .parse(result.content)
+      .map((block) => block.text)
+      .join("");
+    expect(text).toContain("2026-12-09T15:00:00.000Z");
   });
 
   it("pass the record's refusal of a retired kind back to the agent", async () => {

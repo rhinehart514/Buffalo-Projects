@@ -51,6 +51,8 @@ const WEB_APPLICATION_LAYERS = new Set([
   "citations",
   // Search demand records what the Map's search was asked.
   "demand",
+  // Your week reads saved searches, saves, the change ledger and jobs.
+  "week",
 ]);
 const WEB_DOMAIN_OWNERS = new Set([
   "domain",
