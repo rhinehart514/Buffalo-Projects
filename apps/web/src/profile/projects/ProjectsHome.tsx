@@ -22,8 +22,9 @@ import {
   type TableHandle,
 } from "./measures/ProjectsTable";
 import type { RowView } from "./measures/rows";
-import { ImportPanel, WAYS, type Way } from "./panes";
+import { ImportPanel, WAYS, type Candidates, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
+import { RepoPicker, type Adding } from "./RepoPicker";
 
 import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
@@ -47,6 +48,7 @@ import {
   addRepository,
   keepYourProject,
   readYourNews,
+  repositoryCandidates,
   setBackBurner,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
@@ -62,6 +64,8 @@ import { useAuthStore } from "@/stores/authStore";
 
 /** How often an open page checks for records that arrived. */
 const POLL_MS = 45_000;
+/** Repositories read at once when several are added together. */
+const ADD_AT_ONCE = 3;
 
 type Yours =
   | { readonly status: "loading" }
@@ -92,6 +96,8 @@ export function ProjectsHome({
   // handoff or a typed idea arrives, and always while there is no project.
   const [adding, setAdding] = useState(Boolean(add || start.trim() || keep));
   const [landed, setLanded] = useState<string | null>(null);
+  const [repos, setRepos] = useState<Candidates>({ status: "loading" });
+  const [addingRepos, setAddingRepos] = useState<Adding | null>(null);
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const table = useRef<TableHandle>(null);
@@ -213,6 +219,92 @@ export function ProjectsHome({
       setWay(null);
       setAdding(false);
       await load();
+    },
+    [load],
+  );
+
+  // Your GitHub repositories not yet on a project, from the read GitHub
+  // sign-in already made. Read once the builder exists.
+  const builderReady = projectsRead.value !== undefined;
+  useEffect(() => {
+    if (!uid || !builderReady) {
+      return undefined;
+    }
+    let live = true;
+    void ownerToken()
+      .then(repositoryCandidates)
+      .then((result) => {
+        if (live) {
+          setRepos({ status: "ready", list: result.ok ? result.value : [] });
+        }
+      })
+      .catch(() => live && setRepos({ status: "ready", list: [] }));
+    return () => {
+      live = false;
+    };
+  }, [uid, builderReady]);
+
+  /**
+   * Every ticked repository becomes its own private project, read now, a
+   * few at a time; the table takes over once they are all in.
+   */
+  const addRepos = useCallback(
+    async (fullNames: readonly string[]) => {
+      if (!fullNames.length) {
+        return;
+      }
+      let done = 0;
+      const added: string[] = [];
+      const problems: string[] = [];
+      setAddingRepos({ done, of: fullNames.length });
+      // Quietest first, so the busiest is kept last and leads the table.
+      const queue = [...fullNames].reverse();
+      const worker = async () => {
+        for (let name = queue.shift(); name; name = queue.shift()) {
+          const result = await ownerToken()
+            .then((token) => addRepository(token, name))
+            .catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
+          if (result.ok) {
+            added.push(name);
+          } else {
+            problems.push(`${name}: ${result.error}`);
+          }
+          done += 1;
+          setAddingRepos({ done, of: fullNames.length });
+        }
+      };
+      await Promise.all(
+        Array.from({ length: Math.min(ADD_AT_ONCE, fullNames.length) }, worker),
+      );
+      await load();
+      setRepos((now) =>
+        now.status === "ready"
+          ? {
+              status: "ready",
+              list: now.list.filter((repo) => !added.includes(repo.fullName)),
+            }
+          : now,
+      );
+      setAddingRepos(null);
+      if (added.length) {
+        setWay(null);
+        setAdding(false);
+        say({
+          look: "toast",
+          text:
+            added.length === 1
+              ? "Added. Only you see it."
+              : `Added ${added.length} projects. Only you see them.`,
+          irreversible: true,
+        });
+      }
+      if (problems.length) {
+        failed(
+          problems.length === 1
+            ? `Couldn’t add ${problems[0]}`
+            : `Couldn’t add ${problems.length}: ${problems.join("; ")}`,
+        );
+      }
     },
     [load],
   );
@@ -449,6 +541,18 @@ export function ProjectsHome({
       : null);
 
   const open = adding || empty;
+  // A first sitting with GitHub connected (nothing yet, or just back from
+  // GitHub): your repositories lead, every one shown already ticked, and
+  // an idea or a link waits under them.
+  const picking =
+    open &&
+    Boolean(uid) &&
+    (empty || add === "github") &&
+    repos.status === "ready" &&
+    repos.list.length > 0;
+  // Nothing yet and your repositories still being read: wait for them, so
+  // the ways in don't show and then give way to the list.
+  const deciding = empty && Boolean(uid) && repos.status === "loading";
   const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
 
   return (
@@ -499,12 +603,40 @@ export function ProjectsHome({
         }
       />
       <div className={styles["body"]}>
-        {open ? (
+        {deciding ? (
+          <p className={styles["note"]} role="status">
+            Opening your projects…
+          </p>
+        ) : null}
+        {open && !deciding ? (
           <section
             id="add-project"
             className={styles["add"]}
+            data-picking={picking ? "" : undefined}
             aria-label="Add a project"
           >
+            {picking && repos.status === "ready" ? (
+              <section className={styles["pick"]} aria-labelledby="pick-repos">
+                <div className={styles["pickHead"]}>
+                  <h2 id="pick-repos" className={styles["pickTitle"]}>
+                    Your repositories
+                  </h2>
+                  <p className={styles["note"]}>
+                    Each ticked one becomes its own project, measured from its
+                    commits. Untick any that aren’t yours to measure.
+                  </p>
+                </div>
+                <RepoPicker
+                  candidates={repos.list}
+                  startTicked
+                  adding={addingRepos}
+                  onAdd={(names) => void addRepos(names)}
+                />
+              </section>
+            ) : null}
+            {picking ? (
+              <p className={styles["or"]}>Or start from an idea or a link</p>
+            ) : null}
             <form className={styles["ask"]} onSubmit={submit}>
               <Input
                 ref={field}
@@ -526,7 +658,10 @@ export function ProjectsHome({
                 role="group"
                 aria-label="Add from"
               >
-                {WAYS.filter((item) => item.way !== "idea").map((item) => (
+                {WAYS.filter(
+                  (item) =>
+                    item.way !== "idea" && !(picking && item.way === "github"),
+                ).map((item) => (
                   <Button
                     key={item.way}
                     type="button"
@@ -542,11 +677,15 @@ export function ProjectsHome({
                 ))}
               </div>
             </form>
-            {way !== null || empty ? (
+            {way !== null || (empty && !picking) ? (
               <div className={styles["import"]}>
                 <ImportPanel
                   signedIn={Boolean(uid)}
                   ready={yours.status === "ready"}
+                  repos={repos}
+                  adding={addingRepos}
+                  onRepos={(names) => void addRepos(names)}
+                  github={!picking}
                   focus={way}
                   onAddress={addAddress}
                   onClose={empty ? null : () => setWay(null)}
