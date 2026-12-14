@@ -28,6 +28,7 @@ import {
 } from "./words";
 
 import { cn } from "@/lib/utils";
+import type { AgentHelp } from "@/projectRecord/agentHelp";
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
@@ -514,24 +515,63 @@ export function WhenChart({ r, height, title }: ChartProps) {
   );
 }
 
-/** Agent help is not measured yet: a quiet baseline, said in words. */
-export function AgentHelpChart({ height }: { height: number }) {
+/** Each week's commits an agent co-wrote, as a share; empty weeks stay flat. */
+export function AgentHelpChart({
+  help,
+  from,
+  height,
+  title,
+}: {
+  help: Pick<AgentHelp, "commits" | "agentCommits" | "overall">;
+  from: string;
+  height: number;
+  title?: string | undefined;
+}) {
   return (
     <ChartFrame
-      label="Agent help: nothing measured yet."
+      label={
+        help.overall === null
+          ? "Agent help: no commits read in twelve weeks."
+          : `Agent help: an agent co-wrote ${percent(help.overall)} of commits in twelve weeks.`
+      }
       unit="week"
       height={height}
-      say={() => "Nothing measured yet"}
+      title={title}
+      say={(w) => {
+        const commits = help.commits[w] ?? 0;
+        return commits
+          ? `${weekWord(from, w)}: ${help.agentCommits[w] ?? 0} of ${times(commits, "commit")} with an agent`
+          : `${weekWord(from, w)}: no commits`;
+      }}
     >
-      {(w) => (
-        <line
-          className={styles["usual"]}
-          x1={0}
-          x2={w}
-          y1={height - 0.5}
-          y2={height - 0.5}
-        />
-      )}
+      {(width) => {
+        const slot = width / WEEKS;
+        const bar = Math.max(2, slot - 3);
+        return (
+          <>
+            <line
+              className={styles["base"]}
+              x1={0}
+              x2={width}
+              y1={height - 0.5}
+              y2={height - 0.5}
+            />
+            {help.commits.map((commits, w) => {
+              const share = commits ? (help.agentCommits[w] ?? 0) / commits : 0;
+              return (
+                <rect
+                  key={w}
+                  className={styles["soft"]}
+                  x={w * slot}
+                  y={height - share * height}
+                  width={bar}
+                  height={share * height}
+                />
+              );
+            })}
+          </>
+        );
+      }}
     </ChartFrame>
   );
 }
@@ -604,9 +644,11 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
     },
     {
       key: "agents",
-      value: "–",
-      sub: "nothing yet",
-      chart: (h) => <AgentHelpChart height={h} />,
+      value: percent(r.agentHelp.overall),
+      sub: r.agentHelp.overall === null ? "no commits yet" : "of commits",
+      chart: (h, t) => (
+        <AgentHelpChart help={r.agentHelp} from={r.from} height={h} title={t} />
+      ),
     },
   ];
 }

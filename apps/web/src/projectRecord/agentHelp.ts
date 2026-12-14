@@ -3,8 +3,9 @@ import { commitDataSchema, type CommitAgent } from "@buffalo/schema";
 // Agent help (docs/product.md, 12/14): of the commits a connected repository
 // itself recorded, the share whose message names an AI agent as co-author.
 // Pure, over the same twelve Buffalo-day weeks as measures.ts. The caller
-// hands it only events a source stands behind (sourceStandsBehind). It
-// measures a Project, never a person.
+// hands it only events a source's own reader wrote (readBySource, or
+// sourceStandsBehind for what may be public). It measures a Project, never a
+// person.
 
 /** Twelve weeks, the window every chart shares (measures.ts MEASURE_DAYS). */
 const WINDOW_DAYS = 84;

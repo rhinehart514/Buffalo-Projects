@@ -103,9 +103,8 @@ const COLUMNS = [
 ] as const;
 
 /** Where a project's sources are connected: its page, at Sources. */
-function connectHref(item: YourProject): string {
-  return `${item.project.path}#sources`;
-}
+/** Sources: what every project reads, and where a source is connected. */
+const SOURCES_HREF = "/sources";
 
 /** "Live · active", "Building · quiet 16d", "Idea · no source". */
 function rowMeta(item: YourProject, r: ProjectReadings | undefined): string {
@@ -310,7 +309,7 @@ function Row({
             Nothing is read for {item.project.name} until a source is connected.
             Its repository, site or store fills every chart here.
           </span>
-          <ButtonLink href={connectHref(item)} variant="secondary" size="xs">
+          <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
             Connect a source
           </ButtonLink>
         </td>
@@ -338,7 +337,7 @@ function RowCharts({
     return (
       <div className={styles["phoneConnect"]}>
         <span>Nothing is read until a source is connected.</span>
-        <ButtonLink href={connectHref(item)} variant="secondary" size="xs">
+        <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
           Connect a source
         </ButtonLink>
       </div>
@@ -428,6 +427,23 @@ function Band({
       0,
     ),
   );
+  const commits = Array.from({ length: WEEKS }, (_, w) =>
+    measured.reduce((sum, { r }) => sum + (r.agentHelp.commits[w] ?? 0), 0),
+  );
+  const agentCommits = Array.from({ length: WEEKS }, (_, w) =>
+    measured.reduce(
+      (sum, { r }) => sum + (r.agentHelp.agentCommits[w] ?? 0),
+      0,
+    ),
+  );
+  const commitsAll = commits.reduce((a, b) => a + b, 0);
+  const agentHelp = {
+    commits,
+    agentCommits,
+    overall: commitsAll
+      ? agentCommits.reduce((a, b) => a + b, 0) / commitsAll
+      : null,
+  };
   const madeAll = made.reduce((a, b) => a + b, 0);
   const liveAll = live.reduce((a, b) => a + b, 0);
 
@@ -466,8 +482,16 @@ function Band({
           height={BAND_CHART}
         />
       </BandCard>
-      <BandCard label="Agent help" value="–" sub="nothing measured yet">
-        <AgentHelpChart height={BAND_CHART} />
+      <BandCard
+        label="Agent help"
+        value={percent(agentHelp.overall)}
+        sub={
+          agentHelp.overall === null
+            ? "no commits read yet"
+            : "of commits had an agent co-author"
+        }
+      >
+        <AgentHelpChart help={agentHelp} from={from} height={BAND_CHART} />
       </BandCard>
       <BandCard
         label="Went live"
@@ -574,7 +598,7 @@ function ProjectPeek({
       ) : (
         <PeekNote>
           No source is connected, so there is nothing to chart.{" "}
-          <Link href={connectHref(item)}>Connect a source</Link>
+          <Link href={SOURCES_HREF}>Connect a source</Link>
         </PeekNote>
       )}
       {r && r.connected.length ? (

@@ -119,7 +119,7 @@ export const FORMULAS = {
   agents: {
     name: "Agent help",
     formula:
-      "The share of each week's progress an agent did. Nothing is measured yet.",
+      "Of each week's commits its repositories recorded, the share whose message names an AI agent as co-author (a Co-Authored-By line).",
   },
 } as const;
 

@@ -189,6 +189,7 @@ describe("project record routes", () => {
       expect.objectContaining({ principalId: "builder-1" }),
       "p1",
       expect.any(Date),
+      { privateSources: true },
     );
     expect(
       (
