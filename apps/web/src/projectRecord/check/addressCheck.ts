@@ -18,6 +18,8 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { connect } from "node:tls";
 
+import { recognizePublic, readPublicSource } from "../read/public";
+
 import { githubRepoOf, nameFor, normalizeAddress } from "./linkAddress";
 import { productState, type ProductState } from "./productState";
 
@@ -36,6 +38,60 @@ const CACHE_MS = 10 * 60_000;
 const CACHE_LIMIT = 300;
 /** Fresh checks one server runs in an hour, whoever asks: each reads a few pages elsewhere. */
 const FRESH_CHECKS_PER_HOUR = 240;
+
+/**
+ * Hosts whose pages belong to a platform, not the person: a channel, a shop, a
+ * profile. Their certificate, sitemap and redirects are the platform's, so a
+ * check of one of their pages reports only what the page itself showed.
+ */
+const PLATFORM_HOSTS = new Set([
+  "youtube.com",
+  "instagram.com",
+  "tiktok.com",
+  "x.com",
+  "twitter.com",
+  "facebook.com",
+  "linkedin.com",
+  "threads.net",
+  "bsky.app",
+  "etsy.com",
+  "indiegogo.com",
+  "kickstarter.com",
+  "eventbrite.com",
+  "meetup.com",
+  "lu.ma",
+  "luma.com",
+  "npmjs.com",
+  "pypi.org",
+  "huggingface.co",
+  "substack.com",
+  "medium.com",
+  "podcasts.apple.com",
+  "open.spotify.com",
+  "bandcamp.com",
+  "itch.io",
+  "patreon.com",
+  "gumroad.com",
+  "linktr.ee",
+  "behance.net",
+  "dribbble.com",
+  "soundcloud.com",
+  "twitch.tv",
+]);
+
+/** True when the address is a page on someone else's platform. */
+export function onPlatform(url: URL): boolean {
+  const host = url.hostname.toLowerCase().replace(/^(?:www|m)\./u, "");
+  for (const platform of PLATFORM_HOSTS) {
+    if (host === platform || host.endsWith(`.${platform}`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const SIGN_IN_TITLE =
+  /^(?:log ?in|sign ?in|sign up)\b|\b(?:log ?in|sign ?in) (?:to|•|\||-)/iu;
 
 const HOSTNAME =
   /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/i;
@@ -585,7 +641,11 @@ interface SiteRead {
   readonly lines: CheckLine[];
 }
 
-async function readSite(url: URL, deps: SiteDeps): Promise<SiteRead> {
+async function readSite(
+  url: URL,
+  deps: SiteDeps,
+  platform = false,
+): Promise<SiteRead> {
   const lines: CheckLine[] = [];
   const started = Date.now();
   const read = await guardedRead(url, deps);
@@ -639,6 +699,37 @@ async function readSite(url: URL, deps: SiteDeps): Promise<SiteRead> {
       ? await textOf(response).catch(() => "")
       : (await response.body?.cancel().catch(() => undefined), "");
   const page = html ? pageSignals(html) : null;
+
+  if (platform) {
+    // The platform's certificate, sitemap and meta tags aren't the person's.
+    const title = page?.title ?? null;
+    if (title && SIGN_IN_TITLE.test(title)) {
+      lines.push({
+        tone: "fact",
+        text: `${read.url.hostname} shows strangers a sign-in page here, so what the page holds couldn’t be read`,
+        source: finalUrl,
+      });
+    } else if (title) {
+      lines.push({ tone: "fact", text: `Titled “${title}”`, source: finalUrl });
+    }
+    if (page && page.checkout.length > 0) {
+      lines.push({
+        tone: "good",
+        text: `Takes payment through ${page.checkout.join(", ")}`,
+        source: finalUrl,
+      });
+    }
+    return {
+      site: {
+        url: url.href,
+        finalUrl,
+        status,
+        ms,
+        title: title && !SIGN_IN_TITLE.test(title) ? title : null,
+      },
+      lines,
+    };
+  }
 
   const httpsUrl = read.url.protocol === "https:" ? read.url : null;
   const [certificate, redirect, sitemap] = await Promise.all([
@@ -936,9 +1027,60 @@ export async function checkAddress(
     }
   }
 
+  // A channel, feed, package, shop or events page is read from its own
+  // service, the same reader a kept Project uses.
+  const known = repoRef ? null : recognizePublic(url);
+  let published: { count30d: number; latestAt: string | null } | null = null;
+  if (known?.reader) {
+    const read = await readPublicSource(
+      known.reader,
+      { id: "check", url: known.ref, label: known.label },
+      options.fetcher
+        ? {
+            now,
+            fetcher: (target: string, init: RequestInit) =>
+              deps.fetcher(target, init).catch(() => null),
+          }
+        : { now },
+    ).catch(() => null);
+    if (read) {
+      for (const line of read.lines) {
+        lines.push({ tone: "fact", text: line.text, source: line.source });
+      }
+      for (const measure of read.measures) {
+        lines.push({
+          tone: "fact",
+          text: `${measure.name}: ${measure.value.toLocaleString("en-US")}`,
+          source: known.ref,
+        });
+      }
+      const times = read.events
+        .flatMap((event) => (event.at ? [event.at] : []))
+        .sort()
+        .reverse();
+      const monthAgo = now.getTime() - 30 * 86_400_000;
+      published = {
+        count30d: times.filter((at) => Date.parse(at) >= monthAgo).length,
+        latestAt: times[0] ?? null,
+      };
+    } else {
+      lines.push({
+        tone: "fact",
+        text: `${known.service} didn’t answer as its public pages do, so nothing it published could be read just now`,
+        source: known.ref,
+      });
+    }
+  } else if (known) {
+    lines.push({
+      tone: "fact",
+      text: `${known.service} refuses automated reads, so only whether the page answers was checked`,
+      source: known.ref,
+    });
+  }
+
   let site: CheckedSite | null = null;
   if (siteUrl) {
-    const read = await readSite(siteUrl, deps);
+    const read = await readSite(siteUrl, deps, onPlatform(siteUrl));
     site = read.site;
     lines.push(...read.lines);
   }
@@ -951,9 +1093,10 @@ export async function checkAddress(
     siteStatus: site?.status ?? null,
     siteCheckedAt: site ? checkedAt : null,
     deploy: null,
-    commits30d: repository?.commits30d ?? 0,
-    lastCommitAt: repository?.lastCommit?.at ?? null,
-    pushedAt: repository?.pushedAt ?? null,
+    // What a channel or package put out counts as work, as on a kept Project.
+    commits30d: repository?.commits30d ?? published?.count30d ?? 0,
+    lastCommitAt: repository?.lastCommit?.at ?? published?.latestAt ?? null,
+    pushedAt: repository?.pushedAt ?? published?.latestAt ?? null,
     opens: [],
     answers: [],
     checks: [],
