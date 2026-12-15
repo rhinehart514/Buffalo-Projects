@@ -50,6 +50,7 @@ export function IndexPage({
   filters = [],
   filtersLabel = "Filters",
   currentFilter,
+  filtersEnd = null,
   aside = null,
   more = null,
   structuredData = null,
@@ -79,6 +80,8 @@ export function IndexPage({
   filtersLabel?: string;
   /** The chip this page already is, by its href. */
   currentFilter?: string | undefined;
+  /** One control after the chips, such as Save this search. */
+  filtersEnd?: ReactNode;
   /** Facts and related pages, beside the listings when there is room. */
   aside?: ReactNode;
   /** Answers, link lists and notes after the listings. */
@@ -111,6 +114,7 @@ export function IndexPage({
               filters={filters}
               label={filtersLabel}
               current={currentFilter}
+              end={filtersEnd}
             />
           ) : null}
           {jump.length > 1 ? (

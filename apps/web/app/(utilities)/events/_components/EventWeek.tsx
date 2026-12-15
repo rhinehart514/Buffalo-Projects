@@ -13,6 +13,7 @@ import {
 
 import styles from "./EventWeek.module.css";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
 import {
   PageCrumbs,
@@ -37,6 +38,9 @@ import {
   type WeekWhen,
   weekDatesFor,
 } from "@/events/week";
+
+/** A search saved from Events watches events. */
+const EVENT_LAYER = ["event"] as const;
 
 /*
  * The week (picked 2026-12-09): seven days side by side, each night out a
@@ -666,6 +670,9 @@ function WeekBody({
               </Button>
             ))}
           </div>
+          {searched && query ? (
+            <SaveSearchButton worded query={query} layers={EVENT_LAYER} />
+          ) : null}
         </div>
         <p className={styles["figure"]}>
           {/* Only the count is announced: the clock below changes each minute. */}

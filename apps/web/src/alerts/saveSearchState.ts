@@ -108,11 +108,11 @@ export function useSaveSearchState(
 export function saveSearchLabel(outcome: SaveSearchOutcome) {
   switch (outcome.status) {
     case "idle":
-      return "Get email alerts for this search";
+      return "Save this search";
     case "saving":
       return "Saving this search…";
     case "saved":
-      return "Search saved. Manage alerts in Settings.";
+      return "Search saved. Manage it in Settings.";
     case "error":
       return outcome.full
         ? `You have ${MAX_SAVED_SEARCHES} saved searches. Remove one in Settings to add another.`

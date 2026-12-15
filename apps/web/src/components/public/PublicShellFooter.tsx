@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { PUBLIC_FOOTER_LINKS } from "./publicNavigation";
-import { useHomeHref } from "./useShellPlaces";
+import { useHomeHref, useShellSession } from "./useShellPlaces";
 
 import { Link } from "@/components/common/Link";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
@@ -42,8 +44,21 @@ function FooterAccount() {
   );
 }
 
+// Your own screens: the site's footer is for finding Buffalo, not for work.
+const SIGNED_IN_ONLY = /^\/(?:b|sources|agents|week)(?:\/|$)/u;
+
 export function PublicShellFooter() {
   const home = useHomeHref();
+  const pathname = usePathname() ?? "";
+  const session = useShellSession();
+  // Projects is the door signed out (crawled, so its footer stays in the
+  // first paint) and your work signed in.
+  if (
+    SIGNED_IN_ONLY.test(pathname) ||
+    (/^\/projects(?:\/|$)/u.test(pathname) && session === "in")
+  ) {
+    return null;
+  }
   return (
     <footer
       data-public-shell-footer

@@ -832,6 +832,18 @@ export function StageGlyph({
   );
 }
 
+/** The Stage's glyph alone, for a row that already names the project. */
+export function StageIcon({
+  stage,
+  size = 16,
+}: {
+  stage: StageName;
+  size?: number;
+}) {
+  const Glyph = STAGE[stage].glyph;
+  return <Glyph size={size} aria-hidden="true" />;
+}
+
 /* ---------- the empty slot ---------- */
 
 /**

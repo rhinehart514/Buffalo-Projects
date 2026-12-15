@@ -8,7 +8,6 @@ import styles from "./YouMenu.module.css";
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
-import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { BookmarkSimple, Plus, Settings, UserRound, Users } from "@/icons";
@@ -133,7 +132,6 @@ function Identity({
 }) {
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const name = user.displayName?.trim() || user.email || "Your account";
-  const letters = initials(name.replace(/[@.]+/gu, " "));
   return (
     <div className={styles["identity"]}>
       <Link
@@ -151,23 +149,11 @@ function Identity({
             className={styles["avatar"]}
             onError={() => setFailedAvatar(user.photoURL)}
           />
-        ) : (
-          <span className={styles["avatar"]} aria-hidden>
-            {letters}
-          </span>
-        )}
+        ) : null}
         <span className={styles["name"]}>
           <strong>{name}</strong>
           {user.displayName && user.email ? <small>{user.email}</small> : null}
         </span>
-      </Link>
-      <Link
-        href={`${SETTINGS_HREF}#account`}
-        onClick={onNavigate}
-        className={styles["settings"]}
-        aria-label="Account settings"
-      >
-        <Settings size={16} aria-hidden />
       </Link>
     </div>
   );

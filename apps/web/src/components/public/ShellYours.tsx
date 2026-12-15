@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import styles from "./ShellYours.module.css";
 
 import { Link } from "@/components/common/Link";
+import { StageIcon } from "@/components/patterns/Instrument";
 import { cn } from "@/lib/utils";
 import { STAGE } from "@/profile/public/record/words";
 import type { ShellProject } from "@/profile/shellYours";
@@ -59,7 +60,7 @@ export function YoursStrip() {
   if (yours && !yours.sourced) {
     says = (
       <Link href="/sources" className={styles["ask"]}>
-        Connect a source to count your days
+        Connect GitHub or your site to count your days
       </Link>
     );
   } else if (yours) {
@@ -109,14 +110,10 @@ function ProjectRow({
       title={`${project.name} · ${STAGE[project.stage].word}`}
       onClick={onNavigate}
     >
-      {project.picture ? (
-        // A source's own picture, any host: no Next image loader.
-        <img src={project.picture} alt="" className={styles["face"]} />
-      ) : (
-        <span className={styles["face"]} aria-hidden>
-          {project.name.trim().charAt(0).toUpperCase()}
-        </span>
-      )}
+      {/* Its Stage, as the Projects table draws it. */}
+      <span className={styles["face"]} data-stage={project.stage} aria-hidden>
+        <StageIcon stage={project.stage} size={14} />
+      </span>
       <span className={styles["name"]}>{project.name}</span>
       <span className="sr-only">
         , {STAGE[project.stage].word}, worked {worked} of the last 7 days

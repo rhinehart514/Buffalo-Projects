@@ -467,6 +467,18 @@
   margin-bottom: calc(var(--spacing) * 4);
 }
 
+/* Chips scroll; the control at the end stays put. */
+.toolbar[data-end] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.toolbar[data-end] ul {
+  min-width: 0;
+  flex: 1;
+}
+
 .toolbar ul {
   display: flex;
   gap: calc(var(--spacing) * 2);

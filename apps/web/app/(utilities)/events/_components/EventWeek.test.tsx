@@ -8,6 +8,7 @@ import { EventWeek, repeatedRuns } from "./EventWeek";
 import { getPublicEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { buildEventWeek } from "@/events/week";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 const base = getPublicEvents()[0]!;
 const today = "2026-12-09";
@@ -56,10 +57,13 @@ function renderWeek(searchParams = "") {
       mapPath="/?layers=event"
     />,
     {
+      // A search offers Save this search, which needs the App Router.
       wrapper: ({ children }) => (
-        <NuqsTestingAdapter searchParams={searchParams}>
-          {children}
-        </NuqsTestingAdapter>
+        <NextRouterFrame pathname="/events">
+          <NuqsTestingAdapter searchParams={searchParams}>
+            {children}
+          </NuqsTestingAdapter>
+        </NextRouterFrame>
       ),
     },
   );

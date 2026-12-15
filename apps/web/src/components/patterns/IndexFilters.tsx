@@ -1,6 +1,12 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./IndexPage.module.css";
 
@@ -84,10 +90,13 @@ export function IndexFilters({
   filters,
   label,
   current,
+  end = null,
 }: {
   filters: readonly IndexFilter[];
   label: string;
   current: string | undefined;
+  /** One control at the row's end, such as Save this search. */
+  end?: ReactNode;
 }) {
   const [picked, setPicked] = useState<string | undefined>(current);
   const nav = useRef<HTMLElement>(null);
@@ -129,7 +138,12 @@ export function IndexFilters({
   };
 
   return (
-    <nav ref={nav} aria-label={label} className={styles["toolbar"]}>
+    <nav
+      ref={nav}
+      aria-label={label}
+      className={styles["toolbar"]}
+      data-end={end ? "" : undefined}
+    >
       <ul>
         {filters.map((filter) => (
           <li key={filter.href}>
@@ -154,6 +168,7 @@ export function IndexFilters({
           </li>
         ))}
       </ul>
+      {end}
     </nav>
   );
 }
