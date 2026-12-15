@@ -13,14 +13,14 @@
 
 .head p {
   max-width: 44ch;
-  margin: 1rem 0 0;
+  margin: calc(var(--spacing) * 4) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
 
 .list {
-  margin: clamp(2rem, 5vw, 3rem) 0 0;
+  margin: clamp(calc(var(--spacing) * 8), 5vw, calc(var(--spacing) * 12)) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -28,10 +28,10 @@
 .item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem 1.5rem;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
   align-items: center;
-  margin-inline: -0.75rem;
-  padding: 0.75rem;
+  margin-inline: calc(var(--spacing) * -3);
+  padding: calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   outline: none;
   transition:
@@ -62,7 +62,7 @@
 }
 
 .line {
-  margin: 0.125rem 0 0;
+  margin: calc(var(--spacing) * 0.5) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
   line-height: var(--leading-ui);
@@ -74,15 +74,15 @@
 
 .choices {
   display: flex;
-  gap: 0.25rem;
+  gap: calc(var(--spacing) * 1);
 }
 
 .choice {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: calc(var(--spacing) * 2);
   min-height: 2.25rem;
-  padding-inline: 0.75rem;
+  padding-inline: calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   color: var(--color-ink-2);
   font-size: var(--text-control);
@@ -126,9 +126,9 @@
 
 .more {
   min-height: 2.75rem;
-  margin-top: 0.75rem;
-  padding-inline: 0.75rem;
-  margin-inline: -0.75rem;
+  margin-top: calc(var(--spacing) * 3);
+  padding-inline: calc(var(--spacing) * 3);
+  margin-inline: calc(var(--spacing) * -3);
   border-radius: var(--radius-control);
   color: var(--color-link);
   font-size: var(--text-body);
@@ -157,9 +157,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-block: 1.25rem;
+  gap: calc(var(--spacing) * 4);
+  margin-top: calc(var(--spacing) * 8);
+  padding-block: calc(var(--spacing) * 5);
   background: var(--color-canvas);
 }
 
@@ -173,12 +173,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  margin-top: 2.5rem;
+  gap: calc(var(--spacing) * 6);
+  margin-top: calc(var(--spacing) * 10);
 }
 
 .takeTitle {
-  margin: 0 0 0.25rem;
+  margin: 0 0 calc(var(--spacing) * 1);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   color: var(--color-ink);
@@ -188,7 +188,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.5rem;
+  gap: calc(var(--spacing) * 2);
 }
 
 @media (max-width: 720px) {

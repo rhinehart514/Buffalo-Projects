@@ -8,7 +8,7 @@
   height: calc(2.65rem + 0.25rem);
   place-items: center;
   overflow: visible;
-  padding: 0.18rem;
+  padding: calc(var(--spacing) * 0.5);
   border: 1px solid var(--color-line-strong);
   border-radius: 50%;
   outline: 2px solid var(--color-card);
@@ -54,8 +54,9 @@
   min-height: 2.75rem;
   max-width: 13.5rem;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.38rem 0.72rem 0.38rem 0.42rem;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
   border: 1px solid
     color-mix(in srgb, var(--color-action) 24%, var(--color-line));
   border-radius: var(--radius-control);
@@ -78,14 +79,14 @@
   display: flex;
   flex: none;
   align-items: center;
-  padding-left: 0.15rem;
+  padding-left: calc(var(--spacing) * 0.5);
 }
 
 .areaIdentities > span {
   display: grid;
   width: 1.75rem;
   height: 1.75rem;
-  margin-left: -0.32rem;
+  margin-left: calc(var(--spacing) * -1.5);
   overflow: hidden;
   place-items: center;
   border: 2px solid var(--color-card);
@@ -107,7 +108,7 @@
 .areaCopy {
   display: grid;
   min-width: 0;
-  gap: 0.08rem;
+  gap: calc(var(--spacing) * 0.5);
   line-height: var(--leading-tight);
 }
 
@@ -224,7 +225,7 @@
 
 .logoMarker[data-kind="job"] .markerArtwork img,
 .logoMarker[data-kind="venue"] .markerArtwork img {
-  padding: 0.18rem;
+  padding: calc(var(--spacing) * 0.5);
   object-fit: contain;
 }
 
@@ -240,7 +241,7 @@
 .logoMarker[data-precision="area"]:not([data-kind="venue"]) {
   width: 2.25rem;
   height: 2.25rem;
-  padding: 0.14rem;
+  padding: calc(var(--spacing) * 0.5);
   outline-width: 1px;
   box-shadow: var(--shadow-knob);
 }
@@ -258,7 +259,8 @@
   position: absolute;
   top: calc(100% + 0.48rem);
   left: 50%;
-  padding: 0.23rem 0.42rem 0.2rem;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1.5)
+    calc(var(--spacing) * 1);
   transform: translateX(-50%);
   border: 1px solid color-mix(in srgb, var(--color-action) 30%, transparent);
   border-radius: var(--radius-control);
@@ -278,7 +280,7 @@
   top: 50%;
   left: calc(100% + 0.65rem);
   min-height: 1.65rem;
-  padding: 0.38rem 0.58rem;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
   transform: translateY(-50%);
   border: 1px solid
     color-mix(in srgb, var(--color-action) 22%, var(--color-line));
@@ -320,7 +322,7 @@
   display: grid;
   min-width: 1.25rem;
   height: 1.25rem;
-  padding: 0 0.24rem;
+  padding: 0 calc(var(--spacing) * 1);
   place-items: center;
   border: 2px solid var(--color-card);
   border-radius: var(--radius-control);
@@ -495,13 +497,13 @@
   .logoMarker {
     width: 3rem;
     height: 3rem;
-    padding: 0.32rem;
+    padding: calc(var(--spacing) * 1.5);
   }
 
   .logoMarker[data-kind="venue"] {
     width: 3.55rem;
     height: 3.55rem;
-    padding: 0.24rem;
+    padding: calc(var(--spacing) * 1);
   }
 }
 
@@ -519,8 +521,8 @@
   bottom: calc(100% + 0.6rem);
   left: 50%;
   display: grid;
-  gap: 0.15rem;
-  padding: 0.4rem 0.6rem;
+  gap: calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
   transform: translateX(-50%);
   border: 1.5px solid color-mix(in oklab, var(--color-action) 62%, white);
   border-radius: 0.6rem;
