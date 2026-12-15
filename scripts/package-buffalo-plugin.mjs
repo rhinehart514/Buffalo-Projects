@@ -287,11 +287,31 @@ export async function validatePackage(
   keys(server, ["type", "url", "extensions"], "remote server");
   keys(server.extensions, ["com.openai"], "remote server extensions");
   keys(server.extensions["com.openai"], ["auth"], "remote server OpenAI extension");
-  keys(server.extensions["com.openai"].auth, ["type"], "remote server auth");
+  const auth = server.extensions["com.openai"].auth;
+  keys(
+    auth,
+    ["type", "authorizationUrl", "tokenUrl", "registrationUrl", "client"],
+    "remote server auth",
+  );
   assert(
-    server.extensions["com.openai"].auth.type === "oauth",
+    auth.type === "oauth",
     'Every call to /mcp needs an account (12/15), so auth.type must be "oauth"',
   );
+  // OpenAI asks for these even when the server publishes discovery metadata
+  // (developers.openai.com/plugins/deploy/submission, read 12/15). Each must be
+  // the address /.well-known/oauth-authorization-server names.
+  for (const [field, path] of [
+    ["authorizationUrl", "/oauth/authorize"],
+    ["tokenUrl", "/api/oauth/token"],
+    ["registrationUrl", "/api/oauth/register"],
+  ]) {
+    assert(
+      auth[field] === `https://buffaloprojects.com${path}`,
+      `auth.${field} must be https://buffaloprojects.com${path}`,
+    );
+  }
+  keys(auth.client, ["mode"], "remote server auth client");
+  assert(auth.client.mode === "dcr", 'auth.client.mode must be "dcr": /api/oauth/register registers clients');
   assert(
     server.type === "streamable-http" && server.url === remoteURL,
     "Exactly one canonical streamable-http endpoint required",

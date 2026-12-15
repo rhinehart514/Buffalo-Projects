@@ -30,6 +30,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC_REPO = "rhinehart514/buffalo-projects-mcp";
+export const MCP_URL = "https://buffaloprojects.com/mcp";
 export const PRIVATE_REPO_URL = "github.com/rhinehart514/Buffalo-Projects";
 
 export const INCLUDE = [
@@ -92,8 +93,11 @@ function walk(dir) {
   });
 }
 
-function rootFiles(ref, repoRoot) {
+export function rootFiles(ref, repoRoot) {
   const rootPackage = JSON.parse(git(["show", `${ref}:package.json`], repoRoot));
+  const plugin = JSON.parse(
+    git(["show", `${ref}:plugins/buffalo-discovery/plugin.json`], repoRoot),
+  );
   return {
     "package.json": `${JSON.stringify(
       {
@@ -133,17 +137,59 @@ jobs:
       - run: pnpm test
       - run: pnpm typecheck
 `,
+    ".claude-plugin/marketplace.json": `${JSON.stringify(
+      {
+        $schema: "https://json.schemastore.org/claude-code-marketplace.json",
+        name: "buffalo-projects",
+        owner: { name: "Buffalo Projects", url: "https://buffaloprojects.com" },
+        description: "Buffalo Projects for Claude Code: your projects and account, plus Buffalo and Western New York jobs, events and funding.",
+        plugins: [
+          {
+            name: "buffalo-projects",
+            source: "./plugins/buffalo-discovery",
+            description: plugin.description,
+            version: plugin.version,
+            homepage: "https://buffaloprojects.com/developers",
+            license: plugin.license,
+            keywords: plugin.keywords,
+            mcpServers: { buffalo: { type: "http", url: `${MCP_URL}?via=claude-plugin` } },
+          },
+        ],
+      },
+      null,
+      2,
+    )}\n`,
+    "gemini-extension.json": `${JSON.stringify(
+      {
+        name: "buffalo-projects",
+        version: plugin.version,
+        description: plugin.description,
+        mcpServers: { buffalo: { httpUrl: `${MCP_URL}?via=gemini-extension` } },
+      },
+      null,
+      2,
+    )}\n`,
     "README.md": `# Buffalo Projects MCP and CLI
 
 The agent tools for [Buffalo Projects](https://buffaloprojects.com), the live, sourced record of startups, builders and opportunities in Buffalo and Western New York.
 
-- \`apps/mcp\`: the builder MCP's project record tools. Buffalo Projects serves them at \`https://buffaloprojects.com/api/agent/mcp\`; add that address to Claude, ChatGPT, Cursor or any MCP host and sign in.
+## Connect
+
+One remote MCP server: \`${MCP_URL}\` (Streamable HTTP). Every call needs a free Buffalo Projects account; your client opens sign-in the first time. Setup for every client: [buffaloprojects.com/developers](https://buffaloprojects.com/developers).
+
+- Claude Code: \`claude plugin marketplace add ${PUBLIC_REPO}\`, then \`claude plugin install buffalo-projects@buffalo-projects\`
+- Gemini CLI: \`gemini extensions install https://github.com/${PUBLIC_REPO}\`
+- Any other client: add \`${MCP_URL}\` as a remote server and sign in.
+
+The JSON API and open data files need no key: see [the developer docs](https://buffaloprojects.com/developers).
+
+## What's here
+
+- \`apps/mcp\`: the project record tools the server runs.
 - \`apps/cli\`: the \`buffalo\` command.
 - \`packages/*\`: the shared schema and HTTP client both use.
-- \`plugins/buffalo-discovery\`: a plugin for finding Buffalo jobs, events and open startup funding from an AI assistant.
+- \`plugins/buffalo-discovery\`: the plugin for finding Buffalo jobs, events and open startup funding from an AI assistant (Claude Code, Codex, ChatGPT).
 - \`tools/oxlint\`: lint rules we use to keep agent-written TypeScript honest.
-
-Jobs and events are also open to any agent without an account: see [the developer docs](https://buffaloprojects.com/developers).
 
 ## Develop
 

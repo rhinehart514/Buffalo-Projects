@@ -205,6 +205,23 @@ function McpSetup() {
           Step-by-step ChatGPT setup
         </Link>
       </p>
+      <p className={cn("mt-4", prose)}>
+        Also listed in the{" "}
+        <a
+          className={inlineLink}
+          href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.rhinehart514/buffalo-projects"
+        >
+          official MCP Registry
+        </a>{" "}
+        and on{" "}
+        <a
+          className={inlineLink}
+          href="https://glama.ai/mcp/connectors/io.github.rhinehart514/buffalo-projects"
+        >
+          Glama
+        </a>
+        .
+      </p>
       <h3 className="mt-12 text-read font-medium text-ink">Tools</h3>
       <ul className="mt-3 space-y-2 text-ink-2">
         <li>

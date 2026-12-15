@@ -7,6 +7,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   EXCLUDE,
+  rootFiles,
+  MCP_URL,
   findForbidden,
   gitleaksProblem,
   INCLUDE,
@@ -97,4 +99,20 @@ test("the checked-in files the mirror exports pass the scan", () => {
     return findForbidden(file, text);
   });
   assert.deepEqual(hits, []);
+});
+
+// The mirror is where Claude Code and Gemini CLI install from: both manifests
+// must point at the one server and carry the plugin's own version.
+test("the mirror installs as a Claude Code marketplace and a Gemini CLI extension", () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const files = rootFiles("HEAD", repoRoot);
+  const plugin = JSON.parse(readFileSync(join(repoRoot, "plugins/buffalo-discovery/plugin.json"), "utf8"));
+  const [entry] = JSON.parse(files[".claude-plugin/marketplace.json"]).plugins;
+  assert.equal(entry.source, "./plugins/buffalo-discovery");
+  assert.equal(entry.version, plugin.version);
+  assert.ok(entry.mcpServers.buffalo.url.startsWith(`${MCP_URL}?`));
+  const gemini = JSON.parse(files["gemini-extension.json"]);
+  assert.equal(gemini.version, plugin.version);
+  assert.ok(gemini.mcpServers.buffalo.httpUrl.startsWith(`${MCP_URL}?`));
+  assert.match(files["README.md"], /needs a free Buffalo Projects account/);
 });

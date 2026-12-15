@@ -36,6 +36,8 @@ Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `a
 
 `server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). The registry name is GitHub-namespaced, so it stays. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`. The registry refuses a version it already has, so bump `version` with any change.
 
+The public mirror (`rhinehart514/buffalo-projects-mcp`, written by `scripts/export-public.mjs`) is also the install source for two clients: `.claude-plugin/marketplace.json` makes it a Claude Code marketplace (`claude plugin marketplace add rhinehart514/buffalo-projects-mcp`, then `claude plugin install buffalo-projects@buffalo-projects`), and `gemini-extension.json` makes it a Gemini CLI extension (`gemini extensions install https://github.com/rhinehart514/buffalo-projects-mcp`), listed in the Gemini gallery by the repository's `gemini-cli-extension` topic. Both carry `plugins/buffalo-discovery`'s description and version and point at `/mcp`, so they sign in like any client.
+
 ## Resources on `/mcp`
 
 `buffalo://capabilities` is the public capability manifest. `buffalo://releases` is the release log at `/releases` (one release a day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live) as JSON: each day holds its items, each with what an agent can now do (`agents`), absolute links and the pull requests behind it; `apps/web/src/releases/releases.ts` is its one list.
