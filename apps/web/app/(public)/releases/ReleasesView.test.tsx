@@ -9,23 +9,20 @@ describe("ReleasesView", () => {
   it("shows the day's items with what agents can do and their links", () => {
     render(<ReleasesView today="2026-12-15" />);
     expect(
+      screen.getByRole("heading", { level: 1, name: "Releases" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Day 1 of 18\./u)).toBeInTheDocument();
+    expect(
       screen.getByRole("heading", {
-        name: "Buffalo, a better place to build with your agents",
+        name: "Funding deadlines in your calendar",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/today is Day 1 of 18/u)).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Funding and events come to you" }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("For your agent")).toHaveLength(
+    expect(screen.getAllByText(/^Your agent: /u)).toHaveLength(
       RELEASES[0]?.items.length ?? 0,
     );
-    expect(
-      screen.getByRole("link", { name: "Funding deadlines calendar" }),
-    ).toHaveAttribute("href", "/funding/calendar.ics");
-    expect(screen.getByRole("link", { name: /^.443$/u })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Subscribe" })).toHaveAttribute(
       "href",
-      "https://github.com/rhinehart514/Buffalo-Projects/pull/443",
+      "/funding/calendar.ics",
     );
   });
   it("before the run starts, says when Day 1 is and lists nothing", () => {

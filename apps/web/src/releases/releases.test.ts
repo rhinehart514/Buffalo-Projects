@@ -65,12 +65,12 @@ describe("the release list", () => {
   });
   it("gives agents absolute links, what they can now do, and the code", () => {
     const read = releasesForAgents("2026-12-15");
-    const first = read.releases[0]?.items[0];
-    expect(first?.links[0]?.url).toMatch(/^https:\/\//u);
-    expect(first?.agents).toMatch(/subscribe/u);
-    expect(first?.prs[0]).toMatch(/\/pull\/443$/u);
+    const feeds = read.releases[0]?.items.find((item) => item.id === "feeds");
+    expect(feeds?.links[0]?.url).toMatch(/^https:\/\//u);
+    expect(feeds?.agents).toMatch(/Subscribes/u);
+    expect(feeds?.prs[0]).toMatch(/\/pull\/443$/u);
     const [entry] = releaseFeedItems(liveReleases("2026-12-15"));
-    expect(entry?.title).toBe("Day 1 of 18: Funding and events come to you");
+    expect(entry?.title).toBe("Day 1 of 18: Start from a sentence or a repo");
     expect(entry?.text).toMatch(/For agents: /u);
   });
 });

@@ -2,6 +2,7 @@ import { publicPage } from "./publicPage";
 import styles from "./Releases.module.css";
 
 import { ReadPage } from "@/components/patterns/ReadPage";
+import { ButtonLink } from "@/components/ui/Button";
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageUrl } from "@/lib/publicPages";
 import {
@@ -9,15 +10,13 @@ import {
   RELEASE_RUN,
   RELEASES_FEED_PATH,
   releaseItemAnchor,
-  releasePrUrl,
   type Release,
   type ReleaseItem,
 } from "@/releases/releases";
 
-export const RELEASES_TITLE =
-  "Buffalo, a better place to build with your agents";
+export const RELEASES_TITLE = "Releases";
 export const RELEASES_DESCRIPTION =
-  "A release a day from December 15 to January 1, each making Buffalo a better place for builders and their agents to work. Every one is listed once it is live.";
+  "Something new for Buffalo builders and their agents every day from December 15 to January 1, listed once it is live.";
 
 function longDay(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -29,30 +28,23 @@ function longDay(day: string): string {
 }
 
 function ItemEntry({ release, item }: { release: Release; item: ReleaseItem }) {
+  const [action] = item.links;
   return (
     <li className={styles["item"]} id={releaseItemAnchor(release, item)}>
-      <h3 className={styles["title"]}>{item.title}</h3>
-      <p className={styles["says"]}>{item.says}</p>
-      <p className={styles["agents"]}>
-        <span className={styles["label"]}>For your agent</span> {item.agents}
-      </p>
-      <ul className={styles["links"]}>
-        {item.links.map((link) => (
-          <li key={link.href}>
-            <a href={link.href}>{link.label}</a>
-          </li>
-        ))}
-      </ul>
-      {item.prs.length > 0 ? (
-        <p className={styles["prs"]}>
-          The code:{" "}
-          {item.prs.map((pr, index) => (
-            <span key={pr}>
-              {index > 0 ? ", " : null}
-              <a href={releasePrUrl(pr)}>#{pr}</a>
-            </span>
-          ))}
-        </p>
+      <div className={styles["text"]}>
+        <h3 className={styles["title"]}>{item.title}</h3>
+        <p className={styles["says"]}>{item.says}</p>
+        <p className={styles["agents"]}>Your agent: {item.agents}</p>
+      </div>
+      {action ? (
+        <ButtonLink
+          variant="secondary"
+          size="sm"
+          href={action.href}
+          className={styles["action"]}
+        >
+          {action.label}
+        </ButtonLink>
       ) : null}
     </li>
   );
@@ -78,8 +70,8 @@ export function ReleasesView({ today }: { today: string }) {
   const releases = liveReleases(today);
   const latest = releases[0];
   const lede = latest
-    ? `A release a day until January 1: today is Day ${latest.day} of ${RELEASE_RUN.days}. Each one is listed once it's live, free and with no account.`
-    : `A release a day until January 1. Day 1 of ${RELEASE_RUN.days} is December 15.`;
+    ? `Something new every day until January 1. Day ${latest.day} of ${RELEASE_RUN.days}.`
+    : `Something new every day until January 1. Day 1 of ${RELEASE_RUN.days} is December 15.`;
   const url = publicPageUrl(publicPage.path);
   const items = releases.flatMap((release) =>
     release.items.map((item) => ({ release, item })),
@@ -114,9 +106,8 @@ export function ReleasesView({ today }: { today: string }) {
       lede={lede}
       meta={
         <p>
-          Follow along: <a href={`${RELEASES_FEED_PATH}.xml`}>RSS feed</a>.
-          Agents read the same list at <code>buffalo://releases</code> on the
-          public MCP.
+          <a href={`${RELEASES_FEED_PATH}.xml`}>RSS</a> ·{" "}
+          <code>buffalo://releases</code>
         </p>
       }
     >
