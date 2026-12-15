@@ -47,7 +47,9 @@ describe("job publication boundaries", () => {
       "Not listed",
     );
     expect(pay(0, 0, "$0.00")).toBe("Not listed");
-    expect(pay(20, 25, "$20-$25 hourly")).toBe("$20-$25 hourly");
+    expect(pay(20, 25, "$20-$25 hourly")).toBe("$20.00–$25.00 an hour");
+    // Wording the amounts would lose stays the source's own.
+    expect(pay(20, 25, "$20-$25 Substitute")).toBe("$20-$25 Substitute");
     expect(pay(20, 25)).toBe("$20.00–$25.00 an hour");
     expect(pay(27.89, 30.29)).toBe("$27.89–$30.29 an hour");
     expect(pay(20, null)).toBe("From $20.00 an hour");
