@@ -11,8 +11,6 @@ import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
 import { Bot, Github } from "@/icons";
-import { landmarkPhoto } from "@/places/photos";
-import { PlaceBand } from "@/places/PlaceBand";
 import type { Around } from "@/profile/projects/around";
 import { AroundYou } from "@/profile/projects/AroundYou";
 import { markKeepHandoff } from "@/profile/projects/keepHandoff";
@@ -154,7 +152,6 @@ export function ProjectsDoor({
 
   return (
     <div className={styles["page"]}>
-      <PlaceBand photo={landmarkPhoto("grain-elevators")} size="cover" />
       <div className={styles["column"]}>
         {keeping && github ? (
           // The sentence is the headline now; the field it was typed in
@@ -196,7 +193,7 @@ export function ProjectsDoor({
           <>
             <PageHead
               title="What are you building?"
-              summary="Say it in a sentence, or paste a GitHub repository and we read it now. Only you see it until you share it."
+              summary="A sentence, or a GitHub repository to read. Only you see it until you share it."
             />
             <form className={styles["ask"]} onSubmit={submit}>
               <label htmlFor="projects-said" className="sr-only">
@@ -218,11 +215,11 @@ export function ProjectsDoor({
               </Button>
             </form>
             <div className={styles["others"]}>
-              <ButtonLink href={GITHUB_IMPORT} variant="secondary" size="sm">
+              <ButtonLink href={GITHUB_IMPORT} variant="ghost" size="sm">
                 <Github aria-hidden="true" />
                 Import from GitHub
               </ButtonLink>
-              <Button variant="secondary" size="sm" onClick={() => onBring([])}>
+              <Button variant="ghost" size="sm" onClick={() => onBring([])}>
                 <Bot aria-hidden="true" />
                 Have your agent bring them
               </Button>
