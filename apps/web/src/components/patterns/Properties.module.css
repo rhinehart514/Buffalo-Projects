@@ -39,17 +39,13 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
+/* A long name wraps rather than truncating: "Erie County Industrial
+   Development Agency" read whole beats an ellipsis with no way back. */
 .property dd a {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
   color: var(--color-ink);
   text-decoration: underline;
   text-decoration-color: var(--color-line-strong);
-  text-overflow: ellipsis;
   text-underline-offset: 0.2em;
-  vertical-align: bottom;
-  white-space: nowrap;
 }
 @media (hover: hover) {
   .property dd a:hover {

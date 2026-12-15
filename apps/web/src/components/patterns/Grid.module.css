@@ -39,7 +39,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Column width steps. The `fill` column takes the rest. */
+/* Column width steps. The `fill` column takes the rest. On a wide pane the
+   text steps grow with it (a share of the table, capped), so at 2560 an
+   organizer or an award reads whole instead of the name column taking
+   1700px of air. Still never measured from content: sorting moves nothing. */
 .wXs {
   width: 72px;
 }
@@ -47,10 +50,10 @@
   width: 112px;
 }
 .wMd {
-  width: 152px;
+  width: clamp(calc(var(--spacing) * 38), 11cqi, calc(var(--spacing) * 56));
 }
 .wLg {
-  width: 216px;
+  width: clamp(calc(var(--spacing) * 54), 17cqi, calc(var(--spacing) * 90));
 }
 .select {
   width: 36px;
