@@ -1,14 +1,14 @@
 # Buffalo Projects MCP
 
-Mainly for a person's own work: signed in, an agent reaches their projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). It is the live service with no test mode or sandbox, and the instructions every connection gets say so (`LIVE_SERVICE` in `apps/mcp/src/servers.ts`): an agent writes only what its person asked for, never a project, record, handoff or report to try a tool out. Without signing in, free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed, never the platform's certificate or sitemap. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
+Mainly for a person's own work: signed in, an agent reaches their projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). It is the live service with no test mode or sandbox, and the instructions every connection gets say so (`LIVE_SERVICE` in `apps/mcp/src/servers.ts`): an agent writes only what its person asked for, never a project, record, handoff or report to try a tool out. Every call needs a free Buffalo Projects account (12/15): without a live key, `/mcp` answers 401 with its sign-in, so an MCP client opens the browser as soon as it is added. Beside a person's own tools, it reads the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed, never the platform's certificate or sitemap. Every public tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
 
-The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`; production `tools/list` is what's live. A tool isn't live until it's merged, deployed and listed by `tools/list`.
+The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`; production `tools/list`, called with an agent key from `/agents`, is what's live. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
 ## Endpoints
 
 | Endpoint                                        | Use                                                                                                                                        | Auth                                        |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | The one server. Organizations, Jobs, reports, Events, funding, address checks; `sign_in` adds a person's own Projects on the same address   | None; `sign_in` or a key for Projects       |
+| `https://buffaloprojects.com/mcp`               | The one server: a person's own Projects, teams, handoffs and week, plus Organizations, Jobs, reports, Events, funding, address checks      | OAuth sign-in or a key, on every call       |
 | `GET /api/events`                               | `search_events` over HTTP: one function (`searchAgentEvents` in `events/mcp.ts`) answers both, so filters and output never differ        | None                                        |
 | `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                                                           | None                                        |
 | `https://buffaloprojects.com/api/agent/mcp`     | Every public tool plus a builder's own Projects ([record tools](#project-record-tools)); `/mcp` answers the same to a key | OAuth sign-in or a key                      |
@@ -19,7 +19,7 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 
 Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
-Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `agentClients` in `apps/web/src/profile/public/record/agentClients.ts`: one server name, `buffalo`, and one ChatGPT path (Plugins, then Add custom MCP server). `/chatgpt` gives a signed-in person the builder address and everyone else `/mcp`.
+Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `agentClients` in `apps/web/src/profile/public/record/agentClients.ts`: one server name, `buffalo`, and one ChatGPT path (Plugins, then Add custom MCP server). Every list signs in; `/chatgpt` gives everyone `/mcp`.
 
 ```json
 {
@@ -58,7 +58,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools
 
-`apps/mcp` holds thirteen tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these thirteen, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only, plus `sign_in`: called without a key it answers HTTP 401 with `/mcp`'s own sign-in (`/.well-known/oauth-protected-resource/mcp`), so an MCP client opens the browser, the person says yes once, and the client retries with the key it was given (12/15). A token is good at either address (`sameResource`). Clients that sign in only when they connect, such as Claude.ai's connector settings, still sign in at `/api/agent/mcp`, so the builder setup links keep that address; a client that keeps the tool list it got before signing in needs a reconnect to see the record tools. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds thirteen tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these thirteen, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A call with no key or a revoked one, `initialize` included, answers HTTP 401 with the sign-in for the address it came to (`/.well-known/oauth-protected-resource/mcp` on `/mcp`), so an MCP client opens the browser when it connects, the person says yes once, and the client retries with the key it was given (12/15). There is no accountless server and no `sign_in` tool. A token is good at either address (`sameResource`). Signed-in calls load the live events and Organizations first, as the open server did. Calls are logged by `logMcpUsage` under the path they came in on; a refused call is not. The deploy check (`scripts/verify-live.mjs`) asks `/mcp` for its tools with no key and passes only on that 401 and a sign-in it can read. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -94,7 +94,6 @@ What moves a project's Stage next lists only the evidence Stage counts, never a 
 
 `buffalo.project` with a projectId also returns `agentHelp`: of the commits the project's repositories recorded in the last twelve weeks, the share an AI agent co-wrote, week by week, from `/api/projects/:id/agent-help`. A failed read of it is `null`, never a failed call.
 
-These are not on the public `/mcp` endpoint.
 
 ### What an agent sees of other agents
 
@@ -136,7 +135,7 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 
 Company facts are the brief's `company` section. People write them on the project.
 
-`buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
+`buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs a key that reaches the project; no key reads another person's record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 
 ### Your week
 

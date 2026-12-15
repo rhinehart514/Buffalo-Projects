@@ -5,7 +5,7 @@ The live, verified record of every startup, builder and opportunity in Buffalo a
 ## Convictions (Jacob's)
 
 - **Build for every builder,** not work done for one. Worth it to one person on day one; there is no network yet.
-- **Agents are real users.** Anything a person can read on the site, an agent can reach through [MCP](docs/mcp.md).
+- **Agents are real users.** Anything a person can read on the site, a signed-in agent can reach through [MCP](docs/mcp.md); every MCP call needs an account (12/15).
 - **Trust is the whole asset.** Publish only what a source said. Owners stay in control. Our agents never generate ideas, hunt leads or consult. Discovery is free.
 - **Modality is friction.** One object in many places, edited where you see it. Consent and publishing stay explicit.
 - **Simple.** People see six nouns: Builder, Organization, Project, Team, Job, Event (plus Stage, computed). A new noun reaches the UI only if a non-technical Buffalo builder gets it in two seconds and a real workflow is blocked without it: [nouns](docs/product.md#nouns).

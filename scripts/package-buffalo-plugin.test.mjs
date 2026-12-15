@@ -185,7 +185,7 @@ test("remote endpoint substitutions, auth headers and extra servers are rejected
     },
     (data) => {
       data.mcpServers["buffalo-discovery"].extensions["com.openai"].auth = {
-        type: "oauth",
+        type: "none",
       };
     },
     (data) => {

@@ -278,7 +278,9 @@ export function smokeChecks(base) {
       },
     },
     {
-      name: "POST /mcp tools/list",
+      // Every call to /mcp needs an account (12/15): without a key it must
+      // answer 401 and point at its sign-in, or no app can connect.
+      name: "POST /mcp asks to sign in",
       async run(fetcher) {
         const response = await get(fetcher, `${base}/mcp`, {
           method: "POST",
@@ -288,19 +290,16 @@ export function smokeChecks(base) {
           },
           body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
         });
-        if (!response.ok) return `answered ${response.status}`;
-        const text = await response.text();
-        // An SSE reply carries the JSON on its `data:` line; a JSON reply is
-        // the body itself, and its tool descriptions can contain "data: ".
-        const sse = (response.headers.get("content-type") ?? "").includes(
-          "text/event-stream",
-        );
-        const body = sse
-          ? (text.split(/\r?\n/u).find((line) => line.startsWith("data: ")) ?? "").slice(6)
-          : text;
-        const json = JSON.parse(body);
-        const count = json.result?.tools?.length ?? 0;
-        return count > 0 ? null : "listed no tools";
+        if (response.status !== 401) return `answered ${response.status}, not 401`;
+        const challenge = response.headers.get("www-authenticate") ?? "";
+        const metadata = /resource_metadata="([^"]+)"/u.exec(challenge)?.[1];
+        if (!metadata) return "401 names no sign-in (resource_metadata)";
+        const resource = await get(fetcher, `${base}${new URL(metadata).pathname}`);
+        if (!resource.ok) return `sign-in metadata answered ${resource.status}`;
+        const json = await resource.json();
+        return json.authorization_servers?.length > 0
+          ? null
+          : "sign-in metadata lists no authorization server";
       },
     },
   ];

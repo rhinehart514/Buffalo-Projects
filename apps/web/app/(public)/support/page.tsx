@@ -30,7 +30,7 @@ const SECTIONS = [
   },
   {
     heading: "API, MCP server and ChatGPT",
-    body: "The public API and MCP server at buffaloprojects.com/mcp are free and need no key. Docs are at buffaloprojects.com/developers. If a tool returns something wrong, send the question you asked and what came back.",
+    body: "The public API is free and needs no key. The MCP server at buffaloprojects.com/mcp is free with a Buffalo Projects account: your agent app opens sign-in when it connects. Docs are at buffaloprojects.com/developers. If a tool returns something wrong, send the question you asked and what came back.",
   },
   {
     heading: "Your account",

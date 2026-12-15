@@ -8,6 +8,8 @@ import { createPublicMcpServer } from "./publicServer";
 import { DELETE, GET, OPTIONS } from "./route";
 import { handlePublicMcpRequest } from "./handler";
 
+import { signedInMcp } from "@/test/signedInMcp";
+
 type JsonRpcTestValue =
   | string
   | number
@@ -34,8 +36,8 @@ function mcpRequest(body: JsonRpcTestRequest): Request {
 }
 
 function post(request: Request): Promise<Response> {
-  return handlePublicMcpRequest(request, {
-    enforceRateLimit: async () => ({ allowed: true }),
+  return signedInMcp(request, {
+    limitIp: async () => ({ allowed: true }),
     createServer: () =>
       createPublicMcpServer({
         discoveryDependencies: {
@@ -139,7 +141,7 @@ describe("/mcp", () => {
     expect(response.status).toBe(200);
     expect(body.result.isError).not.toBe(true);
     expect(body.result.structuredContent.boundaries.privacy).toContain(
-      "accountless and read-only",
+      "This search is read-only.",
     );
     expect(body.result.structuredContent.results.length).toBeLessThanOrEqual(3);
     expect(JSON.stringify(body.result.structuredContent)).not.toMatch(
@@ -176,35 +178,32 @@ describe("/mcp", () => {
     }
   });
 
-  it("answers sign_in without a key with this address's sign-in, so the app opens the browser", async () => {
-    const response = await post(
-      mcpRequest({
-        jsonrpc: "2.0",
-        id: 7,
-        method: "tools/call",
-        params: { name: "sign_in", arguments: {} },
-      }),
-    );
-    expect(response.status).toBe(401);
-    expect(response.headers.get("WWW-Authenticate")).toMatch(
-      /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u,
-    );
-    expect(await response.json()).toMatchObject({ id: 7 });
-  });
-
-  it("sends a call with a key, sign_in included, to the signed-in server", async () => {
-    const keyed = vi.fn(async () => new Response("keyed"));
-    const request = mcpRequest({
-      jsonrpc: "2.0",
-      id: 8,
-      method: "tools/call",
-      params: { name: "sign_in", arguments: {} },
-    });
-    request.headers.set("Authorization", "Bearer bpk_test");
-    const response = await handlePublicMcpRequest(request, { keyed });
-    expect(await response.text()).toBe("keyed");
-    expect(keyed).toHaveBeenCalledOnce();
-  });
+  it.each(["initialize", "tools/list", "tools/call"])(
+    "asks %s without a key, or with a revoked one, to sign in, so the app opens the browser",
+    async (method) => {
+      const noKeyDeps = {
+        limitIp: async () => ({ allowed: true }),
+        authenticate: async () => null,
+        createServer: () => {
+          throw new Error("no server is built before sign-in");
+        },
+      };
+      for (const authorization of [null, "Bearer bpk_revoked.secret"]) {
+        const request = mcpRequest({ jsonrpc: "2.0", id: 7, method });
+        if (authorization) {
+          request.headers.set("Authorization", authorization);
+        }
+        const response = await handlePublicMcpRequest(request, noKeyDeps);
+        expect(response.status).toBe(401);
+        expect(response.headers.get("WWW-Authenticate")).toMatch(
+          /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u,
+        );
+        expect((await response.json()).error.message).toMatch(
+          /^Not signed in/u,
+        );
+      }
+    },
+  );
 
   it("rejects unsupported transport methods", async () => {
     expect(GET().status).toBe(405);

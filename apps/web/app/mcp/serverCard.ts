@@ -9,11 +9,11 @@ import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
 export const PUBLIC_MCP_IDENTITY = {
   name: "io.github.rhinehart514/buffalo-projects",
   title: "Buffalo Projects",
-  version: "1.3.0",
+  version: "1.4.0",
 } as const;
 
 export const PUBLIC_MCP_DESCRIPTION =
-  "Your own projects, teams and account from your agent, plus sourced Buffalo and WNY jobs and events.";
+  "Your projects and account from your agent, plus Buffalo and WNY jobs, events and funding. Sign in.";
 
 /**
  * The tools `/mcp` registers, for the card, llms.txt and the agent pages.
@@ -42,7 +42,6 @@ export const PUBLIC_MCP_TOOLS = [
   "find_funding_calls",
   "list_federal_buyers",
   "check_project_address",
-  "sign_in",
 ] as const;
 
 /**
@@ -64,7 +63,7 @@ export function publicMcpServerCard() {
     termsOfServiceUrl: publicPageUrl("/legal/terms"),
     capabilitiesUrl: publicPageUrl("/.well-known/buffalo-capabilities.json"),
     remotes: [{ type: "streamable-http", url: publicPageUrl("/mcp") }],
-    authentication: { required: false },
+    authentication: { required: true },
     tools: [...PUBLIC_MCP_TOOLS],
   };
 }

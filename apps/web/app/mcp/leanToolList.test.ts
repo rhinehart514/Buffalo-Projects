@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { createAgentMcpPostHandler } from "../api/agent/mcp/handler";
 
-import { handlePublicMcpRequest } from "./handler";
+import { signedInMcp } from "@/test/signedInMcp";
 import {
   asksForToolList,
   leanSchema,
@@ -65,8 +65,8 @@ describe("public tools/list", () => {
       },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
     });
-    const response = await handlePublicMcpRequest(request, {
-      enforceRateLimit: async () => ({ allowed: true }),
+    const response = await signedInMcp(request, {
+      limitIp: async () => ({ allowed: true }),
       createServer: () => createPublicMcpServer(),
     });
     const text = await response.text();
@@ -191,7 +191,7 @@ describe("the keyed tools/list", () => {
       "jobs",
     );
     expect(text.length).toBeLessThan(90_000);
-    const call = await handlePublicMcpRequest(
+    const call = await signedInMcp(
       new Request("https://buffaloprojects.com/mcp", {
         method: "POST",
         headers: {
@@ -206,7 +206,7 @@ describe("the keyed tools/list", () => {
         }),
       }),
       {
-        enforceRateLimit: async () => ({ allowed: true }),
+        limitIp: async () => ({ allowed: true }),
         createServer: () => createPublicMcpServer(),
       },
     );

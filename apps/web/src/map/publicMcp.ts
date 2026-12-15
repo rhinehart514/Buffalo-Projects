@@ -345,7 +345,7 @@ export async function findWhatMatters(
       freshness:
         'Use each result\'s checks. "unknown" means nothing published says; do not present it as known. basis "classified" or "judged" is a model decision, not a quote.',
       privacy:
-        "This search is accountless and read-only. It does not create a Project, save the request, or publish a person's identity or work.",
+        "This search is read-only. It does not create a Project, save the request, or publish a person's identity or work.",
     },
   });
 }

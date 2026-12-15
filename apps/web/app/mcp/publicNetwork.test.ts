@@ -11,7 +11,7 @@ import {
 } from "@/organizations/testFixtures";
 
 import { createPublicMcpServer } from "./publicServer";
-import { handlePublicMcpRequest } from "./handler";
+import { signedInMcp } from "@/test/signedInMcp";
 
 type JsonRpcRequest = {
   jsonrpc: "2.0";
@@ -90,8 +90,8 @@ function reader(): PublicOrganizationMcpReader {
 }
 
 async function post(body: JsonRpcRequest): Promise<Response> {
-  return handlePublicMcpRequest(mcpRequest(body), {
-    enforceRateLimit: async () => ({ allowed: true }),
+  return signedInMcp(mcpRequest(body), {
+    limitIp: async () => ({ allowed: true }),
     createServer: () => createPublicMcpServer({ publicReader: reader() }),
   });
 }
@@ -226,7 +226,7 @@ describe("public network MCP composition", () => {
       listIdentityResolutions: async () => [],
       listSourceConnections: async () => [source],
     };
-    const response = await handlePublicMcpRequest(
+    const response = await signedInMcp(
       mcpRequest({
         jsonrpc: "2.0",
         id: 5,
@@ -237,7 +237,7 @@ describe("public network MCP composition", () => {
         },
       }),
       {
-        enforceRateLimit: async () => ({ allowed: true }),
+        limitIp: async () => ({ allowed: true }),
         createServer: () =>
           createPublicMcpServer({
             organizationRepository,
