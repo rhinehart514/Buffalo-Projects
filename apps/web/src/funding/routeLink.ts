@@ -107,6 +107,22 @@ export function bringHref(
   ].join("");
 }
 
+/** The same link for a project started from a sentence: it opens at where it's going. */
+export function ideaHref(
+  said: string,
+  heading: ProjectHeading | null,
+  answers: FundingAnswers,
+  wants: readonly string[] = [],
+): string {
+  const facts = factsWord(answers);
+  return [
+    `/projects?idea=${encodeURIComponent(said)}`,
+    wants.length ? `&want=${wants.join(",")}` : "",
+    heading ? `&heading=${heading}` : "",
+    facts ? `&facts=${encodeURIComponent(facts)}` : "",
+  ].join("");
+}
+
 /**
  * The company fact lines a kept project gets from these answers: only those
  * with an exact form. A team bucket or an age range isn't a number or a date,

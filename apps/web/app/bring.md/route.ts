@@ -23,7 +23,7 @@ Buffalo Projects reads a project's last twelve weeks from its public GitHub repo
 
    ${PUBLIC_SITE_URL}/projects?bring=owner/name,owner/name&want=funding,mentors
 
-4. Tell them in one line what it is: their last twelve weeks, read from GitHub, private to them, with the route to what they want in Buffalo, kept only if they choose "Keep these".
+4. Tell them in one line what it is: their last twelve weeks, read from GitHub, private to them, with the route to what they want in Buffalo, kept only if they choose "Keep with GitHub" or "Keep with email".
 
 Do not open the link for them, sign in for them or keep anything for them. Do not add anything to the link beyond the repositories and what they want.
 

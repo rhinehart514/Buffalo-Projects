@@ -45,12 +45,12 @@ export interface PacketInput {
 
 /** The question a person answers once, for every program that needs it. */
 const QUESTION: Readonly<Record<CompanyFactKey, string>> = {
-  place: "Where is the company based?",
-  founded: "When did the company start operating?",
-  team_size: "How many people work on the company?",
-  raised: "How much has the company raised from investors?",
-  sector: "What does the company make or do?",
-  certifications: "Is the company MWBE certified?",
+  place: "Where are you based?",
+  founded: "When did you start?",
+  team_size: "How many people work on it?",
+  raised: "How much have you raised from investors?",
+  sector: "What do you make or do?",
+  certifications: "Are you MWBE certified?",
 };
 
 const RULE_KEY: Readonly<

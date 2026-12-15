@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,11 +17,11 @@ describe("/projects signed out", () => {
   it("asks one question, with the line to hand your agent beneath it", async () => {
     const user = userEvent.setup();
     const onBring = vi.fn();
-    render(<ProjectsDoor onBring={onBring} />);
+    render(<ProjectsDoor onBring={onBring} onSaid={vi.fn()} />);
     expect(
       screen.getByRole("heading", { level: 1, name: "What are you building?" }),
     ).toBeInTheDocument();
-    // Nothing to keep until there is a sentence.
+    // No email until keep.
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
     expect(
       screen.getByText(
@@ -40,6 +40,7 @@ describe("/projects signed out", () => {
     render(
       <ProjectsDoor
         onBring={vi.fn()}
+        onSaid={vi.fn()}
         wants={["funding", "mentors"]}
         onWants={onWants}
       />,
@@ -60,68 +61,35 @@ describe("/projects signed out", () => {
   it("opens the reading when what is typed is repositories", async () => {
     const user = userEvent.setup();
     const onBring = vi.fn();
-    render(<ProjectsDoor onBring={onBring} />);
+    render(<ProjectsDoor onBring={onBring} onSaid={vi.fn()} />);
     await user.type(
       screen.getByLabelText(FIELD),
       "github.com/ada/engine ada/notes",
     );
-    await user.click(screen.getByRole("button", { name: "Read" }));
+    await user.click(screen.getByRole("button", { name: "Check" }));
     expect(onBring).toHaveBeenCalledWith(["ada/engine", "ada/notes"]);
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
   });
 
-  it("keeps a sentence that only mentions a slash as an idea", async () => {
+  it("starts a sentence in the same flow, with no email before keep", async () => {
     const user = userEvent.setup();
     const onBring = vi.fn();
-    render(<ProjectsDoor onBring={onBring} />);
+    const onSaid = vi.fn();
+    render(<ProjectsDoor onBring={onBring} onSaid={onSaid} />);
     await user.type(screen.getByLabelText(FIELD), "An a/b testing tool");
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(onBring).not.toHaveBeenCalled();
-    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
-  });
-
-  it("keeps the sentence typed through the email door", async () => {
-    const user = userEvent.setup();
-    const fetch = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        Response.json(
-          { status: "sent", email: "ada@example.com" },
-          { status: 200 },
-        ),
-      );
-    render(<ProjectsDoor onBring={vi.fn()} />);
-    await user.type(
-      screen.getByLabelText(FIELD),
-      "A delivery app for Buffalo bakeries",
-    );
-    await user.click(screen.getByRole("button", { name: "Start" }));
-    // The sentence is the headline now, and its field gives way to the email.
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "A delivery app for Buffalo bakeries",
-      }),
-    ).toBeInTheDocument();
-    expect(screen.queryByLabelText(FIELD)).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText("Email address"), "ada@example.com");
-    await user.click(screen.getByRole("button", { name: "Keep" }));
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-    const [url, init] = fetch.mock.calls[0]!;
-    expect(url).toBe("/api/auth/door");
-    expect(JSON.parse(String(init?.body))).toMatchObject({
-      email: "ada@example.com",
-      returnTo: "/projects",
-      intent: {
-        kind: "keepProject",
-        payload: { said: "A delivery app for Buffalo bakeries" },
-      },
-    });
+    expect(onSaid).toHaveBeenCalledWith("An a/b testing tool");
+    expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
   });
 
   it("starts from words handed to the page", () => {
     render(
-      <ProjectsDoor said="A tool for Buffalo landlords" onBring={vi.fn()} />,
+      <ProjectsDoor
+        said="A tool for Buffalo landlords"
+        onBring={vi.fn()}
+        onSaid={vi.fn()}
+      />,
     );
     expect(screen.getByLabelText(FIELD)).toHaveValue(
       "A tool for Buffalo landlords",

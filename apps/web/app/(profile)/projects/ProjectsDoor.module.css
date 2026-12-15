@@ -53,20 +53,6 @@
   color: var(--color-ink-3);
 }
 
-.keep {
-  display: grid;
-  gap: calc(var(--spacing) * 6);
-}
-
-/* In the keep step the grid's gap already spaces the buttons. */
-.keep > .others {
-  margin-top: 0;
-}
-
-.keep h1 {
-  overflow-wrap: anywhere;
-}
-
 /* A phone: the button drops under the sentence, and the top bar already
    sits above the question. */
 @media (max-width: 639px) {

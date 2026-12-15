@@ -155,8 +155,11 @@ export function RouteView({
   answers,
   onAnswer,
   night,
+  asked = false,
 }: {
   route: FundingRoute;
+  /** The step's own headline is the question: show only its answers here. */
+  asked?: boolean;
   /** Where the projects are now: their Stage. */
   now: ReactNode;
   /** The same, said in words for the line's accessible name. */
@@ -189,13 +192,15 @@ export function RouteView({
       ) : null}
       {ask && choices.length ? (
         <div className={styles["ask"]}>
-          <p className={styles["question"]}>
-            {ask.question}{" "}
-            <span className={styles["decides"]}>
-              It decides {ask.decides} more{" "}
-              {ask.decides === 1 ? "program" : "programs"}.
-            </span>
-          </p>
+          {asked ? null : (
+            <p className={styles["question"]}>
+              {ask.question}{" "}
+              <span className={styles["decides"]}>
+                It decides {ask.decides} more{" "}
+                {ask.decides === 1 ? "program" : "programs"}.
+              </span>
+            </p>
+          )}
           <div
             className={styles["choices"]}
             role="group"
@@ -223,7 +228,7 @@ export function RouteView({
       <div
         className={styles["line"]}
         role="img"
-        aria-label={`From now (${nowWord}) to ${to}: ${route.meets.length} programs meet the stated rules, ${route.open.length} wait on an answer${route.next ? `, the next deadline in ${whenWord(route.next)}` : ""}.`}
+        aria-label={`From now (${nowWord}) to ${to}: ${route.meets.length} programs meet the stated rules, ${route.open.length} need one answer${route.next ? `, the next deadline in ${whenWord(route.next)}` : ""}.`}
       >
         <span className={styles["track"]} />
         <span className={styles["end"]} data-at="start">
@@ -273,7 +278,7 @@ export function RouteView({
               <span className={styles["name"]}>{stop.name}</span>
               <span className={styles["quiet"]}>
                 {stop.fit === "unknown"
-                  ? `Waits on an answer · ${stop.organizer}`
+                  ? `Needs one answer · ${stop.organizer}`
                   : stop.organizer}
               </span>
             </Link>
@@ -285,7 +290,7 @@ export function RouteView({
               <span className={styles["figure"]}>+{more}</span>
               <span className={styles["name"]}>More to check</span>
               <span className={styles["quiet"]}>
-                Each waits on an answer its own page asks for
+                Each needs one answer its own page asks for
               </span>
             </Link>
           </li>
@@ -293,8 +298,8 @@ export function RouteView({
         {night ? (
           <li>
             <Link href={night.href} className={styles["row"]}>
-              <span className={styles["figure"]}>Tuesdays</span>
-              <span className={styles["name"]}>Where this becomes people</span>
+              <span className={styles["figure"]}>Weekly</span>
+              <span className={styles["name"]}>Tuesday nights</span>
               <span className={styles["quiet"]}>
                 {night.hours} at {night.place}, independently operated. Free.
               </span>

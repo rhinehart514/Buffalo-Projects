@@ -51,7 +51,7 @@ export const WAYS: readonly {
 }[] = [
   {
     way: "github",
-    label: "Import from GitHub",
+    label: "Start from GitHub",
     short: "GitHub",
     icon: <Github aria-hidden="true" />,
   },
@@ -63,7 +63,7 @@ export const WAYS: readonly {
   },
   {
     way: "agent",
-    label: "Bring your agent",
+    label: "Start with your agent",
     short: "Agent",
     icon: <Bot aria-hidden="true" />,
   },

@@ -31,12 +31,12 @@ export const HEADING_WORDS: Readonly<
   Record<Heading, { readonly name: string; readonly line: string }>
 > = {
   money: {
-    name: "Money",
-    line: "Grants, investment and loans open in Buffalo and WNY",
+    name: "Funding",
+    line: "Grants, loans or investment open in Buffalo and WNY",
   },
   programs: {
     name: "Programs",
-    line: "Accelerators, incubators and founder programs",
+    line: "Accelerators, incubators and programs for builders",
   },
   hires: { name: "Hires", line: "People to build it with" },
   hired: { name: "Get hired", line: "Work that wants what you built" },
@@ -57,7 +57,7 @@ const KINDS: Readonly<Record<RouteCover, readonly FundingKind[]>> = {
 /** How a stated amount is added up: never grant money and loan ceilings together. */
 export type MoneyKind = "grants" | "investment" | "loans" | "programs";
 
-function moneyKind(kind: FundingKind): MoneyKind {
+export function moneyKind(kind: FundingKind): MoneyKind {
   return kind === "grant" || kind === "competition"
     ? "grants"
     : kind === "investment"
