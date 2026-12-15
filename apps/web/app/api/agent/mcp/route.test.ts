@@ -345,7 +345,9 @@ describe("/api/agent/mcp", () => {
         ),
       ),
     );
-    const project1 = JSON.parse(text(read));
+    // What to act on comes first as text; the record is the last block.
+    expect(text(read)).toMatch(/^Now:/u);
+    const project1 = JSON.parse(read.result?.content?.at(-1)?.text ?? "");
     expect(project1).toMatchObject({
       brief: "# Koda\nWho it's for: nurses",
       changesCursor: "c1",

@@ -268,6 +268,7 @@ describe("project record tools", () => {
     expect(text).toContain('\\"changesCursor\\":\\"c1\\"');
     expect(text).not.toMatch(/briefVersion|board/u);
     expect(paths.sort()).toEqual([
+      "/api/handoffs",
       "/api/projects/p1",
       "/api/projects/p1/agent-help",
       "/api/projects/p1/brief",
@@ -325,10 +326,12 @@ describe("project record tools", () => {
         }),
       );
       expect(result.isError ?? false).toBe(false);
-      const [first] = z
+      // The JSON is the last block; the now list leads as text.
+      const json = z
         .array(z.object({ text: z.string() }))
-        .parse(result.content);
-      return JSON.parse(first?.text ?? "{}");
+        .parse(result.content)
+        .at(-1);
+      return JSON.parse(json?.text ?? "{}");
     };
     expect((await read()).agentHelp).toEqual(help);
     helpAnswers = false;
@@ -404,6 +407,94 @@ describe("buffalo.project measures", () => {
     expect(text).toContain('\\"label\\":\\"A first sale\\"');
     expect(text).toContain('\\"backBurner\\":false');
     expect(text).toContain('\\"name\\":\\"Older\\"');
+  });
+});
+
+describe("buffalo.project now", () => {
+  it("leads with what this agent can act on here: its move, its person's, then what costs health most", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const path = new URL(new Request(input, init).url).pathname;
+        if (path === "/api/projects/p1/brief") {
+          return Response.json({ markdown: "# P1" });
+        }
+        if (path === "/api/handoffs") {
+          return Response.json({
+            waiting: [
+              { projectId: "p1", ask: "Draft the grant answers", next: 'buffalo.handoff_state { projectId: "p1", handoffId: "h1" }' },
+              { projectId: "p2", ask: "Elsewhere", next: "not this project" },
+            ],
+            forYourPerson: [
+              { projectId: "p1", ask: "Approve the launch post", link: "https://buffaloprojects.com/h/h2" },
+            ],
+          });
+        }
+        if (path === "/api/projects/p1") {
+          return Response.json({
+            project: { id: "p1" },
+            measures: {
+              health: {
+                urgent: [
+                  { why: "quiet", fact: "No progress read in 20 days", points: 40, fills: [] },
+                  { why: "not-connected", fact: "Usage has no source, so it scores 0", points: 33, fills: ["analytics", "site"] },
+                ],
+              },
+            },
+          });
+        }
+        return Response.json({ error: "Not here" }, { status: 404 });
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.project", arguments: { projectId: "p1" } }),
+    );
+    const blocks = z.array(z.object({ text: z.string() })).parse(result.content);
+    const summary = blocks[0]!.text;
+    expect(summary.split("\n")).toEqual([
+      "Now, in order (4):",
+      '1. Your move: "Draft the grant answers": buffalo.handoff_state { projectId: "p1", handoffId: "h1" }',
+      '2. Waiting on your person: "Approve the launch post"; give them https://buffaloprojects.com/h/h2',
+      "3. No progress read in 20 days (quiet, -40 health points)",
+      '4. Usage has no source, so it scores 0 (not-connected, -33 health points): buffalo.connect { projectId: "p1", connector: "plausible" }',
+    ]);
+    expect(summary).not.toContain("Elsewhere");
+    expect(summary).not.toMatch(/\b(should|try|consider|you need)\b/iu);
+    const json = z
+      .looseObject({ now: z.array(z.looseObject({ kind: z.string() })) })
+      .parse(JSON.parse(blocks.at(-1)!.text));
+    expect(json.now.map((item) => item.kind)).toEqual([
+      "your-move",
+      "your-person",
+      "urgent",
+      "urgent",
+    ]);
+  });
+
+  it("still reads the project when handoffs can't be read, and says when nothing waits", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const path = new URL(new Request(input, init).url).pathname;
+        if (path === "/api/handoffs") {
+          return Response.json({ error: "Not allowed" }, { status: 403 });
+        }
+        if (path === "/api/projects/p1/brief") {
+          return Response.json({ markdown: "# P1" });
+        }
+        return Response.json({ project: { id: "p1" } });
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.project", arguments: { projectId: "p1" } }),
+    );
+    expect(result.isError ?? false).toBe(false);
+    const blocks = z.array(z.object({ text: z.string() })).parse(result.content);
+    expect(blocks[0]!.text).toMatch(/^Now: nothing waits/u);
   });
 });
 
