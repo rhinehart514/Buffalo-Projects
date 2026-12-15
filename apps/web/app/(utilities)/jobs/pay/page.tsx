@@ -7,6 +7,7 @@ import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import { counted } from "@/lib/counted";
 import {
   breadcrumbList,
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -119,8 +120,7 @@ function PayTable({
                   <Link href={role.path}>{role.title}</Link>
                 </th>
                 <td className={styles["number"]}>
-                  {pay.postings} from {pay.employers} employer
-                  {pay.employers === 1 ? "" : "s"}
+                  {pay.postings} from {counted(pay.employers, "employer")}
                 </td>
                 <td className={styles["number"]}>
                   {formatPostedAmount(pay.low, period)}

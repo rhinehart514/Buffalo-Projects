@@ -56,7 +56,7 @@ export function createManageHandlers(deps: ManageDependencies) {
     if (subscription === undefined) {
       return respondWithPage(
         alertPage(
-          "Something went wrong",
+          "Unable to load your alerts",
           "Your alerts could not be loaded. Try the link again in a minute.",
           "",
         ),
@@ -130,7 +130,7 @@ export function createManageHandlers(deps: ManageDependencies) {
       logger.error("Alert manage change failed", error);
       return respondWithPage(
         alertPage(
-          "Something went wrong",
+          "Unable to save that change",
           "Nothing was changed. Try again in a minute.",
           "",
         ),

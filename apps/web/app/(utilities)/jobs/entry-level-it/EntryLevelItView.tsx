@@ -13,6 +13,7 @@ import {
 import { CREDENTIALS } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { MAX_TRAINEE_EXPERIENCE_YEARS } from "@/jobs/traineeReady";
+import { counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import {
   type EntryLevelItJobs,
@@ -42,10 +43,6 @@ function whyListed(opening: EntryLevelItOpening): string {
       : []),
   ];
   return `Listed for: ${reasons.join("; ")}`;
-}
-
-function plural(count: number, noun: string): string {
-  return `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
 }
 
 export function EntryLevelItView({
@@ -99,7 +96,7 @@ export function EntryLevelItView({
     <IndexPage
       crumbs={[{ label: "Jobs", href: "/jobs" }]}
       title={title}
-      summary={`${plural(openings.length, "current opening")}${credential ? ` for ${credential.label}` : ""} · ${plural(employers.length, "employer")} · checked ${formatBuffaloDate(checkedAt)}`}
+      summary={`${counted(openings.length, "current opening")}${credential ? ` for ${credential.label}` : ""} · ${counted(employers.length, "employer")} · checked ${formatBuffaloDate(checkedAt)}`}
       actions={
         <a href="#employers">Employers hiring now, for job developers</a>
       }
@@ -227,7 +224,7 @@ export function EntryLevelItView({
       />
       <IndexGroup
         id="openings"
-        title={`${plural(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""}`}
+        title={`${counted(openings.length, "opening")}${credential ? ` for ${credential.label}` : ""}`}
         rows={[]}
       >
         {openings.length === 0 ? (
@@ -241,7 +238,7 @@ export function EntryLevelItView({
           <>
             {openings.length < LOW_COUNT ? (
               <p className={local["note"]}>
-                Only {plural(openings.length, "opening")} fit today. This index
+                Only {counted(openings.length, "opening")} fit today. This index
                 covers the employers and job boards Buffalo Projects reads, not
                 every local employer.
               </p>

@@ -3,6 +3,7 @@ import styles from "./RoleFindings.module.css";
 import { Link } from "@/components/common/Link";
 import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import { counted, noun } from "@/lib/counted";
 import {
   formatPostedAmount,
   MIN_PAY_SAMPLE,
@@ -55,8 +56,7 @@ export function PostedPayTable({
             <tr key={entry.period}>
               <th scope="row">{PAY_PERIOD_LABELS[entry.period]}</th>
               <td className={styles["number"]}>
-                {entry.postings} from {entry.employers} employer
-                {entry.employers === 1 ? "" : "s"}
+                {entry.postings} from {counted(entry.employers, "employer")}
               </td>
               <td className={styles["number"]}>
                 {formatPostedAmount(entry.low, entry.period)}
@@ -93,10 +93,10 @@ export function RoleFindings({
           <>
             <p>
               {role.postingsWithPay} of {role.openings} current{" "}
-              {role.title.toLowerCase()} opening
-              {role.openings === 1 ? "" : "s"} list pay, as of {asOf}. These are
-              the employers&rsquo; own figures. Hourly and yearly pay are kept
-              apart, and nothing here is estimated.
+              {noun(role.openings, `${role.title.toLowerCase()} opening`)} list
+              pay, as of {asOf}. These are the employers&rsquo; own figures.
+              Hourly and yearly pay are kept apart, and nothing here is
+              estimated.
             </p>
             <PostedPayTable
               pay={role.pay}
@@ -112,10 +112,9 @@ export function RoleFindings({
           </>
         ) : (
           <p>
-            None of the {role.openings} current opening
-            {role.openings === 1 ? "" : "s"} lists pay, as of {asOf}. Buffalo
-            Projects does not estimate pay an employer did not post.{" "}
-            <Link href="/jobs/pay">Posted pay for other roles</Link>
+            None of the {counted(role.openings, "current opening")} lists pay,
+            as of {asOf}. Buffalo Projects does not estimate pay an employer did
+            not post. <Link href="/jobs/pay">Posted pay for other roles</Link>
           </p>
         )}
       </section>

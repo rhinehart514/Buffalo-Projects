@@ -75,7 +75,7 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return nextResponse(
       page(
         "We could not remove your interest",
-        "Nothing changed. Please try this link again in a moment.",
+        "Nothing changed. Open this link again in a minute.",
       ),
       { status: 500, headers: responseHeaders },
     );

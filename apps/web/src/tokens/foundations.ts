@@ -10,7 +10,7 @@ export const FOUNDATIONS = {
   hover: "#ECECEE",
   ink: "#09090B",
   ink2: "#52525B",
-  ink3: "#71717A",
+  ink3: "#6A6A73",
   inverse: "#FFFFFF",
   brand: "#51ABF6",
   brandOn: "#F5F4EF",

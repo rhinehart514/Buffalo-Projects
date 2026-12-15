@@ -16,6 +16,7 @@
 
 /* The sentence and its button share one 52px shell, raised like a card. */
 .ask {
+  border: 1px solid transparent;
   display: flex;
   height: 52px;
   align-items: center;

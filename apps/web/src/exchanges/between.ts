@@ -5,6 +5,8 @@ import type { PendingQuestion, SideNote } from "./betweenContract";
 import type { Exchange } from "./contracts";
 import { isClosed, isOverdue, money, payDue } from "./core";
 
+import { counted } from "@/lib/counted";
+
 const DAY_MS = 86_400_000;
 
 const DAY = new Intl.DateTimeFormat("en-US", {
@@ -12,10 +14,6 @@ const DAY = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   timeZone: "America/New_York",
 });
-
-function plural(count: number, one: string): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : `${one}s`}`;
-}
 
 function dollars(exchange: Exchange): string {
   return money(exchange.terms?.amountCents ?? 0);
@@ -27,7 +25,7 @@ function daysSince(iso: string, nowMs: number): number {
 
 function waited(exchange: Exchange, nowMs: number): string {
   const days = daysSince(exchange.updatedAt, nowMs);
-  return days === 0 ? "since today" : `for ${plural(days, "day")}`;
+  return days === 0 ? "since today" : `for ${counted(days, "day")}`;
 }
 
 const KIND_WORD: Record<Exchange["kind"], string> = {
@@ -97,7 +95,7 @@ export function exchangeQuestion(
       question: `${who} signed. Is ${subject} delivered?`,
       context: exchange.terms?.payBy
         ? `${dollars(exchange)} · due ${DAY.format(new Date(`${exchange.terms.payBy}T12:00:00Z`))}`
-        : `${dollars(exchange)} · due ${plural(exchange.terms?.payWithinDays ?? 30, "day")} after delivery`,
+        : `${dollars(exchange)} · due ${counted(exchange.terms?.payWithinDays ?? 30, "day")} after delivery`,
       yes: "It’s delivered",
       no: "Not yet",
       onYes: { kind: "move", exchangeId: exchange.id, did: "delivered" },
@@ -107,7 +105,7 @@ export function exchangeQuestion(
     const due = payDue(exchange) ?? exchange.updatedAt;
     return {
       id,
-      question: `${who} is ${plural(Math.max(1, daysSince(due, nowMs)), "day")} late paying ${dollars(exchange)}. Has it arrived?`,
+      question: `${who} is ${counted(Math.max(1, daysSince(due, nowMs)), "day")} late paying ${dollars(exchange)}. Has it arrived?`,
       context,
       yes: "It’s paid",
       no: "Not yet",

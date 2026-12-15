@@ -62,6 +62,7 @@ import {
   UserCheck,
   Users,
 } from "@/icons";
+import { counted } from "@/lib/counted";
 import { agentMarkOf } from "@/profile/marks";
 import { useOwnerRead } from "@/profile/ownerReads";
 import { usePhone } from "@/profile/projects/measures/ProjectsTable";
@@ -135,10 +136,6 @@ function copyOut(text: string, what: string) {
     () => say({ look: "toast", text: `${what} copied`, irreversible: true }),
     () => failed("Select it and copy instead"),
   );
-}
-
-function plural(count: number, one: string, many = `${one}s`) {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
@@ -502,12 +499,12 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
         unit="in 12 weeks"
         chart={
           <WeekBars
-            label={`Recorded: ${plural(recordedAll, "record")} written by your agents in twelve weeks.`}
+            label={`Recorded: ${counted(recordedAll, "record")} written by your agents in twelve weeks.`}
             values={recorded}
             height={LEAD_CHART}
             tip={(w) => ({
               when: weekTo(endAt, w),
-              value: plural(recorded[w] ?? 0, "record"),
+              value: counted(recorded[w] ?? 0, "record"),
             })}
           />
         }
@@ -550,7 +547,7 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
             label={
               lastDays === null
                 ? "Last recorded: nothing yet."
-                : `Last recorded: ${lastDays === 0 ? "today" : `${plural(lastDays, "day")} ago`}.`
+                : `Last recorded: ${lastDays === 0 ? "today" : `${counted(lastDays, "day")} ago`}.`
             }
             days={lastDays}
             height={LEAD_CHART}
@@ -674,13 +671,13 @@ function RecordedChart({
   const total = sum(agent.weeks);
   return (
     <WeekBars
-      label={`${agent.name} recorded ${plural(total, "thing")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
+      label={`${agent.name} recorded ${counted(total, "thing")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
       values={agent.weeks}
       height={height}
       title={agent.name}
       tip={(w) => ({
         when: weekTo(endAt, w),
-        value: plural(agent.weeks[w] ?? 0, "record"),
+        value: counted(agent.weeks[w] ?? 0, "record"),
       })}
     />
   );
@@ -753,7 +750,7 @@ function AgentTableRow({
           tone={days >= 14 ? "warn" : undefined}
         >
           <SinceBullet
-            label={`${agent.name} last recorded ${days === 0 ? "today" : `${plural(days, "day")} ago`}.`}
+            label={`${agent.name} last recorded ${days === 0 ? "today" : `${counted(days, "day")} ago`}.`}
             days={days}
             title={agent.name}
             tip={{
@@ -906,7 +903,7 @@ function AgentPeek({
                 () => api.change(agent.id, { projectIds }),
                 projectIds === null
                   ? `${agent.name} reaches all your projects`
-                  : `${agent.name} reaches ${plural(projectIds.length, "project")}`,
+                  : `${agent.name} reaches ${counted(projectIds.length, "project")}`,
                 "Couldn’t change its projects.",
               )
             }

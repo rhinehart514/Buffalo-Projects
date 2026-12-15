@@ -15,6 +15,7 @@ import {
 import type { JobsShow } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
+import { counted } from "@/lib/counted";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
@@ -143,10 +144,6 @@ function matchesQuery(job: BuffaloNowJob, words: readonly string[]): boolean {
   return words.every((word) => text.includes(word));
 }
 
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-}
-
 /**
  * Every current opening in Buffalo and WNY, title first, as an Index list.
  * Search and the chips live in the address, so a narrowed list is a link.
@@ -256,7 +253,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   ];
 
   const summary = [
-    plural(employers, "employer"),
+    counted(employers, "employer"),
     checked ? `checked ${formatBuffaloDate(checked)}` : null,
   ]
     .filter(Boolean)

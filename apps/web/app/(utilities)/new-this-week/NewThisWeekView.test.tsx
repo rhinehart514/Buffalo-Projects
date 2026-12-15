@@ -99,7 +99,7 @@ describe("NewThisWeekView", () => {
     expect(html.length).toBeLessThan(170_000);
     render(<NewThisWeekView title="New this week" update={update} />);
     expect(
-      screen.getByRole("heading", { name: "3000 new openings" }),
+      screen.getByRole("heading", { name: "3,000 new openings" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(

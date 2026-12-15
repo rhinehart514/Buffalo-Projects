@@ -143,7 +143,7 @@ describe("PublicShellNav account", () => {
     const user = await openAccount();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(toastError).toHaveBeenCalledWith(
-      "Could not sign out. Please try again.",
+      "Unable to sign out. Check your connection and try again.",
     );
     expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
   });

@@ -64,6 +64,8 @@ import {
   heldSecretsIn,
 } from "./sourceSecretStore";
 
+import { counted } from "@/lib/counted";
+
 export { child, projectRef, RECORD_COLLECTIONS };
 
 const STATE_FRESH_MS = 5 * 60_000;
@@ -1252,7 +1254,7 @@ export async function setPublished(
         grant.actor,
         now,
         "project",
-        `${published ? "Published" : "Unpublished"} ${changed} update${changed === 1 ? "" : "s"}`,
+        `${published ? "Published" : "Unpublished"} ${counted(changed, "update")}`,
         `publish:${eventIds.join(",")}:${published}:${now.getTime()}`,
       );
     }
