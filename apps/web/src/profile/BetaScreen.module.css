@@ -2,7 +2,7 @@
   display: grid;
   min-height: 100dvh;
   place-items: center;
-  padding: 48px 16px;
+  padding: calc(var(--spacing) * 12) calc(var(--spacing) * 4);
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -20,7 +20,7 @@
 .city {
   overflow: visible;
   max-width: none;
-  margin: 0 0 40px;
+  margin: 0 0 calc(var(--spacing) * 10);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -61,7 +61,7 @@
 }
 
 .mark {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
   color: var(--color-link);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: var(--text-meta);
@@ -79,7 +79,7 @@
 
 .title {
   max-width: 22ch;
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
@@ -89,7 +89,7 @@
 
 .body {
   max-width: 44ch;
-  margin: 0 0 28px;
+  margin: 0 0 calc(var(--spacing) * 7);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -100,7 +100,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 
 .primary,
@@ -108,7 +108,7 @@
   display: inline-flex;
   height: 40px;
   align-items: center;
-  padding: 0 18px;
+  padding: 0 calc(var(--spacing) * 4.5);
   border-radius: 999px;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -145,7 +145,7 @@
 }
 
 .aside {
-  margin: 24px 0 0;
+  margin: calc(var(--spacing) * 6) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }

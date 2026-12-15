@@ -1,12 +1,12 @@
 /* Job-only parts of a hub; the frame and rows come from IndexPage. */
 .openings {
   display: grid;
-  gap: 32px;
+  gap: calc(var(--spacing) * 8);
   min-width: 0;
 }
 .groupNote {
   max-width: 75ch;
-  padding: 0 4px;
+  padding: 0 calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -16,7 +16,7 @@
 .compactJobs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  gap: 0 8px;
+  gap: 0 calc(var(--spacing) * 2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,7 +26,7 @@
   flex-direction: column;
   justify-content: center;
   min-height: 48px;
-  padding: 6px 12px;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
   border-radius: 12px;
   font-size: var(--text-body);
   line-height: var(--leading-ui);
@@ -47,7 +47,7 @@
 
 .unlisted {
   display: grid;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
 /* Grid cells */
@@ -57,7 +57,7 @@
 .confirmed {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
 }
 
 /* A role posted at several places: the title, then how many, quieter. The
@@ -67,7 +67,7 @@
   max-width: 100%;
   min-width: 0;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 .fold > span {
   min-width: 0;

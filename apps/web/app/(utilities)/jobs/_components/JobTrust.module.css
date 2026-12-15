@@ -1,7 +1,7 @@
 .line {
   display: inline-flex;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   color: var(--color-ink);
 }
 .line a {

@@ -3,7 +3,7 @@
 
 .cell {
   display: grid;
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
   min-width: 0;
 }
 
@@ -14,7 +14,7 @@
 
 .figureLine {
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: baseline;
   min-width: 0;
 }

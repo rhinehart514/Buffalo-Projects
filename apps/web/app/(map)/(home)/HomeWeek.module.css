@@ -53,7 +53,8 @@
     grid-auto-flow: column;
     grid-template-columns: none;
     margin-inline: calc(var(--page-gutter) * -1);
-    padding: 4px var(--page-gutter) 8px;
+    padding: calc(var(--spacing) * 1) var(--page-gutter)
+      calc(var(--spacing) * 2);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-padding-inline: var(--page-gutter);
@@ -184,18 +185,18 @@
    few of them. */
 .jobDays {
   display: grid;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
 }
 .jobDay {
   display: grid;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .jobDayHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 4px;
+  gap: calc(var(--spacing) * 3);
+  padding: 0 calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);

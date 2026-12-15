@@ -52,8 +52,8 @@
 .panelNotices {
   display: grid;
   flex: none;
-  gap: 8px;
-  margin: 12px 24px 0;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 6) 0;
 }
 
 .workspacePanel {
@@ -74,7 +74,8 @@
 /* The title and its live count, then what to show: one block, no eyebrow
    or tagline between the title and the lenses. */
 .discoveryHeading {
-  padding: 32px 32px 20px;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 8)
+    calc(var(--spacing) * 5);
   flex: none;
 }
 .discoveryHeading h1 {
@@ -88,14 +89,14 @@
   text-wrap: balance;
 }
 .discoveryHeading p {
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   font-variant-numeric: tabular-nums;
 }
 .lensBar {
-  padding: 0 24px 16px;
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   flex: none;
 }
 .lensBar nav > div {
@@ -103,17 +104,17 @@
 }
 .lensOptionRow {
   display: grid;
-  gap: 8px;
-  padding: 0 24px 16px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   flex: none;
 }
 .resultToolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   min-height: 48px;
-  margin: 0 24px;
+  margin: 0 calc(var(--spacing) * 6);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-snug);
@@ -125,7 +126,7 @@
   max-width: 55%;
   min-height: 32px;
   flex: none;
-  padding: 4px 8px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   border-color: transparent;
   background: var(--color-hover);
   color: var(--color-ink);
@@ -136,12 +137,12 @@
 .viewControls {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   margin-left: auto;
 }
 .viewControls button {
   min-height: 32px;
-  padding: 4px 8px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   font-size: var(--text-meta);
 }
 .viewControls button[aria-pressed="true"] {
@@ -154,7 +155,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   /* The last row scrolls clear of the search bar floating at the foot. */
-  padding: 0 24px 96px;
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 24);
   scrollbar-width: thin;
   /* Rows fade into the panel's foot instead of being sliced by it. The 16px
      fade sits over the bottom padding (16 or 24), so the last row is whole
@@ -174,9 +175,9 @@
 .siteLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 32px;
-  padding-top: 16px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  margin-top: calc(var(--spacing) * 8);
+  padding-top: calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line);
   font-size: var(--text-meta);
 }
@@ -201,19 +202,19 @@
   grid-column: 1 / -1;
 }
 .mapQuestions {
-  margin-top: 32px;
-  padding-top: 16px;
+  margin-top: calc(var(--spacing) * 8);
+  padding-top: calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line);
 }
 .mapQuestions h2 {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 .mapQuestions dl {
   display: grid;
-  gap: 14px;
+  gap: calc(var(--spacing) * 3.5);
   margin: 0;
 }
 .mapQuestions dt {
@@ -222,7 +223,7 @@
   color: var(--color-ink);
 }
 .mapQuestions dd {
-  margin: 2px 0 0;
+  margin: calc(var(--spacing) * 0.5) 0 0;
   max-width: calc(62 * var(--ch));
   font-size: var(--text-meta);
   line-height: var(--leading-body);
@@ -232,11 +233,11 @@
   grid-column: 1 / -1;
 }
 .mapQuestions + .siteLinks {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 .mixedResultGroup + .mixedResultGroup,
 .eventTimeGroup + .eventTimeGroup {
-  margin-top: 32px;
+  margin-top: calc(var(--spacing) * 8);
 }
 /* A group is named by a section title, not ruled off: the room above it
    and the title's face do the separating. */
@@ -245,8 +246,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px;
-  padding: 12px 0 4px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 1);
 }
 .mixedResultGroupHeading h2,
 .eventTimeGroupHeading h2 {
@@ -270,8 +271,8 @@
   /* A list of a thousand rows paints only those near the screen; every row
      stays in the markup for crawlers and find-in-page. Containment clips at
      the row's edge, so the row carries the hover ground's 12px itself. */
-  margin-inline: -12px;
-  padding-inline: 12px;
+  margin-inline: calc(var(--spacing) * -3);
+  padding-inline: calc(var(--spacing) * 3);
   content-visibility: auto;
   /* The common row's real height (a title and three lines), so a row that
      renders as it nears the screen doesn't move the rows around it. */
@@ -316,8 +317,9 @@
   grid-template-columns: 48px minmax(0, 1fr);
   align-items: start;
   justify-content: start;
-  gap: 16px;
-  padding: 16px 40px 16px 0;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 10)
+    calc(var(--spacing) * 4) 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -372,7 +374,7 @@
 .resultIdentity img {
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: calc(var(--spacing) * 1);
   object-fit: contain;
 }
 .resultIdentity[data-kind="event"] img {
@@ -384,7 +386,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .resultCopy strong {
   font-size: var(--text-body);
@@ -403,7 +405,7 @@
 .resultCopy .openingCount {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   color: var(--color-link);
 }
 .openingCount svg {
@@ -413,8 +415,8 @@
 .resultCopy .resultLocation {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
-  margin-top: 4px;
+  gap: calc(var(--spacing) * 1);
+  margin-top: calc(var(--spacing) * 1);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
@@ -432,7 +434,7 @@
 .resultTime {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
 }
 .resultTime small {
   font-size: var(--text-meta);
@@ -463,9 +465,10 @@
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 24px 24px;
-  padding: 24px;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 2) calc(var(--spacing) * 6)
+    calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 6);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -474,7 +477,7 @@
 .emptyState > svg {
   width: 24px;
   height: 24px;
-  margin-bottom: 8px;
+  margin-bottom: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
 }
 .emptyState strong {
@@ -495,7 +498,7 @@
   text-wrap: pretty;
 }
 .emptyState > button {
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
 }
 .mapStage {
   position: absolute;
@@ -523,9 +526,9 @@
   top: 24px;
   left: 24px;
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
-  padding: 12px 16px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: 12px;
   background: var(--color-card);
@@ -568,9 +571,9 @@
   bottom: 32px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   max-width: calc(100% - 48px);
-  padding: 16px 24px;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
   border: 1px solid transparent;
   border-radius: 16px;
   background: var(--color-card);
@@ -612,9 +615,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   min-height: 64px;
-  padding: 8px 12px 8px 24px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 2) calc(var(--spacing) * 6);
   background: var(--color-card);
   border-bottom: 1px solid var(--color-line);
   font-size: var(--text-meta);
@@ -624,12 +628,12 @@
 .inspectorTopline > span {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .inspectorTopline small {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   font-size: var(--text-meta);
 }
 .inspectorNavigation {
@@ -644,7 +648,7 @@
 .inspectorImage {
   position: relative;
   height: 184px;
-  margin: 16px 16px 0;
+  margin: calc(var(--spacing) * 4) calc(var(--spacing) * 4) 0;
   overflow: hidden;
   border-radius: 16px;
   background: var(--color-hover);
@@ -672,11 +676,11 @@
   filter: blur(28px) brightness(0.85);
 }
 .inspectorImage[data-kind="job"] img {
-  padding: 32px;
+  padding: calc(var(--spacing) * 8);
   object-fit: contain;
 }
 .inspectorBody {
-  padding: 24px;
+  padding: calc(var(--spacing) * 6);
 }
 .inspectorBody h2 {
   font-size: var(--text-title);
@@ -688,8 +692,8 @@
 .inspectorMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 12px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 3);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -698,7 +702,7 @@
    lines here, the whole text on the record's own page. */
 .summary {
   display: -webkit-box;
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
   overflow: hidden;
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -711,9 +715,9 @@
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 16px;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 4);
   border-radius: 16px;
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -740,21 +744,21 @@
 }
 .locationDisclosure small {
   display: block;
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
   overflow-wrap: anywhere;
 }
 .openingPreview {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
   border-top: 1px solid var(--color-line);
 }
 .openingPreviewHeading {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0 8px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
@@ -772,9 +776,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   min-height: 64px;
-  padding: 12px 0;
+  padding: calc(var(--spacing) * 3) 0;
 }
 .openingPreview li strong {
   display: block;
@@ -785,7 +789,7 @@
 }
 .openingPreview li small {
   display: block;
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -802,7 +806,7 @@
   }
 }
 .openingPreviewNote {
-  margin: 0 0 4px;
+  margin: 0 0 calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -811,9 +815,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   min-height: 64px;
-  padding: 12px 0;
+  padding: calc(var(--spacing) * 3) 0;
   cursor: pointer;
   list-style: none;
 }
@@ -835,7 +839,7 @@
   visibility: hidden;
 }
 .openingGroup ul {
-  padding-left: 12px;
+  padding-left: calc(var(--spacing) * 3);
   border-left: 2px solid var(--color-line);
 }
 .openingGroup ul li:last-child {
@@ -844,7 +848,7 @@
 .allOpeningsLink {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   align-items: center;
   min-height: var(--size-control);
   font-size: var(--text-body);
@@ -853,7 +857,7 @@
 }
 .inspectorActions {
   display: grid;
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 .sourceAction {
   width: 100%;
@@ -865,8 +869,8 @@
   min-height: var(--size-control);
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 2);
   font-size: var(--text-body);
 }
 .saveAction svg {
@@ -875,7 +879,7 @@
 }
 .groupProgress {
   display: flex;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .groupProgress i {
   width: 4px;
@@ -888,8 +892,8 @@
 }
 .inspectorLoading {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
 }
 .inspectorLoadingLine {
   display: block;
@@ -901,7 +905,7 @@
   width: 72%;
 }
 .saveNotice {
-  padding: 16px;
+  padding: calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: 16px;
   background: var(--color-card);
@@ -913,7 +917,7 @@
 .saveImportNotice {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 .saveImportNotice > strong {
   color: var(--color-ink);
@@ -930,20 +934,20 @@
 .saveImportActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 .saveImportNotice .saveImportActions button {
   min-height: 44px;
 }
 .saveImportUnavailable {
-  padding-top: 12px;
+  padding-top: calc(var(--spacing) * 3);
   border-top: 1px solid var(--color-line);
 }
 .saveImportNotice .saveImportUnavailable button {
   justify-content: flex-start;
   width: 100%;
   min-height: 44px;
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
 }
 .saveImportResult {
   color: var(--color-ink);
@@ -962,7 +966,7 @@
 .shell[data-display="list"] .resultsList > ol {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
+  column-gap: calc(var(--spacing) * 8);
 }
 .shell[data-display="list"] .mapStage {
   visibility: hidden;
@@ -987,7 +991,7 @@
   left: 50%;
   transform: translate(-50%, calc(-1 * var(--bp-consent-offset)));
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 .shell:has(.inspector) .mobileViewToggle {
   display: none;
@@ -1009,7 +1013,7 @@
   z-index: 100;
   top: 16px;
   left: 16px;
-  padding: 12px 16px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-radius: 12px;
   color: var(--color-card);
   background: var(--color-ink);
@@ -1040,7 +1044,7 @@
     width: min(400px, calc(100% - 392px));
   }
   .discoveryHeading {
-    padding: 24px;
+    padding: calc(var(--spacing) * 6);
   }
 }
 @media (max-width: 840px) {
@@ -1056,12 +1060,13 @@
     border-right: 0;
   }
   .panelNotices {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   /* On a phone the heading is one line, so the first result shows on the
      first screen under the lenses. */
   .discoveryHeading {
-    padding: 16px 16px 12px;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 3);
   }
   .discoveryHeading h1 {
     max-width: none;
@@ -1069,7 +1074,7 @@
     line-height: var(--leading-snug);
   }
   .discoveryHeading p {
-    margin-top: 4px;
+    margin-top: calc(var(--spacing) * 1);
     font-size: var(--text-meta);
     line-height: var(--leading-ui);
   }
@@ -1078,7 +1083,7 @@
     display: none;
   }
   .emptyState {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   /* The heading, lenses and pinned opening card would leave the list a
      sliver under the floating view toggle, so the whole rail scrolls. */
@@ -1089,12 +1094,12 @@
   .resultsList {
     flex: none;
     overflow-y: visible;
-    padding-bottom: 152px;
+    padding-bottom: calc(var(--spacing) * 38);
     mask-image: none;
   }
   .resultToolbar {
     min-height: 44px;
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .resultToolbar .orderSelect {
     min-height: 40px;
@@ -1105,10 +1110,10 @@
   }
   .lensBar,
   .lensOptionRow {
-    padding: 0 16px 8px;
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 2);
   }
   .resultsList {
-    padding-inline: 16px;
+    padding-inline: calc(var(--spacing) * 4);
   }
   .mapStage {
     left: 0;
@@ -1128,7 +1133,7 @@
     bottom: calc(78px + env(safe-area-inset-bottom));
     left: 50%;
     display: flex;
-    gap: 8px;
+    gap: calc(var(--spacing) * 2);
     transform: translate(-50%, calc(-1 * var(--bp-consent-offset)));
     transition: transform var(--duration-settle) var(--ease-out);
     box-shadow: var(--shadow-float);
@@ -1155,8 +1160,8 @@
   }
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     grid-template-columns: 40px minmax(0, 1fr);
-    gap: 12px;
-    padding-block: 12px;
+    gap: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 3);
   }
   .resultSelect[data-has-image="false"] {
     grid-template-columns: minmax(0, 1fr);
@@ -1171,7 +1176,7 @@
 }
 @media (max-width: 380px) {
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
-    padding-right: 32px;
+    padding-right: calc(var(--spacing) * 8);
   }
 }
 /* Reduced motion: the save notice fades in place. Everything else in the
@@ -1433,7 +1438,7 @@
      the control's full padding. */
   .lensBar :global(.ui-segment-label),
   .lensOptionRow :global(.ui-segment-label) {
-    padding-inline: 4px;
+    padding-inline: calc(var(--spacing) * 1);
     font-size: var(--text-meta);
   }
   .lensBar :global(.ui-segment-grid),
@@ -1453,7 +1458,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1486,23 +1491,24 @@
     backdrop-filter: var(--map-glass-blur);
   }
   .shell[data-display="split"] .discoveryHeading {
-    padding: 24px 24px 16px;
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6)
+      calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .panelNotices {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .resultsList {
-    padding: 0 16px 96px;
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 24);
   }
   .shell[data-display="split"] .lensBar,
   .shell[data-display="split"] .lensOptionRow {
-    padding-inline: 16px;
+    padding-inline: calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .resultToolbar {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .emptyState {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .inspector {
     left: 16px;
@@ -1551,7 +1557,7 @@
   display: none;
 }
 .resultsRail[data-answered] .lensBar {
-  padding-top: 16px;
+  padding-top: calc(var(--spacing) * 4);
 }
 @media (max-width: 840px) {
   /* On phones the layout toggles float over the map; an answer needs no row. */
@@ -1595,7 +1601,7 @@
   .shell[data-display="split"] .resultsList ol {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
+    column-gap: calc(var(--spacing) * 6);
   }
   .resultCopy strong {
     font-size: var(--text-body);
@@ -1609,7 +1615,7 @@
 
 /* Saved view: what changed since the item was saved. */
 .resultCopy .resultChanged {
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }

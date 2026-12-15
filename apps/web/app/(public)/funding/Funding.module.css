@@ -37,7 +37,7 @@
 }
 .toolbar {
   display: flex;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   align-items: center;
 }
 .search {
@@ -51,7 +51,7 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .filter {
   color: var(--color-ink-2);
@@ -84,8 +84,8 @@
 .empty {
   display: grid;
   justify-items: start;
-  gap: 8px;
-  padding-block: 24px;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 6);
 }
 .empty p,
 .how p {
@@ -131,7 +131,7 @@
   .toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: calc(var(--spacing) * 3);
   }
   .search {
     max-width: none;
@@ -147,8 +147,8 @@
 .fit {
   display: grid;
   max-width: var(--page-max);
-  gap: 16px;
-  padding: 20px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 5);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -156,7 +156,7 @@
 }
 .fitHead {
   display: grid;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .fitHead p,
 .fitSummary {
@@ -172,20 +172,20 @@
 .questions {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 /* A label that wraps keeps every select on one line across the row. */
 .question {
   display: grid;
   grid-template-rows: 1fr auto;
   align-items: end;
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
   min-width: 0;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
 }
 @media (max-width: 1279px) {
@@ -195,7 +195,7 @@
 }
 @media (max-width: 767px) {
   .fit {
-    padding: 16px;
+    padding: calc(var(--spacing) * 4);
   }
   .questions {
     grid-template-columns: repeat(2, minmax(0, 1fr));

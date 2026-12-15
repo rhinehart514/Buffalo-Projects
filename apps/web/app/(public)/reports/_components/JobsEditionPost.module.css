@@ -97,7 +97,7 @@
 }
 
 .mastInner {
-  margin-bottom: 8px;
+  margin-bottom: calc(var(--spacing) * 2);
 }
 
 .masthead a:not([data-slot]) {
@@ -109,7 +109,7 @@
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: calc(var(--spacing) * 3);
   font-size: var(--text-meta);
   color: var(--ink-2);
 }
@@ -128,14 +128,14 @@
 
 .bigRow,
 .dekRow {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 
 .bigRow {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 16px 32px;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 8);
 }
 
 .bigNumber {
@@ -160,7 +160,7 @@
   display: grid;
   justify-items: start;
   max-width: var(--page-measure);
-  padding-bottom: 4px;
+  padding-bottom: calc(var(--spacing) * 1);
 }
 
 .bigLabel {
@@ -173,7 +173,7 @@
 .dekRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: calc(var(--spacing) * 6);
 }
 
 .dek {
@@ -188,14 +188,14 @@
 .metaColumn {
   display: grid;
   align-content: start;
-  gap: 24px;
+  gap: calc(var(--spacing) * 6);
 }
 
 .byline {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 16px 28px;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 7);
   font-size: var(--text-meta);
 }
 
@@ -242,14 +242,14 @@
 /* ---- Edition totals ----------------------------------------------------- */
 
 .hero {
-  padding-block: 40px;
+  padding-block: calc(var(--spacing) * 10);
 }
 
 /* Two across: four would not fit a value like "1 in 12" in the column. */
 .heroGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  gap: calc(var(--spacing) * 8);
 }
 
 .heroStat {
@@ -292,8 +292,8 @@
 
 .findingsInner {
   display: grid;
-  gap: 8px;
-  padding: 32px 24px;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
 }
 
 .findingsTitle {
@@ -314,7 +314,7 @@
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
   gap: 1rem;
-  padding: 16px 0;
+  padding: calc(var(--spacing) * 4) 0;
 }
 
 .findingNumber {
@@ -345,11 +345,11 @@
 /* ---- Body: contents, then the reading column ---------------------------- */
 
 .layout {
-  padding-bottom: 64px;
+  padding-bottom: calc(var(--spacing) * 16);
 }
 
 .toc {
-  padding-top: 40px;
+  padding-top: calc(var(--spacing) * 10);
   font-size: var(--text-meta);
 }
 
@@ -399,8 +399,8 @@
 }
 
 .body h2 {
-  margin-top: 64px;
-  margin-bottom: 16px;
+  margin-top: calc(var(--spacing) * 16);
+  margin-bottom: calc(var(--spacing) * 4);
   font-family: var(--display);
   font-weight: var(--font-weight-normal);
   font-size: var(--text-title);
@@ -440,7 +440,7 @@
 /* ---- The month's largest shift, set apart in the reading column -------- */
 
 .shiftBand {
-  margin-top: 64px;
+  margin-top: calc(var(--spacing) * 16);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -451,8 +451,8 @@
 
 .shiftInner {
   display: grid;
-  gap: 24px;
-  padding: 32px 24px;
+  gap: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
 }
 
 .shiftNumber {
@@ -549,8 +549,8 @@
 
 .editionsInner {
   display: grid;
-  gap: 32px;
-  padding: 32px 24px;
+  gap: calc(var(--spacing) * 8);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
 }
 
 .editionsIntro {
@@ -789,7 +789,7 @@
 
 .pair {
   display: grid;
-  gap: 3px;
+  gap: calc(var(--spacing) * 1);
 }
 
 .pair .track {
@@ -822,7 +822,7 @@
 /* Stacked single bar (listing age). */
 .stack {
   display: flex;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
   height: 2.5rem;
   border-radius: var(--radius-tag);
   overflow: hidden;

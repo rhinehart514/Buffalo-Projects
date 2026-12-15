@@ -265,7 +265,7 @@
 }
 
 .errorText {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
   color: var(--color-error-ink);
   font-size: var(--text-body);
 }

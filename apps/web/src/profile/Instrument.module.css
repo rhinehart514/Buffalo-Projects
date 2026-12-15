@@ -32,7 +32,7 @@
   /* A section's own name: between a row's name and the page title. */
   /* tokens:end */
   min-height: 100dvh;
-  padding: 0 24px 32px;
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 8);
   container-type: inline-size;
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -202,7 +202,7 @@ h1.statement {
 .faces {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
 .faces[data-stack="true"] {
@@ -210,7 +210,7 @@ h1.statement {
 }
 
 .faces[data-stack="true"] > * + * {
-  margin-inline-start: -5px;
+  margin-inline-start: calc(var(--spacing) * -1.5);
 }
 
 /* ── Keys, checks, buttons ──────────────────────────────────────────── */
@@ -223,7 +223,7 @@ h1.statement {
   height: var(--size-control);
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   border: 0;
   border-radius: var(--radius-control);
   font-size: var(--text-control);
@@ -233,13 +233,13 @@ h1.statement {
 }
 
 :is(.primary, [data-variant="move"]) {
-  padding: 0 6px 0 12px;
+  padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 3);
   background: var(--color-action);
   color: var(--color-inverse);
 }
 
 :is(.primary, [data-variant="move"]):not(:has([data-slot="key"])) {
-  padding: 0 12px;
+  padding: 0 calc(var(--spacing) * 3);
 }
 
 @media (hover: hover) {
@@ -270,7 +270,7 @@ h1.statement {
 
 :is(.primary, [data-variant="move"]) [data-slot="key"] {
   height: 20px;
-  padding: 0 6px;
+  padding: 0 calc(var(--spacing) * 1.5);
   background: var(--color-action-pressed);
   color: var(--color-inverse);
   font-size: var(--text-control);
@@ -303,19 +303,19 @@ h1.statement {
 :is(.primary, [data-variant="move"])[data-size="small"],
 :is(.quiet, [data-variant="move-quiet"])[data-size="small"] {
   height: var(--size-tag);
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
   font-size: var(--text-meta);
 }
 
 :is(.primary, [data-variant="move"])[data-size="small"] {
-  padding: 0 4px 0 8px;
+  padding: 0 calc(var(--spacing) * 1) 0 calc(var(--spacing) * 2);
 }
 
 /* A quiet move is the Library's secondary Button: the hover fill at rest,
    never bare words that look like a label beside the text they act on. */
 :is(.quiet, [data-variant="move-quiet"]) {
-  gap: 8px;
-  padding: 0 12px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 3);
   background: var(--color-hover);
   color: var(--color-ink);
   transition: background-color var(--duration-micro) ease-out;
@@ -340,7 +340,7 @@ h1.statement {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 
 /* ── Wells: anything you type into, or that is pressed in ───────────── */
@@ -348,8 +348,8 @@ h1.statement {
 .well {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 14px;
+  gap: calc(var(--spacing) * 1.5);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5);
   border-radius: var(--radius-control);
   background: var(--color-well);
   box-shadow:
@@ -391,14 +391,14 @@ h1.statement {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
-  padding: 16px 0 8px;
+  gap: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 2);
 }
 
 .headerTitle {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   min-width: 0;
 }
 
@@ -410,9 +410,9 @@ h1.statement {
   width: 100%;
   height: 40px;
   align-items: center;
-  gap: 10px;
+  gap: calc(var(--spacing) * 2.5);
   /* 8 in on the right, so its r4 key nests: 4 + 8 = 12. */
-  padding: 0 8px 0 14px;
+  padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 3.5);
   border-radius: var(--radius-control);
   background: var(--color-well);
   box-shadow:
@@ -490,7 +490,7 @@ h1.statement {
   display: grid;
   grid-template-columns: var(--cols);
   align-items: center;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
 }
 
 .columns {
@@ -500,11 +500,11 @@ h1.statement {
 }
 
 .columns > * {
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
 }
 
 .columns > :last-child {
-  padding-inline-start: 24px;
+  padding-inline-start: calc(var(--spacing) * 6);
 }
 
 .row {
@@ -518,7 +518,7 @@ h1.statement {
   min-width: 0;
   height: 100%;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
 }
 
 /* A form inside a dialog panel lays out as the panel's own children. */
@@ -619,7 +619,7 @@ h1.statement {
 }
 
 .project {
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 
 .name {
@@ -653,8 +653,8 @@ h1.statement {
   max-width: 100%;
   height: 32px;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
+  gap: calc(var(--spacing) * 1.5);
+  padding: 0 calc(var(--spacing) * 2);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -724,7 +724,7 @@ h1.statement {
 
 /* A word with no menu behind it sits where the menu's word does. */
 .sharedCell > .word {
-  padding-inline: 8px;
+  padding-inline: calc(var(--spacing) * 2);
 }
 
 /* The move wraps to a second line before it is cut; its meta follows. */
@@ -784,9 +784,9 @@ a.name:focus-visible,
   inset-inline-start: -4px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   /* 7 + the 1 px edge = 8 in, so options (r12) nest: 12 + 8 = 20. */
-  padding: 7px;
+  padding: calc(var(--spacing) * 2);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -800,9 +800,9 @@ a.name:focus-visible,
   width: min(440px, calc(100cqw - 16px));
   height: auto;
   align-items: stretch;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   /* 15 + the edge = 16 in: wells (r12) nest, 12 + 16 = 28. */
-  padding: 15px;
+  padding: calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
 }
 
@@ -815,7 +815,7 @@ a.name:focus-visible,
 /* The dark capsule: what can be done to what is selected. */
 .floats > .capsule {
   height: 48px;
-  padding: 3px;
+  padding: calc(var(--spacing) * 1);
 }
 
 .capsule {
@@ -827,9 +827,9 @@ a.name:focus-visible,
   max-width: calc(100cqw - 4px);
   height: 48px;
   align-items: center;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
   /* 3 + the transparent edge = 4 in: buttons (r12) nest, 12 + 4 = 16. */
-  padding: 3px;
+  padding: calc(var(--spacing) * 1);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-ink);
@@ -850,8 +850,8 @@ a.name:focus-visible,
   height: 40px;
   flex: none;
   align-items: center;
-  gap: 6px;
-  padding: 0 6px 0 10px;
+  gap: calc(var(--spacing) * 1.5);
+  padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 2.5);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -863,12 +863,12 @@ a.name:focus-visible,
 
 .capsule[data-size="small"] > :is(span, button, a) {
   height: 32px;
-  gap: 10px;
-  padding: 0 6px 0 12px;
+  gap: calc(var(--spacing) * 2.5);
+  padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 3);
 }
 
 .capsule > span {
-  padding: 0 10px 0 8px;
+  padding: 0 calc(var(--spacing) * 2.5) 0 calc(var(--spacing) * 2);
   color: var(--color-ink-3);
   font-weight: var(--font-weight-normal);
   cursor: default;
@@ -1021,8 +1021,8 @@ a.name:focus-visible,
   display: inline-flex;
   height: 32px;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 3);
   border: 0;
   border-radius: var(--radius-control);
   background: var(--color-well);
@@ -1033,7 +1033,7 @@ a.name:focus-visible,
 }
 
 .chip:has([data-slot="face"], [data-slot="thumb"]) {
-  padding-inline-start: 7px;
+  padding-inline-start: calc(var(--spacing) * 2);
 }
 
 @media (hover: hover) {
@@ -1060,7 +1060,7 @@ a.name:focus-visible,
 .holder {
   display: flex;
   justify-content: flex-start;
-  padding: 24px 0 48px;
+  padding: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 12);
 }
 
 /* The project's name, the owner's one line, and the way to change them. */
@@ -1099,7 +1099,7 @@ a.name:focus-visible,
 .block {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
 }
 
 /* ── Arrival and standing states ────────────────────────────────────── */
@@ -1107,8 +1107,8 @@ a.name:focus-visible,
 .choices {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0 -8px;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0 calc(var(--spacing) * -2);
   padding: 0;
   list-style: none;
 }
@@ -1119,8 +1119,8 @@ a.name:focus-visible,
   min-height: 52px;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 0 16px 0 8px;
+  gap: calc(var(--spacing) * 4);
+  padding: 0 calc(var(--spacing) * 4) 0 calc(var(--spacing) * 2);
   border: 1px solid transparent; /* forced colours draw the chosen one */
   border-radius: var(--radius-control);
   background: none;
@@ -1132,7 +1132,7 @@ a.name:focus-visible,
 .choice > span:first-child {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   font-weight: var(--font-weight-medium);
 }
 
@@ -1151,13 +1151,13 @@ a.name:focus-visible,
   display: flex;
   max-width: 520px;
   flex-direction: column;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   /* 28 on top, like every head, so the line hangs from the wordmark's top. */
-  padding: 28px 0 72px;
+  padding: calc(var(--spacing) * 7) 0 calc(var(--spacing) * 18);
 }
 
 .states .actions {
-  padding-top: 12px;
+  padding-top: calc(var(--spacing) * 3);
 }
 
 /* An empty place is one line and the one thing to do about it, with its key. */
@@ -1165,9 +1165,10 @@ a.name:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
   margin: 0;
-  padding: 28px 8px 72px 48px;
+  padding: calc(var(--spacing) * 7) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 18) calc(var(--spacing) * 12);
   color: var(--color-ink-2);
   font-size: var(--text-body);
 }
@@ -1182,8 +1183,8 @@ a.name:focus-visible,
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 2);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -1217,8 +1218,8 @@ a.name:focus-visible,
   display: flex;
   height: 52px;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px 0 16px;
+  gap: calc(var(--spacing) * 2.5);
+  padding: 0 calc(var(--spacing) * 3) 0 calc(var(--spacing) * 4);
   border-radius: var(--radius-control);
   background: var(--color-well);
   box-shadow:
@@ -1250,8 +1251,8 @@ a.name:focus-visible,
 .papers {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0 -8px;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0 calc(var(--spacing) * -2);
   padding: 0;
   list-style: none;
 }
@@ -1261,8 +1262,8 @@ a.name:focus-visible,
   min-height: 52px;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0 12px;
-  padding: 4px 8px;
+  gap: 0 calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
   transition: background-color var(--duration-micro) var(--ease-out);
 }
@@ -1277,8 +1278,8 @@ a.name:focus-visible,
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 12px;
-  padding: 6px 0;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) 0;
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -1290,7 +1291,7 @@ a.name:focus-visible,
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
 }
 
 /* The end date sits under the paper's name, in line with it. */
@@ -1298,14 +1299,14 @@ a.name:focus-visible,
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
-  gap: 4px;
-  padding: 0 0 6px 30px;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 7.5);
 }
 
 .dateField {
   width: 132px;
   height: 32px;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -1324,7 +1325,7 @@ a.name:focus-visible,
 
 /* A panel opens below what it came from; the page grows to hold it. */
 .screen:has(.panel) {
-  padding-bottom: 720px;
+  padding-bottom: calc(var(--spacing) * 180);
 }
 
 /* Two wells side by side; one under the other when the panel is narrow. */
@@ -1368,7 +1369,8 @@ a.name:focus-visible,
 
 @media (max-width: 720px) {
   .screen {
-    padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+    padding: 0 calc(var(--spacing) * 4)
+      calc(calc(var(--spacing) * 8) + env(safe-area-inset-bottom));
   }
 
   .header {
@@ -1412,12 +1414,12 @@ a.name:focus-visible,
     height: 44px;
     min-width: 44px;
     justify-content: center;
-    padding-inline: 10px;
+    padding-inline: calc(var(--spacing) * 2.5);
   }
 
   .capsule:not([data-size="small"]) > span {
     min-width: 0;
-    padding-inline: 8px 4px;
+    padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
   }
 
   .capsule:not([data-size="small"]) [data-slot="key"] {
@@ -1426,7 +1428,7 @@ a.name:focus-visible,
 
   .sayHolder {
     bottom: calc(16px + env(safe-area-inset-bottom));
-    padding: 0 8px;
+    padding: 0 calc(var(--spacing) * 2);
   }
 
   .screen:has([data-selection]) .sayHolder {
@@ -1460,7 +1462,7 @@ a.name:focus-visible,
 .activityCell {
   display: flex;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
 }
 
 /* One hairline between projects; the plus column takes what is left. */
@@ -1477,7 +1479,7 @@ a.name:focus-visible,
 .resultsTable .stageCell > span {
   flex-direction: row;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 
 .resultsTable .stageCell > span > span:last-child {
@@ -1492,13 +1494,13 @@ a.name:focus-visible,
 }
 
 .resultsTable > .columns > * {
-  padding-block-end: 4px;
+  padding-block-end: calc(var(--spacing) * 1);
 }
 
 .resultsTable > .columns > .addColumn {
   justify-content: flex-start;
   padding-block-end: 0;
-  padding-inline: 8px 0;
+  padding-inline: calc(var(--spacing) * 2) 0;
 }
 
 /* No check has posted yet: no result columns, and the plus says what it adds. */
@@ -1514,8 +1516,8 @@ a.name:focus-visible,
   height: 40px;
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  padding: 0 8px;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 calc(var(--spacing) * 2);
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -1545,7 +1547,7 @@ a.name:focus-visible,
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 
 .resultValue {
@@ -1674,8 +1676,8 @@ a.name:focus-visible,
 .resultPanel {
   width: min(880px, calc(100vw - 96px));
   flex-direction: row;
-  gap: 32px;
-  padding: 24px;
+  gap: calc(var(--spacing) * 8);
+  padding: calc(var(--spacing) * 6);
 }
 
 .resultHistory {
@@ -1683,14 +1685,14 @@ a.name:focus-visible,
   width: 360px;
   flex: none;
   flex-direction: column;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 
 .resultBig {
   display: flex;
   color: var(--color-ink);
   align-items: baseline;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   font-family: var(--font-sans);
   font-size: var(--text-page);
   letter-spacing: var(--tracking-display);
@@ -1712,7 +1714,7 @@ a.name:focus-visible,
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 
 .resultNext {
@@ -1723,15 +1725,15 @@ a.name:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding-top: 4px;
+  gap: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 1);
 }
 
 .addCheck {
   inset-inline: auto 0;
   width: 420px;
   /* 11 + the edge = 12 in: its r12 controls nest, 12 + 12 = 24. */
-  padding: 11px;
+  padding: calc(var(--spacing) * 3);
   border-radius: 24px;
 }
 
@@ -1741,15 +1743,16 @@ a.name:focus-visible,
   display: inline-flex;
   height: 36px;
   align-items: center;
-  gap: 2px;
-  padding: 3px 8px 3px 3px;
+  gap: calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 1) calc(var(--spacing) * 1);
   border-radius: 18px;
   background: var(--color-well);
 }
 
 .segment {
   height: 30px;
-  padding: 0 14px;
+  padding: 0 calc(var(--spacing) * 3.5);
   border: 1px solid transparent; /* forced colours draw the chosen one */
   border-radius: 15px; /* the r18 track less its 3 px inset */
   background: transparent;
@@ -1820,48 +1823,48 @@ a.name:focus-visible,
   display: flex;
   max-width: 1040px;
   flex-direction: column;
-  gap: 48px;
-  padding: 28px 0 64px;
+  gap: calc(var(--spacing) * 12);
+  padding: calc(var(--spacing) * 7) 0 calc(var(--spacing) * 16);
 }
 
 .teamHead {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
+  gap: calc(var(--spacing) * 6);
 }
 
 .teamHead .mono {
-  margin-top: 10px;
+  margin-top: calc(var(--spacing) * 2.5);
 }
 
 .teamGroup {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
 .groupLabel {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 0 8px 8px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
 }
 
 .teamGroup > .mono {
-  padding: 0 8px 8px;
+  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
 }
 
 .teamRow {
   display: grid;
   min-height: 44px;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
-  column-gap: 16px;
+  column-gap: calc(var(--spacing) * 4);
   /* One grid for every row: the last column is the same width whether it
      holds Remove, its confirmation, or nothing, so values never shift. */
   grid-template-columns: 28px 200px minmax(120px, 0.6fr) minmax(0, 1fr) 184px;
@@ -1873,7 +1876,7 @@ a.name:focus-visible,
 
 /* Rows with no face still start their name where a member's name starts. */
 .teamGroup:last-child .teamRow {
-  padding-inline-start: 52px;
+  padding-inline-start: calc(var(--spacing) * 13);
   grid-template-columns: 200px minmax(0, 1fr) 184px;
 }
 
@@ -1891,7 +1894,7 @@ a.name:focus-visible,
 
 /* What a row says wraps; it is never cut with no way to the rest. */
 .teamWork {
-  padding-block: 10px;
+  padding-block: calc(var(--spacing) * 2.5);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -1901,8 +1904,8 @@ a.name:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 12px 8px 0;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2) 0;
 }
 
 /* The empty team's field is a plane: it sits on the heading's edge. */
@@ -1927,9 +1930,9 @@ a.name:focus-visible,
    beside the face; the move or switch stays at the end of the first line. */
 @container (max-width: 760px) {
   .teamRow {
-    padding-block: 10px;
+    padding-block: calc(var(--spacing) * 2.5);
     grid-template-columns: 28px minmax(0, 1fr) auto;
-    row-gap: 2px;
+    row-gap: calc(var(--spacing) * 0.5);
   }
 
   .teamRow > [data-slot="face"] {
@@ -1981,7 +1984,7 @@ a.name:focus-visible,
 .ownedBy {
   display: inline-flex;
   flex: none;
-  margin-inline-start: 8px;
+  margin-inline-start: calc(var(--spacing) * 2);
 }
 
 .srOnly {
@@ -2007,7 +2010,7 @@ a.name:focus-visible,
   }
 
   .resultsTable .row > .resultCell::before {
-    padding-inline-start: 8px;
+    padding-inline-start: calc(var(--spacing) * 2);
     color: var(--color-ink-2);
     content: attr(data-label);
     font-size: var(--text-body);
@@ -2026,7 +2029,7 @@ a.name:focus-visible,
 
   .resultsTable .row > .project {
     grid-column: 1 / -1;
-    padding-block: 8px 0;
+    padding-block: calc(var(--spacing) * 2) 0;
   }
 
   .resultsTable .row > .resultCell {
@@ -2036,7 +2039,7 @@ a.name:focus-visible,
   /* The strip takes its own line under the stage. */
   .resultsTable .row > .activityCell {
     grid-column: 1 / -1;
-    padding-block: 0 8px;
+    padding-block: 0 calc(var(--spacing) * 2);
   }
 
   .resultsTable .row > .activityCell:empty {
@@ -2062,7 +2065,7 @@ a.name:focus-visible,
    a menu's foot, which only lists keys, goes with them. */
 @media (hover: none) and (pointer: coarse) {
   :is(.primary, [data-variant="move"]):has([data-slot="key"]) {
-    padding: 0 16px;
+    padding: 0 calc(var(--spacing) * 4);
   }
 }
 
@@ -2083,8 +2086,8 @@ a.name:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
-  padding-top: 8px;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  padding-top: calc(var(--spacing) * 2);
 }
 
 .laneFacts,
@@ -2092,7 +2095,7 @@ a.name:focus-visible,
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
 }
 
 /* Find: the list under the find field, over the page and never pushing it. */
@@ -2107,7 +2110,7 @@ a.name:focus-visible,
   flex-direction: column;
   overflow-y: auto;
   /* 7 + the 1 px edge = 8 in, so items (r8) nest: 8 + 8 = 16. */
-  padding: 7px;
+  padding: calc(var(--spacing) * 2);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -2120,19 +2123,19 @@ a.name:focus-visible,
 }
 
 .findGroup + .findGroup {
-  margin-block-start: 12px;
+  margin-block-start: calc(var(--spacing) * 3);
 }
 
 .findGroup > .label {
-  padding: 4px 8px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
 }
 
 .findItem {
   display: flex;
   min-height: 36px;
   align-items: center;
-  gap: 12px;
-  padding: 6px 8px;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   border-radius: 8px;
   cursor: pointer;
   font-size: var(--text-body);
@@ -2225,7 +2228,7 @@ a.name:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
 }
 
 .teamTitle .field {
@@ -2239,9 +2242,9 @@ a.name:focus-visible,
   display: grid;
   min-height: 44px;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
-  column-gap: 16px;
+  column-gap: calc(var(--spacing) * 4);
   grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) 84px 120px minmax(
       150px,
       220px
@@ -2259,7 +2262,7 @@ a.name:focus-visible,
   display: flex;
   min-width: 0;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   justify-self: end;
 }
 
@@ -2270,13 +2273,13 @@ a.name:focus-visible,
 }
 
 .teamGroup > .emptyLine {
-  padding: 8px;
+  padding: calc(var(--spacing) * 2);
 }
 
 @container (max-width: 760px) {
   .skillRow {
-    padding-block: 10px;
-    row-gap: 2px;
+    padding-block: calc(var(--spacing) * 2.5);
+    row-gap: calc(var(--spacing) * 0.5);
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
@@ -2301,7 +2304,7 @@ a.name:focus-visible,
   .skillRow > .faces {
     grid-column: 1;
     grid-row: 3;
-    margin-block-start: 4px;
+    margin-block-start: calc(var(--spacing) * 1);
   }
 
   .skillRow > .mono {
@@ -2321,7 +2324,7 @@ a.name:focus-visible,
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
 }
 
 .choice:focus-visible {
@@ -2357,7 +2360,7 @@ a.name:focus-visible,
 @media (min-width: 1100px) {
   .teamPage {
     max-width: 1120px;
-    gap: 56px;
+    gap: calc(var(--spacing) * 14);
   }
 
   .teamGroup {
@@ -2365,7 +2368,7 @@ a.name:focus-visible,
     align-items: start;
     grid-auto-flow: row dense;
     grid-template-columns: 240px minmax(0, 1fr);
-    column-gap: 48px;
+    column-gap: calc(var(--spacing) * 12);
   }
 
   .teamGroup > * {
@@ -2376,7 +2379,7 @@ a.name:focus-visible,
   .teamGroup > .groupLabel {
     grid-row: 1;
     grid-column: 1;
-    padding: 12px 0 0;
+    padding: calc(var(--spacing) * 3) 0 0;
     color: var(--color-ink);
     font-size: var(--text-body);
     line-height: 20px;
@@ -2386,7 +2389,7 @@ a.name:focus-visible,
   .teamGroup > .groupLabel + .mono {
     grid-row: 1;
     grid-column: 1;
-    padding: 36px 0 0;
+    padding: calc(var(--spacing) * 9) 0 0;
     color: var(--color-ink-2);
     font-family: var(--font-sans);
     font-size: var(--text-control);
@@ -2399,7 +2402,7 @@ a.name:focus-visible,
   .skillRow,
   .teamProducts [role="group"] > div {
     position: relative;
-    margin-inline: -8px;
+    margin-inline: calc(var(--spacing) * -2);
   }
 
   .teamRow {
@@ -2407,7 +2410,7 @@ a.name:focus-visible,
   }
 
   .teamGroup:last-child .teamRow {
-    padding-inline-start: 8px;
+    padding-inline-start: calc(var(--spacing) * 2);
     grid-template-columns: 200px minmax(0, 1fr) 184px;
   }
 
@@ -2421,7 +2424,7 @@ a.name:focus-visible,
 
   .teamProducts [role="group"] > div {
     min-height: 44px;
-    padding-block: 4px;
+    padding-block: calc(var(--spacing) * 1);
     grid-template-columns:
       minmax(120px, 200px) minmax(148px, 1fr)
       72px minmax(0, 1.2fr);
@@ -2429,7 +2432,7 @@ a.name:focus-visible,
 
   /* Skills: the description gets the room; the column it fills is small. */
   .skillRow {
-    column-gap: 12px;
+    column-gap: calc(var(--spacing) * 3);
     grid-template-columns:
       minmax(120px, 176px) minmax(0, 1fr)
       56px 80px minmax(150px, 210px);
@@ -2486,7 +2489,7 @@ a.name:focus-visible,
    and names start on the title's edge. */
 @media (max-width: 1099px) {
   .teamGroup {
-    margin-inline: -8px;
+    margin-inline: calc(var(--spacing) * -2);
   }
 }
 
@@ -2520,9 +2523,9 @@ a.name:focus-visible,
 .emptyLine[data-titled] {
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: calc(var(--spacing) * 2.5);
   max-width: 560px;
-  padding: 48px 0 96px;
+  padding: calc(var(--spacing) * 12) 0 calc(var(--spacing) * 24);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -2537,8 +2540,8 @@ a.name:focus-visible,
 }
 
 .emptyLine[data-titled] > .emptyAction {
-  margin-top: 6px;
-  margin-inline-start: -8px;
+  margin-top: calc(var(--spacing) * 1.5);
+  margin-inline-start: calc(var(--spacing) * -2);
 }
 
 /* What you're after, asked as a line of the page, not a card above it. */
@@ -2573,7 +2576,7 @@ a.name:focus-visible,
 
 /* Stacked faces overlap by a third and cut out of the page, not out of white. */
 .faces[data-stack="true"] > * + * {
-  margin-inline-start: -8px;
+  margin-inline-start: calc(var(--spacing) * -2);
 }
 
 .faces[data-stack="true"] > [data-slot="face"] {
@@ -2697,12 +2700,12 @@ a.name:focus-visible,
     display: block;
     max-width: none;
     columns: 2;
-    column-gap: 72px;
+    column-gap: calc(var(--spacing) * 18);
   }
 
   .teamPage > * {
     break-inside: avoid;
-    margin-bottom: 56px;
+    margin-bottom: calc(var(--spacing) * 14);
   }
 
   .teamPage > .teamHead,
@@ -2712,14 +2715,14 @@ a.name:focus-visible,
 
   /* A column drops its last margin before a spanner: the spanner keeps the gap. */
   .teamPage > .teamGroup:has(.teamProducts) {
-    margin-top: 56px;
+    margin-top: calc(var(--spacing) * 14);
   }
 
   /* Half the room each: a narrower label column, and the control takes only
      what it needs, so what a row says keeps its line. */
   .teamGroup {
     grid-template-columns: 208px minmax(0, 1fr);
-    column-gap: 24px;
+    column-gap: calc(var(--spacing) * 6);
   }
 
   /* One line, so the line under it never collides with a wrapped name. */
@@ -2748,7 +2751,7 @@ a.name:focus-visible,
 }
 
 :is(.primary, [data-variant="move"]):has(> [data-slot="key"]) {
-  padding: 0 16px;
+  padding: 0 calc(var(--spacing) * 4);
 }
 
 /*
@@ -2774,7 +2777,8 @@ a.name:focus-visible,
 
 /* A Team section is an object: its own plate on the field. */
 .teamGroup {
-  padding: 20px 24px 16px;
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 6)
+    calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -2783,7 +2787,7 @@ a.name:focus-visible,
 
 @media (min-width: 1100px) {
   .teamGroup > .groupLabel {
-    padding-top: 10px;
+    padding-top: calc(var(--spacing) * 2.5);
     font-size: var(--text-title);
   }
 }
@@ -2795,11 +2799,11 @@ a.name:focus-visible,
 
 /* Team: its sections are one stack of plates, 16 apart, filling the page. */
 .teamPage {
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
 }
 
 .teamPage > .teamHead {
-  margin-bottom: 16px;
+  margin-bottom: calc(var(--spacing) * 4);
 }
 
 .teamGroup {
@@ -2809,12 +2813,12 @@ a.name:focus-visible,
 @media (min-width: 1100px) {
   .teamPage {
     max-width: none;
-    gap: 16px;
+    gap: calc(var(--spacing) * 4);
   }
 
   .teamGroup {
     grid-template-columns: 200px minmax(0, 1fr);
-    column-gap: 32px;
+    column-gap: calc(var(--spacing) * 8);
   }
 }
 
@@ -2825,17 +2829,17 @@ a.name:focus-visible,
   .teamPage {
     display: block;
     columns: 2;
-    column-gap: 16px;
+    column-gap: calc(var(--spacing) * 4);
   }
 
   .teamPage > * {
     break-inside: avoid;
-    margin-bottom: 16px;
+    margin-bottom: calc(var(--spacing) * 4);
   }
 
   .teamPage > .teamHead {
     column-span: all;
-    margin-bottom: 28px;
+    margin-bottom: calc(var(--spacing) * 7);
   }
 
   .teamPage > .teamGroup:has(.teamProducts) {
@@ -2847,17 +2851,17 @@ a.name:focus-visible,
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: calc(var(--spacing) * 1);
   }
 
   .teamGroup > .groupLabel {
-    padding: 0 0 8px;
+    padding: 0 0 calc(var(--spacing) * 2);
     white-space: normal;
   }
 
   .teamGroup > .groupLabel + .mono {
-    margin-top: -6px;
-    padding: 0 0 10px;
+    margin-top: calc(var(--spacing) * -1.5);
+    padding: 0 0 calc(var(--spacing) * 2.5);
   }
 
   .teamRow > [data-slot="face"],
@@ -2880,7 +2884,7 @@ a.name:focus-visible,
   }
 
   .teamProducts [role="group"] > div {
-    column-gap: 12px;
+    column-gap: calc(var(--spacing) * 3);
     grid-template-columns:
       40px minmax(110px, 1.1fr) minmax(128px, 1fr)
       56px minmax(0, 0.9fr);
@@ -2929,8 +2933,8 @@ a.name:focus-visible,
   display: flex;
   max-width: 880px;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 40px;
+  gap: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 10);
 }
 
 .waitRows > span {
@@ -2941,7 +2945,7 @@ a.name:focus-visible,
 
 .waitRows > span:first-child {
   height: 168px;
-  margin-bottom: 20px;
+  margin-bottom: calc(var(--spacing) * 5);
   border-radius: var(--radius-card);
 }
 
@@ -3016,7 +3020,7 @@ a.name:focus-visible,
 /* Wide, with a pointer: the page keeps its wider leading gutter. */
 @media (hover: hover) and (min-width: 861px) {
   .screen {
-    padding-inline: 56px 32px;
+    padding-inline: calc(var(--spacing) * 14) calc(var(--spacing) * 8);
   }
 }
 
@@ -3043,7 +3047,7 @@ a.name:focus-visible,
   display: inline-flex;
   min-height: var(--size-touch);
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }
@@ -3067,7 +3071,7 @@ a.name:focus-visible,
   .workspaceList {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 8px 24px;
+    padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 6);
     border-inline-end: 1px solid var(--color-line);
   }
 

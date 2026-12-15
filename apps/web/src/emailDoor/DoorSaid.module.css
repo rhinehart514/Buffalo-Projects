@@ -4,7 +4,7 @@
   z-index: 80;
   display: flex;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 calc(var(--spacing) * 4);
   pointer-events: none;
 }
 
@@ -16,7 +16,7 @@
   align-items: center;
   margin: 0;
   border-radius: 16px;
-  padding: 0 20px;
+  padding: 0 calc(var(--spacing) * 5);
   background: var(--color-ink);
   color: var(--color-inverse);
   font-family: var(--font-sans), system-ui, sans-serif;

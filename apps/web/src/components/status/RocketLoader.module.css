@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: calc(var(--spacing) * 6);
   animation: reveal 160ms 600ms both;
 }
 .rocket {
@@ -41,7 +41,7 @@
   text-align: center;
 }
 .compact {
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 .compact .rocket {
   width: 40px;

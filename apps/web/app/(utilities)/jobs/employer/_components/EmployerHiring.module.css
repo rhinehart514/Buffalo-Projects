@@ -1,8 +1,8 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
-  margin-top: 16px;
+  gap: 0 calc(var(--spacing) * 6);
+  margin-top: calc(var(--spacing) * 4);
 }
 .links a {
   display: inline-flex;
@@ -22,20 +22,20 @@
 .towns ul,
 .stores ol {
   list-style: none;
-  margin: 12px 0 0;
+  margin: calc(var(--spacing) * 3) 0 0;
   padding: 0;
 }
 .towns ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 0 24px;
+  gap: 0 calc(var(--spacing) * 6);
 }
 .towns li {
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 40px;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
 }
@@ -54,7 +54,7 @@
   grid-column: 1 / -1;
 }
 .stores > p {
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
   max-width: 75ch;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -63,12 +63,12 @@
 .storeGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 24px 32px;
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 8);
 }
 .storeName {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
@@ -79,7 +79,7 @@
 }
 .storeJobs {
   list-style: none;
-  margin: 4px 0 0;
+  margin: calc(var(--spacing) * 1) 0 0;
   padding: 0;
 }
 .storeJobs a {

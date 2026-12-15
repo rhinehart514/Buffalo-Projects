@@ -1,6 +1,6 @@
 .principles {
-  margin-top: 8px;
-  padding-top: 16px;
+  margin-top: calc(var(--spacing) * 2);
+  padding-top: calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line-strong);
 }
 
@@ -12,12 +12,12 @@
 
 /* Chapters part by room; only the newest chapter carries a rule. */
 .story > section {
-  padding: 40px 0;
+  padding: calc(var(--spacing) * 10) 0;
   scroll-margin-top: 80px;
 }
 
 .story > section > h2 {
-  margin: 12px 0 0;
+  margin: calc(var(--spacing) * 3) 0 0;
   color: var(--color-ink);
   font-family: var(--font-display);
   font-variant-numeric: normal;
@@ -35,16 +35,16 @@
 .releaseNav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding-bottom: 40px;
+  gap: calc(var(--spacing) * 2);
+  padding-bottom: calc(var(--spacing) * 10);
 }
 
 .releaseNav a {
   display: grid;
   grid-template-columns: 24px 1fr 24px;
   align-items: center;
-  gap: 16px;
-  padding: 16px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
   background: var(--color-hover);
   color: var(--color-ink);
