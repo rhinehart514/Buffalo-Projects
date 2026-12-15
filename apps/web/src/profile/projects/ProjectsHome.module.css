@@ -51,6 +51,11 @@
   font-size: var(--text-micro);
 }
 
+/* What is open in Buffalo, a section below the table. */
+.around {
+  margin-top: var(--page-section);
+}
+
 /* On a phone the bar button says "Add"; "project" stays for screen readers. */
 @media (max-width: 767px) {
   .addWord {

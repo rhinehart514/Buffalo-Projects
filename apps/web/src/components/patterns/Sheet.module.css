@@ -35,6 +35,11 @@
   color: var(--color-ink);
 }
 
+/* A sheet read in rows and charts, not filled in. */
+.wide {
+  width: min(var(--container-wow), calc(100% - var(--spacing) * 6));
+}
+
 /* It mounts already open, so its arrival is an animation, not a transition:
    quick out of the gate, a long ease into place, from the control that
    opened it. The page behind dims on the same beat. */

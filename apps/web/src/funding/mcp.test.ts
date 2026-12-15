@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { listOpenFunding } from "@/funding/catalog";
 import {
+  CHECK_FUNDING_FIT_TOOL,
+  checkFundingFitMcpOutputSchema,
   registerFundingMcpTools,
   SEARCH_FUNDING_TOOL,
   searchFundingMcpOutputSchema,
@@ -67,5 +69,49 @@ describe("search_funding", () => {
     const { result, output } = await search({ limit: 500 });
     expect(result.isError).toBeFalsy();
     expect(output.programs.length).toBeLessThanOrEqual(50);
+  });
+});
+
+describe("check_funding_fit with a heading", () => {
+  it("returns the route there, with stated amounts per kind and the question that decides the most", async () => {
+    const server = new McpServer({ name: "funding-test", version: "0.0.0" });
+    registerFundingMcpTools(server, { today: () => TODAY });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "route-client", version: "1.0.0" });
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+    const listed = await client.listTools();
+    const tool = listed.tools.find((t) => t.name === CHECK_FUNDING_FIT_TOOL);
+    expect(JSON.stringify(tool?.inputSchema)).toContain("heading");
+
+    const result = await client.callTool({
+      name: CHECK_FUNDING_FIT_TOOL,
+      arguments: { heading: "money" },
+    });
+    const plain = await client.callTool({
+      name: CHECK_FUNDING_FIT_TOOL,
+      arguments: {},
+    });
+    await client.close();
+
+    const { route } = checkFundingFitMcpOutputSchema.parse(
+      result.structuredContent,
+    );
+    expect(route?.heading).toBe("money");
+    for (const stop of route?.meetsStatedRules ?? []) {
+      // Every amount is the organizer's own: it stands in their quote.
+      if (stop.statedAward) {
+        expect(stop.statedAward.quote).toContain(stop.statedAward.said);
+      }
+    }
+    expect(route?.statedTotals.every((t) => t.kind !== "programs")).toBe(true);
+    expect(route?.showThePerson).toContain("heading=money");
+    expect(route?.showThePerson).not.toMatch(/\beligible\b(?!")/u);
+    expect(
+      checkFundingFitMcpOutputSchema.parse(plain.structuredContent).route,
+    ).toBeNull();
   });
 });

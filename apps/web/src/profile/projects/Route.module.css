@@ -1,0 +1,214 @@
+/* The route: one line from now to where the owners said the projects are
+   going. Stops sit by their own deadline (rolling ones at the far end), sized
+   by the amount their page states; filled meets the stated rules, hollow
+   waits on an answer. Under it, the stops as rows on hairlines. */
+
+.route {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+}
+
+.answered {
+  margin: 0 0 calc(var(--spacing) * -3);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.ask {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.question {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.decides {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.line {
+  position: relative;
+  height: calc(var(--spacing) * 20);
+  margin-inline: calc(var(--spacing) * 1);
+}
+
+.track {
+  position: absolute;
+  top: calc(var(--spacing) * 6);
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.stop {
+  position: absolute;
+  top: calc(var(--spacing) * 6);
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid var(--color-link);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  transform: translate(-50%, -50%);
+}
+
+.stop[data-fit="open"] {
+  background: var(--color-link);
+}
+
+/* Days sit above the line; the ends' names below it, so they never meet. */
+.stopLabel,
+.rollingLabel {
+  position: absolute;
+  top: 0;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stopLabel {
+  left: var(--x);
+  transform: translateX(-50%);
+}
+
+.rollingLabel {
+  left: 70%;
+}
+
+.rollingLabel[data-alone] {
+  left: 10%;
+}
+
+.end {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.end[data-at="start"] {
+  left: 0;
+  padding-top: calc(var(--spacing) * 10);
+}
+
+.end[data-at="end"] {
+  right: 0;
+  padding-top: calc(var(--spacing) * 10);
+  text-align: right;
+}
+
+.end[data-at="start"]::before,
+.end[data-at="end"]::before {
+  position: absolute;
+  top: calc(var(--spacing) * 6);
+  width: 1px;
+  height: calc(var(--spacing) * 3);
+  background: var(--color-ink);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.end[data-at="start"]::before {
+  left: 0;
+}
+
+.end[data-at="end"]::before {
+  right: 0;
+}
+
+.endWord {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.endName {
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: calc(var(--spacing) * 4);
+  align-items: baseline;
+  padding-block: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .row:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row[data-fit="open"] .figure {
+  color: var(--color-link);
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiet {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 9ch minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 0.5);
+  }
+
+  .quiet {
+    grid-column: 2;
+    white-space: normal;
+  }
+
+  .stopLabel {
+    display: none;
+  }
+}

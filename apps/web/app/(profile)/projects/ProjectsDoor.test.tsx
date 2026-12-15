@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectsDoor, showsDoor } from "./ProjectsDoor";
 
+const FIELD = "What you are building in a sentence, or a GitHub repository";
+
 describe("/projects signed out", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -12,21 +14,44 @@ describe("/projects signed out", () => {
     vi.restoreAllMocks();
   });
 
-  it("asks one question and nothing else", () => {
-    render(<ProjectsDoor />);
+  it("asks one question, with the agent's way in beneath it", async () => {
+    const user = userEvent.setup();
+    const onBring = vi.fn();
+    render(<ProjectsDoor onBring={onBring} />);
     expect(
       screen.getByRole("heading", { level: 1, name: "What are you building?" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "One sentence starts a project. It stays private until you share it.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("A delivery app for Buffalo bakeries…"),
-    ).toBeInTheDocument();
     // Nothing to keep until there is a sentence.
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", {
+        name: "Or have your agent bring your projects",
+      }),
+    );
+    expect(onBring).toHaveBeenCalledWith([]);
+  });
+
+  it("opens the reading when what is typed is repositories", async () => {
+    const user = userEvent.setup();
+    const onBring = vi.fn();
+    render(<ProjectsDoor onBring={onBring} />);
+    await user.type(
+      screen.getByLabelText(FIELD),
+      "github.com/ada/engine ada/notes",
+    );
+    await user.click(screen.getByRole("button", { name: "Read" }));
+    expect(onBring).toHaveBeenCalledWith(["ada/engine", "ada/notes"]);
+    expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+  });
+
+  it("keeps a sentence that only mentions a slash as an idea", async () => {
+    const user = userEvent.setup();
+    const onBring = vi.fn();
+    render(<ProjectsDoor onBring={onBring} />);
+    await user.type(screen.getByLabelText(FIELD), "An a/b testing tool");
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(onBring).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
   });
 
   it("keeps the sentence typed through the email door", async () => {
@@ -39,9 +64,9 @@ describe("/projects signed out", () => {
           { status: 200 },
         ),
       );
-    render(<ProjectsDoor />);
+    render(<ProjectsDoor onBring={vi.fn()} />);
     await user.type(
-      screen.getByLabelText("What are you building, in a sentence"),
+      screen.getByLabelText(FIELD),
       "A delivery app for Buffalo bakeries",
     );
     await user.click(screen.getByRole("button", { name: "Start" }));
@@ -52,9 +77,7 @@ describe("/projects signed out", () => {
         name: "A delivery app for Buffalo bakeries",
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText("What are you building, in a sentence"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(FIELD)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Email address"), "ada@example.com");
     await user.click(screen.getByRole("button", { name: "Keep" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
@@ -71,10 +94,12 @@ describe("/projects signed out", () => {
   });
 
   it("starts from words handed to the page", () => {
-    render(<ProjectsDoor said="A tool for Buffalo landlords" />);
-    expect(
-      screen.getByLabelText("What are you building, in a sentence"),
-    ).toHaveValue("A tool for Buffalo landlords");
+    render(
+      <ProjectsDoor said="A tool for Buffalo landlords" onBring={vi.fn()} />,
+    );
+    expect(screen.getByLabelText(FIELD)).toHaveValue(
+      "A tool for Buffalo landlords",
+    );
   });
 });
 

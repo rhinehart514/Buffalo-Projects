@@ -21,7 +21,7 @@
   height: 52px;
   align-items: center;
   gap: 4px;
-  margin-top: calc(var(--spacing) * 8);
+  margin-top: calc(var(--spacing) * 3);
   padding: 5px;
   border-radius: var(--radius-menu);
   background: var(--color-card);
@@ -66,6 +66,11 @@
   align-items: center;
   margin: 0;
   color: var(--color-ink-3);
+}
+
+/* Under the field: the agent's way in, quiet, a step below. */
+.ask + .aside {
+  margin-top: calc(var(--spacing) * 3);
 }
 
 /* A phone: the button drops under the sentence. */
