@@ -9,8 +9,11 @@
 }
 
 /* A list with columns fills the pane, as Linear's does: columns use the
-   width, so only a page of cards and plates stops at the frame. */
-.page:has(table) {
+   width, so only a page of cards and plates stops at the frame. So does a
+   page that asks to (data-fill-pane: home, whose band and rows of cards
+   would otherwise leave a wide window's right half empty). */
+.page:has(table),
+.page:has([data-fill-pane]) {
   max-width: none;
 }
 

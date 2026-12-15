@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -226,21 +226,27 @@ describe("HomeWeek", () => {
     );
   }
 
-  it("leads with the title and three numbers counted today", () => {
+  it("leads with the title and the week's three numbers, each opening its list", () => {
     renderHome();
+    const title = screen.getByRole("heading", {
+      level: 1,
+      name: "Buffalo, this week",
+    });
+    expect(title).toBeVisible();
+    // The numbers are said once, large under the title, not again in the bar.
+    expect(title.parentElement).not.toHaveTextContent(/new jobs/u);
+    const figures = screen.getByRole("list", {
+      name: "This week, counted today",
+    });
     expect(
-      screen.getByRole("heading", { level: 1, name: "Buffalo, this week" }),
-    ).toBeVisible();
-    const figures = screen.getByRole("heading", { level: 1 }).parentElement!;
-    expect(within(figures).getByText("new jobs").nextSibling).toHaveTextContent(
-      "2",
-    );
-    expect(within(figures).getByText("events").nextSibling).toHaveTextContent(
-      "6",
-    );
-    expect(
-      within(figures).getByText("programs open").nextSibling,
-    ).toHaveTextContent("5");
+      within(figures)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      ["2 new jobs", "/new-this-week"],
+      ["6 events", "/events"],
+      ["5 programs open", "/funding"],
+    ]);
     expect(screen.getByRole("img", { name: /grain elevators/u })).toBeVisible();
   });
 
@@ -273,6 +279,10 @@ describe("HomeWeek", () => {
     expect(links[0]!.querySelector("img")).not.toBeNull();
     expect(links[2]!.querySelector("img")).toBeNull();
     expect(links[2]).toHaveTextContent(/Dec\s*12/u);
+    // A cover that never draws gives way to the event's day.
+    fireEvent.error(links[0]!.querySelector("img")!);
+    expect(links[0]!.querySelector("img")).toBeNull();
+    expect(links[0]).toHaveTextContent(/Dec\s*10/u);
     expect(
       within(events).getByRole("link", { name: "All events →" }),
     ).toHaveAttribute("href", "/events");
@@ -280,24 +290,26 @@ describe("HomeWeek", () => {
 
   it("shows pay only when the employer posted it", () => {
     renderHome();
-    const today = screen.getByRole("list", {
-      name: "New jobs first seen Today",
+    const jobs = screen.getByRole("list", {
+      name: "New jobs this week, newest first",
     });
     expect(
-      within(today).getByText("Fixture Cheese · $27.90–34.60/hr"),
+      within(jobs).getByText("Fixture Cheese · $27.90–34.60/hr"),
     ).toBeVisible();
-    const yesterday = screen.getByRole("list", {
-      name: "New jobs first seen Yesterday",
-    });
-    expect(within(yesterday).getByText("Fixture Telecom")).toBeVisible();
+    expect(within(jobs).getByText("Fixture Telecom")).toBeVisible();
   });
 
-  it("groups the week's new jobs by the day they first appeared, newest day first", () => {
+  it("lists the week's new jobs on one plate, newest day first, each saying its day", () => {
     renderHome();
-    const days = screen
-      .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.textContent);
-    expect(days).toEqual(["Today1 new", "Yesterday1 new"]);
+    expect(screen.queryAllByRole("heading", { level: 3 })).toEqual([]);
+    const rows = within(
+      screen.getByRole("list", { name: "New jobs this week, newest first" }),
+    ).getAllByRole("listitem");
+    expect(
+      rows.map((row) => within(row).getByRole("link").textContent),
+    ).toEqual(["Night Shift Maintenance Technician", "Sales Executive"]);
+    expect(rows[0]).toHaveTextContent(/Today$/u);
+    expect(rows[1]).toHaveTextContent(/Yesterday$/u);
   });
 
   it("marks what is new since this browser last looked, and says how many", async () => {
@@ -312,10 +324,12 @@ describe("HomeWeek", () => {
       /^1 new since you looked on /u,
     );
     expect(screen.getAllByText("New since you looked")).toHaveLength(1);
-    const today = screen.getByRole("list", {
-      name: "New jobs first seen Today",
-    });
-    expect(within(today).getByText("New since you looked")).toBeInTheDocument();
+    const [today] = within(
+      screen.getByRole("list", { name: "New jobs this week, newest first" }),
+    ).getAllByRole("listitem");
+    expect(
+      within(today!).getByText("New since you looked"),
+    ).toBeInTheDocument();
   });
 
   it("says nothing about a last visit on a first visit", async () => {

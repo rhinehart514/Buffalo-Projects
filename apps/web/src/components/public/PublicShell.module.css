@@ -356,22 +356,38 @@
 
 /* ── The search bar ─────────────────────────────────────────────────── */
 
-/* The one search, at the foot of the pane on every page: it rides the
+/* The one search, at the foot of the pane on every page: a bar on the
+   canvas across the pane's foot, edged by a hairline, that rides the
    bottom of the window while the page scrolls and comes to rest after the
-   footer, so it takes its own room and never covers a page's last row. It
-   rises above the consent row and a phone's home indicator. A page that
-   brings its own field (data-shell-bar: the Projects canvas)
-   keeps that one, and this bar steps aside. */
+   footer, so it takes its own room and never covers a page's last row.
+   Content scrolls under the bar, never around a floating field. It sits
+   straight on the consent row while that shows, and above a phone's home
+   indicator. A page that brings its own field (data-shell-bar: the
+   Projects canvas) keeps that one, and this bar steps aside. */
 .searchDock {
   position: sticky;
   z-index: var(--z-rail);
-  bottom: calc(16px + env(safe-area-inset-bottom) + var(--bp-consent-offset));
+  bottom: var(--bp-consent-offset);
   display: flex;
   justify-content: center;
   margin-top: calc(var(--spacing) * 4);
-  padding: 0 var(--page-gutter)
-    calc(calc(var(--spacing) * 4) + env(safe-area-inset-bottom));
-  pointer-events: none;
+  padding: calc(var(--spacing) * 2) var(--page-gutter)
+    calc(calc(var(--spacing) * 2) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-canvas);
+}
+
+.searchDock .search {
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+}
+
+.searchDock .search:focus-within {
+  box-shadow: var(--shadow-card), var(--shadow-focus);
+}
+
+.searchDock .search [data-slot="input"] {
+  height: var(--size-touch);
 }
 
 .shell:has([data-shell-bar]) :is(.searchDock, .searchSide) {
