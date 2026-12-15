@@ -14,9 +14,12 @@ import type {
   OrganizationEventReferenceV1,
   OrganizationPublicProjectionV1,
 } from "./contracts";
+import { offeringKindLabels } from "./offeringContracts";
+import type { OrganizationPageReads } from "./pageReads";
 
 import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
+import { postedEventId } from "@/events/organizationRecord";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
@@ -127,6 +130,138 @@ const publicEventSummarySchema = z
   })
   .strict();
 
+const publicOfferingSchema = z
+  .object({
+    id: z.string().min(1).max(200),
+    kind: z.enum([
+      "job",
+      "event",
+      "program",
+      "space",
+      "equipment",
+      "volunteer",
+      "project",
+    ]),
+    kindLabel: z
+      .string()
+      .describe(
+        "The kind in the page's words, such as Program or Volunteering.",
+      ),
+    title: z.string(),
+    description: z.string(),
+    audience: z
+      .string()
+      .describe(
+        "Who it is for, in the Organization's words; empty when unstated.",
+      ),
+    action: z
+      .string()
+      .describe(
+        "What a person does there: Apply, Register, Visit, Inquire or Volunteer.",
+      ),
+    url: httpUrlSchema
+      .nullable()
+      .describe(
+        "Where the Organization says to act; null on an older event hosted on Buffalo Projects.",
+      ),
+    detailsUrl: httpUrlSchema.describe(
+      "The link the page gives: a counted redirect to `url`, or the event's own page.",
+    ),
+    deadline: timestampSchema.nullable(),
+  })
+  .strict();
+
+const publicOpenRolesSchema = z
+  .object({
+    asOf: timestampSchema
+      .nullable()
+      .describe(
+        "The newest read of the employer's sources; null without a job history.",
+      ),
+    historyStart: timestampSchema
+      .nullable()
+      .describe("The first read on record: ages before it are floors."),
+    closedMedian: z
+      .object({
+        days: z.number().int().nonnegative(),
+        postings: z.number().int().nonnegative(),
+      })
+      .strict()
+      .nullable()
+      .describe(
+        "Median days this employer's closed postings stayed up, and how many closed postings that counts.",
+      ),
+    roles: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            jobId: z.string().describe("Pass to get_job for the full posting."),
+            title: z.string(),
+            place: z.string(),
+            detailsUrl: httpUrlSchema,
+            days: z
+              .number()
+              .int()
+              .nonnegative()
+              .nullable()
+              .describe("Whole days the current listing has been up."),
+            floor: z
+              .boolean()
+              .describe(
+                "True when it was already up at the first read, so `days` is a minimum.",
+              ),
+            returns: z
+              .number()
+              .int()
+              .nonnegative()
+              .describe("Times this posting came back after closing."),
+            pay: z
+              .string()
+              .nullable()
+              .describe("Pay as the employer posted it; null when it did not."),
+            applyUrl: httpUrlSchema.nullable(),
+            said: z
+              .string()
+              .nullable()
+              .describe(
+                'The employer\'s own dated word on the role while fresh: "Moog said Nov 10: still hiring."',
+              ),
+          })
+          .strict(),
+      )
+      .max(500),
+  })
+  .strict();
+
+const publicPulseSchema = z
+  .object({
+    lines: z
+      .array(
+        z
+          .object({
+            key: z.enum(["hiring", "hosting", "asking", "quiet"]),
+            lead: z.string(),
+            detail: z.string(),
+            url: httpUrlSchema
+              .nullable()
+              .describe("The section of the page that lists the evidence."),
+          })
+          .strict(),
+      )
+      .max(4),
+    checkedAgo: z
+      .string()
+      .nullable()
+      .describe('How long ago a source was last read: "3 days ago".'),
+    standsBehind: z
+      .string()
+      .describe(
+        "Whether the Organization's team manages the page or only public listings stand behind it.",
+      ),
+  })
+  .strict();
+
 /** Public Organization data. The shape intentionally excludes grants, users, and drafts. */
 const publicOrganizationSchema = z
   .object({
@@ -145,6 +280,23 @@ const publicOrganizationSchema = z
     placements: z.array(publicPlacementSchema).max(100),
     jobs: z.array(publicJobSummarySchema).max(500),
     events: z.array(publicEventSummarySchema).max(500),
+    offerings: z
+      .array(publicOfferingSchema)
+      .max(100)
+      .optional()
+      .describe(
+        "What the Organization published itself: programs, spaces, volunteer asks, project briefs. get_organization only.",
+      ),
+    openRoles: publicOpenRolesSchema
+      .optional()
+      .describe(
+        "Its open roles as the page lists them: days up, returns, employer-posted pay and its own dated answers. get_organization only.",
+      ),
+    pulse: publicPulseSchema
+      .optional()
+      .describe(
+        "The page's first lines: what it is doing now, each with its evidence. get_organization only.",
+      ),
   })
   .strict();
 type PublicOrganization = z.infer<typeof publicOrganizationSchema>;
@@ -261,6 +413,74 @@ const organizationActivityOutputSchema = z
 type OrganizationActivityOutput = z.infer<
   typeof organizationActivityOutputSchema
 >;
+
+/** What get_organization adds to the projection, in the page's own read. */
+export type OrganizationPageReader = (
+  projection: OrganizationPublicProjectionV1,
+) => Promise<Pick<OrganizationPageReads, "offerings" | "openRoles" | "pulse">>;
+
+/** The page's reads, loaded only when a get_organization call needs them. */
+const readPageForMcp: OrganizationPageReader = async (projection) => {
+  const { readOrganizationPageReads } = await import("./pageReads");
+  return readOrganizationPageReads(projection);
+};
+
+function publicPageReads(
+  slug: string,
+  organizationId: string,
+  reads: Awaited<ReturnType<OrganizationPageReader>>,
+): Pick<PublicOrganization, "offerings" | "openRoles" | "pulse"> {
+  const page = `/organizations/${slug}`;
+  return {
+    offerings: reads.offerings.map((offering) => ({
+      id: offering.id,
+      kind: offering.kind,
+      kindLabel: offeringKindLabels[offering.kind],
+      title: offering.title,
+      description: offering.description,
+      audience: offering.audience,
+      action: offering.action,
+      url: absoluteUrl(offering.url),
+      detailsUrl: requiredAbsoluteUrl(
+        offering.url
+          ? `/api/organizations/${encodeURIComponent(organizationId)}/offerings/${offering.id}/go`
+          : `/events/${postedEventId(offering.id)}`,
+        page,
+      ),
+      deadline: timestamp(offering.deadline),
+    })),
+    openRoles: {
+      asOf: timestamp(reads.openRoles.asOf),
+      historyStart: timestamp(reads.openRoles.historyStart),
+      closedMedian: reads.openRoles.closedMedian,
+      roles: reads.openRoles.roles.map((role) => ({
+        id: role.id,
+        jobId: role.jobId,
+        title: role.title,
+        place: role.place,
+        detailsUrl: requiredAbsoluteUrl(role.href, "/jobs"),
+        days: role.days,
+        floor: role.floor,
+        returns: role.returns,
+        pay: role.pay,
+        applyUrl: absoluteUrl(role.applyHref),
+        said: role.said,
+      })),
+    },
+    pulse: {
+      lines: reads.pulse.lines.map((line) => ({
+        key: line.key,
+        lead: line.lead,
+        detail: line.detail,
+        url: line.href
+          ? requiredAbsoluteUrl(`${page}${line.href}`, page)
+          : null,
+      })),
+      checkedAgo: reads.pulse.checked?.ago ?? null,
+      standsBehind: reads.pulse.standsBehind,
+    },
+  };
+}
 
 /** Public projections are supplied by the owning domain modules. */
 export interface PublicOrganizationMcpReader {
@@ -479,8 +699,10 @@ function publicOrganization(
 function createOrganizationMcpReader(
   options: {
     readonly organizationRepository?: OrganizationPublicRepository;
+    readonly readPage?: OrganizationPageReader;
   } = {},
 ): PublicOrganizationMcpReader {
+  const readPage = options.readPage ?? readPageForMcp;
   let publicOrganizationsPromise:
     | Promise<readonly OrganizationPublicProjectionV1[]>
     | undefined;
@@ -550,7 +772,30 @@ function createOrganizationMcpReader(
       return results;
     },
     async getOrganization(idOrSlug: string) {
-      return project(await getPublicOrganizationProjection(idOrSlug));
+      const projection = await getPublicOrganizationProjection(idOrSlug);
+      const organization = project(projection);
+      if (!projection || !organization) {
+        return organization;
+      }
+      // The page's own reads are additive: without them the record still answers.
+      let reads: Awaited<ReturnType<OrganizationPageReader>> | null = null;
+      try {
+        reads = await readPage(projection);
+      } catch (error) {
+        console.error("[organizations] page reads unavailable to MCP", error);
+      }
+      if (!reads) {
+        return organization;
+      }
+      const extended = publicOrganizationSchema.safeParse({
+        ...organization,
+        ...publicPageReads(
+          projection.organization.slug,
+          projection.organization.id,
+          reads,
+        ),
+      });
+      return extended.success ? extended.data : organization;
     },
     async listOrganizationActivity(input: ListOrganizationActivityInput) {
       const organization = project(
@@ -641,6 +886,8 @@ export interface OrganizationMcpOptions {
   readonly organizationRepository?: OrganizationPublicRepository;
   /** Tests pass a fake; production projects the Organization repository. */
   readonly publicReader?: PublicOrganizationMcpReader;
+  /** What get_organization adds from the page's reads; tests pass a fake. */
+  readonly readOrganizationPage?: OrganizationPageReader;
 }
 
 /**
@@ -656,6 +903,7 @@ export function registerOrganizationMcpTools(
     options.publicReader ??
     createOrganizationMcpReader({
       organizationRepository: options.organizationRepository,
+      readPage: options.readOrganizationPage,
     });
   server.registerTool(
     "find_organizations",
@@ -709,7 +957,7 @@ export function registerOrganizationMcpTools(
     {
       title: "Get an Organization",
       description:
-        "Get one public Organization with its sources and the current Jobs and Events those sources state.",
+        "Get one public Organization with its sources and the current Jobs and Events those sources state, plus what its page shows: the offerings it published, its open roles with days up and employer-posted pay, and the pulse lines on top.",
       inputSchema: getOrganizationInputSchema,
       outputSchema: getOrganizationOutputSchema,
       annotations: {

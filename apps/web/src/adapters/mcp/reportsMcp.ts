@@ -2,7 +2,15 @@ import { cappedLimit } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import { CITATION_KIT_PATH, type CitationKit } from "@/citations/kit";
+import {
+  citationDiagrams,
+  citationKit,
+  citationKitPathFor,
+  citationOccupations,
+  type CitationDiagrams,
+} from "@/citations/live";
+import { ONET_ATTRIBUTION, socCode } from "@/jobs/occupations";
 import { JOBS_DATA_LICENSE_URL } from "@/lib/jsonLd";
 import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { matchesWords } from "@/lib/wordMatch";
@@ -26,6 +34,10 @@ import {
   JOBS_EDITIONS_PATH,
   jobsEditionPath,
 } from "@/reports/jobsEditionPaths";
+import {
+  OCCUPATION_WAGES_DATASET,
+  STATE_REGION_COUNTIES,
+} from "@/reports/occupationBenchmarks";
 import type {
   PulseGroup,
   PulseSlice,
@@ -630,6 +642,164 @@ export function readPayByRole(
   };
 }
 
+export const getOccupationFiguresInputSchema = z
+  .object({
+    occupation: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .describe(
+        'A 2018 SOC code ("29-1141"), an O*NET-SOC code ("29-1141.00"), or words from the occupation\'s title ("registered nurses"). Every word must match.',
+      ),
+    limit: cappedLimit(10, 5).describe(
+      "Occupations to return when words match several, default 5, at most 10.",
+    ),
+  })
+  .strict();
+
+const occupationFiguresSchema = z.object({
+  socCode: z.string(),
+  title: z.string(),
+  pageUrl: z.url().describe("The occupation's page of figures to cite."),
+  asOf: z
+    .string()
+    .describe("The Buffalo date Buffalo Projects' posting counts were read."),
+  openings: count.describe(
+    "Open postings Buffalo Projects read for it; 0 means the state's figures only.",
+  ),
+  postingsWithPay: count,
+  paragraph: z
+    .string()
+    .describe("The page's paragraph, ready to quote with its sources."),
+  state: z
+    .object({
+      area: z.string(),
+      counties: z.array(z.string()),
+      employment: count
+        .nullable()
+        .describe(
+          "Jobs the state counts; null where it withholds the estimate.",
+        ),
+      medianWage: z
+        .number()
+        .nullable()
+        .describe("Annual median wage, dollars."),
+      entryWage: z
+        .number()
+        .nullable()
+        .describe("Mean of the lowest third of wages, dollars a year."),
+      experiencedWage: z
+        .number()
+        .nullable()
+        .describe("Mean of the upper two thirds, dollars a year."),
+      projection: z
+        .object({
+          baseYear: z.number().int(),
+          projectedYear: z.number().int(),
+          base: count,
+          projected: count,
+          changePercent: z.number(),
+          annualOpenings: count.describe(
+            "Openings a year from growth and from people leaving the occupation.",
+          ),
+        })
+        .nullable(),
+    })
+    .describe(
+      "New York State Department of Labor figures for its Western New York region (five counties; Buffalo Projects reads eight, so never divide one by the other).",
+    ),
+  figures: z.array(
+    z.object({ label: z.string(), value: z.string(), source: z.string() }),
+  ),
+  sources: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      citation: z.string(),
+      url: z.url(),
+    }),
+  ),
+});
+
+export const getOccupationFiguresOutputSchema = z.object({
+  occupations: z.array(occupationFiguresSchema),
+  totalMatching: count,
+  indexUrl: z.url(),
+  license: z.url(),
+});
+
+/** The kits a request names: one code, or every occupation whose title has the words. */
+export function readOccupationFigures(
+  input: z.infer<typeof getOccupationFiguresInputSchema>,
+  read: {
+    kit: (code: string) => CitationKit | null;
+    diagrams: (code: string) => CitationDiagrams | null;
+    occupations: () => readonly { socCode: string; title: string }[];
+    pathFor: (soc: string) => string | null;
+  } = {
+    kit: citationKit,
+    diagrams: citationDiagrams,
+    occupations: citationOccupations,
+    pathFor: citationKitPathFor,
+  },
+): z.infer<typeof getOccupationFiguresOutputSchema> {
+  const query = input.occupation.trim();
+  // A code the state reports combined (31-1121) is read under its group's line.
+  const coded = /^\d{2}-\d{4}(?:\.\d{2})?$/u.test(query)
+    ? (read.pathFor(socCode(query))?.slice(CITATION_KIT_PATH.length + 1) ??
+      null)
+    : null;
+  const codes = coded
+    ? [coded]
+    : read
+        .occupations()
+        .filter((occupation) => matchesWords([occupation.title], query))
+        .map((occupation) => occupation.socCode);
+  const occupations = codes.slice(0, input.limit).flatMap((code) => {
+    const kit = read.kit(code);
+    const diagrams = read.diagrams(code);
+    if (!kit || !diagrams) {
+      return [];
+    }
+    const { benchmark, years } = diagrams;
+    return [
+      {
+        socCode: kit.socCode,
+        title: kit.title,
+        pageUrl: agentPageUrl(kit.path),
+        asOf: kit.asOf,
+        openings: kit.openings,
+        postingsWithPay: kit.postingsWithPay,
+        paragraph: kit.paragraph,
+        state: {
+          area: OCCUPATION_WAGES_DATASET.area,
+          counties: [...STATE_REGION_COUNTIES],
+          employment: benchmark.employment,
+          medianWage: benchmark.medianWage,
+          entryWage: benchmark.entryWage,
+          experiencedWage: benchmark.experiencedWage,
+          projection: benchmark.projection
+            ? {
+                baseYear: years.base,
+                projectedYear: years.projected,
+                ...benchmark.projection,
+              }
+            : null,
+        },
+        figures: kit.figures.map((figure) => ({ ...figure })),
+        sources: kit.sources.map((source) => ({ ...source })),
+      },
+    ];
+  });
+  return {
+    occupations,
+    totalMatching: codes.length,
+    indexUrl: agentPageUrl(CITATION_KIT_PATH),
+    license: JOBS_DATA_LICENSE_URL,
+  };
+}
+
 /** The same role list /jobs/pay reads: current openings, newest check. */
 function readJobRoles() {
   const projection = getBuffaloNowProjection();
@@ -678,5 +848,18 @@ export function registerReportsMcpTools(server: McpServer): void {
       annotations: READ_ONLY,
     },
     (input) => jsonResult(readPayByRole(input)),
+  );
+
+  server.registerTool(
+    "get_occupation_figures",
+    {
+      title: "Get an occupation's Western New York figures",
+      description:
+        "What New York State publishes for one occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year) beside the postings Buffalo Projects read for it, with a paragraph and a citation for each source. The same figures as buffaloprojects.com/data/jobs/cite/{soc}. Pass a SOC code or title words. For pay employers posted by role, use get_pay_by_role.",
+      inputSchema: getOccupationFiguresInputSchema,
+      outputSchema: getOccupationFiguresOutputSchema,
+      annotations: READ_ONLY,
+    },
+    (input) => jsonResult(readOccupationFigures(input)),
   );
 }

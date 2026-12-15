@@ -238,12 +238,105 @@ describe("public network MCP composition", () => {
       }),
       {
         enforceRateLimit: async () => ({ allowed: true }),
-        createServer: () => createPublicMcpServer({ organizationRepository }),
+        createServer: () =>
+          createPublicMcpServer({
+            organizationRepository,
+            readOrganizationPage: async () => ({
+              offerings: [
+                {
+                  id: "off1",
+                  kind: "volunteer",
+                  title: "Mentor a team",
+                  description: "Two evenings a month.",
+                  audience: "Engineers",
+                  action: "Volunteer",
+                  url: "https://operator.example/mentor",
+                  deadline: null,
+                },
+              ],
+              openRoles: {
+                organizationName: organization.displayName,
+                organizationSlug: organization.slug,
+                asOf: ORGANIZATION_NOW,
+                historyStart: ORGANIZATION_NOW,
+                closedMedian: { days: 21, postings: 4 },
+                unreadDays: [],
+                roles: [
+                  {
+                    id: "job:1",
+                    key: "welder",
+                    title: "Welder",
+                    href: "/jobs/welder-1",
+                    jobId: "welder-1",
+                    place: "Buffalo, NY",
+                    days: 12,
+                    floor: false,
+                    returns: 1,
+                    pay: "$24/hour",
+                    applyHref: "/go/jobs/welder-1",
+                    said: "Operator said Dec 1: still hiring.",
+                  },
+                ],
+              },
+              pulse: {
+                lines: [
+                  {
+                    key: "hiring",
+                    lead: "Hiring for 1 role.",
+                    detail: "",
+                    href: "#organization-jobs",
+                  },
+                ],
+                checked: {
+                  tone: "fresh",
+                  days: 0,
+                  ago: "today",
+                  date: "Dec 15",
+                },
+                standsBehind: "Built from public listings.",
+              },
+            }),
+          }),
       },
     );
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    // What the page shows beyond the projection: offerings, open roles, pulse.
+    expect(body.result.structuredContent.organization).toMatchObject({
+      offerings: [
+        {
+          kind: "volunteer",
+          kindLabel: "Volunteering",
+          title: "Mentor a team",
+          detailsUrl: expect.stringMatching(
+            /^https:\/\/buffaloprojects\.com\/api\/organizations\/.+\/offerings\/off1\/go$/u,
+          ),
+        },
+      ],
+      openRoles: {
+        closedMedian: { days: 21, postings: 4 },
+        roles: [
+          {
+            jobId: "welder-1",
+            days: 12,
+            returns: 1,
+            pay: "$24/hour",
+            detailsUrl: "https://buffaloprojects.com/jobs/welder-1",
+            said: "Operator said Dec 1: still hiring.",
+          },
+        ],
+      },
+      pulse: {
+        lines: [
+          {
+            key: "hiring",
+            url: `https://buffaloprojects.com/organizations/${organization.slug}#organization-jobs`,
+          },
+        ],
+        checkedAgo: "today",
+      },
+    });
     expect(body.result.structuredContent.organization).toMatchObject({
       name: organization.displayName,
       summary: "The operator-maintained description.",

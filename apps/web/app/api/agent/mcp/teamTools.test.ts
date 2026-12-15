@@ -1,8 +1,10 @@
+// @vitest-environment node
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createProjectRecordMcpServer } from "./servers.js";
+import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -12,7 +14,7 @@ afterEach(() => {
 async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
-  const server = createProjectRecordMcpServer();
+  const server = createPublicMcpServer({ record: true });
   const client = new Client({ name: "team-protocol-test", version: "0.0.0" });
   try {
     await Promise.all([

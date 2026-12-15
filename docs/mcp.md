@@ -39,6 +39,10 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 `coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs.
 
+`search_jobs` takes `employmentType`, the filter `/jobs/full-time` and `/jobs/part-time` read. `search_events` takes `newSince`: events first listed after it, from the first-seen ledger `/new-this-week` reads. `get_organization` carries what the Organization page shows beyond its sources: `offerings` it published, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`, read by `organizations/pageReads.ts` for both. `get_occupation_figures` is `/data/jobs/cite/{soc}`: the state's Western New York employment, wages and outlook for one occupation beside our posting counts, with each source's citation.
+
+`tools/list` is leaned on `/mcp` and on a keyed call alike (`app/mcp/leanToolList.ts`): no `$schema`, titles, date regexes or safe-integer bounds; output schemas drop checks that only validate our own answer and write each repeated shape once under `$defs`. On 12/15 that took the keyed list from 202 KB to 159 KB and the public one from 153 KB to 137 KB, with `get_occupation_figures` and the Organization fields added.
+
 `get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows; the CSV stays a link. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay. `noEquityStated` is true only when the program's page says it takes no equity.
 
 ## Contracts worth knowing
@@ -47,7 +51,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds thirteen tools over a person's own projects, teams, handoffs and week. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these thirteen, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds thirteen tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these thirteen, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 

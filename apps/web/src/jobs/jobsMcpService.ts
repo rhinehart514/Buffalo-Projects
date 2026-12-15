@@ -358,6 +358,7 @@ function toSearchQuery(
     opportunityKind: input.opportunityKind ?? null,
     sector: input.sector ?? interpreted.sector ?? null,
     workMode: input.workMode ?? interpreted.workMode ?? null,
+    employmentType: input.employmentType ?? null,
     sourceTier: input.sourceTier ?? null,
     minPay: input.minPay ?? null,
     compensationPeriod: input.compensationPeriod ?? null,

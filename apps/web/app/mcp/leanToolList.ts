@@ -5,6 +5,13 @@
  * every integer gets. Agents pay for the whole list on every turn, so drop
  * those and keep everything that carries meaning: types, enums, formats,
  * required fields and every description.
+ *
+ * Output schemas then say each repeated shape once: a job row, a pay range or
+ * a tally row that appears in several places moves to `$defs` and is pointed
+ * at with `$ref`, so the same object is never spelled out twice. Output
+ * schemas also drop what only checks the server's own answer and tells an
+ * agent nothing: `additionalProperties: false`, string lengths and patterns,
+ * and defaults (an answer always carries its value).
  */
 
 const FORMATS_THAT_SAY_IT = new Set([
@@ -67,6 +74,122 @@ export function leanSchema(schema: Json, underProperties = false): Json {
   return lean;
 }
 
+type JsonObject = { [key: string]: Json };
+
+/** Keywords whose value is one schema, or a list of them. */
+const SCHEMA_KEYS = new Set(["items", "additionalProperties", "not"]);
+const SCHEMA_LIST_KEYS = new Set(["anyOf", "oneOf", "allOf", "prefixItems"]);
+/** Keywords whose value maps names to schemas. */
+const SCHEMA_MAP_KEYS = new Set(["properties", "$defs"]);
+/** A shape shorter than this is cheaper to repeat than to point at. */
+const MIN_SHARED_LENGTH = 40;
+
+/** Every subschema below `schema`, each with where it sits so it can be replaced. */
+function subschemas(
+  schema: Json,
+  visit: (node: JsonObject, replace: (next: Json) => void) => void,
+): void {
+  if (!isRecord(schema)) {
+    return;
+  }
+  for (const [key, value] of Object.entries(schema)) {
+    if (SCHEMA_KEYS.has(key) && isRecord(value)) {
+      visit(value, (next) => (schema[key] = next));
+      subschemas(value, visit);
+    } else if (SCHEMA_LIST_KEYS.has(key) && Array.isArray(value)) {
+      value.forEach((item, index) => {
+        if (isRecord(item)) {
+          visit(item, (next) => (value[index] = next));
+          subschemas(item, visit);
+        }
+      });
+    } else if (SCHEMA_MAP_KEYS.has(key) && isRecord(value)) {
+      for (const [name, item] of Object.entries(value)) {
+        if (isRecord(item)) {
+          if (key !== "$defs") {
+            visit(item, (next) => (value[name] = next));
+          }
+          subschemas(item, visit);
+        }
+      }
+    }
+  }
+}
+
+const OUTPUT_CHECKS_ONLY = ["minLength", "maxLength", "pattern", "default"];
+
+/** Drops what only validates the server's own answer from every output subschema. */
+function withoutOutputChecks(schema: Json): void {
+  const strip = (node: JsonObject) => {
+    if (node["additionalProperties"] === false) {
+      delete node["additionalProperties"];
+    }
+    for (const key of OUTPUT_CHECKS_ONLY) {
+      delete node[key];
+    }
+  };
+  if (isRecord(schema)) {
+    strip(schema);
+    subschemas(schema, strip);
+  }
+}
+
+/**
+ * Moves each shape the schema spells out more than once into `$defs`, largest
+ * saving first, until nothing repeated is worth a pointer. Every reference
+ * resolves inside the same schema, so validators read it unchanged.
+ */
+export function sharedDefinitions(input: Json): Json {
+  // SAFETY: a JSON round trip of a JSON value is a JSON value.
+  const schema = JSON.parse(JSON.stringify(input)) as Json;
+  if (!isRecord(schema)) {
+    return schema;
+  }
+  const existing = schema["$defs"] ?? null;
+  const taken = new Set(isRecord(existing) ? Object.keys(existing) : []);
+  let next = 0;
+  for (;;) {
+    const seen = new Map<string, { count: number; length: number }>();
+    subschemas(schema, (node) => {
+      const text = JSON.stringify(node);
+      if (text.length < MIN_SHARED_LENGTH) {
+        return;
+      }
+      const entry = seen.get(text);
+      seen.set(text, { count: (entry?.count ?? 0) + 1, length: text.length });
+    });
+    let best: string | null = null;
+    let bestSaving = 0;
+    for (const [text, { count, length }] of seen) {
+      // Each use becomes {"$ref":"#/$defs/sN"}; the shape is written once.
+      const saving = (count - 1) * length - count * 22;
+      if (count > 1 && saving > bestSaving) {
+        best = text;
+        bestSaving = saving;
+      }
+    }
+    if (best === null) {
+      return schema;
+    }
+    while (taken.has(`s${next}`)) {
+      next += 1;
+    }
+    const name = `s${next}`;
+    taken.add(name);
+    const shape = best;
+    subschemas(schema, (node, replace) => {
+      if (JSON.stringify(node) === shape) {
+        replace({ $ref: `#/$defs/${name}` });
+      }
+    });
+    const current = schema["$defs"] ?? null;
+    const defs: JsonObject = isRecord(current) ? current : {};
+    // SAFETY: `shape` is the serialization of a schema object above.
+    defs[name] = JSON.parse(shape) as Json;
+    schema["$defs"] = defs;
+  }
+}
+
 /** A JSON-RPC tools/list response body with each tool's schemas leaned. */
 export function leanToolListBody(body: string): string {
   let parsed: Json;
@@ -90,11 +213,27 @@ export function leanToolListBody(body: string): string {
     const lean = { ...tool };
     for (const key of ["inputSchema", "outputSchema"]) {
       const schema = tool[key];
-      if (schema !== undefined) {
-        lean[key] = leanSchema(schema);
+      if (schema === undefined) {
+        continue;
       }
+      const leaned = leanSchema(schema);
+      if (key === "outputSchema") {
+        withoutOutputChecks(leaned);
+      }
+      lean[key] = sharedDefinitions(leaned);
     }
     return lean;
   });
   return JSON.stringify({ ...parsed, result: { ...result, tools } });
+}
+
+/** Whether a JSON-RPC body is a single tools/list request; batches are left alone. */
+export function asksForToolList(body: string): boolean {
+  try {
+    // SAFETY: JSON.parse only ever yields JSON values; the read below narrows first.
+    const parsed = JSON.parse(body) as Json;
+    return isRecord(parsed) && parsed["method"] === "tools/list";
+  } catch {
+    return false;
+  }
 }

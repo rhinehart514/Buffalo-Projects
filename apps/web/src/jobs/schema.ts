@@ -1,4 +1,5 @@
 import {
+  EMPLOYMENT_TYPES,
   OPPORTUNITY_KINDS,
   SECTORS,
   SOURCE_TIERS,
@@ -41,18 +42,7 @@ export type SourceTier = z.infer<typeof SourceTierSchema>;
 export const WorkModeSchema = z.enum(WORK_MODES);
 export type WorkMode = z.infer<typeof WorkModeSchema>;
 
-export const EmploymentTypeSchema = z.enum([
-  "full_time",
-  "part_time",
-  "temporary",
-  "seasonal",
-  "contract",
-  "internship",
-  "fellowship",
-  "per_diem",
-  "civil_service",
-  "unknown",
-]);
+export const EmploymentTypeSchema = z.enum(EMPLOYMENT_TYPES);
 export type EmploymentType = z.infer<typeof EmploymentTypeSchema>;
 
 export const FreshnessSchema = z.enum([
