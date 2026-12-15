@@ -64,7 +64,7 @@ it("offers a retry when the read fails", async () => {
   vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 500 }));
   render(<ClicksTab />);
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Failed to load outbound clicks",
+    "Unable to load outbound clicks. Refresh to try again.",
   );
   expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
 });

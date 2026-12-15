@@ -576,6 +576,7 @@ details[open] [data-bp-disclosure-content] {
 
 [data-sonner-toast] {
   @apply rounded-well bg-ink font-sans text-control font-medium text-inverse;
+  border: 1px solid transparent;
   box-shadow: var(--shadow-float);
 }
 

@@ -242,7 +242,9 @@ export default function SettingsPage() {
         const data = z
           .object({ error: z.string() })
           .safeParse(await res.json().catch(() => null));
-        return data.success ? data.data.error : "Failed to update password.";
+        return data.success
+          ? data.data.error
+          : "Unable to update your password. Try again.";
       }
       // The server revokes every session after a password change. Sign this
       // browser back in with the new password so it keeps working.
@@ -329,7 +331,9 @@ export default function SettingsPage() {
         say({
           look: "toast",
           tone: "failed",
-          text: data.success ? data.data.error : "Failed to delete account.",
+          text: data.success
+            ? data.data.error
+            : "Unable to delete your account. Try again.",
           irreversible: true,
         });
         return;
@@ -343,7 +347,7 @@ export default function SettingsPage() {
       say({
         look: "toast",
         tone: "failed",
-        text: "Failed to delete account. Please contact support.",
+        text: "Unable to delete your account. Check your connection and try again.",
         irreversible: true,
       });
     } finally {

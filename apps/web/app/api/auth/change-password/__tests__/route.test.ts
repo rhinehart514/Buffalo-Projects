@@ -125,7 +125,7 @@ describe("POST /api/auth/change-password", () => {
     const response = await POST(request({ newPassword: "StrongPass1" }));
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({
-      error: "Failed to update password",
+      error: "Unable to update your password. Try again.",
     });
   });
 });

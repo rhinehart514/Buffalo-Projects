@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { counted } from "@/lib/counted";
+
 /** What deleting an account removes, counted; read by settings before the delete. */
 export const accountDeletionPreviewSchema = z.object({
   projectsDeleted: z.number().int().min(0),
@@ -15,10 +17,6 @@ export const accountDeletionPreviewSchema = z.object({
 export type AccountDeletionPreview = z.infer<
   typeof accountDeletionPreviewSchema
 >;
-
-function counted(n: number, one: string, many = `${one}s`) {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-}
 
 function list(parts: readonly string[]) {
   if (parts.length <= 1) {
@@ -45,7 +43,7 @@ export function deletionPreviewWords(preview: AccountDeletionPreview) {
     /** "3 projects, 5 saved items and your profile" */
     deleted: list([...deleted, "your profile"]),
     keys: preview.agentKeys
-      ? `${counted(preview.agentKeys, "agent key")} stop${preview.agentKeys === 1 ? "s" : ""} working.`
+      ? `${counted(preview.agentKeys, "agent key stops", "agent keys stop")} working.`
       : null,
     left: left.length
       ? `You leave ${list(left)}; they stay with the people still on them.`

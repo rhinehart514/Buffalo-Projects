@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { counted } from "@/lib/counted";
 import type { PublicMapItem } from "@/map/types";
 
 /**
@@ -54,10 +55,6 @@ export function watchOf(item: WatchedItem): SavedWatch | null {
     };
   }
   return null;
-}
-
-function counted(n: number, one: string, many: string) {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
 /**

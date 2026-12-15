@@ -12,6 +12,8 @@ import { STAGE_ORDER, type Stage } from "./core";
 import { QUIET_DAYS, type ProjectMeasures } from "./measures";
 import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 
+import { counted } from "@/lib/counted";
+
 // Health (docs/product.md, 12/14): our own score of a Project, private to its
 // people and their agents, read only from evidence a connected source wrote
 // itself (the caller hands in `sourced`). It is built from the same readings
@@ -211,8 +213,6 @@ function buffaloDay(instant: number): number {
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** A share of the bar, straight. */
 const linear = (value: number, bar: number) => clamp(value / bar);
@@ -322,7 +322,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         id: "shipping.slope",
         label: label.slope,
         earned: slopeEarned(recent, before),
-        fact: `${plural(recent, "day")} of progress in the last 4 weeks, ${before} the 4 before`,
+        fact: `${counted(recent, "day")} of progress in the last 4 weeks, ${before} the 4 before`,
         fills,
       }),
     ];
@@ -354,7 +354,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
             label: label.live,
             earned: linear(recent, BAR.liveDays),
             fact: recent
-              ? `Went live on ${plural(recent, "day")} in the last 4 weeks`
+              ? `Went live on ${counted(recent, "day")} in the last 4 weeks`
               : "Nothing went live in the last 4 weeks",
             fills: LIVE_SOURCE_KINDS,
           }),
@@ -446,7 +446,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         .map((r) => ago(r.at)),
     );
     const words = (n: number) =>
-      useFlow ? `${plural(n, one, many)} reached` : plural(n, one, many);
+      useFlow ? `${counted(n, one, many)} reached` : counted(n, one, many);
     return [
       check({
         id: "usage.level",
@@ -510,7 +510,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
             currency,
             maximumFractionDigits: 0,
           }).format(n)
-        : plural(n, "payment");
+        : counted(n, "payment");
     const recent = total(0, SPAN);
     const before = total(SPAN, 2 * SPAN);
     const weeks = weeksOf(orders.map((o) => ago(o.at)));

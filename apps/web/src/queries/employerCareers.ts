@@ -7,6 +7,7 @@ import {
 import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
+import { counted } from "@/lib/counted";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -23,10 +24,6 @@ export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS =
   MIN_INDEXABLE_COLLECTION_JOBS;
 
 /** Google's description cut, as `metaDescription` applies it. */
-
-function plural(count: number, word: string, many = `${word}s`): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? word : many}`;
-}
 
 export function employerLocationPath(
   employerSlug: string,
@@ -448,7 +445,7 @@ function fits(title: string): boolean {
 
 /** "Tops Friendly Markets Careers: 80 Jobs in Buffalo & WNY", shortened to fit. */
 export function employerCareersTitle(employer: string, count: number): string {
-  const jobs = plural(count, "Job");
+  const jobs = counted(count, "Job");
   return (
     [
       `${employer} Careers: ${jobs} in Buffalo & WNY`,
@@ -467,7 +464,7 @@ export function employerLocationTitle(
   town: string,
   count: number,
 ): string {
-  const openings = plural(count, "opening");
+  const openings = counted(count, "opening");
   return (
     [
       `${employer} Jobs in ${place}: ${openings}`,
@@ -515,7 +512,7 @@ function townList(towns: readonly EmployerTown[], shown = 5): string {
     named.length <= 1
       ? named.join("")
       : `${named.slice(0, -1).join(", ")}${rest ? ", " : " and "}${named.at(-1)}`;
-  return rest ? `${list} and ${plural(rest, "more town")}` : list;
+  return rest ? `${list} and ${counted(rest, "more town")}` : list;
 }
 
 export interface HiringAnswer {
@@ -576,7 +573,7 @@ export function hiringAnswers(
       question: place
         ? `Is ${facts.employer} hiring in ${place}?`
         : `Is ${facts.employer} hiring?`,
-      answer: `Yes. Buffalo Projects shows ${plural(facts.count, "current opening")} at ${facts.employer} in ${where}${facts.schedule ? `: ${facts.schedule}` : ""}.${checked}`,
+      answer: `Yes. Buffalo Projects shows ${counted(facts.count, "current opening")} at ${facts.employer} in ${where}${facts.schedule ? `: ${facts.schedule}` : ""}.${checked}`,
     },
   ];
   if (!place && facts.towns.length) {
@@ -586,7 +583,7 @@ export function hiringAnswers(
         facts.towns.length === 1 && !facts.withoutTown
           ? `All in ${facts.towns[0]!.label}.`
           : `${townList(facts.towns)}.`
-      }${facts.withoutTown ? ` ${plural(facts.withoutTown, "more opening names", "more openings name")} no town.` : ""}`,
+      }${facts.withoutTown ? ` ${counted(facts.withoutTown, "more opening names", "more openings name")} no town.` : ""}`,
     });
   }
   if (facts.pay.length) {
@@ -596,7 +593,7 @@ export function hiringAnswers(
     );
     answers.push({
       question: `How much does ${facts.employer} pay${place ? ` in ${place}` : ""}?`,
-      answer: `${facts.employer} posts pay on ${facts.payListings.toLocaleString("en-US")} of ${plural(facts.count, "listing")}: ${ranges.join("; ")}. Pay shown is the employer's own posted range, never an estimate.`,
+      answer: `${facts.employer} posts pay on ${facts.payListings.toLocaleString("en-US")} of ${counted(facts.count, "listing")}: ${ranges.join("; ")}. Pay shown is the employer's own posted range, never an estimate.`,
     });
   }
   const { careersUrl, applicationHost, foundThrough } = facts.apply;
@@ -638,9 +635,9 @@ export function employerCareersDescription(facts: EmployerHiringFacts): string {
     const towns = facts.towns.slice(0, shown).map((town) => town.label);
     const more = facts.towns.length - towns.length;
     const where = towns.length
-      ? ` in ${towns.join(", ")}${more ? ` and ${plural(more, "more town")}` : ""}`
+      ? ` in ${towns.join(", ")}${more ? ` and ${counted(more, "more town")}` : ""}`
       : "";
-    return `${plural(facts.count, "open job")} at ${facts.employer}${where}${schedule}.${apply}`;
+    return `${counted(facts.count, "open job")} at ${facts.employer}${where}${schedule}.${apply}`;
   });
   // Fewer towns and shorter words before losing the apply sentence to the cut.
   return (
@@ -656,7 +653,7 @@ export function employerLocationDescription(
   const pay = facts.pay[0]
     ? ` Posted pay: ${formatPayRange(facts.pay[0])}.`
     : "";
-  const lead = `${plural(facts.count, "opening")} at ${facts.employer} in ${place}${schedule}.`;
+  const lead = `${counted(facts.count, "opening")} at ${facts.employer} in ${place}${schedule}.`;
   const apply = ` Apply on ${possessive(facts.employer)} own site.`;
   const full = `${lead}${pay}${apply}`;
   return metaDescription(full) === full ? full : `${lead}${apply}${pay}`;

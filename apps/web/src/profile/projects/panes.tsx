@@ -611,7 +611,7 @@ export function ImportPanel({
             aria-label="A site or repository address"
             value={address}
             onChange={(event) => setAddress(event.target.value)}
-            placeholder="yoursite.com or github.com/you/repo"
+            placeholder="github.com/you/repo or yoursite.com"
             maxLength={500}
             autoFocus={focus === "site"}
             disabled={working !== null}

@@ -11,6 +11,7 @@ import {
   findVarFallbacks,
   findUngatedHover,
   findCardsOnALine,
+  findRingsWithoutEdge,
   findUnreadTokenDefinitions,
   isBlueColor,
 } from "./audit-ui-drift-tokens.mjs";
@@ -307,5 +308,24 @@ test("a white card on a line is found; a shadowed card, a divider and an input a
       ({ name, value, line }) => ({ name, value, line }),
     ),
     [{ name: "card on a line", value: ".lined", line: 1 }],
+  );
+});
+
+test("a shadow ring with no border under it is found; an edge on the base rule covers its states", () => {
+  const source = [
+    ".bare { background: var(--color-card); box-shadow: var(--shadow-card); }",
+    ".edged { border: 1px solid transparent; box-shadow: var(--shadow-float); }",
+    ".row { border: 1px solid transparent; }",
+    ".row:focus-within, .shell .row[aria-pressed] { box-shadow: var(--shadow-card-hover); }",
+    ".flat { border: 0; box-shadow: var(--shadow-card); }",
+  ].join("\n");
+  assert.deepEqual(
+    findRingsWithoutEdge({ file: "src/x/X.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [
+      { name: "ring without an edge", value: ".bare", line: 1 },
+      { name: "ring without an edge", value: ".flat", line: 5 },
+    ],
   );
 });

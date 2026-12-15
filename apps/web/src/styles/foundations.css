@@ -25,7 +25,9 @@
 
   --color-ink: oklch(14.1% 0.004 286); /* #09090B titles and values */
   --color-ink-2: oklch(44.2% 0.015 286); /* #52525B body and one-liners */
-  --color-ink-3: oklch(55.2% 0.014 286); /* #71717A handles, times, counts */
+  --color-ink-3: oklch(
+    52.8% 0.014 286
+  ); /* #6A6A73 handles, times, counts; 4.5:1 on every surface, hover included */
   --color-inverse: oklch(100% 0 0); /* text on blue and ink fills */
 
   --color-brand: oklch(

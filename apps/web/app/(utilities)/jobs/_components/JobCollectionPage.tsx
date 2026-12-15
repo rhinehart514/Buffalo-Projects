@@ -21,6 +21,7 @@ import {
 } from "@/components/patterns/IndexPage";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
+import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -386,7 +387,7 @@ export function JobList({
           rows={full.map(roleRow)}
           bulk={BULK}
           peek={peekJob}
-          summary={`${inGrid.toLocaleString("en-US")} of ${plural(jobs.length, "opening")} in full`}
+          summary={`${inGrid.toLocaleString("en-US")} of ${counted(jobs.length, "opening")} in full`}
         />
       ) : null}
       {linked.length ? (
@@ -420,10 +421,6 @@ export function JobList({
       ) : null}
     </>
   );
-}
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
 export function JobCollectionPage({
@@ -515,8 +512,8 @@ export function JobCollectionPage({
     ],
   };
   const summary = [
-    plural(jobs.length, "current opening"),
-    kind === "employer" ? null : plural(facts.employers, "employer"),
+    counted(jobs.length, "current opening"),
+    kind === "employer" ? null : counted(facts.employers, "employer"),
     `${facts.listingsWithPay.toLocaleString("en-US")} with pay`,
     facts.latestCheck
       ? `checked ${formatBuffaloDate(facts.latestCheck)}`
@@ -562,7 +559,7 @@ export function JobCollectionPage({
             ])}
           >
             <p>
-              {plural(facts.sources, "credited source")}
+              {counted(facts.sources, "credited source")}
               {facts.latestCheck
                 ? ` · Most recently checked ${formatBuffaloDate(facts.latestCheck)}`
                 : ""}

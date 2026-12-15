@@ -16,6 +16,7 @@ import { UnreadEmployer } from "../_components/UnreadEmployer";
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
 import { organizationPathForEmployer } from "@/composition/employerOrganization";
 import { unreadEmployerSource } from "@/jobs/jobSearchService";
+import { counted } from "@/lib/counted";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import {
@@ -102,7 +103,7 @@ export default async function EmployerJobsPage({ params }: Props) {
   return (
     <JobCollectionPage
       title={`${collection.label} careers`}
-      description={`${facts.count.toLocaleString("en-US")} current ${collection.label} opening${facts.count === 1 ? "" : "s"} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
+      description={`${counted(facts.count, `current ${collection.label} opening`)} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
       canonicalPath={canonicalPath}
       organization={organization}

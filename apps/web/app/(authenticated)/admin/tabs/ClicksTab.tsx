@@ -55,7 +55,7 @@ export function ClicksTab() {
       setReport(json.data);
     } catch (err) {
       logger.error("Failed to load admin/outbound-clicks:", err);
-      setError("Failed to load outbound clicks");
+      setError("Unable to load outbound clicks. Refresh to try again.");
     } finally {
       setLoading(false);
     }

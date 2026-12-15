@@ -17,6 +17,7 @@ import { resolveEndedSeriesRedirect } from "@/events/pastEventRedirect";
 import { findSeries } from "@/events/series";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
+import { counted } from "@/lib/counted";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -159,7 +160,7 @@ export default async function EventSeriesPage({ params }: Props) {
       />
       <EventListView
         title={page.heading}
-        summary={`${summary.upcomingCount} upcoming date${summary.upcomingCount === 1 ? "" : "s"} · a recurring program hosted by ${page.hostName}.`}
+        summary={`${counted(summary.upcomingCount, "upcoming date")} · a recurring program hosted by ${page.hostName}.`}
         aside={
           <>
             {page.about ? <p>{page.about}.</p> : null}

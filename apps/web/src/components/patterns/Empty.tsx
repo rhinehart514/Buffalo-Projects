@@ -160,8 +160,8 @@ export function Empty(props: EmptyProps) {
 function PageError({
   error,
   onRetry,
-  title = "Something went wrong",
-  description = "We couldn't load this. Try again in a moment.",
+  title = "Unable to load this page",
+  description = "Check your connection, then try again.",
 }: PageErrorProps) {
   const prefersReduced = useReducedMotion();
 

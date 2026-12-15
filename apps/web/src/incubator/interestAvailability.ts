@@ -1,7 +1,7 @@
 import "server-only";
 
 export const COHORT_INTEREST_UNAVAILABLE_MESSAGE =
-  "Signup is temporarily unavailable. Please check back later.";
+  "Signup is temporarily unavailable. Check back later.";
 
 /** Intake stays enabled unless an operator explicitly disables it. */
 export function isCohortInterestEnabled(): boolean {
