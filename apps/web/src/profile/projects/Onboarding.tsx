@@ -476,19 +476,8 @@ export function Onboarding({
                 {askWants ? "Choose what you want" : "See what’s open"}
               </Button>
             ) : step === "wants" ? (
-              <>
-                {wants.length ? null : (
-                  <Button variant="ghost" onClick={() => setStep("keep")}>
-                    Skip
-                  </Button>
-                )}
-                <Button
-                  disabled={!wants.length}
-                  onClick={() => setStep("keep")}
-                >
-                  See what’s open
-                </Button>
-              </>
+              // One move: picking is optional, so it never waits on a pick.
+              <Button onClick={() => setStep("keep")}>See what’s open</Button>
             ) : signedIn ? (
               <Button
                 onClick={() => void keep()}

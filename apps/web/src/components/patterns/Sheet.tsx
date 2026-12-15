@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -71,6 +72,9 @@ function usePhone(): boolean {
  * On a phone it is held at the foot of the window and follows a finger: drag
  * it down and let go and it closes, the same as the ×.
  */
+const FIRST_CONTROL =
+  ":scope > :not([data-sheet-head]) :is(input, textarea, select, button, a[href], [tabindex]:not([tabindex='-1'])):not(:disabled)";
+
 export function Sheet({
   title,
   hideTitle = false,
@@ -114,6 +118,17 @@ export function Sheet({
   const [open, setOpen] = useState(true);
   const phone = usePhone();
   const Parts = phone ? Drawer : Dialog;
+  // The × comes first in the sheet, so the default would land there: the
+  // cursor goes to the first control of what the sheet holds instead. On a
+  // touch screen nothing is focused, so no keyboard rises over the sheet.
+  const popup = useRef<HTMLDivElement>(null);
+  const firstControl = useCallback(
+    (openType: string) =>
+      openType === "touch"
+        ? true
+        : (popup.current?.querySelector<HTMLElement>(FIRST_CONTROL) ?? true),
+    [],
+  );
   return (
     <Parts.Root
       open={open}
@@ -140,7 +155,8 @@ export function Sheet({
             ]
               .filter(Boolean)
               .join(" ")}
-            initialFocus={initialFocus}
+            ref={popup}
+            initialFocus={initialFocus ?? firstControl}
             style={
               {
                 "--sheet-from-x": `${from.x}px`,
@@ -148,7 +164,7 @@ export function Sheet({
               } as CSSProperties
             }
           >
-            <div className={sheet["modalHead"]}>
+            <div className={sheet["modalHead"]} data-sheet-head="">
               <Parts.Title
                 className={hideTitle ? "sr-only" : sheet["modalTitle"]}
               >

@@ -220,10 +220,10 @@ describe("HomeWeek", () => {
     window.sessionStorage.clear();
   });
 
-  function renderHome() {
+  function renderHome(jobs = newJobs) {
     const home = buildHomeWeek({
       week,
-      newJobs,
+      newJobs: jobs,
       newSince: NEW_SINCE,
       programs,
     });
@@ -256,6 +256,15 @@ describe("HomeWeek", () => {
       ["5 programs open", "/funding"],
     ]);
     expect(screen.getByRole("img", { name: /grain elevators/u })).toBeVisible();
+  });
+
+  it("leaves a zero out of the week's numbers", () => {
+    renderHome([]);
+    const figures = screen.getByRole("list", {
+      name: "This week, counted today",
+    });
+    expect(within(figures).queryByText(/new jobs/u)).toBeNull();
+    expect(within(figures).getAllByRole("link")).toHaveLength(2);
   });
 
   it("renders the sections in order: coming up, events, new jobs", () => {
@@ -302,7 +311,7 @@ describe("HomeWeek", () => {
     expect(links[0]!.querySelector("img")).toBeNull();
     expect(links[0]).toHaveTextContent(/Dec\s*10/u);
     expect(
-      within(events).getByRole("link", { name: "All events →" }),
+      within(events).getByRole("link", { name: "All events" }),
     ).toHaveAttribute("href", "/events");
   });
 
