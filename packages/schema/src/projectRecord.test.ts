@@ -199,6 +199,10 @@ describe("sources read with a key (12/14)", () => {
       "tool",
       "payments",
       "analytics",
+      "channel",
+      "package",
+      "events",
+      "campaign",
     ]);
   });
 
