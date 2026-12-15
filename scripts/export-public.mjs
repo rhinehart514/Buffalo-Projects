@@ -93,7 +93,7 @@ function walk(dir) {
   });
 }
 
-function rootFiles(ref, repoRoot) {
+export function rootFiles(ref, repoRoot) {
   const rootPackage = JSON.parse(git(["show", `${ref}:package.json`], repoRoot));
   const plugin = JSON.parse(
     git(["show", `${ref}:plugins/buffalo-discovery/plugin.json`], repoRoot),
