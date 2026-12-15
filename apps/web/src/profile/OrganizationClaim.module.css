@@ -40,6 +40,19 @@
   max-width: none;
 }
 
+/* The claimant's own way back out of a pending request. */
+.withdraw {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2);
+}
+
+.withdrawProblem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
+}
+
 /* On the person's Team: what came of each page they asked to keep. */
 .outcomes {
   display: grid;

@@ -31,8 +31,7 @@ function asTimestamps(data: DocumentData): DocumentData {
 }
 
 // Just enough Firestore for one collection: documents, transactions, updates.
-function fakeDb(): Firestore {
-  const docs = new Map<string, DocumentData>();
+function fakeDb(docs = new Map<string, DocumentData>()): Firestore {
   const doc = (id: string): FakeRef => ({
     async create(data) {
       if (docs.has(id)) {
@@ -45,7 +44,16 @@ function fakeDb(): Firestore {
       return { exists: Boolean(data), data: () => data && asTimestamps(data) };
     },
     async update(data) {
-      docs.set(id, { ...docs.get(id), ...data });
+      const next = { ...docs.get(id) };
+      for (const [key, value] of Object.entries(data)) {
+        const [head, field] = key.split(".");
+        if (head && field) {
+          next[head] = { ...(next[head] as DocumentData), [field]: value };
+        } else {
+          next[key] = value;
+        }
+      }
+      docs.set(id, next);
     },
   });
   const collection = { doc };
@@ -126,5 +134,47 @@ describe("firestoreDoorStore", () => {
     await store.claim(id, "a@b.co", "u1", NOW);
     await store.release(id, "u1");
     expect((await store.claim(id, "a@b.co", "u1", NOW)).kind).toBe("consumed");
+  });
+
+  it("takes the address and the answers off a used link, and a reload still lands", async () => {
+    const docs = new Map<string, DocumentData>();
+    const store = firestoreDoorStore(fakeDb(docs));
+    const { id } = await store.create(
+      {
+        email: "a@b.co",
+        intent: { kind: "cohortInterest", payload: { name: "Ada" } },
+        returnTo: "/tuesday",
+      },
+      NOW,
+    );
+    await store.claim(id, "a@b.co", "u1", NOW);
+    await store.finish(id, "u1");
+
+    expect(docs.get(id)).toMatchObject({
+      email: null,
+      intent: { kind: "cohortInterest", payload: null },
+      consumedByUid: "u1",
+    });
+    expect(JSON.stringify(docs.get(id))).not.toContain("a@b.co");
+    expect(JSON.stringify(docs.get(id))).not.toContain("Ada");
+    const again = await store.claim(id, "a@b.co", "u1", NOW);
+    expect(again.kind).toBe("again");
+    expect((await store.claim(id, "a@b.co", "u2", NOW)).kind).toBe("gone");
+  });
+
+  it("never clears a link someone else is using", async () => {
+    const docs = new Map<string, DocumentData>();
+    const store = firestoreDoorStore(fakeDb(docs));
+    const { id } = await store.create(
+      {
+        email: "a@b.co",
+        intent: { kind: "account", payload: null },
+        returnTo: "/jobs",
+      },
+      NOW,
+    );
+    await store.claim(id, "a@b.co", "u1", NOW);
+    await store.finish(id, "u2");
+    expect(docs.get(id)?.["email"]).toBe("a@b.co");
   });
 });
