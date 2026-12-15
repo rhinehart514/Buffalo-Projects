@@ -3,7 +3,8 @@
 /**
  * CoverImage - an event's cover inside its frame. Until the picture has
  * drawn, and if it never does, the host's first letter shows on the frame's
- * sunk ground, never a dark block; once it has drawn the letter goes, so a
+ * sunk ground, never a dark block, under the halftone dots it resolves from
+ * (`ResolvingImage`); once it has drawn the letter goes, so a
  * cover with clear parts never shows it through. Our own pictures come
  * through the image route at twice the frame's size, so a small cover stays
  * sharp. It draws into the caller's frame and has no element of its own.
@@ -13,6 +14,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import type { PictureState } from "./OwnPicture";
+import { useResolvingImage } from "./ResolvingImage";
 
 export function CoverImage({
   src,
@@ -25,7 +27,9 @@ export function CoverImage({
   sizes?: string;
 }) {
   const [state, setState] = useState<PictureState>("waiting");
+  const ref = useResolvingImage();
   const props = {
+    ref,
     onLoad: () => setState("shown"),
     onError: () => setState("failed"),
   };

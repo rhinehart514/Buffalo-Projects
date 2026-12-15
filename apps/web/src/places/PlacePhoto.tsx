@@ -1,6 +1,8 @@
 import { placePhoto } from "./photos";
 import styles from "./PlacePhoto.module.css";
 
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
+
 /**
  * A town's photo across the top of its page, with its credit under it:
  * author, license and the file's page, each linked. Nothing for a town
@@ -13,7 +15,7 @@ export function PlacePhoto({ place }: { place: string }) {
   }
   return (
     <figure className={styles["photo"]}>
-      <img
+      <ResolvingImage
         src={photo.src}
         alt={photo.alt}
         width={photo.width}

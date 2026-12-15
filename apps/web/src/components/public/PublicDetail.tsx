@@ -10,6 +10,7 @@ import {
   DetailSection,
 } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface PublicDetailProps {
@@ -112,7 +113,7 @@ export function PublicDetail({
           className={styles["media"]}
           data-contain={String(Boolean(media.contain))}
         >
-          <img
+          <ResolvingImage
             src={media.src}
             alt={media.alt ?? ""}
             fetchPriority="high"
