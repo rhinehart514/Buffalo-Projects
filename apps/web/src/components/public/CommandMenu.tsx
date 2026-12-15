@@ -12,10 +12,11 @@ import {
 
 import styles from "./CommandMenu.module.css";
 import {
-  YOUR_PLACES,
+  yourPlaces,
   type ShellPlaceKey,
   type YourPlace,
 } from "./publicNavigation";
+import { useYourProjectCount } from "./ShellYours";
 import { useShellPlaces, useSignedIn } from "./useShellPlaces";
 
 import { useReportPending } from "@/components/common/navigationPending";
@@ -82,6 +83,7 @@ const PLACE_ICONS = {
   sources: Activity,
   agents: Bot,
   saved: BookmarkSimple,
+  start: Plus,
 } satisfies Record<ShellPlaceKey | YourPlace["key"], IconType>;
 
 /** The places, in the sidebar's order: yours, then Buffalo's, then the map. */
@@ -89,8 +91,9 @@ function usePlaces(): CommandItem[] {
   const signedIn = useSignedIn();
   const places = useShellPlaces();
   const start = places.find((place) => place.key === "projects");
+  const projects = useYourProjectCount();
   const yours: CommandItem[] = signedIn
-    ? YOUR_PLACES.map((place) => ({
+    ? yourPlaces(projects ?? 0).map((place) => ({
         key: `go-${place.key}`,
         label: place.label,
         href: place.href,

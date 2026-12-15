@@ -68,7 +68,7 @@ export function SaveSearchCardContent({
         ) : null}
         {saved || (outcome.status === "error" && outcome.full) ? (
           <Link className={styles["manage"]} href={MANAGE_ALERTS_PATH}>
-            Manage alerts in Settings
+            Manage saved searches in Settings
           </Link>
         ) : null}
       </span>

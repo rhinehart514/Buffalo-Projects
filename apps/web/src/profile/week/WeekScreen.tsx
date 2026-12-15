@@ -22,7 +22,7 @@ import {
   PageBar,
 } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { BookmarkSimple, Check, X } from "@/icons";
@@ -258,13 +258,19 @@ export function WeekBody({
     rows: search.rows.filter((row) => !hidden.has(row.key)),
   }));
 
+  // Nothing saved yet: the page is the one way to start, with nothing to date.
+  const empty =
+    view !== null &&
+    view.searches.length === 0 &&
+    view.savedChanges.length === 0 &&
+    applications.length === 0;
   return (
     <div className={styles["page"]}>
       <PageBar
         title="Your week"
-        purpose="What’s new for what you follow"
+        purpose={view && !empty ? "New for your saved searches" : ""}
         stamp={
-          view
+          view && !empty
             ? { from: "job and event listings", checkedAt: view.checkedAt }
             : null
         }
@@ -374,9 +380,18 @@ export function WeekBody({
         ) : null}
         {view && view.searches.length === 0 ? (
           <Empty
-            title="Nothing to follow yet"
-            description="Search Jobs or Events and choose “Save this search”. What’s new for it lands here, and in your Monday email if you want one."
-            action={{ label: "Find jobs", href: "/jobs" }}
+            title="Nothing saved yet"
+            description="Search jobs or events, then press Save this search. New matches show up here."
+            action={
+              <div className={styles["choices"]}>
+                <ButtonLink href="/jobs" size="sm">
+                  Search jobs
+                </ButtonLink>
+                <ButtonLink href="/events" size="sm" variant="outline">
+                  Browse events
+                </ButtonLink>
+              </div>
+            }
           />
         ) : null}
         {searches.map((search) => {

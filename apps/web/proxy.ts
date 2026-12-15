@@ -169,6 +169,14 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(signInFor(request)));
   }
 
+  // Saved is the map showing only what you saved; /saved typed by hand
+  // lands there.
+  if (pathname === "/saved" || pathname === "/saved/") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/map?saved=1", request.url), 307),
+    );
+  }
+
   // The page that sold the project import folded into Your projects.
   if (pathname === "/grid" || pathname === "/grid/") {
     return applySecurityHeaders(

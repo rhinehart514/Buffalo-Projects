@@ -18,14 +18,44 @@ import {
 import { PublicShell } from "./PublicShell";
 
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
+import type { ShellYours } from "@/profile/shellYours";
+import { useShellYoursStore } from "@/profile/shellYoursStore";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
+/** What the sidebar reads for someone with `count` projects. */
+function yoursWith(count: number): ShellYours {
+  return {
+    name: "Avery",
+    projects: Array.from({ length: count }, (_, i) => ({
+      id: `p${i}`,
+      name: `Project ${i}`,
+      path: `/b/avery/p${i}`,
+      stage: "building" as const,
+      picture: null,
+      week: [0, 0, 0, 0, 0, 0, 1],
+      quiet: false,
+    })),
+    sourced: true,
+    strip: Array.from({ length: 28 }, () => 0 as const),
+    daysWorked: 1,
+    pace: null,
+  };
+}
+
 function renderShell(
   pathname: string,
-  { user = null }: { user?: Partial<User> | null } = {},
+  {
+    user = null,
+    projects = 2,
+  }: { user?: Partial<User> | null; projects?: number | null } = {},
 ) {
+  // The sidebar's read, as the server would answer it; no request goes out.
+  useShellYoursStore.setState({
+    yours: user && projects !== null ? yoursWith(projects) : null,
+    refresh: async () => undefined,
+  });
   useAuthStore.setState({
     // SAFETY: tests describe only the User fields the shell reads.
     user: user as User | null,
@@ -155,10 +185,13 @@ describe("PublicShell", () => {
     renderShell("/projects", { user: { uid: "u1" } });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     const lists = within(nav).getAllByRole("list");
-    const yours = within(lists[0]!).getAllByRole("link");
+    // Each project's own row sits under Projects; the places are the rest.
+    const yours = within(lists[0]!)
+      .getAllByRole("link")
+      .filter((link) => !link.getAttribute("href")?.startsWith("/b/"));
     expect(yours.map((link) => link.textContent)).toEqual([
       "Your week",
-      "Projects",
+      "Projects2 projects",
       "Sources",
       "Agents",
       "Saved",
@@ -175,10 +208,71 @@ describe("PublicShell", () => {
     ).toBeNull();
     // Who you are moves from the foot into the Yours card at the top.
     expect(sidebar().getByRole("region", { name: "Yours" })).toBeVisible();
-    expect(within(lists[1]!).getByRole("link", { name: "Jobs" })).toBeVisible();
+    expect(
+      within(lists.at(-1)!).getByRole("link", { name: "Jobs" }),
+    ).toBeVisible();
     for (const name of ["Team", "Settings", "Asks"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
+  });
+
+  it("gives someone with no project Your week, Saved and Start a project, and nothing about building", () => {
+    renderShell("/week", { user: { uid: "u1" }, projects: 0 });
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    const yours = within(within(nav).getAllByRole("list")[0]!).getAllByRole(
+      "link",
+    );
+    expect(yours.map((link) => link.textContent)).toEqual([
+      "Your week",
+      "Saved",
+      "Start a project",
+    ]);
+    expect(yours[2]).toHaveAttribute("href", "/projects");
+    for (const name of [/^Sources/u, /^Agents/u, /^Projects/u]) {
+      expect(within(nav).queryByRole("link", { name })).toBeNull();
+    }
+    // No days to count yet: the card is just who you are.
+    expect(
+      within(sidebar().getByRole("region", { name: "Yours" })).queryByText(
+        /count your days|days worked/u,
+      ),
+    ).toBeNull();
+  });
+
+  it("holds the room, never the signed-out places, while your projects load", () => {
+    renderShell("/week", { user: { uid: "u1" }, projects: null });
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    expect(
+      within(nav).queryByRole("link", { name: "Start a project" }),
+    ).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Saved" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Jobs" })).toBeVisible();
+  });
+
+  it("shows a place's count only when there is something to count", () => {
+    useAuthStore.setState({
+      user: null,
+      initialized: true,
+      initialize: vi.fn(async () => undefined),
+    });
+    render(
+      <NextRouterFrame pathname="/about">
+        <PublicShell
+          counts={{
+            jobs: { count: 0, window: "today" },
+            events: { count: 4, window: "this week" },
+          }}
+        >
+          <main id="main-content">Page</main>
+        </PublicShell>
+      </NextRouterFrame>,
+    );
+    expect(sidebar().getByRole("link", { name: "Jobs" })).toHaveTextContent(
+      /^Jobs$/u,
+    );
+    expect(sidebar().getByRole("link", { name: /^Events/u })).toHaveTextContent(
+      /4/u,
+    );
   });
 
   it("marks Agents as where you are on /agents", () => {

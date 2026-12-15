@@ -5,6 +5,7 @@ import styles from "../Jobs.module.css";
 import { JobList, newestFirst } from "./JobCollectionPage";
 import { JOB_SHOWS } from "./jobShows";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
 import {
   IndexAnswers,
@@ -40,6 +41,9 @@ import {
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
+
+/** A search saved from Jobs watches jobs. */
+const JOB_LAYER = ["job"] as const;
 
 const TITLE = "Buffalo NY Jobs & WNY Careers | Buffalo Projects";
 const DESCRIPTION =
@@ -284,6 +288,11 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         filters={filters}
         filtersLabel="Show"
         currentFilter={jobsHref(query, show)}
+        filtersEnd={
+          query ? (
+            <SaveSearchButton worded query={query} layers={JOB_LAYER} />
+          ) : null
+        }
         more={
           <>
             <IndexLinks

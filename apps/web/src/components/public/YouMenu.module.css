@@ -73,26 +73,6 @@
   font-size: var(--text-meta);
 }
 
-.settings {
-  display: inline-grid;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: var(--radius-control);
-  color: var(--color-ink-2);
-  transition:
-    background-color var(--duration-micro) var(--ease-out),
-    color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .settings:hover {
-    background: var(--color-hover);
-    color: var(--color-ink);
-  }
-}
-
 .door {
   display: grid;
   gap: calc(var(--spacing) * 2);
@@ -185,7 +165,6 @@
 }
 
 .who:focus-visible,
-.settings:focus-visible,
 .places a:focus-visible,
 .footer a:focus-visible,
 .footer button:focus-visible {
@@ -214,7 +193,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .who,
-  .settings,
   .places a,
   .footer a,
   .footer button {
