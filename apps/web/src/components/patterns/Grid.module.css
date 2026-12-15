@@ -489,10 +489,11 @@
   }
   /* Line two never wraps: a long venue wrapped whole onto a line of its own
      and led it with an orphaned dot. The first fact keeps its width; the
-     ones after it share what is left and truncate, in full on the record. */
+     ones after it sit close behind it and truncate when the line runs out,
+     in full on the record. */
   .cell[data-phone="meta"]:not([data-empty])
     ~ .cell[data-phone="meta"]:not([data-empty]) {
-    flex: 1 1 0;
+    flex: 0 1 auto;
   }
   .cell[data-phone="meta"]:not([data-empty])
     ~ .cell[data-phone="meta"]:not([data-empty])::before {
@@ -501,7 +502,15 @@
     color: var(--color-ink-3);
   }
   .cell[data-phone="hide"],
-  .cell[data-hide-below] {
+  .cell[data-hide-below]:not([data-phone-kept]) {
+    display: none;
+  }
+  .table[data-phone-actions="none"] .actions {
+    display: none;
+  }
+  /* A Mark with no logo keeps its slot only where it lines up a column; on a
+     phone the line starts at the title's edge instead of on an empty square. */
+  .picture:has(> [data-slot="mark"][data-empty]) {
     display: none;
   }
   .cell[data-sorted] {

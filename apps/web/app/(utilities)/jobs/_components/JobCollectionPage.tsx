@@ -69,7 +69,9 @@ type JobColumn = "role" | "employer" | "where" | "pay" | "posted";
 // Beside the page rail or an open job the grid is about 720px wide, so the
 // role keeps the room: a job's title is what a reader scans. Where it is
 // matters more to a seeker than the day it was posted, so Where steps aside
-// last; the peek still shows both.
+// last; the peek still shows both. The employer column is wide enough for a
+// logo and a full name ("Tops Friendly Markets"). On a phone a row is the
+// role and its pay, then employer, town and day on one quiet line.
 const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
   {
     key: "role",
@@ -78,13 +80,14 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortable: true,
     phone: "title",
   },
-  { key: "employer", header: "Employer", width: "md", sortable: true },
+  { key: "employer", header: "Employer", width: "lg", sortable: true },
   {
     key: "where",
     header: "Where",
     width: "sm",
     sortable: true,
     hideBelow: "md",
+    phone: "meta",
   },
   {
     key: "pay",
@@ -103,6 +106,7 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortable: true,
     sortFirst: "desc",
     hideBelow: "lg",
+    phone: "meta",
   },
 ];
 
@@ -146,7 +150,7 @@ function Posted({ job }: { job: BuffaloNowJob }) {
   );
 }
 
-/** The employer's logo when we hold one, else its letters. */
+/** The employer's logo when we hold one, else an empty slot. */
 function employerPicture(employer: string): GridRow<JobColumn>["pictures"] {
   return {
     employer: (
@@ -387,6 +391,7 @@ export function JobList({
           rows={full.map(roleRow)}
           bulk={BULK}
           peek={peekJob}
+          actionsOnPhone={false}
           summary={`${inGrid.toLocaleString("en-US")} of ${counted(jobs.length, "opening")} in full`}
         />
       ) : null}

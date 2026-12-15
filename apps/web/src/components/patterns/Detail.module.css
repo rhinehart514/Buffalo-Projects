@@ -93,6 +93,10 @@
     order: -1;
     margin-block: calc(var(--spacing) * 6);
   }
+  /* The side's own margin parts it from the head; the head's would double it. */
+  .panes[data-side-first] .main > .head {
+    margin-bottom: 0;
+  }
 }
 
 /* ── The record's head ───────────────────────────────── */

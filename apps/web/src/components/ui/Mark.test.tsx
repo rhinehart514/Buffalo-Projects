@@ -15,24 +15,26 @@ describe("Mark", () => {
     expect(logo).toHaveAttribute("loading", "lazy");
   });
 
-  it("draws the letters until the logo has loaded, then only the logo", () => {
+  it("never draws letters in place of a logo", () => {
     const { container } = render(
       <Mark name="Rich Products" src="/jobs/sources/rich.webp" />,
     );
-    expect(container).toHaveTextContent("RP");
+    expect(container.textContent).toBe("");
+    expect(container.firstElementChild).not.toHaveAttribute("data-empty");
     fireEvent.load(screen.getByRole("img", { name: "Rich Products" }));
-    expect(container).not.toHaveTextContent("RP");
+    expect(container.textContent).toBe("");
   });
 
-  it("keeps the letters when there is no logo, or it never loads", () => {
+  it("leaves an empty slot when there is no logo, or it never loads", () => {
     const { container, rerender } = render(<Mark name="Kaleida Health" />);
-    expect(container).toHaveTextContent("KH");
+    expect(container).not.toHaveTextContent("KH");
+    expect(container.firstElementChild).toHaveAttribute("data-empty", "");
     expect(screen.queryByRole("img")).toBeNull();
 
     rerender(<Mark name="Kaleida Health" src="/jobs/sources/gone.png" />);
     fireEvent.error(screen.getByRole("img", { name: "Kaleida Health" }));
     expect(screen.queryByRole("img")).toBeNull();
-    expect(container).toHaveTextContent("KH");
+    expect(container.firstElementChild).toHaveAttribute("data-empty", "");
   });
 
   it("makes two letters from the name", () => {

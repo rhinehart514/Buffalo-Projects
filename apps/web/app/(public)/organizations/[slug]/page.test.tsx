@@ -403,8 +403,8 @@ describe("OrganizationPage", () => {
         /Built from public listings\. Test Organization has not confirmed this page yet\. Read Sep 2, 2 days ago\./,
       ),
     ).toBeInTheDocument();
-    // A visual mark distinguishes an organization from a person.
-    expect(screen.getByText("TO")).toBeInTheDocument();
+    // Without a logo nothing stands in for one: no letters.
+    expect(screen.queryByText("TO")).toBeNull();
   });
 
   it("leads with a sentence and keeps every opening linked to its own posting", () => {

@@ -102,7 +102,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
   return (
     <Peek
       title={view.title}
-      subtitle={`${view.employer} · ${view.location}`}
+      subtitle={`${view.employer} · ${view.location.replace(/, US$/u, "")}`}
       mark={
         <Mark name={view.employer} src={organizationMark(view.employer)?.src} />
       }

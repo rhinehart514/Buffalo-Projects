@@ -192,7 +192,7 @@ describe("JobCollectionPage", () => {
     );
   });
 
-  it("shows the employer's logo in its cell when we hold one, else its letters", () => {
+  it("shows the employer's logo in its cell when we hold one, else an empty slot", () => {
     const projection = getJobCollectionProjection("location", "buffalo", {
       ...BUFFALO_NOW,
       data: {
@@ -223,9 +223,11 @@ describe("JobCollectionPage", () => {
       name: "Data Analyst at Lakeside Health",
     });
     expect(lakeside.querySelector('[data-col="employer"] img')).toBeNull();
-    expect(
-      lakeside.querySelector('[data-col="employer"] [data-slot="mark"]'),
-    ).toHaveTextContent("LH");
+    const slot = lakeside.querySelector(
+      '[data-col="employer"] [data-slot="mark"]',
+    );
+    expect(slot).toHaveAttribute("data-empty", "");
+    expect(slot?.textContent).toBe("");
   });
 
   it("folds one employer's same role at several stores into one row, a store a row under it", () => {
