@@ -14,6 +14,7 @@ import {
   protectedResourceMetadata,
   redirectLabel,
   redirectMatches,
+  sameResource,
 } from "./oauth";
 
 const SITE = "https://buffaloprojects.com";
@@ -56,6 +57,21 @@ describe("discovery", () => {
       code_challenge_methods_supported: ["S256"],
       token_endpoint_auth_methods_supported: ["none"],
     });
+  });
+
+  it("signs in at /mcp too, so one address serves everyone", () => {
+    expect(protectedResourceMetadata(SITE, "/mcp").resource).toBe(
+      `${SITE}/mcp`,
+    );
+    expect(sameResource(`${SITE}/mcp`, SITE)).toBe(true);
+    expect(sameResource(`${SITE}/mcp?via=registry`, SITE)).toBe(true);
+    expect(sameResource(`${SITE}/api/agent/mcp/`, SITE)).toBe(true);
+    expect(sameResource(`${SITE}/mcp/other`, SITE)).toBe(false);
+    expect(sameResource(`https://evil.test/mcp`, SITE)).toBe(false);
+    expect(
+      parseAuthorizeRequest(authorizeQuery({ resource: `${SITE}/mcp` }), SITE)
+        .resource,
+    ).toBe(`${SITE}/mcp`);
   });
 
   it("offers read, record, sources and team, never the loops scope retired on 12/12", () => {

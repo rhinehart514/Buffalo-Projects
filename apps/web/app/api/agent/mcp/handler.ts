@@ -25,8 +25,10 @@ import {
 import type { ActorGrant } from "@/projectRecord/core";
 import { authenticateRecord } from "@/projectRecord/http";
 import {
+  mcpPathOf,
   OAUTH_SCOPES,
-  PROTECTED_RESOURCE_METADATA_PATH,
+  protectedResourceMetadataPath,
+  type McpPath,
 } from "@/projectRecord/oauth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getSiteUrl } from "@/utils/env";
@@ -46,18 +48,25 @@ function failure(status: number, code: number, message: string): Response {
 }
 
 /**
- * No key: point the client at sign-in (RFC 9728), so Claude, ChatGPT, Cursor
- * and VS Code open the browser instead of asking anyone to paste a key.
+ * No key: point the client at sign-in (RFC 9728) for the address it called,
+ * so Claude, ChatGPT, Cursor and VS Code open the browser instead of asking
+ * anyone to paste a key. `/mcp` answers this to `sign_in` and to a revoked key.
  */
-function unauthorized(site: string): Response {
-  const response = failure(
-    401,
+export function signInRequired(
+  site: string,
+  path: McpPath,
+  id: string | number | null = null,
+): Response {
+  const response = mcpJsonRpcError(
+    id,
     -32001,
-    `Not signed in. Add ${site}/api/agent/mcp to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
+    `Not signed in. Add ${site}${path} to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
+    401,
+    HEADERS,
   );
   response.headers.set(
     "WWW-Authenticate",
-    `Bearer realm="buffalo-projects", resource_metadata="${site}${PROTECTED_RESOURCE_METADATA_PATH}", scope="${OAUTH_SCOPES.join(" ")}"`,
+    `Bearer realm="buffalo-projects", resource_metadata="${site}${protectedResourceMetadataPath(path)}", scope="${OAUTH_SCOPES.join(" ")}"`,
   );
   return response;
 }
@@ -220,7 +229,7 @@ export function createAgentMcpPostHandler(
       ? await dependencies.authenticate(incoming).catch(() => null)
       : null;
     if (!token || !grant || grant.actor.kind !== "agent") {
-      return unauthorized(dependencies.baseUrl());
+      return signInRequired(dependencies.baseUrl(), mcpPathOf(incoming.url));
     }
     const keyLimit = await dependencies.limit(
       incoming,

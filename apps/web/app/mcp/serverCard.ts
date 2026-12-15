@@ -42,6 +42,7 @@ export const PUBLIC_MCP_TOOLS = [
   "find_funding_calls",
   "list_federal_buyers",
   "check_project_address",
+  "sign_in",
 ] as const;
 
 /**

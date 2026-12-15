@@ -1,10 +1,14 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { createAgentMcpPostHandler } from "../api/agent/mcp/handler";
+import {
+  createAgentMcpPostHandler,
+  signInRequired,
+} from "../api/agent/mcp/handler";
 
 import { asksForToolList, leanToolListBody } from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
+import { asksToSignIn } from "./signIn";
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { publicJobReporting } from "@/jobs/reports/reporting";
@@ -17,6 +21,8 @@ import {
 import { ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpUsage } from "@/ops/mcpUsage";
+import { PUBLIC_MCP_PATH } from "@/projectRecord/oauth";
+import { getSiteUrl } from "@/utils/env";
 
 const RESPONSE_HEADERS = {
   "Cache-Control": "private, no-store",
@@ -48,16 +54,6 @@ const defaultDependencies: PublicMcpRouteDependencies = {
     }),
 };
 
-/** Whether a single JSON-RPC request asks for tools/list; batches are left alone. */
-async function isToolsList(request: Request): Promise<boolean> {
-  return asksForToolList(
-    await request
-      .clone()
-      .text()
-      .catch(() => ""),
-  );
-}
-
 /** A key (agent or account) on /mcp gets the same server as /api/agent/mcp. */
 const hasKey = (request: Request) =>
   /^Bearer bpk?_\S+$/u.test(request.headers.get("Authorization") ?? "");
@@ -84,7 +80,16 @@ export async function handlePublicMcpRequest(
       ? failure(error.status, error.message)
       : failure(503, "Public MCP is temporarily unavailable");
   }
-  const listsTools = await isToolsList(admitted);
+  const body = await admitted
+    .clone()
+    .text()
+    .catch(() => "");
+  // sign_in without a key: the client's cue (401 + RFC 9728) to open the browser.
+  const signIn = asksToSignIn(body);
+  if (signIn !== false) {
+    return signInRequired(getSiteUrl(), PUBLIC_MCP_PATH, signIn);
+  }
+  const listsTools = asksForToolList(body);
   // Only admitted requests pay for the live-events load.
   await syncLiveEvents();
   const server = dependencies.createServer(admitted);
