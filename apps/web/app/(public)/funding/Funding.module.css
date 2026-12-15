@@ -172,14 +172,18 @@
 .questions {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 3);
+  grid-auto-rows: auto;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
 }
-/* A label that wraps keeps every select on one line across the row. */
+/* Each question spans the row's two tracks: labels start on one line, and
+   however far a label wraps, every select in the row sits on the next. The
+   label's own margin is the gap. */
 .question {
   display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: end;
-  gap: calc(var(--spacing) * 1.5);
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-items: start;
+  row-gap: 0;
   min-width: 0;
 }
 .actions {

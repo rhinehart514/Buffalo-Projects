@@ -314,7 +314,8 @@
   box-shadow: inset 0 0 0 1px var(--color-link);
   outline: none;
 }
-.ui-input:read-only {
+/* Chrome counts every select as read-only; only a text field greys. */
+.ui-input:read-only:not(select) {
   background: var(--color-hover);
 }
 .ui-input:disabled {
@@ -349,6 +350,22 @@
   min-height: 144px;
   max-height: 60dvh;
   padding: 16px;
+}
+/* A native select reads as the same field as the Base UI trigger: the
+   browser's own fill and arrow go, and the chevron is drawn from two
+   gradients in the field's quiet ink. */
+[data-slot="native-select"] {
+  appearance: none;
+  padding-right: calc(var(--spacing) * 8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%),
+    linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }
 .ui-select-trigger {
   display: flex;

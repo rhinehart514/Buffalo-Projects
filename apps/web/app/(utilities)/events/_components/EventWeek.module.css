@@ -82,6 +82,16 @@
   margin-left: 0;
 }
 
+/* Two questions, when and what: a hairline between the groups so each
+   reads as its own pick, not two picks in one row. */
+.head > .chips {
+  column-gap: calc(var(--spacing) * 3);
+}
+.chips .chips + .chips {
+  padding-left: calc(var(--spacing) * 3);
+  border-left: 1px solid var(--color-line);
+}
+
 /* The jobs list's chips: a 32px outline, the current one on the well like
    the sidebar's picked place. */
 .filter {

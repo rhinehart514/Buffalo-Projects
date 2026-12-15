@@ -10,7 +10,8 @@
   line-height: var(--text-read--line-height);
 }
 
-/* Chapters part by room; only the newest chapter carries a rule. */
+/* Chapters part by room; only the newest chapter carries a rule, the same
+   hairline as the principles above it. */
 .story > section {
   padding: calc(var(--spacing) * 10) 0;
   scroll-margin-top: 80px;
@@ -29,7 +30,7 @@
 }
 
 .story > .chapter {
-  border-top: 2px solid var(--color-ink);
+  border-top: 1px solid var(--color-line-strong);
 }
 
 .releaseNav {
