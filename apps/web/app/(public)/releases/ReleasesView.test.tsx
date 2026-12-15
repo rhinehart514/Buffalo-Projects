@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { ReleasesView } from "./ReleasesView";
 
+import { RELEASES } from "@/releases/releases";
+
 describe("ReleasesView", () => {
   it("shows the day's items with what agents can do and their links", () => {
     render(<ReleasesView today="2026-12-15" />);
@@ -15,7 +17,9 @@ describe("ReleasesView", () => {
     expect(
       screen.getByRole("heading", { name: "Funding and events come to you" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("For your agent")).toBeInTheDocument();
+    expect(screen.getAllByText("For your agent")).toHaveLength(
+      RELEASES[0]?.items.length ?? 0,
+    );
     expect(
       screen.getByRole("link", { name: "Funding deadlines calendar" }),
     ).toHaveAttribute("href", "/funding/calendar.ics");
