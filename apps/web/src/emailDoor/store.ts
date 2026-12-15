@@ -7,14 +7,23 @@ import type {
   Firestore,
   Timestamp,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { DOOR_LINK_LIFETIME_MS, type DoorIntent } from "./contracts";
 
 export const DOOR_REQUESTS_COLLECTION = "emailDoorRequests";
 
+/**
+ * A sign-in request lives an hour (`expiresAt`). Once its link is used, the
+ * address and the intent's answers are taken off at once; what is left (who
+ * used it and where it returns) only lets a reload land in the same place.
+ * Expired requests are deleted as new ones are made, and an account's go with
+ * it (`deleteDoorRequestsOf`).
+ */
 export interface DoorRequest {
   id: string;
-  email: string;
+  /** Null once the link has been used. */
+  email: string | null;
   intent: DoorIntent;
   returnTo: string;
   createdAt: Date;
@@ -46,24 +55,94 @@ export interface DoorStore {
   ): Promise<ConsumeOutcome>;
   /** The intent failed: reopen the request so the same link can be tried again. */
   release(id: string, uid: string): Promise<void>;
+  /** The intent finished: the address and the answers it carried go now. */
+  finish(id: string, uid: string): Promise<void>;
 }
+
+/** How many expired requests one new request clears away. */
+const SWEEP_LIMIT = 100;
+
+/** Firestore hands back a Timestamp; a Date is what was written. */
+function toDate(value: Timestamp | Date): Date {
+  return value instanceof Date ? value : value.toDate();
+}
+
+/** A used link stores no address. */
+const storedEmailSchema = z.string().nullable().catch(null);
 
 function toRequest(id: string, data: DocumentData): DoorRequest {
   return {
     id,
-    email: String(data["email"]),
+    email: storedEmailSchema.parse(data["email"]),
     intent: data["intent"] as DoorIntent,
     returnTo: String(data["returnTo"]),
-    createdAt: (data["createdAt"] as Timestamp).toDate(),
-    expiresAt: (data["expiresAt"] as Timestamp).toDate(),
+    createdAt: toDate(data["createdAt"] as Timestamp | Date),
+    expiresAt: toDate(data["expiresAt"] as Timestamp | Date),
     consumedByUid: (data["consumedByUid"] as string | null) ?? null,
   };
+}
+
+/** Delete requests whose hour is over. Best effort: it never blocks a sign-in. */
+async function sweepExpired(db: Firestore, now: Date): Promise<void> {
+  try {
+    const expired = await db
+      .collection(DOOR_REQUESTS_COLLECTION)
+      .where("expiresAt", "<=", now)
+      .limit(SWEEP_LIMIT)
+      .get();
+    if (expired.docs.length === 0) {
+      return;
+    }
+    const batch = db.batch();
+    for (const document of expired.docs) {
+      batch.delete(document.ref);
+    }
+    await batch.commit();
+  } catch {
+    // The next request sweeps again.
+  }
+}
+
+/**
+ * Account deletion: every request sent to the address or used by the
+ * account goes. Returns how many were deleted.
+ */
+export async function deleteDoorRequestsOf(
+  db: Firestore,
+  email: string | null,
+  uid: string,
+): Promise<number> {
+  const collection = db.collection(DOOR_REQUESTS_COLLECTION);
+  const addresses = email
+    ? [...new Set([email, email.trim().toLowerCase()])]
+    : [];
+  const snapshots = await Promise.all([
+    collection.where("consumedByUid", "==", uid).get(),
+    ...addresses.map((address) =>
+      collection.where("email", "==", address).get(),
+    ),
+  ]);
+  const refs = new Map(
+    snapshots.flatMap((snapshot) =>
+      snapshot.docs.map((document) => [document.ref.path, document.ref]),
+    ),
+  );
+  const all = [...refs.values()];
+  for (let start = 0; start < all.length; start += 400) {
+    const batch = db.batch();
+    for (const ref of all.slice(start, start + 400)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+  return all.length;
 }
 
 export function firestoreDoorStore(db: Firestore): DoorStore {
   const collection = () => db.collection(DOOR_REQUESTS_COLLECTION);
   return {
     async create(input, now) {
+      await sweepExpired(db, now);
       const id = randomBytes(18).toString("base64url");
       const expiresAt = new Date(now.getTime() + DOOR_LINK_LIFETIME_MS);
       await collection()
@@ -101,13 +180,14 @@ export function firestoreDoorStore(db: Firestore): DoorStore {
           return { kind: "gone" };
         }
         const request = toRequest(id, snapshot.data() ?? {});
-        if (request.email !== email) {
-          return { kind: "gone" };
-        }
         if (request.consumedByUid) {
+          // A used link no longer holds the address; who used it decides.
           return request.consumedByUid === uid
             ? { kind: "again", request }
             : { kind: "gone" };
+        }
+        if (request.email !== email) {
+          return { kind: "gone" };
         }
         if (request.expiresAt.getTime() <= now.getTime()) {
           return { kind: "gone" };
@@ -121,6 +201,16 @@ export function firestoreDoorStore(db: Firestore): DoorStore {
       await collection()
         .doc(id)
         .update({ consumedByUid: null, consumedAt: null, releasedFor: uid });
+    },
+    async finish(id, uid) {
+      const ref = collection().doc(id);
+      await db.runTransaction(async (transaction) => {
+        const snapshot = await transaction.get(ref);
+        if (snapshot.data()?.["consumedByUid"] !== uid) {
+          return;
+        }
+        transaction.update(ref, { email: null, "intent.payload": null });
+      });
     },
   };
 }

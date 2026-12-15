@@ -119,6 +119,7 @@ A page for each named body we know through evidence: employers, nonprofits, prog
 - An Organization speaks through a Team and takes part in projects through the same confirmed roles as a person ([rules](architecture.md)).
 - Opt-outs hold on every surface, MCP included.
 - Claim and employer-reply emails are off by default; send switches are in [operations.md](operations.md).
+- A person can withdraw their own pending request to keep a page, on the page or its claim screen; it is deleted, not kept as withdrawn, and the page opens to requests again.
 
 ### Agent access
 

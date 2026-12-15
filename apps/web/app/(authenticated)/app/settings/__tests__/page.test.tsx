@@ -32,6 +32,10 @@ const preview = {
   follows: 0,
   teamsDeleted: 0,
   teamsLeft: 0,
+  organizationRequests: 0,
+  shareLinks: 0,
+  emailSignups: 0,
+  signInLinks: 0,
 };
 beforeEach(() => {
   vi.clearAllMocks();

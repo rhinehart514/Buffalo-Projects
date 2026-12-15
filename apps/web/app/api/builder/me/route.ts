@@ -85,7 +85,10 @@ export async function DELETE(request: Request) {
       );
     }
 
-    logger.error("Account deletion failed", { uid: decoded.uid, error: err });
+    // No account id: the person retries, and the retry resumes from its marker.
+    logger.error("Account deletion failed", {
+      error: err instanceof Error ? err.message : "failed",
+    });
     return jsonResponse(
       { error: "Unable to delete your account. Try again." },
       { status: 500 },

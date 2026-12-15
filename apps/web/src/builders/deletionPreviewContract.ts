@@ -12,6 +12,13 @@ export const accountDeletionPreviewSchema = z.object({
   follows: z.number().int().min(0),
   teamsDeleted: z.number().int().min(0),
   teamsLeft: z.number().int().min(0),
+  /** Requests to keep an Organization's page, pending or answered. */
+  organizationRequests: z.number().int().min(0),
+  shareLinks: z.number().int().min(0),
+  /** Tuesday night updates and old email alerts, kept by address. */
+  emailSignups: z.number().int().min(0),
+  /** Sign-in links sent to the address and not yet used. */
+  signInLinks: z.number().int().min(0),
 });
 
 export type AccountDeletionPreview = z.infer<
@@ -34,6 +41,11 @@ export function deletionPreviewWords(preview: AccountDeletionPreview) {
       counted(preview.savedSearches, "saved search", "saved searches"),
     preview.follows && counted(preview.follows, "follow"),
     preview.teamsDeleted && counted(preview.teamsDeleted, "team"),
+    preview.organizationRequests &&
+      counted(preview.organizationRequests, "organization request"),
+    preview.shareLinks && counted(preview.shareLinks, "share link"),
+    preview.emailSignups && counted(preview.emailSignups, "email sign-up"),
+    preview.signInLinks && counted(preview.signInLinks, "unused sign-in link"),
   ].filter((part): part is string => Boolean(part));
   const left = [
     preview.projectsLeft && counted(preview.projectsLeft, "shared project"),

@@ -321,6 +321,9 @@ export function createFirestoreFixture() {
         ) => {
           pending.push(() => transaction.set(target, data, options));
         },
+        update: (target: { path: string }, data: DocumentData) => {
+          pending.push(() => transaction.update(target, data));
+        },
         commit: async () => {
           for (const apply of pending) {
             apply();

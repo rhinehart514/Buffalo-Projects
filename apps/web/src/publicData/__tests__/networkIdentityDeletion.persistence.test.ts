@@ -209,35 +209,103 @@ describe("Firestore network deletion store", () => {
     fixture.parents.set("spacesV2/space-1", { revision: 7 });
     fixture.parents.set("cohortsV2/cohort-1", { revision: 2 });
 
+    // A grant the departing person issued to someone who stays.
+    fixture.document("organizationsV2/org-1/grants/org-member", {
+      organizationId: "org-1",
+      subjectId: "person-3",
+      role: "steward",
+      issuerId: "person-1",
+      status: "active",
+      effectiveAt: NOW,
+      expiresAt: null,
+      revision: 1,
+    });
+
     const store = createFirestoreNetworkIdentityDeletionStore(fixture.database);
     const result = await store.apply(
       { subjectId: "person-1", checkedAt: NOW, grants: [], participants: [] },
       NOW,
     );
 
+    // Every grant and Cohort place goes, an already-left one included.
     expect(result).toEqual({
-      grantsRevoked: 2,
-      participantsLeft: 2,
+      grantsDeleted: 2,
+      participantsDeleted: 3,
       aggregatesRevised: 3,
     });
-    expect(fixture.updated.map(({ path }) => path)).toEqual(
+    expect(fixture.deleted).toEqual(
       expect.arrayContaining([
         ownOrg.ref.path,
         ownSpace.ref.path,
         activeParticipant.ref.path,
         invitedParticipant.ref.path,
+        "cohortsV2/cohort-1/participants/member-3",
+      ]),
+    );
+    expect(fixture.parents.get(ownOrg.ref.path)).toBeUndefined();
+    expect(
+      fixture.parents.get("organizationsV2/org-1/grants/org-member"),
+    ).toMatchObject({ subjectId: "person-3", issuerId: "deleted-account" });
+    expect(fixture.updated.map(({ path }) => path)).toEqual(
+      expect.arrayContaining([
         "organizationsV2/org-1",
         "spacesV2/space-1",
         "cohortsV2/cohort-1",
       ]),
     );
-    expect(fixture.created.map(({ path }) => path)).toEqual(
+    // The change log says an account was deleted, never which one.
+    const entries = fixture.created.filter(({ path }) =>
+      path.includes("/revisions/"),
+    );
+    expect(entries.map(({ path }) => path)).toEqual(
       expect.arrayContaining([
         expect.stringContaining("organizationsV2/org-1/revisions/"),
         expect.stringContaining("spacesV2/space-1/revisions/"),
         expect.stringContaining("cohortsV2/cohort-1/revisions/"),
       ]),
     );
+    expect(JSON.stringify(entries)).not.toContain("person-1");
+    expect(entries[0]?.data).toMatchObject({ actorId: "deleted-account" });
+  });
+
+  it("takes the person off an Organization's change log and invitations, keeping them for others", async () => {
+    const fixture = makeFirestoreFixture();
+    fixture.document("organizationsV2/org-1/revisions/r1", {
+      actorId: "person-1",
+      reason: "Edited the page",
+    });
+    fixture.document("organizationsV2/org-1/revisions/r2", {
+      actorId: "person-2",
+      reason: "Edited the page",
+    });
+    fixture.document("organizationsV2/org-1/invitations/sent", {
+      inviterId: "person-1",
+      acceptedSubjectId: "person-2",
+    });
+    fixture.document("organizationsV2/org-1/invitations/accepted", {
+      inviterId: "person-2",
+      acceptedSubjectId: "person-1",
+    });
+
+    const store = createFirestoreNetworkIdentityDeletionStore(fixture.database);
+    await expect(
+      store.forgetHistory("person-1", ["org-1", "org-1"]),
+    ).resolves.toBe(1);
+
+    expect(fixture.parents.get("organizationsV2/org-1/revisions/r1")).toEqual({
+      actorId: "deleted-account",
+      reason: "Edited the page",
+    });
+    expect(fixture.parents.get("organizationsV2/org-1/revisions/r2")).toEqual({
+      actorId: "person-2",
+      reason: "Edited the page",
+    });
+    expect(
+      fixture.parents.get("organizationsV2/org-1/invitations/sent"),
+    ).toEqual({ inviterId: "deleted-account", acceptedSubjectId: "person-2" });
+    expect(
+      fixture.parents.has("organizationsV2/org-1/invitations/accepted"),
+    ).toBe(false);
   });
 
   it("blocks a transaction when the deleting subject is the last authority", async () => {

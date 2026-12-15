@@ -231,4 +231,39 @@ describe("ClaimOrganizationScreen", () => {
       "I run the front desk.",
     );
   });
+
+  it("withdraws a pending request in place and offers to ask again", async () => {
+    const user = userEvent.setup();
+    mocks.fetch
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "pending" })),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "available" })),
+      );
+    render(
+      <ClaimOrganizationFlow
+        organization={organization}
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "Withdraw request" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Request withdrawn" }),
+    ).toBeVisible();
+    expect(mocks.fetch).toHaveBeenLastCalledWith(
+      "/api/organizations/test-organization/claim",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Ask again" }));
+    expect(screen.getByLabelText(/How you’re connected/)).toBeVisible();
+  });
 });

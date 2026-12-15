@@ -22,7 +22,7 @@ const request = (
 });
 
 function setup(over: Partial<DoorCompleteDependencies> = {}) {
-  const calls = { ensured: 0, released: 0 };
+  const calls = { ensured: 0, released: 0, finished: 0 };
   const deps: DoorCompleteDependencies = {
     verify: async () => ({
       uid: "u1",
@@ -34,6 +34,7 @@ function setup(over: Partial<DoorCompleteDependencies> = {}) {
     store: {
       claim: async () => ({ kind: "consumed", request: request() }),
       release: async () => void (calls.released += 1),
+      finish: async () => void (calls.finished += 1),
     },
     ensureAccount: async () => {
       calls.ensured += 1;
@@ -63,6 +64,9 @@ describe("POST /api/auth/door/complete", () => {
       said: null,
     });
     expect(calls.ensured).toBe(1);
+    // The used link loses its address and answers once it worked.
+    expect(calls.finished).toBe(1);
+    expect(calls.released).toBe(0);
   });
 
   it("runs the intent's handler and returns its line", async () => {
@@ -77,6 +81,7 @@ describe("POST /api/auth/door/complete", () => {
             request: request({ kind: "said", payload: {} }),
           }),
           release: async () => undefined,
+          finish: async () => undefined,
         },
       });
       expect(await (await post()).json()).toMatchObject({
@@ -92,6 +97,7 @@ describe("POST /api/auth/door/complete", () => {
       store: {
         claim: async () => ({ kind: "again", request: request() }),
         release: async () => undefined,
+        finish: async () => undefined,
       },
     });
     expect(await (await post()).json()).toMatchObject({
@@ -106,6 +112,7 @@ describe("POST /api/auth/door/complete", () => {
       store: {
         claim: async () => ({ kind: "gone" }),
         release: async () => undefined,
+        finish: async () => undefined,
       },
     });
     expect((await gone.post()).status).toBe(410);
