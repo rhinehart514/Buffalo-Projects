@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  compactHandoffList,
   HANDOFF_PROMPT_NAME,
   HANDOFF_TOOL_NAMES,
   type Json,
@@ -287,5 +288,39 @@ describe("handoff tools", () => {
     expect(text(handing)).toContain("canHandTo");
     expect(text(picking)).toContain("forYourPerson");
     expect(text(picking)).toContain("never");
+  });
+});
+
+describe("compactHandoffList", () => {
+  it("keeps each listed handoff's latest move and its count, not every move", () => {
+    const move = (state: string, message: string | null) => ({
+      state,
+      at: "2026-12-15T10:00:00.000Z",
+      by: { kind: "agent", keyId: "koda01" },
+      message,
+    });
+    const list = compactHandoffList({
+      waiting: [
+        {
+          id: "h1",
+          ask: "Draft the application",
+          history: [move("submitted", null), move("working", "on it")],
+        },
+      ],
+      counts: { p1: 1 },
+      cursor: "2026-12-15T10:00:00.000Z",
+    });
+    expect(list).toEqual({
+      waiting: [
+        {
+          id: "h1",
+          ask: "Draft the application",
+          lastMove: move("working", "on it"),
+          moves: 2,
+        },
+      ],
+      counts: { p1: 1 },
+      cursor: "2026-12-15T10:00:00.000Z",
+    });
   });
 });

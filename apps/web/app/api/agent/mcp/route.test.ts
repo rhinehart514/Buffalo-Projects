@@ -32,9 +32,15 @@ function grantFor(keyId: string): ActorGrant {
   };
 }
 
+const MANAGE_KEY = "bpk_manage.secretsecretsecretsecret";
+
 const keys = new Map([
   [AGENT_KEY, grantFor("abc123")],
   [ACCOUNT_KEY, grantFor("account:uid-1")],
+  [
+    MANAGE_KEY,
+    { ...grantFor("manage1"), scopes: ["read", "record", "manage"] as const },
+  ],
 ]);
 
 const recorded: { keyId: string; calls: readonly AgentCallInput[] }[] = [];
@@ -149,7 +155,7 @@ describe("/api/agent/mcp", () => {
     expect(names.sort()).toEqual(
       [
         ...PUBLIC_MCP_TOOLS,
-        ...RECORD_TOOL_NAMES,
+        ...RECORD_TOOL_NAMES.filter((name) => name !== "buffalo.update"),
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
@@ -158,12 +164,19 @@ describe("/api/agent/mcp", () => {
     );
   });
 
+  it("lists the rename tool only to a key that may rename", async () => {
+    expect(await toolNames(handler(), AGENT_KEY)).not.toContain(
+      "buffalo.update",
+    );
+    expect(await toolNames(handler(), MANAGE_KEY)).toContain("buffalo.update");
+  });
+
   it("serves an account key the same tools", async () => {
     const names = await toolNames(handler(), ACCOUNT_KEY);
     expect(names.sort()).toEqual(
       [
         ...PUBLIC_MCP_TOOLS,
-        ...RECORD_TOOL_NAMES,
+        ...RECORD_TOOL_NAMES.filter((name) => name !== "buffalo.update"),
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,

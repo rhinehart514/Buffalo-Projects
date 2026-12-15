@@ -229,6 +229,26 @@ describe("readingsFrom", () => {
     expect(r.focus).toMatch(/^Quiet for 20 days\. The last progress read was/u);
   });
 
+  it("goes quiet when only our nightly checks came in, passing or failing", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(56),
+        ...[0, 1, 2, 3, 4, 5, 6].map((d) =>
+          event(d, "check", "source", {
+            name: "Home page",
+            result: d % 2 ? "pass" : "fail",
+          }),
+        ),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(56);
+    expect(r.quiet).toBe(true);
+    expect(r.measures.daysWorked).toBe(0);
+    expect(r.focus).toMatch(/^Quiet for 56 days/u);
+  });
+
   it("states a failed check before pace", () => {
     const r = readingsFrom(
       [repo],

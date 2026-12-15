@@ -228,6 +228,17 @@ const plan = (
 ) => planEvent({ projectId: "p1", actor, event, now, sources });
 
 describe("planEvent", () => {
+  it("names the wrong fields when a measure's data is incomplete", () => {
+    expect(() =>
+      plan(koda, {
+        clientId: "m",
+        kind: "measure",
+        title: "Users",
+        data: { name: "users" },
+      }),
+    ).toThrow(/measure needs its data fields \(value: /u);
+  });
+
   it.each(eventKindSchema.options.filter(isRetiredKind))(
     "refuses a %s from anyone, naming what to do instead",
     (kind) => {
