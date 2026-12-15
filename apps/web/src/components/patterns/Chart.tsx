@@ -9,21 +9,32 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
   type ReactNode,
 } from "react";
 
 import styles from "./Chart.module.css";
 
+import {
+  HourglassGlyph,
+  MoonGlyph,
+  Pictogram,
+  type PictogramName,
+} from "@/icons/Pictograms";
 import { cn } from "@/lib/utils";
 
 /*
- * The six charts every signed-in page draws with (12/14, the Instrument
- * frame): a day strip, a line against usual, week bars, a share area, a heat
- * grid and a since bullet. Blue is the measure, grey the baseline, amber
- * "needs a look". One crosshair runs through every time chart inside a
- * CrosshairProvider, and the chart under the pointer shows a chip with the
- * date and the exact value. Every chart has an accessible name.
+ * The charts every signed-in page draws with (12/14, the Instrument frame):
+ * a day strip, a line against usual, week bars, a share area, a heat grid
+ * and a since bullet, and the pictogram instruments (a glyph grid, a pace
+ * arrow, a share ring, the sky arc, the hourglass and a project's seal).
+ * Blue is what went live and the crosshair, `glyph` grey a counted day, amber
+ * "needs a look"; an empty day is nothing. One crosshair runs through every
+ * time chart inside a CrosshairProvider, and the chart under the pointer
+ * shows a chip with the date and the exact value. Every chart has an
+ * accessible name. Each draws in once when it mounts (Chart.module.css), and
+ * only fades with reduced motion.
  */
 
 /** Twelve weeks, the window every time chart shares. */
@@ -453,12 +464,14 @@ export function WeekBars({
                 ) : null}
                 <rect
                   className={cn(
+                    styles["grow"],
                     warn?.[w]
                       ? styles["warn"]
                       : tone === "base"
                         ? styles["baseline"]
                         : styles["measure"],
                   )}
+                  style={order(w)}
                   x={w * slot}
                   y={height - h(n)}
                   width={bar}
@@ -665,5 +678,497 @@ export function SinceBullet({
         );
       }}
     </Frame>
+  );
+}
+
+/* ---------- the pictogram instruments ---------- */
+
+/** A CSS custom property for a mark's place in its chart's draw-in. */
+function order(i: number): CSSProperties {
+  return { "--i": i } as CSSProperties;
+}
+
+/**
+ * A chart drawn at its own size rather than its cell's: the instruments.
+ * The chip says `tip(index)` for the part under the pointer; `pick` names
+ * that part, and the week it belongs to if it is a day (for the crosshair).
+ */
+function FixedFrame({
+  label,
+  width,
+  height,
+  title,
+  tip,
+  pick,
+  fit = false,
+  children,
+}: {
+  label: string;
+  width: number;
+  height: number;
+  title?: string | undefined;
+  tip: (index: number) => ChartTip | null;
+  pick?: (x: number, y: number) => { index: number; day?: number } | null;
+  /** Shrinks with its box, keeping its shape: a row of faces on a phone. */
+  fit?: boolean;
+  children: ReactNode;
+}) {
+  const { set } = useContext(CrosshairContext);
+  const [hover, setHover] = useState<{ index: number; x: number } | null>(null);
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    const hit = pick ? pick(x, y) : { index: 0 };
+    setHover(hit ? { index: hit.index, x } : null);
+    if (hit?.day !== undefined) {
+      set(hit.day);
+    }
+  };
+  const leave = () => {
+    setHover(null);
+    if (pick) {
+      set(null);
+    }
+  };
+  const said = hover ? tip(hover.index) : null;
+  return (
+    <div
+      className={cn(styles["chart"], styles["fixed"])}
+      data-fit={fit ? "" : undefined}
+      role="img"
+      aria-label={label}
+      onPointerMove={move}
+      onPointerLeave={leave}
+    >
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        aria-hidden="true"
+        className={styles["svg"]}
+      >
+        {children}
+      </svg>
+      {hover && said ? (
+        <div className={styles["chip"]} style={{ left: hover.x }}>
+          {title ? <span className={styles["chipTitle"]}>{title}</span> : null}
+          <span className={styles["chipWhen"]}>{said.when}</span>
+          <span className={styles["chipValue"]}>{said.value}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const PITCH = 13;
+const GLYPH = 12;
+
+/**
+ * The last 28 days as four weeks of seven, a pictogram on each day it
+ * happened (a hammer for a day worked, a rocket for a day it went live) and
+ * nothing on a day it didn't, over one faint baseline. The crosshair's week
+ * stays lit and the other weeks dim.
+ */
+export function GlyphGrid({
+  label,
+  days,
+  glyph,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  /** Twenty-eight days, oldest first: truthy on a day it happened. */
+  readonly days: readonly (number | boolean)[];
+  readonly glyph: Extract<PictogramName, "hammer" | "rocket">;
+  readonly tip: (day: number) => ChartTip | null;
+}) {
+  const { week } = useClock();
+  const first = CHART_WEEKS - 4;
+  const width = 7 * PITCH - 1;
+  const height = 4 * PITCH + 2;
+  let n = 0;
+  return (
+    <FixedFrame
+      label={label}
+      width={width}
+      height={height}
+      title={title}
+      tip={tip}
+      pick={(x, y) => {
+        const col = Math.min(6, Math.max(0, Math.floor(x / PITCH)));
+        const row = Math.min(3, Math.max(0, Math.floor(y / PITCH)));
+        const index = row * 7 + col;
+        return { index, day: (first + row) * 7 + col };
+      }}
+    >
+      <line
+        className={styles["faint"]}
+        x1={0}
+        x2={width}
+        y1={height - 0.5}
+        y2={height - 0.5}
+      />
+      {[0, 1, 2, 3].map((row) => (
+        <g
+          key={row}
+          className={styles["gridWeek"]}
+          data-dim={week !== null && week !== first + row ? "" : undefined}
+        >
+          {Array.from({ length: 7 }, (_, col) => {
+            const at = row * 7 + col;
+            if (!days[at]) {
+              return null;
+            }
+            const i = n;
+            n += 1;
+            return (
+              <g
+                key={col}
+                className={cn(
+                  styles["pop"],
+                  glyph === "rocket" ? styles["glyphLive"] : styles["glyph"],
+                )}
+                style={order(i)}
+              >
+                <Pictogram
+                  name={glyph}
+                  x={col * PITCH}
+                  y={row * PITCH}
+                  size={GLYPH}
+                />
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </FixedFrame>
+  );
+}
+
+/** A pace's tilt: 1× flat, 2× up 45°, ½× down 45°, held within ±60°. */
+export function paceTilt(value: number): number {
+  return -Math.max(-60, Math.min(60, Math.log2(value) * 45));
+}
+
+/**
+ * Pace as an arrow: flat at usual, up when faster, down when slower; amber
+ * below 0.9×. Nothing is drawn while it is too early to tell.
+ */
+export function PaceArrow({
+  label,
+  value,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly value: number | null;
+  readonly tip: ChartTip | null;
+}) {
+  const c = 14;
+  return (
+    <FixedFrame
+      label={label}
+      width={28}
+      height={28}
+      title={title}
+      tip={() => tip}
+    >
+      {value === null ? null : (
+        <g
+          className={cn(
+            styles["tilt"],
+            value < 0.9 ? styles["strokeWarn"] : styles["strokeGlyph"],
+          )}
+          style={{ transform: `rotate(${paceTilt(value)}deg)` }}
+        >
+          <line x1={5} x2={22} y1={c} y2={c} />
+          <polyline points={`17,${c - 5} 22.5,${c} 17,${c + 5}`} />
+        </g>
+      )}
+    </FixedFrame>
+  );
+}
+
+/**
+ * A share from 0 to 1 as a ring, the agent sparkle at its centre. With no
+ * share to say, only the track.
+ */
+export function ShareRing({
+  label,
+  value,
+  size = 28,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly value: number | null;
+  readonly size?: number;
+  readonly tip: ChartTip | null;
+}) {
+  const c = size / 2;
+  const r = c - 2.5;
+  return (
+    <FixedFrame
+      label={label}
+      width={size}
+      height={size}
+      title={title}
+      tip={() => tip}
+    >
+      <circle className={styles["ringTrack"]} cx={c} cy={c} r={r} />
+      {value ? (
+        <circle
+          className={styles["ringArc"]}
+          cx={c}
+          cy={c}
+          r={r}
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 - value * 100}
+          transform={`rotate(-90 ${c} ${c})`}
+        />
+      ) : null}
+      <Pictogram
+        name="spark"
+        x={c - 4.5}
+        y={c - 4.5}
+        size={9}
+        className={value ? styles["sparkOn"] : styles["sparkOff"]}
+      />
+    </FixedFrame>
+  );
+}
+
+/**
+ * The usual hour on the day's arc from 6am to 6pm: the sun by day, the moon
+ * from 6pm. With no hour, only the horizon.
+ */
+export function SkyArc({
+  label,
+  hour,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly hour: number | null;
+  readonly tip: ChartTip | null;
+}) {
+  const width = 56;
+  const height = 28;
+  const base = height - 3;
+  const cx = width / 2;
+  const R = cx - 5;
+  const night = hour !== null && (hour < 6 || hour >= 18);
+  const f =
+    hour === null
+      ? 0
+      : Math.min(
+          0.96,
+          Math.max(0.04, (night ? (hour + 6) % 24 : hour - 6) / 12),
+        );
+  const x = cx - R * Math.cos(Math.PI * f);
+  const y = base - R * Math.sin(Math.PI * f);
+  return (
+    <FixedFrame
+      label={label}
+      width={width}
+      height={height}
+      title={title}
+      tip={() => tip}
+    >
+      <line className={styles["faint"]} x1={0} x2={width} y1={base} y2={base} />
+      {hour === null ? null : (
+        <>
+          <circle
+            className={styles["sky"]}
+            cx={cx}
+            cy={base}
+            r={R}
+            pathLength={100}
+            strokeDasharray="50 50"
+            transform={`rotate(180 ${cx} ${base})`}
+          />
+          <g className={cn(styles["rise"], styles["fillGlyph"])}>
+            {night ? (
+              <MoonGlyph cx={x} cy={y} />
+            ) : (
+              <>
+                <circle cx={x} cy={y} r={3.2} />
+                {Array.from({ length: 8 }, (_, k) => {
+                  const a = (k * Math.PI) / 4;
+                  return (
+                    <line
+                      key={k}
+                      className={styles["ray"]}
+                      x1={x + 5 * Math.cos(a)}
+                      y1={y + 5 * Math.sin(a)}
+                      x2={x + 6.6 * Math.cos(a)}
+                      y2={y + 6.6 * Math.sin(a)}
+                    />
+                  );
+                })}
+              </>
+            )}
+          </g>
+        </>
+      )}
+    </FixedFrame>
+  );
+}
+
+/**
+ * Days since the last progress as an hourglass whose sand has run: all
+ * fallen and amber at `after` days (14 by default). Unknown: an empty glass.
+ */
+export function Hourglass({
+  label,
+  days,
+  after = 14,
+  height = 24,
+  fit = false,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly days: number | null;
+  readonly after?: number;
+  readonly height?: number;
+  /** Shrinks with its box: one of a row of faces. */
+  readonly fit?: boolean;
+  readonly tip: ChartTip | null;
+}) {
+  const width = Math.round((height * 20) / 24);
+  return (
+    <FixedFrame
+      label={label}
+      width={width}
+      height={height}
+      title={title}
+      tip={() => tip}
+      fit={fit}
+    >
+      <HourglassGlyph
+        fallen={days === null ? 0 : days / after}
+        height={height}
+        className={cn(
+          days === null
+            ? styles["inkOff"]
+            : days >= after
+              ? styles["inkWarn"]
+              : styles["inkGlyph"],
+        )}
+        sandClassName={days === null ? styles["sandNone"] : styles["sand"]}
+      />
+    </FixedFrame>
+  );
+}
+
+/**
+ * A project's face: one tick a day for twelve weeks, clockwise from the top,
+ * long on a busy day and blue on a day it went live. A quiet project's seal
+ * is smaller, its idle days left out and its ticks muted, so it never reads
+ * as an empty avatar; a muted ring holds it, so a project with one day of
+ * work never reads as a stray mark. It turns once when its row is hovered.
+ */
+export function Seal({
+  label,
+  daily,
+  live,
+  size = 36,
+  quiet = false,
+  faded = false,
+  scores,
+  warnBelow = 40,
+}: {
+  readonly label: string;
+  /**
+   * A score out of 100 at the end of each week, oldest first; the ring
+   * around the ticks draws the clock's week, or this week. Null: not scored
+   * that week, the track alone. Absent: no ring.
+   */
+  readonly scores?: readonly (number | null)[];
+  /** The ring turns amber under this score. */
+  readonly warnBelow?: number;
+  /** Pieces of evidence each day, oldest first, 84 days. */
+  readonly daily: readonly number[];
+  /** Truthy on a day something went live, oldest first. */
+  readonly live: readonly (number | boolean)[];
+  readonly size?: number;
+  readonly quiet?: boolean;
+  /** Dimmed: in a lead row, a project that didn't move that week. */
+  readonly faded?: boolean;
+}) {
+  const { week } = useClock();
+  const c = size / 2;
+  const ringed = scores !== undefined;
+  const ring = c - 1.25;
+  const score = ringed ? (scores[week ?? scores.length - 1] ?? null) : null;
+  const scale = quiet ? 0.72 : 1;
+  const outer = ringed ? c - 4 : c - 0.5;
+  const r0 = outer * 0.54 * scale;
+  const r1 = outer * scale;
+  const top = Math.log1p(Math.max(1, ...daily));
+  const width = size >= 36 ? 1 : 0.85;
+  const ticks: ReactNode[] = [];
+  daily.forEach((v, i) => {
+    const on = v > 0;
+    if (!on && quiet) {
+      return;
+    }
+    const a = ((i + 0.5) / daily.length) * Math.PI * 2;
+    const len = on
+      ? (r1 - r0) * (0.3 + (0.7 * Math.log1p(v)) / top)
+      : (r1 - r0) * 0.16;
+    const went = Boolean(live[i]);
+    ticks.push(
+      <line
+        key={i}
+        className={
+          quiet
+            ? styles["tickQuiet"]
+            : went
+              ? styles["tickLive"]
+              : on
+                ? styles["tickOn"]
+                : styles["tickOff"]
+        }
+        strokeWidth={went ? width + 0.25 : width}
+        x1={c + r0 * Math.sin(a)}
+        y1={c - r0 * Math.cos(a)}
+        x2={c + (r0 + len) * Math.sin(a)}
+        y2={c - (r0 + len) * Math.cos(a)}
+      />,
+    );
+  });
+  return (
+    <svg
+      className={styles["seal"]}
+      data-faded={faded ? "" : undefined}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label={label}
+    >
+      {ringed ? (
+        <circle className={styles["sealTrack"]} cx={c} cy={c} r={ring} />
+      ) : quiet ? (
+        <circle className={styles["sealTrack"]} cx={c} cy={c} r={r1} />
+      ) : null}
+      {score ? (
+        <circle
+          className={
+            score < warnBelow ? styles["sealScoreWarn"] : styles["sealScore"]
+          }
+          cx={c}
+          cy={c}
+          r={ring}
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 - score}
+          transform={`rotate(-90 ${c} ${c})`}
+        />
+      ) : null}
+      <g className={styles["spin"]}>{ticks}</g>
+      {quiet ? (
+        <circle className={styles["sealDot"]} cx={c} cy={c} r={1.5} />
+      ) : null}
+    </svg>
   );
 }

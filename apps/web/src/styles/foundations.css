@@ -29,6 +29,9 @@
     52.8% 0.014 286
   ); /* #6A6A73 handles, times, counts; 4.5:1 on every surface, hover included */
   --color-inverse: oklch(100% 0 0); /* text on blue and ink fills */
+  --color-glyph: oklch(
+    37% 0.012 286
+  ); /* #3F3F46 counted days in a chart glyph */
 
   --color-brand: oklch(
     71.9% 0.139 247
@@ -254,6 +257,9 @@
   --duration-settle: 220ms; /* drawer and modal enter, with --ease-settle */
   --duration-exit: 120ms; /* drawer and menu close, with --ease-exit */
   --duration-stagger: 40ms; /* between siblings arriving together */
+  --duration-stagger-row: 24ms; /* chart rows drawing in on load */
+  --duration-stagger-glyph: 2ms; /* glyphs in one chart drawing in on load */
+  --duration-draw: 180ms; /* a chart drawing in once on load */
 
   --size-tag: 24px;
   --size-control: 32px;

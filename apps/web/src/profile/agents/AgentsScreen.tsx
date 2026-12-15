@@ -748,6 +748,7 @@ function AgentTableRow({
         <ChartCell
           value={days === 0 ? "today" : `${days}d`}
           tone={days >= 14 ? "warn" : undefined}
+          side
         >
           <SinceBullet
             label={`${agent.name} last recorded ${days === 0 ? "today" : `${counted(days, "day")} ago`}.`}

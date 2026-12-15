@@ -30,7 +30,11 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { FILLS_PROJECT, kindMarks } from "@/profile/marks";
-import { LaneChart, measureViews } from "@/profile/projects/measures/charts";
+import {
+  LaneChart,
+  measureViews,
+  ProjectSeal,
+} from "@/profile/projects/measures/charts";
 import { dayWord, times } from "@/profile/projects/measures/words";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import type { ProjectReadings } from "@/projectRecord/readings";
@@ -76,6 +80,8 @@ export interface CellView {
   readonly value: string;
   readonly tone?: "warn" | undefined;
   readonly chart: (height: number, title?: string) => ReactNode;
+  /** An instrument drawn at its own size: the value sits to its right. */
+  readonly side?: boolean;
 }
 
 /** A filled column's value and chart: the Projects measure, drawn its way. */
@@ -112,7 +118,7 @@ export function cellView(r: ProjectReadings, key: ColumnKey): CellView {
   }
   const view = measureViews(r).find((v) => v.key === key);
   return view
-    ? { value: view.value, tone: view.tone, chart: view.chart }
+    ? { value: view.value, tone: view.tone, chart: view.chart, side: true }
     : { value: "–", chart: () => null };
 }
 
@@ -242,7 +248,13 @@ export function CoverageTable({
             }
             head={
               <RowHead
-                glyph={<StageGlyph stage={item.project.stage} />}
+                glyph={
+                  r && r.connected.length ? (
+                    <ProjectSeal r={r} name={item.project.name} />
+                  ) : (
+                    <StageGlyph stage={item.project.stage} />
+                  )
+                }
                 name={
                   <Link
                     href={item.project.path}
@@ -290,6 +302,7 @@ export function CoverageTable({
                     key={column.key}
                     value={view.value}
                     tone={view.tone}
+                    side={Boolean(view.side)}
                   >
                     {view.chart(ROW_CHART, item.project.name)}
                   </ChartCell>
@@ -402,7 +415,13 @@ export function CoverageList({
                 }
               >
                 <RowHead
-                  glyph={<StageGlyph stage={item.project.stage} />}
+                  glyph={
+                    r && r.connected.length ? (
+                      <ProjectSeal r={r} name={item.project.name} />
+                    ) : (
+                      <StageGlyph stage={item.project.stage} />
+                    )
+                  }
                   name={item.project.name}
                   marks={<FedMarks r={r} />}
                 />

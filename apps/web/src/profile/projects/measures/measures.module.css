@@ -40,11 +40,6 @@
 }
 
 /* A measure a connected source reported none of: a dashed baseline. */
-.none {
-  display: block;
-  border-bottom: 1px dashed var(--color-line-strong);
-}
-
 /* Arrived since the last look: an outline drawn once, then gone. */
 .cell[data-changed] {
   border-radius: var(--radius-tag);

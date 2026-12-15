@@ -16,7 +16,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { CrosshairProvider, MeasureCell, measureViews } from "./charts";
+import {
+  CrosshairProvider,
+  MeasureCell,
+  measureViews,
+  ProjectSeal,
+} from "./charts";
 import { Lead } from "./Lead";
 import {
   LEAD_KEYS,
@@ -35,10 +40,10 @@ import {
   sinceWord,
   type RowView,
 } from "./rows";
-import { dayWord, FORMULAS, times } from "./words";
+import { FORMULAS } from "./words";
 
 import { Link } from "@/components/common/Link";
-import { DayStrip, isTyping, useClockKeys } from "@/components/patterns/Chart";
+import { isTyping, useClockKeys } from "@/components/patterns/Chart";
 import {
   AgentPresence,
   BrandMark,
@@ -499,16 +504,11 @@ function Table({
   const foldStrips = folded.map((item) => {
     const r = read[item.project.id];
     return r ? (
-      <DayStrip
+      <ProjectSeal
         key={item.project.id}
-        label={`${item.project.name}: quiet ${times(r.sinceEvidence ?? 0, "day")}.`}
-        values={r.measures.days}
-        height={16}
-        title={item.project.name}
-        tip={(d) => ({
-          when: dayWord(r.from, d),
-          value: r.measures.days[d] ? "Progress read" : "Nothing read",
-        })}
+        r={r}
+        name={item.project.name}
+        size={24}
       />
     ) : null;
   });
@@ -582,9 +582,10 @@ function Table({
           head="Project"
           columns={COLUMNS}
         >
-          {shown.map((item) => (
+          {shown.map((item, index) => (
             <Row
               key={item.project.id}
+              index={index}
               item={item}
               r={read[item.project.id]}
               loading={loading}
@@ -649,6 +650,7 @@ function Table({
 /** One project's row: its head, then a chart per measure. */
 function Row({
   item,
+  index,
   r,
   loading,
   mark,
@@ -657,6 +659,7 @@ function Row({
   onOpen,
 }: {
   item: YourProject;
+  index?: number;
   r: ProjectReadings | undefined;
   loading: boolean;
   mark: string | null;
@@ -668,6 +671,7 @@ function Row({
   return (
     <ChartRow
       rowId={item.project.id}
+      index={index}
       quiet={Boolean(r?.quiet)}
       selected={selected}
       active={active}
@@ -696,6 +700,7 @@ function Row({
               value={view.value}
               tone={view.tone}
               changed={changed.has(view.key)}
+              side
               evidence={{
                 label: view.evidence.label,
                 body: (
@@ -746,7 +751,10 @@ function presenceOf(r: ProjectReadings | undefined) {
   );
 }
 
-/** A project's Stage glyph, its name and the marks of what feeds it. */
+/**
+ * A project's Stage glyph, its name and the marks of what feeds it. Its seal
+ * is the Health cell's, so a row carries one circle.
+ */
 function ProjectHead({
   item,
   r,
