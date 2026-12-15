@@ -5,15 +5,43 @@ import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { readPeople } from "@/projectRecord/people";
 import { startProject } from "@/projectRecord/read/start";
 import { readPortfolio } from "@/projectRecord/store";
+import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import { readTeam, teamsOf } from "@/teams/store";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** GET /api/projects: every project this person or key can reach, with its state. */
+/**
+ * GET /api/projects[?teamId=]: every project this person or key can reach,
+ * with its state and the team it is in; teamId keeps that team's only.
+ */
 export function GET(request: Request) {
   return recordRoute(request, async (grant) => {
-    const projects = await readPortfolio(adminDb, grant, new Date());
+    const all = await readPortfolio(adminDb, grant, new Date());
+    // Each project names the team it is in, when the caller is on that team.
+    const [inTeam, mine] = await Promise.all([
+      teamOfProjects(
+        adminDb,
+        all.map((row) => row.project.id),
+      ),
+      teamsOf(grant.principalId, adminDb),
+    ]);
+    const names = new Map(
+      (
+        await Promise.all(
+          mine.map((member) => readTeam(member.teamId, adminDb)),
+        )
+      ).flatMap((team) => (team ? [[team.id, team.name] as const] : [])),
+    );
+    const only = new URL(request.url).searchParams.get("teamId");
+    const projects = all
+      .map((row) => {
+        const teamId = inTeam.get(row.project.id);
+        const name = teamId ? names.get(teamId) : undefined;
+        return { ...row, team: teamId && name ? { id: teamId, name } : null };
+      })
+      .filter((row) => !only || row.team?.id === only);
     const people = await readPeople(
       projects.flatMap((row) => [
         ...row.project.memberIds,

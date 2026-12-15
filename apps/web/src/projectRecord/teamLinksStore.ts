@@ -7,7 +7,7 @@ import { z } from "zod";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
 import { readReadingsAfterCheck, type ProjectReadings } from "./readings";
-import { loadProject } from "./store";
+import { loadProject, prepareMembers } from "./store";
 
 // Which Team a Project is in (docs/product.md, 12/14). One document per
 // project, keyed by its id, so a project is in one team at most. Only a person
@@ -15,11 +15,19 @@ import { loadProject } from "./store";
 // also hand it back. A project stays in a team only while one of its owners
 // is on it. Deleting the project deletes the link (store.ts); deleting the
 // team returns every project to its owners and touches nothing else of them.
+//
+// Being on the team is working on its projects (12/15): while a project is in
+// a team, everyone on the team who isn't already on the project is on it as a
+// contributor, and `granted` names them, so leaving the team, taking the
+// project out or deleting the team takes away exactly those and nobody the
+// project's owners added themselves. `syncTeamAccess` is the one writer.
 
 const linkSchema = z.object({
   projectId: z.string().min(1),
   teamId: z.string().min(1),
   linkedAt: z.string(),
+  /** Who is on the project because they are on the team. */
+  granted: z.array(z.string().min(1)).default([]),
 });
 export type TeamLink = z.infer<typeof linkSchema>;
 
@@ -101,7 +109,12 @@ export async function linkProjectToTeam(
         `A team holds up to ${TEAM_LIMITS.projects} projects`,
       );
     }
-    const link = { projectId, teamId, linkedAt: now.toISOString() };
+    const link = {
+      projectId,
+      teamId,
+      linkedAt: now.toISOString(),
+      granted: [],
+    };
     tx.set(ref, link);
     return link;
   });
@@ -119,23 +132,42 @@ export async function unlinkProjectFromTeam(
   { teamOwner }: { teamOwner: boolean },
 ): Promise<boolean> {
   const ref = links(db).doc(projectId);
-  return db.runTransaction(async (tx) => {
-    const current = linkSchema.safeParse((await tx.get(ref)).data()).data;
-    if (current?.teamId !== teamId) {
-      return false;
-    }
-    if (!teamOwner) {
-      const project = await loadProject(db, projectId, tx).catch(() => null);
-      if (!project || !personOwning(grant, project)) {
-        throw new RecordRuleBroken(
-          "forbidden",
-          "Only an owner of the project or of the team takes it out",
-        );
+  return db
+    .runTransaction(async (tx) => {
+      const current = linkSchema.safeParse((await tx.get(ref)).data()).data;
+      if (current?.teamId !== teamId) {
+        return false;
       }
-    }
-    tx.delete(ref);
-    return true;
-  });
+      if (!teamOwner) {
+        const project = await loadProject(db, projectId, tx).catch(() => null);
+        if (!project || !personOwning(grant, project)) {
+          throw new RecordRuleBroken(
+            "forbidden",
+            "Only an owner of the project or of the team takes it out",
+          );
+        }
+      }
+      return true;
+    })
+    .then(async (wasIn) => {
+      if (wasIn) {
+        await releaseLink(db, projectId, new Date());
+      }
+      return wasIn;
+    });
+}
+
+/**
+ * A project leaves its team: the teammates the team put on it come off first,
+ * then the link goes, so nobody keeps the project after the team lets it go.
+ */
+export async function releaseLink(
+  db: Firestore,
+  projectId: string,
+  now: Date,
+): Promise<void> {
+  await syncTeamAccess(db, projectId, null, now);
+  await links(db).doc(projectId).delete();
 }
 
 /** The projects in a team, oldest first. */
@@ -151,13 +183,9 @@ export async function teamLinks(
 
 /** A deleted team returns every project to its owners. */
 export async function unlinkTeam(db: Firestore, teamId: string): Promise<void> {
-  const snap = await links(db).where("teamId", "==", teamId).get();
-  for (let i = 0; i < snap.docs.length; i += 400) {
-    const batch = db.batch();
-    for (const doc of snap.docs.slice(i, i + 400)) {
-      batch.delete(doc.ref);
-    }
-    await batch.commit();
+  const now = new Date();
+  for (const link of await teamLinks(db, teamId)) {
+    await releaseLink(db, link.projectId, now);
   }
 }
 
@@ -186,9 +214,14 @@ export async function readTeamProjects(
     for (let link = queue.shift(); link; link = queue.shift()) {
       const project = await projectOrGone(db, link.projectId);
       if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
-        await links(db).doc(link.projectId).delete();
+        await releaseLink(db, link.projectId, now);
         released.push(link.projectId);
         continue;
+      }
+      // A team that held projects before 12/15, or a move that stopped
+      // halfway: anyone on the team not yet on the project is put on it.
+      if ([...memberIds].some((uid) => !project.members[uid])) {
+        await syncTeamAccess(db, link.projectId, memberIds, now);
       }
       rows.push({
         project: {
@@ -222,7 +255,7 @@ export async function releaseOwnerlessProjects(
   for (const link of await teamLinks(db, teamId)) {
     const project = await projectOrGone(db, link.projectId);
     if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
-      await links(db).doc(link.projectId).delete();
+      await releaseLink(db, link.projectId, new Date());
       released.push(link.projectId);
     }
   }
@@ -239,4 +272,116 @@ export async function projectInTeam(
     (await links(db).doc(projectId).get()).data(),
   ).data;
   return link?.teamId === teamId;
+}
+
+/**
+ * Brings who is on a project because of its team in line with the team:
+ * `teamMembers` are the uids on the team now (null when the project is in no
+ * team, or is leaving one). Someone already on the project is left as they
+ * are; a project full at its 20 people takes no more. Idempotent: call it
+ * after anything changes who is on a team or which team a project is in.
+ * Returns who was added and who was taken off.
+ */
+export async function syncTeamAccess(
+  db: Firestore,
+  projectId: string,
+  teamMembers: ReadonlySet<string> | null,
+  now: Date,
+): Promise<{ added: string[]; removed: string[] }> {
+  const ref = links(db).doc(projectId);
+  return db.runTransaction(async (tx) => {
+    const link = linkSchema.safeParse((await tx.get(ref)).data()).data;
+    // Only a project that is really gone has no one to take off; any other
+    // failure is thrown, so a link never goes while teammates keep the project.
+    let project: RecordProject | null = null;
+    if (link) {
+      try {
+        project = await loadProject(db, projectId, tx);
+      } catch (error) {
+        if (
+          !(error instanceof RecordRuleBroken && error.code === "not-found")
+        ) {
+          throw error;
+        }
+      }
+    }
+    if (!project || !link) {
+      return { added: [], removed: [] };
+    }
+    const want = teamMembers ?? new Set<string>();
+    const members = { ...project.members };
+    const removed = link.granted.filter(
+      (uid) => !want.has(uid) && members[uid] === "contributor",
+    );
+    for (const uid of removed) {
+      delete members[uid];
+    }
+    const added: string[] = [];
+    for (const uid of want) {
+      if (!members[uid] && Object.keys(members).length < RECORD_PEOPLE) {
+        members[uid] = "contributor";
+        added.push(uid);
+      }
+    }
+    // Someone the owners have since put on the project themselves, at another
+    // role, is theirs now: the team no longer holds their place.
+    const granted = [
+      ...link.granted.filter(
+        (uid) => want.has(uid) && members[uid] === "contributor",
+      ),
+      ...added,
+    ];
+    if (!added.length && !removed.length) {
+      if (granted.length !== link.granted.length) {
+        tx.set(ref, { ...link, granted });
+      }
+      return { added, removed };
+    }
+    const write = await prepareMembers(tx, db, project, members, removed);
+    tx.set(ref, { ...link, granted: teamMembers ? granted : [] });
+    write(
+      { kind: "system", job: "team" },
+      now,
+      added.length
+        ? "Teammates joined this project through its team"
+        : "Teammates left this project with its team",
+    );
+    return { added, removed };
+  });
+}
+
+/** syncTeamAccess for every project in a team. */
+export async function syncTeamProjects(
+  db: Firestore,
+  teamId: string,
+  teamMembers: ReadonlySet<string>,
+  now: Date,
+): Promise<void> {
+  for (const link of await teamLinks(db, teamId)) {
+    await syncTeamAccess(db, link.projectId, teamMembers, now);
+  }
+}
+
+/** A project's people cap (RECORD_LIMITS.owners, the most memberIds holds). */
+const RECORD_PEOPLE = 20;
+
+/** Which team each of these projects is in, by project id; absent when none. */
+export async function teamOfProjects(
+  db: Firestore,
+  projectIds: readonly string[],
+): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  if (!projectIds.length) {
+    return found;
+  }
+  const snaps = await db.getAll(
+    ...projectIds.map((projectId) => links(db).doc(projectId)),
+  );
+  for (const snap of snaps) {
+    const link = linkSchema.safeParse(snap.data()).data;
+    if (link) {
+      found.set(link.projectId, link.teamId);
+    }
+  }
+  return found;
 }

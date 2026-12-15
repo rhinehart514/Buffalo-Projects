@@ -401,7 +401,12 @@ export function TeamPanel({
   projects: readonly { id: string; name: string }[];
 }) {
   const [teams, setTeams] = useState<Load<MyTeam[]>>({ status: "loading" });
-  const [chosen, setChosen] = useState<string | null>(null);
+  // `/projects?team=<id>` (the link buffalo.team gives an agent) opens that team.
+  const [chosen, setChosen] = useState<string | null>(() =>
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("team"),
+  );
   const [joining, setJoining] = useState(false);
 
   const load = useCallback(() => {

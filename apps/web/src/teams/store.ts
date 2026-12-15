@@ -22,6 +22,7 @@ import {
 import { RecordRuleBroken } from "@/projectRecord/core";
 import {
   releaseOwnerlessProjects,
+  syncTeamProjects,
   unlinkTeam,
 } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -76,6 +77,24 @@ export async function teamMembers(
   });
 }
 
+/**
+ * Everyone on the team is on its projects (12/15): brings each project in the
+ * team in line with who is on it now, leaving out `without` (someone on their
+ * way off, taken off first so they never keep a project after the team).
+ */
+export async function syncTeam(
+  db: Firestore,
+  teamId: string,
+  { without, now = new Date() }: { without?: string; now?: Date } = {},
+): Promise<void> {
+  const uids = new Set(
+    (await teamMembers(teamId, db))
+      .map((member) => member.uid)
+      .filter((uid) => uid !== without),
+  );
+  await syncTeamProjects(db, teamId, uids, now);
+}
+
 export async function teamsOf(
   uid: string,
   db: Firestore = adminDb,
@@ -114,7 +133,7 @@ export async function joinOrganizationTeam(
   { db = adminDb, now = new Date() }: Options = {},
 ): Promise<{ teamId: string; started: boolean }> {
   const link = organizationTeams(db).doc(organizationId);
-  return db.runTransaction(async (tx) => {
+  const joined = await db.runTransaction(async (tx) => {
     const linked = organizationTeamSchema.safeParse(
       (await tx.get(link)).data(),
     );
@@ -148,6 +167,8 @@ export async function joinOrganizationTeam(
     tx.set(link, { teamId: ref.id, linkedAt: joinedAt });
     return { teamId: ref.id, started: true };
   });
+  await syncTeam(db, joined.teamId, { now });
+  return joined;
 }
 
 /* People and the ways in (docs/product.md, 12/8 and 12/14): an invite the
@@ -399,7 +420,7 @@ export async function joinTeam(
   }
   const { teamId } = found.invite;
   const mine = members(db).doc(memberId(teamId, uid));
-  return db.runTransaction(async (tx) => {
+  const joined = await db.runTransaction(async (tx) => {
     const [teamSnap, inviteSnap, memberSnap, everyone] = await Promise.all([
       tx.get(teams(db).doc(teamId)),
       tx.get(found.ref),
@@ -433,6 +454,9 @@ export async function joinTeam(
     });
     return { teamId, role: "member" as const };
   });
+  // On the team is on its projects: they reach them now, and so do their agents.
+  await syncTeam(db, teamId, { now });
+  return joined;
 }
 
 /** An owner makes someone an owner, or a member again. A team keeps one owner. */
@@ -481,7 +505,31 @@ export async function leaveTeam(
   if (target !== uid) {
     await ownerOf(db, teamId, uid);
   }
-  const outcome = await db.runTransaction(async (tx) => {
+  // Off the team's projects first, so nobody keeps one after leaving; if
+  // leaving is then refused, they are put back.
+  await syncTeam(db, teamId, { without: target });
+  let outcome: "alone" | "left";
+  try {
+    outcome = await leaveTransaction(db, uid, teamId, target);
+  } catch (error) {
+    await syncTeam(db, teamId);
+    throw error;
+  }
+  if (outcome === "alone") {
+    await removeTeam(db, teamId);
+    return { teamDeleted: true };
+  }
+  await releaseProjectsOf(db, teamId);
+  return { teamDeleted: false };
+}
+
+function leaveTransaction(
+  db: Firestore,
+  uid: string,
+  teamId: string,
+  target: string,
+): Promise<"alone" | "left"> {
+  return db.runTransaction(async (tx) => {
     const ref = members(db).doc(memberId(teamId, target));
     const [snap, everyone] = await Promise.all([
       tx.get(ref),
@@ -510,12 +558,6 @@ export async function leaveTeam(
     tx.delete(ref);
     return "left" as const;
   });
-  if (outcome === "alone") {
-    await removeTeam(db, teamId);
-    return { teamDeleted: true };
-  }
-  await releaseProjectsOf(db, teamId);
-  return { teamDeleted: false };
 }
 
 /** Projects with no owner left on the team go back to their owners, with their values. */
@@ -627,6 +669,7 @@ export async function departTeams(
       await invites(db).doc(tokenHash(link.joinLink)).delete();
       await ref.update({ joinLink: null });
     }
+    await syncTeam(db, membership.teamId, { without: uid });
     await members(db).doc(memberId(membership.teamId, uid)).delete();
     await releaseProjectsOf(db, membership.teamId);
     teamsLeft += 1;

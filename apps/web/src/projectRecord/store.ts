@@ -225,6 +225,32 @@ export async function changeProjectMembers(
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "members");
     const members = changeMembers(project, change);
+    const write = await prepareMembers(tx, db, project, members, [
+      ...Object.keys(change.add ?? {}),
+      ...(change.remove ?? []),
+    ]);
+    return ownersNotes(
+      write(grant.actor, now, "Changed who is on this project"),
+    );
+  });
+}
+
+/**
+ * The reads a change of who is on a project needs, in a transaction, and the
+ * writes that follow: what someone who left was handed, their keys and
+ * board grants go with them, and open handoffs that waited on them are handed
+ * on. Every read happens here, before any write. `touched` are the people
+ * whose board grants are forgotten.
+ */
+export async function prepareMembers(
+  tx: Transaction,
+  db: Firestore,
+  project: RecordProject,
+  members: RecordProject["members"],
+  touched: readonly string[],
+): Promise<(actor: Actor, now: Date, title: string) => RecordProject> {
+  const projectId = project.id;
+  {
     // Work handed to someone who left (stored before 12/12) goes with them.
     const gone = Object.keys(project.members).filter((uid) => !members[uid]);
     const handed = await Promise.all(
@@ -249,37 +275,39 @@ export async function changeProjectMembers(
       : [];
     // Keys someone brought leave the project with them.
     const keys = await heldSecretsIn(tx, db, projectId, gone);
-    await forgetBoardGrants(tx, db, projectId, [
-      ...Object.keys(change.add ?? {}),
-      ...(change.remove ?? []),
-    ]);
-    for (const doc of handed.flatMap((snap) => snap.docs)) {
-      tx.delete(doc.ref);
+    // forgetBoardGrants reads, then writes: it runs after every other read.
+    if (touched.length) {
+      await forgetBoardGrants(tx, db, projectId, [...touched]);
     }
-    writeLeavingHandoffs(tx, openHandoffs, gone, members, now);
-    for (const ref of keys) {
-      tx.delete(ref);
-    }
-    const next = recordProjectSchema.parse({
-      ...project,
-      members,
-      memberIds: Object.keys(members),
-      updatedAt: now.toISOString(),
-      revision: project.revision + 1,
-    });
-    tx.set(projectRef(db, projectId), next);
-    writeInternalEvent(
-      tx,
-      db,
-      projectId,
-      grant.actor,
-      now,
-      "project",
-      "Changed who is on this project",
-      `rev${next.revision}`,
-    );
-    return ownersNotes(next);
-  });
+    return (actor, now, title) => {
+      for (const doc of handed.flatMap((snap) => snap.docs)) {
+        tx.delete(doc.ref);
+      }
+      writeLeavingHandoffs(tx, openHandoffs, gone, members, now);
+      for (const ref of keys) {
+        tx.delete(ref);
+      }
+      const next = recordProjectSchema.parse({
+        ...project,
+        members,
+        memberIds: Object.keys(members),
+        updatedAt: now.toISOString(),
+        revision: project.revision + 1,
+      });
+      tx.set(projectRef(db, projectId), next);
+      writeInternalEvent(
+        tx,
+        db,
+        projectId,
+        actor,
+        now,
+        "project",
+        title,
+        `rev${next.revision}`,
+      );
+      return next;
+    };
+  }
 }
 
 export function writeInternalEvent(

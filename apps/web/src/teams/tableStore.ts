@@ -46,8 +46,10 @@ import {
   linkProjectToTeam,
   projectInTeam,
   readTeamProjects,
+  syncTeamAccess,
   unlinkProjectFromTeam,
 } from "@/projectRecord/teamLinksStore";
+import { getSiteUrl } from "@/utils/env";
 
 // A team's table (docs/product.md, 12/14): its Projects with their readings,
 // the columns the team defines and the views it saves. Every function checks
@@ -103,6 +105,10 @@ export async function listTeams(
 
 export interface TeamTable {
   readonly team: Team & { readonly role: TeamRole };
+  /** The page a person opens to see the team. */
+  readonly link: string;
+  /** For a key limited to some projects: the rows it reads; null otherwise. */
+  readonly limitedTo: readonly string[] | null;
   /** Who is on the team. Teammates see each other; nobody else does. */
   readonly people: readonly {
     readonly uid: string;
@@ -142,12 +148,17 @@ export async function readTeamTable(
   if (options.groupingId && !grouping) {
     throw new RecordRuleBroken("not-found", "That saved view is gone");
   }
-  const { rows: projects } = await readTeamProjects(
+  const { rows: all } = await readTeamProjects(
     db,
     teamId,
     new Set(people.map((person) => person.uid)),
     now,
   );
+  // A key limited to some projects reads only their rows.
+  const reach = grant.scopes === "person" ? null : grant.projectIds;
+  const projects = reach
+    ? all.filter((row) => reach.includes(row.project.id))
+    : all;
   const inTeam = new Set(projects.map((row) => row.project.id));
   const columnIds = new Set(settings.columns.map((column) => column.id));
   const values: TeamValue[] = [];
@@ -176,6 +187,8 @@ export async function readTeamTable(
   );
   return {
     team: { ...team, role },
+    link: teamLink(teamId),
+    limitedTo: reach ? projects.map((row) => row.project.id) : null,
     people: people
       .sort((a, b) => a.joinedAt.localeCompare(b.joinedAt))
       .map((person) => ({
@@ -372,7 +385,12 @@ export async function writeValue(
       "A formula column computes itself; write in a value column",
     );
   }
-  if (!inTeam) {
+  if (
+    !inTeam ||
+    (grant.scopes !== "person" &&
+      grant.projectIds !== null &&
+      !grant.projectIds.includes(input.projectId))
+  ) {
     throw new RecordRuleBroken("not-found", "That project isn't in this team");
   }
   const ref = teamValues(db).doc(
@@ -401,6 +419,11 @@ export async function writeValue(
   return value;
 }
 
+/** The page a person opens to see a team: its section on Projects. */
+export function teamLink(teamId: string): string {
+  return `${getSiteUrl().replace(/\/+$/u, "")}/projects?team=${encodeURIComponent(teamId)}`;
+}
+
 /** A project's owner, on the team, puts it in. */
 export async function moveProjectIn(
   db: Firestore,
@@ -412,6 +435,9 @@ export async function moveProjectIn(
   personOnly(grant);
   await allowed(db, grant, teamId, "read");
   await linkProjectToTeam(db, grant, projectId, teamId, now);
+  // In the team is shared with the team: everyone on it works on it (12/15).
+  const people = new Set((await teamMembers(teamId, db)).map((m) => m.uid));
+  await syncTeamAccess(db, projectId, people, now);
 }
 
 /**

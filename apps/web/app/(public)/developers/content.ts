@@ -241,7 +241,11 @@ export const BUILDER_TOOLS: readonly {
   },
   {
     name: "buffalo.team",
-    does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
+    does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined, its saved views, what is open between its people and agents, and with since, everything recorded on its projects after it. Nothing measures a person.",
+  },
+  {
+    name: "buffalo.team_ask",
+    does: "Ask your person to put their projects in a team, or to add a column: one approval link each, and nothing changes until they say yes there. In a team, everyone on it works on the project.",
   },
   {
     name: "buffalo.week",

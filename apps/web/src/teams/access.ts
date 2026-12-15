@@ -4,7 +4,8 @@ import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 
 /**
  * What someone does with a team. Reading its table and writing a value
- * column are a member's ordinary work, and an agent's with the `team` scope.
+ * column are a member's ordinary work, and an agent's with the `team` scope;
+ * a key limited to some projects sees and writes only those projects' rows.
  * Saving a grouping is a member's. Defining columns, membership, the join
  * link, renaming and deleting are an owner's, and never a key's.
  */
@@ -33,13 +34,8 @@ export function authorizeTeam(
         "This key has no team scope; its person can add one",
       );
     }
-    // A key limited to some projects reaches no team: a team is all of them.
-    if (grant.projectIds !== null) {
-      throw new RecordRuleBroken(
-        "forbidden",
-        "A key limited to some projects cannot read a team",
-      );
-    }
+    // A key limited to some projects reads the team's rows for those
+    // projects only (readTeamTable) and writes values only on them (12/15).
     if (!AGENT_ACTIONS.has(action)) {
       throw new RecordRuleBroken(
         "forbidden",
