@@ -6,7 +6,6 @@ import {
   parseOutboundRequest,
 } from "./outboundLinks";
 
-import snapshot from "@/data/jobs-snapshot.json";
 import { getPublicEvents } from "@/events/publicIndex";
 import { jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -19,7 +18,7 @@ function roundTrip(path: string) {
 
 describe("outboundPath", () => {
   it("round-trips every published job slug and event id", () => {
-    expect(snapshot.jobs.length).toBeGreaterThan(0);
+    expect(PUBLISHED_JOBS_SNAPSHOT.jobs.length).toBeGreaterThan(0);
     for (const job of PUBLISHED_JOBS_SNAPSHOT.jobs) {
       const slug = jobSlug(job);
       expect(roundTrip(outboundPath("job", slug))).toEqual({

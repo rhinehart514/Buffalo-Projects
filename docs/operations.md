@@ -87,7 +87,7 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 
 `scripts/refresh-data.sh` is the daily jobs and events refresh.
 
-1. Collect jobs and events, then validate the snapshots, including a unit-test pass over the new data. Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
+1. Collect jobs and events, then validate the snapshots, including a unit-test pass. Unit tests read the fixed fixtures in `apps/web/src/test/snapshots`; only the few that check the published files' shape, never their counts, read the new data (`scripts/check-live-data-tests.mjs` lists them). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
 2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until production serves what was published: the new jobs snapshot (`/api/jobs` coverage) if jobs refreshed, the new events snapshot (`/events` `dateModified`) if events did, and the deployed commit (`/api/health`) after a storage-mode deploy.
 4. Notify search engines (below).

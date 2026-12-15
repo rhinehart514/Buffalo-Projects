@@ -1,0 +1,2107 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-17T22:19:22.082Z",
+  "liquorLicenses": {
+    "dataset": {
+      "id": "f8i8-k2gm",
+      "name": "Current SLA Pending Licenses",
+      "publisher": "New York State Liquor Authority",
+      "url": "https://data.ny.gov/d/f8i8-k2gm",
+      "cadence": "daily",
+      "rowsUpdatedAt": "2026-11-17T01:33:12.000Z",
+      "retrievedAt": "2026-11-17T22:19:22.082Z",
+      "ledgerSince": "2026-11-17T22:19:22.082Z"
+    },
+    "records": [
+      {
+        "id": "nys-sla:NA-0015-26-313255",
+        "applicationId": "NA-0015-26-313255",
+        "county": "Chautauqua",
+        "licenseType": "1",
+        "licenseClass": "15",
+        "description": "Farm Brewer",
+        "premises": "maker-or-wholesale",
+        "legalName": "137 WATER STREET BREWING LLC",
+        "dba": "Water Street Brweing Company",
+        "address": "137 Water St",
+        "city": "Jamestown",
+        "zip": "14701",
+        "receivedDate": "2026-05-19",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0015-26-313255",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0015-26-313255"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0021-26-333069",
+        "applicationId": "NA-0021-26-333069",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "21",
+        "description": "Farm Meadery",
+        "premises": "maker-or-wholesale",
+        "legalName": "The Wooden Yurt Meads and Wines",
+        "dba": null,
+        "address": "26 Franklin St Unit D",
+        "city": "Springville",
+        "zip": "14141",
+        "receivedDate": "2026-11-06",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0021-26-333069",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0021-26-333069"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0025-26-331823",
+        "applicationId": "NA-0025-26-331823",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "25",
+        "description": "Farm Cidery",
+        "premises": "maker-or-wholesale",
+        "legalName": "LILLY BELLE MEADS, LLC",
+        "dba": "LILLY BELLE MEADS",
+        "address": "4350 Seneca St",
+        "city": "Buffalo",
+        "zip": "14224",
+        "receivedDate": "2026-10-26",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0025-26-331823",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0025-26-331823"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0025-26-333064",
+        "applicationId": "NA-0025-26-333064",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "25",
+        "description": "Farm Cidery",
+        "premises": "maker-or-wholesale",
+        "legalName": "The Wooden Yurt Meads and Wines",
+        "dba": null,
+        "address": "26 Franklin St Unit D",
+        "city": "Springville",
+        "zip": "14141",
+        "receivedDate": "2026-11-06",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0025-26-333064",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0025-26-333064"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0032-26-332762",
+        "applicationId": "NA-0032-26-332762",
+        "county": "Chautauqua",
+        "licenseType": "1",
+        "licenseClass": "32",
+        "description": "Farm winery",
+        "premises": "maker-or-wholesale",
+        "legalName": "METZGER FAMILY WINERY LLC",
+        "dba": null,
+        "address": "2627 Chapin Rd",
+        "city": "Silver Creek",
+        "zip": "14136",
+        "receivedDate": "2026-11-04",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0032-26-332762",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0032-26-332762"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0056-26-318666",
+        "applicationId": "NA-0056-26-318666",
+        "county": "Chautauqua",
+        "licenseType": "1",
+        "licenseClass": "56",
+        "description": "Distiller Class D (Farm Distiller)",
+        "premises": "maker-or-wholesale",
+        "legalName": "Black Sheep Brandy LLC",
+        "dba": "Black Sheep Brandy",
+        "address": "5060 Ellicott Rd",
+        "city": "Fredonia",
+        "zip": "14063",
+        "receivedDate": "2026-07-06",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0056-26-318666",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0056-26-318666"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0057-26-317753",
+        "applicationId": "NA-0057-26-317753",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "57",
+        "description": "Brand Owner",
+        "premises": "maker-or-wholesale",
+        "legalName": "Better Craft Beverages, LLC",
+        "dba": null,
+        "address": "1150 Maple Rd",
+        "city": "Elma",
+        "zip": "14059",
+        "receivedDate": "2026-06-26",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0057-26-317753",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0057-26-317753"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0071-26-327606",
+        "applicationId": "NA-0071-26-327606",
+        "county": "Cattaraugus",
+        "licenseType": "1",
+        "licenseClass": "71",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Franklinville Food Store LLC",
+        "dba": null,
+        "address": "17 S Main St",
+        "city": "Franklinville",
+        "zip": "14737",
+        "receivedDate": "2026-09-16",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0071-26-327606",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0071-26-327606"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0071-26-327954",
+        "applicationId": "NA-0071-26-327954",
+        "county": "Cattaraugus",
+        "licenseType": "1",
+        "licenseClass": "71",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Nona's Backyard Bites LLC",
+        "dba": null,
+        "address": "9005 E Otto Springville Rd",
+        "city": "East Otto",
+        "zip": "14729",
+        "receivedDate": "2026-09-18",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0071-26-327954",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0071-26-327954"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0071-26-330628",
+        "applicationId": "NA-0071-26-330628",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "71",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "GP EXPRESS 716 LLC",
+        "dba": null,
+        "address": "265 Delaware St",
+        "city": "Tonawanda",
+        "zip": "14150",
+        "receivedDate": "2026-10-19",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0071-26-330628",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0071-26-330628"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0071-26-331938",
+        "applicationId": "NA-0071-26-331938",
+        "county": "Cattaraugus",
+        "licenseType": "1",
+        "licenseClass": "71",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "The Valley Stop, LLC",
+        "dba": null,
+        "address": "4929 Route 219",
+        "city": "Great Valley",
+        "zip": "14741",
+        "receivedDate": "2026-10-27",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0071-26-331938",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0071-26-331938"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0071-26-333173",
+        "applicationId": "NA-0071-26-333173",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "71",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "DOLGEN NEW YORK LLC",
+        "dba": "DOLLAR GENERAL STORE",
+        "address": "2585 Main St",
+        "city": "Buffalo",
+        "zip": "14214",
+        "receivedDate": "2026-11-09",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0071-26-333173",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0071-26-333173"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0071-26-333183",
+        "applicationId": "NA-0071-26-333183",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "71",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "DOLGEN NEW YORK LLC",
+        "dba": "DOLLAR GENERAL STORE",
+        "address": "40 W Main St",
+        "city": "Springville",
+        "zip": "14141",
+        "receivedDate": "2026-11-09",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0071-26-333183",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0071-26-333183"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-25-327960",
+        "applicationId": "NA-0081-25-327960",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Buffalo Food Express Inc.",
+        "dba": null,
+        "address": "983 Tonawanda St",
+        "city": "Buffalo",
+        "zip": "14207",
+        "receivedDate": "2025-09-05",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-25-327960",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-25-327960"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-25-328417",
+        "applicationId": "NA-0081-25-328417",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Bayview Mini and Deli Mart Inc.",
+        "dba": null,
+        "address": "4551 Bayview Rd",
+        "city": "Hamburg",
+        "zip": "14075",
+        "receivedDate": "2025-09-09",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-25-328417",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-25-328417"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-25-334662",
+        "applicationId": "NA-0081-25-334662",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "B-West Mart LLC",
+        "dba": null,
+        "address": "318 W Ferry St",
+        "city": "Buffalo",
+        "zip": "14213",
+        "receivedDate": "2025-10-29",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-25-334662",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-25-334662"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-25-337204",
+        "applicationId": "NA-0081-25-337204",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Ken-Ton Quick Stop Inc.",
+        "dba": null,
+        "address": "3670 Delaware Ave",
+        "city": "Buffalo",
+        "zip": "14217",
+        "receivedDate": "2025-11-24",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-25-337204",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-25-337204"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-102338",
+        "applicationId": "NA-0081-26-102338",
+        "county": "Niagara",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "REID STORES, LLC",
+        "dba": "Crosby's",
+        "address": "1060 Niagara Falls Blvd",
+        "city": "North Tonawanda",
+        "zip": "14120",
+        "receivedDate": "2026-02-03",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-102338",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-102338"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-221955",
+        "applicationId": "NA-0081-26-221955",
+        "county": "Niagara",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "LV Petroleum LLC",
+        "dba": "Ta Express Niagara Falls",
+        "address": "6021 Porter Rd",
+        "city": "Niagara Falls",
+        "zip": "14304",
+        "receivedDate": "2026-07-31",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-221955",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-221955"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-226392",
+        "applicationId": "NA-0081-26-226392",
+        "county": "Niagara",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "7-ELEVEN, INC.",
+        "dba": "7-ELEVEN FOOD STORES #35140J",
+        "address": "2620 Niagara St",
+        "city": "Niagara Falls",
+        "zip": "14303",
+        "receivedDate": "2026-09-08",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-226392",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-226392"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-229506",
+        "applicationId": "NA-0081-26-229506",
+        "county": "Genesee",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Zain A Baig",
+        "dba": "Batavia Convenience Inc.",
+        "address": "563 E Main St",
+        "city": "Batavia",
+        "zip": "14020",
+        "receivedDate": "2026-10-02",
+        "status": "IntakeComplete",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-229506",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-229506"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-304604",
+        "applicationId": "NA-0081-26-304604",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "AT&H 716 Inc.",
+        "dba": null,
+        "address": "5470 Camp Road, Ste 100",
+        "city": "Hamburg",
+        "zip": "14075",
+        "receivedDate": "2026-03-02",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-304604",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-304604"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-305747",
+        "applicationId": "NA-0081-26-305747",
+        "county": "Cattaraugus",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "1378 Group LLC",
+        "dba": "huntley house hotel",
+        "address": "11 Mill St",
+        "city": "Ellicottville",
+        "zip": "14731",
+        "receivedDate": "2026-03-12",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-305747",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-305747"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-307306",
+        "applicationId": "NA-0081-26-307306",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "City Stop Mart Inc",
+        "dba": null,
+        "address": "970 Kensington Ave",
+        "city": "Buffalo",
+        "zip": "14215",
+        "receivedDate": "2026-03-30",
+        "status": "Under Review",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-307306",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-307306"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-sla:NA-0081-26-311206",
+        "applicationId": "NA-0081-26-311206",
+        "county": "Erie",
+        "licenseType": "1",
+        "licenseClass": "81",
+        "description": "Grocery Store",
+        "premises": "off-premises",
+        "legalName": "Pure Mart 716 Inc.",
+        "dba": null,
+        "address": "2006 Dodge Rd",
+        "city": "East Amherst",
+        "zip": "14051",
+        "receivedDate": "2026-05-04",
+        "status": "Conditionally Approved",
+        "provenance": {
+          "datasetId": "f8i8-k2gm",
+          "recordId": "NA-0081-26-311206",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/f8i8-k2gm.json?application_id=NA-0081-26-311206"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      }
+    ]
+  },
+  "idaProjects": {
+    "dataset": {
+      "id": "9rtk-3fkw",
+      "name": "Industrial Development Agencies' Project Data",
+      "publisher": "New York State Authorities Budget Office",
+      "url": "https://data.ny.gov/d/9rtk-3fkw",
+      "cadence": "annual",
+      "rowsUpdatedAt": "2025-12-01T14:58:51.000Z",
+      "retrievedAt": "2026-11-17T22:19:22.082Z",
+      "ledgerSince": "2026-11-17T22:19:22.082Z"
+    },
+    "records": [
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:01-01-2016",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "01-01-2016",
+        "projectName": "Allegany Generating Station, LLC, d/b/a Alliance Energy",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Transportation, Communication, Electric, Gas and Sanitary Services",
+        "applicantName": "Allegany Generating Station, LLC",
+        "projectCity": "FILLMORE",
+        "approvedDate": "2016-03-16",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|01-01-2016|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=01-01-2016&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2017.1",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2017.1",
+        "projectName": "ACME Building of WNY, LLC",
+        "projectType": "Bonds/Notes Issuance",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "James A. Dwaileebe",
+        "projectCity": "CUBA",
+        "approvedDate": "2016-03-01",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 3,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 59,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2017.1|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2017.1&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2018-1",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2018-1",
+        "projectName": "Stilly Enterprises, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Retail Trade",
+        "applicantName": "Anna Joyce and David Drury",
+        "projectCity": "WELLSVILLE",
+        "approvedDate": "2018-11-01",
+        "ftesBefore": 14,
+        "jobsToBeCreatedEstimate": 14,
+        "jobsToBeRetainedEstimate": 14,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2018-1|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2018-1&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020- 2",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020- 2",
+        "projectName": "5744 County Road 20",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "5744 County Road 20 LLC",
+        "projectCity": "BELMONT",
+        "approvedDate": "2019-08-29",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 15,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 13,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020- 2|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-+2&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020-1",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020-1",
+        "projectName": "Brightfield Solar LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "Brightfield Solar LLC",
+        "projectCity": "ARKPORT",
+        "approvedDate": "2020-06-11",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020-1|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-1&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020-3",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020-3",
+        "projectName": "NY Rushford 1 LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NY Rushford 1 LLC",
+        "projectCity": "RUSHFORD",
+        "approvedDate": "2020-07-02",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020-3|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-3&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020-4",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020-4",
+        "projectName": "NSF Angelica Site 1 LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NSF Angelica Site 1 LLC",
+        "projectCity": "ANGELICA",
+        "approvedDate": "2020-01-09",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0.25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020-4|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-4&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020-5",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020-5",
+        "projectName": "NSF Angelica Site 2 LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NSF Angelica Site 2 LLC",
+        "projectCity": "ANGELICA",
+        "approvedDate": "2020-06-23",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0.25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020-5|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-5&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020-6",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020-6",
+        "projectName": "NSF Angelica Site 3 LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NSF Angelica Site 3 LLC",
+        "projectCity": "BELFAST",
+        "approvedDate": "2020-01-09",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0.25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020-6|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-6&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2020-7",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2020-7",
+        "projectName": "NSF Angelica Site 4 LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NSF Angelica Site 4 LLC",
+        "projectCity": "BELFAST",
+        "approvedDate": "2020-06-23",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0.25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2020-7|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2020-7&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2021- 5",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2021- 5",
+        "projectName": "Hume Wiscoy 2",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "Hume Wiscoy Solar 2 LLC",
+        "projectCity": "HUME",
+        "approvedDate": "2020-08-13",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0.5,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2021- 5|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2021-+5&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2021-01",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2021-01",
+        "projectName": "OYA Independence East",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "Oya Independence East LLC",
+        "projectCity": "ANDOVER",
+        "approvedDate": "2020-09-10",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0.25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2021-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2021-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2021-02",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2021-02",
+        "projectName": "Oya Independence Road",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "Oya Independence Road LLC",
+        "projectCity": "ANDOVER",
+        "approvedDate": "2020-09-10",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0.25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2021-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2021-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2021-3",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2021-3",
+        "projectName": "GSPP2946 Lewis Wellsville",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "GSPP2946 Lewis Wellsville LLC",
+        "projectCity": "WELLSVILLE",
+        "approvedDate": "2020-08-13",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2021-3|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2021-3&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2021-4",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2021-4",
+        "projectName": "Hume Wiscoy 1",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "Hume Wiscoy 1 LLC",
+        "projectCity": "HUME",
+        "approvedDate": "2020-08-13",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0.5,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2021-4|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2021-4&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2022- 01",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2022- 01",
+        "projectName": "ARVOS Ljungtsrom LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "ARVOS Lungstrom",
+        "projectCity": "WELLSVILLE",
+        "approvedDate": "2022-05-12",
+        "ftesBefore": 205,
+        "jobsToBeCreatedEstimate": 120,
+        "jobsToBeRetainedEstimate": 205,
+        "currentFtes": 317,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2022- 01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2022-+01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2022-02",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2022-02",
+        "projectName": "Runnings Supply Inc Project",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Retail Trade",
+        "applicantName": "Running Supply Company",
+        "projectCity": "WELLSVILLE",
+        "approvedDate": "2022-08-11",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 28,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2022-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2022-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2022-03",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2022-03",
+        "projectName": "Omni Cuba Solar",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "Omni Cuba Solar LLC",
+        "projectCity": "CUBA",
+        "approvedDate": "2021-06-10",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2022-03|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2022-03&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2022-04",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2022-04",
+        "projectName": "NY Independence State Road 248 Solar LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NY Independence State Route 248 LLC",
+        "projectCity": "REXVILLE",
+        "approvedDate": "2021-02-01",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2022-04|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2022-04&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2023-1",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2023-1",
+        "projectName": "NY Alfred 1 LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "NY Alfred 1 LLC",
+        "projectCity": "ALFRED",
+        "approvedDate": "2022-07-14",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2023-1|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2023-1&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2024-1",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2024-1",
+        "projectName": "Swain Recreation Center",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "Denton Hill Family & Ski Resort dba Swain",
+        "projectCity": "SWAIN",
+        "approvedDate": "2024-01-11",
+        "ftesBefore": 65,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 65,
+        "currentFtes": 65,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2024-1|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2024-1&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:2024-2",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "2024-2",
+        "projectName": "Indus Hotels",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Retail Trade",
+        "applicantName": "Indus Hotels",
+        "projectCity": "WELLSVILLE",
+        "approvedDate": "2024-06-13",
+        "ftesBefore": 7,
+        "jobsToBeCreatedEstimate": 8,
+        "jobsToBeRetainedEstimate": 7,
+        "currentFtes": 24.5,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|2024-2|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=2024-2&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Allegany Industrial Development Agency:5-10-2018",
+        "authority": "Allegany Industrial Development Agency",
+        "county": "Allegany",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "5-10-2018",
+        "projectName": "PM Research, Inc.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "Matthew Vossler, President",
+        "projectCity": "WELLSVILLE",
+        "approvedDate": "2018-05-10",
+        "ftesBefore": 16,
+        "jobsToBeCreatedEstimate": 16,
+        "jobsToBeRetainedEstimate": 16,
+        "currentFtes": 49,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Allegany Industrial Development Agency|5-10-2018|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Allegany+Industrial+Development+Agency&project_code=5-10-2018&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-04-02A",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-04-02A",
+        "projectName": "45 Bryant Woods, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Services",
+        "applicantName": "45 Bryant Woods, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2004-01-01",
+        "ftesBefore": 46,
+        "jobsToBeCreatedEstimate": 14,
+        "jobsToBeRetainedEstimate": 46,
+        "currentFtes": 143,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-04-02A|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-04-02A&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-08-05",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-08-05",
+        "projectName": "45 Bryant Woods II, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Services",
+        "applicantName": "45 Bryant Woods, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2008-03-14",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 15,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-08-05|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-08-05&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-12-04",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-12-04",
+        "projectName": "60 John Glenn Corp/Amherst Stainless Fab/General Oil",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "60 John Glenn Corp/Amherst Stainless Fab/ General Oil Equipment Co., Inc.",
+        "projectCity": "AMHERST",
+        "approvedDate": "2012-08-17",
+        "ftesBefore": 43,
+        "jobsToBeCreatedEstimate": 3,
+        "jobsToBeRetainedEstimate": 43,
+        "currentFtes": 97,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-12-04|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-12-04&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-12-05",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-12-05",
+        "projectName": "1760 Wehrle Drive, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Finance, Insurance and Real Estate",
+        "applicantName": "1760 Wehrle Drive, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2012-11-30",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 467,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 428,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-12-05|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-12-05&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-13-01",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-13-01",
+        "projectName": "5020 Main, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Retail Trade",
+        "applicantName": "5020 Main, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2013-03-22",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 43,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 53,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-13-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-13-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-13-03",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-13-03",
+        "projectName": "The Uniland Partnership of Delware, LP-490",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Services",
+        "applicantName": "The Uniland Partnership of Delaware, LP",
+        "projectCity": "GETZVILLE",
+        "approvedDate": "2013-10-18",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 385,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 2325,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-13-03|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-13-03&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-14-02",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-14-02",
+        "projectName": "5000 Main, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "Iskalo 5000 Main LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2012-12-21",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 48,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 100,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-14-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-14-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-14-05",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-14-05",
+        "projectName": "1097 Group, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "1097 Group, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2014-07-18",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 2,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 1,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-14-05|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-14-05&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-14-06",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-14-06",
+        "projectName": "Black Rock Inc.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Finance, Insurance and Real Estate",
+        "applicantName": "BlackRock, Inc.",
+        "projectCity": "GETZVILLE",
+        "approvedDate": "2014-07-18",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 25,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 34,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-14-06|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-14-06&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-14-07",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-14-07",
+        "projectName": "Columbus McKinnon Corp.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "Columbus McKinnon Corp",
+        "projectCity": "GETZVILLE",
+        "approvedDate": "2014-08-15",
+        "ftesBefore": 130,
+        "jobsToBeCreatedEstimate": 10,
+        "jobsToBeRetainedEstimate": 130,
+        "currentFtes": 156,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-14-07|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-14-07&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-15-02",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-15-02",
+        "projectName": "10 Curtwright Drive LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "10 Curtwright Drive LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2015-07-15",
+        "ftesBefore": 120,
+        "jobsToBeCreatedEstimate": 5,
+        "jobsToBeRetainedEstimate": 120,
+        "currentFtes": 43,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-15-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-15-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-15-03",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-15-03",
+        "projectName": "Ventas Amberleigh/Capital Senior Management 2, Inc.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "Capital Senior Management 2, Inc.",
+        "projectCity": "AMHERST",
+        "approvedDate": "2015-08-28",
+        "ftesBefore": 59,
+        "jobsToBeCreatedEstimate": 35,
+        "jobsToBeRetainedEstimate": 59,
+        "currentFtes": 101,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-15-03|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-15-03&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-15-06",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-15-06",
+        "projectName": "5933 Main LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "5933 Main LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2015-11-20",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 2,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 54,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-15-06|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-15-06&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-16-01",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-16-01",
+        "projectName": "Kitchen World, Inc.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Wholesale Trade",
+        "applicantName": "Kitchen World, Phoenix Holdings LLC",
+        "projectCity": "WILLIAMSVILLE",
+        "approvedDate": "2016-05-20",
+        "ftesBefore": 4,
+        "jobsToBeCreatedEstimate": 3,
+        "jobsToBeRetainedEstimate": 4,
+        "currentFtes": 20,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-16-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-16-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-17-02",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-17-02",
+        "projectName": "2500 Kensington, LLC/Shatkin F.I.R.S.T.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Services",
+        "applicantName": "2500 Kensington, LLC/Shatkin F.I.R.S.T",
+        "projectCity": "AMHERST",
+        "approvedDate": "2017-04-21",
+        "ftesBefore": 22,
+        "jobsToBeCreatedEstimate": 4,
+        "jobsToBeRetainedEstimate": 22,
+        "currentFtes": 27,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-17-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-17-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-18-01",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-18-01",
+        "projectName": "Willowbrook Hospitality, LLC/Uniland Development Co.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Retail Trade",
+        "applicantName": "Uniland Development Company",
+        "projectCity": "AMHERST",
+        "approvedDate": "2018-07-20",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 24,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 26,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-18-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-18-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-19-01",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-19-01",
+        "projectName": "Fredonia Place of Williamsville",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "Fredonia Place of Williamsville",
+        "projectCity": "WILLIAMSVILLE",
+        "approvedDate": "2019-03-08",
+        "ftesBefore": 25,
+        "jobsToBeCreatedEstimate": 2,
+        "jobsToBeRetainedEstimate": 25,
+        "currentFtes": 53,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-19-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-19-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-19-02",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-19-02",
+        "projectName": "3980 Bailey Avenue, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "3980 Bailey Avenue, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2019-05-17",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 1,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 1,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-19-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-19-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-19-03",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-19-03",
+        "projectName": "The Uniland Partnership of Delaware, LP - 400CPP",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Services",
+        "applicantName": "Uniland Development Company",
+        "projectCity": "GETZVILLE",
+        "approvedDate": "2019-05-17",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-19-03|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-19-03&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-19-04",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-19-04",
+        "projectName": "Evans Bank, N.A.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Finance, Insurance and Real Estate",
+        "applicantName": "Evans Bank, N.A.",
+        "projectCity": "AMHERST",
+        "approvedDate": "2019-07-26",
+        "ftesBefore": 173,
+        "jobsToBeCreatedEstimate": 20,
+        "jobsToBeRetainedEstimate": 173,
+        "currentFtes": 155,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-19-04|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-19-04&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-20-01",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-20-01",
+        "projectName": "Capital Fence Co., Inc.",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Construction",
+        "applicantName": "Capital Fence Co., Inc",
+        "projectCity": "AMHERST",
+        "approvedDate": "2020-06-19",
+        "ftesBefore": 18,
+        "jobsToBeCreatedEstimate": 5,
+        "jobsToBeRetainedEstimate": 18,
+        "currentFtes": 22,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-20-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-20-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-20-02",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-20-02",
+        "projectName": "6790 Main Street, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "6790 Main Street, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2020-08-21",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 0,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-20-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-20-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-20-03",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-20-03",
+        "projectName": "Aria Buf Maple, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "PEG Companies",
+        "projectCity": "AMHERST",
+        "approvedDate": "2020-11-20",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 2,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 2,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-20-03|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-20-03&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-21-01",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-21-01",
+        "projectName": "Amherst Community Solar, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Clean Energy",
+        "applicantName": "Catalyze Energy",
+        "projectCity": "GETZVILLE",
+        "approvedDate": "2021-04-23",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 2,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 0,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-21-01|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-21-01&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-21-02",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-21-02",
+        "projectName": "Amherst NY Properties KP6, LLC-Aspen Heights",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "Amherst NY Properties KP6, LLC - Aspen Heights",
+        "projectCity": "AMHERST",
+        "approvedDate": "2021-04-23",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 10,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 10,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-21-02|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-21-02&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-21-03",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-21-03",
+        "projectName": "Amherst Sweethome Rd Property, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Other Categories",
+        "applicantName": "DMG Investments/Amherst Sweethome Rdl Property LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2021-05-21",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 4,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 6,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-21-03|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-21-03&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      },
+      {
+        "id": "nys-abo-ida:Amherst Industrial Development Agency:1401-21-04",
+        "authority": "Amherst Industrial Development Agency",
+        "county": "Erie",
+        "fiscalYearEnd": "2024-12-31",
+        "projectCode": "1401-21-04",
+        "projectName": "Stark Real Estate Holdings, LLC",
+        "projectType": "Straight Lease",
+        "projectPurpose": "Manufacturing",
+        "applicantName": "Stark Real Estate Holdings, LLC",
+        "projectCity": "AMHERST",
+        "approvedDate": "2021-06-21",
+        "ftesBefore": 0,
+        "jobsToBeCreatedEstimate": 80,
+        "jobsToBeRetainedEstimate": 0,
+        "currentFtes": 58,
+        "provenance": {
+          "datasetId": "9rtk-3fkw",
+          "recordId": "Amherst Industrial Development Agency|1401-21-04|2024-12-31",
+          "retrievedAt": "2026-11-17T22:19:22.082Z",
+          "sourceUrl": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Amherst+Industrial+Development+Agency&project_code=1401-21-04&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000"
+        },
+        "ledger": {
+          "firstSeenAt": "2026-11-17T22:19:22.082Z",
+          "lastSeenAt": "2026-11-17T22:19:22.082Z",
+          "leftListAt": null
+        }
+      }
+    ]
+  }
+}
