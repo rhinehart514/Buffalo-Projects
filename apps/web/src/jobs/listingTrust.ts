@@ -96,13 +96,12 @@ export interface PayAmounts {
 
 /**
  * Every pay amount on the site, in one wording: "$27.89–$30.29 an hour",
- * "$74,193 a year". Hourly pay keeps its cents; other pay keeps cents only
- * when the source stated them.
+ * "$24–$28 an hour", "$74,193 a year". Cents show only when an amount has
+ * them, and then on both ends: "$16.50–$18.00 an hour".
  */
 export function formatPay(pay: PayAmounts): string {
   const amounts = [pay.min, pay.max].filter((value) => value !== null);
-  const cents =
-    pay.period === "hour" || amounts.some((value) => !Number.isInteger(value));
+  const cents = amounts.some((value) => !Number.isInteger(value));
   const money = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency:

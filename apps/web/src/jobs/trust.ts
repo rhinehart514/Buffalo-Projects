@@ -2,7 +2,7 @@ import { type JobPay } from "@buffalo/schema";
 
 import { employerDisplayKey } from "./employerIdentity";
 import { sourceFieldPay } from "./facts";
-import { formatCompensation } from "./formatCompensation";
+import { cleanPayWording, formatCompensation } from "./formatCompensation";
 import {
   formatPay,
   inEmployerWording,
@@ -137,15 +137,17 @@ function inEmployerWordingChecked(text: string): string {
 }
 
 /**
- * Wording with something in it once markup is gone: a pay field of
- * "<p>&nbsp;</p>" is an empty editor box, not the employer's wording.
+ * Wording that states an amount once markup is gone: a pay field of
+ * "<p>&nbsp;</p>" is an empty editor box, and "Please note the pay range
+ * for this position starts as listed in the job posting" is a note about
+ * pay, not pay the employer posted.
  */
-function saysSomething(text: string | null): boolean {
+function statesAmount(text: string | null): boolean {
   return Boolean(
     text
       ?.replace(/<[^>]*>/gu, " ")
       .replace(/&[#\w]+;/gu, " ")
-      .match(/[\p{L}\p{N}]/u),
+      .match(/\p{N}/u),
   );
 }
 
@@ -172,12 +174,14 @@ export function employerStatedPay(
       hasAmounts && (period === "unknown" || isPlausiblePay(min, max, period));
     const zeroOnly =
       hasAmounts && [min, max].every((value) => value === null || value <= 0);
-    if (!zeroOnly && (readAsRate || saysSomething(original))) {
+    if (!zeroOnly && (readAsRate || statesAmount(original))) {
       const structured = formatCompensation(job as PublishedJob);
       if (structured !== "Not listed") {
         // Pay the employer posted that is not a rate ("$4,500 per 3 credit
         // hour course") is shown as written, and said to be.
-        return readAsRate ? structured : inEmployerWordingChecked(structured);
+        return readAsRate
+          ? structured
+          : inEmployerWordingChecked(cleanPayWording(original ?? structured));
       }
     }
   }

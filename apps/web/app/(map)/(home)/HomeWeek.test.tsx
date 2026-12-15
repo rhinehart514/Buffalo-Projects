@@ -155,7 +155,7 @@ const newJobs = [
     id: "job:1",
     title: "Night Shift Maintenance Technician",
     employer: "Fixture Cheese",
-    pay: "$27.90 - $34.60 per hour",
+    pay: "$27.90–$34.60 an hour",
     detailPath: "/jobs/night-shift",
     firstSeenAt: "2026-12-10T12:00:00Z",
   },

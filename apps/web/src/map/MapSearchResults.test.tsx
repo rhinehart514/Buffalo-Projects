@@ -69,7 +69,7 @@ const response: PublicSearchResponse = {
   clarification: null,
   results: [
     employer("job:a", "Lakeside Health", [
-      posting("a1", "Software Engineer I", "$70,000 - $125,000 per year"),
+      posting("a1", "Software Engineer I", "$70,000–$125,000 a year"),
       posting("a2", "QA Engineer", null),
     ]),
     employer(
