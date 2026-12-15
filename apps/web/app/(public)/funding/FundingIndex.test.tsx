@@ -106,7 +106,7 @@ describe("the funding list's address", () => {
   it("opens a shared link as it was sent: search, filter and answers", () => {
     renderAt("?q=county&where=erie");
     expect(
-      screen.getByRole("searchbox", { name: "Search programs" }),
+      screen.getByRole("searchbox", { name: "Filter programs" }),
     ).toHaveValue("county");
     expect(
       screen.getByRole("combobox", { name: "Where it’s based" }),
@@ -119,7 +119,7 @@ describe("the funding list's address", () => {
   it("writes each change to the address and clears it on Any", async () => {
     const onUrlUpdate = renderAt("");
     fireEvent.change(
-      screen.getByRole("searchbox", { name: "Search programs" }),
+      screen.getByRole("searchbox", { name: "Filter programs" }),
       {
         target: { value: "pitch" },
       },
