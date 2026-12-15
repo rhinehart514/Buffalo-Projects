@@ -15,6 +15,7 @@ import {
 import type { JobsShow } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
+import { counted } from "@/lib/counted";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
@@ -250,9 +251,10 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
       : []),
   ];
 
-  // The page bar already names the list and counts it, so the one line under
-  // it is the stamp: whose postings, and when we checked. An empty list has
-  // no one to credit, so it gets none.
+  const summary = query
+    ? `${counted(jobs.length, "open job")} matching your search, each linked to where it was posted.`
+    : "Who’s hiring in Buffalo and WNY, each job linked to where it was posted.";
+  // An empty list has no one to credit, so it gets no stamp.
   const stamp =
     employers === 0
       ? null
@@ -262,6 +264,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
               ? "1 employer’s postings"
               : `${employers.toLocaleString("en-US")} employers’ postings`,
           checkedAt: checked ?? null,
+          ask: true,
         };
 
   return (
@@ -274,7 +277,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         crumbs={[{ label: "Buffalo Projects", href: "/" }]}
         title={query ? `Jobs matching “${query}”` : "Jobs"}
         figures={figures}
-        summary={null}
+        summary={summary}
         stamp={stamp}
         actions={
           <>

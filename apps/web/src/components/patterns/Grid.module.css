@@ -508,6 +508,11 @@
   .table[data-phone-actions="none"] .actions {
     display: none;
   }
+  /* A Mark with no logo keeps its slot only where it lines up a column; on a
+     phone the line starts at the title's edge instead of on an empty square. */
+  .picture:has(> [data-slot="mark"][data-empty]) {
+    display: none;
+  }
   .cell[data-sorted] {
     background: none;
   }
