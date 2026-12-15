@@ -127,6 +127,81 @@ const team = {
   open: [{ projectId: "busy-one" }, { projectId: "busy-one" }],
 };
 
+const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+const claude = { kind: "agent", keyId: "k1", holderId: "u1", label: "Claude" };
+const person = (id: string) => ({ kind: "person", id });
+const handoff = <T>(over: T) => ({
+  id: "h1",
+  projectId: "busy-one",
+  projectName: "Busy one",
+  ask: "Draft the launch post",
+  detail: null,
+  url: null,
+  needsPerson: true,
+  from: person("u2"),
+  to: claude,
+  state: "working",
+  stateWords: "Working",
+  lastMove: { state: "working", at: hourAgo, by: claude, message: null },
+  moves: 2,
+  artifacts: [],
+  consent: null,
+  turn: "yours",
+  next: "When it is ready, ask a person to approve the last step.",
+  link: "https://buffaloprojects.com/h/h1",
+  createdAt: hourAgo,
+  updatedAt: hourAgo,
+  ...over,
+});
+const inbox = {
+  waiting: [handoff({})],
+  asked: [
+    handoff({
+      id: "h3",
+      ask: "Review the deck",
+      from: claude,
+      to: person("u2"),
+      state: "submitted",
+      stateWords: "Submitted",
+      turn: "theirs",
+    }),
+  ],
+  forYourPerson: [
+    handoff({
+      id: "h2",
+      ask: "Publish the launch post",
+      from: claude,
+      state: "input-required",
+      stateWords: "Needs a person",
+      consent: {
+        ask: "Publish it on the project's page",
+        status: "pending",
+        note: null,
+      },
+      link: "https://buffaloprojects.com/h/h2",
+    }),
+    handoff({
+      id: "h4",
+      ask: "Pick the logo",
+      from: person("u1"),
+      to: person("u2"),
+      state: "input-required",
+      stateWords: "Needs a person",
+      lastMove: {
+        state: "input-required",
+        at: hourAgo,
+        by: person("u2"),
+        message: "Blue or green?",
+      },
+    }),
+  ],
+  counts: { "busy-one": 1 },
+  total: 1,
+  changed: null,
+  cursor: "2026-12-15T22:00:00.000Z",
+  people: { u1: { name: "Jacob" }, u2: { name: "Maya" } },
+};
+
 type Respond = (request: Message) => CallToolResult;
 
 async function host(
@@ -160,7 +235,7 @@ async function host(
               result: {
                 protocolVersion: message.params?.["protocolVersion"],
                 hostInfo: { name: "fixture-host", version: "1.0.0" },
-                hostCapabilities: {},
+                hostCapabilities: { message: { text: {} } },
                 hostContext: { theme: "dark" },
               },
             }),
@@ -173,6 +248,11 @@ async function host(
               method: "ui/notifications/tool-result",
               params: initial,
             }),
+          );
+        }
+        if (message.method === "ui/message" && "id" in message) {
+          queueMicrotask(() =>
+            deliver({ jsonrpc: "2.0", id: message.id, result: {} }),
           );
         }
         if (message.method === "tools/call" && "id" in message) {
@@ -412,5 +492,220 @@ describe("Your projects card through the standard host bridge", () => {
     expect(
       dom.window.document.querySelector<HTMLAnchorElement>(".button")!.href,
     ).toBe("https://buffaloprojects.com/projects");
+  });
+
+  it("draws handoffs as an inbox: what needs you, your agent's move, what you wait on", async () => {
+    const { dom } = await host(asText(inbox, "Your move (1)"));
+    await vi.waitFor(() => expect(textOf(dom)).toContain("Needs you · 2"));
+    expect(textOf(dom)).toContain(
+      "2 need you · 1 for your agent · 1 you're waiting on",
+    );
+    expect(textOf(dom)).toContain("Maya → Claude (Jacob's agent)");
+    expect(textOf(dom)).toContain("“Blue or green?” · Maya, 1h ago");
+    const approve = [
+      ...dom.window.document.querySelectorAll<HTMLAnchorElement>("a.button"),
+    ].find((anchor) => anchor.textContent === "Review and approve");
+    // Approving stays a signed-in person's act, on the handoff's page.
+    expect(approve?.href).toBe("https://buffaloprojects.com/h/h2");
+    expect(textOf(dom)).toContain("Only you approve, on Buffalo Projects.");
+    expect(textOf(dom)).toContain("You're waiting on · 1");
+  });
+
+  it("answers a question its person asked in place, then reads the inbox again", async () => {
+    const { dom, sent } = await host(asText(inbox), () => asText(inbox));
+    await vi.waitFor(() => expect(textOf(dom)).toContain("Pick the logo"));
+    const answer = [
+      ...dom.window.document.querySelectorAll<HTMLButtonElement>("button"),
+    ].find((button) => button.textContent === "Answer")!;
+    answer.click();
+    const field =
+      dom.window.document.querySelector<HTMLTextAreaElement>(
+        ".answer textarea",
+      )!;
+    field.value = "Green";
+    dom.window.document
+      .querySelector<HTMLButtonElement>(".answer .save")!
+      .click();
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Sent. It's back with Maya."),
+    );
+    const calls = sent.filter((message) => message.method === "tools/call");
+    expect(calls[0]?.params).toMatchObject({
+      name: "buffalo.handoff_state",
+      arguments: {
+        projectId: "busy-one",
+        handoffId: "h4",
+        state: "working",
+        message: "Green",
+      },
+    });
+    expect(calls[1]?.params).toMatchObject({
+      name: "buffalo.handoffs",
+      arguments: {},
+    });
+  });
+
+  it("asks the agent in the chat to do its part", async () => {
+    const { dom, sent } = await host(asText(inbox));
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Ask your agent to do it"),
+    );
+    [...dom.window.document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "Ask your agent to do it")!
+      .click();
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Asked your agent to do it."),
+    );
+    const asked = sent.find((message) => message.method === "ui/message");
+    expect(JSON.stringify(asked?.params)).toContain("handoff h1");
+  });
+
+  it("opens one handoff with its whole story, newest first, and goes back", async () => {
+    const story = handoff({
+      id: "h2",
+      ask: "Publish the launch post",
+      from: claude,
+      state: "input-required",
+      consent: {
+        ask: "Publish it on the project's page",
+        status: "pending",
+        note: null,
+      },
+      artifacts: [{ url: "https://example.com/draft", name: "The draft" }],
+      history: [
+        {
+          state: "submitted",
+          at: hourAgo,
+          by: person("u2"),
+          message: "Can you draft it?",
+        },
+        {
+          state: "input-required",
+          at: hourAgo,
+          by: claude,
+          message: "Ready for your OK.",
+        },
+      ],
+      people: { u1: { name: "Jacob" }, u2: { name: "Maya" } },
+    });
+    const { dom, sent } = await host(asText(inbox), () =>
+      asText({ handoff: story }),
+    );
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Publish the launch post"),
+    );
+    dom.window.document
+      .querySelector<HTMLButtonElement>('[data-handoff-id="h2"] .row')!
+      .click();
+    await vi.waitFor(() => expect(textOf(dom)).toContain("What happened"));
+    expect(
+      sent.some(
+        (message) =>
+          message.method === "tools/call" &&
+          JSON.stringify(message.params?.["arguments"]) ===
+            JSON.stringify({ handoffId: "h2" }),
+      ),
+    ).toBe(true);
+    expect(textOf(dom)).toContain("Waiting for a person's OK");
+    expect(textOf(dom)).toContain("The draft");
+    const steps = [...dom.window.document.querySelectorAll(".story li")].map(
+      (li) => li.textContent,
+    );
+    expect(steps[0]).toContain("Ready for your OK.");
+    expect(steps[1]).toContain("Can you draft it?");
+    const back = dom.window.document.querySelector<HTMLButtonElement>(".back")!;
+    expect(back.textContent).toBe("Handoffs");
+    back.click();
+    expect(textOf(dom)).toContain("Needs you · 2");
+  });
+
+  it("hands off work from a project's page with buffalo.handoff", async () => {
+    const created = handoff({
+      id: "h9",
+      ask: "Write the FAQ",
+      from: claude,
+      to: person("u2"),
+      state: "submitted",
+      turn: "theirs",
+    });
+    const { dom, sent } = await host(asText(oneProject), (message) => {
+      const name = message.params?.["name"];
+      if (name === "buffalo.handoff") {
+        return asText({ handoff: created });
+      }
+      const args = JSON.stringify(message.params?.["arguments"]);
+      if (args.includes("h9")) {
+        return asText({
+          handoff: {
+            ...created,
+            people: { u2: { name: "Maya" }, u1: { name: "Jacob" } },
+          },
+        });
+      }
+      return asText({
+        handoffs: [],
+        canHandTo: [
+          {
+            to: { kind: "person", id: "u2" },
+            name: "Maya",
+            role: "contributor",
+            you: false,
+          },
+          {
+            to: { kind: "agent", keyId: "k1" },
+            name: "Claude",
+            holder: "Jacob",
+            you: true,
+          },
+        ],
+        people: {},
+      });
+    });
+    await vi.waitFor(() => expect(textOf(dom)).toContain("Handoffs"));
+    [...dom.window.document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "Handoffs")!
+      .click();
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Handoffs on Busy one"),
+    );
+    expect(textOf(dom)).toContain("No handoffs on this project yet.");
+    [...dom.window.document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "Hand off work")!
+      .click();
+    // The agent itself is not offered as who gets it.
+    const people = [
+      ...dom.window.document.querySelectorAll('[role="radio"]'),
+    ].map((chip) => chip.textContent);
+    expect(people).toEqual(["Maya"]);
+    dom.window.document.querySelector<HTMLInputElement>(
+      ".compose-form input",
+    )!.value = "Write the FAQ";
+    dom.window.document
+      .querySelector<HTMLButtonElement>('[role="radio"]')!
+      .click();
+    dom.window.document
+      .querySelector<HTMLButtonElement>(".compose-form .save")!
+      .click();
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Handed to Maya on Busy one."),
+    );
+    const create = sent.find(
+      (message) =>
+        message.method === "tools/call" &&
+        message.params?.["name"] === "buffalo.handoff",
+    );
+    expect(create?.params?.["arguments"]).toMatchObject({
+      projectId: "busy-one",
+      ask: "Write the FAQ",
+      to: { kind: "person", id: "u2" },
+      needsPerson: false,
+    });
+    // The write's answer names no one: the card reads it again to say who.
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("Claude (Jacob's agent) → Maya"),
+    );
+    expect(dom.window.document.querySelector(".back")?.textContent).toBe(
+      "Busy one handoffs",
+    );
   });
 });

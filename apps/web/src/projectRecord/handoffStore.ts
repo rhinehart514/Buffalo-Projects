@@ -21,6 +21,7 @@ import type {
 } from "firebase-admin/firestore";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import type { People } from "./contracts";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import {
   actsFor,
@@ -347,7 +348,11 @@ export async function listProjectHandoffs(
   grant: ActorGrant,
   projectId: string,
   options: { openOnly: boolean },
-): Promise<{ handoffs: HandoffRead[]; canHandTo: HandoffTarget[] }> {
+): Promise<{
+  handoffs: HandoffRead[];
+  canHandTo: HandoffTarget[];
+  people: People;
+}> {
   const snap = await projectRef(db, projectId).get();
   if (!snap.exists) {
     throw new RecordRuleBroken("not-found", "Project is unavailable");
@@ -371,16 +376,19 @@ export async function listProjectHandoffs(
       byId.set(handoff.id, handoff);
     }
   }
+  const listed = [...byId.values()]
+    .sort(
+      (a, b) =>
+        Number(b.open) - Number(a.open) ||
+        b.createdAt.localeCompare(a.createdAt),
+    )
+    .slice(0, 200);
   return {
-    handoffs: [...byId.values()]
-      .sort(
-        (a, b) =>
-          Number(b.open) - Number(a.open) ||
-          b.createdAt.localeCompare(a.createdAt),
-      )
-      .slice(0, 200)
-      .map((handoff) => readFor(handoff, grant.actor, project.name)),
+    handoffs: listed.map((handoff) =>
+      readFor(handoff, grant.actor, project.name),
+    ),
     canHandTo,
+    people: await peopleIn(listed),
   };
 }
 
@@ -403,6 +411,15 @@ export interface Waiting {
   readonly changed: readonly HandoffRead[] | null;
   /** Pass as `since` next time to get only what changed. */
   readonly cursor: string;
+  /** Names for the people these handoffs mention, by uid: who asked, who has it, who moved it. */
+  readonly people: People;
+}
+
+/** Names for every person a list of handoffs mentions, read once. */
+function peopleIn(
+  handoffs: Iterable<Pick<Handoff, "involved">>,
+): Promise<People> {
+  return readPeople([...handoffs].flatMap((handoff) => handoff.involved));
 }
 
 /** A cursor never passes a minute before now, so a late commit is never skipped. */
@@ -432,6 +449,7 @@ export async function readWaiting(
       forYourPerson: [],
       changed: options.since ? [] : null,
       cursor,
+      people: {},
     };
   }
   const mine = actor.kind === "person" ? `p:${actor.id}` : `a:${actor.keyId}`;
@@ -539,6 +557,7 @@ export async function readWaiting(
     forYourPerson,
     changed,
     cursor,
+    people: await peopleIn(reads.map(({ handoff }) => handoff)),
   };
 }
 

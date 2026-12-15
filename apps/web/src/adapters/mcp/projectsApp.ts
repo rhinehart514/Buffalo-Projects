@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { projectsCardHtml } from "./generated/projects-card-html";
 
 /** Hosts cache UI by URI. Bump this version when publishing changed visual bytes. */
-export const projectsAppResourceUri = "ui://buffalo-projects/projects/v2.html";
+export const projectsAppResourceUri = "ui://buffalo-projects/projects/v3.html";
 
 /**
  * Your projects and teams, drawn inside the chat when an agent reads
@@ -18,9 +18,9 @@ export function registerProjectsAppResource(server: McpServer): void {
     "buffalo-projects",
     projectsAppResourceUri,
     {
-      title: "Your projects and teams",
+      title: "Your projects, teams and handoffs",
       description:
-        "Your Buffalo Projects projects and teams with their Stage, health and activity, drawn from buffalo.project and buffalo.team. No external network requests.",
+        "Your Buffalo Projects projects, teams and handoffs: Stage, health and activity from buffalo.project and buffalo.team, and what needs you, what is your agent's move and what you wait on from buffalo.handoffs, buffalo.handoff and buffalo.handoff_state. No external network requests.",
       mimeType: "text/html;profile=mcp-app",
     },
     () => ({
