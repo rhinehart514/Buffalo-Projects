@@ -30,15 +30,6 @@ describe("the shell's places", () => {
     });
   });
 
-  it("call it Your projects once a builder is signed in", () => {
-    act(() => useAuthStore.setState({ user: ada }));
-    const { result } = renderHook(() => useShellPlaces());
-    expect(projects(result.current)).toMatchObject({
-      href: "/projects",
-      label: "Your projects",
-    });
-  });
-
   it("take the mark home to the map for a visitor and to Your projects once signed in", () => {
     const visitor = renderHook(() => useHomeHref());
     expect(visitor.result.current).toBe("/");

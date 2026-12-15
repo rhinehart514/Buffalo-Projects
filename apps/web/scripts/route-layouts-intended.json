@@ -5,9 +5,12 @@
   "/app": "Workspace",
   "/app/settings": "Form",
   "/ask/[token]": "Form",
+  "/h/[handoffId]": "Form",
   "/b/[handle]": "Detail",
   "/b/[handle]/[project]": "Detail",
+  "/c/[cardId]": "Read",
   "/projects": "Special",
+  "/sources": "Special",
   "/s/[token]": "Detail",
   "/chatgpt": "Read",
   "/cli/login": "Form",
@@ -71,5 +74,7 @@
   "/support": "Read",
   "/signin/link": "Form",
   "/tuesdays": "Special",
-  "/x/[token]": "Form"
+  "/x/[token]": "Form",
+  "/agents": "Special",
+  "/week": "Special"
 }

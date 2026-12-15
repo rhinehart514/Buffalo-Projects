@@ -1,12 +1,15 @@
 "use server";
 
 import {
+  PROJECT_HEADINGS,
+  type ProjectHeading,
   RECORD_LIMITS,
   recordIdSchema,
   sourceKindSchema,
 } from "@buffalo/schema";
 import { z } from "zod";
 
+import { lookAtProjects } from "@/builders/projectsVisit";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
@@ -14,6 +17,7 @@ import type { FundingFitState } from "@/funding/fit";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
+import { readWaiting, type Waiting } from "@/projectRecord/handoffStore";
 import {
   answerJoin,
   askToJoin,
@@ -24,6 +28,7 @@ import {
   type ProjectPerson,
 } from "@/projectRecord/joins";
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
+import { forkInputSchema, forkProject } from "@/projectRecord/lineage";
 import {
   readBuilderPage,
   readProjectPage,
@@ -35,6 +40,10 @@ import {
   attachAddress,
   listRepoCandidates,
 } from "@/projectRecord/read/claim";
+import {
+  readProjectReadings,
+  type ProjectReadings,
+} from "@/projectRecord/readings";
 import {
   shareLinkOf,
   turnOffShareLink,
@@ -101,6 +110,15 @@ async function asOwner<T>(
     logger.error(`[owner] ${what} failed`, error);
     return { ok: false, error: `Couldn’t ${what}. Try again.` };
   }
+}
+
+/** Every open handoff waiting on the signed-in person, oldest first. */
+export async function readWaitingOnYou(
+  token: string,
+): Promise<OwnerResult<Waiting>> {
+  return asOwner(token, "read what is waiting on you", (subject) =>
+    readWaiting(adminDb, personGrant(subject.uid)),
+  );
 }
 
 /** The signed-in builder's own page, everything on it; null for anyone else's. */
@@ -193,6 +211,55 @@ export async function renameProject(
       new Date(),
     );
     return { name: renamed.name };
+  });
+}
+
+/**
+ * Move one of your projects to the back burner, or bring it back: stored as
+ * status paused, so it leaves the main table and its sources aren't read
+ * nightly. A person's move; its record stays.
+ */
+export async function setBackBurner(
+  token: string,
+  projectId: string,
+  onBackBurner: boolean,
+): Promise<OwnerResult<{ readonly onBackBurner: boolean }>> {
+  return asOwner(
+    token,
+    onBackBurner ? "move it to the back burner" : "bring it back",
+    async (subject) => {
+      const id = recordIdSchema.parse(projectId);
+      const project = await loadProject(adminDb, id);
+      const moved = await updateProject(
+        adminDb,
+        personGrant(subject.uid),
+        id,
+        {
+          expectedRevision: project.revision,
+          status: onBackBurner ? "paused" : "active",
+        },
+        new Date(),
+      );
+      return { onBackBurner: moved.status === "paused" };
+    },
+  );
+}
+
+/** Start a new project from one you own: its notes come along, nothing else. */
+export async function forkYourProject(
+  token: string,
+  projectId: string,
+  name?: string,
+): Promise<OwnerResult<{ readonly projectId: string }>> {
+  return asOwner(token, "fork it", async (subject) => {
+    const fork = await forkProject(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      forkInputSchema.parse(name === undefined ? {} : { name }),
+      new Date(),
+    );
+    return { projectId: fork.id };
   });
 }
 
@@ -454,6 +521,47 @@ export async function changeCompanyFact(
   return done.ok ? companyFacts(token, projectId) : done;
 }
 
+/**
+ * Where the owners say a project is going, kept as one brief line; null takes
+ * it back. Their own note: it never moves Stage and nobody else reads it.
+ */
+export async function setProjectHeading(
+  token: string,
+  projectId: string,
+  heading: ProjectHeading | null,
+): Promise<OwnerResult<{ readonly heading: ProjectHeading | null }>> {
+  return asOwner(token, "keep where it's going", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const grant = personGrant(subject.uid);
+    if (heading === null) {
+      const project = await loadProject(adminDb, id);
+      authorize(grant, project, "manage");
+      const line = project.brief.lines.find(
+        (l) => l.section === "heading" && l.state === "kept",
+      );
+      if (line) {
+        await changeBrief(
+          adminDb,
+          grant,
+          id,
+          { op: "write", section: "heading", text: "", lineId: line.id },
+          new Date(),
+        );
+      }
+      return { heading: null };
+    }
+    const next = z.enum(PROJECT_HEADINGS).parse(heading);
+    await changeBrief(
+      adminDb,
+      grant,
+      id,
+      { op: "write", section: "heading", text: next },
+      new Date(),
+    );
+    return { heading: next };
+  });
+}
+
 /** Where the signed-in person stands with a project someone sent them. */
 export async function joinState(
   token: string,
@@ -614,4 +722,95 @@ export async function keepYourProject(
   return asOwner(token, "keep it", (subject) =>
     keepProject(adminDb, subject.uid, keepSaidSchema.parse(said), new Date()),
   );
+}
+
+const readingIdsSchema = z.array(recordIdSchema).max(200);
+
+/**
+ * Which of these projects recorded anything after `after`: one small read
+ * each (newest first, one record), so an open Projects page can re-read only
+ * what moved instead of every chart. Projects the person may not read are
+ * left out.
+ */
+export async function readYourNews(
+  token: string,
+  projectIds: readonly string[],
+  after: string,
+): Promise<OwnerResult<readonly string[]>> {
+  const since = z.string().datetime().parse(after);
+  return asOwner(token, "check for news", async (subject) => {
+    const grant = personGrant(subject.uid);
+    const moved = await Promise.all(
+      readingIdsSchema.parse(projectIds).map(async (id) => {
+        try {
+          authorize(grant, await loadProject(adminDb, id), "read");
+        } catch (error) {
+          if (error instanceof RecordRuleBroken) {
+            return null;
+          }
+          throw error;
+        }
+        const snap = await projectRef(adminDb, id)
+          .collection(RECORD_COLLECTIONS.events)
+          .where("recordedAt", ">", since)
+          .limit(1)
+          .get();
+        return snap.empty ? null : id;
+      }),
+    );
+    return moved.filter((id): id is string => id !== null);
+  });
+}
+
+/**
+ * Records that the person is looking at Projects and returns when they last
+ * looked before this sitting (null the first time). Their own record only.
+ */
+export async function lookAtYourProjects(
+  token: string,
+): Promise<OwnerResult<string | null>> {
+  return asOwner(token, "remember your last look", (subject) =>
+    lookAtProjects(adminDb, subject.uid, new Date()),
+  );
+}
+
+/**
+ * Our own measures of each project, read from what its connected sources
+ * wrote: a project the person may not read is left out, never guessed.
+ */
+export async function readYourReadings(
+  token: string,
+  projectIds: readonly string[],
+  /** When the person last looked: what arrived after it comes back as `arrived`. */
+  since: string | null = null,
+): Promise<OwnerResult<Readonly<Record<string, ProjectReadings>>>> {
+  const after = z.string().datetime().nullable().catch(null).parse(since);
+  return asOwner(token, "read your measures", async (subject) => {
+    const now = new Date();
+    const grant = personGrant(subject.uid);
+    const read = await Promise.all(
+      readingIdsSchema.parse(projectIds).map(async (id) => {
+        try {
+          const entry: [string, ProjectReadings] = [
+            id,
+            await readProjectReadings(adminDb, grant, id, now, {
+              privateSources: true,
+              since: after,
+            }),
+          ];
+          return entry;
+        } catch (error) {
+          if (error instanceof RecordRuleBroken) {
+            return null;
+          }
+          throw error;
+        }
+      }),
+    );
+    return Object.fromEntries(
+      read.filter(
+        (entry): entry is [string, ProjectReadings] => entry !== null,
+      ),
+    );
+  });
 }

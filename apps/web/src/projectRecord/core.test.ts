@@ -818,6 +818,45 @@ describe("the brief", () => {
       "not-found",
     );
   });
+
+  it("keeps one heading, says which are allowed, and lets the owner take it back", () => {
+    const money = applyBriefOp(
+      empty,
+      { op: "write", section: "heading", text: "money" },
+      ana,
+      now,
+      id,
+    ).brief;
+    const programs = applyBriefOp(
+      money,
+      { op: "write", section: "heading", text: "programs" },
+      ana,
+      now,
+      id,
+    ).brief;
+    const headings = programs.lines.filter((l) => l.section === "heading");
+    expect(headings.map((l) => l.text)).toEqual(["programs"]);
+    expectRule(
+      () =>
+        applyBriefOp(
+          programs,
+          { op: "write", section: "heading", text: "customers" },
+          ana,
+          now,
+          id,
+        ),
+      "invalid",
+    );
+    expect(
+      applyBriefOp(
+        programs,
+        { op: "write", section: "heading", text: "", lineId: headings[0]!.id },
+        ana,
+        now,
+        id,
+      ).brief.lines,
+    ).toEqual([]);
+  });
 });
 
 describe("the next stage", () => {

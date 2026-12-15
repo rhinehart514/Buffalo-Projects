@@ -23,6 +23,7 @@ import {
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { deleteAgentCalls } from "./agentCallStore";
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { trendSchema } from "./contracts";
 import {
@@ -45,11 +46,25 @@ import {
   type ProjectState,
 } from "./core";
 import {
+  forgetHandoffsOf,
+  handBackRevokedKey,
+  readOpenHandoffs,
+  writeLeavingHandoffs,
+} from "./handoffStore";
+import {
   forgetBoardGrants,
   leaveSharedBoards,
   removeBoardPins,
 } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
+import {
+  deleteHolderSourceSecrets,
+  deleteProjectSourceSecrets,
+  deleteSourceSecretIn,
+  heldSecretsIn,
+} from "./sourceSecretStore";
+
+import { counted } from "@/lib/counted";
 
 export { child, projectRef, RECORD_COLLECTIONS };
 
@@ -73,6 +88,28 @@ export async function loadProject(
   return recordProjectSchema.parse(snap.data());
 }
 
+/**
+ * Who may start a project. A person, a key that manages projects, or a key
+ * that records with no project limit: it starts a private, active project
+ * owned by the key's own person, never anyone else's. Only a person or a
+ * managing key starts one paused or archived.
+ */
+export function assertCanStart(
+  grant: ActorGrant,
+  status: RecordProject["status"],
+): void {
+  if (grant.scopes === "person" || grant.scopes.includes("manage")) {
+    return;
+  }
+  if (
+    !grant.scopes.includes("record") ||
+    grant.projectIds !== null ||
+    status !== "active"
+  ) {
+    throw new RecordRuleBroken("forbidden", "This key cannot create projects");
+  }
+}
+
 export async function createProject(
   db: Firestore,
   grant: ActorGrant,
@@ -83,13 +120,11 @@ export async function createProject(
     /** A stable id (an import's legacy id): creating it twice returns the first. */
     id?: string;
     /** A caller's own id, scoped to its holder so nobody can claim another's. */
-    clientId?: string;
+    clientId?: string | undefined;
   },
   now: Date,
 ): Promise<RecordProject> {
-  if (grant.scopes !== "person" && !grant.scopes.includes("manage")) {
-    throw new RecordRuleBroken("forbidden", "This key cannot create projects");
-  }
+  assertCanStart(grant, input.status);
   const stableId =
     input.id ??
     (input.clientId
@@ -206,12 +241,22 @@ export async function changeProjectMembers(
         ),
       ]),
     );
+    // Open handoffs that waited on someone who left are handed on.
+    const openHandoffs = gone.length
+      ? await readOpenHandoffs(db, tx, projectId)
+      : [];
+    // Keys someone brought leave the project with them.
+    const keys = await heldSecretsIn(tx, db, projectId, gone);
     await forgetBoardGrants(tx, db, projectId, [
       ...Object.keys(change.add ?? {}),
       ...(change.remove ?? []),
     ]);
     for (const doc of handed.flatMap((snap) => snap.docs)) {
       tx.delete(doc.ref);
+    }
+    writeLeavingHandoffs(tx, openHandoffs, gone, members, now);
+    for (const ref of keys) {
+      tx.delete(ref);
     }
     const next = recordProjectSchema.parse({
       ...project,
@@ -359,6 +404,8 @@ export async function detachSource(
       db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
     );
     tx.delete(ref);
+    // A key brought for this source is withdrawn with it.
+    deleteSourceSecretIn(tx, db, sourceId);
     writeInternalEvent(
       tx,
       db,
@@ -878,6 +925,24 @@ export interface PortfolioRow {
 }
 
 /** Every project an actor can reach, each with its cached state (at most 30 s old). */
+/** Every project a person is on, by name; nothing folded. */
+export async function projectsOf(
+  db: Firestore,
+  uid: string,
+): Promise<RecordProject[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", uid)
+    .limit(1000)
+    .get();
+  return snap.docs
+    .flatMap((d) => {
+      const project = recordProjectSchema.safeParse(d.data()).data;
+      return project ? [project] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function readPortfolio(
   db: Firestore,
   grant: ActorGrant,
@@ -1043,6 +1108,8 @@ export async function revokeAgentKey(
       tx.update(ref, { revokedAt: now.toISOString() });
     }
   });
+  // Work handed to the key goes to the person who held it.
+  await handBackRevokedKey(db, keyId, now);
 }
 
 /** Resolve a bearer token to a grant. Looks up by id, compares in constant time. */
@@ -1187,7 +1254,7 @@ export async function setPublished(
         grant.actor,
         now,
         "project",
-        `${published ? "Published" : "Unpublished"} ${changed} update${changed === 1 ? "" : "s"}`,
+        `${published ? "Published" : "Unpublished"} ${counted(changed, "update")}`,
         `publish:${eventIds.join(",")}:${published}:${now.getTime()}`,
       );
     }
@@ -1270,6 +1337,10 @@ export async function leaveProjectRecords(
     .where("holderId", "==", uid)
     .get();
   await Promise.all(codes.docs.map((doc) => doc.ref.delete()));
+  // Every source key the account brought, on any project, before anything reads one.
+  await deleteHolderSourceSecrets(db, uid);
+  // What the account's agents called: a log of its own, not the record's.
+  await deleteAgentCalls(db, uid);
   await leaveSharedBoards(db, uid, now);
   const labels = new Set<string>();
   let keysRevoked = await revokeHeldKeys(db, uid, now, labels);
@@ -1292,6 +1363,7 @@ export async function leaveProjectRecords(
           .collection(RECORD_COLLECTIONS.briefReads)
           .where("holderId", "==", uid),
       );
+      const openHandoffs = await readOpenHandoffs(db, tx, project.id);
       await forgetBoardGrants(tx, db, project.id, [uid]);
       const kept = withoutPerson(project, uid);
       if (!kept) {
@@ -1300,6 +1372,7 @@ export async function leaveProjectRecords(
       for (const read of briefReads.docs) {
         tx.delete(read.ref);
       }
+      writeLeavingHandoffs(tx, openHandoffs, [uid], kept.members, now);
       const next = recordProjectSchema.parse({
         ...kept,
         updatedAt: now.toISOString(),
@@ -1366,6 +1439,9 @@ export async function leaveProjectRecords(
   // A code traded just before it was deleted above mints its key moments
   // later; this last pass switches that one off too.
   keysRevoked += await revokeHeldKeys(db, uid, now, labels);
+  // Handoffs they asked for or were handed go; their moves on others' stay
+  // without them.
+  await forgetHandoffsOf(db, uid);
   return {
     keysRevoked,
     projectsLeft,
@@ -1395,19 +1471,23 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   }
   await batch.commit();
   // What lives beside the project and names it goes with it.
-  for (const name of [
-    RECORD_COLLECTIONS.joins,
-    RECORD_COLLECTIONS.shareLinks,
-  ]) {
-    const held = await db
-      .collection(name)
-      .where("projectId", "==", projectId)
-      .get();
+  for (const [name, field] of [
+    [RECORD_COLLECTIONS.joins, "projectId"],
+    [RECORD_COLLECTIONS.shareLinks, "projectId"],
+    [RECORD_COLLECTIONS.cards, "projectId"],
+    [RECORD_COLLECTIONS.teamLinks, "projectId"],
+    [RECORD_COLLECTIONS.handoffs, "projectId"],
+    // A fork's link to where it came from, both ways: nowhere to go once gone.
+    [RECORD_COLLECTIONS.lineage, "childId"],
+    [RECORD_COLLECTIONS.lineage, "parentId"],
+  ] as const) {
+    const held = await db.collection(name).where(field, "==", projectId).get();
     for (const doc of held.docs) {
       await doc.ref.delete();
     }
   }
   await deleteProjectSignals(db, projectId);
+  await deleteProjectSourceSecrets(db, projectId);
   await db.recursiveDelete(base);
 }
 
@@ -1418,7 +1498,7 @@ export function sourceAdapterGrant(
   uid: string,
   projectId: string,
   sourceId: string,
-  adapter: "github" | "site",
+  adapter: "github" | "site" | "stripe" | "plausible",
 ): ActorGrant {
   return {
     actor: { kind: "source", sourceId, adapter },

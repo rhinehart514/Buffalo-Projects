@@ -94,6 +94,9 @@ VERCEL_ENV_VARS.txt
 agents/
 !apps/web/src/services/agents/
 !apps/web/app/(public)/agents/
+!apps/web/app/(profile)/agents/
+!apps/web/app/api/agents/
+!apps/web/src/profile/agents/
 taste-*.png
 taste-audit/
 signin-page.png

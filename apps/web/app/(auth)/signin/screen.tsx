@@ -99,7 +99,7 @@ export function SignInScreen() {
     if (submitting && hasSubmitted) {
       const timeout = setTimeout(() => {
         setTimeoutError(
-          "Authentication is taking longer than expected. Please check your internet connection and try again.",
+          "Sign-in is taking longer than usual. Check your connection and try again.",
         );
       }, 5000);
       return () => clearTimeout(timeout);

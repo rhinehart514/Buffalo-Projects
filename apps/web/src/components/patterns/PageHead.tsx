@@ -24,11 +24,14 @@ export function PageCrumbs({
   crumbs,
   title = null,
   figures = [],
+  purpose = null,
   actions = null,
 }: {
   crumbs: readonly PageCrumb[];
   /** The page's own name, as its h1, when the page has no PageHead title. */
   title?: ReactNode;
+  /** What the page is for, six words or fewer, beside the title. */
+  purpose?: ReactNode;
   /** Up to three counts beside the title: "3,880 open". */
   figures?: readonly PageFigure[];
   actions?: ReactNode;
@@ -55,6 +58,9 @@ export function PageCrumbs({
           </nav>
         ) : null}
         {title ? <h1 className={styles["barTitle"]}>{title}</h1> : null}
+        {title && purpose ? (
+          <p className={styles["barPurpose"]}>{purpose}</p>
+        ) : null}
         {title && figures.length > 0 ? (
           <dl className={styles["barFigures"]}>
             {figures.slice(0, 3).map((figure) => (

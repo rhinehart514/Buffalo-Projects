@@ -49,6 +49,22 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
 }
+/* What the page is for, quiet beside its title; a phone keeps the title. */
+.barPurpose {
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .barPurpose {
+    display: none;
+  }
+}
 .barFigures {
   display: flex;
   min-width: 0;

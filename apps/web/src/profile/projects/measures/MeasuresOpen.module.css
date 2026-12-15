@@ -1,0 +1,82 @@
+/* A project's timeline (12/14): a lane per kind of evidence on one axis,
+   the same on the project page and in Peek. */
+
+.timeline {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 calc(var(--spacing) * 1);
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+
+.range {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-normal);
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 30) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-width: 0;
+}
+
+.timeline[data-compact] .lane {
+  grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr);
+}
+
+.laneName {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.laneEmpty {
+  display: block;
+  min-width: 0;
+  padding-inline: calc(var(--spacing) * 2);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-control);
+}
+
+.laneEmpty > * {
+  min-height: calc(var(--spacing) * 5);
+  flex-wrap: nowrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+@media (max-width: 767px) {
+  .lane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .timeline[data-compact] .lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.marks {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+}

@@ -83,6 +83,7 @@ import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
+import { counted } from "@/lib/counted";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -130,7 +131,7 @@ function formatDate(value: string | null): string {
 /** "October 2, 2026 · 17 days ago": our first sighting, never the employer's post date. */
 function firstSeenLabel(firstSeenAt: string): string {
   const days = buffaloDaysSince(firstSeenAt, todayIso());
-  const ago = days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`;
+  const ago = days === 0 ? "today" : `${counted(days, "day")} ago`;
   return `${formatBuffaloDate(firstSeenAt)} · ${ago}`;
 }
 
@@ -767,6 +768,7 @@ export default async function JobDetailPage({ params }: Props) {
                   <OutboundLink
                     url={applyAt}
                     goPath={outboundPathForDetail(compiledJob.detailPath)}
+                    data-apply-job={composed.record.id}
                   >
                     {applyLabel(confirmation.sourceIsEmployer)}
                   </OutboundLink>

@@ -1,5 +1,6 @@
 /* /projects signed out: the grain elevators in ink across the top, then one
-   question in one centred column, the sentence field, and three facts. */
+   question in one centred column and the sentence field; once typed, the
+   sentence becomes the headline over the email that keeps it. */
 .page {
   padding-bottom: var(--page-bottom);
   background: var(--color-canvas);
@@ -15,11 +16,12 @@
 
 /* The sentence and its button share one 52px shell, raised like a card. */
 .ask {
+  border: 1px solid transparent;
   display: flex;
   height: 52px;
   align-items: center;
   gap: 4px;
-  margin-top: calc(var(--spacing) * 8);
+  margin-top: calc(var(--spacing) * 3);
   padding: 5px;
   border-radius: var(--radius-menu);
   background: var(--color-card);
@@ -50,46 +52,28 @@
 
 .keep {
   display: grid;
-  justify-items: start;
-  gap: calc(var(--spacing) * 3);
-  margin-top: calc(var(--spacing) * 6);
+  gap: calc(var(--spacing) * 6);
 }
 
-.keepLine {
+.keep h1 {
+  overflow-wrap: anywhere;
+}
+
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
   margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  color: var(--color-ink-3);
 }
 
-.github {
-  margin-left: calc(var(--spacing) * -2);
+/* Under the field: the agent's way in, quiet, a step below. */
+.ask + .aside {
+  margin-top: calc(var(--spacing) * 3);
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 3);
-  margin: calc(var(--spacing) * 10) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.factLabel {
-  margin: 0 0 calc(var(--spacing) * 2);
-  color: var(--color-ink-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-}
-
-.factText {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-/* A phone: the button drops under the sentence, and the facts stack. */
+/* A phone: the button drops under the sentence. */
 @media (max-width: 480px) {
   .ask {
     height: auto;
@@ -99,9 +83,5 @@
 
   .said {
     height: 42px;
-  }
-
-  .facts {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

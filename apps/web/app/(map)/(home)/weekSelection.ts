@@ -3,10 +3,20 @@ import { fundingProgramPath } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
 import { fundingAward } from "@/funding/display";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
-import { dayNumber, formatBuffaloDate } from "@/time/buffaloDate";
+import {
+  addDays,
+  dayNumber,
+  formatBuffaloDate,
+  todayIso,
+} from "@/time/buffaloDate";
 
 /** How many events, jobs and deadlines the week shows before "All". */
-export const HOME_LIMITS = { events: 4, jobs: 8, deadlines: 3 } as const;
+export const HOME_LIMITS = {
+  events: 4,
+  jobs: 8,
+  jobsPerDay: 3,
+  deadlines: 3,
+} as const;
 
 /** A deadline this close is "closing soon". */
 export const CLOSING_WITHIN_DAYS = 40;
@@ -33,6 +43,19 @@ export interface HomeJob {
   /** Only pay the employer posted; null when they didn't. */
   readonly pay: string | null;
   readonly path: string;
+  /** When Buffalo Projects first saw it, in ms. */
+  readonly firstSeen: number;
+}
+
+/** The openings first seen on one Buffalo day, newest day first. */
+export interface HomeJobDay {
+  /** YYYY-MM-DD in Buffalo. */
+  readonly day: string;
+  /** "Today", "Yesterday", "Tuesday". */
+  readonly label: string;
+  /** Every opening first seen that day, not just the ones shown. */
+  readonly count: number;
+  readonly jobs: readonly HomeJob[];
 }
 
 export interface HomeDeadline {
@@ -54,7 +77,12 @@ export interface HomeWeek {
     readonly programsOpen: number;
   };
   readonly events: readonly HomeEvent[];
-  readonly jobs: readonly HomeJob[];
+  /** The week's new openings by the day they were first seen. */
+  readonly jobDays: readonly HomeJobDay[];
+  /** When each opening new this week was first seen, in ms. */
+  readonly firstSeen: readonly number[];
+  /** Where the week's new list starts, in ms. */
+  readonly newSince: number;
   readonly closing: readonly HomeDeadline[];
 }
 
@@ -206,18 +234,82 @@ export function countProgramsOpen(
   ).length;
 }
 
+function jobDayLabel(day: string, today: string): string {
+  if (day === today) {
+    return "Today";
+  }
+  if (day === addDays(today, -1)) {
+    return "Yesterday";
+  }
+  return formatBuffaloDate(day, {
+    weekday: "long",
+    month: undefined,
+    day: undefined,
+    year: undefined,
+  });
+}
+
+type NewJob = Pick<
+  BuffaloNowJob,
+  "id" | "title" | "employer" | "pay" | "detailPath"
+> & { readonly firstSeenAt: string };
+
+/**
+ * The week's new openings by the day they first appeared, newest day first:
+ * each day says how many came, and shows its few most useful (the list's
+ * own order) until the page's limit. A reader coming back sees what came
+ * since, day by day, instead of a flat list.
+ */
+export function groupNewJobsByDay(
+  newJobs: readonly NewJob[],
+  today: string,
+  limit: number = HOME_LIMITS.jobs,
+  perDay: number = HOME_LIMITS.jobsPerDay,
+): HomeJobDay[] {
+  const byDay = new Map<string, NewJob[]>();
+  for (const job of newJobs) {
+    const day = todayIso(new Date(job.firstSeenAt));
+    byDay.set(day, [...(byDay.get(day) ?? []), job]);
+  }
+  let left = limit;
+  return [...byDay.entries()]
+    .sort(([left], [right]) => right.localeCompare(left))
+    .flatMap(([day, jobs]) => {
+      const shown = jobs.slice(0, Math.min(perDay, left));
+      left -= shown.length;
+      if (!shown.length) {
+        return [];
+      }
+      return [
+        {
+          day,
+          label: jobDayLabel(day, today),
+          count: jobs.length,
+          jobs: shown.map((job) => ({
+            id: job.id,
+            title: job.title,
+            employer: job.employer,
+            pay: job.pay,
+            path: job.detailPath,
+            firstSeen: Date.parse(job.firstSeenAt),
+          })),
+        },
+      ];
+    });
+}
+
 /** The week on one page, from what the site already reads. */
 export function buildHomeWeek({
   week,
   newJobs,
+  newSince,
   programs,
 }: {
   week: Pick<EventWeek, "days" | "today" | "count">;
   /** Jobs first seen this week, most useful to builders first. */
-  newJobs: readonly Pick<
-    BuffaloNowJob,
-    "id" | "title" | "employer" | "pay" | "detailPath"
-  >[];
+  newJobs: readonly NewJob[];
+  /** Where the new-this-week window starts (ISO). */
+  newSince: string;
   /** The open programs, as /funding lists them. */
   programs: readonly FundingProgram[];
 }): HomeWeek {
@@ -230,13 +322,9 @@ export function buildHomeWeek({
       programsOpen: countProgramsOpen(programs, today),
     },
     events: selectWorthLeaving(week),
-    jobs: newJobs.slice(0, HOME_LIMITS.jobs).map((job) => ({
-      id: job.id,
-      title: job.title,
-      employer: job.employer,
-      pay: job.pay,
-      path: job.detailPath,
-    })),
+    jobDays: groupNewJobsByDay(newJobs, today),
+    firstSeen: newJobs.map((job) => Date.parse(job.firstSeenAt)),
+    newSince: Date.parse(newSince),
     closing: selectClosingSoon(programs, today),
   };
 }

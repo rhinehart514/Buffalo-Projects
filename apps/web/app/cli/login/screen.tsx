@@ -18,6 +18,8 @@ import {
   safeCliCallbackUrl,
 } from "@/lib/cliLogin";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { ConsentCard } from "@/profile/agents/ConsentCard";
+import { CLI_CONSENT } from "@/projectRecord/consentLines";
 import { useAuthStore } from "@/stores/authStore";
 
 async function withTimeout<T>(
@@ -67,6 +69,14 @@ function responseField(
   key: "authorizationCode" | "error",
 ): string | null {
   return value?.[key] ?? null;
+}
+
+/** Cancel: back to the terminal, which reads `error` as it does any refusal. */
+function cancelHref(callbackUrl: URL, state: string): string {
+  const destination = new URL(callbackUrl.toString());
+  destination.searchParams.set("error", "Cancelled in the browser.");
+  destination.searchParams.set("state", state);
+  return destination.toString();
 }
 
 export function CliLoginScreen() {
@@ -250,21 +260,32 @@ export function CliLoginScreen() {
             </Plate>
           </m.div>
         ) : (
-          <Plate radius="lg" padding="lg" className="flex flex-col gap-4">
-            <p className="text-body leading-body text-ink-2">
-              This authorizes the terminal that started this login. Buffalo will
-              return a short-lived code to that terminal; the long-lived CLI key
-              is generated there and is never placed in this URL.
-            </p>
-            <Button
-              type="button"
-              size="md"
-              status={status === "authorizing" ? "pending" : undefined}
-              onClick={() => void authorize()}
-            >
-              Authorize this terminal
-            </Button>
-          </Plate>
+          <ConsentCard
+            agent="Buffalo CLI"
+            can={CLI_CONSENT.can}
+            cannot={CLI_CONSENT.cannot}
+            signedInAs={user.email ?? "you"}
+            note="That is everything it gets: one key with all of it, nothing to pick. Only the terminal that opened this page receives a short-lived code; its key is made there and never placed in this address."
+            actions={
+              <>
+                <Button
+                  type="button"
+                  size="md"
+                  status={status === "authorizing" ? "pending" : undefined}
+                  onClick={() => void authorize()}
+                >
+                  Allow
+                </Button>
+                <ButtonLink
+                  href={cancelHref(callbackUrl, state)}
+                  variant="secondary"
+                  size="md"
+                >
+                  Cancel
+                </ButtonLink>
+              </>
+            }
+          />
         )}
       </div>
     </FormPage>

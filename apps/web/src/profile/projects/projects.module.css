@@ -42,6 +42,7 @@
 }
 
 .chip {
+  border: 1px solid transparent;
   display: inline-flex;
   gap: calc(var(--spacing) * 2);
   align-items: center;
@@ -105,7 +106,9 @@
   margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
     calc(var(--spacing) * 3 + var(--bp-consent-offset)) 0;
   overflow-y: auto;
-  border-radius: var(--radius-control);
+  overscroll-behavior: contain;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
@@ -177,6 +180,7 @@
 }
 
 .body {
+  border: 1px solid transparent;
   position: relative;
   padding: calc(var(--spacing) * 5.5) calc(var(--spacing) * 5.5)
     calc(var(--spacing) * 4.5);
@@ -347,6 +351,7 @@
 
 /* Notes: what is open in Buffalo, pinned beside the work. */
 .note {
+  border: 1px solid transparent;
   display: grid;
   gap: calc(var(--spacing) * 2.5);
   width: calc(var(--spacing) * 68);
@@ -473,6 +478,12 @@
   gap: calc(var(--spacing) * 2);
   align-items: center;
   min-width: 0;
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
 }
 
 .inline > input {
@@ -695,6 +706,7 @@
 
 /* The question, as a bar docked along the bottom of the canvas. */
 .dock {
+  border: 1px solid transparent;
   flex-wrap: wrap;
   position: absolute;
   bottom: calc(var(--spacing) * 5 + var(--bp-consent-offset));
@@ -742,6 +754,7 @@
 }
 
 .refused {
+  border: 1px solid transparent;
   position: absolute;
   bottom: calc(var(--spacing) * 19 + var(--bp-consent-offset));
   left: calc((100% - var(--spacing) * 72) / 2);
@@ -786,6 +799,7 @@
 }
 
 .folded {
+  border: 1px solid transparent;
   border-radius: 0 0 var(--radius-tag) var(--radius-tag);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
@@ -927,6 +941,7 @@
 }
 
 .lines {
+  border: 1px solid transparent;
   display: grid;
   margin: 0;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5);
@@ -1039,7 +1054,8 @@
     order: 0;
   }
 
-  .roomFrame {
+  .roomFrame,
+  .roomMeasures {
     order: 1;
   }
 

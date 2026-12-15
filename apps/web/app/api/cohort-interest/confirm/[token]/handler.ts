@@ -87,7 +87,7 @@ export function createCohortInterestConfirmationHandlers(
       return nextResponse(
         page(
           "We could not confirm your interest",
-          "Nothing changed. Please try this link again in a moment.",
+          "Nothing changed. Open this link again in a minute.",
         ),
         { status: 500, headers: responseHeaders },
       );

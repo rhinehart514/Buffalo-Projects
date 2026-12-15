@@ -1,0 +1,94 @@
+/* One of your projects (12/14, the Instrument frame): the bar, four
+   figures edge to edge, then bands on the lead row's hairlines: the Stage
+   ladder, twelve weeks, the other figures, then record and sources. */
+
+.page {
+  min-height: calc(100svh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.body {
+  display: grid;
+}
+
+.band {
+  padding-block: calc(var(--spacing) * 5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 10);
+  padding-top: calc(var(--spacing) * 5);
+}
+
+.part {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.partHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: calc(var(--spacing) * 7);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+
+.sources {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources > li {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--size-row);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-meta);
+}
+
+.sources a,
+.sources span:last-child {
+  overflow: hidden;
+  color: var(--color-ink);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .sources a:hover {
+    text-decoration: underline;
+  }
+}
+
+.note {
+  padding-block: calc(var(--spacing) * 3);
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.settings {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+@media (max-width: 1023px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 6);
+  }
+}

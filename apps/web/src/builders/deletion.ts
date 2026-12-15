@@ -29,6 +29,7 @@ const ACCOUNT_ROOT_COLLECTIONS = [
   "exchangeAttention", // marker that someone moved on one of the account's exchanges
   "presenceCalendarOwners", // the person's private calendar link
   "recordRepoCandidates", // repositories offered to the person to add
+  "projectsVisits", // when the person last looked at Projects
 ] as const;
 
 /** Storage prefixes that are owned directly by an account. */
@@ -157,10 +158,12 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   // Exchanges themselves live under builders/{uid} and go with that tree.
   { collection: "exchangeLinks", fields: ["uid"] },
   { collection: "askLinks", fields: ["uid"] },
-  // A person's place on each team, and the invite links they made. The team
-  // itself stays with the people still on it.
+  // A person's place on each team, the invite links they made, and what they
+  // or their agents wrote in a team's value columns. The team itself stays
+  // with the people still on it (teams/store.ts departTeams runs first).
   { collection: "teamMembers", fields: ["uid"] },
   { collection: "teamInvites", fields: ["invitedBy"] },
+  { collection: "teamValues", fields: ["byUid"] },
   // Every Organization, role or event the account followed or said it cared about.
   { collection: "interests", fields: ["uid"] },
   // The nights the person said they're going to, and their calendar feed

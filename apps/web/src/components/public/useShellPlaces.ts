@@ -9,17 +9,16 @@ import {
 import { useAuthStore } from "@/stores/authStore";
 
 /**
- * The places, as this reader needs them. Projects is the same canvas signed
- * out or in (/projects); signed in, it reads as Your projects, the place you
- * work from.
+ * Buffalo's places, the same for everyone. Signed in, the sidebar lifts
+ * Projects into the person's own group (`YOUR_PLACES`).
  */
 export function useShellPlaces(): ShellPlace[] {
-  const uid = useAuthStore((state) => state.user?.uid ?? null);
-  return shellPlaces().map((place) =>
-    place.key === "projects" && uid
-      ? { ...place, label: "Your projects" }
-      : place,
-  );
+  return shellPlaces();
+}
+
+/** Whether to show the signed-in person's own places. */
+export function useSignedIn(): boolean {
+  return useAuthStore((state) => Boolean(state.user));
 }
 
 /**

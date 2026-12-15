@@ -28,6 +28,7 @@ export {
   CheckCircleIcon as CheckCircle,
   CheckCircleIcon as CheckCircle2,
   CheckSquareIcon as CheckSquare,
+  ClockIcon as Clock,
   CaretDownIcon as ChevronDown,
   CaretLeftIcon as ChevronLeft,
   ArrowLeftIcon as ArrowLeft,
@@ -132,4 +133,9 @@ export {
   EnvelopeIcon as Mail,
   FunnelSimpleIcon as ListFilter,
   SlackLogoIcon as SlackLogo,
+  BroadcastIcon as Broadcast,
+  CoinsIcon as Coins,
+  HammerIcon as Hammer,
+  LightbulbIcon as Lightbulb,
+  PlugsIcon as Plugs,
 } from "@phosphor-icons/react/ssr";

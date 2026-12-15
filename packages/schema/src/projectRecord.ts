@@ -98,8 +98,17 @@ export const briefSectionSchema = z.enum([
   "restart",
   /** Facts about the company a program asks for, one `key: value` per line. */
   "company",
+  /** Where the owners say it is going, one of `PROJECT_HEADINGS`; never moves Stage. */
+  "heading",
 ]);
 export type BriefSection = z.infer<typeof briefSectionSchema>;
+
+/**
+ * Where a Project is going, in its owners' words: money, programs, hires, or
+ * work for the people who made it. Hires and Get hired have no route yet.
+ */
+export const PROJECT_HEADINGS = ["money", "programs", "hires", "hired"] as const;
+export type ProjectHeading = (typeof PROJECT_HEADINGS)[number];
 
 /** The sections a brief asks for, by stage; a paused Project asks why. */
 export function briefSectionsFor(
@@ -246,8 +255,38 @@ export const sourceKindSchema = z.enum([
   "business",
   "doc",
   "tool",
+  /** Payments read with a read-only key (Stripe), added 12/14. */
+  "payments",
+  /** Visitors read with a stats key (Plausible), added 12/14. */
+  "analytics",
 ]);
 export type SourceKind = z.infer<typeof sourceKindSchema>;
+
+/**
+ * Sources Buffalo Projects reads itself with a read-only key the builder (or
+ * their agent) brings. The key is stored sealed and never shown again; what
+ * the source says is written by its own adapter, so a number an agent only
+ * reports never stands in for it.
+ */
+export const keyConnectorSchema = z.enum(["stripe", "plausible"]);
+export type KeyConnector = z.infer<typeof keyConnectorSchema>;
+
+/** The source kind each key connector attaches as. */
+export const KEY_CONNECTOR_KIND: Readonly<Record<KeyConnector, SourceKind>> = {
+  stripe: "payments",
+  plausible: "analytics",
+};
+
+export const sourceConnectSchema = z
+  .object({
+    connector: keyConnectorSchema,
+    /** A read-only key: a Stripe restricted key, or a Plausible Stats API key. */
+    key: z.string().trim().min(8).max(400),
+    /** Plausible only: the site as it is named in Plausible, e.g. example.com. */
+    site: z.string().trim().min(3).max(253).optional(),
+  })
+  .strict();
+export type SourceConnectInput = z.infer<typeof sourceConnectSchema>;
 
 export const recordSourceSchema = z
   .object({
@@ -530,7 +569,9 @@ export type RecordEvent = z.infer<typeof recordEventSchema>;
 
 /**
  * What an agent key may do. Publishing and membership are never scopes.
- * "loops" is stored on keys minted before 12/12 and grants nothing.
+ * "loops" is stored on keys minted before 12/12 and grants nothing. "team"
+ * (12/14) reads the holder's teams' tables and writes their value columns;
+ * it never creates a team or changes who is on one.
  */
 export const agentScopeSchema = z.enum([
   "read",
@@ -538,6 +579,7 @@ export const agentScopeSchema = z.enum([
   "loops",
   "sources",
   "manage",
+  "team",
 ]);
 export type AgentScope = z.infer<typeof agentScopeSchema>;
 
@@ -575,6 +617,10 @@ export const projectCreateSchema = z
     name: trimmed(RECORD_LIMITS.nameLength),
     line: z.string().trim().max(RECORD_LIMITS.lineLength).default(""),
     status: projectStatusSchema.default("active"),
+    /** A repository to attach and read now (owner/name or its URL). */
+    repo: trimmed(500).optional(),
+    /** A public site to attach and check now. */
+    site: trimmed(500).optional(),
   })
   .strict();
 

@@ -3,41 +3,69 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { FrameBody, projectFrame } from "./frame";
-import { markLeaving } from "./leaving";
+import { EditableName, projectFrame } from "./frame";
+import { deleteWithUndo } from "./leaving";
+import { CrosshairProvider, measureViews } from "./measures/charts";
+import { HealthOpen } from "./measures/HealthOpen";
+import {
+  LEAD_KEYS,
+  MeasureFigure,
+  ProjectLadder,
+  ProjectTimeline,
+  REST_KEYS,
+  SOURCES_HREF,
+  UsedFigure,
+  useProjectReadings,
+} from "./measures/MeasuresOpen";
 import { ProjectInspector } from "./panes";
+import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
 
 import { Link } from "@/components/common/Link";
+import {
+  BrandMark,
+  EmptySlot,
+  Figure,
+  FigureGrid,
+  LeadRow,
+  PageBar,
+  RecordRows,
+  type RecordRowItem,
+  type StageName,
+} from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
-import { Face } from "@/components/ui/Face";
-import { initials } from "@/components/ui/initials";
+import { Sheet } from "@/components/patterns/Sheet";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { canvasFonts } from "@/fonts/funnel";
 import { FUNDING_FIT_LABELS } from "@/funding/fit";
+import { Settings } from "@/icons";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
+import { FILLS_PROJECT, kindMark, kindMarks } from "@/profile/marks";
+import {
+  fetchYourProjects,
+  PROJECTS,
+  useYourProjects,
+} from "@/profile/ownerData";
+import { readOwner } from "@/profile/ownerReads";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
   fundingOpenTo,
-  readYourProjects,
   relinkSource,
   renameProject,
   unlinkSource,
   type ProgramOpenToIt,
   type YourProject,
 } from "@/profile/public/record/ownerActions";
-import {
-  deleteProjectLater,
-  ownerToken,
-  publishLines,
-} from "@/profile/public/record/ownerClient";
+import { ownerToken, publishLines } from "@/profile/public/record/ownerClient";
 import { ProjectPeople } from "@/profile/public/record/People";
 import { ShareLink } from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OwnerControls {
@@ -50,10 +78,13 @@ function failed(text: string) {
 }
 
 /**
- * Inside one of your projects: the canvas's frame, opened. The same frame
- * heads it, what happened runs beneath it, and the inspector keeps the same
- * panes it has on the canvas, with this page's own People, facts, sharing
- * and delete. Visitors never see this; they get ProjectView.
+ * One of your projects (12/14, the Instrument frame): the bar with the one
+ * move that fills its next Stage rung, four figures, the Stage ladder dated
+ * from evidence (rungs not reached name the source that fills them), twelve
+ * weeks a lane per kind of evidence, the rest of its measures, then five
+ * rows of its record and its sources. Peek draws the same pieces smaller.
+ * Settings (name, sources, people, sharing, facts, delete) open in a sheet.
+ * Visitors never see this; they get ProjectView.
  */
 export function ProjectRoom({
   page,
@@ -65,36 +96,37 @@ export function ProjectRoom({
   const router = useRouter();
   const [project, setProject] = useState(page.project);
   useEffect(() => setProject(page.project), [page.project]);
+  // Its row in Your projects, from the cache every signed-in page shares.
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const yours = useYourProjects(uid).value;
+  const held = useMemo(() => {
+    const index = (yours?.projects ?? []).findIndex(
+      (each) => each.project.id === page.project.id,
+    );
+    const value = yours?.projects[index];
+    return value ? { value, index } : null;
+  }, [yours, page.project.id]);
   const [item, setItem] = useState<{
     readonly value: YourProject;
     readonly index: number;
-  } | null>(null);
+  } | null>(held);
+  useEffect(() => setItem(held), [held]);
   const [attaching, setAttaching] = useState(false);
 
-  const readItem = useCallback(async () => {
-    const result = await readYourProjects(await ownerToken());
-    if (!result.ok || !result.value) {
-      return;
-    }
-    const index = result.value.projects.findIndex(
-      (each) => each.project.id === page.project.id,
-    );
-    const value = result.value.projects[index];
-    setItem(value ? { value, index } : null);
-  }, [page.project.id]);
-
-  useEffect(() => {
-    void readItem().catch(() => undefined);
-  }, [readItem]);
+  const readItem = useCallback(
+    () =>
+      uid
+        ? readOwner(uid, PROJECTS, fetchYourProjects, { force: true })
+        : Promise.resolve(),
+    [uid],
+  );
 
   const reload = useCallback(() => {
     void Promise.all([owner.reload(), readItem()]).catch(() => undefined);
   }, [owner, readItem]);
 
-  const goTo = (id: string) =>
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const [settings, setSettings] = useState(false);
+  const [allLines, setAllLines] = useState(false);
 
   const frame = useMemo(
     () =>
@@ -174,24 +206,7 @@ export function ProjectRoom({
   }
 
   function remove() {
-    const later = deleteProjectLater(project.id);
-    markLeaving(project.id, true);
-    say({
-      look: "toast",
-      tone: "done",
-      text: `${project.name} deleted`,
-      detail: "Its sources can be added again.",
-      undo: () => {
-        later.undo();
-        markLeaving(project.id, false);
-        router.push(project.path);
-      },
-    });
-    // Once deleted it stays marked: it's gone, and the canvas's next read agrees.
-    later.done.catch(() => {
-      markLeaving(project.id, false);
-      failed(`Couldn’t delete ${project.name}.`);
-    });
+    deleteWithUndo(project, { onUndo: () => router.push(project.path) });
     router.push("/projects");
   }
 
@@ -204,6 +219,7 @@ export function ProjectRoom({
   );
 
   const { programs, read: readFunding } = useFundingOpen(project.id);
+  const readings = useProjectReadings(project.id);
 
   const own = (
     <>
@@ -229,6 +245,7 @@ export function ProjectRoom({
       onAdded={() => {
         setAttaching(false);
         reload();
+        readings.again();
       }}
       people={people}
       extra={own}
@@ -245,126 +262,382 @@ export function ProjectRoom({
     </>
   );
 
+  const openSettings = (attach: boolean) => {
+    setAttaching(attach);
+    setSettings(true);
+  };
+
+  const stage = project.stage as StageName;
+  const r = readings.read.status === "ready" ? readings.read.value : null;
+  const stamp =
+    r && r.connected.length
+      ? { from: markWordsOf(r.connected), checkedAt: r.checkedAt }
+      : null;
+  const views = r ? measureViews(r) : [];
+  const view = (key: string) => views.find((each) => each.key === key);
+  const records = recordRows(project.lines);
+
   return (
-    <main className={cn(canvasFonts, styles["page"], styles["room"])}>
-      {frame ? <h1 className={styles["hidden"]}>{project.name}</h1> : null}
-      <div className={styles["roomMain"]}>
-        <nav className={styles["roomTrail"]} aria-label="Breadcrumb">
-          <Link href="/projects" className={styles["chip"]}>
-            <b>{project.name}</b>
-            <span>
-              {item
-                ? `${item.value.people.length} ${item.value.people.length === 1 ? "person" : "people"} · ${item.value.agents.length} ${item.value.agents.length === 1 ? "agent" : "agents"}`
-                : "Your projects"}
-            </span>
-          </Link>
-          {item ? (
-            <span className={styles["faces"]} aria-hidden="true">
-              {item.value.people.slice(0, 5).map((person) => (
-                <Face
-                  key={person.uid}
-                  size={24}
-                  person={{
-                    name: person.name,
-                    initials: initials(person.name),
-                    photo: person.photo,
-                  }}
-                />
-              ))}
-            </span>
-          ) : null}
-          <Button size="sm" onClick={() => goTo("people")}>
-            Invite
+    <div className={cn(canvasFonts, room["page"])}>
+      <PageBar
+        crumbs={[{ label: "Projects", href: "/projects" }]}
+        title={project.name}
+        purpose="Measured from its sources"
+        stamp={stamp}
+        tools={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Project settings"
+            aria-expanded={settings}
+            onClick={() => openSettings(false)}
+          >
+            <Settings size={16} aria-hidden="true" />
           </Button>
-        </nav>
-        <div className={styles["roomFrame"]}>
-          {frame ? (
-            <FrameBody
-              frame={frame}
-              onPaste={() => {
-                setAttaching(true);
-                goTo("sources");
-              }}
-              onRename={rename}
-            />
-          ) : (
-            <h1 className={styles["name"]}>{project.name}</h1>
-          )}
-        </div>
-        <section className={styles["timeline"]} aria-label="What happened">
-          <p className={styles["noteLabel"]}>
-            What happened · {project.lines.length}
+        }
+        action={<NextRung stage={stage} onAttach={() => openSettings(true)} />}
+      />
+      <CrosshairProvider>
+        {readings.read.status === "loading" ? (
+          <LeadRow label="This project" busy>
+            {LEAD_KEYS.map((key) => (
+              <Figure
+                key={key}
+                label={nameOf(key)}
+                empty={<Skeleton variant="block" />}
+              />
+            ))}
+          </LeadRow>
+        ) : readings.read.status === "failed" ? (
+          <p className={room["note"]} role="status">
+            The measures didn’t load.{" "}
+            <Button variant="link" size="xs" onClick={readings.again}>
+              Try again
+            </Button>
           </p>
-          {project.lines.length === 0 ? (
-            <p className={styles["quiet"]}>
-              Nothing read yet. Add its repository or site and its history lands
-              here, each line with where it came from.
-            </p>
-          ) : (
+        ) : r && r.connected.length ? (
+          <LeadRow label="This project">
+            {LEAD_KEYS.map((key) => {
+              const each = view(key);
+              return each ? (
+                <MeasureFigure
+                  key={key}
+                  view={each}
+                  height={40}
+                  title={project.name}
+                  noted
+                />
+              ) : null;
+            })}
+          </LeadRow>
+        ) : (
+          <LeadRow label="This project">
+            <Figure
+              label="Measures"
+              empty={
+                <EmptySlot
+                  sources={FILLS_PROJECT}
+                  action={
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      onClick={() => openSettings(true)}
+                    >
+                      Connect a source
+                    </Button>
+                  }
+                />
+              }
+            />
+          </LeadRow>
+        )}
+        <div className={room["body"]}>
+          {r && r.connected.length ? (
+            <section className={room["band"]}>
+              <HealthOpen
+                health={r.health}
+                fixes={{
+                  projectId: project.id,
+                  onAdded: () => {
+                    reload();
+                    readings.again();
+                  },
+                  onConnect: () => openSettings(true),
+                }}
+              />
+            </section>
+          ) : null}
+          <section className={room["band"]} aria-label="Stage">
+            <ProjectLadder stage={stage} r={r ?? undefined} />
+          </section>
+          {r && r.connected.length ? (
             <>
-              {project.lines.some((line) => line.publishable) ? (
-                <p className={styles["quiet"]}>
-                  Switch a line on and people you send the link to see it.
-                  Everything else stays yours.
-                </p>
-              ) : null}
-              <div className={styles["days"]}>
-                {daysOf(project.lines).map((day) => (
-                  <section key={day.key} className={styles["dayBlock"]}>
-                    <p className={styles["dayHead"]}>
-                      <b>{day.label}</b>
-                      <span>{day.counts}</span>
-                    </p>
-                    <ol className={styles["lines"]}>
-                      {day.rows.map(({ line, times }) => (
-                        <li
-                          key={line.id}
-                          data-sourced={line.sourced ? "" : undefined}
-                        >
-                          <span className={styles["figure"]}>{line.kind}</span>
-                          <span>
-                            {line.url ? (
-                              <a
-                                href={line.url}
-                                rel="nofollow noopener noreferrer"
-                                target="_blank"
-                              >
-                                {line.title}
-                              </a>
-                            ) : (
-                              line.title
-                            )}
-                            {times > 1 ? (
-                              <em className={styles["times"]}> ×{times}</em>
-                            ) : null}
-                            <small>
-                              {sourceWord(line.source)} ·{" "}
-                              {checkedAgo(line.checkedAt)}
-                            </small>
-                          </span>
-                          {line.publishable && times === 1 ? (
-                            <Switch
-                              checked={line.published}
-                              label={`Show “${line.title}” to people you share it with`}
-                              onChange={(next) => void show(line, next)}
-                            />
-                          ) : (
-                            <span />
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                ))}
-              </div>
+              <section className={room["band"]} aria-label="Twelve weeks">
+                <ProjectTimeline r={r} height={20} title={project.name} />
+              </section>
+              <FigureGrid label="More measures">
+                {REST_KEYS.map((key) => {
+                  const each = view(key);
+                  return each ? (
+                    <MeasureFigure
+                      key={key}
+                      view={each}
+                      height={40}
+                      title={project.name}
+                      noted
+                    />
+                  ) : null;
+                })}
+                <UsedFigure r={r} height={40} noted />
+              </FigureGrid>
             </>
-          )}
+          ) : null}
+          <div className={room["split"]}>
+            <section className={room["part"]} aria-labelledby="record-head">
+              <h2 id="record-head" className={room["partHead"]}>
+                <span>Record</span>
+                {project.lines.length > records.length ||
+                project.lines.some((line) => line.publishable) ? (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    aria-expanded={allLines}
+                    onClick={() => setAllLines(!allLines)}
+                  >
+                    {allLines
+                      ? "Latest five"
+                      : `All ${project.lines.length.toLocaleString("en-US")}`}
+                  </Button>
+                ) : null}
+              </h2>
+              {project.lines.length === 0 ? (
+                <EmptySlot sources={FILLS_PROJECT} />
+              ) : allLines ? (
+                <AllLines
+                  lines={project.lines}
+                  onShow={(line, to) => void show(line, to)}
+                />
+              ) : (
+                <RecordRows label="Latest from its record" rows={records} />
+              )}
+            </section>
+            <section className={room["part"]} aria-labelledby="sources-head">
+              <h2 id="sources-head" className={room["partHead"]}>
+                <span>Sources</span>
+              </h2>
+              <ul className={room["sources"]}>
+                {project.sources.map((source) => {
+                  const mark = kindMark(source.kind);
+                  return (
+                    <li key={`${source.kind}-${source.label}`}>
+                      <BrandMark name={mark.name} label={mark.label} />
+                      {source.url ? (
+                        <a
+                          href={source.url}
+                          rel="nofollow noopener noreferrer"
+                          target="_blank"
+                        >
+                          {source.label}
+                        </a>
+                      ) : (
+                        <span>{source.label}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <UnconnectedSlot connected={project.sources.map((s) => s.kind)} />
+            </section>
+          </div>
+        </div>
+      </CrosshairProvider>
+      {settings ? (
+        <div data-instrument="">
+          <Sheet
+            title="Project settings"
+            onClose={() => {
+              setSettings(false);
+              setAttaching(false);
+            }}
+          >
+            <div className={room["settings"]}>
+              <section className={styles["pane"]}>
+                <h3 className={styles["paneHead"]}>Name</h3>
+                <EditableName name={project.name} onRename={rename} />
+              </section>
+              {panes}
+            </div>
+          </Sheet>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function nameOf(key: string): string {
+  return key === "days"
+    ? "Days worked"
+    : key === "pace"
+      ? "Pace"
+      : key === "happened"
+        ? "Went live"
+        : "Agent help";
+}
+
+function markWordsOf(kinds: Parameters<typeof kindMarks>[0]): string {
+  const words = kindMarks(kinds).map((mark) => mark.label);
+  return words.length > 1
+    ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
+    : (words[0] ?? "your sources");
+}
+
+/**
+ * The bar's one blue move: the source that fills the next Stage rung. A repo
+ * or a site is added here; a visitor counter or payments connect on Sources.
+ */
+function NextRung({
+  stage,
+  onAttach,
+}: {
+  stage: StageName;
+  onAttach: () => void;
+}) {
+  if (stage === "idea" || stage === "building") {
+    return (
+      <Button size="sm" onClick={onAttach}>
+        {stage === "idea" ? "Add its repo" : "Add its site"}
+      </Button>
+    );
+  }
+  if (stage === "live" || stage === "used") {
+    return (
+      <ButtonLink
+        href={SOURCES_HREF}
+        render={<Link href={SOURCES_HREF} />}
+        size="sm"
+      >
+        {stage === "live" ? "Connect a visitor counter" : "Connect payments"}
+      </ButtonLink>
+    );
+  }
+  return null;
+}
+
+/** The kinds that could feed it and don't yet, as one slot. */
+function UnconnectedSlot({ connected }: { connected: readonly string[] }) {
+  const missing = FILLS_PROJECT.filter(
+    (mark) =>
+      !connected.some(
+        (kind) =>
+          kindMark(kind as Parameters<typeof kindMark>[0]).name === mark.name,
+      ),
+  );
+  if (!missing.length) {
+    return null;
+  }
+  return (
+    <EmptySlot
+      sources={missing}
+      action={
+        <ButtonLink
+          href={SOURCES_HREF}
+          render={<Link href={SOURCES_HREF} />}
+          variant="secondary"
+          size="xs"
+        >
+          Connect
+        </ButtonLink>
+      }
+    />
+  );
+}
+
+const LIVE_KINDS = new Set(["deploy", "release"]);
+
+/** The newest fact of each of the last five days it moved. */
+function recordRows(lines: readonly PublicLine[]): readonly RecordRowItem[] {
+  const rows: RecordRowItem[] = [];
+  const seen = new Set<string>();
+  for (const line of lines) {
+    const key = formatBuffaloDate(line.at, { month: "short", year: undefined });
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    rows.push({
+      id: line.id,
+      at: line.at,
+      title: line.title,
+      href: line.url,
+      live: LIVE_KINDS.has(line.kind),
+      mark: line.source
+        ? kindMark(line.source.kind)
+        : { name: "source", label: "a source" },
+    });
+    if (rows.length === 5) {
+      break;
+    }
+  }
+  return rows;
+}
+
+/**
+ * Every line, a day at a time, each with the switch that shows it to people
+ * you share the project with. Opened from the record's "All".
+ */
+function AllLines({
+  lines,
+  onShow,
+}: {
+  lines: readonly PublicLine[];
+  onShow: (line: PublicLine, published: boolean) => void;
+}) {
+  return (
+    <div className={styles["days"]}>
+      {daysOf(lines).map((day) => (
+        <section key={day.key} className={styles["dayBlock"]}>
+          <p className={styles["dayHead"]}>
+            <b>{day.label}</b>
+            <span>{day.counts}</span>
+          </p>
+          <ol className={styles["lines"]}>
+            {day.rows.map(({ line, times }) => (
+              <li key={line.id} data-sourced={line.sourced ? "" : undefined}>
+                <span className={styles["figure"]}>{line.kind}</span>
+                <span>
+                  {line.url ? (
+                    <a
+                      href={line.url}
+                      rel="nofollow noopener noreferrer"
+                      target="_blank"
+                    >
+                      {line.title}
+                    </a>
+                  ) : (
+                    line.title
+                  )}
+                  {times > 1 ? (
+                    <em className={styles["times"]}> ×{times}</em>
+                  ) : null}
+                  <small>
+                    {sourceWord(line.source)} · {checkedAgo(line.checkedAt)}
+                  </small>
+                </span>
+                {line.publishable && times === 1 ? (
+                  <Switch
+                    checked={line.published}
+                    label={`Show “${line.title}” to people you share it with`}
+                    onChange={(next) => onShow(line, next)}
+                  />
+                ) : (
+                  <span />
+                )}
+              </li>
+            ))}
+          </ol>
         </section>
-      </div>
-      <aside className={styles["inspector"]} aria-label="This project">
-        {panes}
-      </aside>
-    </main>
+      ))}
+    </div>
   );
 }
 

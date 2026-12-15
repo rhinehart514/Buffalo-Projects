@@ -229,11 +229,15 @@ class FirebaseAuthService {
           "Password needs 8+ characters with an uppercase letter, a lowercase letter, and a number",
         );
       case "auth/invalid-email":
-        return new Error("Invalid email address");
+        return new Error("Enter an email address like name@example.com");
       case "auth/too-many-requests":
-        return new Error("Too many failed attempts. Please try again later");
+        return new Error(
+          "Too many attempts. Wait a few minutes, then try again.",
+        );
       case "auth/network-request-failed":
-        return new Error("Network error. Please check your connection");
+        return new Error(
+          "Unable to reach Buffalo Projects. Check your connection and try again.",
+        );
       case "auth/user-disabled":
         return new Error("This account has been disabled.");
       case "auth/operation-not-allowed":

@@ -5,22 +5,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   agentState,
   failed,
-  host,
   PROOF,
   shortAgo,
   shortDate,
-  type Draft,
   type FrameModel,
 } from "./frame";
-import { markKeepHandoff } from "./keepHandoff";
 import styles from "./projects.module.css";
+import { RepoPicker, type Adding } from "./RepoPicker";
 
+import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Input } from "@/components/ui/Input";
-import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Bot, Github, Globe, PenLine } from "@/icons";
 import { cn } from "@/lib/utils";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -244,6 +242,7 @@ export function ProjectInspector({
             </ul>
             <ButtonLink
               href={item.project.path}
+              render={<Link href={item.project.path} />}
               variant="secondary"
               size="sm"
               className={styles["wide"]}
@@ -330,16 +329,26 @@ export function SourceAdder({
   projectId,
   focus,
   onAdded,
+  quiet = false,
+  repos = true,
 }: {
   projectId: string;
   focus: boolean;
-  onAdded: () => void;
+  /** Off where a site is asked for: no repositories to tap. */
+  repos?: boolean;
+  /** With the label of what was read. */
+  onAdded: (label: string) => void;
+  /** The page says what was read in place, so no toast. */
+  quiet?: boolean;
 }) {
   const [candidates, setCandidates] = useState<Candidates>({
     status: "loading",
   });
   const [address, setAddress] = useState("");
   const [working, setWorking] = useState<string | null>(null);
+  // Said under the field when quiet: a toast is easy to miss on a page
+  // with one question on it.
+  const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -368,6 +377,7 @@ export function SourceAdder({
 
   const take = async (what: string) => {
     setWorking(what);
+    setProblem(null);
     try {
       const added = await attachToProject(
         await ownerToken(),
@@ -375,7 +385,11 @@ export function SourceAdder({
         what,
       ).catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
       if (!added.ok) {
-        failed(added.error);
+        if (quiet) {
+          setProblem(added.error);
+        } else {
+          failed(added.error);
+        }
         return;
       }
       setAddress("");
@@ -387,12 +401,14 @@ export function SourceAdder({
             }
           : now,
       );
-      say({
-        look: "toast",
-        text: `${added.value.label} added and read.`,
-        irreversible: true,
-      });
-      onAdded();
+      if (!quiet) {
+        say({
+          look: "toast",
+          text: `${added.value.label} added and read.`,
+          irreversible: true,
+        });
+      }
+      onAdded(added.value.label);
     } finally {
       setWorking(null);
     }
@@ -400,7 +416,7 @@ export function SourceAdder({
 
   return (
     <div className={styles["adder"]}>
-      {candidates.status === "ready" && candidates.list.length > 0 ? (
+      {repos && candidates.status === "ready" && candidates.list.length > 0 ? (
         <ul
           className={cn(styles["list"], styles["repos"])}
           aria-label="Your repositories"
@@ -442,7 +458,10 @@ export function SourceAdder({
           ref={field}
           aria-label="A repository or site for this project"
           value={address}
-          onChange={(event) => setAddress(event.target.value)}
+          onChange={(event) => {
+            setAddress(event.target.value);
+            setProblem(null);
+          }}
           placeholder="github.com/you/repo or yoursite.com"
           maxLength={500}
           disabled={working !== null}
@@ -458,77 +477,12 @@ export function SourceAdder({
           Add
         </Button>
       </form>
-    </div>
-  );
-}
-
-export function DraftInspector({
-  draft,
-  onClear,
-}: {
-  draft: Draft;
-  onClear: () => void;
-}) {
-  const read = draft.kind === "address" ? draft.check : null;
-  const githubKeep = `/api/auth/github?redirect=${encodeURIComponent(
-    `/projects?keep=${encodeURIComponent(draft.said)}`,
-  )}${draft.kind === "address" ? `&address=${encodeURIComponent(draft.said)}` : ""}`;
-  return (
-    <>
-      <section className={styles["pane"]}>
-        <h2 className={styles["paneTitle"]}>Draft · not kept yet</h2>
-        <p className={styles["quiet"]}>
-          Keep it with your email or GitHub and it’s yours. Only you see it, and
-          nobody else does unless you send them a link.
+      {problem ? (
+        <p className={styles["problem"]} role="alert">
+          {problem}
         </p>
-      </section>
-      {read?.status === "checked" && read.lines.length > 0 ? (
-        <section className={styles["pane"]}>
-          <h3 className={styles["paneHead"]}>Read from {host(draft.said)}</h3>
-          <ul className={styles["list"]}>
-            {read.lines.map((line) => (
-              <li key={`${line.tone}:${line.text}`} data-tone={line.tone}>
-                <span>{line.text}</span>
-                <a
-                  href={line.source}
-                  rel="nofollow noopener noreferrer"
-                  target="_blank"
-                  className={styles["figure"]}
-                >
-                  {host(line.source)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
-      <section className={styles["pane"]}>
-        <h3 className={styles["paneHead"]}>Keep it</h3>
-        <div className={styles["keep"]}>
-          <EmailDoorField
-            intent={{ kind: "keepProject", payload: { said: draft.said } }}
-            returnTo="/projects"
-            actionLabel="Keep with email"
-            submitLabel="Keep"
-            sentNote="Open the link and this project is yours."
-            startOpen
-          />
-          <ButtonLink
-            href={githubKeep}
-            onClick={() => markKeepHandoff(draft.said)}
-            variant="secondary"
-            size="sm"
-            className={styles["wide"]}
-          >
-            <Github aria-hidden="true" />
-            Keep with GitHub
-          </ButtonLink>
-          <Button variant="link" size="xs" onClick={onClear}>
-            Clear the draft
-          </Button>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }
 
@@ -541,60 +495,39 @@ export function DraftInspector({
 export function ImportPanel({
   signedIn,
   ready,
+  repos,
+  adding,
+  onRepos,
   focus,
   onAddress,
   bare = false,
+  github: withGitHub = true,
   onClose,
 }: {
   signedIn: boolean;
   /** The builder exists: a new account's is made on the first read. */
   ready: boolean;
+  /** Your repositories not yet on a project, read once the builder exists. */
+  repos: Candidates;
+  /** How far adding the ticked repositories has got, while it runs. */
+  adding: Adding | null;
+  onRepos: (fullNames: readonly string[]) => void;
   focus: Way | null;
   onAddress: (address: string) => Promise<void>;
   /** Drawn inside the empty canvas's frame, which already says what this is. */
   bare?: boolean;
+  /** Off when the page already shows your repositories above. */
+  github?: boolean;
   onClose: (() => void) | null;
 }) {
-  const [candidates, setCandidates] = useState<Candidates>({
-    status: "loading",
-  });
   const [address, setAddress] = useState("");
   const [working, setWorking] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!signedIn || !ready) {
-      return;
-    }
-    let live = true;
-    void ownerToken()
-      .then(repositoryCandidates)
-      .then((result) => {
-        if (live) {
-          setCandidates({
-            status: "ready",
-            list: result.ok ? result.value.slice(0, 5) : [],
-          });
-        }
-      })
-      .catch(() => live && setCandidates({ status: "ready", list: [] }));
-    return () => {
-      live = false;
-    };
-  }, [signedIn, ready]);
 
   const take = async (what: string) => {
     setWorking(what);
     try {
       await onAddress(what);
       setAddress("");
-      setCandidates((now) =>
-        now.status === "ready"
-          ? {
-              status: "ready",
-              list: now.list.filter((item) => item.fullName !== what),
-            }
-          : now,
-      );
     } finally {
       setWorking(null);
     }
@@ -620,65 +553,43 @@ export function ImportPanel({
         </section>
       )}
 
-      <section
-        className={styles["pane"]}
-        data-focus={focus === "github" ? "" : undefined}
-      >
-        <h3 className={styles["paneHead"]}>
-          <Github aria-hidden="true" /> From GitHub
-        </h3>
-        {signedIn &&
-        candidates.status === "ready" &&
-        candidates.list.length > 0 ? (
-          <ul
-            className={cn(styles["list"], styles["repos"])}
-            aria-label="Your repositories"
-          >
-            {candidates.list.map((repo) => (
-              <li key={repo.fullName}>
-                <span>
-                  {repo.name}
-                  <small>
-                    {repo.commits30d
-                      ? `${repo.commits30d} commits this month`
-                      : "Quiet this month"}
-                    {repo.pushedAt ? ` · ${pushed(repo.pushedAt)}` : ""}
-                  </small>
-                </span>
-                <Button
-                  variant="outline"
-                  size="xs"
-                  disabled={working !== null}
-                  status={working === repo.fullName ? "pending" : "idle"}
-                  working="Reading"
-                  onClick={() => void take(repo.fullName)}
-                >
-                  Import
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : signedIn && candidates.status === "loading" ? (
-          <p className={styles["quiet"]}>Reading your repositories…</p>
-        ) : (
-          <>
-            <p className={styles["quiet"]}>
-              {signedIn
-                ? "Connect GitHub and your repositories line up here, busiest first."
-                : "Code on GitHub? Sign in and pick a repository."}
-            </p>
-            <ButtonLink
-              href={github}
-              variant="secondary"
-              size="sm"
-              className={styles["wide"]}
-            >
-              <Github aria-hidden="true" />
-              Continue with GitHub
-            </ButtonLink>
-          </>
-        )}
-      </section>
+      {withGitHub ? (
+        <section
+          className={styles["pane"]}
+          data-focus={focus === "github" ? "" : undefined}
+        >
+          <h3 className={styles["paneHead"]}>
+            <Github aria-hidden="true" /> From GitHub
+          </h3>
+          {signedIn && repos.status === "ready" && repos.list.length > 0 ? (
+            <RepoPicker
+              candidates={repos.list}
+              startTicked={false}
+              adding={adding}
+              onAdd={onRepos}
+            />
+          ) : signedIn && repos.status === "loading" ? (
+            <p className={styles["quiet"]}>Reading your repositories…</p>
+          ) : (
+            <>
+              <p className={styles["quiet"]}>
+                {signedIn
+                  ? "Connect GitHub and your repositories line up here, busiest first."
+                  : "Code on GitHub? Sign in and pick a repository."}
+              </p>
+              <ButtonLink
+                href={github}
+                variant="secondary"
+                size="sm"
+                className={styles["wide"]}
+              >
+                <Github aria-hidden="true" />
+                Continue with GitHub
+              </ButtonLink>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <section
         className={styles["pane"]}
@@ -700,7 +611,7 @@ export function ImportPanel({
             aria-label="A site or repository address"
             value={address}
             onChange={(event) => setAddress(event.target.value)}
-            placeholder="yoursite.com or github.com/you/repo"
+            placeholder="github.com/you/repo or yoursite.com"
             maxLength={500}
             autoFocus={focus === "site"}
             disabled={working !== null}
@@ -747,7 +658,7 @@ export function ImportPanel({
         <p className={styles["quiet"]}>
           {signedIn ? (
             <>
-              Type it in the bar below <kbd className={styles["kbd"]}>/</kbd>. A
+              Type it in the bar above <kbd className={styles["kbd"]}>/</kbd>. A
               sentence is enough; it stays an Idea until a source shows more.
             </>
           ) : (
@@ -760,10 +671,4 @@ export function ImportPanel({
       </section>
     </>
   );
-}
-
-/** "5h ago" while it's recent, the date once it's older. */
-function pushed(iso: string): string {
-  const when = shortAgo(iso);
-  return /\d[mhd]$/.test(when) ? `${when} ago` : when;
 }

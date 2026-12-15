@@ -1,5 +1,5 @@
 /* The week (picked 2026-12-09), as a page in the shell's B-prime parts:
-   flat --color-canvas, Funnel type, Geist Mono caps labels, white frames on
+   flat --color-canvas, Funnel type, sentence-case labels, white frames on
    --shadow-card, a floating inspector for the pick. The hour ruler is the
    one hairline, because it lines the days up. */
 .page {
@@ -61,6 +61,11 @@
   font-family: var(--font-sans);
   font-size: var(--text-micro);
   color: var(--color-ink-3);
+}
+
+/* What is on now and what starts next, today, in live blue. */
+.figure .nowNext {
+  color: var(--color-link);
 }
 
 .chips {
@@ -165,6 +170,13 @@
   content: "· ";
 }
 
+/* How many that day: a figure, so the busy days show before scrolling. */
+.dayHead .count,
+.stripDay .count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .dayHead[data-today] .weekday,
 .dayHead[data-today] b {
   color: var(--color-link);
@@ -204,6 +216,7 @@
 }
 
 .run {
+  border: 1px solid transparent;
   display: inline-flex;
   gap: calc(var(--spacing) * 2);
   align-items: baseline;
@@ -216,7 +229,10 @@
   text-decoration: none;
 }
 
+/* The name is what a reader scans: the host and days give way first. */
 .run b {
+  flex: none;
+  max-width: 70%;
   overflow: hidden;
   font-family: var(--font-display);
   font-weight: var(--font-weight-medium);
@@ -225,6 +241,7 @@
 }
 
 .run span {
+  min-width: 0;
   overflow: hidden;
   font-size: var(--text-meta);
   color: var(--color-ink-3);
@@ -235,6 +252,7 @@
 /* ── A frame: one night out ──────────────────────────────────────────── */
 .card,
 .stack {
+  border: 1px solid transparent;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 1);
@@ -274,6 +292,21 @@
   gap: calc(var(--spacing) * 1);
   align-items: center;
   white-space: nowrap;
+}
+
+/* "On now", "Starts in 18 min": a live thing, so live blue. */
+.status {
+  padding: 0 calc(var(--spacing) * 1);
+  border-radius: var(--radius-tag);
+  background: var(--color-live-tint);
+  font-style: normal;
+  color: var(--color-link);
+}
+
+.card[data-live] {
+  box-shadow:
+    inset 2px 0 0 var(--color-live),
+    var(--shadow-card);
 }
 
 .tag {
@@ -416,6 +449,17 @@
   white-space: nowrap;
 }
 
+/* A dot at the day's left edge, then the line across it. */
+.now::before {
+  content: "";
+  flex: none;
+  order: -1;
+  width: calc(var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 1.5);
+  border-radius: 50%;
+  background: var(--color-live);
+}
+
 .now::after {
   content: "";
   flex: 1;
@@ -441,6 +485,7 @@
 
 /* ── The pick, in a floating inspector ───────────────────────────────── */
 .inspector {
+  border: 1px solid transparent;
   position: fixed;
   top: calc(var(--layout-nav-offset) + var(--spacing) * 6);
   right: var(--page-gutter);
@@ -715,7 +760,7 @@
     gap: calc(var(--spacing) * 0.5);
     justify-items: center;
     padding: calc(var(--spacing) * 1.5) 0;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: var(--radius-control);
     background: none;
     color: var(--color-ink);

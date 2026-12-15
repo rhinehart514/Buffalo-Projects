@@ -13,6 +13,7 @@ import {
   type BriefSection,
   companyKeyOf,
   parseCompanyLine,
+  PROJECT_HEADINGS,
   type RecordBrief,
   type RecordStage,
   type AgentScope,
@@ -347,7 +348,7 @@ export function withoutPerson(
 }
 
 export type Stage = RecordStage;
-const STAGE_ORDER: readonly Stage[] = [
+export const STAGE_ORDER: readonly Stage[] = [
   "idea",
   "building",
   "live",
@@ -421,7 +422,8 @@ const MOVEMENT_KINDS = new Set([
   "note",
 ]);
 
-function stageFrom(
+/** The Stage evidence reaches: what foldState and a no-account reading both use. */
+export function stageFrom(
   events: readonly RecordEvent[],
   sources: readonly RecordSource[],
 ): Stage {
@@ -480,14 +482,28 @@ export function sourceStandsBehind(
   event: RecordEvent,
   source: RecordSource | null,
 ): "source" | "check" | null {
-  if (!source?.countsPublicly || event.sourceId !== source.id) {
+  if (!source?.countsPublicly || !readBySource(event, source)) {
     return null;
   }
+  return event.kind === "check" ? "check" : "source";
+}
+
+/**
+ * Whether this source's own reader wrote the event, whether or not it counts
+ * on a public page: what a project's own charts read. A number a person or an
+ * agent reports, even naming the source, is never this.
+ */
+export function readBySource(
+  event: RecordEvent,
+  source: RecordSource | null,
+): boolean {
   const { actor } = event;
-  if (actor.kind === "source" && actor.sourceId === source.id) {
-    return event.kind === "check" ? "check" : "source";
-  }
-  return null;
+  return (
+    source !== null &&
+    event.sourceId === source.id &&
+    actor.kind === "source" &&
+    actor.sourceId === source.id
+  );
 }
 
 /**
@@ -716,6 +732,34 @@ function checkCompanyLine(section: BriefSection, text: string): void {
   }
 }
 
+/** A heading line names one of the headings; the error lists them. */
+function checkHeadingLine(section: BriefSection, text: string): void {
+  if (section !== "heading" || text === "") {
+    return;
+  }
+  if (!PROJECT_HEADINGS.some((heading) => heading === text)) {
+    throw new RecordRuleBroken(
+      "invalid",
+      `Write where it's going as one of ${PROJECT_HEADINGS.join(", ")}.`,
+    );
+  }
+}
+
+/** One kept heading: a newer one replaces the older. */
+function oneHeading(
+  lines: RecordBrief["lines"],
+  keptId: string,
+): RecordBrief["lines"] {
+  const kept = lines.find((line) => line.id === keptId);
+  if (kept?.section !== "heading") {
+    return lines;
+  }
+  return lines.filter(
+    (line) =>
+      line.id === keptId || line.section !== "heading" || line.state !== "kept",
+  );
+}
+
 /** One kept company line per key: a newer place replaces the older one. */
 function oneLinePerCompanyKey(
   lines: RecordBrief["lines"],
@@ -751,6 +795,7 @@ export function applyBriefOp(
     );
   }
   checkCompanyLine(op.section, op.text);
+  checkHeadingLine(op.section, op.text);
   const bump = (lines: RecordBrief["lines"], summary: string) => ({
     brief: { ...brief, lines, version: brief.version + 1 },
     summary,
@@ -770,18 +815,21 @@ export function applyBriefOp(
       );
     }
     return bump(
-      oneLinePerCompanyKey(
-        brief.lines.map((line) =>
-          line.id === found.id
-            ? {
-                ...line,
-                section: op.section,
-                text: op.text,
-                by: actor,
-                at,
-                state: "kept",
-              }
-            : line,
+      oneHeading(
+        oneLinePerCompanyKey(
+          brief.lines.map((line) =>
+            line.id === found.id
+              ? {
+                  ...line,
+                  section: op.section,
+                  text: op.text,
+                  by: actor,
+                  at,
+                  state: "kept",
+                }
+              : line,
+          ),
+          found.id,
         ),
         found.id,
       ),
@@ -800,18 +848,21 @@ export function applyBriefOp(
   }
   const lineId = newId();
   return bump(
-    oneLinePerCompanyKey(
-      [
-        ...brief.lines,
-        {
-          id: lineId,
-          section: op.section,
-          text: op.text,
-          by: actor,
-          at,
-          state: "kept",
-        },
-      ],
+    oneHeading(
+      oneLinePerCompanyKey(
+        [
+          ...brief.lines,
+          {
+            id: lineId,
+            section: op.section,
+            text: op.text,
+            by: actor,
+            at,
+            state: "kept",
+          },
+        ],
+        lineId,
+      ),
       lineId,
     ),
     `Brief: ${op.text}`,

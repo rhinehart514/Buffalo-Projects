@@ -470,8 +470,13 @@ function BuilderMcp() {
       <p className={cn("mt-5", prose)}>
         Add the address to Claude, ChatGPT, Claude Code, Cursor or VS Code and
         sign in when it asks. Nothing to paste after that: saying yes makes the
-        agent its own key, listed in Settings under Your agents, where you can
-        switch it off.
+        agent its own key, listed on Agents with what it recorded, where you can
+        rename it, limit it to some projects or switch it off.
+      </p>
+      <p className={cn("mt-5", prose)}>
+        Then say &ldquo;put my projects in Buffalo Projects.&rdquo; Your agent
+        starts each one with its repository and site, private to you, and its
+        last twelve weeks are read right then, so the charts fill the same day.
       </p>
       <p className={cn("mt-5", prose)}>
         Your agent keeps working in its own tools and records what happened
@@ -479,7 +484,7 @@ function BuilderMcp() {
         linked repository&rsquo;s commits, a passing site check or deploy, a
         count of users, a live payment. Nothing an agent writes moves it.
       </p>
-      <h3 className="mt-10 text-body font-medium text-ink">Five tools</h3>
+      <h3 className="mt-10 text-body font-medium text-ink">Twelve tools</h3>
       <dl
         aria-label="Builder MCP tools"
         className="mt-4 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"
@@ -516,10 +521,10 @@ function BuilderMcp() {
         ))}
       </div>
       <p className={cn("mt-10", prose)}>
-        A client that can&rsquo;t sign in takes a key instead: make one in
-        Settings under Your agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and
-        send it in an <Code>Authorization: Bearer</Code> header. A request
-        without one is refused.
+        A client that can&rsquo;t sign in takes a key instead: make one on
+        Agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and send it in an{" "}
+        <Code>Authorization: Bearer</Code> header. A request without one is
+        refused.
       </p>
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         {hostedSnippets(AGENT_KEY_PLACEHOLDER).map((snippet) => (

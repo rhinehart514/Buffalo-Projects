@@ -7,30 +7,18 @@ import styles from "./ProjectsDoor.module.css";
 import { PageHead } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Plate } from "@/components/ui/Plate";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import type { FundingAnswers } from "@/funding/fit";
+import type { Heading } from "@/funding/route";
 import { Github } from "@/icons";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
+import type { Around } from "@/profile/projects/around";
 import { markKeepHandoff } from "@/profile/projects/keepHandoff";
+import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
+import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-
-/** Each one is something a kept project does today, read from its code. */
-const FACTS = [
-  {
-    label: "Deadlines",
-    text: "Programs that match, counted down from their own pages.",
-  },
-  {
-    label: "Team board",
-    text: "Who’s on it and what’s next, edited in place.",
-  },
-  {
-    label: "Yours",
-    text: "Nobody sees it until you share it, and you can delete it any time.",
-  },
-] as const;
 
 /**
  * Whether to show the door: once auth has read, whether anyone is signed in;
@@ -48,32 +36,101 @@ export function showsDoor({
   return initialized ? uid === null : !hinted;
 }
 
+interface Opened {
+  readonly start: OnboardingStep;
+  readonly repos: readonly string[];
+}
+
 /**
- * /projects for whoever is here. Signed in, the canvas of your projects.
- * Signed out, one question over the grain elevators: the sentence typed here
- * becomes the project the moment the emailed link is opened.
+ * /projects for whoever is here: signed in, the canvas of your projects;
+ * signed out, the door. Bringing projects in is one modal of four steps over
+ * either; a link naming repositories (`bring`, what an agent hands back)
+ * opens it at their reading.
  */
 export function Projects({
   hinted,
+  bring,
+  heading,
+  facts,
+  around,
+  today,
   ...home
-}: { hinted: boolean } & ComponentProps<typeof ProjectsHome>) {
+}: {
+  hinted: boolean;
+  bring: readonly string[];
+  heading: Heading | null;
+  facts: FundingAnswers;
+  around: Around;
+  today: string;
+} & Omit<ComponentProps<typeof ProjectsHome>, "around">) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
-  return showsDoor({ initialized, uid, hinted }) ? (
-    <ProjectsDoor said={home.start || home.keep} />
-  ) : (
-    <ProjectsHome {...home} />
+  const [opened, setOpened] = useState<Opened | null>(
+    bring.length ? { start: "reading", repos: bring } : null,
+  );
+  const close = (kept: boolean) => {
+    setOpened(null);
+    if (kept) {
+      // Kept: Projects reads again with them in it.
+      window.location.assign("/projects");
+    } else if (bring.length) {
+      window.history.replaceState(null, "", "/projects");
+    }
+  };
+  return (
+    <>
+      {showsDoor({ initialized, uid, hinted }) ? (
+        <ProjectsDoor
+          said={home.start || home.keep}
+          onBring={(repos) =>
+            setOpened({ start: repos.length ? "reading" : "agent", repos })
+          }
+        />
+      ) : (
+        <ProjectsHome {...home} around={around} />
+      )}
+      {opened ? (
+        <Onboarding
+          start={opened.start}
+          repos={opened.repos}
+          heading={heading}
+          facts={facts}
+          around={around}
+          today={today}
+          onClose={close}
+        />
+      ) : null}
+    </>
   );
 }
 
-export function ProjectsDoor({ said: first = "" }: { said?: string }) {
+export function ProjectsDoor({
+  said: first = "",
+  onBring,
+}: {
+  said?: string;
+  /** Opens bringing projects in: at the reading when repositories are named. */
+  onBring: (repos: readonly string[]) => void;
+}) {
   const [said, setSaid] = useState(first);
   const [keeping, setKeeping] = useState<string | null>(null);
+  // Repositories typed here (and nothing else) open their reading; anything
+  // else is an idea, so "an a/b testing tool" stays a sentence.
+  const words = said
+    .trim()
+    .split(/[\s,]+/u)
+    .filter(Boolean);
+  const repos =
+    words.length && words.every((word) => repoFullName(word))
+      ? bringList(said)
+      : [];
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const words = said.trim();
-    if (words.length >= 3) {
+    if (repos.length) {
+      onBring(repos);
+    } else if (words.length >= 3) {
       setKeeping(words);
     }
   };
@@ -88,40 +145,14 @@ export function ProjectsDoor({ said: first = "" }: { said?: string }) {
     <div className={styles["page"]}>
       <PlaceBand photo={landmarkPhoto("grain-elevators")} size="cover" />
       <div className={styles["column"]}>
-        <PageHead
-          title="What are you building?"
-          summary="One sentence starts a project. It stays private until you share it."
-        />
-        <form className={styles["ask"]} onSubmit={submit}>
-          <label htmlFor="projects-said" className="sr-only">
-            What are you building, in a sentence
-          </label>
-          <Input
-            id="projects-said"
-            variant="surface"
-            className={styles["said"]}
-            name="said"
-            value={said}
-            onChange={(event) => {
-              setSaid(event.target.value);
-              if (keeping !== null) {
-                setKeeping(null);
-              }
-            }}
-            placeholder="A delivery app for Buffalo bakeries…"
-            maxLength={500}
-            autoComplete="off"
-          />
-          <Button type="submit" size="lg">
-            Start
-          </Button>
-        </form>
         {keeping && github ? (
+          // The sentence is the headline now; the field it was typed in
+          // becomes the one way to keep it.
           <section className={styles["keep"]} aria-label="Keep it">
-            <p className={styles["keepLine"]}>
-              Keep it with your email. Open the link we send and it’s your
-              project.
-            </p>
+            <PageHead
+              title={keeping}
+              summary="Yours with one emailed link. No password, and only you see it."
+            />
             <EmailDoorField
               key={keeping}
               intent={{ kind: "keepProject", payload: { said: keeping } }}
@@ -131,26 +162,54 @@ export function ProjectsDoor({ said: first = "" }: { said?: string }) {
               size="lg"
               startOpen
             />
-            <ButtonLink
-              href={github}
-              onClick={() => markKeepHandoff(keeping)}
-              variant="ghost"
-              size="sm"
-              className={styles["github"]}
-            >
-              <Github aria-hidden="true" />
-              Keep with GitHub instead
-            </ButtonLink>
+            <p className={styles["aside"]}>
+              <Button variant="link" size="xs" onClick={() => setKeeping(null)}>
+                Change the words
+              </Button>
+              <span aria-hidden="true">·</span>
+              <ButtonLink
+                href={github}
+                onClick={() => markKeepHandoff(keeping)}
+                variant="link"
+                size="xs"
+              >
+                <Github aria-hidden="true" />
+                Keep with GitHub
+              </ButtonLink>
+            </p>
           </section>
-        ) : null}
-        <ul className={styles["facts"]} aria-label="What a project holds">
-          {FACTS.map((fact) => (
-            <Plate as="li" key={fact.label} padding="sm">
-              <p className={styles["factLabel"]}>{fact.label}</p>
-              <p className={styles["factText"]}>{fact.text}</p>
-            </Plate>
-          ))}
-        </ul>
+        ) : (
+          <>
+            <PageHead
+              title="What are you building?"
+              summary="One sentence starts a project. It stays private until you share it."
+            />
+            <form className={styles["ask"]} onSubmit={submit}>
+              <label htmlFor="projects-said" className="sr-only">
+                What you are building in a sentence, or a GitHub repository
+              </label>
+              <Input
+                id="projects-said"
+                variant="surface"
+                className={styles["said"]}
+                name="said"
+                value={said}
+                onChange={(event) => setSaid(event.target.value)}
+                placeholder="A delivery app for Buffalo bakeries, or github.com/you/repo"
+                maxLength={500}
+                autoComplete="off"
+              />
+              <Button type="submit" size="lg" widest="Start">
+                {repos.length ? "Read" : "Start"}
+              </Button>
+            </form>
+            <p className={styles["aside"]}>
+              <Button variant="link" size="xs" onClick={() => onBring([])}>
+                Or have your agent bring your projects
+              </Button>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

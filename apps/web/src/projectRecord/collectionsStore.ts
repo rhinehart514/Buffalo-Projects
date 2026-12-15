@@ -17,6 +17,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   state: "recordState",
   sourceKeys: "recordSourceKeys",
   agentKeys: "recordAgentKeys",
+  /** What each agent called through the builder MCP, under its person; server-only, kept 30 days. */
+  agentCalls: "recordAgentCalls",
   cursors: "recordCursors",
   /** Work handed to someone before 12/12: stored only, deleted with them or the project. */
   inbox: "recordInbox",
@@ -26,12 +28,25 @@ export const RECORD_COLLECTIONS = Object.freeze({
   signals: "recordSignals",
   /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
   shareLinks: "recordShareLinks",
+  /** Work handed between people and agents on a project, A2A task-shaped (12/14). */
+  handoffs: "recordHandoffs",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
   oauthClients: "recordOAuthClients",
   /** One-time sign-in codes, stored by hash, deleted when traded. */
   oauthCodes: "recordOAuthCodes",
+  /**
+   * Read-only keys a builder brought for a source, sealed; read only by the
+   * nightly reader, never sent to a browser or an agent. One per source.
+   */
+  sourceSecrets: "recordSourceSecrets",
+  /** Where a forked project came from, one document per fork, keyed by the fork's id. */
+  lineage: "recordLineage",
+  /** An owner's opt-in card for a project, behind PROJECT_CARDS_OPEN. */
+  cards: "recordCards",
+  /** Which Team a project is in, one document per project, by its id; deleted with the project. */
+  teamLinks: "recordTeamLinks",
 });
 
 /** Storage helpers for the named stores beside this one (signalStore.ts, ...). */

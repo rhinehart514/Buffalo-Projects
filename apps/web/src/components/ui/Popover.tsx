@@ -60,6 +60,8 @@ type PopoverPositionerProps = ComponentProps<
 interface PopoverContentProps extends ComponentProps<
   typeof PopoverPrimitive.Popup
 > {
+  /** `tip`: a small reading popover (evidence under a number), 12px in. */
+  size?: "default" | "tip";
   align?: PopoverPositionerProps["align"];
   collisionPadding?: PopoverPositionerProps["collisionPadding"];
   container?: ComponentProps<typeof PopoverPrimitive.Portal>["container"];
@@ -80,6 +82,7 @@ function PopoverContent({
   positionerClassName,
   side = "bottom",
   sideOffset = 8,
+  size = "default",
   children,
   ...popupProps
 }: PopoverContentProps) {
@@ -96,6 +99,7 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-popup"
+          data-size={size === "tip" ? "tip" : undefined}
           data-morph={morphId ? "true" : undefined}
           render={
             morphId ? (

@@ -1,0 +1,60 @@
+/* A measure named over its value and its chart (Peek, a phone row, the
+   project page). The charts themselves are components/patterns/Chart. */
+
+.cell {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cellName {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+}
+
+.figureLine {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.figure {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sub {
+  overflow: hidden;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell[data-tone="warn"] .figure {
+  color: var(--color-warn-ink);
+}
+
+/* A measure a connected source reported none of: a dashed baseline. */
+/* Arrived since the last look: an outline drawn once, then gone. */
+.cell[data-changed] {
+  border-radius: var(--radius-tag);
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  animation: arrived calc(var(--duration-settle) * 13) var(--ease-out)
+    var(--duration-settle) 1 both;
+}
+
+@keyframes arrived {
+  0%,
+  40% {
+    outline-color: var(--color-line-active);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}

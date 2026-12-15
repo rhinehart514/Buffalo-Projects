@@ -40,6 +40,8 @@ export function SayCapsule({
     (Said & { id: number; from: Element | null }) | null
   >(null);
   const timer = useRef<number | null>(null);
+  // What is said now, so the timer can tell it its Undo window closed.
+  const current = useRef<Said | null>(null);
   const hold = useCallback(() => {
     if (timer.current !== null) {
       window.clearTimeout(timer.current);
@@ -50,7 +52,11 @@ export function SayCapsule({
     (long: boolean) => {
       hold();
       timer.current = window.setTimeout(
-        () => setSaid(null),
+        () => {
+          current.current?.gone?.();
+          current.current = null;
+          setSaid(null);
+        },
         long ? UNDO_FOR_MS : SAID_FOR_MS,
       );
     },
@@ -74,6 +80,11 @@ export function SayCapsule({
         // Where focus was, so an Undo pressed in the capsule can go back there.
         const now = document.activeElement;
         const from = now && now !== document.body ? now : lastFocus.current;
+        // A new message closes the last one's Undo window.
+        if (current.current !== next) {
+          current.current?.gone?.();
+        }
+        current.current = next;
         setSaid({ ...next, id: Date.now(), from });
         release(Boolean(next.undo ?? next.keep));
       }),
@@ -93,6 +104,7 @@ export function SayCapsule({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "z" && undoKeyAllowedRef.current(event)) {
         undo();
+        current.current = null;
         setSaid(null);
       }
     };
@@ -129,6 +141,7 @@ export function SayCapsule({
                 onClick={() => {
                   const back = said.from;
                   said.undo?.();
+                  current.current = null;
                   setSaid(null);
                   if (
                     back instanceof HTMLElement &&
@@ -146,7 +159,14 @@ export function SayCapsule({
               </button>
             ) : null}
             {said.keep ? (
-              <button type="button" onClick={() => setSaid(null)}>
+              <button
+                type="button"
+                onClick={() => {
+                  current.current?.gone?.();
+                  current.current = null;
+                  setSaid(null);
+                }}
+              >
                 Dismiss
               </button>
             ) : null}

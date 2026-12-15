@@ -137,11 +137,26 @@ describe("PublicShell", () => {
     );
   });
 
-  it("keeps a signed-in builder's own places in the avatar menu, not the list", () => {
-    renderShell("/jobs", { user: { uid: "u1" } });
+  it("leads a signed-in builder's sidebar with their own places, and leaves Settings to the avatar menu", () => {
+    renderShell("/projects", { user: { uid: "u1" } });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).queryByRole("group", { name: "Yours" })).toBeNull();
-    for (const name of ["Projects", "Team", "Sources", "Settings", "Asks"]) {
+    const lists = within(nav).getAllByRole("list");
+    const yours = within(lists[0]!).getAllByRole("link");
+    expect(yours.map((link) => link.textContent)).toEqual([
+      "Your week",
+      "Projects",
+      "Saved",
+    ]);
+    expect(yours[0]).toHaveAttribute("href", "/week");
+    expect(yours[1]).toHaveAttribute("href", "/projects");
+    expect(yours[1]).toHaveAttribute("aria-current", "page");
+    expect(yours[2]).toHaveAttribute("href", "/map?saved=1");
+    // Projects is listed once, as yours; Buffalo's places follow it.
+    expect(within(nav).getAllByRole("link", { name: "Projects" })).toHaveLength(
+      1,
+    );
+    expect(within(lists[1]!).getByRole("link", { name: "Jobs" })).toBeVisible();
+    for (const name of ["Team", "Settings", "Asks"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
   });
@@ -227,6 +242,8 @@ describe("PublicShell", () => {
         </PublicShell>
       </NextRouterFrame>,
     );
+    // The field lives behind the bar's one button, Add project.
+    fireEvent.click(screen.getByRole("button", { name: "Add project" }));
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
@@ -292,6 +309,8 @@ describe("the search bar's target", () => {
     "/signin",
     "/projects",
     "/b/ada/x",
+    "/sources",
+    "/agents",
     // These lists filter as you type in a field of their own.
     "/organizations",
     "/funding",

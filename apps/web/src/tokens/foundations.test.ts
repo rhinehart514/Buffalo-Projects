@@ -74,6 +74,7 @@ const CSS_NAME: Record<keyof typeof FOUNDATIONS, string> = {
   ink: "ink",
   ink2: "ink-2",
   ink3: "ink-3",
+  glyph: "glyph",
   inverse: "inverse",
   line: "line",
   lineStrong: "line-strong",

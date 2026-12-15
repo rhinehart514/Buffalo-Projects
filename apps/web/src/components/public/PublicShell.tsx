@@ -14,6 +14,9 @@ import {
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import {
   isShellPlaceCurrent,
+  isYourPlaceCurrent,
+  YOUR_PLACES,
+  type YourPlace,
   keepsOwnChrome,
   siteSearchFor,
   type ShellCount,
@@ -24,7 +27,7 @@ import {
 import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
 import { PublicShellSearch } from "./PublicShellSearch";
-import { useHomeHref, useShellPlaces } from "./useShellPlaces";
+import { useHomeHref, useShellPlaces, useSignedIn } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -35,6 +38,7 @@ import {
   Briefcase,
   Buildings,
   Calendar,
+  CalendarDots,
   CaretUpDown,
   CurrencyDollar,
   GridFour,
@@ -128,7 +132,44 @@ function SavedLink({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   );
 }
 
-/** The places as a list, Saved right after Projects. */
+const YOUR_ICONS: Record<
+  YourPlace["key"],
+  ComponentType<{ size?: number; "aria-hidden"?: boolean }>
+> = {
+  week: CalendarDots,
+  projects: GridFour,
+  saved: BookmarkSimple,
+};
+
+/** One of your own places, with what is waiting on you beside it. */
+function YourLink({
+  place,
+  current,
+  onNavigate,
+}: {
+  place: YourPlace;
+  current: boolean;
+  onNavigate?: (() => void) | undefined;
+}) {
+  const PlaceIcon = YOUR_ICONS[place.key];
+  return (
+    <Link
+      href={place.href}
+      aria-current={current ? "page" : undefined}
+      className={styles["place"]}
+      data-saved-link={place.key === "saved" ? "" : undefined}
+      onClick={onNavigate}
+    >
+      <PlaceIcon size={16} aria-hidden />
+      <span className={styles["word"]}>{place.label}</span>
+    </Link>
+  );
+}
+
+/**
+ * The places as a list. Signed in, your own lead under Yours and Buffalo's
+ * follow; signed out, Saved sits right after Projects.
+ */
 function PlaceList({
   places,
   current,
@@ -140,9 +181,14 @@ function PlaceList({
   counts: ShellCounts;
   onNavigate?: () => void;
 }) {
-  return (
+  const signedIn = useSignedIn();
+  const pathname = usePathname() ?? "";
+  const shown = signedIn
+    ? places.filter((place) => place.key !== "projects")
+    : places;
+  const buffalo = (
     <ul>
-      {places.map((place) => (
+      {shown.map((place) => (
         <Fragment key={place.key}>
           <li>
             <PlaceLink
@@ -160,6 +206,27 @@ function PlaceList({
         </Fragment>
       ))}
     </ul>
+  );
+  if (!signedIn) {
+    return buffalo;
+  }
+  return (
+    <>
+      <p className={styles["group"]}>Yours</p>
+      <ul>
+        {YOUR_PLACES.map((place) => (
+          <li key={place.key}>
+            <YourLink
+              place={place}
+              current={isYourPlaceCurrent(place, pathname)}
+              onNavigate={onNavigate}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className={styles["group"]}>Buffalo</p>
+      {buffalo}
+    </>
   );
 }
 

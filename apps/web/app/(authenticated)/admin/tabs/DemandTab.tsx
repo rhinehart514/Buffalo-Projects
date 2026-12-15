@@ -55,7 +55,7 @@ export function DemandTab() {
       setReport(json.data);
     } catch (err) {
       logger.error("Failed to load admin/search-demand:", err);
-      setError("Failed to load search demand");
+      setError("Unable to load search demand. Refresh to try again.");
     } finally {
       setLoading(false);
     }

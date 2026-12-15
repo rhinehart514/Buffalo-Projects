@@ -1,6 +1,10 @@
 import type { z } from "zod";
 
-import type { nextStepMutationSchema } from "./contracts";
+import { changedSinceSaved, watchOf } from "./changedSinceSaved";
+import {
+  savedOpportunitySchema,
+  type nextStepMutationSchema,
+} from "./contracts";
 
 import {
   getPublicMapObjectInspectors,
@@ -17,7 +21,8 @@ type MapProjection = NonNullable<
 
 function savedOpportunityRecord(projection: MapProjection, savedAt: string) {
   const item = projection.data.item;
-  return {
+  const watched = watchOf(item);
+  const record = {
     id: item.id,
     kind: item.kind,
     title: item.title,
@@ -30,6 +35,8 @@ function savedOpportunityRecord(projection: MapProjection, savedAt: string) {
     projectId: null,
     note: "",
   };
+  // Firestore stores no undefined, so a record with nothing to compare omits the field.
+  return watched ? { ...record, watched } : record;
 }
 
 export async function loadNextSteps(actorId: string) {
@@ -38,11 +45,35 @@ export async function loadNextSteps(actorId: string) {
     home.collection("privateContext").doc("intention").get(),
     home.collection("savedOpportunities").orderBy("savedAt", "desc").get(),
   ]);
+  const items = saved.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+  // Only saves that remembered their facts are compared; older ones say nothing.
+  const watching = items.flatMap((item) => {
+    const parsed = savedOpportunitySchema.safeParse(item);
+    return parsed.success && parsed.data.watched ? [parsed.data] : [];
+  });
+  const current =
+    watching.length > 0
+      ? await getPublicMapObjectInspectors(watching.map((item) => item.id))
+      : new Map<string, MapProjection>();
+  const changed = new Map(
+    watching.map((item) => {
+      const now = current.get(item.id);
+      return [
+        item.id,
+        now && item.watched
+          ? changedSinceSaved(item.watched, now.data.item)
+          : [],
+      ];
+    }),
+  );
   return {
     intention: intention.exists
       ? intention.data()
       : { text: "", projectId: null },
-    items: saved.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    items: items.map((item) => ({
+      ...item,
+      changed: changed.get(item.id) ?? [],
+    })),
   };
 }
 
@@ -50,8 +81,14 @@ export async function mutateNextSteps(
   actorId: string,
   body: z.infer<typeof nextStepMutationSchema>,
 ) {
-  if ("projectId" in body && body.projectId) {
-    if (!(await ownsProject(adminDb, actorId, body.projectId))) {
+  const projectId =
+    body.action === "restore"
+      ? body.item.projectId
+      : "projectId" in body
+        ? body.projectId
+        : null;
+  if (projectId) {
+    if (!(await ownsProject(adminDb, actorId, projectId))) {
       return outcome({ error: "Choose one of your own projects." }, 404);
     }
   }
@@ -88,6 +125,16 @@ export async function mutateNextSteps(
       return { imported, alreadySaved, unavailable };
     });
     return outcome(result);
+  } else if (body.action === "restore") {
+    const { id, ...record } = body.item;
+    const ref = home.collection("savedOpportunities").doc(id);
+    // Saved again since the remove? Keep the newer one.
+    await adminDb.runTransaction(async (tx) => {
+      if ((await tx.get(ref)).exists) {
+        return;
+      }
+      tx.set(ref, { ...record, id });
+    });
   } else {
     const ref = home.collection("savedOpportunities").doc(body.id);
     if (body.action === "remove") {

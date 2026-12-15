@@ -155,9 +155,11 @@ export default async function HomePage() {
     [],
     eventContext.events,
   );
+  const update = selectNewThisWeek(projection);
   const week = buildHomeWeek({
     week: buildEventWeek(eventContext.events, today, noHostPages),
-    newJobs: selectNewThisWeek(projection).jobs,
+    newJobs: update.jobs,
+    newSince: update.since,
     programs: listOpenFunding(today),
   });
   return (

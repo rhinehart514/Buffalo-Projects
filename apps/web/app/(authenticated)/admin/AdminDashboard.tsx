@@ -186,7 +186,7 @@ export function AdminDashboard() {
       say({
         look: "toast",
         tone: "failed",
-        text: "Something went wrong. Please try again.",
+        text: "Unable to change this builder's status. Refresh and try again.",
         irreversible: true,
       });
     }
@@ -221,7 +221,7 @@ export function AdminDashboard() {
       say({
         look: "toast",
         tone: "failed",
-        text: "Something went wrong. Please try again.",
+        text: "Unable to delete this builder. Refresh and try again.",
         irreversible: true,
       });
     }

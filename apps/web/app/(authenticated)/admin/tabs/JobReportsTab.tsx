@@ -69,7 +69,7 @@ export function JobReportsTab() {
       setSummary(json.data);
     } catch (err) {
       logger.error("Failed to load admin/job-reports:", err);
-      setError("Failed to load job reports");
+      setError("Unable to load job reports. Refresh to try again.");
     } finally {
       setLoading(false);
     }
@@ -86,7 +86,7 @@ export function JobReportsTab() {
   if (error || !summary) {
     return (
       <AdminStatus kind="error" onRetry={() => void load(days)}>
-        {error ?? "Failed to load job reports"}
+        {error ?? "Unable to load job reports. Refresh to try again."}
       </AdminStatus>
     );
   }

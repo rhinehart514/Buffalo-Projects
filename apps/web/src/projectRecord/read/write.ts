@@ -30,6 +30,7 @@ import {
 } from "./github";
 
 import type { BuilderPatch } from "@/builders/service";
+import { counted } from "@/lib/counted";
 import {
   checkAddress,
   type AddressCheckDeps,
@@ -93,7 +94,7 @@ export function historySince(
  * release renamed since, say) is retried one event at a time, so one changed
  * line never keeps the rest out; the ones that still conflict are returned.
  */
-async function writeEvents(
+export async function writeEvents(
   db: Firestore,
   grant: ReturnType<typeof sourceAdapterGrant>,
   projectId: string,
@@ -171,9 +172,6 @@ function changedMeasures(
   return { inputs, values: Object.fromEntries(values) };
 }
 
-const plural = (n: number, one: string, many: string) =>
-  `${n} ${n === 1 ? one : many}`;
-
 /** The words a repository shows about itself, each with its address. */
 export function repoFactLines(repo: GitHubRepoDetail): FactLine[] {
   const lines: FactLine[] = [];
@@ -228,7 +226,7 @@ export function repoFactLines(repo: GitHubRepoDetail): FactLine[] {
       name: "commits30d",
       text: short
         ? `${recent.length} or more commits in the last 30 days`
-        : `${plural(recent.length, "commit", "commits")} in the last 30 days`,
+        : `${counted(recent.length, "commit", "commits")} in the last 30 days`,
       source: `${repo.url}/commits`,
     });
     if (repo.commitsCapped) {
@@ -339,13 +337,13 @@ export async function writeRepoRead(
         key: "stars",
         name: "GitHub stars",
         value: repo.stars,
-        title: `${plural(repo.stars, "star", "stars")} on GitHub`,
+        title: `${counted(repo.stars, "star", "stars")} on GitHub`,
       },
       {
         key: "openIssues",
         name: "Open issues",
         value: repo.openIssues,
-        title: `${plural(repo.openIssues, "open issue", "open issues")} on GitHub`,
+        title: `${counted(repo.openIssues, "open issue", "open issues")} on GitHub`,
       },
       {
         key: "contributors",
@@ -354,7 +352,7 @@ export async function writeRepoRead(
         title:
           repo.contributors === null
             ? ""
-            : `${plural(repo.contributors, "contributor", "contributors")} on GitHub`,
+            : `${counted(repo.contributors, "contributor", "contributors")} on GitHub`,
       },
     ],
     now,

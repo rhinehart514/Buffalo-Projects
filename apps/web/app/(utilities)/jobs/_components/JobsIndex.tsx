@@ -14,6 +14,8 @@ import {
 } from "@/components/patterns/IndexPage";
 import type { JobsShow } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
+import { counted } from "@/lib/counted";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
@@ -141,10 +143,6 @@ function matchesQuery(job: BuffaloNowJob, words: readonly string[]): boolean {
   return words.every((word) => text.includes(word));
 }
 
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-}
-
 /**
  * Every current opening in Buffalo and WNY, title first, as an Index list.
  * Search and the chips live in the address, so a narrowed list is a link.
@@ -175,10 +173,17 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const withPay = jobs.filter((job) => job.pay).length;
   // The same week /new-this-week lists: first seen in the last seven days,
   // not counting a board's first read.
-  const newIds = new Set(
-    selectNewThisWeek(projection).jobs.map((job) => job.id),
+  const update = selectNewThisWeek(projection);
+  const firstSeen = new Map(
+    update.jobs.map((job) => [job.id, Date.parse(job.firstSeenAt)]),
   );
-  const newThisWeek = jobs.filter((job) => newIds.has(job.id)).length;
+  // When each opening in this list that is new this week was first seen, so
+  // a returning reader's browser can count what came since they looked.
+  const newInList = jobs.flatMap((job) => {
+    const at = firstSeen.get(job.id);
+    return at === undefined ? [] : [at];
+  });
+  const newThisWeek = newInList.length;
   const checked = projection.data.jobsEvidence.checkedAt;
 
   const filters: IndexFilter[] = [
@@ -247,7 +252,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   ];
 
   const summary = query
-    ? `${plural(jobs.length, "open job")} matching your search, each linked to where it was posted.`
+    ? `${counted(jobs.length, "open job")} matching your search, each linked to where it was posted.`
     : "Who’s hiring in Buffalo and WNY, each job linked to where it was posted.";
   // An empty list has no one to credit, so it gets no stamp.
   const stamp =
@@ -302,6 +307,10 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         }
       >
         <div className={styles["list"]}>
+          <JobsSinceYouLooked
+            firstSeen={newInList}
+            windowStart={Date.parse(update.since)}
+          />
           <section aria-label="Current openings" className={styles["openings"]}>
             {jobs.length ? (
               <JobList

@@ -49,6 +49,38 @@ export function shellPlaces(): ShellPlace[] {
   return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, FUNDING];
 }
 
+/** A place that is the signed-in person's own, above Buffalo's places. */
+export interface YourPlace {
+  readonly key: "week" | "projects" | "saved";
+  readonly href: string;
+  readonly label: string;
+}
+
+export const WEEK_PATH = "/week";
+
+/**
+ * Signed in, your own places lead the sidebar (12/14): Your week (what is
+ * new for what you follow, and what you applied to), Projects, then what
+ * you saved. Sources and Agents join once their routes ship; Settings and
+ * your profile stay in the avatar menu.
+ */
+export const YOUR_PLACES: readonly YourPlace[] = [
+  { key: "week", href: WEEK_PATH, label: "Your week" },
+  { key: "projects", href: PROJECTS_PATH, label: "Projects" },
+  { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
+];
+
+/** Whether your place holds the page at `pathname`. */
+export function isYourPlaceCurrent(
+  place: YourPlace,
+  pathname: string,
+): boolean {
+  if (place.key === "week") {
+    return /^\/week(?:\/|$)/u.test(pathname);
+  }
+  return place.key === "projects" && PROJECT_PATH.test(pathname);
+}
+
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
   jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
@@ -148,8 +180,9 @@ function counted(noun: string, count: ShellCount | undefined): string {
 }
 
 // Signed-in and sign-in screens carry no search: nothing on them is a list.
+// Sources and Agents are signed-in places like Projects.
 const NO_SITE_SEARCH =
-  /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli)(?:\/|$)/u;
+  /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli|sources|agents)(?:\/|$)/u;
 
 // Lists that filter as you type in a field of their own: the bar would be a
 // second box searching the same thing, so it steps aside there. Their

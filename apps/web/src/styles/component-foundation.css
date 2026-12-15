@@ -594,6 +594,7 @@
   border-radius: var(--radius-card);
 }
 .ui-plate-floating {
+  border: 1px solid transparent;
   position: relative;
   display: flex;
   min-width: 0;
@@ -748,6 +749,11 @@
   [data-slot="select-popup"]
 )[data-ending-style] {
   transition-duration: var(--duration-exit);
+}
+/* A reading popover (what a number is made of): small, 12px in. */
+[data-slot="popover-popup"][data-size="tip"] {
+  padding: calc(var(--spacing) * 3);
+  max-width: min(320px, calc(100vw - 24px));
 }
 /* A menu item's 6px curve sits 6px inside the menu's 12px one. */
 :is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
@@ -1668,22 +1674,24 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 
 /* ── DeadlineTile ────────────────────────────────────────────────────── */
-/* An ink tile: the count large, what closes beside it. */
+/* A deadline on a well: the days as a mono figure, what closes beside it.
+   Light like every other surface (Jacob, 2026-12-14: no black cards). */
 [data-slot="deadline-tile"] {
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3.5);
   min-width: 0;
-  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
-  border-radius: var(--radius-card);
-  background: var(--color-ink);
-  color: var(--color-canvas);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  color: var(--color-ink);
 }
 [data-slot="deadline-tile"] [data-part="count"] {
   flex: none;
-  font-family: var(--font-display);
+  min-width: 2ch;
+  font-family: var(--font-mono);
   font-size: var(--text-number);
-  font-variant-numeric: normal;
+  font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
 }
 [data-slot="deadline-tile"] [data-part="copy"] {
@@ -1700,9 +1708,45 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 [data-slot="deadline-tile"] [data-part="detail"] {
   overflow: hidden;
-  color: color-mix(in oklab, var(--color-canvas) 64%, transparent);
+  color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* RollingNumber: the change beside a number that just changed, held, then
+   faded once. Never looping; reduced motion shows it still, then it goes. */
+
+[data-slot="rolling-number"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="rolling-change"] {
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  animation: rolling-change 1600ms var(--ease-out) both;
+}
+
+@keyframes rolling-change {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="rolling-change"] {
+    animation: none;
+  }
 }

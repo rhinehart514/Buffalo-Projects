@@ -3,7 +3,10 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordRuleBroken } from "@/projectRecord/core";
 import * as joins from "@/projectRecord/joins";
+import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
+import * as write from "@/projectRecord/read/write";
+import * as readings from "@/projectRecord/readings";
 import * as store from "@/projectRecord/store";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
@@ -53,6 +56,11 @@ const spies = {
     seen: { at: null, newByOthers: 0 },
   }),
   update: vi.spyOn(store, "updateProject").mockResolvedValue(project),
+  readings: vi
+    .spyOn(readings, "readProjectReadings")
+    .mockImplementation(async () =>
+      readings.readingsFrom([], [], new Date("2026-12-14T17:00:00Z")),
+    ),
   list: vi
     .spyOn(store, "listEvents")
     .mockResolvedValue({ events: [], next: null }),
@@ -70,6 +78,10 @@ const spies = {
     attachedBy: { kind: "person", id: "builder-1" },
     attachedAt: "2026-12-01T00:00:00.000Z",
   }),
+  // An attached repo is read before the answer; GitHub is not part of this test.
+  readRepo: vi
+    .spyOn(write, "readRepoInto")
+    .mockRejectedValue(new Error("not read in this test")),
   detach: vi.spyOn(store, "detachSource").mockResolvedValue(undefined),
   publish: vi.spyOn(store, "setPublished").mockResolvedValue(1),
   lookup: vi.spyOn(store, "findProjectBySource").mockResolvedValue(null),
@@ -92,6 +104,9 @@ const spies = {
   joinAsks: vi
     .spyOn(joins, "readJoinAsks")
     .mockResolvedValue({ people: [], asks: [] }),
+  lineage: vi
+    .spyOn(lineage, "readLineage")
+    .mockResolvedValue({ from: null, forks: [] }),
 };
 
 const base = "https://buffaloprojects.com/api";
@@ -133,6 +148,10 @@ describe("project record routes", () => {
       expect.objectContaining({ actor: person }),
       expect.any(Date),
     );
+    spies.create.mockImplementationOnce(async (_db, _grant, _input, at) => ({
+      ...project,
+      createdAt: at.toISOString(),
+    }));
     const created = await projects.POST(
       jsonRequest(
         `${base}/projects`,
@@ -140,6 +159,19 @@ describe("project record routes", () => {
       ),
     );
     expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({
+      project: { id: "p1" },
+      started: true,
+      sources: [],
+    });
+    // The same clientId again answers the first project, not a new one.
+    const again = await projects.POST(
+      jsonRequest(
+        `${base}/projects`,
+        JSON.stringify({ name: "BitHustle", clientId: "grid-bithustle" }),
+      ),
+    );
+    expect(again.status).toBe(200);
     expect(spies.create).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
@@ -166,7 +198,21 @@ describe("project record routes", () => {
     );
     expect(read.status).toBe(200);
     expect(spies.people).toHaveBeenCalledWith(["builder-1"]);
-    expect(await read.json()).toMatchObject({ joinAsks: [] });
+    // The measures ride with the record, so buffalo.project carries them.
+    expect(await read.json()).toMatchObject({
+      joinAsks: [],
+      measures: {
+        connected: [],
+        focus: "No source is connected, so nothing has been read yet.",
+      },
+    });
+    expect(spies.readings).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ principalId: "builder-1" }),
+      "p1",
+      expect.any(Date),
+      { privateSources: true },
+    );
     expect(
       (
         await one.GET(

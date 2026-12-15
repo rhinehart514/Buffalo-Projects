@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GET as getBuilder, DELETE as deleteBuilder } from "./me/route";
+import { GET as previewDeletion } from "./me/deletion/route";
 import { POST as updatePrivacy } from "./me/privacy/route";
 
 function request(method: string): Request {
@@ -22,5 +23,6 @@ describe("Builder authentication boundary", () => {
     await expectUnauthorized(getBuilder(request("GET")));
     await expectUnauthorized(deleteBuilder(request("DELETE")));
     await expectUnauthorized(updatePrivacy(request("POST")));
+    await expectUnauthorized(previewDeletion(request("GET")));
   });
 });

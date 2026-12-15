@@ -74,6 +74,7 @@ function usePhone(): boolean {
 export function Sheet({
   title,
   hideTitle = false,
+  width = "default",
   onClose,
   locked = false,
   initialFocus,
@@ -85,6 +86,8 @@ export function Sheet({
    * opens with the same name as its own heading.
    */
   hideTitle?: boolean;
+  /** default: 520 for a form; wide: 896 for what is read in rows and charts. */
+  width?: "default" | "wide";
   onClose: () => void;
   /** Something is saving: the sheet stays until it finishes. */
   locked?: boolean;
@@ -130,9 +133,13 @@ export function Sheet({
         <Parts.Portal container={screen}>
           <Parts.Backdrop className={sheet["backdrop"]} />
           <Parts.Popup
-            className={
-              phone ? `${sheet["modal"]} ${sheet["held"]}` : sheet["modal"]
-            }
+            className={[
+              sheet["modal"],
+              phone ? sheet["held"] : null,
+              width === "wide" ? sheet["wide"] : null,
+            ]
+              .filter(Boolean)
+              .join(" ")}
             initialFocus={initialFocus}
             style={
               {
