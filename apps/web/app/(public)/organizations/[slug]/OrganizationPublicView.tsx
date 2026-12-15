@@ -422,6 +422,8 @@ export function OrganizationPublicView({
     projection,
     offerings,
     changes,
+    // Pay share already has its own section on this page; agents read it here.
+    pay: null,
     newRoleCount: newIds.size,
     nowMs,
   });
