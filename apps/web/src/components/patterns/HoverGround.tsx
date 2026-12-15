@@ -51,9 +51,9 @@ export function HoverGround({
       // whatever surface the rows sit on.
       const radius = window.getComputedStyle(item).borderTopLeftRadius;
       if (radius && radius !== "0px") {
-        host.style.setProperty("--ground-r", radius);
+        host.style.setProperty("--radius-hovered", radius);
       } else {
-        host.style.removeProperty("--ground-r");
+        host.style.removeProperty("--radius-hovered");
       }
       if (glide && host.hasAttribute("data-grounded")) {
         host.setAttribute("data-glide", "");
