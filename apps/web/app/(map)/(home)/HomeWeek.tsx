@@ -49,48 +49,53 @@ export function HomeWeek({ week, around }: { week: Week; around: Around }) {
     <IndexPage
       crumbs={[]}
       title="Buffalo, this week"
-      summary={
-        <>
-          Building something? See your last twelve weeks next to what&rsquo;s
-          open.{" "}
-          <Link href={PROJECTS_PATH} className={styles["all"]}>
-            Start a project
-          </Link>
-        </>
-      }
-      band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
-      photo={
-        <ul
-          aria-label="This week, counted today"
-          className={styles["figures"]}
-          data-fill-pane=""
-        >
-          {[
-            {
-              href: "/new-this-week",
-              value: figures.newJobs,
-              label: "new jobs",
-            },
-            { href: "/events", value: figures.events, label: "events" },
-            {
-              href: "/funding",
-              value: figures.programsOpen,
-              label: "programs open",
-            },
-          ]
-            // A count shows only when it isn't zero (DESIGN, Layouts).
-            .filter((figure) => figure.value > 0)
-            .map((figure) => (
-              <li key={figure.label}>
-                <Link href={figure.href} className={styles["figure"]}>
-                  <span className={styles["figureValue"]}>
-                    {number(figure.value)}
-                  </span>{" "}
-                  <span className={styles["figureLabel"]}>{figure.label}</span>
-                </Link>
-              </li>
-            ))}
-        </ul>
+      summary={null}
+      band={<PlaceBand photo={landmarkPhoto("grain-elevators")} size="hero" />}
+      head={
+        <header className={styles["hero"]} data-fill-pane="">
+          <div className={styles["heroCopy"]}>
+            <h1 className={styles["heroTitle"]}>Buffalo, this week</h1>
+            <p className={styles["heroLine"]}>
+              Building something? See your last twelve weeks next to
+              what&rsquo;s open.{" "}
+              <Link href={PROJECTS_PATH} className={styles["all"]}>
+                Start a project
+              </Link>
+            </p>
+          </div>
+          <ul
+            aria-label="This week, counted today"
+            className={styles["figures"]}
+          >
+            {[
+              {
+                href: "/new-this-week",
+                value: figures.newJobs,
+                label: "new jobs",
+              },
+              { href: "/events", value: figures.events, label: "events" },
+              {
+                href: "/funding",
+                value: figures.programsOpen,
+                label: "programs open",
+              },
+            ]
+              // A count shows only when it isn't zero (DESIGN, Layouts).
+              .filter((figure) => figure.value > 0)
+              .map((figure) => (
+                <li key={figure.label}>
+                  <Link href={figure.href} className={styles["figure"]}>
+                    <span className={styles["figureValue"]}>
+                      {number(figure.value)}
+                    </span>{" "}
+                    <span className={styles["figureLabel"]}>
+                      {figure.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </header>
       }
     >
       <AroundYou around={around} className={styles["section"]} />

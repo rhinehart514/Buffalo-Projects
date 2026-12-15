@@ -28,12 +28,9 @@
   max-width: 480px;
 }
 .search input {
+  height: var(--size-control);
   background: var(--color-card);
 }
-/* The Index list's filter chips, drawn as /organizations draws them: a link
-   per filter, sized to its words, its count after it, the current one on a
-   blue edge. (IndexPage.module.css .chip; one shared chip would retire this
-   copy and the one in Organizations.module.css.) */
 .filters {
   min-width: 0;
 }
@@ -46,42 +43,6 @@
   padding: 0;
   list-style: none;
 }
-.chip {
-  display: inline-flex;
-  height: calc(var(--spacing) * 7);
-  align-items: center;
-  gap: calc(var(--spacing) * 1.25);
-  padding: 0 calc(var(--spacing) * 2.5);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color var(--duration-micro) var(--ease-out);
-}
-.chip span {
-  color: var(--color-ink-3);
-  font-weight: var(--font-weight-normal);
-  font-variant-numeric: tabular-nums;
-}
-@media (hover: hover) {
-  .chip:hover {
-    border-color: var(--color-ink-3);
-    color: var(--color-ink);
-  }
-}
-.chip[aria-current="page"] {
-  border-color: var(--color-action);
-  color: var(--color-ink);
-}
-.chip:focus-visible {
-  box-shadow: var(--shadow-focus);
-  outline: none;
-}
 /* A value the source didn't state is quieter than one it did. */
 .unstated {
   color: var(--color-ink-3);
@@ -91,6 +52,10 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+}
+.whenWord {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
 }
 /* The town, when the page puts the program outside Buffalo. */
 .rowPlace {
@@ -127,15 +92,6 @@
 .empty h2,
 .federalTitle,
 .how h2,
-.fitHead h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--text-title--letter-spacing);
-  font-weight: var(--font-weight-medium);
-}
 .how a {
   color: var(--color-ink);
   text-decoration: underline;
@@ -162,16 +118,31 @@
    page itself rather than in a card (Jacob, 2026-12-14: flat, no box around
    what a list already frames). The list fills the pane; the questions keep
    the frame's width, so six selects never stretch past what an answer needs. */
+/* The six questions, folded under the toolbar until "Which fit you" opens
+   them, so the list is the first thing under the head. */
 .fit {
   display: grid;
   max-width: var(--page-max);
   gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-well);
 }
-.fitHead {
-  display: grid;
-  gap: calc(var(--spacing) * 1);
+.fit[hidden] {
+  display: none;
 }
-.fitHead p,
+/* The chip that opens them ends the toolbar, after the list's own chips. */
+.fitTrigger {
+  flex: none;
+  margin-inline-start: auto;
+  cursor: pointer;
+}
+.fitTrigger[data-panel-open] {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+.fitNote,
 .fitSummary {
   margin: 0;
   color: var(--color-ink-2);
@@ -260,4 +231,13 @@
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
   text-wrap: pretty;
+}
+
+/* On a phone the toolbar stacks, and the chip starts the line like the
+   others instead of hanging off the right edge. */
+@media (max-width: 639px) {
+  .fitTrigger {
+    align-self: flex-start;
+    margin-inline-start: 0;
+  }
 }

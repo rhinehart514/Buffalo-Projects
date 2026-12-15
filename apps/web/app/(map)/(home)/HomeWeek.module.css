@@ -1,9 +1,45 @@
-/* The week's three numbers, the page's loudest line: each opens its list. */
-.figures {
+/* The page's head (Jacob, 2026-12-10: "Buffalo, this week" over the grain
+   elevators, with the week's numbers). The title and its one line on the
+   left, the three numbers on the right on the title's line, so the head is
+   one band of type under the picture instead of a label in a bar. */
+.hero {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
-  margin: 0 0 calc(var(--page-section) - var(--spacing) * 4);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 12);
+  padding-bottom: calc(var(--spacing) * 4);
+}
+
+.heroCopy {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+}
+
+.heroLine {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+}
+
+/* The week's three numbers, the page's loudest figures: each opens its list,
+   standing on the same floor as the title's line. */
+.figures {
+  display: flex;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 12);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -39,9 +75,17 @@
 }
 
 @media (max-width: 639px) {
+  .hero {
+    padding-bottom: calc(var(--spacing) * 5);
+  }
   .figures {
+    width: 100%;
     justify-content: space-between;
     gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+  .figureValue {
+    font-size: var(--text-page);
+    letter-spacing: var(--text-page--letter-spacing);
   }
 }
 

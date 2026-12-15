@@ -16,11 +16,9 @@
   max-width: 560px;
 }
 .search input {
+  height: var(--size-control);
   background: var(--color-card);
 }
-/* The Index list's filter chips, drawn the same way: a link per filter,
-   sized to its words, its count after it, the current one on a blue edge.
-   (IndexPage.module.css .chip; one shared chip would retire this copy.) */
 .filters ul {
   display: flex;
   gap: calc(var(--spacing) * 2);
@@ -32,37 +30,6 @@
 }
 .filters ul::-webkit-scrollbar {
   display: none;
-}
-.chip {
-  display: inline-flex;
-  height: calc(var(--spacing) * 7);
-  align-items: center;
-  gap: calc(var(--spacing) * 1.25);
-  padding: 0 calc(var(--spacing) * 2.5);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  white-space: nowrap;
-  transition: border-color var(--duration-micro) var(--ease-out);
-}
-.chip span {
-  color: var(--color-ink-3);
-  font-weight: var(--font-weight-normal);
-  font-variant-numeric: tabular-nums;
-}
-@media (hover: hover) {
-  .chip:hover {
-    border-color: var(--color-ink-3);
-    color: var(--color-ink);
-  }
-}
-.chip[aria-current="page"] {
-  border-color: var(--color-action);
-  color: var(--color-ink);
 }
 /* Nothing open reads as quiet, not as a figure; so does the day of the
    next event after the count. */

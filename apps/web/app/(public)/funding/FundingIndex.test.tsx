@@ -130,6 +130,8 @@ describe("the funding list's address", () => {
       ),
     );
 
+    // The questions fold behind one chip until it is pressed.
+    fireEvent.click(screen.getByRole("button", { name: "Which fit you" }));
     const where = screen.getByRole("combobox", {
       name: "Where it’s based",
     });
@@ -159,6 +161,10 @@ describe("the funding list's address", () => {
 
   it("asks plain questions, each starting at Any", () => {
     renderAt("");
+    expect(
+      screen.queryByRole("combobox", { name: "Where it’s based" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Which fit you" }));
     for (const name of [
       "Where it’s based",
       "How long it’s run",

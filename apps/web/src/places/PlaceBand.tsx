@@ -19,8 +19,9 @@ export function PlaceBand({
 }: {
   photo: PlacePhoto;
   tone?: "ink" | "color";
-  /** `band` is a list's strip; `cover` is taller, for a record's page. */
-  size?: "band" | "cover";
+  /** `band` is a list's strip; `cover` is taller, for a record's page;
+   * `hero` is home's, the tallest, the one picture the site leads with. */
+  size?: "band" | "cover" | "hero";
   mark?: ReactNode;
 }) {
   return (

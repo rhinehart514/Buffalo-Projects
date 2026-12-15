@@ -44,6 +44,7 @@ export function IndexPage({
   stamp = null,
   actions = null,
   band = null,
+  head = null,
   figures = [],
   photo = null,
   jump = [],
@@ -68,6 +69,9 @@ export function IndexPage({
   /** The picture across the top of the page, above the crumbs: a place
    * printed in ink, with its credit (`PlaceBand`). */
   band?: ReactNode;
+  /** A page's own head in place of the page bar and summary: home's
+   * "Buffalo, this week" headline with its numbers. Must hold the h1. */
+  head?: ReactNode;
   /** Up to three counts beside the title in the page bar, each counted today. */
   figures?: readonly PageFigure[];
   /** A photo of the page's place under the heading, with its credit. */
@@ -98,16 +102,22 @@ export function IndexPage({
         />
       ) : null}
       {band ? <div className={styles["band"]}>{band}</div> : null}
-      <PageCrumbs
-        crumbs={crumbs}
-        title={title}
-        figures={figures}
-        actions={actions}
-      />
+      {head ? null : (
+        <PageCrumbs
+          crumbs={crumbs}
+          title={title}
+          figures={figures}
+          actions={actions}
+        />
+      )}
       <div className={styles["body"]} data-aside={aside ? "" : undefined}>
-        <PageHead className={styles["head"]} summary={summary} stamp={stamp}>
-          {photo}
-        </PageHead>
+        {head ? (
+          <div className={styles["head"]}>{head}</div>
+        ) : (
+          <PageHead className={styles["head"]} summary={summary} stamp={stamp}>
+            {photo}
+          </PageHead>
+        )}
         <div className={styles["listings"]}>
           {filters.length > 0 ? (
             <IndexFilters
