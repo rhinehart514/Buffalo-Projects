@@ -80,7 +80,7 @@ describe("team tools", () => {
     });
     expect(team?.description).toContain("Nothing here measures a person");
     expect(column?.description).toContain(
-      "Only a signed-in person adds columns, starts a team or changes who is on it",
+      "ask your person with buffalo.team_ask; only they start a team or change who is on it",
     );
     expect(column?.description).toContain("never charted");
     // No tool creates a team, invites or changes membership.

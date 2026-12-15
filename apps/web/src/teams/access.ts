@@ -39,7 +39,7 @@ export function authorizeTeam(
     if (!AGENT_ACTIONS.has(action)) {
       throw new RecordRuleBroken(
         "forbidden",
-        "Only a signed-in person changes a team or who is on it",
+        "A key doesn't change a team itself: ask your person with buffalo.team_ask to put projects in it or add a column, and only they start a team or change who is on it",
       );
     }
   }
