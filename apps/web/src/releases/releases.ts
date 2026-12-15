@@ -51,13 +51,28 @@ export const RELEASES: readonly Release[] = [
     day: 1,
     items: [
       {
+        id: "start",
+        title: "Start from a sentence or a repo",
+        says: "Same start either way. Email only when you keep it.",
+        agents: "Starts your project from one line.",
+        links: [{ label: "Start a project", href: "/projects" }],
+        prs: [450],
+      },
+      {
+        id: "one-address",
+        title: "One MCP address",
+        says: "Add buffaloprojects.com/mcp once. Sign in there for your projects.",
+        agents: "Calls sign_in, then reads your projects.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [445],
+      },
+      {
         id: "feeds",
-        title: "Funding and events come to you",
-        says: "Every funding program open to WNY founders, with its deadline, and every Buffalo event now come as feeds and calendars. Subscribe once from a calendar app, a feed reader or a Slack or Discord channel and they keep themselves current.",
-        agents:
-          "An agent can subscribe to funding deadlines and events by feed or calendar, read them on a schedule instead of searching again, and get each item's source and the day it was checked.",
+        title: "Funding deadlines in your calendar",
+        says: "Funding and events as calendars and feeds. Subscribe once.",
+        agents: "Subscribes instead of searching again.",
         links: [
-          { label: "Funding deadlines calendar", href: FUNDING_CALENDAR_PATH },
+          { label: "Subscribe", href: FUNDING_CALENDAR_PATH },
           { label: "Funding feed (RSS)", href: `${FUNDING_FEED_PATH}.xml` },
           { label: "Funding feed (JSON)", href: `${FUNDING_FEED_PATH}.json` },
           {
@@ -69,49 +84,26 @@ export const RELEASES: readonly Release[] = [
         prs: [443, 444],
       },
       {
-        id: "start",
-        title: "Start a project from a sentence or a repository",
-        says: "Type what you're building or paste a repository and the same start flow reads it. You only give an email when you keep the project, and funding asks where you're based before it shows any total.",
-        agents:
-          "An agent can start its person's project from the same one line, and the person keeps it with one press.",
-        links: [{ label: "Start a project", href: "/projects" }],
-        prs: [450],
-      },
-      {
-        id: "one-address",
-        title: "One address for every agent",
-        says: "Add buffaloprojects.com/mcp to Claude, ChatGPT, Cursor or VS Code once. Public jobs, events and funding work right away, and signing in from the same address brings in your own projects.",
-        agents:
-          "An agent calls sign_in on /mcp, its person says yes in the browser, and the same server then carries that person's projects. No second address.",
-        links: [
-          { label: "For developers and agents", href: "/developers#mcp" },
-        ],
-        prs: [445],
-      },
-      {
         id: "watch-funding",
-        title: "Have ChatGPT or Claude watch funding for you",
-        says: "One menu on the funding page opens ChatGPT or Claude with the line already written to check the funding list, or an event topic, every Monday. The deadlines also come as a calendar.",
-        agents:
-          "An agent gets a ready line to check Buffalo funding or an event topic every week and report what's new.",
-        links: [{ label: "Funding", href: "/funding" }],
+        title: "ChatGPT or Claude watches funding",
+        says: "One menu on Funding sets up a Monday check.",
+        agents: "Checks funding every Monday and reports what's new.",
+        links: [{ label: "Open Funding", href: "/funding" }],
         prs: [446],
       },
       {
         id: "embeds",
-        title: "Put Buffalo funding and events on any site",
-        says: "Paste one line into any website or newsletter page and it shows startup funding open to WNY founders, soonest deadline first, or upcoming events by topic. Every row links back to its source.",
-        agents:
-          "An agent building a site for its person can drop in live Buffalo funding or events with one iframe.",
-        links: [{ label: "Widgets", href: "/developers#widgets" }],
+        title: "Funding and events on your site",
+        says: "One iframe. Soonest deadline first, every row linked to its source.",
+        agents: "Drops live Buffalo funding into a site it builds.",
+        links: [{ label: "Get the code", href: "/developers#widgets" }],
         prs: [447],
       },
       {
         id: "agent-reads",
-        title: "Every page reads finished to agents",
-        says: "Every public page now reaches agents and search crawlers as finished text instead of a loading screen, and every public answer carries a line saying where it came from.",
-        agents:
-          "An agent can read any public page directly, find the same reads on the A2A agent card, call GET /api/events, and repeat the credit line when it passes a result on.",
+        title: "Pages agents can read",
+        says: "Every public page loads as finished text, with a credit line.",
+        agents: "Reads any page, the agent card and GET /api/events.",
         links: [
           { label: "Agent card", href: "/.well-known/agent-card.json" },
           { label: "Events API", href: "/developers#events-api" },
