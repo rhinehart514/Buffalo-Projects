@@ -26,6 +26,10 @@ const KIND: Readonly<Record<SourceKind, Marked>> = {
   tool: { name: "source", label: "a tool" },
   payments: { name: "stripe", label: "Stripe" },
   analytics: { name: "plausible", label: "Plausible" },
+  channel: { name: "source", label: "a channel" },
+  package: { name: "source", label: "a package" },
+  events: { name: "source", label: "events hosted" },
+  campaign: { name: "source", label: "a campaign" },
 };
 
 /** The mark for a kind of source: GitHub, a site, Stripe, Plausible. */

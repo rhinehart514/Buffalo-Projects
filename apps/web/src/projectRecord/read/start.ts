@@ -25,7 +25,13 @@ import {
 } from "../store";
 
 import { GitHubLimited, GitHubMissing, repoFullName } from "./github";
-import { readRepoInto, readSiteInto, type ReadDeps } from "./write";
+import { classifyAddress, PUBLIC_KINDS } from "./public";
+import {
+  readPublicInto,
+  readRepoInto,
+  readSiteInto,
+  type ReadDeps,
+} from "./write";
 
 import { checkableAddress } from "@/projectRecord/check/addressCheck";
 
@@ -73,6 +79,13 @@ async function readNow(
       const read = await readSiteInto(db, uid, projectId, source, now, deps);
       return { history: read.read ? "read" : "unreadable" };
     }
+    if (PUBLIC_KINDS.includes(source.kind)) {
+      const read = await readPublicInto(db, uid, projectId, source, now, deps);
+      return {
+        history: read.read ? "read" : null,
+        description: read.description,
+      };
+    }
     return { history: null };
   } catch (error) {
     if (error instanceof GitHubMissing) {
@@ -100,7 +113,13 @@ export async function attachAndRead(
   now: Date,
   deps: ReadDeps = {},
 ): Promise<{ source: RecordSource; history: HistoryRead } & ReadNow> {
-  const source = await attachSource(db, grant, projectId, input, now);
+  const source = await attachSource(
+    db,
+    grant,
+    projectId,
+    await asRecognized(input, deps),
+    now,
+  );
   const read = await readNow(
     db,
     grant.principalId,
@@ -112,14 +131,42 @@ export async function attachAndRead(
   return { source, ...read };
 }
 
+/**
+ * A "site" that is really a channel, package, store, events page or campaign
+ * is attached as that, so it is read for what it is.
+ */
+async function asRecognized<
+  T extends { kind: SourceKind; ref: string; label?: string },
+>(input: T, deps: ReadDeps): Promise<T> {
+  if (input.kind !== "site") {
+    return input;
+  }
+  const url = checkableAddress(input.ref);
+  const known = url
+    ? await classifyAddress(url, { fetcher: deps.publicFetcher })
+    : null;
+  return known
+    ? {
+        ...input,
+        kind: known.kind,
+        ref: known.ref,
+        label: input.label ?? known.label,
+      }
+    : input;
+}
+
 interface Wanted {
-  readonly kind: "repo" | "site";
+  readonly kind: SourceKind;
   readonly ref: string;
   readonly label?: string;
 }
 
 /** The sources a start names, checked before anything is made. */
-function wantedSources(repo?: string, site?: string): Wanted[] {
+async function wantedSources(
+  repo: string | undefined,
+  site: string | undefined,
+  deps: ReadDeps,
+): Promise<Wanted[]> {
   const wanted: Wanted[] = [];
   if (repo) {
     const fullName = repoFullName(repo);
@@ -144,6 +191,10 @@ function wantedSources(repo?: string, site?: string): Wanted[] {
       );
     }
     const fullName = repoFullName(url.href);
+    // A channel, package, store, events page or campaign is read as what it is.
+    const known = fullName
+      ? null
+      : await classifyAddress(url, { fetcher: deps.publicFetcher });
     wanted.push(
       fullName
         ? {
@@ -151,7 +202,9 @@ function wantedSources(repo?: string, site?: string): Wanted[] {
             ref: `https://github.com/${fullName}`,
             label: fullName,
           }
-        : { kind: "site", ref: url.href },
+        : known
+          ? { kind: known.kind, ref: known.ref, label: known.label }
+          : { kind: "site", ref: url.href },
     );
   }
   return wanted;
@@ -189,7 +242,7 @@ export async function startProject(
   deps: ReadDeps = {},
 ): Promise<Started> {
   assertCanStart(grant, input.status);
-  const wanted = wantedSources(input.repo, input.site);
+  const wanted = await wantedSources(input.repo, input.site, deps);
   if (
     wanted.length > 0 &&
     grant.scopes !== "person" &&

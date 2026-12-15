@@ -7,6 +7,7 @@ import {
   recordEventSchema,
   recordProjectSchema,
   recordSourceSchema,
+  sourceKindSchema,
   type Actor,
   type AgentKey,
   type EventInput,
@@ -25,7 +26,7 @@ import { z } from "zod";
 
 import { deleteAgentCalls } from "./agentCallStore";
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { trendSchema } from "./contracts";
+import { factLineSchema, trendSchema, type FactLine } from "./contracts";
 import {
   applyBriefOp,
   authorize,
@@ -51,6 +52,7 @@ import {
   readOpenHandoffs,
   writeLeavingHandoffs,
 } from "./handoffStore";
+import { PUBLIC_KINDS, type PublicReader } from "./read/public";
 import {
   forgetBoardGrants,
   leaveSharedBoards,
@@ -1498,7 +1500,7 @@ export function sourceAdapterGrant(
   uid: string,
   projectId: string,
   sourceId: string,
-  adapter: "github" | "site" | "stripe" | "plausible",
+  adapter: "github" | "site" | "stripe" | "plausible" | PublicReader,
 ): ActorGrant {
   return {
     actor: { kind: "source", sourceId, adapter },
@@ -1569,14 +1571,9 @@ const REPO_CANDIDATES = "recordRepoCandidates";
 /** Where the nightly read of every source left off. */
 const READ_CURSORS = "recordReadCursors";
 
-const factLineSchema = z.object({
-  name: z.string().min(1).max(60),
-  text: z.string().min(1).max(400),
-  source: z.string().min(1).max(2048),
-});
 const sourceFactsSchema = z.object({
   sourceId: z.string(),
-  kind: z.enum(["repo", "site"]),
+  kind: sourceKindSchema,
   readAt: z.string(),
   lines: z.array(factLineSchema).max(40),
   picture: z
@@ -1585,7 +1582,7 @@ const sourceFactsSchema = z.object({
   /** The last numbers recorded as measures, so a night only writes a change. */
   values: z.record(z.string(), z.number()).default({}),
 });
-export type FactLine = z.infer<typeof factLineSchema>;
+export type { FactLine };
 export type SourceFacts = z.infer<typeof sourceFactsSchema>;
 
 export async function writeSourceFacts(
@@ -1674,7 +1671,11 @@ export async function listReadableProjectIds(db: Firestore): Promise<string[]> {
   const ids = new Set<string>();
   for (const doc of snap.docs) {
     const key = String(doc.get("key") ?? "");
-    if (key.startsWith("repo:github.com/") || key.startsWith("site:")) {
+    if (
+      key.startsWith("repo:github.com/") ||
+      key.startsWith("site:") ||
+      PUBLIC_KINDS.some((kind) => key.startsWith(`${kind}:`))
+    ) {
       ids.add(String(doc.get("projectId")));
     }
   }

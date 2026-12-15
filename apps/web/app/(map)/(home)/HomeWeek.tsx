@@ -3,8 +3,6 @@ import type { HomeWeek as Week } from "./weekSelection";
 
 import { Link } from "@/components/common/Link";
 import {
-  IndexLinks,
-  IndexNote,
   IndexPage,
   IndexRow,
   IndexRows,
@@ -15,7 +13,6 @@ import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import { Mark } from "@/components/ui/Mark";
 import { JobsSinceYouLooked, NewSinceDot } from "@/jobs/SinceYouLooked";
 import { compactPay } from "@/map/compactPay";
-import { MAP_PATH } from "@/map/view";
 import { organizationMark } from "@/organizations/marks";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
@@ -63,16 +60,10 @@ function DateTile({ date }: { date: string }) {
  * the same parts as every list. The grain elevators in ink across the top,
  * three numbers counted today beside the title, then the events worth
  * leaving the house for, the jobs that are new this week and the money
- * closing soon, each linked to its full list.
+ * closing soon, each linked to its full list. Nothing is said twice: the
+ * counts live in the head, the way around lives in the sidebar.
  */
-export function HomeWeek({
-  week,
-  jobsOpen,
-}: {
-  week: Week;
-  /** Every open job today, for the link to the full list. */
-  jobsOpen: number;
-}) {
+export function HomeWeek({ week }: { week: Week }) {
   const { figures, events, jobDays, closing } = week;
   const day = formatBuffaloDate(week.today, {
     weekday: "long",
@@ -82,50 +73,20 @@ export function HomeWeek({
     <IndexPage
       crumbs={[]}
       title="Buffalo, this week"
-      summary={`${day} · Jobs, events and programs open in Buffalo and WNY, each linked to its source.`}
+      summary={day}
       band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
       figures={[
         { value: number(figures.newJobs), label: "new jobs" },
         { value: number(figures.events), label: "events" },
         { value: number(figures.programsOpen), label: "programs open" },
       ]}
-      more={
-        <>
-          <IndexLinks
-            title="Everything in Buffalo"
-            links={[
-              { href: "/jobs", label: "Every open job", count: jobsOpen },
-              { href: "/new-this-week", label: "New this week" },
-              {
-                href: "/events",
-                label: "Events this week",
-                count: figures.events,
-              },
-              { href: "/organizations", label: "Organizations" },
-              {
-                href: "/funding",
-                label: "Money and programs",
-                count: figures.programsOpen,
-              },
-              { href: MAP_PATH, label: "The map" },
-            ]}
-          />
-          <IndexNote>
-            A job counts as new the day it first appears in a refresh. Events
-            are this week&apos;s seven days from today. Every deadline is the
-            organizer&apos;s own date.
-          </IndexNote>
-        </>
-      }
     >
       {events.length > 0 ? (
         <section aria-labelledby="home-events" className={styles["section"]}>
           <SectionHead
             id="home-events"
             title="Worth leaving the house for"
-            aside={
-              <AllLink href="/events">{`All ${number(figures.events)}`}</AllLink>
-            }
+            aside={<AllLink href="/events">All events</AllLink>}
           />
           <ul className={styles["events"]}>
             {events.map((event) => (
@@ -163,7 +124,6 @@ export function HomeWeek({
           <SectionHead
             id="home-jobs"
             title="New jobs this week"
-            count={figures.newJobs}
             aside={<AllLink href="/new-this-week">All new jobs</AllLink>}
           />
           <JobsSinceYouLooked
@@ -212,7 +172,7 @@ export function HomeWeek({
           <SectionHead
             id="home-closing"
             title="Closing soon"
-            aside={<AllLink href="/funding">All money and programs</AllLink>}
+            aside={<AllLink href="/funding">All funding</AllLink>}
           />
           <ul className={styles["deadlines"]}>
             {closing.map((program) => (

@@ -221,7 +221,7 @@ describe("HomeWeek", () => {
     });
     return render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} jobsOpen={120} />
+        <HomeWeek week={home} />
       </NextRouterFrame>,
     );
   }
@@ -251,7 +251,7 @@ describe("HomeWeek", () => {
       .map((heading) => heading.textContent);
     expect(headings.slice(0, 3)).toEqual([
       "Worth leaving the house for",
-      "New jobs this week · 2",
+      "New jobs this week",
       "Closing soon",
     ]);
   });
@@ -274,7 +274,7 @@ describe("HomeWeek", () => {
     expect(links[2]!.querySelector("img")).toBeNull();
     expect(links[2]).toHaveTextContent(/Dec\s*12/u);
     expect(
-      within(events).getByRole("link", { name: "All 6 →" }),
+      within(events).getByRole("link", { name: "All events →" }),
     ).toHaveAttribute("href", "/events");
   });
 
@@ -332,7 +332,7 @@ describe("HomeWeek", () => {
       .getByRole("heading", { name: "Closing soon" })
       .closest("section")!;
     expect(
-      within(closing).getByRole("link", { name: "All money and programs →" }),
+      within(closing).getByRole("link", { name: "All funding →" }),
     ).toHaveAttribute("href", "/funding");
     const tiles = within(closing)
       .getAllByRole("listitem")
@@ -360,13 +360,13 @@ describe("HomeWeek", () => {
     });
     render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} jobsOpen={0} />
+        <HomeWeek week={home} />
       </NextRouterFrame>,
     );
     expect(screen.queryByRole("heading", { name: "Closing soon" })).toBeNull();
     expect(screen.queryByRole("heading", { name: /New jobs/u })).toBeNull();
     expect(
-      screen.getByRole("navigation", { name: "Everything in Buffalo" }),
-    ).toBeVisible();
+      screen.queryByRole("navigation", { name: "Everything in Buffalo" }),
+    ).toBeNull();
   });
 });

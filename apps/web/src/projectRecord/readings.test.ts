@@ -129,6 +129,16 @@ describe("readingsFrom", () => {
     expect(released.measures.happened.every((w) => w.live === 0)).toBe(true);
   });
 
+  it("reports going live from a channel, package or events page, and counts what each put out", () => {
+    for (const kind of ["channel", "package", "events"] as const) {
+      const source: RecordSource = { ...repo, kind, key: `${kind}:x` };
+      const quiet = readingsFrom([source], [], NOW);
+      expect(quiet.reports.live).toBe(true);
+      const released = readingsFrom([source], [event(2, "release")], NOW);
+      expect(released.measures.happened.some((w) => w.live > 0)).toBe(true);
+    }
+  });
+
   it("reports no progress from a visitors source alone", () => {
     const stats: RecordSource = { ...repo, id: "s2", kind: "analytics" };
     const r = readingsFrom([stats], [], NOW, { privateSources: true });

@@ -190,7 +190,7 @@ export function registerRecordTools(server: McpServer): void {
     name: "buffalo.attach",
     title: "Attach a source to a project",
     readOnly: false,
-    description: `Attach a repo, deploy, site, device, store, business, doc or tool to a project. A GitHub repo's last twelve weeks, or a site, are read now (history says read, nightly or unreadable). One source belongs to one project; attaching one that another project holds fails. ${RECORD_RULE}`,
+    description: `Attach a repo, deploy, site, device, store, business, doc, tool, channel, package, events or campaign to a project. Read now and every night, with no key: a GitHub repo's last twelve weeks; a site; a channel (a YouTube channel, a Substack, Medium or any RSS or Atom feed, an Apple Podcasts show: each video, post or episode); a package (npm, PyPI or Hugging Face: each version or commit, and downloads); a store (Shopify: each product listed); events (a Luma calendar or Meetup group: each event hosted, and followers or members); a campaign (Kickstarter: backers and pledged). Pass any of these as kind site with its address and it is attached as what it is. Etsy, Eventbrite and Indiegogo refuse automated reads, so they attach unread (history null). History says read, nightly, unreadable or null. One source belongs to one project; attaching one that another project holds fails. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema,
@@ -208,7 +208,15 @@ export function registerRecordTools(server: McpServer): void {
           kind,
           ref,
           label,
-          countsPublicly: kind === "repo" || kind === "site",
+          countsPublicly: [
+            "repo",
+            "site",
+            "channel",
+            "package",
+            "events",
+            "campaign",
+            "store",
+          ].includes(kind),
         }),
         timeoutMs: 25_000,
       }),
