@@ -161,6 +161,7 @@
   height: 16px;
   flex: none;
   place-items: center;
+  border: 1px solid transparent;
   border-radius: var(--radius-tag);
   background: var(--color-card);
   box-shadow: var(--shadow-card);

@@ -782,7 +782,7 @@ function sidebarReadingFailed(error: Error): null {
 /**
  * What the sidebar shows a signed-in builder: their projects, and the days
  * their connected sources saw work, from the same readings as the table.
- * Null before their Builder exists.
+ * Empty before their Builder exists, so the card still asks for a source.
  */
 export async function readYourShell(
   token: string,
@@ -790,7 +790,7 @@ export async function readYourShell(
   return asOwner(token, "open your projects", async (subject) => {
     const own = await getBuilder(subject.uid);
     if (!own?.handle) {
-      return null;
+      return shellYours(own?.name ?? null, []);
     }
     const page = await readBuilderPage(adminDb, own.handle, subject.uid);
     if (!page || "movedTo" in page || !page.isOwner) {
