@@ -14,7 +14,6 @@ declare global {
       NEXT_PUBLIC_ENABLE_ANALYTICS?: string;
       NEXT_PUBLIC_ANALYTICS_ID?: string;
       NEXT_PUBLIC_SITE_URL?: string;
-      NEXT_PUBLIC_ENABLE_DEMOS?: string;
     }
   }
 }

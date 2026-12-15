@@ -55,7 +55,6 @@ export const APPLICATION_ANSWERS = [
   "applied",
   "not-applied",
 ] as const;
-export type ApplicationAnswer = (typeof APPLICATION_ANSWERS)[number];
 
 /**
  * What the posting's own listing says now, read from the jobs record:

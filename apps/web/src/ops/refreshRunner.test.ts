@@ -200,18 +200,17 @@ describe("refreshFailureAlertText", () => {
     );
   });
 
-  it("says a run that published had unit tests fail on the day's data", () => {
+  it("says failing unit tests stopped the publish, with their output", () => {
     const text = refreshFailureAlertText({
       runId: "mac-2",
       runner: "mac",
-      status: "success",
-      summary:
-        "jobs success, events success, tests failure, changed 1, live success",
+      status: "failure",
+      summary: "unit tests failed on today's data; nothing published",
       testFailure: "FAIL src/queries/jobCollections.test.ts",
     });
-    expect(text).toContain("mac-2 on mac published");
-    expect(text).toContain("Publishing wasn't blocked");
+    expect(text).toContain("mac-2 on mac ended with failure");
+    expect(text).toContain("Production keeps serving the last published");
+    expect(text).toContain("nothing was published");
     expect(text).toContain("FAIL src/queries/jobCollections.test.ts");
-    expect(text).not.toContain("Production keeps serving the last published");
   });
 });

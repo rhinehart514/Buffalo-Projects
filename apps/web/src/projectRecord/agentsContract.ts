@@ -39,7 +39,6 @@ export const agentActivitySchema = z.object({
   title: z.string(),
   at: z.string(),
 });
-export type AgentActivity = z.infer<typeof agentActivitySchema>;
 
 export const agentsViewSchema = z.object({
   agents: z.array(agentRowSchema),
@@ -89,24 +88,6 @@ export const SCOPE_WORDS = {
   team: "Read your teams and fill in their columns",
   loops: "Nothing (retired)",
 } as const satisfies Record<z.infer<typeof agentScopeSchema>, string>;
-
-/** What an event says it was, for one plain line of activity. */
-export const KIND_VERB = {
-  note: "Noted",
-  check: "Ran a check",
-  measure: "Measured",
-  commit: "Recorded a commit",
-  release: "Recorded a release",
-  deploy: "Recorded a deploy",
-  submission: "Recorded an application",
-} as const satisfies Partial<Record<z.infer<typeof eventKindSchema>, string>>;
-
-/** One plain line's verb for what an agent recorded. */
-export function kindVerb(kind: AgentActivity["kind"]): string {
-  return (
-    new Map<string, string>(Object.entries(KIND_VERB)).get(kind) ?? "Recorded"
-  );
-}
 
 /*
  * Agent calls (12/14): one row per record tool an agent called through the

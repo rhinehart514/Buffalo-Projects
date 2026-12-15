@@ -24,7 +24,6 @@ describe("env utilities", () => {
     delete process.env["RATE_LIMIT_WINDOW"];
     delete process.env["RATE_LIMIT_MAX_REQUESTS"];
     delete process.env["NEXT_PUBLIC_SITE_URL"];
-    delete process.env["NEXT_PUBLIC_ENABLE_DEMOS"];
     delete process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"];
   });
 
@@ -200,26 +199,6 @@ describe("env utilities", () => {
       process.env["NEXT_PUBLIC_SITE_URL"] = "https://example.com///";
       const { getSiteUrl } = await import("@/utils/env");
       expect(getSiteUrl()).toBe("https://example.com");
-    });
-  });
-
-  describe("allowDemoContent", () => {
-    it("returns true when NEXT_PUBLIC_ENABLE_DEMOS is true", async () => {
-      process.env["NEXT_PUBLIC_ENABLE_DEMOS"] = "true";
-      const { allowDemoContent } = await import("@/utils/env");
-      expect(allowDemoContent()).toBe(true);
-    });
-
-    it("returns false when NEXT_PUBLIC_ENABLE_DEMOS is false", async () => {
-      process.env["NEXT_PUBLIC_ENABLE_DEMOS"] = "false";
-      const { allowDemoContent } = await import("@/utils/env");
-      expect(allowDemoContent()).toBe(false);
-    });
-
-    it("falls back to isDevelopment when not set", async () => {
-      process.env["NODE_ENV"] = "development";
-      const { allowDemoContent } = await import("@/utils/env");
-      expect(allowDemoContent()).toBe(true);
     });
   });
 });

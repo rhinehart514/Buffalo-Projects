@@ -1,21 +1,33 @@
 # Ships main to production, at most once an hour. App Hosting does not roll out
 # pushes on its own: every rollout is a seven-minute build, a cold server and
 # an emptied CDN, and a busy day of one rollout per merge (25-30) was most of
-# the Google bill. So merges wait for the next hour, and go out together.
+# the Google bill. So merges inside an hour wait, and go out together.
 #
-# Each run asks scripts/verify-live.mjs --plan what to do with main's head:
-# only a smoke test if /api/health already serves it (the daily refresh
-# deploys main too), nothing if a build of it already failed (its first run went red; the
-# next merge gets a new commit), wait if a build is under way, otherwise start
-# a rollout. Then it waits for the rollout and smoke-tests buffaloprojects.com.
-# Its runs are GitHub's record of what reached production. Need it live now?
-# Run this workflow by hand (gh workflow run deploy.yml).
+# Every merge to main starts a run; the hourly schedule is only a backstop
+# (GitHub skips scheduled runs when it is busy: it once ran 3 in 4 days). Runs
+# share one concurrency group, so one runs and at most one waits; a newer
+# merge replaces the waiting run (it shows as cancelled), and every run ships
+# whatever main's head is when it gets there, so no merge is stranded.
+#
+# A run first asks scripts/verify-live.mjs --hold how long to wait: until an
+# hour after App Hosting's newest build (the daily refresh's included), or 0.
+# It sleeps that long, then reads main's head again and asks --plan what to
+# do with it: only a smoke test if /api/health already serves it (the daily
+# refresh deploys main too), nothing if a build of it already failed (its
+# first run went red; the next merge gets a new commit), wait if a build is
+# under way, otherwise start a rollout. Then it waits for the rollout and
+# smoke-tests buffaloprojects.com. Its runs are GitHub's record of what
+# reached production. Need it live now? Run this workflow by hand
+# (gh workflow run deploy.yml): a manual run skips the hold.
 #
 # Auth is keyless: GitHub's OIDC token is exchanged through the `github`
 # workload identity pool, whose provider only trusts this repository's main
-# branch, for the github-deploy service account (App Hosting developer).
+# branch, for the github-deploy service account (App Hosting developer). It
+# signs in twice, because the hold can outlast an hour-long token.
 name: deploy
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "41 * * * *"
   workflow_dispatch:
@@ -30,17 +42,20 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     environment:
       name: production
       url: https://buffaloprojects.com
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Read main's head
-        id: head
+        id: first
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: google-github-actions/auth@v2
-        id: gcp
+        id: hold-auth
+        if: github.event_name != 'workflow_dispatch'
         with:
           workload_identity_provider: projects/743505028738/locations/global/workloadIdentityPools/github/providers/buffalo-projects
           service_account: github-deploy@buffalo-projects-4ca32.iam.gserviceaccount.com
@@ -48,6 +63,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - name: Wait out the hour since the last build
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.hold-auth.outputs.access_token }}
+          SHA: ${{ steps.first.outputs.sha }}
+        run: |
+          seconds=$(node scripts/verify-live.mjs --hold "$SHA")
+          if [ "$seconds" -gt 0 ]; then
+            echo "a build went out under an hour ago; holding $((seconds / 60)) minutes so merges ship together."
+            sleep "$seconds"
+          fi
+      - name: Read main's head again
+        id: head
+        run: echo "sha=$(git ls-remote origin refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+      - uses: google-github-actions/auth@v2
+        id: gcp
+        with:
+          workload_identity_provider: projects/743505028738/locations/global/workloadIdentityPools/github/providers/buffalo-projects
+          service_account: github-deploy@buffalo-projects-4ca32.iam.gserviceaccount.com
+          token_format: access_token
       - name: Decide
         id: plan
         env:
