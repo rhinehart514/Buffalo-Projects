@@ -22,7 +22,7 @@ import {
   type IndexLink,
   type HostSlugLookup,
 } from "./topicPages";
-import { newestCheckedAt } from "./topics";
+import { eventStartMinutes, newestCheckedAt } from "./topics";
 import { eventVenue } from "./venuePages";
 import { venueAddress } from "./venues";
 
@@ -104,9 +104,27 @@ function dayGroups(
   return days.map((date) => ({
     id: date,
     label: longDay(date),
+    day: {
+      jumpLabel: formatBuffaloDate(date, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: undefined,
+      }),
+    },
+    // A day reads in the order it happens; what gave no time comes last.
     rows: rows
       .filter((row) => row.date === date)
-      .map((row) => holidayRow(row, hostSlug)),
+      .map((row) => ({
+        row,
+        start: eventStartMinutes(row.event.dateOrCadence, date),
+      }))
+      .sort(
+        (a, b) =>
+          (a.start ?? Infinity) - (b.start ?? Infinity) ||
+          a.row.event.name.localeCompare(b.row.event.name),
+      )
+      .map(({ row }) => holidayRow(row, hostSlug)),
   }));
 }
 

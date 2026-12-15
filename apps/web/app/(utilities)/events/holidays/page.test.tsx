@@ -1,4 +1,4 @@
-import { render as renderPage, screen } from "@testing-library/react";
+import { render as renderPage, screen, within } from "@testing-library/react";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -133,7 +133,10 @@ describe("holiday events hub", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Nutcracker & shows 3" }),
+      within(screen.getByRole("navigation", { name: "Holidays" })).getByRole(
+        "link",
+        { name: /^Nutcracker & shows\s?3$/u },
+      ),
     ).toHaveAttribute("href", "/events/holidays/nutcracker-and-holiday-shows");
     // One Thanksgiving event: listed, but its page is not linked.
     expect(screen.queryByRole("link", { name: /^Thanksgiving ·/ })).toBeNull();
@@ -173,9 +176,14 @@ describe("holiday theme page", () => {
     expect(
       screen.getByText("When is The Nutcracker in Buffalo?"),
     ).toBeInTheDocument();
+    // The holidays are the chips over the days, this one marked current.
+    const chips = screen.getByRole("navigation", { name: "Holidays" });
     expect(
-      screen.getByRole("link", { name: "Holiday events in Buffalo 2026" }),
+      within(chips).getByRole("link", { name: "All holidays" }),
     ).toHaveAttribute("href", "/events/holidays");
+    expect(
+      within(chips).getByRole("link", { name: /^Nutcracker & shows/u }),
+    ).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Holidays" })).toHaveAttribute(
       "href",
       "/events/holidays",
@@ -203,7 +211,7 @@ describe("holiday theme page", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Christmas & holidays" }),
+      screen.getByRole("link", { name: /^Christmas & holidays/u }),
     ).toHaveAttribute("href", "/events/holidays/christmas");
     const graph = structuredData()["@graph"];
     expect(graph.filter((node) => node["@type"] === "Event")).toHaveLength(3);

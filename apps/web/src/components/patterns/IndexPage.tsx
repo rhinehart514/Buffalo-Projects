@@ -123,8 +123,12 @@ export function IndexPage({
                       }
                     >
                       {filter.label}
+                      {/* A space for screen readers ("Free 12"); flex drops it. */}
                       {filter.count === undefined ? null : (
-                        <span>{filter.count.toLocaleString("en-US")}</span>
+                        <>
+                          {" "}
+                          <span>{filter.count.toLocaleString("en-US")}</span>
+                        </>
                       )}
                     </Link>
                   </li>

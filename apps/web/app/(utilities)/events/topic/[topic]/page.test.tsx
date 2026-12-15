@@ -70,7 +70,7 @@ describe("event topic page", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Subscribe in your calendar" }),
+      screen.getByRole("link", { name: "Add to calendar" }),
     ).toHaveAttribute(
       "href",
       "webcal://buffaloprojects.com/events/calendar.ics?topic=tech",

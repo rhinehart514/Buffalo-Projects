@@ -1,0 +1,15 @@
+/* "Add to calendar" in the page bar: its icon and words, the icon alone on a
+   phone, where the page's name needs the bar. */
+.calendar {
+  gap: calc(var(--spacing) * 1.5);
+}
+.calendar svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  flex: none;
+}
+@media (max-width: 639px) {
+  .calendar span {
+    display: none;
+  }
+}
