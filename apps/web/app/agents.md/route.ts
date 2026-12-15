@@ -2,6 +2,7 @@ import { publicPage as aboutPage } from "../(public)/about/publicPage";
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
+import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
@@ -73,6 +74,7 @@ ${agentPageLinks([organizationIndexPage()])}
 - Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 ${agentPageLinks([tuesdaysPage])}
+${agentPageLinks([releasesPage])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
 ${agentPageLinks(fundingPublicPages().slice(0, 1))}

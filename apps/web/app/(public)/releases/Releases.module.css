@@ -1,0 +1,106 @@
+/* The release log: one row a day, the day and date on the left from 640px,
+   what shipped on the right. Every value is a foundations token. */
+.list {
+  display: grid;
+  max-width: var(--page-measure);
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.release {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 6);
+  border-bottom: 1px solid var(--color-line);
+  scroll-margin-top: calc(var(--spacing) * 16);
+}
+
+@media (min-width: 640px) {
+  .release {
+    grid-template-columns: calc(var(--spacing) * 32) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 6);
+  }
+}
+
+.when {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--text-meta--line-height);
+}
+
+@media (min-width: 640px) {
+  .when {
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+  }
+}
+
+.day {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-semibold);
+}
+
+.items {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  min-width: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+  scroll-margin-top: calc(var(--spacing) * 16);
+}
+
+.says {
+  max-width: none;
+  color: var(--color-ink);
+}
+
+.agents {
+  padding-left: calc(var(--spacing) * 3);
+  border-left: 2px solid var(--color-brand);
+  color: var(--color-ink);
+}
+
+.label {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+}
+
+.title {
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 5);
+  list-style: none;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+}
+
+.links a,
+.prs a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.prs {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+}
