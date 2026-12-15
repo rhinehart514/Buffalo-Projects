@@ -109,7 +109,7 @@
   height: 40px;
   align-items: center;
   padding: 0 calc(var(--spacing) * 4.5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   text-decoration: none;

@@ -143,7 +143,7 @@
   --radius-well: 8px; /* wells, inner panels, segmented track: 4px thumbs at 4px */
   --radius-menu: 10px; /* menus, popovers: 4px items at 6px */
   --radius-card: 10px; /* cards, modals */
-  --radius-pill: 9999px;
+  --radius-pill: 9999px; /* avatars, dots, a switch, a grab bar, progress lines; never a control */
 
   --shadow-*: initial;
   --shadow-card: 0 0 0 1px oklch(0% 0 0 / 8%); /* cards: a hairline, no lift */

@@ -1705,12 +1705,20 @@ body:has(.bp-system[data-material="workspace"]) {
   color: var(--color-ink);
 }
 [data-slot="deadline-tile"] [data-part="count"] {
+  display: grid;
   flex: none;
-  min-width: 2ch;
+  justify-items: center;
+  min-width: 4ch;
   font-family: var(--font-mono);
   font-size: var(--text-number);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
+}
+[data-slot="deadline-tile"] [data-part="unit"] {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
 }
 [data-slot="deadline-tile"] [data-part="copy"] {
   display: grid;

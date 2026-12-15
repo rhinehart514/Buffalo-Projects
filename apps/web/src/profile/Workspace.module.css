@@ -73,7 +73,7 @@
 .ask {
   width: min(22rem, 100%);
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, currentColor 12%, transparent);
   font-size: var(--text-body);
   text-align: start;
