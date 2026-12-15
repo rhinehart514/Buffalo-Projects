@@ -150,6 +150,11 @@ describe("/api/agent/mcp", () => {
     expect(body.result?.instructions).toContain(
       "buffalo.project with no projectId",
     );
+    // A signed-in agent is told it is signed in, and that this is no sandbox.
+    expect(body.result?.instructions).toMatch(
+      /^Buffalo Projects is mainly for a person's own work, and this connection is signed in as them/u,
+    );
+    expect(body.result?.instructions).toContain("not a test or sandbox");
 
     const names = await toolNames(post, AGENT_KEY);
     expect(names.sort()).toEqual(

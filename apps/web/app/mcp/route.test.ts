@@ -74,6 +74,16 @@ describe("/mcp", () => {
       "name Buffalo Projects and link its page",
     );
     expect(initializedBody.result.instructions).toContain("/funding/feed.json");
+    // The person's own work leads, and no agent mistakes this for a sandbox.
+    const instructions: string = initializedBody.result.instructions;
+    expect(instructions.indexOf("mainly for a person's own work")).toBe(
+      instructions.indexOf("Buffalo Projects is ") +
+        "Buffalo Projects is ".length,
+    );
+    expect(instructions).toContain("not a test or sandbox");
+    expect(instructions.indexOf("not a test or sandbox")).toBeLessThan(
+      instructions.indexOf("find_what_matters"),
+    );
     expect(initialized.headers.get("mcp-session-id")).toBeNull();
 
     const listed = await post(

@@ -33,9 +33,9 @@ export function registerSignInTool(server: McpServer, signedIn: boolean): void {
   server.registerTool(
     SIGN_IN_TOOL,
     {
-      title: "Sign in to your own projects",
+      title: "Sign in to your own projects and account",
       description:
-        "Call only when the person wants their own Buffalo Projects: their projects, teams, handoffs, saved searches and applications. Their app opens the browser once to sign in, and this same server then also lists the buffalo.* tools for them. Nothing else needs it; every other tool here works without signing in.",
+        "Sign the person in to their own Buffalo Projects account: their projects, teams, handoffs, saved searches and applications, what most people connect this server for. Call it when they ask about their own work. Their app opens the browser once to sign in, and this same server then also lists the buffalo.* tools for them. Public questions (jobs, events, funding, organizations, address checks) never need it.",
       inputSchema: {},
       outputSchema: { signedIn: z.boolean() },
       annotations: {
