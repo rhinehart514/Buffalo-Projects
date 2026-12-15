@@ -12,6 +12,7 @@ import {
   useId,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
 
@@ -23,7 +24,9 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
+import { filterChipClass } from "@/components/patterns/IndexFilters";
 import { Button } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
@@ -47,6 +50,7 @@ import {
   type FundingAnswers,
   type FundingFitState,
 } from "@/funding/fit";
+import { ListFilter } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface FundingIndexItem {
@@ -291,7 +295,13 @@ function fundingRow(
       ) : null,
       when: (
         <span
-          className={cn(styles["whenCell"], item.dueSoon && styles["soon"])}
+          className={cn(
+            styles["whenCell"],
+            // A count of days is a figure; "Rolling" and "Opens Jan 11" are
+            // words, quiet, so the two real deadlines stand out.
+            !/^\d/u.test(item.when) && styles["whenWord"],
+            item.dueSoon && styles["soon"],
+          )}
         >
           {item.when}
         </span>
@@ -421,6 +431,12 @@ function FundingIndexBody({
     writeAnswers(next);
   };
   const personal = hasFundingAnswers(answers);
+  // The six questions fold behind one chip so the list leads; a page opened
+  // with answers in its address shows them.
+  const [fitOpen, setFitOpen] = useState(personal);
+  const answered = Object.values(answers).filter(
+    (value) => value !== undefined,
+  ).length;
 
   const fits = useMemo(
     () =>
@@ -483,145 +499,153 @@ function FundingIndexBody({
 
   return (
     <>
-      <section className={styles["fit"]} aria-labelledby="fit-title">
-        <div className={styles["fitHead"]}>
-          <h2 id="fit-title">See which stated rules fit you</h2>
-          <p>
+      <Collapsible.Root open={fitOpen} onOpenChange={setFitOpen}>
+        <div className={styles["toolbar"]}>
+          <div className={styles["search"]}>
+            <Input
+              type="search"
+              aria-label="Filter programs"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Filter by name, who runs it or what it's for"
+              autoComplete="off"
+            />
+          </div>
+          {/* The same chips as every Index list: links, sized to their words,
+            each with how many it holds, wrapping on a phone. */}
+          <nav className={styles["filters"]} aria-label="Show">
+            <ul>
+              {filters.map(([value, label]) => (
+                <li key={value}>
+                  <Link
+                    href={filterHref(address, value)}
+                    scroll={false}
+                    className={filterChipClass}
+                    aria-current={filter === value ? "page" : undefined}
+                    onClick={(event) => {
+                      if (
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.button !== 0
+                      ) {
+                        return;
+                      }
+                      event.preventDefault();
+                      setFilter(value);
+                    }}
+                  >
+                    {label}{" "}
+                    <span>
+                      {
+                        found.filter((item) =>
+                          inFilter(item, value, fits.get(item.id)?.state),
+                        ).length
+                      }
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Collapsible.Trigger
+            className={cn(filterChipClass, styles["fitTrigger"])}
+          >
+            <ListFilter aria-hidden size={14} />
+            Which fit you
+            {personal ? <span>{answered}</span> : null}
+          </Collapsible.Trigger>
+          <p className="sr-only" aria-live="polite">
+            {rows.length} programs
+          </p>
+        </div>
+        <Collapsible.Panel
+          className={styles["fit"]}
+          render={<section aria-label="Which programs fit you" />}
+        >
+          <p className={styles["fitNote"]}>
             Answer what you like. We check each program’s own rules. Your
             answers go in this page’s address, so you can send the list as you
             see it.
           </p>
-        </div>
-        <div className={styles["questions"]}>
-          <Question
-            label="Where it’s based"
-            value={answers.place}
-            keys={FUNDING_PLACES}
-            labels={FUNDING_PLACE_LABELS}
-            onChange={(place) => answer({ ...answers, place })}
-          />
-          <Question
-            label="How long it’s run"
-            value={answers.age}
-            keys={FUNDING_AGES}
-            labels={FUNDING_AGE_LABELS}
-            onChange={(age) => answer({ ...answers, age })}
-          />
-          <Question
-            label="Team, counting you"
-            value={answers.team}
-            keys={FUNDING_TEAMS}
-            labels={FUNDING_TEAM_LABELS}
-            onChange={(team) => answer({ ...answers, team })}
-          />
-          <Question
-            label="Investment raised"
-            value={answers.raised}
-            keys={FUNDING_RAISED}
-            labels={FUNDING_RAISED_LABELS}
-            onChange={(raised) => answer({ ...answers, raised })}
-          />
-          <Question
-            label="What it does"
-            value={answers.sector}
-            keys={FUNDING_SECTORS}
-            labels={FUNDING_SECTOR_LABELS}
-            onChange={(sector) => answer({ ...answers, sector })}
-          />
-          <Question
-            label="NYS-certified minority- or women-owned"
-            value={
-              answers.mwbeCertified === undefined
-                ? undefined
-                : answers.mwbeCertified
-                  ? "yes"
-                  : "no"
-            }
-            keys={MWBE_KEYS}
-            labels={MWBE_LABELS}
-            onChange={(value) =>
-              answer({
-                ...answers,
-                mwbeCertified:
-                  value === undefined ? undefined : value === "yes",
-              })
-            }
-          />
-        </div>
-        {personal ? (
-          <p className={styles["fitSummary"]} aria-live="polite">
-            <strong>{counts.open} whose stated rules fit</strong>
-            {counts.unknown
-              ? `, ${counts.unknown} need another answer or a look at their page`
-              : ""}
-            .{" "}
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              onClick={() => {
-                answer({});
-                setFilter("all");
-              }}
-            >
-              Clear answers
-            </Button>
-          </p>
-        ) : null}
-      </section>
-
-      <div className={styles["toolbar"]}>
-        <div className={styles["search"]}>
-          <Input
-            type="search"
-            aria-label="Filter programs"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter by name, who runs it or what it's for"
-            autoComplete="off"
-          />
-        </div>
-        {/* The same chips as every Index list: links, sized to their words,
-            each with how many it holds, wrapping on a phone. */}
-        <nav className={styles["filters"]} aria-label="Show">
-          <ul>
-            {filters.map(([value, label]) => (
-              <li key={value}>
-                <Link
-                  href={filterHref(address, value)}
-                  scroll={false}
-                  className={styles["chip"]}
-                  aria-current={filter === value ? "page" : undefined}
-                  onClick={(event) => {
-                    if (
-                      event.metaKey ||
-                      event.ctrlKey ||
-                      event.shiftKey ||
-                      event.button !== 0
-                    ) {
-                      return;
-                    }
-                    event.preventDefault();
-                    setFilter(value);
-                  }}
-                >
-                  {label}{" "}
-                  <span>
-                    {
-                      found.filter((item) =>
-                        inFilter(item, value, fits.get(item.id)?.state),
-                      ).length
-                    }
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <p className="sr-only" aria-live="polite">
-          {rows.length} programs
-        </p>
-      </div>
+          <div className={styles["questions"]}>
+            <Question
+              label="Where it’s based"
+              value={answers.place}
+              keys={FUNDING_PLACES}
+              labels={FUNDING_PLACE_LABELS}
+              onChange={(place) => answer({ ...answers, place })}
+            />
+            <Question
+              label="How long it’s run"
+              value={answers.age}
+              keys={FUNDING_AGES}
+              labels={FUNDING_AGE_LABELS}
+              onChange={(age) => answer({ ...answers, age })}
+            />
+            <Question
+              label="Team, counting you"
+              value={answers.team}
+              keys={FUNDING_TEAMS}
+              labels={FUNDING_TEAM_LABELS}
+              onChange={(team) => answer({ ...answers, team })}
+            />
+            <Question
+              label="Investment raised"
+              value={answers.raised}
+              keys={FUNDING_RAISED}
+              labels={FUNDING_RAISED_LABELS}
+              onChange={(raised) => answer({ ...answers, raised })}
+            />
+            <Question
+              label="What it does"
+              value={answers.sector}
+              keys={FUNDING_SECTORS}
+              labels={FUNDING_SECTOR_LABELS}
+              onChange={(sector) => answer({ ...answers, sector })}
+            />
+            <Question
+              label="NYS-certified minority- or women-owned"
+              value={
+                answers.mwbeCertified === undefined
+                  ? undefined
+                  : answers.mwbeCertified
+                    ? "yes"
+                    : "no"
+              }
+              keys={MWBE_KEYS}
+              labels={MWBE_LABELS}
+              onChange={(value) =>
+                answer({
+                  ...answers,
+                  mwbeCertified:
+                    value === undefined ? undefined : value === "yes",
+                })
+              }
+            />
+          </div>
+          {personal ? (
+            <p className={styles["fitSummary"]} aria-live="polite">
+              <strong>{counts.open} whose stated rules fit</strong>
+              {counts.unknown
+                ? `, ${counts.unknown} need another answer or a look at their page`
+                : ""}
+              .{" "}
+              <Button
+                variant="ghost"
+                size="sm"
+                type="button"
+                onClick={() => {
+                  answer({});
+                  setFilter("all");
+                }}
+              >
+                Clear answers
+              </Button>
+            </p>
+          ) : null}
+        </Collapsible.Panel>
+      </Collapsible.Root>
       {rows.length > 0 ? (
         <Grid
           label="Open programs"

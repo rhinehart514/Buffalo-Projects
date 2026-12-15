@@ -17,6 +17,11 @@
   background: var(--color-canvas);
   object-fit: cover;
 }
+/* Home's print: tall enough that the elevators stand whole, the sky above
+   them included, rather than a strip cut at their tops. */
+.band[data-size="hero"] > img {
+  height: clamp(168px, 20vw, 320px);
+}
 .band[data-size="cover"] > img {
   height: clamp(160px, 18vw, 260px);
   background: var(--color-well);

@@ -13,6 +13,10 @@ import styles from "./IndexPage.module.css";
 import { Link } from "@/components/common/Link";
 import { announceCount } from "@/components/ui/RollingNumber";
 
+/** The one filter chip's class, for a list that keeps its chips in its own
+ * state (Organizations, Funding): the same chip as every Index list. */
+export const filterChipClass = styles["chip"] ?? "";
+
 /** One filter chip in the toolbar: a link to the list narrowed to it. */
 export interface IndexFilter {
   readonly href: string;

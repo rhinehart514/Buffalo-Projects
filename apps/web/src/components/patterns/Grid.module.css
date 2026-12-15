@@ -222,7 +222,10 @@
     text-underline-offset: 0.2em;
   }
 }
+/* The fold's chevron follows the row's name, so every name in the first
+   column starts on one edge whether it folds others or not. */
 .fold {
+  order: 1;
   flex: none;
   width: 24px;
   min-width: 24px;

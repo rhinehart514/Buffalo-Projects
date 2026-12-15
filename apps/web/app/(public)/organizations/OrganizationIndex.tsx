@@ -11,6 +11,7 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
+import { filterChipClass } from "@/components/patterns/IndexFilters";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -301,7 +302,7 @@ function OrganizationIndexBody({
                 <Link
                   href={filterHref(value, query)}
                   scroll={false}
-                  className={styles["chip"]}
+                  className={filterChipClass}
                   aria-current={activity === value ? "page" : undefined}
                   onClick={(event) => {
                     if (
