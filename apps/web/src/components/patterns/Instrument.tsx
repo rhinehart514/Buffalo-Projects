@@ -888,23 +888,6 @@ export function EmptySlot({
   );
 }
 
-/** The bar's one blue button that opens something on the page. */
-export function BarButton({
-  label,
-  pressed,
-  onClick,
-}: {
-  label: string;
-  pressed?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button size="sm" aria-expanded={pressed} onClick={onClick}>
-      {label}
-    </Button>
-  );
-}
-
 /* ---------- Stage ladder ---------- */
 
 const STAGES: readonly StageName[] = [

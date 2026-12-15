@@ -214,17 +214,17 @@ describe("sources read with a key (12/14)", () => {
 
   it("takes a connector and a key, nothing else", () => {
     expect(
-      sourceConnectSchema.parse({ connector: "stripe", key: " rk_test_123456 " }),
-    ).toEqual({ connector: "stripe", key: "rk_test_123456" });
+      sourceConnectSchema.parse({ connector: "stripe", key: " not-a-real-key " }),
+    ).toEqual({ connector: "stripe", key: "not-a-real-key" });
     expect(() =>
       sourceConnectSchema.parse({
         connector: "stripe",
-        key: "rk_test_123456",
+        key: "not-a-real-key",
         value: 12,
       }),
     ).toThrow();
     expect(() =>
-      sourceConnectSchema.parse({ connector: "ga4", key: "rk_test_123456" }),
+      sourceConnectSchema.parse({ connector: "ga4", key: "not-a-real-key" }),
     ).toThrow();
   });
 });

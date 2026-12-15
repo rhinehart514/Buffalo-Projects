@@ -13,8 +13,7 @@
  *     failure; --unpublished (a --no-push run) doesn't count as today's
  *     success; the failed-source flags name a source that failed while the
  *     other one was still refreshed (and, with --published-others, pushed);
- *     --test-failure names unit-test output from a run that still published,
- *     which emails ADMIN_EMAILS even though the run succeeded
+ *     --test-failure names the unit-test output that stopped the publish
  *
  * Without FIREBASE_SERVICE_ACCOUNT_BASE64 both commands do nothing, so a Mac
  * without Firestore credentials still refreshes, without the shared lease.
@@ -152,8 +151,7 @@ async function finish(): Promise<number> {
   });
   if (!released) console.warn(`${runId} no longer held the lease.`);
   await s.runs.save(record);
-  if (status === "failure" || record.testFailure)
-    await s.sendRefreshAlert(record);
+  if (status === "failure") await s.sendRefreshAlert(record);
   return 0;
 }
 

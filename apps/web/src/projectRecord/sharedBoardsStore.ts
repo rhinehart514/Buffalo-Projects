@@ -14,14 +14,10 @@ import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken, sha256 } from "./core";
 import { boardGrantSchema } from "./sharedBoardsContracts";
 import type {
-  BoardAccessPreview,
   BoardCommand,
   BoardGrant,
   BoardItem,
-  BoardPreview,
   BoardReply,
-  PresenceCommand,
-  PresenceReply,
   SharedBoard,
 } from "./sharedBoardsContracts";
 
@@ -151,93 +147,6 @@ function viewOf(
   };
 }
 
-export async function readSharedBoards(
-  db: Firestore,
-  uid: string,
-  now: Date,
-  requireComplete = false,
-): Promise<SharedBoard[]> {
-  return db.runTransaction(async (tx) => {
-    const snap = await tx.get(
-      boards(db).where("memberIds", "array-contains", uid),
-    );
-    const list = snap.docs.map((doc) => boardSchema.parse(doc.data()));
-    const projects = await projectsFor(
-      tx,
-      db,
-      list.flatMap((b) => b.items.map((i) => i.projectId)),
-    );
-    return list
-      .filter(
-        (board) =>
-          !requireComplete ||
-          board.items.every((item) =>
-            canRead(projects.get(item.projectId), uid),
-          ),
-      )
-      .map((board) => {
-        const visible = viewOf(board, projects, uid, now);
-        // Presence belongs only to the signed-in board, never agent reads.
-        if (!requireComplete) {
-          visible.present = (board.presence ?? [])
-            .filter(
-              (entry) =>
-                entry.until > now.getTime() &&
-                board.memberIds.includes(entry.uid),
-            )
-            .map((entry) => ({ uid: entry.uid, until: entry.until }));
-        }
-        return visible;
-      });
-  });
-}
-
-/** One opt-in per person and board. Only the tab holding the random lease
- * can renew it. Stopping from any tab invalidates late and retried renewals.
- * No retained history or project activity. Expired leases are ignored on
- * reads and swept on the next presence write. */
-export async function setBoardPresence(
-  db: Firestore,
-  uid: string,
-  cmd: PresenceCommand,
-  now: Date,
-): Promise<PresenceReply> {
-  return db.runTransaction(async (tx) => {
-    const board = await loadBoard(tx, db, cmd.boardId);
-    if (
-      !board.memberIds.includes(uid) ||
-      !board.members.some((m) => m.uid === uid)
-    ) {
-      throw missing();
-    }
-    const live = (board.presence ?? []).filter(
-      (entry) =>
-        entry.until > now.getTime() && board.memberIds.includes(entry.uid),
-    );
-    const others = live.filter((entry) => entry.uid !== uid);
-    const ref = boards(db).doc(board.id);
-    if (cmd.action === "hide") {
-      tx.update(ref, { presence: others });
-      return { lease: null, until: null };
-    }
-    if (
-      cmd.action === "renew" &&
-      !live.some(
-        (entry) => entry.uid === uid && entry.hash === sha256(cmd.lease),
-      )
-    ) {
-      return { lease: null, until: null };
-    }
-    const lease =
-      cmd.action === "appear" ? randomBytes(32).toString("hex") : cmd.lease;
-    const until = now.getTime() + 90_000;
-    tx.update(ref, {
-      presence: [...others, { uid, until, hash: sha256(lease) }],
-    });
-    return { lease, until };
-  });
-}
-
 function validInvite(
   board: BoardState,
   token: string,
@@ -277,31 +186,6 @@ async function loadBoard(
   return boardSchema.parse(snap.data());
 }
 
-export async function previewBoardInvitation(
-  db: Firestore,
-  token: string,
-  now: Date,
-): Promise<BoardPreview> {
-  return db.runTransaction(async (tx) => {
-    const board = await loadBoard(tx, db, invitationId(token));
-    const projects = await projectsFor(
-      tx,
-      db,
-      board.items.map((i) => i.projectId),
-    );
-    const invite = validInvite(board, token, projects, now);
-    return {
-      name: board.name,
-      role: invite.role,
-      expiresAt: invite.expiresAt,
-      projects: invite.grants.map((g) => ({
-        ...g,
-        name: projects.get(g.projectId)!.name,
-      })),
-    };
-  });
-}
-
 /** Direct grants never get downgraded by board membership. If two boards
  * grant access, withdrawing one leaves the strongest surviving grant. */
 function strongest(row: BoardAccess): MemberRole | null {
@@ -321,64 +205,6 @@ async function readAccess(
 ): Promise<BoardAccess[]> {
   const snap = await tx.get(accessRef(db, id));
   return snap.exists ? accessSchema.parse(snap.get("rows")) : [];
-}
-
-/** Loaded only for membership decisions. The board owner can audit their own
- * projects. A departing member sees only their own independent access. */
-export async function boardAccessPreview(
-  db: Firestore,
-  uid: string,
-  boardId: string,
-): Promise<BoardAccessPreview> {
-  return db.runTransaction(async (tx) => {
-    const board = await loadBoard(tx, db, boardId);
-    const me = board.members.find((m) => m.uid === uid);
-    if (!me) {
-      throw missing();
-    }
-    const owner = me.role === "owner";
-    const projects = await projectsFor(tx, db, [
-      ...board.pinnedIds,
-      ...board.grantedIds,
-    ]);
-    const visible = [...projects.values()].filter((p) =>
-      owner ? owns(p, uid) : canRead(p, uid),
-    );
-    const rows = await Promise.all(
-      visible.map(async (p) => {
-        const origins = await readAccess(tx, db, p.id);
-        const pinned = board.pinnedIds.includes(p.id);
-        const rights = board.members
-          .filter((m) => m.role !== "owner" && (owner || m.uid === uid))
-          .map((m) => {
-            const row = origins.find((r) => r.uid === m.uid);
-            const grant =
-              row?.from.find((g) => g.boardId === boardId)?.role ?? null;
-            const retained = row
-              ? strongest({
-                  ...row,
-                  from: row.from.filter((g) => g.boardId !== boardId),
-                })
-              : (p.members[m.uid] ?? null);
-            return { uid: m.uid, grant, retained };
-          });
-        if (!pinned && !rights.some((r) => r.grant)) {
-          return null;
-        }
-        const links = owner
-          ? (
-              await tx.get(
-                db
-                  .collection(RECORD_COLLECTIONS.shareLinks)
-                  .where("projectId", "==", p.id),
-              )
-            ).size
-          : 0;
-        return { projectId: p.id, name: p.name, pinned, links, rights };
-      }),
-    );
-    return { projects: rows.filter((row) => row !== null) };
-  });
 }
 
 /** Direct membership changes replace indirect grants for the affected

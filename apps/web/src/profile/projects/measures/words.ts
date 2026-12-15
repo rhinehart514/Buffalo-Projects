@@ -46,16 +46,6 @@ export function hourWord(hour: number): string {
   return `${h}${hour < 12 ? "am" : "pm"}`;
 }
 
-export const WEEKDAYS = [
-  "Mondays",
-  "Tuesdays",
-  "Wednesdays",
-  "Thursdays",
-  "Fridays",
-  "Saturdays",
-  "Sundays",
-] as const;
-
 /** How this week's pace reads: faster, slower, about usual, or too early. */
 export function paceWord(pace: number | null): string {
   if (pace === null) {

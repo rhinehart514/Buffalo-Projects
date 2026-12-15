@@ -933,20 +933,6 @@ export async function updateOrganizationAuthoredFields(
   );
 }
 
-/** Static composition entry point for compiling a public Organization view. */
-export async function publishOrganizationProjection(
-  organizationId: string,
-  actor: OrganizationActor,
-  options: OrganizationProjectionOptions = {},
-  repository: OrganizationRepository = createOrganizationRepository(),
-): Promise<ReturnType<typeof buildOrganizationPublicProjection>> {
-  return createOrganizationCapabilities(repository).publishOrganization(
-    organizationId,
-    actor,
-    options,
-  );
-}
-
 /** Standalone public capability for composition roots that do not need writes. */
 export async function findPublicOrganization(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving an Organization.
@@ -1017,34 +1003,4 @@ export async function findPublicOrganization(
   return projected.ok
     ? { found: true, projection: projected.value }
     : { found: false, projection: null };
-}
-
-/** Standalone authorization seam useful to route tests and integration roots. */
-export async function authorizeOrganizationCapability(
-  organizationId: string,
-  actor: OrganizationActor,
-  operation: OrganizationOperation,
-  repository: OrganizationRepository = createOrganizationRepository(),
-): Promise<OrganizationRecordV1> {
-  const organization = await repository.get(requiredIdentifier(organizationId));
-  if (!organization) {
-    throw new OrganizationCapabilityError(
-      "not_found",
-      "Organization was not found",
-      {
-        organizationId,
-      },
-    );
-  }
-  const grants = await repository.listGrants(organization.id);
-  const decision = authorizeOrganizationOperation({
-    actor,
-    organizationId: organization.id,
-    grants,
-    operation,
-  });
-  if (!decision.allowed) {
-    throw operationError(operation, organization.id);
-  }
-  return organization;
 }

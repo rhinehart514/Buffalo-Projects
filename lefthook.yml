@@ -1,4 +1,4 @@
-# Local quality gate (GitHub Actions is retired).
+# Local quality gate; GitHub Actions (ci.yml) runs the release gate on every PR.
 #   pre-commit: staged files only, a few seconds.
 #   pre-push:   typecheck (scripts/pre-push.mjs); CI runs lint and tests on the PR.
 #   merge:      `pnpm ship` opens the PR with auto-merge; CI gates it, deploy.yml deploys.
