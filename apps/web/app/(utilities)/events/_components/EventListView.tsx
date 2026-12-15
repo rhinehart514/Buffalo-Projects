@@ -36,6 +36,8 @@ export interface EventListViewProps {
     readonly current?: string;
   } | null;
   readonly calendar?: { httpsUrl: string; webcalUrl: string } | null;
+  /** "Have your AI watch this" for this list, beside its calendar. */
+  readonly watch?: ReactNode;
   readonly hosts?: readonly HostLink[];
   readonly hostsHeading?: string;
   /** Facts beside the listings: where, when, who. */
@@ -58,6 +60,7 @@ export function EventListView({
   currentTopic,
   chips = null,
   calendar = null,
+  watch = null,
   hosts = [],
   hostsHeading = "Who hosts these events",
   aside = null,
@@ -76,8 +79,9 @@ export function EventListView({
       title={title}
       summary={summary}
       actions={
-        calendar || share ? (
+        calendar || share || watch ? (
           <>
+            {watch}
             {share ? (
               <SendLink
                 kind="list"
