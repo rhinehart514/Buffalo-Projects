@@ -39,11 +39,13 @@ import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Money and programs for Buffalo founders";
+/** The search title says it the way founders ask: funding, accelerators, investors. */
+const SEARCH_TITLE = "Buffalo Startup Funding, Accelerators & Investors";
 const DESCRIPTION =
-  "Every grant, loan, investment fund, pitch competition, accelerator and incubator open to people starting companies in Buffalo and Western New York. Quoted from each organizer's own page, free.";
+  "Every grant, loan, investor, pitch competition, accelerator and incubator open to startups in Buffalo and Western New York right now, soonest deadline first. Quoted from each organizer's own page, free.";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: { absolute: `${TITLE} | Buffalo Projects` },
+  title: { absolute: `${SEARCH_TITLE} | Buffalo Projects` },
   description: DESCRIPTION,
   path: FUNDING_PATH,
 });
