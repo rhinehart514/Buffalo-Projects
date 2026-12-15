@@ -113,10 +113,10 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Projects and Saved lead the sidebar (12/14); the menu keeps Sources and
-    // Agents until the sidebar carries them, and Settings.
+    // Projects, Sources and Saved lead the sidebar (12/14); the menu keeps
+    // Agents until the sidebar carries it, and Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Sources", "Agents", "Settings"],
+      ["Agents", "Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
@@ -177,7 +177,7 @@ describe("PublicShellNav bar", () => {
       "Buffalo Projects home",
       "Jobs",
       "Events",
-      "Projects",
+      "Start a project",
       "Organizations",
       "Funding",
       "Search Buffalo jobs, events and organizations",
@@ -190,12 +190,11 @@ describe("PublicShellNav bar", () => {
     );
   });
 
-  it("always offers Projects", () => {
+  it("always offers to start a project", () => {
     renderNavigation("/projects");
-    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      screen.getByRole("link", { name: "Start a project" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("searches into the Map and opens Saved on the Map", () => {

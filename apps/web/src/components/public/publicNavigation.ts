@@ -29,10 +29,13 @@ const ORGANIZATIONS: ShellPlace = {
   href: "/organizations",
   label: "Organizations",
 };
+// Never a bare "Projects": on a site called Buffalo Projects it reads as a
+// list of Buffalo's projects (12/14). Signed out it is where one starts;
+// signed in, Your projects leads the sidebar (YOUR_PLACES).
 const PROJECTS: ShellPlace = {
   key: "projects",
   href: PROJECTS_PATH,
-  label: "Projects",
+  label: "Start a project",
 };
 const FUNDING: ShellPlace = {
   key: "funding",
@@ -51,7 +54,7 @@ export function shellPlaces(): ShellPlace[] {
 
 /** A place that is the signed-in person's own, above Buffalo's places. */
 export interface YourPlace {
-  readonly key: "week" | "projects" | "saved";
+  readonly key: "week" | "projects" | "sources" | "saved";
   readonly href: string;
   readonly label: string;
 }
@@ -60,13 +63,14 @@ export const WEEK_PATH = "/week";
 
 /**
  * Signed in, your own places lead the sidebar (12/14): Your week (what is
- * new for what you follow, and what you applied to), Projects, then what
- * you saved. Sources and Agents join once their routes ship; Settings and
- * your profile stay in the avatar menu.
+ * new for what you follow, and what you applied to), Projects, Sources (what
+ * every project's charts read), then what you saved. Agents joins once its
+ * route ships; Settings and your profile stay in the avatar menu.
  */
 export const YOUR_PLACES: readonly YourPlace[] = [
   { key: "week", href: WEEK_PATH, label: "Your week" },
   { key: "projects", href: PROJECTS_PATH, label: "Projects" },
+  { key: "sources", href: "/sources", label: "Sources" },
   { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
 ];
 
@@ -77,6 +81,9 @@ export function isYourPlaceCurrent(
 ): boolean {
   if (place.key === "week") {
     return /^\/week(?:\/|$)/u.test(pathname);
+  }
+  if (place.key === "sources") {
+    return /^\/sources(?:\/|$)/u.test(pathname);
   }
   return place.key === "projects" && PROJECT_PATH.test(pathname);
 }

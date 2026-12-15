@@ -192,14 +192,55 @@
   padding: 0 8px;
 }
 
+/* Buffalo's places, under their name: the second half of the sidebar. */
 .group {
-  padding: 12px 8px 4px;
+  margin: 0;
+  padding: 16px 8px 4px;
   color: var(--color-ink-3);
   font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
 }
 
-.group:first-child {
-  padding-top: 0;
+/* Yours (12/14): who you are and your four weeks, the one raised thing on
+   the well, so the top half reads as yours before a word does. */
+.yours {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 4px 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.shell .yours [data-account]:is([data-slot="button"]) {
+  min-height: 40px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+}
+
+/* Your initials when the sign-in has no picture: ink, like a team's mark. */
+.letters {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-inverse);
+  font-family: var(--font-display);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+
+.menuYours {
+  padding: 12px 24px 0;
 }
 
 .places ul,

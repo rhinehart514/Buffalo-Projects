@@ -15,6 +15,7 @@ import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
 import type { FundingFitState } from "@/funding/fit";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { shellYours, type ShellYours } from "@/profile/shellYours";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
 import { readWaiting, type Waiting } from "@/projectRecord/handoffStore";
@@ -812,5 +813,49 @@ export async function readYourReadings(
         (entry): entry is [string, ProjectReadings] => entry !== null,
       ),
     );
+  });
+}
+
+/** A project whose readings fail shows no dots; the sidebar still opens. */
+function sidebarReadingFailed(error: Error): null {
+  logger.error("[owner] sidebar readings failed", error);
+  return null;
+}
+
+/**
+ * What the sidebar shows a signed-in builder: their projects, and the days
+ * their connected sources saw work, from the same readings as the table.
+ * Empty before their Builder exists, so the card still asks for a source.
+ */
+export async function readYourShell(
+  token: string,
+): Promise<OwnerResult<ShellYours | null>> {
+  return asOwner(token, "open your projects", async (subject) => {
+    const own = await getBuilder(subject.uid);
+    if (!own?.handle) {
+      return shellYours(own?.name ?? null, []);
+    }
+    const page = await readBuilderPage(adminDb, own.handle, subject.uid);
+    if (!page || "movedTo" in page || !page.isOwner) {
+      return null;
+    }
+    const now = new Date();
+    const grant = personGrant(subject.uid);
+    const projects = await Promise.all(
+      page.projects.map(async (project) => ({
+        id: project.id,
+        name: project.name,
+        path: project.path,
+        stage: project.stage,
+        picture: project.picture,
+        readings: await readProjectReadings(
+          adminDb,
+          grant,
+          project.id,
+          now,
+        ).catch(sidebarReadingFailed),
+      })),
+    );
+    return shellYours(own.name ?? null, projects);
   });
 }

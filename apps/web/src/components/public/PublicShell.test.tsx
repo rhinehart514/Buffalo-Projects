@@ -43,11 +43,11 @@ function sidebar() {
 }
 
 describe("shell places", () => {
-  it("always shows Projects, and no signed-in places beside the five", () => {
+  it("always offers to start a project, never a bare Projects, and no signed-in places beside the five", () => {
     expect(shellPlaces().map((p) => p.label)).toEqual([
       "Jobs",
       "Events",
-      "Projects",
+      "Start a project",
       "Organizations",
       "Funding",
     ]);
@@ -89,10 +89,12 @@ describe("PublicShell", () => {
         .getAllByRole("link")
         .filter((link) => link.getAttribute("aria-current")),
     ).toHaveLength(1);
-    expect(within(nav).getByRole("link", { name: "Projects" })).toBeVisible();
+    expect(
+      within(nav).getByRole("link", { name: "Start a project" }),
+    ).toBeVisible();
   });
 
-  it("marks Projects on a builder's page, and shows each place's count", () => {
+  it("marks Start a project on a builder's page signed out, and shows each place's count", () => {
     useAuthStore.setState({
       user: null,
       initialized: true,
@@ -111,10 +113,9 @@ describe("PublicShell", () => {
       </NextRouterFrame>,
     );
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).getByRole("link", { name: "Projects" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      within(nav).getByRole("link", { name: "Start a project" }),
+    ).toHaveAttribute("aria-current", "page");
     // Each number says its window, so the sidebar and /events never disagree.
     expect(within(nav).getByRole("link", { name: /Jobs/ })).toHaveTextContent(
       "Jobs1,284 today",
@@ -124,13 +125,14 @@ describe("PublicShell", () => {
     ).toHaveAccessibleName(/^Events\s*46\s*this week$/u);
   });
 
-  it("offers Saved to everyone, right after Projects", () => {
+  it("offers Saved to everyone, right after Start a project, above Buffalo's places", () => {
     renderShell("/jobs");
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     const names = within(nav)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    expect(names.indexOf("Saved")).toBe(names.indexOf("Projects") + 1);
+    expect(names.indexOf("Saved")).toBe(names.indexOf("Start a project") + 1);
+    expect(names.indexOf("Jobs")).toBeGreaterThan(names.indexOf("Saved"));
     expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
       "href",
       "/map?saved=1",
@@ -145,16 +147,20 @@ describe("PublicShell", () => {
     expect(yours.map((link) => link.textContent)).toEqual([
       "Your week",
       "Projects",
+      "Sources",
       "Saved",
     ]);
     expect(yours[0]).toHaveAttribute("href", "/week");
     expect(yours[1]).toHaveAttribute("href", "/projects");
     expect(yours[1]).toHaveAttribute("aria-current", "page");
-    expect(yours[2]).toHaveAttribute("href", "/map?saved=1");
+    expect(yours[2]).toHaveAttribute("href", "/sources");
+    expect(yours[3]).toHaveAttribute("href", "/map?saved=1");
     // Projects is listed once, as yours; Buffalo's places follow it.
-    expect(within(nav).getAllByRole("link", { name: "Projects" })).toHaveLength(
-      1,
-    );
+    expect(
+      within(nav).queryByRole("link", { name: "Start a project" }),
+    ).toBeNull();
+    // Who you are moves from the foot into the Yours card at the top.
+    expect(sidebar().getByRole("region", { name: "Yours" })).toBeVisible();
     expect(within(lists[1]!).getByRole("link", { name: "Jobs" })).toBeVisible();
     for (const name of ["Team", "Settings", "Asks"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
