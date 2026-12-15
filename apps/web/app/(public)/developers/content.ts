@@ -85,17 +85,6 @@ export const EVENTS_CURL = `curl 'https://buffaloprojects.com/api/events?topic=t
 
 export const EVENTS_CALENDAR_URL = `${SITE_URL}/events/calendar.ics`;
 
-export const CLAUDE_CODE_COMMANDS = `claude mcp add --transport http buffalo-projects ${PUBLIC_MCP_URL}`;
-
-export const GENERIC_MCP_CONFIG = `{
-  "mcpServers": {
-    "buffalo-projects": {
-      "type": "http",
-      "url": "${PUBLIC_MCP_URL}"
-    }
-  }
-}`;
-
 export const MCP_CURL = `curl ${PUBLIC_MCP_URL} \\
   -H 'Content-Type: application/json' \\
   -H 'Accept: application/json, text/event-stream' \\
@@ -203,7 +192,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's twelve tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -212,23 +201,23 @@ export const BUILDER_TOOLS: readonly {
 }[] = [
   {
     name: "buffalo.project",
-    does: "Your projects with their Stage. One project: its owners’ notes, its record, and what moves its Stage next. With since: what changed after your last read.",
+    does: "Your projects with their Stage. One project: its owners’ notes, its updates, and what moves its Stage next. With since: what changed after your last read.",
   },
   {
     name: "buffalo.start",
-    does: "Start your projects, up to ten at a time, each with its repository and site. Private to you; a repository’s last twelve weeks are read right away.",
+    does: "Start your projects, up to ten at a time, each with its repository and site. Private to you; a repository’s last twelve weeks are checked right away.",
   },
   {
     name: "buffalo.record",
-    does: "Record what happened: notes, decisions, checks, measures, commits, deploys, releases, submissions. Private, attributed to the agent and the person who owns it.",
+    does: "Add what happened: notes, decisions, checks, measures, commits, deploys, releases, submissions. Private, attributed to the agent and the person who owns it.",
   },
   {
     name: "buffalo.attach",
-    does: "Link a repository, site or other source, read right away. What it shows is the evidence Stage moves on.",
+    does: "Link a repository, site or other source, checked right away. What it shows is what Stage moves on.",
   },
   {
     name: "buffalo.connect",
-    does: "Connect Stripe or Plausible with a read-only key, or hand your person a link to paste it. Buffalo Projects reads the source every night and charts only what it says.",
+    does: "Connect Stripe or Plausible with a read-only key, or hand your person a link to paste it. Buffalo Projects checks the source every night and charts only what it says.",
   },
   {
     name: "buffalo.update",

@@ -60,15 +60,14 @@ it("says no agent has used the records yet, with no made-up rows", () => {
       )}
     />,
   );
-  expect(screen.getByText("No agent has used your records yet")).toBeVisible();
+  expect(
+    screen.getByText("No agent has read your projects yet."),
+  ).toBeVisible();
   expect(
     screen.queryByRole("list", { name: "Calls, newest first" }),
   ).toBeNull();
-  expect(
-    screen.getByRole("img", {
-      name: "Calls to your records each hour for the last 24 hours: 0 in all.",
-    }),
-  ).toBeVisible();
+  // No calls yet: the 24-hour strip waits for its first one.
+  expect(screen.queryByText(/calls? in 24 hours/u)).toBeNull();
 });
 
 it("puts a call that arrives while the page is open on top", async () => {

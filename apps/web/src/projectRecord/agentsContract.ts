@@ -82,7 +82,7 @@ export const agentKeyPatchSchema = z
 /** What each scope lets an agent do, in the words people read. */
 export const SCOPE_WORDS = {
   read: "Read your projects",
-  record: "Add to the record",
+  record: "Add notes and updates to your projects",
   sources: "Connect sources",
   manage: "Create and pause projects",
   team: "Read your teams and fill in their columns",
@@ -215,12 +215,12 @@ export function callWords(
   switch (tool) {
     case "buffalo.project":
       return hasProject
-        ? `Read ${whose(projectName)} record`
+        ? `Read ${whose(projectName)} page`
         : "Read your projects";
     case "buffalo.start":
       return `Started ${count(detail.count, "project")}`;
     case "buffalo.record":
-      return `Added ${count(detail.count, "thing")} to ${whose(projectName)} record`;
+      return `Added ${count(detail.count, "update")} to ${p}`;
     case "buffalo.attach":
       return `Attached a ${detail.kind ?? "source"} to ${p}`;
     case "buffalo.connect": {

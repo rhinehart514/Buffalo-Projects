@@ -13,7 +13,7 @@ const SITE_NAME = "Buffalo Projects";
 
 const TITLE = "Buffalo Jobs and Events API and MCP";
 const DESCRIPTION =
-  "Free Buffalo and Western New York jobs and events data: a JSON API, MCP servers for Claude and ChatGPT, and open CSV files. No key needed.";
+  "Free Buffalo and Western New York jobs and events data: a JSON API, one MCP server for Claude and ChatGPT, and open CSV files. No key needed.";
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: `${TITLE} | ${SITE_NAME}` },

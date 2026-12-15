@@ -195,20 +195,23 @@ export function AgentLog({
           ) : null
         }
       />
-      <div className={styles["logStrip"]}>
-        <span className={styles["logStripValue"]}>
-          {totalWords} {total === 1 ? "call" : "calls"} in 24 hours
-        </span>
-        <HeatGrid
-          label={`Calls to your records each hour for the last 24 hours: ${totalWords} in all.`}
-          cells={[strip.hours]}
-          height={12}
-          tip={(_, hour) => ({
-            when: hourWords(strip.hourAt, hour),
-            value: `${(strip.hours[hour] ?? 0).toLocaleString("en-US")} ${strip.hours[hour] === 1 ? "call" : "calls"}`,
-          })}
-        />
-      </div>
+      {/* The strip waits for its first call: 24 empty squares say nothing. */}
+      {total === 0 && calls.length === 0 ? null : (
+        <div className={styles["logStrip"]}>
+          <span className={styles["logStripValue"]}>
+            {totalWords} {total === 1 ? "call" : "calls"} in 24 hours
+          </span>
+          <HeatGrid
+            label={`Calls to your projects each hour for the last 24 hours: ${totalWords} in all.`}
+            cells={[strip.hours]}
+            height={12}
+            tip={(_, hour) => ({
+              when: hourWords(strip.hourAt, hour),
+              value: `${(strip.hours[hour] ?? 0).toLocaleString("en-US")} ${strip.hours[hour] === 1 ? "call" : "calls"}`,
+            })}
+          />
+        </div>
+      )}
       {connected.length ? (
         <ul className={styles["logNow"]} aria-label="Connected now">
           {connected.map((call) => {
@@ -232,13 +235,10 @@ export function AgentLog({
       ) : calls.length === 0 ? (
         <div className={styles["logEmpty"]}>
           <p className={styles["logEmptyTitle"]}>
-            No agent has used your records yet
+            No agent has read your projects yet.
           </p>
           <p className={styles["note"]}>
-            When an agent you connected reads or changes one of your projects,
-            each call lands here as it happens: which agent, what it did in
-            plain words, on which project, and when. Only you and your own
-            agents can read it.
+            Add the address above to Claude, ChatGPT or Cursor.
           </p>
         </div>
       ) : (
@@ -291,12 +291,12 @@ function LogRow({ call, now }: { call: AgentCall; now: number }) {
         )}
       </span>
       <span className={styles["logEnd"]}>
-        <Tooltip label={did === "Read" ? "Only read" : "Changed the record"}>
+        <Tooltip label={did === "Read" ? "Only read" : "Changed a project"}>
           <span
             className={styles["glyph"]}
             data-did={call.did}
             role="img"
-            aria-label={did === "Read" ? "Only read" : "Changed the record"}
+            aria-label={did === "Read" ? "Only read" : "Changed a project"}
           >
             {call.did === "read" ? (
               <Eye size={16} aria-hidden="true" />

@@ -116,8 +116,8 @@ const MAY: readonly { scope: KeyScope; glyph: ReactNode }[] = [
 const COLUMNS = [
   { key: "may", label: "May" },
   { key: "reach", label: "Reaches" },
-  { key: "recorded", label: "Recorded" },
-  { key: "last", label: "Last recorded" },
+  { key: "recorded", label: "Updates" },
+  { key: "last", label: "Last update" },
   { key: "on", label: "On" },
 ] as const;
 
@@ -261,7 +261,7 @@ export function AgentsBody({
         await api.revoke(agent.id);
         setOff((current) => new Set(current).add(agent.id));
         say({
-          text: `${agent.name} switched off. What it recorded stays.`,
+          text: `${agent.name} switched off. Its updates stay.`,
           irreversible: true,
         });
       } catch (err) {
@@ -275,7 +275,7 @@ export function AgentsBody({
     <div className={styles["page"]}>
       <PageBar
         title="Agents"
-        purpose="What each agent may do and did"
+        purpose="What your agents can do, and did"
         action={
           empty ? null : (
             <Button
@@ -309,18 +309,15 @@ export function AgentsBody({
         <CrosshairProvider>
           {view === null && !error ? (
             <LeadRow label="Your agents" busy>
-              {[
-                "Recording this week",
-                "Recorded",
-                "Agent help",
-                "Last recorded",
-              ].map((label) => (
-                <Figure
-                  key={label}
-                  label={label}
-                  empty={<Skeleton variant="block" />}
-                />
-              ))}
+              {["Active this week", "Updates", "Agent help", "Last update"].map(
+                (label) => (
+                  <Figure
+                    key={label}
+                    label={label}
+                    empty={<Skeleton variant="block" />}
+                  />
+                ),
+              )}
             </LeadRow>
           ) : view ? (
             <Lead view={view} help={help} />
@@ -340,7 +337,7 @@ export function AgentsBody({
             </ul>
           ) : (
             <ChartTable
-              caption="Your agents: what each may do and reach, and what it recorded over twelve weeks"
+              caption="Your agents: what each may do and reach, and its updates over twelve weeks"
               head="Agent"
               columns={COLUMNS}
             >
@@ -477,34 +474,34 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
   return (
     <LeadRow label="Your agents">
       <Figure
-        label="Recording this week"
+        label="Active this week"
         value={String(active[WEEKS - 1] ?? 0)}
         unit={`of ${n}`}
         chart={
           <WeekBars
-            label={`Recording this week: ${active[WEEKS - 1] ?? 0} of ${n} agents recorded something.`}
+            label={`Active this week: ${active[WEEKS - 1] ?? 0} of ${n} agents added an update.`}
             values={active}
             max={n}
             height={LEAD_CHART}
             tip={(w) => ({
               when: weekTo(endAt, w),
-              value: `${active[w] ?? 0} of ${n} recording`,
+              value: `${active[w] ?? 0} of ${n} active`,
             })}
           />
         }
       />
       <Figure
-        label="Recorded"
+        label="Updates"
         value={recordedAll.toLocaleString("en-US")}
         unit="in 12 weeks"
         chart={
           <WeekBars
-            label={`Recorded: ${counted(recordedAll, "record")} written by your agents in twelve weeks.`}
+            label={`Updates: ${counted(recordedAll, "update")} added by your agents in twelve weeks.`}
             values={recorded}
             height={LEAD_CHART}
             tip={(w) => ({
               when: weekTo(endAt, w),
-              value: counted(recorded[w] ?? 0, "record"),
+              value: counted(recorded[w] ?? 0, "update"),
             })}
           />
         }
@@ -536,7 +533,7 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
         }
       />
       <Figure
-        label="Last recorded"
+        label="Last update"
         value={
           lastDays === null ? "–" : lastDays === 0 ? "today" : `${lastDays}d`
         }
@@ -546,14 +543,14 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
           <SinceBullet
             label={
               lastDays === null
-                ? "Last recorded: nothing yet."
-                : `Last recorded: ${lastDays === 0 ? "today" : `${counted(lastDays, "day")} ago`}.`
+                ? "Last update: nothing yet."
+                : `Last update: ${lastDays === 0 ? "today" : `${counted(lastDays, "day")} ago`}.`
             }
             days={lastDays}
             height={LEAD_CHART}
             tip={
               last
-                ? { when: short.format(Date.parse(last)), value: "Last record" }
+                ? { when: short.format(Date.parse(last)), value: "Last update" }
                 : null
             }
           />
@@ -671,13 +668,13 @@ function RecordedChart({
   const total = sum(agent.weeks);
   return (
     <WeekBars
-      label={`${agent.name} recorded ${counted(total, "thing")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
+      label={`${agent.name} added ${counted(total, "update")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
       values={agent.weeks}
       height={height}
       title={agent.name}
       tip={(w) => ({
         when: weekTo(endAt, w),
-        value: counted(agent.weeks[w] ?? 0, "record"),
+        value: counted(agent.weeks[w] ?? 0, "update"),
       })}
     />
   );
@@ -743,7 +740,7 @@ function AgentTableRow({
         <RecordedChart agent={agent} endAt={endAt} height={ROW_CHART} />
       </ChartCell>
       {days === null ? (
-        <ChartCellNone label={`${agent.name} has recorded nothing yet`} />
+        <ChartCellNone label={`${agent.name} has added no updates yet`} />
       ) : (
         <ChartCell
           value={days === 0 ? "today" : `${days}d`}
@@ -751,12 +748,12 @@ function AgentTableRow({
           side
         >
           <SinceBullet
-            label={`${agent.name} last recorded ${days === 0 ? "today" : `${counted(days, "day")} ago`}.`}
+            label={`${agent.name} last added an update ${days === 0 ? "today" : `${counted(days, "day")} ago`}.`}
             days={days}
             title={agent.name}
             tip={{
               when: short.format(Date.parse(agent.lastRecordedAt ?? endAt)),
-              value: "Last record",
+              value: "Last update",
             }}
           />
         </ChartCell>
@@ -853,12 +850,12 @@ function AgentPeek({
         <PeekAction>
           <label className={styles["switchLine"]}>
             <OnSwitch agent={agent} off={off} onOff={onOff} />
-            <span>{off ? "Off. What it recorded stays." : "On"}</span>
+            <span>{off ? "Off. Its updates stay." : "On"}</span>
           </label>
         </PeekAction>
       }
     >
-      <PeekSection title="Recorded">
+      <PeekSection title="Updates">
         <div className={styles["peekChart"]}>
           <span className={styles["phoneValue"]}>
             {sum(agent.weeks).toLocaleString("en-US")} in 12 weeks
