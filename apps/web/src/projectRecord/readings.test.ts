@@ -249,6 +249,39 @@ describe("readingsFrom", () => {
     expect(r.focus).toMatch(/^Quiet for 56 days/u);
   });
 
+  it("does not count a nightly snapshot count as progress", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(30),
+        event(0, "measure", "source", {
+          name: "Open issues",
+          value: 1,
+          unit: "",
+        }),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(30);
+    expect(r.quiet).toBe(true);
+  });
+
+  it("counts people using it as evidence", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(30),
+        event(1, "measure", "source", {
+          name: "people reached",
+          value: 40,
+          unit: "people",
+        }),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(1);
+  });
+
   it("states a failed check before pace", () => {
     const r = readingsFrom(
       [repo],
