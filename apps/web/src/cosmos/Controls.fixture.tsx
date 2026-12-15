@@ -85,7 +85,7 @@ function AllControls() {
           <Input
             edge="strong"
             aria-label="Email address"
-            placeholder="you@email.com"
+            placeholder="you@example.com"
           />
           <Textarea
             aria-label="Project context"

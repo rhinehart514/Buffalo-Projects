@@ -222,6 +222,39 @@ export function ClaimOrganizationFlow({
     return () => controller.abort();
   }, [authLoading, getToken, initialized, organization.slug, userAvailable]);
 
+  const [withdrawing, setWithdrawing] = useState(false);
+
+  /** Take the request back: it is deleted, and the page is open to ask again. */
+  async function withdrawClaim() {
+    setWithdrawing(true);
+    setFeedback(null);
+    try {
+      const token = await getToken();
+      if (!token) {
+        setClaimState("signed-out");
+        return;
+      }
+      const response = await fetch(
+        `/api/organizations/${encodeURIComponent(organization.slug)}/claim`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (response.ok || response.status === 404) {
+        setSentNow(false);
+        setClaimState("withdrawn");
+        return;
+      }
+      setFeedback(
+        response.status === 409
+          ? "Your request was already answered. Reload the page to see the answer."
+          : "We couldn’t withdraw it. Nothing changed. Try again.",
+      );
+    } catch {
+      setFeedback("We couldn’t withdraw it. Nothing changed. Try again.");
+    } finally {
+      setWithdrawing(false);
+    }
+  }
+
   async function submitClaim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const found = claimProblems(reason, evidenceUrl);
@@ -326,14 +359,27 @@ export function ClaimOrganizationFlow({
             <h2>What happens next</h2>
             <p>
               Nothing changes on the page until we approve it. Then the three
-              things under “Once we confirm you” are yours to do, from your
-              team.
+              things under “Once we confirm you” are yours to do, right on the
+              page.
             </p>
           </div>
+          {feedback ? (
+            <div className={styles["alert"]} role="alert">
+              {feedback}
+            </div>
+          ) : null}
           <div className={styles["actions"]}>
             <ButtonLink render={<Link href={recordHref} />}>
               Back to {name}
             </ButtonLink>
+            <Button
+              type="button"
+              variant="secondary"
+              status={withdrawing ? "pending" : undefined}
+              onClick={() => void withdrawClaim()}
+            >
+              Withdraw request
+            </Button>
           </div>
         </section>
       </>
@@ -348,17 +394,15 @@ export function ClaimOrganizationFlow({
           <div className={styles["section"]}>
             <h2>Your team</h2>
             <p>
-              Post roles and events and change the page from your team. If it
-              isn’t there yet, it opens once your access is switched on.
+              Post roles and events and change the page right on it. Only your
+              team sees the controls, and they open once your access is switched
+              on.
             </p>
           </div>
           <div className={styles["actions"]}>
-            <ButtonLink render={<Link href="/app/team" />}>
-              Open your team
+            <ButtonLink render={<Link href={recordHref} />}>
+              Open {name}’s page
             </ButtonLink>
-            <Link className={styles["textLink"]} href={recordHref}>
-              View the page
-            </Link>
           </div>
         </section>
       </>
@@ -401,10 +445,10 @@ export function ClaimOrganizationFlow({
     return (
       <>
         <Head
-          title={manageTitle}
+          title={withdrawn ? "Request withdrawn" : manageTitle}
           lede={
             withdrawn
-              ? "Your request was withdrawn."
+              ? "We deleted your request and what you wrote in it."
               : "This page can’t take a request right now."
           }
         />
@@ -412,12 +456,21 @@ export function ClaimOrganizationFlow({
           <div className={styles["section"]}>
             <h2>
               {withdrawn
-                ? "This request is closed."
+                ? "Nothing changed on the page."
                 : "This page isn’t taking requests."}
             </h2>
-            <p>Nothing changed on the page.</p>
+            <p>
+              {withdrawn
+                ? "You can ask again whenever you like."
+                : "Nothing changed on the page."}
+            </p>
           </div>
           <div className={styles["actions"]}>
+            {withdrawn ? (
+              <Button type="button" onClick={() => setClaimState("available")}>
+                Ask again
+              </Button>
+            ) : null}
             <Link className={styles["textLink"]} href={recordHref}>
               Back to {name}
             </Link>
@@ -430,7 +483,10 @@ export function ClaimOrganizationFlow({
   if (claimState === "error") {
     return (
       <>
-        <Head title={manageTitle} lede="Something went wrong on our side." />
+        <Head
+          title={manageTitle}
+          lede="Unable to check this request on our side."
+        />
         <section className={styles["plate"]} role="alert">
           <div className={styles["section"]}>
             <h2>We could not check this request.</h2>

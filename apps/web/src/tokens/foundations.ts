@@ -4,13 +4,14 @@
  * source; foundations.test.ts fails if a value here drifts from it.
  */
 export const FOUNDATIONS = {
-  canvas: "#FAFAFB",
+  canvas: "#FFFFFF",
   card: "#FFFFFF",
-  well: "#F4F4F5",
-  hover: "#ECECEE",
+  well: "#FFFFFF",
+  hover: "#EFF6FF",
   ink: "#09090B",
   ink2: "#52525B",
-  ink3: "#71717A",
+  ink3: "#6A6A73",
+  glyph: "#3F3F46",
   inverse: "#FFFFFF",
   brand: "#51ABF6",
   brandOn: "#F5F4EF",
@@ -26,7 +27,7 @@ export const FOUNDATIONS = {
   warnInk: "#B45309",
   error: "#DC2626",
   errorInk: "#B91C1C",
-  heat0: "#E4E4E7",
+  heat0: "#EBEBEE",
 } as const;
 
 /** Seconds, for Motion. Mirrors the --duration-* values in foundations.css. */

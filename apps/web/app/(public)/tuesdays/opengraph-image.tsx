@@ -32,7 +32,7 @@ export default function TuesdaysCard() {
   const skipped = weeks.filter((week) => week.holiday);
   return shareCardImage({
     kind: "Tuesday nights",
-    title: "Startup people and business leaders, every Tuesday",
+    title: "Builders and Buffalo business people, every Tuesday",
     subtitle: next
       ? `${next.date === today ? "Tonight" : `Next: ${dayLabel(next.date)}`}, ${WEEKLY_COHORT_NIGHT.hours}`
       : `${WEEKLY_COHORT_NIGHT.day}s, ${WEEKLY_COHORT_NIGHT.hours}`,

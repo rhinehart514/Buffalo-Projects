@@ -64,7 +64,7 @@
   font-size: var(--text-micro);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .lane {
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 1);
@@ -79,4 +79,11 @@
   display: inline-flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
+}
+
+/* A lane nothing has filled yet: a muted dash, never a second ask. */
+.laneNone {
+  display: block;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
 }

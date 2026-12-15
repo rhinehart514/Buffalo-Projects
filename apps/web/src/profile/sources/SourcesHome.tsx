@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { readYourSources, removeYourSource, type YourSources } from "./actions";
+import { removeYourSource, type YourSources } from "./actions";
 import {
   byWeek,
   COVERAGE,
@@ -43,13 +43,22 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { kindMarks, markWords } from "@/profile/marks";
-import { dayWord, times, weekWord } from "@/profile/projects/measures/words";
 import {
-  readYourProjects,
-  readYourReadings,
-  type YourProject,
-} from "@/profile/public/record/ownerActions";
+  fetchYourProjects,
+  fetchYourSources,
+  heldReadings,
+  PROJECTS,
+  readReadings,
+  SOURCES,
+  useHeldReads,
+  useYourProjects,
+  useYourSources,
+} from "@/profile/ownerData";
+import { readOwner } from "@/profile/ownerReads";
+import { dayWord, times, weekWord } from "@/profile/projects/measures/words";
+import type { YourProject } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
@@ -63,7 +72,7 @@ import { useAuthStore } from "@/stores/authStore";
  * sealed on the server and never shown again.
  */
 
-const PHONE = "(max-width: 767px)";
+const PHONE = "(max-width: 639px)";
 const LEAD_CHART = 40;
 const DAY_MS = 86_400_000;
 
@@ -105,10 +114,6 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const phone = usePhone();
-  const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
-  const [read, setRead] = useState<Readonly<
-    Record<string, ProjectReadings>
-  > | null>(null);
   const [opening, setOpening] = useState<Opening | null>(null);
   const asked = useRef(false);
   // The shell's own overlay layer, outside the page's stacking context, so a
@@ -122,44 +127,67 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     );
   }, []);
 
-  const load = useCallback(async () => {
-    try {
-      const token = await ownerToken();
-      const [projects, sources] = await Promise.all([
-        readYourProjects(token),
-        readYourSources(token),
-      ]);
-      if (!sources.ok) {
-        setLoaded({ status: "failed", error: sources.error });
-        return;
-      }
-      const list = (projects.ok ? (projects.value?.projects ?? []) : []).filter(
+  // Your projects, sources and readings come from the cache every signed-in
+  // page shares: shown at once when held, read again behind them.
+  const projectsRead = useYourProjects(uid);
+  const sourcesRead = useYourSources(uid);
+  const loaded = useMemo<Loaded>(() => {
+    if (sourcesRead.value === undefined) {
+      return sourcesRead.error
+        ? { status: "failed", error: sourcesRead.error }
+        : { status: "loading" };
+    }
+    if (projectsRead.value === undefined && !projectsRead.error) {
+      return { status: "loading" };
+    }
+    return {
+      status: "ready",
+      projects: (projectsRead.value?.projects ?? []).filter(
         (item) => item.project.status !== "archived",
-      );
-      setLoaded({ status: "ready", projects: list, sources: sources.value });
-      const ids = list
-        .filter((item) => item.project.status !== "paused")
-        .map((item) => item.project.id);
-      const readings = ids.length
-        ? await readYourReadings(await ownerToken(), ids).catch(() => null)
-        : null;
-      setRead(readings?.ok ? readings.value : {});
-    } catch (error) {
-      setLoaded({
-        status: "failed",
-        error:
-          error instanceof Error
-            ? error.message
-            : "Couldn’t read your sources.",
-      });
-    }
-  }, []);
-
+      ),
+      sources: sourcesRead.value,
+    };
+  }, [
+    projectsRead.value,
+    projectsRead.error,
+    sourcesRead.value,
+    sourcesRead.error,
+  ]);
+  const readingIds = useMemo(
+    () =>
+      loaded.status === "ready"
+        ? loaded.projects
+            .filter((item) => item.project.status !== "paused")
+            .map((item) => item.project.id)
+        : [],
+    [loaded],
+  );
   useEffect(() => {
-    if (uid) {
-      void load();
+    if (uid && readingIds.length) {
+      void readReadings(uid, readingIds);
     }
-  }, [uid, load]);
+  }, [uid, readingIds]);
+  useHeldReads();
+  const held = loaded.status === "ready" ? heldReadings(uid, readingIds) : null;
+  const read: Readonly<Record<string, ProjectReadings>> | null =
+    held === null || held.status === "loading"
+      ? null
+      : held.status === "ready"
+        ? held.value
+        : NONE;
+
+  const load = useCallback(async () => {
+    if (!uid) {
+      return;
+    }
+    await Promise.all([
+      readOwner(uid, PROJECTS, fetchYourProjects, { force: true }),
+      readOwner(uid, SOURCES, fetchYourSources, { force: true }),
+    ]);
+    if (readingIds.length) {
+      await readReadings(uid, readingIds, null, { force: true });
+    }
+  }, [uid, readingIds]);
 
   // An agent's consent link opens the panel on its project, key field ready.
   useEffect(() => {
@@ -179,7 +207,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   if (initialized && !uid) {
     return (
       <div className={styles["page"]}>
-        <PageBar title="Sources" purpose="Where every chart reads from" />
+        <PageBar title="Sources" purpose="What we check for each project" />
         <Empty
           variant="gated"
           title="Sign in to see your sources"
@@ -263,7 +291,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
       <div className={styles["page"]}>
         <PageBar
           title="Sources"
-          purpose="Where every chart reads from"
+          purpose="What we check for each project"
           stamp={stamp}
           action={connectAction}
         />
@@ -286,9 +314,9 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
           </div>
         ) : projects.length === 0 ? (
           <Empty
-            title="Start a project first"
-            description="A source belongs to a project. Start one, then bring what it reads."
-            action={{ href: "/projects", label: "Your projects" }}
+            title="Sources belong to a project, and you don’t have one yet."
+            description={`Start one here, or let your agent do it: add ${AGENT_MCP_URL} to Claude or ChatGPT and say “start my projects on Buffalo Projects.”`}
+            action={{ href: "/projects", label: "Start a project" }}
           />
         ) : (
           <>

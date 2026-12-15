@@ -92,3 +92,34 @@
     gap: calc(var(--spacing) * 6);
   }
 }
+
+/* The figures, the Stage ladder, then everything else; on a phone the
+   ladder leads, so where it stands is the first thing read. */
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Nothing yet: a muted dash, never a second ask for a source. */
+.none {
+  margin: 0;
+  padding-block: calc(var(--spacing) * 2);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+@media (max-width: 639px) {
+  .ladder {
+    order: -1;
+  }
+
+  /* The bar's blue move is its icon on a phone; the name keeps the bar. */
+  .actWord {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

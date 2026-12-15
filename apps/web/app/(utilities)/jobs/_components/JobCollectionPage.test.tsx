@@ -192,7 +192,7 @@ describe("JobCollectionPage", () => {
     );
   });
 
-  it("shows the employer's logo in its cell when we hold one, else its letters", () => {
+  it("shows the employer's logo in its cell when we hold one, else an empty slot", () => {
     const projection = getJobCollectionProjection("location", "buffalo", {
       ...BUFFALO_NOW,
       data: {
@@ -223,9 +223,85 @@ describe("JobCollectionPage", () => {
       name: "Data Analyst at Lakeside Health",
     });
     expect(lakeside.querySelector('[data-col="employer"] img')).toBeNull();
+    const slot = lakeside.querySelector(
+      '[data-col="employer"] [data-slot="mark"]',
+    );
+    expect(slot).toHaveAttribute("data-empty", "");
+    expect(slot?.textContent).toBe("");
+  });
+
+  it("folds one employer's same role at several stores into one row, a store a row under it", () => {
+    const store = {
+      ...baseJob,
+      employer: "Fixture Markets",
+      sourceId: "fixture",
+      sourceName: "Fixture Markets",
+      employerPath: "/jobs/employer/fixture-markets",
+      sector: "retail",
+      sectorPath: "/jobs/sector/retail",
+      pay: "$16 an hour",
+      alwaysHiring: false,
+    } satisfies Partial<BuffaloNowJob>;
+    const jobs: BuffaloNowJob[] = [
+      {
+        ...store,
+        id: "s-108",
+        title: "Store Associate #18 Orchard Park",
+        city: "Orchard Park",
+        location: "Orchard Park, NY",
+        detailPath: "/jobs/s-108",
+      },
+      {
+        ...store,
+        id: "s-33",
+        title: "Store Associate #33 Niagara St",
+        detailPath: "/jobs/s-33",
+      },
+      {
+        ...store,
+        id: "s-76",
+        title: "Store Associate #76 Seneca St.",
+        detailPath: "/jobs/s-76",
+      },
+      {
+        ...store,
+        id: "cake",
+        title: "Cake Decorator Store #24",
+        city: "Amherst",
+        location: "Amherst, NY",
+        detailPath: "/jobs/cake",
+      },
+    ];
+    const projection = getJobCollectionProjection(
+      "employer",
+      "fixture-markets",
+      { ...BUFFALO_NOW, data: { ...BUFFALO_NOW.data, jobs } },
+    );
+    if (!projection) {
+      throw new Error("Expected the Fixture collection projection");
+    }
+    render(
+      <JobCollectionPage
+        title="Fixture Markets jobs"
+        description="Openings."
+        projection={projection}
+        canonicalPath="/jobs/employer/fixture-markets"
+      />,
+    );
+    const table = screen.getByRole("table", { name: "Fixture Markets jobs" });
+    expect(table).toHaveTextContent("3 locations");
+    expect(table).toHaveTextContent("2 towns");
+    // One role posted once keeps its own title and row.
+    expect(table).toHaveTextContent("Cake Decorator Store #24");
+    // Each store keeps its own page, named by the store.
     expect(
-      lakeside.querySelector('[data-col="employer"] [data-slot="mark"]'),
-    ).toHaveTextContent("LH");
+      screen.getByRole("link", { name: "#33 Niagara St", hidden: true }),
+    ).toHaveAttribute("href", "/jobs/s-33");
+    expect(
+      foldedRow(
+        "Store Associate #18 Orchard Park at Fixture Markets, Orchard Park",
+      ),
+    ).toHaveTextContent("$16/hr");
   });
 
   it("groups identical requisitions, lists always-hiring roles apart, and counts apply clicks", () => {
@@ -306,8 +382,9 @@ describe("JobCollectionPage", () => {
         hidden: true,
       }),
     ).toHaveAttribute("href", "/jobs/nurse-2");
-    // The two openings pay differently, so the shared row says so.
-    expect(fresh).toHaveTextContent("Varies");
+    // One opening posted pay and one didn't: the shared row gives the posted
+    // pay and how many posted it, never spreading it to the other.
+    expect(fresh).toHaveTextContent("$40/hr at 1");
     const first = foldedRow("General Duty Nurse at Lakeside Health, opening 1");
     expect(first).toHaveTextContent("Not posted");
     // The row says when it was posted; a fresh opening carries no mark, only a

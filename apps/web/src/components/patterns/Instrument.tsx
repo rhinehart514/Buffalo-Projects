@@ -1,16 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
 import { PageCrumbs, type PageCrumb } from "./PageHead";
 
 import { Button } from "@/components/ui/Button";
 import { Freshness } from "@/components/ui/Freshness";
+import { Popover } from "@/components/ui/Popover";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
   Bot,
   Broadcast,
+  CaretRight,
   Coins,
   GitCommitHorizontal,
   Globe,
@@ -165,11 +168,14 @@ export function PageBar({
 export function LeadRow({
   label,
   busy = false,
+  announce,
   children,
 }: {
   /** What the row sums up, for assistive tech: "Across your projects". */
   label: string;
   busy?: boolean;
+  /** Said politely when the clock moves: "Week of Nov 17". */
+  announce?: string | null | undefined;
   children: ReactNode;
 }) {
   return (
@@ -179,6 +185,9 @@ export function LeadRow({
       aria-busy={busy || undefined}
     >
       {children}
+      <span className="sr-only" aria-live="polite">
+        {announce ?? ""}
+      </span>
     </section>
   );
 }
@@ -195,6 +204,9 @@ export function Figure({
   tone,
   chart,
   empty,
+  delta,
+  when,
+  evidence,
   note,
 }: {
   label: string;
@@ -204,17 +216,55 @@ export function Figure({
   tone?: "warn" | undefined;
   chart?: ReactNode;
   empty?: ReactNode;
+  /**
+   * The change against the week before, signed ("+2", "−5 pts"), and how a
+   * screen reader says it. Omitted when there is no week before.
+   */
+  delta?: FigureDelta | null | undefined;
+  /** The week the clock is on ("Week of Nov 17"); unset at now. */
+  when?: string | null | undefined;
+  /** What the number is made of: an EvidenceTip's name and body. */
+  evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
   /** How it is worked out, one mono line under the chart (a record page). */
   note?: string | undefined;
 }) {
   return (
-    <div className={styles["figure"]} data-tone={tone}>
-      <h2 className={styles["figureLabel"]}>{label}</h2>
+    <div
+      className={styles["figure"]}
+      data-tone={tone}
+      data-when={when ? "" : undefined}
+    >
+      <h2 className={styles["figureLabel"]}>
+        {label}
+        {when ? <span className={styles["figureWhen"]}>{when}</span> : null}
+      </h2>
       {empty ?? (
         <>
           <p className={styles["figureLine"]}>
-            <span className={styles["figureValue"]}>{value}</span>
+            <span className={styles["figureValue"]}>
+              {evidence ? (
+                <EvidenceTip
+                  label={evidence.label}
+                  value={
+                    value === undefined ? undefined : (
+                      <RollingNumber text={value} of={when ?? null} />
+                    )
+                  }
+                  variant="figure"
+                >
+                  {evidence.body}
+                </EvidenceTip>
+              ) : value === undefined ? null : (
+                <RollingNumber text={value} of={when ?? null} />
+              )}
+            </span>
             {unit ? <span className={styles["figureUnit"]}>{unit}</span> : null}
+            {delta ? (
+              <span className={styles["figureDelta"]}>
+                <span aria-hidden="true">{delta.text}</span>
+                <span className="sr-only">{delta.label}</span>
+              </span>
+            ) : null}
           </p>
           <div className={styles["figureChart"]}>{chart}</div>
         </>
@@ -222,6 +272,43 @@ export function Figure({
       {note ? <p className={styles["figureNote"]}>{note}</p> : null}
     </div>
   );
+}
+
+export interface FigureDelta {
+  /** Signed and short: "+2", "−1", "+5 pts", "0". */
+  readonly text: string;
+  /** Said in full: "2 more than the week before". */
+  readonly label: string;
+}
+
+/**
+ * A figure's change against the week before, from its weekly values: "+2",
+ * "−1", "0". `unit` follows the number ("pts" for a share). Null without a
+ * week before.
+ */
+export function deltaOf(
+  now: number | null | undefined,
+  before: number | null | undefined,
+  unit = "",
+): FigureDelta | null {
+  if (
+    now === null ||
+    now === undefined ||
+    before === null ||
+    before === undefined
+  ) {
+    return null;
+  }
+  const change = Math.round(now - before);
+  const sign = change > 0 ? "+" : change < 0 ? "−" : "";
+  const size = Math.abs(change);
+  return {
+    text: `${sign}${size}${unit ? ` ${unit}` : ""}`,
+    label:
+      change === 0
+        ? "Same as the week before"
+        : `${size}${unit ? ` ${unit}` : ""} ${change > 0 ? "more" : "fewer"} than the week before`,
+  };
 }
 
 /** The lead row as one sentence built from data, and one hero chart. */
@@ -315,22 +402,45 @@ export function ChartTable({
  */
 export function ChartRow({
   head,
+  rowId,
   selected = false,
   quiet = false,
+  active = false,
+  arrived = false,
+  index,
   onOpen,
   children,
 }: {
   head: ReactNode;
+  /** The record's id, so the page can find its row (to open from, focus). */
+  rowId?: string | undefined;
   selected?: boolean;
   quiet?: boolean;
+  /** The keyboard's row (J and K move it): a 2px edge, scrolled into view. */
+  active?: boolean;
+  /** Something arrived since the person last looked: raised to the top. */
+  arrived?: boolean;
+  /** Its place in the table, so its charts draw in a beat after the row above. */
+  index?: number | undefined;
   onOpen?: (() => void) | undefined;
   children: ReactNode;
 }) {
   return (
     <tr
       className={cn(styles["row"], onOpen && styles["opens"])}
+      data-row={rowId}
+      style={
+        index === undefined ? undefined : ({ "--row": index } as CSSProperties)
+      }
       data-quiet={quiet ? "" : undefined}
       data-selected={selected ? "" : undefined}
+      data-active={active ? "" : undefined}
+      data-arrived={arrived ? "" : undefined}
+      ref={(node) => {
+        if (node && active) {
+          node.scrollIntoView({ block: "nearest" });
+        }
+      }}
       onClick={(event) => {
         if (onOpen && !(event.target as HTMLElement).closest("a, button")) {
           onOpen();
@@ -353,16 +463,57 @@ export function RowHead({
   glyph,
   name,
   marks,
+  note,
+  presence,
 }: {
   glyph?: ReactNode;
   name: ReactNode;
   marks?: ReactNode;
+  /** A quiet mark under the name: `SinceMark`. */
+  note?: ReactNode;
+  /** The agent on it right now, under the name (before `note`): `AgentPresence`. */
+  presence?: ReactNode;
 }) {
   return (
     <span className={styles["head"]}>
       {glyph ? <span className={styles["headGlyph"]}>{glyph}</span> : null}
-      <span className={styles["headName"]}>{name}</span>
+      <span className={styles["headText"]}>
+        <span className={styles["headName"]}>{name}</span>
+        {presence ?? note}
+      </span>
       {marks ? <span className={styles["headMarks"]}>{marks}</span> : null}
+    </span>
+  );
+}
+
+/** "since Tue": something arrived since the person last looked. */
+export function SinceMark({ since }: { since: string }) {
+  return <span className={styles["since"]}>{since}</span>;
+}
+
+/**
+ * An agent working on the record right now: its mark with a soft ring that
+ * breathes (still under reduced motion), and its own focus line.
+ */
+export function AgentPresence({
+  name,
+  label,
+  focus,
+}: {
+  name: BrandMarkName;
+  /** The agent's name: "Claude". */
+  label: string;
+  /** Its focus line, in its own words. */
+  focus: string;
+}) {
+  return (
+    <span className={styles["presence"]}>
+      <span className={styles["presenceMark"]}>
+        <BrandMark name={name} label={`${label}, working now`} size={12} />
+      </span>
+      <span className={styles["presenceWords"]}>
+        {label} · {focus}
+      </span>
     </span>
   );
 }
@@ -375,25 +526,123 @@ export function RowHead({
 export function ChartCell({
   value,
   tone,
+  changed = false,
+  side = false,
+  evidence,
   children,
 }: {
   value?: string | undefined;
   tone?: "warn" | undefined;
-  /** The chart, one of the six in Chart.tsx. */
+  /** The value to the right of its chart: an instrument drawn at its own size. */
+  side?: boolean;
+  /** Something arrived here since the last look: outlined once, then gone. */
+  changed?: boolean;
+  /** What the value is made of: an `EvidenceTip`'s body, opened from the value. */
+  evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
+  /** The chart, one of those in Chart.tsx. */
   children: ReactNode;
 }) {
   return (
     <td className={styles["cellBox"]}>
-      <div className={styles["cell"]} data-tone={tone}>
-        <span
-          className={styles["cellValue"]}
-          aria-hidden={value ? undefined : true}
-        >
-          {value ?? "\u00a0"}
-        </span>
+      <div
+        className={styles["cell"]}
+        data-tone={tone}
+        data-changed={changed ? "" : undefined}
+        data-side={side ? "" : undefined}
+      >
+        {evidence && value ? (
+          <EvidenceTip label={evidence.label} value={value}>
+            {evidence.body}
+          </EvidenceTip>
+        ) : (
+          <span
+            className={styles["cellValue"]}
+            aria-hidden={value ? undefined : true}
+          >
+            {value ?? " "}
+          </span>
+        )}
         {children}
       </div>
     </td>
+  );
+}
+
+/**
+ * A number that says what it is made of: hovering, focusing or tapping it
+ * opens a small reading popover (counts by kind and source, the newest
+ * records linked). `label` names the number for a screen reader.
+ */
+export function EvidenceTip({
+  label,
+  value,
+  children,
+  variant = "cell",
+}: {
+  label: string;
+  value: ReactNode;
+  children: ReactNode;
+  /** `figure`: a lead figure's number at 30. */
+  variant?: "cell" | "figure";
+}) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        openOnHover
+        delay={250}
+        closeDelay={120}
+        className={styles["evidenceValue"]}
+        data-variant={variant}
+        aria-label={label}
+      >
+        {value}
+      </Popover.Trigger>
+      <Popover.Content size="tip" side="bottom" align="start" sideOffset={6}>
+        <div className={styles["evidence"]}>{children}</div>
+      </Popover.Content>
+    </Popover.Root>
+  );
+}
+
+/** An EvidenceTip's body: one line of counts, then the newest records. */
+export function EvidenceBody({
+  head,
+  records,
+}: {
+  /** "25 of 28 days: 312 commits, 47 production deploys, from GitHub". */
+  head: string;
+  records: readonly {
+    readonly key: string;
+    readonly title: string;
+    readonly when: string;
+    readonly href: string | null;
+  }[];
+}) {
+  return (
+    <>
+      <p className={styles["evidenceHead"]}>{head}</p>
+      {records.length ? (
+        <ul className={styles["evidenceList"]}>
+          {records.map((record) => (
+            <li key={record.key}>
+              {record.href ? (
+                <a
+                  href={record.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles["evidenceTitle"]}
+                >
+                  {record.title}
+                </a>
+              ) : (
+                <span className={styles["evidenceTitle"]}>{record.title}</span>
+              )}
+              <span className={styles["evidenceWhen"]}>{record.when}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 
@@ -408,6 +657,71 @@ export function ChartCellNone({ label }: { label: string }) {
         <span className={styles["none"]} role="img" aria-label={label} />
       </div>
     </td>
+  );
+}
+
+/**
+ * A cell whose measure no connected source can report: the compact
+ * EmptySlot naming the sources that would, never a 0 that reads as measured.
+ */
+export function ChartCellEmpty({
+  sources,
+  words,
+}: {
+  sources: readonly { readonly name: BrandMarkName; readonly label: string }[];
+  /** One line; the marks name each source (their tooltips say it in full). */
+  words?: string | undefined;
+}) {
+  return (
+    <td className={styles["cellBox"]}>
+      <EmptySlot sources={sources} size="cell" words={words} />
+    </td>
+  );
+}
+
+/**
+ * Records folded into one row ("3 quiet · 68 to 80 days"): a button that
+ * opens and closes them, and a small strip per record so the fold still
+ * shows its shape. The folded rows follow it when open.
+ */
+export function ChartFold({
+  label,
+  span,
+  open,
+  onToggle,
+  strips,
+}: {
+  label: string;
+  /** Columns after the head. */
+  span: number;
+  open: boolean;
+  onToggle: () => void;
+  /** One small chart per folded record. */
+  strips: ReactNode;
+}) {
+  return (
+    <tr className={styles["fold"]} data-open={open ? "" : undefined}>
+      <th scope="row" className={styles["rowHead"]}>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          <CaretRight
+            size={12}
+            aria-hidden="true"
+            className={styles["foldCaret"]}
+          />
+          {label}
+        </Button>
+      </th>
+      <td colSpan={span}>
+        <div className={styles["foldStrips"]} aria-hidden={open || undefined}>
+          {strips}
+        </div>
+      </td>
+    </tr>
   );
 }
 
@@ -518,6 +832,18 @@ export function StageGlyph({
   );
 }
 
+/** The Stage's glyph alone, for a row that already names the project. */
+export function StageIcon({
+  stage,
+  size = 16,
+}: {
+  stage: StageName;
+  size?: number;
+}) {
+  const Glyph = STAGE[stage].glyph;
+  return <Glyph size={size} aria-hidden="true" />;
+}
+
 /* ---------- the empty slot ---------- */
 
 /**
@@ -528,11 +854,17 @@ export function StageGlyph({
 export function EmptySlot({
   sources,
   action = null,
+  size = "row",
+  words,
   compact = false,
 }: {
   sources: readonly { readonly name: BrandMarkName; readonly label: string }[];
   /** "Connect a source": a secondary ButtonLink. */
   action?: ReactNode;
+  /** `cell`: one measure's slot in a table cell, marks at 12 over the words. */
+  size?: "row" | "cell";
+  /** Shorter words where the marks already name each source (a cell). */
+  words?: string;
   /**
    * Inside one table cell: the marks and the action only, on a dashed
    * baseline; "From Stripe" stays the slot's accessible words.
@@ -545,38 +877,26 @@ export function EmptySlot({
       ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`
       : (names[0] ?? "a source");
   return (
-    <div className={styles["empty"]} data-compact={compact ? "" : undefined}>
+    <div
+      className={styles["empty"]}
+      data-size={size}
+      data-compact={compact ? "" : undefined}
+    >
       <span className={styles["emptyMarks"]}>
         {sources.map((source) => (
           <BrandMark
             key={source.name}
             name={source.name}
             label={source.label}
+            size={size === "cell" ? 12 : 16}
           />
         ))}
       </span>
       <span className={compact ? "sr-only" : styles["emptyWords"]}>
-        From {from}
+        {words ?? `From ${from}`}
       </span>
       {action}
     </div>
-  );
-}
-
-/** The bar's one blue button that opens something on the page. */
-export function BarButton({
-  label,
-  pressed,
-  onClick,
-}: {
-  label: string;
-  pressed?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button size="sm" aria-expanded={pressed} onClick={onClick}>
-      {label}
-    </Button>
   );
 }
 

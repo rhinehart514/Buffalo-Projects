@@ -125,7 +125,10 @@ export function Empty(props: EmptyProps) {
         ) : null}
         <Heading
           data-slot="empty-title"
-          className="text-body font-medium text-ink"
+          className={cn(
+            "font-medium text-ink",
+            size === "sm" ? "text-body" : "text-read",
+          )}
         >
           {title}
         </Heading>
@@ -133,7 +136,10 @@ export function Empty(props: EmptyProps) {
       {description && (
         <p
           data-slot="empty-description"
-          className="mt-2 max-w-[62ch] text-control leading-body text-ink-2"
+          className={cn(
+            "mt-2 max-w-[62ch] text-ink-2",
+            size === "sm" ? "text-body" : "text-read",
+          )}
         >
           {description}
         </p>
@@ -160,8 +166,8 @@ export function Empty(props: EmptyProps) {
 function PageError({
   error,
   onRetry,
-  title = "Something went wrong",
-  description = "We couldn't load this. Try again in a moment.",
+  title = "Unable to load this page",
+  description = "Check your connection, then try again.",
 }: PageErrorProps) {
   const prefersReduced = useReducedMotion();
 
@@ -184,10 +190,8 @@ function PageError({
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <div className="flex flex-col gap-2">
-        <h2 className="text-body font-medium text-ink">{title}</h2>
-        <p className="max-w-md text-control leading-body text-ink-2">
-          {description}
-        </p>
+        <h1 className="text-read font-medium text-ink">{title}</h1>
+        <p className="max-w-md text-read text-ink-2">{description}</p>
         {error?.digest ? (
           <p className="mt-2 text-meta text-ink-2/70">
             Error reference: {error.digest}

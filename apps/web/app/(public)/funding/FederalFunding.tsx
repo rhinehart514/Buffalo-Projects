@@ -9,6 +9,7 @@ import {
   DetailSection,
   DetailWord,
 } from "@/components/patterns/Detail";
+import { formatDollars } from "@/funding/display";
 import { readFundingSnapshot } from "@/funding/federal/cachedRead";
 import {
   FUNDING_SOURCES,
@@ -19,13 +20,6 @@ import { callTier, filterCalls, summarize } from "@/funding/federal/model";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const TITLE = "Federal grants and contracts in Western New York";
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 
 const day = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -39,9 +33,6 @@ function dateLabel(iso: string): string {
 }
 
 function deadline(call: OpenCall) {
-  if (call.status === "forecasted") {
-    return <DetailWord tone="quiet">Forecast</DetailWord>;
-  }
   return call.closeDate ? (
     <span>Closes {dateLabel(call.closeDate)}</span>
   ) : (
@@ -55,15 +46,14 @@ function trackRecord(call: OpenCall): string {
     ? ` through programs including ${program.name} (${program.code})`
     : "";
   if (callTier(call) === "small-business-wins") {
-    return `Its programs paid WNY recipients ${usd.format(call.wny.anyRecipientUsd)}, ${usd.format(call.wny.smallBusinessUsd)} of it to small businesses${through}.`;
+    return `Its programs paid WNY recipients ${formatDollars(call.wny.anyRecipientUsd)}, ${formatDollars(call.wny.smallBusinessUsd)} of it to small businesses${through}.`;
   }
-  return `Its programs paid WNY recipients ${usd.format(call.wny.anyRecipientUsd)}${through}.`;
+  return `Its programs paid WNY recipients ${formatDollars(call.wny.anyRecipientUsd)}${through}.`;
 }
 
 function CallRow({ call }: { call: OpenCall }) {
   return (
     <DetailRow
-      state={callTier(call) === "small-business-wins" ? "open" : "plain"}
       title={
         <OutboundLink url={call.url} goPath={null}>
           {call.title}
@@ -89,7 +79,7 @@ function BuyerRow({ buyer }: { buyer: Buyer }) {
           {buyer.name}
         </OutboundLink>
       }
-      meta={usd.format(buyer.amountUsd)}
+      meta={formatDollars(buyer.amountUsd)}
     >
       {buyer.openSolicitationsUrl ? (
         <p className="text-meta text-ink-2">
@@ -152,7 +142,14 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
 
   const today = snapshot.checkedAt.slice(0, 10);
   const counts = summarize(snapshot, today);
-  const wnyCalls = filterCalls(snapshot.calls, { tier: "wny-wins" }, today);
+  // Open calls only (a forecast isn't open yet), the soonest deadline first.
+  const wnyCalls = filterCalls(
+    snapshot.calls,
+    { tier: "wny-wins", status: "posted" },
+    today,
+  ).sort((a, b) =>
+    (a.closeDate ?? "9999-12-31").localeCompare(b.closeDate ?? "9999-12-31"),
+  );
   const industries = [...snapshot.industries]
     .sort((a, b) => b.amountUsd - a.amountUsd)
     .slice(0, 10);
@@ -181,37 +178,16 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
-        {[
-          [
-            "Open or forecast to small businesses",
-            counts.openCalls.toLocaleString("en-US"),
-          ],
-          [
-            "In programs that already paid WNY",
-            counts.wnyWinCalls.toLocaleString("en-US"),
-          ],
-          [
-            `Contracts to WNY small businesses since ${dateLabel(snapshot.window.from)}`,
-            usd.format(counts.contractsToWnySmallBusinessUsd),
-          ],
-        ].map(([label, value]) => (
-          <div key={label} className="flex min-w-0 flex-col gap-1">
-            <dt className="text-control text-ink-2">{label}</dt>
-            <dd className="order-first font-display text-number leading-tight text-ink">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {/* The sentence carries the three figures; a row of them above it said
+          each number twice. */}
       <p className={styles["lede"]}>
         {counts.openCalls} federal calls are open or forecast to small
         businesses. {counts.wnyWinCalls} are in programs that already paid
         Western New York, {counts.smallBusinessWinCalls} of them to WNY small
         businesses. Federal agencies paid WNY small businesses{" "}
-        {usd.format(counts.contractsToWnySmallBusinessUsd)} in contracts since{" "}
-        {dateLabel(snapshot.window.from)}. Read from Grants.gov and USAspending{" "}
-        {day.format(new Date(snapshot.checkedAt))}.
+        {formatDollars(counts.contractsToWnySmallBusinessUsd)} in contracts
+        since {dateLabel(snapshot.window.from)}. Read from Grants.gov and
+        USAspending {day.format(new Date(snapshot.checkedAt))}.
       </p>
       {failed.length > 0 ? (
         <p className="text-meta text-ink-2">
@@ -253,7 +229,7 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
       ) : null}
       <p className="text-meta text-ink-2">
         A track record says the money reaches here. It says nothing about any
-        one applicant&rsquo;s chances; only the call decides who is eligible.
+        one applicant&rsquo;s chances; only the call decides who can apply.
         Agents get all of it, with the largest awards, through
         find_funding_calls and list_federal_buyers on our MCP server.
       </p>

@@ -2,31 +2,54 @@
 
 .health {
   display: grid;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 
-.urgents {
+.gaps {
   display: grid;
-  gap: 8px;
-  /* Each cost stays beside its fact on a wide screen. */
-  max-width: 96ch;
+  /* Each fix stays beside its fact on a wide screen. */
+  max-width: 112ch;
+  border-top: 1px solid var(--color-line);
 }
 
-.urgent {
+/* Points, why, the fact, its fix: one row a gap, ranked. */
+.gap {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: 40px 104px minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
   align-items: baseline;
+  min-height: 40px;
+  padding: calc(var(--spacing) * 2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.points {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.fix {
+  justify-self: end;
+}
+
+.adder {
+  grid-column: 3 / -1;
+  padding-top: calc(var(--spacing) * 1);
+  max-width: 64ch;
+}
+
+.done {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  padding-top: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
 }
 
 .why {
   font-size: var(--text-micro);
-}
-
-.cost {
-  color: var(--color-ink-2);
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
 }
 
 .more {
@@ -35,18 +58,22 @@
 
 .panel {
   display: grid;
-  gap: 16px;
-  padding-top: 8px;
+  gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 2);
 }
 
-@media (max-width: 767px) {
-  .urgent {
-    grid-template-columns: minmax(0, 1fr) auto;
+@media (max-width: 639px) {
+  .gap {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
   }
 
-  .urgent .fact {
-    grid-column: 1 / -1;
+  .gap .fact {
+    grid-column: 2 / -1;
     grid-row: 2;
+  }
+
+  .adder {
+    grid-column: 1 / -1;
   }
 }
 
@@ -64,19 +91,19 @@
 .parts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px 32px;
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 8);
 }
 
 .part {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-content: start;
 }
 
 .partHead {
   display: flex;
   justify-content: space-between;
-  padding-bottom: 6px;
+  padding-bottom: calc(var(--spacing) * 1.5);
   border-bottom: 1px solid var(--color-line);
   color: var(--color-ink);
   font-size: var(--text-body);
@@ -89,13 +116,13 @@
 
 .checks {
   display: grid;
-  gap: 10px;
+  gap: calc(var(--spacing) * 2.5);
 }
 
 .check {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
 }
 
 .fact {

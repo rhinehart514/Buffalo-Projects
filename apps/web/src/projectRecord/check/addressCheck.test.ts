@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   checkAddress,
@@ -405,5 +405,116 @@ describe("checking an address", () => {
       reason: "unreadable",
     });
     expect(world.calls).toEqual([]);
+  });
+});
+
+describe("connecting only to the address that was checked", () => {
+  beforeEach(() => {
+    forgetAddressChecks();
+  });
+
+  it("pins every hop to the public address its name resolved to, so DNS can't rebind in between", async () => {
+    const pinnedFetch = vi.fn(async (url: string) =>
+      url === "https://rustbelt.example/"
+        ? html(PAGE)
+        : new Response(null, {
+            status: url.startsWith("http://") ? 301 : 404,
+            headers: { Location: "https://rustbelt.example/" },
+          }),
+    );
+    // Asked once per hop; a rebinding resolver would answer private later,
+    // but nothing connects anywhere but the address checked for that hop.
+    const resolve = vi.fn(async () => ["93.184.216.34"]);
+    const result = await checkAddress("rustbelt.example", {
+      resolve,
+      certificateDaysLeft: async () => 60,
+      now: () => NOW,
+      pinnedFetch,
+    });
+    expect(result.status).toBe("checked");
+    expect(pinnedFetch).toHaveBeenCalled();
+    for (const [, init] of pinnedFetch.mock.calls) {
+      expect(init).toMatchObject({
+        redirect: "manual",
+        resolvedAddress: { address: "93.184.216.34", family: 4 },
+      });
+    }
+  });
+
+  it("never connects when a hop's name resolves inside a private network", async () => {
+    const pinnedFetch = vi.fn().mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: { Location: "https://inside.example/" },
+      }),
+    );
+    const resolve = vi.fn(async (host: string) =>
+      host === "inside.example" ? ["10.0.0.5"] : ["93.184.216.34"],
+    );
+    const result = await checkAddress("rustbelt.example", {
+      resolve,
+      certificateDaysLeft: async () => 60,
+      now: () => NOW,
+      pinnedFetch,
+    });
+    expect(result.status).toBe("checked");
+    const hosts = pinnedFetch.mock.calls.map(
+      ([url]) => new URL(String(url)).hostname,
+    );
+    expect(hosts).not.toContain("inside.example");
+  });
+});
+
+describe("pages on someone else's platform", () => {
+  const CHANNEL = "UCabcdefghijklmnopqrstuv";
+  const FEED = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+<title>Niagara Builds</title>
+<entry><id>yt:video:1</id><title>Welding a bike frame</title><published>2026-12-01T12:00:00+00:00</published><link rel="alternate" href="https://www.youtube.com/watch?v=1"/></entry>
+<entry><id>yt:video:2</id><title>Shop tour</title><published>2026-11-10T12:00:00+00:00</published><link rel="alternate" href="https://www.youtube.com/watch?v=2"/></entry>
+</feed>`;
+
+  it("reads a YouTube channel from its own feed, not youtube.com's certificate or sitemap", async () => {
+    const channel = "https://www.youtube.com/@niagarabuilds";
+    const d = deps({
+      [channel]: () =>
+        html(
+          `<html><head><title>Niagara Builds - YouTube</title></head><body>"externalId":"${CHANNEL}"</body></html>`,
+        ),
+      [`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`]: () =>
+        new Response(FEED, {
+          headers: { "Content-Type": "application/atom+xml" },
+        }),
+    });
+    const result = await checkAddress(channel, d);
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    const texts = result.check.lines.map((line) => line.text);
+    expect(
+      texts.some(
+        (t) => t.includes("Welding a bike frame") && t.includes("2026-12-01"),
+      ),
+    ).toBe(true);
+    expect(texts.some((t) => /certificate|sitemap/i.test(t))).toBe(false);
+    expect(d.calls.some((url) => url.endsWith("/sitemap.xml"))).toBe(false);
+    expect(result.check.stage.word).toBe("Live");
+  });
+
+  it("says a sign-in wall is a sign-in wall instead of reporting its title as the page", async () => {
+    const profile = "https://www.instagram.com/buffalomakers";
+    const d = deps({
+      [profile]: () =>
+        html("<html><head><title>Login • Instagram</title></head></html>"),
+    });
+    const result = await checkAddress(profile, d);
+    if (result.status !== "checked") {
+      throw new Error("expected a check");
+    }
+    const texts = result.check.lines.map((line) => line.text);
+    expect(texts.some((t) => t.includes("sign-in page"))).toBe(true);
+    expect(texts.some((t) => /Titled|certificate|sitemap/i.test(t))).toBe(
+      false,
+    );
   });
 });

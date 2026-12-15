@@ -28,8 +28,18 @@ import {
   type GitHubRepo,
   type GitHubRepoDetail,
 } from "./github";
+import {
+  hostedOn,
+  isShopifyStore,
+  readPublicSource,
+  recognizePublic,
+  type Fetcher,
+  type PublicReader,
+} from "./public";
 
 import type { BuilderPatch } from "@/builders/service";
+import { counted } from "@/lib/counted";
+import type { RobotsGuard } from "@/lib/http/robots";
 import {
   checkAddress,
   type AddressCheckDeps,
@@ -42,6 +52,10 @@ export interface ReadDeps extends GitHubReadDeps {
   readonly patchBuilder?: (uid: string, patch: BuilderPatch) => Promise<void>;
   /** Read a repository's whole twelve weeks again, not only since its last read. */
   readonly fullHistory?: boolean;
+  /** Reads YouTube, feeds, stores, registries and event hosts; tests pass their own. */
+  readonly publicFetcher?: Fetcher;
+  /** Asked before every one of those reads; robots.txt through the same fetcher by default. */
+  readonly robots?: RobotsGuard;
 }
 
 const DAY_MS = 86_400_000;
@@ -171,9 +185,6 @@ function changedMeasures(
   return { inputs, values: Object.fromEntries(values) };
 }
 
-const plural = (n: number, one: string, many: string) =>
-  `${n} ${n === 1 ? one : many}`;
-
 /** The words a repository shows about itself, each with its address. */
 export function repoFactLines(repo: GitHubRepoDetail): FactLine[] {
   const lines: FactLine[] = [];
@@ -228,7 +239,7 @@ export function repoFactLines(repo: GitHubRepoDetail): FactLine[] {
       name: "commits30d",
       text: short
         ? `${recent.length} or more commits in the last 30 days`
-        : `${plural(recent.length, "commit", "commits")} in the last 30 days`,
+        : `${counted(recent.length, "commit", "commits")} in the last 30 days`,
       source: `${repo.url}/commits`,
     });
     if (repo.commitsCapped) {
@@ -339,13 +350,13 @@ export async function writeRepoRead(
         key: "stars",
         name: "GitHub stars",
         value: repo.stars,
-        title: `${plural(repo.stars, "star", "stars")} on GitHub`,
+        title: `${counted(repo.stars, "star", "stars")} on GitHub`,
       },
       {
         key: "openIssues",
         name: "Open issues",
         value: repo.openIssues,
-        title: `${plural(repo.openIssues, "open issue", "open issues")} on GitHub`,
+        title: `${counted(repo.openIssues, "open issue", "open issues")} on GitHub`,
       },
       {
         key: "contributors",
@@ -354,7 +365,7 @@ export async function writeRepoRead(
         title:
           repo.contributors === null
             ? ""
-            : `${plural(repo.contributors, "contributor", "contributors")} on GitHub`,
+            : `${counted(repo.contributors, "contributor", "contributors")} on GitHub`,
       },
     ],
     now,
@@ -466,11 +477,14 @@ export async function readSiteInto(
     sourceId: source.id,
     kind: "site",
     readAt: check.checkedAt,
-    lines: check.lines.slice(0, 40).map((line) => ({
-      name: "site",
-      text: clip(line.text, 400),
-      source: line.source.slice(0, 2048),
-    })),
+    lines: [
+      ...hostedLine(source.url),
+      ...check.lines.slice(0, 39).map((line) => ({
+        name: "site",
+        text: clip(line.text, 400),
+        source: line.source.slice(0, 2048),
+      })),
+    ],
     picture: await readPagePicture(
       check.site?.finalUrl ?? source.url,
       deps.fetcher,
@@ -478,6 +492,133 @@ export async function readSiteInto(
     values: {},
   });
   return { events, read: true, name: check.name };
+}
+
+/** "Hosted on Lovable, per its address", when the address alone says so. */
+function hostedLine(url: string): FactLine[] {
+  let host: string | null = null;
+  try {
+    host = hostedOn(new URL(url));
+  } catch {
+    host = null;
+  }
+  return host
+    ? [
+        {
+          name: "hosted",
+          text: `Hosted on ${host}, per its address`,
+          source: url,
+        },
+      ]
+    : [];
+}
+
+/** How a source is read by the public readers, or null when it isn't one of theirs. */
+export async function publicReaderOf(
+  source: Pick<RecordSource, "kind" | "url">,
+  deps: ReadDeps = {},
+): Promise<PublicReader | null> {
+  if (!source.url) {
+    return null;
+  }
+  let url: URL;
+  try {
+    url = new URL(source.url);
+  } catch {
+    return null;
+  }
+  const known = recognizePublic(url);
+  if (known) {
+    return known.reader;
+  }
+  // A store on its own domain: Shopify answers its public product list there.
+  return source.kind === "store" &&
+    (await isShopifyStore(url, {
+      fetcher: deps.publicFetcher,
+      robots: deps.robots,
+    }))
+    ? "shopify"
+    : null;
+}
+
+/**
+ * Read a channel, package, store, events page or campaign now and write what
+ * its service showed: dated work as events, its numbers as measures when they
+ * changed, and every line with its address. Writing the same read twice adds nothing.
+ */
+export async function readPublicInto(
+  db: Firestore,
+  uid: string,
+  projectId: string,
+  source: RecordSource,
+  now: Date,
+  deps: ReadDeps = {},
+): Promise<{
+  events: number;
+  read: boolean;
+  name: string | null;
+  description: string | null;
+}> {
+  // Not confirmed yet: nothing is read until its own page shows the code.
+  const reader = source.proof ? null : await publicReaderOf(source, deps);
+  if (!reader || !source.url) {
+    return { events: 0, read: false, name: null, description: null };
+  }
+  const known = await sourceFactsOf(db, projectId, source.id);
+  const since = historySince(now, known?.readAt ?? null, deps.fullHistory);
+  const read = await readPublicSource(
+    reader,
+    { id: source.id, url: source.url, label: source.label },
+    { fetcher: deps.publicFetcher, robots: deps.robots, now, since },
+  );
+  if (!read) {
+    return { events: 0, read: false, name: null, description: null };
+  }
+  const grant = sourceAdapterGrant(uid, projectId, source.id, reader);
+  if (read.refused) {
+    // Its host's rules keep it from automated readers: the one line says so.
+    await writeSourceFacts(db, grant, projectId, {
+      sourceId: source.id,
+      kind: source.kind,
+      readAt: now.toISOString(),
+      lines: [...read.lines],
+      picture: null,
+      values: known?.values ?? {},
+    });
+    return { events: 0, read: false, name: null, description: null };
+  }
+  const measures = changedMeasures(
+    source.id,
+    source.url,
+    known?.values ?? {},
+    read.measures.map((m) => ({ ...m })),
+    now,
+  );
+  const { recorded } = await writeEvents(
+    db,
+    grant,
+    projectId,
+    [...read.events, ...measures.inputs],
+    now,
+  );
+  await writeSourceFacts(db, grant, projectId, {
+    sourceId: source.id,
+    kind: source.kind,
+    readAt: now.toISOString(),
+    lines: read.lines.slice(0, 40).map((line) => ({
+      name: line.name.slice(0, 60),
+      text: clip(line.text, 400),
+      source: line.source.slice(0, 2048),
+    })),
+    picture: null,
+    values: measures.values,
+  });
+  return {
+    events: recorded,
+    read: true,
+    name: read.name,
+    description: read.description,
+  };
 }
 
 /** What a full read of one repository found, and what writing it would add. */

@@ -5,6 +5,7 @@
    action. Two answers of equal weight. Server-rendered, so it paints with
    the first frame; the pre-paint script hides it once a choice is stored. */
 .card {
+  border: 1px solid transparent;
   position: fixed;
   z-index: 60;
   right: max(16px, env(safe-area-inset-right));
@@ -12,8 +13,9 @@
   display: flex;
   max-width: calc(100vw - 32px);
   align-items: center;
-  gap: 12px;
-  padding: 4px 4px 4px 16px;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1)
+    calc(var(--spacing) * 1) calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -44,7 +46,7 @@
   min-width: 0;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 8px;
+  column-gap: calc(var(--spacing) * 2);
   margin: 0;
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -61,15 +63,24 @@
 .choices {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
-/* On a phone the row spans the screen, and only the question shows. */
-@media (max-width: 40rem) {
+/* On a phone the row is the screen's last strip, flush and edged by a
+   hairline like the search bar it carries, and only the question shows. */
+@media (max-width: 639px) {
   .card {
-    right: 8px;
-    left: 8px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: var(--bp-consent-offset);
     max-width: none;
+    padding-bottom: calc(var(--spacing) * 1 + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-color: var(--color-line);
+    border-radius: 0;
+    background: var(--color-canvas);
+    box-shadow: none;
   }
 
   .ask {

@@ -1,12 +1,12 @@
 /* Job-only parts of a hub; the frame and rows come from IndexPage. */
 .openings {
   display: grid;
-  gap: 32px;
+  gap: calc(var(--spacing) * 8);
   min-width: 0;
 }
 .groupNote {
   max-width: 75ch;
-  padding: 0 4px;
+  padding: 0 calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -16,7 +16,7 @@
 .compactJobs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  gap: 0 8px;
+  gap: 0 calc(var(--spacing) * 2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,14 +26,14 @@
   flex-direction: column;
   justify-content: center;
   min-height: 48px;
-  padding: 6px 12px;
-  border-radius: 12px;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
 }
 @media (hover: hover) {
   .compactJobs a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .compactJobs a > span:first-child {
@@ -47,7 +47,7 @@
 
 .unlisted {
   display: grid;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
 /* Grid cells */
@@ -57,5 +57,29 @@
 .confirmed {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+/* A role posted at several places: the title, then how many, quieter. The
+   count gives way first, so a narrow row still shows the role. */
+.fold {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+}
+.fold > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fold > span:first-child {
+  flex: 0 1 auto;
+}
+.foldCount {
+  flex: 0 1000 auto;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
 }

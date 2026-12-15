@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Mark - an organization: the logo we hold for it, else its two letters on
- * the well. The letters are drawn first and stay until the logo has drawn,
- * so a slow or missing logo leaves a finished tile, never a hole.
+ * Mark - an organization's logo, when we hold one. Without one (none held,
+ * or it failed to load) nothing stands in for it: no letters, no tile. In a row the slot stays, empty, so every name starts on the same
+ * column; on a record's page (`lg`) the slot goes and the name stands alone.
+ * Letters on a grey square read as a logo and count nothing (2026-12-15).
  */
 
 import { useState } from "react";
 
-import { monogram } from "./initials";
 import { missedPictures, shownPictures, type PictureState } from "./OwnPicture";
 
 export { monogram } from "./initials";
@@ -20,9 +20,9 @@ export function Mark({
   src,
   size = "md",
 }: {
-  /** The organization's name: the letters, and the logo's alt text. */
+  /** The organization's name: the logo's alt text. */
   name: string;
-  /** Our own path to its logo; none shows the letters. */
+  /** Our own path to its logo; none leaves the slot empty. */
   src?: string | null | undefined;
   /** 24 px in a grid row, 40 beside a record's name, 64 on its page. */
   size?: keyof typeof SIZES;
@@ -40,10 +40,11 @@ export function Mark({
     setState("shown");
   };
   return (
-    <span data-slot="mark" data-size={size}>
-      {src && state === "shown" ? null : (
-        <span aria-hidden="true">{monogram(name)}</span>
-      )}
+    <span
+      data-slot="mark"
+      data-size={size}
+      data-empty={!src || state === "failed" ? "" : undefined}
+    >
       {src && state !== "failed" ? (
         <img
           src={src}

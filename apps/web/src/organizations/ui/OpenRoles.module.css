@@ -2,17 +2,20 @@
    Structure comes from space, tone and type; the only blue is the new
    roles' squares and the sheet's one action. */
 
+/* A section like the page's others: its sentence is a section title, not
+   a second page title, and it sits a section's room below what is above. */
 .board {
-  padding-block: clamp(2.5rem, 5vw, 4rem);
+  margin-top: var(--page-section);
 }
 
 .sentence {
-  max-width: 38ch;
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
+  font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--leading-snug);
   text-wrap: balance;
 }
 
@@ -24,7 +27,7 @@
   --label-room: 3.25rem;
 
   position: relative;
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  margin-top: calc(var(--spacing) * 3);
   padding-top: var(--label-room);
 }
 
@@ -39,7 +42,7 @@
   flex-direction: column;
   justify-content: flex-end;
   margin: 0 0 0 -1px;
-  padding: 0 0 0.375rem 0.5rem;
+  padding: 0 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   border-left: 2px solid var(--color-ink);
   color: var(--color-ink-2);
   font-size: var(--text-control);
@@ -56,7 +59,7 @@
   left: auto;
   max-width: calc(var(--at) * 100%);
   margin: 0 -1px 0 0;
-  padding: 0 0.5rem 0.375rem 0;
+  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 1.5) 0;
   border-right: 2px solid var(--color-ink);
   border-left: 0;
   text-align: right;
@@ -137,7 +140,7 @@
 .axis {
   position: relative;
   height: 2rem;
-  padding-top: 0.5rem;
+  padding-top: calc(var(--spacing) * 2);
   border-top: 1px solid var(--color-line);
   color: var(--color-ink-2);
   font-size: var(--text-control);
@@ -154,7 +157,7 @@
 }
 
 .note {
-  margin: 0.25rem 0 0;
+  margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }
@@ -164,8 +167,8 @@
 .listHead {
   display: flex;
   align-items: baseline;
-  gap: 1rem;
-  margin: clamp(2rem, 4vw, 3rem) 0 0.5rem;
+  gap: calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 2);
 }
 
 .listHead h3 {
@@ -177,8 +180,8 @@
 .quiet {
   display: block;
   min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  margin-inline: -0.75rem;
+  padding-inline: calc(var(--spacing) * 3);
+  margin-inline: calc(var(--spacing) * -3);
   border-radius: var(--radius-control);
   color: var(--color-link);
   font-size: var(--text-body);
@@ -190,7 +193,7 @@
 
 @media (hover: hover) {
   .quiet:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -216,10 +219,10 @@
     "title pay age"
     "place pay age"
     "said pay age";
-  column-gap: 1.5rem;
+  column-gap: calc(var(--spacing) * 6);
   align-items: baseline;
-  margin-inline: -0.75rem;
-  padding: 0.625rem 0.75rem;
+  margin-inline: calc(var(--spacing) * -3);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   color: var(--color-ink);
   text-decoration: none;
@@ -230,7 +233,7 @@
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -294,8 +297,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem 2rem;
-  margin-top: 1rem;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
+  margin-top: calc(var(--spacing) * 4);
 }
 
 .after:empty {
@@ -325,12 +328,13 @@
 .more:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
 }
 
 /* Sheet */
 
 .sheet {
+  border: 1px solid transparent;
   position: fixed;
   z-index: 40;
   top: calc(var(--layout-nav-offset) + 1.5rem);
@@ -339,7 +343,8 @@
   max-height: calc(100dvh - var(--layout-nav-offset) - 3rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.75rem 1.5rem 1.5rem;
+  padding: calc(var(--spacing) * 7) calc(var(--spacing) * 6)
+    calc(var(--spacing) * 6);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -365,7 +370,7 @@
   top: 0.5rem;
   right: 0.5rem;
   min-height: 2.75rem;
-  padding-inline: 0.75rem;
+  padding-inline: calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -376,7 +381,7 @@
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }
@@ -392,7 +397,7 @@
 
 .sheetTitle {
   margin: 0;
-  padding-right: 3.5rem;
+  padding-right: calc(var(--spacing) * 14);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
@@ -401,15 +406,15 @@
 }
 
 .sheetPay {
-  margin: 0.5rem 0 0;
+  margin: calc(var(--spacing) * 2) 0 0;
   font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
 }
 
 .facts {
   display: grid;
-  gap: 0.25rem;
-  margin-top: 1.25rem;
+  gap: calc(var(--spacing) * 1);
+  margin-top: calc(var(--spacing) * 5);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -425,11 +430,11 @@
 
 .actions {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: calc(var(--spacing) * 4);
+  margin-top: calc(var(--spacing) * 6);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1023px) {
   .fieldWrap {
     --label-room: 4.25rem;
   }

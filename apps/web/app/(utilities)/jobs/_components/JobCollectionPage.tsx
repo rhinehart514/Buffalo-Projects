@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import styles from "./JobCollectionPage.module.css";
+import { jobShowTags } from "./jobShows";
 import { peekJob } from "./peekJob";
 
 import type { DaysListed } from "@/changes/listingTenure";
@@ -21,6 +22,7 @@ import {
 } from "@/components/patterns/IndexPage";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
+import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -33,7 +35,9 @@ import type {
   JobCollectionRelatedGroup,
 } from "@/queries/jobCollections";
 import {
-  groupRequisitions,
+  groupRoles,
+  placeCount,
+  roleTitle,
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -63,9 +67,12 @@ export function jobFreshness(
 
 type JobColumn = "role" | "employer" | "where" | "pay" | "posted";
 
-// Beside the page rail the grid is about 720px wide, so the role, employer
-// and pay keep the room and the rest step aside: a job's title is what a
-// reader scans. The peek still shows where it was read and when.
+// Beside the page rail or an open job the grid is about 720px wide, so the
+// role keeps the room: a job's title is what a reader scans. Where it is
+// matters more to a seeker than the day it was posted, so Where steps aside
+// last; the peek still shows both. The employer column is wide enough for a
+// logo and a full name ("Tops Friendly Markets"). On a phone a row is the
+// role and its pay, then employer, town and day on one quiet line.
 const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
   {
     key: "role",
@@ -80,7 +87,8 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     header: "Where",
     width: "sm",
     sortable: true,
-    hideBelow: "lg",
+    hideBelow: "md",
+    phone: "meta",
   },
   {
     key: "pay",
@@ -98,7 +106,8 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     numeric: true,
     sortable: true,
     sortFirst: "desc",
-    hideBelow: "md",
+    hideBelow: "lg",
+    phone: "meta",
   },
 ];
 
@@ -142,7 +151,7 @@ function Posted({ job }: { job: BuffaloNowJob }) {
   );
 }
 
-/** The employer's logo when we hold one, else its letters. */
+/** The employer's logo when we hold one, else an empty slot. */
 function employerPicture(employer: string): GridRow<JobColumn>["pictures"] {
   return {
     employer: (
@@ -178,6 +187,7 @@ function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
   return {
     id: job.detailPath,
     label: `${job.title} at ${job.employer}`,
+    title: job.title,
     href: job.detailPath,
     cells: {
       role: <Link href={job.detailPath}>{job.title}</Link>,
@@ -201,7 +211,6 @@ function requisitionRow(
   group: RequisitionGroup<BuffaloNowJob>,
 ): GridRow<JobColumn> {
   const first = group.jobs[0]!;
-  const pays = new Set(group.jobs.map((job) => job.pay));
   const newest = [...group.jobs].sort(newestFirst)[0]!;
   return {
     id: group.key,
@@ -210,7 +219,7 @@ function requisitionRow(
       role: `${group.title}, ${group.jobs.length} openings`,
       employer: first.employer,
       where: first.city ?? first.location ?? "—",
-      pay: pays.size === 1 ? <Pay job={first} /> : "Varies",
+      pay: sharedPay(group.jobs),
       posted: <Posted job={newest} />,
     },
     pictures: employerPicture(first.employer),
@@ -218,6 +227,7 @@ function requisitionRow(
     rows: group.jobs.map((job, index) => ({
       id: job.detailPath,
       label: `${job.title} at ${job.employer}, opening ${index + 1}`,
+      title: job.title,
       href: job.detailPath,
       cells: {
         role: (
@@ -236,6 +246,126 @@ function requisitionRow(
       actions: applyAction(job),
     })),
   };
+}
+
+function place(job: BuffaloNowJob): string {
+  return job.city ?? job.location ?? "Place not listed";
+}
+
+/** What tells one store's opening from another's: the store, else the town. */
+function storeOf(job: BuffaloNowJob): string {
+  const store = job.title.slice(roleTitle(job.title).length).trim();
+  return store.replace(/^store\s*/iu, "") || place(job);
+}
+
+/**
+ * The pay the members posted, as one figure: the same for all ("$16/hr"),
+ * the same for those that posted one ("$16/hr at 59"), else "Varies".
+ * Never an estimate, and never spread to the ones that posted none.
+ */
+function sharedPay(jobs: readonly BuffaloNowJob[]): ReactNode {
+  const posted = jobs.filter((job) => job.pay);
+  const pays = new Set(posted.map((job) => compactPay(job.pay!)));
+  if (pays.size !== 1) {
+    return posted.length ? "Varies" : <Pay job={jobs[0]!} />;
+  }
+  const pay = <Pay job={posted[0]!} />;
+  return posted.length === jobs.length ? (
+    pay
+  ) : (
+    <span>
+      {pay} <span className={styles["unstated"]}>at {posted.length}</span>
+    </span>
+  );
+}
+
+/**
+ * One employer's same role at several places (a chain posting "Store
+ * Associate" for each store) shares one row, so the list shows roles, not
+ * the same title forty times. It unfolds to a row per store, by town, and
+ * each opening keeps its own page.
+ */
+function placesRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
+  const first = group.jobs[0]!;
+  const places = placeCount(group.jobs);
+  const towns = new Set(group.jobs.map(place)).size;
+  const newest = [...group.jobs].sort(newestFirst)[0]!;
+  const byPlace = [...group.jobs].sort(
+    (left, right) =>
+      place(left).localeCompare(place(right)) ||
+      storeOf(left).localeCompare(storeOf(right), "en-US", { numeric: true }),
+  );
+  return {
+    id: group.key,
+    label: `${group.title} at ${first.employer}, ${places} locations`,
+    cells: {
+      role: (
+        <span className={styles["fold"]}>
+          <span>{group.title}</span>
+          <span className={styles["foldCount"]}>{places} locations</span>
+        </span>
+      ),
+      employer: first.employer,
+      where: towns === 1 ? place(first) : `${towns} towns`,
+      pay: sharedPay(group.jobs),
+      posted: <Posted job={newest} />,
+    },
+    pictures: employerPicture(first.employer),
+    sort: { ...jobSort(newest), where: place(byPlace[0]!) },
+    rows: byPlace.map((job) => ({
+      id: job.detailPath,
+      label: `${job.title} at ${job.employer}, ${place(job)}`,
+      title: job.title,
+      href: job.detailPath,
+      cells: {
+        role: <Link href={job.detailPath}>{storeOf(job)}</Link>,
+        employer: "",
+        where: place(job),
+        pay: <Pay job={job} />,
+        posted: <Posted job={job} />,
+      },
+      sort: jobSort(job),
+      actions: applyAction(job),
+    })),
+  };
+}
+
+function roleRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
+  if (group.jobs.length === 1) {
+    return jobRow(group.jobs[0]!);
+  }
+  return placeCount(group.jobs) > 1 ? placesRow(group) : requisitionRow(group);
+}
+
+/**
+ * What a row says about itself for the browser: the chips it belongs to, so
+ * it can step out the moment one is pressed, and when the newest of its
+ * openings was first seen, so a returning reader sees what came since.
+ */
+function marked(
+  row: GridRow<JobColumn>,
+  jobs: readonly BuffaloNowJob[],
+  firstSeen: ReadonlyMap<string, number> | undefined,
+): GridRow<JobColumn> {
+  const byPath = new Map(jobs.map((job) => [job.detailPath, job]));
+  const data = (
+    members: readonly BuffaloNowJob[],
+  ): Readonly<Record<string, string>> => {
+    const seen = Math.max(
+      ...members.map((job) => firstSeen?.get(job.id) ?? Number.NaN),
+    );
+    const tags = jobShowTags(members);
+    return Number.isFinite(seen)
+      ? { tags, "first-seen": String(seen) }
+      : { tags };
+  };
+  const children = row.rows?.map((child) => {
+    const job = byPath.get(child.id);
+    return job ? { ...child, data: data([job]) } : child;
+  });
+  return children
+    ? { ...row, data: data(jobs), rows: children }
+    : { ...row, data: data(jobs) };
 }
 
 // Full rows carry pay, the source check, and an apply link. Past FULL_ROWS,
@@ -269,6 +399,7 @@ export function JobList({
   fullRows = FULL_ROWS,
   moreLinks = MORE_LINKS,
   narrower = [],
+  firstSeen,
 }: {
   jobs: readonly BuffaloNowJob[];
   label: string;
@@ -276,8 +407,10 @@ export function JobList({
   moreLinks?: number;
   /** Narrower collections that list the openings this page leaves out. */
   narrower?: readonly JobCollectionRelatedGroup[];
+  /** When each opening new this week was first seen, in ms, by job id. */
+  firstSeen?: ReadonlyMap<string, number>;
 }) {
-  const groups = groupRequisitions(jobs);
+  const groups = groupRoles(jobs);
   const full = groups.slice(0, fullRows);
   const rest = groups
     .slice(fullRows)
@@ -294,13 +427,12 @@ export function JobList({
           label={label}
           columns={JOB_COLUMNS}
           rows={full.map((group) =>
-            group.jobs.length === 1
-              ? jobRow(group.jobs[0]!)
-              : requisitionRow(group),
+            marked(roleRow(group), group.jobs, firstSeen),
           )}
           bulk={BULK}
           peek={peekJob}
-          summary={`${inGrid.toLocaleString("en-US")} of ${plural(jobs.length, "opening")} in full`}
+          actionsOnPhone={false}
+          summary={`${inGrid.toLocaleString("en-US")} of ${counted(jobs.length, "opening")} in full`}
         />
       ) : null}
       {linked.length ? (
@@ -313,7 +445,11 @@ export function JobList({
           }
         >
           {linked.map((job) => (
-            <li key={job.detailPath} data-listing="">
+            <li
+              key={job.detailPath}
+              data-listing=""
+              data-tags={jobShowTags([job])}
+            >
               <Link href={job.detailPath}>
                 <span>{job.title}</span>
                 <span>{job.employer}</span>
@@ -334,10 +470,6 @@ export function JobList({
       ) : null}
     </>
   );
-}
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
 export function JobCollectionPage({
@@ -429,8 +561,8 @@ export function JobCollectionPage({
     ],
   };
   const summary = [
-    plural(jobs.length, "current opening"),
-    kind === "employer" ? null : plural(facts.employers, "employer"),
+    counted(jobs.length, "current opening"),
+    kind === "employer" ? null : counted(facts.employers, "employer"),
     `${facts.listingsWithPay.toLocaleString("en-US")} with pay`,
     facts.latestCheck
       ? `checked ${formatBuffaloDate(facts.latestCheck)}`
@@ -476,7 +608,7 @@ export function JobCollectionPage({
             ])}
           >
             <p>
-              {plural(facts.sources, "credited source")}
+              {counted(facts.sources, "credited source")}
               {facts.latestCheck
                 ? ` · Most recently checked ${formatBuffaloDate(facts.latestCheck)}`
                 : ""}

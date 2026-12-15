@@ -6,10 +6,12 @@ import { publicPage as developersPage } from "../(public)/developers/publicPage"
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
+import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
+import { feedLinksMarkdown } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { eventIndexPage } from "@/events/publicPages";
@@ -46,10 +48,15 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 
 ${llmsPageLinks([tuesdaysPage])}
 
+## Releases
+
+${llmsPageLinks([releasesPage])}
+
 ## Jobs and events
 
 ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
+- [Events API](${SITE_URL}/api/events): Free JSON, no key. Upcoming events soonest first, the same search and response as the MCP's search_events: q, topic, from, to, host, venue, type, newSince, limit up to 50, offset. Parameters are documented at /developers#events-api. Every published event as a calendar to subscribe to: ${SITE_URL}/events/calendar.ics.
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks([eventIndexPage()])}
@@ -64,6 +71,10 @@ ${llmsPageLinks(reportDiscoveryPages())}
 - [Projects](${SITE_URL}/projects): Say what you're building in a sentence, or paste a repository or site to see it read. Keep it by email or GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
 - [Builder MCP](${SITE_URL}/developers#builder-mcp): A builder's own agent signs in at ${AGENT_MCP_URL} and works on that builder's private Projects with ${BUILDER_TOOLS.length} tools: ${BUILDER_TOOLS.map((tool) => tool.name).join(", ")}. It starts the builder's projects (buffalo.start, each private, its repository's twelve weeks read right away), records what happened and links sources; Stage moves only on evidence a source shows (a linked repository's commits, a passing site check or deploy, a count of users, a live payment), never on what an agent writes. Not part of the public /mcp.
 
+## Feeds and calendars
+
+${feedLinksMarkdown("llms-txt")}
+
 ## Organizations
 
 ${llmsPageLinks([organizationIndexPage()])}
@@ -76,6 +87,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 - [Public MCP](${SITE_URL}/mcp): Accountless, rate-limited Streamable HTTP for jobs, events, organizations, funding and project checks. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Every tool reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
+- [A2A agent card](${SITE_URL}/.well-known/agent-card.json): The same capabilities as an Agent2Agent card (skills, examples, the MCP endpoint), for agent registries.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)
@@ -89,6 +101,8 @@ ${Object.entries(PUBLIC_SCHEMA_URLS)
 
 ${llmsPageLinks([aboutPage])}
 ${llmsPageLinks([mapIndexPage()])}
+- [Funding widget](${SITE_URL}/embed/funding): Open startup funding, soonest deadline first, as HTML any site may iframe (no script). ?rows= up to 30, ?via=<site> to be credited.
+- [Events widget](${SITE_URL}/embed/events?topic=startups): Upcoming events for one topic (default startups, or all) as HTML any site may iframe. Same ?rows= and ?via=.
 - [Embed client loader](${SITE_URL}/embed/client.js): Read-only Organization embeds at /embed/organizations/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
 `;
 

@@ -4,6 +4,8 @@ import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
 } from "@/test/adminNetworkFixture";
+const signedIn = (url: string) =>
+  new Request(url, { headers: { Authorization: "Bearer a-test-id-token" } });
 let fixture: ReturnType<typeof installAdminNetworkFixture>;
 beforeEach(() => {
   vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
@@ -15,10 +17,21 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("public handle availability", () => {
+describe("handle availability", () => {
+  it("answers only someone signed in, so a stranger can't learn who has a handle", async () => {
+    fixture.seed("handleIndex/maker", { uid: "private-owner" });
+    const stranger = await GET(
+      new Request("https://bp.test/api/builder/handle-check?handle=maker"),
+    );
+    expect(stranger.status).toBe(401);
+    expect(await stranger.json()).toEqual({
+      available: false,
+      error: "Sign in to choose a handle.",
+    });
+  });
   it("requires a valid handle without exposing reservation records", async () => {
     const missing = await GET(
-      new Request("https://bp.test/api/builder/handle-check"),
+      signedIn("https://bp.test/api/builder/handle-check"),
     );
     expect(missing.status).toBe(400);
     expect(await missing.json()).toEqual({
@@ -26,7 +39,7 @@ describe("public handle availability", () => {
       error: "Handle is required",
     });
     const invalid = await GET(
-      new Request("https://bp.test/api/builder/handle-check?handle=a"),
+      signedIn("https://bp.test/api/builder/handle-check?handle=a"),
     );
     expect(invalid.status).toBe(200);
     expect(await invalid.json()).toMatchObject({
@@ -36,7 +49,7 @@ describe("public handle availability", () => {
   });
   it("reflects both indexed and legacy reservations without returning owner identities", async () => {
     const request = () =>
-      new Request("https://bp.test/api/builder/handle-check?handle=maker");
+      signedIn("https://bp.test/api/builder/handle-check?handle=maker");
     expect(await (await GET(request())).json()).toEqual({ available: true });
     fixture.seed("handleIndex/maker", { uid: "private-owner" });
     expect(await (await GET(request())).json()).toEqual({ available: false });

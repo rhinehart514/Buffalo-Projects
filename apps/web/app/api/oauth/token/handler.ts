@@ -92,7 +92,7 @@ export function createTokenPost(dependencies: TokenDependencies) {
       return oauthErrorResponse(
         new OAuthError(
           "invalid_target",
-          "This token only works on the builder MCP.",
+          "This token only works on the Buffalo Projects MCP (/mcp).",
         ),
       );
     }

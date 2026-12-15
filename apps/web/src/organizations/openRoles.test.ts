@@ -156,7 +156,7 @@ describe("organizationOpenRoles", () => {
   });
 
   it("shows pay only when the employer posted it", () => {
-    expect(byId["acme:new"]?.pay).toBe("$30-$40 per hour");
+    expect(byId["acme:new"]?.pay).toBe("$30–$40 an hour");
     expect(byId["acme:old"]?.pay).toBeNull();
     expect(byId["acme:unseen"]?.pay).toBeNull();
   });

@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { PlacePhoto } from "./photos";
 import styles from "./PlaceBand.module.css";
 
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
+
 /**
  * A place across the top of a page, edge to edge, with its credit in the
  * corner. A list prints it in ink (`tone="ink"`); a record opened on its own
@@ -23,7 +25,7 @@ export function PlaceBand({
 }) {
   return (
     <figure className={styles["band"]} data-size={size} data-tone={tone}>
-      <img
+      <ResolvingImage
         src={tone === "ink" ? photo.ink : photo.src}
         alt={photo.alt}
         width={photo.width}

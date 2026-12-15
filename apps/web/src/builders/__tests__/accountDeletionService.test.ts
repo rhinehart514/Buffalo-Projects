@@ -265,6 +265,13 @@ describe("deleteAccountData", () => {
           listCollections: async () => [],
         },
       ]),
+      // A save remembers the facts it compares against; it goes with the account.
+      childCollection("builders/builder-1/savedOpportunities", [
+        {
+          path: "builders/builder-1/savedOpportunities/event:night-market",
+          listCollections: async () => [],
+        },
+      ]),
     ]);
   });
 
@@ -306,6 +313,7 @@ describe("deleteAccountData", () => {
       expect.arrayContaining([
         "builders/builder-1",
         "builders/builder-1/projects/project-1",
+        "builders/builder-1/savedOpportunities/event:night-market",
         "users/builder-1",
         "builderSearchIndex/builder-1",
         "handleIndex/builder-one",
@@ -330,7 +338,7 @@ describe("deleteAccountData", () => {
     ]);
   });
 
-  it("removes the person's presence marks, calendar links and repository suggestions", async () => {
+  it("removes the person's presence marks, calendar links, repository suggestions and last look at Projects", async () => {
     setLinkedDocuments("presenceMarks.uid", [
       {
         path: "presenceMarks/builder-1_night",
@@ -349,10 +357,40 @@ describe("deleteAccountData", () => {
         "presenceCalendars/feed-token",
         "presenceCalendarOwners/builder-1",
         "recordRepoCandidates/builder-1",
+        "projectsVisits/builder-1",
       ]),
     );
     expect(queryCalls).toEqual(
       expect.arrayContaining(["presenceMarks.uid", "presenceCalendars.uid"]),
+    );
+  });
+
+  it("deletes agent keys, share links, used sign-in links and Organization requests outright", async () => {
+    setLinkedDocuments("recordAgentKeys.holderId", [
+      { path: "recordAgentKeys/key-1", listCollections: async () => [] },
+    ]);
+    setLinkedDocuments("recordShareLinks.ownerUid", [
+      { path: "recordShareLinks/link-1", listCollections: async () => [] },
+    ]);
+    setLinkedDocuments("emailDoorRequests.consumedByUid", [
+      { path: "emailDoorRequests/door-1", listCollections: async () => [] },
+    ]);
+    setLinkedDocuments("organizationClaimRequestsV1.claimantSubjectId", [
+      {
+        path: "organizationClaimRequestsV1/claim-1",
+        listCollections: async () => [],
+      },
+    ]);
+
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
+
+    expect(deletedPaths).toEqual(
+      expect.arrayContaining([
+        "recordAgentKeys/key-1",
+        "recordShareLinks/link-1",
+        "emailDoorRequests/door-1",
+        "organizationClaimRequestsV1/claim-1",
+      ]),
     );
   });
 

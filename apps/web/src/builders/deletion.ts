@@ -1,16 +1,25 @@
 import {
   FieldValue,
   type DocumentReference,
+  type Firestore,
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { z } from "zod";
 
+import { EMAIL_SUBSCRIPTIONS_COLLECTION } from "@/alerts/emailSubscriptions";
 import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
 } from "@/domain/builderStatus";
+import {
+  deleteDoorRequestsOf,
+  DOOR_REQUESTS_COLLECTION,
+} from "@/emailDoor/store";
 import { leavePools } from "@/exchanges/poolStore";
+import { COHORT_INTEREST_COLLECTION } from "@/incubator/interest";
+import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "@/organizations/claimRequests";
+import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
@@ -29,6 +38,7 @@ const ACCOUNT_ROOT_COLLECTIONS = [
   "exchangeAttention", // marker that someone moved on one of the account's exchanges
   "presenceCalendarOwners", // the person's private calendar link
   "recordRepoCandidates", // repositories offered to the person to add
+  "projectsVisits", // when the person last looked at Projects
 ] as const;
 
 /** Storage prefixes that are owned directly by an account. */
@@ -220,6 +230,20 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "profile_view_aggregations", fields: ["builderId"] },
   { collection: "view_notification_log", fields: ["builderId"] },
   { collection: "agentActions", fields: ["invokedFor.builderId"] },
+  // Agent keys go, not only switched off: label, reach and secret hash
+  // included (`leaveProjectRecords` switches them off first).
+  { collection: RECORD_COLLECTIONS.agentKeys, fields: ["holderId"] },
+  // Share links the person turned on. One on a project others keep stops
+  // opening once its owner is gone, so it goes rather than keep their id.
+  { collection: RECORD_COLLECTIONS.shareLinks, fields: ["ownerUid"] },
+  // Sign-in links the account used (the ones sent to its address go by email).
+  { collection: DOOR_REQUESTS_COLLECTION, fields: ["consumedByUid"] },
+  // Requests to keep an Organization's page; `forgetSubject` withdraws and
+  // deletes them first, this catches one made in between.
+  {
+    collection: ORGANIZATION_CLAIM_REQUESTS_COLLECTION,
+    fields: ["claimantSubjectId"],
+  },
   { collection: "verifierFlags", fields: ["builderId"] },
   { collection: "employerMatches", fields: ["builderId"] },
 ] as const;
@@ -496,4 +520,51 @@ export async function deleteAccountData(
   }
 
   return { firestoreDocumentsDeleted, storageFilesDeleted };
+}
+
+/**
+ * Collections keyed by an email address rather than the account: Tuesday
+ * night sign-ups and the old email alert subscriptions. Both store the
+ * address normalized.
+ */
+export const EMAIL_KEYED_COLLECTIONS = [
+  COHORT_INTEREST_COLLECTION,
+  EMAIL_SUBSCRIPTIONS_COLLECTION,
+] as const;
+
+function addressesOf(email: string | null): string[] {
+  return email ? [...new Set([email, email.trim().toLowerCase()])] : [];
+}
+
+/**
+ * What the account's address signed up for without the account, and every
+ * sign-in link sent to it or used by it, deleted. Runs before Firebase Auth
+ * forgets the address. Returns how many documents went.
+ */
+export async function deleteEmailRecordsOf(
+  db: Firestore,
+  email: string | null,
+  uid: string,
+): Promise<number> {
+  const addresses = addressesOf(email);
+  const snapshots = await Promise.all(
+    EMAIL_KEYED_COLLECTIONS.flatMap((collection) =>
+      addresses.map((address) =>
+        db.collection(collection).where("email", "==", address).get(),
+      ),
+    ),
+  );
+  const refs = new Map(
+    snapshots.flatMap((snapshot) =>
+      snapshot.docs.map((document) => [document.ref.path, document.ref]),
+    ),
+  );
+  const batch = db.batch();
+  for (const ref of refs.values()) {
+    batch.delete(ref);
+  }
+  if (refs.size > 0) {
+    await batch.commit();
+  }
+  return refs.size + (await deleteDoorRequestsOf(db, email, uid));
 }

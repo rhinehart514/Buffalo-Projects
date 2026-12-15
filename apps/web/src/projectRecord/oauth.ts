@@ -11,10 +11,29 @@ import { z } from "zod";
  */
 
 export const AGENT_MCP_PATH = "/api/agent/mcp";
+/** The one public server: a key or a sign-in there reaches the same tools. */
+export const PUBLIC_MCP_PATH = "/mcp";
+/** Both addresses serve the same server and take the same tokens. */
+export const MCP_PATHS = [PUBLIC_MCP_PATH, AGENT_MCP_PATH] as const;
+export type McpPath = (typeof MCP_PATHS)[number];
 export const AUTHORIZE_PATH = "/oauth/authorize";
 export const TOKEN_PATH = "/api/oauth/token";
 export const REGISTER_PATH = "/api/oauth/register";
 export const PROTECTED_RESOURCE_METADATA_PATH = `/.well-known/oauth-protected-resource${AGENT_MCP_PATH}`;
+
+/** RFC 9728 puts each resource's metadata under its own path. */
+export function protectedResourceMetadataPath(
+  path: McpPath = AGENT_MCP_PATH,
+): string {
+  return `/.well-known/oauth-protected-resource${path}`;
+}
+
+/** Which of the two addresses a request came in on; anything else is the builder one. */
+export function mcpPathOf(url: string): McpPath {
+  return new URL(url).pathname.replace(/\/+$/u, "") === PUBLIC_MCP_PATH
+    ? PUBLIC_MCP_PATH
+    : AGENT_MCP_PATH;
+}
 
 /** A code is good for five minutes and one exchange. */
 export const CODE_TTL_MS = 5 * 60_000;
@@ -22,14 +41,20 @@ export const CODE_TTL_MS = 5 * 60_000;
 /** What a signed-in agent may do: the same default every new agent key gets. */
 export const OAUTH_SCOPES = ["read", "record", "sources", "team"] as const;
 
-export function resourceUrl(site: string): string {
-  return `${site}${AGENT_MCP_PATH}`;
+export function resourceUrl(
+  site: string,
+  path: McpPath = AGENT_MCP_PATH,
+): string {
+  return `${site}${path}`;
 }
 
-/** RFC 9728: what protects the builder MCP and who issues its tokens. */
-export function protectedResourceMetadata(site: string) {
+/** RFC 9728: what protects the MCP at this address and who issues its tokens. */
+export function protectedResourceMetadata(
+  site: string,
+  path: McpPath = AGENT_MCP_PATH,
+) {
   return {
-    resource: resourceUrl(site),
+    resource: resourceUrl(site, path),
     authorization_servers: [site],
     bearer_methods_supported: ["header"],
     scopes_supported: [...OAUTH_SCOPES],
@@ -243,7 +268,7 @@ export function parseAuthorizeRequest(
   if (resource && !sameResource(resource, site)) {
     throw new OAuthError(
       "invalid_target",
-      `Tokens from here only work at ${resourceUrl(site)}.`,
+      `Tokens from here only work at ${resourceUrl(site, PUBLIC_MCP_PATH)} or ${resourceUrl(site)}.`,
     );
   }
   const state = get("state");
@@ -256,8 +281,10 @@ export function parseAuthorizeRequest(
   };
 }
 
+/** A token is good at either address; a listing's ?via= tag doesn't change which. */
 export function sameResource(value: string, site: string): boolean {
-  return value.replace(/\/+$/u, "") === resourceUrl(site);
+  const bare = value.split(/[?#]/u)[0]?.replace(/\/+$/u, "") ?? "";
+  return MCP_PATHS.some((path) => bare === resourceUrl(site, path));
 }
 
 /** RFC 7636 S256: base64url(sha256(verifier)) must equal the stored challenge. */

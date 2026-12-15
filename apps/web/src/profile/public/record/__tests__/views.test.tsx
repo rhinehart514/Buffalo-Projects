@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NOW, project, projectPage } from "./fixtures";
 
+import type { User } from "firebase/auth";
+
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 const actions = vi.hoisted(() => ({
@@ -40,6 +42,8 @@ vi.mock("@/components/patterns/Say/say", () => ({
 }));
 
 const { ProjectView } = await import("../ProjectView");
+const { forgetOwnerReads } = await import("@/profile/ownerReads");
+const { useAuthStore } = await import("@/stores/authStore");
 const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
 
 const reload = vi.fn(async () => undefined);
@@ -106,6 +110,9 @@ async function room(router = recordingRouter(), settings = true) {
 
 describe("ProjectRoom", () => {
   beforeEach(() => {
+    // The room reads its row from the cache the signed-in pages share.
+    forgetOwnerReads();
+    useAuthStore.setState({ user: { uid: "ada" } as User, initialized: true });
     actions.readYourProjects.mockResolvedValue({
       ok: true,
       value: {
@@ -243,8 +250,8 @@ describe("ProjectRoom", () => {
   it("heads the room with its Stage ladder and the move that fills the next rung", async () => {
     await room(recordingRouter(), false);
     expect(await screen.findByRole("list", { name: /^Stage: / })).toBeVisible();
-    // Rungs not reached name the sources that would fill them.
-    expect(screen.getAllByText(/^From /u).length).toBeGreaterThan(0);
+    // Rungs not reached stay blank: the bar's one button asks for a source.
+    expect(screen.queryAllByText(/^From /u)).toHaveLength(0);
     // The team board is gone: no week, no who-has-what, no hand bar.
     expect(screen.queryByText(/Who has what/u)).toBeNull();
     expect(
@@ -277,8 +284,8 @@ describe("ProjectRoom", () => {
     await room();
     const program = await screen.findByRole("link", { name: "43North" });
     expect(program).toHaveAttribute("href", "/funding/43north");
-    expect(screen.getByText("Open to you")).toBeVisible();
-    expect(screen.getByText("Needs an answer")).toBeVisible();
+    expect(screen.getByText("Stated rules fit")).toBeVisible();
+    expect(screen.getByText("Needs one answer")).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Everything open on Funding" }),
     ).toHaveAttribute("href", "/funding");

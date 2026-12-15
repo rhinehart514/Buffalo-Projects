@@ -241,36 +241,6 @@ export function authorizeOrganizationOperation(
   return { allowed: true, reason: "allowed", grant };
 }
 
-export function canReadOrganization(
-  actor: OrganizationActor,
-  organizationId: string,
-  grants: readonly OrganizationGrantV1[],
-  now?: Date | string,
-): boolean {
-  return authorizeOrganizationOperation({
-    actor,
-    organizationId,
-    grants,
-    operation: "read",
-    now,
-  }).allowed;
-}
-
-export function canEditOrganization(
-  actor: OrganizationActor,
-  organizationId: string,
-  grants: readonly OrganizationGrantV1[],
-  now?: Date | string,
-): boolean {
-  return authorizeOrganizationOperation({
-    actor,
-    organizationId,
-    grants,
-    operation: "edit-authored-fields",
-    now,
-  }).allowed;
-}
-
 export function canPublishOrganization(
   actor: OrganizationActor,
   organization: OrganizationRecordV1,

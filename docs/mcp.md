@@ -1,6 +1,6 @@
 # Buffalo Projects MCP
 
-Free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads any project's site or repository by its address. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
+Free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed, never the platform's certificate or sitemap. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
 
 The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`; production `tools/list` is what's live. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
@@ -8,7 +8,8 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 
 | Endpoint                                        | Use                                                                                                                                        | Auth                                        |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `https://buffaloprojects.com/mcp`               | The one public server. Organizations, Jobs, reports, Events, funding, address checks                                                       | None. Rate-limited, public projections only |
+| `https://buffaloprojects.com/mcp`               | The one server. Organizations, Jobs, reports, Events, funding, address checks; `sign_in` adds a person's own Projects on the same address   | None; `sign_in` or a key for Projects       |
+| `GET /api/events`                               | `search_events` over HTTP: one function (`searchAgentEvents` in `events/mcp.ts`) answers both, so filters and output never differ        | None                                        |
 | `/api/jobs/mcp`, `/api/events/mcp`              | Retired 12/10. Every method answers 308 to `/mcp`, so saved clients keep working                                                           | None                                        |
 | `https://buffaloprojects.com/api/agent/mcp`     | Every public tool plus a builder's own Projects ([record tools](#project-record-tools-builder-mcp-beta)); `/mcp` answers the same to a key | OAuth sign-in or a key                      |
 | `apps/cli`                                      | The `buffalo` command: a builder's own Projects, run locally                                                                               | Local, owner-authorized                     |
@@ -18,10 +19,12 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 
 Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
+Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `agentClients` in `apps/web/src/profile/public/record/agentClients.ts`: one server name, `buffalo`, and one ChatGPT path (Plugins, then Add custom MCP server). `/chatgpt` gives a signed-in person the builder address and everyone else `/mcp`.
+
 ```json
 {
   "mcpServers": {
-    "buffalo-projects": {
+    "buffalo": {
       "type": "http",
       "url": "https://buffaloprojects.com/mcp"
     }
@@ -33,11 +36,19 @@ Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
 `server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). The registry name is GitHub-namespaced, so it stays. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`. The registry refuses a version it already has, so bump `version` with any change.
 
+## Resources on `/mcp`
+
+`buffalo://capabilities` is the public capability manifest. `buffalo://releases` is the release log at `/releases` (one release a day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live) as JSON: each day holds its items, each with what an agent can now do (`agents`), absolute links and the pull requests behind it; `apps/web/src/releases/releases.ts` is its one list.
+
 ## Tools on `/mcp`
 
 Names, arguments and limits: the tool list above and each tool's schema in `tools/list`.
 
 `coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs.
+
+`search_jobs` takes `employmentType`, the filter `/jobs/full-time` and `/jobs/part-time` read. `search_events` takes `newSince`: events first listed after it, from the first-seen ledger `/new-this-week` reads. `get_organization` carries what the Organization page shows beyond its sources: `offerings` it published, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`, read by `organizations/pageReads.ts` for both. `get_occupation_figures` is `/data/jobs/cite/{soc}`: the state's Western New York employment, wages and outlook for one occupation beside our posting counts, with each source's citation.
+
+`tools/list` is leaned on `/mcp` and on a keyed call alike (`app/mcp/leanToolList.ts`): no `$schema`, titles, date regexes or safe-integer bounds; output schemas drop checks that only validate our own answer and write each repeated shape once under `$defs`. On 12/15 that took the keyed list from 202 KB to 159 KB and the public one from 153 KB to 137 KB, with `get_occupation_figures` and the Organization fields added. Each output schema then keeps only its top-level fields (`shallowOutputSchema`): nested result shape was most of the list, and every answer still carries every field. `search_funding` returns 10 programs by default; `total` says how many matched.
 
 `get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows; the CSV stays a link. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay. `noEquityStated` is true only when the program's page says it takes no equity.
 
@@ -47,11 +58,11 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds twelve tools over a builder's own projects, teams and handoffs. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these twelve, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds thirteen tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these thirteen, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only, plus `sign_in`: called without a key it answers HTTP 401 with `/mcp`'s own sign-in (`/.well-known/oauth-protected-resource/mcp`), so an MCP client opens the browser, the person says yes once, and the client retries with the key it was given (12/15). A token is good at either address (`sameResource`). Clients that sign in only when they connect, such as Claude.ai's connector settings, still sign in at `/api/agent/mcp`, so the builder setup links keep that address; a client that keeps the tool list it got before signing in needs a reconnect to see the record tools. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
-- An agent key (`bpk_…`, made on `/agents`) or an account key (`bp_…`) gets the record tools, acting as that key. Publishing, membership and a project's status are never a key's.
+- An agent key (`bpk_…`, made on `/agents`) or an account key (`bp_…`) gets the record tools, acting as that key. Publishing, membership and a project's status are never a key's. `buffalo.update` (rename, new line) is listed only to a key with the manage scope; sign-in and new keys don't carry it.
 - Tools call the site's own APIs, so every hosted caller shares the record API's per-address budget. Split it when real load proves it.
 
 Each teammate makes their own key, so every action is attributed and can be revoked alone.
@@ -65,7 +76,7 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record, sources and team (`OAUTH_SCOPES`), so it can attach a source and read its person's teams as well as record. A connection made before 12/14 has no team scope until it signs in again.
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record, sources and team (`OAUTH_SCOPES`), so it can attach a source and read its person's teams as well as record. A connection made before 12/14 has no team scope until it signs in again. The consent page lists exactly these, a line each (`projectRecord/consentLines.ts`, held equal to `OAUTH_SCOPES` by its test); there is no subset to pick, because the server grants the whole set.
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
@@ -77,7 +88,7 @@ A builder says "put my projects in Buffalo Projects" and their agent calls `buff
 
 Who may start one (`assertCanStart` in `projectRecord/store.ts`): a person, a key with `manage`, or a key with `record` and no project limit (what sign-in mints). A key starts only `active` projects, for its own person, and needs `sources` to name a repo or site. A revoked key starts nothing. Only a person deletes a project, which frees its repo to be started again.
 
-`buffalo.attach` reads a GitHub repo or a site right away too, instead of waiting for the nightly read; `history` says `read`, `nightly` (GitHub said wait, tonight's read fills it) or `unreadable` (GitHub doesn't show it publicly).
+`buffalo.attach` reads a GitHub repo or a site right away too, instead of waiting for the nightly read; `history` says `read`, `nightly` (GitHub said wait, tonight's read fills it) or `unreadable` (GitHub doesn't show it publicly). It also attaches a YouTube channel, a Substack, Medium or podcast feed (kind `channel`), an npm, PyPI or Hugging Face package (`package`), a Luma calendar or Meetup group (`events`), a Kickstarter campaign (`campaign`) and a Shopify store (`store`), each read from its own public pages (`projectRecord/read/public.ts`): videos, posts and episodes, releases, events hosted and products listed become dated releases, with followers, members, downloads, backers or products as measures. A site address that is really one of these attaches as what it is. Each of these must be shown to be the person's first: it attaches with `history: "unconfirmed"` and a `confirm` `{code, service, place}`; once the person puts the code in that public description (or README or bio), attaching it again checks, confirms and reads it. Until then nothing from it is read or counted, and the first project to confirm an address keeps it; other unconfirmed copies are taken off. Every reader asks the service's robots.txt first, as job sources do; a disallowed page is noted not read. Etsy, Eventbrite and Indiegogo don't allow automated readers, so their links are refused.
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
@@ -88,6 +99,8 @@ These are not on the public `/mcp` endpoint.
 ### What an agent sees of other agents
 
 `/agents` shows a signed-in person every agent they connected (keys and sign-ins alike: a sign-in is a key labelled "(signed in)"), what each may do, which projects it reaches, when it was last used, its events per week for twelve weeks, and what agents recorded lately on their projects. All of it is read from the record's events, by `actor`, never from logs (`projectRecord/agents.ts`, `GET /api/agents`).
+
+Under the table is the log: one row per record tool (`buffalo.*`) an agent called through this server, newest first, with a strip of calls each hour for the last day and the agents that called in the last five minutes. The MCP route writes the row once the call answers (`answeredRecordCalls` in `app/api/agent/mcp/handler.ts`, `projectRecord/agentCallStore.ts`): the tool, the key, the project or team it named, a few counts, and whether it went through, never the text it sent. Public tools are not logged here. Rows live under the person, only the server reads them, they are kept 30 days and go with the account. `GET /api/agents` carries them as `calls`; `GET /api/agents/calls?since=` returns what came after, so an open page adds rows as they arrive. An agent reads the same as `agents.calls` in `buffalo.project` without a projectId: a key that reaches every project sees every call, one limited to some sees its own calls and calls on the projects it reaches.
 
 An agent reads the same through its own reach, in `buffalo.project` without a projectId (`agents`): itself (`you: true`), and its person's other agents that share a project with it, each listed with only the shared projects, plus what agents recorded on the projects it reaches. A key limited to one project never learns the names of the others. A key without `read` gets nothing.
 
@@ -107,7 +120,7 @@ Each project has a brief: short notes its owners write, in sections that follow 
 
 `buffalo.project` with a `projectId` leads with `now` (`apps/mcp/src/nowRead.ts`), also sent as the first text block: what the agent can act on in that project, in order. First the handoffs that are its move, each with its exact next call; then what waits on its person, with the link to give them; then health's `urgent` facts with the points each costs, a missing source carrying the `buffalo.connect` or `buffalo.attach` call that answers it. Facts and calls, never advice. It reads `/api/handoffs` alongside the project; a key that can't read handoffs still gets the project, with `now` from health alone.
 
-`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source's own reader wrote (`readBySource`), private sources such as Stripe and Plausible included, since only the project's people and their agents read them (a public card and a Team's table read public sources only); `connected` is empty when no source is, and `agentHelp` is the same weekly share as the top-level `agentHelp`, from the same evidence. The readings also carry `health` (`projectRecord/health.ts`: `urgent`, at most three things costing the score most with the points each costs, the score, its `formula`, each part's checks with what its source showed and the source kinds that would answer an unanswered one, the score at the end of each of the last twelve weeks, and the funding count beside it), `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
+`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source's own reader wrote (`readBySource`), private sources such as Stripe and Plausible included, since only the project's people and their agents read them (a public card and a Team's table read public sources only); `connected` is empty when no source is, and `agentHelp` is the same weekly share as the top-level `agentHelp`, from the same evidence. The readings also carry `health` (`projectRecord/health.ts`: `urgent`, at most three things costing the score most with the points each costs, the score, its `formula`, each part's checks with what its source showed and the source kinds that would answer an unanswered one, the score at the end of each of the last twelve weeks, and the funding count beside it), `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same. Our own nightly site check is not progress: it counts toward no day worked and never resets the quiet count, so a project with only checks goes grey after 14 days.
 
 `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 
@@ -125,11 +138,15 @@ Company facts are the brief's `company` section. People write them on the projec
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 
+### Your week
+
+`buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/week` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed). Hiding a row, answering "did you apply" and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#your-week).
+
 ### Handoffs
 
 Work handed between people and agents on a project, in the A2A task shape (12/14). Rules: [architecture](architecture.md#project-record). Every handoff an agent reads carries `turn` (yours, theirs, a-person, done), `next` (the exact call to make, also sent as the first text block) and `link` (`/h/:id`, the page a person opens).
 
-- `buffalo.handoffs` (read). No arguments: `waiting` (this key's move, oldest first: work handed to it, and questions on what it or its person asked), `asked`, `forYourPerson` (what waits on the person holding the key, such as an approval, each with its link), `counts` and a `cursor`; with `since: cursor`, also `changed` (everything of the key's that moved, finished ones too). The cursor trails now by a minute, so an item can come twice. `projectId`: the project's handoffs and `canHandTo`, its owners and contributors and every live key of theirs that reaches it and can record, by name and id, never an email. `handoffId`: one handoff, with the names of the people it mentions. `GET /api/handoffs?since=`, `GET /api/projects/:id/handoffs?state=all`, `GET /api/handoffs/:id`.
+- `buffalo.handoffs` (read). No arguments: `waiting` (this key's move, oldest first: work handed to it, and questions on what it or its person asked), `asked`, `forYourPerson` (what waits on the person holding the key, such as an approval, each with its link), `counts` and a `cursor`; with `since: cursor`, also `changed` (everything of the key's that moved, finished ones too). The cursor trails now by a minute, so an item can come twice. `projectId`: the project's handoffs and `canHandTo`, its owners and contributors and every live key of theirs that reaches it and can record, by name and id, never an email. `handoffId`: one handoff, with the names of the people it mentions. `GET /api/handoffs?since=`, `GET /api/projects/:id/handoffs?state=all`, `GET /api/handoffs/:id`. Lists carry each handoff's `lastMove` and `moves` (a count) in place of `history`; `handoffId` returns the whole history.
 - `buffalo.handoff`: hand work to a `to` from `canHandTo`, with a `clientId` you would reuse on retry. `POST /api/projects/:id/handoffs`.
 - `buffalo.handoff_state`: move one, with a message and links. With `input-required`, `consent: { ask }` asks a person to approve one step (publishing, sending, applying). `PATCH /api/projects/:id/handoffs/:handoffId`.
 - Prompt `hand_off_work` (`ask?`, `projectId?`): walks an agent through handing work off or picking it up.
@@ -146,7 +163,9 @@ The server is stateless JSON, so it cannot ask the person through MCP elicitatio
 2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`.
 3. After deploy, call `tools/list` on `https://buffaloprojects.com/mcp` and confirm the tool is there. Merged is not shipped.
 4. Never register a private write or a protected command on a public endpoint.
-5. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as yours, never as outside use.
+5. Every public read result carries `credit`, the line an agent repeats when it passes the result on (in structured content, declared optional in the output schema, and inside the text). `creditPublicResults` in `src/adapters/mcp/credit.ts` adds it to each tool registered after it, so a new read tool gets it by being added to that file's list; `report_job_issue` (a write), `sign_in` (no Buffalo data) and `show_buffalo_opportunities` (the ChatGPT card's strict contract) don't carry it.
+6. The A2A agent card at `/.well-known/agent-card.json` (`app/mcp/agentCard.ts`) describes the same reads as skills and points at `/mcp`; we serve MCP, not A2A, and the card says so.
+7. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging. Needs gcloud, logged in. Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as yours, never as outside use.
    - Quote readers and real reads, not callers. A probe only connects (scanners, directories checking we're up). An agent lists or calls tools. A real read is any tool call except `get_buffalo_projects_vision`, which directories called on connect until it was cut on 12/10; the script still discounts it for older lines. Readers back another day is the retention number.
    - Each listing points at `/mcp?via=<listing>`, and the report credits callers to it under "by listing". `via` is a lowercase slug of up to 40 characters, and anything else is dropped.
    - Usage lines are kept ten years in the `mcp-usage` log bucket, filled by the `mcp-usage` sink from 12/7/2026. The default bucket keeps 30 days. The report reads both and removes duplicates. Lines before 11/30/2026 were never collected.

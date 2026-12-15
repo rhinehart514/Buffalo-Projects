@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { isValidElement } from "react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { say, SAID_FOR_MS, UNDO_FOR_MS } from "./say";
 import { SayCapsule } from "./SayCapsule";
+import { UndoCountdown } from "./UndoCountdown";
 
 function Capsule() {
   return (
@@ -103,5 +105,43 @@ describe("say", () => {
     // @ts-expect-error: every message carries undo or says irreversible.
     const unsaid: Parameters<typeof say>[0] = { text: "Saved" };
     expect(unsaid.text).toBe("Saved");
+  });
+});
+
+describe("say countdown", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  it("keeps an undo toast until its countdown ends, not sonner's timer", () => {
+    const success = vi.spyOn(toast, "success");
+    say({
+      look: "toast",
+      tone: "done",
+      text: "Removed",
+      undo: () => {},
+      countdown: true,
+    });
+    const options = success.mock.calls[0]?.[1];
+    expect(options?.duration).toBe(Number.POSITIVE_INFINITY);
+    expect(options?.action).toEqual(expect.objectContaining({ label: "Undo" }));
+    expect(isValidElement(options?.description)).toBe(true);
+  });
+  it("counts the seconds left down and ends the toast at zero", () => {
+    vi.useFakeTimers();
+    const done = vi.fn();
+    render(<UndoCountdown until={Date.now() + UNDO_FOR_MS} onDone={done} />);
+    expect(screen.getByText(`Undo for ${UNDO_FOR_MS / 1000}s`)).toBeVisible();
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(
+      screen.getByText(`Undo for ${UNDO_FOR_MS / 1000 - 5}s`),
+    ).toBeVisible();
+    expect(done).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(UNDO_FOR_MS);
+    });
+    expect(done).toHaveBeenCalledTimes(1);
   });
 });

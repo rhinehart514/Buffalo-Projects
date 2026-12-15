@@ -25,7 +25,9 @@ import { ensureCohortSignupAccount } from "./signupAccount";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
-const COLLECTION = "cohortInterest";
+/** Tuesday night sign-ups, one per address, keyed by an HMAC of it. */
+export const COHORT_INTEREST_COLLECTION = "cohortInterest";
+const COLLECTION = COHORT_INTEREST_COLLECTION;
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
 

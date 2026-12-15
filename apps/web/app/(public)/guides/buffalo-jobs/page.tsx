@@ -9,6 +9,7 @@ import {
   readPublicJobPublication,
   type PublicJobCollectionSummary,
 } from "@/composition/publicJobReads";
+import { counted } from "@/lib/counted";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobRoles } from "@/queries/jobRoles";
@@ -40,13 +41,13 @@ function CollectionLinks({
   }
   return (
     <section>
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
         {collections.map((collection) => (
           <li key={collection.slug}>
             <Link
               href={`/jobs/${route}/${collection.slug}`}
-              className="focus-blue inline-flex min-h-8 items-center text-body text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
+              className="focus-blue inline-flex min-h-8 items-center text-body text-ink underline decoration-line-strong underline-offset-4 hover:text-link"
             >
               {formatLabel(collection.label)}
             </Link>{" "}
@@ -110,7 +111,7 @@ export default function BuffaloJobsGuide() {
         ...publication.employerCollections.slice(0, 5).map((employer) => ({
           label: `Jobs at ${employer.label}`,
           href: `/jobs/employer/${employer.slug}`,
-          note: `${employer.count} current source-attributed opening${employer.count === 1 ? "" : "s"}`,
+          note: counted(employer.count, "current source-attributed opening"),
         })),
       ]}
     >

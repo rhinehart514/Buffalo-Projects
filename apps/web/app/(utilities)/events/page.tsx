@@ -112,6 +112,19 @@ function itemListJsonLd(
   };
 }
 
+/**
+ * The stamp's source line: the hosts of the upcoming events, the same set the
+ * questions below count, so the page never names two different numbers.
+ */
+function organizersLine(
+  events: readonly { readonly host?: string | null }[],
+): string {
+  const hosts = new Set(events.map((event) => event.host)).size;
+  return hosts === 1
+    ? "1 organizer’s own page"
+    : `${hosts.toLocaleString("en-US")} organizers’ own pages`;
+}
+
 /** Holidays first, then each topic, then the busiest venues and series. */
 function eventBrowseLinks({ events, today }: EventReadContext) {
   return [
@@ -160,6 +173,11 @@ export default async function EventsPage() {
         week={week}
         calendarPath="/events/calendar.ics"
         mapPath="/map?layers=event"
+        stamp={{
+          from: organizersLine(projection.data.events),
+          checkedAt: eventContext.snapshot.generatedAt,
+          ask: true,
+        }}
       />
       <section aria-labelledby="events-browse" className={styles["questions"]}>
         <h2 id="events-browse">Browse Buffalo events</h2>

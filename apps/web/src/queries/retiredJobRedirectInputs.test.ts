@@ -1,8 +1,5 @@
 import "@/test/pinJobsSnapshotClock";
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import { getBuffaloNowProjection } from "./buffaloNow";
@@ -12,14 +9,11 @@ import {
 } from "./retiredJobRedirectInputs";
 
 import { JobHistorySchema } from "@/changes/jobHistory";
+import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { getKnownJobSlugs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
-const history = JobHistorySchema.parse(
-  JSON.parse(
-    readFileSync(resolve(__dirname, "../data/job-history.json"), "utf8"),
-  ),
-);
+const history = readBundledSnapshot("jobHistory", JobHistorySchema);
 
 describe("retired job redirect inputs", () => {
   it("reads one posting per history record, dated by its last listing", () => {

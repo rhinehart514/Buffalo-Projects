@@ -45,7 +45,7 @@ const MAX_CELL_PX = 24;
  */
 const DAYS_PER_COLUMN = 7;
 /** Narrow screens keep axis labels further apart. */
-const NARROW = "(max-width: 860px)";
+const NARROW = "(max-width: 1023px)";
 
 function subscribeNarrow(notify: () => void): () => void {
   if (typeof window.matchMedia !== "function") {
@@ -60,6 +60,14 @@ const isNarrow = (): boolean =>
   typeof window.matchMedia === "function" && window.matchMedia(NARROW).matches;
 
 const noop = (): (() => void) => () => undefined;
+
+/**
+ * Where a role is, without the country every Buffalo listing repeats:
+ * "Buffalo, NY, USA; Chicago, IL, USA" reads "Buffalo, NY; Chicago, IL".
+ */
+export function placeLabel(place: string): string {
+  return place.replace(/,\s*(USA|United States)(?=\s*(;|$))/gu, "");
+}
 
 /** A record id as an id attribute: no whitespace. */
 const rowId = (role: OpenRole): string => role.id.replace(/\s+/gu, "_");
@@ -516,7 +524,7 @@ export function OpenRoles({
                   .filter(Boolean)
                   .join(". ")}
               </span>
-              <span className={styles["place"]}>{role.place}</span>
+              <span className={styles["place"]}>{placeLabel(role.place)}</span>
               {role.said ? (
                 <span className={styles["said"]}>{role.said}</span>
               ) : null}

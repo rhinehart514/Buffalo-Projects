@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { SourceKind } from "@buffalo/schema";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ownerPage, projectPage } from "./fixtures";
@@ -25,13 +26,20 @@ const read = vi.hoisted(() => ({
 vi.mock("@/projectRecord/publicRead", () => read);
 const claim = vi.hoisted(() => ({
   addRepoProject: vi.fn(),
+  addAddressProject: vi.fn(async () => ({ projectId: "p1" })),
+  attachAddress: vi.fn(async () => ({
+    kind: "repo",
+    label: "ada/truckmap",
+    confirm: null,
+    line: null,
+  })),
   listRepoCandidates: vi.fn(),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- adding a repository reads GitHub over the network
 vi.mock("@/projectRecord/read/claim", () => claim);
 interface StoredSource {
   readonly id: string;
-  readonly kind: "repo" | "site";
+  readonly kind: SourceKind;
   readonly key: string;
   readonly label: string;
   readonly url: string | null;
@@ -65,6 +73,10 @@ const store = vi.hoisted(() => ({
 // oxlint-disable-next-line anti-slop/no-module-mocking -- record writes run Firestore transactions; tests/projectRecord covers them on the emulator
 vi.mock("@/projectRecord/store", () => store);
 
+// No Redis in tests: the paste budget meters locally, as it does when Redis is down.
+vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+
 const actions = await import("../ownerActions");
 const TOKEN = "a-firebase-id-token-for-ada";
 const ada = {
@@ -81,6 +93,37 @@ beforeEach(() => {
 });
 
 describe("owner actions", () => {
+  it("give each person a budget of pastes and attaches an hour, since each reads pages elsewhere", async () => {
+    auth.verifyBuilderSubject.mockResolvedValue({ ...ada, uid: "uid-paster" });
+    for (let paste = 0; paste < 20; paste += 1) {
+      expect(
+        await actions.addRepository(TOKEN, `https://ada${paste}.example`),
+      ).toMatchObject({ ok: true });
+    }
+    for (let attach = 0; attach < 10; attach += 1) {
+      expect(
+        await actions.attachToProject(TOKEN, "truckmap", "ada/truckmap"),
+      ).toMatchObject({ ok: true });
+    }
+    const over = await actions.attachToProject(TOKEN, "truckmap", "ada/x");
+    expect(over).toEqual({
+      ok: false,
+      error: expect.stringMatching(
+        /^That’s a lot of links in an hour\. Try again in \d+ minutes?\.$/u,
+      ),
+    });
+    expect(await actions.addRepository(TOKEN, "ada/y")).toMatchObject({
+      ok: false,
+    });
+    expect(claim.addAddressProject).toHaveBeenCalledTimes(20);
+    expect(claim.attachAddress).toHaveBeenCalledTimes(10);
+    // Someone else's budget is their own.
+    auth.verifyBuilderSubject.mockResolvedValue(ada);
+    expect(await actions.addRepository(TOKEN, "ada/z")).toMatchObject({
+      ok: true,
+    });
+  });
+
   it("do nothing for someone signed out", async () => {
     auth.verifyBuilderSubject.mockResolvedValue(null);
     expect(await actions.readOwnPage(TOKEN, "ada")).toMatchObject({

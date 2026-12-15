@@ -20,6 +20,7 @@ import {
   SECTORS,
   WORK_MODES,
   type CompensationPeriod,
+  type EmploymentType,
   type OpportunityKind,
   type Sector,
   type SourceTier,
@@ -59,6 +60,8 @@ export interface JobSearchQuery {
   opportunityKind: OpportunityKind | null;
   sector: Sector | null;
   workMode: WorkMode | null;
+  /** How the posting says the job is held: full_time, part_time, per_diem. */
+  employmentType?: EmploymentType | null;
   sourceTier: SourceTier | null;
   minPay: number | null;
   compensationPeriod: CompensationPeriod | null;
@@ -139,6 +142,12 @@ function matchesQuery(
     return false;
   }
   if (query.sector !== null && posting.sector !== query.sector) {
+    return false;
+  }
+  if (
+    query.employmentType != null &&
+    posting.employmentType !== query.employmentType
+  ) {
     return false;
   }
   if (query.sourceTier !== null && posting.sourceTier !== query.sourceTier) {

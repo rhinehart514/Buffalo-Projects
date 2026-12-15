@@ -111,8 +111,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             >
               <AlertCircle
                 aria-hidden
-                size={24}
-                strokeWidth={1.5}
+                size={20}
                 style={{ margin: "0 auto", color: FOUNDATIONS.error }}
               />
               <h1

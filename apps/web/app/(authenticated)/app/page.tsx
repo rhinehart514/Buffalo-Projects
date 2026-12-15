@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { HomeLanding } from "./HomeLanding";
 import { OwnPageRedirect } from "./OwnPageRedirect";
 
 const projectParam = z.string().nullable().catch(null);
@@ -9,9 +10,10 @@ const projectParam = z.string().nullable().catch(null);
 export const metadata: Metadata = { title: "Your projects" };
 
 /**
- * /app: a builder's projects are their workspace, so /app (and every old
- * /app address the middleware folds into it) lands on /projects, or on one
- * project with ?project=. ?add= carries an address pasted before signing in.
+ * /app: where signing in lands with nowhere else to go (and every old /app
+ * address the middleware folds into it): Projects once you have a project,
+ * Your week before that; one project with ?project=. ?add= carries an
+ * address pasted before signing in to Projects.
  */
 export default async function AppHomePage({
   searchParams,
@@ -22,9 +24,10 @@ export default async function AppHomePage({
   const one = projectParam.parse(project ?? null);
   if (!one) {
     const address = projectParam.parse(add ?? null);
-    redirect(
-      address ? `/projects?add=${encodeURIComponent(address)}` : "/projects",
-    );
+    if (address) {
+      redirect(`/projects?add=${encodeURIComponent(address)}`);
+    }
+    return <HomeLanding />;
   }
   return <OwnPageRedirect project={one} />;
 }

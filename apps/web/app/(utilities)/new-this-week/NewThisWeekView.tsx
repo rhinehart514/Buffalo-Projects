@@ -6,6 +6,7 @@ import {
   IndexPage,
   IndexRow,
 } from "@/components/patterns/IndexPage";
+import { counted } from "@/lib/counted";
 import { NEW_THIS_WEEK_LIMITS, type NewThisWeek } from "@/queries/newThisWeek";
 
 function formatDay(value: string): string {
@@ -29,9 +30,9 @@ export function NewThisWeekView({
     (total, employer) => total + employer.openings,
     0,
   );
-  const eventsTitle = `${events.length} new upcoming event${events.length === 1 ? "" : "s"}`;
-  const jobsTitle = `${jobs.length} new opening${jobs.length === 1 ? "" : "s"}`;
-  const employersTitle = `${addedEmployers.length} employer${addedEmployers.length === 1 ? "" : "s"} added`;
+  const eventsTitle = counted(events.length, "new upcoming event");
+  const jobsTitle = counted(jobs.length, "new opening");
+  const employersTitle = `${counted(addedEmployers.length, "employer")} added`;
   return (
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
@@ -123,7 +124,7 @@ export function NewThisWeekView({
                 href={employer.employerPath}
                 meta={`added ${formatDay(employer.firstSeenAt)}`}
                 title={employer.employer}
-                side={`${employer.openings} current opening${employer.openings === 1 ? "" : "s"}`}
+                side={counted(employer.openings, "current opening")}
               />
             ))}
         >

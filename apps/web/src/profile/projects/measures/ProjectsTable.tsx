@@ -1,16 +1,28 @@
 "use client";
 
+import { commitAgentSchema } from "@buffalo/schema";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type MouseEvent,
+  type Ref,
+  type ReactNode,
 } from "react";
 
-import { CrosshairProvider, MeasureCell, measureViews } from "./charts";
+import {
+  CrosshairProvider,
+  MeasureCell,
+  measureViews,
+  ProjectSeal,
+} from "./charts";
+import { Lead } from "./Lead";
 import {
   LEAD_KEYS,
   MeasureFigure,
@@ -18,24 +30,33 @@ import {
   ProjectTimeline,
   REST_KEYS,
   SOURCES_HREF,
-  UsedFigure,
 } from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
-import { FORMULAS, percent, times, weekWord } from "./words";
+import {
+  arrangeRows,
+  changedKeys,
+  foldLabel,
+  sinceWord,
+  type RowView,
+} from "./rows";
+import { FORMULAS } from "./words";
 
 import { Link } from "@/components/common/Link";
-import { ShareArea, WeekBars } from "@/components/patterns/Chart";
+import { isTyping, useClockKeys } from "@/components/patterns/Chart";
 import {
+  AgentPresence,
   BrandMark,
   ChartCell,
+  ChartCellEmpty,
+  ChartFold,
   ChartRow,
   ChartRowSpan,
   ChartTable,
   EmptySlot,
-  Figure,
+  EvidenceBody,
   FigureGrid,
-  LeadRow,
   RowHead,
+  SinceMark,
   SourceStamp,
   StageGlyph,
 } from "@/components/patterns/Instrument";
@@ -46,9 +67,14 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { FILLS_PROJECT, kindMarks, markWords } from "@/profile/marks";
+import {
+  agentMark,
+  FILLS_PROJECT,
+  kindMarks,
+  markWords,
+} from "@/profile/marks";
 import type { YourProject } from "@/profile/public/record/ownerActions";
-import { QUIET_DAYS } from "@/projectRecord/measures";
+import { PRESENCE_MINUTES } from "@/projectRecord/glance";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
@@ -59,10 +85,8 @@ import type { ProjectReadings } from "@/projectRecord/readings";
  * Instrument and Chart; nothing here is drawn by hand.
  */
 
-const PHONE = "(max-width: 767px)";
-const WEEKS = 12;
+const PHONE = "(max-width: 639px)";
 const ROW_CHART = 28;
-const LEAD_CHART = 40;
 
 function subscribePhone(onChange: () => void): () => void {
   const query = window.matchMedia(PHONE);
@@ -140,40 +164,241 @@ export function stampOf(
   };
 }
 
+/** A project's row in the table or the phone list. */
+function rowOf(projectId: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[data-row="${projectId.replace(/["\\]/gu, "\\$&")}"]`,
+  );
+}
+
+/** Focus a project's row: the link on its name. */
+function focusRow(projectId: string) {
+  rowOf(projectId)?.querySelector<HTMLElement>("a")?.focus();
+}
+
+/**
+ * Change the address for Peek without the page's crossfade: the App Router
+ * treats any history change as a move between pages, and its root
+ * transition would fade the whole screen over Peek's own motion.
+ */
+function addressOnly(change: () => void) {
+  const root = document.documentElement;
+  root.setAttribute("data-peek-address", "");
+  change();
+  window.setTimeout(() => root.removeAttribute("data-peek-address"), 400);
+}
+
+/** A motion token's value, read from foundations.css. */
+function token(name: string): string {
+  return window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+}
+
+/**
+ * Peek grows out of the row it opened from: it starts as that row's band,
+ * in the selected row's tint, and opens to its full height, its contents
+ * coming in as it lands. Opened from elsewhere, or under reduced motion, it fades.
+ */
+function useGrowFrom(
+  panel: { readonly current: HTMLElement | null },
+  inside: { readonly current: HTMLElement | null },
+  from: DOMRect | null,
+) {
+  const start = useRef(from);
+  useLayoutEffect(() => {
+    const node = panel.current;
+    // jsdom has no Web Animations.
+    if (!node || !("animate" in node)) {
+      return undefined;
+    }
+    const duration = Number.parseFloat(token("--duration-settle")) || 220;
+    const easing = token("--ease-out") || "ease-out";
+    const rect = start.current;
+    if (
+      !rect ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const fade = node.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration,
+        easing,
+      });
+      return () => fade.cancel();
+    }
+    const box = node.getBoundingClientRect();
+    const height = Math.min(rect.height, box.height);
+    const top = Math.min(Math.max(rect.top - box.top, 0), box.height - height);
+    const bottom = Math.max(0, box.height - top - height);
+    const round = window.getComputedStyle(node).borderTopLeftRadius || "0px";
+    // The selected row's tint, made opaque so nothing shows through.
+    const live = token("--color-live") || "transparent";
+    const card = token("--color-card") || "white";
+    const grow = node.animate(
+      [
+        {
+          clipPath: `inset(${top}px 0px ${bottom}px 0px round 0px)`,
+          backgroundColor: `color-mix(in oklab, ${live} 8%, ${card})`,
+        },
+        {
+          clipPath: `inset(0px 0px 0px 0px round ${round})`,
+          backgroundColor: card,
+        },
+      ],
+      // A drawer entering: --duration-settle with --ease-settle.
+      { duration, easing: token("--ease-settle") || easing },
+    );
+    const come = inside.current?.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }],
+      { duration, easing: "linear" },
+    );
+    return () => {
+      grow.cancel();
+      come?.cancel();
+    };
+  }, [panel, inside]);
+}
+
+/** What a page outside the table may ask it to do. */
+export interface TableHandle {
+  /** Open this project in Peek. */
+  readonly peek: (projectId: string) => void;
+}
+
 export function ProjectsTable({
   projects,
   readings,
   onRetry,
+  view = ALL,
+  since = null,
+  onAdd,
+  onDelete,
+  handle,
+  narrowed,
 }: {
   projects: readonly YourProject[];
   readings: Readings;
   onRetry: () => void;
+  /** Says how the rows are narrowed, with the way back; under the lead row. */
+  narrowed?: ReactNode;
+  /** What the command field narrowed the rows to. */
+  view?: RowView;
+  /** When the person last looked: what arrived after it rises, marked. */
+  since?: string | null;
+  /** A pressed: open Add project. */
+  onAdd?: () => void;
+  /** Delete pressed in Peek: the page deletes it, with Undo. */
+  onDelete?: (item: YourProject) => void;
+  handle?: Ref<TableHandle>;
+}) {
+  return (
+    <CrosshairProvider>
+      <Table
+        projects={projects}
+        readings={readings}
+        onRetry={onRetry}
+        view={view}
+        since={since}
+        onAdd={onAdd}
+        onDelete={onDelete}
+        handle={handle}
+        narrowed={narrowed}
+      />
+    </CrosshairProvider>
+  );
+}
+
+const ALL: RowView = { kind: "all" };
+
+function Table({
+  projects,
+  readings,
+  onRetry,
+  view,
+  since,
+  onAdd,
+  onDelete,
+  handle,
+  narrowed,
+}: {
+  projects: readonly YourProject[];
+  readings: Readings;
+  onRetry: () => void;
+  narrowed?: ReactNode;
+  view: RowView;
+  since: string | null;
+  onAdd?: (() => void) | undefined;
+  onDelete?: ((item: YourProject) => void) | undefined;
+  handle?: Ref<TableHandle> | undefined;
 }) {
   const phone = usePhone();
+  const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [unfolded, setUnfolded] = useState(false);
   const pushed = useRef(false);
   const home = useRef<string | null>(null);
   const read: Readonly<Record<string, ProjectReadings>> =
     readings.status === "ready" ? readings.value : NONE;
   const loading = readings.status === "loading";
+  useClockKeys(!phone);
 
+  // Which project Peek has open, read by show without waiting a render.
+  const openRef = useRef<string | null>(null);
+  // The row Peek opened from: it grows out of that row's band.
+  const from = useRef<DOMRect | null>(null);
   const show = useCallback((item: YourProject) => {
     home.current ??= window.location.pathname + window.location.search;
+    const walking = openRef.current !== null;
+    if (!walking) {
+      from.current = rowOf(item.project.id)?.getBoundingClientRect() ?? null;
+    }
+    openRef.current = item.project.id;
     setOpen(item.project.id);
-    if (window.location.pathname !== item.project.path) {
-      window.history.pushState(null, "", item.project.path);
-      pushed.current = true;
-    }
+    setActive(item.project.id);
+    // One history entry for the whole visit: walking replaces it, so Back
+    // (or Esc) lands on Your projects, not on the project before.
+    addressOnly(() => {
+      if (window.location.pathname !== item.project.path) {
+        if (walking && pushed.current) {
+          window.history.replaceState(null, "", item.project.path);
+        } else {
+          window.history.pushState(null, "", item.project.path);
+          pushed.current = true;
+        }
+      } else {
+        window.history.replaceState(null, "", item.project.path);
+      }
+    });
   }, []);
-  const close = useCallback(() => {
-    if (pushed.current) {
-      pushed.current = false;
-      window.history.back();
-    } else if (home.current) {
-      window.history.replaceState(null, "", home.current);
-    }
+  /** Close Peek; focus goes back to the open project's row. */
+  const close = useCallback((focus: string | null = openRef.current) => {
+    addressOnly(() => {
+      if (pushed.current) {
+        pushed.current = false;
+        window.history.back();
+      } else if (home.current) {
+        window.history.replaceState(null, "", home.current);
+      }
+    });
+    openRef.current = null;
     setOpen(null);
+    if (focus) {
+      window.requestAnimationFrame(() => focusRow(focus));
+    }
   }, []);
+  useImperativeHandle(
+    handle,
+    () => ({
+      peek: (projectId: string) => {
+        const item = projects.find((p) => p.project.id === projectId);
+        if (item) {
+          show(item);
+        }
+      },
+    }),
+    [projects, show],
+  );
   // Back and forward keep Peek and the address in step: the project at the
   // address opens, anything else closes Peek (as usePeek in Grid does).
   useEffect(() => {
@@ -182,17 +407,118 @@ export function ProjectsTable({
         (candidate) => candidate.project.path === window.location.pathname,
       );
       pushed.current = Boolean(item);
-      setOpen(item ? item.project.id : null);
+      openRef.current = item ? item.project.id : null;
+      setOpen(openRef.current);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [projects]);
 
+  const arranged = useMemo(
+    () =>
+      arrangeRows(
+        projects.map((item) => ({
+          id: item.project.id,
+          name: item.project.name,
+          item,
+        })),
+        read,
+        view,
+      ),
+    [projects, read, view],
+  );
+  const folded = arranged.folded.map((row) => row.item);
+  const shown = arranged.shown.map((row) => row.item);
+  const order = useMemo(
+    () => [...shown, ...(unfolded ? folded : [])],
+    [shown, folded, unfolded],
+  );
+
+  // J and K move the keyboard's row, Space opens it in Peek, Enter opens
+  // its page, A adds a project. Peek follows the row while it is open.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        // Peek is a dialog, but its keys are the table's: they walk it.
+        (isTyping(event.target) &&
+          !(
+            event.target instanceof HTMLElement &&
+            event.target.closest("[data-project-peek]")
+          )) ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest("a, button") &&
+          (event.key === " " || event.key === "Enter"))
+      ) {
+        return;
+      }
+      const at = order.findIndex((item) => item.project.id === active);
+      const key = event.key.toLowerCase();
+      // While Peek is open, the arrows walk it too, as J and K do.
+      const down = key === "j" || (open !== null && key === "arrowdown");
+      const up = key === "k" || (open !== null && key === "arrowup");
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        close();
+      } else if (down || up) {
+        event.preventDefault();
+        const next =
+          order[
+            at === -1
+              ? 0
+              : Math.min(order.length - 1, Math.max(0, at + (down ? 1 : -1)))
+          ];
+        if (next) {
+          setActive(next.project.id);
+          if (open) {
+            show(next);
+          }
+        }
+      } else if (event.key === " " && at !== -1) {
+        event.preventDefault();
+        if (open === order[at]!.project.id) {
+          close();
+        } else {
+          show(order[at]!);
+        }
+      } else if (event.key === "Enter" && at !== -1) {
+        event.preventDefault();
+        router.push(order[at]!.project.path);
+      } else if (key === "a" && onAdd) {
+        event.preventDefault();
+        onAdd();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [order, active, open, show, close, router, onAdd]);
+
+  const now = new Date();
   const opened = projects.find((item) => item.project.id === open) ?? null;
+  const markOf = (r: ProjectReadings | undefined) =>
+    since && r?.arrived ? sinceWord(r.arrived.since, now) : null;
+
+  const foldStrips = folded.map((item) => {
+    const r = read[item.project.id];
+    return r ? (
+      <ProjectSeal
+        key={item.project.id}
+        r={r}
+        name={item.project.name}
+        size={24}
+      />
+    ) : null;
+  });
 
   return (
-    <CrosshairProvider>
-      <Lead projects={projects} readings={readings} />
+    <>
+      {/* Figures across projects say nothing the one row doesn't. */}
+      {projects.length > 1 ? (
+        <Lead projects={projects} readings={readings} />
+      ) : null}
+      {narrowed ? <p className={styles["note"]}>{narrowed}</p> : null}
       {readings.status === "failed" ? (
         <p className={styles["note"]} role="status">
           Your measures didn’t load.{" "}
@@ -201,82 +527,96 @@ export function ProjectsTable({
           </Button>
         </p>
       ) : null}
+      {view.kind !== "all" && !shown.length ? (
+        <p className={styles["note"]} role="status">
+          No project matches.
+        </p>
+      ) : null}
       {phone ? (
         <ul className={styles["phoneRows"]} aria-label="Your projects">
-          {projects.map((item) => {
-            const r = read[item.project.id];
-            return (
-              <li key={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
-                <Link
-                  href={item.project.path}
-                  className={styles["phoneOpen"]}
-                  onClick={(event) => peekInstead(event, () => show(item))}
-                >
-                  <ProjectHead item={item} r={r} />
-                </Link>
-                <PhoneCharts item={item} r={r} loading={loading} />
-              </li>
-            );
-          })}
+          {shown.map((item) => (
+            <PhoneRow
+              key={item.project.id}
+              item={item}
+              r={read[item.project.id]}
+              loading={loading}
+              mark={markOf(read[item.project.id])}
+              onOpen={() => show(item)}
+            />
+          ))}
+          {folded.length ? (
+            <li className={styles["phoneFold"]}>
+              <Button
+                variant="ghost"
+                size="lg"
+                className={styles["phoneFoldButton"]}
+                aria-expanded={unfolded}
+                onClick={() => setUnfolded(!unfolded)}
+              >
+                {foldLabel(arranged.folded, read)}
+              </Button>
+              {unfolded ? null : (
+                <div className={styles["phoneFoldStrips"]} aria-hidden="true">
+                  {foldStrips}
+                </div>
+              )}
+            </li>
+          ) : null}
+          {unfolded
+            ? folded.map((item) => (
+                <PhoneRow
+                  key={item.project.id}
+                  item={item}
+                  r={read[item.project.id]}
+                  loading={loading}
+                  mark={null}
+                  onOpen={() => show(item)}
+                />
+              ))
+            : null}
         </ul>
       ) : (
         <ChartTable
-          caption="Your projects, each measured over twelve weeks from its connected sources"
+          caption="Your projects over twelve weeks, from what each is connected to"
           head="Project"
           columns={COLUMNS}
         >
-          {projects.map((item) => {
-            const r = read[item.project.id];
-            return (
-              <ChartRow
-                key={item.project.id}
-                quiet={Boolean(r?.quiet)}
-                selected={item.project.id === open}
-                onOpen={() => show(item)}
-                head={
-                  <ProjectHead
-                    item={item}
-                    r={r}
-                    onOpen={() => show(item)}
-                    link
-                  />
-                }
-              >
-                {loading && !r ? (
-                  COLUMNS.map((column) => (
-                    <td key={column.key}>
-                      <Skeleton variant="text" />
-                    </td>
-                  ))
-                ) : r && r.connected.length ? (
-                  measureViews(r).map((view) => (
-                    <ChartCell
-                      key={view.key}
-                      value={view.value}
-                      tone={view.tone}
-                    >
-                      {view.chart(ROW_CHART, item.project.name)}
-                    </ChartCell>
-                  ))
-                ) : (
-                  <ChartRowSpan span={COLUMNS.length}>
-                    <EmptySlot
-                      sources={FILLS_PROJECT}
-                      action={
-                        <ButtonLink
-                          href={SOURCES_HREF}
-                          variant="secondary"
-                          size="xs"
-                        >
-                          Connect a source
-                        </ButtonLink>
-                      }
-                    />
-                  </ChartRowSpan>
-                )}
-              </ChartRow>
-            );
-          })}
+          {shown.map((item, index) => (
+            <Row
+              key={item.project.id}
+              index={index}
+              item={item}
+              r={read[item.project.id]}
+              loading={loading}
+              mark={markOf(read[item.project.id])}
+              selected={item.project.id === open}
+              active={item.project.id === active}
+              onOpen={() => show(item)}
+            />
+          ))}
+          {folded.length ? (
+            <ChartFold
+              label={foldLabel(arranged.folded, read)}
+              span={COLUMNS.length}
+              open={unfolded}
+              onToggle={() => setUnfolded(!unfolded)}
+              strips={foldStrips}
+            />
+          ) : null}
+          {unfolded
+            ? folded.map((item) => (
+                <Row
+                  key={item.project.id}
+                  item={item}
+                  r={read[item.project.id]}
+                  loading={loading}
+                  mark={null}
+                  selected={item.project.id === open}
+                  active={item.project.id === active}
+                  onOpen={() => show(item)}
+                />
+              ))
+            : null}
         </ChartTable>
       )}
       {opened ? (
@@ -284,22 +624,146 @@ export function ProjectsTable({
           item={opened}
           r={read[opened.project.id]}
           phone={phone}
-          onClose={close}
+          from={from.current}
+          onClose={() => close()}
+          onDelete={
+            onDelete
+              ? () => {
+                  // Focus lands on the row that takes its place.
+                  const at = order.findIndex(
+                    (item) => item.project.id === opened.project.id,
+                  );
+                  const next = order[at + 1] ?? order[at - 1] ?? null;
+                  close(next?.project.id ?? null);
+                  setActive(next?.project.id ?? null);
+                  onDelete(opened);
+                }
+              : undefined
+          }
         />
       ) : null}
-    </CrosshairProvider>
+    </>
   );
 }
 
-/** A project's Stage glyph, its name and the marks of what feeds it. */
+/** One project's row: its head, then a chart per measure. */
+function Row({
+  item,
+  index,
+  r,
+  loading,
+  mark,
+  selected,
+  active,
+  onOpen,
+}: {
+  item: YourProject;
+  index?: number;
+  r: ProjectReadings | undefined;
+  loading: boolean;
+  mark: string | null;
+  selected: boolean;
+  active: boolean;
+  onOpen: () => void;
+}) {
+  const changed = changedKeys(r);
+  return (
+    <ChartRow
+      rowId={item.project.id}
+      index={index}
+      quiet={Boolean(r?.quiet)}
+      selected={selected}
+      active={active}
+      arrived={Boolean(mark)}
+      onOpen={onOpen}
+      head={<ProjectHead item={item} r={r} mark={mark} onOpen={onOpen} link />}
+    >
+      {loading && !r ? (
+        COLUMNS.map((column) => (
+          <td key={column.key}>
+            <Skeleton variant="text" />
+          </td>
+        ))
+      ) : r && r.connected.length ? (
+        measureViews(r).map((view) =>
+          view.empty ? (
+            <ChartCellEmpty
+              key={view.key}
+              sources={view.empty}
+              words={view.emptyWords}
+            />
+          ) : (
+            <ChartCell
+              // A new value remounts the cell, so its outline draws again.
+              key={`${view.key}:${view.value}`}
+              value={view.value}
+              tone={view.tone}
+              changed={changed.has(view.key)}
+              side
+              evidence={{
+                label: view.evidence.label,
+                body: (
+                  <EvidenceBody
+                    head={view.evidence.head}
+                    records={view.evidence.records}
+                  />
+                ),
+              }}
+            >
+              {view.chart(ROW_CHART, item.project.name)}
+            </ChartCell>
+          ),
+        )
+      ) : (
+        <ChartRowSpan span={COLUMNS.length}>
+          <EmptySlot
+            sources={FILLS_PROJECT}
+            action={
+              <ButtonLink
+                href={SOURCES_HREF}
+                render={<Link href={SOURCES_HREF} />}
+                variant="secondary"
+                size="xs"
+              >
+                Connect a source
+              </ButtonLink>
+            }
+          />
+        </ChartRowSpan>
+      )}
+    </ChartRow>
+  );
+}
+
+/** The agent on it now, while its focus is under thirty minutes old. */
+function presenceOf(r: ProjectReadings | undefined) {
+  const p = r?.presence;
+  if (!p || Date.now() - Date.parse(p.at) > PRESENCE_MINUTES * 60_000) {
+    return null;
+  }
+  const family = commitAgentSchema.safeParse(p.agent).data;
+  const mark = family
+    ? agentMark(family)
+    : { name: "agent" as const, label: p.label };
+  return (
+    <AgentPresence name={mark.name} label={family ?? p.label} focus={p.focus} />
+  );
+}
+
+/**
+ * A project's Stage glyph, its name and the marks of what feeds it. Its seal
+ * is the Health cell's, so a row carries one circle.
+ */
 function ProjectHead({
   item,
   r,
+  mark,
   onOpen,
   link = false,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
+  mark?: string | null;
   onOpen?: () => void;
   link?: boolean;
 }) {
@@ -323,13 +787,15 @@ function ProjectHead({
     <RowHead
       glyph={<StageGlyph stage={item.project.stage} />}
       name={name}
+      note={mark ? <SinceMark since={mark} /> : null}
+      presence={presenceOf(r)}
       marks={
         r && r.connected.length
-          ? kindMarks(r.connected).map((mark) => (
+          ? kindMarks(r.connected).map((m) => (
               <BrandMark
-                key={mark.name}
-                name={mark.name}
-                label={`From ${mark.label}`}
+                key={m.name}
+                name={m.name}
+                label={`From ${m.label}`}
                 size={12}
               />
             ))
@@ -339,216 +805,67 @@ function ProjectHead({
   );
 }
 
-/** The two charts a phone row keeps, or the empty slot. */
-function PhoneCharts({
+/** The measures a phone row keeps: four, compact, the rest in Peek. */
+const PHONE_KEYS = new Set(["health", "days", "happened", "quiet"]);
+
+/** A phone's row: the head (opens Peek), then four compact charts. */
+function PhoneRow({
   item,
   r,
   loading,
+  mark,
+  onOpen,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   loading: boolean;
+  mark: string | null;
+  onOpen: () => void;
 }) {
-  if (loading && !r) {
-    return <Skeleton variant="block" />;
-  }
-  if (!r || !r.connected.length) {
-    return (
-      <EmptySlot
-        sources={FILLS_PROJECT}
-        action={
-          <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
-            Connect a source
-          </ButtonLink>
-        }
-      />
-    );
-  }
+  const changed = changedKeys(r);
   return (
-    <div className={styles["phoneCharts"]}>
-      {measureViews(r)
-        .filter((view) => view.key === "health" || view.key === "days")
-        .map((view) => (
-          <MeasureCell
-            key={view.key}
-            view={view}
-            height={ROW_CHART}
-            title={item.project.name}
-            named
-          />
-        ))}
-    </div>
-  );
-}
-
-/* ---------- the lead row across every project ---------- */
-
-/** Weeks with no progress read in the fourteen days to that week's end. */
-function quietByWeek(rs: readonly ProjectReadings[]): number[] {
-  return Array.from({ length: WEEKS }, (_, w) => {
-    const end = w * 7 + 6;
-    if (end < QUIET_DAYS - 1) {
-      return 0;
-    }
-    return rs.filter(
-      (r) =>
-        !r.measures.days.slice(end - QUIET_DAYS + 1, end + 1).some(Boolean),
-    ).length;
-  });
-}
-
-function Lead({
-  projects,
-  readings,
-}: {
-  projects: readonly YourProject[];
-  readings: Readings;
-}) {
-  const measured = useMemo(() => {
-    if (readings.status !== "ready") {
-      return [];
-    }
-    return projects.flatMap((item) => {
-      const r = readings.value[item.project.id];
-      return r && r.connected.length ? [r] : [];
-    });
-  }, [projects, readings]);
-
-  if (readings.status === "loading") {
-    return (
-      <LeadRow label="Across your projects" busy>
-        {["Moving this week", "Went live", "Agent help", "Quiet 14+ days"].map(
-          (label) => (
-            <Figure
-              key={label}
-              label={label}
-              empty={<Skeleton variant="block" />}
-            />
-          ),
-        )}
-      </LeadRow>
-    );
-  }
-  if (!measured.length) {
-    return null;
-  }
-  const n = measured.length;
-  const from = measured[0]!.from;
-
-  const moving = Array.from(
-    { length: WEEKS },
-    (_, w) => measured.filter((r) => (r.measures.weekDays[w] ?? 0) > 0).length,
-  );
-  const made = Array.from({ length: WEEKS }, (_, w) =>
-    measured.reduce((sum, r) => sum + (r.measures.happened[w]?.made ?? 0), 0),
-  );
-  const live = Array.from({ length: WEEKS }, (_, w) =>
-    measured.reduce((sum, r) => sum + (r.measures.happened[w]?.live ?? 0), 0),
-  );
-  const liveAll = live.reduce((a, b) => a + b, 0);
-
-  const helped = measured.flatMap((r) =>
-    r.agentHelp.overall === null ? [] : [r.agentHelp],
-  );
-  const commits = Array.from({ length: WEEKS }, (_, w) =>
-    helped.reduce((sum, h) => sum + (h.commits[w] ?? 0), 0),
-  );
-  const agentCommits = Array.from({ length: WEEKS }, (_, w) =>
-    helped.reduce((sum, h) => sum + (h.agentCommits[w] ?? 0), 0),
-  );
-  const share = commits.map((c, w) => (c ? (agentCommits[w] ?? 0) / c : null));
-  const commitsAll = commits.reduce((a, b) => a + b, 0);
-  const helpAll = commitsAll
-    ? agentCommits.reduce((a, b) => a + b, 0) / commitsAll
-    : null;
-
-  const quiet = quietByWeek(measured);
-  const quietNow = measured.filter((r) => r.quiet).length;
-
-  return (
-    <LeadRow label="Across your projects">
-      <Figure
-        label="Moving this week"
-        value={String(moving[WEEKS - 1] ?? 0)}
-        unit={`of ${n}`}
-        chart={
-          <WeekBars
-            label={`Moving this week: ${moving[WEEKS - 1] ?? 0} of ${n} projects had progress.`}
-            values={moving}
-            max={n}
-            height={LEAD_CHART}
-            tip={(w) => ({
-              when: weekWord(from, w),
-              value: `${moving[w] ?? 0} of ${n} moving`,
-            })}
-          />
-        }
-      />
-      <Figure
-        label="Went live"
-        value={String(liveAll)}
-        unit="days in 12 weeks"
-        chart={
-          <WeekBars
-            label={`Went live: ${times(liveAll, "day")} something went live across your projects in twelve weeks.`}
-            values={live}
-            behind={made}
-            height={LEAD_CHART}
-            tip={(w) => ({
-              when: weekWord(from, w),
-              value: `${live[w] ?? 0} of ${made[w] ?? 0} work days went live`,
-            })}
-          />
-        }
-      />
-      <Figure
-        label="Agent help"
-        value={percent(helpAll)}
-        unit={helpAll === null ? undefined : "of saved work"}
-        empty={
-          helped.length ? undefined : (
-            <EmptySlot sources={[{ name: "github", label: "GitHub" }]} />
-          )
-        }
-        chart={
-          <ShareArea
-            label={`Agent help: ${percent(helpAll)} of the work saved across your repositories had an AI agent as co-author.`}
-            values={share}
-            height={LEAD_CHART}
-            tip={(w) => ({
-              when: weekWord(from, w),
-              value:
-                share[w] === null || share[w] === undefined
-                  ? "Nothing saved"
-                  : `${percent(share[w] ?? null)} · ${agentCommits[w] ?? 0} of ${commits[w] ?? 0}`,
-            })}
-          />
-        }
-      />
-      <Figure
-        label="Quiet 14+ days"
-        value={String(quietNow)}
-        unit={`of ${n}`}
-        tone={quietNow ? "warn" : undefined}
-        chart={
-          <WeekBars
-            label={`Quiet fourteen days or more: ${quietNow} of ${n} projects.`}
-            values={quiet}
-            max={n}
-            tone="base"
-            warn={quiet.map((_, w) => w === WEEKS - 1 && quietNow > 0)}
-            height={LEAD_CHART}
-            tip={(w) => ({
-              when: weekWord(from, w),
-              value:
-                w * 7 + 6 < QUIET_DAYS - 1
-                  ? "Too early to tell"
-                  : `${quiet[w] ?? 0} of ${n} quiet 14+ days`,
-            })}
-          />
-        }
-      />
-    </LeadRow>
+    <li data-row={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
+      <Link
+        href={item.project.path}
+        className={styles["phoneOpen"]}
+        onClick={(event) => peekInstead(event, onOpen)}
+      >
+        <ProjectHead item={item} r={r} mark={mark} />
+      </Link>
+      {loading && !r ? (
+        <Skeleton variant="block" />
+      ) : !r || !r.connected.length ? (
+        <EmptySlot
+          sources={FILLS_PROJECT}
+          action={
+            <ButtonLink
+              href={SOURCES_HREF}
+              render={<Link href={SOURCES_HREF} />}
+              variant="secondary"
+              size="xs"
+            >
+              Connect a source
+            </ButtonLink>
+          }
+        />
+      ) : (
+        <div className={styles["phoneCharts"]}>
+          {measureViews(r)
+            .filter((view) => PHONE_KEYS.has(view.key))
+            .map((view) => (
+              <MeasureCell
+                key={`${view.key}:${view.value}`}
+                view={view}
+                height={24}
+                title={item.project.name}
+                named
+                compact
+                changed={changed.has(view.key)}
+              />
+            ))}
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -558,13 +875,33 @@ function ProjectPeek({
   item,
   r,
   phone,
+  from,
   onClose,
+  onDelete,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   phone: boolean;
+  /** The row it opened from. */
+  from: DOMRect | null;
   onClose: () => void;
+  onDelete?: (() => void) | undefined;
 }) {
+  const panel = useRef<HTMLElement | null>(null);
+  const inside = useRef<HTMLDivElement | null>(null);
+  const scroll = useRef<HTMLDivElement | null>(null);
+  useGrowFrom(panel, inside, phone ? null : from);
+  // Walking to another project starts it at its top.
+  useEffect(() => {
+    if (scroll.current) {
+      scroll.current.scrollTop = 0;
+    }
+  }, [item.project.id]);
+  const remove = onDelete ? (
+    <Button variant="ghost" size="xs" onClick={onDelete}>
+      Delete project
+    </Button>
+  ) : null;
   const stamp = r ? stampOf({ [item.project.id]: r }) : null;
   const body = (
     <Peek
@@ -572,7 +909,11 @@ function ProjectPeek({
       subtitle={item.project.description || undefined}
       action={
         <PeekAction>
-          <ButtonLink href={item.project.path} size="sm">
+          <ButtonLink
+            href={item.project.path}
+            render={<Link href={item.project.path} />}
+            size="sm"
+          >
             Open the project
           </ButtonLink>
         </PeekAction>
@@ -611,7 +952,6 @@ function ProjectPeek({
                   title={item.project.name}
                 />
               ))}
-            <UsedFigure r={r} height={36} />
           </FigureGrid>
         </>
       ) : (
@@ -619,7 +959,12 @@ function ProjectPeek({
           <EmptySlot
             sources={FILLS_PROJECT}
             action={
-              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+              <ButtonLink
+                href={SOURCES_HREF}
+                render={<Link href={SOURCES_HREF} />}
+                variant="secondary"
+                size="xs"
+              >
                 Connect a source
               </ButtonLink>
             }
@@ -632,7 +977,10 @@ function ProjectPeek({
     return (
       <div data-instrument="">
         <Sheet title={item.project.name} hideTitle onClose={onClose}>
-          <div className={styles["peekSheet"]}>{body}</div>
+          <div className={styles["peekSheet"]}>
+            {body}
+            {remove}
+          </div>
         </Sheet>
       </div>
     );
@@ -640,27 +988,37 @@ function ProjectPeek({
   return (
     <Panel
       as="aside"
+      ref={panel}
       aria-label={item.project.name}
       className={styles["peek"]}
+      data-project-peek=""
       onEscape={onClose}
-      initial={{ opacity: 0, x: 16 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.22 }}
+      // Focus goes back to the row of the project open when it closes, which
+      // the arrows may have moved; the table sends it there.
+      returnFocus={false}
     >
-      <div className={styles["peekHead"]}>
-        <span className={styles["peekKeys"]}>
-          <Key>Esc</Key> closes
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Close"
-          onClick={onClose}
-        >
-          <Icon name="x" size={16} />
-        </Button>
+      <div ref={inside} className={styles["peekInside"]}>
+        <div className={styles["peekHead"]}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <Icon name="x" size={16} />
+          </Button>
+        </div>
+        <div ref={scroll} className={styles["peekScroll"]}>
+          {body}
+        </div>
+        <div className={styles["peekFoot"]}>
+          <span className={styles["peekKeys"]}>
+            <Key>↑</Key>
+            <Key>↓</Key> move <Key>Esc</Key> closes
+          </span>
+          {remove}
+        </div>
       </div>
-      <div className={styles["peekScroll"]}>{body}</div>
     </Panel>
   );
 }

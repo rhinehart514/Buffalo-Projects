@@ -1,0 +1,79 @@
+/* The page's "find or do" field in the bar, and its suggestions under it. */
+
+.field {
+  position: relative;
+  width: calc(var(--spacing) * 64);
+  min-width: 0;
+}
+
+/* On a phone the field takes what the bar leaves; no keyboard hint. */
+@media (max-width: 639px) {
+  .field {
+    flex: 0 1 calc(var(--spacing) * 36);
+    width: auto;
+  }
+
+  .keys {
+    display: none;
+  }
+}
+
+.keys {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--spacing) * 2);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.list {
+  width: calc(var(--spacing) * 96);
+  max-width: var(--available-width);
+  margin: 0;
+  padding: calc(var(--spacing) * 1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-menu);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 2);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.option[data-highlighted] {
+  background: var(--color-hover);
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-ink-2);
+}
+
+.words {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.enter {
+  flex: none;
+}
+
+@media (max-width: 639px) {
+  .field {
+    width: 100%;
+  }
+}

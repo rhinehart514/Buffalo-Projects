@@ -76,7 +76,7 @@ export async function handleUnsubscribePost(
     logger.error("Alert unsubscribe failed", error);
     return respondWithPage(
       alertPage(
-        "Something went wrong",
+        "Unable to unsubscribe",
         "Your alert settings were not changed. Try the link again in a minute.",
         "",
       ),

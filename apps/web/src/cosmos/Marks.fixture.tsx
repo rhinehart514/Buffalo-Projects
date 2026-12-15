@@ -26,7 +26,7 @@ const icons: readonly IconName[] = [
   "calendar",
   "team",
 ];
-const iconSizes = [12, 14, 16, 18, 20] as const;
+const iconSizes = [12, 14, 16, 20] as const;
 const keyGrounds = [undefined, "sunk", "dark", "darker", "blue"] as const;
 
 function Marks() {
@@ -81,7 +81,7 @@ function Marks() {
       </FixtureSection>
 
       <FixtureSection
-        title="Icon: every drawn glyph, medium weight"
+        title="Icon: every drawn glyph, at Phosphor regular's weight"
         note="send, out and forward are stroked by the chat surface around them, so they have no bare look and are left out."
       >
         <div className="flex flex-wrap items-center gap-4">
@@ -94,12 +94,11 @@ function Marks() {
         </div>
       </FixtureSection>
 
-      <FixtureSection title="Icon: sizes, and regular weight">
+      <FixtureSection title="Icon: sizes">
         <div className="flex flex-wrap items-center gap-4">
           {iconSizes.map((size) => (
             <Icon key={size} name="search" size={size} />
           ))}
-          <Icon name="search" weight="regular" />
         </div>
       </FixtureSection>
     </Screen>

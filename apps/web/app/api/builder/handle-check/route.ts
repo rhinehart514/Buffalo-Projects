@@ -1,8 +1,13 @@
 import { checkBuilderHandleAvailability } from "@/builders/identity";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
+/**
+ * Whether a handle is free, for someone signed in choosing theirs. Builder
+ * pages are never public, so a stranger can't use this to learn who has one.
+ */
 export async function GET(request: Request) {
   const limited = await enforce(
     "api.handle-check-public",
@@ -10,6 +15,20 @@ export async function GET(request: Request) {
   );
   if (limited) {
     return limited;
+  }
+  const subject = await verifyBuilderSubject(request);
+  if (!subject) {
+    return jsonResponse(
+      { available: false, error: "Sign in to choose a handle." },
+      { status: 401 },
+    );
+  }
+  const perPerson = await enforce(
+    "api.handle-check-public",
+    `uid:${subject.uid}`,
+  );
+  if (perPerson) {
+    return perPerson;
   }
 
   const url = new URL(request.url);

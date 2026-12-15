@@ -12,7 +12,7 @@
 
 .label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: calc(var(--spacing) * 2);
   color: var(--color-ink);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
@@ -61,7 +61,7 @@
   display: flex;
   height: var(--size-control);
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 
 /* Touch buttons and inputs grow to the 44px floor, so the reserved height
@@ -89,8 +89,8 @@
 }
 
 .door[data-size="lg"] .field {
-  gap: 4px;
-  padding: 5px;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 1.5);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-menu);
   background: var(--color-card);
@@ -106,7 +106,7 @@
   height: 100%;
   min-width: 0;
   flex: 1;
-  padding: 0 12px;
+  padding: 0 calc(var(--spacing) * 3);
   border: 0;
   background: transparent;
   color: var(--color-ink);
@@ -120,7 +120,7 @@
 }
 
 /* A phone: the button drops under the field, both full width. */
-@media (max-width: 480px) {
+@media (max-width: 639px) {
   .door[data-size="lg"] .stage,
   .door[data-size="lg"] .field {
     height: auto;
@@ -138,7 +138,7 @@
 }
 
 .error {
-  margin: 8px 0 0;
+  margin: calc(var(--spacing) * 2) 0 0;
   color: var(--color-error-ink);
   font-size: var(--text-control);
   line-height: var(--leading-ui);
@@ -148,7 +148,7 @@
 .sent {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   animation: door-in var(--duration-settle) var(--ease-out) backwards;
   outline: none;
 }
@@ -174,18 +174,18 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 4px;
-  margin: 12px 0 0 -8px;
+  gap: 0 calc(var(--spacing) * 1);
+  margin: calc(var(--spacing) * 3) 0 0 calc(var(--spacing) * -2);
 }
 
 .text {
   display: inline-flex;
   height: var(--size-control);
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   border: 0;
   border-radius: var(--radius-control);
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
   background: none;
   color: var(--color-link);
   font: inherit;
@@ -200,7 +200,7 @@
 
 @media (hover: hover) {
   .text:hover:not(:disabled) {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 

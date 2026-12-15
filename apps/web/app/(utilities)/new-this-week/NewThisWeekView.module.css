@@ -1,7 +1,7 @@
 /* A note under a list heading on /new-this-week and /tonight. */
 .note {
   max-width: 75ch;
-  padding: 0 4px;
+  padding: 0 calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);

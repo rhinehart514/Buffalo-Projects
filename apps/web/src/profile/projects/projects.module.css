@@ -42,6 +42,7 @@
 }
 
 .chip {
+  border: 1px solid transparent;
   display: inline-flex;
   gap: calc(var(--spacing) * 2);
   align-items: center;
@@ -105,7 +106,9 @@
   margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
     calc(var(--spacing) * 3 + var(--bp-consent-offset)) 0;
   overflow-y: auto;
-  border-radius: var(--radius-control);
+  overscroll-behavior: contain;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
@@ -140,7 +143,7 @@
 @media (prefers-reduced-motion: reduce) {
   .frameNode[data-arriving],
   .stackItem[data-arriving] {
-    animation: arrive-fade var(--duration-snap) linear both;
+    animation: arrive-fade var(--duration-snap) var(--ease-out) both;
   }
 }
 
@@ -177,6 +180,7 @@
 }
 
 .body {
+  border: 1px solid transparent;
   position: relative;
   padding: calc(var(--spacing) * 5.5) calc(var(--spacing) * 5.5)
     calc(var(--spacing) * 4.5);
@@ -241,7 +245,7 @@
 
 .stages li {
   padding-top: calc(var(--spacing) * 2);
-  border-top: calc(var(--spacing) * 1) solid var(--color-well);
+  border-top: calc(var(--spacing) * 1) solid var(--color-line);
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
   color: var(--color-ink-3);
@@ -347,6 +351,7 @@
 
 /* Notes: what is open in Buffalo, pinned beside the work. */
 .note {
+  border: 1px solid transparent;
   display: grid;
   gap: calc(var(--spacing) * 2.5);
   width: calc(var(--spacing) * 68);
@@ -466,6 +471,7 @@
 
 .pane[data-focus] {
   background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .inline {
@@ -473,6 +479,12 @@
   gap: calc(var(--spacing) * 2);
   align-items: center;
   min-width: 0;
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-meta);
 }
 
 .inline > input {
@@ -591,7 +603,7 @@
 .dot {
   width: calc(var(--spacing) * 2);
   height: calc(var(--spacing) * 2);
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   background: var(--color-ink-3);
 }
 
@@ -623,7 +635,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 2);
   padding-left: calc(var(--spacing) * 2.5);
-  border-left: 2px solid var(--color-well);
+  border-left: 2px solid var(--color-line);
   font-size: var(--text-meta);
   color: var(--color-ink-3);
 }
@@ -642,7 +654,7 @@
    the rung below, then its words come up to full ink. */
 .ladder li[data-rose] {
   position: relative;
-  border-left-color: var(--color-well);
+  border-left-color: var(--color-line);
   animation: rung-words var(--duration-settle) var(--ease-out)
     calc(var(--duration-settle) * 1.5) both;
 }
@@ -695,6 +707,7 @@
 
 /* The question, as a bar docked along the bottom of the canvas. */
 .dock {
+  border: 1px solid transparent;
   flex-wrap: wrap;
   position: absolute;
   bottom: calc(var(--spacing) * 5 + var(--bp-consent-offset));
@@ -742,6 +755,7 @@
 }
 
 .refused {
+  border: 1px solid transparent;
   position: absolute;
   bottom: calc(var(--spacing) * 19 + var(--bp-consent-offset));
   left: calc((100% - var(--spacing) * 72) / 2);
@@ -786,6 +800,7 @@
 }
 
 .folded {
+  border: 1px solid transparent;
   border-radius: 0 0 var(--radius-tag) var(--radius-tag);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
@@ -927,6 +942,7 @@
 }
 
 .lines {
+  border: 1px solid transparent;
   display: grid;
   margin: 0;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5);
@@ -970,7 +986,7 @@
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   .page {
     height: auto;
     min-height: calc(100dvh - var(--layout-nav-offset));
@@ -1085,8 +1101,8 @@
 
 .rename svg {
   display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
+  width: 14px;
+  height: 14px;
   margin-left: 0.3em;
   vertical-align: 0.15em;
   color: var(--color-ink-3);

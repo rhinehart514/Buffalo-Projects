@@ -44,7 +44,7 @@ it("saves the search box's words for the jobs and events layers in view", async 
     />,
   );
   await userEvent.click(
-    screen.getByRole("button", { name: "Get email alerts for this search" }),
+    screen.getByRole("button", { name: "Save this search" }),
   );
   expect(deps.request).toHaveBeenCalledWith({
     action: "save-search",
@@ -101,11 +101,13 @@ it("sends signed-out visitors to sign in and finishes the save when they return"
   expect(window.sessionStorage.getItem(PENDING_SAVE_KEY)).toBeNull();
   // Both controls show the one saved search.
   expect(
-    await screen.findByRole("link", { name: "Manage alerts in Settings" }),
+    await screen.findByRole("link", {
+      name: "Manage saved searches in Settings",
+    }),
   ).toHaveAttribute("href", "/app/settings#alerts");
   expect(
     screen.getByRole("button", {
-      name: "Search saved. Manage alerts in Settings.",
+      name: "Search saved. Manage it in Settings.",
     }),
   ).toBeDisabled();
 });
@@ -138,7 +140,7 @@ it("explains the saved-search limit, links to Settings, and allows a retry", asy
     "You have 10 saved searches. Remove one in Settings to add another.",
   );
   expect(
-    screen.getByRole("link", { name: "Manage alerts in Settings" }),
+    screen.getByRole("link", { name: "Manage saved searches in Settings" }),
   ).toBeVisible();
   expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
   // The card explains itself inline; only the bell raises a toast.
@@ -223,7 +225,7 @@ it("opens the email form from the bell for signed-out visitors", async () => {
     <SaveSearchButtonContent query="nurse jobs" layers={["job"]} {...deps} />,
   );
   await userEvent.click(
-    screen.getByRole("button", { name: "Get email alerts for this search" }),
+    screen.getByRole("button", { name: "Email me new matches" }),
   );
   expect(
     await screen.findByRole("button", { name: "Email me", exact: true }),

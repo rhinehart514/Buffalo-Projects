@@ -19,6 +19,7 @@ import {
   planEvent,
   publicView,
   RecordRuleBroken,
+  releaseCounts,
   sourceKey,
   storedEventId,
   storedTrendDay,
@@ -227,6 +228,17 @@ const plan = (
 ) => planEvent({ projectId: "p1", actor, event, now, sources });
 
 describe("planEvent", () => {
+  it("names the wrong fields when a measure's data is incomplete", () => {
+    expect(() =>
+      plan(koda, {
+        clientId: "m",
+        kind: "measure",
+        title: "Users",
+        data: { name: "users" },
+      }),
+    ).toThrow(/measure needs its data fields \(value: /u);
+  });
+
   it.each(eventKindSchema.options.filter(isRetiredKind))(
     "refuses a %s from anyone, naming what to do instead",
     (kind) => {
@@ -818,6 +830,45 @@ describe("the brief", () => {
       "not-found",
     );
   });
+
+  it("keeps one heading, says which are allowed, and lets the owner take it back", () => {
+    const money = applyBriefOp(
+      empty,
+      { op: "write", section: "heading", text: "money" },
+      ana,
+      now,
+      id,
+    ).brief;
+    const programs = applyBriefOp(
+      money,
+      { op: "write", section: "heading", text: "programs" },
+      ana,
+      now,
+      id,
+    ).brief;
+    const headings = programs.lines.filter((l) => l.section === "heading");
+    expect(headings.map((l) => l.text)).toEqual(["programs"]);
+    expectRule(
+      () =>
+        applyBriefOp(
+          programs,
+          { op: "write", section: "heading", text: "customers" },
+          ana,
+          now,
+          id,
+        ),
+      "invalid",
+    );
+    expect(
+      applyBriefOp(
+        programs,
+        { op: "write", section: "heading", text: "", lineId: headings[0]!.id },
+        ana,
+        now,
+        id,
+      ).brief.lines,
+    ).toEqual([]);
+  });
 });
 
 describe("the next stage", () => {
@@ -839,6 +890,19 @@ describe("the next stage", () => {
       nextStageOf(project({ status: "paused" }), "building", []),
     ).toBeNull();
     expect(nextStageOf(project(), "paid", [])).toBeNull();
+  });
+});
+
+describe("what a release counts toward", () => {
+  it("is one definition: an audience's release is Used, a version or deploy is Live", () => {
+    const release = { kind: "release" as const };
+    for (const kind of ["channel", "events", "campaign", "store"] as const) {
+      expect(releaseCounts(release, { kind })).toBe("used");
+    }
+    expect(releaseCounts(release, { kind: "package" })).toBe("live");
+    expect(releaseCounts(release, { kind: "repo" })).toBe("live");
+    expect(releaseCounts({ kind: "deploy" }, { kind: "channel" })).toBe("live");
+    expect(releaseCounts({ kind: "commit" }, { kind: "repo" })).toBeNull();
   });
 });
 

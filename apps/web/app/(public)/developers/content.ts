@@ -23,6 +23,13 @@ export const SURFACES: readonly Surface[] = [
       "Current Buffalo and Western New York openings as JSON, with filters and cursor pagination.",
   },
   {
+    name: "Events API",
+    endpoint: "GET /api/events",
+    href: "#events-api",
+    summary:
+      "Upcoming Buffalo and Western New York events as JSON, the same search as the MCP's search_events, plus a citywide calendar to subscribe to.",
+  },
+  {
     name: "Buffalo Projects MCP",
     endpoint: "/mcp",
     href: "#mcp",
@@ -57,22 +64,26 @@ export const SURFACES: readonly Surface[] = [
     summary:
       "Monthly counts of Western New York job postings, each with a CSV download.",
   },
+  {
+    name: "Widgets for your site",
+    endpoint: "/embed/funding, /embed/events",
+    href: "#widgets",
+    summary:
+      "Open startup funding or upcoming events as one iframe on any site, live, each row linked to its source page.",
+  },
 ];
+
+export const FUNDING_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/funding?rows=6" title="Startup funding open in Buffalo & WNY" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
+
+export const EVENTS_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/events?topic=startups&rows=6" title="Startup events in Buffalo" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
 
 export const JOBS_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10'`;
 
 export const JOBS_NEXT_PAGE_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10&cursor=NEXT_CURSOR'`;
 
-export const CLAUDE_CODE_COMMANDS = `claude mcp add --transport http buffalo-projects ${PUBLIC_MCP_URL}`;
+export const EVENTS_CURL = `curl 'https://buffaloprojects.com/api/events?topic=tech,startups&limit=10'`;
 
-export const GENERIC_MCP_CONFIG = `{
-  "mcpServers": {
-    "buffalo-projects": {
-      "type": "http",
-      "url": "${PUBLIC_MCP_URL}"
-    }
-  }
-}`;
+export const EVENTS_CALENDAR_URL = `${SITE_URL}/events/calendar.ics`;
 
 export const MCP_CURL = `curl ${PUBLIC_MCP_URL} \\
   -H 'Content-Type: application/json' \\
@@ -181,7 +192,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's twelve tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -190,23 +201,23 @@ export const BUILDER_TOOLS: readonly {
 }[] = [
   {
     name: "buffalo.project",
-    does: "Your projects with their Stage. One project: its owners’ notes, its record, and what moves its Stage next. With since: what changed after your last read.",
+    does: "Your projects with their Stage. One project: its owners’ notes, its updates, and what moves its Stage next. With since: what changed after your last read.",
   },
   {
     name: "buffalo.start",
-    does: "Start your projects, up to ten at a time, each with its repository and site. Private to you; a repository’s last twelve weeks are read right away.",
+    does: "Start your projects, up to ten at a time, each with its repository and site. Private to you; a repository’s last twelve weeks are checked right away.",
   },
   {
     name: "buffalo.record",
-    does: "Record what happened: notes, decisions, checks, measures, commits, deploys, releases, submissions. Private, attributed to the agent and the person who owns it.",
+    does: "Add what happened: notes, decisions, checks, measures, commits, deploys, releases, submissions. Private, attributed to the agent and the person who owns it.",
   },
   {
     name: "buffalo.attach",
-    does: "Link a repository, site or other source, read right away. What it shows is the evidence Stage moves on.",
+    does: "Link a repository, site or other source, checked right away. What it shows is what Stage moves on.",
   },
   {
     name: "buffalo.connect",
-    does: "Connect Stripe or Plausible with a read-only key, or hand your person a link to paste it. Buffalo Projects reads the source every night and charts only what it says.",
+    does: "Connect Stripe or Plausible with a read-only key, or hand your person a link to paste it. Buffalo Projects checks the source every night and charts only what it says.",
   },
   {
     name: "buffalo.update",
@@ -231,6 +242,10 @@ export const BUILDER_TOOLS: readonly {
   {
     name: "buffalo.team",
     does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
+  },
+  {
+    name: "buffalo.week",
+    does: "Your person’s week: what is new for their saved jobs and events searches since they last looked, what changed on what they saved, and whether each job they applied to is still listed, came down, was reposted or posted pay. Read only.",
   },
   {
     name: "buffalo.column",

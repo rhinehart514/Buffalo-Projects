@@ -15,7 +15,8 @@ import { z } from "zod";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { foldState, publicView, sourceStandsBehind } from "./core";
-import { readProjectFacts, type SourceFacts } from "./store";
+import { proofAsk, type ProofAsk } from "./read/proof";
+import { readProjectFacts, takenElsewhere, type SourceFacts } from "./store";
 
 import {
   BuilderHydrationError,
@@ -40,6 +41,12 @@ export interface PublicSource {
   readonly kind: SourceKind;
   readonly label: string;
   readonly url: string | null;
+  /**
+   * Its own people only: an outside service's page not confirmed yet, with
+   * the code to put on it. `taken`: another project confirmed it first, so it
+   * holds nothing here.
+   */
+  readonly confirm?: (ProofAsk & { readonly taken: boolean }) | null;
 }
 
 /** Where a line or fact came from, and when the record read it. */
@@ -323,6 +330,8 @@ interface ProjectParts {
   readonly events: readonly RecordEvent[];
   /** What each repository or site said in words when it was last read. */
   readonly sourceFacts: readonly SourceFacts[];
+  /** Unconfirmed sources another project has since confirmed. */
+  readonly taken: ReadonlySet<string>;
 }
 
 async function readProjectParts(
@@ -349,14 +358,16 @@ async function readProjectParts(
     const parsed = recordEventSchema.safeParse(d.data());
     return parsed.success && !seen.has(parsed.data.id) ? [parsed.data] : [];
   });
+  const parsedSources = sources.docs.flatMap((d) => {
+    const parsed = recordSourceSchema.safeParse(d.data());
+    return parsed.success ? [parsed.data] : [];
+  });
   return {
     project,
-    sources: sources.docs.flatMap((d) => {
-      const parsed = recordSourceSchema.safeParse(d.data());
-      return parsed.success ? [parsed.data] : [];
-    }),
+    sources: parsedSources,
     events: [...recentEvents, ...latestEvents],
     sourceFacts,
+    taken: await takenElsewhere(db, parsedSources),
   };
 }
 
@@ -409,7 +420,10 @@ function compose(
   /** Opened by a link its owner sent: readable without being public. */
   viaLink = false,
 ): ProjectView | null {
-  const { project, sources, events, sourceFacts } = parts;
+  const { project, events, sourceFacts } = parts;
+  // An unconfirmed source is read for nothing; only its own people see it, asking for its code.
+  const sources = parts.sources.filter((s) => !s.proof);
+  const waiting = owner ? parts.sources.filter((s) => s.proof) : [];
   const state = foldState({ project, sources, events, now });
   // The world's view: null unless public; only published, publishable events.
   const world = publicView({ project, state, events });
@@ -514,11 +528,26 @@ function compose(
     status: project.status,
     lastSourcedAt,
     path: `/b/${encodeURIComponent(handle)}/${encodeURIComponent(project.id)}`,
-    sources: shownSources.map((s) => ({
-      kind: s.kind,
-      label: s.label,
-      url: s.url,
-    })),
+    sources: [
+      ...shownSources.map((s) => ({
+        kind: s.kind,
+        label: s.label,
+        url: s.url,
+      })),
+      ...waiting.flatMap((s) => {
+        const ask = proofAsk(s);
+        return ask
+          ? [
+              {
+                kind: s.kind,
+                label: s.label,
+                url: s.url,
+                confirm: { ...ask, taken: parts.taken.has(s.id) },
+              },
+            ]
+          : [];
+      }),
+    ],
     facts: [...factsByKey.values()].sort((a, b) =>
       a.name.localeCompare(b.name),
     ),

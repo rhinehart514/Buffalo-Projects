@@ -19,7 +19,7 @@ function json(body: CompleteDoorResult | { error: string }, status: number) {
 export interface DoorCompleteDependencies {
   verify: (request: Request) => Promise<NetworkSubject | null>;
   limit: (uid: string) => Promise<Response | null>;
-  store: Pick<DoorStore, "claim" | "release">;
+  store: Pick<DoorStore, "claim" | "release" | "finish">;
   /** Makes sure the person has an account record; no forms. */
   ensureAccount: (
     subject: NetworkSubject,
@@ -86,6 +86,11 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
             email: subject.email,
           })
         : undefined;
+      // Done: the address and the answers in the link go now. A miss here
+      // is swept once the link expires.
+      await deps.store
+        .finish(door.id, subject.uid)
+        .catch(() => logger.warn("Email door could not clear a used link"));
       return json(
         {
           status: "done",

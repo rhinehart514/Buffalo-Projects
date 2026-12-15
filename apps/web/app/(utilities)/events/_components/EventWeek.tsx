@@ -13,8 +13,13 @@ import {
 
 import styles from "./EventWeek.module.css";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
-import { PageCrumbs } from "@/components/patterns/PageHead";
+import {
+  PageCrumbs,
+  SourceStamp,
+  type SourceStampProps,
+} from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import {
@@ -33,6 +38,9 @@ import {
   type WeekWhen,
   weekDatesFor,
 } from "@/events/week";
+
+/** A search saved from Events watches events. */
+const EVENT_LAYER = ["event"] as const;
 
 /*
  * The week (picked 2026-12-09): seven days side by side, each night out a
@@ -79,7 +87,7 @@ function clock(minutes: number, withSuffix = true): string {
 /** "6–8 PM", "11 AM–1 PM", or "7 PM" when the host gave no end. */
 function shortTime(card: WeekCard): string {
   if (card.start === null) {
-    return "ALL DAY";
+    return "All day";
   }
   if (card.end === null) {
     return clock(card.start);
@@ -135,6 +143,80 @@ function narrow(
   return { kind: "stack", stack: { ...item.stack, cards } };
 }
 
+/** One untimed event as a reader tells it apart: its name and its host. */
+function sameEvent(card: WeekCard): string {
+  return `${card.name}|${card.hostKey}`;
+}
+
+/** An untimed event listed on several of the days shown, said once. */
+export interface WeekRun {
+  readonly card: WeekCard;
+  readonly dates: readonly string[];
+}
+
+/**
+ * Untimed events that come back on two or more of the days shown (a
+ * library's puzzle table, a holiday market), each once, in the order first
+ * seen. Listed day by day they filled every day's top row with the same names.
+ */
+export function repeatedRuns(
+  days: readonly WeekDay[],
+  keep: (card: WeekCard) => boolean,
+): WeekRun[] {
+  if (days.length < 2) {
+    return [];
+  }
+  const seen = new Map<string, { card: WeekCard; dates: string[] }>();
+  for (const day of days) {
+    for (const item of day.allDay) {
+      for (const card of cardsOf(item)) {
+        if (card.start !== null || !keep(card)) {
+          continue;
+        }
+        const run = seen.get(sameEvent(card));
+        if (!run) {
+          seen.set(sameEvent(card), { card, dates: [day.date] });
+        } else if (!run.dates.includes(day.date)) {
+          run.dates.push(day.date);
+        }
+      }
+    }
+  }
+  return [...seen.values()].filter((run) => run.dates.length > 1);
+}
+
+/** "Mon–Fri" for days in a row, else "5 days". */
+function runDays(dates: readonly string[], days: readonly WeekDay[]): string {
+  const at = dates.map((date) => days.findIndex((day) => day.date === date));
+  const consecutive = at.every(
+    (index, position) => position === 0 || index === at[position - 1]! + 1,
+  );
+  const first = days[at[0]!];
+  const last = days[at.at(-1)!];
+  return consecutive && first && last
+    ? `${first.weekday}–${last.weekday}`
+    : `${dates.length} days`;
+}
+
+/** "Starts in 18 min", "Starts in 2 hr". */
+function startsIn(minutes: number): string {
+  return minutes < 60
+    ? `Starts in ${Math.max(1, minutes)} min`
+    : `Starts in ${Math.round(minutes / 60)} hr`;
+}
+
+/** Under way by the reader's clock: started, and its published end ahead. */
+function isOnNow(card: WeekCard, now: BuffaloClock | null): boolean {
+  return (
+    now !== null &&
+    card.date === now.date &&
+    card.start !== null &&
+    card.end !== null &&
+    card.start <= now.minutes &&
+    now.minutes < card.end
+  );
+}
+
 interface Shown {
   readonly day: WeekDay;
   readonly allDay: readonly WeekItem[];
@@ -185,6 +267,8 @@ interface WeekProps {
   readonly week: Week;
   readonly calendarPath: string;
   readonly mapPath: string;
+  /** Whose word the week is and when we last checked: `SourceStamp`. */
+  readonly stamp?: SourceStampProps | undefined;
 }
 
 /** The pick, the filter, the days shown and the phone's day: in the address. */
@@ -277,6 +361,7 @@ function WeekBody({
   week,
   calendarPath,
   mapPath,
+  stamp,
   state,
 }: WeekProps & { readonly state: WeekState }) {
   const {
@@ -299,12 +384,24 @@ function WeekBody({
   const today = weekToday(week, now);
   const nowToday = now?.date === today ? now.minutes : null;
 
-  const shown = useMemo(() => {
+  const { shown, runs } = useMemo(() => {
     const keep = (card: WeekCard) => matches(card, only, words);
     const dates = new Set(weekDatesFor(week, when, today));
-    return week.days
-      .filter((day) => dates.has(day.date))
-      .map((day) => showDay(day, keep, only === null && words.length === 0));
+    const days = week.days.filter((day) => dates.has(day.date));
+    const fold = only === null && words.length === 0;
+    // An untimed event on several days is listed once, above the days; each
+    // day still counts it.
+    const runs = repeatedRuns(days, keep);
+    const repeated = new Set(runs.map((run) => sameEvent(run.card)));
+    const keepOnce = (card: WeekCard) =>
+      keep(card) && !(card.start === null && repeated.has(sameEvent(card)));
+    return {
+      runs,
+      shown: days.map((day) => ({
+        ...showDay(day, keepOnce, fold),
+        count: showDay(day, keep).count,
+      })),
+    };
   }, [week, only, words, when, today]);
   const nowHour = nowToday === null ? null : Math.floor(nowToday / 60);
   // The hour it is now always has a row, so today shows where now falls.
@@ -318,6 +415,36 @@ function WeekBody({
     return [...set].sort((a, b) => a - b);
   }, [shown, nowHour]);
   const total = shown.reduce((sum, day) => sum + day.count, 0);
+  // What is on now and what starts next, by the reader's clock, on today.
+  const { onNow, nextStart } = useMemo(() => {
+    const todayShown = shown.find((day) => day.day.date === today);
+    if (!now || !todayShown || now.date !== today) {
+      return { onNow: 0, nextStart: null };
+    }
+    const cards = [
+      ...todayShown.allDay.flatMap(cardsOf),
+      ...[...todayShown.hours.values()].flat().flatMap(cardsOf),
+      ...todayShown.piles.flatMap((pile) => pile.cards),
+    ];
+    const later = cards
+      .map((card) => card.start)
+      .filter(
+        (start): start is number => start !== null && start > now.minutes,
+      );
+    return {
+      onNow: cards.filter((card) => isOnNow(card, now)).length,
+      nextStart: later.length ? Math.min(...later) : null,
+    };
+  }, [shown, now, today]);
+  const statusOf = (card: WeekCard): string | null =>
+    isOnNow(card, now)
+      ? "On now"
+      : now &&
+          card.date === now.date &&
+          card.start === nextStart &&
+          nextStart !== null
+        ? startsIn(nextStart - now.minutes)
+        : null;
   // The three numbers beside the title, each counted from the whole week
   // through the same filter as the days shown.
   const figures = useMemo(() => {
@@ -352,6 +479,13 @@ function WeekBody({
         ? "this weekend"
         : "this week";
   const running = week.running.filter((card) => matches(card, only, words));
+  const allWeek = [
+    ...running.map((card) => ({ card, when: "All week" })),
+    ...runs.map((run) => ({
+      card: run.card,
+      when: runDays(run.dates, week.days),
+    })),
+  ];
 
   const byKey = useMemo(() => {
     const map = new Map<string, WeekItem>();
@@ -377,6 +511,16 @@ function WeekBody({
     shown.find((day) => day.day.date === dayParam) ??
     shown.find((day) => day.day.date === today) ??
     shown[0]!;
+
+  // On a phone a run sits on each of its days, since one day shows at a time.
+  const phoneRuns = [
+    ...(phoneDay.day.date === today
+      ? running.map((card) => ({ card, when: "All week" }))
+      : []),
+    ...runs
+      .filter((run) => run.dates.includes(phoneDay.day.date))
+      .map((run) => ({ card: run.card, when: runDays(run.dates, week.days) })),
+  ];
 
   // Escape lets go of the pick.
   useEffect(() => {
@@ -421,6 +565,7 @@ function WeekBody({
         card={item.card}
         selected={selected === item.card.key}
         dim={cardIsPast(item.card, now)}
+        status={statusOf(item.card)}
         onSelect={select(item.card.key)}
       />
     ) : (
@@ -432,6 +577,7 @@ function WeekBody({
         selected={selected}
         onSelect={select}
         now={now}
+        statusOf={statusOf}
       />
     );
 
@@ -479,17 +625,10 @@ function WeekBody({
         }
       />
       <header className={styles["head"]}>
-        <p className={styles["figure"]} aria-live="polite">
-          <span>
-            {filtered
-              ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
-              : ""}
-            {filtered
-              ? period
-              : period.charAt(0).toUpperCase() + period.slice(1)}{" "}
-            · {span}
-          </span>
-        </p>
+        <div className={styles["lede"]}>
+          <p className={styles["voice"]}>Worth leaving the house for.</p>
+          {stamp ? <SourceStamp {...stamp} /> : null}
+        </div>
         <div className={styles["chips"]}>
           <div role="group" aria-label="When" className={styles["chips"]}>
             {(
@@ -531,7 +670,34 @@ function WeekBody({
               </Button>
             ))}
           </div>
+          {searched && query ? (
+            <SaveSearchButton worded query={query} layers={EVENT_LAYER} />
+          ) : null}
         </div>
+        <p className={styles["figure"]}>
+          {/* Only the count is announced: the clock below changes each minute. */}
+          <span aria-live="polite">
+            {filtered
+              ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
+              : ""}
+            {filtered
+              ? period
+              : period.charAt(0).toUpperCase() + period.slice(1)}{" "}
+            · {span}
+          </span>
+          {onNow > 0 || nextStart !== null ? (
+            <span className={styles["nowNext"]}>
+              {[
+                onNow > 0 ? `${onNow.toLocaleString("en-US")} on now` : null,
+                nextStart !== null && now
+                  ? `next ${startsIn(nextStart - now.minutes).toLocaleLowerCase()}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          ) : null}
+        </p>
       </header>
 
       <div className={styles["board"]}>
@@ -560,11 +726,14 @@ function WeekBody({
               ))}
             </div>
 
-            {running.length > 0 ? (
+            {allWeek.length > 0 ? (
               <div className={styles["running"]}>
-                <span className={styles["label"]}>ONGOING</span>
-                <ul className={styles["runs"]}>
-                  {running.map((card) => (
+                <span className={styles["label"]}>On several days</span>
+                <ul
+                  className={styles["runs"]}
+                  aria-label={`${allWeek.length} events on several days, each listed once`}
+                >
+                  {allWeek.map(({ card, when: days }) => (
                     <li key={card.key}>
                       <a
                         href={card.path}
@@ -573,7 +742,9 @@ function WeekBody({
                         onClick={select(card.key)}
                       >
                         <b>{card.name}</b>
-                        <span>{card.host}</span>
+                        <span>
+                          {card.host} · {days}
+                        </span>
                       </a>
                     </li>
                   ))}
@@ -583,7 +754,7 @@ function WeekBody({
 
             {shown.some((day) => day.allDay.length + day.piles.length > 0) ? (
               <div className={styles["row"]}>
-                <span className={styles["ruler"]}>ALL DAY</span>
+                <span className={styles["ruler"]}>All day</span>
                 {shown.map(({ day, allDay, piles }) => (
                   <div
                     key={day.date}
@@ -667,31 +838,16 @@ function WeekBody({
                 >
                   <span>{day.date === today ? "Today" : day.weekday}</span>
                   <b>{day.day}</b>
-                  <span>{count}</span>
+                  <span className={styles["count"]}>{count}</span>
                 </Button>
               ))}
             </nav>
           ) : null}
           <h2 className={styles["phoneDay"]}>{phoneDay.day.label}</h2>
           <ol className={styles["list"]}>
-            {running.length > 0 && phoneDay.day.date === today ? (
-              <li className={styles["listRow"]}>
-                <span className={styles["listTime"]}>ONGOING</span>
-                <div className={styles["listItems"]}>
-                  {running.map((card) => (
-                    <Card
-                      key={card.key}
-                      card={card}
-                      selected={false}
-                      dim={false}
-                    />
-                  ))}
-                </div>
-              </li>
-            ) : null}
             {phoneDay.allDay.length + phoneDay.piles.length > 0 ? (
               <li className={styles["listRow"]}>
-                <span className={styles["listTime"]}>ALL DAY</span>
+                <span className={styles["listTime"]}>All day</span>
                 <div className={styles["listItems"]}>
                   {phoneDay.allDay.map((item) => renderItem(item))}
                   {renderPiles(phoneDay.day.date, phoneDay.piles)}
@@ -708,6 +864,25 @@ function WeekBody({
                   </div>
                 </li>
               ))}
+            {/* What runs all week goes under the day's own events, so a
+                phone opens on what happens today, not the same library
+                programs every day. */}
+            {phoneRuns.length > 0 ? (
+              <li className={styles["listRow"]}>
+                <span className={styles["listTime"]}>Several days</span>
+                <div className={styles["listItems"]}>
+                  {phoneRuns.map(({ card, when: days }) => (
+                    <Card
+                      key={card.key}
+                      card={card}
+                      selected={false}
+                      dim={false}
+                      note={days}
+                    />
+                  ))}
+                </div>
+              </li>
+            ) : null}
           </ol>
           {phoneDay.count === 0 ? (
             <p className={styles["empty"]}>
@@ -742,7 +917,7 @@ function WeekBody({
 function NowLine({ minutes }: { minutes: number }) {
   return (
     <div className={styles["now"]} aria-hidden="true">
-      <span>NOW {clock(minutes)}</span>
+      <span>Now {clock(minutes)}</span>
     </div>
   );
 }
@@ -751,11 +926,17 @@ function Card({
   card,
   selected,
   dim,
+  status = null,
+  note = null,
   onSelect,
 }: {
   card: WeekCard;
   selected: boolean;
   dim: boolean;
+  /** "On now" or "Starts in 18 min", by the reader's clock. */
+  status?: string | null;
+  /** Which days a run is on: "Mon–Fri". */
+  note?: string | null;
   onSelect?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
@@ -766,12 +947,15 @@ function Card({
       data-selected={selected ? "" : undefined}
       data-past={dim ? "" : undefined}
       data-builders={card.forBuilders ? "" : undefined}
+      data-live={status === "On now" ? "" : undefined}
       onClick={onSelect}
     >
       <span className={styles["time"]}>
         {card.start === null ? null : shortTime(card)}
+        {status ? <i className={styles["status"]}>{status}</i> : null}
+        {note ? <i className={styles["tag"]}>{note}</i> : null}
         {card.admission === "free" ? (
-          <i className={styles["tag"]}>FREE</i>
+          <i className={styles["tag"]}>Free</i>
         ) : null}
       </span>
       <span className={styles["cardMain"]}>
@@ -794,6 +978,7 @@ function Stack({
   selected,
   onSelect,
   now,
+  statusOf,
 }: {
   stack: WeekStack;
   open: boolean;
@@ -801,13 +986,14 @@ function Stack({
   selected: string | null;
   onSelect: (key: string) => (event: MouseEvent<HTMLAnchorElement>) => void;
   now: BuffaloClock | null;
+  statusOf: (card: WeekCard) => string | null;
 }) {
   const times = stack.cards
     .map((card) => card.start)
     .filter((start): start is number => start !== null);
   const span =
     times.length === 0
-      ? "ALL DAY"
+      ? "All day"
       : times.length === 1 || Math.min(...times) === Math.max(...times)
         ? clock(Math.min(...times))
         : `${clock(Math.min(...times))}–${clock(Math.max(...times))}`;
@@ -836,6 +1022,7 @@ function Stack({
               card={card}
               selected={selected === card.key}
               dim={cardIsPast(card, now)}
+              status={statusOf(card)}
               onSelect={onSelect(card.key)}
             />
           ))}
@@ -883,7 +1070,7 @@ function Close({ onClose }: { onClose: () => void }) {
       onClick={onClose}
       aria-label="Close"
     >
-      ESC
+      Esc
     </Button>
   );
 }
@@ -905,7 +1092,7 @@ function CardInspector({
     <div className={styles["inspect"]}>
       <div className={styles["inspectHead"]}>
         <span className={styles["label"]}>
-          {running ? "ONGOING" : `${day?.weekday ?? ""} ${day?.day ?? ""}`}
+          {running ? "All week" : `${day?.weekday ?? ""} ${day?.day ?? ""}`}
           {!running && card.start !== null ? ` · ${shortTime(card)}` : ""}
         </span>
         <Close onClose={onClose} />

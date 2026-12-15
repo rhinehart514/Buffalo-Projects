@@ -91,12 +91,9 @@ VERCEL_ENV_VARS.txt
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/design-system/
-agents/
-!apps/web/src/services/agents/
-!apps/web/app/(public)/agents/
-!apps/web/app/(profile)/agents/
-!apps/web/app/api/agents/
-!apps/web/src/profile/agents/
+# A local agents/ folder at the root. Product folders named agents/ are code;
+# the root-only pattern keeps them visible to knip, which misread negations.
+/agents/
 taste-*.png
 taste-audit/
 signin-page.png

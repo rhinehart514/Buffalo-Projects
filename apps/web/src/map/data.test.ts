@@ -53,7 +53,9 @@ describe("public map data freshness", () => {
     );
     expect(field.data.items[0]).not.toHaveProperty("openings");
     expect(field.data.items[0]).not.toHaveProperty("summary");
-    expect(fieldBytes).toBeLessThan(160_000);
+    // A budget per map item on the fixed fixture: the whole payload grows
+    // with the corpus, but each item stays small unless records leak in.
+    expect(fieldBytes / field.data.items.length).toBeLessThan(2_000);
     expect(fieldBytes / fullBytes).toBeLessThan(0.45);
     // One event series is one map item, so the field cites only the sources
     // of the occurrences it shows, not every dated occurrence.

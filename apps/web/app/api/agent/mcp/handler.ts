@@ -1,7 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
+import { z } from "zod";
 
+import { asksForToolList, leanToolListBody } from "../../../mcp/leanToolList";
 import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 import { publicJobReporting } from "@/jobs/reports/reporting";
@@ -15,12 +17,20 @@ import { ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpUsage } from "@/ops/mcpUsage";
+import {
+  callArgsSchema,
+  recordAgentCalls,
+  type AgentCallInput,
+} from "@/projectRecord/agentCallStore";
 import type { ActorGrant } from "@/projectRecord/core";
 import { authenticateRecord } from "@/projectRecord/http";
 import {
+  mcpPathOf,
   OAUTH_SCOPES,
-  PROTECTED_RESOURCE_METADATA_PATH,
+  protectedResourceMetadataPath,
+  type McpPath,
 } from "@/projectRecord/oauth";
+import { adminDb } from "@/services/firebaseAdmin";
 import { getSiteUrl } from "@/utils/env";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
@@ -38,18 +48,25 @@ function failure(status: number, code: number, message: string): Response {
 }
 
 /**
- * No key: point the client at sign-in (RFC 9728), so Claude, ChatGPT, Cursor
- * and VS Code open the browser instead of asking anyone to paste a key.
+ * No key: point the client at sign-in (RFC 9728) for the address it called,
+ * so Claude, ChatGPT, Cursor and VS Code open the browser instead of asking
+ * anyone to paste a key. `/mcp` answers this to `sign_in` and to a revoked key.
  */
-function unauthorized(site: string): Response {
-  const response = failure(
-    401,
+export function signInRequired(
+  site: string,
+  path: McpPath,
+  id: string | number | null = null,
+): Response {
+  const response = mcpJsonRpcError(
+    id,
     -32001,
-    `Not signed in. Add ${site}/api/agent/mcp to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
+    `Not signed in. Add ${site}${path} to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
+    401,
+    HEADERS,
   );
   response.headers.set(
     "WWW-Authenticate",
-    `Bearer realm="buffalo-projects", resource_metadata="${site}${PROTECTED_RESOURCE_METADATA_PATH}", scope="${OAUTH_SCOPES.join(" ")}"`,
+    `Bearer realm="buffalo-projects", resource_metadata="${site}${protectedResourceMetadataPath(path)}", scope="${OAUTH_SCOPES.join(" ")}"`,
   );
   return response;
 }
@@ -95,23 +112,92 @@ export interface AgentMcpDependencies {
   limit: typeof enforceApiRateLimit;
   authenticate: (request: Request) => Promise<ActorGrant | null>;
   /** Agent keys and account keys both get the public tools and the project record. */
-  createServer: (request: Request) => McpServer;
+  createServer: (request: Request, grant: ActorGrant) => McpServer;
   baseUrl: () => string;
+  /** One row per record tool called, for the person's Agents page. Never throws. */
+  recordCalls: (
+    grant: ActorGrant,
+    calls: readonly AgentCallInput[],
+  ) => Promise<void>;
 }
 
 const defaultDependencies: AgentMcpDependencies = {
   limitIp: enforceMcpIpLimit,
   limit: enforceApiRateLimit,
   authenticate: (request) => authenticateRecord(request),
-  createServer: (request) =>
+  createServer: (request, grant) =>
     createPublicMcpServer({
       jobs: {
         reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
       },
-      record: true,
+      record: {
+        canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
+      },
     }),
   baseUrl: getSiteUrl,
+  recordCalls: (grant, calls) =>
+    recordAgentCalls(adminDb, grant, calls, new Date()),
 };
+
+const toolCallSchema = z.object({
+  id: z.union([z.string(), z.number()]),
+  method: z.literal("tools/call"),
+  params: z.object({
+    name: z.string().startsWith("buffalo."),
+    arguments: callArgsSchema.optional(),
+  }),
+});
+const answerSchema = z.object({
+  id: z.union([z.string(), z.number(), z.null()]),
+  error: z.unknown().optional(),
+  result: z.object({ isError: z.boolean().optional() }).loose().optional(),
+});
+
+const batchSchema = z.union([z.array(z.unknown()), z.unknown()]);
+
+/**
+ * The record tools a request called, each matched to its answer: whether it
+ * went through. Public tools (jobs, events) touch no one's record and are
+ * left to the usage log.
+ */
+export function answeredRecordCalls(
+  body: string,
+  answer: string,
+): AgentCallInput[] {
+  let sent: unknown[];
+  let got: unknown[];
+  try {
+    const a = batchSchema.parse(JSON.parse(body));
+    const b = batchSchema.parse(JSON.parse(answer));
+    sent = Array.isArray(a) ? a : [a];
+    got = Array.isArray(b) ? b : [b];
+  } catch {
+    return [];
+  }
+  const answers = new Map<string | number, z.infer<typeof answerSchema>>();
+  for (const message of got) {
+    const parsed = answerSchema.safeParse(message);
+    if (parsed.success && parsed.data.id !== null) {
+      answers.set(parsed.data.id, parsed.data);
+    }
+  }
+  return sent.flatMap((message) => {
+    const call = toolCallSchema.safeParse(message);
+    if (!call.success) {
+      return [];
+    }
+    const reply = answers.get(call.data.id);
+    return [
+      {
+        tool: call.data.params.name,
+        args: call.data.params.arguments ?? {},
+        ok: Boolean(
+          reply && reply.error === undefined && !reply.result?.isError,
+        ),
+      },
+    ];
+  });
+}
 
 /**
  * The MCP for a caller with a key, over stateless Streamable HTTP: every
@@ -143,7 +229,7 @@ export function createAgentMcpPostHandler(
       ? await dependencies.authenticate(incoming).catch(() => null)
       : null;
     if (!token || !grant || grant.actor.kind !== "agent") {
-      return unauthorized(dependencies.baseUrl());
+      return signInRequired(dependencies.baseUrl(), mcpPathOf(incoming.url));
     }
     const keyLimit = await dependencies.limit(
       incoming,
@@ -159,7 +245,11 @@ export function createAgentMcpPostHandler(
     }
 
     await logMcpUsage(request, new URL(request.url).pathname);
-    const server = dependencies.createServer(request);
+    const body = await request
+      .clone()
+      .text()
+      .catch(() => "");
+    const server = dependencies.createServer(request, grant);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -174,7 +264,17 @@ export function createAgentMcpPostHandler(
       for (const [name, value] of Object.entries(HEADERS)) {
         headers.set(name, value);
       }
-      return new Response(response.body, {
+      const raw = await response.text();
+      // The same lean list the accountless /mcp serves: agents pay for it every turn.
+      const answer =
+        response.ok && asksForToolList(body) ? leanToolListBody(raw) : raw;
+      if (answer !== raw) {
+        headers.delete("Content-Length");
+      }
+      await dependencies
+        .recordCalls(grant, answeredRecordCalls(body, answer))
+        .catch(() => undefined);
+      return new Response(answer, {
         status: response.status,
         statusText: response.statusText,
         headers,

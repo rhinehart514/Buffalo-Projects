@@ -26,6 +26,10 @@ const KIND: Readonly<Record<SourceKind, Marked>> = {
   tool: { name: "source", label: "a tool" },
   payments: { name: "stripe", label: "Stripe" },
   analytics: { name: "plausible", label: "Plausible" },
+  channel: { name: "source", label: "a channel" },
+  package: { name: "source", label: "a package" },
+  events: { name: "source", label: "events hosted" },
+  campaign: { name: "source", label: "a campaign" },
 };
 
 /** The mark for a kind of source: GitHub, a site, Stripe, Plausible. */
@@ -53,6 +57,30 @@ export const FILLS_PROJECT: readonly Marked[] = kindMarks([
   "payments",
   "analytics",
 ]);
+
+/** What reports going live: GitHub releases, or deploys GitHub hears of. */
+export const FILLS_LIVE: readonly Marked[] = [
+  { name: "github", label: "GitHub releases" },
+  { name: "vercel", label: "Vercel" },
+  { name: "netlify", label: "Netlify" },
+];
+
+/** What reports progress (days worked, pace, sessions, when, quiet). */
+export const FILLS_PROGRESS: readonly Marked[] = kindMarks([
+  "repo",
+  "payments",
+  "store",
+]);
+
+/** What reports agent help: saved work in a repository. */
+export const FILLS_SAVED: readonly Marked[] = kindMarks(["repo"]);
+
+/** One line for a cell, where the marks already name each source. */
+export const FILLS_WORDS = {
+  live: "From releases or deploys",
+  progress: "From GitHub, Stripe or a store",
+  saved: "From GitHub",
+} as const;
 
 /** "GitHub", "GitHub and Stripe", "GitHub, a site and Stripe". */
 export function markWords(marks: readonly Marked[]): string {

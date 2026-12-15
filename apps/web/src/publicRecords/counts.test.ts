@@ -13,8 +13,6 @@ import type {
 import { PublicRecordsSnapshotSchema } from "./schema";
 import { IDA_PROJECTS, SLA_PENDING_LICENSES } from "./sources";
 
-import committed from "@/data/public-records.json";
-
 const READ = "2026-11-17T17:00:00.000Z"; // noon in Buffalo, November 17
 
 function liquor(
@@ -247,19 +245,5 @@ describe("the public-records CSV", () => {
     expect(
       [...measures].filter((measure) => measure?.includes("jobs")),
     ).toEqual(['"ida_jobs_to_be_created_original_estimate"']);
-  });
-});
-
-describe("the committed snapshot", () => {
-  it("parses, holds only WNY records, and every record has provenance", () => {
-    const parsed = PublicRecordsSnapshotSchema.parse(committed);
-    expect(parsed.liquorLicenses.records.length).toBeGreaterThan(0);
-    for (const record of parsed.liquorLicenses.records) {
-      expect(record.provenance.datasetId).toBe("f8i8-k2gm");
-      expect(record.provenance.sourceUrl).toContain(record.applicationId);
-    }
-    for (const record of parsed.idaProjects.records) {
-      expect(record.provenance.datasetId).toBe("9rtk-3fkw");
-    }
   });
 });

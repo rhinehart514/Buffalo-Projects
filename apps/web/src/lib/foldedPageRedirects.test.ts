@@ -16,6 +16,13 @@ describe("foldedPageRedirect", () => {
     );
   });
 
+  it("sends /methodology to its one page", () => {
+    expect(at("/methodology")).toBe(
+      "https://buffaloprojects.com/methodology/jobs-and-events",
+    );
+    expect(at("/methodology/jobs-and-events")).toBeUndefined();
+  });
+
   it("carries a checked address into Your projects", () => {
     expect(at("/check?address=example.com")).toBe(
       "https://buffaloprojects.com/projects?start=example.com",

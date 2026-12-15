@@ -20,7 +20,7 @@ export const WEEKLY_COHORT_NIGHT = {
   placeUrl: "https://469franklin.com/",
   cost: "Free",
   path: "/tuesdays",
-  calendarDescription: `Every ${WEEKLY_DAY}, come build. Startup people and business leaders in one room. Free.`,
+  calendarDescription: `Every ${WEEKLY_DAY}, come build. Builders and Buffalo business people, one room. Free, no sign-up.`,
   calendarPath: "/tuesdays/calendar.ics",
   joinPath: "/tuesdays#interest",
 } as const;

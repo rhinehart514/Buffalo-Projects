@@ -118,7 +118,7 @@ test("a failed source is recorded with its own output while the other runs on", 
   assert.doesNotMatch(result.stdout, /== events refresh output/);
 });
 
-test("failing unit tests keep their output and don't stop the run", () => {
+test("failing unit tests keep their output for the alert email", () => {
   const script = `
     set -euo pipefail
     REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
@@ -135,11 +135,99 @@ test("failing unit tests keep their output and don't stop the run", () => {
     { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: home } },
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /publishing goes on/);
+  assert.match(result.stdout, /nothing is published/);
   assert.match(
     result.stdout,
     /tests=failure\nFAIL src\/queries\/jobCollections\.test\.ts/,
   );
+});
+
+test("failing unit tests stop the run before anything is published", () => {
+  const source = readFileSync(join(scripts, "refresh-data.sh"), "utf8");
+  const tests = source.indexOf("if ! run_tests pnpm");
+  assert.ok(tests > 0, "the refresh runs the unit tests");
+  assert.match(source.slice(tests), /^if ! run_tests [^\n]*\n\s+TESTS=failure\n\s+SUMMARY="[^"]+"\n\s+exit 1\n/);
+  assert.ok(tests < source.indexOf("  publish_edition\n"));
+  assert.ok(tests < source.indexOf("    publish_to_store\n"));
+  assert.ok(tests < source.indexOf("    commit_snapshots\n"));
+});
+
+// Production as the wait sees it: SEEN_JOBS, SEEN_EVENTS and SEEN_SHA are what
+// /api/jobs, /events and /api/health answer.
+function waitForProduction(env) {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    cd "$TMPDIR/wait"
+    SITE="https://example.test"; PUBLIC=skipped
+    curl() {
+      case "$*" in
+        *"/api/jobs"*) echo '{"coverage":{"snapshotGeneratedAt":"'"$SEEN_JOBS"'"}}' ;;
+        *"/events"*) echo '<script>{"@type":"Dataset","dateModified":"'"$SEEN_EVENTS"'"}</script>' ;;
+        *"/api/health"*) echo '{"status":"ok","sha":"'"$SEEN_SHA"'"}' ;;
+      esac
+    }
+    wait_for_production
+    echo "public=$PUBLIC"
+  `;
+  const dir = join(home, "wait", "apps", "web", "src", "data");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "jobs-snapshot.json"), JSON.stringify({ generatedAt: "jobs-new" }));
+  writeFileSync(join(dir, "buffalo-events.json"), JSON.stringify({ generatedAt: "events-new" }));
+  return spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    {
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        TMPDIR: home,
+        PUBLIC_WAIT_ATTEMPTS: "2",
+        PUBLIC_WAIT_SECONDS: "0",
+        JOBS: "success",
+        EVENTS: "success",
+        DEPLOYED_SHA: "",
+        SEEN_JOBS: "jobs-new",
+        SEEN_EVENTS: "events-new",
+        SEEN_SHA: "old-sha",
+        ...env,
+      },
+    },
+  );
+}
+
+test("the wait passes once production serves the new jobs and events", () => {
+  const result = waitForProduction({});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /public=success\n/);
+});
+
+test("the wait checks what was published, not only the jobs snapshot", () => {
+  // Jobs failed, so the jobs file is the live one; events published but
+  // production still serves the old events.
+  const result = waitForProduction({
+    JOBS: "failure",
+    SEEN_JOBS: "jobs-old",
+    SEEN_EVENTS: "events-old",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Events: expected events-new; production serves events-old/);
+  assert.doesNotMatch(result.stdout, /Jobs: expected/);
+  assert.match(result.stdout, /public=failure\n/);
+
+  // Events failed and jobs are live: jobs alone decide.
+  const jobsOnly = waitForProduction({ EVENTS: "failure", SEEN_EVENTS: "events-old" });
+  assert.match(jobsOnly.stdout, /public=success\n/);
+});
+
+test("after a deploy the wait also needs production on the deployed commit", () => {
+  const stale = waitForProduction({ DEPLOYED_SHA: "new-sha" });
+  assert.equal(stale.status, 0, stale.stderr);
+  assert.match(stale.stdout, /Commit: expected new-sha; production serves old-sha/);
+  assert.match(stale.stdout, /public=failure\n/);
+
+  const live = waitForProduction({ DEPLOYED_SHA: "new-sha", SEEN_SHA: "new-sha" });
+  assert.match(live.stdout, /public=success\n/);
 });
 
 function sendDigests(exitCode, extraEnv = {}) {

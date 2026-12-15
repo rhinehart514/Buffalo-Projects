@@ -54,17 +54,9 @@ export function HandleInput({
     status === "checking" ? (
       <Loader2 className="size-3.5 text-ink-2" aria-hidden="true" />
     ) : status === "available" && value.length > 0 ? (
-      <CheckCircle
-        className="size-3.5 text-link"
-        strokeWidth={1.5}
-        aria-hidden="true"
-      />
+      <CheckCircle className="size-3.5 text-link" aria-hidden="true" />
     ) : (status === "taken" || status === "invalid") && value.length > 0 ? (
-      <XCircle
-        className="size-3.5 text-error-ink"
-        strokeWidth={1.5}
-        aria-hidden="true"
-      />
+      <XCircle className="size-3.5 text-error-ink" aria-hidden="true" />
     ) : null;
 
   return (

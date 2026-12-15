@@ -81,6 +81,7 @@ refresh_main() {
   FAILED_SOURCES=""
   TESTS=skipped
   TEST_FAILURE_FILE=""
+  DEPLOYED_SHA=""
   PUBLIC_RECORDS=skipped
   # Job sources behind a bot challenge after the run; any one needs a person.
   WALLED=0
@@ -187,11 +188,15 @@ refresh_main() {
     pnpm --filter @buffalo/web data:changes
   fi
   pnpm --filter @buffalo/web jobs:redirects
-  # Main already passed these tests, so a failure here means a test leans on
-  # a fact of today's snapshot. It warns and emails instead of holding the
-  # day's data back; jobs:eval and the typechecks below still block.
+  # Like jobs:eval and the typechecks below, failing unit tests stop the
+  # publish: production keeps the last published snapshots and the alert
+  # email carries the test output.
   TESTS=success
-  run_tests pnpm --filter @buffalo/web exec vitest run job events changes || TESTS=failure
+  if ! run_tests pnpm --filter @buffalo/web exec vitest run job events changes; then
+    TESTS=failure
+    SUMMARY="unit tests failed on today's data; nothing published"
+    exit 1
+  fi
   pnpm --filter @buffalo/web jobs:eval
   pnpm --filter @buffalo/web typecheck
   pnpm --filter @buffalo/web typecheck:jobs
@@ -222,21 +227,7 @@ refresh_main() {
   fi
 
   if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
-    step "Wait for production to serve the new snapshot"
-    local expected api=""
-    expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
-    PUBLIC=failure
-    # Up to 30 minutes for the rollout to build and serve. Never served means
-    # the build failed and production kept the previous rollout.
-    for _ in $(seq 1 90); do
-      api="$(curl -fsS --max-time 15 "$SITE/api/jobs?limit=1" | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
-      if [[ "$api" == "$expected" ]]; then
-        PUBLIC=success
-        break
-      fi
-      sleep 20
-    done
-    echo "Expected $expected; public API serves ${api:-nothing}"
+    wait_for_production
   fi
 
   if [[ "$PUBLIC" == success ]]; then
@@ -347,15 +338,57 @@ run_source() {
   return 1
 }
 
-# Runs the unit tests, keeping their output when they fail; never stops the run.
+# Runs the unit tests, keeping their output for the alert email when they fail.
 run_tests() {
   if "$@" 2>&1 | tee "$SOURCE_LOG_DIR/tests.log"; then
     return 0
   fi
   TEST_FAILURE_FILE="$SOURCE_LOG_DIR/tests-failure.txt"
   tail -c 6000 "$SOURCE_LOG_DIR/tests.log" > "$TEST_FAILURE_FILE"
-  echo "Unit tests failed on today's data (above); publishing goes on and the alert email carries the output."
+  echo "Unit tests failed on today's data (above); nothing is published and the alert email carries the output."
   return 1
+}
+
+# Waits up to 30 minutes (PUBLIC_WAIT_ATTEMPTS x PUBLIC_WAIT_SECONDS) for
+# production to serve what this run published: the new jobs snapshot if jobs
+# refreshed (/api/jobs coverage), the new events snapshot if events refreshed
+# (/events dateModified) and, after a deploy, the deployed commit
+# (/api/health). A source that failed published nothing new, so it isn't
+# waited on. Never served means the build failed and production kept the
+# previous rollout.
+wait_for_production() {
+  step "Wait for production to serve the new snapshot"
+  local attempts="${PUBLIC_WAIT_ATTEMPTS:-90}" wait="${PUBLIC_WAIT_SECONDS:-20}"
+  local jobs_expected="" events_expected="" jobs_seen="" events_seen="" sha_seen="" attempt
+  [[ "$JOBS" == success ]] &&
+    jobs_expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+  [[ "$EVENTS" == success ]] &&
+    events_expected="$(jq -r '.generatedAt' apps/web/src/data/buffalo-events.json)"
+  PUBLIC=failure
+  for ((attempt = 1; attempt <= attempts; attempt++)); do
+    if [[ -n "$jobs_expected" ]]; then
+      jobs_seen="$(curl -fsS --max-time 15 "$SITE/api/jobs?limit=1&at=$(date +%s)" |
+        jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
+    fi
+    if [[ -n "$events_expected" ]]; then
+      events_seen="$(curl -fsS --max-time 15 "$SITE/events?at=$(date +%s)" |
+        grep -o '"dateModified":"[^"]*"' | head -n 1 | cut -d '"' -f 4 || true)"
+    fi
+    if [[ -n "$DEPLOYED_SHA" ]]; then
+      sha_seen="$(curl -fsS --max-time 15 "$SITE/api/health?at=$(date +%s)" |
+        jq -r '.sha // empty' || true)"
+    fi
+    if [[ "$jobs_seen" == "$jobs_expected" && "$events_seen" == "$events_expected" &&
+      "$sha_seen" == "$DEPLOYED_SHA" ]]; then
+      PUBLIC=success
+      break
+    fi
+    ((attempt < attempts)) && sleep "$wait"
+  done
+  [[ -n "$jobs_expected" ]] && echo "Jobs: expected $jobs_expected; production serves ${jobs_seen:-nothing}"
+  [[ -n "$events_expected" ]] && echo "Events: expected $events_expected; production serves ${events_seen:-nothing}"
+  [[ -n "$DEPLOYED_SHA" ]] && echo "Commit: expected $DEPLOYED_SHA; production serves ${sha_seen:-nothing}"
+  return 0
 }
 
 # Writes the last lines of each failed source's output to a file; prints its path.
@@ -468,6 +501,7 @@ publish_to_store() {
 # commit for /api/health and the deploy-lag alarm (next.config.mjs); it must
 # stay out of .gitignore, which the upload honors.
 deploy_snapshot() {
+  DEPLOYED_SHA="$(git -C "$REPO_ROOT" rev-parse HEAD)"
   (cd "$REPO_ROOT" && git rev-parse HEAD > .build-sha &&
     npx -y firebase-tools@15.37.0 deploy \
       --only "apphosting:$APPHOSTING_BACKEND" \
@@ -560,8 +594,6 @@ on_exit() {
   [[ -n "${SOURCE_LOG_DIR:-}" ]] && rm -rf "$SOURCE_LOG_DIR"
   if [[ "$code" != 0 ]]; then
     notify_attention "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
-  elif [[ "$TESTS" == failure ]]; then
-    notify_attention "Refresh published, but unit tests failed on today's data: $SUMMARY. Log: $REFRESH_LOG_FILE"
   elif [[ "${WALLED:-0}" != 0 ]]; then
     notify_attention "Refresh published, but $WALLED job sources answer with a bot challenge and aren't listed: $SUMMARY. See data-triage.md."
   elif [[ "$SUMMARY" != "stood down" ]]; then

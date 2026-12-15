@@ -101,7 +101,9 @@ describe("an agent starting its person's project", () => {
     expect(started).toMatchObject({
       project: { name: "Live", line: "A live thing" },
       started: true,
-      sources: [{ kind: "repo", label: "ana/live", history: "read" }],
+      sources: [
+        { kind: "repo", label: "ana/live", history: "read", confirm: null },
+      ],
     });
     const [[, stored]] = projectDocs(fixture.values) as [[string, unknown]];
     expect(stored).toMatchObject({
@@ -193,7 +195,12 @@ describe("an agent starting its person's project", () => {
       deps(),
     );
     expect(started.sources).toEqual([
-      { kind: "repo", label: "ana/secret", history: "unreadable" },
+      {
+        kind: "repo",
+        label: "ana/secret",
+        history: "unreadable",
+        confirm: null,
+      },
     ]);
   });
 
@@ -221,7 +228,12 @@ describe("an agent starting its person's project", () => {
       deps(),
     );
     expect(site.sources).toEqual([
-      { kind: "site", label: "https://live.example.com/", history: "read" },
+      {
+        kind: "site",
+        label: "https://live.example.com/",
+        history: "read",
+        confirm: null,
+      },
     ]);
   });
 });

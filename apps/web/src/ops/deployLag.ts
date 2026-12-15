@@ -11,6 +11,8 @@
  */
 import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
 import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
+
+import { counted } from "@/lib/counted";
 /** A build takes ~10 minutes; anything undeployed past this is stuck. */
 export const LAG_ALERT_HOURS = 3;
 export const LAG_ALERT_QUIET_HOURS = 20;
@@ -222,7 +224,7 @@ export function deployLagAlertText(
   const short = (sha: string) => sha.slice(0, 9);
   const behind =
     lag.compareStatus === "ahead" && lag.aheadBy !== null
-      ? `main is ${lag.aheadBy} commit${lag.aheadBy === 1 ? "" : "s"} ahead of production`
+      ? `main is ${counted(lag.aheadBy, "commit")} ahead of production`
       : `production runs a commit that is not on main (${lag.compareStatus})`;
   return [
     `buffaloprojects.com is not serving main: ${behind}.`,

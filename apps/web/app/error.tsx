@@ -42,11 +42,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
           padding="lg"
           className="text-center"
         >
-          <AlertCircle
-            aria-hidden
-            className="mx-auto size-6 text-error-ink"
-            strokeWidth={1.5}
-          />
+          <AlertCircle aria-hidden className="mx-auto size-5 text-error-ink" />
           <h1 className="mt-4 text-title font-medium text-ink">
             Something broke.
           </h1>

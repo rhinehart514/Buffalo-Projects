@@ -1,43 +1,25 @@
-/* Money and programs for founders: the list, then where it comes from.
+/* Funding for builders: the list, then where it comes from.
    The page itself is an IndexPage; these are its parts. */
 
-/* What closes inside forty days, one ink tile each, above the list. */
-.deadlines {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: calc(var(--spacing) * 3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.deadline {
-  display: block;
-  border-radius: var(--radius-card);
-  color: inherit;
-  text-decoration: none;
-  transition: opacity var(--duration-micro) var(--ease-out);
-}
-@media (hover: hover) {
-  .deadline:hover {
-    opacity: 0.88;
-  }
-}
-/* After the list: the federal calls, then how the list works. */
+/* After the list: the federal calls, then how the list works, across the
+   pane like the list above them (IndexPage lays its after-part out in
+   modal-wide tracks, which squeezed the calls into the first one). */
 .after {
   display: grid;
+  grid-column: 1 / -1;
   gap: var(--page-section);
 }
 .lede {
   max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
   text-wrap: pretty;
 }
 .toolbar {
   display: flex;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   align-items: center;
 }
 .search {
@@ -48,33 +30,71 @@
 .search input {
   background: var(--color-card);
 }
+/* The Index list's filter chips, drawn as /organizations draws them: a link
+   per filter, sized to its words, its count after it, the current one on a
+   blue edge. (IndexPage.module.css .chip; one shared chip would retire this
+   copy and the one in Organizations.module.css.) */
 .filters {
+  min-width: 0;
+}
+/* Chips wrap rather than run off a phone's edge. */
+.filters ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.filter {
-  color: var(--color-ink-2);
-}
-.filter[aria-pressed="true"] {
+.chip {
+  display: inline-flex;
+  height: calc(var(--spacing) * 7);
+  align-items: center;
+  gap: calc(var(--spacing) * 1.25);
+  padding: 0 calc(var(--spacing) * 2.5);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
   background: var(--color-card);
-  color: var(--color-ink);
-}
-@media (pointer: coarse) {
-  .filter {
-    min-height: 44px;
-  }
-}
-.count {
-  margin: 0 0 0 auto;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
+  text-decoration: none;
   white-space: nowrap;
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+.chip span {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-ink-3);
+    color: var(--color-ink);
+  }
+}
+.chip[aria-current="page"] {
+  border-color: var(--color-action);
+  color: var(--color-ink);
+}
+.chip:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
 }
 /* A value the source didn't state is quieter than one it did. */
 .unstated {
   color: var(--color-ink-3);
+}
+/* The deadline column: a mono figure, as every deadline row on the site. */
+.whenCell {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+/* The town, when the page puts the program outside Buffalo. */
+.rowPlace {
+  color: var(--color-ink-2);
 }
 /* A deadline inside two weeks is the one thing in the row that is urgent. */
 .soon {
@@ -84,16 +104,16 @@
 .empty {
   display: grid;
   justify-items: start;
-  gap: 8px;
-  padding-block: 24px;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 6);
 }
 .empty p,
 .how p {
   max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 /* Sections part by room, not by a rule: each opens on a Cal Sans title. */
 .federal {
@@ -113,8 +133,8 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--font-weight-medium);
 }
 .how a {
   color: var(--color-ink);
@@ -127,36 +147,29 @@
     text-decoration-color: currentColor;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: calc(var(--spacing) * 3);
   }
   .search {
     max-width: none;
   }
-  .count {
-    margin: 0;
-  }
 }
 
-/* What fits you: a few questions above the list, answered in place. */
-/* The list fills the pane; the questions keep the frame's width, so six
-   selects never stretch past what an answer needs. */
+/* What fits you: a few questions above the list, answered in place, on the
+   page itself rather than in a card (Jacob, 2026-12-14: flat, no box around
+   what a list already frames). The list fills the pane; the questions keep
+   the frame's width, so six selects never stretch past what an answer needs. */
 .fit {
   display: grid;
   max-width: var(--page-max);
-  gap: 16px;
-  padding: 20px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
+  gap: calc(var(--spacing) * 3);
 }
 .fitHead {
   display: grid;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .fitHead p,
 .fitSummary {
@@ -172,20 +185,24 @@
 .questions {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  grid-auto-rows: auto;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
 }
-/* A label that wraps keeps every select on one line across the row. */
+/* Each question spans the row's two tracks: labels start on one line, and
+   however far a label wraps, every select in the row sits on the next. The
+   label's own margin is the gap. */
 .question {
   display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: end;
-  gap: 6px;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-items: start;
+  row-gap: 0;
   min-width: 0;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
 }
 @media (max-width: 1279px) {
@@ -193,10 +210,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 767px) {
-  .fit {
-    padding: 16px;
-  }
+@media (max-width: 1023px) {
   .questions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -243,7 +257,7 @@
   padding-left: calc(var(--spacing) * 4);
   border-left: 2px solid var(--color-line-strong);
   color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   text-wrap: pretty;
 }

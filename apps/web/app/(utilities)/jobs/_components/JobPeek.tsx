@@ -32,6 +32,10 @@ function formatDate(value: string | null): string {
   return value ? formatBuffaloDate(value) : "Not listed";
 }
 
+function isUnstated(value: string): boolean {
+  return value === "Not listed" || value === "Unknown";
+}
+
 /** Who took the town's photo and under what license, linked. */
 function PhotoCredit({ photo }: { photo: PlacePhoto }) {
   return (
@@ -71,12 +75,10 @@ export function JobPeek({ jobId }: { jobId: string }) {
   const descriptionHtml = jobDescriptionHtml(record.id, record);
   const townSlug = view.locationPath?.split("/").at(-1);
   const townPhoto = townSlug ? placePhoto(townSlug) : null;
+  const payLine = pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED;
+  // What the source said, each a line; what it left out goes on one quiet
+  // line, so the facts that are there are the ones a reader scans.
   const facts: readonly (readonly [string, string])[] = [
-    [
-      payLabel(record),
-      pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
-    ],
-    ["Location", view.location],
     [
       "Employment type",
       view.employmentType === "Unknown" ? "Not listed" : view.employmentType,
@@ -90,24 +92,34 @@ export function JobPeek({ jobId }: { jobId: string }) {
         ] as const)
       : []),
   ];
+  const stated = facts.filter(([, value]) => !isUnstated(value));
+  const unstated = facts
+    .filter(([, value]) => isUnstated(value))
+    .map(([label]) => label.toLocaleLowerCase("en-US"));
+  // The verdict first: is it still up at the source, what it pays, and the
+  // way to apply. The town's photo comes last, small, so the panel never
+  // opens on an empty frame while the picture loads.
   return (
     <Peek
       title={view.title}
-      subtitle={`${view.employer} · ${view.location}`}
+      subtitle={`${view.employer} · ${view.location.replace(/, US$/u, "")}`}
       mark={
         <Mark name={view.employer} src={organizationMark(view.employer)?.src} />
       }
-      cover={
-        townPhoto ? (
-          <PeekCover
-            src={townPhoto.src}
-            alt={townPhoto.alt}
-            credit={<PhotoCredit photo={townPhoto} />}
+    >
+      <div className={styles["verdict"]}>
+        <p className={styles["check"]}>
+          <SourceConfirmationLine
+            confirmation={confirmation}
+            goPath={outboundPathForDetail(view.detailPath, "source")}
+            employer={view.employer}
           />
-        ) : null
-      }
-      action={
-        view.continuationUrl ? (
+        </p>
+        <p className={styles["pay"]} data-unstated={pay ? undefined : ""}>
+          <span className="sr-only">{payLabel(record)}: </span>
+          {payLine}
+        </p>
+        {view.continuationUrl ? (
           <PeekAction
             note={`Opens ${applyDestination(view.continuationUrl, confirmation)}`}
           >
@@ -117,6 +129,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
                 <OutboundLink
                   url={view.continuationUrl}
                   goPath={outboundPathForDetail(view.detailPath)}
+                  data-apply-job={record.id}
                 >
                   {applyLabel(confirmation.sourceIsEmployer)}
                 </OutboundLink>
@@ -125,23 +138,14 @@ export function JobPeek({ jobId }: { jobId: string }) {
               {applyLabel(confirmation.sourceIsEmployer)}
             </ButtonLink>
           </PeekAction>
-        ) : null
-      }
-    >
-      <p className={styles["check"]}>
-        <SourceConfirmationLine
-          confirmation={confirmation}
-          goPath={outboundPathForDetail(view.detailPath, "source")}
-          employer={view.employer}
-        />
-      </p>
-      <PeekFacts
-        facts={facts.map(([label, value]) => ({
-          label,
-          value,
-          unstated: value === "Not listed" || value === PAY_NOT_POSTED,
-        }))}
-      />
+        ) : null}
+      </div>
+      {stated.length ? (
+        <PeekFacts facts={stated.map(([label, value]) => ({ label, value }))} />
+      ) : null}
+      {unstated.length ? (
+        <PeekNote>Not published by the source: {unstated.join(", ")}.</PeekNote>
+      ) : null}
       {descriptionHtml ? (
         <PeekSection title="From the posting">
           <div
@@ -151,6 +155,15 @@ export function JobPeek({ jobId }: { jobId: string }) {
         </PeekSection>
       ) : null}
       {occupation ? <PeekNote>{ONET_ATTRIBUTION}</PeekNote> : null}
+      {townPhoto ? (
+        <div className={styles["town"]}>
+          <PeekCover
+            src={townPhoto.src}
+            alt={townPhoto.alt}
+            credit={<PhotoCredit photo={townPhoto} />}
+          />
+        </div>
+      ) : null}
     </Peek>
   );
 }

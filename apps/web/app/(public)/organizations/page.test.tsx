@@ -171,7 +171,7 @@ describe("OrganizationsPage", () => {
     ).toBe("/jobs/brands/tapecon-mark.png");
   });
 
-  it("counts on record, hiring and hosting events from the rows it lists", () => {
+  it("counts listed, hiring and hosting events from the rows it lists", () => {
     const row = (jobCount: number, eventCount: number) => ({
       identityState: "reviewed",
       name: `Org ${jobCount}${eventCount}`,
@@ -183,7 +183,7 @@ describe("OrganizationsPage", () => {
     expect(
       directoryFigures([row(3, 0), row(0, 2), row(1, 1), row(0, 0)]),
     ).toEqual([
-      { value: "4", label: "on record" },
+      { value: "4", label: "listed" },
       { value: "2", label: "hiring" },
       { value: "2", label: "hosting events" },
     ]);

@@ -5,10 +5,8 @@ import { useState } from "react";
 
 import styles from "./projects.module.css";
 
-import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { PenLine } from "@/icons";
 import { looksLikeAddress } from "@/profile/projectsHomeContracts";
@@ -17,7 +15,6 @@ import type {
   ProjectAgent,
   YourProject,
 } from "@/profile/public/record/ownerActions";
-import { STAGE, STAGE_ORDER } from "@/profile/public/record/words";
 
 /*
  * One project as a frame: the same object on the canvas, in the phone stack
@@ -87,97 +84,6 @@ export interface FrameModel {
 
 export function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
-}
-
-/** A project's frame: its label above, its name, its Stage, now and next. */
-export function FrameBody({
-  frame,
-  onPaste,
-  onRename,
-}: {
-  frame: FrameModel;
-  onPaste: () => void;
-  /** Where the name can be changed in place: true once it saved. */
-  onRename?: (name: string) => Promise<boolean>;
-}) {
-  const at = STAGE_ORDER.indexOf(frame.stage);
-  return (
-    <article
-      className={styles["frame"]}
-      aria-busy={frame.busy}
-      aria-label={frame.name}
-    >
-      <p className={styles["label"]}>
-        <b>{frame.name}</b>
-        <span>
-          {frame.number} · {frame.kicker}
-        </span>
-      </p>
-      <div className={styles["body"]} data-draft={frame.draft ? "" : undefined}>
-        <h2 className={styles["name"]}>
-          {onRename ? (
-            <EditableName name={frame.name} onRename={onRename} />
-          ) : frame.href ? (
-            <Link href={frame.href} className="nodrag">
-              {frame.name}
-            </Link>
-          ) : (
-            frame.name
-          )}
-        </h2>
-        <ol
-          className={styles["stages"]}
-          aria-label={`Stage: ${STAGE[frame.stage].word}`}
-        >
-          {STAGE_ORDER.map((step, index) => (
-            <li
-              key={step}
-              data-reached={index <= at ? "" : undefined}
-              aria-current={index === at ? "step" : undefined}
-              title={PROOF[step]}
-            >
-              {STAGE[step].word}
-            </li>
-          ))}
-        </ol>
-        <dl className={styles["proof"]}>
-          <dt>Now</dt>
-          <dd>
-            <b>{STAGE[frame.stage].word}</b> · {frame.now}
-          </dd>
-          {frame.next ? (
-            <>
-              <dt>Next</dt>
-              <dd>
-                {frame.next.text}{" "}
-                {frame.next.paste ? (
-                  <Button variant="link" size="xs" onClick={onPaste}>
-                    {frame.next.paste}
-                  </Button>
-                ) : null}
-              </dd>
-            </>
-          ) : null}
-        </dl>
-        {frame.cursors.map((cursor, index) => (
-          <span
-            key={cursor.id}
-            className={styles["cursor"]}
-            data-working={cursor.working ? "" : undefined}
-            data-n={index}
-          >
-            <Icon name="pointer" />
-            <span>
-              {cursor.label}{" "}
-              <em>
-                · {cursor.did.toLowerCase()} · {shortAgo(cursor.at)}
-              </em>
-            </span>
-          </span>
-        ))}
-      </div>
-    </article>
-  );
 }
 
 /**
@@ -297,17 +203,6 @@ export function agentState(agent: ProjectAgent): "working" | "idle" {
   return at && Date.now() - Date.parse(at) < WORKING_FOR_MS
     ? "working"
     : "idle";
-}
-
-export function host(address: string): string {
-  try {
-    const url = new URL(
-      /^https?:\/\//iu.test(address) ? address : `https://${address}`,
-    );
-    return `${url.host.replace(/^www\./u, "")}${url.pathname === "/" ? "" : url.pathname}`;
-  } catch {
-    return address;
-  }
 }
 
 /** "Dec 9": a date in Buffalo's time, the year only when it is not this one. */

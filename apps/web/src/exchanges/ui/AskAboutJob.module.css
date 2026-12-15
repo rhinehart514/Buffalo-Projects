@@ -1,6 +1,6 @@
 .block {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   justify-items: start;
 }
 
@@ -36,9 +36,9 @@
 .link {
   display: block;
   width: 100%;
-  margin-top: 6px;
-  padding: 8px 12px;
-  border-radius: 12px;
+  margin-top: calc(var(--spacing) * 1.5);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-ink) 6%, transparent);
   color: var(--color-ink);
   font-size: var(--text-control);
@@ -48,5 +48,5 @@
 .door {
   min-height: 44px;
   width: 100%;
-  margin-top: 14px;
+  margin-top: calc(var(--spacing) * 3.5);
 }

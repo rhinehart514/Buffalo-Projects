@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-import { OPEN_COHORT_INTEREST } from "../src/incubator/openCohort";
-
 test.describe("Buffalo Projects public journey", () => {
   test.setTimeout(60_000);
 
@@ -13,22 +11,17 @@ test.describe("Buffalo Projects public journey", () => {
     await page.waitForLoadState("load");
   });
 
-  test("connects the Buffalo Projects mission to one truthful interest path", async ({
+  test("says when and where once, then asks only for an email", async ({
     page,
   }) => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Find your people.",
+        name: "Tuesday nights at 469 Franklin",
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("469 Franklin Makerspace", { exact: false }).first(),
-    ).toBeVisible();
-    // The meeting fact comes from the same source the page renders, so a
-    // schedule change updates both instead of stranding a hardcoded date.
-    await expect(
-      page.getByText(OPEN_COHORT_INTEREST.planningWindow).first(),
+      page.getByText("469 Franklin is independently operated.").first(),
     ).toBeVisible();
     await expect(
       page.getByText("No selling.", { exact: false }).first(),
@@ -36,26 +29,17 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Who would you like to meet?",
+        name: "What happens on Tuesday nights?",
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: "About Tuesday nights.",
-      }),
-    ).toBeVisible();
-    await expect(page.getByText("When and where?")).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("FAQPage");
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sign up with email" }),
+      page.getByRole("button", { name: "Send me Tuesday nights" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Explore the Buffalo map" }),
-    ).toHaveAttribute("href", "/");
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
 
@@ -79,38 +63,19 @@ test.describe("Buffalo Projects public journey", () => {
     ).toHaveValue("prototype a neighborhood tool");
   });
 
-  test("keeps carried Map context editable and sends nothing until the email link is requested", async ({
-    page,
-  }) => {
+  test("sends nothing until the email link is requested", async ({ page }) => {
     const stored: string[] = [];
     await page.route("**/api/cohort-interest**", async (route) => {
       stored.push(route.request().url());
       await route.abort();
     });
-    await page.goto(
-      "/tuesdays?from=map&q=prototype%20a%20neighborhood%20tool#interest",
-      {
-        waitUntil: "load",
-        timeout: 45_000,
-      },
-    );
-
-    const exploration = page.getByRole("textbox", {
-      name: "What would you like to learn or build?",
+    await page.goto("/tuesdays?from=map#interest", {
+      waitUntil: "load",
+      timeout: 45_000,
     });
-    await expect(exploration).toHaveValue("prototype a neighborhood tool");
-    await exploration.fill("test a neighborhood resource finder");
-    await page
-      .getByRole("checkbox", { name: "Startup people", exact: true })
-      .check();
-    const signUp = page.getByRole("button", { name: "Sign up with email" });
-    await expect(signUp).toBeDisabled();
-    await page
-      .getByRole("checkbox", {
-        name: /Email me about Tuesday nights/,
-      })
-      .check();
-    await expect(signUp).toBeEnabled();
+    await expect(
+      page.getByRole("button", { name: "Send me Tuesday nights" }),
+    ).toBeVisible();
     expect(stored).toEqual([]);
   });
 
@@ -178,13 +143,9 @@ test.describe("Buffalo Projects public journey", () => {
     expect(errors).toEqual([]);
   });
 
-  test("opens the Tuesday nights explanation", async ({ page }) => {
-    const disclosure = page
-      .locator("details")
-      .filter({ hasText: "What happens on Tuesday nights?" });
-    await disclosure.locator("summary").click();
+  test("says what happens on Tuesday nights", async ({ page }) => {
     await expect(
-      disclosure.getByText(/meet in person at 469 Franklin/),
+      page.getByText(/Everyone says what got done and what’s next/u),
     ).toBeVisible();
   });
 });
@@ -201,13 +162,10 @@ test.describe("Tuesday nights entry on mobile", () => {
       timeout: 45_000,
     });
     const primaryAction = page.getByRole("button", {
-      name: "Sign up with email",
+      name: "Send me Tuesday nights",
     });
     await primaryAction.scrollIntoViewIfNeeded();
     await expect(primaryAction).toBeInViewport();
-    await expect(
-      page.getByRole("button", { name: "Sign up with email" }),
-    ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

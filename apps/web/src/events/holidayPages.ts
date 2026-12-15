@@ -22,10 +22,11 @@ import {
   type IndexLink,
   type HostSlugLookup,
 } from "./topicPages";
-import { newestCheckedAt } from "./topics";
+import { eventStartMinutes, newestCheckedAt } from "./topics";
 import { eventVenue } from "./venuePages";
 import { venueAddress } from "./venues";
 
+import { counted } from "@/lib/counted";
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 import { addDays } from "@/time/buffaloDate";
 import { thanksgivingDay } from "@/time/buffaloDate";
@@ -44,10 +45,6 @@ export interface HolidayThemeLink {
 }
 
 type EventNode = NonNullable<ReturnType<typeof occurrenceJsonLd>>;
-
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-}
 
 function listOf(names: readonly string[]): string {
   if (names.length < 2) {
@@ -107,9 +104,27 @@ function dayGroups(
   return days.map((date) => ({
     id: date,
     label: longDay(date),
+    day: {
+      jumpLabel: formatBuffaloDate(date, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: undefined,
+      }),
+    },
+    // A day reads in the order it happens; what gave no time comes last.
     rows: rows
       .filter((row) => row.date === date)
-      .map((row) => holidayRow(row, hostSlug)),
+      .map((row) => ({
+        row,
+        start: eventStartMinutes(row.event.dateOrCadence, date),
+      }))
+      .sort(
+        (a, b) =>
+          (a.start ?? Infinity) - (b.start ?? Infinity) ||
+          a.row.event.name.localeCompare(b.row.event.name),
+      )
+      .map(({ row }) => holidayRow(row, hostSlug)),
   }));
 }
 
@@ -227,7 +242,7 @@ function countAnswer(
   const names = [...new Set(rows.map(({ event }) => event.name))].slice(0, 3);
   return {
     question,
-    answer: `${plural(rows.length, "event is", "events are")} listed${
+    answer: `${counted(rows.length, "event is", "events are")} listed${
       rows.length > 1
         ? ` from ${longDay(rows[0]!.date)} to ${longDay(rows.at(-1)!.date)}`
         : ` on ${longDay(rows[0]!.date)}`
@@ -245,7 +260,7 @@ function freeAnswer(
   }
   return {
     question,
-    answer: `Yes. ${plural(free.length, "listing says", "listings say")} admission is free, including ${listOf(
+    answer: `Yes. ${counted(free.length, "listing says", "listings say")} admission is free, including ${listOf(
       [...new Set(free.map(({ event }) => event.name))].slice(0, 3),
     )}.`,
   };
@@ -352,7 +367,7 @@ function themeAnswers(
       question: `When is Thanksgiving ${year}?`,
       answer: `Thursday, ${formatBuffaloDate(day, { month: "long", day: "numeric", year: "numeric" })}.${
         weekOf.length > 0
-          ? ` ${plural(weekOf.length, "listed event falls", "listed events fall")} within three days of it.`
+          ? ` ${counted(weekOf.length, "listed event falls", "listed events fall")} within three days of it.`
           : ""
       }`,
     });
@@ -449,7 +464,7 @@ function holidayIntro(
     ])
     .sort()
     .at(-1)!;
-  return `${plural(rows.length, `upcoming ${noun}`, `upcoming ${many}`)} in Buffalo and Western New York, ${dateRangeLabel(rows[0]!.date, last)}.${places}`;
+  return `${counted(rows.length, `upcoming ${noun}`, `upcoming ${many}`)} in Buffalo and Western New York, ${dateRangeLabel(rows[0]!.date, last)}.${places}`;
 }
 
 /** In-season entry points share the same indexability rule as the sitemap. */
@@ -501,7 +516,7 @@ export function buildHolidayThemePage(
     heading,
     intro: holidayIntro(dated, today, window, theme.noun, theme.pluralNoun),
     description: metaDescription(
-      `${dated.length > 0 ? `${plural(dated.length, `upcoming ${theme.noun}`, `upcoming ${theme.pluralNoun ?? `${theme.noun}s`}`)} in Buffalo and WNY, ${range}` : `${theme.heading} in Buffalo and WNY`}. ${theme.summary} Dates, venues, and hosts.`,
+      `${dated.length > 0 ? `${counted(dated.length, `upcoming ${theme.noun}`, `upcoming ${theme.pluralNoun ?? `${theme.noun}s`}`)} in Buffalo and WNY, ${range}` : `${theme.heading} in Buffalo and WNY`}. ${theme.summary} Dates, venues, and hosts.`,
     ),
     groups: dayGroups(dated, hostSlug),
     rows: dated.map((entry) => holidayRow(entry, hostSlug)),
@@ -603,7 +618,7 @@ export function buildHolidayHubPage(
         a.event.id.localeCompare(b.event.id),
     );
   const themes = summarizeHolidayThemes(events, today);
-  const counted = themes
+  const themeCounts = themes
     .filter((theme) => theme.count > 0)
     .map((theme) => `${theme.label} (${theme.count})`);
   const answers = [
@@ -630,7 +645,7 @@ export function buildHolidayHubPage(
     intro: holidayIntro(all, today, holidaySeason(today), "holiday event"),
     description: metaDescription(
       all.length > 0
-        ? `${plural(all.length, "upcoming holiday event")} in Buffalo and WNY: ${listOf(counted)}. Dates, venues, and hosts.`
+        ? `${counted(all.length, "upcoming holiday event")} in Buffalo and WNY: ${listOf(themeCounts)}. Dates, venues, and hosts.`
         : "Holiday events in Buffalo and WNY: Thanksgiving, Christmas and lights, the Nutcracker and holiday shows, and New Year's Eve.",
     ),
     groups: dayGroups(all, hostSlug),

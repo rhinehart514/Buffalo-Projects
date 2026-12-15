@@ -62,7 +62,7 @@ function LinkedInCompleteInner() {
       .then(() => setTokenExchangeDone(true))
       .catch((err: Error) => {
         logger.error("LinkedIn sign-in completion failed:", err);
-        setError("Sign-in failed. Please try again.");
+        setError("Unable to sign in. Try again.");
       });
   }, []);
 
@@ -148,7 +148,7 @@ function LinkedInCompleteInner() {
         say({
           look: "toast",
           tone: "failed",
-          text: "Authentication error. Please refresh and try again.",
+          text: "Unable to sign you in. Refresh the page and try again.",
           irreversible: true,
         });
         setSubmitting(false);
@@ -184,7 +184,7 @@ function LinkedInCompleteInner() {
       say({
         look: "toast",
         tone: "failed",
-        text: "Something went wrong. Please try again.",
+        text: "Unable to save your handle. Try again.",
         irreversible: true,
       });
       setSubmitting(false);

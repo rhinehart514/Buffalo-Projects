@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-import cliPackage from "../../../../cli/package.json";
-
 import {
   BUILDER_TOOLS,
-  CLAUDE_CODE_COMMANDS,
-  GENERIC_MCP_CONFIG,
+  EVENTS_CALENDAR_URL,
+  EVENTS_CURL,
+  EVENTS_WIDGET_SNIPPET,
+  FUNDING_WIDGET_SNIPPET,
   JOBS_CURL,
   JOBS_NEXT_PAGE_CURL,
   MCP_CURL,
@@ -22,6 +22,7 @@ import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
+import { EVENTS_PARAMETERS } from "@/events/restParameters";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 import { cn } from "@/lib/utils";
 import { agentClients } from "@/profile/public/record/agentClients";
@@ -31,24 +32,8 @@ import {
   hostedSnippets,
 } from "@/projectRecord/connect";
 
-const cliPackageName = cliPackage.name;
-
-const cliInstall = `npm install --global ${cliPackageName}
-buffalo --help
-buffalo auth`;
-
-function PackageLink({ name }: { name: string }) {
-  return (
-    <a
-      href={`https://www.npmjs.com/package/${name}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn("font-sans text-control", inlineLink)}
-    >
-      {name} on npm
-    </a>
-  );
-}
+const cliCommands = `buffalo login
+buffalo setup`;
 
 function ContractItem({
   title,
@@ -59,7 +44,7 @@ function ContractItem({
 }) {
   return (
     <div className="border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0">
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <p className="mt-2 text-ink-2">{children}</p>
     </div>
   );
@@ -74,7 +59,7 @@ function SetupStep({
 }) {
   return (
     <article className="min-w-0">
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <div className="mt-3 space-y-3 text-ink-2">{children}</div>
     </article>
   );
@@ -83,9 +68,51 @@ function SetupStep({
 function Limit({ title, children }: { title: string; children: ReactNode }) {
   return (
     <li className="border-t border-line py-5 first:border-t-0 first:pt-0">
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <div className="mt-2 text-ink-2">{children}</div>
     </li>
+  );
+}
+
+/** Every client's setup, from the one list Agents and /chatgpt use too. */
+function ClientSteps({
+  url,
+  signIn,
+  label,
+}: {
+  url: string;
+  signIn: boolean;
+  label: string;
+}) {
+  return (
+    <div className="mt-8 grid gap-8 md:grid-cols-2">
+      {agentClients(url, { signIn }).map((client) => (
+        <SetupStep key={client.client} title={client.client}>
+          {client.steps ? <p>{client.steps}</p> : null}
+          {client.install ? (
+            <ButtonLink
+              variant="secondary"
+              size="sm"
+              href={client.install.href}
+              className="mt-3"
+            >
+              {client.install.label}
+            </ButtonLink>
+          ) : null}
+          {client.code ? (
+            <CodeBlock
+              label={
+                signIn
+                  ? `${client.client} setup`
+                  : `${client.client} ${label} setup`
+              }
+            >
+              {client.code}
+            </CodeBlock>
+          ) : null}
+        </SetupStep>
+      ))}
+    </div>
   );
 }
 
@@ -95,7 +122,7 @@ function Hero() {
       <p className="eyebrow mb-3">Developers</p>
       <DetailHead
         title="Build with Buffalo jobs and events."
-        lede="Current openings and events across Buffalo and Western New York, from a JSON API, MCP servers for AI assistants, and open CSV files. Free, and no account or API key is needed."
+        lede="Current openings and events across Buffalo and Western New York, from a JSON API, one MCP server for agents, and open CSV files. Free, and no account or API key is needed."
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink render={<a href="#quickstart" />}>Quickstart</ButtonLink>
@@ -110,11 +137,11 @@ function Hero() {
 
 function Surfaces() {
   return (
-    <DocSection id="surfaces" eyebrow="What you can use" title="Seven ways in.">
+    <DocSection id="surfaces" eyebrow="What you can use" title="Ways in.">
       <ul className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
         {SURFACES.map((surface) => (
           <li key={surface.name} className="min-w-0 border-t border-line pt-5">
-            <h3 className="text-body font-medium text-ink">
+            <h3 className="text-read font-medium text-ink">
               <a className="hover:underline" href={surface.href}>
                 {surface.name}
               </a>
@@ -163,11 +190,16 @@ function McpSetup() {
     <DocSection
       id="mcp"
       eyebrow="MCP"
-      title="Give your AI assistant Buffalo jobs and events."
+      title="Give your agent Buffalo jobs and events."
     >
       <p className={cn("mt-5", prose)}>
-        One server carries every public tool over Streamable HTTP. There is no
-        sign-in: leave authentication off when your client asks.
+        One server carries every public tool over Streamable HTTP. No account
+        needed: leave authentication off when your client asks. Have projects
+        here? Use <Code>{AGENT_MCP_URL}</Code> instead and sign in when your app
+        asks. It has the same tools, plus your projects.{" "}
+        <a className={inlineLink} href="#builder-mcp">
+          Your projects, from your agent
+        </a>
       </p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
         <dt className="font-medium text-ink">Server URL</dt>
@@ -175,40 +207,13 @@ function McpSetup() {
           {PUBLIC_MCP_URL}
         </dd>
       </dl>
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
-        <SetupStep title="Claude Code">
-          <CodeBlock label="Claude Code commands">
-            {CLAUDE_CODE_COMMANDS}
-          </CodeBlock>
-        </SetupStep>
-        <SetupStep title="Claude">
-          <p>
-            In Claude, open Settings, then Connectors, and choose{" "}
-            <strong className="text-ink">Add custom connector</strong>. Name it
-            Buffalo Projects and paste the server URL above.
-          </p>
-        </SetupStep>
-        <SetupStep title="ChatGPT">
-          <p>
-            Open ChatGPT Plugins, select <strong className="text-ink">+</strong>
-            , then <strong className="text-ink">Add custom MCP server</strong>,
-            and paste <Code>{PUBLIC_MCP_URL}</Code>.{" "}
-            <Link className={inlineLink} href="/chatgpt">
-              Step-by-step ChatGPT setup
-            </Link>
-          </p>
-        </SetupStep>
-        <SetupStep title="Other MCP clients">
-          <p>
-            Add a remote server with the Streamable HTTP URL. In a JSON
-            configuration it looks like this:
-          </p>
-          <CodeBlock label="Generic MCP configuration">
-            {GENERIC_MCP_CONFIG}
-          </CodeBlock>
-        </SetupStep>
-      </div>
-      <h3 className="mt-12 text-body font-medium text-ink">Tools</h3>
+      <ClientSteps url={PUBLIC_MCP_URL} signIn={false} label="public" />
+      <p className={cn("mt-4", prose)}>
+        <Link className={inlineLink} href="/chatgpt">
+          Step-by-step ChatGPT setup
+        </Link>
+      </p>
+      <h3 className="mt-12 text-read font-medium text-ink">Tools</h3>
       <ul className="mt-3 space-y-2 text-ink-2">
         <li>
           <Code>search_jobs</Code>: describe what you want in plain language in{" "}
@@ -256,6 +261,86 @@ function McpSetup() {
   );
 }
 
+function ParameterTable({
+  caption,
+  rows,
+}: {
+  caption: string;
+  rows: readonly { name: string; values: string }[];
+}) {
+  return (
+    <div className="mt-8 overflow-x-auto">
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th
+              scope="col"
+              className="w-[38%] py-3 pr-4 font-medium text-ink sm:w-42.5 sm:pr-6"
+            >
+              Parameter
+            </th>
+            <th scope="col" className="py-3 font-medium text-ink">
+              Values
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((parameter) => (
+            <tr key={parameter.name} className="border-b border-line align-top">
+              <td className="break-all py-3 pr-4 font-sans text-control text-ink sm:pr-6">
+                {parameter.name}
+              </td>
+              <td className="py-3 text-ink-2">{parameter.values}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function EventsApiReference() {
+  return (
+    <DocSection id="events-api" eyebrow="Events API" title="GET /api/events">
+      <p className={cn("mt-5", prose)}>
+        Returns upcoming events, soonest first: the same search, filters and
+        response as the MCP&apos;s <Code>search_events</Code>. Every parameter
+        is optional. An invalid value returns HTTP 400 with an{" "}
+        <Code>error</Code> that names the parameter. Each event carries its
+        organizer, <Code>sourceUrl</Code> and <Code>checkedAt</Code>; the
+        organizer stays the authority on time, place and registration.
+      </p>
+      <div className="mt-6">
+        <CodeBlock label="Events API request">{EVENTS_CURL}</CodeBlock>
+      </div>
+      <ParameterTable
+        caption="Events API query parameters"
+        rows={EVENTS_PARAMETERS}
+      />
+      <h3 className="mt-12 text-read font-medium text-ink">
+        Citywide calendar
+      </h3>
+      <p className={cn("mt-3", prose)}>
+        Subscribe any calendar app to{" "}
+        <a className={inlineLink} href="/events/calendar.ics">
+          {EVENTS_CALENDAR_URL}
+        </a>{" "}
+        for every published event. Add <Code>?topic=tech</Code> (or any topic
+        above) for one topic. The same events come as{" "}
+        <a className={inlineLink} href="/events/feed.xml">
+          RSS
+        </a>{" "}
+        and{" "}
+        <a className={inlineLink} href="/events/feed.json">
+          JSON Feed
+        </a>
+        .
+      </p>
+    </DocSection>
+  );
+}
+
 function JobsApiReference() {
   return (
     <DocSection id="jobs-api" eyebrow="Jobs API" title="GET /api/jobs">
@@ -264,38 +349,11 @@ function JobsApiReference() {
         invalid value returns HTTP 400 with an <Code>error</Code> message that
         lists the allowed values.
       </p>
-      <div className="mt-8 overflow-x-auto">
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">Jobs API query parameters</caption>
-          <thead>
-            <tr className="border-b border-line">
-              <th
-                scope="col"
-                className="w-[38%] py-3 pr-4 font-medium text-ink sm:w-42.5 sm:pr-6"
-              >
-                Parameter
-              </th>
-              <th scope="col" className="py-3 font-medium text-ink">
-                Values
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {JOBS_PARAMETERS.map((parameter) => (
-              <tr
-                key={parameter.name}
-                className="border-b border-line align-top"
-              >
-                <td className="break-all py-3 pr-4 font-sans text-control text-ink sm:pr-6">
-                  {parameter.name}
-                </td>
-                <td className="py-3 text-ink-2">{parameter.values}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <h3 className="mt-12 text-body font-medium text-ink">Sample response</h3>
+      <ParameterTable
+        caption="Jobs API query parameters"
+        rows={JOBS_PARAMETERS}
+      />
+      <h3 className="mt-12 text-read font-medium text-ink">Sample response</h3>
       <p className={cn("mt-3", prose)}>
         A real response from October 26, 2026, trimmed to one job and the main
         coverage fields. <Code>jobs</Code>, <Code>pagination</Code>, and{" "}
@@ -335,6 +393,61 @@ function Organizations() {
         </a>
         . An Organization page is compiled from public sources. It does not mean
         the organization works with Buffalo Projects.
+      </p>
+    </DocSection>
+  );
+}
+
+function Widgets() {
+  return (
+    <DocSection
+      id="widgets"
+      eyebrow="Widgets"
+      title="Put Buffalo funding and events on your site."
+    >
+      <p className={cn("mt-5", prose)}>
+        Paste one iframe. It stays current on its own, runs no script on your
+        page, and works on any site. Each row links to its page here and to the
+        organizer from there. Add <Code>?via=your-site</Code> so the people you
+        send are counted as yours, and <Code>?rows=</Code> (up to 30) to show
+        more.
+      </p>
+      <div className="mt-8 grid gap-10 lg:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="text-read font-medium text-ink">
+            Startup funding, soonest deadline first
+          </h3>
+          <div className="mt-4">
+            <CodeBlock label="Funding widget">
+              {FUNDING_WIDGET_SNIPPET}
+            </CodeBlock>
+          </div>
+          <iframe
+            className="mt-5 h-120 w-full max-w-xl border-0"
+            src="/embed/funding?rows=5&via=developers"
+            title="Startup funding open in Buffalo & WNY, as the widget shows it"
+            loading="lazy"
+          />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-read font-medium text-ink">
+            Upcoming startup events
+          </h3>
+          <div className="mt-4">
+            <CodeBlock label="Events widget">{EVENTS_WIDGET_SNIPPET}</CodeBlock>
+          </div>
+          <iframe
+            className="mt-5 h-120 w-full max-w-xl border-0"
+            src="/embed/events?topic=startups&rows=5&via=developers"
+            title="Startup events in Buffalo, as the widget shows it"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      <p className={cn("mt-6", prose)}>
+        Any event topic works: <Code>?topic=tech</Code>, <Code>networking</Code>
+        , <Code>meetups</Code>, <Code>workshops</Code>,{" "}
+        <Code>small-business</Code>, or <Code>all</Code>.
       </p>
     </DocSection>
   );
@@ -428,8 +541,8 @@ function DataQuality() {
         </Limit>
         <Limit title="Rate limits">
           <Code>/api/jobs</Code> returns at most 50 jobs a page and is cached
-          for up to a minute; follow cursors for more. The MCP servers are
-          rate-limited per IP address and answer HTTP 429 when you go over. The
+          for up to a minute; follow cursors for more. The MCP server is
+          rate-limited per IP address and answers HTTP 429 when you go over. The
           data changes once a day, so polling faster gains nothing.
         </Limit>
         <Limit title="Free, with credit">
@@ -465,26 +578,29 @@ function BuilderMcp() {
     <DocSection
       id="builder-mcp"
       eyebrow="Builder MCP"
-      title="Your projects, from your AI assistant."
+      title="Your projects, from your agent."
     >
       <p className={cn("mt-5", prose)}>
         Add the address to Claude, ChatGPT, Claude Code, Cursor or VS Code and
         sign in when it asks. Nothing to paste after that: saying yes makes the
-        agent its own key, listed on Agents with what it recorded, where you can
+        agent its own key, listed on Agents with its updates, where you can
         rename it, limit it to some projects or switch it off.
       </p>
       <p className={cn("mt-5", prose)}>
         Then say &ldquo;put my projects in Buffalo Projects.&rdquo; Your agent
         starts each one with its repository and site, private to you, and its
-        last twelve weeks are read right then, so the charts fill the same day.
+        last twelve weeks are checked right then, so the charts fill the same
+        day.
       </p>
       <p className={cn("mt-5", prose)}>
-        Your agent keeps working in its own tools and records what happened
-        here. A project&rsquo;s Stage moves only on evidence its sources show: a
-        linked repository&rsquo;s commits, a passing site check or deploy, a
-        count of users, a live payment. Nothing an agent writes moves it.
+        Your agent keeps working in its own tools and adds what happened here. A
+        project&rsquo;s Stage moves only on evidence its sources show: a linked
+        repository&rsquo;s commits, a passing site check or deploy, a count of
+        users, a live payment. Nothing an agent writes moves it.
       </p>
-      <h3 className="mt-10 text-body font-medium text-ink">Twelve tools</h3>
+      <h3 className="mt-10 text-read font-medium text-ink">
+        {BUILDER_TOOLS.length} tools
+      </h3>
       <dl
         aria-label="Builder MCP tools"
         className="mt-4 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"
@@ -508,18 +624,7 @@ function BuilderMcp() {
         <dt className="font-medium text-ink">Sign-in</dt>
         <dd className="text-ink-2">MCP authorization: OAuth 2.1 with PKCE</dd>
       </dl>
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
-        {agentClients().map((client) => (
-          <SetupStep key={client.client} title={client.client}>
-            {client.steps ? <p>{client.steps}</p> : null}
-            {client.code ? (
-              <CodeBlock label={`${client.client} setup`}>
-                {client.code}
-              </CodeBlock>
-            ) : null}
-          </SetupStep>
-        ))}
-      </div>
+      <ClientSteps url={AGENT_MCP_URL} signIn label="builder" />
       <p className={cn("mt-10", prose)}>
         A client that can&rsquo;t sign in takes a key instead: make one on
         Agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and send it in an{" "}
@@ -548,29 +653,27 @@ function AccountTools() {
       <section id="install" className="scroll-mt-24">
         <div className="py-12">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
-          <p className="eyebrow">Existing accounts</p>
+          <p className="eyebrow">Your account</p>
           <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
-            Tools for existing accounts.
+            Your projects, from your own tools.
           </h2>
           <p className={cn("mt-5", prose)}>
-            Both adapters use the same Buffalo Projects API token for hosted
-            owner operations. Local inspection can remain local; authenticated
-            reads and writes stay within the existing builder account contract.
-            None of the public data above needs them.
+            Two ways in, one account: the <Code>buffalo</Code> command in your
+            terminal, and the address below in your AI app. Both see only your
+            projects, and only after you sign in. None of the public data above
+            needs them.
           </p>
 
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             <article id="cli" className="min-w-0">
               <p className="eyebrow mb-3">CLI</p>
-              <CodeBlock>{cliInstall}</CodeBlock>
+              <CodeBlock label="CLI sign-in">{cliCommands}</CodeBlock>
               <p className="mt-4 text-ink-2">
-                The installed binary owns the current command reference. Run{" "}
-                <Code>buffalo --help</Code> instead of relying on a copied
-                command catalog.
+                <Code>buffalo login</Code> opens the browser to sign in.{" "}
+                <Code>buffalo setup</Code>, run in a project&apos;s folder,
+                links that folder to one of your projects.{" "}
+                <Code>buffalo --help</Code> lists the rest.
               </p>
-              <div className="mt-4">
-                <PackageLink name={cliPackageName} />
-              </div>
             </article>
 
             <article id="mcp-tools" className="min-w-0">
@@ -603,29 +706,20 @@ function AccountTools() {
       <section id="boundary" className="scroll-mt-24">
         <div className="grid gap-8 py-12">
           <div>
-            <p className="eyebrow">Contract</p>
+            <p className="eyebrow">Privacy</p>
             <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
               Your account and your work.
             </h2>
-            <p className="mt-3 text-ink-2">
-              These adapters are ways to use the inherited Projects boundary.
-              They do not create a separate developer product, transfer Project
-              ownership, or turn private work into public data.
-            </p>
           </div>
           <Plate radius="lg" padding="xl">
-            <ContractItem title="Read">
-              Hosted private records require the builder&apos;s token. A Project
-              leaves only by a link its owner turns on and sends.
+            <ContractItem title="Private by default">
+              Your agent reads and adds updates only on projects you own or were
+              added to. Nothing leaves unless you turn on a share link and send
+              it.
             </ContractItem>
-            <ContractItem title="Write">
-              An agent records what happened and links sources with a key its
-              person made or approved. Publishing, membership and pausing a
-              project stay with a person.
-            </ContractItem>
-            <ContractItem title="Current scope">
-              Projects and the approved connections already exposed by each
-              adapter.
+            <ContractItem title="What stays yours">
+              Publishing, who is on a project, and pausing one are done by a
+              person, never a key.
             </ContractItem>
           </Plate>
         </div>
@@ -647,8 +741,10 @@ export function DevelopersScreen() {
       <Quickstart />
       <McpSetup />
       <JobsApiReference />
+      <EventsApiReference />
       <ReportListing />
       <Organizations />
+      <Widgets />
       <ShowingUp />
       <DataQuality />
       <AccountTools />

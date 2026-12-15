@@ -235,6 +235,7 @@ export async function matchSavedSearch(
   items: readonly PublicMapItem[],
   search: SavedSearch,
   judge: RelevanceJudge | null,
+  hidden: ReadonlySet<string> = new Set(),
 ): Promise<SearchDigest> {
   const { catalog, precise, widened } = matchPublicSearch(
     items,
@@ -261,6 +262,7 @@ export async function matchSavedSearch(
     }
   }
   const entries = kept
+    .filter((hit) => !hidden.has(hitKey(hit)))
     .map((hit) => entryFor(catalog, hit))
     .filter((entry): entry is DigestEntry => entry !== null)
     .slice(0, DIGEST.maxEntriesPerSearch);
@@ -361,7 +363,12 @@ export async function buildDigests(input: DigestInput): Promise<DigestRun> {
           through,
         );
         searches.push(
-          await matchSavedSearch(newSince(since), search, input.judge),
+          await matchSavedSearch(
+            newSince(since),
+            search,
+            input.judge,
+            new Set(subscriber.hiddenKeys),
+          ),
         );
       }
     }

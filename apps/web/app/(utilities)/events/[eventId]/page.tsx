@@ -20,6 +20,7 @@ import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import {
   type ComposedEventObject,
   findComposedOrganization,
@@ -586,19 +587,13 @@ export default async function EventDetailPage({ params }: Props) {
     ],
   };
 
+  // The line under the title names the host and the figures beside it the
+  // day and start, so the facts say only what those don't, such as when it
+  // ends.
   const facts = [
-    [
-      "Host",
-      host ? (
-        <Link href={organizationPath(host.slug)}>{view.host}</Link>
-      ) : (
-        view.host
-      ),
-    ],
     ...(upcomingDate
       ? ([
-          ["Date", longEventDate(upcomingDate)],
-          ...(time ? ([["Time", time]] as const) : []),
+          ...(time?.includes(" to ") ? ([["Time", time]] as const) : []),
           ...(record.isRecurring || record.occurrenceDates.length > 1
             ? ([["Schedule", readableSchedule(view.dateOrCadence)]] as const)
             : []),
@@ -614,9 +609,7 @@ export default async function EventDetailPage({ params }: Props) {
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),
-    // An Organization's own event may not say who it's for.
-    ...(view.audience.trim() ? ([["Audience", view.audience]] as const) : []),
-    ["Type", view.type],
+    // What it is and who it's for are the sentence under the title.
     ...(record.admission
       ? ([
           [
@@ -651,7 +644,7 @@ export default async function EventDetailPage({ params }: Props) {
   const hostPicture = view.imagePath ? (
     <figure className={styles["figure"]} data-kind="event">
       <div className={styles["media"]} data-contain="false">
-        <img
+        <ResolvingImage
           src={view.imagePath}
           alt={view.imageAlt ?? ""}
           fetchPriority="high"
@@ -726,7 +719,7 @@ export default async function EventDetailPage({ params }: Props) {
               word of the next one. */}
           {native && !(series && series.upcoming.length >= 2) ? null : (
             <InterestControl
-              className="pb-5"
+              className="pt-2 pb-5"
               target={{
                 kind: "event",
                 id: targetIdFromHref(view.detailPath),
@@ -814,11 +807,6 @@ export default async function EventDetailPage({ params }: Props) {
       <EventFacts
         // The host wrote a native event's page: no source to credit or check.
         title={native ? "When and where" : "Event details"}
-        lead={
-          native
-            ? ""
-            : "Published information from the credited organizer source."
-        }
         facts={native ? nativeFacts : facts}
         notices={[
           ...(native

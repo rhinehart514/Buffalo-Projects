@@ -66,7 +66,7 @@ export function LogsTab() {
       setLogs(json.data?.logs ?? []);
     } catch (err) {
       logger.error("Failed to load admin/logs:", err);
-      setError("Failed to load logs");
+      setError("Unable to load logs. Refresh to try again.");
     } finally {
       setLoading(false);
     }

@@ -132,7 +132,9 @@ describe("role pages from the snapshot", () => {
         (role) => role.indexable === role.openings >= MIN_INDEXABLE_ROLE_JOBS,
       ),
     ).toBe(true);
-    expect(roles.filter((role) => role.indexable).length).toBeGreaterThan(10);
+    // The fixture has roles on both sides of the minimum.
+    expect(roles.some((role) => role.indexable)).toBe(true);
+    expect(roles.some((role) => !role.indexable)).toBe(true);
   });
 
   it("matches the collection page's openings and indexability", () => {

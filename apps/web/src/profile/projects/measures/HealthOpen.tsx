@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
+
 import styles from "./HealthOpen.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { kindMarks, markWords } from "@/profile/marks";
+import { SourceAdder } from "@/profile/projects/panes";
 import type {
   HealthCheck,
   HealthFunding,
+  HealthGap,
   HealthPart,
   HealthUrgent,
   ProjectHealth,
@@ -49,18 +53,22 @@ function fillWords(...checks: readonly HealthCheck[]): string {
 
 function CheckLine({
   check,
+  counted,
   onConnect,
 }: {
   check: HealthCheck;
-  onConnect: () => void;
+  /** False under a part its Stage doesn't count yet: a fact, never a loss. */
+  counted: boolean;
+  onConnect: (() => void) | null;
 }) {
   const state = STATE[check.state];
+  const tone = counted ? state.tone : "idle";
   return (
     <li className={styles["check"]} data-state={check.state}>
       <span className={styles["fact"]}>
         {check.fact ?? `Read from ${fillWords(check)}`}
       </span>
-      <StatusWord status={state.tone} className={styles["state"]}>
+      <StatusWord status={tone} className={styles["state"]}>
         {check.state === "partly"
           ? `${Math.round(check.earned * 100)}%`
           : state.word}
@@ -68,7 +76,7 @@ function CheckLine({
       <span className={styles["bar"]}>
         Full marks: {check.label.charAt(0).toLowerCase()}
         {check.label.slice(1)}
-        {check.state === "no-source" ? (
+        {check.state === "no-source" && onConnect ? (
           <>
             {" · "}
             <Button variant="link" size="xs" onClick={onConnect}>
@@ -88,14 +96,15 @@ function PartBlock({
 }: {
   part: HealthPart;
   stage: ProjectHealth["stage"];
-  onConnect: () => void;
+  onConnect: (() => void) | null;
 }) {
   return (
     <section className={styles["part"]} aria-label={part.label}>
       <h3 className={styles["partHead"]}>
         <span>{part.label}</span>
         <span className={styles["partScore"]}>
-          {part.score === null ? "–" : part.score}
+          {/* Not counted yet: no number, so nothing reads as a loss. */}
+          {part.score === null || !part.expected ? "–" : part.score}
         </span>
       </h3>
       {part.expected ? null : (
@@ -105,15 +114,24 @@ function PartBlock({
         // No source answers any check: one line names what would.
         <p className={styles["fact"]}>
           Read from {fillWords(...part.checks)}
-          {" · "}
-          <Button variant="link" size="xs" onClick={onConnect}>
-            Connect
-          </Button>
+          {onConnect ? (
+            <>
+              {" · "}
+              <Button variant="link" size="xs" onClick={onConnect}>
+                Connect
+              </Button>
+            </>
+          ) : null}
         </p>
       ) : (
         <ul className={styles["checks"]}>
           {part.checks.map((check) => (
-            <CheckLine key={check.id} check={check} onConnect={onConnect} />
+            <CheckLine
+              key={check.id}
+              check={check}
+              counted={part.expected}
+              onConnect={onConnect}
+            />
           ))}
         </ul>
       )}
@@ -142,79 +160,175 @@ const URGENT: Readonly<
   "below-the-bar": { tone: "queued", word: "Below the bar" },
 };
 
-/** One urgent thing: why, the fact, and the points it costs. */
-function UrgentLine({
-  urgent,
-  onConnect,
+/** Shown before "N more": the list stays short. */
+const SHOWN = 5;
+
+/**
+ * The one move that answers a gap, from the moves the app already has: a
+ * repo or a site is added right here. A visitor counter or payments are
+ * asked for once, by the page's own button, so their rows are facts only.
+ */
+type Fix = { readonly word: string; readonly repos: boolean };
+
+function fixOf(gap: HealthGap): Fix | null {
+  if (gap.why !== "not-connected") {
+    return null;
+  }
+  const fills = new Set<string>(gap.fills);
+  if (gap.part === "shipping" || fills.has("repo") || fills.has("deploy")) {
+    return { word: "Add its repo", repos: true };
+  }
+  if (fills.has("site")) {
+    return { word: "Add its site", repos: false };
+  }
+  return null;
+}
+
+/** The owner's moves; absent, the list is facts only. */
+export interface HealthFixes {
+  readonly projectId: string;
+  /** A source was added here: read the project again. */
+  readonly onAdded: () => void;
+  /** Opens Sources in its settings, for a check folded away. */
+  readonly onConnect: () => void;
+}
+
+/** One thing holding the score back: the points, why, the fact, its fix. */
+function GapLine({
+  gap,
+  fixes,
+  open,
+  onOpen,
 }: {
-  urgent: HealthUrgent;
-  onConnect: () => void;
+  gap: HealthGap;
+  fixes: HealthFixes | null;
+  open: boolean;
+  onOpen: (open: boolean) => void;
 }) {
-  const why = URGENT[urgent.why];
+  const why = URGENT[gap.why];
+  const fix = fixes ? fixOf(gap) : null;
   return (
-    <li className={styles["urgent"]}>
+    <li className={styles["gap"]}>
+      <span
+        className={styles["points"]}
+        aria-label={`${gap.points} ${gap.points === 1 ? "point" : "points"}`}
+      >
+        +{gap.points}
+      </span>
       <StatusWord status={why.tone} className={styles["why"]}>
         {why.word}
       </StatusWord>
-      <span className={styles["fact"]}>
-        {urgent.fact}
-        {urgent.why === "not-connected" ? (
-          <>
-            {" · "}
-            <Button variant="link" size="xs" onClick={onConnect}>
-              Connect
-            </Button>
-          </>
+      <span className={styles["fact"]}>{gap.fact}</span>
+      <span className={styles["fix"]}>
+        {fix ? (
+          <Button
+            variant={open ? "ghost" : "secondary"}
+            size="xs"
+            aria-expanded={open}
+            onClick={() => onOpen(!open)}
+          >
+            {open ? "Cancel" : fix.word}
+          </Button>
         ) : null}
       </span>
-      <span className={styles["cost"]}>
-        −{urgent.points} {urgent.points === 1 ? "point" : "points"}
-      </span>
+      {open && fix && fixes ? (
+        <div className={styles["adder"]}>
+          <SourceAdder
+            projectId={fixes.projectId}
+            focus
+            repos={fix.repos}
+            onAdded={() => {
+              onOpen(false);
+              fixes.onAdded();
+            }}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }
 
+const gapKey = (gap: HealthGap) => `${gap.part}:${gap.check ?? gap.why}`;
+
 /**
- * A project's health on its own page: only what is urgent (at most three
- * things, each with what it costs), then every check folded away.
+ * A project's health on its own page: what holds the score back, the most
+ * points first, each with the move that answers it where one exists; what
+ * is already at its bar as one line; then every check folded away.
+ * `fixes` is the owner's; without it nothing can be pressed.
  */
 export function HealthOpen({
   health,
-  onConnect,
+  fixes = null,
 }: {
   health: ProjectHealth;
-  /** Opens Sources on this page. */
-  onConnect: () => void;
+  fixes?: HealthFixes | null;
 }) {
+  const [opened, setOpened] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const funding = health.funding ? fundingLine(health.funding) : null;
   const parts = [
     ...health.parts.filter((p) => p.expected),
     ...health.parts.filter((p) => !p.expected),
   ];
   const checks = parts.reduce((n, p) => n + p.checks.length, 0);
+  const met = parts
+    .filter((p) => p.expected)
+    .flatMap((p) => p.checks.filter((c) => c.state === "met"));
+  const gaps = all ? health.gaps : health.gaps.slice(0, SHOWN);
   return (
     <section className={styles["health"]} aria-labelledby="health-head">
       <h2 id="health-head" className={styles["name"]}>
         {health.score === null
           ? "Health is scored from Building"
-          : `What costs its health most, at ${STAGE_WORD[health.stage]}`}
+          : `What holds its health back, at ${STAGE_WORD[health.stage]}`}
       </h2>
-      {health.score === null ? null : health.urgent.length ? (
-        <ul className={styles["urgents"]}>
-          {health.urgent.map((urgent) => (
-            <UrgentLine
-              key={urgent.why + urgent.fact}
-              urgent={urgent}
-              onConnect={onConnect}
+      {health.score === null ? null : health.gaps.length ? (
+        <ol className={styles["gaps"]} aria-label="What holds its health back">
+          {gaps.map((gap) => (
+            <GapLine
+              key={gapKey(gap)}
+              gap={gap}
+              fixes={fixes}
+              open={opened === gapKey(gap)}
+              onOpen={(open) => setOpened(open ? gapKey(gap) : null)}
             />
           ))}
-        </ul>
+        </ol>
       ) : (
         <p className={styles["says"]}>
-          Nothing urgent: every check its Stage asks for is at least halfway to
-          its bar.
+          Nothing holds it back: every check its Stage asks for is at its bar.
         </p>
       )}
+      {health.score !== null && health.gaps.length > SHOWN ? (
+        <Button
+          variant="link"
+          size="xs"
+          className={styles["more"]}
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+        >
+          {all
+            ? "Fewer"
+            : `${health.gaps.length - SHOWN} more, each worth less`}
+        </Button>
+      ) : null}
+      {health.score !== null && met.length ? (
+        <Collapsible.Root>
+          <Collapsible.Trigger
+            render={<Button variant="link" size="xs" />}
+            className={styles["more"]}
+          >
+            {met.length} done
+          </Collapsible.Trigger>
+          <Collapsible.Panel hiddenUntilFound>
+            <ul className={styles["done"]}>
+              {met.map((c) => (
+                <li key={c.id}>{c.fact}</li>
+              ))}
+            </ul>
+          </Collapsible.Panel>
+        </Collapsible.Root>
+      ) : null}
       {funding ? <p className={styles["says"]}>{funding}</p> : null}
       {checks ? (
         <Collapsible.Root>
@@ -236,7 +350,7 @@ export function HealthOpen({
                   key={part.id}
                   part={part}
                   stage={health.stage}
-                  onConnect={onConnect}
+                  onConnect={fixes?.onConnect ?? null}
                 />
               ))}
             </div>

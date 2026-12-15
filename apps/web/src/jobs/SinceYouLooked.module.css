@@ -1,0 +1,27 @@
+/* A returning reader's news: what is new since this browser last looked. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  background: var(--color-live-tint);
+  color: var(--color-link);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+.pill a {
+  color: inherit;
+}
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-live);
+}

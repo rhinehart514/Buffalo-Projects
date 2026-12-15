@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import styles from "../Jobs.module.css";
 
 import { JobList, newestFirst } from "./JobCollectionPage";
+import { JOB_SHOWS } from "./jobShows";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
 import {
   IndexAnswers,
@@ -12,8 +14,10 @@ import {
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
-import type { JobsShow } from "@/jobs/jobsAddress";
+import { RollingCount } from "@/components/ui/RollingNumber";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
+import { counted } from "@/lib/counted";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   JOBS_DATA_LICENSE_URL,
@@ -33,12 +37,13 @@ import {
 } from "@/queries/buffaloNow";
 import { listJobBrowseLinks } from "@/queries/jobCollections";
 import {
-  JOB_FACETS,
   jobFacetHeading,
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+
+/** A search saved from Jobs watches jobs. */
+const JOB_LAYER = ["job"] as const;
 
 const TITLE = "Buffalo NY Jobs & WNY Careers | Buffalo Projects";
 const DESCRIPTION =
@@ -89,21 +94,7 @@ const DATASET = {
   },
 };
 
-// The chips narrow the list in the address (?show=), the same filters as the
-// /jobs/* pages they mirror, in a chip's word rather than the page's heading.
-// "With pay" is the one a seeker asks for most.
-const SHOWS = [
-  ["full-time", "Full-time", JOB_FACETS["full-time"].matches],
-  ["part-time", "Part-time", JOB_FACETS["part-time"].matches],
-  ["remote", "Remote", JOB_FACETS.remote.matches],
-  ["no-degree", "No degree", JOB_FACETS["no-degree"].matches],
-  ["internships", "Internships", JOB_FACETS.internships.matches],
-  ["pay", "With pay", (job: BuffaloNowJob) => Boolean(job.pay)],
-] as const satisfies readonly (readonly [
-  JobsShow,
-  string,
-  (job: BuffaloNowJob) => boolean,
-])[];
+const SHOWS = JOB_SHOWS;
 type Show = (typeof SHOWS)[number][0];
 
 // Full rows carry pay, the source check and Apply; past them each opening is
@@ -142,10 +133,6 @@ function matchesQuery(job: BuffaloNowJob, words: readonly string[]): boolean {
   return words.every((word) => text.includes(word));
 }
 
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-}
-
 /**
  * Every current opening in Buffalo and WNY, title first, as an Index list.
  * Search and the chips live in the address, so a narrowed list is a link.
@@ -176,10 +163,17 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const withPay = jobs.filter((job) => job.pay).length;
   // The same week /new-this-week lists: first seen in the last seven days,
   // not counting a board's first read.
-  const newIds = new Set(
-    selectNewThisWeek(projection).jobs.map((job) => job.id),
+  const update = selectNewThisWeek(projection);
+  const firstSeen = new Map(
+    update.jobs.map((job) => [job.id, Date.parse(job.firstSeenAt)]),
   );
-  const newThisWeek = jobs.filter((job) => newIds.has(job.id)).length;
+  // When each opening in this list that is new this week was first seen, so
+  // a returning reader's browser can count what came since they looked.
+  const newInList = jobs.flatMap((job) => {
+    const at = firstSeen.get(job.id);
+    return at === undefined ? [] : [at];
+  });
+  const newThisWeek = newInList.length;
   const checked = projection.data.jobsEvidence.checkedAt;
 
   const filters: IndexFilter[] = [
@@ -192,7 +186,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
       count: found.filter(matches).length,
     }))
       .filter((chip) => chip.count > 0 || chip.key === show)
-      .map(({ href, label, count }) => ({ href, label, count })),
+      .map(({ key, href, label, count }) => ({ href, label, count, tag: key })),
   ];
 
   const questions = jobsQuestions(projection);
@@ -235,8 +229,14 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
 
   // Counted today from the list shown; the share is left out of an empty list.
   const figures = [
-    { value: jobs.length.toLocaleString("en-US"), label: "Open" },
-    { value: newThisWeek.toLocaleString("en-US"), label: "New this week" },
+    {
+      value: <RollingCount value={jobs.length} memory="jobs-open" listen />,
+      label: "Open",
+    },
+    {
+      value: <RollingCount value={newThisWeek} memory="jobs-new-week" />,
+      label: "New this week",
+    },
     ...(jobs.length
       ? [
           {
@@ -247,12 +247,21 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
       : []),
   ];
 
-  const summary = [
-    plural(employers, "employer"),
-    checked ? `checked ${formatBuffaloDate(checked)}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const summary = query
+    ? `${counted(jobs.length, "open job")} matching your search, each linked to where it was posted.`
+    : "Who’s hiring in Buffalo and WNY, each job linked to where it was posted.";
+  // An empty list has no one to credit, so it gets no stamp.
+  const stamp =
+    employers === 0
+      ? null
+      : {
+          from:
+            employers === 1
+              ? "1 employer’s postings"
+              : `${employers.toLocaleString("en-US")} employers’ postings`,
+          checkedAt: checked ?? null,
+          ask: true,
+        };
 
   return (
     <>
@@ -265,6 +274,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         title={query ? `Jobs matching “${query}”` : "Jobs"}
         figures={figures}
         summary={summary}
+        stamp={stamp}
         actions={
           <>
             {query ? <Link href={jobsHref("", show)}>All jobs</Link> : null}
@@ -278,6 +288,11 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         filters={filters}
         filtersLabel="Show"
         currentFilter={jobsHref(query, show)}
+        filtersEnd={
+          query ? (
+            <SaveSearchButton worded query={query} layers={JOB_LAYER} />
+          ) : null
+        }
         more={
           <>
             <IndexLinks
@@ -293,6 +308,10 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         }
       >
         <div className={styles["list"]}>
+          <JobsSinceYouLooked
+            firstSeen={newInList}
+            windowStart={Date.parse(update.since)}
+          />
           <section aria-label="Current openings" className={styles["openings"]}>
             {jobs.length ? (
               <JobList
@@ -301,6 +320,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
                 fullRows={FULL_ROWS}
                 moreLinks={MORE_LINKS}
                 narrower={[{ title: "Narrower lists", links: narrower }]}
+                firstSeen={firstSeen}
               />
             ) : (
               <div className={styles["empty"]} role="status">

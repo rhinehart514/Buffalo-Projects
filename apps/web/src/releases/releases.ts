@@ -1,0 +1,189 @@
+import { EVENTS_FEED_PATH } from "@/events/feed";
+import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
+import type { FeedItem, FeedMeta } from "@/lib/feeds";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { todayIso } from "@/time/buffaloDate";
+
+/**
+ * A release a day from December 15, 2026 to January 1, 2027. A release is
+ * added here the day it is live, never before: the page lists only what
+ * shipped, so it promises nothing that isn't built.
+ */
+export const RELEASE_RUN = {
+  from: "2026-12-15",
+  to: "2027-01-01",
+  days: 18,
+} as const;
+
+export const RELEASES_PATH = "/releases";
+export const RELEASES_FEED_PATH = `${RELEASES_PATH}/feed`;
+
+export interface ReleaseLink {
+  label: string;
+  href: string;
+}
+
+/** One thing that went live; a day can hold several. */
+export interface ReleaseItem {
+  /** Stable within its day: the anchor and the feed id. */
+  id: string;
+  title: string;
+  /** One or two plain sentences for a person, only what is live. */
+  says: string;
+  /** What an agent can do now that it couldn't the day before. */
+  agents: string;
+  links: readonly ReleaseLink[];
+  /** Pull requests on the public repository. */
+  prs: readonly number[];
+}
+
+export interface Release {
+  /** Buffalo date it went live, YYYY-MM-DD. */
+  date: string;
+  /** 1 to RELEASE_RUN.days. */
+  day: number;
+  items: readonly ReleaseItem[];
+}
+
+export const RELEASES: readonly Release[] = [
+  {
+    date: "2026-12-15",
+    day: 1,
+    items: [
+      {
+        id: "start",
+        title: "Start from a sentence or a repo",
+        says: "Same start either way. Email only when you keep it.",
+        agents: "Starts your project from one line.",
+        links: [{ label: "Start a project", href: "/projects" }],
+        prs: [450],
+      },
+      {
+        id: "one-address",
+        title: "One MCP address",
+        says: "Add buffaloprojects.com/mcp once. Sign in there for your projects.",
+        agents: "Calls sign_in, then reads your projects.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [445],
+      },
+      {
+        id: "feeds",
+        title: "Funding deadlines in your calendar",
+        says: "Funding and events as calendars and feeds. Subscribe once.",
+        agents: "Subscribes instead of searching again.",
+        links: [
+          { label: "Subscribe", href: FUNDING_CALENDAR_PATH },
+          { label: "Funding feed (RSS)", href: `${FUNDING_FEED_PATH}.xml` },
+          { label: "Funding feed (JSON)", href: `${FUNDING_FEED_PATH}.json` },
+          {
+            label: "Startup events calendar",
+            href: "/events/calendar.ics?topic=startups",
+          },
+          { label: "Events feed (RSS)", href: `${EVENTS_FEED_PATH}.xml` },
+        ],
+        prs: [443, 444],
+      },
+      {
+        id: "watch-funding",
+        title: "ChatGPT or Claude watches funding",
+        says: "One menu on Funding sets up a Monday check.",
+        agents: "Checks funding every Monday and reports what's new.",
+        links: [{ label: "Open Funding", href: "/funding" }],
+        prs: [446],
+      },
+      {
+        id: "embeds",
+        title: "Funding and events on your site",
+        says: "One iframe. Soonest deadline first, every row linked to its source.",
+        agents: "Drops live Buffalo funding into a site it builds.",
+        links: [{ label: "Get the code", href: "/developers#widgets" }],
+        prs: [447],
+      },
+      {
+        id: "agent-reads",
+        title: "Pages agents can read",
+        says: "Every public page loads as finished text, with a credit line.",
+        agents: "Reads any page, the agent card and GET /api/events.",
+        links: [
+          { label: "Agent card", href: "/.well-known/agent-card.json" },
+          { label: "Events API", href: "/developers#events-api" },
+        ],
+        prs: [448, 449],
+      },
+    ],
+  },
+];
+
+/** Releases live on `today` (Buffalo time), newest first. */
+export function liveReleases(
+  today: string = todayIso(),
+  releases: readonly Release[] = RELEASES,
+): Release[] {
+  return releases
+    .filter((release) => release.date <= today)
+    .sort((a, b) => b.day - a.day);
+}
+
+export function releasePrUrl(pr: number): string {
+  return `https://github.com/rhinehart514/Buffalo-Projects/pull/${pr}`;
+}
+
+export const RELEASES_FEED_META: FeedMeta = {
+  title: "Buffalo Projects releases",
+  description:
+    "Buffalo, a better place to build with your agents: a release a day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live.",
+  homePageUrl: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
+  feedPath: RELEASES_FEED_PATH,
+};
+
+export function releaseItemAnchor(release: Release, item: ReleaseItem): string {
+  return `day-${release.day}-${item.id}`;
+}
+
+/** One feed item per thing that went live, so a day's later items reach subscribers too. */
+export function releaseFeedItems(releases: readonly Release[]): FeedItem[] {
+  return releases.flatMap((release) =>
+    release.items.map((item) => {
+      const url = `${PUBLIC_SITE_URL}${RELEASES_PATH}#${releaseItemAnchor(release, item)}`;
+      return {
+        id: `release:${release.date}:${item.id}`,
+        url,
+        sourceUrl: item.prs[0] ? releasePrUrl(item.prs[0]) : url,
+        title: `Day ${release.day} of ${RELEASE_RUN.days}: ${item.title}`,
+        summary: item.says,
+        text: [
+          item.says,
+          `For agents: ${item.agents}`,
+          ...item.links.map((link) => `${link.label}: ${absolute(link.href)}`),
+        ].join("\n"),
+        dateModified: `${release.date}T12:00:00-05:00`,
+        tags: ["release"],
+      };
+    }),
+  );
+}
+
+function absolute(href: string): string {
+  return href.startsWith("http") ? href : `${PUBLIC_SITE_URL}${href}`;
+}
+
+/** What an agent reads at `buffalo://releases`. */
+export function releasesForAgents(today: string = todayIso()) {
+  return {
+    run: RELEASE_RUN,
+    page: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
+    feed: `${PUBLIC_SITE_URL}${RELEASES_FEED_PATH}.xml`,
+    releases: liveReleases(today).map((release) => ({
+      date: release.date,
+      day: release.day,
+      items: release.items.map((item) => ({
+        ...item,
+        links: item.links.map((link) => ({
+          label: link.label,
+          url: absolute(link.href),
+        })),
+        prs: item.prs.map(releasePrUrl),
+      })),
+    })),
+  };
+}

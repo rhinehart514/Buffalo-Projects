@@ -48,6 +48,18 @@
   max-width: var(--page-measure);
 }
 
+/* A Read page (no rail: a guide, report or doc) is running text, so its
+   column reads at 15; rows and the feed keep the 13 a list is scanned at. */
+.panes[data-read] .main {
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+
+.panes[data-read] :is(.rows, .feed) {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
 /* The rail: a plain column on the canvas that starts on the head's top line
    and stays in view while the record scrolls. */
 .side {
@@ -80,6 +92,10 @@
   .panes[data-side-first] .side {
     order: -1;
     margin-block: calc(var(--spacing) * 6);
+  }
+  /* The side's own margin parts it from the head; the head's would double it. */
+  .panes[data-side-first] .main > .head {
+    margin-bottom: 0;
   }
 }
 
@@ -123,9 +139,9 @@
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 10px;
+  column-gap: calc(var(--spacing) * 2.5);
   min-height: var(--d-row);
-  padding: 6px 8px;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
 }
 
@@ -171,14 +187,15 @@
 .rowMeta {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   white-space: nowrap;
 }
 
 .rowBody {
-  padding: 4px 8px 16px 38px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 4) calc(var(--spacing) * 9.5);
 }
 
 @media (max-width: 639px) {
@@ -189,8 +206,8 @@
   .rowMeta {
     grid-column: 2;
     flex-wrap: wrap;
-    gap: 4px 10px;
-    padding-bottom: 2px;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
+    padding-bottom: calc(var(--spacing) * 0.5);
   }
 
   .rowTitle {
@@ -198,7 +215,7 @@
   }
 
   .rowBody {
-    padding-left: 8px;
+    padding-left: calc(var(--spacing) * 2);
   }
 }
 
@@ -256,8 +273,8 @@
   position: relative;
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
-  column-gap: 10px;
-  padding: 8px;
+  column-gap: calc(var(--spacing) * 2.5);
+  padding: calc(var(--spacing) * 2);
 }
 
 .eventMark {
@@ -277,7 +294,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 
 .eventWhen {
@@ -305,14 +322,14 @@
 }
 
 .eventNote {
-  margin: 4px 0 0;
+  margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink-2);
   overflow-wrap: anywhere;
 }
 
 .quote {
-  margin: 8px 0 2px;
-  padding: 10px 12px;
+  margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
   border: 1px solid var(--d-line);
   border-radius: var(--radius-control);
   background: var(--color-card);

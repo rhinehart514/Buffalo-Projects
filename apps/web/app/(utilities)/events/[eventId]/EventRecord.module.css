@@ -6,6 +6,7 @@
 }
 
 .quote {
+  border: 1px solid transparent;
   max-width: var(--page-measure);
   margin: calc(var(--spacing) * 4) 0 0;
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
@@ -13,8 +14,8 @@
   background: var(--color-card);
   box-shadow: var(--shadow-card);
   color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   overflow-wrap: anywhere;
 }
 

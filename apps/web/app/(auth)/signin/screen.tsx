@@ -99,7 +99,7 @@ export function SignInScreen() {
     if (submitting && hasSubmitted) {
       const timeout = setTimeout(() => {
         setTimeoutError(
-          "Authentication is taking longer than expected. Please check your internet connection and try again.",
+          "Sign-in is taking longer than usual. Check your connection and try again.",
         );
       }, 5000);
       return () => clearTimeout(timeout);
@@ -196,6 +196,9 @@ export function SignInScreen() {
   const redirect = authReturnPath(searchParams.get("redirect"));
   const isManagementAccess = isResourceAccessRedirect(redirect);
   const context = authContext(redirect);
+  // Coming back to Your week or Saved: someone keeping jobs and events, so the
+  // door speaks to that and leads with email.
+  const forWeek = keepsYourWeek(redirect);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
   const linkedInHref = redirect
@@ -241,18 +244,27 @@ export function SignInScreen() {
           ? context.title
           : passwordOpen && !linkSent
             ? "Sign in with your password."
-            : "Sign in or start a project."
+            : forWeek
+              ? "Sign in to keep your week."
+              : "Sign in or start a project."
       }
       lead={
         isManagementAccess
           ? context.description
           : passwordOpen && !linkSent
             ? null
-            : "Continue with GitHub and your repositories line up as projects. Or use your email: one link, no password."
+            : forWeek
+              ? "Save jobs and events and see what’s new for them. One email link, no password."
+              : "Continue with GitHub and your repositories line up as projects. Or use your email: one link, no password."
       }
       aside={
         linkSent ? null : (
           <>
+            {forWeek ? (
+              <DoorTextAction href={gitHubHref}>
+                Continue with GitHub
+              </DoorTextAction>
+            ) : null}
             {!isManagementAccess ? (
               <DoorTextAction href={linkedInHref}>
                 Continue with LinkedIn
@@ -342,16 +354,16 @@ export function SignInScreen() {
       ) : (
         <div className="flex flex-col items-start gap-3">
           {/* Claiming an Organization needs an account, not a Builder. */}
-          {isManagementAccess || linkSent ? null : (
+          {isManagementAccess || linkSent || forWeek ? null : (
             <ButtonLink href={gitHubHref}>
               <Github aria-hidden="true" />
               Continue with GitHub
             </ButtonLink>
           )}
           <EmailDoorField
-            startOpen={isManagementAccess}
+            startOpen={isManagementAccess || forWeek}
             showLabel={isManagementAccess}
-            quiet={!isManagementAccess}
+            quiet={!isManagementAccess && !forWeek}
             returnTo={redirect ?? "/app"}
             actionLabel="Continue with email"
             onSent={() => setLinkSent(true)}
@@ -359,5 +371,17 @@ export function SignInScreen() {
         </div>
       )}
     </DoorMoment>
+  );
+}
+
+/** Whether sign-in returns to Your week or Saved (the map's saved view). */
+function keepsYourWeek(redirect: string | null): boolean {
+  if (!redirect) {
+    return false;
+  }
+  const url = new URL(redirect, "https://buffaloprojects.com");
+  return (
+    /^\/week(?:\/|$)/u.test(url.pathname) ||
+    (url.pathname === "/map" && url.searchParams.get("saved") === "1")
   );
 }

@@ -1,0 +1,27 @@
+/* Tuesday nights in the Read frame: the next night, one email line, then
+   two short answers, each to the reading measure. */
+.next {
+  color: var(--color-ink-2);
+}
+
+.next a {
+  color: var(--color-link);
+}
+
+.signup,
+.question {
+  max-width: var(--page-measure);
+  margin-top: var(--page-section);
+}
+
+.signup h2,
+.question h2 {
+  margin-bottom: calc(var(--spacing) * 3);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.question p {
+  color: var(--color-ink-2);
+}

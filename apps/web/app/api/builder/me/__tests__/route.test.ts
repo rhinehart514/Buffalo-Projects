@@ -16,6 +16,7 @@ vi.mock("@/builders/deletion", () => ({
   beginAccountDeletion: vi.fn(),
   completeAccountDeletion: vi.fn(),
   deleteAccountData: vi.fn(),
+  deleteEmailRecordsOf: vi.fn(),
   getAccountDeletionIntent: vi.fn(),
   AccountDeletionOwnershipError: class extends Error {
     readonly projectIds: string[];
@@ -51,8 +52,9 @@ vi.mock("@/publicData/networkIdentityDeletion", () => ({
   NetworkIdentityDeletionOwnershipError: networkMocks.OwnershipError,
 }));
 
-const { mockDeleteUser } = vi.hoisted(() => ({
+const { mockDeleteUser, mockGetUser } = vi.hoisted(() => ({
   mockDeleteUser: vi.fn(),
+  mockGetUser: vi.fn(),
 }));
 
 // Deletion also leaves the project record; an empty in-memory store holds nothing to leave.
@@ -61,7 +63,7 @@ const recordDb = await vi.hoisted(async () => {
   return createFirestoreFixture().db;
 });
 vi.mock("@/services/firebaseAdmin", () => ({
-  adminAuth: { deleteUser: mockDeleteUser },
+  adminAuth: { deleteUser: mockDeleteUser, getUser: mockGetUser },
   adminDb: recordDb,
 }));
 
@@ -71,11 +73,13 @@ import {
   beginAccountDeletion,
   completeAccountDeletion,
   deleteAccountData,
+  deleteEmailRecordsOf,
   getAccountDeletionIntent,
 } from "@/builders/deletion";
 import { AccountDeletionOwnershipError } from "@/builders/deletion";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder, toClientSafeBuilder } from "@/builders/service";
+import { logger } from "@/utils/logger";
 
 const decoded = {
   uid: "builder-1",
@@ -117,10 +121,13 @@ describe("DELETE /api/builder/me", () => {
     });
     networkMocks.complete.mockResolvedValue(undefined);
     networkMocks.mockRevokeAndLeaveNetworkIdentities.mockResolvedValue({
-      grantsRevoked: 0,
-      participantsLeft: 0,
+      grantsDeleted: 0,
+      participantsDeleted: 0,
       aggregatesRevised: 0,
+      entriesAnonymized: 0,
     });
+    vi.mocked(deleteEmailRecordsOf).mockResolvedValue(0);
+    mockGetUser.mockResolvedValue({ email: decoded.email });
     mockDeleteUser.mockResolvedValue(undefined);
   });
 
@@ -184,6 +191,40 @@ describe("DELETE /api/builder/me", () => {
     expect(completeAccountDeletion).toHaveBeenCalledWith("builder-1");
   });
 
+  it("deletes what the address signed up for while Auth still knows it, and logs no identity", async () => {
+    const info = vi.spyOn(logger, "info").mockImplementation(() => undefined);
+    const response = await DELETE(makeRequest("builder-one"));
+
+    expect(response.status).toBe(200);
+    expect(vi.mocked(deleteEmailRecordsOf)).toHaveBeenCalledWith(
+      expect.anything(),
+      "builder@example.com",
+      "builder-1",
+    );
+    expect(
+      vi.mocked(deleteEmailRecordsOf).mock.invocationCallOrder[0],
+    ).toBeLessThan(mockDeleteUser.mock.invocationCallOrder[0]!);
+    const logged = JSON.stringify(info.mock.calls);
+    info.mockRestore();
+    expect(logged).toContain("Account deleted");
+    expect(logged).not.toContain("builder-1");
+    expect(logged).not.toContain("builder-one");
+    expect(logged).not.toContain("builder@example.com");
+  });
+
+  it("still deletes when Auth already forgot the address", async () => {
+    mockGetUser.mockRejectedValueOnce({ code: "auth/user-not-found" });
+
+    const response = await DELETE(makeRequest("builder-one"));
+
+    expect(response.status).toBe(200);
+    expect(vi.mocked(deleteEmailRecordsOf)).toHaveBeenCalledWith(
+      expect.anything(),
+      null,
+      "builder-1",
+    );
+  });
+
   it("does not delete Auth or claim success when Firestore cleanup fails", async () => {
     vi.mocked(deleteAccountData).mockRejectedValueOnce(
       new Error("batch commit failed"),
@@ -193,7 +234,7 @@ describe("DELETE /api/builder/me", () => {
 
     expect(response.status).toBe(500);
     await expect(response.json()).resolves.toEqual({
-      error: "Account deletion failed. Please contact support.",
+      error: "Unable to delete your account. Try again.",
     });
     expect(mockDeleteUser).not.toHaveBeenCalled();
   });

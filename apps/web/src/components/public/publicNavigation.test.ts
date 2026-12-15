@@ -16,11 +16,11 @@ function place(key: ShellPlace["key"]): ShellPlace {
 }
 
 describe("public navigation", () => {
-  it("offers the same places on every page, Projects always among them", () => {
+  it("offers the same places on every page, Start a project always among them", () => {
     expect(shellPlaces().map(({ label }) => label)).toEqual([
       "Jobs",
       "Events",
-      "Projects",
+      "Start a project",
       "Organizations",
       "Funding",
     ]);

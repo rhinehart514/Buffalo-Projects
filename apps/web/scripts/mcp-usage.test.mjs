@@ -260,3 +260,33 @@ test("weekOf returns the Monday of the UTC week", () => {
   assert.equal(weekOf("2026-12-13T12:00:00Z"), "2026-12-07");
   assert.equal(weekOf("2026-12-06T12:00:00Z"), "2026-11-30");
 });
+
+test("feed reads are counted as their own readers, by feed and by where the link came from", () => {
+  const read = (caller, timestamp, endpoint, via = null) => ({
+    endpoint,
+    method: "feed/read",
+    tool: null,
+    client: null,
+    caller,
+    via,
+    firstParty: null,
+    timestamp,
+  });
+  const events = [
+    read("a", "2026-12-15T10:00:00Z", "/funding/feed.json", "chatgpt"),
+    read("a", "2026-12-22T10:00:00Z", "/funding/feed.json", "chatgpt"),
+    read("b", "2026-12-15T11:00:00Z", "/funding/calendar.ics"),
+    {
+      ...read("us", "2026-12-15T12:00:00Z", "/funding/feed.json"),
+      firstParty: "probe",
+    },
+  ];
+  const summary = summarize(events);
+  assert.equal(summary.feeds.reads, 3);
+  assert.equal(summary.feeds.readers, 2);
+  assert.equal(summary.feeds.returningReaders, 1);
+  assert.deepEqual(summary.feeds.byVia, { chatgpt: 2 });
+  assert.equal(summary.feeds.byFeed["/funding/feed.json"], 2);
+  // Feed reads never count as MCP callers.
+  assert.equal(summary.others.callers, 0);
+});

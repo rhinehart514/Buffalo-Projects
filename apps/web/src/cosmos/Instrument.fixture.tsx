@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { FixtureSection, Screen } from "./FixtureSection";
 
 import {
@@ -13,9 +15,14 @@ import {
   SinceBullet,
   WeekBars,
 } from "@/components/patterns/Chart";
+import { CommandField } from "@/components/patterns/CommandField";
 import {
+  AgentPresence,
   BrandMark,
   ChartCell,
+  ChartCellEmpty,
+  ChartFold,
+  EvidenceBody,
   ChartRow,
   ChartRowSpan,
   ChartTable,
@@ -27,11 +34,13 @@ import {
   PageBar,
   RecordRows,
   RowHead,
+  SinceMark,
   SourceStamp,
   StageGlyph,
   StageLadder,
 } from "@/components/patterns/Instrument";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 
 /*
  * Fixture values only, drawn from a fixed pattern so every capture matches.
@@ -65,13 +74,13 @@ function InstrumentFrame() {
         <CrosshairProvider>
           <PageBar
             title="Projects"
-            purpose="Every project, measured from its sources"
+            purpose="Where each project stands, from what it’s connected to"
             stamp={{
               from: "GitHub",
               checkedAt: "2026-12-14T11:12:00Z",
               now: NOW,
             }}
-            action={<Button size="sm">Add project</Button>}
+            action={<Button size="sm">Start a project</Button>}
           />
           <LeadRow label="Across your projects">
             <Figure
@@ -187,6 +196,9 @@ function InstrumentFrame() {
             </ChartRow>
           </ChartTable>
         </CrosshairProvider>
+      </FixtureSection>
+      <FixtureSection title="Interactions: since, presence, evidence, the fold and the command field">
+        <Interactions />
       </FixtureSection>
       <FixtureSection title="LeadSentence: the same slot as the figures">
         <LeadRow label="This week">
@@ -308,6 +320,136 @@ function InstrumentFrame() {
         </div>
       </FixtureSection>
     </Screen>
+  );
+}
+
+function Interactions() {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("connect stripe");
+  const [count, setCount] = useState(12);
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-3">
+        {/* RollingNumber: press to change the count; it rolls, with the change beside it. */}
+        <span className="text-page">
+          <RollingNumber text={String(count)} />
+        </span>
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => setCount(count + 2)}
+        >
+          Add 2
+        </Button>
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => setCount(count - 1)}
+        >
+          Take 1
+        </Button>
+      </div>
+      <div className="mb-4 w-96">
+        <CommandField
+          value={typed}
+          onChange={setTyped}
+          suggestions={[
+            { key: "c", label: "Connect Stripe to A live project" },
+            { key: "f", label: `Find “${typed}”` },
+          ]}
+          onRun={() => setTyped("")}
+          label="Find a project or type what to do"
+          placeholder="Find or do"
+        />
+      </div>
+      <CrosshairProvider>
+        <ChartTable
+          caption="Interactions"
+          head="Project"
+          columns={[
+            { key: "days", label: "Days worked" },
+            { key: "live", label: "Went live" },
+          ]}
+        >
+          <ChartRow
+            arrived
+            head={
+              <RowHead
+                glyph={<StageGlyph stage="live" />}
+                name="A live project"
+                note={<SinceMark since="since Tue" />}
+              />
+            }
+          >
+            <ChartCell
+              value="18/28"
+              changed
+              evidence={{
+                label: "Days worked: what it is made of",
+                body: (
+                  <EvidenceBody
+                    head="18 of 28 days: 64 commits, 9 production deploys, from GitHub"
+                    records={[
+                      {
+                        key: "a",
+                        title: "Ship the map",
+                        when: "Dec 12",
+                        href: null,
+                      },
+                      {
+                        key: "b",
+                        title: "Fix the feed",
+                        when: "Dec 11",
+                        href: null,
+                      },
+                    ]}
+                  />
+                ),
+              }}
+            >
+              <DayStrip label="Days" values={days} tip={tip} />
+            </ChartCell>
+            <ChartCellEmpty sources={FILLS} words="From releases or deploys" />
+          </ChartRow>
+          <ChartRow
+            head={
+              <RowHead
+                glyph={<StageGlyph stage="building" />}
+                name="A project an agent is on"
+                presence={
+                  <AgentPresence
+                    name="claude"
+                    label="Claude"
+                    focus="migrating sitemap"
+                  />
+                }
+              />
+            }
+          >
+            <ChartCell value="13/28">
+              <DayStrip label="Days" values={days} tip={tip} />
+            </ChartCell>
+            <ChartCell value="2">
+              <WeekBars label="Went live" values={weeks} max={7} tip={tip} />
+            </ChartCell>
+          </ChartRow>
+          <ChartFold
+            label="3 quiet · 68 to 80 days"
+            span={2}
+            open={open}
+            onToggle={() => setOpen(!open)}
+            strips={[0, 1, 2].map((n) => (
+              <DayStrip
+                key={n}
+                label={`Quiet ${n + 1}`}
+                values={days}
+                tip={tip}
+              />
+            ))}
+          />
+        </ChartTable>
+      </CrosshairProvider>
+    </>
   );
 }
 

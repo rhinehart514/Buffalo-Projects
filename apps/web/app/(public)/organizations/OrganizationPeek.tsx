@@ -9,21 +9,18 @@ import {
   PeekSection,
 } from "@/components/patterns/Peek";
 import { Mark } from "@/components/ui/Mark";
+import { counted } from "@/lib/counted";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /** Roles and events listed in the panel; the full page lists the rest. */
 const LISTED = 5;
 
-function plural(count: number, one: string, many: string): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-}
-
 /** "Hiring for 2 roles, hosting 1 event", or that nothing is open. */
 function openLine(roles: number, events: number): string {
   const parts = [
-    ...(roles > 0 ? [`hiring for ${plural(roles, "role", "roles")}`] : []),
-    ...(events > 0 ? [`hosting ${plural(events, "event", "events")}`] : []),
+    ...(roles > 0 ? [`hiring for ${counted(roles, "role", "roles")}`] : []),
+    ...(events > 0 ? [`hosting ${counted(events, "event", "events")}`] : []),
   ];
   const line = parts.join(", ");
   return line

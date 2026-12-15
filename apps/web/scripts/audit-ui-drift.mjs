@@ -19,11 +19,13 @@ import {
   collectCustomPropertyGraph,
   findBlueGradients,
   findLiteralScaleValues,
+  findOffScaleValues,
   findPatternFrameLiterals,
   findUndefinedCustomProperties,
   findVarFallbacks,
   findUngatedHover,
   findCardsOnALine,
+  findRingsWithoutEdge,
   findUnreadTokenDefinitions,
   UI_TOKEN_FINDING_FIXES,
   UI_TOKEN_FINDING_NAMES,
@@ -50,8 +52,10 @@ import {
  * - migration drift: missing stable slots and React 18 wrapper patterns can be
  *   retired without new instances replacing them;
  * - token drift (scripts/audit-ui-drift-tokens.mjs): blue gradients and literal
- *   typography/motion values in CSS modules, literal frame lengths in pattern
- *   CSS and var() fallbacks in CSS modules are ratcheted; every `var()` must
+ *   typography/motion values in CSS modules, spacing off the 4px grid, radii
+ *   off the radius tokens and media queries off the three breakpoints in CSS
+ *   modules, literal frame lengths in pattern CSS and var() fallbacks in CSS
+ *   modules are ratcheted; every `var()` must
  *   resolve (no baseline: `--check` fails on any undefined name); unread
  *   token definitions are a warning-only count.
  *
@@ -133,6 +137,17 @@ const VISUAL_CHECKS = [
     pattern:
       /(?<![\w-])text-live(?![\w-])|(?<![\w-])color:\s*var\(--color-live\)/gu,
     fix: "live text is text-link (var(--color-link)); live is for dots, lines and halos only",
+  },
+  {
+    name: "generic error copy",
+    pattern:
+      /Something went wrong|\bOops\b|Please (?:try again|check|refresh|contact)/gu,
+    fix: 'say what failed and the next step, without "please": "Unable to save. Check your connection and try again."',
+  },
+  {
+    name: "hand-built plural",
+    pattern: /[!=]== 1 \? "s?" : "s?"/gu,
+    fix: 'say a count with counted(n, "opening") or its noun with noun(n, "opening") from src/lib/counted.ts',
   },
   {
     name: "status text without ink",
@@ -330,10 +345,12 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
       }
       for (const finding of [
         ...findLiteralScaleValues({ file: rel, source }),
+        ...findOffScaleValues({ file: rel, source }),
         ...findPatternFrameLiterals({ file: rel, source }),
         ...findVarFallbacks({ file: rel, source }),
         ...findUngatedHover({ file: rel, source }),
         ...findCardsOnALine({ file: rel, source }),
+        ...findRingsWithoutEdge({ file: rel, source }),
       ]) {
         addFinding(finding);
       }

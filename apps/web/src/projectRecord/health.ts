@@ -8,9 +8,11 @@ import {
   type SourceKind,
 } from "@buffalo/schema";
 
-import { STAGE_ORDER, type Stage } from "./core";
+import { OUTSIDE_KINDS, releaseCounts, STAGE_ORDER, type Stage } from "./core";
 import { QUIET_DAYS, type ProjectMeasures } from "./measures";
 import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
+
+import { counted } from "@/lib/counted";
 
 // Health (docs/product.md, 12/14): our own score of a Project, private to its
 // people and their agents, read only from evidence a connected source wrote
@@ -28,7 +30,7 @@ import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 // its Stage. One formula for everyone, named by `formula`. Pure.
 
 /** Changing a bar or a part makes a new formula: bump this. */
-export const HEALTH_FORMULA = "health-2";
+export const HEALTH_FORMULA = "health-3";
 
 export type HealthTrack = "software" | "made";
 export type HealthPartId = "shipping" | "production" | "usage" | "revenue";
@@ -77,6 +79,24 @@ export interface HealthUrgent {
   readonly fills: readonly SourceKind[];
 }
 
+/**
+ * One thing holding the score back: what is missing, as a fact, and the
+ * points full marks there would add. Every check short of its bar is one,
+ * so these with the score account for the whole hundred.
+ */
+export interface HealthGap {
+  readonly why: HealthUrgency;
+  /** The fact, never what to do about it. */
+  readonly fact: string;
+  readonly part: HealthPartId;
+  /** The check it is; null where a whole part has no source. */
+  readonly check: string | null;
+  /** Points of the score it holds back, rounded. */
+  readonly points: number;
+  /** Kinds of source that would answer it, for not-connected. */
+  readonly fills: readonly SourceKind[];
+}
+
 export interface HealthFunding {
   /** Open programs whose stated rules the project's confirmed facts meet. */
   readonly meets: number;
@@ -98,6 +118,10 @@ export interface ProjectHealth {
   readonly parts: readonly HealthPart[];
   /** At most three things costing the score most, most urgent first. */
   readonly urgent: readonly HealthUrgent[];
+  /** Everything holding the score back, the most points first. */
+  readonly gaps: readonly HealthGap[];
+  /** Checks its Stage counts that are at their bar. */
+  readonly done: number;
   /**
    * The score at the end of each of the last twelve weeks, oldest first;
    * null where nothing scored. readings.ts fills it; projectHealth alone
@@ -155,7 +179,15 @@ const WINDOW = WEEKS * 7;
 
 const SHIP_KINDS: Readonly<Record<HealthTrack, readonly SourceKind[]>> = {
   software: ["repo"],
-  made: ["store", "business", "device", "payments"],
+  made: [
+    ...new Set<SourceKind>([
+      "store",
+      "business",
+      "device",
+      "payments",
+      ...OUTSIDE_KINDS,
+    ]),
+  ],
 };
 /** Sources whose writes are code being made. */
 const CODE_KINDS: readonly SourceKind[] = ["repo", "deploy"];
@@ -189,8 +221,6 @@ function buffaloDay(instant: number): number {
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** A share of the bar, straight. */
 const linear = (value: number, bar: number) => clamp(value / bar);
@@ -300,7 +330,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         id: "shipping.slope",
         label: label.slope,
         earned: slopeEarned(recent, before),
-        fact: `${plural(recent, "day")} of progress in the last 4 weeks, ${before} the 4 before`,
+        fact: `${counted(recent, "day")} of progress in the last 4 weeks, ${before} the 4 before`,
         fills,
       }),
     ];
@@ -317,8 +347,9 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         past
           .filter(
             (e) =>
-              e.kind === "release" ||
-              (e.kind === "deploy" && !NOT_PRODUCTION.test(e.title)),
+              // A video, an event hosted or a listing counts toward Used, not here.
+              releaseCounts(e, sourceOf.get(e.sourceId ?? "")) === "live" &&
+              !(e.kind === "deploy" && NOT_PRODUCTION.test(e.title)),
           )
           .map((e) => ago(e.at)),
       ),
@@ -332,7 +363,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
             label: label.live,
             earned: linear(recent, BAR.liveDays),
             fact: recent
-              ? `Went live on ${plural(recent, "day")} in the last 4 weeks`
+              ? `Went live on ${counted(recent, "day")} in the last 4 weeks`
               : "Nothing went live in the last 4 weeks",
             fills: LIVE_SOURCE_KINDS,
           }),
@@ -424,7 +455,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         .map((r) => ago(r.at)),
     );
     const words = (n: number) =>
-      useFlow ? `${plural(n, one, many)} reached` : plural(n, one, many);
+      useFlow ? `${counted(n, one, many)} reached` : counted(n, one, many);
     return [
       check({
         id: "usage.level",
@@ -488,7 +519,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
             currency,
             maximumFractionDigits: 0,
           }).format(n)
-        : plural(n, "payment");
+        : counted(n, "payment");
     const recent = total(0, SPAN);
     const before = total(SPAN, 2 * SPAN);
     const weeks = weeksOf(orders.map((o) => ago(o.at)));
@@ -555,6 +586,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
   const score = expected.length
     ? Math.round(sum(expected.map((p) => p.score ?? 0)) / expected.length)
     : null;
+  const gaps = gapsOf(expected, measures);
   return {
     formula: HEALTH_FORMULA,
     track,
@@ -563,7 +595,32 @@ export function projectHealth(input: HealthInput): ProjectHealth {
     scored: expected.filter((p) => p.score !== null).length,
     expected: expected.length,
     parts,
-    urgent: urgentOf(expected, measures),
+    urgent: gaps
+      .filter((g) => g.urgent)
+      .sort(
+        (a, b) =>
+          URGENCY_ORDER.indexOf(a.why) - URGENCY_ORDER.indexOf(b.why) ||
+          b.points - a.points,
+      )
+      .slice(0, 3)
+      .map(({ why, fact, part, points, fills }) => ({
+        why,
+        fact,
+        part,
+        points,
+        fills,
+      })),
+    gaps: gaps
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          URGENCY_ORDER.indexOf(a.why) - URGENCY_ORDER.indexOf(b.why),
+      )
+      .map(({ urgent: _, ...gap }) => gap),
+    done: expected.reduce(
+      (n, p) => n + p.checks.filter((c) => c.state === "met").length,
+      0,
+    ),
     weeks: [score],
     funding: input.funding ?? null,
   };
@@ -577,18 +634,27 @@ const URGENCY_ORDER: readonly HealthUrgency[] = [
   "below-the-bar",
 ];
 
+/** A part no source answers, said as what is missing. */
+const NO_SOURCE_FACT: Readonly<Record<HealthPartId, string>> = {
+  shipping: "Nothing shows work on it yet: no repo, deploys or orders",
+  production: "Nothing shows it going live yet: no repo or deploys",
+  usage: "Nothing counts people using it yet: no visitor counter or sales",
+  revenue: "Nothing counts sales yet: no payments or store",
+};
+
 /**
- * What costs the score most right now, at most three, in focus's order:
- * quiet, broken, not connected, slowing, below the bar. Each is a fact with
- * the points it costs; nothing says what to do.
+ * Everything costing the score points, each a fact with what it costs;
+ * nothing says what to do. `urgent` marks what focus would raise: quiet,
+ * broken, not connected, slowing, or under half its bar. The urgent three
+ * are those, in focus's order.
  */
-function urgentOf(
+function gapsOf(
   expected: readonly HealthPart[],
   measures: ProjectMeasures,
-): HealthUrgent[] {
+): (HealthGap & { readonly urgent: boolean })[] {
   const weight = (part: HealthPart) =>
     100 / expected.length / part.checks.length;
-  const found: HealthUrgent[] = [];
+  const found: (HealthGap & { readonly urgent: boolean })[] = [];
   const lastActive = measures.days.lastIndexOf(1);
   const quietDays =
     lastActive === -1 ? null : measures.days.length - 1 - lastActive;
@@ -600,12 +666,14 @@ function urgentOf(
       why: "quiet",
       fact: `No progress read in ${quietDays} days`,
       part: "shipping",
+      check: null,
       points: Math.round(
         sum(
           shippingPart.checks.map((c) => (1 - c.earned) * weight(shippingPart)),
         ),
       ),
       fills: [],
+      urgent: true,
     });
   }
   for (const part of expected) {
@@ -616,56 +684,48 @@ function urgentOf(
     if (part.score === null) {
       found.push({
         why: "not-connected",
-        fact: `${part.label} has no source, so it scores 0`,
+        fact: NO_SOURCE_FACT[part.id],
         part: part.id,
+        check: null,
         points: Math.round(100 / expected.length),
         fills: [...new Set(part.checks.flatMap((c) => c.fills))],
+        urgent: true,
       });
       continue;
     }
     for (const c of part.checks) {
-      const cost = Math.round((1 - c.earned) * weight(part));
+      const at = {
+        part: part.id,
+        check: c.id,
+        points: Math.round((1 - c.earned) * weight(part)),
+      };
       if (c.state === "no-source") {
         found.push({
+          ...at,
           why: "not-connected",
-          fact: `Nothing reads whether: ${c.label.charAt(0).toLowerCase()}${c.label.slice(1)}`,
-          part: part.id,
-          points: cost,
+          fact:
+            c.id === "production.answers"
+              ? "No site, so nothing checks it’s up"
+              : `No source shows whether ${c.label.charAt(0).toLowerCase()}${c.label.slice(1)}`,
           fills: c.fills,
+          urgent: true,
         });
-      } else if (c.id === "production.answers" && c.earned < 1 && c.fact) {
+      } else if (c.earned < 1 && c.fact) {
+        const why: HealthUrgency =
+          c.id === "production.answers"
+            ? "broken"
+            : c.id.endsWith(".slope") && c.earned < 0.5
+              ? "slowing"
+              : "below-the-bar";
         found.push({
-          why: "broken",
+          ...at,
+          why,
           fact: c.fact,
-          part: part.id,
-          points: cost,
           fills: [],
-        });
-      } else if (c.id.endsWith(".slope") && c.earned < 0.5 && c.fact) {
-        found.push({
-          why: "slowing",
-          fact: c.fact,
-          part: part.id,
-          points: cost,
-          fills: [],
-        });
-      } else if (c.earned < 0.5 && c.fact) {
-        found.push({
-          why: "below-the-bar",
-          fact: c.fact,
-          part: part.id,
-          points: cost,
-          fills: [],
+          urgent: why !== "below-the-bar" || c.earned < 0.5,
         });
       }
     }
   }
-  return found
-    .filter((u) => u.points > 0)
-    .sort(
-      (a, b) =>
-        URGENCY_ORDER.indexOf(a.why) - URGENCY_ORDER.indexOf(b.why) ||
-        b.points - a.points,
-    )
-    .slice(0, 3);
+  return found.filter((g) => g.points > 0);
 }

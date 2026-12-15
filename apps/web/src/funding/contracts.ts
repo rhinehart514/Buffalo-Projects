@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Money and programs open to people starting companies in Buffalo and Western
+ * Funding open to people starting companies in Buffalo and Western
  * New York: grants, loans, investment, competitions, accelerators, incubators.
  * Every fact is a quote from the program's own page; `scripts/check-funding-sources.ts`
  * fetches each page and fails when a quote is no longer there.

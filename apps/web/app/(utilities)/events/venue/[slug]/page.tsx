@@ -15,6 +15,7 @@ import { answersJsonLd, buildVenuePage } from "@/events/hubPages";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { findVenue } from "@/events/venuePages";
+import { counted } from "@/lib/counted";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 
@@ -92,7 +93,7 @@ export default async function EventVenuePage({ params }: Props) {
   };
   const facts: (readonly [string, ReactNode])[] = [
     ...(venue.address ? ([["Address", venue.address]] as const) : []),
-    ["Upcoming", `${count} event${count === 1 ? "" : "s"}`],
+    ["Upcoming", `${counted(count, "event")}`],
   ];
   return (
     <>
@@ -102,7 +103,7 @@ export default async function EventVenuePage({ params }: Props) {
       />
       <EventListView
         title={page.heading}
-        summary={`${count} upcoming event${count === 1 ? "" : "s"} at ${venue.name}, from the hosts’ own calendars, by week.`}
+        summary={`${counted(count, "upcoming event")} at ${venue.name}, from the hosts’ own calendars, by week.`}
         aside={<IndexFacts title="The venue" facts={facts} />}
         more={
           <>

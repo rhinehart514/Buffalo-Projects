@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EventWeek } from "./EventWeek";
+import { EventWeek, repeatedRuns } from "./EventWeek";
 
 import { getPublicEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { buildEventWeek } from "@/events/week";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 const base = getPublicEvents()[0]!;
 const today = "2026-12-09";
@@ -56,10 +57,13 @@ function renderWeek(searchParams = "") {
       mapPath="/?layers=event"
     />,
     {
+      // A search offers Save this search, which needs the App Router.
       wrapper: ({ children }) => (
-        <NuqsTestingAdapter searchParams={searchParams}>
-          {children}
-        </NuqsTestingAdapter>
+        <NextRouterFrame pathname="/events">
+          <NuqsTestingAdapter searchParams={searchParams}>
+            {children}
+          </NuqsTestingAdapter>
+        </NextRouterFrame>
       ),
     },
   );
@@ -188,5 +192,99 @@ describe("the week", () => {
       screen.getByText(label, { selector: "dt" }).nextElementSibling
         ?.textContent;
     expect(figure("This week")).toBe("0");
+  });
+
+  it("says what is on now and what starts next, today, by the reader's clock", () => {
+    // 6 PM Wednesday is nine hours off at 9 am: the next start reads in hours.
+    renderWeek();
+    expect(screen.getByText("next starts in 9 hr")).toBeInTheDocument();
+  });
+
+  it("marks an event under way as on now", () => {
+    vi.setSystemTime(new Date("2026-12-09T23:30:00.000Z")); // 6:30 PM
+    const built = buildEventWeek(
+      [event("live", "2026-12-09", "Infosec 716", "org-infosec")],
+      today,
+      () => null,
+    );
+    // The host published 6 to 8 PM.
+    const live = {
+      ...built,
+      days: built.days.map((day) => ({
+        ...day,
+        hours: Object.fromEntries(
+          Object.entries(day.hours).map(([hour, items]) => [
+            hour,
+            items.map((item) =>
+              item.kind === "card"
+                ? { ...item, card: { ...item.card, end: 20 * 60 } }
+                : item,
+            ),
+          ]),
+        ),
+      })),
+    };
+    render(<EventWeek week={live} calendarPath="/c.ics" mapPath="/m" />, {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter>{children}</NuqsTestingAdapter>
+      ),
+    });
+    const card = within(desktopWeek()).getByRole("link", {
+      name: /Event live/u,
+    });
+    expect(card).toHaveTextContent("On now");
+    expect(card).toHaveAttribute("data-live");
+    expect(screen.getByText(/1 on now/u)).toBeInTheDocument();
+  });
+
+  it("writes its labels in sentence case, never capitals", () => {
+    const { container } = renderWeek();
+    expect(container.textContent).not.toMatch(/ALL DAY|ONGOING|FREE|NOW |ESC/u);
+    expect(screen.getAllByText(/^Now \d/u).length).toBeGreaterThan(0);
+  });
+});
+
+describe("events on several days", () => {
+  const untimed = (id: string, date: string): PublishedEvent => ({
+    ...event(id, date, "Buffalo Place", "org-place"),
+    name: "Holiday market",
+    dateOrCadence: date,
+  });
+
+  it("lists an untimed event that comes back on several days once", () => {
+    const repeat = buildEventWeek(
+      [
+        untimed("m1", "2026-12-09"),
+        untimed("m2", "2026-12-10"),
+        untimed("m3", "2026-12-11"),
+        event("solo", "2026-12-10", "Infosec 716", "org-infosec"),
+      ],
+      today,
+      () => null,
+    );
+    const runs = repeatedRuns(repeat.days, () => true);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.dates).toEqual(["2026-12-09", "2026-12-10", "2026-12-11"]);
+    render(<EventWeek week={repeat} calendarPath="/c.ics" mapPath="/m" />, {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter>{children}</NuqsTestingAdapter>
+      ),
+    });
+    const list = screen.getByRole("list", { name: /on several days/u });
+    expect(within(list).getAllByRole("link")).toHaveLength(1);
+    expect(list).toHaveTextContent("Wed–Fri");
+    // Each day still counts it.
+    expect(
+      within(desktopWeek()).getByLabelText(/Thursday, December 10, 2 events/u),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps an untimed event on one day in that day", () => {
+    const once = buildEventWeek(
+      [untimed("m1", "2026-12-09")],
+      today,
+      () => null,
+    );
+    expect(repeatedRuns(once.days, () => true)).toEqual([]);
   });
 });

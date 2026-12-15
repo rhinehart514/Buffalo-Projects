@@ -1,8 +1,9 @@
 .panel {
+  border: 1px solid transparent;
   display: grid;
   width: min(23rem, calc(100vw - 2rem));
-  padding: 8px;
-  border-radius: 20px;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-menu);
   background: var(--color-canvas);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
@@ -11,8 +12,9 @@
 .identity {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 8px 16px 12px;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 4) calc(var(--spacing) * 3);
 }
 
 .who {
@@ -20,17 +22,17 @@
   min-width: 0;
   flex: 1;
   align-items: center;
-  gap: 12px;
-  margin: -4px;
-  padding: 4px;
-  border-radius: 12px;
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * -1);
+  padding: calc(var(--spacing) * 1);
+  border-radius: var(--radius-control);
   text-decoration: none;
   transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
   .who:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -51,7 +53,7 @@
   display: grid;
   min-width: 0;
   flex: 1;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
 }
 
 .name strong,
@@ -71,30 +73,11 @@
   font-size: var(--text-meta);
 }
 
-.settings {
-  display: inline-grid;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--color-ink-2);
-  transition:
-    background-color var(--duration-micro) var(--ease-out),
-    color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .settings:hover {
-    background: var(--color-well);
-    color: var(--color-ink);
-  }
-}
-
 .door {
   display: grid;
-  gap: 8px;
-  padding: 12px 12px 8px;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 2);
 }
 
 .door .doorTitle {
@@ -106,7 +89,7 @@
 }
 
 .door .doorLine {
-  margin: 0 0 8px;
+  margin: 0 0 calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-control);
   line-height: var(--leading-body);
@@ -129,16 +112,16 @@
 
 .places {
   display: grid;
-  padding-block: 8px;
+  padding-block: calc(var(--spacing) * 2);
 }
 
 .places a {
   display: flex;
   min-height: 40px;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  border-radius: 10px;
+  gap: calc(var(--spacing) * 3);
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
   font-size: var(--text-body);
   text-decoration: none;
   transition: background-color var(--duration-micro) var(--ease-out);
@@ -146,7 +129,7 @@
 
 @media (hover: hover) {
   .places a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -162,7 +145,7 @@
 .footer {
   display: flex;
   justify-content: space-between;
-  padding: 4px 12px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
 }
 
 .footer a,
@@ -182,7 +165,6 @@
 }
 
 .who:focus-visible,
-.settings:focus-visible,
 .places a:focus-visible,
 .footer a:focus-visible,
 .footer button:focus-visible {
@@ -197,21 +179,20 @@
   }
 
   .panel > :nth-child(3) {
-    animation-delay: 40ms;
+    animation-delay: var(--duration-stagger);
   }
 
   .panel > :nth-child(4) {
-    animation-delay: 80ms;
+    animation-delay: calc(var(--duration-stagger) * 2);
   }
 
   .panel > :nth-child(5) {
-    animation-delay: 120ms;
+    animation-delay: calc(var(--duration-stagger) * 3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .who,
-  .settings,
   .places a,
   .footer a,
   .footer button {

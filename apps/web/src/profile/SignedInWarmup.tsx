@@ -1,0 +1,165 @@
+"use client";
+
+// What <Link prefetch> passes. A plain router.prefetch is "auto", which for a
+// dynamic page with no loading boundary fetches nothing a click can use.
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+
+import { useAuthStore } from "@/stores/authStore";
+
+/*
+ * Makes the signed-in pages open at once from anywhere in the shell. Once
+ * someone is signed in it reads, in the background, what Projects, Sources
+ * and a project read (into the one cache in profile/ownerReads) and fetches
+ * those pages, and the sidebar's places, ahead. Pointing at a project anywhere fetches that project's
+ * page and its record before the click lands. After a move, focus that the
+ * move threw away goes back to the link you used, or to the new page's title.
+ * Renders nothing.
+ */
+
+/** Your own pages: dynamic, so Next fetches them ahead only when asked. */
+const YOURS = ["/projects", "/sources", "/agents"] as const;
+/**
+ * Buffalo's places in the sidebar. Links prefetch on intent only (server
+ * cost, 12/04); for someone signed in, who moves between them all day, the
+ * four are fetched once ahead so the first visit is as quick as the next.
+ */
+const PLACES = ["/jobs", "/events", "/organizations", "/funding"] as const;
+const FULL = { kind: PrefetchKind.FULL };
+const PROJECT_PATH = /^\/b\/([^/]+)\/([^/]+)\/?$/u;
+
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 600);
+  return () => window.clearTimeout(id);
+}
+
+export function SignedInWarmup() {
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!uid) {
+      return undefined;
+    }
+    return whenIdle(() => {
+      [...YOURS, ...PLACES].forEach((href) => router.prefetch(href, FULL));
+      void import("@/profile/ownerData")
+        .then(({ warmOwnerReads }) => warmOwnerReads(uid))
+        .catch(() => undefined);
+    });
+  }, [uid, router]);
+
+  useEffect(() => {
+    if (!uid) {
+      return undefined;
+    }
+    const warmed = new Set<string>();
+    const onIntent = (event: Event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const link =
+        target?.closest<HTMLAnchorElement>("a[href]") ??
+        target
+          ?.closest("main tr, main li")
+          ?.querySelector<HTMLAnchorElement>('a[href^="/b/"]') ??
+        null;
+      if (!link || link.origin !== window.location.origin) {
+        return;
+      }
+      const path = link.pathname;
+      if ((YOURS as readonly string[]).includes(path)) {
+        router.prefetch(path, FULL);
+        return;
+      }
+      const project = PROJECT_PATH.exec(path);
+      if (!project || warmed.has(path)) {
+        return;
+      }
+      warmed.add(path);
+      router.prefetch(path, FULL);
+      void import("@/profile/ownerData")
+        .then(({ warmOwnProject }) =>
+          warmOwnProject(
+            uid,
+            decodeURIComponent(project[1] ?? ""),
+            decodeURIComponent(project[2] ?? ""),
+          ),
+        )
+        .catch(() => undefined);
+    };
+    document.addEventListener("pointerover", onIntent, { passive: true });
+    document.addEventListener("focusin", onIntent);
+    document.addEventListener("touchstart", onIntent, { passive: true });
+    return () => {
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("focusin", onIntent);
+      document.removeEventListener("touchstart", onIntent);
+    };
+  }, [uid, router]);
+
+  usePreservedFocus(pathname);
+  return null;
+}
+
+/*
+ * Kept outside the component: moving between page groups mounts the shell,
+ * and this with it, anew.
+ */
+let shellHref: string | null = null;
+let shownPath: string | null = null;
+
+/**
+ * Moving between page groups mounts the shell anew, which drops focus to the
+ * body. It goes back to the shell link that had it, or, when the move started
+ * in the page, to the new page's title.
+ */
+function usePreservedFocus(pathname: string | null) {
+  useEffect(() => {
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const link = target?.closest<HTMLAnchorElement>(
+        "[data-public-sidebar] a[href], [data-public-bar] a[href]",
+      );
+      shellHref = link ? link.getAttribute("href") : null;
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, []);
+
+  useEffect(() => {
+    const moved = shownPath !== null && shownPath !== pathname;
+    shownPath = pathname;
+    if (!moved) {
+      return undefined;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      const lost =
+        !document.activeElement || document.activeElement === document.body;
+      if (!lost) {
+        return;
+      }
+      const back = shellHref
+        ? document.querySelector<HTMLAnchorElement>(
+            `[data-public-sidebar] a[href="${CSS.escape(shellHref)}"]`,
+          )
+        : null;
+      if (back?.offsetParent) {
+        back.focus({ preventScroll: true });
+        return;
+      }
+      const title = document.querySelector<HTMLElement>("main h1");
+      if (title) {
+        if (!title.hasAttribute("tabindex")) {
+          title.setAttribute("tabindex", "-1");
+        }
+        title.focus({ preventScroll: true });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+}

@@ -28,9 +28,13 @@ export const packageFiles = Object.freeze([
   "assets/logo.png",
   "mcp.json",
   "plugin.json",
+  "skills/buffalo-founder/SKILL.md",
+  "skills/buffalo-founder/agents/openai.yaml",
   "skills/buffalo-seeker/SKILL.md",
   "skills/buffalo-seeker/agents/openai.yaml",
 ]);
+/** Each skill ships its SKILL.md and an agents/openai.yaml naming the one MCP dependency. */
+export const packageSkills = Object.freeze(["buffalo-founder", "buffalo-seeker"]);
 const maxFileBytes = 5 * 1024 * 1024;
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -292,26 +296,30 @@ export async function validatePackage(
     server.type === "streamable-http" && server.url === remoteURL,
     "Exactly one canonical streamable-http endpoint required",
   );
-  const skill = contents("skills/buffalo-seeker/SKILL.md").toString("utf8");
-  assert(
-    /^---\nname: buffalo-seeker\ndescription: [^\n]+\n---\n/.test(skill),
-    "Valid skill name and description required",
-  );
   const publicTools = await readPublicMcpTools();
-  for (const [, tool] of skill.matchAll(/`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/g))
+  for (const name of packageSkills) {
+    const skill = contents(`skills/${name}/SKILL.md`).toString("utf8");
     assert(
-      publicTools.includes(tool),
-      `SKILL.md names ${tool}, which the public MCP no longer has`,
+      new RegExp(`^---\\nname: ${name}\\ndescription: [^\\n]+\\n---\\n`).test(
+        skill,
+      ),
+      "Valid skill name and description required",
     );
-  const dependency = contents(
-    "skills/buffalo-seeker/agents/openai.yaml",
-  ).toString("utf8");
-  assert(
-    dependency.includes(`value: "${manifest.name}"`) &&
-      dependency.includes('transport: "streamable_http"') &&
-      dependency.includes(`url: "${remoteURL}"`),
-    "Skill MCP dependency must match package",
-  );
+    for (const [, tool] of skill.matchAll(/`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/g))
+      assert(
+        publicTools.includes(tool),
+        `${name}/SKILL.md names ${tool}, which the public MCP no longer has`,
+      );
+    const dependency = contents(`skills/${name}/agents/openai.yaml`).toString(
+      "utf8",
+    );
+    assert(
+      dependency.includes(`value: "${manifest.name}"`) &&
+        dependency.includes('transport: "streamable_http"') &&
+        dependency.includes(`url: "${remoteURL}"`),
+      "Skill MCP dependency must match package",
+    );
+  }
   keys(
     extension.review,
     ["commerce", "test_cases", "demo_recording_url"],

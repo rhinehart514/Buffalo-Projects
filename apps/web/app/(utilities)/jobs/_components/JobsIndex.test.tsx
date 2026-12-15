@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { JobsIndex } from "./JobsIndex";
 
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 // The organization record is read once and kept; a no-op read keeps the
 // test off the network.
@@ -13,7 +14,14 @@ beforeAll(() => ensureOrganizationRecord(0, async () => undefined));
 
 /** The grid keeps its sort in the address, so the list renders under nuqs. */
 function render(page: ReactElement) {
-  return renderPage(page, { wrapper: NuqsTestingAdapter });
+  // A search offers Save this search, which needs the App Router.
+  return renderPage(page, {
+    wrapper: ({ children }) => (
+      <NextRouterFrame pathname="/jobs">
+        <NuqsTestingAdapter>{children}</NuqsTestingAdapter>
+      </NextRouterFrame>
+    ),
+  });
 }
 
 const chips = () =>
@@ -42,9 +50,19 @@ describe("the jobs list", () => {
     );
     // Nothing matches, so the only chip left is All.
     expect(chips().filter((href) => href.includes("show="))).toEqual([]);
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "No openings match “zzqx-nothing-matches”",
-    );
+    // The other status is Save this search's, silent until it is pressed.
+    expect(
+      screen
+        .getAllByRole("status")
+        .some((status) =>
+          status.textContent?.includes(
+            "No openings match “zzqx-nothing-matches”",
+          ),
+        ),
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: /Save this search/u }),
+    ).toBeVisible();
   });
 
   it("keeps the chip that is on even when it lists nothing", async () => {

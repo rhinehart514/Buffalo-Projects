@@ -127,7 +127,9 @@ export function GuidePage({
                 className="border-b border-line py-5 last:border-b-0"
               >
                 <dt className="font-medium text-ink">{faq.question}</dt>
-                <dd className="mt-2 text-ink-2">{faq.answer}</dd>
+                <dd className="mt-2 max-w-(--page-measure) text-ink-2">
+                  {faq.answer}
+                </dd>
               </div>
             ))}
           </dl>
@@ -146,7 +148,7 @@ export function GuidePage({
                 {source.href.startsWith("/") ? (
                   <Link
                     href={source.href}
-                    className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
+                    className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-link"
                   >
                     {source.label}
                   </Link>
@@ -155,7 +157,7 @@ export function GuidePage({
                     href={source.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-live"
+                    className="focus-blue inline-flex min-h-6 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-link"
                   >
                     {source.label} ↗
                   </a>

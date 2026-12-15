@@ -14,20 +14,20 @@
 }
 
 .body > .note {
-  padding-block: 12px;
+  padding-block: calc(var(--spacing) * 3);
 }
 
 .add {
   display: grid;
-  gap: 12px;
-  padding-bottom: 16px;
+  gap: calc(var(--spacing) * 3);
+  padding-bottom: calc(var(--spacing) * 4);
   border-bottom: 1px solid var(--color-line);
 }
 
 .ask {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
 }
 
@@ -39,7 +39,7 @@
 .ways {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
 .import {
@@ -49,4 +49,97 @@
 .note {
   color: var(--color-ink-3);
   font-size: var(--text-micro);
+}
+
+/* What is open in Buffalo, a section below the table. */
+.around {
+  margin-top: var(--page-section);
+}
+
+/* On a phone the bar button says "Add"; "project" stays for screen readers. */
+@media (max-width: 639px) {
+  .addWord {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A first sitting with GitHub connected: your repositories lead, ticked. */
+.pick {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  max-width: 680px;
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 2);
+}
+
+.pickHead {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.pickTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+
+.pickHead > .note {
+  margin: 0;
+  font-size: var(--text-meta);
+}
+
+.or {
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding-top: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+/* Nothing yet (12/15): one title, one field, two other ways in, in one
+   column on the gutter, with no rule under it. */
+.add[data-starting] {
+  gap: calc(var(--spacing) * 4);
+  max-width: 680px;
+  padding-block: calc(var(--spacing) * 6) 0;
+  border-bottom: 0;
+}
+
+.startHead {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.startNote {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+}
+
+/* Under your repositories, the other ways in keep the same column. */
+.add[data-picking] .ask,
+.add[data-picking] .or {
+  max-width: 680px;
+}
+
+.startNote:empty {
+  display: none;
+}
+
+/* What they want from Buffalo, asked once above the table. */
+.wants {
+  margin-block: var(--page-section);
 }

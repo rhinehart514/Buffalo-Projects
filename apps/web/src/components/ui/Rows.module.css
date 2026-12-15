@@ -5,7 +5,7 @@
 
 .block {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   min-width: 0;
 }
 
@@ -18,7 +18,7 @@
 
 .sum {
   color: var(--color-ink);
-  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
+  font-size: clamp(var(--text-title), 1.55vw, var(--text-page));
   line-height: var(--leading-ui);
   letter-spacing: var(--tracking-display);
 }
@@ -26,8 +26,8 @@
 .table {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 40px;
-  margin: 8px 0 0;
+  column-gap: calc(var(--spacing) * 10);
+  margin: calc(var(--spacing) * 2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -37,12 +37,12 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: baseline;
-  padding: 12px 0;
+  padding: calc(var(--spacing) * 3) 0;
 }
 
 .what {
   display: grid;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
   min-width: 0;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .figure {
-  font-size: clamp(1.25rem, 1.7vw, 1.625rem);
+  font-size: clamp(var(--text-title), 1.7vw, var(--text-number));
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-display);
@@ -95,7 +95,7 @@
 }
 
 /* Narrow: the figure stays on the right edge; the way in drops under the row. */
-@media (max-width: 600px) {
+@media (max-width: 639px) {
   .table {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -103,7 +103,7 @@
   .action {
     grid-column: 1 / -1;
     justify-self: start;
-    padding-top: 4px;
+    padding-top: calc(var(--spacing) * 1);
   }
 
   .action:empty {

@@ -8,8 +8,6 @@ import {
 } from "./OrganizationPublicView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import type { JobHistory } from "@/changes/jobHistory";
-import { jobHistory } from "@/changes/jobHistoryLedger";
 import { employerCollectionJobs } from "@/composition/employerOrganization";
 import { collectPastEventEntries } from "@/events/history";
 import {
@@ -23,27 +21,19 @@ import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingAward, fundingWhen } from "@/funding/display";
 import { programsRunBy } from "@/funding/organizers";
-import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
-import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";
-import { organizationBenchmarks } from "@/organizations/benchmarks";
-import {
-  organizationChanges,
-  type OrganizationChanges,
-} from "@/organizations/changes";
+import { organizationRecordEvents } from "@/organizations/activity";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import type { PublishedAnswer } from "@/organizations/employerAnswer";
 import { employerPageFolds } from "@/organizations/employerPage";
-import { OrganizationTeamError } from "@/organizations/managementErrors";
-import { publicOrganizationOffering } from "@/organizations/offeringContracts";
-import { createOrganizationOfferings } from "@/organizations/offerings";
-import { organizationOpenRoles } from "@/organizations/openRoles";
 import { loadOrganizationPage } from "@/organizations/pageRead";
-import { publicRoleAnswers } from "@/organizations/roleAnswers";
-import { readRoleAnswers } from "@/organizations/roleAnswersRead";
+import {
+  readOrganizationPageReads,
+  readPublishedAnswers,
+  type ReadRoleAnswers,
+} from "@/organizations/pageReads";
 import {
   isIndexableOrganization,
   organizationEntityId,
@@ -52,7 +42,6 @@ import {
 } from "@/organizations/search";
 import { organizationDescription } from "@/organizations/summary";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { todayIso } from "@/time/buffaloDate";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -104,15 +93,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: { card: "summary_large_image", title, description },
   });
 }
-
-type ReadRoleAnswers = (
-  organizationId: string,
-  roles: readonly { readonly recordId: string; readonly title: string }[],
-) => Promise<ReadonlyMap<string, PublishedAnswer>>;
-
-/** The one answer each role carries, by record id, while it is fresh. */
-const readPublishedAnswers: ReadRoleAnswers = async (organizationId, roles) =>
-  publicRoleAnswers(await readRoleAnswers(organizationId, roles));
 
 /**
  * A page with little of its own still leaves the reader somewhere to go: the
@@ -250,49 +230,14 @@ export function createOrganizationPage(
     ].filter((name) => name && !/\bremote\b/iu.test(name));
     const description = organizationDescription(projection);
     // Independent reads start together; each keeps its own failure handling.
-    const [offerings, answers, eventRecord] = await Promise.all([
-      createOrganizationOfferings()
-        .list(organization.id)
-        .catch((error) => {
-          if (error instanceof OrganizationTeamError && error.status === 404) {
-            return [];
-          }
-          throw error;
-        }),
-      // The employer's own dated answers are additive.
-      readAnswers(organization.id, projection.jobs).catch(
-        (error): ReadonlyMap<string, PublishedAnswer> => {
-          console.error("[organizations] employer answers unavailable", error);
-          return new Map();
-        },
-      ),
+    const [reads, eventRecord] = await Promise.all([
+      readOrganizationPageReads(projection, readAnswers),
       // The host's past events on record are additive as well.
       projection.events.length > 0
         ? readOrganizationEventRecord(organization.id)
         : null,
     ]);
-    const benchmarks = organizationBenchmarks(projection, {
-      jobs: getPublicJobs(),
-      events: getIndexableEvents(),
-      today: todayIso(),
-    });
-    // What changed is additive: the page reads the same without it.
-    let history: JobHistory | null = null;
-    let changes: OrganizationChanges | null = null;
-    try {
-      history = jobHistory();
-      changes = organizationChanges(history, organization.id);
-    } catch (error) {
-      history = null;
-      console.error("[organizations] job history unavailable", error);
-    }
-    const openRoles = organizationOpenRoles(projection, {
-      history,
-      changes,
-      jobs: getPublicJobs(),
-      answers,
-    });
-    const newRecordIds = [...newRoleIds(projection.jobs, FIRST_SEEN_LEDGER)];
+    const { offerings, benchmarks, changes, openRoles, newRecordIds } = reads;
     const sinceEvents = organizationRecordEvents(
       changes,
       projection.events,
@@ -349,7 +294,7 @@ export function createOrganizationPage(
           alsoComing={alsoComingUp(projection)}
           funding={runsFunding(projection)}
           projection={projection}
-          offerings={offerings.map(publicOrganizationOffering)}
+          offerings={offerings}
           benchmarks={benchmarks}
           employerJobsHref={employerJobsHref(projection)}
           changes={changes}

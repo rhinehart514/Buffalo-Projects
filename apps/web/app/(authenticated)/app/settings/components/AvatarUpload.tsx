@@ -65,7 +65,7 @@ export function AvatarUpload({
       say({
         look: "toast",
         tone: "failed",
-        text: "Please select a JPG, PNG, or WebP image.",
+        text: "Choose a JPG, PNG, or WebP image.",
         irreversible: true,
       });
       return;
@@ -96,7 +96,7 @@ export function AvatarUpload({
       say({
         look: "toast",
         tone: "failed",
-        text: "Unable to upload. Please try again.",
+        text: "Unable to upload your photo. Check your connection and try again.",
         irreversible: true,
       });
       return;
@@ -126,7 +126,7 @@ export function AvatarUpload({
           say({
             look: "toast",
             tone: "failed",
-            text: "Upload failed. Please try again.",
+            text: "Unable to upload your photo. Check your connection and try again.",
             irreversible: true,
           });
           setUploading(false);
@@ -152,7 +152,7 @@ export function AvatarUpload({
               say({
                 look: "toast",
                 tone: "failed",
-                text: "Upload failed. Please try again.",
+                text: "Unable to upload your photo. Check your connection and try again.",
                 irreversible: true,
               });
               if (previewUrl) {
@@ -171,7 +171,7 @@ export function AvatarUpload({
       say({
         look: "toast",
         tone: "failed",
-        text: "Upload failed. Please try again.",
+        text: "Unable to upload your photo. Check your connection and try again.",
         irreversible: true,
       });
       setUploading(false);

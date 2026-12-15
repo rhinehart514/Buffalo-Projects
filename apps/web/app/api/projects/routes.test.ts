@@ -67,7 +67,7 @@ const spies = {
   record: vi
     .spyOn(store, "recordEvents")
     .mockResolvedValue([{ id: "e1", clientId: "c1", outcome: "recorded" }]),
-  attach: vi.spyOn(store, "attachSource").mockResolvedValue({
+  attach: vi.spyOn(store, "attachOrRelease").mockResolvedValue({
     id: "s1",
     projectId: "p1",
     kind: "repo",

@@ -2,13 +2,14 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { RECORD_LIMITS } from "@buffalo/schema";
+import { PROJECT_HEADINGS, RECORD_LIMITS } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { ideaName, isAddress } from "./keepWords";
 import { addAddressProject } from "./read/claim";
-import { createProject, personGrant } from "./store";
+import { repoFullName } from "./repoName";
+import { changeBrief, createProject, personGrant } from "./store";
 
 import type {
   DoorIntentContext,
@@ -53,14 +54,68 @@ export async function keepProject(
   return { projectId: project.id };
 }
 
-const keepDoorPayloadSchema = z.object({ said: keepSaidSchema });
+/**
+ * What the start flow sends with an emailed link: the sentence or the
+ * repositories, where they're going, and the company answers tapped on the
+ * way. Opening the link keeps all of it; nothing is asked again.
+ */
+export const keepDoorPayloadSchema = z
+  .object({
+    said: keepSaidSchema.optional(),
+    repos: z.array(z.string().trim().min(3).max(200)).max(10).optional(),
+    heading: z.enum(PROJECT_HEADINGS).optional(),
+    lines: z.array(z.string().trim().min(1).max(400)).max(6).optional(),
+  })
+  .refine((p) => Boolean(p.said) || Boolean(p.repos?.length), {
+    message: "Nothing to keep.",
+  });
 
-/** Opening the emailed link keeps the project typed before it. */
+/** Opening the emailed link keeps the project (or projects) started before it. */
 export const keepProjectDoor: DoorIntentHandler = async (
   payload,
   { uid }: DoorIntentContext,
 ) => {
-  const { said } = keepDoorPayloadSchema.parse(payload);
-  await keepProject(adminDb, uid, said, new Date());
-  return { said: "Kept. Only you see it." };
+  const {
+    said,
+    repos = [],
+    heading,
+    lines = [],
+  } = keepDoorPayloadSchema.parse(payload);
+  const now = new Date();
+  const grant = personGrant(uid);
+  const words = said
+    ? [said]
+    : repos.flatMap((repo) => {
+        const name = repoFullName(repo);
+        return name ? [`https://github.com/${name}`] : [];
+      });
+  let kept = 0;
+  for (const text of words) {
+    const { projectId } = await keepProject(adminDb, uid, text, now);
+    kept += 1;
+    if (heading) {
+      await changeBrief(
+        adminDb,
+        grant,
+        projectId,
+        { op: "write", section: "heading", text: heading },
+        now,
+      );
+    }
+    for (const line of lines) {
+      await changeBrief(
+        adminDb,
+        grant,
+        projectId,
+        { op: "write", section: "company", text: line },
+        now,
+      );
+    }
+  }
+  return {
+    said:
+      kept === 1
+        ? "Kept. Only you see it."
+        : `Kept ${kept} projects. Only you see them.`,
+  };
 };

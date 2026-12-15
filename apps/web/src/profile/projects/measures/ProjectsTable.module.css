@@ -16,7 +16,7 @@
   outline: none;
 }
 
-/* A phone: each project two charts deep, the rest in Peek. */
+/* A phone: each project four compact charts deep, the rest in Peek. */
 .phoneRows {
   display: grid;
   margin-inline: calc(var(--page-gutter) * -1);
@@ -24,8 +24,8 @@
 
 .phoneRows > li {
   display: grid;
-  gap: 8px;
-  padding: 12px var(--page-gutter) 16px;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 3) var(--page-gutter) calc(var(--spacing) * 4);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -48,8 +48,26 @@
 
 .phoneCharts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  /* Each instrument at its own size: a seal, two grids, an hourglass. */
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.phoneFold {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.phoneFoldButton {
+  justify-self: start;
+  min-height: var(--size-touch);
+}
+
+.phoneFoldStrips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
 }
 
 /* Peek beside the table, as beside every list. */
@@ -78,37 +96,106 @@
   }
 }
 
+.peekInside {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
 .peekHead {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) 0
+    calc(var(--spacing) * 5);
+}
+
+/* The keys that work while it is open, and the one way to delete it. */
+.peekFoot {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 8px 8px 0 20px;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 2) calc(var(--spacing) * 5);
+  border-top: 1px solid var(--color-line);
 }
 
 .peekKeys {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
   color: var(--color-ink-3);
   font-size: var(--text-meta);
 }
 
 .peekScroll {
   display: grid;
-  gap: 20px;
+  gap: calc(var(--spacing) * 5);
   align-content: start;
   min-height: 0;
   flex: 1;
   overflow-y: auto;
-  padding: 8px 20px 32px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5)
+    calc(var(--spacing) * 8);
   overscroll-behavior: contain;
 }
 
 .peekSheet {
   display: grid;
-  gap: 20px;
+  gap: calc(var(--spacing) * 5);
   max-height: 75dvh;
   overflow-y: auto;
-  padding: 0 20px 24px;
+  padding: 0 calc(var(--spacing) * 5) calc(var(--spacing) * 6);
   overscroll-behavior: contain;
+}
+
+/* A lead figure drawn as one face per project: seals, or hourglasses. */
+/* One line of faces: each at its own size while there is room, all
+   narrowing together when there isn't (seven fit in a phone's tile). */
+.faces {
+  display: grid;
+  grid-auto-columns: minmax(0, max-content);
+  grid-auto-flow: column;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  justify-content: start;
+  min-height: 40px;
+}
+
+.faces > svg {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .faces {
+    gap: calc(var(--spacing) * 2);
+  }
+}
+
+/* Across your projects: four figures, or on a phone one line, so the rows
+   start on the first screen. */
+.leadWide {
+  display: contents;
+}
+
+.leadLine {
+  display: none;
+  margin: 0;
+  padding-block: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+@media (max-width: 639px) {
+  .leadWide {
+    display: none;
+  }
+
+  .leadLine {
+    display: block;
+  }
 }

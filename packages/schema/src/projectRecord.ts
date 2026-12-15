@@ -98,8 +98,17 @@ export const briefSectionSchema = z.enum([
   "restart",
   /** Facts about the company a program asks for, one `key: value` per line. */
   "company",
+  /** Where the owners say it is going, one of `PROJECT_HEADINGS`; never moves Stage. */
+  "heading",
 ]);
 export type BriefSection = z.infer<typeof briefSectionSchema>;
+
+/**
+ * Where a Project is going, in its owners' words: money, programs, hires, or
+ * work for the people who made it. Hires and Get hired have no route yet.
+ */
+export const PROJECT_HEADINGS = ["money", "programs", "hires", "hired"] as const;
+export type ProjectHeading = (typeof PROJECT_HEADINGS)[number];
 
 /** The sections a brief asks for, by stage; a paused Project asks why. */
 export function briefSectionsFor(
@@ -250,6 +259,14 @@ export const sourceKindSchema = z.enum([
   "payments",
   /** Visitors read with a stats key (Plausible), added 12/14. */
   "analytics",
+  /** Videos, posts or episodes read from a public feed (YouTube, Substack, a podcast), added 12/14. */
+  "channel",
+  /** Versions read from a public registry (npm, PyPI, Hugging Face), added 12/14. */
+  "package",
+  /** Events hosted, read from a public host page (Luma, Meetup), added 12/14. */
+  "events",
+  /** A crowdfunding campaign's own public numbers (Kickstarter), added 12/14. */
+  "campaign",
 ]);
 export type SourceKind = z.infer<typeof sourceKindSchema>;
 
@@ -292,6 +309,15 @@ export const recordSourceSchema = z
     countsPublicly: z.boolean(),
     attachedBy: actorSchema,
     attachedAt: iso,
+    /**
+     * An outside service's page (a channel, package, store, events page or
+     * campaign) not confirmed yet (12/15): it holds no address and nothing is
+     * read until the code shows on the page itself. Absent once confirmed.
+     */
+    proof: z
+      .object({ code: z.string().regex(/^bp-[a-z0-9]{6}$/u), askedAt: iso })
+      .strict()
+      .optional(),
   })
   .strict();
 export type RecordSource = z.infer<typeof recordSourceSchema>;

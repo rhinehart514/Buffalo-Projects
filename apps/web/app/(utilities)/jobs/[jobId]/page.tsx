@@ -83,6 +83,7 @@ import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
+import { counted } from "@/lib/counted";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -130,7 +131,7 @@ function formatDate(value: string | null): string {
 /** "October 2, 2026 · 17 days ago": our first sighting, never the employer's post date. */
 function firstSeenLabel(firstSeenAt: string): string {
   const days = buffaloDaysSince(firstSeenAt, todayIso());
-  const ago = days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`;
+  const ago = days === 0 ? "today" : `${counted(days, "day")} ago`;
   return `${formatBuffaloDate(firstSeenAt)} · ${ago}`;
 }
 
@@ -532,12 +533,19 @@ export default async function JobDetailPage({ params }: Props) {
   const seniority = postingValue(compiledJob.seniority);
   // What a person decides on, all of it the posting's own: pay, place,
   // schedule and dates. Nothing a model decided sits in this table.
+  // Posted pay stands beside the title as a figure and the location is in
+  // the line under it, so the table only repeats pay when it adds something:
+  // that it was never posted, or the day the employer itself stated it.
+  const payStatedByEmployer = Boolean(record.organizationRecord?.payStated);
   const facts = [
-    [
-      payLabel(record),
-      pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
-    ],
-    ["Location", compiledJob.location],
+    ...(pay && !payStatedByEmployer
+      ? []
+      : ([
+          [
+            payLabel(record),
+            pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
+          ],
+        ] as const)),
     ...(workMode ? ([["Work mode", workMode]] as const) : []),
     // Unit, site, shift and hours as the posting labels them.
     ...statedLines.map((fact) => [fact.label, fact.value] as const),
@@ -637,11 +645,10 @@ export default async function JobDetailPage({ params }: Props) {
       ]}
       backHref="/jobs"
       backLabel="Jobs"
-      eyebrow="Job opening"
       title={compiledJob.title}
       subtitle={[
         employer,
-        compiledJob.location,
+        compiledJob.location.replace(/, US$/u, ""),
         // Posted pay stands beside the title as a figure.
         ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
       ].join(" · ")}
@@ -767,6 +774,7 @@ export default async function JobDetailPage({ params }: Props) {
                   <OutboundLink
                     url={applyAt}
                     goPath={outboundPathForDetail(compiledJob.detailPath)}
+                    data-apply-job={composed.record.id}
                   >
                     {applyLabel(confirmation.sourceIsEmployer)}
                   </OutboundLink>
@@ -812,6 +820,7 @@ export default async function JobDetailPage({ params }: Props) {
             employer={employer}
             organizationSlug={organization?.slug}
           />
+          {/* The employer's own jobs are the link under the title. */}
           <nav className={styles["links"]} aria-label="Related jobs">
             {organization ? (
               <Link
@@ -821,9 +830,6 @@ export default async function JobDetailPage({ params }: Props) {
                 About {organization.displayName}
               </Link>
             ) : null}
-            <Link href={compiledJob.employerPath} className="focus-blue">
-              Jobs at {employer}
-            </Link>
             {sectorCollectionValue(composed.record.sector) ? (
               <Link href={compiledJob.sectorPath} className="focus-blue">
                 {compiledJob.sector} jobs

@@ -4,25 +4,37 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
   type ReactNode,
 } from "react";
 
 import styles from "./Chart.module.css";
 
+import {
+  HourglassGlyph,
+  MoonGlyph,
+  Pictogram,
+  type PictogramName,
+} from "@/icons/Pictograms";
 import { cn } from "@/lib/utils";
 
 /*
- * The six charts every signed-in page draws with (12/14, the Instrument
- * frame): a day strip, a line against usual, week bars, a share area, a heat
- * grid and a since bullet. Blue is the measure, grey the baseline, amber
- * "needs a look". One crosshair runs through every time chart inside a
- * CrosshairProvider, and the chart under the pointer shows a chip with the
- * date and the exact value. Every chart has an accessible name.
+ * The charts every signed-in page draws with (12/14, the Instrument frame):
+ * a day strip, a line against usual, week bars, a share area, a heat grid
+ * and a since bullet, and the pictogram instruments (a glyph grid, a pace
+ * arrow, a share ring, the sky arc, the hourglass and a project's seal).
+ * Blue is what went live and the crosshair, `glyph` grey a counted day, amber
+ * "needs a look"; an empty day is nothing. One crosshair runs through every
+ * time chart inside a CrosshairProvider, and the chart under the pointer
+ * shows a chip with the date and the exact value. Every chart has an
+ * accessible name. Each draws in once when it mounts (Chart.module.css), and
+ * only fades with reduced motion.
  */
 
 /** Twelve weeks, the window every time chart shares. */
@@ -36,25 +48,111 @@ export interface ChartTip {
 }
 
 interface Crosshair {
+  /** The day every time chart marks: under the pointer, else the one stepped to. */
   readonly day: number | null;
+  /** The pointer's day (null when it leaves a chart). */
   readonly set: (day: number | null) => void;
+  /** The day stepped to by keyboard, kept until Escape. */
+  readonly pinned: number | null;
+  readonly pin: (day: number | null) => void;
 }
 
 const CrosshairContext = createContext<Crosshair>({
   day: null,
   set: () => undefined,
+  pinned: null,
+  pin: () => undefined,
 });
 
-/** One crosshair for every time chart inside it: the day under the pointer. */
+/**
+ * One clock for every time chart inside it (12/14): the day under the
+ * pointer, or the week stepped to with the arrow keys (`useClockKeys`).
+ * Every chart draws its crosshair there and a lead row restates its figures
+ * for that week (`useClock`).
+ */
 export function CrosshairProvider({ children }: { children: ReactNode }) {
-  const [day, setDay] = useState<number | null>(null);
-  const set = useCallback((next: number | null) => setDay(next), []);
-  const value = useMemo(() => ({ day, set }), [day, set]);
+  const [hover, setHover] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const set = useCallback((next: number | null) => setHover(next), []);
+  const pin = useCallback((next: number | null) => setPinned(next), []);
+  const value = useMemo(
+    () => ({ day: hover ?? pinned, set, pinned, pin }),
+    [hover, pinned, set, pin],
+  );
   return (
     <CrosshairContext.Provider value={value}>
       {children}
     </CrosshairContext.Provider>
   );
+}
+
+/** The clock's week (0 oldest, 11 this week), or null at now. */
+export function useClock(): {
+  readonly week: number | null;
+  readonly pinned: number | null;
+  readonly pin: (week: number | null) => void;
+} {
+  const { day, pinned, pin } = useContext(CrosshairContext);
+  return {
+    week: day === null ? null : Math.floor(day / 7),
+    pinned: pinned === null ? null : Math.floor(pinned / 7),
+    pin: useCallback(
+      (week: number | null) => pin(week === null ? null : week * 7 + 3),
+      [pin],
+    ),
+  };
+}
+
+/** Whether a key press lands in something a person is typing into. */
+export function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+      Boolean(target.closest("[role=dialog], [role=listbox]")))
+  );
+}
+
+/**
+ * The arrow keys step the clock a week at a time, from this week back;
+ * Escape returns it to now. Off while typing or inside a dialog.
+ */
+export function useClockKeys(enabled = true): void {
+  const { pinned, pin } = useClock();
+  useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        isTyping(event.target)
+      ) {
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const from = pinned ?? CHART_WEEKS;
+        const next = Math.min(
+          CHART_WEEKS - 1,
+          Math.max(0, from + (event.key === "ArrowLeft" ? -1 : 1)),
+        );
+        pin(
+          event.key === "ArrowRight" && pinned === CHART_WEEKS - 1
+            ? null
+            : next,
+        );
+      } else if (event.key === "Escape" && pinned !== null) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pin(null);
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [enabled, pinned, pin]);
 }
 
 /** The element's width, read before paint and kept as it resizes. */
@@ -209,6 +307,9 @@ export function DayStrip({
     <Frame label={label} unit="day" height={height} title={title} tip={tip}>
       {(w) => {
         const step = w / CHART_DAYS;
+        // A tick at most 2px wide, centred on its day where the crosshair
+        // falls: a wide strip stays a row of marks, never a slab.
+        const tick = Math.max(1, Math.min(2, step - 1));
         return (
           <>
             <line
@@ -227,9 +328,9 @@ export function DayStrip({
                 <rect
                   key={d}
                   className={styles["measure"]}
-                  x={d * step}
+                  x={d * step + (step - tick) / 2}
                   y={height - h}
-                  width={Math.max(1, step - 1)}
+                  width={tick}
                   height={h}
                 />
               );
@@ -342,7 +443,10 @@ export function WeekBars({
     <Frame label={label} unit="week" height={height} title={title} tip={tip}>
       {(width) => {
         const slot = width / CHART_WEEKS;
-        const bar = Math.max(2, slot - 3);
+        // Six tenths of its week, 20px at most, centred where the crosshair
+        // falls: a wide chart keeps air between its bars.
+        const bar = Math.max(2, Math.min(slot - 2, slot * 0.6, 20));
+        const left = (w: number) => w * slot + (slot - bar) / 2;
         const h = (n: number) => (Math.min(n, top) / top) * height;
         return (
           <>
@@ -357,8 +461,8 @@ export function WeekBars({
               <g key={w}>
                 {behind ? (
                   <rect
-                    className={styles["baseline"]}
-                    x={w * slot}
+                    className={cn(styles["bar"], styles["baseline"])}
+                    x={left(w)}
                     y={height - h(behind[w] ?? 0)}
                     width={bar}
                     height={h(behind[w] ?? 0)}
@@ -366,13 +470,16 @@ export function WeekBars({
                 ) : null}
                 <rect
                   className={cn(
+                    styles["grow"],
+                    styles["bar"],
                     warn?.[w]
                       ? styles["warn"]
                       : tone === "base"
                         ? styles["baseline"]
                         : styles["measure"],
                   )}
-                  x={w * slot}
+                  style={order(w)}
+                  x={left(w)}
                   y={height - h(n)}
                   width={bar}
                   height={h(n)}
@@ -495,8 +602,14 @@ export function HeatGrid({
       tip={(cell) => tip(Math.floor(cell / cols), cell % cols)}
     >
       {(width) => {
-        const cw = width / Math.max(1, cols);
-        const ch = height / Math.max(1, rows);
+        // Cells sit on a pitch that spans the drawing exactly, a small gap
+        // between them: 3px once a cell is 12px or more, 2px from 7, else 1.
+        const px = width / Math.max(1, cols);
+        const py = height / Math.max(1, rows);
+        const pitch = Math.min(px, py);
+        const gap = pitch >= 12 ? 3 : pitch >= 7 ? 2 : 1;
+        const cw = (width + gap) / Math.max(1, cols);
+        const ch = (height + gap) / Math.max(1, rows);
         return cells.flatMap((row, r) =>
           row.map((n, c) => (
             <rect
@@ -506,8 +619,8 @@ export function HeatGrid({
               }
               x={c * cw}
               y={r * ch}
-              width={Math.max(1, cw - 1)}
-              height={Math.max(1, ch - 1)}
+              width={Math.max(1, cw - gap)}
+              height={Math.max(1, ch - gap)}
             />
           )),
         );
@@ -550,21 +663,22 @@ export function SinceBullet({
         return (
           <>
             <rect
-              className={styles["track"]}
+              className={cn(styles["bar"], styles["track"])}
               x={0}
               y={mid - 2}
               width={w}
               height={4}
-              rx={2}
             />
             {days === null ? null : (
               <rect
-                className={days >= after ? styles["warn"] : styles["measure"]}
+                className={cn(
+                  styles["bar"],
+                  days >= after ? styles["warn"] : styles["measure"],
+                )}
                 x={0}
                 y={mid - 2}
                 width={Math.max(3, x(days))}
                 height={4}
-                rx={2}
               />
             )}
             <line
@@ -578,5 +692,497 @@ export function SinceBullet({
         );
       }}
     </Frame>
+  );
+}
+
+/* ---------- the pictogram instruments ---------- */
+
+/** A CSS custom property for a mark's place in its chart's draw-in. */
+function order(i: number): CSSProperties {
+  return { "--i": i } as CSSProperties;
+}
+
+/**
+ * A chart drawn at its own size rather than its cell's: the instruments.
+ * The chip says `tip(index)` for the part under the pointer; `pick` names
+ * that part, and the week it belongs to if it is a day (for the crosshair).
+ */
+function FixedFrame({
+  label,
+  width,
+  height,
+  title,
+  tip,
+  pick,
+  fit = false,
+  children,
+}: {
+  label: string;
+  width: number;
+  height: number;
+  title?: string | undefined;
+  tip: (index: number) => ChartTip | null;
+  pick?: (x: number, y: number) => { index: number; day?: number } | null;
+  /** Shrinks with its box, keeping its shape: a row of faces on a phone. */
+  fit?: boolean;
+  children: ReactNode;
+}) {
+  const { set } = useContext(CrosshairContext);
+  const [hover, setHover] = useState<{ index: number; x: number } | null>(null);
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    const hit = pick ? pick(x, y) : { index: 0 };
+    setHover(hit ? { index: hit.index, x } : null);
+    if (hit?.day !== undefined) {
+      set(hit.day);
+    }
+  };
+  const leave = () => {
+    setHover(null);
+    if (pick) {
+      set(null);
+    }
+  };
+  const said = hover ? tip(hover.index) : null;
+  return (
+    <div
+      className={cn(styles["chart"], styles["fixed"])}
+      data-fit={fit ? "" : undefined}
+      role="img"
+      aria-label={label}
+      onPointerMove={move}
+      onPointerLeave={leave}
+    >
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        aria-hidden="true"
+        className={styles["svg"]}
+      >
+        {children}
+      </svg>
+      {hover && said ? (
+        <div className={styles["chip"]} style={{ left: hover.x }}>
+          {title ? <span className={styles["chipTitle"]}>{title}</span> : null}
+          <span className={styles["chipWhen"]}>{said.when}</span>
+          <span className={styles["chipValue"]}>{said.value}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const PITCH = 13;
+const GLYPH = 12;
+
+/**
+ * The last 28 days as four weeks of seven, a pictogram on each day it
+ * happened (a hammer for a day worked, a rocket for a day it went live) and
+ * nothing on a day it didn't, over one faint baseline. The crosshair's week
+ * stays lit and the other weeks dim.
+ */
+export function GlyphGrid({
+  label,
+  days,
+  glyph,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  /** Twenty-eight days, oldest first: truthy on a day it happened. */
+  readonly days: readonly (number | boolean)[];
+  readonly glyph: Extract<PictogramName, "hammer" | "rocket">;
+  readonly tip: (day: number) => ChartTip | null;
+}) {
+  const { week } = useClock();
+  const first = CHART_WEEKS - 4;
+  const width = 7 * PITCH - 1;
+  const height = 4 * PITCH + 2;
+  let n = 0;
+  return (
+    <FixedFrame
+      label={label}
+      width={width}
+      height={height}
+      title={title}
+      tip={tip}
+      pick={(x, y) => {
+        const col = Math.min(6, Math.max(0, Math.floor(x / PITCH)));
+        const row = Math.min(3, Math.max(0, Math.floor(y / PITCH)));
+        const index = row * 7 + col;
+        return { index, day: (first + row) * 7 + col };
+      }}
+    >
+      <line
+        className={styles["faint"]}
+        x1={0}
+        x2={width}
+        y1={height - 0.5}
+        y2={height - 0.5}
+      />
+      {[0, 1, 2, 3].map((row) => (
+        <g
+          key={row}
+          className={styles["gridWeek"]}
+          data-dim={week !== null && week !== first + row ? "" : undefined}
+        >
+          {Array.from({ length: 7 }, (_, col) => {
+            const at = row * 7 + col;
+            if (!days[at]) {
+              return null;
+            }
+            const i = n;
+            n += 1;
+            return (
+              <g
+                key={col}
+                className={cn(
+                  styles["pop"],
+                  glyph === "rocket" ? styles["glyphLive"] : styles["glyph"],
+                )}
+                style={order(i)}
+              >
+                <Pictogram
+                  name={glyph}
+                  x={col * PITCH}
+                  y={row * PITCH}
+                  size={GLYPH}
+                />
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </FixedFrame>
+  );
+}
+
+/** A pace's tilt: 1× flat, 2× up 45°, ½× down 45°, held within ±60°. */
+export function paceTilt(value: number): number {
+  return -Math.max(-60, Math.min(60, Math.log2(value) * 45));
+}
+
+/**
+ * Pace as an arrow: flat at usual, up when faster, down when slower; amber
+ * below 0.9×. Nothing is drawn while it is too early to tell.
+ */
+export function PaceArrow({
+  label,
+  value,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly value: number | null;
+  readonly tip: ChartTip | null;
+}) {
+  const c = 14;
+  return (
+    <FixedFrame
+      label={label}
+      width={28}
+      height={28}
+      title={title}
+      tip={() => tip}
+    >
+      {value === null ? null : (
+        <g
+          className={cn(
+            styles["tilt"],
+            value < 0.9 ? styles["strokeWarn"] : styles["strokeGlyph"],
+          )}
+          style={{ transform: `rotate(${paceTilt(value)}deg)` }}
+        >
+          <line x1={5} x2={22} y1={c} y2={c} />
+          <polyline points={`17,${c - 5} 22.5,${c} 17,${c + 5}`} />
+        </g>
+      )}
+    </FixedFrame>
+  );
+}
+
+/**
+ * A share from 0 to 1 as a ring, the agent sparkle at its centre. With no
+ * share to say, only the track.
+ */
+export function ShareRing({
+  label,
+  value,
+  size = 28,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly value: number | null;
+  readonly size?: number;
+  readonly tip: ChartTip | null;
+}) {
+  const c = size / 2;
+  const r = c - 2.5;
+  return (
+    <FixedFrame
+      label={label}
+      width={size}
+      height={size}
+      title={title}
+      tip={() => tip}
+    >
+      <circle className={styles["ringTrack"]} cx={c} cy={c} r={r} />
+      {value ? (
+        <circle
+          className={styles["ringArc"]}
+          cx={c}
+          cy={c}
+          r={r}
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 - value * 100}
+          transform={`rotate(-90 ${c} ${c})`}
+        />
+      ) : null}
+      <Pictogram
+        name="spark"
+        x={c - 4.5}
+        y={c - 4.5}
+        size={9}
+        className={value ? styles["sparkOn"] : styles["sparkOff"]}
+      />
+    </FixedFrame>
+  );
+}
+
+/**
+ * The usual hour on the day's arc from 6am to 6pm: the sun by day, the moon
+ * from 6pm. With no hour, only the horizon.
+ */
+export function SkyArc({
+  label,
+  hour,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly hour: number | null;
+  readonly tip: ChartTip | null;
+}) {
+  const width = 56;
+  const height = 28;
+  const base = height - 3;
+  const cx = width / 2;
+  const R = cx - 5;
+  const night = hour !== null && (hour < 6 || hour >= 18);
+  const f =
+    hour === null
+      ? 0
+      : Math.min(
+          0.96,
+          Math.max(0.04, (night ? (hour + 6) % 24 : hour - 6) / 12),
+        );
+  const x = cx - R * Math.cos(Math.PI * f);
+  const y = base - R * Math.sin(Math.PI * f);
+  return (
+    <FixedFrame
+      label={label}
+      width={width}
+      height={height}
+      title={title}
+      tip={() => tip}
+    >
+      <line className={styles["faint"]} x1={0} x2={width} y1={base} y2={base} />
+      {hour === null ? null : (
+        <>
+          <circle
+            className={styles["sky"]}
+            cx={cx}
+            cy={base}
+            r={R}
+            pathLength={100}
+            strokeDasharray="50 50"
+            transform={`rotate(180 ${cx} ${base})`}
+          />
+          <g className={cn(styles["rise"], styles["fillGlyph"])}>
+            {night ? (
+              <MoonGlyph cx={x} cy={y} />
+            ) : (
+              <>
+                <circle cx={x} cy={y} r={3.2} />
+                {Array.from({ length: 8 }, (_, k) => {
+                  const a = (k * Math.PI) / 4;
+                  return (
+                    <line
+                      key={k}
+                      className={styles["ray"]}
+                      x1={x + 5 * Math.cos(a)}
+                      y1={y + 5 * Math.sin(a)}
+                      x2={x + 6.6 * Math.cos(a)}
+                      y2={y + 6.6 * Math.sin(a)}
+                    />
+                  );
+                })}
+              </>
+            )}
+          </g>
+        </>
+      )}
+    </FixedFrame>
+  );
+}
+
+/**
+ * Days since the last progress as an hourglass whose sand has run: all
+ * fallen and amber at `after` days (14 by default). Unknown: an empty glass.
+ */
+export function Hourglass({
+  label,
+  days,
+  after = 14,
+  height = 24,
+  fit = false,
+  title,
+  tip,
+}: Omit<ChartProps, "height"> & {
+  readonly days: number | null;
+  readonly after?: number;
+  readonly height?: number;
+  /** Shrinks with its box: one of a row of faces. */
+  readonly fit?: boolean;
+  readonly tip: ChartTip | null;
+}) {
+  const width = Math.round((height * 20) / 24);
+  return (
+    <FixedFrame
+      label={label}
+      width={width}
+      height={height}
+      title={title}
+      tip={() => tip}
+      fit={fit}
+    >
+      <HourglassGlyph
+        fallen={days === null ? 0 : days / after}
+        height={height}
+        className={cn(
+          days === null
+            ? styles["inkOff"]
+            : days >= after
+              ? styles["inkWarn"]
+              : styles["inkGlyph"],
+        )}
+        sandClassName={days === null ? styles["sandNone"] : styles["sand"]}
+      />
+    </FixedFrame>
+  );
+}
+
+/**
+ * A project's face: one tick a day for twelve weeks, clockwise from the top,
+ * long on a busy day and blue on a day it went live. A quiet project's seal
+ * is smaller, its idle days left out and its ticks muted, so it never reads
+ * as an empty avatar; a muted ring holds it, so a project with one day of
+ * work never reads as a stray mark. It turns once when its row is hovered.
+ */
+export function Seal({
+  label,
+  daily,
+  live,
+  size = 36,
+  quiet = false,
+  faded = false,
+  scores,
+  warnBelow = 40,
+}: {
+  readonly label: string;
+  /**
+   * A score out of 100 at the end of each week, oldest first; the ring
+   * around the ticks draws the clock's week, or this week. Null: not scored
+   * that week, the track alone. Absent: no ring.
+   */
+  readonly scores?: readonly (number | null)[];
+  /** The ring turns amber under this score. */
+  readonly warnBelow?: number;
+  /** Pieces of evidence each day, oldest first, 84 days. */
+  readonly daily: readonly number[];
+  /** Truthy on a day something went live, oldest first. */
+  readonly live: readonly (number | boolean)[];
+  readonly size?: number;
+  readonly quiet?: boolean;
+  /** Dimmed: in a lead row, a project that didn't move that week. */
+  readonly faded?: boolean;
+}) {
+  const { week } = useClock();
+  const c = size / 2;
+  const ringed = scores !== undefined;
+  const ring = c - 1.25;
+  const score = ringed ? (scores[week ?? scores.length - 1] ?? null) : null;
+  const scale = quiet ? 0.72 : 1;
+  const outer = ringed ? c - 4 : c - 0.5;
+  const r0 = outer * 0.54 * scale;
+  const r1 = outer * scale;
+  const top = Math.log1p(Math.max(1, ...daily));
+  const width = size >= 36 ? 1 : 0.85;
+  const ticks: ReactNode[] = [];
+  daily.forEach((v, i) => {
+    const on = v > 0;
+    if (!on && quiet) {
+      return;
+    }
+    const a = ((i + 0.5) / daily.length) * Math.PI * 2;
+    const len = on
+      ? (r1 - r0) * (0.3 + (0.7 * Math.log1p(v)) / top)
+      : (r1 - r0) * 0.16;
+    const went = Boolean(live[i]);
+    ticks.push(
+      <line
+        key={i}
+        className={
+          quiet
+            ? styles["tickQuiet"]
+            : went
+              ? styles["tickLive"]
+              : on
+                ? styles["tickOn"]
+                : styles["tickOff"]
+        }
+        strokeWidth={went ? width + 0.25 : width}
+        x1={c + r0 * Math.sin(a)}
+        y1={c - r0 * Math.cos(a)}
+        x2={c + (r0 + len) * Math.sin(a)}
+        y2={c - (r0 + len) * Math.cos(a)}
+      />,
+    );
+  });
+  return (
+    <svg
+      className={styles["seal"]}
+      data-faded={faded ? "" : undefined}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label={label}
+    >
+      {ringed ? (
+        <circle className={styles["sealTrack"]} cx={c} cy={c} r={ring} />
+      ) : quiet ? (
+        <circle className={styles["sealTrack"]} cx={c} cy={c} r={r1} />
+      ) : null}
+      {score ? (
+        <circle
+          className={
+            score < warnBelow ? styles["sealScoreWarn"] : styles["sealScore"]
+          }
+          cx={c}
+          cy={c}
+          r={ring}
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 - score}
+          transform={`rotate(-90 ${c} ${c})`}
+        />
+      ) : null}
+      <g className={styles["spin"]}>{ticks}</g>
+      {quiet ? (
+        <circle className={styles["sealDot"]} cx={c} cy={c} r={1.5} />
+      ) : null}
+    </svg>
   );
 }

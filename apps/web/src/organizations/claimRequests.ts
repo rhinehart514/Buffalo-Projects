@@ -2,7 +2,12 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
+import type {
+  DocumentReference,
+  DocumentSnapshot,
+  Firestore,
+  Transaction,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import {
@@ -147,6 +152,21 @@ export interface OrganizationClaimRequestStore {
     organizationId: string,
     subjectId: string,
   ): Promise<OrganizationClaimRequest | null>;
+  /**
+   * The person takes back their own pending request: it is deleted, and the
+   * page's change log keeps that a request was made and withdrawn, by nobody
+   * named. Only the request's own claimant reaches it (its id is theirs).
+   */
+  withdraw(input: {
+    readonly organizationId: string;
+    readonly subjectId: string;
+    readonly now?: Date | string;
+  }): Promise<OrganizationClaimRequest>;
+  /** Account deletion: every request the person made goes, pending ones withdrawn first. */
+  forgetSubject(
+    subjectId: string,
+    now?: Date | string,
+  ): Promise<{ readonly requestsDeleted: number }>;
 }
 
 export type OrganizationClaimRequestErrorCode =
@@ -177,6 +197,9 @@ export class OrganizationClaimRequestError extends Error {
 
 export const ORGANIZATION_CLAIM_REQUESTS_COLLECTION =
   "organizationClaimRequestsV1" as const;
+
+/** Who a change-log entry names once its claimant withdrew or left: nobody. */
+export const FORMER_CLAIMANT_ACTOR = "former-claimant" as const;
 
 function claimRequestId(organizationId: string, subjectId: string): string {
   const digest = createHash("sha256")
@@ -310,6 +333,107 @@ function grantFromSnapshot(
     ...(snapshot.data() ?? {}),
     id: snapshot.id,
   });
+}
+
+/**
+ * Delete one request inside a transaction. A pending one is withdrawn first:
+ * an Organization left with no other pending request is open again, and one
+ * that only existed because of this request (asked for through Add an
+ * organization, never live) goes with it. Entries the claimant wrote in the
+ * page's change log stay, naming nobody. Returns the Organization to delete
+ * the rest of, if any.
+ */
+async function forgetRequest(
+  transaction: Transaction,
+  db: Firestore,
+  request: OrganizationClaimRequest,
+  now: string,
+): Promise<DocumentReference | null> {
+  const requestRef = db
+    .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+    .doc(request.id);
+  const organizationRef = db
+    .collection(ORGANIZATIONS_COLLECTION)
+    .doc(request.organizationId);
+  const [organizationSnapshot, claimSnapshots, entrySnapshots, grantSnapshots] =
+    await Promise.all([
+      transaction.get(organizationRef),
+      transaction.get(
+        db
+          .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+          .where("organizationId", "==", request.organizationId),
+      ),
+      transaction.get(
+        organizationRef
+          .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+          .where("requestId", "==", request.id),
+      ),
+      transaction.get(
+        organizationRef.collection(ORGANIZATION_GRANTS_SUBCOLLECTION),
+      ),
+    ]);
+  const organization = organizationFromSnapshot(organizationSnapshot);
+  const slugRef = organization
+    ? db.collection(ORGANIZATION_SLUG_CLAIMS_COLLECTION).doc(organization.slug)
+    : null;
+  const slugSnapshot = slugRef ? await transaction.get(slugRef) : null;
+
+  transaction.delete(requestRef);
+  if (!organization) {
+    return null;
+  }
+  const otherPending = claimSnapshots.docs.some(
+    (snapshot) =>
+      snapshot.id !== request.id && snapshot.data()["status"] === "pending",
+  );
+  const pendingOnlyForThis =
+    request.status === "pending" &&
+    !otherPending &&
+    organization.stewardship === "pending";
+  if (
+    pendingOnlyForThis &&
+    neverPublished(organization) &&
+    grantSnapshots.docs.length === 0
+  ) {
+    transaction.delete(organizationRef);
+    if (
+      slugRef &&
+      slugSnapshot?.data()?.["organizationId"] === organization.id
+    ) {
+      transaction.delete(slugRef);
+    }
+    return organizationRef;
+  }
+  for (const entry of entrySnapshots.docs) {
+    if (entry.data()["actorId"] === request.claimantSubjectId) {
+      transaction.update(entry.ref, { actorId: FORMER_CLAIMANT_ACTOR });
+    }
+  }
+  if (pendingOnlyForThis) {
+    const reopened = freezeOrganizationRecord(
+      parseOrganizationRecord({
+        ...organization,
+        stewardship: "unclaimed",
+        updatedAt: now,
+        revision: organization.revision + 1,
+      }),
+    );
+    transaction.update(organizationRef, organizationDocumentData(reopened));
+    transaction.set(
+      organizationRef
+        .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+        .doc(`revision-${reopened.revision}-${request.id}`),
+      revisionDocumentData(
+        reopened,
+        FORMER_CLAIMANT_ACTOR,
+        "Stewardship request withdrawn",
+        ["stewardship"],
+        request.id,
+        now,
+      ),
+    );
+  }
+  return null;
 }
 
 export function createOrganizationClaimRequestStore(
@@ -504,6 +628,100 @@ export function createOrganizationClaimRequestStore(
     ): Promise<OrganizationClaimRequest | null> {
       const request = await this.getForSubject(organizationId, subjectId);
       return request?.status === "pending" ? request : null;
+    },
+
+    async withdraw(input) {
+      const subjectId = input.subjectId.trim();
+      const organizationId = input.organizationId.trim();
+      if (!subjectId || !organizationId) {
+        throw new OrganizationClaimRequestError(
+          "invalid_input",
+          "Claim request identity is incomplete",
+        );
+      }
+      const now = timestampValue(input.now);
+      const requestRef = db
+        .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+        .doc(claimRequestId(organizationId, subjectId));
+      let withdrawn: {
+        request: OrganizationClaimRequest;
+        leftover: DocumentReference | null;
+      };
+      try {
+        withdrawn = await afterOrganizationWrite(
+          db.runTransaction(async (transaction) => {
+            const request = requestFromSnapshot(
+              await transaction.get(requestRef),
+            );
+            if (!request || request.claimantSubjectId !== subjectId) {
+              throw new OrganizationClaimRequestError(
+                "unavailable",
+                "There is no request of yours to withdraw",
+              );
+            }
+            if (request.status !== "pending") {
+              throw new OrganizationClaimRequestError(
+                "conflict",
+                "Claim request has already been reviewed",
+              );
+            }
+            return {
+              request,
+              leftover: await forgetRequest(transaction, db, request, now),
+            };
+          }),
+        );
+      } catch (error) {
+        if (error instanceof OrganizationClaimRequestError) {
+          throw error;
+        }
+        throw new OrganizationClaimRequestError(
+          "repository_error",
+          "Claim request could not be withdrawn",
+        );
+      }
+      if (withdrawn.leftover) {
+        await db.recursiveDelete(withdrawn.leftover);
+      }
+      return withdrawn.request;
+    },
+
+    async forgetSubject(subjectId, rawNow) {
+      const normalized = subjectId.trim();
+      if (!normalized) {
+        return { requestsDeleted: 0 };
+      }
+      const now = timestampValue(rawNow);
+      const snapshot = await db
+        .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+        .where("claimantSubjectId", "==", normalized)
+        .get();
+      let requestsDeleted = 0;
+      for (const document of snapshot.docs) {
+        const leftover = await afterOrganizationWrite(
+          db.runTransaction(async (transaction) => {
+            const current = await transaction.get(document.ref);
+            if (!current.exists) {
+              return null;
+            }
+            const parsed = organizationClaimRequestSchema.safeParse({
+              ...(current.data() ?? {}),
+              id: current.id,
+            });
+            if (!parsed.success) {
+              // Unreadable, but still the person's: it goes all the same.
+              transaction.delete(document.ref);
+              return null;
+            }
+            return forgetRequest(transaction, db, parsed.data, now);
+          }),
+        );
+        if (leftover) {
+          await db.recursiveDelete(leftover);
+        }
+        requestsDeleted += 1;
+      }
+      return { requestsDeleted };
     },
 
     async getForSubject(

@@ -3,10 +3,10 @@ import {
   HANDOFF_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
+  WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
 
-import cliPackage from "../../../../../cli/package.json";
 import { BUILDER_TOOLS } from "../content";
 import { metadata } from "../page";
 import { DevelopersScreen } from "../screen";
@@ -51,12 +51,20 @@ describe("DevelopersScreen", () => {
   it("gives accurate MCP setup for Claude Code, Claude, ChatGPT, and other clients", () => {
     render(<DevelopersScreen />);
 
-    expect(screen.getByLabelText("Claude Code commands").textContent).toContain(
-      "claude mcp add --transport http buffalo-projects https://buffaloprojects.com/mcp",
+    // One server name and one ChatGPT path, from the list every page shares.
+    expect(screen.getByLabelText("Claude Code public setup").textContent).toBe(
+      "claude mcp add --transport http buffalo https://buffaloprojects.com/mcp",
     );
     expect(
-      screen.getByLabelText("Generic MCP configuration").textContent,
-    ).toContain('"type": "http"');
+      JSON.parse(screen.getByLabelText("Cursor public setup").textContent!),
+    ).toEqual({
+      mcpServers: { buffalo: { url: "https://buffaloprojects.com/mcp" } },
+    });
+    expect(screen.queryByText(/buffalo-projects"?\s/u)).toBeNull();
+    expect(document.body.textContent).not.toContain("Apps & Connectors");
+    expect(document.getElementById("mcp")!.textContent).toContain(
+      "Have projects here? Use https://buffaloprojects.com/api/agent/mcp instead and sign in when your app asks.",
+    );
     expect(screen.getAllByText(/Add custom connector/).length).toBeGreaterThan(
       0,
     );
@@ -147,13 +155,15 @@ describe("DevelopersScreen", () => {
       screen.getByRole("heading", { name: "Your account and your work." }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/\/b\/\{handle\}\/json/)).toBeNull();
-    expect(screen.getAllByText(/buffalo --help/).length).toBeGreaterThan(0);
-    expect(
-      screen.getByRole("link", { name: `${cliPackage.name} on npm` }),
-    ).toHaveAttribute(
-      "href",
-      `https://www.npmjs.com/package/${cliPackage.name}`,
+    // The CLI signs in with login (there is no `buffalo auth`), and the
+    // npm copy is an older build, so no install line points at it.
+    expect(screen.getByLabelText("CLI sign-in").textContent).toBe(
+      "buffalo login\nbuffalo setup",
     );
+    expect(document.body.textContent).not.toMatch(/buffalo auth|npm install/u);
+    for (const spec of [/\bContract\b/u, /Current scope/u, /AI assistant/u]) {
+      expect(document.body.textContent).not.toMatch(spec);
+    }
     // The builder MCP is hosted only: no package to install.
     expect(screen.queryByText(/buffalo-projects-mcp/)).toBeNull();
     expect(document.querySelector('a[href*="github.com"]')).toBeNull();
@@ -217,15 +227,22 @@ describe("DevelopersScreen", () => {
         "Codex (~/.codex/config.toml) setup with a key",
       ).textContent,
     ).toContain(`url = "${url}"`);
-    // The twelve tools the server registers, and Stage moved only by evidence.
+    // The thirteen tools the server registers, and Stage moved only by evidence.
     expect(BUILDER_TOOLS.map((tool) => tool.name).sort()).toEqual(
       [
         ...RECORD_TOOL_NAMES,
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
+        ...WEEK_TOOL_NAMES,
       ].sort(),
     );
+    // The heading counts the list it heads.
+    expect(
+      within(section).getByRole("heading", {
+        name: `${BUILDER_TOOLS.length} tools`,
+      }),
+    ).toBeVisible();
     const tools = within(section).getByLabelText("Builder MCP tools");
     for (const tool of BUILDER_TOOLS) {
       expect(within(tools).getByText(tool.name)).toBeVisible();

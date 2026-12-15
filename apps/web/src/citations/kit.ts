@@ -1,4 +1,5 @@
 import type { DaysListed } from "@/changes/listingTenure";
+import { counted } from "@/lib/counted";
 import { publicPageUrl } from "@/lib/publicPages";
 import { formatPostedAmount, type PostedPaySummary } from "@/queries/jobRoles";
 import {
@@ -70,8 +71,6 @@ export interface CitationKit {
 
 const whole = (value: number) => value.toLocaleString("en-US");
 const dollars = (value: number) => `$${whole(value)}`;
-const plural = (count: number, one: string, many = `${one}s`) =>
-  `${whole(count)} ${count === 1 ? one : many}`;
 
 /** The pay period most postings use, with enough of them for a median. */
 function typicalPostedPay(
@@ -127,7 +126,7 @@ function stateSentences(
   }
   if (projection) {
     sentences.push(
-      `The state projects employment ${direction(projection.changePercent)} between ${years.base} and ${years.projected}, with about ${plural(projection.annualOpenings, "opening")} a year.`,
+      `The state projects employment ${direction(projection.changePercent)} between ${years.base} and ${years.projected}, with about ${counted(projection.annualOpenings, "opening")} a year.`,
     );
   }
   return sentences;
@@ -138,7 +137,7 @@ function postingSentences(postings: OccupationPostings): string[] {
     return [];
   }
   const sentences = [
-    `On ${formatBuffaloDate(postings.asOf)}, Buffalo Projects read ${plural(postings.openings, "open posting")} coded to this occupation, from ${plural(postings.employers, "employer")}, in its Buffalo and Western New York jobs index.`,
+    `On ${formatBuffaloDate(postings.asOf)}, Buffalo Projects read ${counted(postings.openings, "open posting")} coded to this occupation, from ${counted(postings.employers, "employer")}, in its Buffalo and Western New York jobs index.`,
   ];
   if (postings.postingsWithPay > 0) {
     const typical = typicalPostedPay(postings.pay);
@@ -151,7 +150,7 @@ function postingSentences(postings: OccupationPostings): string[] {
   }
   if (postings.daysListed) {
     sentences.push(
-      `Since ${formatBuffaloDate(postings.daysListed.since)}, postings coded to it have stayed up a median of ${plural(postings.daysListed.days, "day")}.`,
+      `Since ${formatBuffaloDate(postings.daysListed.since)}, postings coded to it have stayed up a median of ${counted(postings.daysListed.days, "day")}.`,
     );
   }
   return sentences;
@@ -221,7 +220,7 @@ function postingFigures(postings: OccupationPostings): CitationFigure[] {
   if (postings.daysListed) {
     figures.push({
       label: "Median days listed",
-      value: `${whole(postings.daysListed.days)} (${plural(postings.daysListed.postings, "closed posting")})`,
+      value: `${whole(postings.daysListed.days)} (${counted(postings.daysListed.postings, "closed posting")})`,
       source,
     });
   }

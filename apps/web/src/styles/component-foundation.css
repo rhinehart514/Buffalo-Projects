@@ -197,9 +197,15 @@
     }
   }
 }
+/* No gray fill gives a secondary its shape: a white face and a hairline
+   border do (Jacob, 2026-12-15). Unlayered, because the base rule's
+   transparent border is unlayered too. */
+.ui-action:is([data-variant="secondary"], [data-variant="outline"]) {
+  border-color: var(--color-line-strong);
+}
 .ui-action:active:not(:disabled) {
   transform: scale(0.96);
-  transition-duration: 80ms;
+  transition-duration: var(--duration-micro);
 }
 /* A whole row is a button too: 4% of a 540px row is a 22px lurch, so a
    wide press settles by 1%, the same felt depth as a 32px button's 4%. */
@@ -211,7 +217,8 @@
   opacity: 1;
 }
 .ui-action:disabled:not([data-status="pending"]) {
-  background: var(--color-hover);
+  background: var(--color-well);
+  border-color: var(--color-line);
   color: var(--color-ink-2);
   opacity: 0.65;
 }
@@ -256,7 +263,7 @@
   opacity: 1;
 }
 .ui-action[data-status="success"] .ui-action-status {
-  animation: ui-confirm 300ms var(--ease-out);
+  animation: ui-confirm var(--duration-settle) var(--ease-out);
 }
 /* The check arrives from small, clear and blurred, so it reads as appearing
    rather than popping. */
@@ -314,7 +321,8 @@
   box-shadow: inset 0 0 0 1px var(--color-link);
   outline: none;
 }
-.ui-input:read-only {
+/* Chrome counts every select as read-only; only a text field greys. */
+.ui-input:read-only:not(select) {
   background: var(--color-hover);
 }
 .ui-input:disabled {
@@ -349,6 +357,22 @@
   min-height: 144px;
   max-height: 60dvh;
   padding: 16px;
+}
+/* A native select reads as the same field as the Base UI trigger: the
+   browser's own fill and arrow go, and the chevron is drawn from two
+   gradients in the field's quiet ink. */
+[data-slot="native-select"] {
+  appearance: none;
+  padding-right: calc(var(--spacing) * 8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%),
+    linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }
 .ui-select-trigger {
   display: flex;
@@ -594,6 +618,7 @@
   border-radius: var(--radius-card);
 }
 .ui-plate-floating {
+  border: 1px solid transparent;
   position: relative;
   display: flex;
   min-width: 0;
@@ -749,6 +774,11 @@
 )[data-ending-style] {
   transition-duration: var(--duration-exit);
 }
+/* A reading popover (what a number is made of): small, 12px in. */
+[data-slot="popover-popup"][data-size="tip"] {
+  padding: calc(var(--spacing) * 3);
+  max-width: min(320px, calc(100vw - 24px));
+}
 /* A menu item's 6px curve sits 6px inside the menu's 12px one. */
 :is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
   padding: 6px;
@@ -795,7 +825,7 @@
   [data-slot="dropdown-menu-item"],
   [data-slot="select-item"]
 )[data-highlighted] {
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 [data-slot="select-separator"] {
   height: 8px;
@@ -984,7 +1014,7 @@
 :root {
   --bp-consent-offset: 0px;
 }
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   :root {
     --layout-nav-offset: calc(var(--layout-nav-height) + 44px);
   }
@@ -1055,7 +1085,7 @@
   padding: 0 5px 1px;
   border-radius: var(--radius-tag);
   box-shadow:
-    inset 0 -1px 0 var(--color-hover),
+    inset 0 -1px 0 var(--color-line-strong),
     0 0 0 0.5px var(--color-line);
   font-size: var(--text-micro);
 }
@@ -1238,7 +1268,7 @@
 }
 
 [data-slot="face"][data-ring="true"] {
-  animation: ui-face-ring 1.8s var(--ease-out) 2;
+  animation: ui-face-ring var(--duration-ambient) var(--ease-out) 2;
 }
 
 @keyframes ui-face-ring {
@@ -1278,7 +1308,7 @@
 }
 
 /* Mark */
-/* An organization: its logo set inside the well, else its two letters. The
+/* An organization: its logo set inside the well, else an empty slot. The
    logo fits whole (contain) with room around it, since most are wordmarks. */
 
 [data-slot="mark"] {
@@ -1306,8 +1336,8 @@
   object-fit: contain;
 }
 
-/* In a row every mark is one tile: white with a ring, the letters and a
-   logo alike, so a list of employers reads as one set. */
+/* In a row every logo is one tile: white with a ring, so a list of
+   employers reads as one set. */
 [data-slot="mark"][data-size="sm"] {
   width: 24px;
   height: 24px;
@@ -1330,6 +1360,17 @@
 
 [data-slot="mark"][data-size="lg"] img {
   padding: 10px;
+}
+
+/* No logo: nothing stands in. A row keeps the empty slot so its name lines
+   up with the names beside logos; a record's page drops it. */
+[data-slot="mark"][data-empty] {
+  background: none;
+  box-shadow: none;
+}
+
+[data-slot="mark"][data-empty][data-size="lg"] {
+  display: none;
 }
 
 /* Thumb */
@@ -1384,14 +1425,6 @@
   border-radius: var(--radius-control);
 }
 
-/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
-@media (prefers-color-scheme: dark) {
-  [data-slot="thumb"][data-mark="true"] {
-    background: var(--color-inverse);
-    color: var(--color-ink);
-  }
-}
-
 [data-slot="thumb"][data-mark="true"] img {
   width: 16px;
   height: 16px;
@@ -1419,6 +1452,7 @@
    set-in edge is kept for real pictures. */
 [data-slot="thumb"]:not(:has(img)) {
   background: var(--color-well);
+  border-color: var(--color-line);
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }
@@ -1488,15 +1522,16 @@
 
 /* Working: the three flames fire in turn; the body never moves. */
 [data-slot="buffalo-mark"][data-state="working"] [data-flame] {
-  animation: ui-buffalo-mark-flame 600ms linear infinite;
+  animation: ui-buffalo-mark-flame calc(var(--duration-reveal) * 1.5) linear
+    infinite;
 }
 
 [data-slot="buffalo-mark"][data-state="working"] [data-flame="2"] {
-  animation-delay: -400ms;
+  animation-delay: calc(var(--duration-reveal) * -1);
 }
 
 [data-slot="buffalo-mark"][data-state="working"] [data-flame="3"] {
-  animation-delay: -200ms;
+  animation-delay: calc(var(--duration-reveal) * -0.5);
 }
 
 /* Done: a live dot on the corner, cut from whatever it sits on. */
@@ -1580,7 +1615,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="tooltip-popup"] {
-    transition: opacity 80ms linear;
+    transition: opacity var(--duration-micro) var(--ease-out);
   }
   [data-slot="tooltip-popup"]:is([data-starting-style], [data-ending-style]) {
     scale: 1;
@@ -1668,23 +1703,33 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 
 /* ── DeadlineTile ────────────────────────────────────────────────────── */
-/* An ink tile: the count large, what closes beside it. */
+/* A deadline on a well: the days as a mono figure, what closes beside it.
+   Light like every other surface (Jacob, 2026-12-14: no black cards). */
 [data-slot="deadline-tile"] {
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3.5);
   min-width: 0;
-  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
-  border-radius: var(--radius-card);
-  background: var(--color-ink);
-  color: var(--color-canvas);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  color: var(--color-ink);
 }
 [data-slot="deadline-tile"] [data-part="count"] {
+  display: grid;
   flex: none;
-  font-family: var(--font-display);
+  justify-items: center;
+  min-width: 4ch;
+  font-family: var(--font-mono);
   font-size: var(--text-number);
-  font-variant-numeric: normal;
+  font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
+}
+[data-slot="deadline-tile"] [data-part="unit"] {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
 }
 [data-slot="deadline-tile"] [data-part="copy"] {
   display: grid;
@@ -1700,9 +1745,155 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 [data-slot="deadline-tile"] [data-part="detail"] {
   overflow: hidden;
-  color: color-mix(in oklab, var(--color-canvas) 64%, transparent);
+  color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* RollingNumber: the change beside a number that just changed, held, then
+   faded once. Never looping; reduced motion shows it still, then it goes. */
+
+[data-slot="rolling-number"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="rolling-change"] {
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  animation: rolling-change var(--duration-ambient) var(--ease-out) both;
+}
+
+@keyframes rolling-change {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="rolling-change"] {
+    animation: none;
+  }
+}
+
+/* ── Halftone loading ────────────────────────────────────────────────── */
+/* The brand's dots stand in for what is loading: a quiet fill on the well,
+   and a darker band of the same dots sweeping across only while it loads
+   (a Skeleton is unmounted the moment content lands). A picture arrives as
+   those dots growing into the photo (`ResolvingImage`). Reduced motion: the
+   dots stand still and a picture fades in. */
+[data-slot="skeleton"],
+img[data-resolve="waiting"] {
+  background-color: var(--color-well);
+  background-image: radial-gradient(
+    circle,
+    var(--color-line-strong) 30%,
+    transparent 36%
+  );
+  background-size: var(--spacing) var(--spacing);
+}
+
+[data-slot="skeleton"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-slot="skeleton"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    var(--color-ink-3) 30%,
+    transparent 36%
+  );
+  background-size: var(--spacing) var(--spacing);
+  opacity: 0.4;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 35%,
+    var(--color-ink) 50%,
+    transparent 65%
+  );
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: halftone-sweep var(--duration-ambient) var(--ease-in-out) infinite;
+}
+
+@keyframes halftone-sweep {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+@property --halftone-dot {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+img[data-resolve="in"] {
+  mask-image: radial-gradient(
+    circle,
+    var(--color-ink) var(--halftone-dot),
+    transparent calc(var(--halftone-dot) + 10%)
+  );
+  mask-size: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
+  animation: halftone-resolve var(--duration-reveal) var(--ease-out) both;
+}
+
+@keyframes halftone-resolve {
+  from {
+    --halftone-dot: 0%;
+    opacity: 0.5;
+  }
+
+  to {
+    --halftone-dot: 100%;
+    opacity: 1;
+  }
+}
+
+@keyframes halftone-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "Checked 7:17 AM, 2 hours ago": the reader's clock adds the ago. */
+[data-slot="checked-ago"] {
+  transition: opacity var(--duration-reveal) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"]::after {
+    animation: none;
+    mask-image: none;
+    opacity: 0;
+  }
+
+  img[data-resolve="in"] {
+    mask-image: none;
+    animation-name: halftone-fade;
+  }
 }

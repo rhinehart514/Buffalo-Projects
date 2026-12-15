@@ -3,13 +3,13 @@ version: alpha
 name: Buffalo Projects
 description: The live, sourced record of Buffalo's builders, companies and opportunities, readable by people and agents.
 colors:
-  canvas: "#FAFAFB"
+  canvas: "#FFFFFF"
   card: "#FFFFFF"
-  well: "#F4F4F5"
-  hover: "#ECECEE"
+  well: "#FFFFFF"
+  hover: "#EFF6FF"
   ink: "#09090B"
   ink-2: "#52525B"
-  ink-3: "#71717A"
+  ink-3: "#6A6A73"
   inverse: "#FFFFFF"
   brand: "#51ABF6"
   brand-on: "#F5F4EF"
@@ -29,47 +29,58 @@ colors:
 typography:
   hero:
     fontFamily: "Funnel Display"
-    fontSize: 30px
+    fontSize: 32px
     fontWeight: 500
-    lineHeight: 1.15
-    letterSpacing: -0.01em
+    lineHeight: 1.1
+    letterSpacing: -0.025em
   page:
     fontFamily: "Funnel Display"
     fontSize: 24px
     fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: -0.01em
+    letterSpacing: -0.02em
   number:
     fontFamily: "Funnel Display"
     fontSize: 24px
     fontWeight: 500
-    lineHeight: 1.15
+    lineHeight: 1.1
+    letterSpacing: -0.02em
   title:
     fontFamily: "Funnel Display"
-    fontSize: 16px
+    fontSize: 15px
     fontWeight: 500
     lineHeight: 1.3
-    letterSpacing: -0.01em
+    letterSpacing: -0.012em
+  lede:
+    fontFamily: "Funnel Sans"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.55
+  read:
+    fontFamily: "Funnel Sans"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.6
   body:
     fontFamily: "Funnel Sans"
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 400
     lineHeight: 1.5
   control:
     fontFamily: "Funnel Sans"
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 500
     lineHeight: 1.3
   meta:
     fontFamily: "Funnel Sans"
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.35
   micro:
     fontFamily: "Funnel Sans"
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.35
 rounded:
   tag: 4px
   control: 6px
@@ -111,7 +122,7 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
   button-secondary-hover:
-    backgroundColor: "{colors.well}"
+    backgroundColor: "{colors.hover}"
   field:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.control}"
@@ -147,23 +158,23 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 
 ## Rules
 
-1. Light only. No dark theme, no `dark:` variants, no dark surface. Exception: `DeadlineTile`, the ink countdown a deadline gets (decided 12/10); nothing else is drawn on ink.
-2. Flat, edged by hairlines (2026-12-14, replacing 12/08's elevation). A card, a plate and the page pane are white with a 1px hairline (`shadow-card`, a ring, over `border: 1px solid transparent` so forced-colors mode still draws the edge); hovering one that opens something darkens the ring (`shadow-card-hover`). Only what floats casts a shadow: menus, popovers, drawers, modals and toasts on `shadow-float`. A 1px `line` divides rows, table cells, inputs and selected edges. Controls are flat fills. No glow, no gradient.
-3. Small radii: `tag` 4, `control` 6, `well` 8, `menu` and `card` 10. A nested radius is the outer minus the inset between them (a segmented track is `well` 8 around 4px thumbs at 4px; a menu is `menu` 10 around 4px items at 6px). Past 24px of inset they are separate surfaces. `pill` only for avatars and dots.
-4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
+1. Light only. No dark theme, no `dark:` variants, no dark surface, and no black cards (Jacob, 2026-12-14, overturning 12/10's ink `DeadlineTile`): a deadline is a mono count in a row like any other figure.
+2. Flat, edged by hairlines (2026-12-14, replacing 12/08's elevation). A card, a plate and the page pane are white with a 1px hairline (`shadow-card`, a ring, over `border: 1px solid transparent` so forced-colors mode still draws the edge); hovering one that opens something darkens the ring (`shadow-card-hover`). Only what floats casts a shadow: menus, popovers, drawers, modals and toasts on `shadow-float`. A 1px `line` divides rows, table cells, inputs and selected edges. No light gray fills (Jacob, 2026-12-15): the page, cards, wells and secondary buttons are all white, and a hairline, not a gray fill, gives a box its shape. No glow, no gradient.
+3. Small radii: `mark` 2 for data marks (a bar, a swatch, a diagram unit), `tag` 4, `control` 6, `well` 8, `menu` and `card` 10. Every `border-radius` is one of these, `0`, `50%` for a true circle, or `inherit`. A nested radius is the outer minus the inset between them (a segmented track is `well` 8 around 4px thumbs at 4px; a menu is `menu` 10 around 4px items at 6px). Past 24px of inset they are separate surfaces. `pill` only for avatars, dots, a switch and its thumb, a sheet's grab bar, and thin progress lines; never a button, chip or field.
+4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. The one exception is `hover`, a faint blue tint (#EFF6FF) for a hovered or selected row, chip or nav item, so those states are never gray. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
 5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
-6. `ink-3` reads on `card` and `canvas`. Inside a `well`, metadata uses `ink-2`.
-7. Type. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.
+6. Every text token reads at 4.5:1 or more on every surface it can sit on, row hover included (`ink-3` darkened to #6A6A73 on 2026-12-14 so metadata no longer fails inside a `well` or under a hovered row). `live` (3.65:1 on white) is never text and never a fill under text.
+7. Type. Linear's interface scale (Jacob, 2026-12-15). What is scanned or pressed is 13: rows, cells, labels, buttons, nav and one-line notes (`text-body`, `text-control`). What is read is 15 at a looser 1.6 line: paragraphs, guide, report and about prose, answers under a question, empty-state and sheet sentences (`text-read`), and the line under a page title (`text-lede`). A list row's second line stays 13; a paragraph is 15. Titles are display sizes, tracked tighter as they grow: a section title 15 (`text-title`), a page title and a number 24 (`text-page`, `text-number`), the hero 32 (`text-hero`); each carries its own letter-spacing and line-height tokens. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold; 600 (`font-weight-semibold`) exists for a display title that needs it and is not used for text. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
-9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses.
+9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving, `--duration-reveal` (400) for a one-time reveal meant to be watched (a sheet's contents, a diagram building), `--duration-ambient` (2s) with `ease-in-out` for a loop while something works or waits; slower beats are multiples of it. Every duration and curve is one of these; `linear` only where progress tracks time or scroll one to one. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses, except an agent at work on a record right now (`AgentPresence`): its ring breathes, and stands still under reduced motion.
 10. Imagery: the halftone grain elevators sit on home only; a list never opens on a photo or a stat block. A record may carry its place's photo in colour. A photo carries a 1px `outline` edge inset by 1px; a logo or mark on transparency takes none.
 11. A `:hover` style sits inside `@media (hover: hover)`, so a tap on touch never leaves it stuck.
 12. A line measure is `calc(60 * var(--ch))` (Funnel Sans) or `calc(16 * var(--ch-display))` (Funnel Display), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
-13. Shadcn's scale (2026-12-11): type 12/14/16/24/30, controls `--size-control` 32 (small buttons, chips, sidebar items), `--size-input` 36 (buttons and fields), `--size-cta` 40, `--size-row` 40 (a table row), `--size-header` 48 (the page bar), `--size-touch` 44 (the phone floor). Space is Tailwind's 4px scale at the steps 1, 2, 3, 4, 5, 6, 8 and 12.
+13. Sizes: type 12/13/15/24/32 (rule 7), controls `--size-control` 32 (small buttons, chips, sidebar items), `--size-input` 36 (buttons and fields), `--size-cta` 40, `--size-row` 40 (a table row), `--size-header` 48 (the page bar), `--size-touch` 44 (the phone floor). Space is Tailwind's 4px scale at the steps 1, 2, 3, 4, 5, 6, 8 and 12.
 
 ## Layouts
 
-Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). All sit in one frame, Linear's at shadcn's scale (2026-12-11): from 1024px a 256px sidebar sits flush on `well` and the page is one white pane inset 8px beside it on its hairline; below that a top bar. Every page opens with the page bar, 48px across the pane and sticky, its line running edge to edge. Inside the pane: `--page-gutter` (16 to 24) on both sides, `--page-top` under the bar, `--page-bottom` 64 below, `--page-section` 32 between sections, a `--page-rail` 320 rail `--page-rail-gap` 24 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440, except a list with columns, which fills the pane as Linear's does. Search lives in the sidebar on a desktop and in a bar at the foot on a phone; a page with its own field (`data-shell-bar`) hides both.
+Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). Three widths, and no others: a phone below 640 (`max-width: 639px`), a top bar below 1024 (`max-width: 1023px`), and the roomy desktop from 1280 (`min-width: 1280px`); a layout that depends on its own room rather than the window uses a container query. All sit in one frame, Linear's at shadcn's scale (2026-12-11): from 1024px a 256px sidebar sits flush on `well` and the page is one white pane inset 8px beside it on its hairline; below that a top bar. Every page opens with the page bar, 48px across the pane and sticky, its line running edge to edge. Inside the pane: `--page-gutter` (16 to 24) on both sides, `--page-top` under the bar, `--page-bottom` 64 below, `--page-section` 32 between sections, a `--page-rail` 320 rail `--page-rail-gap` 24 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440, except a list with columns, which fills the pane as Linear's does. Search lives in the sidebar on a desktop and in a bar at the foot on a phone; a page with its own field (`data-shell-bar`) hides both. The sidebar has two halves (12/14): yours on top, Buffalo's places under a "Buffalo" label. Signed out, yours is Start a project and Saved. Signed in, it is the one raised card on the well (who you are, by name and picture, never letters in a tile; from the first project, the last 28 days as dots, one per day a connected source saw work, today ringed). With no project yet the places are Your week, Saved and Start a project; from the first, Your week, Projects with each project under it (its Stage glyph and its last 7 days as smaller dots, greyed after 14 quiet days), Sources, Agents and Saved. Until the page knows who is here, yours holds its room empty, never the signed-out places first. A place's count shows only when it isn't zero. Signed-in screens (Your week, Projects, a project, Sources, Agents) carry no site footer. The dots are the brand's, the same ones the rocket and the skylines are drawn in; a dot is only ever a sourced day.
 
 - **Index**: a list. The page bar names it with its counts (one count on a phone), one line under it, chips, then rows (`IndexRows` of `IndexRow`s on one plate, each opening the record's Detail page), with facts in the rail. A list with columns is a Grid with no plate, whose row opens the record in a Peek beside it; its checkboxes show on hover until a row is picked.
 - **Detail**: one record, its column and a sticky side rail. `ReadPage` is Detail without its rail, for reports, guides and docs.
@@ -177,9 +188,32 @@ The bar, title and content start on the gutter; only Form centres. A record's ba
 Jacob picked the Instrument frame for every signed-in page: Projects, a project and its Peek, Sources and Agents. One frame so no page drifts; each page chooses only its body. Built from `components/patterns/Instrument` and `components/patterns/Chart`; their props are in `src/components/INDEX.md`.
 
 1. **One head.** `PageBar`: title, a purpose of six words or fewer, the proof stamp, one blue button. Under it exactly one `LeadRow`: up to four `Figure`s (a label of three words or fewer, the number at 30, a short unit, a chart), or one `LeadSentence` built from data with one hero chart in the same slot. The lead row and the table run edge to edge across the pane on hairlines that line up their figures.
-2. **Only six charts.** Day strip, line against usual, week bars, share area, heat grid, since bullet. Blue is the measure, grey the baseline, amber "needs a look" (a measure below usual, quiet fourteen days or more). One 1px crosshair through every time chart in a `CrosshairProvider`; the chart under the pointer shows a chip with the date and the exact value. Every chart has an accessible name that says its headline value. A measure is drawn the same way wherever it appears.
-3. **Every column a chart.** A record list is a `ChartTable`: a `RowHead` (Stage glyph, name, the marks of what feeds it), then a mono value over its chart in each cell. No words under values in the table; Peek and a phone row may name the measure.
-4. **Real marks for real things.** A source or an agent is its own logo (`BrandMark`, Simple Icons 16.41.0, CC0 and MIT, monochrome in `currentColor`, never recoloured, never larger than our own name). A kind with no single service takes the product glyph: a site the globe, an agent the robot, any other source the plugs. ChatGPT and Codex use the robot: OpenAI's terms need written permission for the Blossom. Everything else is one icon family, Phosphor through `@/icons`, or the product's own `Icon`.
+2. **Only these charts.** Day strip, line against usual, week bars, share area, heat grid, since bullet, and the instruments (pictograms and seals, 12/14): glyph grid, pace arrow, share ring, sky arc, hourglass, seal. Blue is what went live, the measure in a bar or line, and the crosshair; `glyph` (#3F3F46) a counted day; grey the baseline; amber "needs a look" (a measure below usual, quiet fourteen days or more). An empty day is nothing, over one faint baseline: no dashes. Strokes are 1 for what a chart stands on and 1.5 for what it measures; heat cells and bars take the 2px `mark` radius, heat cells on a 2–3px gap with the empty cell in `heat-0` and the most never the full live colour. Charts draw in once per load (under 400ms, rows 24ms apart), a seal turns only when its row is hovered, and reduced motion fades instead. One 1px crosshair through every time chart in a `CrosshairProvider`; the chart under the pointer shows a chip with the date and the exact value. Every chart has an accessible name that says its headline value. A measure is drawn the same way wherever it appears.
+3. **Every column a chart.** A record list is a `ChartTable`: a `RowHead` (its Stage glyph, name and the marks of what feeds it; the row's one seal is its Health cell, ringed by the score), then in each cell one mono value, beside an instrument (`side`) or over a chart, with no repeated unit. No words under values in the table; Peek and a phone row may name the measure.
+4. **Real marks for real things.** A source or an agent is its own logo (`BrandMark`, Simple Icons 16.41.0, CC0 and MIT, monochrome in `currentColor`, never recoloured, never larger than our own name). A kind with no single service takes the product glyph: a site the globe, an agent the robot, any other source the plugs. ChatGPT and Codex use the robot: OpenAI's terms need written permission for the Blossom. Everything else is one icon family, Phosphor through `@/icons` at its regular weight (`fill` only as a state, such as saved), or the product's own `Icon`, stroked 1.5 on its 24 grid to match. Icons are 16, 14 in a dense row, 20 in a large button or an empty state; 12 only inside a mark.
 5. **Stage is a glyph.** Idea a bulb, Building a hammer, Live a signal, Used people, Paid coins, on a 24px well tile. The word is its name and tooltip; Peek and a record print it beside the glyph. On a record and its Peek, Stage is the `StageLadder`: rungs reached in ink and dated by the evidence that filled them, the current rung blue, every rung not reached a dashed slot with the marks of the sources that would fill it.
 6. **Nothing unsourced.** A measure with no source shows the `EmptySlot`: the marks of the sources that would fill it, "From GitHub or a site", and Connect. Never a sketch number, never a row of dots or a caption explaining the chart.
 7. **One stamp.** Freshness is `SourceStamp`, "From GitHub · checked Dec 14, 6:12 AM", absolute times, no "ask" on signed-in pages.
+
+### Interactions (2026-12-14)
+
+The record answers before anyone asks. Every interaction is computed from sourced records, the same way each time: no advice, no guesses.
+
+1. **Honest cells.** A measure the project's sources cannot report shows its `EmptySlot` in the cell (the marks of what would fill it, "From releases or deploys"). A 0 appears only when a connected source reported zero.
+2. **Since you last looked.** The last look is kept on the person's own record, after a sitting of 30 minutes. Rows with new records rise to the top with "since Tue" in link colour under the name; each changed cell is outlined once (2.8s, then gone). Lead figures carry a signed delta against last week ("+2", "−19 pts").
+3. **Quiet projects fold.** Two or more projects with no evidence for 14 days or more fold into one row, "3 quiet · 68 to 80 days", with a small strip each; the row opens them in place.
+4. **One clock.** One crosshair through the lead row and every chart in the table. Hover a week anywhere and the lead figures restate for that week, its label in link colour; the arrow keys step through weeks and Escape returns to now.
+5. **Evidence on hover.** Every number opens what it is made of on hover or focus (a tap on a phone): counts by kind and source, then the newest three records, linked. This replaces captions under numbers.
+6. **Live presence.** An agent's focus line from the last 30 minutes shows under the project's name beside the agent's mark, its ring breathing. Records that arrive while the page is open fade into their cells without a reload.
+7. **Keyboard first.** J and K move between rows, Space opens Peek (which follows J and K), Enter opens the project, A adds one, / and ⌘K reach the page's `CommandField`, whose fixed rules map words to actions ("connect stripe to rodentradar", "quiet over 30 days", "back burner company kernel"). A narrowed table says so under the lead row with Show all. Every change gets a toast with Undo.
+8. **Motion.** Short and for a reason: an outline, a fade, a breathing ring. Nothing moves layout; under reduced motion nothing travels or pulses.
+
+## Sheets and steps (2026-12-14)
+
+Jacob asked for a standard after rejecting the first onboarding modal ("no black cards, hierarchy is awful", `design/verdicts/log.md`). It holds for every `Sheet`, and for any flow told in steps. Taken from Linear's onboarding (a few one-minute screens, one question and one action each, no tour, no progress bar) at this product's scale.
+
+1. **Geometry.** A sheet is 520 (a form) or 896 (`width="wide"`, `--container-wow`, rows and charts). One inset, 24, on every side of head, body and foot. Inside, 8 between a line and the line it supports, 24 between a step's parts. Text stops at `--page-measure`; rows and charts run the full width.
+2. **One lead per step.** Each step is three parts and only three: its one line in `text-page` (the only display type in the sheet; a figure the step is about sits inside that line, in `link` blue), one supporting sentence in `text-read` `ink-2`, then one object: a `well`, a list of rows on hairlines, or a field. No section heading, card, plate, tile or second object inside a step. Above the line, `text-micro` `ink-3` says where you are: "Step 2 of 3". No numbered pills, no progress bar.
+3. **Moves in the foot.** The foot is the sheet's last band, on canvas: Back (ghost) at the start, the one blue move at the end, a second way (ghost) beside it. Nothing in the body is blue except a link.
+4. **Rows, not cards.** Anything listed inside a sheet (a repository, a deadline, a night) is a row on a 1px `line`: a mono figure or glyph in a fixed first column, the name, one quiet line. The same rows sit under the table on Projects.
+5. **Phone.** The sheet is a drawer from the foot; the foot stays in reach; a row keeps its charts three across, each named, under who it is.

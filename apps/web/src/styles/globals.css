@@ -40,7 +40,7 @@
        transparent track keeps the chrome unobtrusive and matches the
        ::-webkit-scrollbar-thumb (bg-well) treatment cross-browser. */
     scrollbar-width: thin;
-    scrollbar-color: var(--color-well) transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
     /* No gray flash over whatever was tapped; controls carry their own
        :active press. No font inflation when a phone turns sideways. */
     -webkit-tap-highlight-color: transparent;
@@ -185,14 +185,17 @@
 
   code {
     @apply rounded-control bg-well px-1.5 py-0.5 font-sans text-body;
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   pre {
     @apply overflow-x-auto rounded-well bg-well p-4 text-body;
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   pre code {
     @apply bg-transparent p-0;
+    box-shadow: none;
   }
 }
 
@@ -252,7 +255,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-well transition-colors;
+    @apply rounded-full bg-line-strong transition-colors;
   }
 
   /* Text fields own their focus border. Browsers match :focus-visible on text
@@ -302,6 +305,14 @@
   navigation: none;
 }
 
+/* Peek putting its record in the address is not a move between pages: the
+   page holds still and Peek draws its own motion (ProjectsTable). */
+:root[data-peek-address]::view-transition-group(*),
+:root[data-peek-address]::view-transition-old(*),
+:root[data-peek-address]::view-transition-new(*) {
+  animation: none;
+}
+
 /* Root crossfade tuned to the house motion language (EASE.out, ~butter).
    The browser default is 0.25s ease — close, but this keeps page-level
    motion on the same curve as component motion. */
@@ -309,8 +320,64 @@
   animation: bp-route-exit var(--duration-exit) var(--ease-exit) both;
 }
 
+/* 180ms: inside the 150-200ms a move between pages gets, never longer. */
 ::view-transition-new(.bp-route) {
   animation: bp-route-enter var(--duration-settle) var(--ease-out) both;
+}
+
+/* The shell holds still across every move, Linear's way: the sidebar and
+   the phone bar are captured on their own and drawn new at once, so they
+   never fade or lift with the page, even between page groups that mount
+   the shell anew. The page bar keeps its place while its words cross-fade
+   and only the page under it rises. */
+[data-public-sidebar] {
+  view-transition-name: bp-shell-side;
+}
+
+[data-public-bar] {
+  view-transition-name: bp-shell-bar;
+}
+
+[data-page-bar] {
+  view-transition-name: bp-page-bar;
+}
+
+::view-transition-group(bp-shell-side),
+::view-transition-group(bp-shell-bar),
+::view-transition-group(bp-page-bar) {
+  animation: none;
+  z-index: 2;
+}
+
+/* The page bar paints its white edge to edge with a 100vmax shadow that the
+   pane clips. Its snapshot keeps that shadow but floats above the pane, so
+   unclipped it laid a white band over the sidebar's brand for the length of
+   every move: the shell looked dimmed. Its own box is all it may draw. */
+::view-transition-group(bp-page-bar) {
+  overflow: clip;
+}
+
+::view-transition-old(bp-shell-side),
+::view-transition-old(bp-shell-bar) {
+  display: none;
+}
+
+::view-transition-new(bp-shell-side),
+::view-transition-new(bp-shell-bar) {
+  animation: none;
+}
+
+::view-transition-old(bp-page-bar) {
+  animation: bp-route-exit var(--duration-exit) var(--ease-exit) both;
+}
+
+::view-transition-new(bp-page-bar) {
+  animation: bp-page-fade var(--duration-settle) var(--ease-out) both;
+}
+
+/* Clicks during a move reach the page instead of the overlay. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* Shared elements (project card → project hero) get the slower settle
@@ -520,7 +587,44 @@ details[open] [data-bp-disclosure-content] {
 
 [data-sonner-toast] {
   @apply rounded-well bg-ink font-sans text-control font-medium text-inverse;
+  border: 1px solid transparent;
   box-shadow: var(--shadow-float);
+}
+
+/* An Undo's window, running out along the toast's foot. It holds while the
+   toasts are pointed at, as sonner's own timer does. */
+/* ::before, and the toaster in the selector: sonner's own ::after fills the
+   gap between expanded toasts. */
+[data-sonner-toaster] [data-sonner-toast].said-undo::before {
+  position: absolute;
+  z-index: 0;
+  inset: auto 12px 0;
+  width: auto;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink-3);
+  content: "";
+  opacity: 0.5;
+  transform-origin: left;
+  animation: toast-runs var(--said-for) linear both;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast].said-undo[data-expanded="true"]::before,
+[data-sonner-toaster] [data-sonner-toast].said-undo:focus-within::before {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast].said-undo::before {
+    animation: none;
+  }
+}
+
+@keyframes toast-runs {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 /* ── Accessibility: forced colors (Windows High Contrast) ───────────────

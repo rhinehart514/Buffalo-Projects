@@ -198,7 +198,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-title);
-  font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
   line-height: var(--leading-snug);
   text-overflow: ellipsis;
@@ -265,13 +265,13 @@
 }
 
 .errorText {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
   color: var(--color-error-ink);
   font-size: var(--text-body);
 }
 
 /* On a phone the name sits over what it says, the action at the right. */
-@media (max-width: 560px) {
+@media (max-width: 639px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: calc(var(--spacing) * 0.5);

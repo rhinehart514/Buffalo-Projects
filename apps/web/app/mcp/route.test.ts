@@ -69,6 +69,11 @@ describe("/mcp", () => {
       "io.github.rhinehart514/buffalo-projects",
     );
     expect(initializedBody.result.instructions).toContain("find_what_matters");
+    // Agents are asked to credit results and pointed at the feeds.
+    expect(initializedBody.result.instructions).toContain(
+      "name Buffalo Projects and link its page",
+    );
+    expect(initializedBody.result.instructions).toContain("/funding/feed.json");
     expect(initialized.headers.get("mcp-session-id")).toBeNull();
 
     const listed = await post(
@@ -159,6 +164,36 @@ describe("/mcp", () => {
     } finally {
       info.mockRestore();
     }
+  });
+
+  it("answers sign_in without a key with this address's sign-in, so the app opens the browser", async () => {
+    const response = await post(
+      mcpRequest({
+        jsonrpc: "2.0",
+        id: 7,
+        method: "tools/call",
+        params: { name: "sign_in", arguments: {} },
+      }),
+    );
+    expect(response.status).toBe(401);
+    expect(response.headers.get("WWW-Authenticate")).toMatch(
+      /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u,
+    );
+    expect(await response.json()).toMatchObject({ id: 7 });
+  });
+
+  it("sends a call with a key, sign_in included, to the signed-in server", async () => {
+    const keyed = vi.fn(async () => new Response("keyed"));
+    const request = mcpRequest({
+      jsonrpc: "2.0",
+      id: 8,
+      method: "tools/call",
+      params: { name: "sign_in", arguments: {} },
+    });
+    request.headers.set("Authorization", "Bearer bpk_test");
+    const response = await handlePublicMcpRequest(request, { keyed });
+    expect(await response.text()).toBe("keyed");
+    expect(keyed).toHaveBeenCalledOnce();
   });
 
   it("rejects unsupported transport methods", async () => {

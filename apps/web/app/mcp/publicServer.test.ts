@@ -9,12 +9,14 @@ import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
+import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicMapItem } from "@/map/types";
 import type { JobsMcpReporting } from "@/jobs/jobsMcpService";
 import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
 import { readPayByRole } from "@/adapters/mcp/reportsMcp";
+import { citationOccupations } from "@/citations/live";
 import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
 import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
 
@@ -145,6 +147,9 @@ interface ToolCallParameters {
     readonly coverageDetail?: string;
     readonly jobId?: string;
     readonly reason?: string;
+    readonly employmentType?: string;
+    readonly newSince?: string;
+    readonly occupation?: string;
     // Deliberately invalid input used to prove the public schema rejects it.
     readonly resume?: string;
   };
@@ -332,6 +337,7 @@ describe("public MCP domain composition", () => {
       organizationId: "organization:example",
       jobs: [],
       events: [],
+      credit: resultCredit("list_organization_activity"),
     });
   });
 });
@@ -764,7 +770,10 @@ describe("reports, pay by role, venues and compact coverage", () => {
     expect(result.pageUrl).toBe("https://buffaloprojects.com/jobs/pay?via=mcp");
     expect(result.minimumPostings).toBe(5);
     expect(result.rows.length).toBeLessThanOrEqual(5);
-    expect(result).toEqual(readPayByRole({ limit: 5, offset: 0 }));
+    expect(result).toEqual({
+      ...readPayByRole({ limit: 5, offset: 0 }),
+      credit: resultCredit("get_pay_by_role"),
+    });
     for (const row of result.rows) {
       expect(row.postingsWithPay).toBeGreaterThanOrEqual(5);
       expect(row.lowestPosted).toBeLessThanOrEqual(row.typicalHigh);
@@ -929,4 +938,193 @@ describe("reports, pay by role, venues and compact coverage", () => {
     const wrong = await call("search_jobs", { coverageDetail: "tiny" });
     expect(Boolean(wrong.error) || wrong.result?.isError === true).toBe(true);
   });
+});
+
+describe("what a person reads that an agent now reaches too (12/15)", () => {
+  async function call(
+    name: string,
+    args: ToolCallParameters["arguments"],
+    firstSeen: Record<
+      string,
+      { firstSeenAt: string; removedAt: string | null }
+    > = {},
+  ) {
+    const response = await handlePublicMcpRequest(
+      new Request("https://buffaloprojects.com/mcp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/event-stream",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name, arguments: args },
+        }),
+      }),
+      {
+        enforceRateLimit: async () => ({ allowed: true }),
+        createServer: () =>
+          createPublicMcpServer({
+            publicReader,
+            events: { ...eventOptions, firstSeen },
+          }),
+      },
+    );
+    return response.json();
+  }
+
+  it("filters search_jobs by employment type, as /jobs/full-time and /jobs/part-time do", async () => {
+    for (const employmentType of ["part_time", "full_time"]) {
+      const body = await call("search_jobs", { employmentType, limit: 10 });
+      expect(body.result.isError).not.toBe(true);
+      for (const job of body.result.structuredContent.jobs) {
+        expect(job.employmentType).toBe(employmentType);
+      }
+    }
+    const wrong = await call("search_jobs", { employmentType: "gig" });
+    expect(Boolean(wrong.error) || wrong.result?.isError === true).toBe(true);
+  });
+
+  it("lists only events first listed after newSince, as /new-this-week does", async () => {
+    const id = snapshot.events[0]!.id;
+    const listed = { firstSeenAt: "2026-10-10T12:00:00.000Z", removedAt: null };
+    const after = await call(
+      "search_events",
+      { newSince: "2026-10-09T00:00:00.000Z" },
+      { [id]: listed },
+    );
+    expect(after.result.isError).not.toBe(true);
+    expect(
+      after.result.structuredContent.events.map(
+        (event: { id: string }) => event.id,
+      ),
+    ).toEqual([id]);
+    const before = await call(
+      "search_events",
+      { newSince: "2026-10-11T00:00:00.000Z" },
+      { [id]: listed },
+    );
+    expect(before.result.structuredContent.events).toEqual([]);
+    // An event the ledger never saw is not new.
+    const unseen = await call("search_events", {
+      newSince: "2026-01-01T00:00:00.000Z",
+    });
+    expect(unseen.result.structuredContent.events).toEqual([]);
+    const everything = await call("search_events", {});
+    expect(everything.result.structuredContent.events.length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("returns an occupation's state figures and citations, as /data/jobs/cite/{soc} shows them", async () => {
+    const occupation = citationOccupations()[0]!;
+    const body = await call("get_occupation_figures", {
+      occupation: occupation.socCode,
+    });
+    expect(body.result.isError).not.toBe(true);
+    const result = body.result.structuredContent;
+    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+    expect(result.occupations).toHaveLength(1);
+    const [figures] = result.occupations;
+    expect(figures).toMatchObject({
+      socCode: occupation.socCode,
+      title: occupation.title,
+      pageUrl: `https://buffaloprojects.com/data/jobs/cite/${occupation.socCode}?via=mcp`,
+      state: {
+        area: "Western New York",
+        medianWage: occupation.medianWage,
+        employment: occupation.employment,
+      },
+    });
+    expect(figures.sources.length).toBeGreaterThan(0);
+    expect(figures.paragraph.length).toBeGreaterThan(0);
+    // Title words and an O*NET code reach the same occupation.
+    const byWords = await call("get_occupation_figures", {
+      occupation: occupation.title,
+    });
+    expect(
+      byWords.result.structuredContent.occupations.map(
+        (row: { socCode: string }) => row.socCode,
+      ),
+    ).toContain(occupation.socCode);
+    const byOnet = await call("get_occupation_figures", {
+      occupation: `${occupation.socCode}.00`,
+    });
+    expect(byOnet.result.structuredContent.occupations[0].socCode).toBe(
+      occupation.socCode,
+    );
+    const none = await call("get_occupation_figures", {
+      occupation: "zzzz not an occupation",
+    });
+    expect(none.result.structuredContent).toMatchObject({
+      occupations: [],
+      totalMatching: 0,
+    });
+  });
+});
+
+describe("every public read result says how to credit it (12/15)", () => {
+  async function call(
+    name: string,
+    args: ToolCallParameters["arguments"] = {},
+  ) {
+    return (await post("tools/call", { name, arguments: args })).json();
+  }
+
+  it("declares credit in each read tool's output schema, and not in the write or the ChatGPT card", async () => {
+    const body = await (await post("tools/list")).json();
+    for (const tool of body.result.tools) {
+      if (!tool.outputSchema) {
+        continue;
+      }
+      expect(
+        Object.hasOwn(tool.outputSchema.properties ?? {}, "credit"),
+        tool.name,
+      ).toBe(isCreditedTool(tool.name));
+    }
+    expect(isCreditedTool("report_job_issue")).toBe(false);
+    expect(isCreditedTool("show_buffalo_opportunities")).toBe(false);
+    expect(isCreditedTool("sign_in")).toBe(false);
+    // A new public read fails here until it is credited (src/adapters/mcp/credit.ts).
+    const uncredited = new Set([
+      "report_job_issue",
+      "show_buffalo_opportunities",
+      "sign_in",
+    ]);
+    for (const name of PUBLIC_MCP_TOOLS) {
+      expect(isCreditedTool(name), name).toBe(!uncredited.has(name));
+    }
+  });
+
+  it.each([
+    [
+      "find_what_matters",
+      { request: "tech meetups this week" },
+      "https://buffaloprojects.com)",
+    ],
+    ["find_organizations", {}, "/organizations)"],
+    ["search_jobs", { limit: 2 }, "/jobs)"],
+    ["get_jobs_report", {}, "/reports)"],
+    ["search_events", {}, "/events)"],
+    ["search_funding", {}, "/funding)"],
+    ["find_funding_calls", { wnyRecord: "all" }, "/funding)"],
+    ["check_project_address", { address: "tool.example" }, "/projects)"],
+  ])(
+    "%s returns its credit in the result and its text",
+    async (name, args, page) => {
+      const body = await call(name, args);
+      expect(body.result.isError).not.toBe(true);
+      const { credit } = body.result.structuredContent;
+      expect(credit).toBe(resultCredit(name));
+      expect(credit).toContain(page);
+      expect(credit).toMatch(/name Buffalo Projects, link its page/u);
+      const text = body.result.content
+        .filter((block: { type: string }) => block.type === "text")
+        .map((block: { text: string }) => block.text)
+        .join("\n");
+      expect(text).toContain(credit);
+    },
+  );
 });

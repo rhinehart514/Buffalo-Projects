@@ -8,7 +8,9 @@ import {
   listStructuredData,
 } from "../../_components/topicData";
 
+import { WatchWithAI } from "@/components/common/WatchWithAI";
 import { IndexAnswers, IndexLinks } from "@/components/patterns/IndexPage";
+import { agentWatchHosts, eventTopicWatch } from "@/composition/agentWatch";
 import { collectPastEventEntries } from "@/events/history";
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
@@ -167,6 +169,11 @@ export default async function EventTopicPage({ params }: Props) {
           httpsUrl: calendarPath,
           webcalUrl: `webcal://buffaloprojects.com${calendarPath}`,
         }}
+        watch={
+          <WatchWithAI
+            hosts={agentWatchHosts(eventTopicWatch(topic.slug, topic.heading))}
+          />
+        }
         hosts={page.hosts}
       />
     </>

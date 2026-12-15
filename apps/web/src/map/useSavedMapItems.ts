@@ -29,6 +29,16 @@ export function useSavedMapItems() {
     () => new Set(account.data.items.map((item) => item.id)),
     [account.data.items],
   );
+  /** What changed since each account save, for saves that remembered their facts. */
+  const changes = useMemo(
+    () =>
+      new Map(
+        account.data.items.flatMap((item) =>
+          item.changed?.length ? [[item.id, item.changed] as const] : [],
+        ),
+      ),
+    [account.data.items],
+  );
   const pending = useRef(new Set<string>());
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [importStatus, setImportStatus] = useState<
@@ -179,9 +189,67 @@ export function useSavedMapItems() {
     [saved, uid, account.error, account.loading, account.data.items],
   );
 
+  /**
+   * Unsave at once. Resolves to the undo, which puts the save back as it was
+   * (saved time, note and remembered facts), or null if the remove failed.
+   */
+  const unsave = useCallback(
+    async (id: string): Promise<(() => Promise<boolean>) | null> => {
+      if (uid) {
+        const record = account.data.items.find((item) => item.id === id);
+        if (!record || pending.current.has(id)) {
+          return null;
+        }
+        pending.current.add(id);
+        try {
+          await nextStepsRequest({ action: "remove", id });
+        } catch {
+          return null;
+        } finally {
+          pending.current.delete(id);
+        }
+        const { changed: _changed, ...item } = record;
+        return async () => {
+          try {
+            await nextStepsRequest({ action: "restore", item });
+            return true;
+          } catch {
+            return false;
+          }
+        };
+      }
+      if (!saved.has(id)) {
+        return null;
+      }
+      // Both write from the latest set, so an undo never acts on a stale one.
+      const writeGuest = (change: (ids: Set<string>) => void) =>
+        setSaved((current) => {
+          const next = new Set(current);
+          change(next);
+          try {
+            window.localStorage.setItem(
+              SAVED_KEY,
+              JSON.stringify({ version: 1, ids: [...next] }),
+            );
+          } catch {
+            // Kept for this visit when browser storage is unavailable.
+          }
+          return next;
+        });
+      writeGuest((ids) => ids.delete(id));
+      return () => {
+        writeGuest((ids) => ids.add(id));
+        return Promise.resolve(true);
+      };
+    },
+    [uid, account.data.items, saved],
+  );
+
   return {
     saved: uid ? accountSaved : saved,
+    changes,
     toggle,
+    unsave,
     account: !!uid,
     guestImport:
       uid &&

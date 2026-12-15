@@ -17,16 +17,19 @@ import type { PublicMapLayer } from "@/map/types";
 export function SaveSearchButtonContent({
   query,
   layers,
+  worded = false,
   ...dependencies
 }: {
   query: string;
   layers: readonly PublicMapLayer[];
+  /** Says "Save this search" beside the bell, for a list's filter row. */
+  worded?: boolean;
 } & SaveSearchDependencies) {
   const { outcome, save } = useSaveSearchState(query, layers, dependencies);
   const label = saveSearchLabel(outcome);
   if (dependencies.signedOut) {
     // Account outcomes never apply to a visitor; the bell only opens the form.
-    const idle = saveSearchLabel({ status: "idle" });
+    const idle = "Email me new matches";
     return (
       <Popover.Root>
         <Tooltip label={idle}>
@@ -34,13 +37,14 @@ export function SaveSearchButtonContent({
             render={
               <Button
                 type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={idle}
+                variant={worded ? "outline" : "ghost"}
+                size={worded ? "sm" : "icon"}
+                aria-label={worded ? undefined : idle}
               />
             }
           >
             <BellSimple aria-hidden />
+            {worded ? "Save this search" : null}
           </Popover.Trigger>
         </Tooltip>
         <Popover.Content
@@ -63,16 +67,21 @@ export function SaveSearchButtonContent({
       <Tooltip label={label}>
         <Button
           type="button"
-          variant="ghost"
-          size="icon"
+          variant={worded ? "outline" : "ghost"}
+          size={worded ? "sm" : "icon"}
           onClick={() => void save({ toasts: true })}
           disabled={outcome.status === "saving" || outcome.status === "saved"}
-          aria-label={label}
+          aria-label={worded ? undefined : label}
         >
           <BellSimple
             aria-hidden
             weight={outcome.status === "saved" ? "fill" : "regular"}
           />
+          {worded
+            ? outcome.status === "saved"
+              ? "Search saved"
+              : "Save this search"
+            : null}
         </Button>
       </Tooltip>
       <span role="status" className="sr-only">
@@ -85,14 +94,17 @@ export function SaveSearchButtonContent({
 export function SaveSearchButton({
   query,
   layers,
+  worded = false,
 }: {
   query: string;
   layers: readonly PublicMapLayer[];
+  worded?: boolean;
 }) {
   return (
     <SaveSearchButtonContent
       query={query}
       layers={layers}
+      worded={worded}
       {...useSaveSearchDependencies()}
     />
   );

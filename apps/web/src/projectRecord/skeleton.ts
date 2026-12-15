@@ -9,7 +9,7 @@ import {
   type SourceKind,
 } from "@buffalo/schema";
 
-import { sourceStandsBehind } from "./core";
+import { releaseCounts, sourceStandsBehind } from "./core";
 
 // Skeleton slots (docs/product.md, 12/14): the places a project's evidence
 // lands, each filled only by something a connected source wrote itself. A
@@ -81,9 +81,10 @@ const RULES: Readonly<Record<SlotId, SlotRule>> = {
   live: {
     label: "Went live",
     fills: ["deploy", "repo"],
-    matches: (event) =>
-      event.kind === "release" ||
-      (event.kind === "deploy" && !NOT_PRODUCTION.test(event.title)),
+    // A video, an event hosted or a listing is people taking part, not going live.
+    matches: (event, source) =>
+      releaseCounts(event, source) === "live" &&
+      !(event.kind === "deploy" && NOT_PRODUCTION.test(event.title)),
   },
   counted: {
     label: "People counted",

@@ -65,11 +65,12 @@
 }
 
 .skip:focus {
+  border: 1px solid transparent;
   position: fixed;
   z-index: var(--z-toast);
   top: 8px;
   left: 8px;
-  padding: 8px 12px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -82,7 +83,7 @@
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   color: var(--color-ink);
   font-family: var(--font-display);
   font-variant-numeric: normal;
@@ -107,8 +108,8 @@
   min-height: var(--size-control);
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
-  padding: 0 8px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
   color: var(--color-ink-2);
   font-size: var(--text-control);
@@ -146,7 +147,7 @@
 @media (hover: hover) {
   .place:hover,
   .shell [data-shell-control]:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }
@@ -188,24 +189,63 @@
   display: flex;
   height: var(--size-header);
   align-items: center;
-  padding: 0 8px;
+  padding: 0 calc(var(--spacing) * 2);
 }
 
+/* Buffalo's places, under their name: the second half of the sidebar. */
 .group {
-  padding: 12px 8px 4px;
+  margin: 0;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 1);
   color: var(--color-ink-3);
   font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
 }
 
-.group:first-child {
-  padding-top: 0;
+/* Yours (12/14): who you are and your four weeks, the one raised thing on
+   the well, so the top half reads as yours before a word does. */
+.yours {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0 0 calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 2.5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Before the first project the card is just who you are: even all round. */
+.yours:has(> :only-child) {
+  padding-bottom: calc(var(--spacing) * 1);
+}
+
+.shell .yours [data-account]:is([data-slot="button"]) {
+  min-height: 40px;
+  margin: 0 calc(var(--spacing) * -1);
+  padding: 0 calc(var(--spacing) * 1);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+}
+
+/* Your places while the page learns who is here: their room, empty, so
+   nothing swaps under the pointer when they arrive. */
+.holding li {
+  height: var(--size-control);
+}
+
+.menuYours {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6) 0;
 }
 
 .places ul,
 .menu ul {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -215,12 +255,12 @@
   display: flex;
   flex-direction: column;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: calc(var(--spacing) * 3);
 }
 
 .foot [data-account]:is([data-slot="button"]) {
   min-height: 40px;
-  padding: 8px;
+  padding: calc(var(--spacing) * 2);
   color: var(--color-ink);
 }
 
@@ -231,6 +271,7 @@
     grid-template-columns: var(--shell-side) minmax(0, 1fr);
     align-items: start;
     background: var(--color-well);
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   /* Flush on the well: no card, no edge. */
@@ -244,8 +285,8 @@
     top: 0;
     height: 100dvh;
     flex-direction: column;
-    gap: 4px;
-    padding: 8px;
+    gap: calc(var(--spacing) * 1);
+    padding: calc(var(--spacing) * 2);
   }
 
   /* The pane: the page, raised beside the sidebar. It clips, never
@@ -274,10 +315,10 @@
   height: var(--shell-bar);
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   /* Clear of the notch when a phone turns sideways (viewport-fit=cover). */
-  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0
-    max(16px, env(safe-area-inset-left, 0px));
+  padding: 0 max(calc(var(--spacing) * 2), env(safe-area-inset-right, 0px)) 0
+    max(calc(var(--spacing) * 4), env(safe-area-inset-left, 0px));
   border-bottom: 1px solid var(--color-line);
   background: var(--color-card);
 }
@@ -285,7 +326,7 @@
 .barEnd {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
 }
 
 .shell
@@ -295,20 +336,14 @@
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
-  padding: 0 10px;
-}
-
-@media (max-width: 380px) {
-  /* The words go; the mark stays as the home link. */
-  .barWord {
-    display: none;
-  }
+  padding: 0 calc(var(--spacing) * 2.5);
 }
 
 /* ── Menu sheet ────────────────────────────────────────────────────── */
 
 .menu {
-  padding: 12px 16px 20px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4)
+    calc(var(--spacing) * 5);
 }
 
 .menu .place {
@@ -318,21 +353,38 @@
 
 /* ── The search bar ─────────────────────────────────────────────────── */
 
-/* The one search, at the foot of the pane on every page: it rides the
+/* The one search, at the foot of the pane on every page: a bar on the
+   canvas across the pane's foot, edged by a hairline, that rides the
    bottom of the window while the page scrolls and comes to rest after the
-   footer, so it takes its own room and never covers a page's last row. It
-   rises above the consent row and a phone's home indicator. A page that
-   brings its own field (data-shell-bar: the Projects canvas)
-   keeps that one, and this bar steps aside. */
+   footer, so it takes its own room and never covers a page's last row.
+   Content scrolls under the bar, never around a floating field. It sits
+   straight on the consent row while that shows, and above a phone's home
+   indicator. A page that brings its own field (data-shell-bar: the
+   Projects canvas) keeps that one, and this bar steps aside. */
 .searchDock {
   position: sticky;
   z-index: var(--z-rail);
-  bottom: calc(16px + env(safe-area-inset-bottom) + var(--bp-consent-offset));
+  bottom: var(--bp-consent-offset);
   display: flex;
   justify-content: center;
   margin-top: calc(var(--spacing) * 4);
-  padding: 0 var(--page-gutter) calc(16px + env(safe-area-inset-bottom));
-  pointer-events: none;
+  padding: calc(var(--spacing) * 2) var(--page-gutter)
+    calc(calc(var(--spacing) * 2) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-canvas);
+}
+
+.searchDock .search {
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+}
+
+.searchDock .search:focus-within {
+  box-shadow: var(--shadow-card), var(--shadow-focus);
+}
+
+.searchDock .search [data-slot="input"] {
+  height: var(--size-touch);
 }
 
 .shell:has([data-shell-bar]) :is(.searchDock, .searchSide) {
@@ -345,6 +397,7 @@
   margin: 0 0 calc(var(--spacing) * 2);
 }
 .searchSide .search {
+  border: 1px solid transparent;
   gap: calc(var(--spacing) * 2);
   padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
@@ -371,8 +424,8 @@
   width: 100%;
   max-width: 640px;
   align-items: center;
-  gap: 10px;
-  padding: 0 10px 0 16px;
+  gap: calc(var(--spacing) * 2.5);
+  padding: 0 calc(var(--spacing) * 2.5) 0 calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);

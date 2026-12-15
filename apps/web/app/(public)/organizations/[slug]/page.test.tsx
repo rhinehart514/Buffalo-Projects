@@ -133,8 +133,9 @@ describe("OrganizationPage", () => {
       "href",
       "/events/open-studio",
     );
-    // The event's cover leads the row; the line under the name says the day.
-    expect(screen.getByText("Thu, Sep 10 · Buffalo, NY")).toBeInTheDocument();
+    // With no cover of its own, the event's day leads the row as a tile, and
+    // the line under the name says the weekday, so the date is said once.
+    expect(screen.getByText("Thursday · Buffalo, NY")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Listed on test.example.org" }),
     ).toHaveAttribute("href", "https://test.example.org/events");
@@ -281,7 +282,7 @@ describe("OrganizationPage", () => {
       />,
     );
     const section = screen.getByRole("region", {
-      name: "Money and programs from Test Organization",
+      name: "Funding from Test Organization",
     });
     expect(
       within(section).getByRole("link", { name: "Seed Loan" }),
@@ -293,9 +294,7 @@ describe("OrganizationPage", () => {
 
   it("has no funding section when it runs none", () => {
     render(<OrganizationPublicView projection={projection} />);
-    expect(
-      screen.queryByRole("region", { name: /Money and programs/u }),
-    ).toBeNull();
+    expect(screen.queryByRole("region", { name: /Funding from/u })).toBeNull();
   });
 
   it("shows benchmarks only when there is enough evidence", () => {
@@ -402,8 +401,8 @@ describe("OrganizationPage", () => {
         /Built from public listings\. Test Organization has not confirmed this page yet\. Read Sep 2, 2 days ago\./,
       ),
     ).toBeInTheDocument();
-    // A visual mark distinguishes an organization from a person.
-    expect(screen.getByText("TO")).toBeInTheDocument();
+    // Without a logo nothing stands in for one: no letters.
+    expect(screen.queryByText("TO")).toBeNull();
   });
 
   it("leads with a sentence and keeps every opening linked to its own posting", () => {

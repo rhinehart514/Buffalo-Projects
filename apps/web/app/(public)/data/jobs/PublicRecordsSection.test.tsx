@@ -3,11 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { PublicRecordsSection } from "./PublicRecordsSection";
 
-import committed from "@/data/public-records.json";
+import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { publicRecordCounts } from "@/publicRecords/counts";
 import { PublicRecordsSnapshotSchema } from "@/publicRecords/schema";
 
-const snapshot = PublicRecordsSnapshotSchema.parse(committed);
+const snapshot = readBundledSnapshot(
+  "publicRecords",
+  PublicRecordsSnapshotSchema,
+);
 const counts = publicRecordCounts(snapshot);
 
 describe("the Opening soon section", () => {

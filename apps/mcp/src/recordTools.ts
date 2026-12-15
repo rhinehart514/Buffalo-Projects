@@ -16,6 +16,7 @@ import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 import { nowItemSchema, nowOf, nowSummary } from "./nowRead.js";
 import { registerStartTool } from "./startTool.js";
 import { registerTeamTools } from "./teamTools.js";
+import { registerWeekTools } from "./weekTools.js";
 
 /**
  * The project record for agents: four tools over one shared record, plus
@@ -118,7 +119,42 @@ const connectLinksSchema = z.looseObject({
   connectLinks: z.record(z.string(), z.string()),
 });
 
-export function registerRecordTools(server: McpServer): void {
+/** What the store keeps to dedupe and supersede events: nothing an agent acts on. */
+const STORAGE_FIELDS = ["contentHash", "supersedeKey", "projectId"];
+
+const recentEventsSchema = z.looseObject({
+  recent: z.array(z.record(z.string(), z.json())),
+});
+
+/** The record's recent events without their storage bookkeeping. */
+export function withoutStorageFields(record: Json): Json {
+  const parsed = recentEventsSchema.safeParse(record);
+  if (!parsed.success) {
+    return record;
+  }
+  return {
+    ...parsed.data,
+    recent: parsed.data.recent.map((event) =>
+      Object.fromEntries(
+        Object.entries(event).filter(([key]) => !STORAGE_FIELDS.includes(key)),
+      ),
+    ),
+  };
+}
+
+export interface RecordToolOptions {
+  /**
+   * Whether the caller may change a project's name and line (the manage
+   * scope). Sign-in and new agent keys don't grant it, so buffalo.update is
+   * listed only to a caller it can work for, never as a dead end.
+   */
+  readonly canManage?: boolean;
+}
+
+export function registerRecordTools(
+  server: McpServer,
+  options: RecordToolOptions = {},
+): void {
   register(server, {
     name: "buffalo.project",
     title: "Read your projects, or one project",
@@ -129,7 +165,7 @@ export function registerRecordTools(server: McpServer): void {
         .safeParse(result).data?.now;
       return now ? nowSummary(now) : undefined;
     },
-    description: `Start here. Without projectId: every project you can reach, each with its Stage and failing checks; projects[].project.id is the projectId every other tool takes, and next says what to call after it; agents lists your person's agents that share your projects (you: true is you), what each may do and its weekly events, and agents.recent what agents recorded lately. Only your person adds, changes or switches off an agent. With projectId: now comes first, also as text before the JSON: what you can act on in this project, in order: handoffs that are your move (each with its exact next call), what waits on your person (give them the link), then what costs its health score most (each a fact with the points it costs; a missing source with the call that connects it). Facts and calls, never advice. Then the project's owners' notes (brief, Markdown), its record (state, sources, latest events, people), its measures over twelve weeks (record.measures: days worked, pace against its usual, quiet stretches, what happened each week, work sessions, when work happens, and one plain fact as focus; read only from evidence its connected sources wrote, never typed numbers; connected is empty when no source is; record.measures.skeleton lists its slots per track (software, made), each filled or empty, the evidence that filled it, and fills: the kinds of source whose evidence would fill it; record.measures.backBurner is true when a person moved it to the back burner (status paused: out of the main table, its sources not read nightly); record.measures.health is its health score (formula names the version): read urgent first, at most three things costing the score most, in the order quiet, broken, not-connected, slowing, below-the-bar, each a fact with the points it costs and, for not-connected, fills (the kinds of source that would answer it); score 0-100 is the average of the parts its stage expects (shipping, production, usage, revenue; a project made or sold off a screen skips production), each check earned 0-1 on a sliding scale against a bar few projects reach, so 100 is near impossible, and an expected part with no source scores 0; weeks is the score at the end of each of the last 12 weeks; funding counts open programs its confirmed company facts meet, beside the score, never in it. Only what a source read moves it: work, or connect a source with buffalo.connect), its lineage (record.lineage: the project it was forked from and the ones forked from it), what moves its Stage next (only evidence a source shows: a linked repo's commits, a passing site check or deploy, a user count, a live payment), agentHelp (of the commits its repos recorded in the last 12 weeks, the share an AI agent co-wrote per Co-Authored-By trailers: weekly commits, agentCommits and share, oldest week first, plus overall and which agents; share is null in a week with no commits), and changesCursor. Pass since (the changesCursor from your last read) to also get changes: everything recorded after it, oldest first, each with when, its kind, who did it, a summary, its data and its source. Changes from the last minute can come again with the same id: skip ids you already handled. ${RECORD_RULE}`,
+    description: `Start here. Without projectId: every project you can reach, each with its Stage and failing checks; projects[].project.id is the projectId every other tool takes, and next says what to call after it; agents lists your person's agents that share your projects (you: true is you), what each may do and its weekly events, agents.recent what agents recorded lately, and agents.calls the record tools agents called (newest first, each with words, the project, whether it went through, and when) with hours, calls each of the last 24 hours. Only your person adds, changes or switches off an agent. With projectId: now comes first, also as text before the JSON: what you can act on in this project, in order: handoffs that are your move (each with its exact next call), what waits on your person (give them the link), then what costs its health score most (each a fact with the points it costs; a missing source with the call that connects it). Facts and calls, never advice. Then the project's owners' notes (brief, Markdown), its record (state, sources, latest events, people), its measures over twelve weeks (record.measures: days worked, pace against its usual, quiet stretches, what happened each week, work sessions, when work happens, and one plain fact as focus; read only from evidence its connected sources wrote, never typed numbers; connected is empty when no source is; record.measures.skeleton lists its slots per track (software, made), each filled or empty, the evidence that filled it, and fills: the kinds of source whose evidence would fill it; record.measures.backBurner is true when a person moved it to the back burner (status paused: out of the main table, its sources not read nightly); record.measures.health is its health score (formula names the version): read urgent first, at most three things costing the score most, in the order quiet, broken, not-connected, slowing, below-the-bar, each a fact with the points it costs and, for not-connected, fills (the kinds of source that would answer it); score 0-100 is the average of the parts its stage expects (shipping, production, usage, revenue; a project made or sold off a screen skips production), each check earned 0-1 on a sliding scale against a bar few projects reach, so 100 is near impossible, and an expected part with no source scores 0; weeks is the score at the end of each of the last 12 weeks; funding counts open programs its confirmed company facts meet, beside the score, never in it. Only what a source read moves it: work, or connect a source with buffalo.connect), its lineage (record.lineage: the project it was forked from and the ones forked from it), what moves its Stage next (only evidence a source shows: a linked repo's commits, a passing site check or deploy, a user count, a live payment), agentHelp (of the commits its repos recorded in the last 12 weeks, the share an AI agent co-wrote per Co-Authored-By trailers: weekly commits, agentCommits and share, oldest week first, plus overall and which agents; share is null in a week with no commits), and changesCursor. Pass since (the changesCursor from your last read) to also get changes: everything recorded after it, oldest first, each with when, its kind, who did it, a summary, its data and its source. Changes from the last minute can come again with the same id: skip ids you already handled. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema.optional(),
@@ -175,7 +211,7 @@ export function registerRecordTools(server: McpServer): void {
         now: nowOf(projectId, record, handoffs),
         brief,
         changesCursor: changes?.cursor ?? null,
-        record,
+        record: withoutStorageFields(record),
         agentHelp,
       };
       return since && changes
@@ -204,7 +240,7 @@ export function registerRecordTools(server: McpServer): void {
     name: "buffalo.attach",
     title: "Attach a source to a project",
     readOnly: false,
-    description: `Attach a repo, deploy, site, device, store, business, doc or tool to a project. A GitHub repo's last twelve weeks, or a site, are read now (history says read, nightly or unreadable). One source belongs to one project; attaching one that another project holds fails. ${RECORD_RULE}`,
+    description: `Attach a repo, deploy, site, device, store, business, doc, tool, channel, package, events or campaign to a project. Read now and every night, with no key: a GitHub repo's last twelve weeks; a site; a channel (a YouTube channel, a Substack, Medium or any RSS or Atom feed, an Apple Podcasts show: each video, post or episode); a package (npm, PyPI or Hugging Face: each version or commit, and downloads); a store (Shopify: each product listed); events (a Luma calendar or Meetup group: each event hosted, and followers or members); a campaign (Kickstarter: backers and pledged). Pass any of these as kind site with its address and it is attached as what it is. A channel, package, events page, store or campaign must be shown to be your person's first: it attaches with history unconfirmed and a confirm code; your person puts that code in its public description (or README or bio) and you attach it again to check, then it is read. Only a confirmed one counts, and the first project to confirm an address keeps it. A page whose robots.txt disallows our reader is noted not read. Etsy, Eventbrite and Indiegogo don't allow automated readers, so they are refused. History says read, nightly, unreadable, unconfirmed or null. Attaching one that another project confirmed fails. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema,
@@ -222,7 +258,15 @@ export function registerRecordTools(server: McpServer): void {
           kind,
           ref,
           label,
-          countsPublicly: kind === "repo" || kind === "site",
+          countsPublicly: [
+            "repo",
+            "site",
+            "channel",
+            "package",
+            "events",
+            "campaign",
+            "store",
+          ].includes(kind),
         }),
         timeoutMs: 25_000,
       }),
@@ -266,6 +310,17 @@ export function registerRecordTools(server: McpServer): void {
       );
     },
   });
+  if (options.canManage !== false) {
+    registerUpdateTool(server);
+  }
+  registerStartTool(server);
+  registerFundingTools(server);
+  registerHandoffTools(server);
+  registerTeamTools(server);
+  registerWeekTools(server);
+}
+
+function registerUpdateTool(server: McpServer): void {
   register(server, {
     name: "buffalo.update",
     title: "Rename a project",
@@ -285,8 +340,4 @@ export function registerRecordTools(server: McpServer): void {
         body: JSON.stringify(patch),
       }),
   });
-  registerStartTool(server);
-  registerFundingTools(server);
-  registerHandoffTools(server);
-  registerTeamTools(server);
 }

@@ -4,25 +4,26 @@
   z-index: 80;
   display: flex;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 calc(var(--spacing) * 4);
   pointer-events: none;
 }
 
 .say {
+  border: 1px solid transparent;
   display: flex;
   min-height: 44px;
   max-width: 100%;
   align-items: center;
   margin: 0;
-  border-radius: 16px;
-  padding: 0 20px;
+  border-radius: var(--radius-card);
+  padding: 0 calc(var(--spacing) * 5);
   background: var(--color-ink);
   color: var(--color-inverse);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   box-shadow: var(--shadow-float);
-  animation: say-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: say-rise var(--duration-settle) var(--ease-out) backwards;
 }
 
 @keyframes say-rise {

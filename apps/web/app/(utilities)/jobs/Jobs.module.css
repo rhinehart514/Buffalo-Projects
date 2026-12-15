@@ -2,19 +2,19 @@
    heading and the chips; the shell's bar at the foot is the search. */
 .list {
   display: grid;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   min-width: 0;
 }
 .openings {
   display: grid;
-  gap: 32px;
+  gap: calc(var(--spacing) * 8);
   min-width: 0;
 }
 .empty {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   justify-items: start;
-  padding: 32px 4px;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 1);
 }
 .empty h2 {
   font-size: var(--text-title);
@@ -23,6 +23,6 @@
 }
 .empty p {
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }

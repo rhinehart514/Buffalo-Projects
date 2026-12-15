@@ -10,6 +10,7 @@ import {
   DetailSection,
 } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface PublicDetailProps {
@@ -18,7 +19,9 @@ interface PublicDetailProps {
   /** The list this record belongs to: the first step of the trail. */
   backHref: string;
   backLabel: string;
-  eyebrow: string;
+  /** A word above the title when the record's state needs saying
+   * ("Listing paused"); none when the title and trail already say it. */
+  eyebrow?: string;
   title: string;
   subtitle: string;
   summary: ReactNode;
@@ -110,7 +113,7 @@ export function PublicDetail({
           className={styles["media"]}
           data-contain={String(Boolean(media.contain))}
         >
-          <img
+          <ResolvingImage
             src={media.src}
             alt={media.alt ?? ""}
             fetchPriority="high"
@@ -137,10 +140,12 @@ export function PublicDetail({
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
           />
         ))}
-        <div className={styles["top"]}>
-          {kind === "job" ? picture : null}
-          <p className={styles["eyebrow"]}>{eyebrow}</p>
-        </div>
+        {(kind === "job" && picture) || eyebrow ? (
+          <div className={styles["top"]}>
+            {kind === "job" ? picture : null}
+            {eyebrow ? <p className={styles["eyebrow"]}>{eyebrow}</p> : null}
+          </div>
+        ) : null}
         <DetailHead title={title} lede={subtitle} figures={figures}>
           <p className={styles["summary"]}>{summary}</p>
         </DetailHead>

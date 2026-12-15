@@ -1,66 +1,71 @@
+import { cohortInterestSubmissionSchema } from "@buffalo/schema";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import TuesdayNightsPage from "./page";
 
-describe("Tuesday nights availability", () => {
+import { tuesdayNightsPayload } from "@/components/public/cohort/TuesdayNightsSignup";
+
+describe("Tuesday nights", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("shows the closure and omits signup inputs when intake is disabled", async () => {
-    vi.stubEnv("COHORT_INTEREST_ENABLED", "false");
-    render(await TuesdayNightsPage({ searchParams: Promise.resolve({}) }));
-
-    expect(
-      screen.getByRole("heading", {
-        name: "Signup is temporarily unavailable.",
-      }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Explore the Buffalo map" }),
-    ).toHaveAttribute("href", "/map");
-  });
-
-  it("keeps registration available when intake is enabled", async () => {
-    vi.stubEnv("COHORT_INTEREST_ENABLED", "true");
-    render(await TuesdayNightsPage({ searchParams: Promise.resolve({}) }));
-
-    expect(
-      screen.getByRole("heading", {
-        name: "Who would you like to meet?",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Sign up with email" }),
-    ).toBeInTheDocument();
-  });
-
-  it("names Tuesday nights, keeps 469 Franklin independent and never says cohort", async () => {
+  it("says when, where and that nobody needs to sign up, once", async () => {
     vi.stubEnv("COHORT_INTEREST_ENABLED", "true");
     const { container } = render(
       await TuesdayNightsPage({ searchParams: Promise.resolve({}) }),
     );
 
-    expect(container).toHaveTextContent("Tuesday nights");
-    expect(container).toHaveTextContent(
-      "469 Franklin is independently operated.",
-    );
-    expect(container.textContent ?? "").not.toMatch(/cohort|\bspaces?\b/iu);
     expect(
-      screen.getByRole("link", { name: "Add Tuesdays to your calendar" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Tuesday nights at 469 Franklin",
+      }),
+    ).toBeInTheDocument();
+    const text = container.querySelector("article")?.textContent ?? "";
+    expect(text).toContain("469 Franklin is independently operated.");
+    expect(text).toContain("Free, no sign-up.");
+    expect(text.match(/6–9 pm/gu)).toHaveLength(1);
+    expect(text).not.toMatch(
+      /cohort|\bspaces?\b|register|startup people|business leaders/iu,
+    );
+    expect(
+      screen.getByRole("link", { name: "Add to calendar" }),
     ).toHaveAttribute("href", "/tuesdays/calendar.ics");
   });
 
-  it("preselects the group a link asked for", async () => {
+  it("asks only for an email, on one line", async () => {
     vi.stubEnv("COHORT_INTEREST_ENABLED", "true");
-    render(
-      await TuesdayNightsPage({
-        searchParams: Promise.resolve({ group: "business" }),
-      }),
-    );
+    render(await TuesdayNightsPage({ searchParams: Promise.resolve({}) }));
 
+    expect(screen.getAllByRole("textbox")).toHaveLength(1);
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("checkbox", { name: "Business leaders" }),
-    ).toBeChecked();
+      screen.getByRole("button", { name: "Send me Tuesday nights" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says sign-up is paused and asks for nothing when intake is off", async () => {
+    vi.stubEnv("COHORT_INTEREST_ENABLED", "false");
+    render(await TuesdayNightsPage({ searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByText(/Email sign-up is paused/u)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("stores the same consented interest, with a group an older link named", () => {
+    expect(tuesdayNightsPayload("landing", [])).toEqual({
+      communicationConsent: true,
+      source: "open_cohorts_landing",
+    });
+    expect(tuesdayNightsPayload("map", ["business"])).toEqual({
+      communicationConsent: true,
+      source: "map_search",
+      groups: ["business"],
+      participation: "in_person",
+    });
+    const stored = cohortInterestSubmissionSchema.omit({ email: true });
+    expect(
+      stored.safeParse(tuesdayNightsPayload("map", ["business"])).success,
+    ).toBe(true);
   });
 });

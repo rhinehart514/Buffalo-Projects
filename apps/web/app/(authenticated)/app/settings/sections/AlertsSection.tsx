@@ -81,7 +81,9 @@ export function AlertsSection({
       .then(setView)
       .catch((error) => {
         setError(
-          error instanceof Error ? error.message : "Alerts couldn’t load.",
+          error instanceof Error
+            ? error.message
+            : "Saved searches couldn’t load.",
         );
       });
   }, [request]);
@@ -96,7 +98,9 @@ export function AlertsSection({
           look: "toast",
           tone: "failed",
           text:
-            err instanceof Error ? err.message : "Could not save your alerts.",
+            err instanceof Error
+              ? err.message
+              : "Couldn’t save that. Try again.",
           irreversible: true,
         });
       } finally {
@@ -107,7 +111,7 @@ export function AlertsSection({
   );
 
   return (
-    <SectionCard id="alerts" title="Alerts">
+    <SectionCard id="alerts" title="Saved searches">
       {error ? (
         <SettingsRow>
           <p role="alert" className={s["errorText"]}>
@@ -115,7 +119,7 @@ export function AlertsSection({
           </p>
         </SettingsRow>
       ) : !view || !projectsSettled ? (
-        <SettingsWaiting what="alerts" rows={4} />
+        <SettingsWaiting what="saved searches" rows={4} />
       ) : (
         <>
           {user && !user.emailVerified ? (
@@ -127,12 +131,12 @@ export function AlertsSection({
             </SettingsRow>
           ) : null}
           <SettingsLine
-            name="Saved searches"
-            says="One email with new jobs and events that fit what you saved."
+            name="Email me new matches"
+            says="One email with new jobs and events for your saved searches."
             wide
           >
             <SegmentedControl
-              label="Saved search email"
+              label="Email me new matches"
               options={FREQUENCIES}
               value={view.preferences.frequency}
               onValueChange={(frequency) =>
@@ -175,7 +179,7 @@ export function AlertsSection({
           </SettingsLine>
           {view.searches.length ? (
             <SettingsRow>
-              <p className={s["name"]}>What you saved</p>
+              <p className={s["name"]}>Your saved searches</p>
               <ul className="mt-1 flex flex-col">
                 {view.searches.map((search) => (
                   <li key={search.id} className={s["bodyRow"]}>
@@ -203,8 +207,8 @@ export function AlertsSection({
             </SettingsRow>
           ) : (
             <SettingsLine
-              name="What you saved"
-              says="Nothing yet. Search the map, then choose “Save this search”."
+              name="Your saved searches"
+              says="Nothing yet. Search jobs or events, then press Save this search."
             />
           )}
           <InterestList />

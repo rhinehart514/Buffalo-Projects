@@ -61,12 +61,14 @@ import {
   Frame,
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
+import { say } from "@/components/patterns/Say/say";
 import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { monogram } from "@/components/ui/Mark";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
   ArrowRight,
@@ -486,7 +488,7 @@ const ResultRow = memo(function ResultRow({
   timePresentation,
   active,
   saved,
-  accountSaves = false,
+  changed,
   hovered,
   hydrated,
   onSelect: selectId,
@@ -498,7 +500,8 @@ const ResultRow = memo(function ResultRow({
   timePresentation: EventTimePresentation | null;
   active: boolean;
   saved: boolean;
-  accountSaves?: boolean;
+  /** Saved view: what changed since it was saved, when something did. */
+  changed?: readonly string[] | undefined;
   hovered: boolean;
   hydrated: boolean;
   onSelect: (id: string) => void;
@@ -572,7 +575,7 @@ const ResultRow = memo(function ResultRow({
           {/* An event's host line reads "Hosted by …", so its letters would
               say nothing; it takes the calendar mark instead. */}
           {item.kind === "event" && item.objectType !== "organization" ? (
-            <Calendar weight="light" />
+            <Calendar />
           ) : (
             monogram(item.title)
           )}
@@ -617,11 +620,18 @@ const ResultRow = memo(function ResultRow({
         ) : null}
         {item.locationLabel ? (
           <span className={styles["resultLocation"]}>
-            <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
+            <MapPin aria-hidden weight={hasAddress ? "fill" : "regular"} />
             <span>
               {item.locationLabel}
               {hasOnlyAreaGeography ? <small> Approximate</small> : null}
             </span>
+          </span>
+        ) : null}
+        {changed?.length ? (
+          <span className={styles["resultChanged"]}>
+            <StatusWord status="building">Changed since you saved</StatusWord>
+            {" · "}
+            {changed.join(", ")}
           </span>
         ) : null}
       </span>
@@ -677,11 +687,7 @@ const ResultRow = memo(function ResultRow({
         className={styles["saveIcon"]}
         aria-pressed={saved}
         aria-label={
-          saved
-            ? accountSaves
-              ? `Open follow-up for ${item.title}`
-              : `Remove ${item.title} from saved`
-            : `Save ${item.title}`
+          saved ? `Remove ${item.title} from saved` : `Save ${item.title}`
         }
         onClick={onSave}
       >
@@ -698,7 +704,6 @@ function Inspector({
   onPrevious,
   onNext,
   saved,
-  accountSaves = false,
   onSave,
   onClose,
   inspectorRef,
@@ -709,7 +714,6 @@ function Inspector({
   onPrevious: () => void;
   onNext: () => void;
   saved: boolean;
-  accountSaves?: boolean;
   onSave: () => void;
   onClose: () => void;
   inspectorRef: RefObject<HTMLElement | null>;
@@ -741,10 +745,7 @@ function Inspector({
     item.objectType === "organization" ? (item.organizationPath ?? null) : null;
   const locationDetails = (
     <>
-      <MapPin
-        aria-hidden
-        weight={primaryGeometry?.precision === "address" ? "regular" : "light"}
-      />
+      <MapPin aria-hidden />
       <span>
         <strong>{locationName}</strong>
         <small>
@@ -981,11 +982,7 @@ function Inspector({
           onClick={onSave}
         >
           {saved ? <Check aria-hidden /> : <BookmarkSimple aria-hidden />}
-          {saved
-            ? accountSaves
-              ? "Open saved item"
-              : "Saved for later"
-            : "Save for later"}
+          {saved ? "Saved for later" : "Save for later"}
         </Button>
       </div>
     </m.aside>
@@ -1141,8 +1138,9 @@ export function PublicMapShell({
   const selectionOriginRef = useRef<HTMLElement | null>(null);
   const {
     saved,
+    changes: savedChanges,
     toggle: toggleSaved,
-    account: accountSaves,
+    unsave,
     guestImport,
   } = useSavedMapItems();
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -1151,6 +1149,39 @@ export function PublicMapShell({
   );
   const saveExplainedRef = useRef(false);
   async function saveItem(id: string) {
+    if (saved.has(id)) {
+      // Unsaving happens at once; the toast offers it back while it counts down.
+      const title = items.find((item) => item.id === id)?.title ?? "It";
+      const undo = await unsave(id);
+      if (!undo) {
+        say({
+          look: "toast",
+          tone: "failed",
+          text: "Could not remove it from Saved. Try again.",
+          irreversible: true,
+        });
+        return;
+      }
+      say({
+        look: "toast",
+        tone: "done",
+        text: `${title} removed from Saved`,
+        countdown: true,
+        undo: () => {
+          void undo().then((restored) => {
+            if (!restored) {
+              say({
+                look: "toast",
+                tone: "failed",
+                text: "Could not put it back. Save it again from the map.",
+                irreversible: true,
+              });
+            }
+          });
+        },
+      });
+      return;
+    }
     const result = await toggleSaved(id);
     if (result === "account") {
       setSaveNotice("Saved to your collection.");
@@ -1469,6 +1500,9 @@ export function PublicMapShell({
     () => groupMixedResults(visibleResults),
     [visibleResults],
   );
+  const changedCount = savedOnly
+    ? visibleResults.filter((item) => savedChanges.has(item.id)).length
+    : 0;
   const resultCountLabel =
     answer?.status === "ready"
       ? answeredCountLabel(answer.response.results)
@@ -1685,7 +1719,7 @@ export function PublicMapShell({
       }
       active={item.id === selectedId}
       saved={saved.has(item.id)}
-      accountSaves={accountSaves}
+      changed={savedOnly ? savedChanges.get(item.id) : undefined}
       hovered={hoveredId === item.id}
       hydrated={hydrated}
       onSelect={selectRow}
@@ -1864,7 +1898,12 @@ export function PublicMapShell({
               {/* The live count is the title's summary, as on every Index
                     page; an empty list says why below instead. */}
               {visibleResults.length && !answer ? (
-                <p>{resultCountLabel}</p>
+                <p>
+                  {resultCountLabel}
+                  {savedOnly && changedCount > 0
+                    ? ` · ${changedCount.toLocaleString("en-US")} changed since you saved`
+                    : null}
+                </p>
               ) : null}
             </header>
             <p className={styles["srOnly"]} aria-live="polite">
@@ -2072,7 +2111,7 @@ export function PublicMapShell({
                 role="status"
                 aria-live="polite"
               >
-                <Compass aria-hidden weight="light" />
+                <Compass aria-hidden />
                 <strong>
                   {savedOnly
                     ? savedEmptyCopy(layers)
@@ -2173,7 +2212,7 @@ export function PublicMapShell({
         ) : null}
         {mapState === "unavailable" ? (
           <div className={styles["mapUnavailable"]} role="alert">
-            <MapTrifold aria-hidden weight="light" />
+            <MapTrifold aria-hidden />
             <strong>The map could not load.</strong>
             <span>Every result is still available in the list.</span>
           </div>
@@ -2201,7 +2240,6 @@ export function PublicMapShell({
             onPrevious={() => moveWithinSelectedGroup(-1)}
             onNext={() => moveWithinSelectedGroup(1)}
             saved={saved.has(selected.id)}
-            accountSaves={accountSaves}
             onSave={() => {
               void saveItem(selected.id);
             }}

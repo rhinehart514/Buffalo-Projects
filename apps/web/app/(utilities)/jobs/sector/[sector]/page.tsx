@@ -9,6 +9,7 @@ import {
 } from "../../_lib/collections";
 
 import { IndexAnswers } from "@/components/patterns/IndexPage";
+import { counted } from "@/lib/counted";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${label === "Technology" ? "Tech" : label} Jobs in Buffalo & WNY`;
   const count = projection.data.jobs.length;
   const employers = topEmployers(projection);
-  const description = `${count.toLocaleString("en-US")} current ${label.toLowerCase()} opening${count === 1 ? "" : "s"} across Buffalo and WNY${
+  const description = `${counted(count, `current ${label.toLowerCase()} opening`)} across Buffalo and WNY${
     employers.length === 1
       ? `, all from ${employers[0]}`
       : employers.length > 1

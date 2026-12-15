@@ -3,7 +3,7 @@
 
 .cell {
   display: grid;
-  gap: 6px;
+  gap: calc(var(--spacing) * 1.5);
   min-width: 0;
 }
 
@@ -14,7 +14,7 @@
 
 .figureLine {
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: baseline;
   min-width: 0;
 }
@@ -37,4 +37,24 @@
 
 .cell[data-tone="warn"] .figure {
   color: var(--color-warn-ink);
+}
+
+/* A measure a connected source reported none of: a dashed baseline. */
+/* Arrived since the last look: an outline drawn once, then gone. */
+.cell[data-changed] {
+  border-radius: var(--radius-tag);
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  animation: arrived calc(var(--duration-settle) * 13) var(--ease-out)
+    var(--duration-settle) 1 both;
+}
+
+@keyframes arrived {
+  0%,
+  40% {
+    outline-color: var(--color-line-active);
+  }
+  100% {
+    outline-color: transparent;
+  }
 }

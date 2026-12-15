@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 
 import { EventGrid } from "./EventGrid";
+import styles from "./EventListView.module.css";
 
 import { SendLink } from "@/components/common/SendLink";
 import {
   type IndexCrumb,
+  type IndexFilter,
   IndexGroup,
   IndexLinks,
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
 import type { EventListGroup, HostLink, TopicLink } from "@/events/topicPages";
+import { CalendarPlus } from "@/icons";
 
 export interface EventListViewProps {
   readonly title: string;
@@ -23,7 +26,18 @@ export interface EventListViewProps {
   /** Topic links; `currentTopic` marks the topic this page lists. */
   readonly topics: readonly (TopicLink & { count?: number })[];
   readonly currentTopic?: string;
+  /**
+   * Chips that narrow this list in place of the topics (a holiday's own
+   * kinds); the topics then sit with the links after the listings.
+   */
+  readonly chips?: {
+    readonly label: string;
+    readonly links: readonly IndexFilter[];
+    readonly current?: string;
+  } | null;
   readonly calendar?: { httpsUrl: string; webcalUrl: string } | null;
+  /** "Have your AI watch this" for this list, beside its calendar. */
+  readonly watch?: ReactNode;
   readonly hosts?: readonly HostLink[];
   readonly hostsHeading?: string;
   /** Facts beside the listings: where, when, who. */
@@ -44,7 +58,9 @@ export function EventListView({
   emptyText,
   topics,
   currentTopic,
+  chips = null,
   calendar = null,
+  watch = null,
   hosts = [],
   hostsHeading = "Who hosts these events",
   aside = null,
@@ -52,49 +68,64 @@ export function EventListView({
   structuredData = null,
   share = null,
 }: EventListViewProps) {
+  const topicFilters = topics.map((topic) => ({
+    href: topic.path,
+    label: topic.label,
+    count: topic.count,
+  }));
   return (
     <IndexPage
       crumbs={crumbs}
       title={title}
       summary={summary}
       actions={
-        calendar || share ? (
+        calendar || share || watch ? (
           <>
+            {watch}
             {share ? (
               <SendLink
                 kind="list"
                 variant="link"
                 path={share.path}
                 title={share.title}
-                label="Send this list"
+                label="Send"
               />
             ) : null}
             {calendar ? (
-              <>
-                <a href={calendar.webcalUrl}>Subscribe in your calendar</a>
-                <a href={calendar.httpsUrl}>Download .ics</a>
-              </>
+              // One way in: a subscription, so the calendar keeps up as
+              // hosts add dates.
+              <a
+                href={calendar.webcalUrl}
+                className={styles["calendar"]}
+                aria-label="Add to calendar"
+              >
+                <CalendarPlus aria-hidden="true" />
+                <span>Add to calendar</span>
+              </a>
             ) : null}
           </>
         ) : null
       }
       jump={groups.map((group) => ({
         id: `group-${group.id}`,
-        label: group.label,
+        label: group.day?.jumpLabel ?? group.label,
         count: group.rows.length,
       }))}
       structuredData={structuredData}
-      filtersLabel="Event topics"
-      filters={topics.map((topic) => ({
-        href: topic.path,
-        label: topic.label,
-        count: topic.count,
-      }))}
-      currentFilter={topics.find((topic) => topic.slug === currentTopic)?.path}
+      filtersLabel={chips?.label ?? "Event topics"}
+      filters={chips?.links ?? topicFilters}
+      currentFilter={
+        chips
+          ? chips.current
+          : topics.find((topic) => topic.slug === currentTopic)?.path
+      }
       aside={aside}
       more={
         <>
           {more}
+          {chips ? (
+            <IndexLinks title="Event topics" links={topicFilters} />
+          ) : null}
           <IndexLinks
             title={hostsHeading}
             links={hosts.map((host) => ({
@@ -122,7 +153,11 @@ export function EventListView({
             count={group.rows.length}
             rows={[]}
           >
-            <EventGrid label={group.label} rows={group.rows} />
+            <EventGrid
+              label={group.label}
+              rows={group.rows}
+              oneDay={group.day !== undefined}
+            />
           </IndexGroup>
         ))
       )}

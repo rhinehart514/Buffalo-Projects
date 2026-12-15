@@ -7,6 +7,7 @@ import {
 } from "@/events/holidays";
 import { readEventContext } from "@/events/readContext";
 import { findEventTopic } from "@/events/topics";
+import { logFeedRead } from "@/ops/mcpUsage";
 import { todayIso } from "@/time/buffaloDate";
 
 // Next validates a route's GET signature at build time; an optional request
@@ -14,6 +15,7 @@ import { todayIso } from "@/time/buffaloDate";
 export async function serveCalendarFeed(request: Request) {
   // ?topic=tech narrows the feed to one event topic, ?holiday=christmas to
   // one holiday roundup in its season.
+  logFeedRead(request, "/events/calendar.ics");
   const params = new URL(request.url).searchParams;
   const topicSlug = params.get("topic");
   const holidaySlug = params.get("holiday");

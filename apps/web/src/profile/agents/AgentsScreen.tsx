@@ -10,8 +10,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { AgentLog } from "./AgentLog";
 import styles from "./Agents.module.css";
-import { agentsApi, type AgentsApi } from "./agentsApi";
+import {
+  agentHelpKey,
+  agentsApi,
+  agentsViewKey,
+  readAgentHelp,
+  type AgentsApi,
+} from "./agentsApi";
 
 import {
   CrosshairProvider,
@@ -55,7 +62,9 @@ import {
   UserCheck,
   Users,
 } from "@/icons";
+import { counted } from "@/lib/counted";
 import { agentMarkOf } from "@/profile/marks";
+import { useOwnerRead } from "@/profile/ownerReads";
 import { usePhone } from "@/profile/projects/measures/ProjectsTable";
 import { percent } from "@/profile/projects/measures/words";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -107,8 +116,8 @@ const MAY: readonly { scope: KeyScope; glyph: ReactNode }[] = [
 const COLUMNS = [
   { key: "may", label: "May" },
   { key: "reach", label: "Reaches" },
-  { key: "recorded", label: "Recorded" },
-  { key: "last", label: "Last recorded" },
+  { key: "recorded", label: "Updates" },
+  { key: "last", label: "Last update" },
   { key: "on", label: "On" },
 ] as const;
 
@@ -127,10 +136,6 @@ function copyOut(text: string, what: string) {
     () => say({ look: "toast", text: `${what} copied`, irreversible: true }),
     () => failed("Select it and copy instead"),
   );
-}
-
-function plural(count: number, one: string, many = `${one}s`) {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 }
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
@@ -213,41 +218,37 @@ export function AgentsBody({
   onSignedOut: () => void;
 }) {
   const phone = usePhone();
-  const [view, setView] = useState<AgentsView | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [help, setHelp] = useState<Help>({ status: "loading" });
+  // Your agents and their help come from the cache every signed-in page
+  // shares: shown at once when held, read again behind them.
+  const viewRead = useOwnerRead(ready ? uid : null, agentsViewKey(api), () =>
+    api.read(),
+  );
+  const view = viewRead.value ?? null;
+  const error = viewRead.error;
+  const ids = view ? view.projects.map((project) => project.id) : null;
+  const helpRead = useOwnerRead(
+    ready ? uid : null,
+    ids ? agentHelpKey(api, ids) : null,
+    () => readAgentHelp(api, ids ?? []),
+  );
+  const help: Help = helpRead.value
+    ? { status: "ready", value: helpRead.value }
+    : helpRead.error
+      ? { status: "failed" }
+      : { status: "loading" };
   const [connecting, setConnecting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   // Switched off this visit: the row stays, greyed, so you see it took.
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
 
-  const reload = useCallback(async () => {
-    try {
-      const next = await api.read();
-      setView(next);
-      setError(null);
-      const ids = next.projects.map((project) => project.id);
-      if (!ids.length) {
-        setHelp({ status: "ready", value: {} });
-        return;
-      }
-      const read = await api.help(ids).catch(() => null);
-      setHelp(read ? { status: "ready", value: read } : { status: "failed" });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Your agents didn’t load.");
-    }
-  }, [api]);
+  const reload = () =>
+    Promise.all([viewRead.again(), helpRead.again()]).then(() => undefined);
 
   useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    if (!uid) {
+    if (ready && !uid) {
       onSignedOut();
-      return;
     }
-    void reload();
-  }, [ready, uid, reload, onSignedOut]);
+  }, [ready, uid, onSignedOut]);
 
   const agents = useMemo(() => view?.agents ?? [], [view]);
   const empty = view !== null && agents.length === 0;
@@ -260,7 +261,7 @@ export function AgentsBody({
         await api.revoke(agent.id);
         setOff((current) => new Set(current).add(agent.id));
         say({
-          text: `${agent.name} switched off. What it recorded stays.`,
+          text: `${agent.name} switched off. Its updates stay.`,
           irreversible: true,
         });
       } catch (err) {
@@ -274,7 +275,7 @@ export function AgentsBody({
     <div className={styles["page"]}>
       <PageBar
         title="Agents"
-        purpose="What each agent may do and did"
+        purpose="What your agents can do, and did"
         action={
           empty ? null : (
             <Button
@@ -308,18 +309,15 @@ export function AgentsBody({
         <CrosshairProvider>
           {view === null && !error ? (
             <LeadRow label="Your agents" busy>
-              {[
-                "Recording this week",
-                "Recorded",
-                "Agent help",
-                "Last recorded",
-              ].map((label) => (
-                <Figure
-                  key={label}
-                  label={label}
-                  empty={<Skeleton variant="block" />}
-                />
-              ))}
+              {["Active this week", "Updates", "Agent help", "Last update"].map(
+                (label) => (
+                  <Figure
+                    key={label}
+                    label={label}
+                    empty={<Skeleton variant="block" />}
+                  />
+                ),
+              )}
             </LeadRow>
           ) : view ? (
             <Lead view={view} help={help} />
@@ -339,7 +337,7 @@ export function AgentsBody({
             </ul>
           ) : (
             <ChartTable
-              caption="Your agents: what each may do and reach, and what it recorded over twelve weeks"
+              caption="Your agents: what each may do and reach, and its updates over twelve weeks"
               head="Agent"
               columns={COLUMNS}
             >
@@ -358,6 +356,9 @@ export function AgentsBody({
             </ChartTable>
           )}
         </CrosshairProvider>
+        {view ? (
+          <AgentLog key={uid ?? ""} api={api} initial={view.calls ?? null} />
+        ) : null}
       </div>
       {opened && view ? (
         <AgentPeek
@@ -473,34 +474,34 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
   return (
     <LeadRow label="Your agents">
       <Figure
-        label="Recording this week"
+        label="Active this week"
         value={String(active[WEEKS - 1] ?? 0)}
         unit={`of ${n}`}
         chart={
           <WeekBars
-            label={`Recording this week: ${active[WEEKS - 1] ?? 0} of ${n} agents recorded something.`}
+            label={`Active this week: ${active[WEEKS - 1] ?? 0} of ${n} agents added an update.`}
             values={active}
             max={n}
             height={LEAD_CHART}
             tip={(w) => ({
               when: weekTo(endAt, w),
-              value: `${active[w] ?? 0} of ${n} recording`,
+              value: `${active[w] ?? 0} of ${n} active`,
             })}
           />
         }
       />
       <Figure
-        label="Recorded"
+        label="Updates"
         value={recordedAll.toLocaleString("en-US")}
         unit="in 12 weeks"
         chart={
           <WeekBars
-            label={`Recorded: ${plural(recordedAll, "record")} written by your agents in twelve weeks.`}
+            label={`Updates: ${counted(recordedAll, "update")} added by your agents in twelve weeks.`}
             values={recorded}
             height={LEAD_CHART}
             tip={(w) => ({
               when: weekTo(endAt, w),
-              value: plural(recorded[w] ?? 0, "record"),
+              value: counted(recorded[w] ?? 0, "update"),
             })}
           />
         }
@@ -532,7 +533,7 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
         }
       />
       <Figure
-        label="Last recorded"
+        label="Last update"
         value={
           lastDays === null ? "–" : lastDays === 0 ? "today" : `${lastDays}d`
         }
@@ -542,14 +543,14 @@ function Lead({ view, help }: { view: AgentsView; help: Help }) {
           <SinceBullet
             label={
               lastDays === null
-                ? "Last recorded: nothing yet."
-                : `Last recorded: ${lastDays === 0 ? "today" : `${plural(lastDays, "day")} ago`}.`
+                ? "Last update: nothing yet."
+                : `Last update: ${lastDays === 0 ? "today" : `${counted(lastDays, "day")} ago`}.`
             }
             days={lastDays}
             height={LEAD_CHART}
             tip={
               last
-                ? { when: short.format(Date.parse(last)), value: "Last record" }
+                ? { when: short.format(Date.parse(last)), value: "Last update" }
                 : null
             }
           />
@@ -667,13 +668,13 @@ function RecordedChart({
   const total = sum(agent.weeks);
   return (
     <WeekBars
-      label={`${agent.name} recorded ${plural(total, "thing")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
+      label={`${agent.name} added ${counted(total, "update")} in 12 weeks, ${(agent.weeks.at(-1) ?? 0).toLocaleString("en-US")} this week.`}
       values={agent.weeks}
       height={height}
       title={agent.name}
       tip={(w) => ({
         when: weekTo(endAt, w),
-        value: plural(agent.weeks[w] ?? 0, "record"),
+        value: counted(agent.weeks[w] ?? 0, "update"),
       })}
     />
   );
@@ -739,19 +740,20 @@ function AgentTableRow({
         <RecordedChart agent={agent} endAt={endAt} height={ROW_CHART} />
       </ChartCell>
       {days === null ? (
-        <ChartCellNone label={`${agent.name} has recorded nothing yet`} />
+        <ChartCellNone label={`${agent.name} has added no updates yet`} />
       ) : (
         <ChartCell
           value={days === 0 ? "today" : `${days}d`}
           tone={days >= 14 ? "warn" : undefined}
+          side
         >
           <SinceBullet
-            label={`${agent.name} last recorded ${days === 0 ? "today" : `${plural(days, "day")} ago`}.`}
+            label={`${agent.name} last added an update ${days === 0 ? "today" : `${counted(days, "day")} ago`}.`}
             days={days}
             title={agent.name}
             tip={{
               when: short.format(Date.parse(agent.lastRecordedAt ?? endAt)),
-              value: "Last record",
+              value: "Last update",
             }}
           />
         </ChartCell>
@@ -848,12 +850,12 @@ function AgentPeek({
         <PeekAction>
           <label className={styles["switchLine"]}>
             <OnSwitch agent={agent} off={off} onOff={onOff} />
-            <span>{off ? "Off. What it recorded stays." : "On"}</span>
+            <span>{off ? "Off. Its updates stay." : "On"}</span>
           </label>
         </PeekAction>
       }
     >
-      <PeekSection title="Recorded">
+      <PeekSection title="Updates">
         <div className={styles["peekChart"]}>
           <span className={styles["phoneValue"]}>
             {sum(agent.weeks).toLocaleString("en-US")} in 12 weeks
@@ -899,7 +901,7 @@ function AgentPeek({
                 () => api.change(agent.id, { projectIds }),
                 projectIds === null
                   ? `${agent.name} reaches all your projects`
-                  : `${agent.name} reaches ${plural(projectIds.length, "project")}`,
+                  : `${agent.name} reaches ${counted(projectIds.length, "project")}`,
                 "Couldn’t change its projects.",
               )
             }

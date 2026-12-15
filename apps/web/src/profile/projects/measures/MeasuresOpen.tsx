@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { LaneChart, type MeasureView } from "./charts";
 import styles from "./MeasuresOpen.module.css";
@@ -14,16 +14,16 @@ import {
 
 import {
   BrandMark,
-  EmptySlot,
+  EvidenceBody,
   Figure,
   StageLadder,
   type StageName,
 } from "@/components/patterns/Instrument";
-import { ButtonLink } from "@/components/ui/Button";
-import { FILLS_STAGE, kindMark, type Marked } from "@/profile/marks";
-import { readYourReadings } from "@/profile/public/record/ownerActions";
-import { ownerToken } from "@/profile/public/record/ownerClient";
+import { kindMark, type Marked } from "@/profile/marks";
+import { readingsKey, readReadings, useHeldReads } from "@/profile/ownerData";
+import { peekOwnerRead } from "@/profile/ownerReads";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import { useAuthStore } from "@/stores/authStore";
 
 /*
  * One project's measures as the project page and its Peek both draw them:
@@ -39,27 +39,30 @@ export type Read =
 
 /** One project's readings, read for its own page. */
 export function useProjectReadings(projectId: string) {
-  const [read, setRead] = useState<Read>({ status: "loading" });
-  const [asked, setAsked] = useState(0);
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  useHeldReads();
   useEffect(() => {
-    let live = true;
-    void ownerToken()
-      .then((token) => readYourReadings(token, [projectId]))
-      .catch(() => ({ ok: false as const }))
-      .then((result) => {
-        if (live) {
-          setRead(
-            result.ok
-              ? { status: "ready", value: result.value[projectId] ?? null }
-              : { status: "failed" },
-          );
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, [projectId, asked]);
-  return { read, again: () => setAsked((n) => n + 1) };
+    if (uid) {
+      void readReadings(uid, [projectId]);
+    }
+  }, [uid, projectId]);
+  const held = peekOwnerRead<ProjectReadings | null>(
+    uid,
+    readingsKey(projectId),
+  );
+  const read: Read = held.at
+    ? { status: "ready", value: held.value ?? null }
+    : held.error
+      ? { status: "failed" }
+      : { status: "loading" };
+  return {
+    read,
+    again: () => {
+      if (uid) {
+        void readReadings(uid, [projectId], null, { force: true });
+      }
+    },
+  };
 }
 
 /** Where sources are connected: the Sources page. */
@@ -84,14 +87,15 @@ export function MeasureFigure({
   view,
   height,
   title,
-  noted = false,
 }: {
   view: MeasureView;
   height: number;
   title?: string;
-  /** The one-line formula under the chart (the project page). */
-  noted?: boolean;
 }) {
+  // Nothing connected can report it: a dash. The page's one button asks.
+  if (view.empty) {
+    return <Figure label={FORMULAS[view.key].name} value="–" />;
+  }
   return (
     <Figure
       label={FORMULAS[view.key].name}
@@ -114,54 +118,15 @@ export function MeasureFigure({
       }
       tone={view.tone}
       chart={view.chart(height, title)}
-      note={noted ? FORMULAS[view.key].line : undefined}
-    />
-  );
-}
-
-/**
- * People using it: a count only a visitor counter or analytics source
- * writes, so until one is connected it is the slot that names them.
- */
-export function UsedFigure({
-  r,
-  height,
-  noted = false,
-}: {
-  r: ProjectReadings;
-  height: number;
-  noted?: boolean;
-}) {
-  const counted = r.lanes.used.reduce((a, b) => a + b, 0);
-  const sources = FILLS_STAGE.used ?? [];
-  return (
-    <Figure
-      label="People using it"
-      value={counted ? String(counted) : undefined}
-      unit={counted ? "counts in 12 weeks" : undefined}
-      chart={
-        counted ? (
-          <LaneChart
-            r={r}
-            lane="used"
-            label="People using it"
-            height={height}
+      evidence={{
+        label: view.evidence.label,
+        body: (
+          <EvidenceBody
+            head={view.evidence.head}
+            records={view.evidence.records}
           />
-        ) : undefined
-      }
-      empty={
-        counted ? undefined : (
-          <EmptySlot
-            sources={sources}
-            action={
-              <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
-                Connect
-              </ButtonLink>
-            }
-          />
-        )
-      }
-      note={noted ? "visitors read from a counter" : undefined}
+        ),
+      }}
     />
   );
 }
@@ -201,26 +166,21 @@ export function ProjectLadder({
     }
   }
   return (
-    <StageLadder
-      stage={stage}
-      reached={reached}
-      fills={FILLS_STAGE}
-      compact={compact}
-    />
+    // Rungs ahead stay blank: the page's one button asks for their source.
+    <StageLadder stage={stage} reached={reached} compact={compact} />
   );
 }
 
-/** The lanes that can't fill without a source of their own. */
-const LANE_FILLS: Readonly<
-  Partial<Record<keyof ProjectReadings["lanes"], readonly Marked[]>>
-> = {
-  used: FILLS_STAGE.used ?? [],
-  sold: FILLS_STAGE.paid ?? [],
-};
+/** The lanes drawn even before anything lands in them; empty, a dash. */
+const ALWAYS: ReadonlySet<keyof ProjectReadings["lanes"]> = new Set([
+  "made",
+  "used",
+  "sold",
+]);
 
 /**
  * Twelve weeks, a lane per kind of evidence, one crosshair through all of
- * them. A lane no source can fill yet is the slot that names its sources.
+ * them. A lane nothing has filled yet is a muted dash.
  */
 export function ProjectTimeline({
   r,
@@ -234,8 +194,7 @@ export function ProjectTimeline({
   compact?: boolean;
 }) {
   const lanes = (Object.keys(LANE_WORDS) as (keyof typeof LANE_WORDS)[]).filter(
-    (lane) =>
-      lane === "made" || lane in LANE_FILLS || r.lanes[lane].some((n) => n > 0),
+    (lane) => ALWAYS.has(lane) || r.lanes[lane].some((n) => n > 0),
   );
   const total = r.lanes.made.reduce((a, b) => a + b, 0);
   return (
@@ -253,13 +212,14 @@ export function ProjectTimeline({
         </p>
       )}
       {lanes.map((lane) => {
-        const empty = !r.lanes[lane].some((n) => n > 0) && LANE_FILLS[lane];
+        const empty = lane !== "made" && !r.lanes[lane].some((n) => n > 0);
         return (
           <div key={lane} className={styles["lane"]}>
             <span className={styles["laneName"]}>{LANE_WORDS[lane]}</span>
             {empty ? (
-              <span className={styles["laneEmpty"]}>
-                <EmptySlot sources={empty} />
+              <span className={styles["laneNone"]}>
+                <span aria-hidden="true">–</span>
+                <span className="sr-only">Nothing yet</span>
               </span>
             ) : (
               <LaneChart

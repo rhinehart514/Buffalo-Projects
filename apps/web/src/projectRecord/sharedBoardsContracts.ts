@@ -85,51 +85,8 @@ export interface SharedBoard {
   present?: { uid: string; until: number }[];
   invites: BoardInvite[];
 }
-export interface BoardPreview {
-  name: string;
-  role: Exclude<BoardRole, "owner">;
-  projects: (BoardGrant & { name: string })[];
-  expiresAt: string;
-}
-export interface BoardsReply {
-  boards: SharedBoard[];
-  people: Record<string, string>;
-}
 export interface BoardReply {
   ok: true;
   boardId: string;
   token?: string;
 }
-
-export const boardReviewSchema = z
-  .object({ action: z.literal("accessPreview"), ...board })
-  .strict();
-export interface BoardAccessPreview {
-  projects: {
-    projectId: string;
-    name: string;
-    pinned: boolean;
-    links: number;
-    rights: {
-      uid: string;
-      grant: BoardGrant["role"] | null;
-      retained: BoardGrant["role"] | "owner" | null;
-    }[];
-  }[];
-}
-
-export const boardPresenceSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("appear"), ...board }).strict(),
-  z
-    .object({
-      action: z.literal("renew"),
-      ...board,
-      lease: z.string().regex(/^[a-f0-9]{64}$/u),
-    })
-    .strict(),
-  z.object({ action: z.literal("hide"), ...board }).strict(),
-]);
-export type PresenceCommand = z.infer<typeof boardPresenceSchema>;
-export type PresenceReply =
-  | { lease: string; until: number }
-  | { lease: null; until: null };

@@ -296,3 +296,75 @@ export function createOrganizationClaimStatusHandler(
     }
   };
 }
+
+/**
+ * DELETE: the signed-in person withdraws their own pending request. The
+ * request's id is made from the Organization and the caller's own account,
+ * so nobody reaches anyone else's. It is deleted, not kept as withdrawn.
+ */
+export function createOrganizationClaimWithdrawHandler(
+  dependencies: Partial<ClaimRouteDependencies> = {},
+) {
+  const resolved = resolveDependencies(dependencies);
+
+  return async function withdrawClaim(
+    request: Request,
+    idOrSlug: string,
+  ): Promise<Response> {
+    const subject = await resolved.authenticate(request);
+    if (!subject) {
+      return privateJson({ error: "Authentication required" }, 401);
+    }
+    const rateLimit = await resolved.rateLimit(
+      request,
+      `organization-claim-withdraw:${subject.uid}`,
+    );
+    if (!rateLimit.allowed) {
+      return (
+        rateLimit.response ??
+        privateJson({ error: "Too many claim requests" }, 429)
+      );
+    }
+    const identifier = normalizedIdentifier(idOrSlug);
+    if (!identifier) {
+      return privateJson({ error: "Invalid Organization identity" }, 400);
+    }
+
+    // A page asked for through Add an organization isn't public yet; its id
+    // is what the person holds, and their own request is all it can reach.
+    let organizationId = identifier;
+    try {
+      const result = await resolved.findOrganization({ idOrSlug: identifier });
+      if (result.found && result.projection) {
+        organizationId = result.projection.organization.id;
+      }
+    } catch {
+      // Fall back to the id as given.
+    }
+
+    try {
+      await resolved.store.withdraw({
+        organizationId,
+        subjectId: subject.uid,
+        now: resolved.now(),
+      });
+      return privateJson({ ok: true, status: "available" });
+    } catch (error) {
+      if (error instanceof OrganizationClaimRequestError) {
+        if (error.code === "unavailable") {
+          return privateJson(
+            { error: "You have no pending request on this page" },
+            404,
+          );
+        }
+        if (error.code === "conflict") {
+          return privateJson(
+            { error: "Your request was already answered" },
+            409,
+          );
+        }
+      }
+      return privateJson({ error: "Request could not be withdrawn" }, 503);
+    }
+  };
+}

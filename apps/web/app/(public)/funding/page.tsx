@@ -12,10 +12,12 @@ import {
 import { peekFunding } from "./peekFunding";
 
 import { Link } from "@/components/common/Link";
+import { WatchWithAI } from "@/components/common/WatchWithAI";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
-import { DeadlineTile } from "@/components/ui/DeadlineTile";
+import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
 import {
+  countFunding,
   fundingCheckedAt,
   fundingProgramPath,
   FUNDING_PATH,
@@ -28,25 +30,38 @@ import {
   type FundingProgram,
 } from "@/funding/contracts";
 import {
+  fundingAmount,
   fundingAward,
-  fundingClosingWithin,
-  fundingDaysLeft,
-  fundingDeadlineDetail,
+  fundingCountFigures,
   fundingDueSoon,
-  fundingWhen,
+  fundingTown,
+  organizerShortName,
+  fundingWhenCounted,
 } from "@/funding/display";
+import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { organizationMark } from "@/organizations/marks";
+import { todayIso } from "@/time/buffaloDate";
 
-const TITLE = "Money and programs for Buffalo founders";
+const TITLE = "Funding for builders in Buffalo and WNY";
+/** The search title says it the way founders ask: funding, accelerators, investors. */
+const SEARCH_TITLE = "Buffalo Startup Funding, Accelerators & Investors";
 const DESCRIPTION =
-  "Every grant, loan, investment fund, pitch competition, accelerator and incubator open to people starting companies in Buffalo and Western New York. Quoted from each organizer's own page, free.";
+  "Every grant, loan, investor, pitch competition, accelerator and incubator open to startups in Buffalo and Western New York right now, soonest deadline first. Quoted from each organizer's own page, free.";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: { absolute: `${TITLE} | Buffalo Projects` },
+  title: { absolute: `${SEARCH_TITLE} | Buffalo Projects` },
   description: DESCRIPTION,
   path: FUNDING_PATH,
+  // Feed readers, Slack and Discord feed apps and agents find the feeds here.
+  alternates: {
+    types: {
+      "application/feed+json": `${FUNDING_FEED_PATH}.json`,
+      "application/rss+xml": `${FUNDING_FEED_PATH}.xml`,
+      "text/calendar": FUNDING_CALENDAR_PATH,
+    },
+  },
 });
 
 /** Deadlines pass by the day, so the list is rebuilt each hour. */
@@ -67,11 +82,15 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     id: program.id,
     href: fundingProgramPath(program.id),
     name: program.name,
-    organizer: program.organizer.name,
+    organizer: organizerShortName(program.organizer.name),
+    place: fundingTown(program)?.name ?? null,
+    mark: organizationMark(program.organizer.name)?.src ?? null,
     kind: FUNDING_KIND_LABELS[program.kind],
     group: GROUPS[program.kind],
-    award: fundingAward(program),
-    when: fundingWhen(program),
+    // The stated amount when its page gives one ("Up to $5,000"), so the
+    // column reads at a glance; the whole sentence is in the peek.
+    award: fundingAmount(program) ?? fundingAward(program),
+    when: fundingWhenCounted(program, today),
     whenSort:
       program.status === "deadline"
         ? `0 ${program.deadline}`
@@ -92,10 +111,6 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
       .toLocaleLowerCase(),
   };
 }
-
-/** A deadline inside this many days gets a tile above the list. */
-const CLOSING_DAYS = 40;
-const MAX_TILES = 3;
 
 export default function FundingPage() {
   const today = todayIso();
@@ -131,29 +146,23 @@ export default function FundingPage() {
     ],
   };
 
-  const closing = fundingClosingWithin(programs, today, CLOSING_DAYS);
-  const rolling = programs.filter((program) => program.status === "rolling");
-
   return (
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title={TITLE}
-      figures={[
-        { value: programs.length.toLocaleString("en-US"), label: "open" },
-        {
-          value: closing.length.toLocaleString("en-US"),
-          label: `closing in ${CLOSING_DAYS} days`,
-        },
-        { value: rolling.length.toLocaleString("en-US"), label: "rolling" },
-      ]}
-      summary={
-        <>
-          Grants, loans, investment, pitch competitions, accelerators and
-          incubators you can apply to from Western New York, soonest deadline
-          first. Every line is quoted from the organizer&rsquo;s own page
-          {checkedAt ? `, checked ${formatBuffaloDate(checkedAt)}` : ""}.
-        </>
+      actions={
+        <WatchWithAI
+          hosts={agentWatchHosts(FUNDING_WATCH)}
+          calendarUrl={FUNDING_WATCH.calendarUrl}
+        />
       }
+      figures={fundingCountFigures(countFunding(today))}
+      summary="Grants, loans, investment and programs you can apply to from WNY, soonest deadline first."
+      stamp={{
+        from: "each organizer’s own page",
+        checkedAt: checkedAt ?? null,
+        ask: true,
+      }}
       structuredData={structuredData}
       more={
         <div className={styles["after"]}>
@@ -163,42 +172,26 @@ export default function FundingPage() {
           <section className={styles["how"]} aria-labelledby="funding-how">
             <h2 id="funding-how">How this list works</h2>
             <p>
-              We read each program&rsquo;s own page and keep only what it says:
+              We check each program&rsquo;s own page and keep only what it says:
               the amount, the deadline, who can apply and whether it takes
               equity. A program leaves the list the day its deadline passes. The
               organizer decides who gets in; we apply for no one and take no
               stake.
             </p>
             <p>
-              Your AI assistant can search this list and the federal calls too,
-              through the{" "}
-              <Link href="/developers">Buffalo Projects MCP server</Link>. Run a
-              program that belongs here, or see a line that&rsquo;s wrong? Tell
-              us at a <Link href="/tuesdays">Tuesday night</Link> or on the
+              Your agent can search this list and the federal calls too, through
+              the <Link href="/developers">Buffalo Projects MCP server</Link>.
+              Run a program that belongs here, or see a line that&rsquo;s wrong?
+              Tell us at a <Link href="/tuesdays">Tuesday night</Link> or on the
               organizer&rsquo;s page for it.
             </p>
           </section>
         </div>
       }
     >
-      {closing.length ? (
-        <ul className={styles["deadlines"]} aria-label="Closing soon">
-          {closing.slice(0, MAX_TILES).map((program) => (
-            <li key={program.id}>
-              <Link
-                href={fundingProgramPath(program.id)}
-                className={styles["deadline"]}
-              >
-                <DeadlineTile
-                  days={fundingDaysLeft(program, today) ?? 0}
-                  title={program.name}
-                  detail={fundingDeadlineDetail(program)}
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {/* Deadlines are a count of days in the list's own column, soonest
+          first, so nothing is stacked above it (Jacob, 2026-12-14: no stat
+          block above a list). */}
       <NuqsAdapter>
         <MotionProvider>
           <FundingIndex
