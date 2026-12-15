@@ -33,6 +33,7 @@ import {
   fundingDueSoon,
   fundingWhenCounted,
 } from "@/funding/display";
+import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationMark } from "@/organizations/marks";
@@ -48,6 +49,14 @@ export const metadata: Metadata = publicPageMetadata({
   title: { absolute: `${SEARCH_TITLE} | Buffalo Projects` },
   description: DESCRIPTION,
   path: FUNDING_PATH,
+  // Feed readers, Slack and Discord feed apps and agents find the feeds here.
+  alternates: {
+    types: {
+      "application/feed+json": `${FUNDING_FEED_PATH}.json`,
+      "application/rss+xml": `${FUNDING_FEED_PATH}.xml`,
+      "text/calendar": FUNDING_CALENDAR_PATH,
+    },
+  },
 });
 
 /** Deadlines pass by the day, so the list is rebuilt each hour. */

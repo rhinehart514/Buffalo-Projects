@@ -10,6 +10,7 @@ import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
+import { feedLinksMarkdown } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { eventIndexPage } from "@/events/publicPages";
@@ -63,6 +64,10 @@ ${llmsPageLinks(reportDiscoveryPages())}
 
 - [Projects](${SITE_URL}/projects): Say what you're building in a sentence, or paste a repository or site to see it read. Keep it by email or GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
 - [Builder MCP](${SITE_URL}/developers#builder-mcp): A builder's own agent signs in at ${AGENT_MCP_URL} and works on that builder's private Projects with ${BUILDER_TOOLS.length} tools: ${BUILDER_TOOLS.map((tool) => tool.name).join(", ")}. It starts the builder's projects (buffalo.start, each private, its repository's twelve weeks read right away), records what happened and links sources; Stage moves only on evidence a source shows (a linked repository's commits, a passing site check or deploy, a count of users, a live payment), never on what an agent writes. Not part of the public /mcp.
+
+## Feeds and calendars
+
+${feedLinksMarkdown()}
 
 ## Organizations
 

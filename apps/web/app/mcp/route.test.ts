@@ -69,6 +69,11 @@ describe("/mcp", () => {
       "io.github.rhinehart514/buffalo-projects",
     );
     expect(initializedBody.result.instructions).toContain("find_what_matters");
+    // Agents are asked to credit results and pointed at the feeds.
+    expect(initializedBody.result.instructions).toContain(
+      "name Buffalo Projects and link its page",
+    );
+    expect(initializedBody.result.instructions).toContain("/funding/feed.json");
     expect(initialized.headers.get("mcp-session-id")).toBeNull();
 
     const listed = await post(
