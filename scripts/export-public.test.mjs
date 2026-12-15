@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   EXCLUDE,
+  exportPublic,
+  MCP_URL,
   findForbidden,
   gitleaksProblem,
   INCLUDE,
@@ -97,4 +99,23 @@ test("the checked-in files the mirror exports pass the scan", () => {
     return findForbidden(file, text);
   });
   assert.deepEqual(hits, []);
+});
+
+// The mirror is where Claude Code and Gemini CLI install from: both manifests
+// must point at the one server and carry the plugin's own version.
+test("the mirror installs as a Claude Code marketplace and a Gemini CLI extension", () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const out = mkdtempSync(join(tmpdir(), "buffalo-export-"));
+  after(() => rmSync(out, { recursive: true, force: true }));
+  exportPublic({ ref: "HEAD", out, repoRoot });
+  const read = (path) => JSON.parse(readFileSync(join(out, path), "utf8"));
+  const plugin = read("plugins/buffalo-discovery/plugin.json");
+  const [entry] = read(".claude-plugin/marketplace.json").plugins;
+  assert.equal(entry.source, "./plugins/buffalo-discovery");
+  assert.equal(entry.version, plugin.version);
+  assert.ok(entry.mcpServers.buffalo.url.startsWith(`${MCP_URL}?`));
+  const gemini = read("gemini-extension.json");
+  assert.equal(gemini.version, plugin.version);
+  assert.ok(gemini.mcpServers.buffalo.httpUrl.startsWith(`${MCP_URL}?`));
+  assert.match(readFileSync(join(out, "README.md"), "utf8"), /needs a free Buffalo Projects account/);
 });
