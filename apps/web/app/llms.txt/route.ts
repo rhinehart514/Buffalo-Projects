@@ -82,6 +82,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 - [Public MCP](${SITE_URL}/mcp): Accountless, rate-limited Streamable HTTP for jobs, events, organizations, funding and project checks. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Every tool reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
+- [A2A agent card](${SITE_URL}/.well-known/agent-card.json): The same capabilities as an Agent2Agent card (skills, examples, the MCP endpoint), for agent registries.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)

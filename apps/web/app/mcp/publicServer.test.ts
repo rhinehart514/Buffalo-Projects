@@ -9,6 +9,7 @@ import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
+import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicMapItem } from "@/map/types";
 import type { JobsMcpReporting } from "@/jobs/jobsMcpService";
@@ -336,6 +337,7 @@ describe("public MCP domain composition", () => {
       organizationId: "organization:example",
       jobs: [],
       events: [],
+      credit: resultCredit("list_organization_activity"),
     });
   });
 });
@@ -768,7 +770,10 @@ describe("reports, pay by role, venues and compact coverage", () => {
     expect(result.pageUrl).toBe("https://buffaloprojects.com/jobs/pay?via=mcp");
     expect(result.minimumPostings).toBe(5);
     expect(result.rows.length).toBeLessThanOrEqual(5);
-    expect(result).toEqual(readPayByRole({ limit: 5, offset: 0 }));
+    expect(result).toEqual({
+      ...readPayByRole({ limit: 5, offset: 0 }),
+      credit: resultCredit("get_pay_by_role"),
+    });
     for (const row of result.rows) {
       expect(row.postingsWithPay).toBeGreaterThanOrEqual(5);
       expect(row.lowestPosted).toBeLessThanOrEqual(row.typicalHigh);
@@ -1058,4 +1063,68 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
       totalMatching: 0,
     });
   });
+});
+
+describe("every public read result says how to credit it (12/15)", () => {
+  async function call(
+    name: string,
+    args: ToolCallParameters["arguments"] = {},
+  ) {
+    return (await post("tools/call", { name, arguments: args })).json();
+  }
+
+  it("declares credit in each read tool's output schema, and not in the write or the ChatGPT card", async () => {
+    const body = await (await post("tools/list")).json();
+    for (const tool of body.result.tools) {
+      if (!tool.outputSchema) {
+        continue;
+      }
+      expect(
+        Object.hasOwn(tool.outputSchema.properties ?? {}, "credit"),
+        tool.name,
+      ).toBe(isCreditedTool(tool.name));
+    }
+    expect(isCreditedTool("report_job_issue")).toBe(false);
+    expect(isCreditedTool("show_buffalo_opportunities")).toBe(false);
+    expect(isCreditedTool("sign_in")).toBe(false);
+    // A new public read fails here until it is credited (src/adapters/mcp/credit.ts).
+    const uncredited = new Set([
+      "report_job_issue",
+      "show_buffalo_opportunities",
+      "sign_in",
+    ]);
+    for (const name of PUBLIC_MCP_TOOLS) {
+      expect(isCreditedTool(name), name).toBe(!uncredited.has(name));
+    }
+  });
+
+  it.each([
+    [
+      "find_what_matters",
+      { request: "tech meetups this week" },
+      "https://buffaloprojects.com)",
+    ],
+    ["find_organizations", {}, "/organizations)"],
+    ["search_jobs", { limit: 2 }, "/jobs)"],
+    ["get_jobs_report", {}, "/reports)"],
+    ["search_events", {}, "/events)"],
+    ["search_funding", {}, "/funding)"],
+    ["find_funding_calls", { wnyRecord: "all" }, "/funding)"],
+    ["check_project_address", { address: "tool.example" }, "/projects)"],
+  ])(
+    "%s returns its credit in the result and its text",
+    async (name, args, page) => {
+      const body = await call(name, args);
+      expect(body.result.isError).not.toBe(true);
+      const { credit } = body.result.structuredContent;
+      expect(credit).toBe(resultCredit(name));
+      expect(credit).toContain(page);
+      expect(credit).toMatch(/name Buffalo Projects, link its page/u);
+      const text = body.result.content
+        .filter((block: { type: string }) => block.type === "text")
+        .map((block: { text: string }) => block.text)
+        .join("\n");
+      expect(text).toContain(credit);
+    },
+  );
 });
