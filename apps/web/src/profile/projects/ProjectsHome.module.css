@@ -103,8 +103,38 @@
   font-size: var(--text-meta);
 }
 
+/* Nothing yet (12/15): one title, one field, two other ways in, in one
+   column on the gutter, with no rule under it. */
+.add[data-starting] {
+  gap: calc(var(--spacing) * 4);
+  max-width: 680px;
+  padding-block: calc(var(--spacing) * 6) 0;
+  border-bottom: 0;
+}
+
+.startHead {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.startNote {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+}
+
 /* Under your repositories, the other ways in keep the same column. */
 .add[data-picking] .ask,
 .add[data-picking] .or {
   max-width: 680px;
+}
+
+.startNote:empty {
+  display: none;
 }

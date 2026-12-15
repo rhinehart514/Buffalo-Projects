@@ -55,22 +55,13 @@
   gap: calc(var(--spacing) * 6);
 }
 
+/* In the keep step the grid's gap already spaces the buttons. */
+.keep > .others {
+  margin-top: 0;
+}
+
 .keep h1 {
   overflow-wrap: anywhere;
-}
-
-.aside {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  align-items: center;
-  margin: 0;
-  color: var(--color-ink-3);
-}
-
-/* Under the field: the agent's way in, quiet, a step below. */
-.ask + .aside {
-  margin-top: calc(var(--spacing) * 3);
 }
 
 /* A phone: the button drops under the sentence. */
@@ -82,6 +73,20 @@
   }
 
   .said {
+    flex: none;
     height: 42px;
   }
+}
+
+/* The other two ways in, under the field: GitHub and your agent. */
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
+}
+
+/* What is open in Buffalo, a section below the question. */
+.around {
+  margin-top: calc(var(--spacing) * 16);
 }
