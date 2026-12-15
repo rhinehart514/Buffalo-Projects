@@ -1,3 +1,4 @@
+import { HomeCover } from "./HomeCover";
 import styles from "./HomeWeek.module.css";
 import type { HomeWeek as Week } from "./weekSelection";
 
@@ -8,7 +9,6 @@ import {
   IndexRows,
 } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
-import { CoverImage } from "@/components/ui/CoverImage";
 import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import { Mark } from "@/components/ui/Mark";
 import { JobsSinceYouLooked, NewSinceDot } from "@/jobs/SinceYouLooked";
@@ -16,7 +16,6 @@ import { compactPay } from "@/map/compactPay";
 import { organizationMark } from "@/organizations/marks";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
-import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const number = (value: number) => value.toLocaleString("en-US");
 
@@ -28,58 +27,56 @@ function AllLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
-/** A card whose host posted no picture shows its day, the way a calendar would. */
-function DateTile({ date }: { date: string }) {
-  return (
-    <span className={styles["dateTile"]} aria-hidden>
-      <span className={styles["dateMonth"]}>
-        {MONTHS[Number(date.slice(5, 7)) - 1]}
-      </span>
-      <span className={styles["dateDay"]}>{Number(date.slice(8, 10))}</span>
-    </span>
-  );
-}
-
 /**
  * "Buffalo, this week": the week in Buffalo and WNY on one page, built from
  * the same parts as every list. The grain elevators in ink across the top,
- * three numbers counted today beside the title, then the events worth
- * leaving the house for, the jobs that are new this week and the money
- * closing soon, each linked to its full list. Nothing is said twice: the
- * counts live in the head, the way around lives in the sidebar.
+ * the week's three numbers large under the title, each opening its list,
+ * then the events worth leaving the house for (their covers printed in the
+ * same ink), the jobs that are new this week and the money closing soon.
+ * Nothing is said twice: the counts live in the head, the way around lives
+ * in the sidebar.
  */
 export function HomeWeek({ week }: { week: Week }) {
   const { figures, events, jobDays, closing } = week;
-  const day = formatBuffaloDate(week.today, {
-    weekday: "long",
-    year: undefined,
-  });
+  const jobs = jobDays.flatMap((day) =>
+    day.jobs.map((job) => ({ ...job, day: day.label })),
+  );
   return (
     <IndexPage
       crumbs={[]}
       title="Buffalo, this week"
-      summary={day}
+      summary={null}
       band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
-      figures={[
-        { value: number(figures.newJobs), label: "new jobs" },
-        { value: number(figures.events), label: "events" },
-        { value: number(figures.programsOpen), label: "programs open" },
-      ]}
+      photo={
+        <ul
+          aria-label="This week, counted today"
+          className={styles["figures"]}
+          data-fill-pane=""
+        >
+          {[
+            {
+              href: "/new-this-week",
+              value: figures.newJobs,
+              label: "new jobs",
+            },
+            { href: "/events", value: figures.events, label: "events" },
+            {
+              href: "/funding",
+              value: figures.programsOpen,
+              label: "programs open",
+            },
+          ].map((figure) => (
+            <li key={figure.label}>
+              <Link href={figure.href} className={styles["figure"]}>
+                <span className={styles["figureValue"]}>
+                  {number(figure.value)}
+                </span>{" "}
+                <span className={styles["figureLabel"]}>{figure.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      }
     >
       {events.length > 0 ? (
         <section aria-labelledby="home-events" className={styles["section"]}>
@@ -92,17 +89,7 @@ export function HomeWeek({ week }: { week: Week }) {
             {events.map((event) => (
               <li key={event.key}>
                 <Link href={event.path} className={styles["event"]}>
-                  <span className={styles["cover"]}>
-                    {event.imagePath ? (
-                      <CoverImage
-                        src={event.imagePath}
-                        host={event.host}
-                        sizes="(min-width: 1024px) 320px, 90vw"
-                      />
-                    ) : (
-                      <DateTile date={event.date} />
-                    )}
-                  </span>
+                  <HomeCover src={event.imagePath} date={event.date} />
                   <span className={styles["eventCopy"]}>
                     <span
                       className={styles["when"]}
@@ -130,41 +117,30 @@ export function HomeWeek({ week }: { week: Week }) {
             firstSeen={week.firstSeen}
             windowStart={week.newSince}
           />
-          <div className={styles["jobDays"]}>
-            {jobDays.map((day) => (
-              <section
-                key={day.day}
-                aria-label={`First seen ${day.label}`}
-                className={styles["jobDay"]}
-              >
-                <h3 className={styles["jobDayHead"]}>
-                  <span>{day.label}</span>
-                  <span className={styles["jobDayCount"]}>
-                    {number(day.count)} new
+          <IndexRows label="New jobs this week, newest first">
+            {jobs.map((job) => (
+              <IndexRow
+                key={job.id}
+                href={job.path}
+                mark={
+                  <Mark
+                    name={job.employer}
+                    src={organizationMark(job.employer)?.src}
+                  />
+                }
+                title={job.title}
+                meta={[job.employer, job.pay ? compactPay(job.pay) : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+                side={
+                  <span className={styles["jobDay"]}>
+                    <NewSinceDot at={job.firstSeen} />
+                    {job.day}
                   </span>
-                </h3>
-                <IndexRows label={`New jobs first seen ${day.label}`}>
-                  {day.jobs.map((job) => (
-                    <IndexRow
-                      key={job.id}
-                      href={job.path}
-                      mark={
-                        <Mark
-                          name={job.employer}
-                          src={organizationMark(job.employer)?.src}
-                        />
-                      }
-                      title={job.title}
-                      meta={[job.employer, job.pay ? compactPay(job.pay) : null]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      side={<NewSinceDot at={job.firstSeen} />}
-                    />
-                  ))}
-                </IndexRows>
-              </section>
+                }
+              />
             ))}
-          </div>
+          </IndexRows>
         </section>
       ) : null}
       {closing.length > 0 ? (

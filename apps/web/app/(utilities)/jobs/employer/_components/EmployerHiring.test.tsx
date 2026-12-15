@@ -189,7 +189,7 @@ describe("employer careers page", () => {
       screen.getByText(/Buffalo Projects shows 5 current openings/u),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/hourly roles \$16\.00–\$72\.00 an hour/u),
+      screen.getByText(/hourly roles \$16–\$72 an hour/u),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Tops Friendly Markets careers page/u }),

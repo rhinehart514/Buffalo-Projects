@@ -51,7 +51,7 @@ describe("EventGrid", () => {
     ]);
   });
 
-  it("lists what the source said, and leaves the rest blank", () => {
+  it("lists what the source said, and says when it gave no time", () => {
     renderGrid([
       base,
       {
@@ -71,8 +71,10 @@ describe("EventGrid", () => {
     ).toHaveAttribute("href", "/organizations/infotech-wny");
     expect(betas.querySelector('[data-col="admission"]')?.textContent).toBe("");
     const night = row("Open shop night, Wed, Oct 28");
-    // No time from the source: blank, never a default.
-    expect(night.querySelector('[data-col="time"]')?.textContent).toBe("");
+    // No time from the source: said so, never a default.
+    expect(night.querySelector('[data-col="time"]')?.textContent).toBe(
+      "No time listed",
+    );
     expect(night.querySelector('[data-col="admission"]')?.textContent).toBe(
       "Free",
     );
@@ -98,7 +100,7 @@ describe("EventGrid", () => {
     ).toHaveAttribute("href", "/events/betas");
   });
 
-  it("shows the host's picture beside the title, else the host's letter", () => {
+  it("shows the host's picture beside the title, and no stand-in letter", () => {
     renderGrid([
       { ...base, imagePath: "/events/43north-finals-2026.jpg" },
       { ...base, id: "night:2026-10-29", name: "Open shop night" },
@@ -109,8 +111,53 @@ describe("EventGrid", () => {
     const night = row("Open shop night, Wed, Oct 28");
     expect(night.querySelector('[data-col="event"] img')).toBeNull();
     expect(night.querySelector('[data-col="event"]')).toHaveTextContent(
-      /^IOpen shop night$/u,
+      /^Open shop night$/u,
     );
+  });
+
+  it("under a day's heading drops the date and leads with the event", () => {
+    render(<EventGrid label="Wed, Oct 28" rows={[base]} oneDay />, {
+      wrapper: NuqsTestingAdapter,
+    });
+    const headers = within(screen.getByRole("table", { name: "Wed, Oct 28" }))
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers.slice(0, 3)).toEqual(["Event", "Time", "Venue"]);
+    expect(headers).not.toContain("Date");
+  });
+
+  it("folds one program at several branches on the same day and time", () => {
+    renderGrid([
+      {
+        ...base,
+        id: "card:kenmore",
+        name: "Make a Holiday Card!",
+        venue: "Kenmore Library",
+        timeLabel: null,
+      },
+      {
+        ...base,
+        id: "card:kenilworth",
+        name: "Make a Holiday Card!",
+        path: "/events/card-kenilworth",
+        venue: "Kenilworth Library",
+        timeLabel: null,
+      },
+      {
+        ...base,
+        id: "card:later",
+        name: "Make a Holiday Card!",
+        path: "/events/card-later",
+        venue: "Clarence Library",
+      },
+    ]);
+    const rows = screen.getAllByRole("row", { name: /Make a Holiday Card!/u });
+    // The folded one stays in the page, hidden under the first.
+    expect(rows.filter((one) => !one.hidden)).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: /Show 1 in Make a Holiday Card!/u }),
+    ).toBeInTheDocument();
+    expect(rows[0]).toHaveTextContent("Kenmore Library +1");
   });
 
   it("says so when nothing is listed", () => {

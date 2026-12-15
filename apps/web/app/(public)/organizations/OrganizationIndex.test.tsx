@@ -61,7 +61,9 @@ describe("Organization directory", () => {
     const headers = within(screen.getByRole("table", { name: "Organizations" }))
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).toEqual(["Organization", "Open now", "Next event"]);
+    // The next event's day rides with the count: a column of its own was
+    // blank on every employer's row.
+    expect(headers).toEqual(["Organization", "Open now"]);
     expect(screen.queryByText(/Sector|Claimed|Trend/u)).toBeNull();
   });
 
@@ -73,10 +75,7 @@ describe("Organization directory", () => {
       within(workshop).getByRole("link", { name: "Example Workshop" }),
     ).toHaveAttribute("href", "/organizations/example-workshop");
     expect(workshop.querySelector('[data-col="open"]')?.textContent).toBe(
-      "2 roles · 1 event",
-    );
-    expect(workshop.querySelector('[data-col="next"]')?.textContent).toBe(
-      "Wed, Dec 9",
+      "2 roles · 1 event · next Dec 9",
     );
     // What it has open, by name, after its name.
     expect(workshop.querySelector('[data-col="name"]')).toHaveTextContent(
@@ -162,7 +161,7 @@ describe("Organization directory", () => {
     ).toHaveAttribute("href", "/organizations/add");
   });
 
-  it("shows each organization's logo beside its name, else its letters", () => {
+  it("shows each organization's logo beside its name, else an empty slot", () => {
     render(
       <OrganizationIndex
         organizations={[
@@ -177,7 +176,9 @@ describe("Organization directory", () => {
     ).toHaveAttribute("src", "/jobs/brands/tapecon-mark.png");
     const studio = screen.getByRole("row", { name: "Example Studio" });
     expect(within(studio).queryByRole("img")).toBeNull();
-    expect(studio.querySelector('[data-slot="mark"]')).toHaveTextContent("ES");
+    const slot = studio.querySelector('[data-slot="mark"]');
+    expect(slot).toHaveAttribute("data-empty", "");
+    expect(slot?.textContent).toBe("");
   });
 
   it("says so when there are no Organizations at all", () => {

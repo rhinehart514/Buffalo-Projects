@@ -99,21 +99,19 @@ function coverPhoto(program: FundingProgram): PlacePhoto | null {
     : placePhoto(town.slug);
 }
 
-/** Up to three of what its page states: the amount, the date, where. */
+/**
+ * Up to three of what its page states: the amount, when, where. A deadline
+ * is left to the tile under the name, which counts its days, so the date is
+ * not said twice in the head.
+ */
 function programFigures(program: FundingProgram): PageFigure[] {
   const amount = fundingAmount(program);
   const place = fundingPlace(program);
   return [
     ...(amount ? [{ value: amount, label: "stated award" }] : []),
-    program.status === "deadline" && program.deadline
-      ? {
-          value: formatBuffaloDate(program.deadline, {
-            month: "short",
-            year: undefined,
-          }),
-          label: "apply by",
-        }
-      : { value: fundingWhen(program), label: "when" },
+    ...(program.status === "deadline"
+      ? []
+      : [{ value: fundingWhen(program), label: "when" }]),
     ...(place ? [{ value: place, label: "where" }] : []),
   ];
 }
@@ -219,9 +217,6 @@ export default async function FundingProgramPage({
                   : fundingWhen(program)}
               </DetailWord>
             </DetailProperty>
-            <DetailProperty label="Checked">
-              {formatBuffaloDate(program.checkedAt)}
-            </DetailProperty>
           </DetailProperties>
         }
       >
@@ -288,10 +283,8 @@ export default async function FundingProgramPage({
             <a href={program.sourceUrl} target="_blank" rel="noreferrer">
               {sourceHost(program.sourceUrl)}
             </a>
-            , checked against that page on{" "}
-            {formatBuffaloDate(program.checkedAt)}. {program.organizer.name}{" "}
-            decides who gets in. Buffalo Projects applies for no one and takes
-            no stake.
+            . {program.organizer.name} decides who gets in. Buffalo Projects
+            applies for no one and takes no stake.
           </p>
         </DetailSection>
       </DetailPage>

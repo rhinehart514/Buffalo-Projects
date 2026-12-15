@@ -82,7 +82,6 @@ function published(
   return { ...job, compensation, facts: { ...job.facts, pay } };
 }
 
-
 describe("employment type the source states (audit rows 10, 19, 25, 29, 30, 47, 53, 59)", () => {
   it("reads Tops' part-time openings, a Full-time title, and leaves an unstated one unknown", async () => {
     const postings = [
@@ -237,7 +236,6 @@ describe("statedEmploymentType", () => {
   });
 });
 
-
 describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   it("reads decimals after thousands separators", () => {
     expect(normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY)).toMatchObject({
@@ -325,7 +323,7 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
     }
   });
 
-  it("shows 'Pay not posted' for UB's $0, and West Herr's quote as written", () => {
+  it("shows 'Pay not posted' for UB's $0, and West Herr's range as posted", () => {
     const zero: Compensation = {
       original: "Salary Range: $0.00",
       currency: "USD",
@@ -349,10 +347,9 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
     const refreshed = normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY);
     expect(
       employerStatedPay(published(refreshed, sourceFieldPay(refreshed))),
-    ).toBe(WEST_HERR_ACCOUNTANT_PAY);
+    ).toBe("$62,353.20–$65,000.00 a year");
   });
 });
-
 
 describe("posted pay that is not a rate (audit row 9, Buffalo State 8518)", () => {
   const facts = postingPageFacts(BUFFALO_STATE_8518_PAGE);
@@ -397,7 +394,6 @@ describe("posted pay that is not a rate (audit row 9, Buffalo State 8518)", () =
     ).toBeUndefined();
   });
 });
-
 
 describe("date-only posted dates (audit rows 10, 16, 19)", () => {
   it("renders a source's calendar date as that date in Buffalo", () => {

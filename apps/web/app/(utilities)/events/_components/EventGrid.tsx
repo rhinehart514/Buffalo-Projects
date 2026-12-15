@@ -54,9 +54,25 @@ const EVENT_COLUMNS: readonly GridColumn<EventColumn>[] = [
   },
 ];
 
+/**
+ * Under a day's heading the date is said once, above, and the first column
+ * names the row: the event, then when it starts.
+ */
+const DAY_COLUMNS: readonly GridColumn<EventColumn>[] = [
+  "event",
+  "time",
+  "venue",
+  "host",
+  "admission",
+  "source",
+].map((key) => EVENT_COLUMNS.find((column) => column.key === key)!);
+
 const ADMISSION = { free: "Free", paid: "Paid" } as const;
 
-function eventRow(row: EventListRow): GridRow<EventColumn> {
+function eventRow(
+  row: EventListRow,
+  repeats: readonly EventListRow[] = [],
+): GridRow<EventColumn> {
   const action = eventRowAction(row);
   return {
     id: row.id,
@@ -64,10 +80,18 @@ function eventRow(row: EventListRow): GridRow<EventColumn> {
     href: row.path,
     cells: {
       date: row.dateLabel,
-      // Blank when the source gave no time; never a default.
-      time: row.timeLabel ?? "",
+      // What the source said, or that it said nothing; never a default.
+      time: row.timeLabel ?? (
+        <span className={styles["quiet"]}>No time listed</span>
+      ),
       event: <Link href={row.path}>{row.name}</Link>,
-      venue: row.venue ?? "",
+      venue: repeats.length ? (
+        <>
+          {row.venue} <span className={styles["quiet"]}>+{repeats.length}</span>
+        </>
+      ) : (
+        (row.venue ?? "")
+      ),
       host: row.hostPath ? (
         <Link href={row.hostPath}>{row.host}</Link>
       ) : (
@@ -83,16 +107,35 @@ function eventRow(row: EventListRow): GridRow<EventColumn> {
       venue: row.venue,
       host: row.host,
     },
-    pictures: {
-      // The host's own picture, else the host's letter, as on its page.
-      event: (
-        <span className={styles["cover"]} aria-hidden="true">
-          <CoverImage src={row.imagePath} host={row.host} sizes="24px" />
-        </span>
-      ),
-    },
+    // The host's own picture when it published one; no stand-in letter.
+    pictures: row.imagePath
+      ? {
+          event: (
+            <span className={styles["cover"]} aria-hidden="true">
+              <CoverImage src={row.imagePath} host={row.host} sizes="24px" />
+            </span>
+          ),
+        }
+      : {},
     actions: action ? [action] : [],
+    rows: repeats.map((repeat) => eventRow(repeat)),
   };
+}
+
+/**
+ * One program at several branches on one day ("Make a Holiday Card!" at two
+ * libraries) folds under its first listing, so different events rise. Only
+ * the same name at the same stated time folds; each still has its own row.
+ */
+function foldRepeats(rows: readonly EventListRow[]): GridRow<EventColumn>[] {
+  const byKey = new Map<string, EventListRow[]>();
+  for (const row of rows) {
+    const key = `${row.date}|${row.timeLabel ?? ""}|${row.name.trim().toLowerCase()}`;
+    byKey.set(key, [...(byKey.get(key) ?? []), row]);
+  }
+  return [...byKey.values()].map(([first, ...repeats]) =>
+    eventRow(first!, repeats),
+  );
 }
 
 /**
@@ -103,17 +146,20 @@ function eventRow(row: EventListRow): GridRow<EventColumn> {
 export function EventGrid({
   label,
   rows,
+  oneDay = false,
   empty,
 }: {
   label: string;
   rows: readonly EventListRow[];
+  /** Every row is on one day the heading names: no Date column. */
+  oneDay?: boolean;
   empty?: { readonly title: string; readonly description?: string };
 }) {
   return (
     <Grid
       label={label}
-      columns={EVENT_COLUMNS}
-      rows={rows.map(eventRow)}
+      columns={oneDay ? DAY_COLUMNS : EVENT_COLUMNS}
+      rows={foldRepeats(rows)}
       empty={empty}
       peek={peekEvent}
     />

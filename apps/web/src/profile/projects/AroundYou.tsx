@@ -3,12 +3,14 @@ import styles from "./AroundYou.module.css";
 import { Link } from "@/components/common/Link";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { cn } from "@/lib/utils";
-import type { Around } from "@/profile/projects/around";
+import type { Around, AroundDeadline } from "@/profile/projects/around";
 
 /*
  * What is open in Buffalo around your projects: the next Tuesday night and
  * the funding deadlines closing soonest, each a row on a hairline that links
- * to its own page (DESIGN.md, Sheets and steps 4: rows, not cards). The same
+ * to its own page (DESIGN.md, Sheets and steps 4: rows, not cards). Every row
+ * says the same three things in the same places: when, what, then what it
+ * gives and who runs it. The same
  * for every builder; nothing here is matched or picked for anyone.
  */
 
@@ -23,6 +25,16 @@ function shortDay(day: string): string {
   const [weekday = "", rest = ""] = day.split(", ");
   const [month = "", date = ""] = rest.split(" ");
   return `${weekday.slice(0, 3)} ${month.slice(0, 3)} ${date}`.trim();
+}
+
+/**
+ * Who runs a program, said once: the organizer without its aside ("Reach
+ * East (The Exchange at …)" is "Reach East"), and nothing when the program's
+ * name already says it.
+ */
+function whoRuns({ name, organizer }: AroundDeadline): string | null {
+  const short = organizer.replace(/\s*\(.*\)\s*$/u, "").trim();
+  return name.includes(short) ? null : short;
 }
 
 /** The rows alone: what a step in a sheet holds as its one object. */
@@ -44,7 +56,7 @@ export function AroundRows({
           </span>
           <span className={styles["name"]}>Tuesday night</span>
           <span className={styles["line"]}>
-            {night.hours} at {night.place}, independently operated. Free.
+            Free · {night.hours} at {night.place}, independently operated
           </span>
         </Link>
       </li>
@@ -58,12 +70,7 @@ export function AroundRows({
             </span>
             <span className={styles["name"]}>{deadline.name}</span>
             <span className={styles["line"]}>
-              {[
-                deadline.amount,
-                deadline.name.includes(deadline.organizer)
-                  ? null
-                  : deadline.organizer,
-              ]
+              {[deadline.amount, whoRuns(deadline)]
                 .filter(Boolean)
                 .join(" · ") || "Closes on a set date"}
             </span>

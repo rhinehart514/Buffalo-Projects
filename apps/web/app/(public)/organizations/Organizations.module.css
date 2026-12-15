@@ -64,8 +64,10 @@
   border-color: var(--color-action);
   color: var(--color-ink);
 }
-/* Nothing open reads as quiet, not as a figure. */
-.quiet {
+/* Nothing open reads as quiet, not as a figure; so does the day of the
+   next event after the count. */
+.quiet,
+.next {
   color: var(--color-ink-3);
 }
 /* What it has open, by name, quiet after the name on the same 32px row. */
@@ -145,5 +147,19 @@
   .search {
     flex-basis: 100%;
     max-width: none;
+  }
+  /* On a phone what it has open goes under the name, one line, so the name
+     reads on its own and the count ends the first line. */
+  .openings {
+    display: block;
+    margin-inline-start: 0;
+    overflow: hidden;
+    font-size: var(--text-meta);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The count alone ends the first line; the day is on its page. */
+  .next {
+    display: none;
   }
 }

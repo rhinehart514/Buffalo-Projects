@@ -164,7 +164,7 @@ describe("employerStatedPay", () => {
           },
         }),
       ),
-    ).toBe("$22 - $25 per hour");
+    ).toBe("$22–$25 an hour");
   });
 
   it("uses pay quoted from the employer's description", () => {
@@ -181,7 +181,7 @@ describe("employerStatedPay", () => {
           },
         }),
       ),
-    ).toBe("$19.00–$21.00 an hour");
+    ).toBe("$19–$21 an hour");
   });
 
   it("returns null when the employer posted no pay", () => {
@@ -466,5 +466,29 @@ describe("listing helpers", () => {
     expect(
       formatPay({ min: 29.81, max: 38.46, period: "hour", currency: "PER" }),
     ).toBe("$29.81–$38.46 an hour");
+  });
+});
+
+describe("employerStatedPay wording without an amount", () => {
+  it("treats a note about pay as no pay posted", () => {
+    // A hiring system's pay field, as published 12/15.
+    expect(
+      employerStatedPay(
+        job({
+          compensation: {
+            original:
+              "<div><i>Please note the pay range for this position starts as listed in the job posting.</i></div>",
+            currency: null,
+            min: null,
+            max: null,
+            period: "year",
+            provenance: "unknown",
+            annualMin: null,
+            annualMax: null,
+            annualization: "not_available",
+          },
+        }),
+      ),
+    ).toBeNull();
   });
 });

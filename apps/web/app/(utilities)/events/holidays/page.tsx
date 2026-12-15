@@ -75,16 +75,18 @@ export default async function HolidayEventsPage() {
             .
           </>
         }
-        aside={
-          <IndexLinks
-            title="By holiday"
-            links={guides.map((theme) => ({
+        chips={{
+          label: "Holidays",
+          current: HOLIDAYS_PATH,
+          links: [
+            { href: HOLIDAYS_PATH, label: "All holidays", count: page.count },
+            ...guides.map((theme) => ({
               href: theme.path,
               label: theme.label,
               count: theme.count,
-            }))}
-          />
-        }
+            })),
+          ],
+        }}
         more={
           <>
             <IndexAnswers title="Quick answers" answers={page.answers} />

@@ -204,7 +204,7 @@ export const LANDMARK_PHOTOS = {
   rochester: photo({
     src: "/places/rochester.jpg",
     alt: "The Genesee River and downtown Rochester from the Ford Street bridge",
-    focus: "50% 65%",
+    focus: "50% 100%",
     author: ANDRE,
     ...BY_SA_4,
     sourceUrl: `${COMMONS}Genesee_River_and_downtown_skyline_from_Ford_Street_bridge,_Rochester,_New_York_-_20190914.jpg`,

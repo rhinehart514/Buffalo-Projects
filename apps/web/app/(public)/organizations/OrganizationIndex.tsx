@@ -79,11 +79,12 @@ function inActivity(
       : organization.eventCount > 0;
 }
 
-type OrganizationColumn = "name" | "open" | "next";
+type OrganizationColumn = "name" | "open";
 
-// What each one has open now, by name and by count, and when its next event
-// is. When a source last confirmed it stays on its page (dropped from the
-// row 2026-12-10: the same day on nearly every row said nothing).
+// What each one has open now, by name and by count. When a source last
+// confirmed it stays on its page (dropped from the row 2026-12-10: the same
+// day on nearly every row said nothing). The next event's day rides in the
+// count's cell: a column of its own was blank on every employer's row.
 const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
   {
     key: "name",
@@ -95,21 +96,14 @@ const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
   {
     key: "open",
     header: "Open now",
-    width: "md",
+    width: "lg",
     sortable: true,
     sortFirst: "desc",
-  },
-  {
-    key: "next",
-    header: "Next event",
-    width: "sm",
-    sortable: true,
-    sortFirst: "asc",
-    hideBelow: "md",
+    phone: "side",
   },
 ];
 
-/** What it has open, in words; nothing open is said once, quietly. */
+/** What it has open, in words, and its next event's day; nothing open is said once, quietly. */
 function OpenNow({ organization }: { organization: OrganizationIndexItem }) {
   const parts = [
     organization.jobCount > 0
@@ -119,11 +113,26 @@ function OpenNow({ organization }: { organization: OrganizationIndexItem }) {
       ? counted(organization.eventCount, "event", "events")
       : null,
   ].filter(Boolean);
-  return parts.length > 0 ? (
-    <>{parts.join(" · ")}</>
-  ) : (
-    <span className={styles["quiet"]}>Nothing open</span>
+  if (parts.length === 0) {
+    return <span className={styles["quiet"]}>Nothing open</span>;
+  }
+  return (
+    <>
+      {parts.join(" · ")}
+      {organization.eventCount > 0 && organization.nextEventDate ? (
+        <span className={styles["next"]}>
+          {" "}
+          · next {shortDayLabel(organization.nextEventDate)}
+        </span>
+      ) : null}
+    </>
   );
+}
+
+/** "Dec 15" for a YYYY-MM-DD day, read without a zone shift. */
+function shortDayLabel(value: string): string {
+  const label = eventDateLabel(value);
+  return label.replace(/^[A-Za-z]{3}, /u, "");
 }
 
 function organizationRow(
@@ -154,14 +163,10 @@ function organizationRow(
     cells: {
       name,
       open: <OpenNow organization={organization} />,
-      next: organization.nextEventDate
-        ? eventDateLabel(organization.nextEventDate)
-        : "",
     },
     sort: {
       name: organization.name,
       open: organization.jobCount + organization.eventCount,
-      next: organization.nextEventDate ?? null,
     },
   };
 }
@@ -173,7 +178,7 @@ function registerHref(query: string): string {
 
 /**
  * Every published Organization in one dense grid: what it has open, by name
- * and by count, and its next event. Those with something open come first. A row opens the organization beside the grid.
+ * and by count, and the day of its next event. Those with something open come first. A row opens the organization beside the grid.
  */
 interface OrganizationIndexProps {
   readonly organizations: readonly OrganizationIndexItem[];

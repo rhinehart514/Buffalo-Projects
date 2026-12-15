@@ -5,10 +5,10 @@ import {
   fundingAmount,
   fundingClosingWithin,
   fundingDaysLeft,
-  fundingDeadlineDetail,
   fundingEligibilityQuotes,
   fundingPlace,
   fundingTown,
+  fundingWhenCounted,
 } from "./display";
 
 function program(overrides: Partial<FundingProgram> = {}): FundingProgram {
@@ -113,8 +113,17 @@ describe("funding display", () => {
     ).toBeNull();
   });
 
-  it("says the amount and the date on a deadline tile", () => {
-    expect(fundingDeadlineDetail(program())).toBe("$100K · apply by Jan 11");
+  it("counts a deadline in days in the list, and says the rest in words", () => {
+    const due = program();
+    expect(fundingWhenCounted(due, "2026-12-15")).toBe("27 days");
+    expect(fundingWhenCounted(due, "2027-01-10")).toBe("1 day");
+    expect(fundingWhenCounted(due, "2027-01-11")).toBe("Today");
+    expect(
+      fundingWhenCounted(
+        program({ status: "rolling", deadline: null }),
+        "2026-12-15",
+      ),
+    ).toBe("Rolling");
   });
 
   it("finds a town only where the location fact puts the program", () => {
