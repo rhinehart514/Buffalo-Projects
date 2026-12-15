@@ -7,6 +7,7 @@ import {
   recordEventSchema,
   recordProjectSchema,
   recordSourceSchema,
+  sourceKindSchema,
   type Actor,
   type AgentKey,
   type EventInput,
@@ -51,6 +52,7 @@ import {
   readOpenHandoffs,
   writeLeavingHandoffs,
 } from "./handoffStore";
+import { PUBLIC_KINDS, type PublicReader } from "./read/public";
 import {
   forgetBoardGrants,
   leaveSharedBoards,
@@ -1498,7 +1500,7 @@ export function sourceAdapterGrant(
   uid: string,
   projectId: string,
   sourceId: string,
-  adapter: "github" | "site" | "stripe" | "plausible",
+  adapter: "github" | "site" | "stripe" | "plausible" | PublicReader,
 ): ActorGrant {
   return {
     actor: { kind: "source", sourceId, adapter },
@@ -1576,7 +1578,7 @@ const factLineSchema = z.object({
 });
 const sourceFactsSchema = z.object({
   sourceId: z.string(),
-  kind: z.enum(["repo", "site"]),
+  kind: sourceKindSchema,
   readAt: z.string(),
   lines: z.array(factLineSchema).max(40),
   picture: z
@@ -1674,7 +1676,11 @@ export async function listReadableProjectIds(db: Firestore): Promise<string[]> {
   const ids = new Set<string>();
   for (const doc of snap.docs) {
     const key = String(doc.get("key") ?? "");
-    if (key.startsWith("repo:github.com/") || key.startsWith("site:")) {
+    if (
+      key.startsWith("repo:github.com/") ||
+      key.startsWith("site:") ||
+      PUBLIC_KINDS.some((kind) => key.startsWith(`${kind}:`))
+    ) {
       ids.add(String(doc.get("projectId")));
     }
   }

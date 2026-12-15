@@ -19,8 +19,10 @@ import {
 } from "../store";
 
 import { GitHubLimited, GitHubMissing } from "./github";
+import { PUBLIC_KINDS } from "./public";
 import {
   previewRepoRead,
+  readPublicInto,
   readRepoInto,
   readSiteInto,
   type ReadDeps,
@@ -101,6 +103,15 @@ async function refreshOne(
     } else if (source.kind === "site") {
       events += (await readSiteInto(db, owner, projectId, source, now, deps))
         .events;
+    } else if (PUBLIC_KINDS.includes(source.kind)) {
+      // One service not answering tonight never stops the rest of the read.
+      try {
+        events += (
+          await readPublicInto(db, owner, projectId, source, now, deps)
+        ).events;
+      } catch (error) {
+        console.error("[record-read] public source not read", source.id, error);
+      }
     }
   }
   return { events, limited };

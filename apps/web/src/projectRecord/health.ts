@@ -179,7 +179,15 @@ const WINDOW = WEEKS * 7;
 
 const SHIP_KINDS: Readonly<Record<HealthTrack, readonly SourceKind[]>> = {
   software: ["repo"],
-  made: ["store", "business", "device", "payments"],
+  made: [
+    "store",
+    "business",
+    "device",
+    "payments",
+    "channel",
+    "package",
+    "events",
+  ],
 };
 /** Sources whose writes are code being made. */
 const CODE_KINDS: readonly SourceKind[] = ["repo", "deploy"];

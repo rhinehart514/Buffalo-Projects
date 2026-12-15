@@ -250,6 +250,14 @@ export const sourceKindSchema = z.enum([
   "payments",
   /** Visitors read with a stats key (Plausible), added 12/14. */
   "analytics",
+  /** Videos, posts or episodes read from a public feed (YouTube, Substack, a podcast), added 12/14. */
+  "channel",
+  /** Versions read from a public registry (npm, PyPI, Hugging Face), added 12/14. */
+  "package",
+  /** Events hosted, read from a public host page (Luma, Meetup), added 12/14. */
+  "events",
+  /** A crowdfunding campaign's own public numbers (Kickstarter), added 12/14. */
+  "campaign",
 ]);
 export type SourceKind = z.infer<typeof sourceKindSchema>;
 
