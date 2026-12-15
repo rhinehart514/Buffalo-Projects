@@ -145,3 +145,34 @@ export async function logMcpUsage(
     // A body that cannot be read is rejected by the transport; nothing to record.
   }
 }
+
+/** Feed and calendar reads share the usage log, as method `feed/read`. */
+export const FEED_READ_METHOD = "feed/read";
+
+/**
+ * One usage line per read of a public feed or calendar, so agents and feed
+ * apps that follow Buffalo Projects are counted beside MCP callers. App
+ * Hosting hides user agents, so `?via=` on the feed URL (the place the link
+ * was handed out, such as chatgpt or claude) is what says who sent the reader.
+ * Never throws.
+ */
+export function logFeedRead(request: Request, endpoint: string): void {
+  try {
+    const event: McpUsageEvent = {
+      endpoint,
+      method: FEED_READ_METHOD,
+      tool: null,
+      client: null,
+      clientVersion: null,
+      userAgent: clip(request.headers.get("user-agent"), 120),
+      caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
+      firstParty: clip(request.headers.get(FIRST_PARTY_CLIENT_HEADER), 40),
+      via: mcpUsageVia(request.url),
+    };
+    // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.
+    // eslint-disable-next-line no-console
+    console.info(MCP_USAGE_LOG_PREFIX, JSON.stringify(event));
+  } catch {
+    // Counting a read must never fail it.
+  }
+}

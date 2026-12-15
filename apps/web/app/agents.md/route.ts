@@ -62,7 +62,7 @@ Read-only Organization embeds exist at /embed/organizations/{id}. The client loa
 
 To keep a person current without visiting, read a feed on a schedule (or add a calendar once). ${FEED_CREDIT}
 
-${feedLinksMarkdown()}
+${feedLinksMarkdown("agents-md")}
 
 Lines a person can hand their own agent:
 ${AGENT_SUBSCRIBE_PROMPTS.map((prompt) => `- "${prompt}"`).join("\n")}
