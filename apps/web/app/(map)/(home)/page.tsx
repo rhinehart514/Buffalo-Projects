@@ -168,7 +168,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <HomeWeek week={week} jobsOpen={projection.data.counts.currentOpenings} />
+      <HomeWeek week={week} />
     </>
   );
 }
