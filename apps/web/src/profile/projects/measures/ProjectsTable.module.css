@@ -199,3 +199,23 @@
     display: block;
   }
 }
+
+/* A row with nothing to count: one muted line and its one move. */
+.rowNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* A measure its sources can't report: a dash, level with the figures. */
+.dash {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

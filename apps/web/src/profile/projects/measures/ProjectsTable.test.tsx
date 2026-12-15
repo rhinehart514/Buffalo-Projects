@@ -181,3 +181,39 @@ it("offers Delete in Peek, closing it onto the next row", async () => {
     expect(screen.getByRole("link", { name: "Second" })).toHaveFocus(),
   );
 });
+
+it("says once per row that nothing is connected, or that nothing counts work yet", () => {
+  const site = {
+    id: "s2",
+    projectId: "p3",
+    kind: "site" as const,
+    key: "site:hono.dev",
+    label: "hono.dev",
+    url: "https://hono.dev/",
+    countsPublicly: true,
+    attachedBy: { kind: "person" as const, id: "ada" },
+    attachedAt: "2026-09-01T00:00:00.000Z",
+  };
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p2", "An idea"), project("p3", "A site")]}
+        readings={{
+          status: "ready",
+          value: {
+            p2: readingsFrom([], [], NOW),
+            p3: readingsFrom([site], [], NOW),
+          },
+        }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
+  );
+  expect(screen.getAllByText(/^Nothing connected yet\./u)).toHaveLength(1);
+  expect(screen.getAllByText(/^Its site is checked\./u)).toHaveLength(1);
+  // No cell repeats where a measure would come from.
+  expect(screen.queryByText("From GitHub, Stripe or a store")).toBeNull();
+  expect(
+    screen.getAllByRole("link", { name: "Connect a source" }),
+  ).toHaveLength(2);
+});

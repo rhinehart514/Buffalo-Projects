@@ -282,6 +282,13 @@ export function ProjectRoom({
       : null;
   const views = r ? measureViews(r) : [];
   const view = (key: string) => views.find((each) => each.key === key);
+  // Nothing it is connected to counts work (a site only says it is up):
+  // Health stands alone and the rows of dashes go; What holds its health
+  // back already asks for the source once.
+  const counts = views.some((each) => each.key !== "health" && !each.empty);
+  const leadKeys = counts
+    ? LEAD_KEYS
+    : LEAD_KEYS.filter((key) => key === "health");
   const records = recordRows(project.lines);
   const again = () => {
     reload();
@@ -374,7 +381,7 @@ export function ProjectRoom({
             </p>
           ) : r && measured ? (
             <LeadRow label="This project">
-              {LEAD_KEYS.map((key) => {
+              {leadKeys.map((key) => {
                 const each = view(key);
                 return each ? (
                   <MeasureFigure
@@ -409,19 +416,21 @@ export function ProjectRoom({
                 <section className={room["band"]} aria-label="Twelve weeks">
                   <ProjectTimeline r={r} height={20} title={project.name} />
                 </section>
-                <FigureGrid label="More measures">
-                  {REST_KEYS.map((key) => {
-                    const each = view(key);
-                    return each ? (
-                      <MeasureFigure
-                        key={key}
-                        view={each}
-                        height={40}
-                        title={project.name}
-                      />
-                    ) : null;
-                  })}
-                </FigureGrid>
+                {counts ? (
+                  <FigureGrid label="More measures">
+                    {REST_KEYS.map((key) => {
+                      const each = view(key);
+                      return each ? (
+                        <MeasureFigure
+                          key={key}
+                          view={each}
+                          height={40}
+                          title={project.name}
+                        />
+                      ) : null;
+                    })}
+                  </FigureGrid>
+                ) : null}
               </>
             ) : null}
             <div className={room["split"]}>

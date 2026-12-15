@@ -358,8 +358,8 @@ function Interactions() {
             { key: "f", label: `Find “${typed}”` },
           ]}
           onRun={() => setTyped("")}
-          label="Find a project or type what to do"
-          placeholder="Find or do"
+          label="Filter projects, or type what to do"
+          placeholder="Filter projects"
         />
       </div>
       <CrosshairProvider>

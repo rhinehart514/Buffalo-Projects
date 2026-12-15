@@ -413,11 +413,14 @@
 }
 
 /* ── Filters and tags ────────────────────────────────────────────────────
-   Tone, not outline: no edge, a quiet field fill. A tag is a small
+   White on a hairline (DESIGN rules 2 and 4): the blue tint is only for a
+   hovered chip, so a resting one never reads as chosen. A tag is a small
    square-cornered label, never a pill. */
 .ui-selection,
 .ui-tag {
-  background: var(--color-hover);
+  border: 1px solid transparent;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
   color: var(--color-ink);
 }
 .ui-selection {
@@ -452,16 +455,20 @@
 }
 .ui-tag-bare {
   background: transparent;
+  box-shadow: none;
 }
 .ui-tone-success {
+  box-shadow: none;
   color: var(--color-link);
   background: var(--color-live-tint);
 }
 .ui-tone-warning {
+  box-shadow: none;
   color: var(--color-warn-ink);
   background: var(--color-warn-tint);
 }
 .ui-tone-danger {
+  box-shadow: none;
   color: var(--color-error-ink);
   background: var(--color-error-tint);
 }
@@ -476,8 +483,11 @@
   padding: 16px;
   text-align: left;
   color: var(--color-ink);
-  background: var(--color-hover);
-  border: none;
+  /* White on a hairline at rest (DESIGN rules 2 and 4): the blue tint is
+     only for hover, so four unpicked choices never read as selected. */
+  background: var(--color-card);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
   cursor: pointer;
 }
 .ui-choice-start {
@@ -501,6 +511,14 @@
   margin-top: 4px;
   border: 1px solid var(--color-ink-2);
   border-radius: 50%;
+}
+/* A checkbox card's box is square, so it never reads as a radio. */
+[data-slot="checkbox-choice-card-indicator"].ui-choice-indicator {
+  border-radius: var(--radius-tag);
+}
+.ui-choice[data-checked] [data-slot="checkbox-choice-card-indicator"] {
+  background: var(--color-action);
+  color: var(--color-inverse);
 }
 .ui-choice[data-checked] .ui-choice-indicator {
   border-color: var(--color-action);

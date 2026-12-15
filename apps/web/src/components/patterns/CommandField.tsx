@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
 
 /*
- * The signed-in page's one field for "find or do" (12/14): ⌘K and / reach it
- * (it carries `data-shell-bar`, so the shell hands it both), typed words map
+ * The signed-in page's own filter that also does (12/14): / reaches it (it
+ * carries `data-shell-bar`; ⌘K stays the site's search), typed words map
  * to actions by the page's own fixed rules, and the first suggestion runs on
  * Enter. Plain words filter. Base UI's autocomplete owns the combobox: the
  * arrows move through suggestions, Escape closes them.
@@ -64,7 +64,7 @@ export function CommandField({
           aria-label={label}
           placeholder={placeholder}
           render={<Input type="search" />}
-          // The shell gives ⌘K and / to this field instead of its search.
+          // The shell gives / to this field; ⌘K stays the site search.
           data-shell-bar=""
           spellCheck={false}
           onKeyDown={(event) => {
@@ -77,7 +77,7 @@ export function CommandField({
         />
         {value ? null : (
           <span className={styles["keys"]}>
-            <Key>⌘K</Key>
+            <Key>/</Key>
           </span>
         )}
         <Autocomplete.Content

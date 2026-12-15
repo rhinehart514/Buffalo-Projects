@@ -168,12 +168,18 @@ function asksForMenu(event: KeyboardEvent): boolean {
   );
 }
 
+const OPEN_EVENT = "buffalo:search";
+
+/** Opens the menu from a control: the sidebar's Search on a page with no list to search. */
+export function openCommandMenu() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
 /**
- * ⌘K (Ctrl+K): one menu to go anywhere on the site or search any list,
- * keyboard first. The arrows move, Enter goes, Escape closes. A page with a
- * "find or do" field of its own (`data-shell-bar`, the Projects canvas)
- * keeps ⌘K for that field. Built on `Sheet`, so on a phone it is a drawer at
- * the foot of the window.
+ * ⌘K (Ctrl+K): the site's one search, on every page: go anywhere or search
+ * any list, keyboard first. The arrows move, Enter goes, Escape closes. A
+ * page's own field (Projects' filter) takes "/", never ⌘K. Built on `Sheet`,
+ * so on a phone it is a drawer at the foot of the window.
  */
 export function CommandMenu() {
   const [open, setOpen] = useState(false);
@@ -188,14 +194,16 @@ export function CommandMenu() {
       if (!asksForMenu(event)) {
         return;
       }
-      if (document.querySelector("[data-shell-bar]")) {
-        return;
-      }
       event.preventDefault();
       setOpen((was) => !was);
     };
+    const onOpen = () => setOpen(true);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_EVENT, onOpen);
+    };
   }, []);
 
   if (!open) {

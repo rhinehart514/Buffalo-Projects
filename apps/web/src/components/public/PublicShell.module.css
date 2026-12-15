@@ -387,7 +387,7 @@
   height: var(--size-touch);
 }
 
-.shell:has([data-shell-bar]) :is(.searchDock, .searchSide) {
+.shell:has([data-shell-bar]) .searchDock {
   display: none;
 }
 
@@ -405,6 +405,26 @@
 }
 .searchSide .search:focus-within {
   box-shadow: var(--shadow-card), var(--shadow-focus);
+}
+/* Where the page has no list to search, the same box opens ⌘K. */
+.search.searchOpen {
+  width: 100%;
+  height: calc(var(--size-control) + 2px);
+  justify-content: flex-start;
+  color: var(--color-ink-3);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .searchOpen:hover {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+.searchWord {
+  flex: 1;
+  text-align: start;
 }
 .searchSide .search [data-slot="input"] {
   height: var(--size-control);

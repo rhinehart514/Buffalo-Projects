@@ -1122,13 +1122,13 @@ export function Seal({
   const ticks: ReactNode[] = [];
   daily.forEach((v, i) => {
     const on = v > 0;
-    if (!on && quiet) {
+    // An empty day is nothing (DESIGN, charts): no stub, so a seal with a
+    // few days worked never reads as a spinner.
+    if (!on) {
       return;
     }
     const a = ((i + 0.5) / daily.length) * Math.PI * 2;
-    const len = on
-      ? (r1 - r0) * (0.3 + (0.7 * Math.log1p(v)) / top)
-      : (r1 - r0) * 0.16;
+    const len = (r1 - r0) * (0.3 + (0.7 * Math.log1p(v)) / top);
     const went = Boolean(live[i]);
     ticks.push(
       <line
@@ -1138,9 +1138,7 @@ export function Seal({
             ? styles["tickQuiet"]
             : went
               ? styles["tickLive"]
-              : on
-                ? styles["tickOn"]
-                : styles["tickOff"]
+              : styles["tickOn"]
         }
         strokeWidth={went ? width + 0.25 : width}
         x1={c + r0 * Math.sin(a)}

@@ -362,7 +362,7 @@ describe("PublicShell", () => {
     }
   });
 
-  it("gives Cmd+K to a page's own search field instead of the palette", async () => {
+  it("gives / to a page's own field and keeps Cmd+K for the one search", async () => {
     useAuthStore.setState({
       user: null,
       initialized: true,
@@ -385,14 +385,19 @@ describe("PublicShell", () => {
     );
     // The field lives behind the bar's one button, Start a project.
     fireEvent.click(screen.getByRole("button", { name: "Start a project" }));
+    const field = screen.getByRole("textbox", {
+      name: /What you’re building in a sentence/u,
+    });
+    field.blur();
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "/" });
+    });
+    expect(field).toHaveFocus();
+    field.blur();
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
-    expect(
-      screen.getByRole("textbox", {
-        name: /What you’re building in a sentence/u,
-      }),
-    ).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: "Go to" })).toBeInTheDocument();
     // The canvas's own field is the one search: the foot bar steps aside.
     expect(
       screen.queryByRole("search", { name: "Search Buffalo jobs" }),
