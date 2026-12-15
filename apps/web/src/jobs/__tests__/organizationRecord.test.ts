@@ -191,7 +191,7 @@ describe("a job Offering posted by an Organization", () => {
     const opening = snapshot.jobs.find(
       (job) => job.organizationRecord?.posted,
     )!;
-    expect(employerStatedPay(opening)).toBe("$24.00–$28.00 an hour");
+    expect(employerStatedPay(opening)).toBe("$24–$28 an hour");
     expect(payLabel(opening)).toBe("Pay, as Fixture Employer states it");
     expect(
       payWithDate(opening, "$24 - $28 per hour", (value) => value.slice(0, 10)),
@@ -388,7 +388,7 @@ describe("an Adjustment to a role a source listed", () => {
       }),
     );
     const job = snapshot.jobs[0]!;
-    expect(employerStatedPay(job)).toBe("$19.00 an hour");
+    expect(employerStatedPay(job)).toBe("$19 an hour");
     expect(job.facts.pay).toBeNull();
     expect(payLabel(job)).toBe("Pay, as Fixture Employer states it");
     expect(job.organizationRecord).toMatchObject({

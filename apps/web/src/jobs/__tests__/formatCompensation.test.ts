@@ -63,6 +63,14 @@ describe("formatCompensation", () => {
       "$36.73–55.09/hr",
     ],
     [
+      "Base Wage: $16-$22.50/hour",
+      16,
+      22.5,
+      "hour",
+      "$16.00–$22.50 an hour",
+      "$16–22.50/hr",
+    ],
+    [
       "From $100671 to $126875 Annually",
       100_671,
       126_875,
@@ -79,7 +87,7 @@ describe("formatCompensation", () => {
       "$68,972–$103,448 a year",
       "$69–103.4K/yr",
     ],
-    ["$18 - $19 / hour", 18, 19, "hour", "$18.00–$19.00 an hour", "$18–19/hr"],
+    ["$18 - $19 / hour", 18, 19, "hour", "$18–$19 an hour", "$18–19/hr"],
     [
       "20.54 to 23.26 (USD) Hourly",
       20.54,
@@ -93,7 +101,7 @@ describe("formatCompensation", () => {
       null,
       18,
       "hour",
-      "Up to $18.00 an hour",
+      "Up to $18 an hour",
       "Up to $18/hr",
     ],
     [
@@ -113,14 +121,7 @@ describe("formatCompensation", () => {
       "$20.21–$23.71 an hour",
       "$20.21–23.71/hr",
     ],
-    [
-      "Base Wage: $16-$18/hr.",
-      16,
-      18,
-      "hour",
-      "$16.00–$18.00 an hour",
-      "$16–18/hr",
-    ],
+    ["Base Wage: $16-$18/hr.", 16, 18, "hour", "$16–$18 an hour", "$16–18/hr"],
     [
       "Starting annual salary: $52,387",
       52_387,
@@ -134,7 +135,7 @@ describe("formatCompensation", () => {
       16,
       16,
       "hour",
-      "From $16.00 an hour",
+      "From $16 an hour",
       "From $16/hr",
     ],
     [

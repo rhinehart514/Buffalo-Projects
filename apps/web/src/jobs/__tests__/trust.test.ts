@@ -164,7 +164,7 @@ describe("employerStatedPay", () => {
           },
         }),
       ),
-    ).toBe("$22.00–$25.00 an hour");
+    ).toBe("$22–$25 an hour");
   });
 
   it("uses pay quoted from the employer's description", () => {
@@ -181,7 +181,7 @@ describe("employerStatedPay", () => {
           },
         }),
       ),
-    ).toBe("$19.00–$21.00 an hour");
+    ).toBe("$19–$21 an hour");
   });
 
   it("returns null when the employer posted no pay", () => {

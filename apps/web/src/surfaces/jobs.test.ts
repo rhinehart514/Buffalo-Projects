@@ -77,7 +77,7 @@ describe("jobView", () => {
       applicationUrl: "https://example.com/jobs/2",
       description: "Build precision parts for a source-owned manufacturer.",
       location: { city: "Buffalo", region: "NY", country: "US" },
-      compensation: "$28.00 an hour",
+      compensation: "$28 an hour",
       employmentType: "full_time",
       workMode: "onsite",
       sector: "manufacturing",
@@ -105,7 +105,7 @@ describe("jobView", () => {
 
     expect(view).toMatchObject({
       description: "Build precision parts for a source-owned manufacturer.",
-      compensation: "$28.00 an hour",
+      compensation: "$28 an hour",
       employmentType: "Full Time",
       // The hiring system's field wins over the classification.
       workMode: "Onsite (from the posting)",
