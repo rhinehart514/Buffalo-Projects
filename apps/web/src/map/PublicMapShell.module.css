@@ -26,15 +26,16 @@
   --bp-consent-offset: 0px;
 }
 /* The site's search bar floats over the map's foot instead of adding a
-   scroll below a full-window map. */
-:global(body):has(.shell) [data-site-search] {
+   scroll below a full-window map. Only the docked bar: the sidebar's field
+   stays in the sidebar, where pinning it laid it across the panel's top. */
+:global(body):has(.shell) [data-site-search="dock"] {
   position: fixed;
   right: 0;
   left: 0;
   padding-bottom: 0;
 }
 @media (min-width: 1024px) {
-  :global(body):has(.shell) [data-site-search] {
+  :global(body):has(.shell) [data-site-search="dock"] {
     left: var(--shell-side);
   }
 }
