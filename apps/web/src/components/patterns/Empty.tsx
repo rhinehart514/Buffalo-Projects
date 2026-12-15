@@ -190,7 +190,7 @@ function PageError({
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <div className="flex flex-col gap-2">
-        <h2 className="text-read font-medium text-ink">{title}</h2>
+        <h1 className="text-read font-medium text-ink">{title}</h1>
         <p className="max-w-md text-read text-ink-2">{description}</p>
         {error?.digest ? (
           <p className="mt-2 text-meta text-ink-2/70">

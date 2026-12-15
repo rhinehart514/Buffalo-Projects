@@ -148,13 +148,15 @@ describe("PublicShell", () => {
       "Your week",
       "Projects",
       "Sources",
+      "Agents",
       "Saved",
     ]);
     expect(yours[0]).toHaveAttribute("href", "/week");
     expect(yours[1]).toHaveAttribute("href", "/projects");
     expect(yours[1]).toHaveAttribute("aria-current", "page");
     expect(yours[2]).toHaveAttribute("href", "/sources");
-    expect(yours[3]).toHaveAttribute("href", "/map?saved=1");
+    expect(yours[3]).toHaveAttribute("href", "/agents");
+    expect(yours[4]).toHaveAttribute("href", "/map?saved=1");
     // Projects is listed once, as yours; Buffalo's places follow it.
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),
@@ -165,6 +167,18 @@ describe("PublicShell", () => {
     for (const name of ["Team", "Settings", "Asks"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
+  });
+
+  it("marks Agents as where you are on /agents", () => {
+    renderShell("/agents", { user: { uid: "u1" } });
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "Agents" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      within(nav).getByRole("link", { name: /^Projects/u }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   it("gives every page one search field, and Cmd+K and / focus it", async () => {

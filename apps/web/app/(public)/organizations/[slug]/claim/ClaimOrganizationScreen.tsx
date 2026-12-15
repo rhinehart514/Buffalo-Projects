@@ -359,8 +359,8 @@ export function ClaimOrganizationFlow({
             <h2>What happens next</h2>
             <p>
               Nothing changes on the page until we approve it. Then the three
-              things under “Once we confirm you” are yours to do, from your
-              team.
+              things under “Once we confirm you” are yours to do, right on the
+              page.
             </p>
           </div>
           {feedback ? (
@@ -394,17 +394,15 @@ export function ClaimOrganizationFlow({
           <div className={styles["section"]}>
             <h2>Your team</h2>
             <p>
-              Post roles and events and change the page from your team. If it
-              isn’t there yet, it opens once your access is switched on.
+              Post roles and events and change the page right on it. Only your
+              team sees the controls, and they open once your access is switched
+              on.
             </p>
           </div>
           <div className={styles["actions"]}>
-            <ButtonLink render={<Link href="/app/team" />}>
-              Open your team
+            <ButtonLink render={<Link href={recordHref} />}>
+              Open {name}’s page
             </ButtonLink>
-            <Link className={styles["textLink"]} href={recordHref}>
-              View the page
-            </Link>
           </div>
         </section>
       </>

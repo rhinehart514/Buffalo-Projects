@@ -1407,14 +1407,6 @@
   border-radius: var(--radius-control);
 }
 
-/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
-@media (prefers-color-scheme: dark) {
-  [data-slot="thumb"][data-mark="true"] {
-    background: var(--color-inverse);
-    color: var(--color-ink);
-  }
-}
-
 [data-slot="thumb"][data-mark="true"] img {
   width: 16px;
   height: 16px;

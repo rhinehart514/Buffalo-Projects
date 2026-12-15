@@ -48,7 +48,7 @@ describe("POST /api/ask/:token/claim", () => {
     expect((await response.json()).error).toMatch(/closed/u);
   });
 
-  it("puts whoever was granted the page on its team and sends them there", async () => {
+  it("puts whoever was granted the page on its team and sends them to the page", async () => {
     const joined: Array<{ organizationId: string; name: string; uid: string }> =
       [];
     const response = await granted({
@@ -60,7 +60,7 @@ describe("POST /api/ask/:token/claim", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       status: "granted",
-      href: "/app/team",
+      href: "/organizations/acme",
     });
     expect(joined).toEqual([
       { organizationId: "org:acme", name: "Acme", uid: "u1" },

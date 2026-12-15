@@ -1,6 +1,5 @@
 "use client";
 
-import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -20,20 +19,12 @@ function ApplyOpened() {
  */
 export function SurfaceProviders({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      forcedTheme="light"
-      enableSystem={false}
-      storageKey="buffalo-theme"
-    >
-      <MotionProvider>
-        <Tooltip.Provider>
-          {children}
-          <SayToaster />
-          <ApplyOpened />
-        </Tooltip.Provider>
-      </MotionProvider>
-    </ThemeProvider>
+    <MotionProvider>
+      <Tooltip.Provider>
+        {children}
+        <SayToaster />
+        <ApplyOpened />
+      </Tooltip.Provider>
+    </MotionProvider>
   );
 }
