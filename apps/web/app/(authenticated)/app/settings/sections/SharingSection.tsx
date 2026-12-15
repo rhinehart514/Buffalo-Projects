@@ -3,6 +3,7 @@
 import { SectionCard, SettingsLine } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import {
   copyShareLink,
   turnOffShareLink,
@@ -37,13 +38,12 @@ export function SharingSection() {
               >
                 Copy
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void turnOffShareLink(entry, change)}
-              >
-                Turn off
-              </Button>
+              <ConfirmButton
+                label="Turn off"
+                confirm="Turn off link"
+                keep="Keep it"
+                onConfirm={() => void turnOffShareLink(entry, change)}
+              />
             </span>
           </SettingsLine>
         ))
