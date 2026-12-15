@@ -41,7 +41,10 @@ export interface GridColumn<Key extends string> {
   readonly sortable?: boolean;
   /** The first sort on this column runs high to low (dates, pay). */
   readonly sortFirst?: "asc" | "desc";
-  /** Drops when the grid is narrower than `md` (880px) or `lg` (1120px). */
+  /**
+   * Drops when the grid is narrower than `md` (880px) or `lg` (1120px). On a
+   * phone it drops too, unless the column names its `phone` place.
+   */
   readonly hideBelow?: "md" | "lg";
   /**
    * Where the cell goes on a phone, where each row is two lines: `title`
@@ -136,6 +139,11 @@ export interface GridProps<Key extends string> {
   readonly peek?: (href: string) => Promise<ReactNode>;
   /** The line under the grid, such as "25 of 312 openings". */
   readonly summary?: ReactNode;
+  /**
+   * Row actions on a phone. `false` leaves them to the record a row opens,
+   * so a phone row is its two lines and no button.
+   */
+  readonly actionsOnPhone?: boolean;
 }
 
 const SORT = "sort";
@@ -254,6 +262,15 @@ function CellText({ children }: { children: ReactNode }) {
     </span>
   );
   return clipped ? <Tooltip label={children}>{text}</Tooltip> : text;
+}
+
+/** A column that names its phone place keeps it, however narrow the grid. */
+function phoneKept<Key extends string>(
+  column: GridColumn<Key>,
+): "" | undefined {
+  return column.hideBelow && column.phone && column.phone !== "hide"
+    ? ""
+    : undefined;
 }
 
 function RowAction({ action }: { action: GridAction }) {
@@ -481,6 +498,7 @@ function GridView<Key extends string>({
   numbered = false,
   peek: load,
   summary,
+  actionsOnPhone = true,
   sort: addressSort,
   onSort,
 }: View<Key>) {
@@ -715,6 +733,7 @@ function GridView<Key extends string>({
       data-numeric={column.numeric ? "" : undefined}
       data-phone={column.phone ?? "meta"}
       data-hide-below={column.hideBelow}
+      data-phone-kept={phoneKept(column)}
       data-sorted={sort?.key === column.key ? "" : undefined}
       data-empty={
         content === "" || content === null || content === undefined
@@ -868,6 +887,7 @@ function GridView<Key extends string>({
       <HoverGround className={styles["frame"]}>
         <table
           className={styles["table"]}
+          data-phone-actions={actionsOnPhone ? undefined : "none"}
           aria-label={label}
           aria-busy={state.kind === "loading" || undefined}
         >

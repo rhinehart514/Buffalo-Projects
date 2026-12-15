@@ -478,6 +478,16 @@
   display: none;
 }
 
+/* On a phone the chips run to the screen's edge, so the one cut off there
+   says the row scrolls. */
+@media (max-width: 639px) {
+  .toolbar ul {
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
+    scroll-padding-inline: var(--page-gutter);
+  }
+}
+
 .chip {
   display: inline-flex;
   height: var(--size-control);

@@ -5,7 +5,8 @@
   margin: 0 0 calc(var(--spacing) * 6);
 }
 /* A logo on the edge needs its overhang cleared before the crumbs. */
-.band:has(.mark) {
+/* A logo on the edge takes room under the picture; an empty Mark takes none. */
+.band:has(.mark > :not([data-empty])) {
   margin-bottom: calc(var(--spacing) * 12);
 }
 /* Only the picture itself: a logo in `.mark` keeps its own size and fit. */
@@ -44,7 +45,7 @@
   }
 }
 /* Beside a logo the credit keeps to the right of it. */
-.band:has(.mark) figcaption {
+.band:has(.mark > :not([data-empty])) figcaption {
   max-width: calc(100% - var(--page-gutter) * 2 - 96px);
 }
 /* The logo stands on the picture's lower edge, half over it. */

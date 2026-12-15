@@ -12,6 +12,13 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
 }
+/* A Mark with no logo leaves no hole beside the name. */
+.head[data-mark]:has(> [data-slot="mark"][data-empty]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.head > [data-slot="mark"][data-empty] {
+  display: none;
+}
 .name {
   display: grid;
   gap: calc(var(--spacing) * 1);

@@ -162,7 +162,7 @@ describe("Organization directory", () => {
     ).toHaveAttribute("href", "/organizations/add");
   });
 
-  it("shows each organization's logo beside its name, else its letters", () => {
+  it("shows each organization's logo beside its name, else an empty slot", () => {
     render(
       <OrganizationIndex
         organizations={[
@@ -177,7 +177,9 @@ describe("Organization directory", () => {
     ).toHaveAttribute("src", "/jobs/brands/tapecon-mark.png");
     const studio = screen.getByRole("row", { name: "Example Studio" });
     expect(within(studio).queryByRole("img")).toBeNull();
-    expect(studio.querySelector('[data-slot="mark"]')).toHaveTextContent("ES");
+    const slot = studio.querySelector('[data-slot="mark"]');
+    expect(slot).toHaveAttribute("data-empty", "");
+    expect(slot?.textContent).toBe("");
   });
 
   it("says so when there are no Organizations at all", () => {

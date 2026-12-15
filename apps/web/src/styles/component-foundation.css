@@ -1301,7 +1301,7 @@
 }
 
 /* Mark */
-/* An organization: its logo set inside the well, else its two letters. The
+/* An organization: its logo set inside the well, else an empty slot. The
    logo fits whole (contain) with room around it, since most are wordmarks. */
 
 [data-slot="mark"] {
@@ -1329,8 +1329,8 @@
   object-fit: contain;
 }
 
-/* In a row every mark is one tile: white with a ring, the letters and a
-   logo alike, so a list of employers reads as one set. */
+/* In a row every logo is one tile: white with a ring, so a list of
+   employers reads as one set. */
 [data-slot="mark"][data-size="sm"] {
   width: 24px;
   height: 24px;
@@ -1353,6 +1353,17 @@
 
 [data-slot="mark"][data-size="lg"] img {
   padding: 10px;
+}
+
+/* No logo: nothing stands in. A row keeps the empty slot so its name lines
+   up with the names beside logos; a record's page drops it. */
+[data-slot="mark"][data-empty] {
+  background: none;
+  box-shadow: none;
+}
+
+[data-slot="mark"][data-empty][data-size="lg"] {
+  display: none;
 }
 
 /* Thumb */
