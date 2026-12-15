@@ -574,10 +574,10 @@ function FundingIndexBody({
         <div className={styles["search"]}>
           <Input
             type="search"
-            aria-label="Search programs"
+            aria-label="Filter programs"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name, who runs it or what it's for"
+            placeholder="Filter by name, who runs it or what it's for"
             autoComplete="off"
           />
         </div>

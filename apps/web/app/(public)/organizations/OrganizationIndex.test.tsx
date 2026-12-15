@@ -92,7 +92,7 @@ describe("Organization directory", () => {
   it("recovers from a search with no results without losing the directory", () => {
     render(<OrganizationIndex organizations={organizations} />);
     const search = screen.getByRole("searchbox", {
-      name: "Find an organization",
+      name: "Filter organizations",
     });
     fireEvent.change(search, { target: { value: "No such organization" } });
     expect(
@@ -123,7 +123,7 @@ describe("Organization directory", () => {
     );
     expect(rows()).toEqual(["Example Workshop"]);
     const search = screen.getByRole("searchbox", {
-      name: "Find an organization",
+      name: "Filter organizations",
     });
     fireEvent.change(search, { target: { value: "Amherst" } });
     expect(rows()).toEqual(["Example Workshop"]);
@@ -144,7 +144,7 @@ describe("Organization directory", () => {
   it("finds an existing alias and carries an unmatched name into an addition request", () => {
     render(<OrganizationIndex organizations={organizations} />);
     const search = screen.getByRole("searchbox", {
-      name: "Find an organization",
+      name: "Filter organizations",
     });
     fireEvent.change(search, { target: { value: "Workshop Collective" } });
     expect(rows()).toEqual(["Example Workshop"]);
@@ -202,7 +202,7 @@ describe("Organization directory", () => {
       ),
     });
     const search = screen.getByRole("searchbox", {
-      name: "Find an organization",
+      name: "Filter organizations",
     });
     expect(search).toHaveValue("amherst");
     expect(rows()).toEqual(["Example Workshop"]);
@@ -226,7 +226,7 @@ describe("Organization directory", () => {
   it("finds an organization by a role it has open", () => {
     render(<OrganizationIndex organizations={organizations} />);
     fireEvent.change(
-      screen.getByRole("searchbox", { name: "Find an organization" }),
+      screen.getByRole("searchbox", { name: "Filter organizations" }),
       { target: { value: "machinist" } },
     );
     expect(rows()).toEqual(["Example Workshop"]);

@@ -282,12 +282,12 @@ function OrganizationIndexBody({
     <>
       <div className={styles["toolbar"]}>
         <Field.Root className={styles["search"]}>
-          <Field.Label className="sr-only">Find an organization</Field.Label>
+          <Field.Label className="sr-only">Filter organizations</Field.Label>
           <Input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name, place or website"
+            placeholder="Filter by name, place or website"
             autoComplete="off"
           />
         </Field.Root>
