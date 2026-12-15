@@ -532,7 +532,9 @@ function ReadingStep({
             </>
           }
           sentence={[
-            `Read from GitHub just now, across ${times(read.length, "project")}${pending ? `, ${pending} still reading` : ""}.`,
+            read.length === 1 && !pending
+              ? "Read from GitHub just now."
+              : `Read from GitHub just now, across ${times(read.length, "project")}${pending ? `, ${pending} still reading` : ""}.`,
             hour !== null ? `Most of it lands around ${hourWord(hour)}.` : null,
             "Nothing is kept until you say so.",
           ]
@@ -545,7 +547,7 @@ function ReadingStep({
           busy={pending > 0}
           line={
             pending
-              ? `Reading twelve weeks of ${times(pending, "repository", "repositories")}`
+              ? `Reading twelve weeks of ${repos.length === 1 ? (repos[0]?.split("/")[1] ?? repos[0]) : times(pending, "repository", "repositories")}`
               : "Nothing could be read"
           }
           sentence={
@@ -667,10 +669,6 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
   const preview = row?.status === "read" ? row.preview : null;
   const [owner = "", name = repo] = repo.split("/");
   const views = preview ? measureViews(preview.readings) : [];
-  // The same window as the headline: days with progress of all 84.
-  const worked = preview
-    ? preview.readings.measures.days.filter(Boolean).length
-    : 0;
   return (
     <div
       className={styles["row"]}
@@ -711,9 +709,7 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
                     {FORMULAS[key].name}
                   </span>
                   <span className={styles["figureLine"]}>
-                    <span className={styles["figure"]}>
-                      {key === "days" ? `${worked}/84` : view.value}
-                    </span>
+                    <span className={styles["figure"]}>{view.value}</span>
                     <span className={styles["sub"]}>{view.sub}</span>
                   </span>
                   {view.chart(ROW_CHART, preview.name)}
