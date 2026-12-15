@@ -30,36 +30,23 @@ function nextDay(day: string): string {
   return date.toISOString().slice(0, 10);
 }
 
-/**
- * The one date a founder needs in their calendar: the deadline, or the day
- * applications open. All day, with a reminder a week before. Null for a
- * rolling program, which has no date to keep.
- */
-export function fundingCalendar(
-  program: FundingProgram,
-  now: Date = new Date(),
-): string | null {
-  const day =
-    program.status === "deadline"
-      ? program.deadline
-      : program.status === "upcoming"
-        ? program.opensAt
-        : null;
-  if (!day) {
-    return null;
-  }
+/** The one date that matters: the deadline, or the day applications open. */
+function keyDate(program: FundingProgram): string | null {
+  return program.status === "deadline"
+    ? program.deadline
+    : program.status === "upcoming"
+      ? program.opensAt
+      : null;
+}
+
+/** One program's all-day event, with a reminder a week before. */
+function programEvent(program: FundingProgram, day: string, stamp: string) {
   const what =
     program.status === "deadline"
       ? `Apply by today: ${program.name}`
       : `Applications open: ${program.name}`;
   const page = `${PUBLIC_SITE_URL}${fundingProgramPath(program.id)}`;
-  const stamp = now.toISOString().replace(/[-:]/gu, "").replace(/\.\d+/u, "");
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Buffalo Projects//Funding//EN",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
+  return [
     "BEGIN:VEVENT",
     `UID:funding-${program.id}-${day}@buffaloprojects.com`,
     `DTSTAMP:${stamp}`,
@@ -75,7 +62,53 @@ export function fundingCalendar(
     "TRIGGER:-P7D",
     "END:VALARM",
     "END:VEVENT",
+  ];
+}
+
+function calendar(name: string | null, events: string[][]): string {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Buffalo Projects//Funding//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    ...(name ? [`X-WR-CALNAME:${icsText(name)}`] : []),
+    ...events.flat(),
     "END:VCALENDAR",
   ];
   return `${lines.map(fold).join("\r\n")}\r\n`;
+}
+
+function stampOf(now: Date): string {
+  return now.toISOString().replace(/[-:]/gu, "").replace(/\.\d+/u, "");
+}
+
+/**
+ * The one date a founder needs in their calendar: the deadline, or the day
+ * applications open. All day, with a reminder a week before. Null for a
+ * rolling program, which has no date to keep.
+ */
+export function fundingCalendar(
+  program: FundingProgram,
+  now: Date = new Date(),
+): string | null {
+  const day = keyDate(program);
+  return day
+    ? calendar(null, [programEvent(program, day, stampOf(now))])
+    : null;
+}
+
+/** Every open program's date in one calendar a founder subscribes to once. */
+export function fundingDeadlinesCalendar(
+  programs: readonly FundingProgram[],
+  now: Date = new Date(),
+): string {
+  const stamp = stampOf(now);
+  return calendar(
+    "Buffalo & WNY founder funding deadlines (Buffalo Projects)",
+    programs.flatMap((program) => {
+      const day = keyDate(program);
+      return day ? [programEvent(program, day, stamp)] : [];
+    }),
+  );
 }

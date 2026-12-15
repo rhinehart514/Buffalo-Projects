@@ -6,6 +6,11 @@ import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
+import {
+  AGENT_SUBSCRIBE_PROMPTS,
+  FEED_CREDIT,
+  feedLinksMarkdown,
+} from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
@@ -52,6 +57,15 @@ People authenticate individually when they need account recovery, repeated priva
 The accountless /mcp endpoint (Streamable HTTP, no key) is rate-limited and serves jobs, events, organizations, funding and project checks. Every tool reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
 Read-only Organization embeds exist at /embed/organizations/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable.
+
+## Feeds and calendars
+
+To keep a person current without visiting, read a feed on a schedule (or add a calendar once). ${FEED_CREDIT}
+
+${feedLinksMarkdown()}
+
+Lines a person can hand their own agent:
+${AGENT_SUBSCRIBE_PROMPTS.map((prompt) => `- "${prompt}"`).join("\n")}
 
 ## Public discovery
 
