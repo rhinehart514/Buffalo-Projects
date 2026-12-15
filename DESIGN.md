@@ -147,7 +147,7 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 
 ## Rules
 
-1. Light only. No dark theme, no `dark:` variants, no dark surface. Exception: `DeadlineTile`, the ink countdown a deadline gets (decided 12/10); nothing else is drawn on ink.
+1. Light only. No dark theme, no `dark:` variants, no dark surface, and no black cards (Jacob, 2026-12-14, overturning 12/10's ink `DeadlineTile`): a deadline is a mono count in a row like any other figure.
 2. Flat, edged by hairlines (2026-12-14, replacing 12/08's elevation). A card, a plate and the page pane are white with a 1px hairline (`shadow-card`, a ring, over `border: 1px solid transparent` so forced-colors mode still draws the edge); hovering one that opens something darkens the ring (`shadow-card-hover`). Only what floats casts a shadow: menus, popovers, drawers, modals and toasts on `shadow-float`. A 1px `line` divides rows, table cells, inputs and selected edges. Controls are flat fills. No glow, no gradient.
 3. Small radii: `tag` 4, `control` 6, `well` 8, `menu` and `card` 10. A nested radius is the outer minus the inset between them (a segmented track is `well` 8 around 4px thumbs at 4px; a menu is `menu` 10 around 4px items at 6px). Past 24px of inset they are separate surfaces. `pill` only for avatars and dots.
 4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
@@ -183,3 +183,13 @@ Jacob picked the Instrument frame for every signed-in page: Projects, a project 
 5. **Stage is a glyph.** Idea a bulb, Building a hammer, Live a signal, Used people, Paid coins, on a 24px well tile. The word is its name and tooltip; Peek and a record print it beside the glyph.
 6. **Nothing unsourced.** A measure with no source shows the `EmptySlot`: the marks of the sources that would fill it, "From GitHub or a site", and Connect. Never a sketch number, never a row of dots or a caption explaining the chart.
 7. **One stamp.** Freshness is `SourceStamp`, "From GitHub · checked Dec 14, 6:12 AM", absolute times, no "ask" on signed-in pages.
+
+## Sheets and steps (2026-12-14)
+
+Jacob asked for a standard after rejecting the first onboarding modal ("no black cards, hierarchy is awful", `design/verdicts/log.md`). It holds for every `Sheet`, and for any flow told in steps. Taken from Linear's onboarding (a few one-minute screens, one question and one action each, no tour, no progress bar) at this product's scale.
+
+1. **Geometry.** A sheet is 520 (a form) or 896 (`width="wide"`, `--container-wow`, rows and charts). One inset, 24, on every side of head, body and foot. Inside, 8 between a line and the line it supports, 24 between a step's parts. Text stops at `--page-measure`; rows and charts run the full width.
+2. **One lead per step.** Each step is three parts and only three: its one line in `text-page` (the only display type in the sheet; a figure the step is about sits inside that line, in `link` blue), one supporting sentence in `text-body` `ink-2`, then one object: a `well`, a list of rows on hairlines, or a field. No section heading, card, plate, tile or second object inside a step. Above the line, `text-micro` `ink-3` says where you are: "Step 2 of 3". No numbered pills, no progress bar.
+3. **Moves in the foot.** The foot is the sheet's last band, on canvas: Back (ghost) at the start, the one blue move at the end, a second way (ghost) beside it. Nothing in the body is blue except a link.
+4. **Rows, not cards.** Anything listed inside a sheet (a repository, a deadline, a night) is a row on a 1px `line`: a mono figure or glyph in a fixed first column, the name, one quiet line. The same rows sit under the table on Projects.
+5. **Phone.** The sheet is a drawer from the foot; the foot stays in reach; a row keeps its charts three across, each named, under who it is.

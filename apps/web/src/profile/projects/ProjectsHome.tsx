@@ -10,6 +10,8 @@ import {
   type FormEvent,
 } from "react";
 
+import type { Around } from "./around";
+import { AroundYou } from "./AroundYou";
 import { failed } from "./frame";
 import { takeKeepHandoff } from "./keepHandoff";
 import { useLeaving } from "./leaving";
@@ -54,7 +56,10 @@ export function ProjectsHome({
   start,
   keep,
   add,
+  around,
 }: {
+  /** What is open in Buffalo around every project: Tuesday night, deadlines. */
+  around: Around;
   /** Back from GitHub sign-in: open the import on its repositories. */
   add: string;
   /** Typed somewhere else (/check, a link): run it as if typed here. */
@@ -339,6 +344,9 @@ export function ProjectsHome({
               </span>
             ))}
           </p>
+        ) : null}
+        {all.length ? (
+          <AroundYou around={around} className={styles["around"]} />
         ) : null}
       </div>
     </div>

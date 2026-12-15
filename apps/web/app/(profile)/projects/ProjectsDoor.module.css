@@ -1,5 +1,6 @@
-/* /projects signed out: the grain elevators in ink across the top, then one
-   question in one centred column, the sentence field, and three facts. */
+/* /projects signed out: the grain elevators in ink across the top, then in
+   one centred column the button that brings projects in, the field for a repository
+   or an idea, and three facts. */
 .page {
   padding-bottom: var(--page-bottom);
   background: var(--color-canvas);
@@ -19,7 +20,7 @@
   height: 52px;
   align-items: center;
   gap: 4px;
-  margin-top: calc(var(--spacing) * 8);
+  margin-top: calc(var(--spacing) * 3);
   padding: 5px;
   border-radius: var(--radius-menu);
   background: var(--color-card);
@@ -104,4 +105,39 @@
   .facts {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* The first way in: one blue button and what it holds. */
+.bring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  margin-top: calc(var(--spacing) * 8);
+}
+
+.bringNote {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+/* "or type it here", ruled either side. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 6) 0 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
 }

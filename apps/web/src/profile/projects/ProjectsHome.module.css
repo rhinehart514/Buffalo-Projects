@@ -50,3 +50,8 @@
   color: var(--color-ink-3);
   font-size: var(--text-micro);
 }
+
+/* What is open in Buffalo, a section below the table. */
+.around {
+  margin-top: var(--page-section);
+}

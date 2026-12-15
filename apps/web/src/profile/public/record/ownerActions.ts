@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  PROJECT_HEADINGS,
+  type ProjectHeading,
   RECORD_LIMITS,
   recordIdSchema,
   sourceKindSchema,
@@ -516,6 +518,47 @@ export async function changeCompanyFact(
     ),
   );
   return done.ok ? companyFacts(token, projectId) : done;
+}
+
+/**
+ * Where the owners say a project is going, kept as one brief line; null takes
+ * it back. Their own note: it never moves Stage and nobody else reads it.
+ */
+export async function setProjectHeading(
+  token: string,
+  projectId: string,
+  heading: ProjectHeading | null,
+): Promise<OwnerResult<{ readonly heading: ProjectHeading | null }>> {
+  return asOwner(token, "keep where it's going", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const grant = personGrant(subject.uid);
+    if (heading === null) {
+      const project = await loadProject(adminDb, id);
+      authorize(grant, project, "manage");
+      const line = project.brief.lines.find(
+        (l) => l.section === "heading" && l.state === "kept",
+      );
+      if (line) {
+        await changeBrief(
+          adminDb,
+          grant,
+          id,
+          { op: "write", section: "heading", text: "", lineId: line.id },
+          new Date(),
+        );
+      }
+      return { heading: null };
+    }
+    const next = z.enum(PROJECT_HEADINGS).parse(heading);
+    await changeBrief(
+      adminDb,
+      grant,
+      id,
+      { op: "write", section: "heading", text: next },
+      new Date(),
+    );
+    return { heading: next };
+  });
 }
 
 /** Where the signed-in person stands with a project someone sent them. */

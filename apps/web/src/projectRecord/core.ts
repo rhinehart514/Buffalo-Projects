@@ -13,6 +13,7 @@ import {
   type BriefSection,
   companyKeyOf,
   parseCompanyLine,
+  PROJECT_HEADINGS,
   type RecordBrief,
   type RecordStage,
   type AgentScope,
@@ -421,7 +422,8 @@ const MOVEMENT_KINDS = new Set([
   "note",
 ]);
 
-function stageFrom(
+/** The Stage evidence reaches: what foldState and a no-account reading both use. */
+export function stageFrom(
   events: readonly RecordEvent[],
   sources: readonly RecordSource[],
 ): Stage {
@@ -730,6 +732,34 @@ function checkCompanyLine(section: BriefSection, text: string): void {
   }
 }
 
+/** A heading line names one of the headings; the error lists them. */
+function checkHeadingLine(section: BriefSection, text: string): void {
+  if (section !== "heading" || text === "") {
+    return;
+  }
+  if (!PROJECT_HEADINGS.some((heading) => heading === text)) {
+    throw new RecordRuleBroken(
+      "invalid",
+      `Write where it's going as one of ${PROJECT_HEADINGS.join(", ")}.`,
+    );
+  }
+}
+
+/** One kept heading: a newer one replaces the older. */
+function oneHeading(
+  lines: RecordBrief["lines"],
+  keptId: string,
+): RecordBrief["lines"] {
+  const kept = lines.find((line) => line.id === keptId);
+  if (kept?.section !== "heading") {
+    return lines;
+  }
+  return lines.filter(
+    (line) =>
+      line.id === keptId || line.section !== "heading" || line.state !== "kept",
+  );
+}
+
 /** One kept company line per key: a newer place replaces the older one. */
 function oneLinePerCompanyKey(
   lines: RecordBrief["lines"],
@@ -765,6 +795,7 @@ export function applyBriefOp(
     );
   }
   checkCompanyLine(op.section, op.text);
+  checkHeadingLine(op.section, op.text);
   const bump = (lines: RecordBrief["lines"], summary: string) => ({
     brief: { ...brief, lines, version: brief.version + 1 },
     summary,
@@ -784,18 +815,21 @@ export function applyBriefOp(
       );
     }
     return bump(
-      oneLinePerCompanyKey(
-        brief.lines.map((line) =>
-          line.id === found.id
-            ? {
-                ...line,
-                section: op.section,
-                text: op.text,
-                by: actor,
-                at,
-                state: "kept",
-              }
-            : line,
+      oneHeading(
+        oneLinePerCompanyKey(
+          brief.lines.map((line) =>
+            line.id === found.id
+              ? {
+                  ...line,
+                  section: op.section,
+                  text: op.text,
+                  by: actor,
+                  at,
+                  state: "kept",
+                }
+              : line,
+          ),
+          found.id,
         ),
         found.id,
       ),
@@ -814,18 +848,21 @@ export function applyBriefOp(
   }
   const lineId = newId();
   return bump(
-    oneLinePerCompanyKey(
-      [
-        ...brief.lines,
-        {
-          id: lineId,
-          section: op.section,
-          text: op.text,
-          by: actor,
-          at,
-          state: "kept",
-        },
-      ],
+    oneHeading(
+      oneLinePerCompanyKey(
+        [
+          ...brief.lines,
+          {
+            id: lineId,
+            section: op.section,
+            text: op.text,
+            by: actor,
+            at,
+            state: "kept",
+          },
+        ],
+        lineId,
+      ),
       lineId,
     ),
     `Brief: ${op.text}`,

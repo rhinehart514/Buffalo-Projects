@@ -98,7 +98,7 @@ export type Readings =
 const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
 /** The table's columns, in measureViews' order. */
-const COLUMNS = (
+export const COLUMNS = (
   ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
 ).map((key) => ({ key, label: FORMULAS[key].name }));
 
@@ -416,6 +416,20 @@ function Lead({
   if (!measured.length) {
     return null;
   }
+  return <LeadFigures measured={measured} />;
+}
+
+/**
+ * The four figures across measured projects: on Projects, and on the reading
+ * an agent's link opens before anything is kept.
+ */
+export function LeadFigures({
+  measured,
+  label = "Across your projects",
+}: {
+  measured: readonly ProjectReadings[];
+  label?: string;
+}) {
   const n = measured.length;
   const from = measured[0]!.from;
 
@@ -450,7 +464,7 @@ function Lead({
   const quietNow = measured.filter((r) => r.quiet).length;
 
   return (
-    <LeadRow label="Across your projects">
+    <LeadRow label={label}>
       <Figure
         label="Moving this week"
         value={String(moving[WEEKS - 1] ?? 0)}

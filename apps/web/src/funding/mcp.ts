@@ -18,6 +18,7 @@ import {
 } from "./contracts";
 import {
   FUNDING_FIT_LABELS,
+  type FundingAnswers,
   fundingAnswersSchema,
   sortFundingByFit,
 } from "./fit";
@@ -25,7 +26,9 @@ import {
   naturalFundingAnswerFields,
   readFundingAnswers,
 } from "./naturalAnswers";
+import { fundingRoute, type RouteStop } from "./route";
 
+import { bringHref } from "@/funding/routeLink";
 import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -120,8 +123,56 @@ export const checkFundingFitMcpInputSchema = z
       .default(false)
       .describe("Also list programs a stated rule rules out, with the reason."),
     limit: cappedLimit(50, 20),
+    heading: z
+      .enum(["money", "programs"])
+      .optional()
+      .describe(
+        "Where the founder says the project is going, in their words: money (grants, investment, loans) or programs (accelerators, incubators). Returns the route there. Never pick one for them.",
+      ),
   })
   .strict();
+
+const routeStopSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  organizer: z.string(),
+  daysLeft: z.number().int().nullable(),
+  statedAward: z
+    .object({ amount: z.number(), said: z.string(), quote: z.string() })
+    .nullable(),
+  url: z.url(),
+});
+
+const routeSchema = z
+  .object({
+    heading: z.enum(["money", "programs"]),
+    meetsStatedRules: z.array(routeStopSchema),
+    toCheck: z
+      .number()
+      .int()
+      .describe("Programs on this heading still waiting on an answer."),
+    ruledOut: z
+      .number()
+      .int()
+      .describe(
+        "Programs on this heading only that a stated rule rules out; `counts` covers every kind.",
+      ),
+    statedTotals: z.array(
+      z.object({
+        kind: z.enum(["grants", "investment", "loans", "programs"]),
+        amount: z.number(),
+        programs: z.number().int(),
+      }),
+    ),
+    nextDeadline: routeStopSchema.nullable(),
+    askNext: z
+      .object({ question: z.string(), decides: z.number().int() })
+      .nullable(),
+    showThePerson: z.string(),
+  })
+  .describe(
+    "The route for the heading: programs whose stated rules the answers meet, stated award amounts added up per kind (never a loan ceiling as grant money), the soonest deadline, and the one question that decides the most programs still to check.",
+  );
 
 const fitCheckSchema = z.object({
   state: z.enum(["pass", "fail", "unknown"]),
@@ -151,6 +202,7 @@ export const checkFundingFitMcpOutputSchema = z.object({
   understood: fundingAnswersSchema
     .optional()
     .describe("The answers as read, in the /funding page's terms."),
+  route: routeSchema.nullable(),
   guidance: z.string(),
 });
 
@@ -203,6 +255,38 @@ function jsonResult(
   return {
     content: [{ type: "text" as const, text: JSON.stringify(result) }],
     structuredContent: result,
+  };
+}
+
+function agentStop(stop: RouteStop) {
+  return {
+    id: stop.id,
+    name: stop.name,
+    organizer: stop.organizer,
+    daysLeft: stop.daysLeft,
+    statedAward: stop.award,
+    url: `${PUBLIC_SITE_URL}${stop.path}`,
+  };
+}
+
+/** The same route the person sees after their reading, for their agent. */
+function agentRoute(
+  heading: "money" | "programs",
+  answers: FundingAnswers,
+  today: string,
+) {
+  const route = fundingRoute(heading, answers, today);
+  return {
+    heading,
+    meetsStatedRules: route.meets.map(agentStop),
+    toCheck: route.open.length,
+    ruledOut: route.ruledOut,
+    statedTotals: route.totals.map((t) => ({ ...t })),
+    nextDeadline: route.next ? agentStop(route.next) : null,
+    askNext: route.nextFact
+      ? { question: route.nextFact.question, decides: route.nextFact.decides }
+      : null,
+    showThePerson: `To see this route beside their own work and keep it, give the person ${PUBLIC_SITE_URL}${bringHref(["owner/name"], heading, answers).replace("owner%2Fname", "owner/name,owner/name")} with their public repositories in place of owner/name. Say "meets the stated rules", never "eligible"; the organizer decides. A stated total is the most each organizer's page states, added up: say so, and that one large ceiling can dominate it.`,
   };
 }
 
@@ -265,7 +349,7 @@ export function registerFundingMcpTools(
       outputSchema: checkFundingFitMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    ({ kind, includeNotForYou, limit, ...natural }) => {
+    ({ kind, includeNotForYou, limit, heading, ...natural }) => {
       const read = readFundingAnswers(natural);
       if (!read.ok) {
         return {
@@ -303,6 +387,7 @@ export function registerFundingMcpTools(
           },
           url: `${PUBLIC_SITE_URL}${FUNDING_PATH}`,
           understood: answers,
+          route: heading ? agentRoute(heading, answers, today()) : null,
           guidance: FIT_GUIDANCE,
         }),
       );

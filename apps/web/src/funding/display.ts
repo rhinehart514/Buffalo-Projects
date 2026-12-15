@@ -97,7 +97,8 @@ export function fundingClosingWithin(
     .map((entry) => entry.program);
 }
 
-const MONEY = String.raw`\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:K|M|million|billion)\b)?`;
+/** A dollar amount as an organizer writes it: "$100K", "$3,000,000", "$1 million". */
+export const MONEY = String.raw`\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:K|M|million|billion)\b)?`;
 const AMOUNT = new RegExp(
   String.raw`(?:(up to|maximum|max\.?|not exceed|typically)\s+)?(${MONEY})(?:\s+(?:to|up to|-|–)\s+(${MONEY}))?(\s+or less)?`,
   "iu",
