@@ -245,9 +245,15 @@ export function fundingRoute(
     open,
     ruledOut: stops.filter((s) => s.fit === "not-for-you").length,
     totals,
-    next: [...meets, ...open].sort(byDeadline).find((s) => s.daysLeft !== null) ?? null,
+    next:
+      [...meets, ...open].sort(byDeadline).find((s) => s.daysLeft !== null) ??
+      null,
     nextFact: first
-      ? { key: first.key, question: first.question, decides: first.programs.length }
+      ? {
+          key: first.key,
+          question: first.question,
+          decides: first.programs.length,
+        }
       : null,
     catalog: stops.length,
   };

@@ -198,6 +198,26 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
+/* The proof stamp: the mark, then "From … · checked …" in the quiet ink. */
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+.stampAsk {
+  color: var(--color-link);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .stampAsk:hover {
+    text-decoration: underline;
+  }
+}
 .summaryRow {
   display: flex;
   flex-wrap: wrap;

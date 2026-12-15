@@ -102,13 +102,7 @@ describe("fundingRoute", () => {
     ),
     program("loan-erie", "loan", "Loans up to $100,000", [inErie]),
     program("angels", "investment", null),
-    program(
-      "soon",
-      "grant",
-      "Awards up to $25,000.",
-      [inErie],
-      "2027-01-11",
-    ),
+    program("soon", "grant", "Awards up to $25,000.", [inErie], "2027-01-11"),
     program("accel", "accelerator", "$100K at program start"),
   ];
 

@@ -18,7 +18,7 @@ import { publicPageMetadata } from "@/lib/publicPages";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 
 const DESCRIPTION =
-  "Start with jobs and events. Build a foundation for more of what your organization can offer through Buffalo Projects.";
+  "Buffalo and Western New York employers, nonprofits, schools and groups, with the jobs and events each has open now, read from its own sources.";
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Organizations in Buffalo | Buffalo Projects" },
@@ -56,6 +56,19 @@ async function readProjections() {
   }
 }
 
+/** The newest read behind any organization on the page. */
+function latestGeneratedAt(
+  projections: readonly { readonly generatedAt: string }[],
+): string | null {
+  let latest: string | null = null;
+  for (const { generatedAt } of projections) {
+    if (!latest || Date.parse(generatedAt) > Date.parse(latest)) {
+      latest = generatedAt;
+    }
+  }
+  return latest;
+}
+
 export default async function OrganizationsPage() {
   // Roles and events a team posted reach the jobs and events indexes only
   // once this instance has loaded what Organizations say (ADR 0006). Without
@@ -76,7 +89,12 @@ export default async function OrganizationsPage() {
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title="Organizations"
       figures={directoryFigures(organizations)}
-      summary="Buffalo employers, nonprofits and groups, with the roles and events they have open right now."
+      summary="Who’s here in Buffalo and WNY, and what each has open right now."
+      stamp={{
+        from: "the postings and events that name each one",
+        checkedAt: latestGeneratedAt(projections),
+        ask: true,
+      }}
       structuredData={structuredData}
     >
       {/* /organizations/add links back to #directory. */}

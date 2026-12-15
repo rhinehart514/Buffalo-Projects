@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import styles from "./PageHead.module.css";
 
 import { Link } from "@/components/common/Link";
+import { Freshness } from "@/components/ui/Freshness";
 import { cn } from "@/lib/utils";
 
 export interface PageCrumb {
@@ -91,9 +92,12 @@ export function PageHead({
   summary = null,
   actions = null,
   figures = [],
+  stamp = null,
   className,
   children = null,
 }: {
+  /** Who said what this page lists and when we last checked: `SourceStamp`. */
+  stamp?: SourceStampProps | null;
   /** Left out when the page bar already names the page (an Index). */
   title?: ReactNode;
   /** Up to three numbers beside the title, each counted today. */
@@ -131,8 +135,93 @@ export function PageHead({
       ) : summary ? (
         <p className={styles["summary"]}>{summary}</p>
       ) : null}
+      {stamp ? <SourceStamp {...stamp} /> : null}
       {children}
     </header>
+  );
+}
+
+export interface SourceStampProps {
+  /** Whose word it is, after "From": "180 employers' own sites". */
+  readonly from: string;
+  /** When we last read those sources: an instant, or a calendar day. */
+  readonly checkedAt: string | null;
+  /** Hours before the check counts as an earlier one. Default 48. */
+  readonly staleAfterHours?: number;
+  /** Ends the line with a link to ask Claude or ChatGPT for the same list. */
+  readonly ask?: boolean;
+  /** Fixed in tests and fixtures; the page's render time otherwise. */
+  readonly now?: Date;
+}
+
+/** Where a person adds Buffalo Projects to Claude or ChatGPT. */
+export const ASK_AGENT_HREF = "/developers#mcp";
+
+// Buffalo's clock; a pattern can't import the domain's time module.
+const BUFFALO_TIME_ZONE = "America/New_York";
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/u;
+const DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUFFALO_TIME_ZONE,
+  month: "short",
+  day: "numeric",
+});
+const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUFFALO_TIME_ZONE,
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/**
+ * The proof stamp (12/14): whose word a page or record is and when we last
+ * checked it, the same on every section, record and reading. "From 180
+ * employers' own sites · checked Dec 14, 6:12 AM". The mark says whether the
+ * check is recent; an old check is shown as old, never hidden. Times are
+ * absolute because pages are cached: "3h ago" would be wrong an hour later.
+ */
+export function SourceStamp({
+  from,
+  checkedAt,
+  staleAfterHours = 48,
+  ask = false,
+  now = new Date(),
+}: SourceStampProps) {
+  const dayOnly = checkedAt ? DAY_ONLY.test(checkedAt) : false;
+  const checked = checkedAt
+    ? new Date(dayOnly ? `${checkedAt}T12:00:00Z` : checkedAt)
+    : null;
+  const valid = checked && !Number.isNaN(checked.getTime()) ? checked : null;
+  const stale =
+    !valid || now.getTime() - valid.getTime() > staleAfterHours * 3_600_000;
+  const when = valid
+    ? (dayOnly ? DAY_FORMAT : TIME_FORMAT).format(valid)
+    : null;
+  return (
+    <p className={styles["stamp"]} data-slot="source-stamp">
+      <Freshness
+        state={stale ? "stale" : "current"}
+        size="sm"
+        label={stale ? "Checked on an earlier day" : "Checked recently"}
+      />
+      <span>
+        From {from}
+        {when && checkedAt ? (
+          <>
+            {" · checked "}
+            <time dateTime={checkedAt}>{when}</time>
+          </>
+        ) : null}
+        {ask ? (
+          <>
+            {" · "}
+            <Link href={ASK_AGENT_HREF} className={styles["stampAsk"]}>
+              Ask Claude or ChatGPT
+            </Link>
+          </>
+        ) : null}
+      </span>
+    </p>
   );
 }
 

@@ -37,7 +37,7 @@ import {
 } from "@/funding/display";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Money and programs for Buffalo founders";
 const DESCRIPTION =
@@ -146,14 +146,12 @@ export default function FundingPage() {
         },
         { value: rolling.length.toLocaleString("en-US"), label: "rolling" },
       ]}
-      summary={
-        <>
-          Grants, loans, investment, pitch competitions, accelerators and
-          incubators you can apply to from Western New York, soonest deadline
-          first. Every line is quoted from the organizer&rsquo;s own page
-          {checkedAt ? `, checked ${formatBuffaloDate(checkedAt)}` : ""}.
-        </>
-      }
+      summary="Grants, loans, investment and programs you can apply to from WNY, soonest deadline first."
+      stamp={{
+        from: "each organizer’s own page",
+        checkedAt: checkedAt ?? null,
+        ask: true,
+      }}
       structuredData={structuredData}
       more={
         <div className={styles["after"]}>

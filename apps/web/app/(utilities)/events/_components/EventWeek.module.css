@@ -37,6 +37,20 @@
   margin-bottom: calc(var(--spacing) * 6);
 }
 
+/* The section's line and its proof stamp, across the head. */
+.lede {
+  display: grid;
+  flex-basis: 100%;
+  gap: calc(var(--spacing) * 2);
+}
+
+.voice {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
 .figure {
   display: grid;
   gap: calc(var(--spacing) * 0.5);
