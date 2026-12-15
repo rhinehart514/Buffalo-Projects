@@ -1,6 +1,8 @@
 # Buffalo Projects
 
-The live, sourced record of the builders, companies and opportunities in Buffalo and Western New York, open to people and to any agent.
+[**3,826 active job openings**](https://buffaloprojects.com/api/jobs?limit=1) across Western New York on December 15, 2026. We refresh the listings daily and link each one to its source.
+
+Anyone can use the [open data](https://buffaloprojects.com/data/jobs) and public API. From November 30 through December 15, 2026, our [MCP server](docs/mcp.md) recorded **186 reads from 36 outside clients**, including automated checks. **17** returned to read again on another day.
 
 Small regions don't get the data infrastructure big cities buy. We build it with agents: read every public source, keep each fact tied to where it came from, and hand it out free.
 
