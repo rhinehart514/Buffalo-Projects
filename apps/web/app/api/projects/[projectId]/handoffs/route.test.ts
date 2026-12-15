@@ -7,6 +7,7 @@ import { RecordRuleBroken } from "@/projectRecord/core";
 import * as handoffStore from "@/projectRecord/handoffStore";
 import { planHandoff } from "@/projectRecord/handoffs";
 import { personGrant } from "@/projectRecord/store";
+import * as teamAsks from "@/teams/asks";
 import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 /**
@@ -53,6 +54,10 @@ const read = vi
   .spyOn(handoffStore, "readHandoff")
   .mockResolvedValue({ ...view, canApprove: true, people: {} });
 const answer = vi.spyOn(handoffStore, "answerHandoff").mockResolvedValue(view);
+// Not a team ask: the approval comes back as it was answered.
+vi.spyOn(teamAsks, "carryOutTeamAsk").mockImplementation(
+  async (_db, _grant, handoff) => handoff,
+);
 const projectRoute = await import("./route");
 const oneRoute = await import("./[handoffId]/route");
 const mineRoute = await import("../../../handoffs/route");

@@ -173,6 +173,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "teamMembers", fields: ["uid"] },
   { collection: "teamInvites", fields: ["invitedBy"] },
   { collection: "teamValues", fields: ["byUid"] },
+  { collection: "teamAsks", fields: ["holderId"] },
   // Every Organization, role or event the account followed or said it cared about.
   { collection: "interests", fields: ["uid"] },
   // The nights the person said they're going to, and their calendar feed

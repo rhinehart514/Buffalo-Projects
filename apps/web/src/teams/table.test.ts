@@ -186,10 +186,10 @@ describe("who may do what with a team", () => {
       () => authorizeTeam(agent(["read", "record", "sources"]), owner, "read"),
       "forbidden",
     );
-    refused(
-      () => authorizeTeam(agent(["team"], ["p1"]), owner, "read"),
-      "forbidden",
-    );
+    // A key limited to some projects reads (and writes) only their rows (12/15).
+    expect(() =>
+      authorizeTeam(agent(["team"], ["p1"]), owner, "read"),
+    ).not.toThrow();
     refused(() => authorizeTeam(agent(["team"]), null, "read"), "not-found");
   });
 });

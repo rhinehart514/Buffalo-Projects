@@ -8,6 +8,8 @@ import * as people from "@/projectRecord/people";
 import * as write from "@/projectRecord/read/write";
 import * as readings from "@/projectRecord/readings";
 import * as store from "@/projectRecord/store";
+import * as teamLinks from "@/projectRecord/teamLinksStore";
+import * as teams from "@/teams/store";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 /**
@@ -44,6 +46,23 @@ const state = {
 const person = { kind: "person", id: "builder-1" };
 
 const spies = {
+  inTeam: vi
+    .spyOn(teamLinks, "teamOfProjects")
+    .mockResolvedValue(new Map([["p1", "t1"]])),
+  teamsOf: vi.spyOn(teams, "teamsOf").mockResolvedValue([
+    {
+      teamId: "t1",
+      uid: "builder-1",
+      role: "owner",
+      joinedAt: "2026-12-01T00:00:00.000Z",
+    },
+  ]),
+  team: vi.spyOn(teams, "readTeam").mockResolvedValue({
+    id: "t1",
+    name: "Kiln Works",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    organizationId: null,
+  }),
   portfolio: vi
     .spyOn(store, "readPortfolio")
     .mockResolvedValue([{ project, state }]),

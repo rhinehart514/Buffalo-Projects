@@ -200,4 +200,73 @@ describe("team tools", () => {
     }
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("catch up on a whole team in one read: open handoffs, and with since, what changed", async () => {
+    const seen = stubSite((request) =>
+      new URL(request.url).pathname.endsWith("/changes")
+        ? Response.json({
+            open: [{ projectId: "p1", ask: "Review the deck", turn: "theirs" }],
+            changes: [{ id: "e1", projectId: "p1", summary: "Shipped" }],
+            cursor: "2026-12-15T16:59:00.000Z~0",
+            more: false,
+          })
+        : Response.json({
+            team: { id: "t1", name: "Kiln Works" },
+            link: "https://buffaloprojects.com/projects?team=t1",
+            rows: [],
+            columns: [],
+          }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.team",
+        arguments: { teamId: "t1", since: "2026-12-14T00:00:00.000Z~0" },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    const paths = seen.map(
+      (r) => `${new URL(r.url).pathname}${new URL(r.url).search}`,
+    );
+    expect(paths).toContain(
+      "/api/teams/t1/changes?since=2026-12-14T00%3A00%3A00.000Z~0",
+    );
+    const text = JSON.stringify(result.content);
+    expect(text).toContain("Review the deck");
+    expect(text).toContain("Shipped");
+    expect(text).toContain("projects?team=t1");
+  });
+
+  it("ask the person to put projects in a team: one approval link each, nothing changed yet", async () => {
+    const seen = stubSite(() =>
+      Response.json(
+        {
+          asked: [
+            {
+              projectId: "p1",
+              status: "asked",
+              link: "https://buffaloprojects.com/h/h1",
+              handoffId: "h1",
+              note: "Give your person the link",
+            },
+          ],
+          team: "https://buffaloprojects.com/projects?team=t1",
+        },
+        { status: 201 },
+      ),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.team_ask",
+        arguments: { teamId: "t1", kind: "put-in", projectIds: ["p1"] },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(seen[0]!.method).toBe("POST");
+    expect(new URL(seen[0]!.url).pathname).toBe("/api/teams/t1/asks");
+    expect(await seen[0]!.json()).toEqual({
+      kind: "put-in",
+      projectIds: ["p1"],
+    });
+    expect(JSON.stringify(result.content)).toContain("/h/h1");
+  });
 });
