@@ -87,6 +87,35 @@ describe("project record tools", () => {
     }
   });
 
+  it("draw buffalo.project in the Your projects card, served on the same connection", async () => {
+    const { tool, resources, card } = await withClient(async (client) => {
+      const listed = (await client.listTools()).tools;
+      const project = listed.find((t) => t.name === "buffalo.project");
+      const uri = z
+        .object({ ui: z.object({ resourceUri: z.string() }) })
+        .parse(project?._meta).ui.resourceUri;
+      return {
+        tool: project,
+        resources: (await client.listResources()).resources,
+        card: await client.readResource({ uri }),
+      };
+    });
+    expect(tool?._meta).toEqual({
+      ui: {
+        resourceUri: "ui://buffalo-projects/projects/v1.html",
+        visibility: ["model", "app"],
+      },
+    });
+    expect(resources.map((resource) => resource.uri)).toContain(
+      "ui://buffalo-projects/projects/v1.html",
+    );
+    const [contents] = card.contents;
+    expect(contents?.mimeType).toBe("text/html;profile=mcp-app");
+    expect(contents && "text" in contents ? contents.text : "").toContain(
+      "Your projects",
+    );
+  });
+
   it("offer only the kinds an agent writes, in the schema and the description", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
@@ -424,11 +453,19 @@ describe("buffalo.project now", () => {
         if (path === "/api/handoffs") {
           return Response.json({
             waiting: [
-              { projectId: "p1", ask: "Draft the grant answers", next: 'buffalo.handoff_state { projectId: "p1", handoffId: "h1" }' },
+              {
+                projectId: "p1",
+                ask: "Draft the grant answers",
+                next: 'buffalo.handoff_state { projectId: "p1", handoffId: "h1" }',
+              },
               { projectId: "p2", ask: "Elsewhere", next: "not this project" },
             ],
             forYourPerson: [
-              { projectId: "p1", ask: "Approve the launch post", link: "https://buffaloprojects.com/h/h2" },
+              {
+                projectId: "p1",
+                ask: "Approve the launch post",
+                link: "https://buffaloprojects.com/h/h2",
+              },
             ],
           });
         }
@@ -438,8 +475,18 @@ describe("buffalo.project now", () => {
             measures: {
               health: {
                 urgent: [
-                  { why: "quiet", fact: "No progress read in 20 days", points: 40, fills: [] },
-                  { why: "not-connected", fact: "Usage has no source, so it scores 0", points: 33, fills: ["analytics", "site"] },
+                  {
+                    why: "quiet",
+                    fact: "No progress read in 20 days",
+                    points: 40,
+                    fills: [],
+                  },
+                  {
+                    why: "not-connected",
+                    fact: "Usage has no source, so it scores 0",
+                    points: 33,
+                    fills: ["analytics", "site"],
+                  },
                 ],
               },
             },
@@ -449,9 +496,14 @@ describe("buffalo.project now", () => {
       }),
     );
     const result = await withClient((client) =>
-      client.callTool({ name: "buffalo.project", arguments: { projectId: "p1" } }),
+      client.callTool({
+        name: "buffalo.project",
+        arguments: { projectId: "p1" },
+      }),
     );
-    const blocks = z.array(z.object({ text: z.string() })).parse(result.content);
+    const blocks = z
+      .array(z.object({ text: z.string() }))
+      .parse(result.content);
     const summary = blocks[0]!.text;
     expect(summary.split("\n")).toEqual([
       "Now, in order (4):",
@@ -490,10 +542,15 @@ describe("buffalo.project now", () => {
       }),
     );
     const result = await withClient((client) =>
-      client.callTool({ name: "buffalo.project", arguments: { projectId: "p1" } }),
+      client.callTool({
+        name: "buffalo.project",
+        arguments: { projectId: "p1" },
+      }),
     );
     expect(result.isError ?? false).toBe(false);
-    const blocks = z.array(z.object({ text: z.string() })).parse(result.content);
+    const blocks = z
+      .array(z.object({ text: z.string() }))
+      .parse(result.content);
     expect(blocks[0]!.text).toMatch(/^Now: nothing waits/u);
   });
 });
