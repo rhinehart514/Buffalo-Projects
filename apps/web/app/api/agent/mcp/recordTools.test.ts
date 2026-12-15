@@ -265,7 +265,7 @@ describe("project record tools", () => {
     expect(result.isError).toBeFalsy();
     const text = JSON.stringify(result.content);
     expect(text).toContain("Who it's for");
-    expect(text).toContain('\\"changesCursor\\": \\"c1\\"');
+    expect(text).toContain('\\"changesCursor\\":\\"c1\\"');
     expect(text).not.toMatch(/briefVersion|board/u);
     expect(paths.sort()).toEqual([
       "/api/projects/p1",
@@ -397,13 +397,13 @@ describe("buffalo.project measures", () => {
     );
     const text = JSON.stringify(result.content);
     expect(text).toContain("12 of the last 28 days had progress.");
-    expect(text).toContain('\\"daysWorked\\": 12');
+    expect(text).toContain('\\"daysWorked\\":12');
     // Skeleton slots, the back burner and lineage reach agents as people see them.
     expect(project?.description).toContain("record.measures.skeleton");
     expect(project?.description).toContain("back burner");
-    expect(text).toContain('\\"label\\": \\"A first sale\\"');
-    expect(text).toContain('\\"backBurner\\": false');
-    expect(text).toContain('\\"name\\": \\"Older\\"');
+    expect(text).toContain('\\"label\\":\\"A first sale\\"');
+    expect(text).toContain('\\"backBurner\\":false');
+    expect(text).toContain('\\"name\\":\\"Older\\"');
   });
 });
 
