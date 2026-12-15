@@ -70,11 +70,10 @@ function register<Schema extends z.ZodObject<z.ZodRawShape>>(
         ? { readOnlyHint: true }
         : { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
-    async (rawInput) =>
-      {
-        const result = await tool.handler(tool.schema.parse(rawInput));
-        return content(result, tool.summarize?.(result));
-      },
+    async (rawInput) => {
+      const result = await tool.handler(tool.schema.parse(rawInput));
+      return content(result, tool.summarize?.(result));
+    },
   );
 }
 
