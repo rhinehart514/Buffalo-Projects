@@ -8,7 +8,7 @@ import {
   type SourceKind,
 } from "@buffalo/schema";
 
-import { STAGE_ORDER, type Stage } from "./core";
+import { OUTSIDE_KINDS, releaseCounts, STAGE_ORDER, type Stage } from "./core";
 import { QUIET_DAYS, type ProjectMeasures } from "./measures";
 import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 
@@ -30,7 +30,7 @@ import { counted } from "@/lib/counted";
 // its Stage. One formula for everyone, named by `formula`. Pure.
 
 /** Changing a bar or a part makes a new formula: bump this. */
-export const HEALTH_FORMULA = "health-2";
+export const HEALTH_FORMULA = "health-3";
 
 export type HealthTrack = "software" | "made";
 export type HealthPartId = "shipping" | "production" | "usage" | "revenue";
@@ -180,13 +180,13 @@ const WINDOW = WEEKS * 7;
 const SHIP_KINDS: Readonly<Record<HealthTrack, readonly SourceKind[]>> = {
   software: ["repo"],
   made: [
-    "store",
-    "business",
-    "device",
-    "payments",
-    "channel",
-    "package",
-    "events",
+    ...new Set<SourceKind>([
+      "store",
+      "business",
+      "device",
+      "payments",
+      ...OUTSIDE_KINDS,
+    ]),
   ],
 };
 /** Sources whose writes are code being made. */
@@ -347,8 +347,9 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         past
           .filter(
             (e) =>
-              e.kind === "release" ||
-              (e.kind === "deploy" && !NOT_PRODUCTION.test(e.title)),
+              // A video, an event hosted or a listing counts toward Used, not here.
+              releaseCounts(e, sourceOf.get(e.sourceId ?? "")) === "live" &&
+              !(e.kind === "deploy" && NOT_PRODUCTION.test(e.title)),
           )
           .map((e) => ago(e.at)),
       ),

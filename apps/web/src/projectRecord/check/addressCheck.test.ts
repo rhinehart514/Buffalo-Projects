@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   checkAddress,
@@ -405,5 +405,62 @@ describe("checking an address", () => {
       reason: "unreadable",
     });
     expect(world.calls).toEqual([]);
+  });
+});
+
+describe("connecting only to the address that was checked", () => {
+  beforeEach(() => {
+    forgetAddressChecks();
+  });
+
+  it("pins every hop to the public address its name resolved to, so DNS can't rebind in between", async () => {
+    const pinnedFetch = vi.fn(async (url: string) =>
+      url === "https://rustbelt.example/"
+        ? html(PAGE)
+        : new Response(null, {
+            status: url.startsWith("http://") ? 301 : 404,
+            headers: { Location: "https://rustbelt.example/" },
+          }),
+    );
+    // Asked once per hop; a rebinding resolver would answer private later,
+    // but nothing connects anywhere but the address checked for that hop.
+    const resolve = vi.fn(async () => ["93.184.216.34"]);
+    const result = await checkAddress("rustbelt.example", {
+      resolve,
+      certificateDaysLeft: async () => 60,
+      now: () => NOW,
+      pinnedFetch,
+    });
+    expect(result.status).toBe("checked");
+    expect(pinnedFetch).toHaveBeenCalled();
+    for (const [, init] of pinnedFetch.mock.calls) {
+      expect(init).toMatchObject({
+        redirect: "manual",
+        resolvedAddress: { address: "93.184.216.34", family: 4 },
+      });
+    }
+  });
+
+  it("never connects when a hop's name resolves inside a private network", async () => {
+    const pinnedFetch = vi.fn().mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: { Location: "https://inside.example/" },
+      }),
+    );
+    const resolve = vi.fn(async (host: string) =>
+      host === "inside.example" ? ["10.0.0.5"] : ["93.184.216.34"],
+    );
+    const result = await checkAddress("rustbelt.example", {
+      resolve,
+      certificateDaysLeft: async () => 60,
+      now: () => NOW,
+      pinnedFetch,
+    });
+    expect(result.status).toBe("checked");
+    const hosts = pinnedFetch.mock.calls.map(
+      ([url]) => new URL(String(url)).hostname,
+    );
+    expect(hosts).not.toContain("inside.example");
   });
 });

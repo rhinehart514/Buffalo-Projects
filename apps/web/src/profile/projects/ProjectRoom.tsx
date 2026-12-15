@@ -20,6 +20,7 @@ import {
 import { ProjectInspector } from "./panes";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
+import { WaitingSources } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
 import {
@@ -426,27 +427,42 @@ export function ProjectRoom({
                 <span>Sources</span>
               </h2>
               <ul className={room["sources"]}>
-                {project.sources.map((source) => {
-                  const mark = kindMark(source.kind);
-                  return (
-                    <li key={`${source.kind}-${source.label}`}>
-                      <BrandMark name={mark.name} label={mark.label} />
-                      {source.url ? (
-                        <a
-                          href={source.url}
-                          rel="nofollow noopener noreferrer"
-                          target="_blank"
-                        >
-                          {source.label}
-                        </a>
-                      ) : (
-                        <span>{source.label}</span>
-                      )}
-                    </li>
-                  );
-                })}
+                {project.sources
+                  .filter((source) => !source.confirm)
+                  .map((source) => {
+                    const mark = kindMark(source.kind);
+                    return (
+                      <li key={`${source.kind}-${source.label}`}>
+                        <BrandMark name={mark.name} label={mark.label} />
+                        {source.url ? (
+                          <a
+                            href={source.url}
+                            rel="nofollow noopener noreferrer"
+                            target="_blank"
+                          >
+                            {source.label}
+                          </a>
+                        ) : (
+                          <span>{source.label}</span>
+                        )}
+                      </li>
+                    );
+                  })}
               </ul>
-              <UnconnectedSlot connected={project.sources.map((s) => s.kind)} />
+              <WaitingSources
+                projectId={project.id}
+                sources={project.sources}
+                onChecked={() => {
+                  reload();
+                  readings.again();
+                }}
+                onRemove={(source) => void unlink(source)}
+              />
+              <UnconnectedSlot
+                connected={project.sources
+                  .filter((s) => !s.confirm)
+                  .map((s) => s.kind)}
+              />
             </section>
           </div>
         </div>

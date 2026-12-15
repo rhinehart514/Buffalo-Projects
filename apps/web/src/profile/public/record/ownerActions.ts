@@ -16,6 +16,7 @@ import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
 import type { FundingFitState } from "@/funding/fit";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { checkRateLimit } from "@/lib/http/rateLimit";
 import { shellYours, type ShellYours } from "@/profile/shellYours";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
@@ -42,6 +43,7 @@ import {
   attachAddress,
   listRepoCandidates,
 } from "@/projectRecord/read/claim";
+import type { ProofAsk } from "@/projectRecord/read/proof";
 import {
   readProjectReadings,
   type ProjectReadings,
@@ -111,6 +113,23 @@ async function asOwner<T>(
     }
     logger.error(`[owner] ${what} failed`, error);
     return { ok: false, error: `Couldn’t ${what}. Try again.` };
+  }
+}
+
+/**
+ * Pasting or attaching an address reads pages elsewhere for the person, so
+ * each person gets a budget an hour (`api.project-paste`).
+ */
+async function withinPasteBudget(uid: string): Promise<void> {
+  const outcome = await checkRateLimit("api.project-paste", `uid:${uid}`);
+  if (!outcome.allowed) {
+    const minutes = Math.max(1, Math.ceil(outcome.retryAfterSeconds / 60));
+    throw new RecordRuleBroken(
+      "forbidden",
+      outcome.unavailable
+        ? "Adding links is paused for a moment. Try again in a few minutes."
+        : `That’s a lot of links in an hour. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+    );
   }
 }
 
@@ -269,15 +288,18 @@ export async function forkYourProject(
 export async function addRepository(
   token: string,
   address: string,
-): Promise<OwnerResult<{ readonly projectId: string }>> {
-  return asOwner(token, "add it", async (subject) =>
-    addAddressProject(
-      adminDb,
-      subject.uid,
-      addressSchema.parse(address),
-      new Date(),
-    ),
-  );
+): Promise<
+  OwnerResult<{
+    readonly projectId: string;
+    /** What a check of an outside service's page said, when it was one. */
+    readonly line?: string;
+  }>
+> {
+  return asOwner(token, "add it", async (subject) => {
+    const parsed = addressSchema.parse(address);
+    await withinPasteBudget(subject.uid);
+    return addAddressProject(adminDb, subject.uid, parsed, new Date());
+  });
 }
 
 /**
@@ -288,16 +310,20 @@ export async function attachToProject(
   token: string,
   projectId: string,
   address: string,
-): Promise<OwnerResult<{ readonly kind: SourceKind; readonly label: string }>> {
-  return asOwner(token, "add that source", async (subject) =>
-    attachAddress(
-      adminDb,
-      subject.uid,
-      z.string().min(1).max(200).parse(projectId),
-      addressSchema.parse(address),
-      new Date(),
-    ),
-  );
+): Promise<
+  OwnerResult<{
+    readonly kind: SourceKind;
+    readonly label: string;
+    readonly confirm: ProofAsk | null;
+    readonly line: string | null;
+  }>
+> {
+  return asOwner(token, "add that source", async (subject) => {
+    const id = z.string().min(1).max(200).parse(projectId);
+    const parsed = addressSchema.parse(address);
+    await withinPasteBudget(subject.uid);
+    return attachAddress(adminDb, subject.uid, id, parsed, new Date());
+  });
 }
 
 /** The builder's public repositories not yet on a project, most active first. */
@@ -719,9 +745,11 @@ export async function keepYourProject(
   token: string,
   said: string,
 ): Promise<OwnerResult<{ readonly projectId: string }>> {
-  return asOwner(token, "keep it", (subject) =>
-    keepProject(adminDb, subject.uid, keepSaidSchema.parse(said), new Date()),
-  );
+  return asOwner(token, "keep it", async (subject) => {
+    const parsed = keepSaidSchema.parse(said);
+    await withinPasteBudget(subject.uid);
+    return keepProject(adminDb, subject.uid, parsed, new Date());
+  });
 }
 
 const readingIdsSchema = z.array(recordIdSchema).max(200);

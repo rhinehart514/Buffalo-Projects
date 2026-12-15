@@ -11,6 +11,8 @@ import "server-only";
 // A pasted address is untrusted. Only http(s) on a public hostname is read;
 // every hop of a redirect is checked again, and a name that resolves to a
 // private, loopback or link-local address is refused before anything is sent.
+// The connection goes to the exact address that was checked (the pinned fetch
+// `fetchPublic` uses), so DNS can't answer differently in between.
 
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -20,6 +22,7 @@ import { githubRepoOf, nameFor, normalizeAddress } from "./linkAddress";
 import { productState, type ProductState } from "./productState";
 
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
 import { timeAgo } from "@/time/ago";
 
 const USER_AGENT =
@@ -108,6 +111,8 @@ export interface AddressCheckDeps {
     address: string,
   ) => Promise<number | null>;
   readonly now?: () => Date;
+  /** The fetch that connects to a given address; a test sees what it was asked. */
+  readonly pinnedFetch?: typeof fetchPinnedHttp;
 }
 
 // ---------------------------------------------------------------------------
@@ -246,6 +251,26 @@ async function publicAddressFor(
   return addresses[0]!;
 }
 
+/** One request to `url`, connected to `address`, the public address its host was checked to resolve to. */
+type FetchAt = (
+  url: URL,
+  init: RequestInit,
+  address: string,
+) => Promise<Response>;
+
+/** The pinned fetch: no second DNS lookup between the check and the connection. */
+const pinnedAt =
+  (pinned: typeof fetchPinnedHttp): FetchAt =>
+  (url, init, address) =>
+    pinned(url.href, {
+      headers: init.headers,
+      signal: init.signal,
+      redirect: "manual",
+      resolvedAddress: { address, family: isIP(address) === 6 ? 6 : 4 },
+    });
+
+type SiteDeps = Required<AddressCheckDeps> & { readonly fetchAt: FetchAt };
+
 interface Read {
   readonly response: Response;
   readonly url: URL;
@@ -259,7 +284,7 @@ interface Read {
  */
 async function guardedRead(
   start: URL,
-  deps: Required<Pick<AddressCheckDeps, "fetcher" | "resolve">>,
+  deps: Pick<SiteDeps, "fetchAt" | "resolve">,
   init: { readonly follow?: boolean } = {},
 ): Promise<Read | { readonly error: string }> {
   let url: URL | null = start;
@@ -270,11 +295,15 @@ async function guardedRead(
     }
     let response: Response;
     try {
-      response = await deps.fetcher(url, {
-        redirect: "manual",
-        headers: { "User-Agent": USER_AGENT, Accept: "text/html,*/*" },
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      });
+      response = await deps.fetchAt(
+        url,
+        {
+          redirect: "manual",
+          headers: { "User-Agent": USER_AGENT, Accept: "text/html,*/*" },
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        },
+        address,
+      );
     } catch (error) {
       return {
         error: describeFetchError(error instanceof Error ? error : null),
@@ -556,10 +585,7 @@ interface SiteRead {
   readonly lines: CheckLine[];
 }
 
-async function readSite(
-  url: URL,
-  deps: Required<AddressCheckDeps>,
-): Promise<SiteRead> {
+async function readSite(url: URL, deps: SiteDeps): Promise<SiteRead> {
   const lines: CheckLine[] = [];
   const started = Date.now();
   const read = await guardedRead(url, deps);
@@ -794,8 +820,15 @@ export async function checkAddress(
   input: string,
   options: AddressCheckDeps = {},
 ): Promise<AddressCheckResult> {
-  const deps: Required<AddressCheckDeps> = {
-    fetcher: options.fetcher ?? fetch,
+  const { fetcher } = options;
+  const deps: SiteDeps = {
+    // GitHub's API, a fixed public host; a pasted address goes through fetchAt.
+    fetcher: fetcher ?? fetch,
+    // A test's own fetcher answers in place of the network.
+    fetchAt: fetcher
+      ? (url, init) => fetcher(url, init)
+      : pinnedAt(options.pinnedFetch ?? fetchPinnedHttp),
+    pinnedFetch: options.pinnedFetch ?? fetchPinnedHttp,
     resolve: options.resolve ?? defaultResolve,
     certificateDaysLeft:
       options.certificateDaysLeft ?? defaultCertificateDaysLeft,

@@ -19,6 +19,7 @@ import {
   planEvent,
   publicView,
   RecordRuleBroken,
+  releaseCounts,
   sourceKey,
   storedEventId,
   storedTrendDay,
@@ -878,6 +879,19 @@ describe("the next stage", () => {
       nextStageOf(project({ status: "paused" }), "building", []),
     ).toBeNull();
     expect(nextStageOf(project(), "paid", [])).toBeNull();
+  });
+});
+
+describe("what a release counts toward", () => {
+  it("is one definition: an audience's release is Used, a version or deploy is Live", () => {
+    const release = { kind: "release" as const };
+    for (const kind of ["channel", "events", "campaign", "store"] as const) {
+      expect(releaseCounts(release, { kind })).toBe("used");
+    }
+    expect(releaseCounts(release, { kind: "package" })).toBe("live");
+    expect(releaseCounts(release, { kind: "repo" })).toBe("live");
+    expect(releaseCounts({ kind: "deploy" }, { kind: "channel" })).toBe("live");
+    expect(releaseCounts({ kind: "commit" }, { kind: "repo" })).toBeNull();
   });
 });
 

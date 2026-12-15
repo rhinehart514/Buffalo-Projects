@@ -39,6 +39,7 @@ import {
 
 import type { BuilderPatch } from "@/builders/service";
 import { counted } from "@/lib/counted";
+import type { RobotsGuard } from "@/lib/http/robots";
 import {
   checkAddress,
   type AddressCheckDeps,
@@ -53,6 +54,8 @@ export interface ReadDeps extends GitHubReadDeps {
   readonly fullHistory?: boolean;
   /** Reads YouTube, feeds, stores, registries and event hosts; tests pass their own. */
   readonly publicFetcher?: Fetcher;
+  /** Asked before every one of those reads; robots.txt through the same fetcher by default. */
+  readonly robots?: RobotsGuard;
 }
 
 const DAY_MS = 86_400_000;
@@ -530,7 +533,10 @@ export async function publicReaderOf(
   }
   // A store on its own domain: Shopify answers its public product list there.
   return source.kind === "store" &&
-    (await isShopifyStore(url, { fetcher: deps.publicFetcher }))
+    (await isShopifyStore(url, {
+      fetcher: deps.publicFetcher,
+      robots: deps.robots,
+    }))
     ? "shopify"
     : null;
 }
@@ -553,7 +559,8 @@ export async function readPublicInto(
   name: string | null;
   description: string | null;
 }> {
-  const reader = await publicReaderOf(source, deps);
+  // Not confirmed yet: nothing is read until its own page shows the code.
+  const reader = source.proof ? null : await publicReaderOf(source, deps);
   if (!reader || !source.url) {
     return { events: 0, read: false, name: null, description: null };
   }
@@ -562,12 +569,24 @@ export async function readPublicInto(
   const read = await readPublicSource(
     reader,
     { id: source.id, url: source.url, label: source.label },
-    { fetcher: deps.publicFetcher, now, since },
+    { fetcher: deps.publicFetcher, robots: deps.robots, now, since },
   );
   if (!read) {
     return { events: 0, read: false, name: null, description: null };
   }
   const grant = sourceAdapterGrant(uid, projectId, source.id, reader);
+  if (read.refused) {
+    // Its host's rules keep it from automated readers: the one line says so.
+    await writeSourceFacts(db, grant, projectId, {
+      sourceId: source.id,
+      kind: source.kind,
+      readAt: now.toISOString(),
+      lines: [...read.lines],
+      picture: null,
+      values: known?.values ?? {},
+    });
+    return { events: 0, read: false, name: null, description: null };
+  }
   const measures = changedMeasures(
     source.id,
     source.url,
