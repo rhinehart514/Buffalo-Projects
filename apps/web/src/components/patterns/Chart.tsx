@@ -307,6 +307,9 @@ export function DayStrip({
     <Frame label={label} unit="day" height={height} title={title} tip={tip}>
       {(w) => {
         const step = w / CHART_DAYS;
+        // A tick at most 2px wide, centred on its day where the crosshair
+        // falls: a wide strip stays a row of marks, never a slab.
+        const tick = Math.max(1, Math.min(2, step - 1));
         return (
           <>
             <line
@@ -325,9 +328,9 @@ export function DayStrip({
                 <rect
                   key={d}
                   className={styles["measure"]}
-                  x={d * step}
+                  x={d * step + (step - tick) / 2}
                   y={height - h}
-                  width={Math.max(1, step - 1)}
+                  width={tick}
                   height={h}
                 />
               );
@@ -440,7 +443,10 @@ export function WeekBars({
     <Frame label={label} unit="week" height={height} title={title} tip={tip}>
       {(width) => {
         const slot = width / CHART_WEEKS;
-        const bar = Math.max(2, slot - 3);
+        // Six tenths of its week, 20px at most, centred where the crosshair
+        // falls: a wide chart keeps air between its bars.
+        const bar = Math.max(2, Math.min(slot - 2, slot * 0.6, 20));
+        const left = (w: number) => w * slot + (slot - bar) / 2;
         const h = (n: number) => (Math.min(n, top) / top) * height;
         return (
           <>
@@ -455,8 +461,8 @@ export function WeekBars({
               <g key={w}>
                 {behind ? (
                   <rect
-                    className={styles["baseline"]}
-                    x={w * slot}
+                    className={cn(styles["bar"], styles["baseline"])}
+                    x={left(w)}
                     y={height - h(behind[w] ?? 0)}
                     width={bar}
                     height={h(behind[w] ?? 0)}
@@ -465,6 +471,7 @@ export function WeekBars({
                 <rect
                   className={cn(
                     styles["grow"],
+                    styles["bar"],
                     warn?.[w]
                       ? styles["warn"]
                       : tone === "base"
@@ -472,7 +479,7 @@ export function WeekBars({
                         : styles["measure"],
                   )}
                   style={order(w)}
-                  x={w * slot}
+                  x={left(w)}
                   y={height - h(n)}
                   width={bar}
                   height={h(n)}
@@ -595,8 +602,14 @@ export function HeatGrid({
       tip={(cell) => tip(Math.floor(cell / cols), cell % cols)}
     >
       {(width) => {
-        const cw = width / Math.max(1, cols);
-        const ch = height / Math.max(1, rows);
+        // Cells sit on a pitch that spans the drawing exactly, a small gap
+        // between them: 3px once a cell is 12px or more, 2px from 7, else 1.
+        const px = width / Math.max(1, cols);
+        const py = height / Math.max(1, rows);
+        const pitch = Math.min(px, py);
+        const gap = pitch >= 12 ? 3 : pitch >= 7 ? 2 : 1;
+        const cw = (width + gap) / Math.max(1, cols);
+        const ch = (height + gap) / Math.max(1, rows);
         return cells.flatMap((row, r) =>
           row.map((n, c) => (
             <rect
@@ -606,8 +619,8 @@ export function HeatGrid({
               }
               x={c * cw}
               y={r * ch}
-              width={Math.max(1, cw - 1)}
-              height={Math.max(1, ch - 1)}
+              width={Math.max(1, cw - gap)}
+              height={Math.max(1, ch - gap)}
             />
           )),
         );
@@ -650,21 +663,22 @@ export function SinceBullet({
         return (
           <>
             <rect
-              className={styles["track"]}
+              className={cn(styles["bar"], styles["track"])}
               x={0}
               y={mid - 2}
               width={w}
               height={4}
-              rx={2}
             />
             {days === null ? null : (
               <rect
-                className={days >= after ? styles["warn"] : styles["measure"]}
+                className={cn(
+                  styles["bar"],
+                  days >= after ? styles["warn"] : styles["measure"],
+                )}
                 x={0}
                 y={mid - 2}
                 width={Math.max(3, x(days))}
                 height={4}
-                rx={2}
               />
             )}
             <line
