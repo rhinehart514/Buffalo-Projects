@@ -9,6 +9,8 @@
   color: var(--color-ink-2);
   font-weight: var(--font-weight-normal);
   white-space: nowrap;
+  /* Turning the link on or off recolours the chip, never jumps it. */
+  transition: color var(--duration-snap) var(--ease-out);
 }
 
 .chip[data-shared] {
@@ -23,19 +25,27 @@
   color: var(--color-link);
 }
 
-/* A phone keeps the state and drops its second half. */
+/*
+ * A phone keeps the state and drops its second half unless someone is
+ * asking. The chip opens the same popover there, so Share steps aside and
+ * the title keeps its room.
+ */
 @media (max-width: 639px) {
-  .detail {
+  .chip:not([data-asking]) .detail {
+    display: none;
+  }
+  .shareButton {
     display: none;
   }
 }
 
-.popover {
+/* Tighter than a dialog: a 360px panel, 20px in (Google Docs' share row). */
+.popover[data-slot="popover-popup"] {
   display: grid;
   width: calc(var(--spacing) * 90);
   max-width: calc(100vw - var(--spacing) * 8);
   gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 5);
 }
 
 .title {
@@ -66,14 +76,36 @@
   line-height: var(--leading-ui);
 }
 
+.stateRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.linkRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
 .code {
   display: block;
-  width: 100%;
-  padding: calc(var(--spacing) * 2);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-well);
   font-size: var(--text-meta);
-  overflow-wrap: anywhere;
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
   user-select: all;
 }
 

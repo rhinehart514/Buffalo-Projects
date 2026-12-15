@@ -24,6 +24,7 @@ const actions = vi.hoisted(() => ({
   answerJoinAsk: vi.fn(),
   askToJoinByLink: vi.fn(),
   renameProject: vi.fn(),
+  readYourSharing: vi.fn(),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
 vi.mock("../ownerActions", () => actions);
@@ -87,6 +88,28 @@ describe("ProjectView", () => {
     expect(screen.queryByText(/Ada Okafor/u)).toBeNull();
     expect(document.querySelector('a[href^="/b/"]')).toBeNull();
   });
+
+  it("drops a description that only repeats the name, and says what Stage rests on instead of a zero", () => {
+    const shared = projectPage(false).project;
+    frame(
+      <ProjectView
+        project={{
+          ...shared,
+          description: "TruckMap.",
+          sources: [],
+          lastSourcedAt: null,
+          lines: [],
+        }}
+        link={"a".repeat(32)}
+      />,
+    );
+    expect(screen.getAllByText("TruckMap")).toHaveLength(1);
+    expect(
+      screen.getByText(/An idea, not yet checked against a source\./u),
+    ).toBeVisible();
+    expect(screen.queryByText("Last change")).toBeNull();
+    expect(screen.queryByText("0")).toBeNull();
+  });
 });
 
 const nothing = { ok: false, error: "not in this test" };
@@ -133,6 +156,10 @@ describe("ProjectRoom", () => {
       ok: true,
       value: { link: null },
     });
+    actions.readYourSharing.mockResolvedValue({
+      ok: true,
+      value: [{ projectId: "truckmap", name: "TruckMap", link: null, asks: [] }],
+    });
     for (const read of [
       actions.companyFacts,
       actions.fundingOpenTo,
@@ -164,7 +191,9 @@ describe("ProjectRoom", () => {
     expect(
       await screen.findByText(new RegExp(`/s/${"a".repeat(32)}$`, "u")),
     ).toBeVisible();
+    // Turning off can't be taken back (the address dies), so it asks twice.
     await user.click(screen.getByRole("button", { name: "Turn off" }));
+    await user.click(screen.getByRole("button", { name: "Turn off link" }));
     expect(actions.setProjectShareLink).toHaveBeenLastCalledWith(
       "token",
       "truckmap",
@@ -173,6 +202,89 @@ describe("ProjectRoom", () => {
     expect(
       await screen.findByRole("button", { name: "Make and copy a link" }),
     ).toBeVisible();
+  });
+
+  it("says who can see it by the name, and answers a request from Share", async () => {
+    const user = userEvent.setup();
+    actions.readYourSharing.mockResolvedValue({
+      ok: true,
+      value: [
+        {
+          projectId: "truckmap",
+          name: "TruckMap",
+          link: "a".repeat(32),
+          asks: [
+            { uid: "dev", name: "Dev Builder", photo: null, askedAt: new Date(NOW).toISOString() },
+          ],
+        },
+      ],
+    });
+    actions.answerJoinAsk.mockResolvedValue({ ok: true, value: "joined" });
+    await room(recordingRouter(), false);
+    expect(
+      await screen.findByRole("button", {
+        name: "Sharing: Link on, 1 asking to join",
+      }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    expect(
+      await screen.findByText(/Never your name, email, company facts or funding/u),
+    ).toBeVisible();
+    expect(screen.getByText("Dev Builder asked to join")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    expect(actions.answerJoinAsk).toHaveBeenCalledWith(
+      "token",
+      "truckmap",
+      "dev",
+      true,
+    );
+    expect(
+      await screen.findByRole("button", {
+        name: "Sharing: Link on, anyone with it can read",
+      }),
+    ).toBeVisible();
+  });
+
+  it("turning the link off says a waiting request is still waiting, with Decline", async () => {
+    const user = userEvent.setup();
+    actions.readYourSharing.mockResolvedValue({
+      ok: true,
+      value: [
+        {
+          projectId: "truckmap",
+          name: "TruckMap",
+          link: "a".repeat(32),
+          asks: [
+            { uid: "dev", name: "Dev Builder", photo: null, askedAt: new Date(NOW).toISOString() },
+          ],
+        },
+      ],
+    });
+    actions.setProjectShareLink.mockResolvedValue({
+      ok: true,
+      value: { link: null },
+    });
+    actions.answerJoinAsk.mockResolvedValue({ ok: true, value: "declined" });
+    await room(recordingRouter(), false);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    await user.click(await screen.findByRole("button", { name: "Turn off" }));
+    await user.click(screen.getByRole("button", { name: "Turn off link" }));
+    await waitFor(() =>
+      expect(said.say).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: "Link off. Dev Builder’s request to join is still waiting.",
+        }),
+      ),
+    );
+    said.say.mock.calls.at(-1)?.[0].action.onClick();
+    await waitFor(() =>
+      expect(actions.answerJoinAsk).toHaveBeenCalledWith(
+        "token",
+        "truckmap",
+        "dev",
+        false,
+      ),
+    );
   });
 
   it("gives the owner a show or hide on every line, unlink and delete", async () => {

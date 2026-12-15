@@ -185,9 +185,11 @@ export function ProjectView({
       }
     >
       <DetailHead title={project.name} lede={ledeOf(project)}>
-        <span className={styles["face"]}>
-          <Thumb name={project.name} picture={project.picture} size="tile" />
-        </span>
+        {project.picture ? (
+          <span className={styles["face"]}>
+            <Thumb name={project.name} picture={project.picture} size="tile" />
+          </span>
+        ) : null}
       </DetailHead>
       <DetailSection
         id="lines"

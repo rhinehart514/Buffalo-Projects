@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 
 import {
   answerJoinAsk,
@@ -13,8 +13,9 @@ import styles from "./Share.module.css";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Popover } from "@/components/ui/Popover";
-import { Link2, Lock } from "@/icons";
+import { Check, Link2, Lock } from "@/icons";
 import { useOwnerRead, writeOwner } from "@/profile/ownerReads";
 import type { JoinAsk } from "@/projectRecord/joins";
 import { useAuthStore } from "@/stores/authStore";
@@ -27,6 +28,8 @@ import { useAuthStore } from "@/stores/authStore";
  */
 
 const SHARING = "sharing";
+/** How long Copy says "Copied". */
+const COPIED_MS = 2000;
 
 async function fetchYourSharing(): Promise<readonly YourSharing[]> {
   const result = await readYourSharing(await ownerToken());
@@ -196,51 +199,39 @@ export function SharePanel({
   const url = link ? linkUrl(link) : null;
   return (
     <div className={styles["panel"]}>
-      <p className={styles["state"]}>
-        {url
-          ? "Anyone with this link can read it. Turn it off and it’s yours alone again."
-          : "Only you see it until you send someone its link."}
-      </p>
       {url ? (
         <>
-          <code className={styles["code"]}>{url}</code>
-          <span className={styles["row"]}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                void copy(url).then((copied) =>
-                  copied
-                    ? say({
-                        look: "toast",
-                        text: "Link copied",
-                        irreversible: true,
-                      })
-                    : failed("Select it and copy instead"),
-                )
-              }
-            >
-              Copy link
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={working}
-              onClick={() => void turn(false)}
-            >
-              Turn off
-            </Button>
+          <span className={styles["stateRow"]}>
+            <p className={styles["state"]}>
+              Anyone with this link can read it.
+            </p>
+            <ConfirmButton
+              label="Turn off"
+              confirm="Turn off link"
+              keep="Keep it"
+              busy={working}
+              onConfirm={() => void turn(false)}
+            />
+          </span>
+          <span className={styles["linkRow"]}>
+            <code className={styles["code"]}>{url}</code>
+            <CopyLink url={url} />
           </span>
         </>
       ) : (
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={working || link === undefined}
-          onClick={() => void turn(true)}
-        >
-          Make and copy a link
-        </Button>
+        <>
+          <p className={styles["state"]}>
+            Only you see it until you send someone its link.
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={working || link === undefined}
+            onClick={() => void turn(true)}
+          >
+            Make and copy a link
+          </Button>
+        </>
       )}
       <p className={styles["note"]}>{THEY_SEE}</p>
       {entry?.asks.length ? (
@@ -265,6 +256,44 @@ export function SharePanel({
         </ul>
       ) : null}
     </div>
+  );
+}
+
+/** Copy, then "Copied" on the button itself for a moment. */
+function CopyLink({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setCopied(false), COPIED_MS);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
+        widest="Copy link"
+        onClick={() =>
+          void copy(url).then((done) =>
+            done ? setCopied(true) : failed("Select it and copy instead"),
+          )
+        }
+      >
+        {copied ? (
+          <>
+            <Check size={14} aria-hidden="true" />
+            Copied
+          </>
+        ) : (
+          "Copy link"
+        )}
+      </Button>
+      <span role="status" className="sr-only">
+        {copied ? "Link copied" : ""}
+      </span>
+    </>
   );
 }
 
@@ -365,7 +394,13 @@ export function ShareButton({
     <SharePopover
       projectId={projectId}
       name={name}
-      trigger={<Button variant="secondary" size="sm" />}
+      trigger={
+        <Button
+          variant="secondary"
+          size="sm"
+          className={styles["shareButton"]}
+        />
+      }
     >
       Share
     </SharePopover>

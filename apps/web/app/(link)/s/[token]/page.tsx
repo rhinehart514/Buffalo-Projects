@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { cache } from "react";
+
+import { LinkOff } from "./LinkOff";
 
 import {
   ProjectView,
@@ -61,7 +62,7 @@ export default async function SharedProjectPage({
   const link = await linkOf(token);
   const page = link ? await readSharedProject(adminDb, link) : null;
   if (!page) {
-    notFound();
+    return <LinkOff />;
   }
   return <ProjectView project={sharedProject(page)} link={token} />;
 }
