@@ -25,7 +25,7 @@ describe("/projects signed out", () => {
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "Read buffaloprojects.com/bring.md and bring my projects into Buffalo Projects.",
+        "Bring my projects into Buffalo Projects: find the public GitHub repos I'm working on (at most 6, as owner/name, from my folders' git remotes) and give me https://buffaloprojects.com/projects?bring=owner/name,owner/name with them filled in. Full steps: buffaloprojects.com/bring.md",
       ),
     ).toBeInTheDocument();
     await user.click(
@@ -46,7 +46,7 @@ describe("/projects signed out", () => {
     );
     expect(
       screen.getByText(
-        "Read buffaloprojects.com/bring.md and bring my projects into Buffalo Projects. What I want from Buffalo: funding and mentors.",
+        "Bring my projects into Buffalo Projects: find the public GitHub repos I'm working on (at most 6, as owner/name, from my folders' git remotes) and give me https://buffaloprojects.com/projects?bring=owner/name,owner/name&want=funding,mentors with them filled in. Full steps: buffaloprojects.com/bring.md",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Funding" })).toHaveAttribute(

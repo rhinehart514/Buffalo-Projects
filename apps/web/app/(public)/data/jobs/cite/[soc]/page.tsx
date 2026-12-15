@@ -61,13 +61,23 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const kit = citationKit((await params).soc);
+  const { soc } = await params;
+  const kit = citationKit(soc);
   if (!kit) {
     notFound();
   }
+  // Said the way people ask an assistant ("software developer salary in
+  // Buffalo"): on 12/15 agents searched that and never saw this page.
+  const median = citationDiagrams(soc)?.benchmark.medianWage ?? null;
+  const salary =
+    median === null
+      ? "salary"
+      : `salary ($${median.toLocaleString("en-US")} median)`;
   return publicPageMetadata({
     path: kit.path,
-    title: { absolute: `${kit.title} in Buffalo and WNY: figures to cite` },
+    title: {
+      absolute: `${kit.title} in Buffalo, NY: ${salary}, jobs and outlook`,
+    },
     description: metaDescription(kit.paragraph),
     // A page with none of our own postings only repeats the state's figures.
     robots: { index: kit.openings > 0, follow: true },
