@@ -87,29 +87,37 @@ describe("project record tools", () => {
     }
   });
 
-  it("draw buffalo.project and buffalo.team in the same card, served on the same connection", async () => {
-    const { tool, team, resources, card } = await withClient(async (client) => {
-      const listed = (await client.listTools()).tools;
-      const project = listed.find((t) => t.name === "buffalo.project");
-      const uri = z
-        .object({ ui: z.object({ resourceUri: z.string() }) })
-        .parse(project?._meta).ui.resourceUri;
-      return {
-        tool: project,
-        team: listed.find((t) => t.name === "buffalo.team"),
-        resources: (await client.listResources()).resources,
-        card: await client.readResource({ uri }),
-      };
-    });
+  it("draw buffalo.project, buffalo.team and the handoff tools in the same card, served on the same connection", async () => {
+    const { tool, team, handoffs, resources, card } = await withClient(
+      async (client) => {
+        const listed = (await client.listTools()).tools;
+        const project = listed.find((t) => t.name === "buffalo.project");
+        const uri = z
+          .object({ ui: z.object({ resourceUri: z.string() }) })
+          .parse(project?._meta).ui.resourceUri;
+        return {
+          tool: project,
+          team: listed.find((t) => t.name === "buffalo.team"),
+          handoffs: [
+            "buffalo.handoffs",
+            "buffalo.handoff",
+            "buffalo.handoff_state",
+          ].map((name) => listed.find((t) => t.name === name)?._meta),
+          resources: (await client.listResources()).resources,
+          card: await client.readResource({ uri }),
+        };
+      },
+    );
     expect(tool?._meta).toEqual({
       ui: {
-        resourceUri: "ui://buffalo-projects/projects/v2.html",
+        resourceUri: "ui://buffalo-projects/projects/v3.html",
         visibility: ["model", "app"],
       },
     });
     expect(team?._meta).toEqual(tool?._meta);
+    expect(handoffs).toEqual([tool?._meta, tool?._meta, tool?._meta]);
     expect(resources.map((resource) => resource.uri)).toContain(
-      "ui://buffalo-projects/projects/v2.html",
+      "ui://buffalo-projects/projects/v3.html",
     );
     const [contents] = card.contents;
     expect(contents?.mimeType).toBe("text/html;profile=mcp-app");
