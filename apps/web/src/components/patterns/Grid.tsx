@@ -922,7 +922,7 @@ function GridView<Key extends string>({
                         {sorted ? (
                           <Icon
                             name="chevronDown"
-                            size={12}
+                            size={14}
                             className={
                               sorted === "asc" ? styles["up"] : undefined
                             }

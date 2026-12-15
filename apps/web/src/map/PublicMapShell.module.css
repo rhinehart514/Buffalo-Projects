@@ -475,8 +475,8 @@
   box-shadow: var(--shadow-card);
 }
 .emptyState > svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   margin-bottom: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
 }
@@ -586,8 +586,8 @@
   align-items: flex-start;
 }
 .mapUnavailable svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .mapUnavailable span {
   color: var(--color-ink-2);
@@ -729,8 +729,8 @@
   }
 }
 .locationDisclosure > svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .locationDisclosure > svg:last-child {
   width: 16px;

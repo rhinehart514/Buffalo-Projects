@@ -100,8 +100,8 @@
   }
 }
 .chip svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
 }
 /* The count and the bell that emails new matches, level with the first
    row of chips. */
@@ -416,8 +416,8 @@
   line-height: var(--leading-body);
 }
 .employerHeading > svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex: none;
   color: var(--color-ink-2);
 }
@@ -532,8 +532,8 @@
   flex: 1;
 }
 .wayOut svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 @media (hover: hover) {
   .wayOut:hover {
