@@ -9,15 +9,15 @@ import {
 
 import { say } from "@/components/patterns/Say/say";
 import type { Builder } from "@/domain/builderContract";
-import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
 
 /**
- * Choices an older version of the site let you make, with a way to clear
- * them. Nothing about a builder is public (12/8), so a stored "link" or
- * "public" page choice and organization search change nothing anyone sees;
- * the lines only say so and offer to clear what is still stored. With
+ * A choice an older version of the site let you make, with a way to clear
+ * it. Nothing about a builder is public (12/8), so organization search
+ * changes nothing anyone sees; the line only says so and offers to turn off
+ * what is still stored. A stored "link" or "public" page choice does nothing
+ * either and is no longer shown (the stored value is left as it is). With
  * nothing stored, nothing shows.
  */
 export function ExposureSection({
@@ -27,16 +27,14 @@ export function ExposureSection({
   builder: Builder;
   onSaved: (builder: Builder) => void;
 }) {
-  const [busy, setBusy] = useState<"page" | "orgs" | null>(null);
-  const page = resolveBuilderPrivacy(builder.privacy);
+  const [busy, setBusy] = useState<"orgs" | null>(null);
   const discovery = builder.discovery;
-  const orgs = discovery?.enabled === true;
-  if (page === "private" && !orgs) {
+  if (discovery?.enabled !== true) {
     return null;
   }
 
   async function run(
-    kind: "page" | "orgs",
+    kind: "orgs",
     request: () => Promise<Builder | null>,
     done: string,
   ) {
@@ -62,35 +60,6 @@ export function ExposureSection({
 
   return (
     <>
-      {page === "private" ? null : (
-        <SettingsLine
-          name="Your page"
-          says="Only you can see it. An older choice to share it is still saved, and does nothing."
-        >
-          <SettingsInlineAction
-            disabled={busy !== null}
-            onClick={() =>
-              void run(
-                "page",
-                async () => {
-                  await clientRequest(
-                    "/api/builder/me/privacy",
-                    {
-                      method: "POST",
-                      body: JSON.stringify({ privacy: "private" }),
-                    },
-                    "Couldn’t change that. Try again.",
-                  );
-                  return { ...builder, privacy: "private" };
-                },
-                "Cleared.",
-              )
-            }
-          >
-            {busy === "page" ? "Clearing…" : "Clear it"}
-          </SettingsInlineAction>
-        </SettingsLine>
-      )}
       {discovery?.enabled ? (
         <SettingsLine
           name="Organization search"

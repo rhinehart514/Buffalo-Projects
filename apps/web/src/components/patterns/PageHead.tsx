@@ -26,6 +26,7 @@ export function PageCrumbs({
   title = null,
   figures = [],
   purpose = null,
+  beside = null,
   actions = null,
 }: {
   crumbs: readonly PageCrumb[];
@@ -35,6 +36,8 @@ export function PageCrumbs({
   purpose?: ReactNode;
   /** Up to three counts beside the title: "3,880 open". */
   figures?: readonly PageFigure[];
+  /** One small control right after the title, such as who can see it. */
+  beside?: ReactNode;
   actions?: ReactNode;
 }) {
   if (!crumbs.length && !actions && !title) {
@@ -59,6 +62,7 @@ export function PageCrumbs({
           </nav>
         ) : null}
         {title ? <h1 className={styles["barTitle"]}>{title}</h1> : null}
+        {title && beside ? beside : null}
         {title && purpose ? (
           <p className={styles["barPurpose"]}>{purpose}</p>
         ) : null}

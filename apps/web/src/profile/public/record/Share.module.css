@@ -1,0 +1,167 @@
+/*
+ * Sharing a project: the chip by its name, the Share popover, the requests
+ * pinned on Projects and the list in Settings. Lengths from the spacing
+ * scale, type and colour from tokens.
+ */
+
+.chip {
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+  /* Turning the link on or off recolours the chip, never jumps it. */
+  transition: color var(--duration-snap) var(--ease-out);
+}
+
+.chip[data-shared] {
+  color: var(--color-link);
+}
+
+.detail {
+  color: var(--color-ink-3);
+}
+
+.chip[data-asking] .detail {
+  color: var(--color-link);
+}
+
+/*
+ * A phone keeps the state and drops its second half unless someone is
+ * asking. The chip opens the same popover there, so Share steps aside and
+ * the title keeps its room.
+ */
+@media (max-width: 639px) {
+  .chip:not([data-asking]) .detail {
+    display: none;
+  }
+  .shareButton {
+    display: none;
+  }
+}
+
+/* Tighter than a dialog: a 360px panel, 20px in (Google Docs' share row). */
+.popover[data-slot="popover-popup"] {
+  display: grid;
+  width: calc(var(--spacing) * 90);
+  max-width: calc(100vw - var(--spacing) * 8);
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 5);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.panel {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2.5);
+}
+
+.state {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+.stateRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.linkRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.code {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-well);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}
+
+.row {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.asks {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  padding-top: calc(var(--spacing) * 2);
+  border-top: 1px solid var(--color-line);
+}
+
+.asks li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  min-height: calc(var(--spacing) * 10);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+}
+
+/* Pinned on Projects: one line each, the project named in it. */
+.requests {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.request {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-live-line);
+  border-radius: var(--radius-well);
+  background: var(--color-live-tint);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+}
+
+.request b {
+  font-weight: var(--font-weight-medium);
+}

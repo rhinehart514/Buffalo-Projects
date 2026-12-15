@@ -57,6 +57,7 @@ import {
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { JoinRequests } from "@/profile/public/record/Share";
 import { useShellYoursStore } from "@/profile/shellYoursStore";
 import { repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
@@ -811,6 +812,7 @@ export function ProjectsHome({
             Opening your projects…
           </p>
         ) : null}
+        <JoinRequests />
         {first && !adding ? (
           <FirstStep
             key={first.project.id}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { cache } from "react";
+
+import { LinkOff } from "./LinkOff";
 
 import {
   ProjectView,
@@ -15,12 +17,22 @@ import { adminDb } from "@/services/firebaseAdmin";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export const metadata: Metadata = {
-  // Someone was sent this link; it is never listed, indexed or followed.
-  title: "Sent to you",
-  robots: { index: false, follow: false, nocache: true },
-  referrer: "no-referrer",
-};
+/** One read of the link per request, shared by the title and the page. */
+const linkOf = cache((token: string) => projectForShareLink(adminDb, token));
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}): Promise<Metadata> {
+  const { token } = await params;
+  return {
+    // Someone was sent this link; it is never listed, indexed or followed.
+    title: (await linkOf(token)) ? "Sent to you" : "Link turned off",
+    robots: { index: false, follow: false, nocache: true },
+    referrer: "no-referrer",
+  };
+}
 
 /**
  * Only the project's own evidence crosses to the browser. The owner's name,
@@ -47,10 +59,10 @@ export default async function SharedProjectPage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const link = await projectForShareLink(adminDb, token);
+  const link = await linkOf(token);
   const page = link ? await readSharedProject(adminDb, link) : null;
   if (!page) {
-    notFound();
+    return <LinkOff />;
   }
   return <ProjectView project={sharedProject(page)} link={token} />;
 }

@@ -73,6 +73,7 @@ import {
   markWords,
 } from "@/profile/marks";
 import type { YourProject } from "@/profile/public/record/ownerActions";
+import { SharingChip } from "@/profile/public/record/Share";
 import { PRESENCE_MINUTES } from "@/projectRecord/glance";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
@@ -827,7 +828,20 @@ function ProjectHead({
     <RowHead
       glyph={<StageGlyph stage={item.project.stage} />}
       name={name}
-      note={mark ? <SinceMark since={mark} /> : null}
+      note={
+        mark || link ? (
+          <>
+            {mark ? <SinceMark since={mark} /> : null}
+            {link ? (
+              <SharingChip
+                projectId={item.project.id}
+                name={item.project.name}
+                onlyShared
+              />
+            ) : null}
+          </>
+        ) : null
+      }
       presence={presenceOf(r)}
       marks={
         r && r.connected.length
