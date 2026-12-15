@@ -12,8 +12,10 @@ import {
 import { peekFunding } from "./peekFunding";
 
 import { Link } from "@/components/common/Link";
+import { WatchWithAI } from "@/components/common/WatchWithAI";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
+import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
 import {
   fundingCheckedAt,
   fundingProgramPath,
@@ -150,6 +152,12 @@ export default function FundingPage() {
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title={TITLE}
+      actions={
+        <WatchWithAI
+          hosts={agentWatchHosts(FUNDING_WATCH)}
+          calendarUrl={FUNDING_WATCH.calendarUrl}
+        />
+      }
       figures={[
         { value: programs.length.toLocaleString("en-US"), label: "open" },
         {
