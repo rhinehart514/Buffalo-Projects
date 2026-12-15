@@ -28,6 +28,7 @@ import { z } from "zod";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   listPartTimeTowns,
+  getJobFacetPage,
   listIndexableJobFacetPages,
   jobFacetAnswers,
 } from "@/queries/jobFacets";
@@ -150,9 +151,9 @@ describe("head hub rendering and metadata", () => {
     "renders %s with dated counts, employer links and matching FAQ data",
     (facet, Page) => {
       const { container } = render(Page());
-      const page = listIndexableJobFacetPages(projection).find(
-        (entry) => entry.facet === facet && entry.town === null,
-      )!;
+      // Read directly: a hub thin on openings (internships, once seniority
+      // decisions are held back) still renders, just out of search.
+      const page = getJobFacetPage(facet, projection)!;
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
       expect(
         screen.getByText(/postings? (?:is|are) dated in the last 7 days/u),

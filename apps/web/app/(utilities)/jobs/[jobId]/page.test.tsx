@@ -22,7 +22,7 @@ import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPartTimeTownPage } from "@/queries/jobFacets";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { payHeldBack, PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 /** Job pages state their whole title, not a template. */
 const AbsoluteTitleSchema = z.object({ absolute: z.string() });
@@ -364,11 +364,11 @@ describe("Job detail evidence", () => {
     expect(screen.getByText("May have been open longer:")).toBeInTheDocument();
   });
 
-  it("reports quoted description pay instead of claiming none", async () => {
+  it("says held-back description pay is in the posting, not that none was posted", async () => {
     const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
       (candidate) =>
         !candidate.compensation &&
-        candidate.facts.pay &&
+        payHeldBack(candidate) &&
         findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
     );
     if (!job) {
@@ -386,6 +386,9 @@ describe("Job detail evidence", () => {
     expect(
       screen.queryByText("Pay not posted by employer"),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Pay is in the posting’s text"),
+    ).toBeInTheDocument();
   });
 
   it("keeps a posting without its text out of search", async () => {

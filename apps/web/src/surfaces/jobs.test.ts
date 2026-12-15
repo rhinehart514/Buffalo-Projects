@@ -60,33 +60,37 @@ describe("jobView", () => {
   });
 
   it("authors every fact the public Object page renders", () => {
-    const normalized = normalizeJobPosting({
-      source: {
-        sourceId: "object-test",
-        organization: "Example Employer",
-        sourceUrl: "https://example.com/careers",
-        sourceTier: "canonical-employer",
+    const normalized = normalizeJobPosting(
+      {
+        source: {
+          sourceId: "object-test",
+          organization: "Example Employer",
+          sourceUrl: "https://example.com/careers",
+          sourceTier: "canonical-employer",
+          sector: "manufacturing",
+          geography: "Buffalo, NY",
+          platform: "Example ATS",
+          verifiedAt: "2026-08-31T12:00:00.000Z",
+        },
+        externalId: "opening-2",
+        title: "Machinist",
+        employer: "Example Employer",
+        applicationUrl: "https://example.com/jobs/2",
+        description: "Build precision parts for a source-owned manufacturer.",
+        location: { city: "Buffalo", region: "NY", country: "US" },
+        compensation: "$28 an hour",
+        employmentType: "full_time",
+        workMode: "onsite",
         sector: "manufacturing",
-        geography: "Buffalo, NY",
-        platform: "Example ATS",
-        verifiedAt: "2026-08-31T12:00:00.000Z",
+        postedAt: "2026-08-20",
+        deadline: "2026-09-20",
+        opportunityKind: "job",
+        sourceTier: "canonical-employer",
+        freshness: "current",
       },
-      externalId: "opening-2",
-      title: "Machinist",
-      employer: "Example Employer",
-      applicationUrl: "https://example.com/jobs/2",
-      description: "Build precision parts for a source-owned manufacturer.",
-      location: { city: "Buffalo", region: "NY", country: "US" },
-      compensation: "$28 an hour",
-      employmentType: "full_time",
-      workMode: "onsite",
-      sector: "manufacturing",
-      postedAt: "2026-08-20",
-      deadline: "2026-09-20",
-      opportunityKind: "job",
-      sourceTier: "canonical-employer",
-      freshness: "current",
-    });
+      // The employer's own hiring system: its pay is the employer's.
+      "disclosed",
+    );
     const job: PublishedJob = {
       ...publishedJob(
         normalized,

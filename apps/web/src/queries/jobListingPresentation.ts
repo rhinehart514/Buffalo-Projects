@@ -8,6 +8,13 @@
 export const PAY_NOT_POSTED = "Pay not posted by employer";
 
 /**
+ * Shown where the employer stated pay only in the posting's text and that
+ * reading is held back (`payHeldBack`): pay was posted, just not as a figure
+ * we publish.
+ */
+export const PAY_IN_POSTING_TEXT = "Pay is in the posting’s text";
+
+/**
  * True for pay shown in the employer's own words because it is not a rate
  * ("$4,500 per 3 credit hour course"); renderers show it as written.
  */

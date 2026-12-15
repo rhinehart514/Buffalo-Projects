@@ -127,12 +127,13 @@ describe("employer careers pages", () => {
     expect(answers.map((entry) => entry.question)).toEqual([
       "Is Tops Friendly Markets hiring?",
       "Where are the Tops Friendly Markets openings?",
-      "How much does Tops Friendly Markets pay?",
+      // Tops states pay only in its descriptions, and description pay is
+      // held back (PUBLISHED_DECISIONS), so no pay answer is given.
       "How do I apply to Tops Friendly Markets?",
     ]);
     expect(answers[0]!.answer).toContain(`${facts.count} current openings`);
-    expect(answers[3]!.answer).toContain("careers.northeastgrocery.com");
-    expect(answers[3]!.answer).toContain("topsmarkets.com/hiring");
+    expect(answers[2]!.answer).toContain("careers.northeastgrocery.com");
+    expect(answers[2]!.answer).toContain("topsmarkets.com/hiring");
     const faq = hiringFaqPage(
       answers,
       "https://buffaloprojects.com/jobs/employer/tops-friendly-markets",
