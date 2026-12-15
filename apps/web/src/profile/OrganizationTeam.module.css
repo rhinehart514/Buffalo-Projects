@@ -139,11 +139,11 @@
 }
 
 /* Role answer: three words on one sunk track; the pressed one is a raised
-   white pill. The state is the word, never a colour. */
+   white thumb. The state is the word, never a colour. */
 .answer {
   display: inline-flex;
   padding: calc(var(--spacing) * 1);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-well);
   background: var(--color-well);
 }
 
@@ -152,7 +152,7 @@
   height: 32px;
   padding: 0 calc(var(--spacing) * 3.5);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-tag);
   background: transparent;
   color: var(--color-ink-2);
   font-size: var(--text-control);
@@ -235,7 +235,7 @@
   align-items: center;
   margin-top: calc(var(--spacing) * 1);
   padding: 0 calc(var(--spacing) * 4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-well);
   color: var(--color-ink);
   font-size: var(--text-body);

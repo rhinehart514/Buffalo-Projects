@@ -480,7 +480,7 @@
 .offers > .chip {
   height: 30px;
   padding: 0 calc(var(--spacing) * 3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   color: var(--color-ink-2);
 }
 

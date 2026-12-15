@@ -625,29 +625,6 @@ function WeekBody({
           <p className={styles["voice"]}>Worth leaving the house for.</p>
           {stamp ? <SourceStamp {...stamp} /> : null}
         </div>
-        <p className={styles["figure"]} aria-live="polite">
-          <span>
-            {filtered
-              ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
-              : ""}
-            {filtered
-              ? period
-              : period.charAt(0).toUpperCase() + period.slice(1)}{" "}
-            · {span}
-          </span>
-          {onNow > 0 || nextStart !== null ? (
-            <span className={styles["nowNext"]}>
-              {[
-                onNow > 0 ? `${onNow.toLocaleString("en-US")} on now` : null,
-                nextStart !== null && now
-                  ? `next ${startsIn(nextStart - now.minutes).toLocaleLowerCase()}`
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          ) : null}
-        </p>
         <div className={styles["chips"]}>
           <div role="group" aria-label="When" className={styles["chips"]}>
             {(
@@ -690,6 +667,29 @@ function WeekBody({
             ))}
           </div>
         </div>
+        <p className={styles["figure"]} aria-live="polite">
+          <span>
+            {filtered
+              ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
+              : ""}
+            {filtered
+              ? period
+              : period.charAt(0).toUpperCase() + period.slice(1)}{" "}
+            · {span}
+          </span>
+          {onNow > 0 || nextStart !== null ? (
+            <span className={styles["nowNext"]}>
+              {[
+                onNow > 0 ? `${onNow.toLocaleString("en-US")} on now` : null,
+                nextStart !== null && now
+                  ? `next ${startsIn(nextStart - now.minutes).toLocaleLowerCase()}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          ) : null}
+        </p>
       </header>
 
       <div className={styles["board"]}>

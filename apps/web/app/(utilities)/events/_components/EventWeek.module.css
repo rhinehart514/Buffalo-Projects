@@ -51,9 +51,12 @@
   line-height: var(--leading-body);
 }
 
+/* The count and what starts next, on one line at the far end of the
+   filters, so the head is the line, its stamp, then one row. */
 .figure {
-  display: grid;
-  gap: calc(var(--spacing) * 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
   margin: 0;
 }
 
@@ -72,10 +75,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 1.5);
-}
-
-.head > .chips {
-  flex-basis: 100%;
 }
 
 .chips .chips {
