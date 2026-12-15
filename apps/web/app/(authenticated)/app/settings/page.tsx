@@ -17,8 +17,8 @@ import { AlertsSection } from "./sections/AlertsSection";
 import { DangerSection, type DeletionWords } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { ExposureSection } from "./sections/ExposureSection";
-import { SharingSection } from "./sections/SharingSection";
 import { IdentitySection } from "./sections/IdentitySection";
+import { SharingSection } from "./sections/SharingSection";
 
 import {
   accountDeletionPreviewSchema,
