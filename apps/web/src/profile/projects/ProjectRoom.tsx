@@ -393,9 +393,9 @@ export function ProjectRoom({
             </>
           ) : null}
           <div className={room["split"]}>
-            <section className={room["part"]} aria-labelledby="record-head">
-              <h2 id="record-head" className={room["partHead"]}>
-                <span>Record</span>
+            <section className={room["part"]} aria-labelledby="facts-head">
+              <h2 id="facts-head" className={room["partHead"]}>
+                <span>Facts</span>
                 {project.lines.length > records.length ||
                 project.lines.some((line) => line.publishable) ? (
                   <Button

@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { legacyAppRedirect, ownPageDestination } from "./legacyAppPaths";
@@ -83,5 +86,37 @@ describe("ownPageDestination", () => {
         add: "github.com/ada/engine",
       }),
     ).toBe("/projects?add=github.com%2Fada%2Fengine");
+  });
+});
+
+/** Every source file the site is built from, tests and fixtures aside. */
+function sourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      return entry.name === "__tests__" || entry.name === "__fixtures__"
+        ? []
+        : sourceFiles(path);
+    }
+    return /\.tsx?$/u.test(entry.name) &&
+      !/\.(?:test|fixture)\.tsx?$/u.test(entry.name)
+      ? [path]
+      : [];
+  });
+}
+
+describe("links into /app", () => {
+  it("never point at an old /app screen that only redirects away", () => {
+    // `/app/team` once sent "Manage team" to Your projects. Link to where a
+    // thing lives now; legacyAppPaths.ts lists the addresses that are old.
+    const retired = ["src", "app"]
+      .flatMap((directory) => sourceFiles(resolve(process.cwd(), directory)))
+      .flatMap((file) =>
+        [...readFileSync(file, "utf8").matchAll(/["'`](\/app\/[\w/-]+)/gu)]
+          .map((match) => match[1]!)
+          .filter((href) => legacyAppRedirect(at(href)) !== null)
+          .map((href) => `${file.slice(process.cwd().length + 1)}: ${href}`),
+      );
+    expect(retired).toEqual([]);
   });
 });

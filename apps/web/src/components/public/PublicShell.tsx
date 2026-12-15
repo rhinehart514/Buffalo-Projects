@@ -37,6 +37,7 @@ import { initials } from "@/components/ui/initials";
 import {
   Activity,
   BookmarkSimple,
+  Bot,
   Briefcase,
   Buildings,
   Calendar,
@@ -144,6 +145,7 @@ const YOUR_ICONS: Record<
   week: CalendarDots,
   projects: GridFour,
   sources: Activity,
+  agents: Bot,
   saved: BookmarkSimple,
 };
 

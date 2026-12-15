@@ -69,8 +69,8 @@ export function Standby({
             ) : null}
             {exits ? (
               <>
-                <Link href="/app/team" className={styles["quiet"]}>
-                  Team
+                <Link href="/agents" className={styles["quiet"]}>
+                  Agents
                 </Link>
                 <Link href="/app/settings" className={styles["quiet"]}>
                   Settings

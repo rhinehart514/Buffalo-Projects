@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { Empty } from "@/components/patterns/Empty";
@@ -51,14 +51,6 @@ export default function Components() {
   const [visibility, setVisibility] = useState("private");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  useEffect(() => {
-    const root = document.documentElement;
-    const wasDark = root.classList.contains("dark");
-    root.classList.toggle("dark", material === "workspace");
-    return () => {
-      root.classList.toggle("dark", wasDark);
-    };
-  }, [material]);
   return (
     <main
       className="bp-system mx-auto grid max-w-6xl gap-8 p-0 text-ink"

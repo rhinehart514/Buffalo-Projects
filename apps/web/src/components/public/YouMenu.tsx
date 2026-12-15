@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { BookmarkSimple, Bot, Plus, Settings, UserRound, Users } from "@/icons";
+import { BookmarkSimple, Plus, Settings, UserRound, Users } from "@/icons";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -24,11 +24,9 @@ const SIGNED_OUT_PLACES = [
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
-// Signed in, Projects, Sources and Saved lead the sidebar (12/14); the menu
-// keeps what is about you: your settings, and Agents (who works on your
-// projects) until the sidebar carries it.
+// Signed in, Projects, Sources, Agents and Saved lead the sidebar (12/14);
+// the menu keeps your settings.
 const OWN_PLACES = [
-  { href: "/agents", label: "Agents", icon: Bot },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 

@@ -84,9 +84,9 @@ export function createReplyClaimHandler(
       },
       resolved,
     );
-    // The page is theirs: they land on its team, where its roles and events
-    // already are. A failure here never takes the grant back.
-    let teamHref: string | null = null;
+    // The page is theirs: they join its team and land on the page, where the
+    // team's controls for its roles and events are. A failure here never
+    // takes the grant back.
     if (outcome.kind === "granted") {
       try {
         await resolved.joinTeam({
@@ -94,7 +94,6 @@ export function createReplyClaimHandler(
           name: outcome.organizationName,
           uid: subject.uid,
         });
-        teamHref = "/app/team";
       } catch (error) {
         logger.warn("Organization team not joined after a granted claim", {
           organizationId: outcome.organizationId,
@@ -107,7 +106,7 @@ export function createReplyClaimHandler(
         ? {
             status: outcome.kind,
             message: MESSAGE[outcome.kind],
-            href: teamHref ?? `/organizations/${outcome.organizationSlug}`,
+            href: `/organizations/${outcome.organizationSlug}`,
           }
         : { error: MESSAGE[outcome.kind] };
     return privateJson(body, STATUS[outcome.kind]);
