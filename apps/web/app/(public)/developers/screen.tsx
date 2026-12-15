@@ -5,6 +5,8 @@ import cliPackage from "../../../../cli/package.json";
 import {
   BUILDER_TOOLS,
   CLAUDE_CODE_COMMANDS,
+  EVENTS_WIDGET_SNIPPET,
+  FUNDING_WIDGET_SNIPPET,
   GENERIC_MCP_CONFIG,
   JOBS_CURL,
   JOBS_NEXT_PAGE_CURL,
@@ -110,7 +112,7 @@ function Hero() {
 
 function Surfaces() {
   return (
-    <DocSection id="surfaces" eyebrow="What you can use" title="Seven ways in.">
+    <DocSection id="surfaces" eyebrow="What you can use" title="Eight ways in.">
       <ul className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
         {SURFACES.map((surface) => (
           <li key={surface.name} className="min-w-0 border-t border-line pt-5">
@@ -335,6 +337,61 @@ function Organizations() {
         </a>
         . An Organization page is compiled from public sources. It does not mean
         the organization works with Buffalo Projects.
+      </p>
+    </DocSection>
+  );
+}
+
+function Widgets() {
+  return (
+    <DocSection
+      id="widgets"
+      eyebrow="Widgets"
+      title="Put Buffalo funding and events on your site."
+    >
+      <p className={cn("mt-5", prose)}>
+        Paste one iframe. It stays current on its own, runs no script on your
+        page, and works on any site. Each row links to its page here and to the
+        organizer from there. Add <Code>?via=your-site</Code> so the people you
+        send are counted as yours, and <Code>?rows=</Code> (up to 30) to show
+        more.
+      </p>
+      <div className="mt-8 grid gap-10 lg:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="text-read font-medium text-ink">
+            Startup funding, soonest deadline first
+          </h3>
+          <div className="mt-4">
+            <CodeBlock label="Funding widget">
+              {FUNDING_WIDGET_SNIPPET}
+            </CodeBlock>
+          </div>
+          <iframe
+            className="mt-5 h-120 w-full max-w-xl border-0"
+            src="/embed/funding?rows=5&via=developers"
+            title="Startup funding open in Buffalo & WNY, as the widget shows it"
+            loading="lazy"
+          />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-read font-medium text-ink">
+            Upcoming startup events
+          </h3>
+          <div className="mt-4">
+            <CodeBlock label="Events widget">{EVENTS_WIDGET_SNIPPET}</CodeBlock>
+          </div>
+          <iframe
+            className="mt-5 h-120 w-full max-w-xl border-0"
+            src="/embed/events?topic=startups&rows=5&via=developers"
+            title="Startup events in Buffalo, as the widget shows it"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      <p className={cn("mt-6", prose)}>
+        Any event topic works: <Code>?topic=tech</Code>, <Code>networking</Code>
+        , <Code>meetups</Code>, <Code>workshops</Code>,{" "}
+        <Code>small-business</Code>, or <Code>all</Code>.
       </p>
     </DocSection>
   );
@@ -659,6 +716,7 @@ export function DevelopersScreen() {
       <JobsApiReference />
       <ReportListing />
       <Organizations />
+      <Widgets />
       <ShowingUp />
       <DataQuality />
       <AccountTools />
