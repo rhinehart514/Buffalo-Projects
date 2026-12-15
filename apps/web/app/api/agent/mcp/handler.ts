@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
 import { z } from "zod";
 
+import { asksForToolList, leanToolListBody } from "../../../mcp/leanToolList";
 import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 import { publicJobReporting } from "@/jobs/reports/reporting";
@@ -252,7 +253,13 @@ export function createAgentMcpPostHandler(
       for (const [name, value] of Object.entries(HEADERS)) {
         headers.set(name, value);
       }
-      const answer = await response.text();
+      const raw = await response.text();
+      // The same lean list the accountless /mcp serves: agents pay for it every turn.
+      const answer =
+        response.ok && asksForToolList(body) ? leanToolListBody(raw) : raw;
+      if (answer !== raw) {
+        headers.delete("Content-Length");
+      }
       await dependencies
         .recordCalls(grant, answeredRecordCalls(body, answer))
         .catch(() => undefined);

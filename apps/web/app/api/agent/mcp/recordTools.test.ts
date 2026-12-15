@@ -1,14 +1,18 @@
+// @vitest-environment node
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import {
+  FUNDING_TOOL_NAMES,
+  HANDOFF_TOOL_NAMES,
+  RECORD_TOOL_NAMES,
+  TEAM_TOOL_NAMES,
+  WEEK_TOOL_NAMES,
+} from "buffalo-projects-mcp/servers";
 
-import { FUNDING_TOOL_NAMES } from "./fundingTools.js";
-import { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
-import { RECORD_TOOL_NAMES } from "./recordTools.js";
-import { createProjectRecordMcpServer } from "./servers.js";
-import { TEAM_TOOL_NAMES } from "./teamTools.js";
-import { WEEK_TOOL_NAMES } from "./weekTools.js";
+import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -18,7 +22,7 @@ afterEach(() => {
 async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
-  const server = createProjectRecordMcpServer();
+  const server = createPublicMcpServer({ record: true });
   const client = new Client({ name: "record-protocol-test", version: "0.0.0" });
   try {
     await Promise.all([
@@ -33,8 +37,11 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 
 describe("project record tools", () => {
   it("list six record tools plus funding, the two team tools, handoffs and the week, with honest annotations", async () => {
-    const tools = await withClient(
-      async (client) => (await client.listTools()).tools,
+    // The composed server also lists every public tool; these are the record's.
+    const tools = await withClient(async (client) =>
+      (await client.listTools()).tools.filter((tool) =>
+        tool.name.startsWith("buffalo."),
+      ),
     );
     const names: readonly string[] = RECORD_TOOL_NAMES;
     // The record, funding and teams, nothing else: no scanner or legacy project tools.

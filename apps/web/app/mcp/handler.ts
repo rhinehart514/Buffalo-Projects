@@ -1,10 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { z } from "zod";
 
 import { createAgentMcpPostHandler } from "../api/agent/mcp/handler";
 
-import { leanToolListBody } from "./leanToolList";
+import { asksForToolList, leanToolListBody } from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
@@ -49,15 +48,14 @@ const defaultDependencies: PublicMcpRouteDependencies = {
     }),
 };
 
-const ToolsListRequest = z.object({ method: z.literal("tools/list") });
-
 /** Whether a single JSON-RPC request asks for tools/list; batches are left alone. */
 async function isToolsList(request: Request): Promise<boolean> {
-  try {
-    return ToolsListRequest.safeParse(await request.clone().json()).success;
-  } catch {
-    return false;
-  }
+  return asksForToolList(
+    await request
+      .clone()
+      .text()
+      .catch(() => ""),
+  );
 }
 
 /** A key (agent or account) on /mcp gets the same server as /api/agent/mcp. */

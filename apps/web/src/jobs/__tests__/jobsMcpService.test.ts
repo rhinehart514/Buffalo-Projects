@@ -138,6 +138,32 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
 const searchOptions = { now: NOW, snapshot: FIXTURE_SNAPSHOT };
 
 describe("jobs MCP output contract", () => {
+  it("passes employmentType through to the search", async () => {
+    const partTime = {
+      ...fixtureJob("part-time", "Cashier", "Buffalo", "healthcare", "onsite"),
+      employmentType: "part_time" as const,
+    };
+    const snapshot = {
+      ...FIXTURE_SNAPSHOT,
+      jobs: [...FIXTURE_SNAPSHOT.jobs, partTime],
+    };
+    const search = async (employmentType: string) =>
+      (
+        await searchJobsForMcp(
+          searchJobsMcpInputSchema.parse({ employmentType, limit: 50 }),
+          noKey,
+          { now: NOW, snapshot },
+        )
+      ).jobs.map((job) => [job.title, job.employmentType]);
+    expect(await search("part_time")).toEqual([["Cashier", "part_time"]]);
+    expect(await search("full_time")).toHaveLength(
+      FIXTURE_SNAPSHOT.jobs.length,
+    );
+    expect(
+      searchJobsMcpInputSchema.safeParse({ employmentType: "gig" }).success,
+    ).toBe(false);
+  });
+
   it("keeps uncertain pay wording without presenting parsed amounts as employer facts", () => {
     const job = getPublishedJobById(
       "fixture-source:hospital-no-degree",

@@ -208,6 +208,31 @@ function seedPosting(): PublishedJob {
 }
 
 describe("published Jobs search", () => {
+  it("filters by employment type, as /jobs/full-time and /jobs/part-time do", async () => {
+    const snapshot: PublishedJobsSnapshot = {
+      ...FIXTURE_SNAPSHOT,
+      jobs: [
+        ...FIXTURE_SNAPSHOT.jobs,
+        fixturePosting("part-time", { employmentType: "part_time" }),
+        fixturePosting("per-diem", { employmentType: "per_diem" }),
+      ],
+    };
+    const ids = async (employmentType: JobSearchQuery["employmentType"]) =>
+      (
+        await searchPublishedJobs(query({ employmentType }), {
+          ...FIXTURE,
+          snapshot,
+        })
+      ).jobs.map((job) => job.externalId);
+
+    expect(await ids("part_time")).toEqual(["part-time"]);
+    expect(await ids("per_diem")).toEqual(["per-diem"]);
+    const fullTime = await ids("full_time");
+    expect(fullTime.length).toBeGreaterThan(0);
+    expect(fullTime).not.toContain("part-time");
+    expect((await ids(null)).length).toBe(fullTime.length + 2);
+  });
+
   it("names a searched employer whose source could not be read", async () => {
     const run = (
       organization: string,

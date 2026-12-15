@@ -6,6 +6,7 @@ import {
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { localEventTimes, type LocalEventTimes } from "@/events/eventTiming";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
 import { hostHistory, historySentence } from "@/events/hostHistory";
@@ -330,6 +331,8 @@ export interface EventsMcpServerOptions {
   today?: () => string;
   /** Past dates on record; defaults to the live records and ledger. */
   past?: readonly PastEventEntry[];
+  /** When each event was first listed, by id; defaults to the committed ledger. */
+  firstSeen?: FirstSeenEntries;
 }
 
 function utcToday(): string {
@@ -426,6 +429,24 @@ export function registerEventsMcpTools(
     options.snapshot ??
     (await (await import("./readContext")).readEventContext()).snapshot;
   const today = options.today ?? utcToday;
+  /** Events first listed after `since`, by the ledger /new-this-week reads. */
+  const listedAfter = async <T extends { id: string }>(
+    events: readonly T[],
+    since: string,
+  ): Promise<readonly T[]> => {
+    const firstSeen =
+      options.firstSeen ??
+      (await import("@/changes/firstSeenLedger")).FIRST_SEEN_LEDGER.events;
+    const threshold = Date.parse(since);
+    return events.filter((event) => {
+      const entry = firstSeen[event.id];
+      return (
+        entry !== undefined &&
+        entry.removedAt === null &&
+        Date.parse(entry.firstSeenAt) > threshold
+      );
+    });
+  };
 
   server.registerTool(
     "search_events",
@@ -444,12 +465,15 @@ export function registerEventsMcpTools(
       const series = sameEventDates(snapshot.events, from);
       const venue = input.venue?.trim() || null;
       const venueSlugWanted = venue === null ? null : requestedVenueSlug(venue);
-      const candidates =
+      const atVenue =
         venue === null || venueSlugWanted === null
           ? snapshot.events
           : snapshot.events.filter((event) =>
               isAtVenue(event, venue, venueSlugWanted),
             );
+      const candidates = input.newSince
+        ? await listedAfter(atVenue, input.newSince)
+        : atVenue;
       const result = searchEvents(candidates, {
         text: input.query?.trim() || null,
         from,

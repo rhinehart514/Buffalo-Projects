@@ -1,10 +1,15 @@
+// @vitest-environment node
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  HANDOFF_PROMPT_NAME,
+  HANDOFF_TOOL_NAMES,
+  type Json,
+} from "buffalo-projects-mcp/servers";
 
-import { HANDOFF_PROMPT_NAME, HANDOFF_TOOL_NAMES } from "./handoffTools.js";
-import type { Json } from "./hosted.js";
-import { createProjectRecordMcpServer } from "./servers.js";
+import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 const KEY = "bpk_koda01.secretsecretsecretsecret";
 
@@ -20,7 +25,7 @@ afterEach(() => {
 async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
-  const server = createProjectRecordMcpServer();
+  const server = createPublicMcpServer({ record: true });
   const client = new Client({
     name: "handoff-protocol-test",
     version: "0.0.0",
