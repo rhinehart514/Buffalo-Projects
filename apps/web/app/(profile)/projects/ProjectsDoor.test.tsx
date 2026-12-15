@@ -25,7 +25,7 @@ describe("/projects signed out", () => {
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", {
-        name: "Or have your agent bring your projects",
+        name: "Have your agent bring them",
       }),
     );
     expect(onBring).toHaveBeenCalledWith([]);

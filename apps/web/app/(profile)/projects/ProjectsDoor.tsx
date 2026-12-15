@@ -10,10 +10,11 @@ import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
-import { Github } from "@/icons";
+import { Bot, Github } from "@/icons";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import type { Around } from "@/profile/projects/around";
+import { AroundYou } from "@/profile/projects/AroundYou";
 import { markKeepHandoff } from "@/profile/projects/keepHandoff";
 import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
@@ -82,12 +83,17 @@ export function Projects({
       {showsDoor({ initialized, uid, hinted }) ? (
         <ProjectsDoor
           said={home.start || home.keep}
+          around={around}
           onBring={(repos) =>
             setOpened({ start: repos.length ? "reading" : "agent", repos })
           }
         />
       ) : (
-        <ProjectsHome {...home} around={around} />
+        <ProjectsHome
+          {...home}
+          around={around}
+          onBring={() => setOpened({ start: "agent", repos: [] })}
+        />
       )}
       {opened ? (
         <Onboarding
@@ -104,11 +110,16 @@ export function Projects({
   );
 }
 
+const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
+
 export function ProjectsDoor({
   said: first = "",
+  around,
   onBring,
 }: {
   said?: string;
+  /** What is open in Buffalo, under the question, so the page never reads empty. */
+  around?: Around;
   /** Opens bringing projects in: at the reading when repositories are named. */
   onBring: (repos: readonly string[]) => void;
 }) {
@@ -162,27 +173,30 @@ export function ProjectsDoor({
               size="lg"
               startOpen
             />
-            <p className={styles["aside"]}>
-              <Button variant="link" size="xs" onClick={() => setKeeping(null)}>
-                Change the words
-              </Button>
-              <span aria-hidden="true">·</span>
+            <div className={styles["others"]}>
               <ButtonLink
                 href={github}
                 onClick={() => markKeepHandoff(keeping)}
-                variant="link"
-                size="xs"
+                variant="secondary"
+                size="sm"
               >
                 <Github aria-hidden="true" />
                 Keep with GitHub
               </ButtonLink>
-            </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setKeeping(null)}
+              >
+                Change the words
+              </Button>
+            </div>
           </section>
         ) : (
           <>
             <PageHead
               title="What are you building?"
-              summary="One sentence starts a project. It stays private until you share it."
+              summary="Say it in a sentence, or paste a GitHub repository and we read it now. Only you see it until you share it."
             />
             <form className={styles["ask"]} onSubmit={submit}>
               <label htmlFor="projects-said" className="sr-only">
@@ -195,7 +209,7 @@ export function ProjectsDoor({
                 name="said"
                 value={said}
                 onChange={(event) => setSaid(event.target.value)}
-                placeholder="A delivery app for Buffalo bakeries, or github.com/you/repo"
+                placeholder="A delivery app for Buffalo bakeries"
                 maxLength={500}
                 autoComplete="off"
               />
@@ -203,13 +217,25 @@ export function ProjectsDoor({
                 {repos.length ? "Read" : "Start"}
               </Button>
             </form>
-            <p className={styles["aside"]}>
-              <Button variant="link" size="xs" onClick={() => onBring([])}>
-                Or have your agent bring your projects
+            <div className={styles["others"]}>
+              <ButtonLink href={GITHUB_IMPORT} variant="secondary" size="sm">
+                <Github aria-hidden="true" />
+                Import from GitHub
+              </ButtonLink>
+              <Button variant="secondary" size="sm" onClick={() => onBring([])}>
+                <Bot aria-hidden="true" />
+                Have your agent bring them
               </Button>
-            </p>
+            </div>
           </>
         )}
+        {around ? (
+          <AroundYou
+            around={around}
+            title="Coming up in Buffalo"
+            className={styles["around"]}
+          />
+        ) : null}
       </div>
     </div>
   );

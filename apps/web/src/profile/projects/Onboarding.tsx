@@ -358,7 +358,7 @@ export function Onboarding({
                 form={PASTE_FORM}
                 disabled={!pastedList.length}
               >
-                Read
+                Read the last twelve weeks
               </Button>
             ) : step === "reading" ? (
               <Button

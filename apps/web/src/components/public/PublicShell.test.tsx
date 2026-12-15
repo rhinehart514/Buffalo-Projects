@@ -254,7 +254,9 @@ describe("PublicShell", () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
     expect(
-      screen.getByRole("textbox", { name: /What are you building\?/u }),
+      screen.getByRole("textbox", {
+        name: /What you’re building in a sentence/u,
+      }),
     ).toHaveFocus();
     // The canvas's own field is the one search: the foot bar steps aside.
     expect(
