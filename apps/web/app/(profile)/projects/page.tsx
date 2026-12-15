@@ -11,9 +11,9 @@ import { bringList } from "@/projectRecord/repoName";
 import { todayIso } from "@/time/buffaloDate";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Bring what you’re building",
+  title: "Start a project",
   description:
-    "Your agent names your repositories; the last twelve weeks are read from GitHub and set beside what is open in Buffalo. Private until you share it.",
+    "One sentence starts a project, or your agent names your repositories and their last twelve weeks are read from GitHub. Private until you share it.",
   path: "/projects",
 });
 

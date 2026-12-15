@@ -68,6 +68,11 @@
   color: var(--color-ink-3);
 }
 
+/* Under the field: the agent's way in, quiet, a step below. */
+.ask + .aside {
+  margin-top: calc(var(--spacing) * 3);
+}
+
 /* A phone: the button drops under the sentence. */
 @media (max-width: 480px) {
   .ask {
