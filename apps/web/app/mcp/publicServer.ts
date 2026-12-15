@@ -8,6 +8,7 @@ import { describePublicMcp } from "./manifest";
 import { PUBLIC_MCP_IDENTITY } from "./serverCard";
 import { registerSignInTool } from "./signIn";
 
+import { creditPublicResults } from "@/adapters/mcp/credit";
 import {
   registerDiscoveryAppResource,
   registerDiscoveryAppTools,
@@ -93,6 +94,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       ? `${INSTRUCTIONS}\n\n${RECORD_INSTRUCTIONS}`
       : INSTRUCTIONS,
   });
+  creditPublicResults(server);
   registerOrganizationMcpTools(server, organizationOptions);
   server.registerTool(
     "find_what_matters",
