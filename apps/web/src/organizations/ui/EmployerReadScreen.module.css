@@ -15,8 +15,8 @@
   max-width: 44ch;
   margin: 1rem 0 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
 }
 
 .list {

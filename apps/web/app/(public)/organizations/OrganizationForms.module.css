@@ -54,8 +54,8 @@
   max-width: 52ch;
   margin: calc(var(--spacing) * 2) 0 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
   text-wrap: pretty;
 }
 .plate {
@@ -77,8 +77,8 @@
 .plate p {
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 .section {
   display: grid;
@@ -204,8 +204,8 @@
 .previewSection > p {
   margin: 0;
   color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   overflow-wrap: anywhere;
 }
 .pageCard {

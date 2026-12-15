@@ -22,8 +22,8 @@
   max-width: calc(60 * var(--ch));
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
 }
 
 .pulse {
@@ -183,8 +183,8 @@
   margin: calc(var(--spacing) * 3) calc(var(--spacing) * 2)
     calc(var(--spacing) * 1);
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 
 .correctionLink,

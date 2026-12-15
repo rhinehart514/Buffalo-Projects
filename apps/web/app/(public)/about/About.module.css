@@ -6,8 +6,8 @@
 
 .story {
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 
 /* Chapters part by room; only the newest chapter carries a rule. */
@@ -23,8 +23,8 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--font-weight-medium);
   text-wrap: balance;
 }
 

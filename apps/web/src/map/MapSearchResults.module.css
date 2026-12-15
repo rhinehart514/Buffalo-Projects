@@ -509,8 +509,8 @@
 }
 .noResultsCopy p {
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 .wayOut {
   display: flex;

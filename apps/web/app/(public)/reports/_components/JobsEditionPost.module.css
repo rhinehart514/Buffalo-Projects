@@ -179,8 +179,8 @@
 .dek {
   max-width: var(--page-measure);
   font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -327,8 +327,8 @@
 
 .findingsList p {
   max-width: var(--page-measure);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
@@ -389,8 +389,8 @@
 .body {
   max-width: var(--page-measure);
   font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
@@ -415,7 +415,8 @@
   margin-top: 2rem;
   margin-bottom: 0.5rem;
   font-family: var(--sans);
-  font-size: var(--text-body);
+  font-size: var(--text-read);
+  line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
 }
 
@@ -491,8 +492,8 @@
 
 .shiftBody {
   max-width: var(--page-measure);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
@@ -569,8 +570,8 @@
 
 .editionsNote {
   max-width: var(--page-measure);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
@@ -882,8 +883,8 @@
 .note {
   margin: 3rem 0 0;
   font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 

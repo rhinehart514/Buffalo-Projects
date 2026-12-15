@@ -25,7 +25,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-page);
-  font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
   letter-spacing: var(--text-page--letter-spacing);
   text-wrap: balance;
@@ -41,8 +41,8 @@
   max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   text-wrap: pretty;
 }
 

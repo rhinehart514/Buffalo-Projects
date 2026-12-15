@@ -196,7 +196,7 @@ export function CliLoginScreen() {
           <h1 className="text-title font-medium tracking-display text-ink md:text-page">
             Connect your terminal.
           </h1>
-          <p className="text-body leading-body text-ink-2">
+          <p className="text-read text-ink-2">
             This connects the terminal that opened this page without exposing
             its long-lived key in the browser URL.
           </p>
@@ -206,7 +206,7 @@ export function CliLoginScreen() {
         !isCliLoginState(state) ||
         !isCliCodeChallenge(codeChallenge) ? (
           <Plate radius="lg" padding="lg">
-            <p className="text-body leading-body text-ink-2">
+            <p className="text-read text-ink-2">
               This login link is missing its local callback. Run{" "}
               <code className="rounded-control bg-well px-1.5 py-0.5 font-sans text-control text-ink">
                 buffalo login

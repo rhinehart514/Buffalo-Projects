@@ -127,7 +127,9 @@ export function GuidePage({
                 className="border-b border-line py-5 last:border-b-0"
               >
                 <dt className="font-medium text-ink">{faq.question}</dt>
-                <dd className="mt-2 text-ink-2">{faq.answer}</dd>
+                <dd className="mt-2 max-w-(--page-measure) text-ink-2">
+                  {faq.answer}
+                </dd>
               </div>
             ))}
           </dl>

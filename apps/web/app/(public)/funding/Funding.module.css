@@ -31,8 +31,8 @@
   max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
   text-wrap: pretty;
 }
 .toolbar {
@@ -92,8 +92,8 @@
   max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 /* Sections part by room, not by a rule: each opens on a Cal Sans title. */
 .federal {
@@ -113,8 +113,8 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
-  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--font-weight-medium);
 }
 .how a {
   color: var(--color-ink);
@@ -243,7 +243,7 @@
   padding-left: calc(var(--spacing) * 4);
   border-left: 2px solid var(--color-line-strong);
   color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   text-wrap: pretty;
 }

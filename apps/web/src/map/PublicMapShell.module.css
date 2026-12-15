@@ -84,8 +84,8 @@
   font-variant-numeric: normal;
   font-size: var(--text-page);
   line-height: var(--leading-tight);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-page--letter-spacing);
   text-wrap: balance;
 }
 .discoveryHeading p {
@@ -255,8 +255,8 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
 }
 .mixedResultGroupHeading > span,
 .eventTimeGroupHeading > span {
@@ -486,14 +486,14 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
   text-wrap: balance;
 }
 .emptyState p {
   max-width: calc(44 * var(--ch));
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--color-ink-2);
   text-wrap: pretty;
 }

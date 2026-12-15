@@ -14,8 +14,8 @@
   background: var(--color-card);
   box-shadow: var(--shadow-card);
   color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   overflow-wrap: anywhere;
 }
 

@@ -22,7 +22,7 @@
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: var(--text-title--letter-spacing);
   font-variant-numeric: tabular-nums;
 }
 /* The town, small and last: context, not the answer. */

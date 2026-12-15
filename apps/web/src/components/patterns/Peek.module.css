@@ -37,9 +37,9 @@
   font-family: var(--font-display);
   font-variant-numeric: normal;
   font-size: var(--text-title);
-  font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: var(--text-title--letter-spacing);
   overflow-wrap: anywhere;
 }
 .subtitle {

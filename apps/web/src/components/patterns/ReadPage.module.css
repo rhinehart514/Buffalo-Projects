@@ -35,7 +35,7 @@
   max-width: var(--page-measure);
   color: var(--color-ink-2);
   font-size: var(--text-lede);
-  line-height: var(--leading-body);
+  line-height: var(--text-lede--line-height);
 }
 
 .meta {
@@ -58,6 +58,8 @@
 
 .body {
   min-width: 0;
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 
 .body[data-framed] {

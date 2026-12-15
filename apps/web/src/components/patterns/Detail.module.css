@@ -48,6 +48,18 @@
   max-width: var(--page-measure);
 }
 
+/* A Read page (no rail: a guide, report or doc) is running text, so its
+   column reads at 15; rows and the feed keep the 13 a list is scanned at. */
+.panes[data-read] .main {
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+
+.panes[data-read] :is(.rows, .feed) {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
 /* The rail: a plain column on the canvas that starts on the head's top line
    and stays in view while the record scrolls. */
 .side {

@@ -9,7 +9,7 @@
 .sentence {
   max-width: 38ch;
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-size: clamp(var(--text-page), 2.6vw, var(--text-hero));
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);

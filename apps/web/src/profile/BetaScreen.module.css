@@ -91,8 +91,8 @@
   max-width: 44ch;
   margin: 0 0 calc(var(--spacing) * 7);
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   text-wrap: pretty;
 }
 

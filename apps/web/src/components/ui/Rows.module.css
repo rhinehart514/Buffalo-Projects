@@ -18,7 +18,7 @@
 
 .sum {
   color: var(--color-ink);
-  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
+  font-size: clamp(var(--text-title), 1.55vw, var(--text-page));
   line-height: var(--leading-ui);
   letter-spacing: var(--tracking-display);
 }
@@ -68,7 +68,7 @@
 }
 
 .figure {
-  font-size: clamp(1.25rem, 1.7vw, 1.625rem);
+  font-size: clamp(var(--text-title), 1.7vw, var(--text-number));
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-display);

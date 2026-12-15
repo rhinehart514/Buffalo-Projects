@@ -381,7 +381,7 @@
   margin: calc(var(--spacing) * 4) 0 0;
 }
 .answers dt {
-  font-size: var(--text-body);
+  font-size: var(--text-read);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
 }
@@ -389,8 +389,8 @@
   max-width: var(--page-measure);
   margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 .answers a,
 .note a {

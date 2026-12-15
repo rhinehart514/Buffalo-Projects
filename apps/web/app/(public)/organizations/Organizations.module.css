@@ -114,8 +114,8 @@
   max-width: 60ch;
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 .emptyActions {
   display: flex;

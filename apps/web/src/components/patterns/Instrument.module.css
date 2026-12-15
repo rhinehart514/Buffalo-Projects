@@ -87,6 +87,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-hero);
+  letter-spacing: var(--text-hero--letter-spacing);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
 }
@@ -133,6 +134,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-page);
+  letter-spacing: var(--text-page--letter-spacing);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
 }
@@ -434,6 +436,7 @@
   color: inherit;
   font-family: var(--font-display);
   font-size: var(--text-hero);
+  letter-spacing: var(--text-hero--letter-spacing);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
   text-decoration-thickness: 1px;

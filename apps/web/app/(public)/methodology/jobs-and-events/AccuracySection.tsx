@@ -140,7 +140,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         </table>
       ) : null}
 
-      <h3 id="accuracy-method" className="mt-8 text-body font-medium text-ink">
+      <h3 id="accuracy-method" className="mt-8 text-read font-medium text-ink">
         How the check works
       </h3>
       <p className="mt-3">

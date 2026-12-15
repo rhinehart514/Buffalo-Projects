@@ -557,6 +557,7 @@
   background: var(--color-well);
   font-family: var(--font-display);
   font-size: var(--text-page);
+  letter-spacing: var(--text-page--letter-spacing);
   color: var(--color-ink-3);
 }
 
@@ -638,6 +639,7 @@
   margin: calc(var(--spacing) * 10) 0 0;
   font-family: var(--font-display);
   font-size: var(--text-title);
+  letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--font-weight-medium);
 }
 

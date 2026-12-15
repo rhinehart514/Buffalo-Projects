@@ -138,7 +138,7 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="break-inside-avoid-page">
-      <h2 className="text-body font-medium text-ink">{title}</h2>
+      <h2 className="text-read font-medium text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -540,7 +540,7 @@ function Methodology({
     <section className="border-t border-line pt-8">
       <h2 className="text-title font-medium text-ink">Method</h2>
 
-      <h3 className="mt-6 text-body font-medium text-ink">
+      <h3 className="mt-6 text-read font-medium text-ink">
         Sources and coverage
       </h3>
       <p className="mt-2">
@@ -568,7 +568,7 @@ function Methodology({
         ))}
       </ul>
 
-      <h3 className="mt-8 text-body font-medium text-ink">
+      <h3 className="mt-8 text-read font-medium text-ink">
         What counts as tech
       </h3>
       <p className="mt-2">
@@ -586,7 +586,7 @@ function Methodology({
         ))}
       </ul>
 
-      <h3 className="mt-8 text-body font-medium text-ink">Occupation data</h3>
+      <h3 className="mt-8 text-read font-medium text-ink">Occupation data</h3>
       <p className="mt-2 text-control leading-body">
         {ONET_ATTRIBUTION}{" "}
         <a
@@ -605,7 +605,7 @@ function Methodology({
         .
       </p>
 
-      <h3 className="mt-8 text-body font-medium text-ink">
+      <h3 className="mt-8 text-read font-medium text-ink">
         Citing this edition
       </h3>
       <p className="mt-2">
@@ -647,7 +647,7 @@ function Methodology({
 
       {editions.length > 1 ? (
         <nav className="mt-8 print:hidden" aria-label="Editions">
-          <h3 className="text-body font-medium text-ink">All editions</h3>
+          <h3 className="text-read font-medium text-ink">All editions</h3>
           <ul className="mt-2 space-y-1">
             {editions.map((entry) => (
               <li key={entry.edition}>

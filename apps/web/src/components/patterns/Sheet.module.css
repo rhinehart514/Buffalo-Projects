@@ -147,16 +147,16 @@
     calc(var(--spacing) * 6);
 }
 
-/* A sheet's title speaks like every other title: Cal Sans at 400. */
+/* A sheet's title speaks like every other title: Funnel Display at 500. */
 .modalTitle {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
   font-variant-numeric: normal;
   font-size: var(--text-title);
-  font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: var(--text-title--letter-spacing);
 }
 
 .close {

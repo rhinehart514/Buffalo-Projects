@@ -78,6 +78,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - Variants are typed props with a closed set, written with `cva` in the component file: `Tag tone="warning"`, `Plate variant="raised" padding="sm"`. A new look is a new variant there, never classes at the call site.
 - `className` on a primitive places it: margin, width and height, position, flex or grid placement. Colour, padding, radius, type and shadow are props.
 - Tokens are read through Tailwind classes (`bg-card`, `text-ink-2`, `rounded-control`) or `var()` in CSS modules. `src/styles/foundations.css` is the list; its `@theme` resets Tailwind's, so a class names a foundations value or does not compile.
+- Type size says what the text is for: `text-read` (15) for running text a person reads (a paragraph, an answer, an empty-state or sheet sentence), `text-lede` for the line under a page title, `text-body` (13) for everything scanned or pressed (rows, cells, labels, one-liners). A Read page (`ReadPage`, or `DetailPage` without `side`) sets its column at `text-read` and keeps rows at `text-body`. A display title uses its size's own `--text-*--letter-spacing` and `--text-*--line-height`, not `--tracking-display`.
 - A value used in one place that is not a design decision (a map marker's size, a layout offset) is a literal or a local custom property in that module, never a new foundation token.
 
 ## Rules

@@ -29,47 +29,58 @@ colors:
 typography:
   hero:
     fontFamily: "Funnel Display"
-    fontSize: 30px
+    fontSize: 32px
     fontWeight: 500
-    lineHeight: 1.15
-    letterSpacing: -0.01em
+    lineHeight: 1.1
+    letterSpacing: -0.025em
   page:
     fontFamily: "Funnel Display"
     fontSize: 24px
     fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: -0.01em
+    letterSpacing: -0.02em
   number:
     fontFamily: "Funnel Display"
     fontSize: 24px
     fontWeight: 500
-    lineHeight: 1.15
+    lineHeight: 1.1
+    letterSpacing: -0.02em
   title:
     fontFamily: "Funnel Display"
-    fontSize: 16px
+    fontSize: 15px
     fontWeight: 500
     lineHeight: 1.3
-    letterSpacing: -0.01em
+    letterSpacing: -0.012em
+  lede:
+    fontFamily: "Funnel Sans"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.55
+  read:
+    fontFamily: "Funnel Sans"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.6
   body:
     fontFamily: "Funnel Sans"
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 400
     lineHeight: 1.5
   control:
     fontFamily: "Funnel Sans"
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 500
     lineHeight: 1.3
   meta:
     fontFamily: "Funnel Sans"
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.35
   micro:
     fontFamily: "Funnel Sans"
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.35
 rounded:
   tag: 4px
   control: 6px
@@ -153,13 +164,13 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
 5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
 6. Every text token reads at 4.5:1 or more on every surface it can sit on, row hover included (`ink-3` darkened to #6A6A73 on 2026-12-14 so metadata no longer fails inside a `well` or under a hovered row). `live` (3.65:1 on white) is never text and never a fill under text.
-7. Type. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.
+7. Type. Linear's interface scale (Jacob, 2026-12-15). What is scanned or pressed is 13: rows, cells, labels, buttons, nav and one-line notes (`text-body`, `text-control`). What is read is 15 at a looser 1.6 line: paragraphs, guide, report and about prose, answers under a question, empty-state and sheet sentences (`text-read`), and the line under a page title (`text-lede`). A list row's second line stays 13; a paragraph is 15. Titles are display sizes, tracked tighter as they grow: a section title 15 (`text-title`), a page title and a number 24 (`text-page`, `text-number`), the hero 32 (`text-hero`); each carries its own letter-spacing and line-height tokens. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold; 600 (`font-weight-semibold`) exists for a display title that needs it and is not used for text. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
 9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses, except an agent at work on a record right now (`AgentPresence`): its ring breathes, and stands still under reduced motion.
 10. Imagery: the halftone grain elevators sit on home only; a list never opens on a photo or a stat block. A record may carry its place's photo in colour. A photo carries a 1px `outline` edge inset by 1px; a logo or mark on transparency takes none.
 11. A `:hover` style sits inside `@media (hover: hover)`, so a tap on touch never leaves it stuck.
 12. A line measure is `calc(60 * var(--ch))` (Funnel Sans) or `calc(16 * var(--ch-display))` (Funnel Display), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives.
-13. Shadcn's scale (2026-12-11): type 12/14/16/24/30, controls `--size-control` 32 (small buttons, chips, sidebar items), `--size-input` 36 (buttons and fields), `--size-cta` 40, `--size-row` 40 (a table row), `--size-header` 48 (the page bar), `--size-touch` 44 (the phone floor). Space is Tailwind's 4px scale at the steps 1, 2, 3, 4, 5, 6, 8 and 12.
+13. Sizes: type 12/13/15/24/32 (rule 7), controls `--size-control` 32 (small buttons, chips, sidebar items), `--size-input` 36 (buttons and fields), `--size-cta` 40, `--size-row` 40 (a table row), `--size-header` 48 (the page bar), `--size-touch` 44 (the phone floor). Space is Tailwind's 4px scale at the steps 1, 2, 3, 4, 5, 6, 8 and 12.
 
 ## Layouts
 
@@ -202,7 +213,7 @@ The record answers before anyone asks. Every interaction is computed from source
 Jacob asked for a standard after rejecting the first onboarding modal ("no black cards, hierarchy is awful", `design/verdicts/log.md`). It holds for every `Sheet`, and for any flow told in steps. Taken from Linear's onboarding (a few one-minute screens, one question and one action each, no tour, no progress bar) at this product's scale.
 
 1. **Geometry.** A sheet is 520 (a form) or 896 (`width="wide"`, `--container-wow`, rows and charts). One inset, 24, on every side of head, body and foot. Inside, 8 between a line and the line it supports, 24 between a step's parts. Text stops at `--page-measure`; rows and charts run the full width.
-2. **One lead per step.** Each step is three parts and only three: its one line in `text-page` (the only display type in the sheet; a figure the step is about sits inside that line, in `link` blue), one supporting sentence in `text-body` `ink-2`, then one object: a `well`, a list of rows on hairlines, or a field. No section heading, card, plate, tile or second object inside a step. Above the line, `text-micro` `ink-3` says where you are: "Step 2 of 3". No numbered pills, no progress bar.
+2. **One lead per step.** Each step is three parts and only three: its one line in `text-page` (the only display type in the sheet; a figure the step is about sits inside that line, in `link` blue), one supporting sentence in `text-read` `ink-2`, then one object: a `well`, a list of rows on hairlines, or a field. No section heading, card, plate, tile or second object inside a step. Above the line, `text-micro` `ink-3` says where you are: "Step 2 of 3". No numbered pills, no progress bar.
 3. **Moves in the foot.** The foot is the sheet's last band, on canvas: Back (ghost) at the start, the one blue move at the end, a second way (ghost) beside it. Nothing in the body is blue except a link.
 4. **Rows, not cards.** Anything listed inside a sheet (a repository, a deadline, a night) is a row on a 1px `line`: a mono figure or glyph in a fixed first column, the name, one quiet line. The same rows sit under the table on Projects.
 5. **Phone.** The sheet is a drawer from the foot; the foot stays in reach; a row keeps its charts three across, each named, under who it is.
