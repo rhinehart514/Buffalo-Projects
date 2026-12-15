@@ -8,10 +8,9 @@ import styles from "./YouMenu.module.css";
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
-import { initials } from "@/components/ui/initials";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { BookmarkSimple, Bot, Plus, Settings, UserRound, Users } from "@/icons";
+import { BookmarkSimple, Plus, Settings, UserRound, Users } from "@/icons";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -24,11 +23,9 @@ const SIGNED_OUT_PLACES = [
   { href: "/organizations/add", label: "Register an organization", icon: Plus },
 ] as const;
 
-// Signed in, Projects, Sources and Saved lead the sidebar (12/14); the menu
-// keeps what is about you: your settings, and Agents (who works on your
-// projects) until the sidebar carries it.
+// Signed in, Projects, Sources, Agents and Saved lead the sidebar (12/14);
+// the menu keeps your settings.
 const OWN_PLACES = [
-  { href: "/agents", label: "Agents", icon: Bot },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 
@@ -135,7 +132,6 @@ function Identity({
 }) {
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const name = user.displayName?.trim() || user.email || "Your account";
-  const letters = initials(name.replace(/[@.]+/gu, " "));
   return (
     <div className={styles["identity"]}>
       <Link
@@ -153,23 +149,11 @@ function Identity({
             className={styles["avatar"]}
             onError={() => setFailedAvatar(user.photoURL)}
           />
-        ) : (
-          <span className={styles["avatar"]} aria-hidden>
-            {letters}
-          </span>
-        )}
+        ) : null}
         <span className={styles["name"]}>
           <strong>{name}</strong>
           {user.displayName && user.email ? <small>{user.email}</small> : null}
         </span>
-      </Link>
-      <Link
-        href={`${SETTINGS_HREF}#account`}
-        onClick={onNavigate}
-        className={styles["settings"]}
-        aria-label="Account settings"
-      >
-        <Settings size={16} aria-hidden />
       </Link>
     </div>
   );

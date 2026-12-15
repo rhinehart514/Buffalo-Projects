@@ -116,3 +116,57 @@ export function RollingNumber({
     </span>
   );
 }
+
+/** The event a pressed filter sends with the count it is about to show. */
+export const COUNT_EVENT = "bp:count";
+
+/** What each remembered count last showed, across a move between pages. */
+const shown = new Map<string, number>();
+
+/**
+ * Says the count a list is about to have, before the list arrives: a
+ * `RollingCount` that listens rolls to it at once.
+ */
+export function announceCount(value: number) {
+  window.dispatchEvent(new CustomEvent(COUNT_EVENT, { detail: value }));
+}
+
+/**
+ * RollingCount - a page's count that rolls from what the last page showed
+ * to what this one shows, so narrowing a list reads as one number changing
+ * rather than a new page. It remembers by `memory` for as long as the tab
+ * stays on the site; the first page of a visit shows its number still. With
+ * `listen`, it also rolls the moment a filter announces its count.
+ */
+export function RollingCount({
+  value,
+  memory,
+  listen = false,
+}: {
+  value: number;
+  /** Which count this is, the same on every page it appears ("jobs-open"). */
+  memory: string;
+  listen?: boolean;
+}) {
+  // A page reached by a move mounts showing what the last page showed, then
+  // rolls. A first load has nothing remembered, so it matches the server.
+  const [now, setNow] = useState(() => shown.get(memory) ?? value);
+  useEffect(() => {
+    shown.set(memory, value);
+    setNow(value);
+  }, [memory, value]);
+  useEffect(() => {
+    if (!listen) {
+      return undefined;
+    }
+    const onCount = (event: Event) => {
+      if (event instanceof CustomEvent && Number.isFinite(event.detail)) {
+        setNow(Number(event.detail));
+      }
+    };
+    window.addEventListener(COUNT_EVENT, onCount);
+    return () => window.removeEventListener(COUNT_EVENT, onCount);
+  }, [listen]);
+  // Each new number answers a new question, so no "+2" beside it.
+  return <RollingNumber text={String(now)} of={String(now)} />;
+}

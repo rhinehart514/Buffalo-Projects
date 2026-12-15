@@ -165,7 +165,7 @@ export function OrganizationTeamProvider({
   );
 }
 
-/** "You're on this page's team": who can answer, and where membership is kept. */
+/** "You're on this page's team": who can answer for it, on the page itself. */
 export function TeamSide({ fallback }: { fallback: ReactNode }) {
   const team = useOrganizationTeam();
   if (!team) {
@@ -190,9 +190,6 @@ export function TeamSide({ fallback }: { fallback: ReactNode }) {
           Verify your email before you change anything here.
         </p>
       )}
-      <a className={t["quietLink"]} href="/app/team">
-        Manage team
-      </a>
     </Layer>
   );
 }

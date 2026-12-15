@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-import { WEEKLY_COHORT_NIGHT } from "../src/incubator/weeklyNight";
-
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -106,20 +104,13 @@ test.describe("Public Pages — About", () => {
     await page.goto("/about");
 
     await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "People should be able to build more in Buffalo.",
-      }),
+      page.getByRole("heading", { level: 1, name: "About Buffalo Projects" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", {
-        name: "A new chapter for Buffalo Projects.",
-      }),
+      page.getByText(/checked daily against each one’s own page/),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", {
-        name: "Every Tuesday at 469 Franklin",
-      }),
+      page.getByText(/469 Franklin, which is independently operated/),
     ).toBeVisible();
     await expect(
       page
@@ -127,11 +118,6 @@ test.describe("Public Pages — About", () => {
           /Everything Buffalo Projects provides to an individual is free/,
         )
         .first(),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        `Startup people and business leaders meet every ${WEEKLY_COHORT_NIGHT.day}, ${WEEKLY_COHORT_NIGHT.hours}`,
-      ),
     ).toBeVisible();
   });
 });

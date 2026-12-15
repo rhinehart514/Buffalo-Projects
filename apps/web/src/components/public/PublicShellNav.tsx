@@ -25,7 +25,19 @@ function SiteSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      // ⌘K opens the CommandMenu; "/" comes here, as it does in the sidebar.
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !typing
+      ) {
         event.preventDefault();
         inputRef.current?.focus();
       }
@@ -46,7 +58,7 @@ function SiteSearch() {
         aria-label="Search Buffalo jobs, events and organizations"
         autoComplete="off"
       />
-      <kbd aria-hidden>⌘ K</kbd>
+      <kbd aria-hidden>/</kbd>
     </form>
   );
 }
@@ -98,7 +110,7 @@ export function PublicShellNav({
           aria-label="Buffalo Projects home"
           className={styles["brand"]}
         >
-          <BuffaloProjectsMark />
+          <BuffaloProjectsMark signal />
           <span className={styles["wordmark"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["links"]}>

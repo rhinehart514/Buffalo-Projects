@@ -59,6 +59,7 @@ const PUBLIC_FACTS = {
     check_a_project: publicPageUrl("/projects"),
     connect_a_project: publicPageUrl("/projects"),
     mcp_server_card: publicPageUrl("/.well-known/mcp.json"),
+    agent_card: publicPageUrl("/.well-known/agent-card.json"),
   },
   trust_boundaries: [
     "Everything Buffalo Projects provides to an individual is free, and the person stays in charge of their work, identity, relationships, and consequential choices.",

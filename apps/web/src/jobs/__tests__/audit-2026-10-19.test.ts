@@ -329,7 +329,7 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
     }
   });
 
-  it("shows 'Pay not posted' for UB's $0, and West Herr's quote as written", () => {
+  it("shows 'Pay not posted' for UB's $0, and West Herr's range as posted", () => {
     const zero: Compensation = {
       original: "Salary Range: $0.00",
       currency: "USD",
@@ -356,7 +356,7 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
     );
     expect(
       employerStatedPay(published(refreshed, sourceFieldPay(refreshed))),
-    ).toBe(WEST_HERR_ACCOUNTANT_PAY);
+    ).toBe("$62,353.20–$65,000.00 a year");
   });
 });
 

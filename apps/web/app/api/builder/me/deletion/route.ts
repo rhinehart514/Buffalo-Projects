@@ -13,9 +13,12 @@ export async function GET(request: Request) {
     return jsonResponse({ error: "Unauthorized" }, { status: 401, headers });
   }
   try {
-    return jsonResponse(await accountDeletionPreview(adminDb, viewer.uid), {
-      headers,
-    });
+    return jsonResponse(
+      await accountDeletionPreview(adminDb, viewer.uid, viewer.email ?? null),
+      {
+        headers,
+      },
+    );
   } catch {
     return jsonResponse(
       { error: "Could not count what deletion removes. Try again." },

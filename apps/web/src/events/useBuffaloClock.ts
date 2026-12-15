@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 import type { EventWeek, WeekCard } from "./week";
 
+import { useMinuteClock } from "@/lib/useMinuteClock";
 import { localWallMinutes, todayIso } from "@/time/buffaloDate";
 
 // Client code reads the clock from here, never from ./week: week.ts builds
@@ -11,18 +12,16 @@ import { localWallMinutes, todayIso } from "@/time/buffaloDate";
 // record to the browser.
 
 /**
- * The reader's Buffalo clock, ticking each minute. Null until mounted, so a
- * cached page renders as built and then moves to the reader's own day.
+ * The reader's Buffalo clock, turning over on each minute boundary and when
+ * the tab comes back. Null until mounted, so a cached page renders as built
+ * and then moves to the reader's own day.
  */
 export function useBuffaloClock(): BuffaloClock | null {
-  const [now, setNow] = useState<BuffaloClock | null>(null);
-  useEffect(() => {
-    const tick = () => setNow(readBuffaloClock());
-    tick();
-    const timer = window.setInterval(tick, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
+  const now = useMinuteClock();
+  return useMemo(
+    () => (now === null ? null : readBuffaloClock(new Date(now))),
+    [now],
+  );
 }
 
 /** Today in Buffalo and minutes past midnight there, read from a clock. */

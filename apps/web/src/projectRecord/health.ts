@@ -8,7 +8,7 @@ import {
   type SourceKind,
 } from "@buffalo/schema";
 
-import { STAGE_ORDER, type Stage } from "./core";
+import { OUTSIDE_KINDS, releaseCounts, STAGE_ORDER, type Stage } from "./core";
 import { QUIET_DAYS, type ProjectMeasures } from "./measures";
 import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 
@@ -30,7 +30,7 @@ import { counted } from "@/lib/counted";
 // its Stage. One formula for everyone, named by `formula`. Pure.
 
 /** Changing a bar or a part makes a new formula: bump this. */
-export const HEALTH_FORMULA = "health-2";
+export const HEALTH_FORMULA = "health-3";
 
 export type HealthTrack = "software" | "made";
 export type HealthPartId = "shipping" | "production" | "usage" | "revenue";
@@ -180,13 +180,13 @@ const WINDOW = WEEKS * 7;
 const SHIP_KINDS: Readonly<Record<HealthTrack, readonly SourceKind[]>> = {
   software: ["repo"],
   made: [
-    "store",
-    "business",
-    "device",
-    "payments",
-    "channel",
-    "package",
-    "events",
+    ...new Set<SourceKind>([
+      "store",
+      "business",
+      "device",
+      "payments",
+      ...OUTSIDE_KINDS,
+    ]),
   ],
 };
 /** Sources whose writes are code being made. */
@@ -347,8 +347,9 @@ export function projectHealth(input: HealthInput): ProjectHealth {
         past
           .filter(
             (e) =>
-              e.kind === "release" ||
-              (e.kind === "deploy" && !NOT_PRODUCTION.test(e.title)),
+              // A video, an event hosted or a listing counts toward Used, not here.
+              releaseCounts(e, sourceOf.get(e.sourceId ?? "")) === "live" &&
+              !(e.kind === "deploy" && NOT_PRODUCTION.test(e.title)),
           )
           .map((e) => ago(e.at)),
       ),
@@ -633,6 +634,14 @@ const URGENCY_ORDER: readonly HealthUrgency[] = [
   "below-the-bar",
 ];
 
+/** A part no source answers, said as what is missing. */
+const NO_SOURCE_FACT: Readonly<Record<HealthPartId, string>> = {
+  shipping: "Nothing shows work on it yet: no repo, deploys or orders",
+  production: "Nothing shows it going live yet: no repo or deploys",
+  usage: "Nothing counts people using it yet: no visitor counter or sales",
+  revenue: "Nothing counts sales yet: no payments or store",
+};
+
 /**
  * Everything costing the score points, each a fact with what it costs;
  * nothing says what to do. `urgent` marks what focus would raise: quiet,
@@ -675,7 +684,7 @@ function gapsOf(
     if (part.score === null) {
       found.push({
         why: "not-connected",
-        fact: `${part.label} has no source, so it scores 0`,
+        fact: NO_SOURCE_FACT[part.id],
         part: part.id,
         check: null,
         points: Math.round(100 / expected.length),
@@ -694,7 +703,10 @@ function gapsOf(
         found.push({
           ...at,
           why: "not-connected",
-          fact: `Nothing reads whether: ${c.label.charAt(0).toLowerCase()}${c.label.slice(1)}`,
+          fact:
+            c.id === "production.answers"
+              ? "No site, so nothing checks it’s up"
+              : `No source shows whether ${c.label.charAt(0).toLowerCase()}${c.label.slice(1)}`,
           fills: c.fills,
           urgent: true,
         });

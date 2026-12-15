@@ -113,18 +113,14 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Projects, Sources and Saved lead the sidebar (12/14); the menu keeps
-    // Agents until the sidebar carries it, and Settings.
+    // Projects, Sources, Agents and Saved lead the sidebar (12/14); the menu
+    // keeps Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Agents", "Settings"],
+      ["Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/app/settings",
-    );
-    expect(places.getByRole("link", { name: "Agents" })).toHaveAttribute(
-      "href",
-      "/agents",
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
@@ -213,9 +209,9 @@ describe("PublicShellNav bar", () => {
     );
   });
 
-  it("focuses search with Command K", () => {
+  it("focuses search with a slash", () => {
     renderNavigation();
-    fireEvent.keyDown(document, { key: "k", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "/" });
     expect(screen.getByRole("searchbox")).toHaveFocus();
   });
 

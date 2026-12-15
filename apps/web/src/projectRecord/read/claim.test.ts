@@ -397,7 +397,12 @@ describe("adding a source to a project you already have", () => {
       now,
       deps,
     );
-    expect(added).toEqual({ kind: "repo", label: "ana/live" });
+    expect(added).toEqual({
+      kind: "repo",
+      label: "ana/live",
+      confirm: null,
+      line: null,
+    });
     expect(projectDocs(fixture.values)).toEqual([
       `projectRecords/${projectId}`,
     ]);

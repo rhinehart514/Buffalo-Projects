@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
 import { z } from "zod";
 
+import { asksForToolList, leanToolListBody } from "../../../mcp/leanToolList";
 import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 import { publicJobReporting } from "@/jobs/reports/reporting";
@@ -24,8 +25,10 @@ import {
 import type { ActorGrant } from "@/projectRecord/core";
 import { authenticateRecord } from "@/projectRecord/http";
 import {
+  mcpPathOf,
   OAUTH_SCOPES,
-  PROTECTED_RESOURCE_METADATA_PATH,
+  protectedResourceMetadataPath,
+  type McpPath,
 } from "@/projectRecord/oauth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getSiteUrl } from "@/utils/env";
@@ -45,18 +48,25 @@ function failure(status: number, code: number, message: string): Response {
 }
 
 /**
- * No key: point the client at sign-in (RFC 9728), so Claude, ChatGPT, Cursor
- * and VS Code open the browser instead of asking anyone to paste a key.
+ * No key: point the client at sign-in (RFC 9728) for the address it called,
+ * so Claude, ChatGPT, Cursor and VS Code open the browser instead of asking
+ * anyone to paste a key. `/mcp` answers this to `sign_in` and to a revoked key.
  */
-function unauthorized(site: string): Response {
-  const response = failure(
-    401,
+export function signInRequired(
+  site: string,
+  path: McpPath,
+  id: string | number | null = null,
+): Response {
+  const response = mcpJsonRpcError(
+    id,
     -32001,
-    `Not signed in. Add ${site}/api/agent/mcp to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
+    `Not signed in. Add ${site}${path} to your agent app as a remote MCP server and it opens the browser to sign in (OAuth). Or send Authorization: Bearer bpk_... (an agent key) or Bearer bp_... (your account key); make one at ${site}/agents. A key that stopped working was revoked: sign in again.`,
+    401,
+    HEADERS,
   );
   response.headers.set(
     "WWW-Authenticate",
-    `Bearer realm="buffalo-projects", resource_metadata="${site}${PROTECTED_RESOURCE_METADATA_PATH}", scope="${OAUTH_SCOPES.join(" ")}"`,
+    `Bearer realm="buffalo-projects", resource_metadata="${site}${protectedResourceMetadataPath(path)}", scope="${OAUTH_SCOPES.join(" ")}"`,
   );
   return response;
 }
@@ -102,7 +112,7 @@ export interface AgentMcpDependencies {
   limit: typeof enforceApiRateLimit;
   authenticate: (request: Request) => Promise<ActorGrant | null>;
   /** Agent keys and account keys both get the public tools and the project record. */
-  createServer: (request: Request) => McpServer;
+  createServer: (request: Request, grant: ActorGrant) => McpServer;
   baseUrl: () => string;
   /** One row per record tool called, for the person's Agents page. Never throws. */
   recordCalls: (
@@ -115,12 +125,14 @@ const defaultDependencies: AgentMcpDependencies = {
   limitIp: enforceMcpIpLimit,
   limit: enforceApiRateLimit,
   authenticate: (request) => authenticateRecord(request),
-  createServer: (request) =>
+  createServer: (request, grant) =>
     createPublicMcpServer({
       jobs: {
         reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
       },
-      record: true,
+      record: {
+        canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
+      },
     }),
   baseUrl: getSiteUrl,
   recordCalls: (grant, calls) =>
@@ -217,7 +229,7 @@ export function createAgentMcpPostHandler(
       ? await dependencies.authenticate(incoming).catch(() => null)
       : null;
     if (!token || !grant || grant.actor.kind !== "agent") {
-      return unauthorized(dependencies.baseUrl());
+      return signInRequired(dependencies.baseUrl(), mcpPathOf(incoming.url));
     }
     const keyLimit = await dependencies.limit(
       incoming,
@@ -237,7 +249,7 @@ export function createAgentMcpPostHandler(
       .clone()
       .text()
       .catch(() => "");
-    const server = dependencies.createServer(request);
+    const server = dependencies.createServer(request, grant);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -252,7 +264,13 @@ export function createAgentMcpPostHandler(
       for (const [name, value] of Object.entries(HEADERS)) {
         headers.set(name, value);
       }
-      const answer = await response.text();
+      const raw = await response.text();
+      // The same lean list the accountless /mcp serves: agents pay for it every turn.
+      const answer =
+        response.ok && asksForToolList(body) ? leanToolListBody(raw) : raw;
+      if (answer !== raw) {
+        headers.delete("Content-Length");
+      }
       await dependencies
         .recordCalls(grant, answeredRecordCalls(body, answer))
         .catch(() => undefined);

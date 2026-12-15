@@ -16,7 +16,9 @@ import { agentHelp, type AgentHelp } from "./agentHelp";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   authorize,
+  OUTSIDE_KINDS,
   readBySource,
+  releaseCounts,
   sourceStandsBehind,
   stageFrom,
   type ActorGrant,
@@ -74,7 +76,14 @@ const LANE_OF: Partial<Record<EventKind, Lane>> = {
   order: "sold",
 };
 
-function laneOf(event: RecordEvent): Lane | null {
+/** The source an event came from, when the caller knows it. */
+type SourceOf = (event: RecordEvent) => RecordSource | null;
+
+function laneOf(event: RecordEvent, sourceOf: SourceOf): Lane | null {
+  // A video, an event hosted or a listing is people taking part, not going live.
+  if (releaseCounts(event, sourceOf(event)) === "used") {
+    return "used";
+  }
   if (event.kind === "measure") {
     const data = measureDataSchema.safeParse(event.data).data;
     return data && USAGE_NAME.test(data.name) ? "used" : null;
@@ -87,13 +96,24 @@ function laneOf(event: RecordEvent): Lane | null {
 
 /**
  * What the measures read: a snapshot of a number (stars, visitors) is not a
- * day worked, and a preview deploy is progress but did not go live.
+ * day worked, a site check is when we looked, not when anyone worked (it
+ * feeds Live only), and a preview deploy is progress but did not go live.
  */
-function asMeasureEvent(event: RecordEvent) {
-  if (event.kind === "measure" || event.kind === "reading") {
+function asMeasureEvent(event: RecordEvent, sourceOf: SourceOf) {
+  // A check is our own nightly read of the project, not work its team did:
+  // counting it made every project with a site "worked" every day, so none
+  // went quiet, a failing one included.
+  if (
+    event.kind === "measure" ||
+    event.kind === "reading" ||
+    event.kind === "check"
+  ) {
     return [];
   }
-  if (event.kind === "deploy" && NOT_PRODUCTION.test(event.title)) {
+  if (
+    (event.kind === "deploy" && NOT_PRODUCTION.test(event.title)) ||
+    releaseCounts(event, sourceOf(event)) === "used"
+  ) {
     return [{ kind: "commit" as const, at: event.at }];
   }
   return [{ kind: event.kind, at: event.at }];
@@ -176,37 +196,34 @@ export interface MeasureReports {
   /** Days worked, pace, sessions, when and quiet: any source but visitors. */
   readonly progress: boolean;
   /**
-   * Went live: a deploy source; a channel, package or events page, whose
-   * every item is dated going out; or a repository or shop that has ever
-   * shown a release (one with none can't say).
+   * Went live: a deploy source; a package, whose every version is dated
+   * going out; or a repository or shop that has ever shown a release (one
+   * with none can't say). A channel, events page or campaign counts toward
+   * Used, never live (`AUDIENCE_KINDS`).
    */
   readonly live: boolean;
   /** Agent help: the share of saved work, read from a repository. */
   readonly saved: boolean;
 }
 
-/** Kinds whose evidence counts as progress (visitors are a reading, not work). */
+/**
+ * Kinds whose evidence counts as progress (visitors are a reading, not work).
+ * A site is not one: all it records is that we checked it answered.
+ */
 const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
   "repo",
   "deploy",
-  "site",
   "device",
   "store",
   "business",
   "doc",
   "tool",
   "payments",
-  "channel",
-  "package",
-  "events",
+  ...OUTSIDE_KINDS,
 ]);
 
-/** Kinds whose every read item is something put out with its date. */
-const PUBLISHED_KINDS: ReadonlySet<SourceKind> = new Set([
-  "channel",
-  "package",
-  "events",
-]);
+/** Kinds whose every read item is something shipped with its date: a package's versions. */
+const PUBLISHED_KINDS: ReadonlySet<SourceKind> = new Set(["package"]);
 
 /** Which measures these sources can report, from what they have ever shown. */
 export function measureReports(
@@ -221,7 +238,7 @@ export function measureReports(
     progress: connected.some((kind) => PROGRESS_KINDS.has(kind)),
     live:
       connected.includes("deploy") ||
-      // Every video, post, version or event hosted is dated going live.
+      // Every version published is dated going live.
       connected.some((kind) => PUBLISHED_KINDS.has(kind)) ||
       ((connected.includes("repo") || connected.includes("store")) &&
         (liveInWindow || liveSlot)),
@@ -232,12 +249,13 @@ export function measureReports(
 function laneDays(
   events: readonly RecordEvent[],
   first: number,
+  sourceOf: SourceOf,
 ): Record<Lane, number[]> {
   const lanes = Object.fromEntries(
     LANES.map((lane) => [lane, Array.from({ length: MEASURE_DAYS }, () => 0)]),
   ) as Record<Lane, number[]>;
   for (const event of events) {
-    const lane = laneOf(event);
+    const lane = laneOf(event, sourceOf);
     const day = buffaloDay(Date.parse(event.at)) - first;
     if (lane && day >= 0 && day < MEASURE_DAYS) {
       lanes[lane][day]! += 1;
@@ -295,6 +313,9 @@ export function focusLine(input: {
   if (input.connected.length === 0) {
     return "No source is connected, so nothing has been read yet.";
   }
+  if (!input.connected.some((kind) => PROGRESS_KINDS.has(kind))) {
+    return "Nothing connected shows work on it yet.";
+  }
   if (!input.lastEvidenceAt) {
     return "A source is connected and nothing has been read from it in twelve weeks.";
   }
@@ -316,13 +337,18 @@ function healthOverWeeks(
   now: Date,
   funding: HealthFunding | null,
 ): ProjectHealth {
+  const byId = new Map(sources.map((source) => [source.id, source]));
+  const sourceOf: SourceOf = (event) => byId.get(event.sourceId ?? "") ?? null;
   const at = (then: Date) => {
     const by = (event: RecordEvent) => Date.parse(event.at) <= then.getTime();
     const events = sourced.filter(by);
     return projectHealth({
       sources,
       sourced: events,
-      measures: projectMeasures(events.flatMap(asMeasureEvent), then),
+      measures: projectMeasures(
+        events.flatMap((event) => asMeasureEvent(event, sourceOf)),
+        then,
+      ),
       // Stage from any time: a payment read last year still proves Paid.
       stage: stageFrom([...history.filter(by), ...events], sources),
       now: then,
@@ -362,9 +388,11 @@ export function readingsFrom(
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
-  const counted = options.privateSources
-    ? sources
-    : sources.filter((source) => source.countsPublicly);
+  // A source not confirmed yet is read for nothing and connects nothing.
+  const counted = sources.filter(
+    (source) =>
+      !source.proof && (options.privateSources || source.countsPublicly),
+  );
   const byId = new Map(counted.map((source) => [source.id, source]));
   const bySource = (event: RecordEvent) => {
     const source = byId.get(event.sourceId ?? "") ?? null;
@@ -373,10 +401,14 @@ export function readingsFrom(
       : sourceStandsBehind(event, source) !== null;
   };
   const sourced = events.filter(bySource);
-  const measures = projectMeasures(sourced.flatMap(asMeasureEvent), now);
+  const sourceOf: SourceOf = (event) => byId.get(event.sourceId ?? "") ?? null;
+  const measures = projectMeasures(
+    sourced.flatMap((event) => asMeasureEvent(event, sourceOf)),
+    now,
+  );
   const today = buffaloDay(now.getTime());
   const first = today - MEASURE_DAYS + 1;
-  const lanes = laneDays(sourced, first);
+  const lanes = laneDays(sourced, first, sourceOf);
   const sourceDays: Record<string, number[]> = Object.fromEntries(
     counted.map((source) => [
       source.id,
@@ -407,8 +439,15 @@ export function readingsFrom(
       0,
     ),
   );
+  // Progress or use only: our nightly check, and a count a source re-reads
+  // every night (open issues, contributors), say nothing anyone did.
   const lastEvidenceAt =
     sourced
+      .filter(
+        (event) =>
+          asMeasureEvent(event, sourceOf).length > 0 ||
+          laneOf(event, sourceOf) === "used",
+      )
       .map((event) => event.at)
       .filter((at) => Date.parse(at) <= now.getTime())
       .sort()
@@ -425,8 +464,9 @@ export function readingsFrom(
     ? checkDataSchema.safeParse(lastCheck.data).data
     : undefined;
   const skeleton = skeletonOf(sources, [...(options.history ?? []), ...events]);
-  const isLive = (event: RecordEvent) => laneOf(event) === "live";
-  const isProgress = (event: RecordEvent) => asMeasureEvent(event).length > 0;
+  const isLive = (event: RecordEvent) => laneOf(event, sourceOf) === "live";
+  const isProgress = (event: RecordEvent) =>
+    asMeasureEvent(event, sourceOf).length > 0;
   return {
     from: new Date((first + 0.5) * DAY_MS).toISOString().slice(0, 10),
     measures,

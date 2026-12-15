@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -11,14 +18,44 @@ import {
 import { PublicShell } from "./PublicShell";
 
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
+import type { ShellYours } from "@/profile/shellYours";
+import { useShellYoursStore } from "@/profile/shellYoursStore";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
+/** What the sidebar reads for someone with `count` projects. */
+function yoursWith(count: number): ShellYours {
+  return {
+    name: "Avery",
+    projects: Array.from({ length: count }, (_, i) => ({
+      id: `p${i}`,
+      name: `Project ${i}`,
+      path: `/b/avery/p${i}`,
+      stage: "building" as const,
+      picture: null,
+      week: [0, 0, 0, 0, 0, 0, 1],
+      quiet: false,
+    })),
+    sourced: true,
+    strip: Array.from({ length: 28 }, () => 0 as const),
+    daysWorked: 1,
+    pace: null,
+  };
+}
+
 function renderShell(
   pathname: string,
-  { user = null }: { user?: Partial<User> | null } = {},
+  {
+    user = null,
+    projects = 2,
+  }: { user?: Partial<User> | null; projects?: number | null } = {},
 ) {
+  // The sidebar's read, as the server would answer it; no request goes out.
+  useShellYoursStore.setState({
+    yours: user && projects !== null ? yoursWith(projects) : null,
+    refresh: async () => undefined,
+  });
   useAuthStore.setState({
     // SAFETY: tests describe only the User fields the shell reads.
     user: user as User | null,
@@ -68,9 +105,14 @@ describe("shell places", () => {
     expect(isShellPlaceCurrent(funding!, "/fundingx")).toBe(false);
   });
 
-  it("leaves art-directed pages their own chrome", () => {
-    expect(keepsOwnChrome("/tuesdays")).toBe(true);
-    for (const path of ["/events/abc", "/about", "/vision", "/jobs"]) {
+  it("puts every page, Tuesday nights included, in the sidebar frame", () => {
+    for (const path of [
+      "/tuesdays",
+      "/events/abc",
+      "/about",
+      "/vision",
+      "/jobs",
+    ]) {
       expect(keepsOwnChrome(path)).toBe(false);
     }
   });
@@ -143,31 +185,109 @@ describe("PublicShell", () => {
     renderShell("/projects", { user: { uid: "u1" } });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     const lists = within(nav).getAllByRole("list");
-    const yours = within(lists[0]!).getAllByRole("link");
+    // Each project's own row sits under Projects; the places are the rest.
+    const yours = within(lists[0]!)
+      .getAllByRole("link")
+      .filter((link) => !link.getAttribute("href")?.startsWith("/b/"));
     expect(yours.map((link) => link.textContent)).toEqual([
       "Your week",
-      "Projects",
+      "Projects2 projects",
       "Sources",
+      "Agents",
       "Saved",
     ]);
     expect(yours[0]).toHaveAttribute("href", "/week");
     expect(yours[1]).toHaveAttribute("href", "/projects");
     expect(yours[1]).toHaveAttribute("aria-current", "page");
     expect(yours[2]).toHaveAttribute("href", "/sources");
-    expect(yours[3]).toHaveAttribute("href", "/map?saved=1");
+    expect(yours[3]).toHaveAttribute("href", "/agents");
+    expect(yours[4]).toHaveAttribute("href", "/map?saved=1");
     // Projects is listed once, as yours; Buffalo's places follow it.
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),
     ).toBeNull();
     // Who you are moves from the foot into the Yours card at the top.
     expect(sidebar().getByRole("region", { name: "Yours" })).toBeVisible();
-    expect(within(lists[1]!).getByRole("link", { name: "Jobs" })).toBeVisible();
+    expect(
+      within(lists.at(-1)!).getByRole("link", { name: "Jobs" }),
+    ).toBeVisible();
     for (const name of ["Team", "Settings", "Asks"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
   });
 
-  it("gives every page one search field, and Cmd+K and / focus it", async () => {
+  it("gives someone with no project Your week, Saved and Start a project, and nothing about building", () => {
+    renderShell("/week", { user: { uid: "u1" }, projects: 0 });
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    const yours = within(within(nav).getAllByRole("list")[0]!).getAllByRole(
+      "link",
+    );
+    expect(yours.map((link) => link.textContent)).toEqual([
+      "Your week",
+      "Saved",
+      "Start a project",
+    ]);
+    expect(yours[2]).toHaveAttribute("href", "/projects");
+    for (const name of [/^Sources/u, /^Agents/u, /^Projects/u]) {
+      expect(within(nav).queryByRole("link", { name })).toBeNull();
+    }
+    // No days to count yet: the card is just who you are.
+    expect(
+      within(sidebar().getByRole("region", { name: "Yours" })).queryByText(
+        /count your days|days worked/u,
+      ),
+    ).toBeNull();
+  });
+
+  it("holds the room, never the signed-out places, while your projects load", () => {
+    renderShell("/week", { user: { uid: "u1" }, projects: null });
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    expect(
+      within(nav).queryByRole("link", { name: "Start a project" }),
+    ).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Saved" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Jobs" })).toBeVisible();
+  });
+
+  it("shows a place's count only when there is something to count", () => {
+    useAuthStore.setState({
+      user: null,
+      initialized: true,
+      initialize: vi.fn(async () => undefined),
+    });
+    render(
+      <NextRouterFrame pathname="/about">
+        <PublicShell
+          counts={{
+            jobs: { count: 0, window: "today" },
+            events: { count: 4, window: "this week" },
+          }}
+        >
+          <main id="main-content">Page</main>
+        </PublicShell>
+      </NextRouterFrame>,
+    );
+    expect(sidebar().getByRole("link", { name: "Jobs" })).toHaveTextContent(
+      /^Jobs$/u,
+    );
+    expect(sidebar().getByRole("link", { name: /^Events/u })).toHaveTextContent(
+      /4/u,
+    );
+  });
+
+  it("marks Agents as where you are on /agents", () => {
+    renderShell("/agents", { user: { uid: "u1" } });
+    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "Agents" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      within(nav).getByRole("link", { name: /^Projects/u }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("gives every page one search field, and / focuses it", async () => {
     renderShell("/about");
     // The sidebar holds it on a desktop and a bar at the foot on a phone; CSS
     // shows one of the two, so the sidebar's comes first.
@@ -185,14 +305,29 @@ describe("PublicShell", () => {
     expect(field).toBeRequired();
     expect(screen.queryByRole("button", { name: /Jump to/u })).toBeNull();
     await act(async () => {
-      fireEvent.keyDown(document, { key: "k", metaKey: true });
-    });
-    expect(field).toHaveFocus();
-    field.blur();
-    await act(async () => {
       fireEvent.keyDown(document.body, { key: "/" });
     });
     expect(field).toHaveFocus();
+  });
+
+  it("opens the command menu with Cmd+K and goes where it is told", async () => {
+    renderShell("/about");
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "k", metaKey: true });
+    });
+    const menu = await screen.findByRole("dialog", { name: "Go to" });
+    const field = within(menu).getByRole("combobox", {
+      name: /Go to a place, or search/u,
+    });
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(within(menu).getByRole("option", { name: /Jobs/u })).toBeVisible();
+    expect(within(menu).getByRole("option", { name: /Map/u })).toBeVisible();
+    fireEvent.change(field, { target: { value: "nurse" } });
+    expect(
+      within(menu).getByRole("option", {
+        name: /Search events for “nurse”/u,
+      }),
+    ).toBeVisible();
   });
 
   it("leaves a typed slash alone in another field", async () => {
@@ -248,8 +383,8 @@ describe("PublicShell", () => {
         </PublicShell>
       </NextRouterFrame>,
     );
-    // The field lives behind the bar's one button, Add project.
-    fireEvent.click(screen.getByRole("button", { name: "Add project" }));
+    // The field lives behind the bar's one button, Start a project.
+    fireEvent.click(screen.getByRole("button", { name: "Start a project" }));
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
@@ -275,10 +410,10 @@ describe("PublicShell", () => {
     expect(within(sheet).queryByRole("link", { name: "Reports" })).toBeNull();
   });
 
-  it("keeps the top bar on an art-directed page", () => {
+  it("draws Tuesday nights in the sidebar frame", () => {
     const { container } = renderShell("/tuesdays");
-    expect(container.querySelector("[data-public-shell-nav]")).not.toBeNull();
-    expect(container.querySelector("[data-public-sidebar]")).toBeNull();
+    expect(container.querySelector("[data-public-shell-nav]")).toBeNull();
+    expect(container.querySelector("[data-public-sidebar]")).not.toBeNull();
   });
 });
 
@@ -294,7 +429,7 @@ describe("the search bar's target", () => {
     ["/events", "/events", {}, "Search events"],
     ["/events/abc", "/events", {}, "Search events"],
     ["/organizations/x", "/organizations", {}, "Search organizations"],
-    ["/funding/sbir-1", "/funding", {}, "Search money and programs"],
+    ["/funding/sbir-1", "/funding", {}, "Search funding"],
     ["/map", "/map", {}, "Search the map"],
     ["/", "/jobs", {}, "Search 3,723 jobs"],
     ["/about", "/jobs", {}, "Search 3,723 jobs"],

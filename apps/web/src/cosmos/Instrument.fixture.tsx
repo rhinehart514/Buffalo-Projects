@@ -74,13 +74,13 @@ function InstrumentFrame() {
         <CrosshairProvider>
           <PageBar
             title="Projects"
-            purpose="Every project, measured from its sources"
+            purpose="Where each project stands, from what it’s connected to"
             stamp={{
               from: "GitHub",
               checkedAt: "2026-12-14T11:12:00Z",
               now: NOW,
             }}
-            action={<Button size="sm">Add project</Button>}
+            action={<Button size="sm">Start a project</Button>}
           />
           <LeadRow label="Across your projects">
             <Figure

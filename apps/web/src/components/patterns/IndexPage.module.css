@@ -9,8 +9,11 @@
 }
 
 /* A list with columns fills the pane, as Linear's does: columns use the
-   width, so only a page of cards and plates stops at the frame. */
-.page:has(table) {
+   width, so only a page of cards and plates stops at the frame. So does a
+   page that asks to (data-fill-pane: home, whose band and rows of cards
+   would otherwise leave a wide window's right half empty). */
+.page:has(table),
+.page:has([data-fill-pane]) {
   max-width: none;
 }
 
@@ -114,7 +117,7 @@
 }
 @media (hover: hover) {
   .jump a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .jump a span,
@@ -292,7 +295,7 @@
 }
 @media (hover: hover) {
   .rest summary:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .rest[open] summary {
@@ -351,7 +354,7 @@
 }
 @media (hover: hover) {
   .links a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .links a[aria-current="page"] {
@@ -464,6 +467,18 @@
   margin-bottom: calc(var(--spacing) * 4);
 }
 
+/* Chips scroll; the control at the end stays put. */
+.toolbar[data-end] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.toolbar[data-end] ul {
+  min-width: 0;
+  flex: 1;
+}
+
 .toolbar ul {
   display: flex;
   gap: calc(var(--spacing) * 2);
@@ -476,6 +491,16 @@
 
 .toolbar ul::-webkit-scrollbar {
   display: none;
+}
+
+/* On a phone the chips run to the screen's edge, so the one cut off there
+   says the row scrolls. */
+@media (max-width: 639px) {
+  .toolbar ul {
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
+    scroll-padding-inline: var(--page-gutter);
+  }
 }
 
 .chip {
@@ -511,6 +536,34 @@
 /* The current chip takes the sidebar's picked look: the well, no colour. */
 .chip[aria-current="page"] {
   border-color: var(--color-line-strong);
-  background: var(--color-well);
+  background: var(--color-hover);
   color: var(--color-ink);
+}
+
+/* Chips and the jump strip scroll sideways when they outrun the column. The
+   end fades while more waits past it, and the fade leaves once the strip is
+   scrolled to its end, driven by the scroll itself. A strip that fits never
+   fades; browsers without scroll timelines keep the plain strip. */
+@supports (animation-timeline: scroll()) {
+  .toolbar ul,
+  .jump ol {
+    mask-image: linear-gradient(
+      to right,
+      var(--color-black) calc(100% - calc(var(--spacing) * 12)),
+      transparent
+    );
+    mask-repeat: no-repeat;
+    mask-size: calc(100% + calc(var(--spacing) * 12)) 100%;
+    animation: strip-more linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes strip-more {
+  from {
+    mask-size: 100% 100%;
+  }
+  to {
+    mask-size: calc(100% + calc(var(--spacing) * 12)) 100%;
+  }
 }

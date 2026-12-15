@@ -71,6 +71,13 @@ test("prepared package declares one public connection and exactly eight meaningf
     8,
   );
   assert.ok(review.negative.every((item) => item.tools_triggered === "none"));
+  // The founder skill ships and one host case exercises it.
+  assert.ok(packageFiles.includes("skills/buffalo-founder/SKILL.md"));
+  assert.ok(
+    review.positive.some((item) =>
+      item.tools_triggered.includes("search_funding"),
+    ),
+  );
   assert.equal(result.submissionBlockers.length, 1);
 });
 

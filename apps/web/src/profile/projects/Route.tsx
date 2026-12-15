@@ -8,6 +8,7 @@ import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/toggle";
 import { FUNDING_SECTORS } from "@/funding/contracts";
+import { formatDollars } from "@/funding/display";
 import {
   FUNDING_AGE_LABELS,
   FUNDING_AGES,
@@ -82,14 +83,9 @@ function answeredWords(answers: FundingAnswers): string[] {
 }
 
 /** "$3.2M", "$120K", "$5,000": an amount said the way a person says it. */
+/** Money in the route, said as every page says it: "$100,000", "$1 million". */
 export function dollarsWord(amount: number): string {
-  if (amount >= 1_000_000) {
-    return `$${(amount / 1_000_000).toFixed(amount % 1_000_000 ? 1 : 0)}M`;
-  }
-  if (amount >= 10_000) {
-    return `$${Math.round(amount / 1_000)}K`;
-  }
-  return `$${amount.toLocaleString("en-US")}`;
+  return formatDollars(amount);
 }
 
 function whenWord(stop: RouteStop): string {
@@ -101,7 +97,7 @@ function whenWord(stop: RouteStop): string {
 }
 
 /** A row's first figure: days to its deadline, else the most its page states. */
-function figureOf(stop: RouteStop): string {
+export function figureOf(stop: RouteStop): string {
   if (stop.daysLeft !== null) {
     return whenWord(stop);
   }
@@ -155,8 +151,11 @@ export function RouteView({
   answers,
   onAnswer,
   night,
+  asked = false,
 }: {
   route: FundingRoute;
+  /** The step's own headline is the question: show only its answers here. */
+  asked?: boolean;
   /** Where the projects are now: their Stage. */
   now: ReactNode;
   /** The same, said in words for the line's accessible name. */
@@ -165,7 +164,8 @@ export function RouteView({
   to: string;
   answers: FundingAnswers;
   onAnswer: (next: FundingAnswers) => void;
-  night: Around["night"];
+  /** Tuesday night, closing the list; null when the page shows it elsewhere. */
+  night: Around["night"] | null;
 }) {
   const stops = [...route.meets, ...route.open];
   const placed = place(stops);
@@ -188,13 +188,15 @@ export function RouteView({
       ) : null}
       {ask && choices.length ? (
         <div className={styles["ask"]}>
-          <p className={styles["question"]}>
-            {ask.question}{" "}
-            <span className={styles["decides"]}>
-              It decides {ask.decides} more{" "}
-              {ask.decides === 1 ? "program" : "programs"}.
-            </span>
-          </p>
+          {asked ? null : (
+            <p className={styles["question"]}>
+              {ask.question}{" "}
+              <span className={styles["decides"]}>
+                It decides {ask.decides} more{" "}
+                {ask.decides === 1 ? "program" : "programs"}.
+              </span>
+            </p>
+          )}
           <div
             className={styles["choices"]}
             role="group"
@@ -222,7 +224,7 @@ export function RouteView({
       <div
         className={styles["line"]}
         role="img"
-        aria-label={`From now (${nowWord}) to ${to}: ${route.meets.length} programs meet the stated rules, ${route.open.length} wait on an answer${route.next ? `, the next deadline in ${whenWord(route.next)}` : ""}.`}
+        aria-label={`From now (${nowWord}) to ${to}: ${route.meets.length} programs meet the stated rules, ${route.open.length} need one answer${route.next ? `, the next deadline in ${whenWord(route.next)}` : ""}.`}
       >
         <span className={styles["track"]} />
         <span className={styles["end"]} data-at="start">
@@ -272,7 +274,7 @@ export function RouteView({
               <span className={styles["name"]}>{stop.name}</span>
               <span className={styles["quiet"]}>
                 {stop.fit === "unknown"
-                  ? `Waits on an answer · ${stop.organizer}`
+                  ? `Needs one answer · ${stop.organizer}`
                   : stop.organizer}
               </span>
             </Link>
@@ -284,20 +286,22 @@ export function RouteView({
               <span className={styles["figure"]}>+{more}</span>
               <span className={styles["name"]}>More to check</span>
               <span className={styles["quiet"]}>
-                Each waits on an answer its own page asks for
+                Each needs one answer its own page asks for
               </span>
             </Link>
           </li>
         ) : null}
-        <li>
-          <Link href={night.href} className={styles["row"]}>
-            <span className={styles["figure"]}>Tuesdays</span>
-            <span className={styles["name"]}>Where this becomes people</span>
-            <span className={styles["quiet"]}>
-              {night.hours} at {night.place}, independently operated. Free.
-            </span>
-          </Link>
-        </li>
+        {night ? (
+          <li>
+            <Link href={night.href} className={styles["row"]}>
+              <span className={styles["figure"]}>Weekly</span>
+              <span className={styles["name"]}>Tuesday nights</span>
+              <span className={styles["quiet"]}>
+                {night.hours} at {night.place}, independently operated. Free.
+              </span>
+            </Link>
+          </li>
+        ) : null}
       </ul>
     </div>
   );

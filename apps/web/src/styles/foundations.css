@@ -17,10 +17,17 @@
   /* Color */
   --color-*: initial;
 
-  --color-canvas: oklch(98.5% 0.001 286); /* #FAFAFB page ground */
+  /* No light gray fills (Jacob, 2026-12-15: "i absolutely hate the light
+     gray look on things"). Every surface is white and a hairline draws its
+     edge; hover and selected take a faint Buffalo Blue, never gray. */
+  --color-canvas: oklch(100% 0 0); /* #FFFFFF page ground */
   --color-card: oklch(100% 0 0); /* #FFFFFF raised surface */
-  --color-well: oklch(96.7% 0.001 286); /* #F4F4F5 recessed data */
-  --color-hover: oklch(94.4% 0.003 286); /* #ECECEE row and quiet hover */
+  --color-well: oklch(
+    100% 0 0
+  ); /* #FFFFFF boxed data: always with a --color-line edge */
+  --color-hover: oklch(
+    97% 0.014 254.6
+  ); /* #EFF6FF row hover and selected: a blue tint, never gray */
   --color-scrim: oklch(14.1% 0.004 286 / 32%); /* behind drawers and modals */
 
   --color-ink: oklch(14.1% 0.004 286); /* #09090B titles and values */

@@ -197,6 +197,12 @@
     }
   }
 }
+/* No gray fill gives a secondary its shape: a white face and a hairline
+   border do (Jacob, 2026-12-15). Unlayered, because the base rule's
+   transparent border is unlayered too. */
+.ui-action:is([data-variant="secondary"], [data-variant="outline"]) {
+  border-color: var(--color-line-strong);
+}
 .ui-action:active:not(:disabled) {
   transform: scale(0.96);
   transition-duration: var(--duration-micro);
@@ -211,7 +217,8 @@
   opacity: 1;
 }
 .ui-action:disabled:not([data-status="pending"]) {
-  background: var(--color-hover);
+  background: var(--color-well);
+  border-color: var(--color-line);
   color: var(--color-ink-2);
   opacity: 0.65;
 }
@@ -818,7 +825,7 @@
   [data-slot="dropdown-menu-item"],
   [data-slot="select-item"]
 )[data-highlighted] {
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 [data-slot="select-separator"] {
   height: 8px;
@@ -1078,7 +1085,7 @@
   padding: 0 5px 1px;
   border-radius: var(--radius-tag);
   box-shadow:
-    inset 0 -1px 0 var(--color-hover),
+    inset 0 -1px 0 var(--color-line-strong),
     0 0 0 0.5px var(--color-line);
   font-size: var(--text-micro);
 }
@@ -1301,7 +1308,7 @@
 }
 
 /* Mark */
-/* An organization: its logo set inside the well, else its two letters. The
+/* An organization: its logo set inside the well, else an empty slot. The
    logo fits whole (contain) with room around it, since most are wordmarks. */
 
 [data-slot="mark"] {
@@ -1329,8 +1336,8 @@
   object-fit: contain;
 }
 
-/* In a row every mark is one tile: white with a ring, the letters and a
-   logo alike, so a list of employers reads as one set. */
+/* In a row every logo is one tile: white with a ring, so a list of
+   employers reads as one set. */
 [data-slot="mark"][data-size="sm"] {
   width: 24px;
   height: 24px;
@@ -1353,6 +1360,17 @@
 
 [data-slot="mark"][data-size="lg"] img {
   padding: 10px;
+}
+
+/* No logo: nothing stands in. A row keeps the empty slot so its name lines
+   up with the names beside logos; a record's page drops it. */
+[data-slot="mark"][data-empty] {
+  background: none;
+  box-shadow: none;
+}
+
+[data-slot="mark"][data-empty][data-size="lg"] {
+  display: none;
 }
 
 /* Thumb */
@@ -1407,14 +1425,6 @@
   border-radius: var(--radius-control);
 }
 
-/* A site's mark is drawn for a light page: in dark it keeps a light ground. */
-@media (prefers-color-scheme: dark) {
-  [data-slot="thumb"][data-mark="true"] {
-    background: var(--color-inverse);
-    color: var(--color-ink);
-  }
-}
-
 [data-slot="thumb"][data-mark="true"] img {
   width: 16px;
   height: 16px;
@@ -1442,6 +1452,7 @@
    set-in edge is kept for real pictures. */
 [data-slot="thumb"]:not(:has(img)) {
   background: var(--color-well);
+  border-color: var(--color-line);
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }
@@ -1774,5 +1785,115 @@ body:has(.bp-system[data-material="workspace"]) {
 @media (prefers-reduced-motion: reduce) {
   [data-slot="rolling-change"] {
     animation: none;
+  }
+}
+
+/* ── Halftone loading ────────────────────────────────────────────────── */
+/* The brand's dots stand in for what is loading: a quiet fill on the well,
+   and a darker band of the same dots sweeping across only while it loads
+   (a Skeleton is unmounted the moment content lands). A picture arrives as
+   those dots growing into the photo (`ResolvingImage`). Reduced motion: the
+   dots stand still and a picture fades in. */
+[data-slot="skeleton"],
+img[data-resolve="waiting"] {
+  background-color: var(--color-well);
+  background-image: radial-gradient(
+    circle,
+    var(--color-line-strong) 30%,
+    transparent 36%
+  );
+  background-size: var(--spacing) var(--spacing);
+}
+
+[data-slot="skeleton"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-slot="skeleton"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    var(--color-ink-3) 30%,
+    transparent 36%
+  );
+  background-size: var(--spacing) var(--spacing);
+  opacity: 0.4;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 35%,
+    var(--color-ink) 50%,
+    transparent 65%
+  );
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: halftone-sweep var(--duration-ambient) var(--ease-in-out) infinite;
+}
+
+@keyframes halftone-sweep {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+@property --halftone-dot {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+img[data-resolve="in"] {
+  mask-image: radial-gradient(
+    circle,
+    var(--color-ink) var(--halftone-dot),
+    transparent calc(var(--halftone-dot) + 10%)
+  );
+  mask-size: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
+  animation: halftone-resolve var(--duration-reveal) var(--ease-out) both;
+}
+
+@keyframes halftone-resolve {
+  from {
+    --halftone-dot: 0%;
+    opacity: 0.5;
+  }
+
+  to {
+    --halftone-dot: 100%;
+    opacity: 1;
+  }
+}
+
+@keyframes halftone-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "Checked 7:17 AM, 2 hours ago": the reader's clock adds the ago. */
+[data-slot="checked-ago"] {
+  transition: opacity var(--duration-reveal) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"]::after {
+    animation: none;
+    mask-image: none;
+    opacity: 0;
+  }
+
+  img[data-resolve="in"] {
+    mask-image: none;
+    animation-name: halftone-fade;
   }
 }

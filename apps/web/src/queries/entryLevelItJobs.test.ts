@@ -96,9 +96,7 @@ describe("entry-level IT jobs", () => {
       ["Acme", 2],
       ["Beta Bank", 1],
     ]);
-    expect(employers[0]?.payRanges.map(formatPay)).toEqual([
-      "$18.00–$24.00 an hour",
-    ]);
+    expect(employers[0]?.payRanges.map(formatPay)).toEqual(["$18–$24 an hour"]);
     expect(employers[1]?.payRanges).toEqual([]);
   });
 

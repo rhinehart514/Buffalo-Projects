@@ -2,21 +2,20 @@
    Structure comes from space, tone and type; the only blue is the new
    roles' squares and the sheet's one action. */
 
+/* A section like the page's others: its sentence is a section title, not
+   a second page title, and it sits a section's room below what is above. */
 .board {
-  padding-block: clamp(
-    calc(var(--spacing) * 10),
-    5vw,
-    calc(var(--spacing) * 16)
-  );
+  margin-top: var(--page-section);
 }
 
 .sentence {
-  max-width: 38ch;
   margin: 0;
-  font-size: clamp(var(--text-page), 2.6vw, var(--text-hero));
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
+  font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--leading-snug);
   text-wrap: balance;
 }
 
@@ -28,7 +27,7 @@
   --label-room: 3.25rem;
 
   position: relative;
-  margin-top: clamp(calc(var(--spacing) * 10), 6vw, calc(var(--spacing) * 16));
+  margin-top: calc(var(--spacing) * 3);
   padding-top: var(--label-room);
 }
 
@@ -169,8 +168,7 @@
   display: flex;
   align-items: baseline;
   gap: calc(var(--spacing) * 4);
-  margin: clamp(calc(var(--spacing) * 8), 4vw, calc(var(--spacing) * 12)) 0
-    calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 2);
 }
 
 .listHead h3 {
@@ -195,7 +193,7 @@
 
 @media (hover: hover) {
   .quiet:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -235,7 +233,7 @@
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -383,7 +381,7 @@
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }

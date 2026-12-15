@@ -1,16 +1,19 @@
-/* /projects signed out: the grain elevators in ink across the top, then one
-   question in one centred column and the sentence field; once typed, the
-   sentence becomes the headline over the email that keeps it. */
+/* /projects signed out: one question in one centred column and the sentence
+   field, with nothing above it (the halftone sits on home only, DESIGN.md
+   rule 10); once typed, the sentence becomes the headline over the email that
+   keeps it. */
 .page {
   padding-bottom: var(--page-bottom);
   background: var(--color-canvas);
   color: var(--color-ink);
 }
 
+/* The field is the hero: with no bar or picture above it, the question
+   starts a step down the pane, as Vercel's /new does. */
 .column {
   max-width: var(--container-prose);
   margin: 0 auto;
-  padding: var(--page-top) var(--page-gutter) 0;
+  padding: calc(var(--spacing) * 12) var(--page-gutter) 0;
   box-sizing: content-box;
 }
 
@@ -50,22 +53,13 @@
   color: var(--color-ink-3);
 }
 
-.keep {
-  display: grid;
-  gap: calc(var(--spacing) * 6);
-}
-
-/* In the keep step the grid's gap already spaces the buttons. */
-.keep > .others {
-  margin-top: 0;
-}
-
-.keep h1 {
-  overflow-wrap: anywhere;
-}
-
-/* A phone: the button drops under the sentence. */
+/* A phone: the button drops under the sentence, and the top bar already
+   sits above the question. */
 @media (max-width: 639px) {
+  .column {
+    padding-top: var(--page-top);
+  }
+
   .ask {
     height: auto;
     flex-direction: column;
@@ -88,5 +82,12 @@
 
 /* What is open in Buffalo, a section below the question. */
 .around {
-  margin-top: calc(var(--spacing) * 16);
+  margin-top: calc(var(--spacing) * 12);
+}
+
+/* Under the field they are ghost buttons, quieter than Start: pulled out by
+   their own inset so their icons sit on the column's edge. */
+.ask + .others {
+  gap: calc(var(--spacing) * 1);
+  margin-inline-start: calc(var(--spacing) * -2);
 }

@@ -42,6 +42,8 @@ const SITE = "https://buffaloprojects.com";
 export const USAGE_BUCKET = "mcp-usage";
 /** Called by directories on connect, so it isn't evidence of use. */
 export const CONNECT_TOOLS = new Set(["get_buffalo_projects_vision"]);
+/** Feed and calendar reads (`logFeedRead`), counted apart from MCP calls. */
+export const FEED_READ_METHOD = "feed/read";
 const PROBE_METHODS = new Set([
   "initialize",
   "server/discover",
@@ -118,8 +120,49 @@ export function cloudEntriesToLines(entries) {
 }
 
 /** Splits events into your own callers and everyone else. */
-export function summarize(events, selfCallers = []) {
+/** Who follows the feeds and calendars: readers, returning readers, by feed and by ?via=. */
+export function summarizeFeeds(events, self = new Set()) {
+  const reads = events.filter(
+    (event) =>
+      event.method === FEED_READ_METHOD &&
+      !event.firstParty &&
+      !self.has(event.caller),
+  );
+  const days = {};
+  const byFeed = {};
+  const byVia = {};
+  const weekly = {};
+  for (const event of reads) {
+    (days[event.caller] ??= new Set()).add(event.timestamp.slice(0, 10));
+    bump(byFeed, event.endpoint);
+    if (event.via) bump(byVia, event.via);
+    const week = (weekly[weekOf(event.timestamp)] ??= {
+      reads: 0,
+      readers: new Set(),
+    });
+    week.reads += 1;
+    week.readers.add(event.caller);
+  }
+  return {
+    reads: reads.length,
+    readers: Object.keys(days).length,
+    returningReaders: Object.values(days).filter((set) => set.size > 1).length,
+    byFeed,
+    byVia,
+    weekly: Object.fromEntries(
+      Object.entries(weekly)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([week, row]) => [
+          week,
+          { reads: row.reads, readers: row.readers.size },
+        ]),
+    ),
+  };
+}
+
+export function summarize(allEvents, selfCallers = []) {
   const self = new Set(selfCallers);
+  const events = allEvents.filter((event) => event.method !== FEED_READ_METHOD);
   const callers = {};
   for (const event of events) {
     if (event.client === SELF_CHECK_CLIENT || event.firstParty)
@@ -218,6 +261,7 @@ export function summarize(events, selfCallers = []) {
   const stamps = events.map((event) => event.timestamp).sort();
   return {
     events: events.length,
+    feeds: summarizeFeeds(allEvents, self),
     firstEvent: stamps[0] ?? null,
     lastEvent: stamps.at(-1) ?? null,
     others: side(others),
@@ -364,6 +408,13 @@ function print(summary, since) {
       `  ${week}  ${String(row.readers).padStart(7)}  ${String(row.realReads).padStart(10)}`,
     );
   }
+  const { feeds } = summary;
+  console.log("\nFeeds and calendars (agents, feed apps and calendar apps)");
+  console.log(`  readers                          ${feeds.readers}`);
+  console.log(`  readers back another day         ${feeds.returningReaders}`);
+  console.log(`  reads                            ${feeds.reads}`);
+  console.log(`  by feed                          ${list(feeds.byFeed)}`);
+  console.log(`  by where the link came from      ${list(feeds.byVia)}`);
   console.log("\nYou (--self-check callers and our own tools)");
   console.log(
     `  callers ${you.callers}, connections ${you.connections}, tool calls ${you.toolCalls}`,

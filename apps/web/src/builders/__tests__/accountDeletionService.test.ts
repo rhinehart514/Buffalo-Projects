@@ -365,6 +365,35 @@ describe("deleteAccountData", () => {
     );
   });
 
+  it("deletes agent keys, share links, used sign-in links and Organization requests outright", async () => {
+    setLinkedDocuments("recordAgentKeys.holderId", [
+      { path: "recordAgentKeys/key-1", listCollections: async () => [] },
+    ]);
+    setLinkedDocuments("recordShareLinks.ownerUid", [
+      { path: "recordShareLinks/link-1", listCollections: async () => [] },
+    ]);
+    setLinkedDocuments("emailDoorRequests.consumedByUid", [
+      { path: "emailDoorRequests/door-1", listCollections: async () => [] },
+    ]);
+    setLinkedDocuments("organizationClaimRequestsV1.claimantSubjectId", [
+      {
+        path: "organizationClaimRequestsV1/claim-1",
+        listCollections: async () => [],
+      },
+    ]);
+
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
+
+    expect(deletedPaths).toEqual(
+      expect.arrayContaining([
+        "recordAgentKeys/key-1",
+        "recordShareLinks/link-1",
+        "emailDoorRequests/door-1",
+        "organizationClaimRequestsV1/claim-1",
+      ]),
+    );
+  });
+
   it("does not delete a canonical handle reservation owned by another Builder", async () => {
     setLinkedDocuments("handleIndex.uid", [
       {

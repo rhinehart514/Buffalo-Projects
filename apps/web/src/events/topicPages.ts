@@ -91,6 +91,11 @@ export interface EventListGroup {
   readonly id: string;
   readonly label: string;
   readonly rows: readonly EventListRow[];
+  /**
+   * Set when every row falls on one day: the heading says the day, so the
+   * rows don't, and the jump strip names it short ("Tue, Dec 15").
+   */
+  readonly day?: { readonly jumpLabel: string };
 }
 
 export interface HostLink {

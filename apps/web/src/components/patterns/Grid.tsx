@@ -15,6 +15,7 @@ import {
 import styles from "./Grid.module.css";
 import { HoverGround } from "./HoverGround";
 import { Panel } from "./Panel";
+import { Peek as PeekRecord, PeekFacts, type PeekFact } from "./Peek";
 import { Sheet } from "./Sheet";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -41,7 +42,10 @@ export interface GridColumn<Key extends string> {
   readonly sortable?: boolean;
   /** The first sort on this column runs high to low (dates, pay). */
   readonly sortFirst?: "asc" | "desc";
-  /** Drops when the grid is narrower than `md` (880px) or `lg` (1120px). */
+  /**
+   * Drops when the grid is narrower than `md` (880px) or `lg` (1120px). On a
+   * phone it drops too, unless the column names its `phone` place.
+   */
   readonly hideBelow?: "md" | "lg";
   /**
    * Where the cell goes on a phone, where each row is two lines: `title`
@@ -71,6 +75,8 @@ export interface GridRow<Key extends string> {
   readonly id: string;
   /** The row's name: its checkbox, its panel and screen readers say it. */
   readonly label: string;
+  /** The record's name alone, when `label` adds more ("Cook at Wegmans"). */
+  readonly title?: string;
   /** The record's own page. Space or a click on the row opens it. */
   readonly href?: string;
   readonly cells: Readonly<Record<Key, ReactNode>>;
@@ -84,6 +90,11 @@ export interface GridRow<Key extends string> {
    * They stay in the markup while folded, so every link is still there.
    */
   readonly rows?: readonly GridRow<Key>[];
+  /**
+   * What the row says about itself to the page around it, as `data-*`
+   * attributes on the row: `{ tags: "remote pay" }` is `data-tags`.
+   */
+  readonly data?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -136,12 +147,20 @@ export interface GridProps<Key extends string> {
   readonly peek?: (href: string) => Promise<ReactNode>;
   /** The line under the grid, such as "25 of 312 openings". */
   readonly summary?: ReactNode;
+  /**
+   * Row actions on a phone. `false` leaves them to the record a row opens,
+   * so a phone row is its two lines and no button.
+   */
+  readonly actionsOnPhone?: boolean;
 }
 
 const SORT = "sort";
 const ACTION_CAP = 2;
 const BULK_CAP = 4;
 const PHONE = "(max-width: 639px)";
+/** How long a pointer rests on a row before its record is asked for. */
+const PREFETCH_INTENT_MS = 120;
+const PREFETCH_KEEP = 12;
 
 type Direction = "asc" | "desc";
 interface Sort {
@@ -256,6 +275,24 @@ function CellText({ children }: { children: ReactNode }) {
   return clipped ? <Tooltip label={children}>{text}</Tooltip> : text;
 }
 
+/** A row's own `data` as `data-*` attributes. */
+function rowData(
+  data: GridRow<string>["data"],
+): Record<`data-${string}`, string> {
+  return Object.fromEntries(
+    Object.entries(data ?? {}).map(([name, value]) => [`data-${name}`, value]),
+  );
+}
+
+/** A column that names its phone place keeps it, however narrow the grid. */
+function phoneKept<Key extends string>(
+  column: GridColumn<Key>,
+): "" | undefined {
+  return column.hideBelow && column.phone && column.phone !== "hide"
+    ? ""
+    : undefined;
+}
+
 function RowAction({ action }: { action: GridAction }) {
   const variant = action.tone === "primary" ? "primary" : "secondary";
   if (action.outbound) {
@@ -288,6 +325,9 @@ type PeekContent =
 interface Peek {
   readonly href: string;
   readonly label: string;
+  /** The record's name alone, for the panel's head while it loads. */
+  readonly title: string;
+  readonly facts: readonly PeekFact[];
   readonly content: PeekContent;
 }
 
@@ -310,10 +350,12 @@ function PeekBody({ peek, onRetry }: { peek: Peek; onRetry: () => void }) {
       />
     );
   }
+  // The row's own words land at once; only what the row didn't carry waits.
   return (
     <div className={styles["peekLoading"]} aria-busy="true">
-      <Skeleton variant="title" />
-      <Skeleton variant="text" />
+      <PeekRecord title={peek.title}>
+        {peek.facts.length ? <PeekFacts facts={peek.facts} /> : null}
+      </PeekRecord>
       <Skeleton variant="text" />
       <Skeleton variant="block" />
     </div>
@@ -385,26 +427,58 @@ function usePeek<Key extends string>(
   const [peek, setPeek] = useState<Peek | null>(null);
   const home = useRef<string | null>(null);
   const pushed = useRef(false);
+  // Records asked for when a pointer settled on their row, so the click
+  // finds them already on the way. A failed one is dropped and asked again.
+  const early = useRef(new Map<string, Promise<ReactNode>>());
+
+  const request = useCallback(
+    (href: string): Promise<ReactNode> | null => {
+      if (!load) {
+        return null;
+      }
+      let pending = early.current.get(href);
+      if (!pending) {
+        pending = load(href);
+        pending.catch(() => early.current.delete(href));
+        early.current.set(href, pending);
+        // A long hover across the list keeps only the recent few.
+        if (early.current.size > PREFETCH_KEEP) {
+          const oldest = early.current.keys().next().value;
+          if (oldest !== undefined) {
+            early.current.delete(oldest);
+          }
+        }
+      }
+      return pending;
+    },
+    [load],
+  );
 
   const fetchInto = useCallback(
     async (href: string) => {
-      if (!load) {
+      const pending = request(href);
+      if (!pending) {
         return;
       }
       let content: PeekContent;
       try {
-        content = { kind: "ready", node: await load(href) };
+        content = { kind: "ready", node: await pending };
       } catch (error) {
         console.error("[grid] record did not load", error);
         content = { kind: "error" };
       }
       setPeek((now) => (now?.href === href ? { ...now, content } : now));
     },
-    [load],
+    [request],
   );
 
   const show = useCallback(
-    (row: Pick<GridRow<Key>, "href" | "label">, push: boolean) => {
+    (
+      row: Pick<GridRow<Key>, "href" | "label" | "title"> & {
+        readonly facts?: readonly PeekFact[];
+      },
+      push: boolean,
+    ) => {
       if (!row.href) {
         return;
       }
@@ -412,6 +486,8 @@ function usePeek<Key extends string>(
       setPeek({
         href: row.href,
         label: row.label,
+        title: row.title ?? row.label,
+        facts: row.facts ?? [],
         content: { kind: "loading" },
       });
       if (push && window.location.pathname !== row.href) {
@@ -455,7 +531,7 @@ function usePeek<Key extends string>(
     return () => window.removeEventListener("popstate", onPop);
   }, [load, rows, show]);
 
-  return { peek, show, close };
+  return { peek, show, close, request };
 }
 
 const WIDTH_CLASS: Record<GridWidth, string | undefined> = {
@@ -481,11 +557,12 @@ function GridView<Key extends string>({
   numbered = false,
   peek: load,
   summary,
+  actionsOnPhone = true,
   sort: addressSort,
   onSort,
 }: View<Key>) {
   const selectable = Boolean(bulk?.length);
-  const { peek, show, close } = usePeek(rows, load);
+  const { peek, show, close, request } = usePeek(rows, load);
   // The address names the record while it is open, which drops `?sort=`;
   // the rows keep the order they had when it opened.
   const [heldSort, setHeldSort] = useState<Sort | null>(null);
@@ -534,6 +611,18 @@ function GridView<Key extends string>({
     });
   }, []);
 
+  // Every column after the name, as the row showed it: employer, place, pay.
+  const factsOf = useCallback(
+    (row: GridRow<Key>): readonly PeekFact[] =>
+      columns.slice(1).flatMap((column) => {
+        const value = row.cells[column.key];
+        return value === "" || value === null || value === undefined
+          ? []
+          : [{ label: column.header, value }];
+      }),
+    [columns],
+  );
+
   const openRow = useCallback(
     (row: GridRow<Key>, element: HTMLElement) => {
       if (row.rows?.length) {
@@ -551,7 +640,7 @@ function GridView<Key extends string>({
       }
       if (load) {
         setHeldSort(sort);
-        show(row, true);
+        show({ ...row, facts: factsOf(row) }, true);
         return;
       }
       const link = [...element.querySelectorAll("a")].find(
@@ -563,7 +652,7 @@ function GridView<Key extends string>({
         window.location.assign(row.href);
       }
     },
-    [load, show, sort],
+    [factsOf, load, show, sort],
   );
 
   const rowsInView = () => [
@@ -667,6 +756,75 @@ function GridView<Key extends string>({
     };
   });
 
+  // A pointer that rests on a row asks for its record, so the click that
+  // follows opens it whole instead of waiting on the server. Only where a
+  // pointer can rest: a touch is already the click.
+  useEffect(() => {
+    const element = body.current;
+    if (!element || !load || !window.matchMedia("(hover: hover)").matches) {
+      return undefined;
+    }
+    let timer: number | undefined;
+    const onOver = (event: PointerEvent) => {
+      const tr =
+        event.target instanceof Element
+          ? event.target.closest<HTMLTableRowElement>("tr[data-row]")
+          : null;
+      const row = tr ? byId.get(tr.dataset["row"] ?? "") : undefined;
+      window.clearTimeout(timer);
+      if (!row?.href || row.rows?.length) {
+        return;
+      }
+      const href = row.href;
+      timer = window.setTimeout(() => void request(href), PREFETCH_INTENT_MS);
+    };
+    const onLeave = () => window.clearTimeout(timer);
+    element.addEventListener("pointerover", onOver);
+    element.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.clearTimeout(timer);
+      element.removeEventListener("pointerover", onOver);
+      element.removeEventListener("pointerleave", onLeave);
+    };
+  }, [byId, load, request]);
+
+  // J or K with nothing focused steps into the first grid on the page, so
+  // the keys work from the moment it loads, not only once a row is clicked.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (
+        (key !== "j" && key !== "k") ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.defaultPrevented
+      ) {
+        return;
+      }
+      const focused = document.activeElement;
+      if (focused && focused !== document.body) {
+        return;
+      }
+      const table = body.current?.closest("table");
+      if (
+        !table ||
+        document.querySelector("[data-slot=grid] table") !== table
+      ) {
+        return;
+      }
+      const first = rowsInView()[0];
+      if (first) {
+        event.preventDefault();
+        setActive(first.dataset["row"] ?? null);
+        first.focus();
+        first.scrollIntoView?.({ block: "nearest" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   // Escape anywhere on the page clears a selection, unless something
   // nearer (a panel, a menu) already took it.
   useEffect(() => {
@@ -715,6 +873,7 @@ function GridView<Key extends string>({
       data-numeric={column.numeric ? "" : undefined}
       data-phone={column.phone ?? "meta"}
       data-hide-below={column.hideBelow}
+      data-phone-kept={phoneKept(column)}
       data-sorted={sort?.key === column.key ? "" : undefined}
       data-empty={
         content === "" || content === null || content === undefined
@@ -770,6 +929,7 @@ function GridView<Key extends string>({
         tabIndex={row.id === focusId ? 0 : -1}
         hidden={hidden}
         className={styles["row"]}
+        {...rowData(row.data)}
       >
         {selectable ? (
           <td className={styles["select"]}>
@@ -868,6 +1028,7 @@ function GridView<Key extends string>({
       <HoverGround className={styles["frame"]}>
         <table
           className={styles["table"]}
+          data-phone-actions={actionsOnPhone ? undefined : "none"}
           aria-label={label}
           aria-busy={state.kind === "loading" || undefined}
         >

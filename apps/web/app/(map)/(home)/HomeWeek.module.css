@@ -1,6 +1,53 @@
+/* The week's three numbers, the page's loudest line: each opens its list. */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
+  margin: 0 0 calc(var(--page-section) - var(--spacing) * 4);
+  padding: 0;
+  list-style: none;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.figureValue {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-variant-numeric: normal;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+}
+
+.figureLabel {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+@media (hover: hover) {
+  .figure:hover .figureLabel {
+    color: var(--color-ink);
+  }
+}
+
+@media (max-width: 639px) {
+  .figures {
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+}
+
 /* The week's sections: a heading with its "All" link, then events as cards
-   (the host's cover on top when there is one), jobs as rows and deadlines
-   as ink tiles. */
+   (the host's cover on top when there is one) and jobs as rows. Coming up
+   in Buffalo brings its own rows (AroundYou). */
 .section {
   display: grid;
   gap: calc(var(--spacing) * 4);
@@ -22,8 +69,7 @@
   }
 }
 
-.events,
-.deadlines {
+.events {
   display: grid;
   gap: calc(var(--spacing) * 4);
   margin: 0;
@@ -35,12 +81,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 
-.deadlines {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-}
-
-.events li,
-.deadlines li {
+.events li {
   display: grid;
   min-width: 0;
 }
@@ -90,14 +131,14 @@
 }
 
 .event:focus-visible,
-.deadline:focus-visible,
+.figure:focus-visible,
 .all:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
-/* The host's cover, cropped to one shape so a row of cards lines up; its
-   first letter shows on the well until it has drawn. */
+/* The host's cover, cropped to one shape so a row of cards lines up; the
+   event's day holds the frame until the picture has drawn and been read. */
 .cover {
   position: relative;
   display: grid;
@@ -105,17 +146,69 @@
   place-items: center;
   overflow: hidden;
   background: var(--color-well);
-  color: var(--color-ink-3);
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  letter-spacing: var(--text-title--letter-spacing);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  opacity: 0;
+}
+
+.cover img[data-shown] {
+  opacity: 1;
+}
+
+/* Every host cover is printed in the band's one ink, so four promos from
+   four hosts read as one set: the picture in grey, a screen of dots over
+   it, and a hard contrast that turns each dot's size into the tone under
+   it (a dot grows where the picture is dark). A cover that is mostly a
+   white logo comes out as its lettering in dots on the paper. */
+.cover[data-ink] {
+  isolation: isolate;
+  background: var(--color-card);
+  filter: contrast(8);
+}
+
+.cover[data-ink] img {
+  filter: grayscale(1) contrast(1.2) blur(0.6px);
+}
+
+/* Two offset grids of dots, the nearer one winning: a screen turned 45°,
+   as print sets it. */
+.cover[data-ink]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(closest-side, var(--color-ink), var(--color-card)) 0 0 /
+      calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5),
+    radial-gradient(closest-side, var(--color-ink), var(--color-card))
+      calc(var(--spacing) * 0.75) calc(var(--spacing) * 0.75) /
+      calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
+  background-blend-mode: darken;
+  opacity: 0.5;
+}
+
+/* No picture to print: the day on the same paper, under a faint screen of
+   the ink's dots, so it sits in the row as one more print. */
+.cover:not([data-ink]) {
+  background:
+    radial-gradient(
+        closest-side,
+        var(--color-line-strong),
+        var(--color-line-strong) 50%,
+        transparent 60%
+      )
+      0 0 / calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5),
+    var(--color-card);
 }
 
 .dateTile {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: calc(var(--spacing) * 1);
@@ -130,9 +223,11 @@
 
 .dateDay {
   font-family: var(--font-display);
-  font-size: var(--text-number);
-  letter-spacing: var(--text-number--letter-spacing);
-  line-height: var(--leading-tight);
+  font-size: var(--text-hero);
+  font-variant-numeric: normal;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
 }
 
 .eventCopy {
@@ -169,45 +264,18 @@
   white-space: nowrap;
 }
 
-.deadline {
-  display: grid;
-  min-width: 0;
-  border-radius: var(--radius-card);
-  color: inherit;
-  text-decoration: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .event {
     transition: none;
   }
 }
 
-/* New jobs by the day they first appeared: the day, how many came, then a
-   few of them. */
-.jobDays {
-  display: grid;
-  gap: calc(var(--spacing) * 4);
-}
+/* The day a job first appeared, at the row's end, after its new dot. */
 .jobDay {
-  display: grid;
-  gap: calc(var(--spacing) * 1);
-}
-.jobDayHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
-  padding: 0 calc(var(--spacing) * 1);
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-}
-.jobDayCount {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
   color: var(--color-ink-3);
-  font-family: var(--font-mono);
   font-size: var(--text-meta);
-  font-weight: var(--font-weight-normal);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

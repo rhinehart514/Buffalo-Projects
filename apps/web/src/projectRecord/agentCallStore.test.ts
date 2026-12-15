@@ -84,7 +84,7 @@ describe("callTarget", () => {
 describe("callWords", () => {
   it("says what each call did in one plain line", () => {
     expect(callWords("buffalo.project", "zod", true, {})).toBe(
-      "Read zod’s record",
+      "Read zod’s page",
     );
     expect(callWords("buffalo.project", null, false, {})).toBe(
       "Read your projects",
@@ -93,7 +93,7 @@ describe("callWords", () => {
       "Attached a site to ky",
     );
     expect(callWords("buffalo.record", "zod", true, { count: 1 })).toBe(
-      "Added 1 thing to zod’s record",
+      "Added 1 update to zod",
     );
     expect(
       callWords("buffalo.connect", "ky", true, {
@@ -102,7 +102,7 @@ describe("callWords", () => {
       }),
     ).toBe("Asked for a link to connect Stripe to ky");
     expect(callWords("buffalo.project", null, true, {})).toBe(
-      "Read a project’s record",
+      "Read a project’s page",
     );
   });
 });
@@ -139,7 +139,7 @@ describe("readAgentCalls", () => {
     const view = await readAgentCalls(db, ana, NOW);
     expect(view.calls.map((call) => [call.agentName, call.words])).toEqual([
       ["Claude", "Attached a site to ky"],
-      ["Claude", "Read zod’s record"],
+      ["Claude", "Read zod’s page"],
       ["Claude", "Read your projects"],
     ]);
     expect(view.calls[0]).toMatchObject({ did: "changed", projectName: "ky" });
@@ -183,7 +183,7 @@ describe("readAgentCalls", () => {
       seen.calls.map((call) => `${call.agentName}: ${call.words}`),
     ).toEqual([
       "Cursor: Tried to read your projects",
-      "Claude: Read zod’s record",
+      "Claude: Read zod’s page",
     ]);
     expect(JSON.stringify(seen)).not.toContain("ky");
     expect(seen.calls[0]?.ok).toBe(false);

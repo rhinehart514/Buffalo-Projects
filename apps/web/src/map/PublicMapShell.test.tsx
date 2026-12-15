@@ -1017,7 +1017,7 @@ describe("PublicMapShell", () => {
     expect(within(results).getByText("1 result")).toBeVisible();
     expect(
       within(results).getByRole("button", {
-        name: "Get email alerts for this search",
+        name: "Save this search",
       }),
     ).toBeVisible();
     // Only removable filters show; the query itself is not a chip.

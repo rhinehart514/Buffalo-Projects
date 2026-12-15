@@ -6,8 +6,15 @@ import type { OrganizationClaimRequestStore } from "@/organizations/claimRequest
 import {
   createOrganizationClaimHandler,
   createOrganizationClaimStatusHandler,
+  createOrganizationClaimWithdrawHandler,
 } from "./handler";
 import * as claimRoute from "./route";
+
+import {
+  createOrganizationClaimRequestStore,
+  organizationClaimRequestId,
+} from "@/organizations/claimRequests";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const projection: OrganizationPublicProjectionV1 = {
   schemaVersion: 1,
@@ -98,6 +105,10 @@ describe("claim route module contract", () => {
     expect(claimRoute).not.toHaveProperty(
       "createOrganizationClaimStatusHandler",
     );
+    expect(claimRoute).not.toHaveProperty(
+      "createOrganizationClaimWithdrawHandler",
+    );
+    expect(claimRoute).toHaveProperty("DELETE");
   });
 });
 
@@ -326,5 +337,104 @@ describe("competing claimant status", () => {
     );
     expect(submitted.status).toBe(201);
     expect(store.createPending).toHaveBeenCalledOnce();
+  });
+});
+
+describe("DELETE /api/organizations/[idOrSlug]/claim", () => {
+  const claimPath = (uid: string) =>
+    `organizationClaimRequestsV1/${organizationClaimRequestId(projection.organization.id, uid)}`;
+
+  /** A real store on an in-memory Firestore, with person-1's request pending. */
+  async function withPendingRequest() {
+    const fixture = createFirestoreFixture();
+    const store = createOrganizationClaimRequestStore(fixture.db);
+    const post = handler(store);
+    const sent = await post(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 0,
+        reason: "I represent this Organization",
+      }),
+      "test-organization",
+    );
+    expect(sent.status).toBe(201);
+    return { fixture, store };
+  }
+
+  function withdrawAs(
+    store: OrganizationClaimRequestStore,
+    caller: typeof subject | null,
+  ) {
+    return createOrganizationClaimWithdrawHandler({
+      authenticate: vi.fn().mockResolvedValue(caller),
+      findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
+      rateLimit: async () => ({ allowed: true }),
+      store,
+      now: () => new Date("2026-09-02T13:00:00.000Z"),
+    });
+  }
+
+  const deleteRequest = () =>
+    new Request(
+      "https://buffaloprojects.com/api/organizations/test-organization/claim",
+      { method: "DELETE" },
+    );
+
+  it("requires a signed-in person", async () => {
+    const { fixture, store } = await withPendingRequest();
+    const response = await withdrawAs(store, null)(
+      deleteRequest(),
+      "test-organization",
+    );
+    expect(response.status).toBe(401);
+    expect(fixture.values.has(claimPath("person-1"))).toBe(true);
+  });
+
+  it("lets the claimant withdraw their own pending request, which is deleted", async () => {
+    const { fixture, store } = await withPendingRequest();
+    const response = await withdrawAs(store, subject)(
+      deleteRequest(),
+      "test-organization",
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      status: "available",
+    });
+    expect(fixture.values.has(claimPath("person-1"))).toBe(false);
+  });
+
+  it("never lets anyone else withdraw it", async () => {
+    const { fixture, store } = await withPendingRequest();
+    const response = await withdrawAs(store, {
+      uid: "person-2",
+      email: "other@example.org",
+      emailVerified: true,
+    })(deleteRequest(), "test-organization");
+    expect(response.status).toBe(404);
+    expect(fixture.values.get(claimPath("person-1"))?.["status"]).toBe(
+      "pending",
+    );
+  });
+
+  it("refuses once the request was answered", async () => {
+    const { fixture, store } = await withPendingRequest();
+    await store.review({
+      requestId: organizationClaimRequestId(
+        projection.organization.id,
+        "person-1",
+      ),
+      reviewerId: "reviewer-1",
+      decision: "reject",
+      reason: "Could not confirm",
+    });
+    const response = await withdrawAs(store, subject)(
+      deleteRequest(),
+      "test-organization",
+    );
+    expect(response.status).toBe(409);
+    expect(fixture.values.get(claimPath("person-1"))?.["status"]).toBe(
+      "rejected",
+    );
   });
 });

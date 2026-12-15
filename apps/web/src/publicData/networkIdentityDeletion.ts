@@ -1,15 +1,13 @@
 import "server-only";
 
-
-import { createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import {
   type DocumentReference,
-  type DocumentSnapshot,
   type Firestore,
   type QueryDocumentSnapshot,
   type QuerySnapshot,
-  type Transaction,
+  type WriteBatch,
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -19,6 +17,10 @@ import {
 } from "./networkResources";
 
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
+import {
+  ORGANIZATION_INVITATIONS_SUBCOLLECTION,
+  ORGANIZATION_REVISIONS_SUBCOLLECTION,
+} from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export type NetworkResourceType = "organization" | "space" | "cohort";
@@ -62,6 +64,16 @@ export interface NetworkIdentityDeletionStore {
     resourceType: NetworkResourceType,
     resourceId: string,
   ): Promise<readonly NetworkGrantIdentity[]>;
+  /**
+   * Take the person's id off what stays on each Organization for others:
+   * change-log entries they wrote and invitations they sent. Returns how many
+   * change-log entries now name nobody. Safe to run again.
+   */
+  forgetHistory(
+    subjectId: string,
+    organizationIds: readonly string[],
+  ): Promise<number>;
+  /** Delete every grant and Cohort place the person holds, in one transaction. */
   apply(
     plan: NetworkIdentityDeletionPlan,
     at: string,
@@ -69,8 +81,8 @@ export interface NetworkIdentityDeletionStore {
 }
 
 export interface NetworkIdentityDeletionResult {
-  readonly grantsRevoked: number;
-  readonly participantsLeft: number;
+  readonly grantsDeleted: number;
+  readonly participantsDeleted: number;
   readonly aggregatesRevised: number;
 }
 
@@ -484,18 +496,15 @@ export async function preflightNetworkIdentityDeletion(
   };
 }
 
-function operationId(subjectId: string): string {
-  return `account-deletion-${createHash("sha256")
-    .update(subjectId)
-    .digest("hex")
-    .slice(0, 32)}`;
-}
+/**
+ * Who a change-log entry written for a deleted account names: nobody. The
+ * entry says an account was deleted and when, never which one: no id and no
+ * hash of one, and the entry's own id is random.
+ */
+export const DELETED_ACCOUNT_ACTOR = "deleted-account" as const;
 
-function actorId(subjectId: string): string {
-  return `deleted-subject:${createHash("sha256")
-    .update(subjectId)
-    .digest("hex")
-    .slice(0, 32)}`;
+function operationId(): string {
+  return `account-deletion-${randomUUID()}`;
 }
 
 function resourceKey(type: NetworkResourceType, id: string): string {
@@ -517,82 +526,46 @@ function grantsFromQuery(snapshot: QuerySnapshot): NetworkGrantIdentity[] {
   });
 }
 
-async function transactionBlockers(
-  transaction: Transaction,
+/** Whether removing the subject would leave this resource with no authority. */
+function blockerAmong(
+  currentGrants: readonly NetworkGrantIdentity[],
   subjectId: string,
-  subjectGrants: readonly NetworkGrantIdentity[],
   at: string,
-  db: Firestore,
-): Promise<NetworkIdentityDeletionBlocker[]> {
-  const resources = new Map<
-    string,
-    { type: NetworkResourceType; id: string }
-  >();
-  for (const grant of subjectGrants) {
-    resources.set(resourceKey(grant.resourceType, grant.resourceId), {
-      type: grant.resourceType,
-      id: grant.resourceId,
-    });
-  }
-  const snapshots = await Promise.all(
-    [...resources.values()].map((resource) =>
-      transaction.get(
-        parentRef(resource.type, resource.id, db).collection("grants"),
-      ),
-    ),
+): NetworkIdentityDeletionBlocker | null {
+  const deletingAuthority = currentGrants.find(
+    (candidate) =>
+      candidate.subjectId === subjectId &&
+      activeGrant(candidate, at) &&
+      authorityRole(candidate.resourceType, candidate.role),
   );
-  const blockers: NetworkIdentityDeletionBlocker[] = [];
-  for (const snapshot of snapshots) {
-    if (!snapshot) {
-      throw new NetworkIdentityDeletionError(
-        "Grant preflight did not complete",
-      );
-    }
-    const currentGrants = grantsFromQuery(snapshot);
-    const deletingAuthority = currentGrants.find(
-      (candidate) =>
-        candidate.subjectId === subjectId &&
-        activeGrant(candidate, at) &&
-        authorityRole(candidate.resourceType, candidate.role),
-    );
-    if (!deletingAuthority) {
-      continue;
-    }
-    const remaining = new Set(
-      currentGrants
-        .filter(
-          (candidate) =>
-            candidate.subjectId !== subjectId &&
-            activeGrant(candidate, at) &&
-            authorityRole(candidate.resourceType, candidate.role),
-        )
-        .map((candidate) => candidate.subjectId),
-    );
-    if (remaining.size === 0) {
-      blockers.push(blockerFor(deletingAuthority));
-    }
+  if (!deletingAuthority) {
+    return null;
   }
-  return blockers;
+  const remaining = currentGrants.some(
+    (candidate) =>
+      candidate.subjectId !== subjectId &&
+      activeGrant(candidate, at) &&
+      authorityRole(candidate.resourceType, candidate.role),
+  );
+  return remaining ? null : blockerFor(deletingAuthority);
 }
 
 function revisionDocument(
   type: NetworkResourceType,
   resourceId: string,
   revision: number,
-  subjectId: string,
+  id: string,
   at: string,
   changedFields: readonly string[],
 ): Record<string, unknown> {
-  const id = operationId(subjectId);
-  const deletedActor = actorId(subjectId);
   if (type === "organization") {
     return {
       schemaVersion: 1,
       id,
       organizationId: resourceId,
       aggregateRevision: revision,
-      actorId: deletedActor,
-      reason: "Account deletion revoked the subject's Organization grant",
+      actorId: DELETED_ACCOUNT_ACTOR,
+      reason: "An account was deleted; its access was removed",
       changedFields: [...changedFields],
       requestId: id,
       sourceReferences: [],
@@ -605,8 +578,12 @@ function revisionDocument(
       id,
       spaceId: resourceId,
       revision,
-      actor: { kind: "person", id: deletedActor, label: "Deleted account" },
-      reason: "Account deletion revoked the subject's Space grant",
+      actor: {
+        kind: "person",
+        id: DELETED_ACCOUNT_ACTOR,
+        label: "Deleted account",
+      },
+      reason: "An account was deleted; its access was removed",
       changedFields: [...changedFields],
       requestId: id,
       sourceIds: [],
@@ -619,13 +596,27 @@ function revisionDocument(
     aggregateType: "cohort",
     aggregateId: resourceId,
     aggregateRevision: revision,
-    actorSubjectId: deletedActor,
-    reason: "Account deletion removed the subject's Cohort access",
+    actorSubjectId: DELETED_ACCOUNT_ACTOR,
+    reason: "An account was deleted; its access was removed",
     changedFieldNames: [...changedFields],
     requestId: id,
     sourceReferences: [],
     createdAt: at,
   };
+}
+
+/** Writes in one batch, 400 at a time. */
+async function commitInChunks(
+  db: Firestore,
+  writes: ReadonlyArray<(batch: WriteBatch) => void>,
+): Promise<void> {
+  for (let start = 0; start < writes.length; start += 400) {
+    const batch = db.batch();
+    for (const write of writes.slice(start, start + 400)) {
+      write(batch);
+    }
+    await batch.commit();
+  }
 }
 
 export function createFirestoreNetworkIdentityDeletionStore(
@@ -661,25 +652,56 @@ export function createFirestoreNetworkIdentityDeletionStore(
       return grantsFromQuery(snapshot);
     },
 
-    async apply(plan, at) {
-      return db.runTransaction(async (transaction) => {
-        // Firestore may retry this callback. Keep all derived mutation state
-        // inside the attempt so retries cannot inherit stale changes.
-        const changesByResource = new Map<
-          string,
-          {
-            type: NetworkResourceType;
-            id: string;
-            grantSnapshots: Array<{
-              identity: NetworkGrantIdentity;
-              snapshot: DocumentSnapshot;
-            }>;
-            participantSnapshots: Array<{
-              identity: NetworkParticipantIdentity;
-              snapshot: DocumentSnapshot;
-            }>;
+    async forgetHistory(subjectId, organizationIds) {
+      // On each Organization the person had access to, the change log and
+      // the invitations they sent stay for the people still there, without
+      // them; an invitation they accepted goes.
+      let entriesAnonymized = 0;
+      const writes: Array<(batch: WriteBatch) => void> = [];
+      for (const organizationId of new Set(organizationIds)) {
+        const organization = parentRef("organization", organizationId, db);
+        const [revisions, sent, accepted] = await Promise.all([
+          organization
+            .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+            .where("actorId", "==", subjectId)
+            .get(),
+          organization
+            .collection(ORGANIZATION_INVITATIONS_SUBCOLLECTION)
+            .where("inviterId", "==", subjectId)
+            .get(),
+          organization
+            .collection(ORGANIZATION_INVITATIONS_SUBCOLLECTION)
+            .where("acceptedSubjectId", "==", subjectId)
+            .get(),
+        ]);
+        for (const document of revisions.docs) {
+          writes.push((batch) =>
+            batch.update(document.ref, { actorId: DELETED_ACCOUNT_ACTOR }),
+          );
+        }
+        const acceptedPaths = new Set(
+          accepted.docs.map((document) => document.ref.path),
+        );
+        for (const document of sent.docs) {
+          if (!acceptedPaths.has(document.ref.path)) {
+            writes.push((batch) =>
+              batch.update(document.ref, { inviterId: DELETED_ACCOUNT_ACTOR }),
+            );
           }
-        >();
+        }
+        for (const document of accepted.docs) {
+          writes.push((batch) => batch.delete(document.ref));
+        }
+        entriesAnonymized += revisions.docs.length;
+      }
+      await commitInChunks(db, writes);
+      return entriesAnonymized;
+    },
+
+    async apply(plan, at) {
+      // One id per run; it names the run, never the person.
+      const id = operationId();
+      return db.runTransaction(async (transaction) => {
         // Re-discover the subject identities inside the transaction. A grant
         // created after the read-only preflight must be included or make this
         // serializable transaction retry; it may never survive Auth deletion.
@@ -695,83 +717,87 @@ export function createFirestoreNetworkIdentityDeletionStore(
               .where("subjectId", "==", plan.subjectId),
           ),
         ]);
-        const currentGrants = grantQuery.docs.flatMap((document) => {
-          const identity = resourceFromGrantSnapshot(document);
-          return identity ? [identity] : [];
-        });
-        const currentParticipants = participantQuery.docs.flatMap(
+        const subjectGrants = grantsFromQuery(grantQuery);
+        const subjectParticipants = participantQuery.docs.flatMap(
           (document) => {
             const identity = participantFromSnapshot(document);
             return identity ? [identity] : [];
           },
         );
-        const blockers = await transactionBlockers(
-          transaction,
-          plan.subjectId,
-          currentGrants,
-          at,
-          db,
-        );
+
+        // Firestore may retry this callback, so every derived value lives here.
+        const resources = new Map<
+          string,
+          {
+            type: NetworkResourceType;
+            id: string;
+            grants: NetworkGrantIdentity[];
+            participants: NetworkParticipantIdentity[];
+          }
+        >();
+        const groupFor = (type: NetworkResourceType, resourceId: string) => {
+          const key = resourceKey(type, resourceId);
+          const group = resources.get(key) ?? {
+            type,
+            id: resourceId,
+            grants: [],
+            participants: [],
+          };
+          resources.set(key, group);
+          return group;
+        };
+        for (const grant of subjectGrants) {
+          groupFor(grant.resourceType, grant.resourceId).grants.push(grant);
+        }
+        for (const participant of subjectParticipants) {
+          groupFor("cohort", participant.resourceId).participants.push(
+            participant,
+          );
+        }
+
+        const groups = [...resources.values()];
+        const [parentSnapshots, resourceGrantSnapshots] = await Promise.all([
+          Promise.all(
+            groups.map((group) =>
+              transaction.get(parentRef(group.type, group.id, db)),
+            ),
+          ),
+          Promise.all(
+            groups.map((group) =>
+              transaction.get(
+                parentRef(group.type, group.id, db).collection("grants"),
+              ),
+            ),
+          ),
+        ]);
+        const blockers = resourceGrantSnapshots.flatMap((snapshot) => {
+          const blocker = blockerAmong(
+            grantsFromQuery(snapshot),
+            plan.subjectId,
+            at,
+          );
+          return blocker ? [blocker] : [];
+        });
         if (blockers.length > 0) {
           throw new NetworkIdentityDeletionOwnershipError(blockers);
         }
 
-        let grantsRevoked = 0;
-        let participantsLeft = 0;
-        currentGrants.forEach((identity) => {
-          if (identity.status !== "active") {
-            return;
-          }
-          const key = resourceKey(identity.resourceType, identity.resourceId);
-          const group = changesByResource.get(key) ?? {
-            type: identity.resourceType,
-            id: identity.resourceId,
-            grantSnapshots: [],
-            participantSnapshots: [],
-          };
-          const snapshot = grantQuery.docs.find(
-            (document) => document.ref.path === identity.ref.path,
-          );
-          if (!snapshot) {
-            throw new NetworkIdentityDeletionError(
-              "Grant read did not complete",
-            );
-          }
-          group.grantSnapshots.push({ identity, snapshot });
-          changesByResource.set(key, group);
-          grantsRevoked += 1;
-        });
-        currentParticipants.forEach((identity) => {
-          if (identity.status !== "active" && identity.status !== "invited") {
-            return;
-          }
-          const key = resourceKey("cohort", identity.resourceId);
-          const group = changesByResource.get(key) ?? {
-            type: "cohort" as const,
-            id: identity.resourceId,
-            grantSnapshots: [],
-            participantSnapshots: [],
-          };
-          const snapshot = participantQuery.docs.find(
-            (document) => document.ref.path === identity.ref.path,
-          );
-          if (!snapshot) {
-            throw new NetworkIdentityDeletionError(
-              "Participant read did not complete",
-            );
-          }
-          group.participantSnapshots.push({ identity, snapshot });
-          changesByResource.set(key, group);
-          participantsLeft += 1;
-        });
-
-        const parentSnapshots = await Promise.all(
-          [...changesByResource.values()].map((group) =>
-            transaction.get(parentRef(group.type, group.id, db)),
+        // Grants the person issued to others stay with those people, without
+        // the person's id on them.
+        const issuedRefs = resourceGrantSnapshots.flatMap((snapshot) =>
+          snapshot.docs.filter(
+            (document) =>
+              document.get("subjectId") !== plan.subjectId &&
+              document.get("issuerId") === plan.subjectId,
           ),
         );
+        const grantsDeleted = subjectGrants.length;
+        const participantsDeleted = subjectParticipants.length;
         if (
-          changesByResource.size * 3 + grantsRevoked + participantsLeft >
+          groups.length * 2 +
+            grantsDeleted +
+            participantsDeleted +
+            issuedRefs.length >
           450
         ) {
           throw new NetworkIdentityDeletionError(
@@ -779,9 +805,8 @@ export function createFirestoreNetworkIdentityDeletionStore(
           );
         }
 
-        let parentIndex = 0;
-        for (const group of changesByResource.values()) {
-          const parentSnapshot = parentSnapshots[parentIndex++];
+        groups.forEach((group, index) => {
+          const parentSnapshot = parentSnapshots[index];
           if (!parentSnapshot?.exists) {
             throw new NetworkIdentityDeletionError(
               `Shared ${group.type} disappeared before account deletion`,
@@ -795,73 +820,44 @@ export function createFirestoreNetworkIdentityDeletionStore(
             );
           }
           const nextRevision = parentRevision + 1;
-          for (const { identity, snapshot } of group.grantSnapshots) {
-            const data = snapshot.data() as Record<string, unknown>;
-            const update = {
-              status: "revoked",
-              revokedAt: at,
-              updatedAt: at,
-            };
-            if (identity.resourceType === "space") {
-              transaction.update(identity.ref, update);
-            } else {
-              const grantRevision = revisionValue(data["revision"]);
-              if (grantRevision === null) {
-                throw new NetworkIdentityDeletionError(
-                  `Grant revision is malformed: ${identity.ref.path}`,
-                );
-              }
-              transaction.update(identity.ref, {
-                ...update,
-                revision: grantRevision + 1,
-              });
-            }
+          for (const grant of group.grants) {
+            transaction.delete(grant.ref);
           }
-          for (const { identity, snapshot } of group.participantSnapshots) {
-            const data = snapshot.data() as Record<string, unknown>;
-            const participantRevision = revisionValue(data["revision"], 1);
-            if (participantRevision === null) {
-              throw new NetworkIdentityDeletionError(
-                `Participant revision is malformed: ${identity.ref.path}`,
-              );
-            }
-            transaction.update(identity.ref, {
-              status: data["status"] === "active" ? "left" : "removed",
-              leftAt: at,
-              updatedAt: at,
-              revision: participantRevision + 1,
-            });
+          for (const participant of group.participants) {
+            transaction.delete(participant.ref);
           }
           const changedFields = [
-            ...(group.grantSnapshots.length > 0
+            ...(group.grants.length > 0
               ? [group.type === "cohort" ? "grant" : "grants"]
               : []),
-            ...(group.participantSnapshots.length > 0 ? ["participant"] : []),
+            ...(group.participants.length > 0 ? ["participant"] : []),
           ];
           transaction.update(parentSnapshot.ref, {
             updatedAt: at,
             revision: nextRevision,
           });
-          const revisionRef = parentSnapshot.ref
-            .collection(REVISION_COLLECTION)
-            .doc(operationId(plan.subjectId));
           transaction.create(
-            revisionRef,
+            parentSnapshot.ref.collection(REVISION_COLLECTION).doc(id),
             revisionDocument(
               group.type,
               group.id,
               nextRevision,
-              plan.subjectId,
+              id,
               at,
               changedFields,
             ),
           );
+        });
+        for (const document of issuedRefs) {
+          transaction.update(document.ref, {
+            issuerId: DELETED_ACCOUNT_ACTOR,
+          });
         }
 
         return {
-          grantsRevoked,
-          participantsLeft,
-          aggregatesRevised: changesByResource.size,
+          grantsDeleted,
+          participantsDeleted,
+          aggregatesRevised: groups.length,
         };
       });
     },
@@ -871,6 +867,11 @@ export function createFirestoreNetworkIdentityDeletionStore(
 export const firestoreNetworkIdentityDeletionStore =
   createFirestoreNetworkIdentityDeletionStore();
 
+/**
+ * The account's access to Organizations (and the retired Spaces and Cohorts)
+ * goes: every grant and Cohort place is deleted, not marked revoked, and what
+ * stays on a resource for others no longer names the person.
+ */
 export async function revokeAndLeaveNetworkIdentities(
   subjectId: string,
   options: {
@@ -878,7 +879,7 @@ export async function revokeAndLeaveNetworkIdentities(
     readonly now?: Date | string;
     readonly plan?: NetworkIdentityDeletionPlan;
   } = {},
-): Promise<NetworkIdentityDeletionResult> {
+): Promise<NetworkIdentityDeletionResult & { entriesAnonymized: number }> {
   const store = options.store ?? firestoreNetworkIdentityDeletionStore;
   const plan =
     options.plan ??
@@ -895,8 +896,16 @@ export async function revokeAndLeaveNetworkIdentities(
     options.now instanceof Date
       ? options.now.toISOString()
       : (options.now ?? plan.checkedAt);
+  // History first: the grants it is found through are still there, so a
+  // retry after a later failure finds the same Organizations again.
+  const entriesAnonymized = await store.forgetHistory(
+    plan.subjectId,
+    plan.grants
+      .filter((grant) => grant.resourceType === "organization")
+      .map((grant) => grant.resourceId),
+  );
   const result = await store.apply(plan, at);
-  // Revoked operator grants can unpublish Spaces; refresh public reads.
+  // Removed operator grants can unpublish Spaces; refresh public reads.
   invalidatePublicReadModel();
-  return result;
+  return { ...result, entriesAnonymized };
 }

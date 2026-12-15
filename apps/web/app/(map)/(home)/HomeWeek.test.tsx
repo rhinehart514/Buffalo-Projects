@@ -1,16 +1,13 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import {
-  buildHomeWeek,
-  countProgramsOpen,
-  selectClosingSoon,
-  selectWorthLeaving,
-} from "./weekSelection";
+import { buildHomeWeek, selectWorthLeaving } from "./weekSelection";
 import { HomeWeek } from "./HomeWeek";
 
 import type { WeekCard, WeekDay } from "@/events/week";
+import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
+import type { Around } from "@/profile/projects/around";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 const TODAY = "2026-12-10";
@@ -155,7 +152,7 @@ const newJobs = [
     id: "job:1",
     title: "Night Shift Maintenance Technician",
     employer: "Fixture Cheese",
-    pay: "$27.90 - $34.60 per hour",
+    pay: "$27.90–$34.60 an hour",
     detailPath: "/jobs/night-shift",
     firstSeenAt: "2026-12-10T12:00:00Z",
   },
@@ -169,6 +166,30 @@ const newJobs = [
   },
 ];
 const NEW_SINCE = "2026-12-03T12:00:00Z";
+
+const around: Around = {
+  night: {
+    date: "2026-12-15",
+    day: "Tuesday, December 15",
+    phase: "ahead",
+    hours: "6–9 pm",
+    place: "469 Franklin",
+    href: "/tuesdays",
+  },
+  deadlines: [
+    {
+      id: "soon",
+      name: "Soon Grant",
+      organizer: "Fixture Fund",
+      amount: "$100,000",
+      daysLeft: 13,
+      href: "/funding/soon",
+    },
+  ],
+  openPrograms: 5,
+  mentors: [],
+  jobs: null,
+};
 
 describe("the week's selection", () => {
   it("picks one event per day with a cover first, each event once, in date order", () => {
@@ -188,21 +209,8 @@ describe("the week's selection", () => {
     expect(picked[1]?.when).toBe("Fri · 7:30 PM");
   });
 
-  it("counts down only stated deadlines within forty days, soonest first, three at most", () => {
-    expect(
-      selectClosingSoon(programs, TODAY).map((program) => [
-        program.name,
-        program.days,
-      ]),
-    ).toEqual([
-      ["Today Grant", 0],
-      ["Soon Grant", 13],
-      ["Later Grant", 32],
-    ]);
-  });
-
   it("counts a program open when its deadline is ahead or it is rolling", () => {
-    expect(countProgramsOpen(programs, TODAY)).toBe(5);
+    expect(countFunding(TODAY, programs).open).toBe(5);
   });
 });
 
@@ -221,39 +229,55 @@ describe("HomeWeek", () => {
     });
     return render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} />
+        <HomeWeek week={home} around={around} />
       </NextRouterFrame>,
     );
   }
 
-  it("leads with the title and three numbers counted today", () => {
+  it("leads with the title and the week's three numbers, each opening its list", () => {
     renderHome();
+    const title = screen.getByRole("heading", {
+      level: 1,
+      name: "Buffalo, this week",
+    });
+    expect(title).toBeVisible();
+    // The numbers are said once, large under the title, not again in the bar.
+    expect(title.parentElement).not.toHaveTextContent(/new jobs/u);
+    const figures = screen.getByRole("list", {
+      name: "This week, counted today",
+    });
     expect(
-      screen.getByRole("heading", { level: 1, name: "Buffalo, this week" }),
-    ).toBeVisible();
-    const figures = screen.getByRole("heading", { level: 1 }).parentElement!;
-    expect(within(figures).getByText("new jobs").nextSibling).toHaveTextContent(
-      "2",
-    );
-    expect(within(figures).getByText("events").nextSibling).toHaveTextContent(
-      "6",
-    );
-    expect(
-      within(figures).getByText("programs open").nextSibling,
-    ).toHaveTextContent("5");
+      within(figures)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      ["2 new jobs", "/new-this-week"],
+      ["6 events", "/events"],
+      ["5 programs open", "/funding"],
+    ]);
     expect(screen.getByRole("img", { name: /grain elevators/u })).toBeVisible();
   });
 
-  it("renders the sections in order: events, new jobs, closing soon", () => {
+  it("renders the sections in order: coming up, events, new jobs", () => {
     renderHome();
     const headings = screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent);
     expect(headings.slice(0, 3)).toEqual([
+      "Coming up in Buffalo",
       "Worth leaving the house for",
       "New jobs this week",
-      "Closing soon",
     ]);
+  });
+
+  it("asks a builder to start a project, under the title", () => {
+    renderHome();
+    expect(
+      screen.getByText(/Building something\? See your last twelve weeks/u),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Start a project" }),
+    ).toHaveAttribute("href", "/projects");
   });
 
   it("links each event, with the host's cover or else its day", () => {
@@ -273,6 +297,10 @@ describe("HomeWeek", () => {
     expect(links[0]!.querySelector("img")).not.toBeNull();
     expect(links[2]!.querySelector("img")).toBeNull();
     expect(links[2]).toHaveTextContent(/Dec\s*12/u);
+    // A cover that never draws gives way to the event's day.
+    fireEvent.error(links[0]!.querySelector("img")!);
+    expect(links[0]!.querySelector("img")).toBeNull();
+    expect(links[0]).toHaveTextContent(/Dec\s*10/u);
     expect(
       within(events).getByRole("link", { name: "All events →" }),
     ).toHaveAttribute("href", "/events");
@@ -280,24 +308,26 @@ describe("HomeWeek", () => {
 
   it("shows pay only when the employer posted it", () => {
     renderHome();
-    const today = screen.getByRole("list", {
-      name: "New jobs first seen Today",
+    const jobs = screen.getByRole("list", {
+      name: "New jobs this week, newest first",
     });
     expect(
-      within(today).getByText("Fixture Cheese · $27.90–34.60/hr"),
+      within(jobs).getByText("Fixture Cheese · $27.90–34.60/hr"),
     ).toBeVisible();
-    const yesterday = screen.getByRole("list", {
-      name: "New jobs first seen Yesterday",
-    });
-    expect(within(yesterday).getByText("Fixture Telecom")).toBeVisible();
+    expect(within(jobs).getByText("Fixture Telecom")).toBeVisible();
   });
 
-  it("groups the week's new jobs by the day they first appeared, newest day first", () => {
+  it("lists the week's new jobs on one plate, newest day first, each saying its day", () => {
     renderHome();
-    const days = screen
-      .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.textContent);
-    expect(days).toEqual(["Today1 new", "Yesterday1 new"]);
+    expect(screen.queryAllByRole("heading", { level: 3 })).toEqual([]);
+    const rows = within(
+      screen.getByRole("list", { name: "New jobs this week, newest first" }),
+    ).getAllByRole("listitem");
+    expect(
+      rows.map((row) => within(row).getByRole("link").textContent),
+    ).toEqual(["Night Shift Maintenance Technician", "Sales Executive"]);
+    expect(rows[0]).toHaveTextContent(/Today$/u);
+    expect(rows[1]).toHaveTextContent(/Yesterday$/u);
   });
 
   it("marks what is new since this browser last looked, and says how many", async () => {
@@ -312,10 +342,12 @@ describe("HomeWeek", () => {
       /^1 new since you looked on /u,
     );
     expect(screen.getAllByText("New since you looked")).toHaveLength(1);
-    const today = screen.getByRole("list", {
-      name: "New jobs first seen Today",
-    });
-    expect(within(today).getByText("New since you looked")).toBeInTheDocument();
+    const [today] = within(
+      screen.getByRole("list", { name: "New jobs this week, newest first" }),
+    ).getAllByRole("listitem");
+    expect(
+      within(today!).getByText("New since you looked"),
+    ).toBeInTheDocument();
   });
 
   it("says nothing about a last visit on a first visit", async () => {
@@ -326,29 +358,24 @@ describe("HomeWeek", () => {
     expect(screen.queryByText("New since you looked")).toBeNull();
   });
 
-  it("counts deadlines down on ink tiles that open the program", () => {
+  it("puts the next Tuesday night first, then deadlines, on the rows Projects uses", () => {
     renderHome();
-    const closing = screen
-      .getByRole("heading", { name: "Closing soon" })
+    const coming = screen
+      .getByRole("heading", { name: "Coming up in Buffalo" })
       .closest("section")!;
     expect(
-      within(closing).getByRole("link", { name: "All funding →" }),
+      within(coming).getByRole("link", { name: "All 5 open programs" }),
     ).toHaveAttribute("href", "/funding");
-    const tiles = within(closing)
+    const rows = within(coming)
       .getAllByRole("listitem")
       .map((item) => within(item).getByRole("link"));
-    expect(tiles.map((tile) => tile.getAttribute("href"))).toEqual([
-      "/funding/today",
+    expect(rows.map((row) => row.getAttribute("href"))).toEqual([
+      "/tuesdays",
       "/funding/soon",
-      "/funding/later",
     ]);
-    expect(tiles[1]).toHaveAccessibleName(
-      /^13 days left: Soon Grant\. Dec 23/u,
+    expect(rows[1]).toHaveTextContent(
+      "13 daysSoon Grant$100,000 · Fixture Fund",
     );
-    expect(tiles[1]).toHaveTextContent(
-      "Dec 23 · Fixture Fund · $100K at the start",
-    );
-    expect(tiles[0]).toHaveTextContent("Today");
   });
 
   it("leaves out a section with nothing in it", () => {
@@ -360,10 +387,9 @@ describe("HomeWeek", () => {
     });
     render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} />
+        <HomeWeek week={home} around={around} />
       </NextRouterFrame>,
     );
-    expect(screen.queryByRole("heading", { name: "Closing soon" })).toBeNull();
     expect(screen.queryByRole("heading", { name: /New jobs/u })).toBeNull();
     expect(
       screen.queryByRole("navigation", { name: "Everything in Buffalo" }),

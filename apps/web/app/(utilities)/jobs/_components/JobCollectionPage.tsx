@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import styles from "./JobCollectionPage.module.css";
+import { jobShowTags } from "./jobShows";
 import { peekJob } from "./peekJob";
 
 import type { DaysListed } from "@/changes/listingTenure";
@@ -69,7 +70,9 @@ type JobColumn = "role" | "employer" | "where" | "pay" | "posted";
 // Beside the page rail or an open job the grid is about 720px wide, so the
 // role keeps the room: a job's title is what a reader scans. Where it is
 // matters more to a seeker than the day it was posted, so Where steps aside
-// last; the peek still shows both.
+// last; the peek still shows both. The employer column is wide enough for a
+// logo and a full name ("Tops Friendly Markets"). On a phone a row is the
+// role and its pay, then employer, town and day on one quiet line.
 const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
   {
     key: "role",
@@ -78,13 +81,14 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortable: true,
     phone: "title",
   },
-  { key: "employer", header: "Employer", width: "md", sortable: true },
+  { key: "employer", header: "Employer", width: "lg", sortable: true },
   {
     key: "where",
     header: "Where",
     width: "sm",
     sortable: true,
     hideBelow: "md",
+    phone: "meta",
   },
   {
     key: "pay",
@@ -103,6 +107,7 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
     sortable: true,
     sortFirst: "desc",
     hideBelow: "lg",
+    phone: "meta",
   },
 ];
 
@@ -146,7 +151,7 @@ function Posted({ job }: { job: BuffaloNowJob }) {
   );
 }
 
-/** The employer's logo when we hold one, else its letters. */
+/** The employer's logo when we hold one, else an empty slot. */
 function employerPicture(employer: string): GridRow<JobColumn>["pictures"] {
   return {
     employer: (
@@ -182,6 +187,7 @@ function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
   return {
     id: job.detailPath,
     label: `${job.title} at ${job.employer}`,
+    title: job.title,
     href: job.detailPath,
     cells: {
       role: <Link href={job.detailPath}>{job.title}</Link>,
@@ -221,6 +227,7 @@ function requisitionRow(
     rows: group.jobs.map((job, index) => ({
       id: job.detailPath,
       label: `${job.title} at ${job.employer}, opening ${index + 1}`,
+      title: job.title,
       href: job.detailPath,
       cells: {
         role: (
@@ -308,6 +315,7 @@ function placesRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
     rows: byPlace.map((job) => ({
       id: job.detailPath,
       label: `${job.title} at ${job.employer}, ${place(job)}`,
+      title: job.title,
       href: job.detailPath,
       cells: {
         role: <Link href={job.detailPath}>{storeOf(job)}</Link>,
@@ -327,6 +335,37 @@ function roleRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
     return jobRow(group.jobs[0]!);
   }
   return placeCount(group.jobs) > 1 ? placesRow(group) : requisitionRow(group);
+}
+
+/**
+ * What a row says about itself for the browser: the chips it belongs to, so
+ * it can step out the moment one is pressed, and when the newest of its
+ * openings was first seen, so a returning reader sees what came since.
+ */
+function marked(
+  row: GridRow<JobColumn>,
+  jobs: readonly BuffaloNowJob[],
+  firstSeen: ReadonlyMap<string, number> | undefined,
+): GridRow<JobColumn> {
+  const byPath = new Map(jobs.map((job) => [job.detailPath, job]));
+  const data = (
+    members: readonly BuffaloNowJob[],
+  ): Readonly<Record<string, string>> => {
+    const seen = Math.max(
+      ...members.map((job) => firstSeen?.get(job.id) ?? Number.NaN),
+    );
+    const tags = jobShowTags(members);
+    return Number.isFinite(seen)
+      ? { tags, "first-seen": String(seen) }
+      : { tags };
+  };
+  const children = row.rows?.map((child) => {
+    const job = byPath.get(child.id);
+    return job ? { ...child, data: data([job]) } : child;
+  });
+  return children
+    ? { ...row, data: data(jobs), rows: children }
+    : { ...row, data: data(jobs) };
 }
 
 // Full rows carry pay, the source check, and an apply link. Past FULL_ROWS,
@@ -360,6 +399,7 @@ export function JobList({
   fullRows = FULL_ROWS,
   moreLinks = MORE_LINKS,
   narrower = [],
+  firstSeen,
 }: {
   jobs: readonly BuffaloNowJob[];
   label: string;
@@ -367,6 +407,8 @@ export function JobList({
   moreLinks?: number;
   /** Narrower collections that list the openings this page leaves out. */
   narrower?: readonly JobCollectionRelatedGroup[];
+  /** When each opening new this week was first seen, in ms, by job id. */
+  firstSeen?: ReadonlyMap<string, number>;
 }) {
   const groups = groupRoles(jobs);
   const full = groups.slice(0, fullRows);
@@ -384,9 +426,12 @@ export function JobList({
         <Grid
           label={label}
           columns={JOB_COLUMNS}
-          rows={full.map(roleRow)}
+          rows={full.map((group) =>
+            marked(roleRow(group), group.jobs, firstSeen),
+          )}
           bulk={BULK}
           peek={peekJob}
+          actionsOnPhone={false}
           summary={`${inGrid.toLocaleString("en-US")} of ${counted(jobs.length, "opening")} in full`}
         />
       ) : null}
@@ -400,7 +445,11 @@ export function JobList({
           }
         >
           {linked.map((job) => (
-            <li key={job.detailPath} data-listing="">
+            <li
+              key={job.detailPath}
+              data-listing=""
+              data-tags={jobShowTags([job])}
+            >
               <Link href={job.detailPath}>
                 <span>{job.title}</span>
                 <span>{job.employer}</span>

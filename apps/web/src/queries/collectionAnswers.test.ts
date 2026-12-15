@@ -123,7 +123,7 @@ describe("source-backed collection pay", () => {
       },
     ]);
     expect(collectionPayAnswer(jobs)).toContain(
-      "$18.00–$30.00 an hour across 5 distinct postings",
+      "$18–$30 an hour across 5 distinct postings",
     );
     expect(collectionPayAnswer(jobs)).toContain("not what workers earn");
   });

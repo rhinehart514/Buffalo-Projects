@@ -76,11 +76,6 @@ const bentoTileVariants = cva(
         // resting edge, not a large ambient shadow.
         raised:
           "bg-card [box-shadow:inset_0_1px_0_0_var(--color-card),0 0 transparent]",
-        // The bold high-contrast tile — the page's visual signature (the
-        // inverted twin). Uses the system's own inversion tokens
-        // (foreground ink / background paper) so it stays a bold inverted
-        // object in BOTH themes. Color from contrast, never a gradient.
-        dark: "bg-ink text-canvas shadow-[0 0 transparent]",
         media: "bg-well shadow-[0 0 transparent]",
         bare: "border-0 shadow-none",
       },

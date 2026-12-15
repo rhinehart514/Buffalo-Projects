@@ -13,6 +13,7 @@ import {
 
 import styles from "./EventWeek.module.css";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
 import {
   PageCrumbs,
@@ -37,6 +38,9 @@ import {
   type WeekWhen,
   weekDatesFor,
 } from "@/events/week";
+
+/** A search saved from Events watches events. */
+const EVENT_LAYER = ["event"] as const;
 
 /*
  * The week (picked 2026-12-09): seven days side by side, each night out a
@@ -666,9 +670,13 @@ function WeekBody({
               </Button>
             ))}
           </div>
+          {searched && query ? (
+            <SaveSearchButton worded query={query} layers={EVENT_LAYER} />
+          ) : null}
         </div>
-        <p className={styles["figure"]} aria-live="polite">
-          <span>
+        <p className={styles["figure"]}>
+          {/* Only the count is announced: the clock below changes each minute. */}
+          <span aria-live="polite">
             {filtered
               ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
               : ""}
@@ -837,22 +845,6 @@ function WeekBody({
           ) : null}
           <h2 className={styles["phoneDay"]}>{phoneDay.day.label}</h2>
           <ol className={styles["list"]}>
-            {phoneRuns.length > 0 ? (
-              <li className={styles["listRow"]}>
-                <span className={styles["listTime"]}>Several days</span>
-                <div className={styles["listItems"]}>
-                  {phoneRuns.map(({ card, when: days }) => (
-                    <Card
-                      key={card.key}
-                      card={card}
-                      selected={false}
-                      dim={false}
-                      note={days}
-                    />
-                  ))}
-                </div>
-              </li>
-            ) : null}
             {phoneDay.allDay.length + phoneDay.piles.length > 0 ? (
               <li className={styles["listRow"]}>
                 <span className={styles["listTime"]}>All day</span>
@@ -872,6 +864,25 @@ function WeekBody({
                   </div>
                 </li>
               ))}
+            {/* What runs all week goes under the day's own events, so a
+                phone opens on what happens today, not the same library
+                programs every day. */}
+            {phoneRuns.length > 0 ? (
+              <li className={styles["listRow"]}>
+                <span className={styles["listTime"]}>Several days</span>
+                <div className={styles["listItems"]}>
+                  {phoneRuns.map(({ card, when: days }) => (
+                    <Card
+                      key={card.key}
+                      card={card}
+                      selected={false}
+                      dim={false}
+                      note={days}
+                    />
+                  ))}
+                </div>
+              </li>
+            ) : null}
           </ol>
           {phoneDay.count === 0 ? (
             <p className={styles["empty"]}>

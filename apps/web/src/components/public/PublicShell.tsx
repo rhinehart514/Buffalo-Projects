@@ -11,10 +11,12 @@ import {
 } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
+import { CommandMenu } from "./CommandMenu";
 import {
   isShellPlaceCurrent,
   isYourPlaceCurrent,
-  YOUR_PLACES,
+  SAVED_PATH,
+  yourPlaces,
   type YourPlace,
   keepsOwnChrome,
   siteSearchFor,
@@ -27,28 +29,26 @@ import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
 import { PublicShellSearch } from "./PublicShellSearch";
 import { useYourProjectCount, YourProjectRows, YoursStrip } from "./ShellYours";
-import { useHomeHref, useShellPlaces, useSignedIn } from "./useShellPlaces";
+import { useHomeHref, useShellPlaces, useShellSession } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
-import { initials } from "@/components/ui/initials";
 import {
   Activity,
   BookmarkSimple,
+  Bot,
   Briefcase,
   Buildings,
   Calendar,
   CalendarDots,
-  CaretUpDown,
   CurrencyDollar,
   GridFour,
   Menu,
   Plus,
 } from "@/icons";
 import { cn } from "@/lib/utils";
-import { MAP_PATH } from "@/map/view";
 import { useShellYours } from "@/profile/shellYoursStore";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -62,9 +62,6 @@ const PLACE_ICONS: Record<
   organizations: Buildings,
   funding: CurrencyDollar,
 };
-
-/** What you saved: the jobs and events you kept, on the map. */
-const SAVED_HREF = `${MAP_PATH}?saved=1`;
 
 export type { ShellCount, ShellCounts };
 
@@ -106,7 +103,7 @@ function PlaceLink({
     >
       <PlaceIcon size={16} aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
-      {count === undefined ? null : (
+      {count === undefined || count.count === 0 ? null : (
         <span
           className={styles["count"]}
           title={`${count.count.toLocaleString("en-US")} ${count.window}`}
@@ -126,7 +123,7 @@ function PlaceLink({
 function SavedLink({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   return (
     <Link
-      href={SAVED_HREF}
+      href={SAVED_PATH}
       className={styles["place"]}
       data-saved-link
       onClick={onNavigate}
@@ -144,7 +141,9 @@ const YOUR_ICONS: Record<
   week: CalendarDots,
   projects: GridFour,
   sources: Activity,
+  agents: Bot,
   saved: BookmarkSimple,
+  start: Plus,
 };
 
 /** One of your own places, with what is waiting on you beside it. */
@@ -196,16 +195,36 @@ function PlaceList({
   counts: ShellCounts;
   onNavigate?: () => void;
 }) {
-  const signedIn = useSignedIn();
+  const session = useShellSession();
+  const projects = useYourProjectCount();
   const pathname = usePathname() ?? "";
   const start = places.find((place) => place.key === "projects");
   // In a project's room the project's own row is where you are.
   const inRoom = /^\/b\//u.test(pathname);
+  // Until the page knows who is here, or how many projects they have, the
+  // group holds its room empty: never the signed-out places, then a swap.
+  if (session === "pending" || (session === "in" && projects === null)) {
+    return (
+      <>
+        <ul aria-hidden className={styles["holding"]}>
+          {[0, 1, 2].map((row) => (
+            <li key={row} />
+          ))}
+        </ul>
+        <BuffaloPlaces
+          places={places}
+          current={current}
+          counts={counts}
+          onNavigate={onNavigate}
+        />
+      </>
+    );
+  }
   return (
     <>
       <ul>
-        {signedIn ? (
-          YOUR_PLACES.map((place) => (
+        {session === "in" ? (
+          yourPlaces(projects ?? 0).map((place) => (
             <li key={place.key}>
               <YourLink
                 place={place}
@@ -234,6 +253,30 @@ function PlaceList({
           </>
         )}
       </ul>
+      <BuffaloPlaces
+        places={places}
+        current={current}
+        counts={counts}
+        onNavigate={onNavigate}
+      />
+    </>
+  );
+}
+
+/** Buffalo's places, under its name: the same for everyone. */
+function BuffaloPlaces({
+  places,
+  current,
+  counts,
+  onNavigate,
+}: {
+  places: readonly ShellPlace[];
+  current: (place: ShellPlace) => boolean;
+  counts: ShellCounts;
+  onNavigate?: (() => void) | undefined;
+}) {
+  return (
+    <>
       <p className={styles["group"]}>Buffalo</p>
       <ul>
         {places
@@ -255,11 +298,12 @@ function PlaceList({
 
 /** Who you are and your four weeks: the top of the sidebar, signed in. */
 function YoursCard() {
-  const who = useShellYours()?.name ?? null;
+  const yours = useShellYours();
+  // The days worked start with the first project; before it, just you.
   return (
     <section aria-label="Yours" className={styles["yours"]}>
-      <Account row who={who} />
-      <YoursStrip />
+      <Account row who={yours?.name ?? null} />
+      {yours?.projects.length ? <YoursStrip /> : null}
     </section>
   );
 }
@@ -290,15 +334,9 @@ function Account({
         />
       }
     >
-      {row && name && !photo ? (
-        <span className={styles["letters"]} aria-hidden>
-          {initials(name)}
-        </span>
-      ) : (
-        <YouTrigger avatarSize={row ? 24 : 32} />
-      )}
+      {/* Your picture when the sign-in has one; never letters in a tile. */}
+      {row && name && !photo ? null : <YouTrigger avatarSize={row ? 24 : 32} />}
       {row && name ? <span className={styles["word"]}>{name}</span> : null}
-      {row ? <CaretUpDown size={14} aria-hidden /> : null}
     </YouMenu>
   );
 }
@@ -326,7 +364,8 @@ export function PublicShell({
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
   const places = useShellPlaces();
-  const signedIn = useSignedIn();
+  const session = useShellSession();
+  const hasProjects = Boolean(useYourProjectCount());
   const home = useHomeHref();
   const [menu, setMenu] = useState(false);
   const search = siteSearchFor(pathname, counts);
@@ -338,8 +377,11 @@ export function PublicShell({
       return;
     }
     const focus = (event: KeyboardEvent) => {
+      // ⌘K opens the CommandMenu, unless the page brings a field of its own.
       const command =
-        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k" &&
+        pageOwnField() !== null;
       const slash =
         event.key === "/" &&
         !event.metaKey &&
@@ -374,6 +416,7 @@ export function PublicShell({
       <div className={styles["shell"]} data-chrome="top">
         <PublicShellNav />
         <div className={styles["body"]}>{children}</div>
+        <CommandMenu />
       </div>
     );
   }
@@ -391,7 +434,7 @@ export function PublicShell({
             aria-label="Buffalo Projects home"
             className={styles["brand"]}
           >
-            <BuffaloProjectsMark />
+            <BuffaloProjectsMark signal />
             <span className={styles["word"]}>Buffalo Projects</span>
           </Link>
         </div>
@@ -404,15 +447,15 @@ export function PublicShell({
             />
           </Suspense>
         ) : null}
-        {signedIn ? <YoursCard /> : null}
+        {session === "in" ? <YoursCard /> : null}
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
-        {signedIn ? null : (
+        {session === "out" ? (
           <div className={styles["foot"]}>
             <Account row />
           </div>
-        )}
+        ) : null}
       </aside>
 
       <header className={cn(styles["bar"], "print:hidden")} data-public-bar>
@@ -421,7 +464,7 @@ export function PublicShell({
           aria-label="Buffalo Projects home"
           className={styles["brand"]}
         >
-          <BuffaloProjectsMark />
+          <BuffaloProjectsMark signal />
           <span className={styles["barWord"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["barEnd"]}>
@@ -457,7 +500,7 @@ export function PublicShell({
       <div data-instrument="" className={styles["overlays"]}>
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
-            {signedIn ? (
+            {session === "in" && hasProjects ? (
               <div className={styles["menuYours"]}>
                 <YoursStrip />
               </div>
@@ -473,6 +516,7 @@ export function PublicShell({
           </Sheet>
         ) : null}
       </div>
+      <CommandMenu />
     </div>
   );
 }

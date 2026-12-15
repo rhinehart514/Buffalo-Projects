@@ -13,7 +13,6 @@
 
 "use client";
 
-import { useTheme } from "next-themes";
 import type { ComponentProps } from "react";
 import { Toaster as Sonner } from "sonner";
 
@@ -22,20 +21,13 @@ import { cn } from "@/lib/utils";
 type ToasterProps = ComponentProps<typeof Sonner>;
 
 export function SayToaster({ className, ...props }: ToasterProps) {
-  const themeState = useTheme();
-  const theme: ToasterProps["theme"] =
-    themeState.theme === "dark" ||
-    themeState.theme === "light" ||
-    themeState.theme === "system"
-      ? themeState.theme
-      : "system";
-
   return (
     <Sonner
       data-slot="toaster"
       position="bottom-right"
       duration={4000}
-      theme={theme}
+      // The site is light only (DESIGN.md), so the toaster is too.
+      theme="light"
       className={cn("toaster group", className)}
       toastOptions={{
         classNames: {

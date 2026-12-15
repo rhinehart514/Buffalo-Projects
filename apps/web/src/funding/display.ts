@@ -1,4 +1,5 @@
 import { fundingAgentPrompt } from "./agentPrompt";
+import type { FundingCounts } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -25,6 +26,21 @@ export function fundingWhen(program: FundingProgram): string {
       : "Opening soon";
   }
   return formatBuffaloDate(program.deadline ?? "", short);
+}
+
+/**
+ * When to apply, said as the list says it: a deadline as the days left
+ * ("27 days", "1 day", "Today"), else "Rolling" or "Opens Jan 15".
+ */
+export function fundingWhenCounted(
+  program: FundingProgram,
+  today: string,
+): string {
+  const days = fundingDaysLeft(program, today);
+  if (days === null) {
+    return fundingWhen(program);
+  }
+  return days === 0 ? "Today" : `${days} ${days === 1 ? "day" : "days"}`;
 }
 
 /** A deadline within fourteen days of today. */
@@ -79,24 +95,6 @@ export function fundingDaysLeft(
   return days >= 0 ? days : null;
 }
 
-/** Deadlines within `days` of today, soonest first. */
-export function fundingClosingWithin(
-  programs: readonly FundingProgram[],
-  today: string,
-  days: number,
-): FundingProgram[] {
-  return programs
-    .map((program) => ({ program, left: fundingDaysLeft(program, today) }))
-    .filter(
-      (entry): entry is { program: FundingProgram; left: number } =>
-        entry.left !== null && entry.left <= days,
-    )
-    .sort(
-      (a, b) => a.left - b.left || a.program.name.localeCompare(b.program.name),
-    )
-    .map((entry) => entry.program);
-}
-
 /** A dollar amount as an organizer writes it: "$100K", "$3,000,000", "$1 million". */
 export const MONEY = String.raw`\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:K|M|million|billion)\b)?`;
 const AMOUNT = new RegExp(
@@ -104,10 +102,58 @@ const AMOUNT = new RegExp(
   "iu",
 );
 
+/** An amount as written ("$100K", "$1 million", "$3,000,000") in dollars; 0 when unread. */
+export function dollarsIn(text: string): number {
+  const match = /^\$([\d,]+(?:\.\d+)?)\s?(K|M|million|billion)?$/iu.exec(
+    text.trim(),
+  );
+  if (!match?.[1]) {
+    return 0;
+  }
+  const base = Number(match[1].replace(/,/gu, ""));
+  const unit = match[2]?.toLowerCase();
+  return Math.round(
+    base *
+      (unit === "k"
+        ? 1_000
+        : unit === "m" || unit === "million"
+          ? 1_000_000
+          : unit === "billion"
+            ? 1_000_000_000
+            : 1),
+  );
+}
+
+/** Millions and billions to one decimal, and none when it is whole. */
+function scaled(amount: number, unit: number): string {
+  return String(Number((amount / unit).toFixed(1)));
+}
+
+/**
+ * Money said one way everywhere: "$20,000", "$287,500", "$1 million",
+ * "$311.3 million", "$1.2 billion". Never "$20K" or "$1M".
+ */
+export function formatDollars(amount: number): string {
+  if (amount >= 1_000_000_000) {
+    return `$${scaled(amount, 1_000_000_000)} billion`;
+  }
+  if (amount >= 1_000_000) {
+    return `$${scaled(amount, 1_000_000)} million`;
+  }
+  return `$${Math.round(amount).toLocaleString("en-US")}`;
+}
+
+/** An amount the page wrote, said our way; as written when it can't be read. */
+function sayDollars(text: string): string {
+  const amount = dollarsIn(text);
+  return amount > 0 ? formatDollars(amount) : text.trim();
+}
+
 /**
  * The first dollar amount the award fact states, with the page's own limit
- * word in front of it: "$100K", "Up to $25,000", "Typically $75,000",
- * "$500 to $25,000". Null when the page names no amount; never an estimate.
+ * word in front of it: "$100,000", "Up to $25,000", "Typically
+ * $75,000–$200,000", "$500–$25,000". Null when the page names no amount;
+ * never an estimate.
  */
 export function fundingAmount(program: FundingProgram): string | null {
   const award = fundingAward(program);
@@ -116,12 +162,56 @@ export function fundingAmount(program: FundingProgram): string | null {
   if (!award || !match || !low) {
     return null;
   }
-  const amount = match[3] ? `${low} to ${match[3]}` : low;
+  const amount = match[3]
+    ? `${sayDollars(low)}–${sayDollars(match[3])}`
+    : sayDollars(low);
   const limit = match[1]?.toLowerCase();
   if (limit === "typically" || /\btypically\b/iu.test(award)) {
     return `Typically ${amount}`;
   }
   return limit || match[4] ? `Up to ${amount}` : amount;
+}
+
+/**
+ * The open list's counts as a page bar says them: "28 open · 2 close within
+ * 40 days · 1 opens Jan 11". A count of zero is left out, except open.
+ */
+export function fundingCountFigures(
+  counts: FundingCounts,
+): { readonly value: string; readonly label: string }[] {
+  const [first] = counts.upcoming;
+  const opensLabel =
+    counts.upcoming.length === 1 && first
+      ? `opens ${formatBuffaloDate(first, { month: "short", year: undefined })}`
+      : "open later";
+  return [
+    { value: counts.open.toLocaleString("en-US"), label: "open" },
+    ...(counts.closing
+      ? [
+          {
+            value: counts.closing.toLocaleString("en-US"),
+            label: `${counts.closing === 1 ? "closes" : "close"} within ${counts.closingDays} days`,
+          },
+        ]
+      : []),
+    ...(counts.upcoming.length
+      ? [
+          {
+            value: counts.upcoming.length.toLocaleString("en-US"),
+            label: opensLabel,
+          },
+        ]
+      : []),
+  ];
+}
+
+/**
+ * An organizer said short: its name without the aside in parentheses
+ * ("Reach East (The Exchange at Beverly Gray and The Foundry)" is "Reach
+ * East"). The full name stays on the program's own page.
+ */
+export function organizerShortName(name: string): string {
+  return name.replace(/\s*\(.*\)\s*$/u, "").trim() || name;
 }
 
 /** Towns a program's own location fact can name, as `in <town>` or `<town>, NY`. */
@@ -218,12 +308,4 @@ export function fundingEligibilityQuotes(
         .map((fact) => fact.quote),
     ),
   ];
-}
-
-/** Its stated amount and its own date, for a deadline tile: "$100K · apply by Jan 11". */
-export function fundingDeadlineDetail(program: FundingProgram): string {
-  const by = program.deadline
-    ? `apply by ${formatBuffaloDate(program.deadline, { month: "short", year: undefined })}`
-    : null;
-  return [fundingAmount(program), by].filter(Boolean).join(" · ");
 }

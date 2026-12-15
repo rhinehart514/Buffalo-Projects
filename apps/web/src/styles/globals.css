@@ -40,7 +40,7 @@
        transparent track keeps the chrome unobtrusive and matches the
        ::-webkit-scrollbar-thumb (bg-well) treatment cross-browser. */
     scrollbar-width: thin;
-    scrollbar-color: var(--color-well) transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
     /* No gray flash over whatever was tapped; controls carry their own
        :active press. No font inflation when a phone turns sideways. */
     -webkit-tap-highlight-color: transparent;
@@ -185,14 +185,17 @@
 
   code {
     @apply rounded-control bg-well px-1.5 py-0.5 font-sans text-body;
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   pre {
     @apply overflow-x-auto rounded-well bg-well p-4 text-body;
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   pre code {
     @apply bg-transparent p-0;
+    box-shadow: none;
   }
 }
 
@@ -252,7 +255,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-well transition-colors;
+    @apply rounded-full bg-line-strong transition-colors;
   }
 
   /* Text fields own their focus border. Browsers match :focus-visible on text
@@ -344,6 +347,14 @@
 ::view-transition-group(bp-page-bar) {
   animation: none;
   z-index: 2;
+}
+
+/* The page bar paints its white edge to edge with a 100vmax shadow that the
+   pane clips. Its snapshot keeps that shadow but floats above the pane, so
+   unclipped it laid a white band over the sidebar's brand for the length of
+   every move: the shell looked dimmed. Its own box is all it may draw. */
+::view-transition-group(bp-page-bar) {
+  overflow: clip;
 }
 
 ::view-transition-old(bp-shell-side),

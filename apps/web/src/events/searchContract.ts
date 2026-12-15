@@ -34,4 +34,3 @@ export const EventSearchCriteriaSchema = z
       Date.parse(value.to) - Date.parse(value.from) <= 27 * 86400000,
     { message: "Choose a date window of at most 28 days." },
   );
-export type EventSearchCriteria = z.infer<typeof EventSearchCriteriaSchema>;

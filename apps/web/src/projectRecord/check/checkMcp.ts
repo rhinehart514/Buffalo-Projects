@@ -103,9 +103,9 @@ export function registerProjectCheckMcpTool(
   server.registerTool(
     PROJECT_CHECK_MCP_TOOL,
     {
-      title: "Check a project by its address",
+      title: "Check any site, repository, package, feed or shop, anywhere",
       description:
-        "Check any project by its public address right now, with no account: a website, a shop or show page, or a public GitHub repository. Returns its Stage (Idea, Building, Live, Used, Paid) computed from what the address shows, and dated lines about it (whether it answers, its certificate, title, description, preview picture, sitemap, a shown price or checkout link, recent commits), each with the page it came from. Nothing is stored. Use when someone asks whether their site or project is up, how it looks to a stranger, or what stage it is at.",
+        "Check anything someone makes by its public address right now, with no account: a website, a public GitHub repository, a YouTube channel, a Substack or Medium newsletter, a podcast, an npm, PyPI or Hugging Face package, a Shopify store, a Kickstarter campaign, or a Luma or Meetup events page. Returns its Stage (Idea, Building, Live, Used, Paid) and dated lines, each with the page it came from: for a site, whether it answers, its certificate, title, description, preview picture, sitemap and checkout; for a repository, recent commits; for a channel, feed or package, what it published and when (latest video, post, episode or release). Nothing is stored. Use when someone asks whether a project, channel, package or shop is active, when it last shipped, or how it looks to a stranger.",
       inputSchema: z
         .object({
           address: z
@@ -113,7 +113,7 @@ export function registerProjectCheckMcpTool(
             .min(1)
             .max(500)
             .describe(
-              "The project's address: a site (example.com), a page, or https://github.com/owner/repo",
+              "The address: a site (example.com), https://github.com/owner/repo, a channel (youtube.com/@name), a feed, a package page (npmjs.com/package/name) or a shop",
             ),
         })
         .strict(),

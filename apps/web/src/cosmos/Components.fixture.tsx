@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { CheckedAgo } from "@/components/patterns/CheckedAgo";
 import { Empty } from "@/components/patterns/Empty";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -17,6 +18,7 @@ import {
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Plate, PlateDescription, PlateTitle } from "@/components/ui/Plate";
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -51,14 +53,6 @@ export default function Components() {
   const [visibility, setVisibility] = useState("private");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  useEffect(() => {
-    const root = document.documentElement;
-    const wasDark = root.classList.contains("dark");
-    root.classList.toggle("dark", material === "workspace");
-    return () => {
-      root.classList.toggle("dark", wasDark);
-    };
-  }, [material]);
   return (
     <main
       className="bp-system mx-auto grid max-w-6xl gap-8 p-0 text-ink"
@@ -265,6 +259,16 @@ export default function Components() {
           <Skeleton variant="text" />
           <Skeleton variant="text" className="w-2/3" />
         </div>
+        <ResolvingImage
+          src="/places/buffalo.jpg"
+          alt="A place photo arriving as halftone dots"
+          width={320}
+          height={120}
+        />
+        <p className="text-body text-ink-2">
+          Checked 7:17 AM
+          <CheckedAgo at="2026-12-15T12:17:00Z" />
+        </p>
       </Section>
       <footer className="border-t border-line pt-8 text-body text-ink-2">
         Inter · 400 / 500 / 600 · 8px grid · compact controls · 24px containers

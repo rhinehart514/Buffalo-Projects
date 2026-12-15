@@ -32,7 +32,7 @@
 
 @media (hover: hover) {
   .who:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -71,26 +71,6 @@
 .name small {
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-}
-
-.settings {
-  display: inline-grid;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: var(--radius-control);
-  color: var(--color-ink-2);
-  transition:
-    background-color var(--duration-micro) var(--ease-out),
-    color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .settings:hover {
-    background: var(--color-well);
-    color: var(--color-ink);
-  }
 }
 
 .door {
@@ -149,7 +129,7 @@
 
 @media (hover: hover) {
   .places a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -185,7 +165,6 @@
 }
 
 .who:focus-visible,
-.settings:focus-visible,
 .places a:focus-visible,
 .footer a:focus-visible,
 .footer button:focus-visible {
@@ -214,7 +193,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .who,
-  .settings,
   .places a,
   .footer a,
   .footer button {

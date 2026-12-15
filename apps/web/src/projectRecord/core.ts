@@ -257,9 +257,18 @@ export function planEvent(input: {
   }
   const parsed = dataSchema?.safeParse(event.data);
   if (parsed && !parsed.success) {
+    // Name every field that is wrong, so a caller fixes it in one retry.
+    const problems = parsed.error.issues
+      .slice(0, 4)
+      .map((issue) =>
+        issue.path.length
+          ? `${issue.path.join(".")}: ${issue.message}`
+          : issue.message,
+      )
+      .join("; ");
     throw new RecordRuleBroken(
       "invalid",
-      `${event.kind} needs its data fields`,
+      `${event.kind} needs its data fields (${problems})`,
     );
   }
   const data = parsed?.data ?? null;
@@ -422,6 +431,43 @@ const MOVEMENT_KINDS = new Set([
   "note",
 ]);
 
+/**
+ * Sources read from an outside service whose releases are people taking
+ * part, not something shipped: a video, post or episode out, an event
+ * hosted, a product listed, a campaign funded. They count toward Used, never
+ * Live; Live stays a deploy, a site that answers, or a version you publish
+ * (docs/product.md, 12/15). Stage, readings, the skeleton and health all ask this.
+ */
+export const AUDIENCE_KINDS: ReadonlySet<SourceKind> = new Set([
+  "channel",
+  "events",
+  "campaign",
+  "store",
+]);
+
+/** Kinds read from an outside service's public pages, each one's evidence counted as work done. */
+export const OUTSIDE_KINDS: readonly SourceKind[] = [
+  "channel",
+  "package",
+  "events",
+  "campaign",
+  "store",
+];
+
+/** What a source's own release or deploy counts toward: Used for an audience, else Live. */
+export function releaseCounts(
+  event: Pick<RecordEvent, "kind">,
+  source: Pick<RecordSource, "kind"> | null | undefined,
+): "live" | "used" | null {
+  if (event.kind === "deploy") {
+    return "live";
+  }
+  if (event.kind !== "release") {
+    return null;
+  }
+  return source && AUDIENCE_KINDS.has(source.kind) ? "used" : "live";
+}
+
 /** The Stage evidence reaches: what foldState and a no-account reading both use. */
 export function stageFrom(
   events: readonly RecordEvent[],
@@ -438,9 +484,14 @@ export function stageFrom(
   if (events.some((e) => e.kind === "commit")) {
     raise("building");
   }
+  const sourceById = new Map(sources.map((s) => [s.id, s]));
   for (const event of events) {
-    if (event.kind === "deploy" || event.kind === "release") {
-      raise("live");
+    const counts = releaseCounts(
+      event,
+      event.sourceId ? sourceById.get(event.sourceId) : null,
+    );
+    if (counts) {
+      raise(counts);
     }
     if (event.kind === "reading") {
       raise("live");
@@ -711,7 +762,11 @@ export function nextStageOf(
     return {
       to: "used",
       items: [
-        { label: "A count of users, customers or installs", done: false },
+        {
+          label:
+            "A count of users, customers or installs, or a video, episode, event, listing or funded campaign read from its own page",
+          done: false,
+        },
       ],
     };
   }

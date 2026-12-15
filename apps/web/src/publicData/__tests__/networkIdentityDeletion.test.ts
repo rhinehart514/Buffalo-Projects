@@ -56,12 +56,10 @@ function storeFor(
   resourceGrants: NetworkGrantIdentity[] = subjectGrants,
   participants: NetworkParticipantIdentity[] = [],
 ) {
+  const forgetHistory = vi.fn(async () => 3);
   const apply = vi.fn(async (plan: NetworkIdentityDeletionPlan) => ({
-    grantsRevoked: plan.grants.filter((item) => item.status === "active")
-      .length,
-    participantsLeft: plan.participants.filter(
-      (item) => item.status === "active" || item.status === "invited",
-    ).length,
+    grantsDeleted: plan.grants.length,
+    participantsDeleted: plan.participants.length,
     aggregatesRevised: new Set([
       ...plan.grants.map((item) => `${item.resourceType}:${item.resourceId}`),
       ...plan.participants.map((item) => `cohort:${item.resourceId}`),
@@ -79,9 +77,10 @@ function storeFor(
         (item) => item.resourceType === type && item.resourceId === id,
       );
     },
+    forgetHistory,
     apply,
   };
-  return { store, apply };
+  return { store, apply, forgetHistory };
 }
 
 describe("network identity deletion authority gate", () => {
@@ -154,7 +153,7 @@ describe("network identity deletion authority gate", () => {
   it("allows transfer to another qualified authority and applies one checked plan", async () => {
     const owner = grant("organization", "org-1", "person-1", "owner");
     const successor = grant("organization", "org-1", "person-2", "owner");
-    const { store, apply } = storeFor(
+    const { store, apply, forgetHistory } = storeFor(
       [owner],
       [owner, successor],
       [participant()],
@@ -163,11 +162,17 @@ describe("network identity deletion authority gate", () => {
     await expect(
       revokeAndLeaveNetworkIdentities("person-1", { store, now: NOW }),
     ).resolves.toEqual({
-      grantsRevoked: 1,
-      participantsLeft: 1,
+      grantsDeleted: 1,
+      participantsDeleted: 1,
       aggregatesRevised: 2,
+      entriesAnonymized: 3,
     });
     expect(apply).toHaveBeenCalledOnce();
+    // History is cleaned while the grants it is found through still exist.
+    expect(forgetHistory).toHaveBeenCalledWith("person-1", ["org-1"]);
+    expect(forgetHistory.mock.invocationCallOrder[0]).toBeLessThan(
+      apply.mock.invocationCallOrder[0]!,
+    );
     expect(apply.mock.calls[0]?.[0]).toMatchObject({
       subjectId: "person-1",
       checkedAt: NOW,

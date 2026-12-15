@@ -91,15 +91,33 @@ export function factsWord(answers: FundingAnswers): string {
     .join(";");
 }
 
-/** The bring link for these repositories, heading and answers. */
+/** The bring link for these repositories, heading, answers and wants. */
 export function bringHref(
   repos: readonly string[],
   heading: ProjectHeading | null,
   answers: FundingAnswers,
+  wants: readonly string[] = [],
 ): string {
   const facts = factsWord(answers);
   return [
     `/projects?bring=${repos.map(encodeURIComponent).join(",")}`,
+    wants.length ? `&want=${wants.join(",")}` : "",
+    heading ? `&heading=${heading}` : "",
+    facts ? `&facts=${encodeURIComponent(facts)}` : "",
+  ].join("");
+}
+
+/** The same link for a project started from a sentence: it opens at where it's going. */
+export function ideaHref(
+  said: string,
+  heading: ProjectHeading | null,
+  answers: FundingAnswers,
+  wants: readonly string[] = [],
+): string {
+  const facts = factsWord(answers);
+  return [
+    `/projects?idea=${encodeURIComponent(said)}`,
+    wants.length ? `&want=${wants.join(",")}` : "",
     heading ? `&heading=${heading}` : "",
     facts ? `&facts=${encodeURIComponent(facts)}` : "",
   ].join("");

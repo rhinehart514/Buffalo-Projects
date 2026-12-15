@@ -174,3 +174,28 @@
     gap: calc(var(--spacing) * 2);
   }
 }
+
+/* Across your projects: four figures, or on a phone one line, so the rows
+   start on the first screen. */
+.leadWide {
+  display: contents;
+}
+
+.leadLine {
+  display: none;
+  margin: 0;
+  padding-block: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+@media (max-width: 639px) {
+  .leadWide {
+    display: none;
+  }
+
+  .leadLine {
+    display: block;
+  }
+}

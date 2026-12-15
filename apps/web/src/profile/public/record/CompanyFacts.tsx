@@ -32,9 +32,28 @@ const CERTIFICATIONS = {
 } as const;
 
 /** Years a company could have started, newest first. */
-function startYears(now: Date = new Date()): number[] {
+/** How many recent years "Started" lists; funding rules ask about the last few. */
+const START_YEARS = 15;
+
+/**
+ * The years "Started" offers, newest first: the last fifteen, the oldest
+ * reading "or earlier", and a year already kept that is older still.
+ */
+function startYears(
+  kept: number | null,
+  now: Date = new Date(),
+): { readonly year: number; readonly label: string }[] {
   const last = now.getFullYear();
-  return Array.from({ length: last - 1949 }, (_, index) => last - index);
+  const years = Array.from({ length: START_YEARS }, (_, index) => {
+    const year = last - index;
+    return {
+      year,
+      label: index === START_YEARS - 1 ? `${year} or earlier` : String(year),
+    };
+  });
+  return kept !== null && kept < last - START_YEARS + 1
+    ? [...years, { year: kept, label: String(kept) }]
+    : years;
 }
 
 /** What the lines say, newest line per key winning. */
@@ -159,9 +178,13 @@ export function CompanyFacts({
               Choose
             </option>
             <option value="not-started">Not operating yet</option>
-            {startYears().map((year) => (
+            {startYears(
+              facts.founded && facts.founded !== "not-started"
+                ? facts.founded.year
+                : null,
+            ).map(({ year, label }) => (
               <option key={year} value={String(year)}>
-                {year}
+                {label}
               </option>
             ))}
           </NativeSelect>

@@ -59,7 +59,7 @@ export async function sendRefreshAlert(
 ): Promise<boolean> {
   const delivery = await prepareOperationalAlert(
     {
-      subject: `Buffalo Projects refresh ${record.status}${record.status === "success" && record.testFailure ? ", tests failed" : ""} (${record.runner})`,
+      subject: `Buffalo Projects refresh ${record.status} (${record.runner})`,
       text: refreshFailureAlertText(record),
     },
     env,

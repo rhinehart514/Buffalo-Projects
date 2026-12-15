@@ -92,11 +92,13 @@ const view = (): WeekView => ({
       posting: { state: "pay-posted", at: null, pay: "$17.50/hr" },
     },
   ],
+  wants: [],
 });
 
 function fakeApi(read: () => WeekView = view): WeekApi {
   return {
     read: vi.fn(async () => read()),
+    wants: vi.fn(async () => []),
     look: vi.fn(async () => SINCE),
     change: vi.fn(async () => undefined),
     save: vi.fn(async () => undefined),
@@ -216,7 +218,7 @@ it("shows what changed on what they saved, the new fact in place", async () => {
   expect(within(changed).getByText("Thu 6 PM")).toBeVisible();
 });
 
-it("with nothing followed, says where a saved search comes from", async () => {
+it("with nothing saved, says where a saved search comes from", async () => {
   signedIn(
     fakeApi(() => ({
       ...view(),
@@ -225,9 +227,13 @@ it("with nothing followed, says where a saved search comes from", async () => {
       applications: [],
     })),
   );
-  expect(await screen.findByText("Nothing to follow yet")).toBeVisible();
-  expect(screen.getByRole("link", { name: "Find jobs" })).toHaveAttribute(
+  expect(await screen.findByText("Nothing saved yet")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Search jobs" })).toHaveAttribute(
     "href",
     "/jobs",
+  );
+  expect(screen.getByRole("link", { name: "Browse events" })).toHaveAttribute(
+    "href",
+    "/events",
   );
 });

@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { AgentWay } from "./AgentWay";
 import type { Around } from "./around";
 import { AroundYou } from "./AroundYou";
 import { FirstStep } from "./FirstStep";
@@ -27,15 +28,15 @@ import type { RowView } from "./measures/rows";
 import { ImportPanel, WAYS, type Candidates, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 import { RepoPicker, type Adding } from "./RepoPicker";
+import { useYourWants, WantsAsk, WantsRoute } from "./Wants";
 
 import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
-import { Bot, Github } from "@/icons";
 import {
   fetchLookedAt,
   fetchYourProjects,
@@ -59,16 +60,14 @@ import { ownerToken } from "@/profile/public/record/ownerClient";
 import { useShellYoursStore } from "@/profile/shellYoursStore";
 import { repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
+import type { Want } from "@/week/wants";
 
 /*
  * Projects, the signed-in home (12/14, the Instrument frame): the bar with
- * one blue "Add project", four figures across every project, then one table
+ * one blue "Start a project", four figures across every project, then one table
  * of every project you are on, each column a chart of our own measures read
- * from its connected sources. Adding opens under the bar.
+ * from its connected sources. Starting opens under the bar.
  */
-
-/** GitHub sign-in, back on Projects with your repositories to pick from. */
-const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
 
 /** One repository or site address, read as a source rather than kept as words. */
 function isAddress(text: string): boolean {
@@ -94,9 +93,17 @@ export function ProjectsHome({
   keep,
   add,
   around,
+  today,
+  wants = [],
+  onWants,
   onBring,
 }: {
-  /** Opens bringing projects in through your agent, the sheet of four steps. */
+  /** What they want from Buffalo, picked before the first project. */
+  wants?: readonly Want[];
+  onWants?: ((wants: Want[]) => void) | undefined;
+  /** Buffalo's day, from the server, so routes count days as the catalog does. */
+  today: string;
+  /** Opens the start flow at your agent's line. */
   onBring?: (() => void) | undefined;
   /** What is open in Buffalo around every project: Tuesday night, deadlines. */
   around: Around;
@@ -240,7 +247,7 @@ export function ProjectsHome({
       }
       say({
         look: "toast",
-        text: "Added. Only you see it.",
+        text: added.value.line ?? "Added. Only you see it.",
         irreversible: true,
       });
       setWay(null);
@@ -355,7 +362,7 @@ export function ProjectsHome({
         field.current?.focus();
         say({
           look: "toast",
-          text: "Press Add to keep it as your project.",
+          text: "Press Start to keep it as your project.",
           irreversible: true,
         });
       }
@@ -591,12 +598,30 @@ export function ProjectsHome({
   // the two other ways in under it.
   const starting = empty && !picking;
   const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
+  // What they want from Buffalo: asked once of everyone with a project.
+  const yourWants = useYourWants(uid);
+  const lead = projects[0];
+  const from = lead
+    ? {
+        stage: lead.project.stage,
+        readings:
+          readings.status === "ready"
+            ? readings.value[lead.project.id]
+            : undefined,
+      }
+    : null;
+  const askingWants =
+    all.length > 0 &&
+    yourWants.wants !== null &&
+    (yourWants.asking || yourWants.wants.length === 0);
 
   return (
     <div className={styles["page"]}>
       <PageBar
         title="Projects"
-        purpose="Every project, measured from its sources"
+        purpose={
+          empty ? "" : "Where each project stands, from what it’s connected to"
+        }
         stamp={stamp}
         tools={
           all.length ? (
@@ -633,7 +658,7 @@ export function ProjectsHome({
             >
               <Icon name="plus" size={16} />
               <span>
-                Add <span className={styles["addWord"]}>project</span>
+                Start <span className={styles["addWord"]}>a project</span>
               </span>
             </Button>
           )
@@ -651,7 +676,7 @@ export function ProjectsHome({
             className={styles["add"]}
             data-picking={picking ? "" : undefined}
             data-starting={starting ? "" : undefined}
-            aria-label={starting ? undefined : "Add a project"}
+            aria-label={starting ? undefined : "Start a project"}
             aria-labelledby={starting ? "start-title" : undefined}
           >
             {picking && repos.status === "ready" ? (
@@ -683,7 +708,7 @@ export function ProjectsHome({
                 </h2>
                 <p className={styles["startNote"]}>
                   A sentence is enough. Paste a GitHub repository or a site and
-                  we read it now. Only you see it until you share it.
+                  we check it now. Only you see it until you share it.
                 </p>
               </div>
             ) : null}
@@ -704,9 +729,9 @@ export function ProjectsHome({
                 type="submit"
                 disabled={keeping}
                 status={readingAddress ? "pending" : "idle"}
-                widest="Reading"
+                widest="Checking"
               >
-                {readingAddress ? "Reading" : starting ? "Start" : "Add"}
+                {readingAddress ? "Checking" : "Start"}
               </Button>
               {starting ? null : (
                 <div
@@ -737,22 +762,21 @@ export function ProjectsHome({
             </form>
             <p className={styles["startNote"]} role="status">
               {readingAddress
-                ? "Reading its last twelve weeks. This takes up to half a minute."
+                ? "Checking its last twelve weeks. This takes up to half a minute."
                 : null}
             </p>
-            {starting ? (
-              <div className={styles["others"]}>
-                <ButtonLink href={GITHUB_IMPORT} variant="secondary" size="sm">
-                  <Github aria-hidden="true" />
-                  Import from GitHub
-                </ButtonLink>
-                {onBring ? (
-                  <Button variant="secondary" size="sm" onClick={onBring}>
-                    <Bot aria-hidden="true" />
-                    Have your agent bring them
-                  </Button>
-                ) : null}
-              </div>
+            {starting && onBring ? (
+              <AgentWay
+                wants={yourWants.wants ?? wants}
+                onWants={(next) => {
+                  yourWants.keep(next);
+                  onWants?.(next);
+                }}
+                onPaste={() => {
+                  onWants?.([...(yourWants.wants ?? wants)]);
+                  onBring();
+                }}
+              />
             ) : null}
             {way !== null ? (
               <div className={styles["import"]}>
@@ -796,6 +820,11 @@ export function ProjectsHome({
             onDone={() => setLanded(null)}
           />
         ) : null}
+        {askingWants ? (
+          <div className={styles["wants"]}>
+            <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
+          </div>
+        ) : null}
         {projects.length > (first && !adding ? 1 : 0) ? (
           <ProjectsTable
             handle={table}
@@ -837,12 +866,17 @@ export function ProjectsHome({
             ))}
           </p>
         ) : null}
-        {all.length || starting ? (
-          <AroundYou
-            around={around}
-            className={styles["around"]}
-            {...(starting ? { title: "Coming up in Buffalo" } : {})}
-          />
+        {all.length && !askingWants && yourWants.wants?.length ? (
+          <div className={styles["around"]}>
+            <WantsRoute
+              yours={yourWants}
+              from={from}
+              today={today}
+              around={around}
+            />
+          </div>
+        ) : all.length || starting ? (
+          <AroundYou around={around} className={styles["around"]} />
         ) : null}
       </div>
     </div>

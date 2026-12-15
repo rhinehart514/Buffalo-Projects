@@ -176,7 +176,7 @@
 }
 @media (hover: hover) {
   .crumbActions > a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }

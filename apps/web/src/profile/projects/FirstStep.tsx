@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 
 import styles from "./FirstStep.module.css";
 import { SourceAdder } from "./panes";
+import { WaitingSources } from "./WaitingSource";
 
 import { Button } from "@/components/ui/Button";
 import type { YourProject } from "@/profile/public/record/ownerActions";
@@ -29,7 +30,12 @@ export function FirstStep({
   const [read, setRead] = useState<string | null>(null);
   const at = STAGE_ORDER.indexOf(item.project.stage);
   // The reload that carries the new Stage lands after the source is read.
-  const landed = read !== null && item.project.sources.length > 0;
+  const landed =
+    read !== null && item.project.sources.some((source) => !source.confirm);
+  // A pasted channel, package or events page waits on its code before it is read.
+  const waitingLabel =
+    item.project.sources.find((source) => source.confirm)?.label ?? null;
+  const waiting = waitingLabel !== null;
 
   return (
     <section className={styles["step"]} aria-labelledby="first-step-name">
@@ -54,7 +60,21 @@ export function FirstStep({
         ))}
       </ol>
 
-      {read === null ? (
+      {waiting ? (
+        <div className={styles["ask"]}>
+          <h3 className={styles["question"]}>Is it yours?</h3>
+          <WaitingSources
+            projectId={item.project.id}
+            sources={item.project.sources}
+            onChecked={(confirmed) => {
+              if (confirmed) {
+                setRead(waitingLabel);
+              }
+              onAdded();
+            }}
+          />
+        </div>
+      ) : read === null ? (
         <div className={styles["ask"]}>
           <h3 className={styles["question"]}>Where does it live?</h3>
           <SourceAdder
@@ -67,8 +87,7 @@ export function FirstStep({
             }}
           />
           <p className={styles["quiet"]}>
-            A repo, a site, a shop, a channel, a package or an events page.
-            Nothing built yet? It’s saved as an Idea.
+            Nothing built yet? It stays an Idea.
           </p>
         </div>
       ) : (

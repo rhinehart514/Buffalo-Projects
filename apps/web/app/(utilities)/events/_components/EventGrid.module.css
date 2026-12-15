@@ -1,4 +1,4 @@
-/* An event's cover in its grid row: the host's picture, else its letter. */
+/* An event's cover in its grid row, when the host published a picture. */
 .cover {
   position: relative;
   display: inline-grid;
@@ -14,4 +14,9 @@
 }
 .cover img {
   object-fit: cover;
+}
+
+/* What the source left out, and how many more branches a row folds. */
+.quiet {
+  color: var(--color-ink-3);
 }

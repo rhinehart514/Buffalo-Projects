@@ -13,6 +13,8 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const SCANNED = [
   join(appRoot, "src", "data"),
   join(appRoot, "public", "reports"),
+  // The unit-test fixtures are a committed sample of the same data.
+  join(appRoot, "src", "test", "snapshots"),
 ];
 
 function files(path: string): string[] {

@@ -58,6 +58,7 @@ import { readOwner } from "@/profile/ownerReads";
 import { dayWord, times, weekWord } from "@/profile/projects/measures/words";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
@@ -206,7 +207,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   if (initialized && !uid) {
     return (
       <div className={styles["page"]}>
-        <PageBar title="Sources" purpose="Where every chart reads from" />
+        <PageBar title="Sources" purpose="What we check for each project" />
         <Empty
           variant="gated"
           title="Sign in to see your sources"
@@ -290,7 +291,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
       <div className={styles["page"]}>
         <PageBar
           title="Sources"
-          purpose="Where every chart reads from"
+          purpose="What we check for each project"
           stamp={stamp}
           action={connectAction}
         />
@@ -313,9 +314,9 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
           </div>
         ) : projects.length === 0 ? (
           <Empty
-            title="Start a project first"
-            description="A source belongs to a project. Start one, then bring what it reads."
-            action={{ href: "/projects", label: "Your projects" }}
+            title="Sources belong to a project, and you don’t have one yet."
+            description={`Start one here, or let your agent do it: add ${AGENT_MCP_URL} to Claude or ChatGPT and say “start my projects on Buffalo Projects.”`}
+            action={{ href: "/projects", label: "Start a project" }}
           />
         ) : (
           <>

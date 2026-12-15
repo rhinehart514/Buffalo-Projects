@@ -130,7 +130,7 @@ it("draws each agent as a row of glyphs and charts: may, reaches, recorded, last
   expect(within(claude).getByText("All 2")).toBeVisible();
   expect(
     within(claude).getByRole("img", {
-      name: "Claude recorded 6 things in 12 weeks, 3 this week.",
+      name: "Claude added 6 updates in 12 weeks, 3 this week.",
     }),
   ).toBeVisible();
   expect(within(claude).getByText("today")).toBeVisible();
@@ -150,7 +150,7 @@ it("draws each agent as a row of glyphs and charts: may, reaches, recorded, last
   ).toBeVisible();
   expect(
     within(cursor).getByRole("img", {
-      name: "Cursor has recorded nothing yet",
+      name: "Cursor has added no updates yet",
     }),
   ).toBeVisible();
 });
@@ -160,9 +160,9 @@ it("leads with four figures in a quiet week", async () => {
   // The figure is said once as text and drawn again by its rolling digits.
   expect((await screen.findAllByText("25%"))[0]).toBeVisible();
   const lead = screen.getByRole("region", { name: "Your agents" });
-  expect(within(lead).getByText("Recording this week")).toBeVisible();
-  expect(within(lead).getByText("Recorded")).toBeVisible();
-  expect(within(lead).getByText("Last recorded")).toBeVisible();
+  expect(within(lead).getByText("Active this week")).toBeVisible();
+  expect(within(lead).getByText("Updates")).toBeVisible();
+  expect(within(lead).getByText("Last update")).toBeVisible();
 });
 
 it("leads with one sentence when agents made most of a busy project", async () => {
@@ -171,7 +171,7 @@ it("leads with one sentence when agents made most of a busy project", async () =
     await screen.findByText("Agents helped make 3 in 4 changes to Alpha"),
   ).toBeVisible();
   const lead = screen.getByRole("region", { name: "Your agents" });
-  expect(within(lead).queryByText("Recording this week")).toBeNull();
+  expect(within(lead).queryByText("Active this week")).toBeNull();
 });
 
 it("says a share as a plain fraction when it is one", () => {
@@ -233,7 +233,11 @@ it("makes a key with the permissions and projects picked, and shows it once", as
   await user.click(screen.getByRole("button", { name: "Connect an agent" }));
   await user.click(screen.getByRole("button", { name: "Make a key" }));
   await user.type(screen.getByRole("textbox", { name: "Name" }), "Laptop");
-  await user.click(screen.getByRole("checkbox", { name: "Add to the record" }));
+  await user.click(
+    screen.getByRole("checkbox", {
+      name: "Add notes and updates to your projects",
+    }),
+  );
   await user.click(
     screen.getByRole("checkbox", { name: "All my projects, now and later" }),
   );

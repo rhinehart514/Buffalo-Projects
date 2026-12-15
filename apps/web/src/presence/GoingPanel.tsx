@@ -211,7 +211,7 @@ export function GoingPanel({
               ) : (
                 <span
                   aria-hidden="true"
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-well text-micro font-medium text-ink-2"
+                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-hover text-micro font-medium text-ink-2"
                 >
                   {initials(person.name)}
                 </span>

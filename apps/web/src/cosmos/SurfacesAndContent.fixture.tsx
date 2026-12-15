@@ -113,7 +113,7 @@ function SurfacesAndContent() {
               A wide tile earns its span because the decision is primary.
             </p>
           </BentoTile>
-          <BentoTile tone="dark">
+          <BentoTile tone="panel">
             <StatusWord status="live" className="text-inherit" />
             <h3 className="mt-auto text-title font-medium text-inherit">
               4 meaningful changes

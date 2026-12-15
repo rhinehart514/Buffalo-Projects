@@ -6,6 +6,7 @@ import { z } from "zod";
 import instrument from "./Instrument.module.css";
 import c from "./OrganizationClaim.module.css";
 
+import { Button } from "@/components/ui/Button";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,9 @@ const statusSchema = z.object({
 type ClaimStatus = z.infer<typeof statusSchema>["status"];
 
 /** What a signed-in reader already asked of this page, if anything. */
-function useOwnClaim(organizationId: string): ClaimStatus | null {
+function useOwnClaim(
+  organizationId: string,
+): [ClaimStatus | null, (status: ClaimStatus) => void] {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => watchSignedIn((user) => setSignedIn(Boolean(user))), []);
   const [status, setStatus] = useState<ClaimStatus | null>(null);
@@ -49,7 +52,48 @@ function useOwnClaim(organizationId: string): ClaimStatus | null {
       live = false;
     };
   }, [signedIn, organizationId]);
-  return status;
+  return [status, setStatus];
+}
+
+/** "Withdraw request": the reader's own pending request is deleted. */
+function WithdrawClaim({
+  organizationId,
+  onWithdrawn,
+}: {
+  organizationId: string;
+  onWithdrawn: () => void;
+}) {
+  const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
+  async function withdraw() {
+    setState("pending");
+    try {
+      await clientRequest<unknown>(
+        `/api/organizations/${encodeURIComponent(organizationId)}/claim`,
+        { method: "DELETE" },
+      );
+      onWithdrawn();
+    } catch {
+      setState("failed");
+    }
+  }
+  return (
+    <div className={c["withdraw"]}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        status={state === "pending" ? "pending" : undefined}
+        onClick={() => void withdraw()}
+      >
+        Withdraw request
+      </Button>
+      {state === "failed" ? (
+        <p className={c["withdrawProblem"]} role="alert">
+          That didn’t go through. Nothing changed; try again.
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 /**
@@ -73,7 +117,8 @@ export function ClaimPrompt({
   /** How many public listings the page is built from. */
   listings: number;
 }) {
-  const own = useOwnClaim(organizationId);
+  const [own, setOwn] = useOwnClaim(organizationId);
+  const [withdrawn, setWithdrawn] = useState(false);
   const headingId = `claim-${slug}`;
   const page = `/organizations/${encodeURIComponent(slug)}`;
   const built =
@@ -91,9 +136,23 @@ export function ClaimPrompt({
         Is this {name}?
       </h2>
       {own === "pending" ? (
+        <>
+          <p className={c["body"]} role="status">
+            You asked to keep this page. A person is checking it, usually within
+            a day; the answer shows here and in your Team.
+          </p>
+          <WithdrawClaim
+            organizationId={organizationId}
+            onWithdrawn={() => {
+              setWithdrawn(true);
+              setOwn("available");
+            }}
+          />
+        </>
+      ) : withdrawn ? (
         <p className={c["body"]} role="status">
-          You asked to keep this page. A person is checking it, usually within a
-          day; the answer shows here and in your Team.
+          You withdrew your request, and we deleted it. Nothing changed on the
+          page.
         </p>
       ) : own === "rejected" ? (
         <p className={c["body"]} role="status">

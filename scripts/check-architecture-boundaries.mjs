@@ -53,6 +53,8 @@ const WEB_APPLICATION_LAYERS = new Set([
   "demand",
   // Your week reads saved searches, saves, the change ledger and jobs.
   "week",
+  // The release log links each day's release to the feeds it shipped.
+  "releases",
 ]);
 const WEB_DOMAIN_OWNERS = new Set([
   "domain",

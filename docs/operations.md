@@ -6,7 +6,7 @@ How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (
 
 CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the change by `scripts/ci-tier.mjs`. The one required check is `gate`, so auto-merge waits for whatever the tier ran.
 
-`mise exec -- pnpm ship -m "type(scope): what" -- <paths>` is the whole path (`scripts/ship.mjs`). Nobody runs `firebase deploy` or watches a rollout by hand; merged is shipped once the next `deploy.yml` run is green. For an urgent fix, `gh workflow run deploy.yml` ships it now.
+`mise exec -- pnpm ship -m "type(scope): what" -- <paths>` is the whole path (`scripts/ship.mjs`). Nobody runs `firebase deploy` or watches a rollout by hand; merged is shipped once a `deploy.yml` run is green for that commit or a later one, usually within the hour. For an urgent fix, `gh workflow run deploy.yml` ships it now, skipping the hourly spacing.
 
 ### Gate
 
@@ -23,10 +23,10 @@ The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/
 Production is Firebase App Hosting (`apphosting.yaml`, `.firebaserc`). DNS is on Cloudflare.
 
 - Every value lives in Secret Manager under its env name; `apphosting.yaml` only names it. To change one: `gcloud secrets versions add NAME --data-file=-`, then roll out. A new secret also needs `firebase apphosting:secrets:grantaccess NAME --backend web`.
-- The backend is connected to GitHub (Developer Connect connection `apphosting-github-2`, repository link `rhinehart514-buffalo-projects`) with automatic rollouts off (2026-12-11). One rollout per merge was 25-30 builds on a busy day, each a cold server and an emptied CDN, and most of the Google bill; `deploy.yml` batches them hourly instead. A manual rollout of a commit is `firebase apphosting:rollouts:create web --git-commit <sha>`. The daily refresh still uploads source with `firebase deploy --only apphosting:web` after it publishes a snapshot, because jobs are baked into the build; it writes the commit to `.build-sha` first, so `/api/health` reports it.
-- `deploy.yml` runs hourly and by hand (`scripts/verify-live.mjs`). It signs in keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as `github-deploy@` (`roles/firebaseapphosting.developer`). Its runs are GitHub's record of what reached production.
+- The backend is connected to GitHub (Developer Connect connection `apphosting-github-2`, repository link `rhinehart514-buffalo-projects`) with automatic rollouts off (2026-12-11). One rollout per merge was 25-30 builds on a busy day, each a cold server and an emptied CDN, and most of the Google bill; `deploy.yml` spaces them at least an hour apart instead. A manual rollout of a commit is `firebase apphosting:rollouts:create web --git-commit <sha>`. The daily refresh still uploads source with `firebase deploy --only apphosting:web` after it publishes a snapshot, because jobs are baked into the build; it writes the commit to `.build-sha` first, so `/api/health` reports it.
+- `deploy.yml` runs on every push to `main`, hourly as a backstop (GitHub skips scheduled runs when busy; it once ran 3 in 4 days), and by hand (`scripts/verify-live.mjs`). Runs share one concurrency group: one runs, at most one waits, and a newer merge replaces the waiting run, which shows as cancelled. A run waits until an hour after App Hosting's newest build (the refresh's included), then ships whatever `main`'s head is by then, so merges inside the hour go out together and none is stranded. It signs in keylessly through the `github` workload identity pool, which trusts only this repository's `main`, as `github-deploy@` (`roles/firebaseapphosting.developer`). Its runs are GitHub's record of what reached production.
 - pnpm overrides live in `pnpm-workspace.yaml`, and the root `package.json` keeps an empty `dependencies`: App Hosting rewrites `package.json` before installing, which drops the `pnpm` field and turns a missing `dependencies` into null.
-- The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and that hour's `deploy.yml` goes red.
+- The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and that `deploy.yml` run goes red.
 - Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh`. Every cron route is safe to call twice. The [cron alarm](#cron-alarm) catches what retries don't.
 - Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by App Hosting's CDN (see [CDN](#cdn)) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
 - Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
@@ -39,7 +39,7 @@ DNS for `buffaloprojects.com` points straight at App Hosting, with nothing in fr
 
 On (`apps/web/src/ops/deployLag.ts`).
 
-The refresh is the alarm that works: it fails with an email if the live API doesn't serve the new snapshot within 30 minutes of publishing.
+The refresh is the alarm that works: it fails with an email if production doesn't serve what it published (snapshots and deployed commit) within 30 minutes.
 
 ### Cron alarm
 
@@ -62,7 +62,7 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 ### Rollback
 
-- Revert only the reviewed change, or roll out a known-good commit (`firebase apphosting:rollouts:create web --git-commit <sha>`). The hourly deploy leaves a rollback alone: it never rolls out a commit App Hosting already built, so the next merge is what moves production again. Record the last verified release and source snapshot separately.
+- Revert only the reviewed change, or roll out a known-good commit (`firebase apphosting:rollouts:create web --git-commit <sha>`). `deploy.yml` leaves a rollback alone: it never rolls out a commit App Hosting already built, so the next merge is what moves production again. Record the last verified release and source snapshot separately.
 - Never delete owner data or overwrite a newer source observation to hide a failure. A stale snapshot served during recovery keeps its real timestamp and stale status.
 - Never copy credentials into issues or prompts, or widen scopes to repair access.
 
@@ -87,9 +87,9 @@ Each is off unless set to `1` in production (Secret Manager), and each needs mai
 
 `scripts/refresh-data.sh` is the daily jobs and events refresh.
 
-1. Collect jobs and events, then validate the snapshots, including a unit-test pass over the new data. Any failure stops the publish.
+1. Collect jobs and events, then validate the snapshots, including a unit-test pass. Unit tests read the fixed fixtures in `apps/web/src/test/snapshots`; only the few that check the published files' shape, never their counts, read the new data (`scripts/check-live-data-tests.mjs` lists them). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
 2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
-3. Wait until the live API serves the new snapshot.
+3. Wait until production serves what was published: the new jobs snapshot (`/api/jobs` coverage) if jobs refreshed, the new events snapshot (`/events` `dateModified`) if events did, and the deployed commit (`/api/health`) after a storage-mode deploy.
 4. Notify search engines (below).
 5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), only once production serves the new snapshot. Each send carries an idempotency key per recipient and digest window, so a rerun within 24 hours never mails the same digest twice. `UNSUBSCRIBE_SECRET` must match production's.
 

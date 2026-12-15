@@ -4,8 +4,7 @@ import { useState } from "react";
 
 import styles from "./HealthOpen.module.css";
 
-import { Link } from "@/components/common/Link";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { kindMarks, markWords } from "@/profile/marks";
@@ -161,39 +160,28 @@ const URGENT: Readonly<
   "below-the-bar": { tone: "queued", word: "Below the bar" },
 };
 
-/** Where sources that aren't a repo or a site are connected. */
-const SOURCES_HREF = "/sources";
-
 /** Shown before "N more": the list stays short. */
 const SHOWN = 5;
 
 /**
  * The one move that answers a gap, from the moves the app already has: a
- * repo or site is added right here; a visitor counter or payments connect
- * on Sources. Only a source that is missing has a move; work does not.
+ * repo or a site is added right here. A visitor counter or payments are
+ * asked for once, by the page's own button, so their rows are facts only.
  */
-type Fix =
-  | { readonly kind: "add"; readonly word: string; readonly repos: boolean }
-  | { readonly kind: "sources"; readonly word: string };
+type Fix = { readonly word: string; readonly repos: boolean };
 
 function fixOf(gap: HealthGap): Fix | null {
   if (gap.why !== "not-connected") {
     return null;
   }
   const fills = new Set<string>(gap.fills);
-  if (fills.has("repo") || fills.has("deploy")) {
-    return { kind: "add", word: "Add its repo", repos: true };
+  if (gap.part === "shipping" || fills.has("repo") || fills.has("deploy")) {
+    return { word: "Add its repo", repos: true };
   }
   if (fills.has("site")) {
-    return { kind: "add", word: "Add its site", repos: false };
+    return { word: "Add its site", repos: false };
   }
-  if (fills.has("analytics")) {
-    return { kind: "sources", word: "Connect a visitor counter" };
-  }
-  if (fills.has("payments")) {
-    return { kind: "sources", word: "Connect payments" };
-  }
-  return { kind: "sources", word: "Connect a source" };
+  return null;
 }
 
 /** The owner's moves; absent, the list is facts only. */
@@ -232,7 +220,7 @@ function GapLine({
       </StatusWord>
       <span className={styles["fact"]}>{gap.fact}</span>
       <span className={styles["fix"]}>
-        {fix?.kind === "add" ? (
+        {fix ? (
           <Button
             variant={open ? "ghost" : "secondary"}
             size="xs"
@@ -241,18 +229,9 @@ function GapLine({
           >
             {open ? "Cancel" : fix.word}
           </Button>
-        ) : fix ? (
-          <ButtonLink
-            href={SOURCES_HREF}
-            render={<Link href={SOURCES_HREF} />}
-            variant="secondary"
-            size="xs"
-          >
-            {fix.word}
-          </ButtonLink>
         ) : null}
       </span>
-      {open && fix?.kind === "add" && fixes ? (
+      {open && fix && fixes ? (
         <div className={styles["adder"]}>
           <SourceAdder
             projectId={fixes.projectId}

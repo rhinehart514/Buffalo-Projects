@@ -141,6 +141,26 @@
 .row[data-opened] > td {
   background: var(--color-hover);
 }
+/* New since this browser last looked: the selected row's 2px edge, in the
+   live blue, held long enough to find and then let go. The words above the
+   list keep saying how many came. */
+.row[data-new] > td:first-child {
+  animation: new-edge calc(var(--duration-ambient) * 2) var(--ease-out)
+    calc(var(--duration-ambient) * 3) both;
+}
+@keyframes new-edge {
+  from {
+    box-shadow: inset 2px 0 0 var(--color-live);
+  }
+  to {
+    box-shadow: inset 2px 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row[data-new] > td:first-child {
+    animation-timing-function: step-end;
+  }
+}
 .row:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: -2px;
@@ -151,7 +171,7 @@
   color: var(--color-ink-2);
 }
 .cell[data-sorted] {
-  background: color-mix(in oklab, var(--color-well) 70%, transparent);
+  background: color-mix(in oklab, var(--color-hover) 70%, transparent);
 }
 .cell[data-numeric] {
   text-align: right;
@@ -489,10 +509,11 @@
   }
   /* Line two never wraps: a long venue wrapped whole onto a line of its own
      and led it with an orphaned dot. The first fact keeps its width; the
-     ones after it share what is left and truncate, in full on the record. */
+     ones after it sit close behind it and truncate when the line runs out,
+     in full on the record. */
   .cell[data-phone="meta"]:not([data-empty])
     ~ .cell[data-phone="meta"]:not([data-empty]) {
-    flex: 1 1 0;
+    flex: 0 1 auto;
   }
   .cell[data-phone="meta"]:not([data-empty])
     ~ .cell[data-phone="meta"]:not([data-empty])::before {
@@ -501,7 +522,15 @@
     color: var(--color-ink-3);
   }
   .cell[data-phone="hide"],
-  .cell[data-hide-below] {
+  .cell[data-hide-below]:not([data-phone-kept]) {
+    display: none;
+  }
+  .table[data-phone-actions="none"] .actions {
+    display: none;
+  }
+  /* A Mark with no logo keeps its slot only where it lines up a column; on a
+     phone the line starts at the title's edge instead of on an empty square. */
+  .picture:has(> [data-slot="mark"][data-empty]) {
     display: none;
   }
   .cell[data-sorted] {

@@ -305,6 +305,80 @@ describe("Grid", () => {
     expect(peek).toHaveBeenCalledWith("/jobs/analyst");
   });
 
+  it("shows what the row said at once while the rest of the record loads", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/jobs/remote");
+    let land: (node: React.ReactNode) => void = () => undefined;
+    const peek = vi.fn(
+      () =>
+        new Promise<React.ReactNode>((resolve) => {
+          land = resolve;
+        }),
+    );
+    renderGrid({
+      peek,
+      rows: [
+        {
+          ...row("analyst", "Data Analyst", "Acme Robotics", 95_000),
+          title: "Data Analyst",
+        },
+      ],
+    });
+    await user.click(screen.getByRole("link", { name: "Data Analyst" }));
+    const panel = await screen.findByRole("dialog", {
+      name: "Data Analyst at Acme Robotics",
+    });
+    // Before the server answers: the name, the employer and the pay.
+    expect(
+      within(panel).getByRole("heading", { name: "Data Analyst" }),
+    ).toBeInTheDocument();
+    expect(within(panel).getByText("Acme Robotics")).toBeInTheDocument();
+    expect(within(panel).getByText("$95,000")).toBeInTheDocument();
+    land(<p>Full record</p>);
+    expect(await within(panel).findByText("Full record")).toBeInTheDocument();
+  });
+
+  it("asks for a record while a pointer rests on its row, once", async () => {
+    window.history.replaceState(null, "", "/jobs/remote");
+    const hover = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(hover: hover)",
+          media: query,
+          onchange: null,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    );
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const peek = vi.fn(() => Promise.resolve(<p>Record</p>));
+      renderGrid({ peek });
+      await user.hover(screen.getByRole("link", { name: "Data Analyst" }));
+      await vi.advanceTimersByTimeAsync(200);
+      expect(peek).toHaveBeenCalledWith("/jobs/analyst");
+      await user.click(screen.getByRole("link", { name: "Data Analyst" }));
+      expect(await screen.findByText("Record")).toBeInTheDocument();
+      // The click used the record already on its way.
+      expect(peek).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+      hover.mockRestore();
+    }
+  });
+
+  it("steps into the list on J from anywhere on the page", async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard("j");
+    expect(bodyRows()[0]).toHaveFocus();
+  });
+
   it("folds grouped rows but keeps every link in the page", async () => {
     const user = userEvent.setup();
     renderGrid({

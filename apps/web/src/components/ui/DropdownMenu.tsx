@@ -122,7 +122,7 @@ function DropdownMenuItem({
       }}
       className={cn(
         "relative flex cursor-default select-none items-center gap-2 rounded-control px-6 py-6 text-control outline-hidden transition-colors",
-        "data-[highlighted]:bg-well/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "data-[highlighted]:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         inset && "pl-6",
         destructive
           ? "text-error-ink data-[highlighted]:bg-error/10 data-[highlighted]:text-error-ink"
@@ -138,7 +138,7 @@ function DropdownMenuItem({
 // every other item; `data-choice` says which kind they are.
 const choiceItem = cn(
   "relative flex cursor-default select-none items-start text-ink outline-hidden transition-colors",
-  "data-[highlighted]:bg-well/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+  "data-[highlighted]:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 );
 
 function ChoiceCheck() {

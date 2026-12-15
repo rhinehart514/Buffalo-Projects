@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { WANTS } from "./wants";
+
 // Your week (docs/product.md, 12/14): what is new for a signed-in person's
 // saved searches since they last looked, what changed on what they saved,
 // and the jobs they opened an apply link for. Firestore, server-owned and
@@ -7,6 +9,7 @@ import { z } from "zod";
 //   builders/{uid}/weekHidden/{hash}        a row they said is not for them
 //   builders/{uid}/applications/{hash}      an apply link they opened
 //   builders/{uid}/privateContext/weekVisit their last look
+//   builders/{uid}/privateContext/wants     what they want from Buffalo
 
 /** A row of the week: one new posting or event a saved search matched. */
 export const weekRowSchema = z.object({
@@ -55,7 +58,6 @@ export const APPLICATION_ANSWERS = [
   "applied",
   "not-applied",
 ] as const;
-export type ApplicationAnswer = (typeof APPLICATION_ANSWERS)[number];
 
 /**
  * What the posting's own listing says now, read from the jobs record:
@@ -99,6 +101,8 @@ export const weekViewSchema = z.object({
   searches: z.array(weekSearchSchema),
   savedChanges: z.array(weekSavedChangeSchema),
   applications: z.array(weekApplicationSchema),
+  /** What they said they want from Buffalo; empty until they say. */
+  wants: z.array(z.enum(WANTS)),
 });
 export type WeekView = z.infer<typeof weekViewSchema>;
 
@@ -118,6 +122,11 @@ export const weekMutationSchema = z.discriminatedUnion("action", [
     answer: z.enum(APPLICATION_ANSWERS),
   }),
   z.object({ action: z.literal("forget"), jobId }),
+  /** What they want from Buffalo, replacing what they said before. */
+  z.object({
+    action: z.literal("wants"),
+    wants: z.array(z.enum(WANTS)).max(WANTS.length),
+  }),
 ]);
 export type WeekMutation = z.infer<typeof weekMutationSchema>;
 

@@ -22,6 +22,7 @@ import {
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 import { MAP_PATH } from "@/map/view";
+import { aroundBuffalo } from "@/profile/projects/around";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
 
@@ -29,7 +30,8 @@ import { selectNewThisWeek } from "@/queries/newThisWeek";
 export const revalidate = 3600;
 
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo, this week · Jobs, events and programs in Buffalo & WNY";
+const TITLE =
+  "Buffalo Projects · Buffalo & WNY jobs, events and programs this week";
 const DESCRIPTION =
   "New jobs, events worth leaving the house for and money for founders closing soon in Buffalo and Western New York, counted today and linked to each source.";
 
@@ -168,7 +170,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <HomeWeek week={week} />
+      <HomeWeek week={week} around={aroundBuffalo()} />
     </>
   );
 }

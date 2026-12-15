@@ -8,22 +8,26 @@ import { buildRetiredJobRedirectTable } from "./retiredJobRedirects";
 import { retiredJobRedirectTable } from "./retiredJobRedirectTable";
 
 import { JobHistorySchema } from "@/changes/jobHistory";
-import historyJson from "@/data/job-history.json";
+import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { retiredJobRedirectInputs } from "@/queries/retiredJobRedirectInputs";
 
 describe("the committed redirect table", () => {
-  it("is what `pnpm jobs:redirects` builds from the bundled snapshot", () => {
+  it("is what `pnpm jobs:redirects` builds from the bundled snapshot", async () => {
     // The table is built at the snapshot's own time, so it depends only on
-    // the data and a local build never rewrites it. If this fails, run
-    // `pnpm --filter @buffalo/web jobs:redirects` and commit the result.
+    // the data and a local build never rewrites it. Unit tests read the
+    // fixtures in src/test/snapshots; after editing them, rerun this test
+    // with `-u` to rebuild the fixture table.
     const at = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
     const built = buildRetiredJobRedirectTable(
       retiredJobRedirectInputs({
-        history: JobHistorySchema.parse(historyJson),
+        history: readBundledSnapshot("jobHistory", JobHistorySchema),
         jobs: readPublishedJobs(at).jobs,
         liveSlugs: getKnownJobSlugs(at),
         snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       }),
+    );
+    await expect(`${JSON.stringify(built, null, 2)}\n`).toMatchFileSnapshot(
+      "../test/snapshots/job-redirects.json",
     );
     expect(built).toEqual(retiredJobRedirectTable());
   });

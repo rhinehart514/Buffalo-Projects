@@ -12,6 +12,7 @@ import {
 } from "./frame";
 import styles from "./projects.module.css";
 import { RepoPicker, type Adding } from "./RepoPicker";
+import { WaitingSources } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
@@ -50,7 +51,7 @@ export const WAYS: readonly {
 }[] = [
   {
     way: "github",
-    label: "Import from GitHub",
+    label: "Start from GitHub",
     short: "GitHub",
     icon: <Github aria-hidden="true" />,
   },
@@ -62,7 +63,7 @@ export const WAYS: readonly {
   },
   {
     way: "agent",
-    label: "Bring your agent",
+    label: "Start with your agent",
     short: "Agent",
     icon: <Bot aria-hidden="true" />,
   },
@@ -182,30 +183,32 @@ export function ProjectInspector({
         <h3 className={styles["paneHead"]}>Sources</h3>
         {item.project.sources.length > 0 ? (
           <ul className={styles["list"]}>
-            {item.project.sources.map((source) => (
-              <li key={`${source.kind}:${source.label}`}>
-                {source.kind === "repo" ? (
-                  <Github aria-hidden="true" />
-                ) : (
-                  <Globe aria-hidden="true" />
-                )}
-                <span className={styles["sourceLabel"]} title={source.label}>
-                  {source.label}
-                </span>
-                {onUnlink ? (
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    aria-label={`Unlink ${source.label}`}
-                    onClick={() => onUnlink(source)}
-                  >
-                    Unlink
-                  </Button>
-                ) : (
-                  <span className={styles["figure"]}>{source.kind}</span>
-                )}
-              </li>
-            ))}
+            {item.project.sources
+              .filter((source) => !source.confirm)
+              .map((source) => (
+                <li key={`${source.kind}:${source.label}`}>
+                  {source.kind === "repo" ? (
+                    <Github aria-hidden="true" />
+                  ) : (
+                    <Globe aria-hidden="true" />
+                  )}
+                  <span className={styles["sourceLabel"]} title={source.label}>
+                    {source.label}
+                  </span>
+                  {onUnlink ? (
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      aria-label={`Unlink ${source.label}`}
+                      onClick={() => onUnlink(source)}
+                    >
+                      Unlink
+                    </Button>
+                  ) : (
+                    <span className={styles["figure"]}>{source.kind}</span>
+                  )}
+                </li>
+              ))}
           </ul>
         ) : (
           <p className={styles["quiet"]}>
@@ -213,6 +216,12 @@ export function ProjectInspector({
             what moves its Stage.
           </p>
         )}
+        <WaitingSources
+          projectId={item.project.id}
+          sources={item.project.sources}
+          onChecked={onAdded}
+          onRemove={onUnlink}
+        />
         <SourceAdder
           projectId={item.project.id}
           focus={attaching}
@@ -405,7 +414,9 @@ export function SourceAdder({
       if (!quiet) {
         say({
           look: "toast",
-          text: `${added.value.label} added and read.`,
+          text: added.value.confirm
+            ? `${added.value.label} added. Add ${added.value.confirm.code} to ${added.value.confirm.place} to confirm it.`
+            : (added.value.line ?? `${added.value.label} added and read.`),
           irreversible: true,
         });
       }
@@ -463,7 +474,7 @@ export function SourceAdder({
             setAddress(event.target.value);
             setProblem(null);
           }}
-          placeholder="A repo, site, shop, channel, package or events page"
+          placeholder="Paste a repo, site, shop or channel"
           maxLength={500}
           disabled={working !== null}
         />

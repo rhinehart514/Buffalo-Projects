@@ -129,14 +129,39 @@ describe("readingsFrom", () => {
     expect(released.measures.happened.every((w) => w.live === 0)).toBe(true);
   });
 
-  it("reports going live from a channel, package or events page, and counts what each put out", () => {
-    for (const kind of ["channel", "package", "events"] as const) {
+  it("reports going live from a package's versions, and counts a channel, events page, campaign or shop toward Used, never live", () => {
+    const pkg: RecordSource = { ...repo, kind: "package", key: "package:x" };
+    expect(readingsFrom([pkg], [], NOW).reports.live).toBe(true);
+    const version = readingsFrom([pkg], [event(2, "release")], NOW);
+    expect(version.measures.happened.some((w) => w.live > 0)).toBe(true);
+    expect(version.lanes.live.at(-3)).toBe(1);
+    for (const kind of ["channel", "events", "campaign", "store"] as const) {
       const source: RecordSource = { ...repo, kind, key: `${kind}:x` };
-      const quiet = readingsFrom([source], [], NOW);
-      expect(quiet.reports.live).toBe(true);
-      const released = readingsFrom([source], [event(2, "release")], NOW);
-      expect(released.measures.happened.some((w) => w.live > 0)).toBe(true);
+      expect(readingsFrom([source], [], NOW).reports).toMatchObject({
+        progress: true,
+        live: false,
+      });
+      const out = readingsFrom([source], [event(2, "release")], NOW);
+      // A video, an event hosted, a listing: work done, people taking part.
+      expect(out.measures.happened.every((w) => w.live === 0)).toBe(true);
+      expect(out.measures.daysWorked).toBe(1);
+      expect(out.lanes.used.at(-3)).toBe(1);
+      expect(out.lanes.live.every((d) => d === 0)).toBe(true);
     }
+  });
+
+  it("reads nothing from a source not confirmed yet", () => {
+    const waiting: RecordSource = {
+      ...repo,
+      kind: "channel",
+      key: "channel:https://www.youtube.com/@ada",
+      proof: { code: "bp-abc234", askedAt: "2026-12-01T00:00:00.000Z" },
+    };
+    const r = readingsFrom([waiting], [event(2, "release")], NOW, {
+      privateSources: true,
+    });
+    expect(r.connected).toEqual([]);
+    expect(r.measures.daysWorked).toBe(0);
   });
 
   it("reports no progress from a visitors source alone", () => {
@@ -204,6 +229,59 @@ describe("readingsFrom", () => {
     expect(r.focus).toMatch(/^Quiet for 20 days\. The last progress read was/u);
   });
 
+  it("goes quiet when only our nightly checks came in, passing or failing", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(56),
+        ...[0, 1, 2, 3, 4, 5, 6].map((d) =>
+          event(d, "check", "source", {
+            name: "Home page",
+            result: d % 2 ? "pass" : "fail",
+          }),
+        ),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(56);
+    expect(r.quiet).toBe(true);
+    expect(r.measures.daysWorked).toBe(0);
+    expect(r.focus).toMatch(/^Quiet for 56 days/u);
+  });
+
+  it("does not count a nightly snapshot count as progress", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(30),
+        event(0, "measure", "source", {
+          name: "Open issues",
+          value: 1,
+          unit: "",
+        }),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(30);
+    expect(r.quiet).toBe(true);
+  });
+
+  it("counts people using it as evidence", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(30),
+        event(1, "measure", "source", {
+          name: "people reached",
+          value: 40,
+          unit: "people",
+        }),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(1);
+  });
+
   it("states a failed check before pace", () => {
     const r = readingsFrom(
       [repo],
@@ -214,6 +292,48 @@ describe("readingsFrom", () => {
       NOW,
     );
     expect(r.focus).toBe("Its last check failed: Home page.");
+  });
+
+  it("never counts a site check as a day worked or as progress", () => {
+    const site: RecordSource = {
+      ...repo,
+      kind: "site",
+      key: "site:koda.dev",
+      label: "koda.dev",
+      url: "https://koda.dev",
+    };
+    const checked = (daysAgo: number) =>
+      event(daysAgo, "check", "source", {
+        name: "Site answers",
+        result: "pass",
+        simulated: false,
+      });
+    const r = readingsFrom([site], [checked(0), checked(1), checked(6)], NOW);
+    expect(r.measures.daysWorked).toBe(0);
+    expect(r.measures.sessions.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(r.measures.busiestHour).toBeNull();
+    expect(r.lastEvidenceAt).toBeNull();
+    expect(r.sinceEvidence).toBeNull();
+    expect(r.reports.progress).toBe(false);
+    expect(r.lanes.checked.reduce((a, b) => a + b, 0)).toBe(3);
+    expect(r.focus).toBe("Nothing connected shows work on it yet.");
+  });
+
+  it("counts Quiet from the last work, not a later check", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(6),
+        event(0, "check", "source", {
+          name: "Site answers",
+          result: "pass",
+          simulated: false,
+        }),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(6);
+    expect(r.measures.daysWorked).toBe(1);
   });
 
   it("otherwise states days worked as a fact", () => {

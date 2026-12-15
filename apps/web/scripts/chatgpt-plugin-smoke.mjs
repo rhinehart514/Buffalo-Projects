@@ -19,6 +19,7 @@ export const publicToolNames = [
   "report_job_issue",
   "get_jobs_report",
   "get_pay_by_role",
+  "get_occupation_figures",
   "search_events",
   "get_event",
   "get_event_history",
@@ -30,6 +31,7 @@ export const publicToolNames = [
   "find_funding_calls",
   "list_federal_buyers",
   "check_project_address",
+  "sign_in",
 ].sort();
 
 export function assertToolContract(tools) {
@@ -58,6 +60,7 @@ export function assertToolContract(tools) {
         "list_job_sources",
         "get_jobs_report",
         "get_pay_by_role",
+        "get_occupation_figures",
         "search_events",
         "get_event",
         "get_event_history",

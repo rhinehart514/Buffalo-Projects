@@ -169,6 +169,13 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
+  it("sends /saved to the map's Saved view", () => {
+    const response = proxy(request("/saved"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://buffaloprojects.com/map?saved=1",
+    );
+  });
   it("keeps shared views where they are", () => {
     expect(proxy(request("/grid/share-token")).headers.has("location")).toBe(
       false,

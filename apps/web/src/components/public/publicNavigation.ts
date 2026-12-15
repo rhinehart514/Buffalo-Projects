@@ -31,7 +31,7 @@ const ORGANIZATIONS: ShellPlace = {
 };
 // Never a bare "Projects": on a site called Buffalo Projects it reads as a
 // list of Buffalo's projects (12/14). Signed out it is where one starts;
-// signed in, Your projects leads the sidebar (YOUR_PLACES).
+// signed in, Projects leads the sidebar (`yourPlaces`).
 const PROJECTS: ShellPlace = {
   key: "projects",
   href: PROJECTS_PATH,
@@ -54,25 +54,41 @@ export function shellPlaces(): ShellPlace[] {
 
 /** A place that is the signed-in person's own, above Buffalo's places. */
 export interface YourPlace {
-  readonly key: "week" | "projects" | "sources" | "saved";
+  readonly key: "week" | "projects" | "start" | "sources" | "agents" | "saved";
   readonly href: string;
   readonly label: string;
 }
 
 export const WEEK_PATH = "/week";
+/** What you saved: the jobs and events you kept, on the map. */
+export const SAVED_PATH = `${MAP_PATH}?saved=1`;
+
+const WEEK: YourPlace = { key: "week", href: WEEK_PATH, label: "Your week" };
+const SAVED: YourPlace = { key: "saved", href: SAVED_PATH, label: "Saved" };
 
 /**
- * Signed in, your own places lead the sidebar (12/14): Your week (what is
- * new for what you follow, and what you applied to), Projects, Sources (what
- * every project's charts read), then what you saved. Agents joins once its
- * route ships; Settings and your profile stay in the avatar menu.
+ * Signed in, your own places lead the sidebar (12/14). With no project yet
+ * they are Your week, Saved and Start a project: nothing about building
+ * until something is being built. From the first project: Your week,
+ * Projects, Sources (what each project's charts check), Agents (who works on
+ * your projects), then Saved. Settings stay in the account menu.
  */
-export const YOUR_PLACES: readonly YourPlace[] = [
-  { key: "week", href: WEEK_PATH, label: "Your week" },
-  { key: "projects", href: PROJECTS_PATH, label: "Projects" },
-  { key: "sources", href: "/sources", label: "Sources" },
-  { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
-];
+export function yourPlaces(projects: number): readonly YourPlace[] {
+  if (projects === 0) {
+    return [
+      WEEK,
+      SAVED,
+      { key: "start", href: PROJECTS_PATH, label: "Start a project" },
+    ];
+  }
+  return [
+    WEEK,
+    { key: "projects", href: PROJECTS_PATH, label: "Projects" },
+    { key: "sources", href: "/sources", label: "Sources" },
+    { key: "agents", href: "/agents", label: "Agents" },
+    SAVED,
+  ];
+}
 
 /** Whether your place holds the page at `pathname`. */
 export function isYourPlaceCurrent(
@@ -85,7 +101,13 @@ export function isYourPlaceCurrent(
   if (place.key === "sources") {
     return /^\/sources(?:\/|$)/u.test(pathname);
   }
-  return place.key === "projects" && PROJECT_PATH.test(pathname);
+  if (place.key === "agents") {
+    return /^\/agents(?:\/|$)/u.test(pathname);
+  }
+  return (
+    (place.key === "projects" || place.key === "start") &&
+    PROJECT_PATH.test(pathname)
+  );
 }
 
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
@@ -104,13 +126,13 @@ export function isShellPlaceCurrent(
   return SHELL_CURRENT[place.key](pathname);
 }
 
-// Art-directed pages draw their own room and keep the one top bar (or hide
-// it): Tuesday nights.
-const OWN_CHROME = /^\/tuesdays(?:\/|$)/u;
+// Art-directed pages that keep the one top bar instead of the sidebar. None
+// today: Tuesday nights joined the sidebar like every page (12/15).
+const OWN_CHROME: readonly RegExp[] = [];
 
 /** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
 export function keepsOwnChrome(pathname: string): boolean {
-  return OWN_CHROME.test(pathname);
+  return OWN_CHROME.some((page) => page.test(pathname));
 }
 
 // Every sitemap page needs an inbound link, or search engines treat it as an
@@ -234,8 +256,8 @@ export function siteSearchFor(
     return {
       action: "/funding",
       hidden: {},
-      placeholder: "Search money and programs",
-      label: "Search money and programs for founders",
+      placeholder: "Search funding",
+      label: "Search funding for builders",
     };
   }
   if (pathname === MAP_PATH || pathname.startsWith(`${MAP_PATH}/`)) {

@@ -62,159 +62,50 @@ export default function AboutPage() {
       />
       <article>
         <DetailHead
-          title="People should be able to build more in Buffalo."
-          lede={
-            <>
-              {SITE_STATEMENT} We want to build technology that helps people,
-              small teams, and organizations take on work they couldn’t
-              reasonably attempt before.
-            </>
-          }
-        >
-          <div className={styles["principles"]}>
-            <p className="eyebrow">Built here. For people here.</p>
-            <p className="mt-2 text-control leading-body text-ink-2">
-              Everything Buffalo Projects provides to an individual is free.
-              Your work stays yours. Organizations keep control of what they
-              offer.
-            </p>
-          </div>
-        </DetailHead>
+          title="About Buffalo Projects"
+          lede="Buffalo Projects is a free list of every job, event, organization and funding program in Buffalo and WNY, checked daily against each one’s own page. Builders keep their projects here privately, checked every night. Every Tuesday, people building things meet at 469 Franklin, which is independently operated."
+        />
 
         <div className={styles["story"]}>
-          <section id="new-chapter" className={styles["chapter"]}>
-            <p className="eyebrow">The next Buffalo Projects</p>
-            <h2>A new chapter for Buffalo Projects.</h2>
-            <p className="mt-4">
-              Buffalo Projects started with students who wanted a place to
-              develop their ideas and show their work. Since then, we’ve built
-              project tools, launched Jobs and Events, and kept pushing on what
-              this could become.
-            </p>
-            <p className="mt-4">
-              Now we’re bringing much more of that work into Buffalo Projects:
-              Tuesday nights, tools for Organizations, personal profiles, and
-              better ways to develop and share your projects. Organizations can
-              maintain their own information and use supported embeds on their
-              own websites.
-            </p>
-            <p className="mt-4">
-              Our ambition is to increase what people can make happen in
-              Buffalo. This release puts more of that ambition into your hands.
-            </p>
-          </section>
-          <nav className={styles["releaseNav"]} aria-label="In this release">
-            <a href="#tuesday-nights">
-              <span>01</span>Tuesday nights<span aria-hidden="true">↘</span>
-            </a>
-            <a href="#organizations">
-              <span>02</span>Organizations<span aria-hidden="true">↘</span>
-            </a>
-            <a href="#your-work">
-              <span>03</span>Your work<span aria-hidden="true">↘</span>
-            </a>
-            <a href="#discovery">
-              <span>04</span>Jobs + Events<span aria-hidden="true">↘</span>
-            </a>
-          </nav>
-          <section id="tuesday-nights">
-            <p className="eyebrow">01 / Tuesday nights</p>
-            <h2>Every Tuesday at 469 Franklin</h2>
-            <p className="mt-4">
-              Startup people and business leaders meet every Tuesday, 6–9 pm, at
-              469 Franklin Makerspace. It’s free; just come.
-            </p>
-            <p className="mt-4">
-              469 Franklin Makerspace is independently owned and operated. Its
-              operator decides what happens there, who can participate, and what
-              to publish about equipment, access, and availability.
-            </p>
-            <p className="mt-5">
-              <Link className="underline underline-offset-4" href="/tuesdays">
-                About Tuesday nights
-              </Link>
-            </p>
-          </section>
-          <section id="organizations">
-            <p className="eyebrow">02 / Organizations</p>
-            <h2>More control over what you offer</h2>
-            <p className="mt-4">
-              Organization pages bring source-backed public information
-              together. Authorized stewards can edit their own information,
-              preview it, publish it, and choose where an embed can appear. An
-              organization keeps its identity and decisions. Requesting
-              stewardship starts a review; it does not grant editing access.
-            </p>
-            <p className="mt-5">
-              <Link
-                className="underline underline-offset-4"
-                href="/organizations"
-              >
-                Explore Organizations
-              </Link>
-            </p>
-          </section>
-          <section id="your-work">
-            <p className="eyebrow">03 / Your work</p>
-            <h2>Room for your own work</h2>
-            <p className="mt-4">
-              Start a private project, return to your work, and choose what to
-              share. Creating an account or a project does not publish it, and
-              you do not need either to explore Jobs and Events.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-5">
-              <Link className="underline underline-offset-4" href="/app">
-                Your work
-              </Link>
-            </div>
-          </section>
-          <section id="discovery">
-            <p className="eyebrow">04 / Jobs + Events</p>
-            <h2>Keep finding what’s happening here</h2>
-            <p className="mt-4">
-              Jobs and Events remain free to explore without an account. Search,
-              save in your browser, and continue with the employer or organizer
-              responsible for each one. Those sources keep control of
-              applications, registration, and participation.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-5">
-              <Link className="underline underline-offset-4" href="/jobs">
-                Find Jobs
-              </Link>
-              <Link className="underline underline-offset-4" href="/events">
-                Explore Events
-              </Link>
-            </div>
-          </section>
-          <section>
+          <section id="free">
             <h2>Free for the person</h2>
             <p className="mt-4">
               Everything Buffalo Projects provides to an individual is free.
-              People stay in charge of their work and choices. Other
-              organizations may charge for what they provide, and Buffalo
-              Projects will say who owns each next step.
+              Employers, organizers and programs keep control of applications,
+              registration and who gets in.
             </p>
           </section>
-          <section>
+          <section id="responsible">
             <h2>Who is responsible</h2>
             <p className="mt-4">
               Buffalo Projects was founded by Jacob Rhinehart in Buffalo, New
-              York. The project publishes what it can support with evidence and
-              labels plans as plans.
+              York. It publishes only what a source said, and links the source.
             </p>
           </section>
           <nav className="flex flex-wrap gap-5 border-t border-line pt-8 text-control text-ink">
             <Link
               className="focus-blue underline underline-offset-4"
+              href="/projects"
+            >
+              Start a project
+            </Link>
+            <Link
+              className="focus-blue underline underline-offset-4"
+              href="/tuesdays"
+            >
+              Tuesday nights
+            </Link>
+            <Link
+              className="focus-blue underline underline-offset-4"
               href="/methodology/jobs-and-events"
             >
-              Read the publishing methodology
+              How we check jobs and events
             </Link>
             <Link
               className="focus-blue underline underline-offset-4"
               href="/reports/buffalo-jobs"
             >
-              Read the latest jobs report
+              The latest jobs report
             </Link>
           </nav>
         </div>

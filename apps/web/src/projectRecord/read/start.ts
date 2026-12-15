@@ -15,7 +15,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { RecordRuleBroken, sha256, sourceKey, type ActorGrant } from "../core";
 import {
   assertCanStart,
-  attachSource,
+  attachOrRelease,
   createProject,
   findProjectBySource,
   loadProject,
@@ -25,7 +25,8 @@ import {
 } from "../store";
 
 import { GitHubLimited, GitHubMissing, repoFullName } from "./github";
-import { classifyAddress, PUBLIC_KINDS } from "./public";
+import { checkProof, proofAsk, type ProofAsk } from "./proof";
+import { classifyAddress, PUBLIC_KINDS, refusedAtPaste } from "./public";
 import {
   readPublicInto,
   readRepoInto,
@@ -40,25 +41,55 @@ const GITHUB_KEY = "repo:github.com/";
 /**
  * What came of reading a source just attached. read: its history is in.
  * nightly: GitHub said wait, so the nightly read fills it. unreadable: GitHub
- * doesn't show it publicly (private, renamed or misspelled). null: a kind the
- * record doesn't read itself.
+ * doesn't show it publicly (private, renamed or misspelled). unconfirmed: an
+ * outside service's page waits until it shows its code (`confirm`), and
+ * nothing is read before then. null: a kind the record doesn't read itself.
  */
-export type HistoryRead = "read" | "nightly" | "unreadable" | null;
+export type HistoryRead =
+  | "read"
+  | "nightly"
+  | "unreadable"
+  | "unconfirmed"
+  | null;
 
 interface ReadNow {
   readonly history: HistoryRead;
   /** What the repository says it is, on GitHub. */
   readonly description?: string | null;
+  /** What an unconfirmed source asks: its code, and where on its page it goes. */
+  readonly confirm?: ProofAsk | null;
 }
 
 async function readNow(
   db: Firestore,
-  uid: string,
+  grant: ActorGrant,
   projectId: string,
   source: RecordSource,
   now: Date,
   deps: ReadDeps,
 ): Promise<ReadNow> {
+  const uid = grant.principalId;
+  if (source.proof) {
+    // Just attached, its code is new; attached again, this is the check.
+    const check =
+      source.proof.askedAt === now.toISOString()
+        ? null
+        : await checkProof(db, grant, projectId, source, now, deps);
+    if (check?.status === "taken") {
+      throw new RecordRuleBroken(
+        "taken",
+        "Someone confirmed that address on their project first, so it was taken off this one",
+      );
+    }
+    if (check?.status === "confirmed") {
+      return {
+        history: check.read ? "read" : null,
+        description: check.description,
+        confirm: null,
+      };
+    }
+    return { history: "unconfirmed", confirm: proofAsk(source) };
+  }
   try {
     if (source.kind === "repo" && source.key.startsWith(GITHUB_KEY)) {
       const read = await readRepoInto(
@@ -113,21 +144,9 @@ export async function attachAndRead(
   now: Date,
   deps: ReadDeps = {},
 ): Promise<{ source: RecordSource; history: HistoryRead } & ReadNow> {
-  const source = await attachSource(
-    db,
-    grant,
-    projectId,
-    await asRecognized(input, deps),
-    now,
-  );
-  const read = await readNow(
-    db,
-    grant.principalId,
-    projectId,
-    source,
-    now,
-    deps,
-  );
+  const recognized = await asRecognized(input, deps);
+  const source = await attachOrRelease(db, grant, projectId, recognized, now);
+  const read = await readNow(db, grant, projectId, source, now, deps);
   return { source, ...read };
 }
 
@@ -143,8 +162,15 @@ async function asRecognized<
   }
   const url = checkableAddress(input.ref);
   const known = url
-    ? await classifyAddress(url, { fetcher: deps.publicFetcher })
+    ? await classifyAddress(url, {
+        fetcher: deps.publicFetcher,
+        robots: deps.robots,
+      })
     : null;
+  const refused = refusedAtPaste(known);
+  if (refused) {
+    throw new RecordRuleBroken("invalid", refused);
+  }
   return known
     ? {
         ...input,
@@ -194,7 +220,14 @@ async function wantedSources(
     // A channel, package, store, events page or campaign is read as what it is.
     const known = fullName
       ? null
-      : await classifyAddress(url, { fetcher: deps.publicFetcher });
+      : await classifyAddress(url, {
+          fetcher: deps.publicFetcher,
+          robots: deps.robots,
+        });
+    const refused = refusedAtPaste(known);
+    if (refused) {
+      throw new RecordRuleBroken("invalid", `site: ${refused}`);
+    }
     wanted.push(
       fullName
         ? {
@@ -218,6 +251,7 @@ export interface Started {
     kind: SourceKind;
     label: string;
     history: HistoryRead;
+    confirm: ProofAsk | null;
   }[];
 }
 
@@ -297,6 +331,7 @@ export async function startProject(
       kind: attached.source.kind,
       label: attached.source.label,
       history: attached.history,
+      confirm: attached.confirm ?? null,
     });
     described ??= attached.description?.trim() || null;
   }

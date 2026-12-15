@@ -20,13 +20,17 @@ import {
   type TouchEvent,
 } from "react";
 
+import { holdNavigation, LinkPending } from "./navigationPending";
+
 export type LinkProps = ComponentProps<typeof NextLink>;
 
 export function Link({
   prefetch,
+  onNavigate,
   onMouseEnter,
   onTouchStart,
   onFocus,
+  children,
   ...rest
 }: LinkProps) {
   const [intent, setIntent] = useState(false);
@@ -35,6 +39,10 @@ export function Link({
       {...rest}
       // null is Next's default prefetch; false holds it until intent.
       prefetch={prefetch !== undefined ? prefetch : intent ? null : false}
+      onNavigate={(event) => {
+        holdNavigation(rest.href);
+        onNavigate?.(event);
+      }}
       onMouseEnter={(event: MouseEvent<HTMLAnchorElement>) => {
         setIntent(true);
         onMouseEnter?.(event);
@@ -47,6 +55,10 @@ export function Link({
         setIntent(true);
         onFocus?.(event);
       }}
-    />
+    >
+      {children}
+      {/* Reports while its page is on the way: the shell's brand shows it. */}
+      <LinkPending />
+    </NextLink>
   );
 }

@@ -8,6 +8,8 @@ import { defineConfig } from "vitest/config";
 
 import tsconfig from "../../tsconfig.base.json";
 
+import SNAPSHOT_FILES from "./src/data/snapshotFiles.json";
+
 import { withoutLiveServiceKeys } from "./src/test/live-service-env";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -24,28 +26,49 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
-      alias: {
-        // Ahead of "@": next/font only runs inside Next's compiler.
-        "@/fonts/franklin": path.resolve(__dirname, "./src/test/franklin.ts"),
-        "@/fonts/funnel": path.resolve(__dirname, "./src/test/funnel.ts"),
-        "@": path.resolve(__dirname, "./src"),
-        "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
-        ...Object.fromEntries(
-          Object.entries(tsconfig.compilerOptions.paths).flatMap(
-            ([name, sources]) =>
-              sources
-                .slice(0, 1)
-                .map((source) => [
-                  name.includes("*") ? name.replace("/*", "") : name,
-                  path.resolve(
-                    __dirname,
-                    "../..",
-                    name.includes("*") ? source.replace("/*", "") : source,
-                  ),
-                ]),
+      alias: [
+        // Unit tests read the fixed sample in src/test/snapshots, never the
+        // published snapshots in src/data: those change with every daily
+        // refresh, and tests that counted them failed the refresh five times
+        // (AGENTS.md safeguard 4). scripts/check-live-data-tests.mjs keeps
+        // tests from reading src/data around this.
+        {
+          find: /^@\/data\/bundledSnapshots$/u,
+          replacement: path.resolve(
+            __dirname,
+            "./src/test/fixtureSnapshots.ts",
           ),
-        ),
-      },
+        },
+        ...Object.values(SNAPSHOT_FILES).map((file) => ({
+          find: new RegExp(
+            `^(?:@/data/|\\./)${file.replace(".", "\\.")}$`,
+            "u",
+          ),
+          replacement: path.resolve(__dirname, "./src/test/snapshots", file),
+        })),
+        ...Object.entries({
+          // Ahead of "@": next/font only runs inside Next's compiler.
+          "@/fonts/franklin": path.resolve(__dirname, "./src/test/franklin.ts"),
+          "@/fonts/funnel": path.resolve(__dirname, "./src/test/funnel.ts"),
+          "@": path.resolve(__dirname, "./src"),
+          "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
+          ...Object.fromEntries(
+            Object.entries(tsconfig.compilerOptions.paths).flatMap(
+              ([name, sources]) =>
+                sources
+                  .slice(0, 1)
+                  .map((source) => [
+                    name.includes("*") ? name.replace("/*", "") : name,
+                    path.resolve(
+                      __dirname,
+                      "../..",
+                      name.includes("*") ? source.replace("/*", "") : source,
+                    ),
+                  ]),
+            ),
+          ),
+        }).map(([find, replacement]) => ({ find, replacement })),
+      ],
     },
     test: {
       // Most tests are plain logic and don't need a DOM, so they run in Node.

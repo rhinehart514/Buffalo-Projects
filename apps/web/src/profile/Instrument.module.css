@@ -281,6 +281,7 @@ h1.statement {
    button:disabled, which faded it a second time. */
 :is(.primary, [data-variant="move"]):disabled {
   background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-ink-2);
   cursor: default;
   opacity: 1;
@@ -667,7 +668,7 @@ h1.statement {
 }
 
 .screen .cell[aria-expanded="true"] {
-  background: var(--color-well);
+  background: var(--color-hover);
   box-shadow: 0 0 transparent;
   outline: 2px solid var(--color-action);
   outline-offset: 4px;
@@ -684,7 +685,7 @@ h1.statement {
   }
 
   .row[data-lift] .cell:hover:not([aria-expanded="true"]) {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 
   .cell:hover .chevron {
@@ -1138,7 +1139,7 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .choice:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -1270,7 +1271,7 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .paper:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -1527,12 +1528,12 @@ a.name:focus-visible,
 }
 
 .result[aria-expanded="true"] {
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 
 @media (hover: hover) {
   .result:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -1882,7 +1883,7 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .teamRow:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -2132,7 +2133,7 @@ a.name:focus-visible,
 }
 
 .findItem[aria-selected="true"] {
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 
 .findItem:active {
@@ -2209,6 +2210,7 @@ a.name:focus-visible,
     [data-variant="link"]
   ) {
   background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 /* The team's name is its page title; renaming swaps it for a field. */
@@ -2242,7 +2244,7 @@ a.name:focus-visible,
 
 @media (hover: hover) {
   .skillRow:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 

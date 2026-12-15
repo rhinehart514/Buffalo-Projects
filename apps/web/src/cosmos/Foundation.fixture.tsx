@@ -6,7 +6,7 @@ const colorRoles = [
   ["Field subtle", "var(--color-hover)"],
   ["Surface", "var(--color-card)"],
   ["Raised", "var(--color-card)"],
-  ["Hover", "var(--color-well)"],
+  ["Hover", "var(--color-hover)"],
   ["Pressed", "var(--color-hover)"],
   ["Orientation", "var(--color-live-tint)"],
   ["Buffalo blue", "var(--color-action)"],

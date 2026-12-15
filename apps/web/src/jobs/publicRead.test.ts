@@ -103,7 +103,7 @@ describe("single published opening reads", () => {
       now,
       publicSnapshotFixture([stated]),
     );
-    expect(opening?.pay).toBe("$22.00–$26.00 an hour");
+    expect(opening?.pay).toBe("$22–$26 an hour");
     expect(opening?.postedPay).toEqual({
       min: 22,
       max: 26,

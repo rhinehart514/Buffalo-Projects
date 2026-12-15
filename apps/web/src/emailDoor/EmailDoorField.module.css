@@ -200,7 +200,7 @@
 
 @media (hover: hover) {
   .text:hover:not(:disabled) {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 

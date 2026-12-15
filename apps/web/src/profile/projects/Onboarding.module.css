@@ -7,14 +7,6 @@
   padding-top: calc(var(--spacing) * 6);
 }
 
-/* "Step 2 of 3", sitting 8 above the line it introduces. */
-.where {
-  margin: 0 0 calc(var(--spacing) * -4);
-  color: var(--color-ink-3);
-  font-size: var(--text-micro);
-  letter-spacing: var(--text-micro--letter-spacing);
-}
-
 .lead {
   display: grid;
   gap: calc(var(--spacing) * 2);
@@ -163,6 +155,8 @@
   display: grid;
   min-width: 0;
   gap: calc(var(--spacing) * 2);
+  /* A figure with no chart under it starts level with one that has one. */
+  align-self: start;
 }
 
 /* Named only on a phone, where there is no head. */
@@ -290,4 +284,31 @@
   .headings {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* What you want, on a phone: one line a card, so the button stays on the
+   first screen. */
+@media (max-width: 639px) {
+  .body [data-slot="choice-card-description"] {
+    display: none;
+  }
+}
+
+/* The Stage, and where a Live one came from. */
+.stage {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: baseline;
+}
+
+.stageFrom {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+}
+
+/* Keep with email opens under what's open, not over it. */
+.email {
+  margin-top: calc(var(--spacing) * 2);
 }

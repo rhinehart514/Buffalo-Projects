@@ -53,10 +53,16 @@ export interface FundingIndexItem {
   readonly id: string;
   readonly href: string;
   readonly name: string;
+  /** Who runs it, said short ("Reach East"). */
   readonly organizer: string;
+  /** The town its own page puts it in, when that isn't Buffalo ("Rochester"). */
+  readonly place: string | null;
+  /** Our own path to the organizer's logo; null shows nothing. */
+  readonly mark?: string | null;
   readonly kind: string;
   readonly group: Group;
   readonly award: string | null;
+  /** "27 days" to a deadline, else "Rolling" or "Opens Jan 15". */
   readonly when: string;
   /** Sorts deadlines first, soonest first; rolling, then upcoming, after. */
   readonly whenSort: string;
@@ -100,6 +106,36 @@ const FIT_ORDER: Record<FundingFitState, number> = {
 };
 
 const STORAGE_KEY = "buffalo-funding-fit";
+
+/**
+ * The address of one filter with everything else the page holds, so a chip
+ * can be shared and opened in a new tab like every other list's.
+ */
+function filterHref(address: Address, show: Filter): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries({ ...address, show })) {
+    if (value === null || value === "" || (key === "show" && value === "all")) {
+      continue;
+    }
+    params.set(key, String(value));
+  }
+  const search = params.toString();
+  return search ? `/funding?${search}` : "/funding";
+}
+
+function inFilter(
+  item: FundingIndexItem,
+  filter: Filter,
+  fit: FundingFitState | undefined,
+): boolean {
+  return filter === "all"
+    ? true
+    : filter === "fits"
+      ? fit === "open"
+      : filter === "no-equity"
+        ? item.noEquity
+        : item.group === filter;
+}
 
 const MWBE_KEYS = ["yes", "no"] as const;
 const MWBE_LABELS = { yes: "Yes", no: "No" } as const;
@@ -185,7 +221,16 @@ function writeAnswers(answers: FundingAnswers): void {
 }
 
 function columns(personal: boolean): readonly GridColumn<Column>[] {
+  // The deadline leads, as a mono figure in its own column, the way every
+  // deadline row on the site reads (home, Projects, the start flow).
   return [
+    {
+      key: "when",
+      header: "Deadline",
+      width: "sm",
+      sortable: true,
+      ...(personal ? { hideBelow: "md" as const } : { phone: "side" as const }),
+    },
     {
       key: "name",
       header: "Program",
@@ -196,7 +241,7 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
     {
       key: "organizer",
       header: "Run by",
-      width: "md",
+      width: "lg",
       sortable: true,
       hideBelow: "lg",
     },
@@ -206,19 +251,12 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
           {
             key: "fit" as const,
             header: "Your fit",
-            width: "sm" as const,
+            width: "md" as const,
             sortable: true,
             phone: "side" as const,
           },
         ]
       : []),
-    {
-      key: "when",
-      header: "Apply by",
-      width: "sm",
-      sortable: true,
-      ...(personal ? { hideBelow: "md" as const } : { phone: "side" as const }),
-    },
   ];
 }
 
@@ -230,9 +268,18 @@ function fundingRow(
     id: item.id,
     label: `${item.name}, ${item.organizer}`,
     href: item.href,
-    pictures: { name: <Mark name={item.organizer} size="sm" /> },
+    pictures: {
+      name: <Mark name={item.organizer} src={item.mark} size="sm" />,
+    },
     cells: {
-      name: <Link href={item.href}>{item.name}</Link>,
+      name: (
+        <>
+          <Link href={item.href}>{item.name}</Link>
+          {item.place && item.place !== "Buffalo" ? (
+            <span className={styles["rowPlace"]}> · {item.place}</span>
+          ) : null}
+        </>
+      ),
       organizer: item.organizer,
       award: item.award ?? (
         <span className={styles["unstated"]}>Not stated</span>
@@ -243,7 +290,11 @@ function fundingRow(
         </StatusWord>
       ) : null,
       when: (
-        <span className={cn(item.dueSoon && styles["soon"])}>{item.when}</span>
+        <span
+          className={cn(styles["whenCell"], item.dueSoon && styles["soon"])}
+        >
+          {item.when}
+        </span>
       ),
     },
     sort: {
@@ -402,21 +453,20 @@ function FundingIndexBody({
       ),
     [items, personal, counts.open],
   );
-  const rows = useMemo(() => {
+  // What the search finds; each chip counts its share of it.
+  const found = useMemo(() => {
     const words = query
       .trim()
       .toLocaleLowerCase()
       .split(/\s+/u)
       .filter(Boolean);
-    const shown = items.filter(
-      (item) =>
-        words.every((word) => item.searchText.includes(word)) &&
-        (filter === "all" ||
-          (filter === "fits"
-            ? fits.get(item.id)?.state === "open"
-            : filter === "no-equity"
-              ? item.noEquity
-              : item.group === filter)),
+    return items.filter((item) =>
+      words.every((word) => item.searchText.includes(word)),
+    );
+  }, [items, query]);
+  const rows = useMemo(() => {
+    const shown = found.filter((item) =>
+      inFilter(item, filter, fits.get(item.id)?.state),
     );
     // With answers, what's open to them leads; each group keeps deadline order.
     const ordered = personal
@@ -429,7 +479,7 @@ function FundingIndexBody({
     return ordered.map((item) =>
       fundingRow(item, personal ? (fits.get(item.id)?.state ?? null) : null),
     );
-  }, [items, query, filter, fits, personal]);
+  }, [found, filter, fits, personal]);
 
   return (
     <>
@@ -444,42 +494,42 @@ function FundingIndexBody({
         </div>
         <div className={styles["questions"]}>
           <Question
-            label="Where is your company?"
+            label="Where it’s based"
             value={answers.place}
             keys={FUNDING_PLACES}
             labels={FUNDING_PLACE_LABELS}
             onChange={(place) => answer({ ...answers, place })}
           />
           <Question
-            label="How long has it been running?"
+            label="How long it’s run"
             value={answers.age}
             keys={FUNDING_AGES}
             labels={FUNDING_AGE_LABELS}
             onChange={(age) => answer({ ...answers, age })}
           />
           <Question
-            label="How many people work on it, counting you?"
+            label="Team, counting you"
             value={answers.team}
             keys={FUNDING_TEAMS}
             labels={FUNDING_TEAM_LABELS}
             onChange={(team) => answer({ ...answers, team })}
           />
           <Question
-            label="How much investment has it raised?"
+            label="Investment raised"
             value={answers.raised}
             keys={FUNDING_RAISED}
             labels={FUNDING_RAISED_LABELS}
             onChange={(raised) => answer({ ...answers, raised })}
           />
           <Question
-            label="What does it do?"
+            label="What it does"
             value={answers.sector}
             keys={FUNDING_SECTORS}
             labels={FUNDING_SECTOR_LABELS}
             onChange={(sector) => answer({ ...answers, sector })}
           />
           <Question
-            label="Is it certified by New York State as minority- or women-owned?"
+            label="NYS-certified minority- or women-owned"
             value={
               answers.mwbeCertified === undefined
                 ? undefined
@@ -531,21 +581,44 @@ function FundingIndexBody({
             autoComplete="off"
           />
         </div>
-        <div className={styles["filters"]} role="group" aria-label="Show">
-          {filters.map(([value, label]) => (
-            <Button
-              key={value}
-              variant="ghost"
-              type="button"
-              className={styles["filter"]}
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-        <p className={styles["count"]} aria-live="polite">
+        {/* The same chips as every Index list: links, sized to their words,
+            each with how many it holds, wrapping on a phone. */}
+        <nav className={styles["filters"]} aria-label="Show">
+          <ul>
+            {filters.map(([value, label]) => (
+              <li key={value}>
+                <Link
+                  href={filterHref(address, value)}
+                  scroll={false}
+                  className={styles["chip"]}
+                  aria-current={filter === value ? "page" : undefined}
+                  onClick={(event) => {
+                    if (
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.button !== 0
+                    ) {
+                      return;
+                    }
+                    event.preventDefault();
+                    setFilter(value);
+                  }}
+                >
+                  {label}{" "}
+                  <span>
+                    {
+                      found.filter((item) =>
+                        inFilter(item, value, fits.get(item.id)?.state),
+                      ).length
+                    }
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="sr-only" aria-live="polite">
           {rows.length} open
         </p>
       </div>

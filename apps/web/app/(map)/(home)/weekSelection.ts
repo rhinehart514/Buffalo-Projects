@@ -1,25 +1,15 @@
 import { type EventWeek, itemCards, type WeekCard } from "@/events/week";
-import { fundingProgramPath } from "@/funding/catalog";
+import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
-import { fundingAward } from "@/funding/display";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
-import {
-  addDays,
-  dayNumber,
-  formatBuffaloDate,
-  todayIso,
-} from "@/time/buffaloDate";
+import { addDays, formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-/** How many events, jobs and deadlines the week shows before "All". */
+/** How many events and jobs the week shows before "All". */
 export const HOME_LIMITS = {
   events: 4,
   jobs: 8,
   jobsPerDay: 3,
-  deadlines: 3,
 } as const;
-
-/** A deadline this close is "closing soon". */
-export const CLOSING_WITHIN_DAYS = 40;
 
 export interface HomeEvent {
   readonly key: string;
@@ -58,17 +48,6 @@ export interface HomeJobDay {
   readonly jobs: readonly HomeJob[];
 }
 
-export interface HomeDeadline {
-  readonly id: string;
-  readonly name: string;
-  readonly path: string;
-  readonly days: number;
-  /** "Dec 23", the organizer's own date. */
-  readonly closes: string;
-  readonly organizer: string;
-  readonly award: string | null;
-}
-
 export interface HomeWeek {
   readonly today: string;
   readonly figures: {
@@ -83,7 +62,6 @@ export interface HomeWeek {
   readonly firstSeen: readonly number[];
   /** Where the week's new list starts, in ms. */
   readonly newSince: number;
-  readonly closing: readonly HomeDeadline[];
 }
 
 function dayWord(date: string, today: string): string {
@@ -175,65 +153,6 @@ export function selectWorthLeaving(
     .map((card) => homeEvent(card, week.today));
 }
 
-/** Days from today to a stated deadline, both Buffalo calendar days. */
-function daysUntil(deadline: string, today: string): number {
-  return dayNumber(deadline) - dayNumber(today);
-}
-
-/**
- * Programs whose stated deadline falls within the next forty days, soonest
- * first. Rolling programs and ones that open later have no countdown.
- */
-export function selectClosingSoon(
-  programs: readonly FundingProgram[],
-  today: string,
-  limit: number = HOME_LIMITS.deadlines,
-): HomeDeadline[] {
-  return programs
-    .flatMap((program) => {
-      if (program.status !== "deadline" || !program.deadline) {
-        return [];
-      }
-      const days = daysUntil(program.deadline, today);
-      if (days < 0 || days > CLOSING_WITHIN_DAYS) {
-        return [];
-      }
-      return [
-        {
-          id: program.id,
-          name: program.name,
-          path: fundingProgramPath(program.id),
-          days,
-          closes: formatBuffaloDate(program.deadline, {
-            month: "short",
-            year: undefined,
-          }),
-          organizer: program.organizer.name,
-          award: fundingAward(program),
-        },
-      ];
-    })
-    .sort(
-      (left, right) =>
-        left.days - right.days || left.name.localeCompare(right.name),
-    )
-    .slice(0, limit);
-}
-
-/** Open now: a deadline still ahead, or rolling. Not ones that open later. */
-export function countProgramsOpen(
-  programs: readonly FundingProgram[],
-  today: string,
-): number {
-  return programs.filter((program) =>
-    program.status === "rolling"
-      ? true
-      : program.status === "deadline" &&
-        program.deadline !== null &&
-        program.deadline >= today,
-  ).length;
-}
-
 function jobDayLabel(day: string, today: string): string {
   if (day === today) {
     return "Today";
@@ -319,12 +238,11 @@ export function buildHomeWeek({
     figures: {
       newJobs: newJobs.length,
       events: week.count,
-      programsOpen: countProgramsOpen(programs, today),
+      programsOpen: countFunding(today, programs).open,
     },
     events: selectWorthLeaving(week),
     jobDays: groupNewJobsByDay(newJobs, today),
     firstSeen: newJobs.map((job) => Date.parse(job.firstSeenAt)),
     newSince: Date.parse(newSince),
-    closing: selectClosingSoon(programs, today),
   };
 }

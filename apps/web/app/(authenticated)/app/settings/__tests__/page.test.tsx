@@ -32,6 +32,10 @@ const preview = {
   follows: 0,
   teamsDeleted: 0,
   teamsLeft: 0,
+  organizationRequests: 0,
+  shareLinks: 0,
+  emailSignups: 0,
+  signInLinks: 0,
 };
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,14 +53,20 @@ beforeEach(() => {
     ),
   );
 });
-it("lays Profile, Account, Agents, Alerts and Delete account down one column, with no tabs", async () => {
+it("lays Profile, Account, Agents, Saved searches and Delete account down one column, with no tabs", async () => {
   render(<SettingsPage />);
   expect(await screen.findByText("owner@test.local")).toBeVisible();
   expect(
     screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Profile", "Account", "Agents", "Alerts", "Delete account"]);
+  ).toEqual([
+    "Profile",
+    "Account",
+    "Agents",
+    "Saved searches",
+    "Delete account",
+  ]);
   expect(screen.getByRole("link", { name: "Open Agents" })).toHaveAttribute(
     "href",
     "/agents",

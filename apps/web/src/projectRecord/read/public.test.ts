@@ -4,8 +4,11 @@ import {
   classifyAddress,
   hostedOn,
   parseFeed,
+  proofText,
   readPublicSource,
   recognizePublic,
+  refusedAtPaste,
+  showsCode,
   type Fetcher,
 } from "./public";
 import { fakeWeb, json, status, text } from "./testWeb";
@@ -81,7 +84,13 @@ describe("recognizing a pasted address", () => {
     });
   });
 
-  it("keeps a service that refuses automated reads, marked as not read", () => {
+  it("recognizes a service that refuses automated reads only to refuse it at paste", () => {
+    expect(
+      refusedAtPaste(recognized("https://www.indiegogo.com/projects/lamp")),
+    ).toBe(
+      "Indiegogo doesn’t allow automated readers, so Buffalo Projects can’t read it. Paste your own site for it instead.",
+    );
+    expect(refusedAtPaste(recognized("https://ana.substack.com"))).toBeNull();
     expect(recognized("https://www.etsy.com/shop/AnaMakes")).toMatchObject({
       kind: "store",
       reader: null,
@@ -406,8 +415,11 @@ describe("reading what people make beyond GitHub", () => {
     expect(read?.events.map((e) => e.title)).toEqual([
       "Kickstarter campaign funded",
     ]);
-    expect(read?.lines.map((l) => l.text)).toContain(
-      "38,200.5 pledged, in the campaign's own currency",
+    expect(read?.lines.map((l) => l.text)).toEqual(
+      expect.arrayContaining([
+        "412 backers, per Kickstarter",
+        "38,200.5 pledged, in the campaign's own currency",
+      ]),
     );
   });
 
@@ -426,5 +438,309 @@ describe("reading what people make beyond GitHub", () => {
         { fetcher, now, since },
       ),
     ).toBeNull();
+  });
+});
+
+describe("reading the rest of what people make beyond GitHub", () => {
+  it("reads PyPI's release feed, since its robots.txt closes the JSON API to automated readers", async () => {
+    const { fetcher, calls } = web({
+      "https://pypi.org/robots.txt": text(
+        "User-agent: *\nDisallow: /pypi/*/json\nDisallow: /simple/\n",
+      ),
+      "https://pypi.org/rss/project/anatool/releases.xml": text(
+        `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>
+          <title>PyPI recent updates for anatool</title>
+          <link>https://pypi.org/project/anatool/</link>
+          <description>Recent updates to the Python Package Index for anatool</description>
+          <item><title>0.3.0</title><link>https://pypi.org/project/anatool/0.3.0/</link>
+            <description>Reads Buffalo bus times.</description><pubDate>Thu, 26 Nov 2026 15:58:35 GMT</pubDate></item>
+          <item><title>0.2.0</title><link>https://pypi.org/project/anatool/0.2.0/</link>
+            <description>Bus times.</description><pubDate>Mon, 31 Aug 2026 17:59:54 GMT</pubDate></item>
+        </channel></rss>`,
+        "application/rss+xml",
+      ),
+    });
+    const read = await readPublicSource(
+      "pypi",
+      { id: "s", url: "https://pypi.org/project/anatool", label: "anatool" },
+      { fetcher, now, since },
+    );
+    expect(read?.description).toBe("Reads Buffalo bus times.");
+    expect(read?.events.map((e) => [e.title, e.url, e.at])).toEqual([
+      [
+        "Released anatool 0.3.0",
+        "https://pypi.org/project/anatool/0.3.0/",
+        "2026-11-26T15:58:35.000Z",
+      ],
+    ]);
+    expect(read?.lines.map((l) => l.text)).toEqual([
+      "Reads Buffalo bus times.",
+      "Latest version 0.3.0, 2026-11-26",
+      "1 release in the last twelve weeks",
+    ]);
+    expect(calls.some((c) => c.url.includes("/pypi/anatool/json"))).toBe(false);
+  });
+
+  it("reads a Hugging Face model's commits, downloads and likes", async () => {
+    const { fetcher } = web({
+      "https://huggingface.co/api/models/ana/bus-model": json({
+        id: "ana/bus-model",
+        downloads: 3120,
+        likes: 18,
+      }),
+      "https://huggingface.co/api/models/ana/bus-model/commits/main": json([
+        {
+          id: "c2",
+          title: "Retrain on December",
+          date: "2026-12-05T10:00:00Z",
+        },
+        { id: "c1", title: "First weights", date: "2026-03-01T10:00:00Z" },
+      ]),
+    });
+    const read = await readPublicSource(
+      "huggingface",
+      {
+        id: "s",
+        url: "https://huggingface.co/ana/bus-model",
+        label: "ana/bus-model",
+      },
+      { fetcher, now, since },
+    );
+    expect(read?.events).toEqual([
+      expect.objectContaining({
+        kind: "commit",
+        title: "Retrain on December",
+        url: "https://huggingface.co/ana/bus-model/commit/c2",
+      }),
+    ]);
+    expect(read?.measures).toEqual([
+      expect.objectContaining({ name: "Downloads last 30 days", value: 3120 }),
+    ]);
+    expect(read?.lines.map((l) => l.text)).toEqual([
+      "1 commit in the last twelve weeks",
+      "3,120 downloads in the last 30 days, per Hugging Face",
+      "18 likes on Hugging Face",
+    ]);
+  });
+
+  it("reads an Apple Podcasts show from the feed Apple names for it", async () => {
+    const { fetcher } = web({
+      "https://itunes.apple.com/lookup?id=1200361736&entity=podcast": json({
+        results: [
+          {
+            collectionName: "Buffalo Builds",
+            feedUrl: "https://feeds.example.fm/buffalo-builds",
+          },
+        ],
+      }),
+      "https://feeds.example.fm/buffalo-builds": text(
+        `<rss><channel><title>Buffalo Builds (feed)</title>
+          <item><title>Episode 12: the bus app</title><link>https://example.fm/12</link><guid>ep12</guid><pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate></item>
+        </channel></rss>`,
+        "application/rss+xml",
+      ),
+    });
+    const read = await readPublicSource(
+      "podcast",
+      {
+        id: "s",
+        url: "https://podcasts.apple.com/podcast/id1200361736",
+        label: "Podcast 1200361736",
+      },
+      { fetcher, now, since },
+    );
+    expect(read?.name).toBe("Buffalo Builds");
+    expect(read?.events.map((e) => [e.title, e.url])).toEqual([
+      ["Episode: Episode 12: the bus app", "https://example.fm/12"],
+    ]);
+  });
+
+  it("reads a Medium writer's and a Substack's own feeds", async () => {
+    const post = (title: string, date: string) =>
+      `<item><title>${title}</title><link>https://example.com/${title.length}</link><guid>${title}</guid><pubDate>${date}</pubDate></item>`;
+    const { fetcher } = web({
+      "https://medium.com/feed/@ana": text(
+        `<rss><channel><title>Stories by Ana on Medium</title>${post("Why buses", "Tue, 01 Dec 2026 10:00:00 GMT")}</channel></rss>`,
+        "application/rss+xml",
+      ),
+      "https://ana.substack.com/feed": text(
+        `<rss><channel><title>Ana's Notes</title>${post("Week 12", "Fri, 11 Dec 2026 10:00:00 GMT")}${post("Week 1", "Fri, 02 Jan 2026 10:00:00 GMT")}</channel></rss>`,
+        "application/rss+xml",
+      ),
+    });
+    const medium = await readPublicSource(
+      "feed",
+      { id: "m", url: "https://medium.com/@ana", label: "@ana" },
+      { fetcher, now, since },
+    );
+    expect(medium?.events.map((e) => e.title)).toEqual(["Post: Why buses"]);
+    const substack = await readPublicSource(
+      "feed",
+      { id: "n", url: "https://ana.substack.com", label: "ana" },
+      { fetcher, now, since },
+    );
+    expect(substack?.name).toBe("Ana's Notes");
+    expect(substack?.events.map((e) => e.title)).toEqual(["Post: Week 12"]);
+    expect(substack?.lines.map((l) => l.text)).toContain(
+      "1 post in the last twelve weeks, per its feed",
+    );
+  });
+});
+
+describe("asking a host's rules for automated readers first", () => {
+  it("doesn't read a YouTube channel's feed, which youtube.com's robots.txt closes, and says so", async () => {
+    const { fetcher, calls } = web({
+      "https://www.youtube.com/robots.txt": text(
+        "User-agent: *\nDisallow: /feeds/videos.xml\nDisallow: /api/\n",
+      ),
+      "https://www.youtube.com/@ana": text(
+        '<html>"externalId":"UCabcdefghijklmnopqrstuv"</html>',
+        "text/html",
+      ),
+    });
+    const read = await readPublicSource(
+      "youtube",
+      { id: "s1", url: "https://www.youtube.com/@ana", label: "@ana" },
+      { fetcher, now, since },
+    );
+    expect(read).toEqual({
+      name: null,
+      description: null,
+      events: [],
+      measures: [],
+      refused: true,
+      lines: [
+        {
+          name: "not read",
+          text: "Not read: www.youtube.com's rules for automated readers don't allow /feeds/videos.xml",
+          source: "https://www.youtube.com/robots.txt",
+        },
+      ],
+    });
+    expect(calls.some((c) => c.url.includes("/feeds/videos.xml"))).toBe(false);
+  });
+
+  it("asks before Meetup's page-embedded data too, and treats unreadable rules as a no", async () => {
+    const { fetcher, calls } = web({
+      "https://www.meetup.com/robots.txt": status(503),
+    });
+    const read = await readPublicSource(
+      "meetup",
+      {
+        id: "s",
+        url: "https://www.meetup.com/buffalo-hardware/",
+        label: "buffalo-hardware",
+      },
+      { fetcher, now, since },
+    );
+    expect(read?.refused).toBe(true);
+    expect(read?.lines[0]?.text).toBe(
+      "Not read: www.meetup.com's rules for automated readers couldn't be read",
+    );
+    expect(calls.every((c) => c.url.endsWith("/robots.txt"))).toBe(true);
+  });
+
+  it("stops reading a page past its size limit as it streams, and writes nothing", async () => {
+    let pulled = 0;
+    const megabyte = new Uint8Array(1_000_000).fill(32);
+    const endless: Fetcher = (url) =>
+      Promise.resolve(
+        url.endsWith("/robots.txt")
+          ? new Response("not found", { status: 404 })
+          : new Response(
+              new ReadableStream<Uint8Array>({
+                pull(controller) {
+                  pulled += 1;
+                  controller.enqueue(megabyte);
+                },
+              }),
+              { headers: { "Content-Type": "application/rss+xml" } },
+            ),
+      );
+    const read = await readPublicSource(
+      "feed",
+      { id: "s", url: "https://ana.substack.com", label: "ana" },
+      { fetcher: endless, now, since },
+    );
+    expect(read).toBeNull();
+    // Four megabytes is the limit: it stopped within a chunk or two of it.
+    expect(pulled).toBeLessThan(8);
+  });
+
+  it("refuses a body that says up front it is too big, without reading it", async () => {
+    const { fetcher } = web({
+      "https://ana.substack.com/feed": () =>
+        new Response("<rss></rss>", {
+          headers: { "Content-Length": String(50_000_000) },
+        }),
+    });
+    expect(
+      await readPublicSource(
+        "feed",
+        { id: "s", url: "https://ana.substack.com", label: "ana" },
+        { fetcher, now, since },
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("looking for a source's code where only its owner writes", () => {
+  it("reads a YouTube channel's description, an npm README, a Hugging Face README and a PyPI project description", async () => {
+    const { fetcher } = web({
+      "https://www.youtube.com/@ana": text(
+        '<html><meta name="description" content="Ana builds bus apps. bp-k3x9qa"><script>"comment":"bp-zzzzzz"</script></html>',
+        "text/html",
+      ),
+      "https://registry.npmjs.org/@ana%2Ftool": json({
+        name: "@ana/tool",
+        description: "A tool",
+        readme: "# Tool\n\nConfirmed for Buffalo Projects: bp-n2m4p6",
+      }),
+      "https://huggingface.co/ana/bus-model/raw/main/README.md": text(
+        "---\nlicense: mit\n---\nbp-h7j8k9",
+      ),
+      "https://pypi.org/project/anatool/": text(
+        '<meta name="description" content="Reads bus times."><div class="project-description"><p>Code: <code>bp-p4q5r6</code></p></div><div class="project-description__sidebar">',
+        "text/html",
+      ),
+    });
+    const youtube = await proofText(
+      "youtube",
+      { url: "https://www.youtube.com/@ana" },
+      { fetcher },
+    );
+    expect(showsCode(youtube, "bp-k3x9qa")).toBe(true);
+    // Words anyone can write on the page never count.
+    expect(showsCode(youtube, "bp-zzzzzz")).toBe(false);
+    expect(
+      showsCode(
+        await proofText(
+          "npm",
+          { url: "https://www.npmjs.com/package/@ana/tool" },
+          { fetcher },
+        ),
+        "bp-n2m4p6",
+      ),
+    ).toBe(true);
+    expect(
+      showsCode(
+        await proofText(
+          "huggingface",
+          { url: "https://huggingface.co/ana/bus-model" },
+          { fetcher },
+        ),
+        "BP-H7J8K9",
+      ),
+    ).toBe(true);
+    expect(
+      showsCode(
+        await proofText(
+          "pypi",
+          { url: "https://pypi.org/project/anatool" },
+          { fetcher },
+        ),
+        "bp-p4q5r6",
+      ),
+    ).toBe(true);
   });
 });

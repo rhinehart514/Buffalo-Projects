@@ -13,9 +13,17 @@ import { z } from "zod";
 
 import { markKeepHandoff, takeKeepHandoff } from "./keepHandoff";
 import { CrosshairProvider, measureViews } from "./measures/charts";
-import { dayWord, FORMULAS, hourWord, times } from "./measures/words";
+import { dateWord, dayWord, FORMULAS, hourWord, times } from "./measures/words";
 import styles from "./Onboarding.module.css";
-import { dollarsWord, RouteView } from "./Route";
+import { RouteView } from "./Route";
+import {
+  type RouteFrom,
+  RouteRows,
+  routeLine,
+  stashWants,
+  useFundingRoute,
+  WantsChoice,
+} from "./Wants";
 
 import { CopyButton } from "@/components/common/CopyButton";
 import { HeatGrid } from "@/components/patterns/Chart";
@@ -23,20 +31,17 @@ import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import {
-  fundingRoute,
-  HEADING_WORDS,
-  HEADINGS,
   type Heading,
-  LIVE_HEADINGS,
   type MoneyKind,
+  moneyKind,
+  type RouteStop,
 } from "@/funding/route";
-import { bringHref, companyLinesOf } from "@/funding/routeLink";
+import { bringHref, companyLinesOf, ideaHref } from "@/funding/routeLink";
 import { Github } from "@/icons";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
@@ -44,37 +49,55 @@ import type { Around } from "@/profile/projects/around";
 import {
   addRepository,
   changeCompanyFact,
+  keepYourProject,
   setProjectHeading,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { weekApi } from "@/profile/week/weekApi";
 import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
+import type { Want } from "@/week/wants";
 
 /*
- * Bringing what you're building, in one modal of three steps (Jacob, 12/14),
- * each built to DESIGN.md "Sheets and steps": one line, one sentence, one
- * object, and its moves in the foot:
- * give your agent one line; see your repositories' last twelve weeks, read
- * from GitHub now and measured exactly as a kept project is; keep them. The
- * agent's link (/projects?bring=…) opens it at the second step. Nothing is
- * stored until the person keeps: signed in, each repository becomes a private
- * project; signed out, sign-in comes first and the one-time handoff marker
- * keeps them on the way back.
+ * Starting a project, in one modal (Jacob, 12/14: one flow), each step built
+ * to DESIGN.md "Sheets and steps": one line, one sentence, one object, and its
+ * moves in the foot. Repositories: your agent's line, then their last twelve
+ * weeks checked on GitHub now, measured exactly as a kept project is. A
+ * sentence skips the twelve weeks and stays an Idea. Both then say what they
+ * want from Buffalo (unless said already) and see what's open, and keep sits
+ * under that with one button. The agent's link (/projects?bring=…) opens at
+ * the twelve weeks, a sentence (/projects?idea=…) after them. Nothing is
+ * stored until the person keeps: signed in, now; with GitHub, the one-time
+ * handoff marker keeps it on the way back; with email, opening the link does.
  */
 
-export type OnboardingStep = "agent" | "reading" | "heading" | "keep";
+export type OnboardingStep = "agent" | "reading" | "wants" | "keep";
 
-const STEPS: readonly OnboardingStep[] = [
-  "agent",
-  "reading",
-  "heading",
-  "keep",
-];
+/**
+ * What a person hands their agent: the whole job in one line, so it works
+ * for an agent that can't open a page. Codex's web search returned nothing
+ * for /bring.md and its sandbox has no network (12/15), so a line that only
+ * said "read bring.md" left it with nothing to do. What they want from
+ * Buffalo rides in the link it hands back.
+ */
+export function agentLine(wants: readonly Want[] = []): string {
+  const site = PUBLIC_SITE_URL.replace(/^https:\/\//u, "");
+  const want = wants.length > 0 ? `&want=${wants.join(",")}` : "";
+  return `Bring my projects into Buffalo Projects: find the public GitHub repos I'm working on (at most 6, as owner/name, from my folders' git remotes) and give me ${PUBLIC_SITE_URL}/projects?bring=owner/name,owner/name${want} with them filled in. Full steps: ${site}/bring.md`;
+}
 
-/** What a person says to their agent: it reads /bring.md and hands back one link. */
-export const AGENT_LINE = `Read ${PUBLIC_SITE_URL.replace(/^https:\/\//u, "")}/bring.md and bring my projects into Buffalo Projects.`;
+export const AGENT_LINE = agentLine();
+
+/** What an older link's heading says they want, for links made before wants. */
+function wantsOfHeading(heading: Heading | null): Want[] {
+  return heading === "money" || heading === "programs"
+    ? ["funding"]
+    : heading === "hired"
+      ? ["jobs"]
+      : [];
+}
 
 /** A reading anyone can open: this project's own public repository. */
 const EXAMPLE = ["rhinehart514/Buffalo-Projects"];
@@ -138,29 +161,43 @@ export function pastedRepos(value: string): string[] {
     : [];
 }
 
-/** The handoff marker's words for this list: kept on the way back only if they match. */
-function handoffWords(
+/**
+ * Where this start lives as a link: the repositories or the sentence, with
+ * what they want and what they answered. Also the handoff marker's words, so
+ * a GitHub sign-in keeps it on the way back only if they match.
+ */
+function startHref(
+  said: string,
   repos: readonly string[],
   heading: Heading | null,
   answers: FundingAnswers,
+  wants: readonly Want[],
 ): string {
-  return `bring:${bringHref(repos, heading, answers)}`;
+  return said
+    ? ideaHref(said, heading, answers, wants)
+    : bringHref(repos, heading, answers, wants);
 }
 
 export function Onboarding({
   start,
   repos: given,
+  said = "",
   heading: givenHeading = null,
   facts = {},
+  wants: givenWants = [],
   around,
   today,
   onClose,
 }: {
   start: OnboardingStep;
   repos: readonly string[];
+  /** A project started from a sentence: nothing to check, it stays an Idea. */
+  said?: string;
   /** Where the link said the projects are going, and the answers it carried. */
   heading?: Heading | null;
   facts?: FundingAnswers;
+  /** What they said they want from Buffalo, on the door or in the link. */
+  wants?: readonly Want[];
   around: Around;
   /** Buffalo's day, from the server, so the route counts days as the catalog does. */
   today: string;
@@ -170,18 +207,38 @@ export function Onboarding({
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const signedIn = initialized && uid !== null;
-  const [step, setStep] = useState<OnboardingStep>(
-    given.length ? start : "agent",
+  const [step, setStep] = useState<OnboardingStep>(() =>
+    said
+      ? givenWants.length || wantsOfHeading(givenHeading).length
+        ? "keep"
+        : "wants"
+      : given.length
+        ? start
+        : "agent",
   );
   const [repos, setRepos] = useState<readonly string[]>(given);
   const [rows, setRows] = useState<Readonly<Record<string, Row>>>({});
   const [pasted, setPasted] = useState("");
   const [email, setEmail] = useState(false);
-  const [heading, setHeading] = useState<Heading | null>(givenHeading);
+  const heading = givenHeading;
+  const [wants, setWants] = useState<readonly Want[]>(
+    givenWants.length ? givenWants : wantsOfHeading(givenHeading),
+  );
+  // Said already (the door, the link): the reading goes straight to the route.
+  const [askWants] = useState(() => wants.length === 0);
   const [answers, setAnswers] = useState<FundingAnswers>(facts);
   const [keeping, setKeeping] = useState(false);
   const kept = useRef(false);
   const autoKeep = useRef<boolean | null>(null);
+  const emailRef = useRef<HTMLDivElement>(null);
+
+  // Keep with email opens under what's open: bring it into view, ready to type.
+  useEffect(() => {
+    if (email) {
+      emailRef.current?.scrollIntoView({ block: "nearest" });
+      emailRef.current?.querySelector("input")?.focus();
+    }
+  }, [email]);
 
   useEffect(() => {
     let live = true;
@@ -207,20 +264,29 @@ export function Onboarding({
     [repos, rows],
   );
   const settled =
-    repos.length > 0 &&
-    repos.every((repo) => rows[repo] && rows[repo]?.status !== "reading");
+    Boolean(said) ||
+    (repos.length > 0 &&
+      repos.every((repo) => rows[repo] && rows[repo]?.status !== "reading"));
+  // Their own note: where they said it's going, or Money when they want funding.
+  const note =
+    heading ?? (wants.includes("funding") ? ("money" as const) : null);
 
   const keep = useCallback(async () => {
-    if (!read.length) {
+    if (!said && !read.length) {
       return;
     }
     setKeeping(true);
     let count = 0;
     const missed: string[] = [];
     const lines = companyLinesOf(answers);
-    for (const preview of read) {
+    const starts = said
+      ? [{ name: said, text: said }]
+      : read.map((preview) => ({ name: preview.fullName, text: preview.url }));
+    for (const one of starts) {
       const token = await ownerToken();
-      const added = await addRepository(token, preview.url).catch(() => ({
+      const added = await (
+        said ? keepYourProject(token, one.text) : addRepository(token, one.text)
+      ).catch(() => ({
         ok: false as const,
         error: "Couldn’t keep it.",
       }));
@@ -228,15 +294,20 @@ export function Onboarding({
         count += 1;
         // Their own note and their own answers, kept with each project.
         const { projectId } = added.value;
-        if (heading) {
-          await setProjectHeading(token, projectId, heading).catch(() => null);
+        if (note) {
+          await setProjectHeading(token, projectId, note).catch(() => null);
         }
         for (const line of lines) {
           await changeCompanyFact(token, projectId, line).catch(() => null);
         }
       } else {
-        missed.push(`${preview.fullName}: ${added.error}`);
+        missed.push(`${one.name}: ${added.error}`);
       }
+    }
+    if (count && wants.length) {
+      await weekApi
+        .change({ action: "wants", wants: [...wants] })
+        .catch(() => null);
     }
     setKeeping(false);
     if (!count) {
@@ -258,14 +329,16 @@ export function Onboarding({
     });
     kept.current = true;
     onClose(true);
-  }, [read, onClose, heading, answers]);
+  }, [said, read, onClose, note, answers, wants]);
 
   // Back from signing in with "Keep with GitHub": keep once every read lands.
   useEffect(() => {
-    if (!signedIn || !repos.length) {
+    if (!signedIn || (!said && !repos.length)) {
       return;
     }
-    autoKeep.current ??= takeKeepHandoff(handoffWords(repos, heading, answers));
+    autoKeep.current ??= takeKeepHandoff(
+      startHref(said, repos, heading, answers, wants),
+    );
     if (autoKeep.current) {
       setStep("keep");
       if (settled) {
@@ -273,25 +346,44 @@ export function Onboarding({
         void keep();
       }
     }
-  }, [signedIn, repos, settled, keep, heading, answers]);
+  }, [said, signedIn, repos, settled, keep, heading, answers, wants]);
 
-  const here = bringHref(repos, heading, answers);
+  const here = startHref(said, repos, heading, answers, wants);
   const github = `/api/auth/github?redirect=${encodeURIComponent(here)}`;
-  const at = STEPS.indexOf(step);
   const pastedList = pastedRepos(pasted);
   // Says what is kept: every repository asked for until the reads land.
-  const keeping_n = settled ? read.length : repos.length;
+  const keeping_n = said ? 1 : settled ? read.length : repos.length;
   const keepWord =
     keeping_n === 1 ? "Keep this project" : `Keep ${keeping_n} projects`;
   // Back goes one step; not to the agent's line when the agent's link opened this.
+  // A sentence has no twelve weeks to go back to.
   const back =
     step === "keep"
-      ? "heading"
-      : step === "heading"
-        ? "reading"
+      ? askWants
+        ? "wants"
+        : said
+          ? null
+          : "reading"
+      : step === "wants"
+        ? said
+          ? null
+          : "reading"
         : step === "reading" && !given.length
           ? "agent"
           : null;
+  // Emailed, opening the link keeps all of it: the words or repositories,
+  // where they're going and the answers. What they want rides in this
+  // browser, saved the moment they're signed in.
+  const intent = {
+    kind: "keepProject",
+    payload: {
+      ...(said ? { said } : { repos: read.map((p) => p.fullName) }),
+      // Left out of the JSON when unset.
+      heading: note ?? undefined,
+      lines: companyLinesOf(answers),
+    },
+  };
+  const isAre = keeping_n === 1 ? "it’s" : "they’re";
 
   const bring = (next: readonly string[]) => {
     setRepos(next);
@@ -302,7 +394,7 @@ export function Onboarding({
     // The sheet mounts inside the nearest [data-instrument] screen.
     <div data-instrument="">
       <Sheet
-        title="Bring what you’re building"
+        title="Start a project"
         hideTitle
         width="wide"
         locked={keeping}
@@ -310,33 +402,49 @@ export function Onboarding({
       >
         <div className={sheet["composer"]}>
           <div className={cn(sheet["body"], styles["body"])} key={step}>
-            <p className={styles["where"]}>
-              Step {at + 1} of {STEPS.length}
-            </p>
             {step === "agent" ? (
               <AgentStep
                 pasted={pasted}
                 onPaste={setPasted}
                 onBring={bring}
                 repos={pastedList}
+                wants={wants}
               />
             ) : step === "reading" ? (
               <ReadingStep repos={repos} rows={rows} read={read} />
-            ) : step === "heading" ? (
-              <HeadingStep heading={heading} onHeading={setHeading} />
+            ) : step === "wants" ? (
+              <WantsStep wants={wants} onWants={setWants} />
             ) : (
-              <KeepStep
-                count={read.length}
-                stage={read[0]?.stage ?? null}
-                heading={heading}
-                answers={answers}
-                onAnswers={setAnswers}
-                today={today}
-                signedIn={signedIn}
-                email={email}
-                here={here}
-                around={around}
-              />
+              <>
+                <KeepStep
+                  count={keeping_n}
+                  from={
+                    said
+                      ? { stage: "idea", readings: undefined }
+                      : read[0]
+                        ? { stage: read[0].stage, readings: read[0].readings }
+                        : null
+                  }
+                  wants={wants}
+                  answers={answers}
+                  onAnswers={setAnswers}
+                  today={today}
+                  around={around}
+                />
+                {email && !signedIn ? (
+                  <div ref={emailRef} className={styles["email"]}>
+                    <EmailDoorField
+                      intent={intent}
+                      returnTo="/projects"
+                      submitLabel="Send link"
+                      sentNote={`Open the link and ${isAre} kept, with what you want.`}
+                      onSent={() => stashWants(wants)}
+                      showLabel
+                      startOpen
+                    />
+                  </div>
+                ) : null}
+              </>
             )}
           </div>
           <div className={sheet["foot"]}>
@@ -363,25 +471,28 @@ export function Onboarding({
             ) : step === "reading" ? (
               <Button
                 disabled={!read.length}
-                onClick={() => setStep("heading")}
+                onClick={() => setStep(askWants ? "wants" : "keep")}
               >
-                Choose where it’s going
+                {askWants ? "Choose what you want" : "See what’s open"}
               </Button>
-            ) : step === "heading" ? (
+            ) : step === "wants" ? (
               <>
-                {heading ? null : (
+                {wants.length ? null : (
                   <Button variant="ghost" onClick={() => setStep("keep")}>
                     Skip
                   </Button>
                 )}
-                <Button disabled={!heading} onClick={() => setStep("keep")}>
-                  See the route
+                <Button
+                  disabled={!wants.length}
+                  onClick={() => setStep("keep")}
+                >
+                  See what’s open
                 </Button>
               </>
             ) : signedIn ? (
               <Button
                 onClick={() => void keep()}
-                disabled={!read.length}
+                disabled={!said && !read.length}
                 working={keeping ? "Keeping" : undefined}
               >
                 {keepWord}
@@ -390,14 +501,14 @@ export function Onboarding({
               <>
                 {email ? null : (
                   <Button variant="ghost" onClick={() => setEmail(true)}>
-                    Use email instead
+                    Keep with email
                   </Button>
                 )}
+                {/* One blue button: the email field's own once it is open. */}
                 <ButtonLink
                   href={github}
-                  onClick={() =>
-                    markKeepHandoff(handoffWords(repos, heading, answers))
-                  }
+                  variant={email ? "secondary" : "primary"}
+                  onClick={() => markKeepHandoff(here)}
                 >
                   <Github aria-hidden="true" />
                   Keep with GitHub
@@ -448,16 +559,19 @@ function AgentStep({
   onPaste,
   onBring,
   repos,
+  wants,
 }: {
   pasted: string;
   onPaste: (value: string) => void;
   onBring: (repos: string[]) => void;
   repos: string[];
+  wants: readonly Want[];
 }) {
+  const line = agentLine(wants);
   return (
     <>
       <Lead
-        line="Give your agent one line"
+        line="Hand this to your agent"
         sentence={
           <>
             It finds what you’re working on and hands back one link to paste
@@ -486,8 +600,8 @@ function AgentStep({
         }}
       >
         <div className={styles["say"]}>
-          <p className={styles["sayText"]}>{AGENT_LINE}</p>
-          <CopyButton text={AGENT_LINE} label="Copy" variant="secondary" />
+          <p className={styles["sayText"]}>{line}</p>
+          <CopyButton text={line} label="Copy" variant="secondary" />
         </div>
         <label htmlFor="onboarding-paste" className={styles["paste"]}>
           <span className={styles["pasteLabel"]}>Then paste its link</span>
@@ -528,11 +642,13 @@ function ReadingStep({
           busy={pending > 0}
           line={
             <>
-              Progress on <em>{active}</em> of the last 84 days
+              <em>{active}</em> of {WINDOW} days worked
             </>
           }
           sentence={[
-            `Read from GitHub just now, across ${times(read.length, "project")}${pending ? `, ${pending} still reading` : ""}.`,
+            read.length === 1 && !pending
+              ? "Checked on GitHub just now."
+              : `Checked on GitHub just now, across ${times(read.length, "project")}${pending ? `, ${pending} still checking` : ""}.`,
             hour !== null ? `Most of it lands around ${hourWord(hour)}.` : null,
             "Nothing is kept until you say so.",
           ]
@@ -545,12 +661,12 @@ function ReadingStep({
           busy={pending > 0}
           line={
             pending
-              ? `Reading twelve weeks of ${times(pending, "repository", "repositories")}`
-              : "Nothing could be read"
+              ? `Checking twelve weeks of ${repos.length === 1 ? (repos[0]?.split("/")[1] ?? repos[0]) : times(pending, "repository", "repositories")}`
+              : "Nothing could be checked"
           }
           sentence={
             pending
-              ? "From GitHub, now. Nothing is saved until you keep it."
+              ? "On GitHub, now. Nothing is kept until you keep it."
               : "GitHub showed none of these as public repositories."
           }
         />
@@ -558,7 +674,7 @@ function ReadingStep({
       <div
         className={styles["table"]}
         role="table"
-        aria-label="Read from GitHub"
+        aria-label="Checked on GitHub"
       >
         <div className={styles["head"]} role="row">
           <span role="columnheader">Project</span>
@@ -576,9 +692,12 @@ function ReadingStep({
   );
 }
 
-/** One line of facts across every project read: never a score. */
+/** The one window the reading counts in, everywhere: twelve weeks. */
+const WINDOW = 84;
+
+/** One line of facts across every project checked: never a score. */
 function summarize(rs: readonly ProjectReadings[]) {
-  const days = Array.from({ length: 84 }, (_, d) =>
+  const days = Array.from({ length: WINDOW }, (_, d) =>
     rs.reduce((n, r) => n + (r.measures.days[d] ?? 0), 0),
   );
   const hours = Array.from({ length: 24 }, (_, h) =>
@@ -630,7 +749,7 @@ function TwelveWeeks({
       style={{ "--weeks": weeks } as CSSProperties}
     >
       <HeatGrid
-        label={`Progress on ${days.filter(Boolean).length} of the last ${days.length} days, a column per week.`}
+        label={`${days.filter(Boolean).length} of ${days.length} days worked, a column per week.`}
         cells={cells}
         height={WEEKS_HEIGHT}
         tip={(row, col) => {
@@ -640,7 +759,7 @@ function TwelveWeeks({
                 when: dayWord(from, d),
                 value: days[d]
                   ? `${times(days[d] ?? 0, "project")} moved`
-                  : "Nothing read",
+                  : "No work",
               }
             : null;
         }}
@@ -659,18 +778,52 @@ const WEEKS_HEIGHT = 7 * 14;
 const ROW_VIEWS = ["days", "happened", "agents"] as const;
 
 /**
- * A repository read: its Stage and name, then each measure as a figure with
- * its words and the chart under them. The head names the columns once; on a
- * phone, where there is no head, each cell names itself.
+ * A row's figure in the reading's one window: days worked and days something
+ * went live, out of the same twelve weeks the headline counts. Agent help
+ * keeps its ring, which already spans the twelve weeks.
+ */
+function inWindow(
+  key: (typeof ROW_VIEWS)[number],
+  preview: RepoPreview,
+): { value: string; sub: string } | null {
+  const r = preview.readings;
+  if (key === "days") {
+    return {
+      value: String(r.measures.days.filter((n) => n > 0).length),
+      sub: `of ${WINDOW} days`,
+    };
+  }
+  if (key === "happened") {
+    return {
+      value: String(r.lanes.live.filter((n) => n > 0).length),
+      sub: `of ${WINDOW} days`,
+    };
+  }
+  return null;
+}
+
+/** Where a Live Stage came from: the last day GitHub shows it going live. */
+function liveFrom(preview: RepoPreview): string | null {
+  if (preview.stage !== "live") {
+    return null;
+  }
+  const lane = preview.readings.lanes.live;
+  const last = lane.reduce((at, n, d) => (n > 0 ? d : at), -1);
+  return last >= 0
+    ? `went live ${dateWord(preview.readings.from, last)}`
+    : "went live over 12 weeks ago";
+}
+
+/**
+ * A repository checked: its Stage and name, then each measure as a figure
+ * with its words. The head names the columns once; on a phone, where there is
+ * no head, each cell names itself.
  */
 function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
   const preview = row?.status === "read" ? row.preview : null;
   const [owner = "", name = repo] = repo.split("/");
   const views = preview ? measureViews(preview.readings) : [];
-  // The same window as the headline: days with progress of all 84.
-  const worked = preview
-    ? preview.readings.measures.days.filter(Boolean).length
-    : 0;
+  const live = preview ? liveFrom(preview) : null;
   return (
     <div
       className={styles["row"]}
@@ -691,7 +844,10 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
           {owner}
         </span>
         {preview ? (
-          <StageGlyph stage={preview.stage} word />
+          <span className={styles["stage"]}>
+            <StageGlyph stage={preview.stage} word />
+            {live ? <span className={styles["stageFrom"]}>{live}</span> : null}
+          </span>
         ) : (
           <Skeleton variant="text" className={styles["glyphSkeleton"]} />
         )}
@@ -703,6 +859,7 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
       ) : (
         ROW_VIEWS.map((key) => {
           const view = views.find((v) => v.key === key);
+          const windowed = preview ? inWindow(key, preview) : null;
           return (
             <div key={key} className={styles["cell"]} role="cell">
               {view && preview ? (
@@ -712,11 +869,13 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
                   </span>
                   <span className={styles["figureLine"]}>
                     <span className={styles["figure"]}>
-                      {key === "days" ? `${worked}/84` : view.value}
+                      {windowed?.value ?? view.value}
                     </span>
-                    <span className={styles["sub"]}>{view.sub}</span>
+                    <span className={styles["sub"]}>
+                      {windowed?.sub ?? view.sub}
+                    </span>
                   </span>
-                  {view.chart(ROW_CHART, preview.name)}
+                  {windowed ? null : view.chart(ROW_CHART, preview.name)}
                 </>
               ) : (
                 <Skeleton variant="block" className={styles["cellSkeleton"]} />
@@ -729,107 +888,133 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
   );
 }
 
-/* ---------- 3. where it's going ---------- */
+/* ---------- 3. what you want ---------- */
 
-function HeadingStep({
-  heading,
-  onHeading,
+function WantsStep({
+  wants,
+  onWants,
 }: {
-  heading: Heading | null;
-  onHeading: (heading: Heading) => void;
+  wants: readonly Want[];
+  onWants: (wants: Want[]) => void;
 }) {
-  // The group owns its value; it starts at what the link or an earlier visit said.
-  const [first] = useState(heading);
   return (
     <>
       <Lead
-        line="Where do you want this to go?"
-        sentence="Your call, kept as your own note. It changes what we read for you, never your Stage, and nobody else sees it."
+        line="What do you want from Buffalo?"
+        sentence="Pick any. Only you and your agent see this, and you can change it any time."
       />
-      <RadioChoiceGroup<Heading>
-        defaultValue={first ?? undefined}
-        onValueChange={onHeading}
-        aria-label="Where it’s going"
-        className={styles["headings"]}
-      >
-        {HEADINGS.map((h) => (
-          <RadioChoiceCard<Heading>
-            key={h}
-            value={h}
-            title={
-              LIVE_HEADINGS.includes(h) ? (
-                HEADING_WORDS[h].name
-              ) : (
-                <span className={styles["headingNext"]}>
-                  {HEADING_WORDS[h].name}
-                  <span className={styles["next"]}>Opens next</span>
-                </span>
-              )
-            }
-            description={HEADING_WORDS[h].line}
-          />
-        ))}
-      </RadioChoiceGroup>
+      <WantsChoice wants={wants} onWants={onWants} />
     </>
   );
 }
 
-/* ---------- 4. the route, then keep ---------- */
+/* ---------- 4. what's open, then keep ---------- */
 
 const KIND_WORD: Readonly<Record<MoneyKind, string>> = {
   grants: "in grants",
   investment: "in investment",
   loans: "in loans",
-  programs: "in programs",
+  programs: "in program awards",
 };
+
+/** The kinds in the order totals are said. */
+const KIND_ORDER: readonly MoneyKind[] = [
+  "grants",
+  "investment",
+  "loans",
+  "programs",
+];
+
+const SMALL = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+];
+
+/** "two", "12": small counts in words, as a person says them. */
+function countWord(n: number): string {
+  return SMALL[n] ?? String(n);
+}
+
+/** "$120,000": a stated amount in whole dollars, never shortened. */
+function dollars(amount: number): string {
+  return `$${amount.toLocaleString("en-US")}`;
+}
+
+/**
+ * The stated amounts of the programs whose rules fit, in plain words: "Up to
+ * $120,000 in loans across two of them. The other two state no amount."
+ * Counted only over programs whose own page states an amount. Nothing when
+ * none does.
+ */
+export function amountWords(
+  meets: readonly Pick<RouteStop, "kind" | "award">[],
+): string[] {
+  const met = meets.length;
+  const stated = KIND_ORDER.flatMap((kind) => {
+    const of = meets.filter(
+      (s) => moneyKind(s.kind) === kind && (s.award?.amount ?? 0) > 0,
+    );
+    return of.length
+      ? [
+          {
+            kind,
+            amount: of.reduce((n, s) => n + (s.award?.amount ?? 0), 0),
+            programs: of.length,
+          },
+        ]
+      : [];
+  });
+  if (!stated.length) {
+    return [];
+  }
+  const words = stated.map(
+    (t) =>
+      `Up to ${dollars(t.amount)} ${KIND_WORD[t.kind]}${
+        met === 1
+          ? ""
+          : t.programs === met
+            ? ` across all ${countWord(met)}`
+            : ` across ${countWord(t.programs)} of them`
+      }.`,
+  );
+  const rest = met - stated.reduce((n, t) => n + t.programs, 0);
+  return rest > 0
+    ? [
+        ...words,
+        `The other ${rest === 1 ? "one states" : `${countWord(rest)} state`} no amount.`,
+      ]
+    : words;
+}
 
 function KeepStep({
   count,
-  stage,
-  heading,
+  from,
+  wants,
   answers,
   onAnswers,
   today,
-  signedIn,
-  email,
-  here,
   around,
 }: {
   count: number;
-  stage: RepoPreview["stage"] | null;
-  heading: Heading | null;
+  from: RouteFrom | null;
+  wants: readonly Want[];
   answers: FundingAnswers;
   onAnswers: (answers: FundingAnswers) => void;
   today: string;
-  signedIn: boolean;
-  email: boolean;
-  here: string;
   around: Around;
 }) {
-  const live = heading === "money" || heading === "programs" ? heading : null;
-  const route = useMemo(
-    () => (live ? fundingRoute(live, answers, today) : null),
-    [live, answers, today],
-  );
+  const route = useFundingRoute(wants, answers, today);
   const them = count > 1 ? "them" : "it";
-  const keepLine = `Keep ${count > 1 ? `these ${count}` : "it"} privately and ${count > 1 ? "they’re" : "it’s"} read again every night; the route changes when your evidence does.`;
-  if (email && !signedIn) {
-    return (
-      <>
-        <Lead
-          line="Keep it with your email"
-          sentence="We send a link; open it here and your projects are kept, with where they’re going."
-        />
-        <EmailDoorField
-          returnTo={here}
-          submitLabel="Send link"
-          sentNote="Open the link, then choose Keep."
-          startOpen
-        />
-      </>
-    );
-  }
-  if (!heading) {
+  const keepLine = `Keep ${them} and ${count > 1 ? "they’re" : "it’s"} checked again every night.`;
+  if (!wants.length) {
     return (
       <Lead
         line={
@@ -841,55 +1026,72 @@ function KeepStep({
             "Keep it, privately"
           )
         }
-        sentence={`Only you see ${them}, read again every night. Choose where ${count > 1 ? "they’re" : "it’s"} going any time and the route appears.`}
+        sentence={`Only you see ${them}, checked again every night. Say what you want from Buffalo any time to see what’s open.`}
       />
     );
   }
-  if (!route) {
+  // Funding alone: the deciding question first, with nothing counted above
+  // it; once answered, what fits, in plain words.
+  if (route && wants.length === 1) {
+    const met = route.meets.length;
+    const asking = route.nextFact !== null && Object.keys(answers).length === 0;
+    const fits = count > 1 ? "these projects" : "this project";
     return (
-      <Lead
-        line={`${HEADING_WORDS[heading].name} opens next`}
-        sentence={`We’re building it now, from sources the way Money is. Keep ${them} with ${HEADING_WORDS[heading].name} as where ${count > 1 ? "they’re" : "it’s"} going and the route appears here the day it opens. Nothing is counted before then.`}
-      />
+      <>
+        {asking && route.nextFact ? (
+          <Lead
+            line={route.nextFact.question}
+            sentence={`It decides ${times(route.nextFact.decides, "program")} open in Buffalo and WNY. Only you see your answer.`}
+          />
+        ) : (
+          <Lead
+            line={
+              met ? (
+                <>
+                  <em>{met}</em>{" "}
+                  {met === 1
+                    ? "program’s stated rules fit"
+                    : "programs’ stated rules fit"}{" "}
+                  {fits} today
+                </>
+              ) : (
+                <>
+                  <em>{route.open.length}</em>{" "}
+                  {route.open.length === 1 ? "program needs" : "programs need"}{" "}
+                  one answer
+                </>
+              )
+            }
+            sentence={[
+              ...amountWords(route.meets),
+              route.next
+                ? `Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
+                : null,
+              keepLine,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          />
+        )}
+        <RouteView
+          route={route}
+          now={from ? <StageGlyph stage={from.stage} word /> : null}
+          nowWord={from?.stage ?? "unchecked"}
+          to="Funding"
+          answers={answers}
+          onAnswer={onAnswers}
+          night={around.night}
+          asked={asking}
+        />
+      </>
     );
   }
-  const total = route.totals.reduce((n, t) => n + t.amount, 0);
-  const split = route.totals
-    .filter((t) => t.amount > 0)
-    .map((t) => `${dollarsWord(t.amount)} ${KIND_WORD[t.kind]}`);
-  const met = route.meets.length;
-  const programsWord = times(met, "program");
   return (
     <>
       <Lead
-        line={
-          total > 0 ? (
-            <>
-              Up to <em>{dollarsWord(total)}</em> across {programsWord} whose
-              stated rules {count > 1 ? "these meet" : "this meets"} today
-            </>
-          ) : met ? (
-            <>
-              <em>{met}</em> {met === 1 ? "program" : "programs"} whose stated
-              rules {count > 1 ? "these meet" : "this meets"} today
-            </>
-          ) : (
-            <>
-              <em>{route.open.length}</em> to check on the way to{" "}
-              {HEADING_WORDS[heading].name.toLowerCase()}
-            </>
-          )
-        }
+        line={routeLine(wants, from, route, around)}
         sentence={[
-          split.length
-            ? `${split.join(", ")}, each the most its organizer’s own page states.`
-            : null,
-          total > 0 &&
-          met >
-            route.totals.reduce((n, t) => n + (t.amount ? t.programs : 0), 0)
-            ? "Programs that state no amount count, and add nothing."
-            : null,
-          route.next
+          route?.next
             ? `Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
             : null,
           keepLine,
@@ -897,15 +1099,7 @@ function KeepStep({
           .filter(Boolean)
           .join(" ")}
       />
-      <RouteView
-        route={route}
-        now={stage ? <StageGlyph stage={stage} word /> : null}
-        nowWord={stage ?? "unread"}
-        to={HEADING_WORDS[heading].name}
-        answers={answers}
-        onAnswer={onAnswers}
-        night={around.night}
-      />
+      <RouteRows wants={wants} from={from} route={route} around={around} />
     </>
   );
 }

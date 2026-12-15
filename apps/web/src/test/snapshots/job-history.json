@@ -1,0 +1,5415 @@
+{
+  "updatedAt": "2026-10-23T11:17:15.262Z",
+  "snapshots": [
+    "2026-08-10T22:48:14.666Z",
+    "2026-08-11T12:00:29.786Z",
+    "2026-08-12T12:01:58.186Z",
+    "2026-08-24T15:19:43.879Z",
+    "2026-08-26T17:17:15.756Z",
+    "2026-09-11T15:54:59.188Z",
+    "2026-09-11T16:00:18.779Z",
+    "2026-09-12T14:11:33.170Z",
+    "2026-09-13T14:56:23.481Z",
+    "2026-09-14T16:58:51.999Z",
+    "2026-09-15T15:35:33.589Z",
+    "2026-09-16T15:26:42.611Z",
+    "2026-09-17T15:34:26.759Z",
+    "2026-09-18T15:00:58.764Z",
+    "2026-09-19T14:28:02.083Z",
+    "2026-09-20T14:43:48.003Z",
+    "2026-09-21T17:05:59.629Z",
+    "2026-09-22T15:32:39.817Z",
+    "2026-09-23T15:28:16.115Z",
+    "2026-09-25T16:59:39.720Z",
+    "2026-09-25T19:53:03.995Z",
+    "2026-09-25T20:19:30.931Z",
+    "2026-09-26T18:35:45.942Z",
+    "2026-09-26T19:23:35.955Z",
+    "2026-09-26T19:46:44.638Z",
+    "2026-09-27T15:41:23.686Z",
+    "2026-09-28T18:37:45.032Z",
+    "2026-10-02T16:41:17.263Z",
+    "2026-10-03T15:10:13.986Z",
+    "2026-10-04T15:49:39.637Z",
+    "2026-10-06T17:14:45.931Z",
+    "2026-10-07T17:51:30.196Z",
+    "2026-10-08T17:54:22.623Z",
+    "2026-10-09T17:28:08.577Z",
+    "2026-10-10T16:15:45.626Z",
+    "2026-10-11T16:40:24.960Z",
+    "2026-10-13T18:21:50.493Z",
+    "2026-10-13T21:03:21.960Z",
+    "2026-10-13T21:44:15.283Z",
+    "2026-10-14T15:30:53.908Z",
+    "2026-10-14T20:15:25.174Z",
+    "2026-10-16T11:17:14.277Z",
+    "2026-10-17T11:17:12.747Z",
+    "2026-10-18T11:17:16.925Z",
+    "2026-10-19T11:17:10.495Z",
+    "2026-10-19T20:15:26.468Z",
+    "2026-10-20T11:17:13.806Z",
+    "2026-10-21T11:17:14.679Z",
+    "2026-10-23T11:17:15.262Z"
+  ],
+  "jobs": {
+    "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Insurance Sales & Service Associate (Remote, Tech Startup)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-11T15:54:59.188Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:01d33476-6e11-402b-9158-76946acf3c1a": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "E Source",
+      "canonicalEmployer": "e source",
+      "title": "Project Manager, AMI",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-1082.00",
+        "title": "Project Management Specialists"
+      },
+      "pay": {
+        "min": 140000,
+        "max": 170000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:1423511000": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Rich Products Corporation",
+      "canonicalEmployer": "rich products corporation",
+      "title": "Corporate Planning Intern",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-11T15:54:59.188Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:14b73740-91b9-40e3-a48e-97da40a4fa47": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "FitzMark",
+      "canonicalEmployer": "fitzmark",
+      "title": "Enterprise Business Development Representative",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 70000,
+        "max": 80000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:17cb87ad-6af0-4a02-a4ae-6be301bb34ca": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "HR Generalist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:1ccf5c4f-3583-44a1-a80b-836dc6b076b0": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Mean Guppy",
+      "canonicalEmployer": "mean guppy",
+      "title": "Front End Developer",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "15-1254.00", "title": "Web Developers" },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-08-26T17:17:15.756Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:35147": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Capital Sales - Mgr, Deal Flp Reg Sales",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-08-26T17:17:15.756Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:37612": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Senior Associate, Corporate Development & Strategy",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:38546": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Analytics Engineer III, Assurance",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-08-26T17:17:15.756Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:39416": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Floorplan Credit Analyst",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "13-2041.00", "title": "Credit Analysts" },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-12T14:11:33.170Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:3b4816d7-0801-4825-8277-8bf454b3c1dd": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Inbound Insurance Sales Representative (Remote)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-02T16:41:17.263Z",
+          "removedAt": "2026-10-08T17:54:22.623Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40125": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Documentation Specialist",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-08T17:54:22.623Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40301": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Floorplan Operations Coordinator",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40498": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Bilingual, Account Manager (Base Pay + Uncapped Commission)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:4480284283": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Viridi",
+      "canonicalEmployer": "viridi",
+      "title": "Senior Accountant",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 70000,
+        "max": 80000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:4485634": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Tapecon",
+      "canonicalEmployer": "tapecon",
+      "title": "Maintenance Mechanic",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 45, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:4485813": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Tapecon",
+      "canonicalEmployer": "tapecon",
+      "title": "Shipping Clerk-Material Handler",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-5071.00",
+        "title": "Shipping, Receiving, and Inventory Clerks"
+      },
+      "pay": { "min": 19, "max": 23, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:4da370a3-ba55-45e1-b3c1-7afd0c2d6a9d": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Director, Product Partnerships",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-11T15:54:59.188Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:59aeef1e-3315-4972-83d8-94b47bb4c049": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Centivo",
+      "canonicalEmployer": "centivo",
+      "title": "IT Help Desk Technician I",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "onsite",
+      "seniority": "entry",
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1232.00",
+        "title": "Computer User Support Specialists"
+      },
+      "pay": {
+        "min": 27.89,
+        "max": 30.29,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-26T17:17:15.756Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:5d397260-4fee-4150-932f-f91facee5b76": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Founder's Associate Program (2x YC founder)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 120000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-20T11:17:13.806Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:618478": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Hidden Level",
+      "canonicalEmployer": "hidden level",
+      "title": "Full Stack Software Engineering Intern – Summer 2027",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": { "min": 23, "max": 26, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-09-26T18:35:45.942Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:618814": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Hidden Level",
+      "canonicalEmployer": "hidden level",
+      "title": "Embedded Software Engineer",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 84000,
+        "max": 90000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-02T16:41:17.263Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:7221809": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Greenlight Networks",
+      "canonicalEmployer": "greenlight networks",
+      "title": "Direct Sales Associate - Hiring In All Locations",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-20T11:17:13.806Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:755af48a-aac5-412b-b3e5-6f8bfa80e0db": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "E Source",
+      "canonicalEmployer": "e source",
+      "title": "Transmission Planning and Interconnection Study Engineer",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8202194002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Lead Compliance Manager",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": { "code": "11-9199.02", "title": "Compliance Managers" },
+      "pay": {
+        "min": 142000,
+        "max": 195000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-12T14:11:33.170Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8463904002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Video Editor/ Motion Designer",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-11T12:00:29.786Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8676371002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Sales Executive Assistant",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "43-6011.00",
+        "title": "Executive Secretaries and Executive Administrative Assistants"
+      },
+      "pay": {
+        "min": 69000,
+        "max": 95000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-11T15:54:59.188Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        },
+        {
+          "listedAt": "2026-10-02T16:41:17.263Z",
+          "removedAt": "2026-10-03T15:10:13.986Z"
+        },
+        {
+          "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": "2026-10-13T21:03:21.960Z"
+        },
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8693228002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior GTM AI Engineer -Deal Desk",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 140000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8727513002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Business Value Consultant",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-26T17:17:15.756Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8750385002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Content Marketing Strategist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 116000,
+        "max": 137000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-11T15:54:59.188Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8797393002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Manager, Financial Products",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 170000,
+        "max": 213000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-16T11:17:14.277Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:87d259fc-1ba8-4c12-ad74-dd0ae0d7689a": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Comedian + Copywriter",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "27-3043.00", "title": "Writers and Authors" },
+      "pay": {
+        "min": 80000,
+        "max": 120000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8811944002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Customer Marketing Specialist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 93000,
+        "max": 128000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8859354002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Manager, GTM Operations",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-3021.00",
+        "title": "Computer and Information Systems Managers"
+      },
+      "pay": {
+        "min": 179000,
+        "max": 258000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-09T17:28:08.577Z",
+          "removedAt": "2026-10-10T16:15:45.626Z"
+        },
+        {
+          "listedAt": "2026-10-14T15:30:53.908Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:96d3d654-96d5-459b-b320-f96a6fccb8c8": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "E Source",
+      "canonicalEmployer": "e source",
+      "title": "Associate Consultant, Customer Energy Solutions",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 61000,
+        "max": 82000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-16T11:17:14.277Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:9743f9aa-2b04-4a15-a46b-28bf6983cf94": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Customer Service Agent (Remote)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": { "min": 19, "max": 21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:a3e68280-67ae-4e0f-864e-5af0dca04c14": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Centivo",
+      "canonicalEmployer": "centivo",
+      "title": "Commercial Operations Manager",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 110000,
+        "max": 120000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:a635c519-29a0-4f77-9f77-a451cae77ba2": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "People Operations Generalist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:am9icg9zddputktruv2aysgimmvq1ujl": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Guidesly",
+      "canonicalEmployer": "guidesly",
+      "title": "Guidesly - Financial Controller",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:am9icg9zddr1nak7mhcdh1eps2ghfh-d": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "FoodNerd",
+      "canonicalEmployer": "foodnerd",
+      "title": "FoodNerd - Operations Manager",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:c1c166ca-7a8e-4503-a22d-13cc212d2d0c": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Senior Technical Product Manager, AI Engineering & Systems",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-26T17:17:15.756Z",
+          "removedAt": "2026-09-11T15:54:59.188Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:c52dc2d8-6c41-4386-9b29-de15be9cf4c7": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Customer Care Associate - Retail & Hospitality Backgrounds Welcome (Remote)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": { "min": 19, "max": 21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:e7d10516-7e15-48a3-93ed-1bfde198a928": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Associate, Business Operations & Analytics",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "15-2051.00", "title": "Data Scientists" },
+      "pay": {
+        "min": 110000,
+        "max": 140000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-10T16:15:45.626Z",
+          "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:f5e2d41d-e7e8-49f6-8227-bd61a0e757f6": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Comedian + Copywriter",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12315": {
+      "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      "employer": "Canisius University",
+      "canonicalEmployer": "canisius university",
+      "title": "Executive Associate for Academic Affairs",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": { "min": 23.08, "max": 24.1, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12350": {
+      "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      "employer": "Canisius University",
+      "canonicalEmployer": "canisius university",
+      "title": "Facilities Operations Coordinator",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": { "code": "11-3013.00", "title": "Facilities Managers" },
+      "pay": {
+        "min": 25.65,
+        "max": 25.65,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "computer-task-group-ctg-careers-ctg-com:16566": {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "employer": "Computer Task Group (CTG)",
+      "canonicalEmployer": "computer task group ctg",
+      "title": "CSIRT Analyst",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "computer-task-group-ctg-careers-ctg-com:17804": {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "employer": "Computer Task Group (CTG)",
+      "canonicalEmployer": "computer task group ctg",
+      "title": "Technical Engineer III / Release Engineer",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 46.64,
+        "max": 77.74,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "computer-task-group-ctg-careers-ctg-com:17829": {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "employer": "Computer Task Group (CTG)",
+      "canonicalEmployer": "computer task group ctg",
+      "title": "Software Engineer III",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 55.98,
+        "max": 93.29,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:51672": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Digital Marketing Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 79900,
+        "max": 107800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53688": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Suites Event Administrator, KeyBank Center",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 18, "max": 18, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54304": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Overnight Main Banker, Hamburg Gaming",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3041.00", "title": "Gambling Cage Workers" },
+      "pay": { "min": 17.5, "max": 18.5, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54493": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Director of Technical Accounting and Financial Reporting",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "executive",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 132100,
+        "max": 224700,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54520": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Controller, Hamburg Gaming",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "11-3031.01",
+        "title": "Treasurers and Controllers"
+      },
+      "pay": {
+        "min": 81900,
+        "max": 110600,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54744": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Tax Intern, January 2027 - Summer 2027",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 23, "max": 23, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54886": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Senior Internal Auditor, Technology and Controls",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 66500,
+        "max": 89900,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54909": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Kitchen Supervisor, KeyBank Center",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": {
+        "code": "35-1012.00",
+        "title": "First-Line Supervisors of Food Preparation and Serving Workers"
+      },
+      "pay": { "min": 20, "max": 25, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55040": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Director of Growth Analytics",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "executive",
+      "degree": "preferred",
+      "occupation": { "code": "15-2051.00", "title": "Data Scientists" },
+      "pay": {
+        "min": 104100,
+        "max": 140500,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55343": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "1970 Club and Catering Supervisor, KeyBank Center",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": { "code": "11-9051.00", "title": "Food Service Managers" },
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:016bcbc2-f177-40fa-849f-e28ea38431d1": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Licensed Practical Nurse LTC - RPT- Day Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "29-2061.00",
+        "title": "Licensed Practical and Licensed Vocational Nurses"
+      },
+      "pay": { "min": 28.9, "max": 38.88, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:05e8e297-7b60-4b70-9e3c-983b1332b959": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "General Duty Nurse - FT - Night Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 42.35,
+        "max": 57.19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:0cd4bd97-2714-462e-93e9-ef5ec4c3db5c": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "General Duty Nurse - FT - Night Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 42.35,
+        "max": 57.19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13ae1f49-e95e-4a9d-8632-94a3dd960575": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "General Duty Nurse - FT - Night Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 42.35,
+        "max": 57.19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3472dfae-2928-4da4-ba58-b250e058d2fc": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Intern Pharmacy - PT - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": { "code": "29-2052.00", "title": "Pharmacy Technicians" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5cc2df43-c0ba-4e16-8d94-8cbf7a81de6b": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Hospital Public Safety Assistant - FT - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 22.59,
+        "max": 31.45,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5edcf41e-da44-47e6-b789-e40ecf69372f": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Pharmacist - FT - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 71.55,
+        "max": 79.63,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:6571b7d7-9710-401e-bf3a-7d96f700d525": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Pharmacist - FT - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 71.55,
+        "max": 79.63,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:833f527e-f192-4eae-879e-3c8eb66b3a1a": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "General Duty Nurse - FT - Night Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 42.35,
+        "max": 57.19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:83874866-e4b5-4ee6-bece-413f73256f55": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Administrative Control Clerk (NY HELPS) - FT - Evening Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 22.56,
+        "max": 27.49,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a883d234-1ed6-4a78-87de-89b55147b46d": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "General Duty Nurse LTC - FT - Night Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 42.35,
+        "max": 57.19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ad5fe62c-bb26-42a1-bd6e-eaf50f2735f2": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Respiratory Care Practitioner Intern - PT - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": { "code": "29-1126.00", "title": "Respiratory Therapists" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:bcd4b772-113f-43ce-bf36-fe1dfbdc17bd": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Clinical Pharmacy Specialist - FT - Evening Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 61.81,
+        "max": 86.53,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d1e26fa0-9d2c-4f06-bc32-ea1ce1d01cbb": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "General Duty Nurse - FT - Night Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 42.35,
+        "max": 57.19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "geico-geico-wd1-myworkdayjobs-com-external:r0064735": {
+      "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+      "employer": "GEICO",
+      "canonicalEmployer": "geico",
+      "title": "Corporate Safety & Security Training, Communications, and Contract Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-3131.00",
+        "title": "Training and Development Managers"
+      },
+      "pay": {
+        "min": 91225,
+        "max": 172200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "geico-geico-wd1-myworkdayjobs-com-external:r0065960": {
+      "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+      "employer": "GEICO",
+      "canonicalEmployer": "geico",
+      "title": "Customer Service Representative",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "general-mills-careers-generalmills-com-na:10128707": {
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "employer": "General Mills",
+      "canonicalEmployer": "general mills",
+      "title": "Internship - Manufacturing & Engineering Associate",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 28.85,
+        "max": 28.85,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "general-mills-careers-generalmills-com-na:10128708": {
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "employer": "General Mills",
+      "canonicalEmployer": "general mills",
+      "title": "Internship - Supply Chain Logistics Associate",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": { "code": "13-1081.00", "title": "Logisticians" },
+      "pay": {
+        "min": 27.12,
+        "max": 27.12,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "general-mills-careers-generalmills-com-na:10128709": {
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "employer": "General Mills",
+      "canonicalEmployer": "general mills",
+      "title": "Internship - Food Safety & Quality Associate",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 28.85,
+        "max": 28.85,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "general-mills-careers-generalmills-com-na:10129332": {
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "employer": "General Mills",
+      "canonicalEmployer": "general mills",
+      "title": "Food Safety and Quality Lab Technician - Day Shift - Buffalo Plant",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 43500,
+        "max": 59900,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-08-26T17:17:15.756Z",
+          "removedAt": "2026-09-11T15:54:59.188Z"
+        },
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j287756": {
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "employer": "Highmark Health / Highmark Inc.",
+      "canonicalEmployer": "highmark health highmark inc",
+      "title": "Account Manager Sales - HMIG",
+      "regional": false,
+      "sector": "finance_insurance",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 72000,
+        "max": 108000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339": {
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "employer": "Highmark Health / Highmark Inc.",
+      "canonicalEmployer": "highmark health highmark inc",
+      "title": "Summer 2027 Community Affairs (Buffalo, NY) Undergraduate Intern (Open)",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012218": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Accountant-Intermediate",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 70000,
+        "max": 80000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012507": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Accountant- Senior",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 85000,
+        "max": 95000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012560": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Associate Medical Director - UM",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "executive",
+      "degree": "required",
+      "occupation": {
+        "code": "11-9111.00",
+        "title": "Medical and Health Services Managers"
+      },
+      "pay": {
+        "min": 250000,
+        "max": 300000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012566": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Pharmacist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 115000,
+        "max": 130000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-02T16:41:17.263Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012567": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Provider Contracting & Reimbursement Analyst-Intermediate",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 65000,
+        "max": 75000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012624": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Systems & Integration Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-3021.00",
+        "title": "Computer and Information Systems Managers"
+      },
+      "pay": {
+        "min": 70000,
+        "max": 90000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-14T20:15:25.174Z", "removedAt": null }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012634": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Network Compliance & Risk Administrator",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 70000,
+        "max": 90000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-14T20:15:25.174Z", "removedAt": null }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-113910": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Category (Vendor) Business Manager II",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 105500,
+        "max": 179400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116727": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Talent Acquisition Manager – US Channel",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 125600,
+        "max": 213500,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116749": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Sr. Platform, AI Solutions Specialist",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 88700,
+        "max": 150800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": "2026-10-21T11:17:14.679Z"
+        }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117410": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Business Development Representative",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 49500,
+        "max": 79200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117553": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Business Development Executive - Cloud",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 58000,
+        "max": 98600,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117577": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Account Representative  (Public Sector)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "41-4012.00",
+        "title": "Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products"
+      },
+      "pay": {
+        "min": 44500,
+        "max": 75600,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117769": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Associate Professional, Financial Solutions Rep",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "43-3021.00",
+        "title": "Billing and Posting Clerks"
+      },
+      "pay": {
+        "min": 49500,
+        "max": 79200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r33217": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manager, EHSS",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-26T17:17:15.756Z",
+          "removedAt": "2026-09-11T15:54:59.188Z"
+        },
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36615": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 17, "max": 17, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36804": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Senior Technician - Industrial Maintenance",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 28.55,
+        "max": 41.88,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-09T17:28:08.577Z", "removedAt": null }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36953": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-1st shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36976": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 23, "max": 23, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37007": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-20T11:17:13.806Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-34622": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Financial Crimes - Senior Data Scientist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": { "code": "15-2051.00", "title": "Data Scientists" },
+      "pay": {
+        "min": 94000,
+        "max": 175000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-40270": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Private Client Advisor",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2052.00",
+        "title": "Personal Financial Advisors"
+      },
+      "pay": {
+        "min": 62400,
+        "max": 62400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-15T15:35:33.589Z",
+          "removedAt": "2026-09-17T15:34:26.759Z"
+        },
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-40719": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Sales Enablement Lead",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 96000,
+        "max": 181000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-41304": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Branch Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 69000,
+        "max": 105000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-41394": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "2027 Summer Commercial Bank Internship - Buffalo (Credit)",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": { "code": "13-2041.00", "title": "Credit Analysts" },
+      "pay": { "min": 23, "max": 23, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-08-26T17:17:15.756Z",
+          "removedAt": "2026-09-11T15:54:59.188Z"
+        },
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-02T16:41:17.263Z"
+        },
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-41528": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Ops Department Manager, Commercial Payments Servicing",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 80000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-21T11:17:14.679Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-41898": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Lead Treasury Analyst - IRR Forecasting & Analytics",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "required",
+      "occupation": {
+        "code": "13-2051.00",
+        "title": "Financial and Investment Analysts"
+      },
+      "pay": {
+        "min": 63000,
+        "max": 96000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42102": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Teller",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18, "max": 23.08, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-09-12T14:11:33.170Z",
+          "removedAt": "2026-09-15T15:35:33.589Z"
+        },
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42297": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Lead Teller",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18.75, "max": 25, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-22T15:32:39.817Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42406": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Consumer Litigation Paralegal",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "23-2011.00",
+        "title": "Paralegals and Legal Assistants"
+      },
+      "pay": {
+        "min": 20.67,
+        "max": 31.25,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42532": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Teller",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18, "max": 23.08, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-06T17:14:45.931Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42642": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Lead Teller",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18.75, "max": 25, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42651": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Lead Accountant - Reconciliations",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 57000,
+        "max": 87000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-20T11:17:13.806Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r83568": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Claims Processor III - FHA/Conventional Claims",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 22.61,
+        "max": 37.67,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r85636": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Senior iOS Developer – Banking Applications",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 97100,
+        "max": 161800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r86879": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Lead Software Engineer - ServiceNow",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 116400,
+        "max": 194000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-08-12T12:01:58.186Z"
+        },
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r87714": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Lead Software Engineer - Mainframe",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 116400,
+        "max": 194000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r87807": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Market Teller - (Buffalo North)",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18, "max": 26.21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r87903": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Mortgage Loan Resolution Specialist (SPOC)",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 22.61,
+        "max": 37.67,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-09T17:28:08.577Z"
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r88390": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Part- Time Teller (28 hrs/wk) - North Forest Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18, "max": 26.21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r88627": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Senior Grant Accountant (Buffalo Promise Neighborhood) – Hybrid Buffalo",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 74600,
+        "max": 124400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r88682": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Lead AI Platform Engineer",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": { "code": "15-1252.00", "title": "Software Developers" },
+      "pay": {
+        "min": 116400,
+        "max": 194000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r88722": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Teller - Southgate Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18, "max": 26.21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r89110": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Internal Audit - Lead Auditor - Consumer and Business Banking",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 89600,
+        "max": 149300,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-08-24T15:19:43.879Z",
+          "removedAt": "2026-08-26T17:17:15.756Z"
+        },
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r89211": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Universal Banker - Orchard Park Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 18.68,
+        "max": 31.14,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r89363": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Senior Product Designer",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-24T15:19:43.879Z",
+          "removedAt": "2026-08-26T17:17:15.756Z"
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r89600": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Outreach Specialist  II",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 18.68,
+        "max": 31.14,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r89897": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Teller - East Aurora Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 18, "max": 26.21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90235": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Contact Center Product Manager II- Chat",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 89600,
+        "max": 149300,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-22T15:32:39.817Z",
+          "removedAt": "2026-09-23T15:28:16.115Z"
+        },
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90243": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Banking Services Operations Associate V - Escrow Administration",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 22.61,
+        "max": 37.67,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-19T14:28:02.083Z",
+          "removedAt": "2026-09-22T15:32:39.817Z"
+        },
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-07T17:51:30.196Z"
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90660": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Infrastructure Support Analyst",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1232.00",
+        "title": "Computer User Support Specialists"
+      },
+      "pay": {
+        "min": 62200,
+        "max": 103600,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-03T15:10:13.986Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90985": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Banking Services Operations Associate II - MICR (Second Shift - See details in posting)",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 18, "max": 28.31, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-09T17:28:08.577Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91044": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Default Accounting Analyst",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": { "min": 26, "max": 43.34, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-09T17:28:08.577Z", "removedAt": null }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91100": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Technology Equipment Technician - Corporate ReUse",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": { "min": 26, "max": 43.34, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-25-11558": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Design Drafter",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "17-3013.00", "title": "Mechanical Drafters" },
+      "pay": {
+        "min": 70000,
+        "max": 90000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-21T17:05:59.629Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-16957": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Specialist/Lead, AG Electronics Product Engineering",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-08-24T15:19:43.879Z"
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18100": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "CNC Programmer",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "51-9162.00",
+        "title": "Computer Numerically Controlled Tool Programmers"
+      },
+      "pay": {
+        "min": 80000,
+        "max": 120000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18701": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Senior Program Manager",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19037": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Software Engineer - Test Systems",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 105000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-10-06T17:14:45.931Z"
+        },
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19338": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "A&T Technician II - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-08-24T15:19:43.879Z"
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19569": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Intern, Electrical Engineering",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": { "code": "17-2071.00", "title": "Electrical Engineers" },
+      "pay": { "min": 25.5, "max": 31, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-08-24T15:19:43.879Z",
+          "removedAt": "2026-10-02T16:41:17.263Z"
+        },
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19589": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Senior Systems Engineer (Virtualization & Automation Engineer)",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 90000,
+        "max": 125000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20014": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Senior Project Engineer",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 120000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-15T15:35:33.589Z", "removedAt": null }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20040": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Finisher I - 3rd Shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 22.5, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-09-28T18:37:45.032Z"
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20365": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Supply Chain Regulatory Compliance Manager",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "11-9199.02", "title": "Compliance Managers" },
+      "pay": {
+        "min": 125000,
+        "max": 155000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-02T16:41:17.263Z", "removedAt": null }
+      ]
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4780": {
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "employer": "NBT Bank (formerly Evans Bank)",
+      "canonicalEmployer": "nbt bank formerly evans bank",
+      "title": "Business Banking Senior Loan Administrator",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 26.85,
+        "max": 35.82,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5055": {
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "employer": "NBT Bank (formerly Evans Bank)",
+      "canonicalEmployer": "nbt bank formerly evans bank",
+      "title": "Consumer/Equity Closing Specialist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 20.1, "max": 26.79, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-23T11:17:15.262Z", "removedAt": null }
+      ]
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5083": {
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "employer": "NBT Bank (formerly Evans Bank)",
+      "canonicalEmployer": "nbt bank formerly evans bank",
+      "title": "Business Banking Officer",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 73714,
+        "max": 98285,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "new-york-power-authority-nypa-www-nypa-gov-careers:1416095200": {
+      "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+      "employer": "New York Power Authority (NYPA)",
+      "canonicalEmployer": "new york power authority nypa",
+      "title": "Mechanical Engineer II",
+      "regional": true,
+      "sector": "energy_utilities",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 112000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-09-28T18:37:45.032Z"
+        }
+      ]
+    },
+    "new-york-power-authority-nypa-www-nypa-gov-careers:1416520100": {
+      "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+      "employer": "New York Power Authority (NYPA)",
+      "canonicalEmployer": "new york power authority nypa",
+      "title": "Journeyperson Mechanic (welder specialty)",
+      "regional": true,
+      "sector": "energy_utilities",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 51.01,
+        "max": 51.01,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "new-york-power-authority-nypa-www-nypa-gov-careers:1425394600": {
+      "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+      "employer": "New York Power Authority (NYPA)",
+      "canonicalEmployer": "new york power authority nypa",
+      "title": "Journeyperson Electrician",
+      "regional": true,
+      "sector": "energy_utilities",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": { "code": "47-2111.00", "title": "Electricians" },
+      "pay": {
+        "min": 51.01,
+        "max": 51.01,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10245942": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Manager of Software Engineer Level 1",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "11-3021.00",
+        "title": "Computer and Information Systems Managers"
+      },
+      "pay": {
+        "min": 121000,
+        "max": 181400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-24T15:19:43.879Z", "removedAt": null }
+      ]
+    },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10249739": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Assembler 1",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "51-2022.00",
+        "title": "Electrical and Electronic Equipment Assemblers"
+      },
+      "pay": {
+        "min": 33200,
+        "max": 55300,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10249743": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Electronics Technician 1 (2nd Shift)",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 42800,
+        "max": 71500,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10249750": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Electronics Technician 2 (2nd Shift)",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 50900,
+        "max": 84900,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10251947": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Quality Policy and Strategy Analyst",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 69000,
+        "max": 103400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-02T16:41:17.263Z", "removedAt": null }
+      ]
+    },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10255893": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Manager Programs 3",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 175500,
+        "max": 263300,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101272": {
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "employer": "Northwest Bank",
+      "canonicalEmployer": "northwest bank",
+      "title": "Senior Contact Center Specialist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": { "min": 18.5, "max": 21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102155": {
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "employer": "Northwest Bank",
+      "canonicalEmployer": "northwest bank",
+      "title": "Teller - Part time",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3071.00", "title": "Tellers" },
+      "pay": { "min": 15.5, "max": 17.05, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102332": {
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "employer": "Northwest Bank",
+      "canonicalEmployer": "northwest bank",
+      "title": "Financial Center Banker/ Licensed Relationship Manager in Development",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102454": {
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "employer": "Northwest Bank",
+      "canonicalEmployer": "northwest bank",
+      "title": "Relationship Banker",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 19.7, "max": 26, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:04b76f53-61d0-4915-8ad9-5434cf4f3783": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (KENMORE)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:1607455c-c70d-44c7-9ac4-7f042397d6b5": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (BUFFALO)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:18d5c375-54db-4ad6-869f-86e051877630": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "LIVE IN CARETAKER",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 16, "max": 16, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:202e6759-0d84-46fc-a608-0aaec2c0ffd3": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRAVEL DSP - COMMUNITY",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:21eac120-65bb-430e-b5fc-e6ff7983c407": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (LANCASTER)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:29975f14-5a2f-4074-b218-a93c6508638b": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "PROGRAM COORDINATOR, SOCIAL SKILLS",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "11-9151.00",
+        "title": "Social and Community Service Managers"
+      },
+      "pay": { "min": 20, "max": 22.34, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:2a2afa4b-13f0-476c-bfb8-56735f34f384": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (FREDONIA)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:34964309-3261-48df-9094-5b92874efd9d": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRAVEL DSP - COMMUNITY",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:3d6a2f00-86c5-4a76-a7d3-cd08157ed467": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "PROGRAM SUPPORT SPECIALIST, DAY SERVICES",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": { "min": 21, "max": 24, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:42f301af-8241-445d-bebf-ab2fc91e276c": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (ORCHARD PARK)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:48a23076-3048-4115-8429-ee9e431c837f": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRAVEL DSP - COMMUNITY",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:51269ab3-06ed-4404-9b33-4d780f69db09": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (NIAGARA FALLS)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:63eb2b2c-8026-46fb-aab6-e360c5f6190c": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "RN, HOME HEALTHCARE",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 81120,
+        "max": 87360,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:71ccff34-187e-4e24-88e2-2cc0828f5f49": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (EAST AURORA)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:841bd159-e2f8-4441-a465-215057f2acc3": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DAY PORTER, SUPPORTED EMPLOYMENT SERVICES",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "37-2011.00",
+        "title": "Janitors and Cleaners, Except Maids and Housekeeping Cleaners"
+      },
+      "pay": { "min": 16, "max": 16, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:89f74b6b-c339-462c-a723-14378bb030a1": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (HAMBURG)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:998d754f-5514-4e22-b813-a67abb40a8c3": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "RN",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 76960,
+        "max": 83200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:a6b54fd0-7a37-4134-9042-783a5a770957": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "RN",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 76960,
+        "max": 83200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:a8830c13-b93b-4137-8d23-9bd6d74a6de2": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRAVEL DSP - COMMUNITY",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:b4befbe2-dfdb-470a-b01a-ce935c78fc73": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "SPECIALIST, FACILITIES",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "49-9071.00",
+        "title": "Maintenance and Repair Workers, General"
+      },
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:c124916a-bc0d-4c58-ac5b-2e93a0afdc38": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRANSITIONAL STAFF NURSE RN",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": {
+        "min": 76960,
+        "max": 83200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:c17b0c18-d5e4-4cb3-a8a8-4717f8b30dbf": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRAVEL DSP - COMMUNITY",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:e0a582e7-758c-42dd-86d6-223b9cb621ce": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TEAM LEADER",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 21, "max": 21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:e6b7716a-a5a5-420c-96e5-e7a04ba176c4": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL- DAY SERVICES (TONAWANDA)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:eb9f80e7-452b-47be-aa12-5a3182f32e4e": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TRAVEL DSP - COMMUNITY",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 20, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:fcbc0490-d164-44ef-9d78-829b8620032a": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "DIRECT SUPPORT PROFESSIONAL (DEPEW)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "31-1122.00", "title": "Personal Care Aides" },
+      "pay": { "min": 19, "max": 19, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "rich-products-careers-rich-com:1395464800": {
+      "sourceId": "rich-products-careers-rich-com",
+      "employer": "Rich Products",
+      "canonicalEmployer": "rich products",
+      "title": "Logistics Analyst",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "13-1081.02", "title": "Logistics Analysts" },
+      "pay": {
+        "min": 56338,
+        "max": 76221,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "rich-products-careers-rich-com:1431236500": {
+      "sourceId": "rich-products-careers-rich-com",
+      "employer": "Rich Products",
+      "canonicalEmployer": "rich products",
+      "title": "Strategic Demand Planner",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 86455,
+        "max": 116968,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-16553": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Corporate Coding Specialist",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "29-2072.00",
+        "title": "Medical Records Specialists"
+      },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20532": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Clinical Research Associate I - Clinical Trial Charge Monitoring",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-09-11T15:54:59.188Z"
+        }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20815": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Clinical Center Associate II / Senior Clinical Center Associate – Full-Time Day Shift Opportunities Across Multiple Departments",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 24.39, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20968": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Clinical Pharmacist - General Specialty Pharmacy",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 134208,
+        "max": 162796,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21153": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Senior Business Development Administrator",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 145685,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21178": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Executive Director, Payer Relations",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-08-24T15:19:43.879Z"
+        }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21299": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Medical Physicist III",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 174020,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21396": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Pharmacy Technician II",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": { "code": "29-2052.00", "title": "Pharmacy Technicians" },
+      "pay": { "min": 22.59, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21451": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Clinical Pharmacist - General",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 144241,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-22T15:32:39.817Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21476": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Clinical Pharmacist - General (Specialty and Infusion Pharmacy)",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 150462,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21478": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Older Adult Oncology-Oncology Nurse Coordinator in Survivorship & Supportive Care",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "required",
+      "occupation": { "code": "29-1141.00", "title": "Registered Nurses" },
+      "pay": { "min": 51.65, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-18T15:00:58.764Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21499": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Clinical Pharmacist Specialist",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": {
+        "min": 150462,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21512": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Systems Architect",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": { "code": "15-1243.00", "title": "Database Architects" },
+      "pay": {
+        "min": 130222,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-06T17:14:45.931Z",
+          "removedAt": "2026-10-21T11:17:14.679Z"
+        }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr102698": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "Officer",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "33-3051.00",
+        "title": "Police and Sheriff's Patrol Officers"
+      },
+      "pay": { "min": 16.16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-10T16:15:45.626Z", "removedAt": null }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103273": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "Beverage Cocktail Server - PT",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "35-3031.00", "title": "Waiters and Waitresses" },
+      "pay": { "min": 10.7, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-08-10T22:48:14.666Z",
+          "removedAt": "2026-08-24T15:19:43.879Z"
+        },
+        { "listedAt": "2026-10-14T20:15:25.174Z", "removedAt": null }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103680": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "The Creek Stop, Snack Bar Attendant",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "35-3023.00",
+        "title": "Fast Food and Counter Workers"
+      },
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103937": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "Hospitality Shift Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": { "code": "11-9051.00", "title": "Food Service Managers" },
+      "pay": { "min": 43500, "max": null, "period": "year", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-11T15:54:59.188Z", "removedAt": null }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104055": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "Cage Cashier - PT",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": { "code": "43-3041.00", "title": "Gambling Cage Workers" },
+      "pay": { "min": 16.16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-02T16:41:17.263Z", "removedAt": null }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104146": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "WD Bar & Grille, Restaurant Host",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "35-9031.00",
+        "title": "Hosts and Hostesses, Restaurant, Lounge, and Coffee Shop"
+      },
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-03T15:10:13.986Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8460": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Financial Aid Advisor",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "21-1012.00",
+        "title": "Educational, Guidance, and Career Counselors and Advisors"
+      },
+      "pay": {
+        "min": 60245,
+        "max": 60245,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8478": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Lecturer 10 Months (Pool Posting)",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "25-1042.00",
+        "title": "Biological Science Teachers, Postsecondary"
+      },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8489": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Lecturer 10 Months (Pool Posting)",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "25-1032.00",
+        "title": "Engineering Teachers, Postsecondary"
+      },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8501": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Lecturer 10 Months",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8512": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Lecturer 10 Months (Pool Posting)",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8523": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Lecturer 10 Months (Pool Posting)",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8537": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Graduate Assistant 10 Months",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-06T17:14:45.931Z",
+          "removedAt": "2026-10-14T20:15:25.174Z"
+        }
+      ]
+    },
+    "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0002911": {
+      "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+      "employer": "SUNY Erie Community College",
+      "canonicalEmployer": "suny erie community college",
+      "title": "Instructor - Radiation Therapy",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "25-1071.00",
+        "title": "Health Specialties Teachers, Postsecondary"
+      },
+      "pay": {
+        "min": 50265,
+        "max": 50265,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-08-10T22:48:14.666Z", "removedAt": null }
+      ]
+    },
+    "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003023": {
+      "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+      "employer": "SUNY Erie Community College",
+      "canonicalEmployer": "suny erie community college",
+      "title": "Instructor - Clinical Lab. Tech.",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "25-1071.00",
+        "title": "Health Specialties Teachers, Postsecondary"
+      },
+      "pay": {
+        "min": 49116,
+        "max": 49116,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-03T15:10:13.986Z", "removedAt": null }
+      ]
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260017": {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "canonicalEmployer": "the bonadio group",
+      "title": "Billing Specialist",
+      "regional": true,
+      "sector": "professional_services",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "43-3021.00",
+        "title": "Billing and Posting Clerks"
+      },
+      "pay": { "min": 21, "max": 26, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-08-12T12:01:58.186Z", "removedAt": null }
+      ]
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260207": {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "canonicalEmployer": "the bonadio group",
+      "title": "Tax Manager - High Net Worth",
+      "regional": true,
+      "sector": "professional_services",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-18T11:17:16.925Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1243996200": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #33 Niagara St",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244024400": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #44 Harlem/Kensington",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244147000": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #212 Mineral Springs",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244157200": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #276 Williamsville",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244159600": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Fuel Associate #057 Aurora St. Xpress",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-6031.00",
+        "title": "Automotive and Watercraft Service Attendants"
+      },
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244171800": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #108 Orchard Park",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244174500": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #118 East Aurora",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244180600": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #214 Penora",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244189800": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #224 Maple Road",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244192300": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #227 North French",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244203300": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #261 Alden",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244229600": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #236 Hamburg",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244465400": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #9 Portage Rd",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244505000": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #41 International- Maple and Bailey",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244572100": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #42 University Plaza",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244597900": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #207 Robinson Rd",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244600100": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Store Associate #226 Young St",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1397766000": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Staff Pharmacist",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": { "min": 55, "max": 72, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1417700700": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Staff Pharmacist",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": { "min": 55, "max": 72, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1423525700": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Staff Pharmacist",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": { "code": "29-1051.00", "title": "Pharmacists" },
+      "pay": { "min": 55, "max": 72, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1438205400": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Full-Time Bakery Manager Store #32",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 22, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-08T17:54:22.623Z", "removedAt": null }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1439202900": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Full-time Night Operations Mgr Buffalo North Dist.",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": { "min": 22, "max": null, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-13T18:21:50.493Z", "removedAt": null }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:59920": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "T15 Fellowship, Biomedical Informatics",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-08T17:54:22.623Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:61872": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Adjunct Instructor, Architecture",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-08T17:54:22.623Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:63521": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Adjunct Instructor, School of Nursing",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-08T17:54:22.623Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64113": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Postdoctoral Associate, Chemical & Biological Engineering",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-08T17:54:22.623Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64423": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Associate or Full Professor of Empire Innovation, Sustainable Materials Chemistry",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "25-1052.00",
+        "title": "Chemistry Teachers, Postsecondary"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64685": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Pre-Award Administrator, Sponsored Projects Services",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64751": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Community Engagement Coordinator, Health on Wheels",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-9151.00",
+        "title": "Social and Community Service Managers"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64816": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Academic Scholar - Assistant or Associate Professor, Memory Disorders",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64861": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Assistant Vice President, Infrastructure",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "executive",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 210000,
+        "max": 225000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-08T17:54:22.623Z", "removedAt": null }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64886": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Clinical Assistant/Associate Professor; Department of OB-GYN",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "29-1218.00",
+        "title": "Obstetricians and Gynecologists"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": "2026-10-16T11:17:14.277Z"
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65087": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Patient Service Auditor, Clinic Operations",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 50000,
+        "max": 60000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65143": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Research Support Specialist, Communicative Disorders and Sciences",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 18, "max": 20, "period": "hour", "currency": "PER" },
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65199": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Assistant Professor in Pediatric Speech Production",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65255": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Animal Caretaker",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "31-9096.00",
+        "title": "Veterinary Assistants and Laboratory Animal Caretakers"
+      },
+      "pay": {
+        "min": 37000,
+        "max": 37000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65306": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Academic Scholar - Clinical Assistant, Associate, or Full Professor; Department of OB-GYN",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "29-1218.00",
+        "title": "Obstetricians and Gynecologists"
+      },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-10-16T11:17:14.277Z", "removedAt": null }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0290642": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Grocery Stocking Shift Leader",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 19, "max": 19.5, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0291734": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Stocking",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": { "min": 18, "max": 18.5, "period": "hour", "currency": "USD" },
+      "intervals": [
+        {
+          "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": "2026-10-18T11:17:16.925Z"
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297368": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Pharmacy Technician Trainee",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": null,
+      "occupation": { "code": "29-2052.00", "title": "Pharmacy Technicians" },
+      "pay": { "min": 19, "max": 20, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298238": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Seafood Team Member",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 16.5, "max": 17, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298748": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Stocker",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": { "min": 18, "max": 18.5, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-19T20:15:26.468Z", "removedAt": null }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0299298": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Line Cook",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "35-2014.00", "title": "Cooks, Restaurant" },
+      "pay": { "min": 18.5, "max": 19.5, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0299343": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Shift Leader",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 17.5, "max": 18, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-10-17T11:17:12.747Z", "removedAt": null }
+      ]
+    },
+    "west-herr-automotive-group-westherrjobs-com:2436": {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "canonicalEmployer": "west herr automotive group",
+      "title": "Warranty Administrator / Clerk",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": { "min": 19, "max": 27, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "west-herr-automotive-group-westherrjobs-com:2446": {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "canonicalEmployer": "west herr automotive group",
+      "title": "Greeter / Receptionist",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4171.00",
+        "title": "Receptionists and Information Clerks"
+      },
+      "pay": { "min": 16, "max": 17, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "west-herr-automotive-group-westherrjobs-com:2456": {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "canonicalEmployer": "west herr automotive group",
+      "title": "General Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 100000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "west-herr-automotive-group-westherrjobs-com:2467": {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "canonicalEmployer": "west herr automotive group",
+      "title": "Collision Technician",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "49-3021.00",
+        "title": "Automotive Body and Related Repairers"
+      },
+      "pay": { "min": 16, "max": 23, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "west-herr-automotive-group-westherrjobs-com:5301": {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "canonicalEmployer": "west herr automotive group",
+      "title": "Accounting Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": { "code": "11-3031.00", "title": "Financial Managers" },
+      "pay": {
+        "min": 66405.8,
+        "max": 76400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "west-herr-automotive-group-westherrjobs-com:5920": {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "canonicalEmployer": "west herr automotive group",
+      "title": "Technology Support Technician",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "15-1232.00",
+        "title": "Computer User Support Specialists"
+      },
+      "pay": {
+        "min": 29.81,
+        "max": 38.46,
+        "period": "hour",
+        "currency": "PER"
+      },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007:4659136007": {
+      "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      "employer": "WGRZ-TV / TEGNA",
+      "canonicalEmployer": "wgrz tv tegna",
+      "title": "Broadcast Engineer",
+      "regional": true,
+      "sector": "media",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": { "code": "27-4012.00", "title": "Broadcast Technicians" },
+      "pay": null,
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    },
+    "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007:5152224007": {
+      "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      "employer": "WGRZ-TV / TEGNA",
+      "canonicalEmployer": "wgrz tv tegna",
+      "title": "Photojournalist",
+      "regional": true,
+      "sector": "media",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": { "min": 20.5, "max": 21, "period": "hour", "currency": "USD" },
+      "intervals": [
+        { "listedAt": "2026-09-25T16:59:39.720Z", "removedAt": null }
+      ]
+    }
+  }
+}

@@ -12,6 +12,7 @@ import { Mark } from "@/components/ui/Mark";
 import { fundingProgramPath, getOpenFunding } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingActionProps, fundingWhen, sourceHost } from "@/funding/display";
+import { organizationMark } from "@/organizations/marks";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** A program as it opens beside the list: what it gives, who can apply, where to apply. */
@@ -27,7 +28,12 @@ export function FundingPeek({ id }: { id: string }) {
   return (
     <Peek
       title={program.name}
-      mark={<Mark name={program.organizer.name} />}
+      mark={
+        <Mark
+          name={program.organizer.name}
+          src={organizationMark(program.organizer.name)?.src}
+        />
+      }
       subtitle={program.summary}
       action={
         <PeekAction>

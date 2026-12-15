@@ -96,7 +96,7 @@ export async function clientForAuthorize(
   ) {
     throw new OAuthError(
       "invalid_request",
-      "This app asked to send you somewhere it didn't register.",
+      "This app asked to send you somewhere it didn't register. Remove the connection in your app and add it again.",
     );
   }
   return client;
