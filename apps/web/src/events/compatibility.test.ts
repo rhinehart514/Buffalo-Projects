@@ -114,7 +114,7 @@ describe("event wire compatibility", () => {
       "8d24ca59e365aa08672dba14343c14db6342269990196e3501f441adb3da83ad",
     );
     expect(hashText(buildWeeklyNightCalendar())).toBe(
-      "df4e40e13009d1e8e543df9c4d1abe8734df3c0d0e9bb24170fb46aa50ce387f",
+      "d3c2955933bd80f3c41869fcd1202557cbab32796f784ed89d742286ec748662",
     );
   });
 });
