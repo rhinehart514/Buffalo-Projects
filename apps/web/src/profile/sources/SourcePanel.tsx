@@ -104,7 +104,7 @@ export function SourcePanel({
         asked && offer ? (
           <span className={styles["asked"]}>
             <BrandMark name="agent" label="Your agent" size={16} />
-            <Icon name="chevronRight" size={12} />
+            <Icon name="chevronRight" size={14} />
             <BrandMark name={offer.connector} label={offer.name} size={16} />
             <span>Your agent asks to connect {offer.name}</span>
           </span>

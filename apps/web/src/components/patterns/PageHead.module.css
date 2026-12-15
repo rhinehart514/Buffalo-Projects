@@ -60,7 +60,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .barPurpose {
     display: none;
   }
@@ -192,11 +192,31 @@
   font-family: var(--font-display);
   font-variant-numeric: normal;
   font-size: var(--text-page);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+/* The proof stamp: the mark, then "From … · checked …" in the quiet ink. */
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+.stampAsk {
+  color: var(--color-link);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .stampAsk:hover {
+    text-decoration: underline;
+  }
 }
 .summaryRow {
   display: flex;
@@ -208,8 +228,8 @@
   max-width: var(--page-measure);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
   font-variant-numeric: tabular-nums;
 }
 .actions {
@@ -248,9 +268,9 @@
   font-family: var(--font-display);
   font-variant-numeric: normal;
   font-size: var(--text-title);
-  font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: var(--text-title--letter-spacing);
   overflow-wrap: anywhere;
 }
 .count {
@@ -286,8 +306,9 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-number);
+  letter-spacing: var(--text-number--letter-spacing);
   font-variant-numeric: normal;
-  line-height: var(--leading-tight);
+  line-height: var(--text-number--line-height);
 }
 .figures dt {
   color: var(--color-ink-2);

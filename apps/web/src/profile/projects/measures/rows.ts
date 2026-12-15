@@ -10,7 +10,7 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 /** The parts of a project's readings the row rules read. */
 export type RowReading = Pick<
   ProjectReadings,
-  "sinceEvidence" | "arrived" | "reports"
+  "sinceEvidence" | "arrived" | "reports" | "checkedAt"
 > & {
   readonly measures: Pick<ProjectReadings["measures"], "weekDays">;
 };
@@ -34,16 +34,24 @@ interface Rowish {
   readonly name: string;
 }
 
-/** A project whose sources report progress and have read none in 14+ days. */
+/**
+ * A project whose sources report progress and have read none in 14+ days,
+ * or none in the twelve weeks read. One not read yet stays up.
+ */
 export function foldsAway(r: RowReading | undefined): boolean {
   return Boolean(
     r &&
     r.reports.progress &&
     !r.arrived &&
-    r.sinceEvidence !== null &&
-    r.sinceEvidence >= QUIET_DAYS,
+    (r.sinceEvidence === null
+      ? r.checkedAt !== null
+      : r.sinceEvidence >= QUIET_DAYS),
   );
 }
+
+/** Days since progress for ordering: none in twelve weeks sorts last. */
+const quietFor = (r: RowReading | undefined) =>
+  r?.sinceEvidence ?? Number.POSITIVE_INFINITY;
 
 export function arrangeRows<T extends Rowish>(
   rows: readonly T[],
@@ -79,10 +87,7 @@ export function arrangeRows<T extends Rowish>(
   }
   const folded = rest
     .filter((row) => foldsAway(read[row.id]))
-    .sort(
-      (a, b) =>
-        (read[a.id]?.sinceEvidence ?? 0) - (read[b.id]?.sinceEvidence ?? 0),
-    );
+    .sort((a, b) => quietFor(read[a.id]) - quietFor(read[b.id]));
   // One quiet project stays a row: a fold of one saves nothing.
   if (folded.length < 2) {
     return { shown: [...arrived, ...rest], folded: [] };
@@ -93,17 +98,27 @@ export function arrangeRows<T extends Rowish>(
   };
 }
 
-/** "3 quiet · 68 to 80 days". */
+/**
+ * "3 quiet · 68 to 80 days"; with one read with nothing in twelve weeks,
+ * "3 quiet · 68+ days"; all of them, "2 quiet · 12+ weeks".
+ */
 export function foldLabel(
   folded: readonly Rowish[],
   read: Readonly<Record<string, RowReading>>,
 ): string {
   const days = folded
-    .map((row) => read[row.id]?.sinceEvidence ?? 0)
+    .map((row) => quietFor(read[row.id]))
     .sort((a, b) => a - b);
+  const word = (n: number) => (Number.isFinite(n) ? `${n} days` : "12+ weeks");
   const low = days[0] ?? 0;
   const high = days.at(-1) ?? 0;
-  return `${folded.length} quiet · ${low === high ? `${low} days` : `${low} to ${high} days`}`;
+  const span =
+    low === high
+      ? word(low)
+      : Number.isFinite(high)
+        ? `${low} to ${high} days`
+        : `${low}+ days`;
+  return `${folded.length} quiet · ${span}`;
 }
 
 /** The cells something arrived in since the last look. */

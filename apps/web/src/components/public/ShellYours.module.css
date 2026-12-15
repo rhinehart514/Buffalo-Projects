@@ -1,0 +1,192 @@
+/* Yours, at the top of the sidebar (2026-12-14): who you are, four weeks of
+   work as dots, and each of your projects one click away. The dots are the
+   brand's: the rocket and the skylines are drawn in them, and here a dot is
+   a day a connected source saw something made, shipped or sold. */
+
+/* ── Dots ──────────────────────────────────────────────────────────── */
+
+.strip,
+.row {
+  display: flex;
+  align-items: center;
+}
+
+/* As wide as the sidebar's card, never wider: on a phone's sheet the weeks
+   stay together instead of drifting across the screen. */
+.strip {
+  width: 100%;
+  max-width: 228px;
+  justify-content: space-between;
+}
+
+.row {
+  flex: none;
+  gap: 0;
+}
+
+.week {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+.row .week {
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-line-strong);
+}
+
+.row .dot {
+  width: 4px;
+  height: 4px;
+}
+
+.dot[data-on] {
+  background: var(--color-live);
+}
+
+/* Today: a ring on the card's strip, so it reads left to right to now. */
+.strip .dot[data-today] {
+  box-shadow:
+    0 0 0 1.5px var(--color-card),
+    0 0 0 2.5px var(--color-ink-3);
+}
+
+.stripWrap {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 0.5) 0;
+}
+
+/* The days arrive left to right the first time they are read. */
+@media (prefers-reduced-motion: no-preference) {
+  .stripWrap[data-ready] .dot[data-on] {
+    animation: day-in var(--duration-settle) var(--ease-out) both;
+    animation-delay: calc(var(--i) * var(--duration-stagger) / 3);
+  }
+}
+
+@keyframes day-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+/* One line, always its height, so nothing moves when it fills in. */
+.says {
+  min-height: calc(var(--text-meta) * var(--text-meta--line-height));
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-meta--line-height);
+}
+
+.says b {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.ask {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .ask:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ── Project rows ──────────────────────────────────────────────────── */
+
+.projects {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .project:hover {
+    background: var(--color-well);
+    color: var(--color-ink);
+  }
+}
+
+.project[aria-current="page"] {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.project:focus-visible,
+.ask:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: -2px;
+}
+
+/* Two weeks without work a source saw: it steps back, still one click. */
+.quiet {
+  color: var(--color-ink-3);
+}
+
+.face {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-tag);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink-2);
+  font-family: var(--font-display);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  object-fit: cover;
+}
+
+/* In the phone's sheet a row is a thumb's height, like the places. */
+@media (max-width: 1023px) {
+  .project {
+    min-height: 40px;
+  }
+}
+
+.name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiet .dot {
+  opacity: 0.6;
+}

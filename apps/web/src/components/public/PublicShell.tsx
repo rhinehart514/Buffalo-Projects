@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import {
-  Fragment,
   Suspense,
   useEffect,
   useRef,
@@ -27,13 +26,16 @@ import {
 import styles from "./PublicShell.module.css";
 import { PublicShellNav } from "./PublicShellNav";
 import { PublicShellSearch } from "./PublicShellSearch";
+import { useYourProjectCount, YourProjectRows, YoursStrip } from "./ShellYours";
 import { useHomeHref, useShellPlaces, useSignedIn } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
+import { initials } from "@/components/ui/initials";
 import {
+  Activity,
   BookmarkSimple,
   Briefcase,
   Buildings,
@@ -43,9 +45,11 @@ import {
   CurrencyDollar,
   GridFour,
   Menu,
+  Plus,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { MAP_PATH } from "@/map/view";
+import { useShellYours } from "@/profile/shellYoursStore";
 import { useAuthStore } from "@/stores/authStore";
 
 const PLACE_ICONS: Record<
@@ -91,7 +95,8 @@ function PlaceLink({
   count?: ShellCount | undefined;
   onNavigate?: () => void;
 }) {
-  const PlaceIcon = PLACE_ICONS[place.key];
+  // Signed out, /projects is where a project starts: a plus, not a grid.
+  const PlaceIcon = place.key === "projects" ? Plus : PLACE_ICONS[place.key];
   return (
     <Link
       href={place.href}
@@ -138,6 +143,7 @@ const YOUR_ICONS: Record<
 > = {
   week: CalendarDots,
   projects: GridFour,
+  sources: Activity,
   saved: BookmarkSimple,
 };
 
@@ -152,6 +158,8 @@ function YourLink({
   onNavigate?: (() => void) | undefined;
 }) {
   const PlaceIcon = YOUR_ICONS[place.key];
+  const projectCount = useYourProjectCount();
+  const count = place.key === "projects" ? projectCount : null;
   return (
     <Link
       href={place.href}
@@ -162,13 +170,20 @@ function YourLink({
     >
       <PlaceIcon size={16} aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
+      {count === null ? null : (
+        <span className={styles["count"]}>
+          {count}
+          <span className="sr-only"> projects</span>
+        </span>
+      )}
     </Link>
   );
 }
 
 /**
- * The places as a list. Signed in, your own lead under Yours and Buffalo's
- * follow; signed out, Saved sits right after Projects.
+ * The places as a list, in two halves (12/14): yours on top, Buffalo's under
+ * their name. Signed in, yours is Your projects with each project under it,
+ * then Saved; signed out, Start a project, then Saved.
  */
 function PlaceList({
   places,
@@ -183,56 +198,84 @@ function PlaceList({
 }) {
   const signedIn = useSignedIn();
   const pathname = usePathname() ?? "";
-  const shown = signedIn
-    ? places.filter((place) => place.key !== "projects")
-    : places;
-  const buffalo = (
-    <ul>
-      {shown.map((place) => (
-        <Fragment key={place.key}>
-          <li>
-            <PlaceLink
-              place={place}
-              current={current(place)}
-              count={counts[place.key]}
-              onNavigate={onNavigate}
-            />
-          </li>
-          {place.key === "projects" ? (
+  const start = places.find((place) => place.key === "projects");
+  // In a project's room the project's own row is where you are.
+  const inRoom = /^\/b\//u.test(pathname);
+  return (
+    <>
+      <ul>
+        {signedIn ? (
+          YOUR_PLACES.map((place) => (
+            <li key={place.key}>
+              <YourLink
+                place={place}
+                current={!inRoom && isYourPlaceCurrent(place, pathname)}
+                onNavigate={onNavigate}
+              />
+              {place.key === "projects" ? (
+                <YourProjectRows pathname={pathname} onNavigate={onNavigate} />
+              ) : null}
+            </li>
+          ))
+        ) : (
+          <>
+            {start ? (
+              <li>
+                <PlaceLink
+                  place={start}
+                  current={current(start)}
+                  onNavigate={onNavigate}
+                />
+              </li>
+            ) : null}
             <li>
               <SavedLink onNavigate={onNavigate} />
             </li>
-          ) : null}
-        </Fragment>
-      ))}
-    </ul>
-  );
-  if (!signedIn) {
-    return buffalo;
-  }
-  return (
-    <>
-      <p className={styles["group"]}>Yours</p>
-      <ul>
-        {YOUR_PLACES.map((place) => (
-          <li key={place.key}>
-            <YourLink
-              place={place}
-              current={isYourPlaceCurrent(place, pathname)}
-              onNavigate={onNavigate}
-            />
-          </li>
-        ))}
+          </>
+        )}
       </ul>
       <p className={styles["group"]}>Buffalo</p>
-      {buffalo}
+      <ul>
+        {places
+          .filter((place) => place.key !== "projects")
+          .map((place) => (
+            <li key={place.key}>
+              <PlaceLink
+                place={place}
+                current={current(place)}
+                count={counts[place.key]}
+                onNavigate={onNavigate}
+              />
+            </li>
+          ))}
+      </ul>
     </>
   );
 }
 
-function Account({ row = false }: { row?: boolean }) {
+/** Who you are and your four weeks: the top of the sidebar, signed in. */
+function YoursCard() {
+  const who = useShellYours()?.name ?? null;
+  return (
+    <section aria-label="Yours" className={styles["yours"]}>
+      <Account row who={who} />
+      <YoursStrip />
+    </section>
+  );
+}
+
+function Account({
+  row = false,
+  who = null,
+}: {
+  row?: boolean;
+  /** Your name from your Builder, when the sign-in carries none. */
+  who?: string | null;
+}) {
   const [open, setOpen] = useState(false);
-  const name = useAuthStore((state) => state.user?.displayName ?? null);
+  const displayName = useAuthStore((state) => state.user?.displayName ?? null);
+  const photo = useAuthStore((state) => state.user?.photoURL ?? null);
+  const name = displayName ?? who;
   return (
     <YouMenu
       open={open}
@@ -247,7 +290,13 @@ function Account({ row = false }: { row?: boolean }) {
         />
       }
     >
-      <YouTrigger avatarSize={row ? 24 : 32} />
+      {row && name && !photo ? (
+        <span className={styles["letters"]} aria-hidden>
+          {initials(name)}
+        </span>
+      ) : (
+        <YouTrigger avatarSize={row ? 24 : 32} />
+      )}
       {row && name ? <span className={styles["word"]}>{name}</span> : null}
       {row ? <CaretUpDown size={14} aria-hidden /> : null}
     </YouMenu>
@@ -277,6 +326,7 @@ export function PublicShell({
   const pathname = usePathname() ?? "";
   const ownChrome = keepsOwnChrome(pathname);
   const places = useShellPlaces();
+  const signedIn = useSignedIn();
   const home = useHomeHref();
   const [menu, setMenu] = useState(false);
   const search = siteSearchFor(pathname, counts);
@@ -354,12 +404,15 @@ export function PublicShell({
             />
           </Suspense>
         ) : null}
+        {signedIn ? <YoursCard /> : null}
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
-        <div className={styles["foot"]}>
-          <Account row />
-        </div>
+        {signedIn ? null : (
+          <div className={styles["foot"]}>
+            <Account row />
+          </div>
+        )}
       </aside>
 
       <header className={cn(styles["bar"], "print:hidden")} data-public-bar>
@@ -404,6 +457,11 @@ export function PublicShell({
       <div data-instrument="" className={styles["overlays"]}>
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
+            {signedIn ? (
+              <div className={styles["menuYours"]}>
+                <YoursStrip />
+              </div>
+            ) : null}
             <nav aria-label="Main navigation" className={styles["menu"]}>
               <PlaceList
                 places={places}

@@ -487,6 +487,181 @@ export function findLiteralScaleValues({ file, source }) {
 }
 
 // ---------------------------------------------------------------------------
+// The scales in CSS modules: spacing on the 4px grid, radius from the radius
+// tokens, media queries on the three breakpoints
+
+const SPACING_PROPERTY = /^(?:gap|row-gap|column-gap|padding|margin)(?:-|$)/u;
+const SPACING_LITERAL = /(?<![\w.#-])(-?\d*\.?\d+)(px|rem)(?![\w-])/giu;
+const RADIUS_PROPERTY = /^border(?:-[a-z]+)*-radius$/u;
+const RADIUS_TOKEN = /^var\(\s*--radius-[A-Za-z0-9_-]+\s*\)$/u;
+const RADIUS_ALLOWED = new Set(["0", "50%", "/", ...CSS_WIDE_KEYWORDS]);
+/** The three breakpoints, as the edge each side of a query names. */
+const BREAKPOINTS = [640, 1024, 1280];
+const MIN_WIDTHS = new Set(BREAKPOINTS);
+const MAX_WIDTHS = new Set(BREAKPOINTS.map((width) => width - 1));
+
+function finding(file, source, node, name, value) {
+  const offset = node.source?.start?.offset ?? 0;
+  const context = sourceLineAt(source, offset);
+  return {
+    file,
+    line: node.source?.start?.line ?? lineNumberAt(source, offset),
+    name,
+    value,
+    context,
+    sample: context.slice(0, 240),
+  };
+}
+
+/** Top-level space-separated parts of a value, keeping function calls whole. */
+function valueParts(value) {
+  const parts = [];
+  let depth = 0;
+  let current = "";
+  for (const char of value) {
+    if (char === "(") depth++;
+    if (char === ")") depth--;
+    if (depth === 0 && /\s/u.test(char)) {
+      if (current) parts.push(current);
+      current = "";
+      continue;
+    }
+    if (depth === 0 && char === "/") {
+      if (current) parts.push(current);
+      parts.push("/");
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  if (current) parts.push(current);
+  return parts;
+}
+
+/**
+ * Every width feature in a media query, as the smallest width it admits
+ * (`min`) or the largest (`max`). `(min-width: 640px)` and `(width >= 640px)`
+ * are both min 640; `(width < 640px)` is max 639. Anything that is not a px
+ * length comes back with `px: null` so the check can name it.
+ */
+function mediaWidths(params) {
+  const widths = [];
+  const length = String.raw`(-?\d*\.?\d+)([a-z]*)`;
+  const legacy = new RegExp(
+    String.raw`\(\s*(min|max)-width\s*:\s*${length}\s*\)`,
+    "giu",
+  );
+  for (const match of params.matchAll(legacy)) {
+    widths.push({
+      text: match[0],
+      side: match[1].toLowerCase(),
+      px: match[3].toLowerCase() === "px" ? Number(match[2]) : null,
+    });
+  }
+  const range = new RegExp(
+    String.raw`(?<![\w-])width\s*(<=|>=|<|>)\s*${length}|${length}\s*(<=|>=|<|>)\s*width(?![\w-])`,
+    "giu",
+  );
+  for (const match of params.matchAll(range)) {
+    // `640px <= width` reads as `width >= 640px`.
+    const flip = { "<": ">", ">": "<", "<=": ">=", ">=": "<=" };
+    const op = match[1] ?? flip[match[6]];
+    const amount = Number(match[2] ?? match[4]);
+    const unit = (match[3] ?? match[5]).toLowerCase();
+    const px = unit === "px" ? amount : null;
+    if (op.startsWith(">")) {
+      widths.push({
+        text: `(${match[0]})`,
+        side: "min",
+        px: op === ">" && px !== null ? px + 1 : px,
+      });
+    } else {
+      widths.push({
+        text: `(${match[0]})`,
+        side: "max",
+        px: op === "<" && px !== null ? px - 1 : px,
+      });
+    }
+  }
+  return widths;
+}
+
+/**
+ * Spacing: a px or rem length in a gap, padding or margin declaration other
+ * than 0 or a 1px hairline. var() reads drop out first, so
+ * calc(var(--spacing) * n) and the page tokens pass; %, auto, unitless calc()
+ * factors and em (space that scales with its own type, like a superscript's
+ * offset) pass.
+ *
+ * Radius: a border radius that is not a --radius-* token, 0, 50% or a
+ * CSS-wide keyword, part by part.
+ *
+ * Breakpoints: a media query width other than min-width 640/1024/1280 or
+ * max-width 639/1023/1279 (px). Media features that are not widths pass.
+ */
+export function findOffScaleValues({ file, source }) {
+  if (!isLiteralScaleScope(file)) return [];
+  const tree = parseCss(file, source);
+  if (!tree) return [];
+  const findings = [];
+
+  tree.walkDecls((decl) => {
+    const prop = decl.prop.toLowerCase();
+    if (prop.startsWith("--")) return;
+    if (SPACING_PROPERTY.test(prop)) {
+      for (const match of withoutVarCalls(decl.value).matchAll(
+        SPACING_LITERAL,
+      )) {
+        const amount = Math.abs(Number(match[1]));
+        if (amount === 0 || (amount === 1 && match[2].toLowerCase() === "px")) {
+          continue;
+        }
+        findings.push(
+          finding(
+            file,
+            source,
+            decl,
+            "literal spacing",
+            `${prop}: ${match[0]}`,
+          ),
+        );
+      }
+      return;
+    }
+    if (RADIUS_PROPERTY.test(prop)) {
+      for (const part of valueParts(decl.value.trim())) {
+        if (RADIUS_TOKEN.test(part) || RADIUS_ALLOWED.has(part.toLowerCase())) {
+          continue;
+        }
+        findings.push(
+          finding(file, source, decl, "literal radius", `${prop}: ${part}`),
+        );
+      }
+    }
+  });
+
+  tree.walkAtRules("media", (rule) => {
+    for (const width of mediaWidths(rule.params)) {
+      const allowed =
+        width.px !== null &&
+        (width.side === "min" ? MIN_WIDTHS : MAX_WIDTHS).has(width.px);
+      if (allowed) continue;
+      findings.push(
+        finding(
+          file,
+          source,
+          rule,
+          "off-scale breakpoint",
+          `@media ${width.text.replace(/\s+/gu, " ")}`,
+        ),
+      );
+    }
+  });
+
+  return findings.sort((a, b) => a.line - b.line);
+}
+
+// ---------------------------------------------------------------------------
 // The page frame: pattern CSS reads lengths from tokens, and no CSS keeps a
 // fallback on a var() read
 
@@ -738,6 +913,9 @@ export const UI_TOKEN_FINDING_NAMES = [
   "literal typography",
   "literal motion duration",
   "literal frame length",
+  "literal spacing",
+  "literal radius",
+  "off-scale breakpoint",
   "var fallback",
   "hover outside hover media",
   "card on a line",
@@ -752,6 +930,14 @@ export const UI_TOKEN_FINDING_FIXES = {
     "wrap the :hover rule in @media (hover: hover), so a tap on touch does not leave it stuck",
   "card on a line":
     "a card rises on the card shadow: border: 1px solid transparent; box-shadow: var(--shadow-card). Keep a line only for dividers, rows, inputs and selected edges",
+  "literal spacing":
+    "Use calc(var(--spacing) * n): the 4px grid (0 and a 1px hairline stay literal; a page frame reads --page-gutter, --page-section and the other --page-* tokens)",
+  "literal radius":
+    "use a radius token: var(--radius-tag) 4px, var(--radius-control) 6px, var(--radius-well) 8px, var(--radius-menu) or var(--radius-card) 10px, var(--radius-pill); 50% for a circle, 0 or inherit",
+  "off-scale breakpoint":
+    "Use one of the three breakpoints: 640, 1024, 1280. Write (min-width: 640px | 1024px | 1280px) or (max-width: 639px | 1023px | 1279px)",
+  "literal motion duration":
+    "use a duration token: var(--duration-micro), var(--duration-snap), var(--duration-settle), var(--duration-exit) or a --duration-stagger-* step (0s and 0ms stay literal)",
   "literal frame length":
     "use a --page-*, --size-*, --spacing step (calc(var(--spacing) * n)) or --container-* token from src/styles/foundations.css",
   "var fallback":

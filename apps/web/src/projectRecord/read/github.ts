@@ -12,6 +12,8 @@ import "server-only";
 import { commitAgentSchema, type CommitAgent } from "@buffalo/schema";
 import { z } from "zod";
 
+import { repoFullName } from "../repoName";
+
 import { publicFetch } from "@/projectRecord/check/picture";
 
 const API = "https://api.github.com";
@@ -392,17 +394,7 @@ function login(value: string): string {
   return trimmed;
 }
 
-/** "owner/name" for a repository reference, or null when it isn't one. */
-export function repoFullName(value: string): string | null {
-  const match =
-    /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?(?:[/?#].*)?$/u.exec(
-      value.trim(),
-    ) ??
-    /^([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?$/u.exec(
-      value.trim(),
-    );
-  return match ? `${match[1]}/${match[2]}` : null;
-}
+export { repoFullName } from "../repoName";
 
 // ---------------------------------------------------------------------------
 // A person

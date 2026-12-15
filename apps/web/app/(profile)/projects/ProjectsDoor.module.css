@@ -20,9 +20,9 @@
   display: flex;
   height: 52px;
   align-items: center;
-  gap: 4px;
-  margin-top: calc(var(--spacing) * 8);
-  padding: 5px;
+  gap: calc(var(--spacing) * 1);
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5);
   border-radius: var(--radius-menu);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
@@ -37,7 +37,7 @@
   height: 100%;
   min-width: 0;
   flex: 1;
-  padding: 0 12px;
+  padding: 0 calc(var(--spacing) * 3);
   border: 0;
   background: transparent;
   color: var(--color-ink);
@@ -55,21 +55,17 @@
   gap: calc(var(--spacing) * 6);
 }
 
+/* In the keep step the grid's gap already spaces the buttons. */
+.keep > .others {
+  margin-top: 0;
+}
+
 .keep h1 {
   overflow-wrap: anywhere;
 }
 
-.aside {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  align-items: center;
-  margin: 0;
-  color: var(--color-ink-3);
-}
-
 /* A phone: the button drops under the sentence. */
-@media (max-width: 480px) {
+@media (max-width: 639px) {
   .ask {
     height: auto;
     flex-direction: column;
@@ -77,6 +73,20 @@
   }
 
   .said {
+    flex: none;
     height: 42px;
   }
+}
+
+/* The other two ways in, under the field: GitHub and your agent. */
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
+}
+
+/* What is open in Buffalo, a section below the question. */
+.around {
+  margin-top: calc(var(--spacing) * 16);
 }

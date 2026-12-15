@@ -199,7 +199,7 @@
 }
 .ui-action:active:not(:disabled) {
   transform: scale(0.96);
-  transition-duration: 80ms;
+  transition-duration: var(--duration-micro);
 }
 /* A whole row is a button too: 4% of a 540px row is a 22px lurch, so a
    wide press settles by 1%, the same felt depth as a 32px button's 4%. */
@@ -256,7 +256,7 @@
   opacity: 1;
 }
 .ui-action[data-status="success"] .ui-action-status {
-  animation: ui-confirm 300ms var(--ease-out);
+  animation: ui-confirm var(--duration-settle) var(--ease-out);
 }
 /* The check arrives from small, clear and blurred, so it reads as appearing
    rather than popping. */
@@ -314,7 +314,8 @@
   box-shadow: inset 0 0 0 1px var(--color-link);
   outline: none;
 }
-.ui-input:read-only {
+/* Chrome counts every select as read-only; only a text field greys. */
+.ui-input:read-only:not(select) {
   background: var(--color-hover);
 }
 .ui-input:disabled {
@@ -349,6 +350,22 @@
   min-height: 144px;
   max-height: 60dvh;
   padding: 16px;
+}
+/* A native select reads as the same field as the Base UI trigger: the
+   browser's own fill and arrow go, and the chevron is drawn from two
+   gradients in the field's quiet ink. */
+[data-slot="native-select"] {
+  appearance: none;
+  padding-right: calc(var(--spacing) * 8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%),
+    linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }
 .ui-select-trigger {
   display: flex;
@@ -990,7 +1007,7 @@
 :root {
   --bp-consent-offset: 0px;
 }
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   :root {
     --layout-nav-offset: calc(var(--layout-nav-height) + 44px);
   }
@@ -1244,7 +1261,7 @@
 }
 
 [data-slot="face"][data-ring="true"] {
-  animation: ui-face-ring 1.8s var(--ease-out) 2;
+  animation: ui-face-ring var(--duration-ambient) var(--ease-out) 2;
 }
 
 @keyframes ui-face-ring {
@@ -1494,15 +1511,16 @@
 
 /* Working: the three flames fire in turn; the body never moves. */
 [data-slot="buffalo-mark"][data-state="working"] [data-flame] {
-  animation: ui-buffalo-mark-flame 600ms linear infinite;
+  animation: ui-buffalo-mark-flame calc(var(--duration-reveal) * 1.5) linear
+    infinite;
 }
 
 [data-slot="buffalo-mark"][data-state="working"] [data-flame="2"] {
-  animation-delay: -400ms;
+  animation-delay: calc(var(--duration-reveal) * -1);
 }
 
 [data-slot="buffalo-mark"][data-state="working"] [data-flame="3"] {
-  animation-delay: -200ms;
+  animation-delay: calc(var(--duration-reveal) * -0.5);
 }
 
 /* Done: a live dot on the corner, cut from whatever it sits on. */
@@ -1586,7 +1604,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="tooltip-popup"] {
-    transition: opacity 80ms linear;
+    transition: opacity var(--duration-micro) var(--ease-out);
   }
   [data-slot="tooltip-popup"]:is([data-starting-style], [data-ending-style]) {
     scale: 1;
@@ -1674,22 +1692,24 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 
 /* ── DeadlineTile ────────────────────────────────────────────────────── */
-/* An ink tile: the count large, what closes beside it. */
+/* A deadline on a well: the days as a mono figure, what closes beside it.
+   Light like every other surface (Jacob, 2026-12-14: no black cards). */
 [data-slot="deadline-tile"] {
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3.5);
   min-width: 0;
-  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
-  border-radius: var(--radius-card);
-  background: var(--color-ink);
-  color: var(--color-canvas);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+  color: var(--color-ink);
 }
 [data-slot="deadline-tile"] [data-part="count"] {
   flex: none;
-  font-family: var(--font-display);
+  min-width: 2ch;
+  font-family: var(--font-mono);
   font-size: var(--text-number);
-  font-variant-numeric: normal;
+  font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
 }
 [data-slot="deadline-tile"] [data-part="copy"] {
@@ -1706,7 +1726,7 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 [data-slot="deadline-tile"] [data-part="detail"] {
   overflow: hidden;
-  color: color-mix(in oklab, var(--color-canvas) 64%, transparent);
+  color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
@@ -1729,7 +1749,7 @@ body:has(.bp-system[data-material="workspace"]) {
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
-  animation: rolling-change 1600ms var(--ease-out) both;
+  animation: rolling-change var(--duration-ambient) var(--ease-out) both;
 }
 
 @keyframes rolling-change {

@@ -50,7 +50,7 @@ export function Face({
       title={person.name}
       aria-hidden
     >
-      {person.anyone ? <Icon name="link" size={size >= 44 ? 18 : 12} /> : null}
+      {person.anyone ? <Icon name="link" size={size >= 44 ? 20 : 12} /> : null}
       {person.anyone ? null : person.initials}
       {person.photo ? (
         <Arriving key={person.photo} src={person.photo} lazy />

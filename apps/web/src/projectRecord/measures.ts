@@ -95,6 +95,23 @@ function median(values: readonly number[]): number {
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 
+/**
+ * Pace per day from a run of active days (1 worked, 0 not), oldest first:
+ * the last 7 days against the 28-day weekly average; null below the floor
+ * and for the first 27 days, which have no full base.
+ */
+export function paceOf(days: readonly (0 | 1)[]): (number | null)[] {
+  return days.map((_, d) => {
+    if (d < 27) {
+      return null;
+    }
+    const base = sum(days.slice(d - 27, d + 1));
+    return base < PACE_FLOOR
+      ? null
+      : sum(days.slice(d - 6, d + 1)) / (base / 4);
+  });
+}
+
 export function projectMeasures(
   events: readonly MeasureEvent[],
   now: Date,
@@ -129,15 +146,7 @@ export function projectMeasures(
   const countIn = (set: Set<number>, w: number) =>
     [...set].filter((d) => d >= w * 7 && d < w * 7 + 7).length;
 
-  const pace = days.map((_, d) => {
-    if (d < 27) {
-      return null;
-    }
-    const base = sum(days.slice(d - 27, d + 1));
-    return base < PACE_FLOOR
-      ? null
-      : sum(days.slice(d - 6, d + 1)) / (base / 4);
-  });
+  const pace = paceOf(days);
 
   const active = days.flatMap((on, d) => (on ? [d] : []));
   const quiet: QuietStretch[] = [];

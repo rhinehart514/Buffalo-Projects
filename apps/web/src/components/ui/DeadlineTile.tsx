@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 /**
- * DeadlineTile - a date someone must act by, as a count of days on an ink
- * tile: "32 days · Luminate". The one dark surface in the product, so a
- * deadline is the first thing seen on any page that has one. Under one day
- * it says "Today". The caller counts the days from the source's own date.
+ * DeadlineTile - a date someone must act by, as a count of days on a well:
+ * "32 days · Luminate", the days a mono figure. Light like every surface
+ * (Jacob, 2026-12-14: no black cards). Under one day it says "Today". The
+ * caller counts the days from the source's own date.
  */
 export function DeadlineTile({
   days,

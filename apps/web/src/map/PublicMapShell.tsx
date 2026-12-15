@@ -575,7 +575,7 @@ const ResultRow = memo(function ResultRow({
           {/* An event's host line reads "Hosted by …", so its letters would
               say nothing; it takes the calendar mark instead. */}
           {item.kind === "event" && item.objectType !== "organization" ? (
-            <Calendar weight="light" />
+            <Calendar />
           ) : (
             monogram(item.title)
           )}
@@ -620,7 +620,7 @@ const ResultRow = memo(function ResultRow({
         ) : null}
         {item.locationLabel ? (
           <span className={styles["resultLocation"]}>
-            <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
+            <MapPin aria-hidden weight={hasAddress ? "fill" : "regular"} />
             <span>
               {item.locationLabel}
               {hasOnlyAreaGeography ? <small> Approximate</small> : null}
@@ -745,10 +745,7 @@ function Inspector({
     item.objectType === "organization" ? (item.organizationPath ?? null) : null;
   const locationDetails = (
     <>
-      <MapPin
-        aria-hidden
-        weight={primaryGeometry?.precision === "address" ? "regular" : "light"}
-      />
+      <MapPin aria-hidden />
       <span>
         <strong>{locationName}</strong>
         <small>
@@ -2114,7 +2111,7 @@ export function PublicMapShell({
                 role="status"
                 aria-live="polite"
               >
-                <Compass aria-hidden weight="light" />
+                <Compass aria-hidden />
                 <strong>
                   {savedOnly
                     ? savedEmptyCopy(layers)
@@ -2215,7 +2212,7 @@ export function PublicMapShell({
         ) : null}
         {mapState === "unavailable" ? (
           <div className={styles["mapUnavailable"]} role="alert">
-            <MapTrifold aria-hidden weight="light" />
+            <MapTrifold aria-hidden />
             <strong>The map could not load.</strong>
             <span>Every result is still available in the list.</span>
           </div>

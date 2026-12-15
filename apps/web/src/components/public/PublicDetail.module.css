@@ -9,8 +9,8 @@
 .top {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 3);
 }
 .eyebrow {
   margin: 0;
@@ -23,8 +23,8 @@
   max-width: calc(60 * var(--ch));
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
 }
 .employerLink {
   display: flex;
@@ -41,11 +41,11 @@
 }
 .figure {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   margin: 0;
 }
 .figure[data-kind="event"] {
-  margin-bottom: 32px;
+  margin-bottom: calc(var(--spacing) * 8);
 }
 .credit {
   color: var(--color-ink-2);
@@ -95,10 +95,10 @@
 }
 
 .sectionLead {
-  margin: 12px 0 8px;
+  margin: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 2);
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 /* Facts read as one table: every row shares the label column and a hairline
    parts the rows, as the layout's own rows do. */
@@ -111,8 +111,8 @@
   display: grid;
   grid-template-columns: var(--fact-label) minmax(0, 1fr);
   align-items: baseline;
-  gap: 24px;
-  padding: 8px 0;
+  gap: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 2) 0;
   border-bottom: 1px solid var(--color-line);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -133,12 +133,12 @@
 /* "How we know": the source line, first sighting and every value a model
    decided, closed under one quiet link after the facts a person decides on. */
 .provenance {
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
 }
 .provenanceTrigger {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   min-height: var(--size-control);
   padding: 0;
   border: 0;
@@ -164,7 +164,7 @@
 }
 .provenancePanel {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   overflow: hidden;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -174,7 +174,7 @@
   margin: 0;
 }
 .provenancePanel .facts {
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
 }
 @media (prefers-reduced-motion: reduce) {
   .provenanceTrigger svg {
@@ -182,7 +182,7 @@
   }
 }
 .notice {
-  margin-top: 16px;
+  margin-top: calc(var(--spacing) * 4);
   padding: 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
@@ -201,12 +201,12 @@
   font-family: var(--font-display);
   font-size: var(--text-title);
   font-variant-numeric: normal;
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
   line-height: var(--leading-snug);
 }
 .trust {
-  margin: 8px 0 0;
+  margin: calc(var(--spacing) * 2) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -216,11 +216,11 @@
   display: flex;
   width: 100%;
   min-height: var(--size-control);
-  margin-top: 12px;
+  margin-top: calc(var(--spacing) * 3);
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
@@ -257,7 +257,7 @@
   transform: scale(0.98);
 }
 .destination {
-  margin: 8px 0 0;
+  margin: calc(var(--spacing) * 2) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -267,13 +267,13 @@
 .links {
   display: flex;
   flex-direction: column;
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 .links a {
   display: flex;
   align-items: center;
   min-height: var(--size-control);
-  padding: 6px 0;
+  padding: calc(var(--spacing) * 1.5) 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
@@ -287,28 +287,28 @@
 }
 .description {
   max-width: var(--page-measure);
-  margin-top: 48px;
+  margin-top: calc(var(--spacing) * 12);
   color: var(--color-ink);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   overflow-wrap: anywhere;
 }
 .description :is(h4, h5, h6) {
-  margin: 24px 0 8px;
-  font-size: var(--text-body);
+  margin: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 2);
+  font-size: var(--text-read);
   line-height: var(--leading-snug);
 }
 .descriptionTitle {
-  margin: 0 0 16px;
-  font-size: var(--text-body);
+  margin: 0 0 calc(var(--spacing) * 4);
+  font-size: var(--text-read);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
 }
 .description :is(p, ul, ol) {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
 }
 .description :is(ul, ol) {
-  padding-left: 20px;
+  padding-left: calc(var(--spacing) * 5);
 }
 .description ul {
   list-style: disc;
@@ -321,16 +321,16 @@
   text-decoration: underline;
 }
 .skillsLead {
-  margin: 0 0 16px;
+  margin: 0 0 calc(var(--spacing) * 4);
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 .skillGroup + .skillGroup {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 .skillGroup h4 {
-  margin: 0 0 8px;
+  margin: 0 0 calc(var(--spacing) * 2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   font-weight: var(--font-weight-medium);
@@ -342,8 +342,8 @@
 }
 .skillGroup li {
   display: grid;
-  gap: 4px;
-  padding: 8px 0;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 2) 0;
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
@@ -352,7 +352,7 @@
   color: var(--color-ink-2);
 }
 .attribution {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -363,12 +363,12 @@
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .facts {
     --fact-label: 112px;
   }
   .fact {
-    gap: 16px;
+    gap: calc(var(--spacing) * 4);
   }
 }
 @media (pointer: coarse) {

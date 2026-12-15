@@ -87,6 +87,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-hero);
+  letter-spacing: var(--text-hero--letter-spacing);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
 }
@@ -133,6 +134,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-page);
+  letter-spacing: var(--text-page--letter-spacing);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
 }
@@ -156,7 +158,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .figure {
     padding-inline: var(--page-gutter);
   }
@@ -434,6 +436,7 @@
   color: inherit;
   font-family: var(--font-display);
   font-size: var(--text-hero);
+  letter-spacing: var(--text-hero--letter-spacing);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
   text-decoration-thickness: 1px;
@@ -530,6 +533,24 @@ a.evidenceTitle {
   opacity: 0;
 }
 
+/* A row of instruments sits on its middle line. */
+.row:has([data-side]) > * {
+  vertical-align: middle;
+}
+
+/* An instrument first, its value to its right, both on the row's middle. */
+.cell[data-side] {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 13);
+}
+
+.cell[data-side] > :first-child {
+  order: 1;
+  justify-self: start;
+}
+
 .cell[data-tone="warn"] .cellValue {
   color: var(--color-warn-ink);
 }
@@ -537,7 +558,7 @@ a.evidenceTitle {
 .none {
   display: block;
   height: calc(var(--spacing) * 7);
-  border-bottom: 1px dashed var(--color-line-strong);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .span {
@@ -702,7 +723,7 @@ a.evidenceTitle {
 
 .rungBar {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   background: var(--color-ink);
 }
 
@@ -776,7 +797,7 @@ a.evidenceTitle {
   font-size: var(--text-micro);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .ladder:not([data-compact]) .rungName {
     font-size: var(--text-micro);
   }
@@ -865,7 +886,7 @@ a.evidenceTitle {
   grid-template-rows: auto auto 1fr auto;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .figureNote {
     display: none;
   }

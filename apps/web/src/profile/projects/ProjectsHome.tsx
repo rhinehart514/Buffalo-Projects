@@ -10,6 +10,8 @@ import {
   type FormEvent,
 } from "react";
 
+import type { Around } from "./around";
+import { AroundYou } from "./AroundYou";
 import { FirstStep } from "./FirstStep";
 import { failed } from "./frame";
 import { suggest, type Suggestion } from "./intent";
@@ -30,9 +32,10 @@ import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Bot, Github } from "@/icons";
 import {
   fetchLookedAt,
   fetchYourProjects,
@@ -53,6 +56,8 @@ import {
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { useShellYoursStore } from "@/profile/shellYoursStore";
+import { repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
@@ -61,6 +66,18 @@ import { useAuthStore } from "@/stores/authStore";
  * of every project you are on, each column a chart of our own measures read
  * from its connected sources. Adding opens under the bar.
  */
+
+/** GitHub sign-in, back on Projects with your repositories to pick from. */
+const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
+
+/** One repository or site address, read as a source rather than kept as words. */
+function isAddress(text: string): boolean {
+  return (
+    !/\s/u.test(text) &&
+    (repoFullName(text) !== null ||
+      /^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/iu.test(text))
+  );
+}
 
 /** How often an open page checks for records that arrived. */
 const POLL_MS = 45_000;
@@ -76,7 +93,13 @@ export function ProjectsHome({
   start,
   keep,
   add,
+  around,
+  onBring,
 }: {
+  /** Opens bringing projects in through your agent, the sheet of four steps. */
+  onBring?: (() => void) | undefined;
+  /** What is open in Buffalo around every project: Tuesday night, deadlines. */
+  around: Around;
   /** Back from GitHub sign-in: open the import on its repositories. */
   add: string;
   /** Typed somewhere else (/check, a link): run it as if typed here. */
@@ -89,6 +112,8 @@ export function ProjectsHome({
   const initialized = useAuthStore((state) => state.initialized);
   const [said, setSaid] = useState(start);
   const [keeping, setKeeping] = useState(false);
+  // A pasted repository or site takes a few seconds to read.
+  const [readingAddress, setReadingAddress] = useState(false);
   const [way, setWay] = useState<Way | null>(
     add === "github" ? "github" : null,
   );
@@ -172,6 +197,8 @@ export function ProjectsHome({
         .filter((item) => item.project.status !== "paused")
         .map((item) => item.project.id),
     );
+    // A project kept, renamed or let go here shows in the sidebar too.
+    void useShellYoursStore.getState().refresh();
   }, [uid, readMeasures]);
 
   const keepIt = useCallback(
@@ -490,7 +517,14 @@ export function ProjectsHome({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const words = said.trim();
-    if (words.length >= 3) {
+    if (isAddress(words)) {
+      // A repository or a site is read now, not kept as an idea named after
+      // its address.
+      setReadingAddress(true);
+      void addAddress(words)
+        .then(() => setSaid(""))
+        .finally(() => setReadingAddress(false));
+    } else if (words.length >= 3) {
       void keepIt(words);
     }
   };
@@ -553,6 +587,9 @@ export function ProjectsHome({
   // Nothing yet and your repositories still being read: wait for them, so
   // the ways in don't show and then give way to the list.
   const deciding = empty && Boolean(uid) && repos.status === "loading";
+  // Nothing yet and no repositories to pick: one sentence or one link, and
+  // the two other ways in under it.
+  const starting = empty && !picking;
   const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
 
   return (
@@ -613,7 +650,9 @@ export function ProjectsHome({
             id="add-project"
             className={styles["add"]}
             data-picking={picking ? "" : undefined}
-            aria-label="Add a project"
+            data-starting={starting ? "" : undefined}
+            aria-label={starting ? undefined : "Add a project"}
+            aria-labelledby={starting ? "start-title" : undefined}
           >
             {picking && repos.status === "ready" ? (
               <section className={styles["pick"]} aria-labelledby="pick-repos">
@@ -637,47 +676,85 @@ export function ProjectsHome({
             {picking ? (
               <p className={styles["or"]}>Or start from an idea or a link</p>
             ) : null}
+            {starting ? (
+              <div className={styles["startHead"]}>
+                <h2 id="start-title" className={styles["pickTitle"]}>
+                  Start your first project
+                </h2>
+                <p className={styles["startNote"]}>
+                  A sentence is enough. Paste a GitHub repository or a site and
+                  we read it now. Only you see it until you share it.
+                </p>
+              </div>
+            ) : null}
             <form className={styles["ask"]} onSubmit={submit}>
               <Input
                 ref={field}
                 name="said"
                 value={said}
                 onChange={(event) => setSaid(event.target.value)}
-                aria-label="What are you building? An idea in a sentence, or a link to what you made"
-                placeholder="What are you building? An idea, or a link to what you made"
+                aria-label="What you’re building in a sentence, or a repository or site address"
+                placeholder="A delivery app for Buffalo bakeries"
                 // The shell gives ⌘K and / to this field instead of its search.
                 data-shell-bar=""
                 maxLength={500}
                 autoComplete="off"
               />
-              <Button type="submit" disabled={keeping}>
-                Add
-              </Button>
-              <div
-                className={styles["ways"]}
-                role="group"
-                aria-label="Add from"
+              <Button
+                type="submit"
+                disabled={keeping}
+                status={readingAddress ? "pending" : "idle"}
+                widest="Reading"
               >
-                {WAYS.filter(
-                  (item) =>
-                    item.way !== "idea" && !(picking && item.way === "github"),
-                ).map((item) => (
-                  <Button
-                    key={item.way}
-                    type="button"
-                    variant={way === item.way ? "secondary" : "ghost"}
-                    size="xs"
-                    aria-pressed={way === item.way}
-                    aria-label={item.label}
-                    onClick={() => setWay(way === item.way ? null : item.way)}
-                  >
-                    {item.icon}
-                    {item.short}
-                  </Button>
-                ))}
-              </div>
+                {readingAddress ? "Reading" : starting ? "Start" : "Add"}
+              </Button>
+              {starting ? null : (
+                <div
+                  className={styles["ways"]}
+                  role="group"
+                  aria-label="Add from"
+                >
+                  {WAYS.filter(
+                    (item) =>
+                      item.way !== "idea" &&
+                      !(picking && item.way === "github"),
+                  ).map((item) => (
+                    <Button
+                      key={item.way}
+                      type="button"
+                      variant={way === item.way ? "secondary" : "ghost"}
+                      size="xs"
+                      aria-pressed={way === item.way}
+                      aria-label={item.label}
+                      onClick={() => setWay(way === item.way ? null : item.way)}
+                    >
+                      {item.icon}
+                      {item.short}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </form>
-            {way !== null || (empty && !picking) ? (
+            <p className={styles["startNote"]} role="status">
+              {readingAddress
+                ? "Reading its last twelve weeks. This takes up to half a minute."
+                : null}
+            </p>
+            {starting ? (
+              <div className={styles["others"]}>
+                <ButtonLink href={GITHUB_IMPORT} variant="secondary" size="sm">
+                  <Github aria-hidden="true" />
+                  Import from GitHub
+                </ButtonLink>
+                {onBring ? (
+                  <Button variant="secondary" size="sm" onClick={onBring}>
+                    <Bot aria-hidden="true" />
+                    Have your agent bring them
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            {way !== null ? (
               <div className={styles["import"]}>
                 <ImportPanel
                   signedIn={Boolean(uid)}
@@ -688,8 +765,7 @@ export function ProjectsHome({
                   github={!picking}
                   focus={way}
                   onAddress={addAddress}
-                  onClose={empty ? null : () => setWay(null)}
-                  bare={empty}
+                  onClose={() => setWay(null)}
                 />
               </div>
             ) : null}
@@ -760,6 +836,13 @@ export function ProjectsHome({
               </span>
             ))}
           </p>
+        ) : null}
+        {all.length || starting ? (
+          <AroundYou
+            around={around}
+            className={styles["around"]}
+            {...(starting ? { title: "Coming up in Buffalo" } : {})}
+          />
         ) : null}
       </div>
     </div>

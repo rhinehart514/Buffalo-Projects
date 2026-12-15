@@ -22,11 +22,11 @@ const projects = (places: { key: string; href: string; label: string }[]) =>
   places.find((place) => place.key === "projects");
 
 describe("the shell's places", () => {
-  it("send a visitor to Projects, the same canvas a builder works from", () => {
+  it("send a visitor to Start a project, the same canvas a builder works from", () => {
     const { result } = renderHook(() => useShellPlaces());
     expect(projects(result.current)).toMatchObject({
       href: "/projects",
-      label: "Projects",
+      label: "Start a project",
     });
   });
 

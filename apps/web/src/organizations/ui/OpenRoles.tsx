@@ -45,7 +45,7 @@ const MAX_CELL_PX = 24;
  */
 const DAYS_PER_COLUMN = 7;
 /** Narrow screens keep axis labels further apart. */
-const NARROW = "(max-width: 860px)";
+const NARROW = "(max-width: 1023px)";
 
 function subscribeNarrow(notify: () => void): () => void {
   if (typeof window.matchMedia !== "function") {

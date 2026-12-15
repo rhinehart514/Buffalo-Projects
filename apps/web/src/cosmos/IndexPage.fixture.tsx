@@ -8,7 +8,13 @@ export default (
       { label: "Events", href: "/events" },
     ]}
     title="Events this week in Buffalo"
-    summary="46 events from 31 hosts, each read from its host's own page"
+    summary="Worth leaving the house for."
+    stamp={{
+      from: "31 organizers’ own pages",
+      checkedAt: "2026-12-14T11:12:00Z",
+      ask: true,
+      now: new Date("2026-12-14T14:00:00Z"),
+    }}
     jump={[
       { id: "tue", label: "Tuesday", count: 12 },
       { id: "wed", label: "Wednesday", count: 9 },

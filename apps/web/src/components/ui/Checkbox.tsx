@@ -61,9 +61,9 @@ export function Checkbox({
         className="flex items-center justify-center"
       >
         {props.indeterminate ? (
-          <Minus aria-hidden className="size-4" strokeWidth={3} />
+          <Minus aria-hidden className="size-4" />
         ) : (
-          <Check aria-hidden className="size-4" strokeWidth={3} />
+          <Check aria-hidden className="size-4" />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

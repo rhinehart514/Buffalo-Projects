@@ -501,7 +501,6 @@ export function ImportPanel({
   onRepos,
   focus,
   onAddress,
-  bare = false,
   github: withGitHub = true,
   onClose,
 }: {
@@ -515,8 +514,6 @@ export function ImportPanel({
   onRepos: (fullNames: readonly string[]) => void;
   focus: Way | null;
   onAddress: (address: string) => Promise<void>;
-  /** Drawn inside the empty canvas's frame, which already says what this is. */
-  bare?: boolean;
   /** Off when the page already shows your repositories above. */
   github?: boolean;
   onClose: (() => void) | null;
@@ -536,23 +533,21 @@ export function ImportPanel({
   const github = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
   return (
     <>
-      {bare ? null : (
-        <section className={styles["pane"]}>
-          <div className={styles["paneRow"]}>
-            <h2 className={styles["paneTitle"]}>Add a project</h2>
-            {onClose ? (
-              <Button variant="ghost" size="xs" onClick={onClose}>
-                Close
-              </Button>
-            ) : null}
-          </div>
-          <p className={styles["quiet"]}>
-            {signedIn
-              ? "Private to you. Its Stage moves only on what its own sources show."
-              : "Only you will see it."}
-          </p>
-        </section>
-      )}
+      <section className={styles["pane"]}>
+        <div className={styles["paneRow"]}>
+          <h2 className={styles["paneTitle"]}>Add a project</h2>
+          {onClose ? (
+            <Button variant="ghost" size="xs" onClick={onClose}>
+              Close
+            </Button>
+          ) : null}
+        </div>
+        <p className={styles["quiet"]}>
+          {signedIn
+            ? "Private to you. Its Stage moves only on what its own sources show."
+            : "Only you will see it."}
+        </p>
+      </section>
 
       {withGitHub ? (
         <section

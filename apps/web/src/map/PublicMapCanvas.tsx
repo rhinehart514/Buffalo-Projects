@@ -616,7 +616,7 @@ export function PublicMapCanvas({
     probeContext.getExtension?.("WEBGL_lose_context")?.loseContext();
     let map: MapLibreMap;
     try {
-      const isNarrow = window.matchMedia("(max-width: 840px)").matches;
+      const isNarrow = window.matchMedia("(max-width: 1023px)").matches;
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -846,10 +846,10 @@ export function PublicMapCanvas({
         ) {
           map.easeTo({
             center: BUFFALO_CAMERA.center,
-            zoom: window.matchMedia("(max-width: 840px)").matches
+            zoom: window.matchMedia("(max-width: 1023px)").matches
               ? 12.05
               : BUFFALO_CAMERA.zoom,
-            pitch: window.matchMedia("(max-width: 840px)").matches
+            pitch: window.matchMedia("(max-width: 1023px)").matches
               ? 28
               : BUFFALO_CAMERA.pitch,
             bearing: BUFFALO_CAMERA.bearing,

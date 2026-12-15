@@ -98,8 +98,17 @@ export const briefSectionSchema = z.enum([
   "restart",
   /** Facts about the company a program asks for, one `key: value` per line. */
   "company",
+  /** Where the owners say it is going, one of `PROJECT_HEADINGS`; never moves Stage. */
+  "heading",
 ]);
 export type BriefSection = z.infer<typeof briefSectionSchema>;
+
+/**
+ * Where a Project is going, in its owners' words: money, programs, hires, or
+ * work for the people who made it. Hires and Get hired have no route yet.
+ */
+export const PROJECT_HEADINGS = ["money", "programs", "hires", "hired"] as const;
+export type ProjectHeading = (typeof PROJECT_HEADINGS)[number];
 
 /** The sections a brief asks for, by stage; a paused Project asks why. */
 export function briefSectionsFor(

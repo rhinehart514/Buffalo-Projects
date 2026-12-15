@@ -1,0 +1,293 @@
+/* Bringing what you're building, to DESIGN.md "Sheets and steps": where you
+   are in micro type, one line in text-page, one sentence, one object; the
+   moves in the sheet's foot. 24 between a step's parts, 8 inside its lead. */
+
+.body {
+  gap: calc(var(--spacing) * 6);
+  padding-top: calc(var(--spacing) * 6);
+}
+
+/* "Step 2 of 3", sitting 8 above the line it introduces. */
+.where {
+  margin: 0 0 calc(var(--spacing) * -4);
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+}
+
+.lead {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.line {
+  max-width: var(--page-measure);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  text-wrap: balance;
+}
+
+.line em {
+  color: var(--color-link);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.sentence {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+  text-wrap: pretty;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* The agent step's one object: the line to give, then where its link goes,
+   on one well split by a hairline. */
+.well {
+  display: grid;
+  border-radius: var(--radius-well);
+  background: var(--color-well);
+}
+
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+}
+
+.sayText {
+  flex: 1 1 320px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.paste {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+  border-top: 1px solid var(--color-line);
+}
+
+.pasteLabel {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+/* The reading step's one object: a table drawn from scratch. The head
+   names the columns once; each repository is a row on a hairline, who it is
+   in a fixed first column, then three measures as figure, words and chart. */
+.table {
+  display: grid;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: 180px repeat(3, minmax(0, 1fr));
+  column-gap: calc(var(--spacing) * 6);
+}
+
+.head {
+  padding-bottom: calc(var(--spacing) * 2);
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+}
+
+.row {
+  align-items: end;
+  padding-block: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+}
+
+.row[data-quiet] {
+  opacity: 0.6;
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 1);
+  align-self: start;
+  justify-items: start;
+}
+
+.glyphSkeleton {
+  width: 72px;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.owner {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.cell {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* Named only on a phone, where there is no head. */
+.cellName {
+  display: none;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.figureLine {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+}
+
+.figure {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-lede);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+}
+
+.sub {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellSkeleton {
+  height: 52px;
+}
+
+.rowNote {
+  grid-column: 2 / -1;
+  align-self: center;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+@media (max-width: 639px) {
+  .head {
+    display: none;
+  }
+
+  /* Three measures across, each named; the words under a figure go. */
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .sub {
+    display: none;
+  }
+
+  .who,
+  .rowNote {
+    grid-column: 1 / -1;
+  }
+
+  .cellName {
+    display: block;
+  }
+}
+
+/* The reading's lead: its line and sentence, and the twelve weeks beside
+   them as one picture, its cells square. */
+.lead[data-figure] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: calc(var(--spacing) * 8);
+  align-items: start;
+}
+
+.leadText {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.weeks {
+  display: grid;
+  width: calc(var(--weeks) * var(--spacing) * 3.5);
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+}
+
+.weeksAxis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+@media (max-width: 639px) {
+  .lead[data-figure] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--spacing) * 4);
+  }
+}
+
+/* Where it's going: four choices, two across; the two not open yet say so. */
+.headings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+}
+
+.headingNext {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+}
+
+.next {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-normal);
+}
+
+@media (max-width: 639px) {
+  .headings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

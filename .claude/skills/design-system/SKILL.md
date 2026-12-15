@@ -78,11 +78,14 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - Variants are typed props with a closed set, written with `cva` in the component file: `Tag tone="warning"`, `Plate variant="raised" padding="sm"`. A new look is a new variant there, never classes at the call site.
 - `className` on a primitive places it: margin, width and height, position, flex or grid placement. Colour, padding, radius, type and shadow are props.
 - Tokens are read through Tailwind classes (`bg-card`, `text-ink-2`, `rounded-control`) or `var()` in CSS modules. `src/styles/foundations.css` is the list; its `@theme` resets Tailwind's, so a class names a foundations value or does not compile.
+- Type size says what the text is for: `text-read` (15) for running text a person reads (a paragraph, an answer, an empty-state or sheet sentence), `text-lede` for the line under a page title, `text-body` (13) for everything scanned or pressed (rows, cells, labels, one-liners). A Read page (`ReadPage`, or `DetailPage` without `side`) sets its column at `text-read` and keeps rows at `text-body`. A display title uses its size's own `--text-*--letter-spacing` and `--text-*--line-height`, not `--tracking-display`.
 - A value used in one place that is not a design decision (a map marker's size, a layout offset) is a literal or a local custom property in that module, never a new foundation token.
 
 ## Rules
 
 The class lint and the drift audit enforce the mechanical rules (raw controls, colour literals and palette classes, arbitrary lengths, classes on a primitive, template-literal classes, `!`, reach-in selectors, hand-built overlays, `sonner`, inline icons, blue gradients, cards on a line, loose `:hover`, undefined `var()`, `dark:`, live and status text colours, a primitive's CSS module, one-way imports, `title=` tooltips, "magic link"). Each error names its fix. Run `pnpm lint:design-system` and, from the repo root, `node apps/web/scripts/audit-ui-drift.mjs --check` (the root lint:workspace script runs it). Baselines only fall: after a fix, `pnpm lint:design-system:baseline` records the lower lint count; drift-audit growth needs a commit trailer like `UI-drift-growth: hardcoded-color +1 -- <reason>`. A runtime-set custom property (Base UI, Radix, `--tw-*`) goes in `RUNTIME_CUSTOM_PROPERTIES` in `scripts/audit-ui-drift-tokens.mjs`.
+
+Not: a px or rem gap, padding or margin, a px radius, a `@media` width of your own or a literal duration in a CSS module. Use: `calc(var(--spacing) * n)` (0, a 1px hairline and em pass), `var(--radius-*)` (50% for a circle), `(min-width: 640px | 1024px | 1280px)` or `(max-width: 639px | 1023px | 1279px)`, and `var(--duration-*)`; the drift audit's literal spacing, literal radius, off-scale breakpoint and literal motion duration checks fail on the rest.
 
 What no check catches:
 

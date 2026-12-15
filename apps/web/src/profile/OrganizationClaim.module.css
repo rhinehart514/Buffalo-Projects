@@ -6,9 +6,9 @@
 
 .prompt[data-instrument] {
   display: grid;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   min-height: 0;
-  padding: 24px;
+  padding: calc(var(--spacing) * 6);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;
@@ -30,7 +30,7 @@
 }
 
 .label {
-  margin: 4px 0 0;
+  margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
@@ -43,8 +43,8 @@
 /* On the person's Team: what came of each page they asked to keep. */
 .outcomes {
   display: grid;
-  gap: 8px;
-  margin-block: 16px;
+  gap: calc(var(--spacing) * 2);
+  margin-block: calc(var(--spacing) * 4);
 }
 
 .outcomesTitle {
@@ -56,7 +56,7 @@
 
 .outcomeRows {
   display: grid;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,8 +66,8 @@
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: baseline;
-  gap: 2px 12px;
-  padding: 12px 16px;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;

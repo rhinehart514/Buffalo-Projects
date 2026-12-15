@@ -2,10 +2,10 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   justify-self: start;
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
   background: var(--color-live-tint);
   color: var(--color-link);

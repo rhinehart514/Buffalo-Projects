@@ -13,17 +13,19 @@ import {
   percent,
   times,
   typicalMinutes,
-  WEEKDAYS,
   weekWord,
   type MeasureKey,
 } from "./words";
 
 import {
+  CHART_DAYS,
   DayStrip,
-  HeatGrid,
-  LineChart,
-  ShareArea,
-  SinceBullet,
+  GlyphGrid,
+  Hourglass,
+  PaceArrow,
+  Seal,
+  ShareRing,
+  SkyArc,
   WeekBars,
 } from "@/components/patterns/Chart";
 import {
@@ -43,10 +45,12 @@ import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * Our own measures, each drawn with one of the six shared charts
+ * Our own measures, each drawn with one of the shared charts
  * (components/patterns/Chart): the same chart for a measure wherever it
- * appears (the table, Peek, the project page). Every mark is read from a
- * connected source; nothing here is typed.
+ * appears (the table, Peek, the project page, Sources). Every mark is read
+ * from a connected source; nothing here is typed. Windows: Days worked and
+ * Went live the last 28 days (the glyph grid draws them), Pace this week
+ * against the last four, everything else twelve weeks.
  */
 
 export { CrosshairProvider } from "@/components/patterns/Chart";
@@ -86,6 +90,62 @@ export function sinceWord(days: number | null): string {
   return days === null ? "–" : days === 0 ? "today" : `${days}d`;
 }
 
+/** The last 28 days the glyph grids draw. */
+const GRID_DAYS = 28;
+
+/** Each day's pieces of evidence and whether it went live: a seal's ticks. */
+export function sealDays(r: ProjectReadings): {
+  daily: number[];
+  live: number[];
+} {
+  const { made, live, checked, sold } = r.lanes;
+  return {
+    daily: made.map(
+      (n, d) => n + (live[d] ?? 0) + (checked[d] ?? 0) + (sold[d] ?? 0),
+    ),
+    live: [...live],
+  };
+}
+
+/** A project's seal: its twelve weeks at a glance, said in its name. */
+export function ProjectSeal({
+  r,
+  name,
+  size = 36,
+  faded = false,
+  health = false,
+}: {
+  r: ProjectReadings;
+  name: string;
+  size?: number;
+  faded?: boolean;
+  /** Ringed by its health score: the Health cell, the one seal in a row. */
+  health?: boolean;
+}) {
+  const { daily, live } = sealDays(r);
+  const h = r.health;
+  const worked = r.measures.days.reduce<number>((a, b) => a + b, 0);
+  const wentLive = live.filter(Boolean).length;
+  return (
+    <Seal
+      label={`${name}: ${health ? `health ${h.score === null ? "not scored yet" : `${h.score} of 100`}; ` : ""}${times(worked, "day")} worked and ${times(wentLive, "day")} went live in twelve weeks.`}
+      daily={daily}
+      live={live}
+      size={size}
+      quiet={r.quiet}
+      faded={faded}
+      scores={health ? healthWeeks(r) : undefined}
+    />
+  );
+}
+
+/** Health at each week's end, this week's being today's score. */
+function healthWeeks(r: ProjectReadings): (number | null)[] {
+  const weeks = [...r.health.weeks];
+  weeks[weeks.length - 1] = r.health.score;
+  return weeks;
+}
+
 /** Every measure of one project, in the table's order. */
 export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   const m = r.measures;
@@ -93,6 +153,14 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
   const live = m.happened.reduce((total, w) => total + w.live, 0);
   const sessions = m.sessions.reduce((a, b) => a + b, 0);
   const typical = typicalMinutes(m.sessionMinutes);
+  const first = CHART_DAYS - GRID_DAYS;
+  const worked = m.days.slice(first);
+  const liveGrid = r.lanes.live.slice(first).map((n) => (n > 0 ? 1 : 0));
+  const live28 = liveGrid.reduce<number>((a, b) => a + b, 0);
+  const gridTip = (word: string, on: readonly number[]) => (d: number) => ({
+    when: dayWord(r.from, first + d),
+    value: on[d] ? word : "Nothing read",
+  });
   // Agent help counts only once a repository has commits to count.
   const help = r.agentHelp.overall === null ? null : r.agentHelp;
   const agentNames = help?.agents.map((a) => a.agent).join(", ");
@@ -104,37 +172,25 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       sub: h.score === null ? "scored from Building" : "of 100",
       tone: h.score !== null && h.score < 40 ? "warn" : undefined,
       chart: (height, title) => (
-        <LineChart
-          label={`Health: ${h.score === null ? "not scored yet" : `${h.score} of 100`}.`}
-          values={h.weeks}
-          usual={50}
-          unit="week"
-          height={height}
-          title={title}
-          tip={(w) => {
-            const score = h.weeks[w] ?? null;
-            return {
-              when: weekWord(r.from, w),
-              value: score === null ? "Not scored" : `${score} of 100`,
-            };
-          }}
+        <ProjectSeal
+          r={r}
+          name={title ?? "This project"}
+          size={height >= 40 ? 48 : 36}
+          health
         />
       ),
     },
     {
       key: "days",
-      value: `${m.daysWorked}/28`,
-      sub: "days with progress",
-      chart: (height, title) => (
-        <DayStrip
+      value: String(m.daysWorked),
+      sub: "of the last 28 days",
+      chart: (_height, title) => (
+        <GlyphGrid
           label={`Days worked: ${m.daysWorked} of the last 28 days had progress.`}
-          values={m.days}
-          height={height}
+          days={worked}
+          glyph="hammer"
           title={title}
-          tip={(d) => ({
-            when: dayWord(r.from, d),
-            value: m.days[d] ? "Progress read" : "Nothing read",
-          })}
+          tip={gridTip("Progress read", worked)}
         />
       ),
     },
@@ -143,48 +199,29 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       value: pace === null ? "–" : `${pace.toFixed(2)}×`,
       sub: paceWord(pace),
       tone: pace !== null && pace < 0.9 ? "warn" : undefined,
-      chart: (height, title) => (
-        <LineChart
+      chart: (_height, title) => (
+        <PaceArrow
           label={`Pace: ${pace === null ? "too early to tell" : `${pace.toFixed(2)}×, ${paceWord(pace)}`}.`}
-          values={m.pace}
-          height={height}
+          value={pace}
           title={title}
-          tip={(d) => {
-            const p = m.pace[d] ?? null;
-            return {
-              when: dayWord(r.from, d),
-              value: p === null ? "Too early to tell" : `${p.toFixed(2)}×`,
-            };
+          tip={{
+            when: "This week against the last four",
+            value: pace === null ? "Too early to tell" : `${pace.toFixed(2)}×`,
           }}
         />
       ),
     },
     {
       key: "happened",
-      value: String(live),
-      sub:
-        m.wentLive === null
-          ? "days went live"
-          : `went live · ${percent(m.wentLive)} of work days`,
-      chart: (height, title) => (
-        <WeekBars
-          label={`Went live: ${times(live, "day")} something went live in twelve weeks.`}
-          values={m.happened.map((w) => w.live)}
-          behind={m.happened.map((w) => w.made)}
-          max={7}
-          height={height}
+      value: String(live28),
+      sub: "of the last 28 days",
+      chart: (_height, title) => (
+        <GlyphGrid
+          label={`Went live: ${times(live28, "day")} of the last 28 something went live.`}
+          days={liveGrid}
+          glyph="rocket"
           title={title}
-          tip={(w) => {
-            const week = m.happened[w];
-            if (!week) {
-              return null;
-            }
-            const parts = [`${week.live} of ${week.made} work days went live`];
-            if (week.sold) {
-              parts.push(`${week.sold} sold`);
-            }
-            return { when: weekWord(r.from, w), value: parts.join(" · ") };
-          }}
+          tip={gridTip("Went live", liveGrid)}
         />
       ),
     },
@@ -199,34 +236,33 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
         : r.connected.includes("repo")
           ? "no commits yet"
           : "needs GitHub",
-      chart: (height, title) =>
+      chart: (_height, title) =>
         help ? (
-          <ShareArea
+          <ShareRing
             label={`Agent help: ${percent(help.overall)} of the saved work had an AI agent as co-author${agentNames ? ` (${agentNames})` : ""}.`}
-            values={help.share}
-            height={height}
+            value={help.overall}
             title={title}
-            tip={(w) => ({
-              when: weekWord(r.from, w),
-              value:
-                help.share[w] === null || help.share[w] === undefined
-                  ? "Nothing saved"
-                  : `${percent(help.share[w] ?? null)} · ${help.agentCommits[w] ?? 0} of ${help.commits[w] ?? 0}`,
-            })}
+            tip={{
+              when: "Twelve weeks",
+              value: `${percent(help.overall)} · ${help.agentCommits.reduce((a, b) => a + b, 0)} of ${help.commits.reduce((a, b) => a + b, 0)}`,
+            }}
           />
         ) : (
-          <span
-            className={styles["none"]}
-            role="img"
-            aria-label="Agent help: nothing saved in twelve weeks."
-            style={{ height }}
+          <ShareRing
+            label="Agent help: nothing saved in twelve weeks."
+            value={null}
+            title={title}
+            tip={null}
           />
         ),
     },
     {
       key: "sessions",
       value: String(sessions),
-      sub: typical === null ? "sessions" : `sessions · ~${typical} min`,
+      sub:
+        typical === null
+          ? "in twelve weeks"
+          : `in twelve weeks · ~${typical} min`,
       chart: (height, title) => (
         <WeekBars
           label={`Work sessions: ${sessions} in twelve weeks.`}
@@ -251,19 +287,19 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
         m.lateShare === null
           ? "nothing yet"
           : `busiest · ${percent(m.lateShare)} late night`,
-      chart: (height, title) => (
-        <HeatGrid
+      chart: (_height, title) => (
+        <SkyArc
           label={`When you work: busiest at ${m.busiestHour === null ? "no hour yet" : hourWord(m.busiestHour)}, ${percent(m.lateShare)} late at night.`}
-          cells={m.when}
-          height={height}
+          hour={m.busiestHour}
           title={title}
-          tip={(row, hour) => {
-            const n = m.when[row]?.[hour] ?? 0;
-            return {
-              when: `${WEEKDAYS[row]}, ${hourWord(hour)}`,
-              value: n ? times(n, "time") : "Nothing",
-            };
-          }}
+          tip={
+            m.busiestHour === null
+              ? null
+              : {
+                  when: "Busiest hour, twelve weeks",
+                  value: `${hourWord(m.busiestHour)} · ${percent(m.lateShare)} late night`,
+                }
+          }
         />
       ),
     },
@@ -275,8 +311,8 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
         r.sinceEvidence !== null && r.sinceEvidence >= QUIET_DAYS
           ? "warn"
           : undefined,
-      chart: (height, title) => (
-        <SinceBullet
+      chart: (_height, title) => (
+        <Hourglass
           label={
             r.sinceEvidence === null
               ? "Quiet: nothing read yet."
@@ -284,7 +320,6 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
           }
           days={r.sinceEvidence}
           after={QUIET_DAYS}
-          height={height}
           title={title}
           tip={
             r.sinceEvidence === null
@@ -307,7 +342,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
     { head: string; from: keyof typeof ev }
   > = {
     days: {
-      head: `${m.daysWorked} of 28 days: ${countsWords(ev.days28)}`,
+      head: `${m.daysWorked} of the last 28 days: ${countsWords(ev.days28)}`,
       from: "days28",
     },
     pace: {
@@ -315,7 +350,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       from: "week",
     },
     happened: {
-      head: `${times(live, "day")} went live in 12 weeks: ${countsWords(ev.live)}`,
+      head: `${live28} of the last 28 days went live (${times(live, "day")} in 12 weeks): ${countsWords(ev.live)}`,
       from: "live",
     },
     agents: {

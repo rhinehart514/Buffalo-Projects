@@ -98,7 +98,7 @@ export function AuthorizeScreen({
           <h1 className="text-title font-medium tracking-display text-ink md:text-page">
             Let {clientName} work on your projects?
           </h1>
-          <p className="text-body leading-body text-ink-2">
+          <p className="text-read text-ink-2">
             It acts as you, on the projects you&rsquo;re on. Afterwards you go
             back to {returnsTo}.
           </p>

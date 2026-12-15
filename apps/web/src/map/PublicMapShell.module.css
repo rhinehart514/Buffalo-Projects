@@ -2,13 +2,14 @@
   /* The map fills the window beside the site's sidebar (or under its phone
      bar, which the shell's body already clears). */
   --map-frame-height: 0px;
-  --map-radius-control: var(--radius-control);
   position: relative;
   display: block;
   width: 100%;
   height: calc(100dvh - var(--layout-nav-offset));
   min-height: 560px;
   overflow: hidden;
+  /* The wide-map layouts below ask how wide the map is. */
+  container: map-shell / inline-size;
   background: var(--color-canvas);
   color: var(--color-ink);
 }
@@ -25,15 +26,16 @@
   --bp-consent-offset: 0px;
 }
 /* The site's search bar floats over the map's foot instead of adding a
-   scroll below a full-window map. */
-:global(body):has(.shell) [data-site-search] {
+   scroll below a full-window map. Only the docked bar: the sidebar's field
+   stays in the sidebar, where pinning it laid it across the panel's top. */
+:global(body):has(.shell) [data-site-search="dock"] {
   position: fixed;
   right: 0;
   left: 0;
   padding-bottom: 0;
 }
 @media (min-width: 1024px) {
-  :global(body):has(.shell) [data-site-search] {
+  :global(body):has(.shell) [data-site-search="dock"] {
     left: var(--shell-side);
   }
 }
@@ -52,8 +54,8 @@
 .panelNotices {
   display: grid;
   flex: none;
-  gap: 8px;
-  margin: 12px 24px 0;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 6) 0;
 }
 
 .workspacePanel {
@@ -74,7 +76,8 @@
 /* The title and its live count, then what to show: one block, no eyebrow
    or tagline between the title and the lenses. */
 .discoveryHeading {
-  padding: 32px 32px 20px;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 8)
+    calc(var(--spacing) * 5);
   flex: none;
 }
 .discoveryHeading h1 {
@@ -83,19 +86,19 @@
   font-variant-numeric: normal;
   font-size: var(--text-page);
   line-height: var(--leading-tight);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-page--letter-spacing);
   text-wrap: balance;
 }
 .discoveryHeading p {
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   font-variant-numeric: tabular-nums;
 }
 .lensBar {
-  padding: 0 24px 16px;
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   flex: none;
 }
 .lensBar nav > div {
@@ -103,17 +106,17 @@
 }
 .lensOptionRow {
   display: grid;
-  gap: 8px;
-  padding: 0 24px 16px;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   flex: none;
 }
 .resultToolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   min-height: 48px;
-  margin: 0 24px;
+  margin: 0 calc(var(--spacing) * 6);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-snug);
@@ -125,7 +128,7 @@
   max-width: 55%;
   min-height: 32px;
   flex: none;
-  padding: 4px 8px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   border-color: transparent;
   background: var(--color-hover);
   color: var(--color-ink);
@@ -136,12 +139,12 @@
 .viewControls {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   margin-left: auto;
 }
 .viewControls button {
   min-height: 32px;
-  padding: 4px 8px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   font-size: var(--text-meta);
 }
 .viewControls button[aria-pressed="true"] {
@@ -154,7 +157,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   /* The last row scrolls clear of the search bar floating at the foot. */
-  padding: 0 24px 96px;
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 24);
   scrollbar-width: thin;
   /* Rows fade into the panel's foot instead of being sliced by it. The 16px
      fade sits over the bottom padding (16 or 24), so the last row is whole
@@ -174,9 +177,9 @@
 .siteLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 32px;
-  padding-top: 16px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  margin-top: calc(var(--spacing) * 8);
+  padding-top: calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line);
   font-size: var(--text-meta);
 }
@@ -201,19 +204,19 @@
   grid-column: 1 / -1;
 }
 .mapQuestions {
-  margin-top: 32px;
-  padding-top: 16px;
+  margin-top: calc(var(--spacing) * 8);
+  padding-top: calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-line);
 }
 .mapQuestions h2 {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--spacing) * 3);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   color: var(--color-ink);
 }
 .mapQuestions dl {
   display: grid;
-  gap: 14px;
+  gap: calc(var(--spacing) * 3.5);
   margin: 0;
 }
 .mapQuestions dt {
@@ -222,7 +225,7 @@
   color: var(--color-ink);
 }
 .mapQuestions dd {
-  margin: 2px 0 0;
+  margin: calc(var(--spacing) * 0.5) 0 0;
   max-width: calc(62 * var(--ch));
   font-size: var(--text-meta);
   line-height: var(--leading-body);
@@ -232,11 +235,11 @@
   grid-column: 1 / -1;
 }
 .mapQuestions + .siteLinks {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 .mixedResultGroup + .mixedResultGroup,
 .eventTimeGroup + .eventTimeGroup {
-  margin-top: 32px;
+  margin-top: calc(var(--spacing) * 8);
 }
 /* A group is named by a section title, not ruled off: the room above it
    and the title's face do the separating. */
@@ -245,8 +248,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px;
-  padding: 12px 0 4px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 1);
 }
 .mixedResultGroupHeading h2,
 .eventTimeGroupHeading h2 {
@@ -254,8 +257,8 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
 }
 .mixedResultGroupHeading > span,
 .eventTimeGroupHeading > span {
@@ -270,8 +273,8 @@
   /* A list of a thousand rows paints only those near the screen; every row
      stays in the markup for crawlers and find-in-page. Containment clips at
      the row's edge, so the row carries the hover ground's 12px itself. */
-  margin-inline: -12px;
-  padding-inline: 12px;
+  margin-inline: calc(var(--spacing) * -3);
+  padding-inline: calc(var(--spacing) * 3);
   content-visibility: auto;
   /* The common row's real height (a title and three lines), so a row that
      renders as it nears the screen doesn't move the rows around it. */
@@ -281,7 +284,7 @@
   position: absolute;
   z-index: -1;
   inset: 4px 0;
-  border-radius: 16px;
+  border-radius: var(--radius-well);
   background: var(--color-hover);
   opacity: 0;
   content: "";
@@ -316,8 +319,9 @@
   grid-template-columns: 48px minmax(0, 1fr);
   align-items: start;
   justify-content: start;
-  gap: 16px;
-  padding: 16px 40px 16px 0;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 10)
+    calc(var(--spacing) * 4) 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -353,7 +357,7 @@
   height: 48px;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-well);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
@@ -372,7 +376,7 @@
 .resultIdentity img {
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: calc(var(--spacing) * 1);
   object-fit: contain;
 }
 .resultIdentity[data-kind="event"] img {
@@ -384,7 +388,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .resultCopy strong {
   font-size: var(--text-body);
@@ -403,7 +407,7 @@
 .resultCopy .openingCount {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   color: var(--color-link);
 }
 .openingCount svg {
@@ -413,8 +417,8 @@
 .resultCopy .resultLocation {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
-  margin-top: 4px;
+  gap: calc(var(--spacing) * 1);
+  margin-top: calc(var(--spacing) * 1);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
@@ -432,7 +436,7 @@
 .resultTime {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
 }
 .resultTime small {
   font-size: var(--text-meta);
@@ -448,7 +452,7 @@
   height: 44px;
   min-height: 44px;
   color: var(--color-ink-2);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .saveIcon[aria-pressed="true"] {
   color: var(--color-link);
@@ -463,18 +467,19 @@
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 24px 24px;
-  padding: 24px;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 2) calc(var(--spacing) * 6)
+    calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 6);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
 .emptyState > svg {
-  width: 24px;
-  height: 24px;
-  margin-bottom: 8px;
+  width: 20px;
+  height: 20px;
+  margin-bottom: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
 }
 .emptyState strong {
@@ -483,19 +488,19 @@
   font-variant-numeric: normal;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
   text-wrap: balance;
 }
 .emptyState p {
   max-width: calc(44 * var(--ch));
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--color-ink-2);
   text-wrap: pretty;
 }
 .emptyState > button {
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
 }
 .mapStage {
   position: absolute;
@@ -523,11 +528,11 @@
   top: 24px;
   left: 24px;
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
-  padding: 12px 16px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -552,7 +557,7 @@
 .mapCanvas :global(.maplibregl-ctrl-group) {
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
@@ -568,11 +573,11 @@
   bottom: 32px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   max-width: calc(100% - 48px);
-  padding: 16px 24px;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -583,8 +588,8 @@
   align-items: flex-start;
 }
 .mapUnavailable svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .mapUnavailable span {
   color: var(--color-ink-2);
@@ -600,7 +605,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid transparent;
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   color: var(--color-ink);
   box-shadow: var(--shadow-float);
@@ -612,9 +617,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   min-height: 64px;
-  padding: 8px 12px 8px 24px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 2) calc(var(--spacing) * 6);
   background: var(--color-card);
   border-bottom: 1px solid var(--color-line);
   font-size: var(--text-meta);
@@ -624,12 +630,12 @@
 .inspectorTopline > span {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .inspectorTopline small {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   font-size: var(--text-meta);
 }
 .inspectorNavigation {
@@ -644,9 +650,9 @@
 .inspectorImage {
   position: relative;
   height: 184px;
-  margin: 16px 16px 0;
+  margin: calc(var(--spacing) * 4) calc(var(--spacing) * 4) 0;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-well);
   background: var(--color-hover);
 }
 .inspectorImage img {
@@ -655,7 +661,7 @@
 .inspectorImage {
   height: 212px;
   border: 5px solid var(--color-card);
-  border-radius: 20px;
+  border-radius: var(--radius-well);
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent),
     0 12px 28px color-mix(in srgb, var(--color-ink) 9%, transparent),
@@ -672,11 +678,11 @@
   filter: blur(28px) brightness(0.85);
 }
 .inspectorImage[data-kind="job"] img {
-  padding: 32px;
+  padding: calc(var(--spacing) * 8);
   object-fit: contain;
 }
 .inspectorBody {
-  padding: 24px;
+  padding: calc(var(--spacing) * 6);
 }
 .inspectorBody h2 {
   font-size: var(--text-title);
@@ -688,8 +694,8 @@
 .inspectorMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 12px;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 3);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -698,7 +704,7 @@
    lines here, the whole text on the record's own page. */
 .summary {
   display: -webkit-box;
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
   overflow: hidden;
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -711,10 +717,10 @@
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 16px;
-  border-radius: 16px;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-well);
   background: var(--color-canvas);
   color: var(--color-ink);
   transition: background-color var(--duration-micro);
@@ -725,8 +731,8 @@
   }
 }
 .locationDisclosure > svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .locationDisclosure > svg:last-child {
   width: 16px;
@@ -740,21 +746,21 @@
 }
 .locationDisclosure small {
   display: block;
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
   overflow-wrap: anywhere;
 }
 .openingPreview {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
   border-top: 1px solid var(--color-line);
 }
 .openingPreviewHeading {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0 8px;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 2);
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
@@ -772,9 +778,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   min-height: 64px;
-  padding: 12px 0;
+  padding: calc(var(--spacing) * 3) 0;
 }
 .openingPreview li strong {
   display: block;
@@ -785,7 +791,7 @@
 }
 .openingPreview li small {
   display: block;
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -802,7 +808,7 @@
   }
 }
 .openingPreviewNote {
-  margin: 0 0 4px;
+  margin: 0 0 calc(var(--spacing) * 1);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -811,9 +817,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   min-height: 64px;
-  padding: 12px 0;
+  padding: calc(var(--spacing) * 3) 0;
   cursor: pointer;
   list-style: none;
 }
@@ -835,7 +841,7 @@
   visibility: hidden;
 }
 .openingGroup ul {
-  padding-left: 12px;
+  padding-left: calc(var(--spacing) * 3);
   border-left: 2px solid var(--color-line);
 }
 .openingGroup ul li:last-child {
@@ -844,7 +850,7 @@
 .allOpeningsLink {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(var(--spacing) * 4);
   align-items: center;
   min-height: var(--size-control);
   font-size: var(--text-body);
@@ -853,7 +859,7 @@
 }
 .inspectorActions {
   display: grid;
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 .sourceAction {
   width: 100%;
@@ -865,8 +871,8 @@
   min-height: var(--size-control);
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 2);
   font-size: var(--text-body);
 }
 .saveAction svg {
@@ -875,7 +881,7 @@
 }
 .groupProgress {
   display: flex;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 .groupProgress i {
   width: 4px;
@@ -888,22 +894,22 @@
 }
 .inspectorLoading {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
 }
 .inspectorLoadingLine {
   display: block;
   height: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-tag);
   background: var(--color-hover);
 }
 .inspectorLoadingLine + .inspectorLoadingLine {
   width: 72%;
 }
 .saveNotice {
-  padding: 16px;
+  padding: calc(var(--spacing) * 4);
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
   font-size: var(--text-body);
@@ -913,7 +919,7 @@
 .saveImportNotice {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 .saveImportNotice > strong {
   color: var(--color-ink);
@@ -930,20 +936,20 @@
 .saveImportActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 .saveImportNotice .saveImportActions button {
   min-height: 44px;
 }
 .saveImportUnavailable {
-  padding-top: 12px;
+  padding-top: calc(var(--spacing) * 3);
   border-top: 1px solid var(--color-line);
 }
 .saveImportNotice .saveImportUnavailable button {
   justify-content: flex-start;
   width: 100%;
   min-height: 44px;
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
 }
 .saveImportResult {
   color: var(--color-ink);
@@ -962,7 +968,7 @@
 .shell[data-display="list"] .resultsList > ol {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
+  column-gap: calc(var(--spacing) * 8);
 }
 .shell[data-display="list"] .mapStage {
   visibility: hidden;
@@ -987,7 +993,7 @@
   left: 50%;
   transform: translate(-50%, calc(-1 * var(--bp-consent-offset)));
   display: flex;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 .shell:has(.inspector) .mobileViewToggle {
   display: none;
@@ -1009,8 +1015,8 @@
   z-index: 100;
   top: 16px;
   left: 16px;
-  padding: 12px 16px;
-  border-radius: 12px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-control);
   color: var(--color-card);
   background: var(--color-ink);
 }
@@ -1030,20 +1036,7 @@
   }
 }
 
-@media (max-width: 1023px) and (min-width: 841px) {
-  .shell,
-  .shell[data-lens="job"],
-  .shell[data-lens="event"] {
-    --map-workspace-width: 360px;
-  }
-  .inspector {
-    width: min(400px, calc(100% - 392px));
-  }
-  .discoveryHeading {
-    padding: 24px;
-  }
-}
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   .shell,
   .shell[data-lens="job"],
   .shell[data-lens="event"] {
@@ -1056,12 +1049,13 @@
     border-right: 0;
   }
   .panelNotices {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   /* On a phone the heading is one line, so the first result shows on the
      first screen under the lenses. */
   .discoveryHeading {
-    padding: 16px 16px 12px;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 3);
   }
   .discoveryHeading h1 {
     max-width: none;
@@ -1069,7 +1063,7 @@
     line-height: var(--leading-snug);
   }
   .discoveryHeading p {
-    margin-top: 4px;
+    margin-top: calc(var(--spacing) * 1);
     font-size: var(--text-meta);
     line-height: var(--leading-ui);
   }
@@ -1078,7 +1072,7 @@
     display: none;
   }
   .emptyState {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   /* The heading, lenses and pinned opening card would leave the list a
      sliver under the floating view toggle, so the whole rail scrolls. */
@@ -1089,12 +1083,12 @@
   .resultsList {
     flex: none;
     overflow-y: visible;
-    padding-bottom: 152px;
+    padding-bottom: calc(var(--spacing) * 38);
     mask-image: none;
   }
   .resultToolbar {
     min-height: 44px;
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .resultToolbar .orderSelect {
     min-height: 40px;
@@ -1105,10 +1099,10 @@
   }
   .lensBar,
   .lensOptionRow {
-    padding: 0 16px 8px;
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 2);
   }
   .resultsList {
-    padding-inline: 16px;
+    padding-inline: calc(var(--spacing) * 4);
   }
   .mapStage {
     left: 0;
@@ -1128,7 +1122,7 @@
     bottom: calc(78px + env(safe-area-inset-bottom));
     left: 50%;
     display: flex;
-    gap: 8px;
+    gap: calc(var(--spacing) * 2);
     transform: translate(-50%, calc(-1 * var(--bp-consent-offset)));
     transition: transform var(--duration-settle) var(--ease-out);
     box-shadow: var(--shadow-float);
@@ -1155,8 +1149,8 @@
   }
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     grid-template-columns: 40px minmax(0, 1fr);
-    gap: 12px;
-    padding-block: 12px;
+    gap: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 3);
   }
   .resultSelect[data-has-image="false"] {
     grid-template-columns: minmax(0, 1fr);
@@ -1167,11 +1161,6 @@
   }
   .resultItem {
     contain-intrinsic-size: auto 111px;
-  }
-}
-@media (max-width: 380px) {
-  .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
-    padding-right: 32px;
   }
 }
 /* Reduced motion: the save notice fades in place. Everything else in the
@@ -1195,9 +1184,9 @@
 }
 .mapCanvas :global(.maplibregl-popup-content) {
   max-width: 15rem;
-  padding: 0.6rem 0.75rem;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
   border: 1px solid color-mix(in srgb, var(--color-ink) 13%, transparent);
-  border-radius: var(--map-radius-control);
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
@@ -1213,8 +1202,9 @@
 
 .mapCanvas :global(.bp-selected-popup .maplibregl-popup-content) {
   min-width: 17rem;
-  padding: 0.8rem 0.85rem 0.72rem;
-  border-radius: 18px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5)
+    calc(var(--spacing) * 3);
+  border-radius: var(--radius-menu);
   background: var(--color-card);
   box-shadow:
     0 1.4rem 3.8rem color-mix(in srgb, var(--color-ink) 15%, transparent),
@@ -1231,7 +1221,7 @@
   display: grid;
   grid-template-columns: 2.4rem minmax(0, 1fr) 2rem;
   align-items: center;
-  gap: 0.7rem;
+  gap: calc(var(--spacing) * 3);
 }
 
 .mapCanvas :global(.bp-selection-card-artwork) {
@@ -1241,7 +1231,7 @@
   place-items: center;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-well);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
   color: var(--color-ink-2);
@@ -1252,7 +1242,7 @@
 .mapCanvas :global(.bp-selection-card-artwork img) {
   width: 100%;
   height: 100%;
-  padding: 0.28rem;
+  padding: calc(var(--spacing) * 1);
   object-fit: contain;
 }
 
@@ -1277,17 +1267,17 @@
 }
 
 .mapCanvas :global(.bp-selection-card small) {
-  margin-top: 0.15rem;
+  margin-top: calc(var(--spacing) * 0.5);
 }
 
 .mapCanvas :global(.bp-selection-card > span) {
   display: block;
-  margin: 0.45rem 0 0 3.1rem;
+  margin: calc(var(--spacing) * 2) 0 0 calc(var(--spacing) * 12.5);
 }
 
 .mapCanvas :global(.bp-selection-card-action) {
   min-height: 2.25rem;
-  margin: 0.25rem 0 0 3.1rem;
+  margin: calc(var(--spacing) * 1) 0 0 calc(var(--spacing) * 12.5);
   color: var(--color-action);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
@@ -1407,7 +1397,7 @@
 }
 
 /* Details replace the result rail, keeping the selected place visible. */
-@media (min-width: 841px) {
+@media (min-width: 1024px) {
   .inspector {
     left: 16px;
     right: auto;
@@ -1428,12 +1418,12 @@
   }
 }
 
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   /* Four lenses share a 358px phone row: "Tuesday nights" was clipped at
      the control's full padding. */
   .lensBar :global(.ui-segment-label),
   .lensOptionRow :global(.ui-segment-label) {
-    padding-inline: 4px;
+    padding-inline: calc(var(--spacing) * 1);
     font-size: var(--text-meta);
   }
   .lensBar :global(.ui-segment-grid),
@@ -1453,7 +1443,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 8px;
+  margin-top: calc(var(--spacing) * 2);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1461,7 +1451,7 @@
 /* Glass: on wide screens the map runs full width and the results rail,
    details and map controls float over it on frosted panels. Blue stays for
    focus, selection and the one primary action. */
-@media (min-width: 841px) {
+@media (min-width: 1024px) {
   .shell {
     --map-glass: color-mix(in srgb, var(--color-canvas) 78%, transparent);
     --map-glass-edge: color-mix(in srgb, var(--color-card) 72%, transparent);
@@ -1479,30 +1469,31 @@
     width: calc(var(--map-workspace-width) - 16px);
     overflow: hidden;
     border: 1px solid var(--map-glass-edge);
-    border-radius: 24px;
+    border-radius: var(--radius-card);
     background: var(--map-glass);
     box-shadow: var(--map-glass-shadow);
     -webkit-backdrop-filter: var(--map-glass-blur);
     backdrop-filter: var(--map-glass-blur);
   }
   .shell[data-display="split"] .discoveryHeading {
-    padding: 24px 24px 16px;
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6)
+      calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .panelNotices {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .resultsList {
-    padding: 0 16px 96px;
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 24);
   }
   .shell[data-display="split"] .lensBar,
   .shell[data-display="split"] .lensOptionRow {
-    padding-inline: 16px;
+    padding-inline: calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .resultToolbar {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .shell[data-display="split"] .emptyState {
-    margin-inline: 16px;
+    margin-inline: calc(var(--spacing) * 4);
   }
   .inspector {
     left: 16px;
@@ -1551,22 +1542,22 @@
   display: none;
 }
 .resultsRail[data-answered] .lensBar {
-  padding-top: 16px;
+  padding-top: calc(var(--spacing) * 4);
 }
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   /* On phones the layout toggles float over the map; an answer needs no row. */
   .resultsRail[data-answered] .resultToolbar {
     display: none;
   }
 }
 
-/* A wider window gets more beside what is there: from 1600px the details
-   open beside the results instead of over them, and from 1840px the results
-   run in two columns with slightly larger type. */
-@media (min-width: 1600px) {
-  .shell,
-  .shell[data-lens="job"],
-  .shell[data-lens="event"] {
+/* A wider map gets more beside what is there: from 1344px of map (a 1600px
+   window beside the sidebar) the details open beside the results instead of
+   over them, and from 1584px the results run in two columns with slightly
+   larger type. Measured on the map itself, not the window, so these are
+   container queries, not breakpoints. */
+@container map-shell (min-width: 1344px) {
+  .shell > * {
     --map-workspace-width: clamp(560px, 32vw, 640px);
   }
   .shell[data-display="split"] .inspector {
@@ -1580,10 +1571,8 @@
     left: calc(var(--map-workspace-width) + 480px);
   }
 }
-@media (min-width: 1840px) {
-  .shell,
-  .shell[data-lens="job"],
-  .shell[data-lens="event"] {
+@container map-shell (min-width: 1584px) {
+  .shell > * {
     --map-workspace-width: clamp(880px, 44vw, 1120px);
   }
   .shell[data-display="split"] .inspector {
@@ -1595,7 +1584,7 @@
   .shell[data-display="split"] .resultsList ol {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
+    column-gap: calc(var(--spacing) * 6);
   }
   .resultCopy strong {
     font-size: var(--text-body);
@@ -1609,7 +1598,7 @@
 
 /* Saved view: what changed since the item was saved. */
 .resultCopy .resultChanged {
-  margin-top: 4px;
+  margin-top: calc(var(--spacing) * 1);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }

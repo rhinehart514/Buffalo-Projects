@@ -141,7 +141,8 @@ export interface MissingFact {
   readonly programs: readonly string[];
 }
 
-function missingFor(
+/** The company facts still unanswered for these programs, each with the programs it decides. */
+export function missingFor(
   programs: readonly FundingProgram[],
   answers: FundingAnswers,
 ): MissingFact[] {

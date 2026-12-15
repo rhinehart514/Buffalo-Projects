@@ -77,7 +77,7 @@ function Latest({ report }: { report: PublishedReport }) {
             {report.title}
           </Link>
         </h2>
-        <p className="max-w-(--page-measure) text-body leading-body text-ink-2">
+        <p className="max-w-(--page-measure) text-read text-ink-2">
           {report.summary}
         </p>
         <p className="flex flex-wrap gap-x-5 text-body font-medium">

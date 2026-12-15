@@ -3,7 +3,7 @@
 .page {
   display: grid;
   align-content: start;
-  gap: 32px;
+  gap: calc(var(--spacing) * 8);
 }
 
 /* The instrument screen keeps its type and tokens; FormPage is the frame. */
@@ -14,7 +14,7 @@
 
 .intro {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 
 .back {
@@ -46,7 +46,7 @@
 
 .mine {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
 }
 
 .page .mineTitle {
@@ -57,7 +57,7 @@
 
 .list {
   display: grid;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,9 +66,9 @@
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   align-items: baseline;
-  padding: 10px 0;
+  padding: calc(var(--spacing) * 2.5) 0;
 }
 
 .name a {
@@ -87,9 +87,9 @@
   color: var(--color-link);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .row {
     grid-template-columns: 1fr;
-    gap: 2px;
+    gap: calc(var(--spacing) * 0.5);
   }
 }

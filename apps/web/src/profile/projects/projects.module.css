@@ -143,7 +143,7 @@
 @media (prefers-reduced-motion: reduce) {
   .frameNode[data-arriving],
   .stackItem[data-arriving] {
-    animation: arrive-fade var(--duration-snap) linear both;
+    animation: arrive-fade var(--duration-snap) var(--ease-out) both;
   }
 }
 
@@ -602,7 +602,7 @@
 .dot {
   width: calc(var(--spacing) * 2);
   height: calc(var(--spacing) * 2);
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   background: var(--color-ink-3);
 }
 
@@ -985,7 +985,7 @@
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   .page {
     height: auto;
     min-height: calc(100dvh - var(--layout-nav-offset));
@@ -1100,8 +1100,8 @@
 
 .rename svg {
   display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
+  width: 14px;
+  height: 14px;
   margin-left: 0.3em;
   vertical-align: 0.15em;
   color: var(--color-ink-3);
