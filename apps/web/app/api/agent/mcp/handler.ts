@@ -103,7 +103,7 @@ export interface AgentMcpDependencies {
   limit: typeof enforceApiRateLimit;
   authenticate: (request: Request) => Promise<ActorGrant | null>;
   /** Agent keys and account keys both get the public tools and the project record. */
-  createServer: (request: Request) => McpServer;
+  createServer: (request: Request, grant: ActorGrant) => McpServer;
   baseUrl: () => string;
   /** One row per record tool called, for the person's Agents page. Never throws. */
   recordCalls: (
@@ -116,12 +116,14 @@ const defaultDependencies: AgentMcpDependencies = {
   limitIp: enforceMcpIpLimit,
   limit: enforceApiRateLimit,
   authenticate: (request) => authenticateRecord(request),
-  createServer: (request) =>
+  createServer: (request, grant) =>
     createPublicMcpServer({
       jobs: {
         reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
       },
-      record: true,
+      record: {
+        canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
+      },
     }),
   baseUrl: getSiteUrl,
   recordCalls: (grant, calls) =>
@@ -238,7 +240,7 @@ export function createAgentMcpPostHandler(
       .clone()
       .text()
       .catch(() => "");
-    const server = dependencies.createServer(request);
+    const server = dependencies.createServer(request, grant);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

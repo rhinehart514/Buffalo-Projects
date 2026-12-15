@@ -257,9 +257,18 @@ export function planEvent(input: {
   }
   const parsed = dataSchema?.safeParse(event.data);
   if (parsed && !parsed.success) {
+    // Name every field that is wrong, so a caller fixes it in one retry.
+    const problems = parsed.error.issues
+      .slice(0, 4)
+      .map((issue) =>
+        issue.path.length
+          ? `${issue.path.join(".")}: ${issue.message}`
+          : issue.message,
+      )
+      .join("; ");
     throw new RecordRuleBroken(
       "invalid",
-      `${event.kind} needs its data fields`,
+      `${event.kind} needs its data fields (${problems})`,
     );
   }
   const data = parsed?.data ?? null;

@@ -99,7 +99,14 @@ function laneOf(event: RecordEvent, sourceOf: SourceOf): Lane | null {
  * day worked, and a preview deploy is progress but did not go live.
  */
 function asMeasureEvent(event: RecordEvent, sourceOf: SourceOf) {
-  if (event.kind === "measure" || event.kind === "reading") {
+  // A check is our own nightly read of the project, not work its team did:
+  // counting it made every project with a site "worked" every day, so none
+  // went quiet, a failing one included.
+  if (
+    event.kind === "measure" ||
+    event.kind === "reading" ||
+    event.kind === "check"
+  ) {
     return [];
   }
   if (
@@ -426,8 +433,10 @@ export function readingsFrom(
       0,
     ),
   );
+  // Progress only: our nightly check says the site answered, not that anyone worked.
   const lastEvidenceAt =
     sourced
+      .filter((event) => event.kind !== "check")
       .map((event) => event.at)
       .filter((at) => Date.parse(at) <= now.getTime())
       .sort()

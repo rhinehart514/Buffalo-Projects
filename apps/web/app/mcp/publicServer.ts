@@ -55,7 +55,7 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
    * A caller with a key also gets their own projects' record tools: one
    * server, so an agent connects once and reaches everything it may.
    */
-  readonly record?: boolean;
+  readonly record?: boolean | { readonly canManage: boolean };
 }
 
 const INSTRUCTIONS = [
@@ -120,7 +120,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
   if (record) {
-    registerRecordTools(server);
+    registerRecordTools(server, record === true ? {} : record);
   }
   server.registerResource(
     "public-capabilities",
