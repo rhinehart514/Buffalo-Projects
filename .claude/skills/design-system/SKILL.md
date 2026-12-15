@@ -85,6 +85,8 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 
 The class lint and the drift audit enforce the mechanical rules (raw controls, colour literals and palette classes, arbitrary lengths, classes on a primitive, template-literal classes, `!`, reach-in selectors, hand-built overlays, `sonner`, inline icons, blue gradients, cards on a line, loose `:hover`, undefined `var()`, `dark:`, live and status text colours, a primitive's CSS module, one-way imports, `title=` tooltips, "magic link"). Each error names its fix. Run `pnpm lint:design-system` and, from the repo root, `node apps/web/scripts/audit-ui-drift.mjs --check` (the root lint:workspace script runs it). Baselines only fall: after a fix, `pnpm lint:design-system:baseline` records the lower lint count; drift-audit growth needs a commit trailer like `UI-drift-growth: hardcoded-color +1 -- <reason>`. A runtime-set custom property (Base UI, Radix, `--tw-*`) goes in `RUNTIME_CUSTOM_PROPERTIES` in `scripts/audit-ui-drift-tokens.mjs`.
 
+Not: a px or rem gap, padding or margin, a px radius, a `@media` width of your own or a literal duration in a CSS module. Use: `calc(var(--spacing) * n)` (0, a 1px hairline and em pass), `var(--radius-*)` (50% for a circle), `(min-width: 640px | 1024px | 1280px)` or `(max-width: 639px | 1023px | 1279px)`, and `var(--duration-*)`; the drift audit's literal spacing, literal radius, off-scale breakpoint and literal motion duration checks fail on the rest.
+
 What no check catches:
 
 - No `Dialog.Root` assembled in a feature: use `Sheet`; `ConfirmDialog` only when the consequence needs a paragraph.

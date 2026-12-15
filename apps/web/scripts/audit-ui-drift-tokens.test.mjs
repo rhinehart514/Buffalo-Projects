@@ -6,6 +6,7 @@ import {
   expandCustomProperties,
   findBlueGradients,
   findLiteralScaleValues,
+  findOffScaleValues,
   findPatternFrameLiterals,
   findUndefinedCustomProperties,
   findVarFallbacks,
@@ -186,6 +187,150 @@ test("literal typography and motion are counted only in CSS modules outside toke
   ]) {
     assert.deepEqual(findLiteralScaleValues({ file, source }), [], file);
   }
+});
+
+test("motion durations: 0s and 0ms pass, every other literal in transition and animation fails", () => {
+  const source = [
+    ".a {",
+    "  transition: opacity 0s, transform 0ms;",
+    "  transition-duration: 200ms;",
+    "  animation-duration: 1.2s;",
+    "  animation: rise var(--duration-settle) var(--ease-out) both;",
+    "  transition: color var(--duration-micro) ease;",
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    findLiteralScaleValues({ file: "src/a.module.css", source }).map(
+      ({ value, line }) => ({ value, line }),
+    ),
+    [
+      { value: "transition-duration: 200ms", line: 3 },
+      { value: "animation-duration: 1.2s", line: 4 },
+    ],
+  );
+});
+
+test("CSS module spacing stays on the 4px grid", () => {
+  const source = [
+    ".a {",
+    "  gap: 12px calc(var(--spacing) * 3);",
+    "  padding: 0 1px 0.75rem;",
+    "  margin-inline: -8px auto;",
+    "  row-gap: calc(var(--spacing) * 2.5);",
+    "  column-gap: 10%;",
+    "  padding: var(--page-top) var(--page-gutter);",
+    "  margin: clamp(calc(var(--spacing) * 8), 5vw, 3rem) 0 0;",
+    "  margin-left: 0.3em;",
+    "  margin-top: -1px;",
+    "  width: 24px;",
+    "  --pad: 6px;",
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    findOffScaleValues({ file: "app/a.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [
+      { name: "literal spacing", value: "gap: 12px", line: 2 },
+      { name: "literal spacing", value: "padding: 0.75rem", line: 3 },
+      { name: "literal spacing", value: "margin-inline: -8px", line: 4 },
+      { name: "literal spacing", value: "margin: 3rem", line: 8 },
+    ],
+  );
+  for (const file of ["src/styles/globals.css", "src/tokens/a.module.css"]) {
+    assert.deepEqual(findOffScaleValues({ file, source }), [], file);
+  }
+});
+
+test("CSS module radii come from the radius tokens", () => {
+  const source = [
+    ".a {",
+    "  border-radius: var(--radius-card);",
+    "  border-radius: 50%;",
+    "  border-radius: var(--radius-card) var(--radius-card) 0 0;",
+    "  border-top-left-radius: inherit;",
+    "  border-radius: 12px;",
+    "  border-start-end-radius: 9999px;",
+    "  border-radius: var(--local-r);",
+    "  border-radius: var(--radius-tag) / 4px;",
+    "  border-radius: calc(var(--radius-card) - 1px);",
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    findOffScaleValues({ file: "src/a.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [
+      { name: "literal radius", value: "border-radius: 12px", line: 6 },
+      {
+        name: "literal radius",
+        value: "border-start-end-radius: 9999px",
+        line: 7,
+      },
+      {
+        name: "literal radius",
+        value: "border-radius: var(--local-r)",
+        line: 8,
+      },
+      { name: "literal radius", value: "border-radius: 4px", line: 9 },
+      {
+        name: "literal radius",
+        value: "border-radius: calc(var(--radius-card) - 1px)",
+        line: 10,
+      },
+    ],
+  );
+});
+
+test("CSS module media queries break at 640, 1024 and 1280 only", () => {
+  const source = [
+    "@media (max-width: 639px) { .a { color: red; } }",
+    "@media (min-width: 1024px) and (max-width: 1279px) { .a { color: red; } }",
+    "@media (width >= 640px) { .a { color: red; } }",
+    "@media (width < 1280px) { .a { color: red; } }",
+    "@media (1024px <= width) { .a { color: red; } }",
+    "@media (prefers-reduced-motion: reduce) { .a { color: red; } }",
+    "@media (hover: hover) and (pointer: fine) { .a { color: red; } }",
+    "@media (forced-colors: active) { .a { color: red; } }",
+    "@media (max-width: 767px) { .a { color: red; } }",
+    "@media (max-width: 640px) { .a { color: red; } }",
+    "@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) { .a { color: red; } }",
+    "@media (max-width: 40rem) { .a { color: red; } }",
+    "@media (width <= 640px) { .a { color: red; } }",
+    "@media (max-height: 600px) { .a { color: red; } }",
+  ].join("\n");
+  assert.deepEqual(
+    findOffScaleValues({ file: "app/a.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [
+      {
+        name: "off-scale breakpoint",
+        value: "@media (max-width: 767px)",
+        line: 9,
+      },
+      {
+        name: "off-scale breakpoint",
+        value: "@media (max-width: 640px)",
+        line: 10,
+      },
+      {
+        name: "off-scale breakpoint",
+        value: "@media (min-width: 1100px)",
+        line: 11,
+      },
+      {
+        name: "off-scale breakpoint",
+        value: "@media (max-width: 40rem)",
+        line: 12,
+      },
+      {
+        name: "off-scale breakpoint",
+        value: "@media (width <= 640px)",
+        line: 13,
+      },
+    ],
+  );
 });
 
 test("pattern CSS fails on a literal frame length and passes on frame tokens", () => {

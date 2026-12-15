@@ -19,6 +19,7 @@ import {
   collectCustomPropertyGraph,
   findBlueGradients,
   findLiteralScaleValues,
+  findOffScaleValues,
   findPatternFrameLiterals,
   findUndefinedCustomProperties,
   findVarFallbacks,
@@ -51,8 +52,10 @@ import {
  * - migration drift: missing stable slots and React 18 wrapper patterns can be
  *   retired without new instances replacing them;
  * - token drift (scripts/audit-ui-drift-tokens.mjs): blue gradients and literal
- *   typography/motion values in CSS modules, literal frame lengths in pattern
- *   CSS and var() fallbacks in CSS modules are ratcheted; every `var()` must
+ *   typography/motion values in CSS modules, spacing off the 4px grid, radii
+ *   off the radius tokens and media queries off the three breakpoints in CSS
+ *   modules, literal frame lengths in pattern CSS and var() fallbacks in CSS
+ *   modules are ratcheted; every `var()` must
  *   resolve (no baseline: `--check` fails on any undefined name); unread
  *   token definitions are a warning-only count.
  *
@@ -342,6 +345,7 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
       }
       for (const finding of [
         ...findLiteralScaleValues({ file: rel, source }),
+        ...findOffScaleValues({ file: rel, source }),
         ...findPatternFrameLiterals({ file: rel, source }),
         ...findVarFallbacks({ file: rel, source }),
         ...findUngatedHover({ file: rel, source }),

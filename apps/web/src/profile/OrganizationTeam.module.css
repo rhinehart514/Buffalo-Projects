@@ -260,7 +260,7 @@
   justify-items: start;
   gap: calc(var(--spacing) * 2);
   max-width: 46rem;
-  margin-top: 1rem;
+  margin-top: calc(var(--spacing) * 4);
   color: inherit;
   font-size: inherit;
 }
