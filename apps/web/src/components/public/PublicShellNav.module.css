@@ -294,7 +294,7 @@
 .nav [data-account]:has(img) {
   width: var(--size-control);
   padding: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
 }
 
 .brand:focus-visible,
@@ -305,7 +305,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1279px) {
   /* The words go; the mark stays as the home link. */
   .wordmark {
     display: none;
@@ -327,7 +327,7 @@
   }
 }
 
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   .header[data-public-shell-nav] {
     --nav-row: 56px;
     height: calc(var(--nav-row) + 44px);
@@ -392,13 +392,6 @@
     min-width: 44px;
     height: 44px;
     min-height: 44px;
-  }
-}
-
-@media (max-width: 380px) {
-  .nav {
-    column-gap: calc(var(--spacing) * 2);
-    padding-inline: calc(var(--spacing) * 3);
   }
 }
 

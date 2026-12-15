@@ -141,7 +141,7 @@ export interface GridProps<Key extends string> {
 const SORT = "sort";
 const ACTION_CAP = 2;
 const BULK_CAP = 4;
-const PHONE = "(max-width: 767px)";
+const PHONE = "(max-width: 639px)";
 
 type Direction = "asc" | "desc";
 interface Sort {

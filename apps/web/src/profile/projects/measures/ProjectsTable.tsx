@@ -86,7 +86,7 @@ import type { ProjectReadings } from "@/projectRecord/readings";
  * Instrument and Chart; nothing here is drawn by hand.
  */
 
-const PHONE = "(max-width: 767px)";
+const PHONE = "(max-width: 639px)";
 const ROW_CHART = 28;
 
 function subscribePhone(onChange: () => void): () => void {

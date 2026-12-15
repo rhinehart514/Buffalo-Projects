@@ -158,7 +158,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .figure {
     padding-inline: var(--page-gutter);
   }
@@ -723,7 +723,7 @@ a.evidenceTitle {
 
 .rungBar {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   background: var(--color-ink);
 }
 
@@ -797,7 +797,7 @@ a.evidenceTitle {
   font-size: var(--text-micro);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .ladder:not([data-compact]) .rungName {
     font-size: var(--text-micro);
   }
@@ -886,7 +886,7 @@ a.evidenceTitle {
   grid-template-rows: auto auto 1fr auto;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .figureNote {
     display: none;
   }

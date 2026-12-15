@@ -35,7 +35,7 @@
 }
 .drift {
   transform-origin: 367px 39px;
-  animation: drift 4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: drift calc(var(--duration-ambient) * 2) var(--ease-out) both;
 }
 .eyebrow {
   margin: 0 0 calc(var(--spacing) * 4);
@@ -67,7 +67,7 @@
     transform: translate(0, 0) rotate(5deg);
   }
 }
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   .page {
     padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6)
       calc(var(--spacing) * 8);

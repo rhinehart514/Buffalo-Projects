@@ -239,7 +239,7 @@
   color: var(--color-link);
   font-size: var(--text-body);
 }
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .plate {
     padding: calc(var(--spacing) * 1);
   }

@@ -398,7 +398,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .logStrip {
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 1.5);

@@ -80,7 +80,7 @@
   inset: 0;
   border-radius: 50%;
   background: var(--color-link);
-  animation: live-pulse 1.8s var(--ease-settle) infinite;
+  animation: live-pulse var(--duration-ambient) var(--ease-settle) infinite;
   content: "";
 }
 
@@ -631,7 +631,7 @@
   width: 8px;
   height: 8px;
   margin-right: calc(var(--spacing) * 1);
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   background: var(--color-ink-3);
   content: "";
 }
@@ -676,7 +676,7 @@
 }
 
 .monthStack span {
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
 }
 
 .monthStack span[data-kind="past"] {

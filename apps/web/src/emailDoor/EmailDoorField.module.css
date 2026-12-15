@@ -120,7 +120,7 @@
 }
 
 /* A phone: the button drops under the field, both full width. */
-@media (max-width: 480px) {
+@media (max-width: 639px) {
   .door[data-size="lg"] .stage,
   .door[data-size="lg"] .field {
     height: auto;

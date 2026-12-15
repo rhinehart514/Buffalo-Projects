@@ -60,7 +60,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .barPurpose {
     display: none;
   }

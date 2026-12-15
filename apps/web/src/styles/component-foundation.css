@@ -199,7 +199,7 @@
 }
 .ui-action:active:not(:disabled) {
   transform: scale(0.96);
-  transition-duration: 80ms;
+  transition-duration: var(--duration-micro);
 }
 /* A whole row is a button too: 4% of a 540px row is a 22px lurch, so a
    wide press settles by 1%, the same felt depth as a 32px button's 4%. */
@@ -256,7 +256,7 @@
   opacity: 1;
 }
 .ui-action[data-status="success"] .ui-action-status {
-  animation: ui-confirm 300ms var(--ease-out);
+  animation: ui-confirm var(--duration-settle) var(--ease-out);
 }
 /* The check arrives from small, clear and blurred, so it reads as appearing
    rather than popping. */
@@ -990,7 +990,7 @@
 :root {
   --bp-consent-offset: 0px;
 }
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   :root {
     --layout-nav-offset: calc(var(--layout-nav-height) + 44px);
   }
@@ -1244,7 +1244,7 @@
 }
 
 [data-slot="face"][data-ring="true"] {
-  animation: ui-face-ring 1.8s var(--ease-out) 2;
+  animation: ui-face-ring var(--duration-ambient) var(--ease-out) 2;
 }
 
 @keyframes ui-face-ring {
@@ -1494,15 +1494,16 @@
 
 /* Working: the three flames fire in turn; the body never moves. */
 [data-slot="buffalo-mark"][data-state="working"] [data-flame] {
-  animation: ui-buffalo-mark-flame 600ms linear infinite;
+  animation: ui-buffalo-mark-flame calc(var(--duration-reveal) * 1.5) linear
+    infinite;
 }
 
 [data-slot="buffalo-mark"][data-state="working"] [data-flame="2"] {
-  animation-delay: -400ms;
+  animation-delay: calc(var(--duration-reveal) * -1);
 }
 
 [data-slot="buffalo-mark"][data-state="working"] [data-flame="3"] {
-  animation-delay: -200ms;
+  animation-delay: calc(var(--duration-reveal) * -0.5);
 }
 
 /* Done: a live dot on the corner, cut from whatever it sits on. */
@@ -1586,7 +1587,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="tooltip-popup"] {
-    transition: opacity 80ms linear;
+    transition: opacity var(--duration-micro) var(--ease-out);
   }
   [data-slot="tooltip-popup"]:is([data-starting-style], [data-ending-style]) {
     scale: 1;
@@ -1731,7 +1732,7 @@ body:has(.bp-system[data-material="workspace"]) {
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
-  animation: rolling-change 1600ms var(--ease-out) both;
+  animation: rolling-change var(--duration-ambient) var(--ease-out) both;
 }
 
 @keyframes rolling-change {

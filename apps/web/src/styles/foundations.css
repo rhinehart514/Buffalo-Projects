@@ -133,6 +133,7 @@
 
   /* Shape */
   --radius-*: initial;
+  --radius-mark: 2px; /* data marks: a bar, a swatch, a diagram unit, a day square */
   --radius-tag: 4px; /* tags, badges, pills inside controls */
   --radius-control: 6px; /* buttons, inputs, menu items */
   --radius-well: 8px; /* wells, inner panels, segmented track: 4px thumbs at 4px */
@@ -159,6 +160,9 @@
   /* Leaving is still a response: it starts fast too, it is only shorter.
      Never an ease-in, which holds still at the start of a close. */
   --ease-exit: cubic-bezier(0.23, 1, 0.32, 1);
+  /* A loop that breathes: the one curve that eases both ways. Mirrors
+     EASE.inOut in src/tokens/foundations.ts. */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* A sheet or drawer travelling its own height. */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-snap: linear(
@@ -267,6 +271,12 @@
   --duration-stagger-row: 24ms; /* chart rows drawing in on load */
   --duration-stagger-glyph: 2ms; /* glyphs in one chart drawing in on load */
   --duration-draw: 180ms; /* a chart drawing in once on load */
+  /* A one-time reveal meant to be watched: a sheet and its contents
+     arriving, a diagram building itself in reading order. */
+  --duration-reveal: 400ms;
+  /* One breath of a loop that runs while something is at work or waiting
+     (a breathing ring, a live dot, a loader); slower beats are multiples. */
+  --duration-ambient: 2s;
 
   --size-tag: 24px;
   --size-control: 32px;

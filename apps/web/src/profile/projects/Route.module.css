@@ -197,7 +197,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .row {
     grid-template-columns: 9ch minmax(0, 1fr);
     row-gap: calc(var(--spacing) * 0.5);

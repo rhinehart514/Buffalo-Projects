@@ -208,7 +208,7 @@
   font-size: var(--text-meta);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .head {
     display: none;
   }
@@ -260,7 +260,7 @@
   font-size: var(--text-micro);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .lead[data-figure] {
     grid-template-columns: minmax(0, 1fr);
     row-gap: calc(var(--spacing) * 4);
@@ -286,7 +286,7 @@
   font-weight: var(--font-weight-normal);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .headings {
     grid-template-columns: minmax(0, 1fr);
   }

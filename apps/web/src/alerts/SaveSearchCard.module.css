@@ -4,7 +4,7 @@
   gap: calc(var(--spacing) * 3);
   padding: calc(var(--spacing) * 3.5);
   border: 1px solid color-mix(in srgb, var(--color-action) 15%, transparent);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--color-action) 6%, transparent);
 }
 .icon {
@@ -15,7 +15,7 @@
   width: 36px;
   height: 36px;
   border: 1px solid color-mix(in srgb, var(--color-action) 15%, transparent);
-  border-radius: 11px;
+  border-radius: var(--radius-well);
   background: var(--color-card);
   color: var(--color-action);
 }

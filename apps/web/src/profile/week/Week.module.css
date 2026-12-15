@@ -212,7 +212,7 @@
 }
 
 /* A phone: the row's day moves under its words; the buttons stay. */
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .row {
     grid-template-columns: 16px minmax(0, 1fr) auto;
   }

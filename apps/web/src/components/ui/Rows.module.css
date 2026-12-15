@@ -95,7 +95,7 @@
 }
 
 /* Narrow: the figure stays on the right edge; the way in drops under the row. */
-@media (max-width: 600px) {
+@media (max-width: 639px) {
   .table {
     grid-template-columns: minmax(0, 1fr) auto;
   }

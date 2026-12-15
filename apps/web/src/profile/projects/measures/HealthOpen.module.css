@@ -62,7 +62,7 @@
   padding-top: calc(var(--spacing) * 2);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .gap {
     grid-template-columns: 32px minmax(0, 1fr) auto;
   }

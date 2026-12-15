@@ -71,7 +71,7 @@ import { useAuthStore } from "@/stores/authStore";
  * sealed on the server and never shown again.
  */
 
-const PHONE = "(max-width: 767px)";
+const PHONE = "(max-width: 639px)";
 const LEAD_CHART = 40;
 const DAY_MS = 86_400_000;
 
