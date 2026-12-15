@@ -19,6 +19,7 @@ export function AnimatedActionStatusIcon({
 }: AnimatedIconProps & { status: "pending" | "success" }) {
   const success = status === "success";
 
+  // Strokes are 1.5 on the 24 grid, Phosphor regular's weight at any size.
   // The spin runs on a wrapper so the browser can composite it; the svg stays
   // mounted across states so the check still draws in.
   return (
@@ -40,7 +41,7 @@ export function AnimatedActionStatusIcon({
           cy="12"
           r="9"
           stroke="currentColor"
-          strokeWidth="1.75"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeDasharray={success ? undefined : "38 19"}
           className={cn(stateTransition, success ? "opacity-40" : "opacity-70")}
@@ -49,7 +50,7 @@ export function AnimatedActionStatusIcon({
           d="m7.8 12.2 2.75 2.75 5.8-6.1"
           pathLength="1"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray="1"

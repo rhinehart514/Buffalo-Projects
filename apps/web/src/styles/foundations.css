@@ -66,11 +66,15 @@
   --color-error-tint: oklch(57.7% 0.215 27 / 8%);
   --color-error-line: oklch(57.7% 0.215 27 / 22%);
 
-  --color-heat-0: oklch(92% 0.004 286); /* #E4E4E7 telemetry baseline */
-  --color-heat-1: oklch(62.4% 0.206 255 / 15%);
-  --color-heat-2: oklch(62.4% 0.206 255 / 35%);
-  --color-heat-3: oklch(62.4% 0.206 255 / 55%);
-  --color-heat-4: oklch(62.4% 0.206 255 / 75%);
+  --color-heat-0: oklch(
+    94% 0.004 286
+  ); /* #EBEBEE an empty heat cell, a telemetry baseline */
+  --color-heat-1: oklch(62.4% 0.206 255 / 16%);
+  --color-heat-2: oklch(62.4% 0.206 255 / 32%);
+  --color-heat-3: oklch(62.4% 0.206 255 / 48%);
+  --color-heat-4: oklch(
+    62.4% 0.206 255 / 64%
+  ); /* the most: never the full live colour */
 
   --color-white: oklch(100% 0 0);
   --color-black: oklch(0% 0 0);
@@ -133,7 +137,7 @@
 
   /* Shape */
   --radius-*: initial;
-  --radius-mark: 2px; /* data marks: a bar, a swatch, a diagram unit, a day square */
+  --radius-mark: 2px; /* data marks: heat cells, bars, a swatch, a diagram unit, a bullet's track */
   --radius-tag: 4px; /* tags, badges, pills inside controls */
   --radius-control: 6px; /* buttons, inputs, menu items */
   --radius-well: 8px; /* wells, inner panels, segmented track: 4px thumbs at 4px */

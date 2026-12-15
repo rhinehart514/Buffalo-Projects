@@ -80,7 +80,7 @@ export function PublicShellSearch({
             : undefined
         }
       >
-        <MagnifyingGlass size={placement === "side" ? 16 : 18} aria-hidden />
+        <MagnifyingGlass size={placement === "side" ? 16 : 20} aria-hidden />
         {[...hidden].map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
