@@ -14,7 +14,7 @@ import type { EventInput, SourceKind } from "@buffalo/schema";
 import { z } from "zod";
 
 import { sha256 } from "../core";
-import type { FactLine } from "../store";
+import type { FactLine } from "../contracts";
 
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { fetchPublic } from "@/lib/http/publicFetch";

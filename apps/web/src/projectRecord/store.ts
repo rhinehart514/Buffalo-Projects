@@ -26,7 +26,7 @@ import { z } from "zod";
 
 import { deleteAgentCalls } from "./agentCallStore";
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { trendSchema } from "./contracts";
+import { factLineSchema, trendSchema, type FactLine } from "./contracts";
 import {
   applyBriefOp,
   authorize,
@@ -1571,11 +1571,6 @@ const REPO_CANDIDATES = "recordRepoCandidates";
 /** Where the nightly read of every source left off. */
 const READ_CURSORS = "recordReadCursors";
 
-const factLineSchema = z.object({
-  name: z.string().min(1).max(60),
-  text: z.string().min(1).max(400),
-  source: z.string().min(1).max(2048),
-});
 const sourceFactsSchema = z.object({
   sourceId: z.string(),
   kind: sourceKindSchema,
@@ -1587,7 +1582,7 @@ const sourceFactsSchema = z.object({
   /** The last numbers recorded as measures, so a night only writes a change. */
   values: z.record(z.string(), z.number()).default({}),
 });
-export type FactLine = z.infer<typeof factLineSchema>;
+export type { FactLine };
 export type SourceFacts = z.infer<typeof sourceFactsSchema>;
 
 export async function writeSourceFacts(

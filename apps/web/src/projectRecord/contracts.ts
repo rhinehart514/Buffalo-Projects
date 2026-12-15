@@ -48,3 +48,11 @@ export function checkName(name: string): string {
     )
     .join(" ");
 }
+
+/** One line read from a source: a fact, its words, and where it was said. */
+export const factLineSchema = z.object({
+  name: z.string().min(1).max(60),
+  text: z.string().min(1).max(400),
+  source: z.string().min(1).max(2048),
+});
+export type FactLine = z.infer<typeof factLineSchema>;
