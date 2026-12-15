@@ -1,0 +1,117 @@
+/* The ⌘K menu (CommandMenu), on a Sheet: a field across the top, the rows
+   under it, the keys at the foot. */
+
+.holder {
+  display: contents;
+}
+
+.menu {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  margin: 0 calc(var(--spacing) * 4);
+  padding: 0 calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-3);
+}
+
+.field:focus-within {
+  box-shadow: var(--shadow-focus);
+}
+
+/* The field's own edge carries focus, so the input inside adds none. */
+.field [data-slot="input"] {
+  height: var(--size-input);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.list {
+  overflow-y: auto;
+  max-height: min(
+    calc(var(--size-control) * 10 + var(--spacing) * 4),
+    calc(100dvh - var(--spacing) * 48)
+  );
+  margin: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.option {
+  display: flex;
+  min-height: var(--size-control);
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 2);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.option svg {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+.option[data-highlighted] {
+  background: var(--color-hover);
+}
+
+.option[data-highlighted] svg {
+  color: var(--color-ink);
+}
+
+.words {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Enter shows only on the row it would run. */
+.enter {
+  flex: none;
+  opacity: 0;
+}
+
+.option[data-highlighted] .enter {
+  opacity: 1;
+}
+
+.keys {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+    calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+/* A phone is held in a hand: rows are touch targets and there are no keys. */
+@media (max-width: 639px) {
+  .option {
+    min-height: var(--size-touch);
+  }
+
+  .keys,
+  .enter {
+    display: none;
+  }
+}

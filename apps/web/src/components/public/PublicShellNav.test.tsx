@@ -209,9 +209,9 @@ describe("PublicShellNav bar", () => {
     );
   });
 
-  it("focuses search with Command K", () => {
+  it("focuses search with a slash", () => {
     renderNavigation();
-    fireEvent.keyDown(document, { key: "k", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "/" });
     expect(screen.getByRole("searchbox")).toHaveFocus();
   });
 

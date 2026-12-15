@@ -26,3 +26,32 @@
     transition: none;
   }
 }
+
+/* The loading signal (signal, while a page is on the way): the flames fire
+   in turn as an agent's do, but only after a beat, so a move that lands
+   quickly shows nothing. Each flame waits its own phase after the beat,
+   where the working mark starts them mid-turn. */
+.rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame="1"] {
+  animation-delay: var(--duration-micro);
+}
+
+.rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame="2"] {
+  animation-delay: calc(var(--duration-micro) + var(--duration-reveal) * 0.5);
+}
+
+.rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame="3"] {
+  animation-delay: calc(var(--duration-micro) + var(--duration-reveal));
+}
+
+/* Reduced motion: nothing loops. The flames dim, after the same beat, and
+   come back when the page lands. */
+@media (prefers-reduced-motion: reduce) {
+  .rocket[data-slot="buffalo-mark"] [data-flame] {
+    transition: opacity var(--duration-micro) var(--ease-out);
+  }
+
+  .rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame] {
+    opacity: 0.35;
+    transition-delay: var(--duration-micro);
+  }
+}
