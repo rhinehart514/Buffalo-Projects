@@ -3,12 +3,19 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildDiscoveryApp } from "../../mcp/scripts/build-discovery-app.mjs";
+import {
+  buildDiscoveryApp,
+  buildProjectsApp,
+} from "../../mcp/scripts/build-discovery-app.mjs";
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const discoveryHtmlOutput = resolve(
   webDirectory,
   "src/adapters/mcp/generated/discovery-card-html.ts",
+);
+export const projectsHtmlOutput = resolve(
+  webDirectory,
+  "src/adapters/mcp/generated/projects-card-html.ts",
 );
 
 export async function buildWebDiscoveryApp({
@@ -61,11 +68,13 @@ export async function buildWebDiscoveryApp({
   const webRequire = createRequire(new URL("../package.json", import.meta.url));
   const prettier = webRequire("prettier");
   const formatting = await prettier.resolveConfig(discoveryHtmlOutput);
-  return buildDiscoveryApp({
-    outputPath,
+  const formatSource = (source) =>
+    prettier.format(source, { ...formatting, filepath: discoveryHtmlOutput });
+  // Your projects card ships beside it, built by the same command.
+  await buildProjectsApp({
+    outputPath: projectsHtmlOutput,
     tokenCss,
-    media,
-    formatSource: (source) =>
-      prettier.format(source, { ...formatting, filepath: discoveryHtmlOutput }),
+    formatSource,
   });
+  return buildDiscoveryApp({ outputPath, tokenCss, media, formatSource });
 }

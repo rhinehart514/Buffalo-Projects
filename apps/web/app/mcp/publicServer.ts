@@ -14,6 +14,10 @@ import {
   registerDiscoveryAppTools,
   type DiscoveryAppOptions,
 } from "@/adapters/mcp/discoveryApp";
+import {
+  projectsAppResourceUri,
+  registerProjectsAppResource,
+} from "@/adapters/mcp/projectsApp";
 import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
 import { PUBLIC_FEEDS, feedUrlVia } from "@/composition/publicFeeds";
 import {
@@ -132,7 +136,12 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
   if (record) {
-    registerRecordTools(server, record === true ? {} : record);
+    registerProjectsAppResource(server);
+    const projectsAppUri = projectsAppResourceUri;
+    registerRecordTools(
+      server,
+      record === true ? { projectsAppUri } : { ...record, projectsAppUri },
+    );
   }
   server.registerResource(
     "releases",
