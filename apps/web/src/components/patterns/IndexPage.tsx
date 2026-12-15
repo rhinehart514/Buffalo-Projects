@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { type IndexFilter, IndexFilters } from "./IndexFilters";
 import styles from "./IndexPage.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -21,12 +22,7 @@ export interface IndexCrumb extends PageCrumb {
   readonly href: string;
 }
 
-/** One filter chip in the toolbar: a link to the list narrowed to it. */
-export interface IndexFilter {
-  readonly href: string;
-  readonly label: string;
-  readonly count?: number | undefined;
-}
+export type { IndexFilter } from "./IndexFilters";
 
 export interface IndexJump {
   readonly id: string;
@@ -111,30 +107,11 @@ export function IndexPage({
         </PageHead>
         <div className={styles["listings"]}>
           {filters.length > 0 ? (
-            <nav aria-label={filtersLabel} className={styles["toolbar"]}>
-              <ul>
-                {filters.map((filter) => (
-                  <li key={filter.href}>
-                    <Link
-                      href={filter.href}
-                      className={styles["chip"]}
-                      aria-current={
-                        filter.href === currentFilter ? "page" : undefined
-                      }
-                    >
-                      {filter.label}
-                      {/* A space for screen readers ("Free 12"); flex drops it. */}
-                      {filter.count === undefined ? null : (
-                        <>
-                          {" "}
-                          <span>{filter.count.toLocaleString("en-US")}</span>
-                        </>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <IndexFilters
+              filters={filters}
+              label={filtersLabel}
+              current={currentFilter}
+            />
           ) : null}
           {jump.length > 1 ? (
             <nav aria-label="Jump to" className={styles["jump"]}>

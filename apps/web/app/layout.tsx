@@ -104,7 +104,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     .catch(() => undefined);
 })();`}
         </Script>
-        <ViewTransition default="bp-route">{children}</ViewTransition>
+        {/* A filter pressed on a list changes only the list, so the page
+            holds still instead of fading (IndexFilters). */}
+        <ViewTransition
+          default={{ "list-filter": "none", default: "bp-route" }}
+        >
+          {children}
+        </ViewTransition>
         <DoorSaid />
       </body>
     </html>

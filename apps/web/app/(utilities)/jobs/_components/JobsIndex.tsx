@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import styles from "../Jobs.module.css";
 
 import { JobList, newestFirst } from "./JobCollectionPage";
+import { JOB_SHOWS } from "./jobShows";
 
 import { Link } from "@/components/common/Link";
 import {
@@ -12,7 +13,7 @@ import {
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
-import type { JobsShow } from "@/jobs/jobsAddress";
+import { RollingCount } from "@/components/ui/RollingNumber";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
 import { counted } from "@/lib/counted";
@@ -35,7 +36,6 @@ import {
 } from "@/queries/buffaloNow";
 import { listJobBrowseLinks } from "@/queries/jobCollections";
 import {
-  JOB_FACETS,
   jobFacetHeading,
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
@@ -90,21 +90,7 @@ const DATASET = {
   },
 };
 
-// The chips narrow the list in the address (?show=), the same filters as the
-// /jobs/* pages they mirror, in a chip's word rather than the page's heading.
-// "With pay" is the one a seeker asks for most.
-const SHOWS = [
-  ["full-time", "Full-time", JOB_FACETS["full-time"].matches],
-  ["part-time", "Part-time", JOB_FACETS["part-time"].matches],
-  ["remote", "Remote", JOB_FACETS.remote.matches],
-  ["no-degree", "No degree", JOB_FACETS["no-degree"].matches],
-  ["internships", "Internships", JOB_FACETS.internships.matches],
-  ["pay", "With pay", (job: BuffaloNowJob) => Boolean(job.pay)],
-] as const satisfies readonly (readonly [
-  JobsShow,
-  string,
-  (job: BuffaloNowJob) => boolean,
-])[];
+const SHOWS = JOB_SHOWS;
 type Show = (typeof SHOWS)[number][0];
 
 // Full rows carry pay, the source check and Apply; past them each opening is
@@ -196,7 +182,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
       count: found.filter(matches).length,
     }))
       .filter((chip) => chip.count > 0 || chip.key === show)
-      .map(({ href, label, count }) => ({ href, label, count })),
+      .map(({ key, href, label, count }) => ({ href, label, count, tag: key })),
   ];
 
   const questions = jobsQuestions(projection);
@@ -239,8 +225,14 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
 
   // Counted today from the list shown; the share is left out of an empty list.
   const figures = [
-    { value: jobs.length.toLocaleString("en-US"), label: "Open" },
-    { value: newThisWeek.toLocaleString("en-US"), label: "New this week" },
+    {
+      value: <RollingCount value={jobs.length} memory="jobs-open" listen />,
+      label: "Open",
+    },
+    {
+      value: <RollingCount value={newThisWeek} memory="jobs-new-week" />,
+      label: "New this week",
+    },
     ...(jobs.length
       ? [
           {
@@ -319,6 +311,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
                 fullRows={FULL_ROWS}
                 moreLinks={MORE_LINKS}
                 narrower={[{ title: "Narrower lists", links: narrower }]}
+                firstSeen={firstSeen}
               />
             ) : (
               <div className={styles["empty"]} role="status">
