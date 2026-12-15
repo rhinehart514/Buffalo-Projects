@@ -70,6 +70,7 @@
 .figureLabel {
   margin: 0;
   color: var(--color-ink-2);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
@@ -118,7 +119,16 @@
 }
 
 .figureChart {
+  display: flex;
   align-self: end;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+/* Every chart stands on the figure's floor: a drawing of its own size is
+   not lifted by the line's descender. */
+.figureChart > * {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -211,7 +221,7 @@
   padding: calc(var(--spacing) * 3);
   border-bottom: 1px solid var(--color-line);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .table thead th {
@@ -385,6 +395,13 @@
   min-width: 0;
 }
 
+/* The cell's width, for the container query below: a table cell itself
+   cannot be one. */
+.cellFrame {
+  min-width: 0;
+  container-type: inline-size;
+}
+
 .cell {
   display: grid;
   gap: calc(var(--spacing) * 1.5);
@@ -540,14 +557,15 @@ a.evidenceTitle {
   opacity: 0;
 }
 
-/* A row of instruments sits on its middle line. */
-.row:has([data-side]) > * {
-  vertical-align: middle;
-}
-
-/* An instrument first, its value to its right, both on the row's middle. */
+/* An instrument first, its value to its right, both on the row's middle.
+   The value keeps its width, at least five digits wide in every row, so a
+   narrow column shrinks each row's instrument to the same size and never
+   runs it under the number. */
 .cell[data-side] {
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, max-content) minmax(
+      calc(var(--spacing) * 9),
+      max-content
+    );
   gap: calc(var(--spacing) * 2);
   align-items: center;
   min-height: calc(var(--spacing) * 13);
@@ -556,6 +574,32 @@ a.evidenceTitle {
 .cell[data-side] > :first-child {
   order: 1;
   justify-self: start;
+}
+
+.cell[data-side] > [role="img"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cell[data-side] > [role="img"] > svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A column too narrow for an instrument and its number side by side (ten
+   columns on a laptop) puts the number over the instrument instead, in
+   every row of that table alike, so nothing is drawn too small to read. */
+@container (width < 110px) {
+  .cell[data-side] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto calc(var(--spacing) * 14);
+    gap: calc(var(--spacing) * 1.5);
+    align-items: end;
+  }
+
+  .cell[data-side] > :first-child {
+    order: 0;
+  }
 }
 
 .cell[data-tone="warn"] .cellValue {
