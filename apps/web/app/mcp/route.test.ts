@@ -161,6 +161,36 @@ describe("/mcp", () => {
     }
   });
 
+  it("answers sign_in without a key with this address's sign-in, so the app opens the browser", async () => {
+    const response = await post(
+      mcpRequest({
+        jsonrpc: "2.0",
+        id: 7,
+        method: "tools/call",
+        params: { name: "sign_in", arguments: {} },
+      }),
+    );
+    expect(response.status).toBe(401);
+    expect(response.headers.get("WWW-Authenticate")).toMatch(
+      /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u,
+    );
+    expect(await response.json()).toMatchObject({ id: 7 });
+  });
+
+  it("sends a call with a key, sign_in included, to the signed-in server", async () => {
+    const keyed = vi.fn(async () => new Response("keyed"));
+    const request = mcpRequest({
+      jsonrpc: "2.0",
+      id: 8,
+      method: "tools/call",
+      params: { name: "sign_in", arguments: {} },
+    });
+    request.headers.set("Authorization", "Bearer bpk_test");
+    const response = await handlePublicMcpRequest(request, { keyed });
+    expect(await response.text()).toBe("keyed");
+    expect(keyed).toHaveBeenCalledOnce();
+  });
+
   it("rejects unsupported transport methods", async () => {
     expect(GET().status).toBe(405);
     expect(DELETE().status).toBe(405);
