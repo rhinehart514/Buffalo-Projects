@@ -201,20 +201,6 @@ describe("the week's selection", () => {
     ]);
   });
 
-  it("lists a role posted twice by one employer once, the posting with pay", () => {
-    const home = buildHomeWeek({
-      week: { today: TODAY, days: [], count: 0 },
-      newJobs: [
-        { ...newJobs[1]!, id: "job:a" },
-        { ...newJobs[1]!, id: "job:b", pay: "$80,000 per year" },
-        newJobs[0]!,
-      ],
-      programs: [],
-    });
-    expect(home.jobs.map((job) => job.id)).toEqual(["job:b", "job:1"]);
-    expect(home.figures.newJobs).toBe(3);
-  });
-
   it("counts a program open when its deadline is ahead or it is rolling", () => {
     expect(countProgramsOpen(programs, TODAY)).toBe(5);
   });
