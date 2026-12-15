@@ -138,3 +138,8 @@
 .startNote:empty {
   display: none;
 }
+
+/* What they want from Buffalo, asked once above the table. */
+.wants {
+  margin-top: var(--page-section);
+}

@@ -38,7 +38,22 @@ export interface Around {
   readonly deadlines: readonly AroundDeadline[];
   /** Every program open today, for "all of them" on /funding. */
   readonly openPrograms: number;
+  /** Open programs whose own page says they offer mentors, with those words. */
+  readonly mentors: readonly AroundMentors[];
+  /** Openings listed today across WNY; null where the page didn't read them. */
+  readonly jobs: number | null;
 }
+
+export interface AroundMentors {
+  readonly id: string;
+  readonly name: string;
+  readonly organizer: string;
+  /** The organizer's own words about mentors, verbatim. */
+  readonly quote: string;
+  readonly href: string;
+}
+
+const MENTORS = /\bmentor/iu;
 
 export function aroundBuffalo(now: Date = new Date()): Around {
   const today = todayIso(now);
@@ -71,5 +86,20 @@ export function aroundBuffalo(now: Date = new Date()): Around {
       })
       .slice(0, DEADLINES),
     openPrograms: open.length,
+    mentors: open.flatMap((program) => {
+      const said = program.facts.find((fact) => MENTORS.test(fact.quote));
+      return said
+        ? [
+            {
+              id: program.id,
+              name: program.name,
+              organizer: program.organizer.name,
+              quote: said.quote,
+              href: fundingProgramPath(program.id),
+            },
+          ]
+        : [];
+    }),
+    jobs: null,
   };
 }

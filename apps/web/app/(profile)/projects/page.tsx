@@ -8,7 +8,9 @@ import { headingOf, readFacts } from "@/funding/routeLink";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { aroundBuffalo } from "@/profile/projects/around";
 import { bringList } from "@/projectRecord/repoName";
+import { readPublicCounts } from "@/queries/readPublicCounts";
 import { todayIso } from "@/time/buffaloDate";
+import { wantsOf } from "@/week/wants";
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Start a project",
@@ -53,7 +55,11 @@ export default async function ProjectsPage({
         bring={bringList(first(params["bring"]))}
         heading={headingOf(first(params["heading"]))}
         facts={readFacts(first(params["facts"]))}
-        around={aroundBuffalo()}
+        around={{
+          ...aroundBuffalo(),
+          jobs: (await readPublicCounts()).jobs.count,
+        }}
+        wants={wantsOf(first(params["want"]))}
         today={todayIso()}
         start={first(params["start"])}
         keep={first(params["keep"])}

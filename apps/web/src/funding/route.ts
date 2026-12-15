@@ -5,7 +5,11 @@ import {
 } from "@buffalo/schema";
 
 import { fundingProgramPath, listOpenFunding } from "./catalog";
-import type { FundingKind, FundingProgram } from "./contracts";
+import {
+  FUNDING_KINDS,
+  type FundingKind,
+  type FundingProgram,
+} from "./contracts";
 import { fundingDaysLeft, MONEY } from "./display";
 import { fundingFit, type FundingAnswers, type FundingFitState } from "./fit";
 import { missingFor } from "./projectPacket";
@@ -41,9 +45,13 @@ export const HEADING_WORDS: Readonly<
 /** Headings with a route today; the rest are shown as next, never faked. */
 export const LIVE_HEADINGS: readonly Heading[] = ["money", "programs"];
 
-const KINDS: Readonly<Record<"money" | "programs", readonly FundingKind[]>> = {
+/** What a route can cover: money, programs, or both (Funding, 12/15). */
+export type RouteCover = "money" | "programs" | "all";
+
+const KINDS: Readonly<Record<RouteCover, readonly FundingKind[]>> = {
   money: ["grant", "competition", "investment", "loan"],
   programs: ["accelerator", "incubator", "program"],
+  all: FUNDING_KINDS,
 };
 
 /** How a stated amount is added up: never grant money and loan ceilings together. */
@@ -148,7 +156,7 @@ export interface RouteNextFact {
 }
 
 export interface FundingRoute {
-  readonly heading: "money" | "programs";
+  readonly heading: RouteCover;
   /** Programs whose stated rules this project meets today. */
   readonly meets: readonly RouteStop[];
   /** Programs with a stated rule still unanswered. */
@@ -207,7 +215,7 @@ const TOTAL_ORDER: readonly MoneyKind[] = [
 
 /** The route for a live heading, from these answers, on this day. */
 export function fundingRoute(
-  heading: "money" | "programs",
+  heading: RouteCover,
   answers: FundingAnswers,
   today: string,
   programs?: readonly FundingProgram[],

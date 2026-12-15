@@ -14,7 +14,7 @@ describe("/projects signed out", () => {
     vi.restoreAllMocks();
   });
 
-  it("asks one question, with the agent's way in beneath it", async () => {
+  it("asks one question, with the line to hand your agent beneath it", async () => {
     const user = userEvent.setup();
     const onBring = vi.fn();
     render(<ProjectsDoor onBring={onBring} />);
@@ -23,12 +23,38 @@ describe("/projects signed out", () => {
     ).toBeInTheDocument();
     // Nothing to keep until there is a sentence.
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Read buffaloprojects.com/bring.md and bring my projects into Buffalo Projects.",
+      ),
+    ).toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", {
-        name: "Have your agent bring them",
-      }),
+      screen.getByRole("button", { name: "Paste the link it gives you" }),
     );
     expect(onBring).toHaveBeenCalledWith([]);
+  });
+
+  it("asks what they want from Buffalo, and the agent's line carries it", async () => {
+    const user = userEvent.setup();
+    const onWants = vi.fn();
+    render(
+      <ProjectsDoor
+        onBring={vi.fn()}
+        wants={["funding", "mentors"]}
+        onWants={onWants}
+      />,
+    );
+    expect(
+      screen.getByText(
+        "Read buffaloprojects.com/bring.md and bring my projects into Buffalo Projects. What I want from Buffalo: funding and mentors.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Funding" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(screen.getByRole("button", { name: "Jobs" }));
+    expect(onWants).toHaveBeenCalledWith(["funding", "mentors", "jobs"]);
   });
 
   it("opens the reading when what is typed is repositories", async () => {

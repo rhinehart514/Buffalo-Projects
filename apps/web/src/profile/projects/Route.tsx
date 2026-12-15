@@ -101,7 +101,7 @@ function whenWord(stop: RouteStop): string {
 }
 
 /** A row's first figure: days to its deadline, else the most its page states. */
-function figureOf(stop: RouteStop): string {
+export function figureOf(stop: RouteStop): string {
   if (stop.daysLeft !== null) {
     return whenWord(stop);
   }
@@ -165,7 +165,8 @@ export function RouteView({
   to: string;
   answers: FundingAnswers;
   onAnswer: (next: FundingAnswers) => void;
-  night: Around["night"];
+  /** Tuesday night, closing the list; null when the page shows it elsewhere. */
+  night: Around["night"] | null;
 }) {
   const stops = [...route.meets, ...route.open];
   const placed = place(stops);
@@ -289,15 +290,17 @@ export function RouteView({
             </Link>
           </li>
         ) : null}
-        <li>
-          <Link href={night.href} className={styles["row"]}>
-            <span className={styles["figure"]}>Tuesdays</span>
-            <span className={styles["name"]}>Where this becomes people</span>
-            <span className={styles["quiet"]}>
-              {night.hours} at {night.place}, independently operated. Free.
-            </span>
-          </Link>
-        </li>
+        {night ? (
+          <li>
+            <Link href={night.href} className={styles["row"]}>
+              <span className={styles["figure"]}>Tuesdays</span>
+              <span className={styles["name"]}>Where this becomes people</span>
+              <span className={styles["quiet"]}>
+                {night.hours} at {night.place}, independently operated. Free.
+              </span>
+            </Link>
+          </li>
+        ) : null}
       </ul>
     </div>
   );

@@ -1,0 +1,87 @@
+/* What a person wants from Buffalo: four cards in a step or on Projects,
+   four chips under the door's question, and the route, one part per want. */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+}
+
+/* Under the door's field: its label on the left, the chips beside it. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
+}
+
+.chipsLabel {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* On Projects: a section per want, spaced as sections are. */
+.route {
+  display: grid;
+  gap: var(--page-section);
+}
+
+.part {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.partName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.partLine {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+  text-wrap: pretty;
+}
+
+@media (max-width: 639px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On Projects: the question as one section, and the route under the table. */
+.ask,
+.onProjects {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.askHead {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.askFoot,
+.routeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.routeHead {
+  justify-content: space-between;
+}
