@@ -1,0 +1,88 @@
+/* The Team section on Projects, below the table. */
+.team {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  margin-top: var(--page-section);
+}
+
+.panel,
+.join {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  max-width: 680px;
+}
+
+.join {
+  justify-items: start;
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.lede {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.form,
+.link,
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.form > input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.projects {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.project {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--spacing) * 10);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-body);
+}
+
+.address {
+  flex: 1 1 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+}

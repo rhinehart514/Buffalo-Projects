@@ -60,6 +60,7 @@ import { ownerToken } from "@/profile/public/record/ownerClient";
 import { useShellYoursStore } from "@/profile/shellYoursStore";
 import { repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
+import { TeamJoin, TeamPanel } from "@/teams/TeamPanel";
 import type { Want } from "@/week/wants";
 
 /*
@@ -665,6 +666,7 @@ export function ProjectsHome({
         }
       />
       <div className={styles["body"]}>
+        {uid ? <TeamJoin /> : null}
         {deciding ? (
           <p className={styles["note"]} role="status">
             Opening your projects…
@@ -865,6 +867,14 @@ export function ProjectsHome({
               </span>
             ))}
           </p>
+        ) : null}
+        {uid && !reading ? (
+          <TeamPanel
+            projects={all.map((item) => ({
+              id: item.project.id,
+              name: item.project.name,
+            }))}
+          />
         ) : null}
         {all.length && !askingWants && yourWants.wants?.length ? (
           <div className={styles["around"]}>

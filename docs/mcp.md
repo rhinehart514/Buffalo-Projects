@@ -108,7 +108,7 @@ Making, renaming, limiting and switching off an agent are a signed-in person's o
 
 ### Teams
 
-`buffalo.team` without a `teamId` lists the teams the key's person is on; with one it reads the team's table (`GET /api/teams/:id`): each project's measures (`TEAM_FORMULA_FIELDS` in `packages/schema/src/team.ts`), focus and weekly days and evidence, the team's columns with each cell (a formula's value, or a written value with who wrote it), its saved views (`grouping` returns one view's groups), and the team's readings: projects really worked on by days and by raw activity, and where the days went. `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it. Both need the `team` scope on a key with no project limit. No tool creates a team, invites, or changes who is on one: those are a signed-in person's, on `/api/teams`. Nothing measures a person.
+`buffalo.team` without a `teamId` lists the teams the key's person is on; with one it reads the team's table (`GET /api/teams/:id`): each project's measures (`TEAM_FORMULA_FIELDS` in `packages/schema/src/team.ts`), focus and weekly days and evidence, the team's columns with each cell (a formula's value, or a written value with who wrote it), its saved views (`grouping` returns one view's groups), and the team's readings: projects really worked on by days and by raw activity, and where the days went. `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it. Both need the `team` scope on a key with no project limit. No tool creates a team, invites, or changes who is on one: those are a signed-in person's, in the Team section on Projects (`/api/teams`). Nothing measures a person.
 
 ### What an agent records
 
