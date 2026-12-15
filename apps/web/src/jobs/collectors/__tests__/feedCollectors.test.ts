@@ -7,6 +7,7 @@ import {
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
 } from "../icims";
+import { COLLECTOR_PAY_PROVENANCE } from "../../collectorAdapters";
 import { normalizeCompensation } from "../../normalize";
 import {
   collectPeopleAdminAtomJobsResult,
@@ -380,7 +381,12 @@ describe("PeopleAdmin Atom collector", () => {
       employmentType: "full_time",
       deadline: null,
     });
-    expect(normalizeCompensation(result.jobs[1]?.pay)).toMatchObject({
+    expect(
+      normalizeCompensation(
+        result.jobs[1]?.pay,
+        COLLECTOR_PAY_PROVENANCE["peopleadmin-atom"],
+      ),
+    ).toMatchObject({
       min: 60000,
       max: 60000,
       period: "year",
@@ -511,13 +517,23 @@ describe("WordPress REST collector", () => {
     expect(result.status).toBe("complete");
     const [manager, assistant] = result.jobs;
     expect(manager?.pay).toBe("Base Wage: $59,228/yr.");
-    expect(normalizeCompensation(manager?.pay)).toMatchObject({
+    expect(
+      normalizeCompensation(
+        manager?.pay,
+        COLLECTOR_PAY_PROVENANCE["wordpress-rest"],
+      ),
+    ).toMatchObject({
       min: 59228,
       max: 59228,
       period: "year",
       provenance: "disclosed",
     });
-    expect(normalizeCompensation(assistant?.pay)).toMatchObject({
+    expect(
+      normalizeCompensation(
+        assistant?.pay,
+        COLLECTOR_PAY_PROVENANCE["wordpress-rest"],
+      ),
+    ).toMatchObject({
       min: 16,
       max: 19,
       period: "hour",
@@ -546,7 +562,9 @@ describe("WordPress REST collector", () => {
       ),
     );
     expect(pay).toBe("Base Wage: $66,405.80- $76,400/yr.");
-    expect(normalizeCompensation(pay)).toMatchObject({
+    expect(
+      normalizeCompensation(pay, COLLECTOR_PAY_PROVENANCE["wordpress-rest"]),
+    ).toMatchObject({
       min: 66405.8,
       max: 76400,
       period: "year",

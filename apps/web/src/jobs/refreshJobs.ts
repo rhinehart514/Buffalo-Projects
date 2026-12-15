@@ -15,6 +15,7 @@ import {
   refreshJobClassifications,
   type JobClassificationReport,
 } from "@/jobs/classify";
+import { COLLECTOR_PAY_PROVENANCE } from "@/jobs/collectorAdapters";
 import { AUTOMATED_COLLECTOR_CONFIGS } from "@/jobs/collectorConfigs";
 import {
   collectConsiderJobsResult,
@@ -180,14 +181,17 @@ function normalizedPublishedJobs(
   const source = sourceFor(config);
   return rawJobs
     .map((raw) =>
-      normalizeJobPosting({
-        ...raw,
-        source,
-        sourceId: sourceIdFor(config),
-        sector: source.sector,
-        sourceTier: source.sourceTier,
-        freshness: raw.freshness ?? "current",
-      }),
+      normalizeJobPosting(
+        {
+          ...raw,
+          source,
+          sourceId: sourceIdFor(config),
+          sector: source.sector,
+          sourceTier: source.sourceTier,
+          freshness: raw.freshness ?? "current",
+        },
+        COLLECTOR_PAY_PROVENANCE[config.adapter],
+      ),
     )
     .filter((job) => isPostingActiveAtRead(job, now))
     .filter((job) => isWnyPosting(job, config))
@@ -335,10 +339,13 @@ async function fortyThreeNorthPartition(
     // says otherwise; one with a closed window stays expired.
     const jobs: PublishedJob[] = described.map((raw) =>
       publishedJob(
-        normalizeJobPosting({
-          ...raw,
-          freshness: raw.freshness === "unknown" ? "current" : raw.freshness,
-        }),
+        normalizeJobPosting(
+          {
+            ...raw,
+            freshness: raw.freshness === "unknown" ? "current" : raw.freshness,
+          },
+          COLLECTOR_PAY_PROVENANCE.consider,
+        ),
         attemptedAt,
         "source-reported",
         descriptionMarkdown,

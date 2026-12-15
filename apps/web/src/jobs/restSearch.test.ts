@@ -194,6 +194,39 @@ describe("REST Jobs search through published admission", () => {
     });
   });
 
+  it("filters by employer or the board that listed it, as MCP does", () => {
+    const own = makePosting({
+      externalId: "mt-1",
+      employer: "M&T Bank",
+    });
+    const listedBy = makePosting({
+      externalId: "board-1",
+      employer: "Portfolio Co",
+      source: { sourceId: "board", organization: "M&T Bank" },
+      sourceId: "board",
+    });
+    const other = makePosting({
+      externalId: "other-1",
+      employer: "Rich Products",
+    });
+    setSupply([own, listedBy, other]);
+
+    const ids = (query: string) =>
+      search(query)
+        .jobs.map((job) => job.externalId)
+        .sort();
+    expect(ids("?employer=M%26T%20Bank")).toEqual(["board-1", "mt-1"]);
+    expect(ids("?employer=rich%20products")).toEqual(["other-1"]);
+    expect(ids("?employer=Nobody%20Here")).toEqual([]);
+    expect(ids("?employer=%20")).toHaveLength(3);
+    expect(() =>
+      parseJobsQuery(new URLSearchParams({ employer: "x".repeat(101) })),
+    ).toThrow("employer must be 100 characters or fewer");
+    expect(() =>
+      parseJobsQuery(new URLSearchParams("employer=a&employer=b")),
+    ).toThrow("employer must be supplied at most once");
+  });
+
   it("reads postings by ID, repeated or comma-separated, without paging", () => {
     const postings = ["a", "b", "c"].map((externalId) =>
       makePosting({ externalId, title: `Opening ${externalId}` }),

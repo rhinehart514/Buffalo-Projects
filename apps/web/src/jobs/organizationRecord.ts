@@ -119,7 +119,7 @@ export function adjustmentRecordId(
  * as a rate (see `normalizeCompensation`).
  */
 function statedCompensation(pay: string): PublishedJob["compensation"] {
-  const parsed = normalizeCompensation(pay);
+  const parsed = normalizeCompensation(pay, "disclosed");
   if (!parsed) {
     return null;
   }

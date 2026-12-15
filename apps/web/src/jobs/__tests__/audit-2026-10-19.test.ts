@@ -82,7 +82,6 @@ function published(
   return { ...job, compensation, facts: { ...job.facts, pay } };
 }
 
-
 describe("employment type the source states (audit rows 10, 19, 25, 29, 30, 47, 53, 59)", () => {
   it("reads Tops' part-time openings, a Full-time title, and leaves an unstated one unknown", async () => {
     const postings = [
@@ -237,25 +236,28 @@ describe("statedEmploymentType", () => {
   });
 });
 
-
 describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   it("reads decimals after thousands separators", () => {
-    expect(normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY)).toMatchObject({
+    expect(
+      normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY, "disclosed"),
+    ).toMatchObject({
       original: WEST_HERR_ACCOUNTANT_PAY,
       min: 62_353.2,
       max: 65_000,
       period: "year",
     });
-    expect(normalizeCompensation(UB_DECIMAL_SALARY)).toMatchObject({
-      min: 20_951.4,
-      max: 21_600,
-      period: "year",
-    });
+    expect(normalizeCompensation(UB_DECIMAL_SALARY, "disclosed")).toMatchObject(
+      {
+        min: 20_951.4,
+        max: 21_600,
+        period: "year",
+      },
+    );
   });
 
   it("treats UB's '$0.00' salary field as no pay at all", () => {
     expect(
-      normalizeCompensation(`Salary Range: ${UB_65071_SALARY}`),
+      normalizeCompensation(`Salary Range: ${UB_65071_SALARY}`, "disclosed"),
     ).toBeNull();
     expect(
       normalizeJobPosting({
@@ -269,7 +271,9 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   });
 
   it("keeps the employer's words but no amounts when no rate could be that", () => {
-    expect(normalizeCompensation("Salary Range: $62 - $353.20")).toMatchObject({
+    expect(
+      normalizeCompensation("Salary Range: $62 - $353.20", "disclosed"),
+    ).toMatchObject({
       original: "Salary Range: $62 - $353.20",
       min: null,
       max: null,
@@ -346,13 +350,15 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
         }),
       ),
     ).toBeNull();
-    const refreshed = normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY);
+    const refreshed = normalizeCompensation(
+      WEST_HERR_ACCOUNTANT_PAY,
+      "disclosed",
+    );
     expect(
       employerStatedPay(published(refreshed, sourceFieldPay(refreshed))),
     ).toBe(WEST_HERR_ACCOUNTANT_PAY);
   });
 });
-
 
 describe("posted pay that is not a rate (audit row 9, Buffalo State 8518)", () => {
   const facts = postingPageFacts(BUFFALO_STATE_8518_PAGE);
@@ -397,7 +403,6 @@ describe("posted pay that is not a rate (audit row 9, Buffalo State 8518)", () =
     ).toBeUndefined();
   });
 });
-
 
 describe("date-only posted dates (audit rows 10, 16, 19)", () => {
   it("renders a source's calendar date as that date in Buffalo", () => {

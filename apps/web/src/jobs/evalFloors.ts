@@ -1,4 +1,5 @@
 import type { runClassificationEval } from "./classificationEval";
+import { PUBLISHED_DECISIONS } from "./decisionGates";
 import type { runJobFactsEval, StatementEvalResult } from "./factsEval";
 import type { runOccupationEval } from "./occupationEval";
 import { PUBLISHED_STATEMENTS, STATEMENT_FIELDS } from "./postingStatements";
@@ -11,6 +12,10 @@ export function jobEvalFailures(
   classifications: Awaited<ReturnType<typeof runClassificationEval>>,
   occupations: Awaited<ReturnType<typeof runOccupationEval>>,
   statements: StatementEvalResult,
+  published: Record<
+    keyof typeof PUBLISHED_DECISIONS,
+    boolean
+  > = PUBLISHED_DECISIONS,
 ): string[] {
   const failures: string[] = [];
   const floor = (name: string, actual: number, minimum: number) => {
@@ -28,22 +33,32 @@ export function jobEvalFailures(
     facts.all.skillRequirementAccuracy,
     0.9,
   );
-  floor("holdout.pay.precision", facts.holdout.fields.pay.precision, 0.9);
-  for (const [field, accuracy, precision] of [
-    ["degree", 0.9, 0.95],
-    ["workMode", 0.95, 0.9],
-    ["seniority", 0.9, 0.9],
+  // No field publishes below the floor on held-out postings
+  // (docs/architecture.md). One below it is off in `PUBLISHED_DECISIONS`.
+  if (published.descriptionPay) {
+    floor(
+      "holdout.pay.precision",
+      facts.holdout.fields.pay.precision,
+      PUBLISHED_PRECISION_FLOOR,
+    );
+  }
+  for (const [field, accuracy] of [
+    ["degree", 0.9],
+    ["workMode", 0.95],
+    ["seniority", 0.9],
   ] as const) {
     floor(
       `classifications.${field}.publishedAccuracy`,
       classifications.fields[field].publishedAccuracy,
       accuracy,
     );
-    floor(
-      `classifications.${field}.acceptedPrecision`,
-      classifications.fields[field].acceptedPrecision,
-      precision,
-    );
+    if (published[field]) {
+      floor(
+        `classifications.${field}.acceptedPrecision`,
+        classifications.fields[field].acceptedPrecision,
+        PUBLISHED_PRECISION_FLOOR,
+      );
+    }
   }
   floor("occupations.proposalRecall", occupations.proposalRecall, 1);
   floor("occupations.rawAccuracy", occupations.rawAccuracy, 0.85);

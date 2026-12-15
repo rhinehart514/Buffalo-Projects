@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   JobHistorySchema,
+  publishedJobHistory,
   type JobHistory,
   type JobHistoryRecord,
 } from "./jobHistory";
@@ -11,7 +12,6 @@ import {
   medianDaysListed,
   type DaysListed,
 } from "./listingTenure";
-import { mergeReissuedPostings } from "./reissuedPostings";
 
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { collectionSlug } from "@/jobs/publicPresentation";
@@ -19,11 +19,12 @@ import { collectionSlug } from "@/jobs/publicPresentation";
 let parsed: JobHistory | null = null;
 
 /**
- * The committed job history, parsed on first use, with re-issued postings
- * merged. Server-only: it is large.
+ * The committed job history, parsed on first use, as readers see it
+ * (`publishedJobHistory`): opt-outs apply at read, not only at the next
+ * refresh. Server-only: it is large.
  */
 export function jobHistory(): JobHistory {
-  parsed ??= mergeReissuedPostings(
+  parsed ??= publishedJobHistory(
     readBundledSnapshot("jobHistory", JobHistorySchema),
   );
   return parsed;

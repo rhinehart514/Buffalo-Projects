@@ -31,6 +31,7 @@ import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
 import { collectWordPressRestJobsResult } from "./collectors/wordpress";
 import { collectWorkdayJobsResult } from "./collectors/workday";
 import { isWnyLocationText } from "./geography";
+import type { CompensationProvenance } from "./schema";
 
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
@@ -85,3 +86,56 @@ export const JOB_COLLECTORS = {
   "nfta-job-notices": collectNftaJobsResult,
   "erie-county-job-postings": collectErieCountyJobsResult,
 };
+
+/**
+ * Where each collector's pay comes from, for pay whose record states no
+ * provenance of its own. `disclosed`: the employer's own hiring system or
+ * site, so the pay is the employer's. `estimated`: a board's estimate.
+ * `unknown`: a board that republishes others' postings; its pay keeps its
+ * words but never shows as employer pay unless a record says so. A collector
+ * missing here fails `collectorPayProvenance.test.ts`; undeclared pay is never
+ * the employer's (`normalizeCompensation`).
+ */
+export const COLLECTOR_PAY_PROVENANCE = {
+  "pinpoint-postings-json": "disclosed",
+  // Staffing agencies' own boards: the agency is the employer of record and
+  // posts the rate it pays.
+  "crelate-rss": "disclosed",
+  "workday-cxs": "disclosed",
+  "greenhouse-board-api": "disclosed",
+  "lever-postings-api": "disclosed",
+  "successfactors-rss": "disclosed",
+  "peopleadmin-atom": "disclosed",
+  "wordpress-rest": "disclosed",
+  "ukg-pro-recruiting": "disclosed",
+  "icims-portal": "disclosed",
+  "icims-career-site": "disclosed",
+  "findly-search-api": "disclosed",
+  "statejobsny-vacancy-table": "disclosed",
+  "recruitfront-board": "disclosed",
+  "infor-landmark-jobs": "disclosed",
+  "paylocity-board": "disclosed",
+  jsonld: "disclosed",
+  "adp-workforce-now": "disclosed",
+  "isolved-hire-sitemap": "disclosed",
+  // Districts post their own openings and pay scales on SchoolSpring.
+  "schoolspring-board": "disclosed",
+  "civicplus-jobs": "disclosed",
+  "mycivilservice-portal": "disclosed",
+  "phenom-career-site": "disclosed",
+  "eightfold-career-site": "disclosed",
+  "talentbrew-location-pages": "disclosed",
+  "target-job-search": "disclosed",
+  "jsonld-sitemap": "disclosed",
+  "paradox-career-site": "disclosed",
+  "nfta-job-notices": "disclosed",
+  "erie-county-job-postings": "disclosed",
+  // 43North's portfolio board republishes employers' postings; a range is
+  // the employer's only when the board flags it (`consider.ts` sets it).
+  consider: "unknown",
+} as const satisfies Record<
+  keyof typeof JOB_COLLECTORS | "consider",
+  CompensationProvenance
+>;
+
+export type PayProvenanceAdapter = keyof typeof COLLECTOR_PAY_PROVENANCE;

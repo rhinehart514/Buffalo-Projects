@@ -588,6 +588,7 @@ function compensationAnnualization(
  */
 export function normalizeCompensation(
   input: RawCompensationInput,
+  declaredProvenance: CompensationProvenance = "unknown",
 ): Compensation | null {
   if (input === null || input === undefined) {
     return null;
@@ -676,9 +677,15 @@ export function normalizeCompensation(
         ? "unknown"
         : statedProvenance === "disclosed" || statedProvenance === "estimated"
           ? statedProvenance
-          : describesEstimate(sourceText)
-            ? "estimated"
-            : "disclosed";
+          : // A record that states no provenance takes its collector's
+            // declaration (`COLLECTOR_PAY_PROVENANCE`); undeclared pay is
+            // never the employer's. Employer wording that calls itself an
+            // estimate stays one.
+            declaredProvenance === "disclosed"
+            ? describesEstimate(sourceText)
+              ? "estimated"
+              : "disclosed"
+            : declaredProvenance;
   // Pay a collector cannot attribute is never published as numbers.
   if (provenance === "unknown" && (min !== null || max !== null)) {
     if (original === null) {
@@ -882,7 +889,11 @@ export function duplicateClusteringKey(
 }
 
 /** Normalize a raw source record into the stable public index shape. */
-export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
+export function normalizeJobPosting(
+  raw: RawJobPosting,
+  /** Where the collector's pay comes from (`COLLECTOR_PAY_PROVENANCE`). */
+  payProvenance: CompensationProvenance = "unknown",
+): JobPosting {
   const source = normalizeJobSource(raw.source, raw.sourceId);
   const externalId = trimOrNull(raw.externalId) ?? trimOrNull(raw.id);
   // Some boards prefix every title with "Apply Now!", which is not the role.
@@ -927,7 +938,10 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     applicationUrl: trimOrNull(raw.applicationUrl) ?? trimOrNull(raw.url),
     description: trimOrNull(raw.description),
     location,
-    compensation: normalizeCompensation(raw.compensation ?? raw.pay),
+    compensation: normalizeCompensation(
+      raw.compensation ?? raw.pay,
+      payProvenance,
+    ),
     opportunityKind: postingOpportunityKind(raw, title),
     sector: normalizeSector(raw.sector ?? source.sector),
     sourceTier: normalizeSourceTier(raw.sourceTier ?? source.sourceTier),
