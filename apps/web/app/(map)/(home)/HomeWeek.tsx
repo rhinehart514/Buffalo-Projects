@@ -24,7 +24,7 @@ const number = (value: number) => value.toLocaleString("en-US");
 function AllLink({ href, children }: { href: string; children: string }) {
   return (
     <Link href={href} className={styles["all"]}>
-      {children} →
+      {children}
     </Link>
   );
 }
@@ -52,7 +52,10 @@ export function HomeWeek({ week, around }: { week: Week; around: Around }) {
       summary={
         <>
           Building something? See your last twelve weeks next to what&rsquo;s
-          open. <Link href={PROJECTS_PATH}>Start a project</Link>
+          open.{" "}
+          <Link href={PROJECTS_PATH} className={styles["all"]}>
+            Start a project
+          </Link>
         </>
       }
       band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
@@ -74,16 +77,19 @@ export function HomeWeek({ week, around }: { week: Week; around: Around }) {
               value: figures.programsOpen,
               label: "programs open",
             },
-          ].map((figure) => (
-            <li key={figure.label}>
-              <Link href={figure.href} className={styles["figure"]}>
-                <span className={styles["figureValue"]}>
-                  {number(figure.value)}
-                </span>{" "}
-                <span className={styles["figureLabel"]}>{figure.label}</span>
-              </Link>
-            </li>
-          ))}
+          ]
+            // A count shows only when it isn't zero (DESIGN, Layouts).
+            .filter((figure) => figure.value > 0)
+            .map((figure) => (
+              <li key={figure.label}>
+                <Link href={figure.href} className={styles["figure"]}>
+                  <span className={styles["figureValue"]}>
+                    {number(figure.value)}
+                  </span>{" "}
+                  <span className={styles["figureLabel"]}>{figure.label}</span>
+                </Link>
+              </li>
+            ))}
         </ul>
       }
     >

@@ -6,9 +6,18 @@
   gap: calc(var(--spacing) * 2);
 }
 
+/* "See all" reads as a link, the same on home and Projects. */
 .all {
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
+  color: var(--color-link);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .all:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .rows {
