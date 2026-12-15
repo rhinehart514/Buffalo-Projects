@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import {
-  answerJoinAsk,
   askToJoinByLink,
   joinState,
   projectPeople,
@@ -14,19 +13,18 @@ import styles from "./Record.module.css";
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { getIdToken } from "@/lib/http/getIdToken";
-import type { JoinAsk, JoinState, ProjectPerson } from "@/projectRecord/joins";
+import type { JoinState, ProjectPerson } from "@/projectRecord/joins";
 
 function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
 }
 
 /**
- * Who is on the project, and who asked to join it from its link. An owner
- * answers each ask in place; yes makes them an equal owner.
+ * Who is on the project. Whoever asked to join from its link is answered in
+ * its Share panel (`SharePanel`), the one place requests are answered.
  */
 export function ProjectPeople({ projectId }: { projectId: string }) {
   const [people, setPeople] = useState<readonly ProjectPerson[]>([]);
-  const [asks, setAsks] = useState<readonly JoinAsk[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -35,7 +33,6 @@ export function ProjectPeople({ projectId }: { projectId: string }) {
       .then((result) => {
         if (live && result.ok) {
           setPeople(result.value.people);
-          setAsks(result.value.asks);
         }
       })
       .catch(() => undefined);
@@ -44,61 +41,14 @@ export function ProjectPeople({ projectId }: { projectId: string }) {
     };
   }, [projectId]);
 
-  async function answer(ask: JoinAsk, yes: boolean) {
-    setAsks((current) => current.filter((a) => a.uid !== ask.uid));
-    const result = await answerJoinAsk(
-      await ownerToken(),
-      projectId,
-      ask.uid,
-      yes,
-    ).catch(() => ({ ok: false as const, error: "Couldn’t answer that." }));
-    if (!result.ok) {
-      setAsks((current) => [...current, ask]);
-      failed(result.error);
-      return;
-    }
-    if (result.value === "joined") {
-      setPeople((current) => [
-        ...current,
-        { uid: ask.uid, name: ask.name, photo: ask.photo, you: false },
-      ]);
-    }
-    say({
-      look: "toast",
-      tone: "done",
-      text:
-        result.value === "joined"
-          ? `${ask.name} is on it`
-          : `${ask.name} wasn’t added`,
-      irreversible: true,
-    });
-  }
-
   return (
     <div className={styles["badge"]}>
       <p className={styles["quiet"]}>
         {people.map((p) => (p.you ? "You" : p.name)).join(", ") || "You"}
       </p>
-      {asks.map((ask) => (
-        <span key={ask.uid} className={styles["ownerCell"]}>
-          <span>{ask.name} works on this</span>
-          <Button size="sm" onClick={() => void answer(ask, true)}>
-            Add
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void answer(ask, false)}
-          >
-            Not now
-          </Button>
-        </span>
-      ))}
-      {asks.length === 0 ? (
-        <p className={styles["quiet"]}>
-          Send its link to whoever works on it. They join when you say yes.
-        </p>
-      ) : null}
+      <p className={styles["quiet"]}>
+        Send its link to whoever works on it. They join when you say yes.
+      </p>
     </div>
   );
 }

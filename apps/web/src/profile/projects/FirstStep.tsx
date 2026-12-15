@@ -8,6 +8,7 @@ import { WaitingSources } from "./WaitingSource";
 
 import { Button } from "@/components/ui/Button";
 import type { YourProject } from "@/profile/public/record/ownerActions";
+import { SharingChip } from "@/profile/public/record/Share";
 import { STAGE, STAGE_ORDER } from "@/profile/public/record/words";
 
 /**
@@ -39,7 +40,10 @@ export function FirstStep({
 
   return (
     <section className={styles["step"]} aria-labelledby="first-step-name">
-      <p className={styles["kept"]}>Yours · only you see it</p>
+      <p className={styles["kept"]}>
+        Yours{" "}
+        <SharingChip projectId={item.project.id} name={item.project.name} />
+      </p>
       <h2 id="first-step-name" className={styles["name"]}>
         {item.project.name}
       </h2>

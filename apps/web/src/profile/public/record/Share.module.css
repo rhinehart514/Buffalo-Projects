@@ -1,0 +1,135 @@
+/*
+ * Sharing a project: the chip by its name, the Share popover, the requests
+ * pinned on Projects and the list in Settings. Lengths from the spacing
+ * scale, type and colour from tokens.
+ */
+
+.chip {
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+}
+
+.chip[data-shared] {
+  color: var(--color-link);
+}
+
+.detail {
+  color: var(--color-ink-3);
+}
+
+.chip[data-asking] .detail {
+  color: var(--color-link);
+}
+
+/* A phone keeps the state and drops its second half. */
+@media (max-width: 639px) {
+  .detail {
+    display: none;
+  }
+}
+
+.popover {
+  display: grid;
+  width: calc(var(--spacing) * 90);
+  max-width: calc(100vw - var(--spacing) * 8);
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.panel {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2.5);
+}
+
+.state {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+.code {
+  display: block;
+  width: 100%;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-well);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.row {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.asks {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  padding-top: calc(var(--spacing) * 2);
+  border-top: 1px solid var(--color-line);
+}
+
+.asks li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  min-height: calc(var(--spacing) * 10);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+}
+
+/* Pinned on Projects: one line each, the project named in it. */
+.requests {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.request {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-live-line);
+  border-radius: var(--radius-well);
+  background: var(--color-live-tint);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+}
+
+.request b {
+  font-weight: var(--font-weight-medium);
+}

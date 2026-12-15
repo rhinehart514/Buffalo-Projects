@@ -15,7 +15,6 @@ import {
   DetailRows,
   DetailSection,
 } from "@/components/patterns/Detail";
-import { Empty } from "@/components/patterns/Empty";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Thumb } from "@/components/ui/Thumb";
 import { getIdToken } from "@/lib/http/getIdToken";
@@ -25,6 +24,25 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function day(iso: string): string {
   return formatBuffaloDate(iso, { month: "short", year: undefined });
+}
+
+/** The owner's words under the name, unless they only repeat it. */
+function ledeOf(project: SharedProject): string | null {
+  const words = project.description.trim();
+  const same = (text: string) => text.toLowerCase().replace(/[.\s]+$/u, "");
+  return words && same(words) !== same(project.name) ? words : null;
+}
+
+/**
+ * With no line shown, say what its Stage rests on instead of a zero: an
+ * idea no source has checked, or when and where it was last checked.
+ */
+export function nothingShownLine(project: SharedProject): string {
+  const source = project.sources[0];
+  if (!source || !project.lastSourcedAt) {
+    return "An idea, not yet checked against a source. Stage moves only when a repo, site or payment says so.";
+  }
+  return `Checked ${day(project.lastSourcedAt)} from ${source.label}.`;
 }
 
 /** How long a shared project must be on screen before it counts as opened. */
@@ -116,9 +134,11 @@ export function ProjectView({
             <DetailProperty label="Stage">
               <StatusWord status={stage.tone}>{stage.word}</StatusWord>
             </DetailProperty>
-            <DetailProperty label="Last change">
-              {checkedAgo(project.lastSourcedAt)}
-            </DetailProperty>
+            {project.lastSourcedAt ? (
+              <DetailProperty label="Last change">
+                {checkedAgo(project.lastSourcedAt)}
+              </DetailProperty>
+            ) : null}
           </DetailProperties>
           {project.facts.length > 0 ? (
             <DetailProperties title="Facts">
@@ -164,14 +184,18 @@ export function ProjectView({
         </>
       }
     >
-      <DetailHead title={project.name} lede={project.description || null}>
+      <DetailHead title={project.name} lede={ledeOf(project)}>
         <span className={styles["face"]}>
           <Thumb name={project.name} picture={project.picture} size="tile" />
         </span>
       </DetailHead>
-      <DetailSection id="lines" title="What happened" count={lines.length}>
+      <DetailSection
+        id="lines"
+        title="What happened"
+        count={lines.length || undefined}
+      >
         {lines.length === 0 ? (
-          <Empty size="sm" title="Nothing shown yet." />
+          <p className={styles["quiet"]}>{nothingShownLine(project)}</p>
         ) : (
           <DetailRows>
             {lines.map((line) => (

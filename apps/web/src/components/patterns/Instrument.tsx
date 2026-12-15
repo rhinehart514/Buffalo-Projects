@@ -127,6 +127,7 @@ export function PageBar({
   crumbs = [],
   title,
   purpose,
+  beside = null,
   stamp = null,
   tools = null,
   action = null,
@@ -135,6 +136,8 @@ export function PageBar({
   crumbs?: readonly PageCrumb[];
   title: string;
   purpose: string;
+  /** One small control by the title: a project's sharing chip. */
+  beside?: ReactNode;
   stamp?: SourceStampProps | null;
   tools?: ReactNode;
   /** The one primary action: a `Button` or `ButtonLink` at its default. */
@@ -145,6 +148,7 @@ export function PageBar({
       crumbs={crumbs}
       title={title}
       purpose={purpose}
+      beside={beside}
       actions={
         stamp || tools || action ? (
           <div className={styles["barEnd"]}>

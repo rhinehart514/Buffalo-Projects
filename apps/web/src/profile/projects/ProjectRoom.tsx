@@ -63,7 +63,11 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken, publishLines } from "@/profile/public/record/ownerClient";
 import { ProjectPeople } from "@/profile/public/record/People";
-import { ShareLink } from "@/profile/public/record/Share";
+import {
+  ShareButton,
+  SharePanel,
+  SharingChip,
+} from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
 import { useAuthStore } from "@/stores/authStore";
@@ -220,7 +224,7 @@ export function ProjectRoom({
   const people = (
     <>
       <ProjectPeople projectId={project.id} />
-      <ShareLink projectId={project.id} name={project.name} />
+      <SharePanel projectId={project.id} name={project.name} />
     </>
   );
 
@@ -319,6 +323,14 @@ export function ProjectRoom({
     </Button>
   );
 
+  // Share sits beside the gear; the chip by the name opens the same panel.
+  const tools = (
+    <>
+      {gear}
+      <ShareButton projectId={project.id} name={project.name} />
+    </>
+  );
+
   // An idea is the same card /projects shows right after it starts: its
   // Stage and one question, where it lives. Measures, facts and sources
   // arrive with its first source.
@@ -329,7 +341,7 @@ export function ProjectRoom({
           crumbs={[{ label: "Projects", href: "/projects" }]}
           title={project.name}
           purpose=""
-          tools={gear}
+          tools={tools}
         />
         {item ? (
           <FirstStep
@@ -350,7 +362,8 @@ export function ProjectRoom({
         title={project.name}
         purpose={measured ? "Where it stands, from what it’s connected to" : ""}
         stamp={stamp}
-        tools={gear}
+        beside={<SharingChip projectId={project.id} name={project.name} />}
+        tools={tools}
         action={<NextRung stage={stage} onAttach={() => openSettings(true)} />}
       />
       <CrosshairProvider>

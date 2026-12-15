@@ -17,6 +17,7 @@ import { AlertsSection } from "./sections/AlertsSection";
 import { DangerSection, type DeletionWords } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { ExposureSection } from "./sections/ExposureSection";
+import { SharingSection } from "./sections/SharingSection";
 import { IdentitySection } from "./sections/IdentitySection";
 
 import {
@@ -418,6 +419,7 @@ export default function SettingsPage() {
                 onSaved={setOriginalBuilder}
               />
             </SectionCard>
+            <SharingSection />
             <SectionCard id="agent-keys" title="Agents">
               <SettingsLine
                 name="Your agents"
