@@ -326,6 +326,54 @@ describe("health", () => {
     );
   });
 
+  it("counts a video, an event hosted, a listing or a funded campaign toward Used, never as going live (12/15)", () => {
+    const repo = source("r", "repo");
+    for (const kind of ["channel", "events", "campaign", "store"] as const) {
+      const outside = source("o", kind);
+      const { health } = readingsFrom(
+        [repo, outside],
+        [
+          ...commits("r", [1, 2]),
+          ...[1, 3, 5, 8].map((d) => event("o", d, "release")),
+        ],
+        NOW,
+      );
+      expect(health.stage).toBe("used");
+      const live = health.parts
+        .find((p) => p.id === "production")!
+        .checks.find((c) => c.id === "production.live")!;
+      expect(live.fact).toBe("Nothing went live in the last 4 weeks");
+    }
+    // A package's versions are shipped: they are going live.
+    const pkg = source("p", "package");
+    const { health } = readingsFrom(
+      [repo, pkg],
+      [...commits("r", [1]), event("p", 2, "release")],
+      NOW,
+    );
+    expect(health.stage).toBe("live");
+    expect(
+      health.parts
+        .find((p) => p.id === "production")!
+        .checks.find((c) => c.id === "production.live")!.fact,
+    ).toBe("Went live on 1 day in the last 4 weeks");
+  });
+
+  it("counts a campaign as work done, like every other outside service", () => {
+    const campaign = source("k", "campaign");
+    const { health } = readingsFrom(
+      [campaign],
+      [event("k", 3, "release")],
+      NOW,
+    );
+    expect(health.track).toBe("made");
+    expect(
+      health.parts
+        .find((p) => p.id === "shipping")!
+        .checks.every((c) => c.state !== "no-source"),
+    ).toBe(true);
+  });
+
   it("never costs a project for lacking a repo: a site, a counter and Stripe score as what they read", () => {
     const site = source("s", "site");
     const analytics = source("a", "analytics");

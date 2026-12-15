@@ -6,23 +6,22 @@ import "server-only";
 // full of what those sources show. Nothing is published; running it again
 // adds nothing new.
 
-import { RECORD_LIMITS, type SourceKind } from "@buffalo/schema";
+import type { SourceKind } from "@buffalo/schema";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { RecordRuleBroken, sha256, sourceKey } from "../core";
 import {
+  attachOrRelease,
   attachSource,
   attachedRepos,
   createProject,
   findProjectBySource,
-  loadProject,
   loadRepoCandidates,
   personGrant,
   RECORD_COLLECTIONS,
+  releaseTakenCopies,
   saveRepoCandidates,
-  systemGrant,
-  updateProject,
   type RepoCandidate,
 } from "../store";
 
@@ -38,7 +37,14 @@ import {
   type GitHubRepoDetail,
 } from "./github";
 import { isWnyLocation, WNY_PLACE_LINE } from "./place";
-import { classifyAddress, type PublicSource } from "./public";
+import {
+  askLine,
+  checkProof,
+  proofAsk,
+  proofLine,
+  type ProofAsk,
+} from "./proof";
+import { classifyAddress, refusedAtPaste, type PublicSource } from "./public";
 import {
   readPublicInto,
   readSiteInto,
@@ -49,6 +55,10 @@ import {
 import { patchBuilder, type BuilderPatch } from "@/builders/service";
 import { checkableAddress } from "@/projectRecord/check/addressCheck";
 import { githubRepoOf } from "@/projectRecord/check/linkAddress";
+
+/** Said when someone else's project confirmed an address first. */
+const CONFIRMED_ELSEWHERE =
+  "Someone confirmed that address on their project first, so it can’t be added here";
 
 /** Projects made at once: the pasted address and this many of the most active. */
 const TOP_REPOS = 3;
@@ -266,7 +276,8 @@ async function ensureSiteProject(
 
 /**
  * A channel, package, store, events page or campaign pasted on its own: its
- * own private project, named by what its service calls it once read.
+ * own private project, named by the address until its page shows the code
+ * (`checkProof`). Pasting it again checks again.
  */
 async function ensurePublicProject(
   db: Firestore,
@@ -274,17 +285,33 @@ async function ensurePublicProject(
   known: PublicSource,
   now: Date,
   deps: ReadDeps,
-): Promise<string | null> {
+): Promise<{ projectId: string; line: string | null } | null> {
   const grant = personGrant(uid);
   const found = await findProjectBySource(db, grant, known.kind, known.ref);
   if (found) {
-    return found.project.id;
+    return {
+      projectId: found.project.id,
+      line: found.source.proof
+        ? proofLine(
+            await checkProof(
+              db,
+              grant,
+              found.project.id,
+              found.source,
+              now,
+              deps,
+            ),
+          )
+        : null,
+    };
   }
   const held = await db
     .collection(RECORD_COLLECTIONS.sourceKeys)
     .doc(sha256(sourceKey(known.kind, known.ref)))
     .get();
   if (held.exists) {
+    // Someone's project confirmed it: any copy of this person's is taken off.
+    await releaseTakenCopies(db, grant, known.kind, known.ref, now);
     return null;
   }
   const project = await createProject(
@@ -310,27 +337,19 @@ async function ensurePublicProject(
     },
     now,
   );
-  const read = await readPublicInto(db, uid, project.id, source, now, deps);
-  // The service's own name for it ("Marques Brownlee", "Buffalo WordPress
-  // Users"), written by the reader, never shown as the person's words.
-  const name = read.name?.trim();
-  if (name && name !== project.name) {
-    const current = await loadProject(db, project.id);
-    await updateProject(
-      db,
-      systemGrant("record-read", uid),
-      project.id,
-      {
-        expectedRevision: current.revision,
-        name: name.slice(0, RECORD_LIMITS.nameLength),
-        line:
-          current.line ||
-          (read.description ?? "").slice(0, RECORD_LIMITS.lineLength),
-      },
-      now,
-    );
+  if (!source.proof) {
+    return { projectId: project.id, line: null };
   }
-  return project.id;
+  // Just attached, its code is new: say where it goes. Attached again to a
+  // project made before, its page may show the code by now.
+  const ask = proofAsk(source);
+  return {
+    projectId: project.id,
+    line:
+      source.proof.askedAt === now.toISOString() || !ask
+        ? ask && askLine(ask)
+        : proofLine(await checkProof(db, grant, project.id, source, now, deps)),
+  };
 }
 
 /** Rank by commits in the last 30 days, counting only the most recently pushed. */
@@ -518,7 +537,7 @@ export async function addAddressProject(
   address: string,
   now: Date,
   deps: ReadDeps = {},
-): Promise<{ projectId: string }> {
+): Promise<{ projectId: string; line?: string }> {
   // "owner/name", as the one-tap repository suggestions send it.
   if (/^[\w.-]+\/[\w.-]+$/u.test(address.trim())) {
     return addRepoProject(db, uid, address.trim(), now, deps);
@@ -534,17 +553,31 @@ export async function addAddressProject(
   if (repo) {
     return addRepoProject(db, uid, `${repo.owner}/${repo.repo}`, now, deps);
   }
-  const known = await classifyAddress(url, { fetcher: deps.publicFetcher });
-  const projectId = known
-    ? await ensurePublicProject(db, uid, known, now, deps)
-    : await ensureSiteProject(db, uid, url, now, deps);
-  if (!projectId) {
-    throw new RecordRuleBroken(
-      "taken",
-      "That address already belongs to another project",
-    );
+  const known = await classifyAddress(url, {
+    fetcher: deps.publicFetcher,
+    robots: deps.robots,
+  });
+  const refused = refusedAtPaste(known);
+  if (refused) {
+    throw new RecordRuleBroken("invalid", refused);
   }
-  return { projectId };
+  if (!known) {
+    const projectId = await ensureSiteProject(db, uid, url, now, deps);
+    if (!projectId) {
+      throw new RecordRuleBroken(
+        "taken",
+        "That address already belongs to another project",
+      );
+    }
+    return { projectId };
+  }
+  const made = await ensurePublicProject(db, uid, known, now, deps);
+  if (!made) {
+    throw new RecordRuleBroken("taken", CONFIRMED_ELSEWHERE);
+  }
+  return made.line
+    ? { projectId: made.projectId, line: made.line }
+    : { projectId: made.projectId };
 }
 
 /**
@@ -560,7 +593,14 @@ export async function attachAddress(
   address: string,
   now: Date,
   deps: ReadDeps = {},
-): Promise<{ kind: SourceKind; label: string }> {
+): Promise<{
+  kind: SourceKind;
+  label: string;
+  /** What it still asks before it is read: an outside service's page waits on its code. */
+  confirm: ProofAsk | null;
+  /** One plain line saying what happened, when there is more to say than its name. */
+  line: string | null;
+}> {
   const grant = personGrant(uid);
   const typed = address.trim();
   let fullName: string | null = null;
@@ -574,10 +614,18 @@ export async function attachAddress(
     site = repo ? null : url;
   }
   const known = site
-    ? await classifyAddress(site, { fetcher: deps.publicFetcher })
+    ? await classifyAddress(site, {
+        fetcher: deps.publicFetcher,
+        robots: deps.robots,
+      })
     : null;
+  const refused = refusedAtPaste(known);
+  if (refused) {
+    throw new RecordRuleBroken("invalid", refused);
+  }
   if (known) {
-    const source = await attachSource(
+    const fresh = now.toISOString();
+    const source = await attachOrRelease(
       db,
       grant,
       projectId,
@@ -589,8 +637,28 @@ export async function attachAddress(
       },
       now,
     );
-    await readPublicInto(db, uid, projectId, source, now, deps);
-    return { kind: known.kind, label: source.label };
+    if (!source.proof) {
+      await readPublicInto(db, uid, projectId, source, now, deps);
+      return {
+        kind: known.kind,
+        label: source.label,
+        confirm: null,
+        line: null,
+      };
+    }
+    // Just attached: its code is new, so there is nothing to look for yet.
+    // Attached before: this is Check again.
+    const check =
+      source.proof.askedAt === fresh
+        ? null
+        : await checkProof(db, grant, projectId, source, now, deps);
+    return {
+      kind: known.kind,
+      label: source.label,
+      confirm:
+        check === null || check.status === "waiting" ? proofAsk(source) : null,
+      line: check ? proofLine(check) : null,
+    };
   }
   if (site) {
     const source = await attachSource(
@@ -601,7 +669,12 @@ export async function attachAddress(
       now,
     );
     await readSiteInto(db, uid, projectId, source, now, deps);
-    return { kind: "site", label: site.hostname.replace(/^www\./u, "") };
+    return {
+      kind: "site",
+      label: site.hostname.replace(/^www\./u, ""),
+      confirm: null,
+      line: null,
+    };
   }
   if (!fullName) {
     throw new RecordRuleBroken(
@@ -627,5 +700,5 @@ export async function attachAddress(
   if (read.homepage) {
     await ensureSite(db, uid, projectId, read.homepage, now, deps);
   }
-  return { kind: "repo", label: read.fullName };
+  return { kind: "repo", label: read.fullName, confirm: null, line: null };
 }

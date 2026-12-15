@@ -240,7 +240,7 @@ export function ProjectsHome({
       }
       say({
         look: "toast",
-        text: "Added. Only you see it.",
+        text: added.value.line ?? "Added. Only you see it.",
         irreversible: true,
       });
       setWay(null);

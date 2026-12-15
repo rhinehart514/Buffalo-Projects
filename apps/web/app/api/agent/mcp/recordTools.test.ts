@@ -734,6 +734,56 @@ describe("buffalo.start", () => {
     expect(next).toContain('buffalo.project { projectId: "p-Live" }');
   });
 
+  it("passes on the code a channel needs before it is read, and says where it goes", async () => {
+    connectedWith(
+      vi.fn(async () =>
+        Response.json(
+          {
+            project: { id: "p-show", name: "Show", line: "" },
+            started: true,
+            sources: [
+              {
+                kind: "channel",
+                label: "Rust Belt Radio",
+                history: "unconfirmed",
+                confirm: {
+                  code: "bp-k7m2qx",
+                  service: "Apple Podcasts",
+                  place: "the show's description",
+                },
+              },
+            ],
+          },
+          { status: 201 },
+        ),
+      ),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.start",
+        arguments: {
+          projects: [
+            {
+              clientId: "site:show",
+              name: "Show",
+              site: "https://podcasts.apple.com/us/podcast/rust-belt-radio/id1",
+            },
+          ],
+        },
+      }),
+    );
+    const { results } = read(result);
+    expect(results[0]).toMatchObject({
+      sources: [
+        {
+          history: "unconfirmed",
+          confirm: { code: "bp-k7m2qx" },
+          says: "Not confirmed yet: your person adds bp-k7m2qx to the show's description on Apple Podcasts, then attach it again to check. Nothing is read or shown until then.",
+        },
+      ],
+    });
+  });
+
   it("refuses more than ten in a call and anything but its own fields", async () => {
     const fetchMock = vi.fn();
     connectedWith(fetchMock);

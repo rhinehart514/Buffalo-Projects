@@ -6,18 +6,27 @@ import "server-only";
 // Meetup page of events hosted, a Kickstarter campaign. No account, no key.
 //
 // Every event and line is the service's own answer with the address it came
-// from. A service that refuses automated reads (Etsy, Eventbrite, Indiegogo)
-// is still recognized, so the link is kept and says it isn't read yet; we
-// never get around a refusal, and nothing is guessed in its place.
+// from. Every request asks the host's robots.txt first, as job sources do: a
+// page its rules keep from automated readers isn't read, and says so. A
+// service that refuses automated reads outright (Etsy, Eventbrite, Indiegogo)
+// is recognized only to say so at paste; we never get around a refusal, and
+// nothing is guessed in its place.
+//
+// A pasted address proves nothing about who runs it, so a source here holds
+// its address only once its own page shows the code its project was given
+// (`proofText`), in the description, bio or README its owner controls.
 
 import type { EventInput, SourceKind } from "@buffalo/schema";
 import { z } from "zod";
 
 import type { FactLine } from "../contracts";
-import { sha256 } from "../core";
+import { OUTSIDE_KINDS, sha256 } from "../core";
 
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
+import { readRemoteResponseText } from "@/lib/http/responseBody";
+import { defaultRobotsGuard, type RobotsGuard } from "@/lib/http/robots";
 
 const USER_AGENT =
   "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
@@ -28,15 +37,9 @@ const REGISTRY_BYTES = 40_000_000;
 const DAY_MS = 86_400_000;
 
 /** The kinds of source only this module reads. */
-export const PUBLIC_KINDS: readonly SourceKind[] = [
-  "channel",
-  "package",
-  "events",
-  "campaign",
-  "store",
-];
+export const PUBLIC_KINDS: readonly SourceKind[] = OUTSIDE_KINDS;
 
-/** How a recognized address is read; null when its service refuses automated reads. */
+/** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
 export type PublicReader =
   | "youtube"
   | "feed"
@@ -71,6 +74,8 @@ export interface PublicReadDeps {
   readonly now?: Date;
   /** Read back to here (twelve weeks on a first read). */
   readonly since?: Date;
+  /** Asked before every request; robots.txt is read through the same fetcher by default. */
+  readonly robots?: RobotsGuard;
 }
 
 /** One number the service shows, recorded as a measure when it changes. */
@@ -88,6 +93,16 @@ export interface PublicRead {
   readonly events: readonly EventInput[];
   readonly lines: readonly FactLine[];
   readonly measures: readonly PublicMeasure[];
+  /** The host's rules for automated readers kept a page from being read; its one line says which. */
+  readonly refused?: boolean;
+}
+
+/** A host's robots.txt keeps a page from automated readers, or couldn't be read. */
+export class ReadRefused extends Error {
+  constructor(readonly line: FactLine) {
+    super(line.text);
+    this.name = "ReadRefused";
+  }
 }
 
 const lower = (value: string) => value.toLowerCase();
@@ -307,6 +322,17 @@ export function recognizePublic(url: URL): PublicSource | null {
   return null;
 }
 
+/**
+ * The plain line a paste gets when its service refuses automated reads
+ * outright (Etsy, Eventbrite, Indiegogo): it is never attached, since it
+ * could never be read or confirmed. Null for anything a reader reads.
+ */
+export function refusedAtPaste(known: PublicSource | null): string | null {
+  return known && known.reader === null
+    ? `${known.service} doesn’t allow automated readers, so Buffalo Projects can’t read it. Paste your own site for it instead.`
+    : null;
+}
+
 function channel(
   reader: PublicReader,
   service: string,
@@ -369,12 +395,62 @@ function within(at: string | null, since: Date, now: Date): at is string {
 
 // ---------------------------------------------------------------- fetching
 
+/** robots.txt read through the public-address-only fetch, as every page here is. */
+const pinnedRobotsFetcher: CollectorFetcher = async (url, init) => {
+  const response = await fetchPublic(url, init ?? {});
+  if (!response) {
+    throw new Error("not a public address, or no answer");
+  }
+  return response;
+};
+/** One robots.txt reader per test fetcher, so each keeps its own cache. */
+const robotsFetchers = new WeakMap<Fetcher, CollectorFetcher>();
+
+function robotsFor(deps: PublicReadDeps): RobotsGuard {
+  if (deps.robots) {
+    return deps.robots;
+  }
+  const { fetcher } = deps;
+  if (!fetcher) {
+    return defaultRobotsGuard(pinnedRobotsFetcher);
+  }
+  let wrapped = robotsFetchers.get(fetcher);
+  if (!wrapped) {
+    wrapped = async (url, init) => {
+      const response = await fetcher(url, init ?? {});
+      if (!response) {
+        throw new Error("no answer");
+      }
+      return response;
+    };
+    robotsFetchers.set(fetcher, wrapped);
+  }
+  return defaultRobotsGuard(wrapped);
+}
+
+/**
+ * One page, asked of its host's robots.txt first, and read only up to
+ * `maxBytes`: a longer body is cut off as it streams and nothing is kept.
+ * Throws `ReadRefused` when the host's rules keep it from automated readers.
+ */
 async function get(
   url: string,
   deps: PublicReadDeps,
   accept = "application/json",
   maxBytes = MAX_BYTES,
 ): Promise<string | null> {
+  const verdict = await robotsFor(deps).check(url, USER_AGENT);
+  if (!verdict.allowed) {
+    const target = new URL(url);
+    throw new ReadRefused({
+      name: "not read",
+      text:
+        verdict.reason === "disallowed"
+          ? `Not read: ${target.hostname}'s rules for automated readers don't allow ${target.pathname}`
+          : `Not read: ${target.hostname}'s rules for automated readers couldn't be read`,
+      source: verdict.robotsUrl,
+    });
+  }
   const fetcher: Fetcher =
     deps.fetcher ?? ((target, init) => fetchPublic(target, init));
   const response = await fetcher(url, {
@@ -382,10 +458,10 @@ async function get(
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   }).catch(() => null);
   if (!response?.ok) {
+    await response?.body?.cancel().catch(() => undefined);
     return null;
   }
-  const text = await response.text().catch(() => null);
-  return text && text.length <= maxBytes ? text : null;
+  return readRemoteResponseText(response, maxBytes);
 }
 
 /** Text parsed as JSON in the shape asked for, or null when it isn't that shape. */
@@ -662,13 +738,21 @@ export async function isShopifyStore(
   url: URL,
   deps: PublicReadDeps = {},
 ): Promise<boolean> {
-  return (
-    (await getJson(
-      `${url.origin}/products.json?limit=1`,
-      deps,
-      productsSchema,
-    )) !== null
-  );
+  try {
+    return (
+      (await getJson(
+        `${url.origin}/products.json?limit=1`,
+        deps,
+        productsSchema,
+      )) !== null
+    );
+  } catch (error) {
+    // A site whose rules keep automated readers out is never asked.
+    if (error instanceof ReadRefused) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /**
@@ -809,49 +893,39 @@ async function readNpm(
   });
 }
 
-const pypiSchema = z.object({
-  info: z.object({ name: z.string().min(1), summary: field }),
-  releases: z
-    .record(z.string(), z.array(z.object({ upload_time_iso_8601: field })))
-    .default({}),
-});
-
+/**
+ * PyPI's JSON API is closed to automated readers by its robots.txt; its
+ * release feed (the latest 40) and the project page are open.
+ */
 async function readPypi(
   source: { id: string; url: string; label: string },
   deps: Required<Pick<PublicReadDeps, "now" | "since">> & PublicReadDeps,
 ): Promise<PublicRead | null> {
   const name = source.url.replace(/^https:\/\/pypi\.org\/project\//u, "");
-  const body = await getJson(
-    `https://pypi.org/pypi/${name}/json`,
+  const xml = await get(
+    `https://pypi.org/rss/project/${name}/releases.xml`,
     deps,
-    pypiSchema,
+    "application/rss+xml, application/xml, text/xml",
   );
-  if (!body) {
+  if (!xml || !/<rss\b/iu.test(xml)) {
     return null;
   }
-  const versions = Object.entries(body.releases)
-    .map(([version, files]) => ({
-      version,
-      at:
-        files
-          .map((file) => isoOf(file.upload_time_iso_8601))
-          .filter((at): at is string => at !== null)
-          .sort()[0] ?? null,
-    }))
-    .filter((v): v is { version: string; at: string } => v.at !== null)
+  const { items } = parseFeed(xml);
+  const versions = items
+    .filter((item): item is FeedItem & { at: string } => item.at !== null)
+    .map((item) => ({ version: item.title, at: item.at }))
     .sort((a, b) => b.at.localeCompare(a.at));
-  return packageRead(
-    source,
-    body.info.name,
-    body.info.summary,
-    versions,
-    deps,
-    {
-      page: source.url,
-      version: (v) => `${source.url}/${encodeURIComponent(v)}/`,
-      downloads: null,
-    },
-  );
+  // Each item carries the summary as it was at that release; the newest is now.
+  const summary =
+    tag(
+      /<item\b[^>]*>([\s\S]*?)<\/item>/iu.exec(xml)?.[1] ?? "",
+      "description",
+    ) ?? null;
+  return packageRead(source, name, summary, versions, deps, {
+    page: source.url,
+    version: (v) => `${source.url}/${encodeURIComponent(v)}/`,
+    downloads: null,
+  });
 }
 
 function packageRead(
@@ -1206,7 +1280,7 @@ async function readKickstarter(
     },
     {
       name: "backers",
-      text: plural(backers, "backer", "backers"),
+      text: `${plural(backers, "backer", "backers")}, per Kickstarter`,
       source: statsUrl,
     },
   ];
@@ -1231,7 +1305,9 @@ async function readKickstarter(
 
 /**
  * Read one recognized source now. Null when its service didn't answer as it
- * does in public (gone, renamed, or a page we can't read), so nothing is written.
+ * does in public (gone, renamed, or a page we can't read), so nothing is
+ * written. A host whose robots.txt keeps the page from automated readers
+ * gives a read with one line saying so, and nothing else (`refused`).
  */
 export async function readPublicSource(
   reader: PublicReader,
@@ -1241,6 +1317,28 @@ export async function readPublicSource(
   const now = deps.now ?? new Date();
   const since = deps.since ?? new Date(now.getTime() - 84 * DAY_MS);
   const full = { ...deps, now, since };
+  try {
+    return await readWith(reader, source, full);
+  } catch (error) {
+    if (error instanceof ReadRefused) {
+      return {
+        name: null,
+        description: null,
+        events: [],
+        lines: [error.line],
+        measures: [],
+        refused: true,
+      };
+    }
+    throw error;
+  }
+}
+
+function readWith(
+  reader: PublicReader,
+  source: { id: string; url: string; label: string },
+  full: Required<Pick<PublicReadDeps, "now" | "since">> & PublicReadDeps,
+): Promise<PublicRead | null> {
   switch (reader) {
     case "youtube":
       return readYouTube(source, full);
@@ -1263,4 +1361,158 @@ export async function readPublicSource(
     case "kickstarter":
       return readKickstarter(source, full);
   }
+}
+
+// ---------------------------------------------------------------- proof
+
+/** Where the owner puts the code, in their service's words. */
+export const PROOF_PLACE: Readonly<Record<PublicReader, string>> = {
+  youtube: "the channel's description",
+  feed: "its description or bio",
+  podcast: "the show's description",
+  shopify: "the store's homepage description",
+  npm: "the package's README or description",
+  pypi: "the project's description (its README)",
+  huggingface: "the README",
+  luma: "the calendar's description",
+  meetup: "the group's description",
+  kickstarter: "the campaign's short description",
+};
+
+/** The description a page gives search engines and link previews, decoded. */
+function pageDescription(html: string | null): string {
+  if (!html) {
+    return "";
+  }
+  return [
+    ...html.matchAll(
+      /<meta\b[^>]*(?:name|property)=["'](?:description|og:description|twitter:description)["'][^>]*>/giu,
+    ),
+  ]
+    .map((m) => /content=["']([^"']*)["']/iu.exec(m[0])?.[1] ?? "")
+    .map((value) => decodeHtmlEntities(value))
+    .join("\n");
+}
+
+/** A feed's own words about itself: its title, description and summary. */
+function feedHead(xml: string | null): string {
+  const head = (xml ?? "").split(/<(?:item|entry)\b/iu)[0] ?? "";
+  return ["title", "description", "subtitle", "itunes:summary"]
+    .map((name) => tag(head, name) ?? "")
+    .join("\n");
+}
+
+/**
+ * The words the owner of a source controls on its public page: a channel's
+ * description, a feed's own description, a package's README, a group's
+ * description. Never comments or anything a visitor can write. Throws
+ * `ReadRefused` when the host's rules keep the page from automated readers.
+ */
+export async function proofText(
+  reader: PublicReader,
+  source: { url: string },
+  deps: PublicReadDeps = {},
+): Promise<string> {
+  const { url } = source;
+  switch (reader) {
+    case "youtube":
+      return pageDescription(await get(url, deps, "text/html"));
+    case "feed": {
+      const parsed = new URL(url);
+      const xml = await get(
+        feedUrlOf(url),
+        deps,
+        "application/rss+xml, application/atom+xml, application/xml, text/xml",
+      );
+      // Medium's feed describes itself as Medium's; the bio is on the profile.
+      const bio =
+        hostOf(parsed) === "medium.com"
+          ? pageDescription(await get(url, deps, "text/html"))
+          : "";
+      return `${feedHead(xml)}\n${bio}`;
+    }
+    case "podcast": {
+      const id = /\/id(\d{4,})/u.exec(url)?.[1];
+      const show = id
+        ? (
+            await getJson(
+              `https://itunes.apple.com/lookup?id=${id}&entity=podcast`,
+              deps,
+              lookupSchema,
+            )
+          )?.results[0]
+        : undefined;
+      return show?.feedUrl
+        ? feedHead(
+            await get(
+              show.feedUrl,
+              deps,
+              "application/rss+xml, application/xml, text/xml",
+            ),
+          )
+        : "";
+    }
+    case "shopify":
+      return pageDescription(
+        await get(`${new URL(url).origin}/`, deps, "text/html"),
+      );
+    case "npm": {
+      const name = url.replace(/^https:\/\/www\.npmjs\.com\/package\//u, "");
+      const body = await getJson(
+        `https://registry.npmjs.org/${name.replace("/", "%2F")}`,
+        deps,
+        z.object({ description: field, readme: field }),
+        REGISTRY_BYTES,
+      );
+      return `${body?.description ?? ""}\n${body?.readme ?? ""}`;
+    }
+    case "pypi": {
+      const html = await get(`${url}/`, deps, "text/html");
+      const readme =
+        /<div class="project-description">([\s\S]*?)<div class="project-description__sidebar">/u.exec(
+          html ?? "",
+        )?.[1] ?? "";
+      return `${pageDescription(html)}\n${decodeHtmlEntities(readme.replace(/<[^>]+>/gu, " "))}`;
+    }
+    case "huggingface": {
+      const path = url.replace(/^https:\/\/huggingface\.co\//u, "");
+      return (
+        (await get(
+          `https://huggingface.co/${path}/raw/main/README.md`,
+          deps,
+          "text/plain",
+        )) ?? ""
+      );
+    }
+    case "luma": {
+      const html = await get(url, deps, "text/html");
+      const calendar = nextData(html, lumaPageSchema)?.props.pageProps
+        .initialData.data.calendar;
+      return `${pageDescription(html)}\n${calendar?.description_short ?? ""}`;
+    }
+    case "meetup": {
+      const html = await get(url, deps, "text/html");
+      const state = nextData(html, meetupPageSchema)?.props.pageProps
+        .__APOLLO_STATE__;
+      const group = Object.entries(state ?? {}).find(([key]) =>
+        key.startsWith("Group:"),
+      )?.[1];
+      const description = z.object({ description: field }).safeParse(group)
+        .data?.description;
+      return `${pageDescription(html)}\n${description ?? ""}`;
+    }
+    case "kickstarter":
+      return pageDescription(await get(url, deps, "text/html"));
+  }
+}
+
+/** A short code for a project to show on a page it says it runs: bp- and six letters or digits. */
+export function proofCodeFrom(bytes: Uint8Array): string {
+  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
+  return `bp-${Array.from(bytes.slice(0, 6), (b) => alphabet[b % alphabet.length]).join("")}`;
+}
+
+/** Whether a page's owner-written words carry the code, however it is cased. */
+export function showsCode(text: string, code: string): boolean {
+  return text.toLowerCase().includes(code.toLowerCase());
 }

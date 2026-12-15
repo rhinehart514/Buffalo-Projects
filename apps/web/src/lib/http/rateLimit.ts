@@ -36,6 +36,7 @@ export type RateLimitClass =
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
   | "api.project-check-public" // 60/hour per IP (each check or repository reading reads a few pages elsewhere)
+  | "api.project-paste" // 30/hour per uid (each paste or attach reads a few pages elsewhere)
   | "api.email-door-public" // 10/hour per IP (sign-in links to unproven addresses)
   | "api.email-door-address" // 5/hour per address
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
@@ -192,6 +193,14 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.project-check-public": {
     backend: "redis",
     limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  // Each paste reads a service's pages (or GitHub) for the person; a busy
+  // afternoon of adding a dozen projects stays well under it.
+  "api.project-paste": {
+    backend: "firestore",
+    limit: 30,
     window: "3600 s",
     windowSeconds: 3600,
   },

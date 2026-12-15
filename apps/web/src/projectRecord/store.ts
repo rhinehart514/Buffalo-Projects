@@ -52,7 +52,7 @@ import {
   readOpenHandoffs,
   writeLeavingHandoffs,
 } from "./handoffStore";
-import { PUBLIC_KINDS, type PublicReader } from "./read/public";
+import { proofCodeFrom, PUBLIC_KINDS, type PublicReader } from "./read/public";
 import {
   forgetBoardGrants,
   leaveSharedBoards,
@@ -321,6 +321,44 @@ export function writeInternalEvent(
   tx.set(child(db, projectId, RECORD_COLLECTIONS.events, id), event);
 }
 
+/**
+ * Whether attaching this source asks for proof first: an outside service's
+ * page (a channel, package, store, events page or campaign) at an address.
+ * Pasting one proves nothing about who runs it, so it holds its address only
+ * once its own page shows the code (`confirmSource`).
+ */
+export function needsProof(kind: SourceKind, ref: string): boolean {
+  return PUBLIC_KINDS.includes(kind) && /^https?:\/\//u.test(ref.trim());
+}
+
+/**
+ * attachSource, except that when another project confirmed the address first
+ * this person's own unconfirmed copies of it come off, and the line says so.
+ */
+export async function attachOrRelease(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  input: Parameters<typeof attachSource>[3],
+  now: Date,
+): Promise<RecordSource> {
+  try {
+    return await attachSource(db, grant, projectId, input, now);
+  } catch (error) {
+    if (
+      error instanceof RecordRuleBroken &&
+      error.code === "taken" &&
+      (await releaseTakenCopies(db, grant, input.kind, input.ref, now)) > 0
+    ) {
+      throw new RecordRuleBroken(
+        "taken",
+        "Someone confirmed that address on their own project first, so it was taken off this one",
+      );
+    }
+    throw error;
+  }
+}
+
 export async function attachSource(
   db: Firestore,
   grant: ActorGrant,
@@ -335,6 +373,7 @@ export async function attachSource(
 ): Promise<RecordSource> {
   const key = sourceKey(input.kind, input.ref);
   const keyRef = db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(key));
+  const pending = needsProof(input.kind, input.ref);
   return db.runTransaction(async (tx) => {
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "sources");
@@ -355,11 +394,23 @@ export async function attachSource(
       // Never reveal another Project's id to someone outside it.
       throw new RecordRuleBroken(
         "taken",
-        "That source already belongs to another project",
+        pending
+          ? "Someone confirmed that address on their project first, so it can’t be added here"
+          : "That source already belongs to another project",
       );
     }
+    const id = sha256(key).slice(0, 32);
+    const sourceRef = child(db, projectId, RECORD_COLLECTIONS.sources, id);
+    if (pending) {
+      // Not confirmed yet: kept on this project only, holding no address,
+      // so anyone else can still add it and whoever confirms first keeps it.
+      const waiting = await tx.get(sourceRef);
+      if (waiting.exists) {
+        return recordSourceSchema.parse(waiting.data());
+      }
+    }
     const source = recordSourceSchema.parse({
-      id: sha256(key).slice(0, 32),
+      id,
       projectId,
       kind: input.kind,
       key,
@@ -368,9 +419,17 @@ export async function attachSource(
       countsPublicly: input.countsPublicly,
       attachedBy: grant.actor,
       attachedAt: now.toISOString(),
+      proof: pending
+        ? { code: proofCodeFrom(randomBytes(6)), askedAt: now.toISOString() }
+        : undefined,
     });
-    tx.create(keyRef, { key, projectId, sourceId: source.id });
-    tx.set(child(db, projectId, RECORD_COLLECTIONS.sources, source.id), source);
+    if (!source.proof) {
+      delete source.proof;
+    }
+    if (!pending) {
+      tx.create(keyRef, { key, projectId, sourceId: source.id });
+    }
+    tx.set(sourceRef, source);
     writeInternalEvent(
       tx,
       db,
@@ -378,12 +437,148 @@ export async function attachSource(
       grant.actor,
       now,
       "source",
-      `Attached ${source.label}`,
+      pending
+        ? `Attached ${source.label}, not confirmed yet`
+        : `Attached ${source.label}`,
       `attach:${source.id}:${now.getTime()}`,
       { sourceId: source.id },
     );
     return source;
   });
+}
+
+/** What came of confirming a source: it holds its address now, or someone else's project confirmed it first. */
+export type Confirmed = "confirmed" | "taken";
+
+/**
+ * A source's own page showed its code: it holds its address from now on.
+ * When another project confirmed the same address first, this one's
+ * unconfirmed copy is taken off, and the caller says so in plain words.
+ */
+export async function confirmSource(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  sourceId: string,
+  now: Date,
+): Promise<{ outcome: Confirmed; source: RecordSource }> {
+  const settled = await settleSource(db, grant, projectId, sourceId, now, true);
+  return {
+    outcome: settled.outcome === "taken" ? "taken" : "confirmed",
+    source: settled.source,
+  };
+}
+
+/**
+ * Take an unconfirmed source off its project when another project has
+ * confirmed the same address; anything else stays as it is. Whether it was.
+ */
+export async function releaseIfTaken(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  sourceId: string,
+  now: Date,
+): Promise<boolean> {
+  const { outcome } = await settleSource(
+    db,
+    grant,
+    projectId,
+    sourceId,
+    now,
+    false,
+  );
+  return outcome === "taken";
+}
+
+async function settleSource(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  sourceId: string,
+  now: Date,
+  shown: boolean,
+): Promise<{ outcome: Confirmed | "waiting"; source: RecordSource }> {
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(db, projectId, tx);
+    authorize(grant, project, "sources");
+    const ref = child(db, projectId, RECORD_COLLECTIONS.sources, sourceId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new RecordRuleBroken("not-found", "That source is already gone");
+    }
+    const source = recordSourceSchema.parse(snap.data());
+    const keyRef = db
+      .collection(RECORD_COLLECTIONS.sourceKeys)
+      .doc(sha256(source.key));
+    const claimed = await tx.get(keyRef);
+    if (claimed.exists && claimed.get("projectId") !== projectId) {
+      tx.delete(ref);
+      writeInternalEvent(
+        tx,
+        db,
+        projectId,
+        grant.actor,
+        now,
+        "source",
+        `Took off ${source.label}: another project confirmed it first`,
+        `released:${source.id}:${now.getTime()}`,
+        { sourceId: source.id },
+      );
+      return { outcome: "taken" as const, source };
+    }
+    if (!source.proof) {
+      return { outcome: "confirmed" as const, source };
+    }
+    if (!shown) {
+      return { outcome: "waiting" as const, source };
+    }
+    const { proof, ...confirmed } = source;
+    tx.set(keyRef, { key: source.key, projectId, sourceId: source.id });
+    tx.set(ref, confirmed);
+    writeInternalEvent(
+      tx,
+      db,
+      projectId,
+      grant.actor,
+      now,
+      "source",
+      `Confirmed ${source.label}: its own page shows ${proof.code}`,
+      `confirm:${source.id}:${now.getTime()}`,
+      { sourceId: source.id },
+    );
+    return {
+      outcome: "confirmed" as const,
+      source: recordSourceSchema.parse(confirmed),
+    };
+  });
+}
+
+/**
+ * Which of these unconfirmed sources another project has since confirmed:
+ * they hold nothing here any more, and their project says so.
+ */
+export async function takenElsewhere(
+  db: Firestore,
+  sources: readonly RecordSource[],
+): Promise<Set<string>> {
+  const waiting = sources.filter((source) => source.proof);
+  if (waiting.length === 0) {
+    return new Set();
+  }
+  const snaps = await db.getAll(
+    ...waiting.map((source) =>
+      db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
+    ),
+  );
+  return new Set(
+    waiting
+      .filter((source, index) => {
+        const snap = snaps[index];
+        return snap?.exists && snap.get("projectId") !== source.projectId;
+      })
+      .map((source) => source.id),
+  );
 }
 
 export async function detachSource(
@@ -402,9 +597,14 @@ export async function detachSource(
       return;
     }
     const source = recordSourceSchema.parse(snap.data());
-    tx.delete(
-      db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
-    );
+    const keyRef = db
+      .collection(RECORD_COLLECTIONS.sourceKeys)
+      .doc(sha256(source.key));
+    // An unconfirmed source holds no address: another project's stays.
+    const claimed = await tx.get(keyRef);
+    if (claimed.exists && claimed.get("projectId") === projectId) {
+      tx.delete(keyRef);
+    }
     tx.delete(ref);
     // A key brought for this source is withdrawn with it.
     deleteSourceSecretIn(tx, db, sourceId);
@@ -1195,7 +1395,7 @@ export async function findProjectBySource(
     .doc(sha256(key))
     .get();
   if (!claimed.exists) {
-    return null;
+    return needsProof(kind, ref) ? findUnconfirmed(db, grant, key) : null;
   }
   const projectId = String(claimed.get("projectId"));
   const project = await loadProject(db, projectId).catch(() => null);
@@ -1212,6 +1412,71 @@ export async function findProjectBySource(
   return source.exists
     ? { project, source: recordSourceSchema.parse(source.data()) }
     : null;
+}
+
+/** This person's own projects waiting on proof for this address. */
+async function unconfirmedCopies(
+  db: Firestore,
+  grant: ActorGrant,
+  key: string,
+): Promise<{ project: RecordProject; source: RecordSource }[]> {
+  const projects = await projectsOf(db, grant.principalId);
+  if (projects.length === 0) {
+    return [];
+  }
+  const id = sha256(key).slice(0, 32);
+  const snaps = await db.getAll(
+    ...projects.map((project) =>
+      child(db, project.id, RECORD_COLLECTIONS.sources, id),
+    ),
+  );
+  return snaps.flatMap((snap, index) => {
+    const source = snap.exists
+      ? recordSourceSchema.safeParse(snap.data()).data
+      : undefined;
+    const project = projects[index];
+    return source?.proof && project ? [{ project, source }] : [];
+  });
+}
+
+async function findUnconfirmed(
+  db: Firestore,
+  grant: ActorGrant,
+  key: string,
+): Promise<{ project: RecordProject; source: RecordSource } | null> {
+  const [first] = await unconfirmedCopies(db, grant, key);
+  if (!first) {
+    return null;
+  }
+  authorize(grant, first.project, "read");
+  return first;
+}
+
+/**
+ * Someone else's project confirmed this address: this person's unconfirmed
+ * copies of it are taken off, each project saying so. How many were.
+ */
+export async function releaseTakenCopies(
+  db: Firestore,
+  grant: ActorGrant,
+  kind: SourceKind,
+  ref: string,
+  now: Date,
+): Promise<number> {
+  if (!needsProof(kind, ref)) {
+    return 0;
+  }
+  let released = 0;
+  for (const { project, source } of await unconfirmedCopies(
+    db,
+    grant,
+    sourceKey(kind, ref),
+  )) {
+    released += (await releaseIfTaken(db, grant, project.id, source.id, now))
+      ? 1
+      : 0;
+  }
+  return released;
 }
 
 /**

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { validateHandle } from "@/lib/handle";
+import { authenticatedFetch } from "@/lib/http/clientFetch";
 import { logger } from "@/utils/logger";
 
 export type HandleStatus =
@@ -19,7 +20,8 @@ export interface HandleAvailability {
 }
 
 /**
- * Live handle availability against `/api/builder/handle-check`.
+ * Live handle availability against `/api/builder/handle-check`, which
+ * answers only someone signed in (handles are chosen after sign-in).
  *
  * Watches `value` directly (debounced 400ms) so it re-checks on both typing
  * and external sets — e.g. a suggestion chip. Local format errors short-circuit
@@ -54,10 +56,18 @@ export function useHandleAvailability(value: string): HandleAvailability {
     const id = setTimeout(() => {
       void (async () => {
         try {
-          const res = await fetch(
+          const res = await authenticatedFetch(
             `/api/builder/handle-check?handle=${encodeURIComponent(value)}`,
             { signal: controller.signal },
           );
+          if (!res || res.status === 401) {
+            setChecked({
+              value,
+              status: "invalid",
+              error: "Sign in to check this handle.",
+            });
+            return;
+          }
           const data = (await res.json()) as {
             available: boolean;
             error?: string;
