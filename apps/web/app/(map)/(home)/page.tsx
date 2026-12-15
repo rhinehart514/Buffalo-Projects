@@ -29,7 +29,8 @@ import { selectNewThisWeek } from "@/queries/newThisWeek";
 export const revalidate = 3600;
 
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo, this week · Jobs, events and programs in Buffalo & WNY";
+const TITLE =
+  "Buffalo Projects · Buffalo & WNY jobs, events and programs this week";
 const DESCRIPTION =
   "New jobs, events worth leaving the house for and money for founders closing soon in Buffalo and Western New York, counted today and linked to each source.";
 
