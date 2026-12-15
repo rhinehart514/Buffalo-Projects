@@ -305,11 +305,17 @@
 
 /* "On now", "Starts in 18 min": a live thing, so live blue. */
 .status {
+  /* "Starts in 2 min" turns to "On now" without a reload. */
+  transition: opacity var(--duration-reveal) var(--ease-out);
   padding: 0 calc(var(--spacing) * 1);
   border-radius: var(--radius-tag);
   background: var(--color-live-tint);
   font-style: normal;
   color: var(--color-link);
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .card[data-live] {
@@ -449,6 +455,8 @@
 
 /* Now, on today's column, in live blue. */
 .now {
+  /* It lands in a new place as the minutes pass: fade it in there. */
+  transition: opacity var(--duration-reveal) var(--ease-out);
   display: flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
@@ -456,6 +464,10 @@
   font-size: var(--text-micro);
   color: var(--color-link);
   white-space: nowrap;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 /* A dot at the day's left edge, then the line across it. */

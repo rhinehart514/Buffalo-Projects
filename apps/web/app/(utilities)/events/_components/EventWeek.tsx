@@ -667,8 +667,9 @@ function WeekBody({
             ))}
           </div>
         </div>
-        <p className={styles["figure"]} aria-live="polite">
-          <span>
+        <p className={styles["figure"]}>
+          {/* Only the count is announced: the clock below changes each minute. */}
+          <span aria-live="polite">
             {filtered
               ? `${total.toLocaleString("en-US")} of ${listed.toLocaleString("en-US")} `
               : ""}

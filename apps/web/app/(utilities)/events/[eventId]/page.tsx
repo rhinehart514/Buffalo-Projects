@@ -20,6 +20,7 @@ import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import {
   type ComposedEventObject,
   findComposedOrganization,
@@ -643,7 +644,7 @@ export default async function EventDetailPage({ params }: Props) {
   const hostPicture = view.imagePath ? (
     <figure className={styles["figure"]} data-kind="event">
       <div className={styles["media"]} data-contain="false">
-        <img
+        <ResolvingImage
           src={view.imagePath}
           alt={view.imageAlt ?? ""}
           fetchPriority="high"

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { CheckedAgo } from "./CheckedAgo";
 import styles from "./PageHead.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -177,8 +178,9 @@ const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
  * The proof stamp (12/14): whose word a page or record is and when we last
  * checked it, the same on every section, record and reading. "From 180
  * employers' own sites · checked Dec 14, 6:12 AM". The mark says whether the
- * check is recent; an old check is shown as old, never hidden. Times are
- * absolute because pages are cached: "3h ago" would be wrong an hour later.
+ * check is recent; an old check is shown as old, never hidden. The server
+ * prints the absolute time, because pages are cached and "3h ago" would be
+ * wrong an hour later; the reader's own clock adds how long ago it was.
  */
 export function SourceStamp({
   from,
@@ -210,6 +212,7 @@ export function SourceStamp({
           <>
             {" · checked "}
             <time dateTime={checkedAt}>{when}</time>
+            <CheckedAgo at={checkedAt} dayOnly={dayOnly} />
           </>
         ) : null}
         {ask ? (

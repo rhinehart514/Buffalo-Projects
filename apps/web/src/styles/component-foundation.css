@@ -1779,3 +1779,113 @@ body:has(.bp-system[data-material="workspace"]) {
     animation: none;
   }
 }
+
+/* ── Halftone loading ────────────────────────────────────────────────── */
+/* The brand's dots stand in for what is loading: a quiet fill on the well,
+   and a darker band of the same dots sweeping across only while it loads
+   (a Skeleton is unmounted the moment content lands). A picture arrives as
+   those dots growing into the photo (`ResolvingImage`). Reduced motion: the
+   dots stand still and a picture fades in. */
+[data-slot="skeleton"],
+img[data-resolve="waiting"] {
+  background-color: var(--color-well);
+  background-image: radial-gradient(
+    circle,
+    var(--color-line-strong) 30%,
+    transparent 36%
+  );
+  background-size: var(--spacing) var(--spacing);
+}
+
+[data-slot="skeleton"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-slot="skeleton"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    var(--color-ink-3) 30%,
+    transparent 36%
+  );
+  background-size: var(--spacing) var(--spacing);
+  opacity: 0.4;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 35%,
+    var(--color-ink) 50%,
+    transparent 65%
+  );
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: halftone-sweep var(--duration-ambient) var(--ease-in-out) infinite;
+}
+
+@keyframes halftone-sweep {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+@property --halftone-dot {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+img[data-resolve="in"] {
+  mask-image: radial-gradient(
+    circle,
+    var(--color-ink) var(--halftone-dot),
+    transparent calc(var(--halftone-dot) + 10%)
+  );
+  mask-size: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
+  animation: halftone-resolve var(--duration-reveal) var(--ease-out) both;
+}
+
+@keyframes halftone-resolve {
+  from {
+    --halftone-dot: 0%;
+    opacity: 0.5;
+  }
+
+  to {
+    --halftone-dot: 100%;
+    opacity: 1;
+  }
+}
+
+@keyframes halftone-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "Checked 7:17 AM, 2 hours ago": the reader's clock adds the ago. */
+[data-slot="checked-ago"] {
+  transition: opacity var(--duration-reveal) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"]::after {
+    animation: none;
+    mask-image: none;
+    opacity: 0;
+  }
+
+  img[data-resolve="in"] {
+    mask-image: none;
+    animation-name: halftone-fade;
+  }
+}
