@@ -48,6 +48,10 @@ describe("MCP server card", () => {
           ),
         ),
       );
+    expect(
+      registry.description.length,
+      "The MCP Registry refuses a description over 100 characters (422, 2026-12-15): shorten PUBLIC_MCP_DESCRIPTION and server.json together.",
+    ).toBeLessThanOrEqual(100);
     const card = publicMcpServerCard();
     expect({
       name: card.name,

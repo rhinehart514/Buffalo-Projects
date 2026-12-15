@@ -23,6 +23,13 @@ export const SURFACES: readonly Surface[] = [
       "Current Buffalo and Western New York openings as JSON, with filters and cursor pagination.",
   },
   {
+    name: "Events API",
+    endpoint: "GET /api/events",
+    href: "#events-api",
+    summary:
+      "Upcoming Buffalo and Western New York events as JSON, the same search as the MCP's search_events, plus a citywide calendar to subscribe to.",
+  },
+  {
     name: "Buffalo Projects MCP",
     endpoint: "/mcp",
     href: "#mcp",
@@ -73,6 +80,10 @@ export const EVENTS_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/events?topi
 export const JOBS_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10'`;
 
 export const JOBS_NEXT_PAGE_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10&cursor=NEXT_CURSOR'`;
+
+export const EVENTS_CURL = `curl 'https://buffaloprojects.com/api/events?topic=tech,startups&limit=10'`;
+
+export const EVENTS_CALENDAR_URL = `${SITE_URL}/events/calendar.ics`;
 
 export const CLAUDE_CODE_COMMANDS = `claude mcp add --transport http buffalo-projects ${PUBLIC_MCP_URL}`;
 

@@ -3,8 +3,9 @@
  * the weekend are views of /events; checking an address happens on
  * /projects; /field was only ever a redirect to the map. The vision page (once
  * Build Season) was cut the same day and goes home. An event's stage screen
- * went with its lineup on December 11 and answers with the event. Old links,
- * printed QR codes included, answer 301 here.
+ * went with its lineup on December 11 and answers with the event. /methodology
+ * (December 15) was a 404 that agents read as the methodology; it has one
+ * page. Old links, printed QR codes included, answer 301 here.
  */
 const EXACT = new Map([
   ["/field", "/"],
@@ -13,6 +14,7 @@ const EXACT = new Map([
   ["/tonight", "/events?when=today"],
   ["/check/card", "/projects"],
   ["/check/badge.svg", "/projects"],
+  ["/methodology", "/methodology/jobs-and-events"],
 ] as const satisfies readonly (readonly [string, string])[]);
 
 /** Where a folded page's address now lives, if it is one. */
