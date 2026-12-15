@@ -151,7 +151,7 @@
   color: var(--color-ink-2);
 }
 .cell[data-sorted] {
-  background: color-mix(in oklab, var(--color-well) 70%, transparent);
+  background: color-mix(in oklab, var(--color-hover) 70%, transparent);
 }
 .cell[data-numeric] {
   text-align: right;

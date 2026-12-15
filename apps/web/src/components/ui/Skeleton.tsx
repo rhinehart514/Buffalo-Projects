@@ -47,7 +47,7 @@ export function Skeleton({
       aria-hidden="true"
       data-slot="skeleton"
       data-variant={variant}
-      className={cn("bg-well", variantStyles[variant], className)}
+      className={cn("bg-hover", variantStyles[variant], className)}
     />
   );
 }

@@ -153,6 +153,7 @@
   place-items: center;
   overflow: hidden;
   background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .cover img {

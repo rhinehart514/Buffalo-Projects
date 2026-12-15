@@ -175,7 +175,7 @@
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }

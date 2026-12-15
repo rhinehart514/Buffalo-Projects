@@ -50,7 +50,7 @@
 }
 
 .track {
-  fill: var(--color-well);
+  fill: var(--color-live-tint);
 }
 
 .tick {
@@ -233,7 +233,7 @@
 
 .ringTrack {
   fill: none;
-  stroke: var(--color-well);
+  stroke: var(--color-live-line);
   stroke-width: 1.5;
 }
 
@@ -255,7 +255,7 @@
 }
 
 .sealTrack {
-  stroke: var(--color-well);
+  stroke: var(--color-live-line);
 }
 
 .sealScore,

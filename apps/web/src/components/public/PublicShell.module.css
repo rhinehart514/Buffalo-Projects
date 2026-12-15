@@ -147,7 +147,7 @@
 @media (hover: hover) {
   .place:hover,
   .shell [data-shell-control]:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }
@@ -275,6 +275,7 @@
     grid-template-columns: var(--shell-side) minmax(0, 1fr);
     align-items: start;
     background: var(--color-well);
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   /* Flush on the well: no card, no edge. */

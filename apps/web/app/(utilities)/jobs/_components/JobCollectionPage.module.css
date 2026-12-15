@@ -33,7 +33,7 @@
 }
 @media (hover: hover) {
   .compactJobs a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .compactJobs a > span:first-child {

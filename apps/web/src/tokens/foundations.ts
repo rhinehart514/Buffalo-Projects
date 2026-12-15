@@ -4,10 +4,10 @@
  * source; foundations.test.ts fails if a value here drifts from it.
  */
 export const FOUNDATIONS = {
-  canvas: "#FAFAFB",
+  canvas: "#FFFFFF",
   card: "#FFFFFF",
-  well: "#F4F4F5",
-  hover: "#ECECEE",
+  well: "#FFFFFF",
+  hover: "#EFF6FF",
   ink: "#09090B",
   ink2: "#52525B",
   ink3: "#6A6A73",

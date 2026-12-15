@@ -51,7 +51,7 @@
 }
 
 .option[data-highlighted] {
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 
 .mark {
