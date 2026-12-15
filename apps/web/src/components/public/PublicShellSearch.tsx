@@ -19,7 +19,7 @@ import { MAP_PATH } from "@/map/view";
  * the page on a phone (`placement="dock"`); the shell renders both and
  * shows the one that fits. A plain GET
  * form, so it works before the page wakes up and every search is a link.
- * ⌘K and "/" focus it. On the list it searches, it shows the search
+ * "/" focuses it (⌘K opens the CommandMenu). On the list it searches, it shows the search
  * already made there and keeps the chip that is on (`?show=`), so it is the
  * list's own search box too. On the map it asks in place: the address
  * takes the new `?q=` without a reload, so the map's answer and its
@@ -98,7 +98,7 @@ export function PublicShellSearch({
           autoComplete="off"
           placeholder={search.placeholder}
           aria-label={search.label}
-          aria-keyshortcuts="/ Meta+K Control+K"
+          aria-keyshortcuts="/"
         />
         <span className={styles["searchKey"]} aria-hidden>
           <Key>/</Key>

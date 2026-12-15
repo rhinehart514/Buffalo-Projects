@@ -349,6 +349,14 @@
   z-index: 2;
 }
 
+/* The page bar paints its white edge to edge with a 100vmax shadow that the
+   pane clips. Its snapshot keeps that shadow but floats above the pane, so
+   unclipped it laid a white band over the sidebar's brand for the length of
+   every move: the shell looked dimmed. Its own box is all it may draw. */
+::view-transition-group(bp-page-bar) {
+  overflow: clip;
+}
+
 ::view-transition-old(bp-shell-side),
 ::view-transition-old(bp-shell-bar) {
   display: none;

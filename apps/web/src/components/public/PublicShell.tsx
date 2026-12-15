@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
+import { CommandMenu } from "./CommandMenu";
 import {
   isShellPlaceCurrent,
   isYourPlaceCurrent,
@@ -340,8 +341,11 @@ export function PublicShell({
       return;
     }
     const focus = (event: KeyboardEvent) => {
+      // ⌘K opens the CommandMenu, unless the page brings a field of its own.
       const command =
-        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k" &&
+        pageOwnField() !== null;
       const slash =
         event.key === "/" &&
         !event.metaKey &&
@@ -376,6 +380,7 @@ export function PublicShell({
       <div className={styles["shell"]} data-chrome="top">
         <PublicShellNav />
         <div className={styles["body"]}>{children}</div>
+        <CommandMenu />
       </div>
     );
   }
@@ -393,7 +398,7 @@ export function PublicShell({
             aria-label="Buffalo Projects home"
             className={styles["brand"]}
           >
-            <BuffaloProjectsMark />
+            <BuffaloProjectsMark signal />
             <span className={styles["word"]}>Buffalo Projects</span>
           </Link>
         </div>
@@ -423,7 +428,7 @@ export function PublicShell({
           aria-label="Buffalo Projects home"
           className={styles["brand"]}
         >
-          <BuffaloProjectsMark />
+          <BuffaloProjectsMark signal />
           <span className={styles["barWord"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["barEnd"]}>
@@ -475,6 +480,7 @@ export function PublicShell({
           </Sheet>
         ) : null}
       </div>
+      <CommandMenu />
     </div>
   );
 }

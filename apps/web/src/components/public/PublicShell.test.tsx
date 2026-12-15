@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -181,7 +188,7 @@ describe("PublicShell", () => {
     ).not.toHaveAttribute("aria-current");
   });
 
-  it("gives every page one search field, and Cmd+K and / focus it", async () => {
+  it("gives every page one search field, and / focuses it", async () => {
     renderShell("/about");
     // The sidebar holds it on a desktop and a bar at the foot on a phone; CSS
     // shows one of the two, so the sidebar's comes first.
@@ -199,14 +206,29 @@ describe("PublicShell", () => {
     expect(field).toBeRequired();
     expect(screen.queryByRole("button", { name: /Jump to/u })).toBeNull();
     await act(async () => {
-      fireEvent.keyDown(document, { key: "k", metaKey: true });
-    });
-    expect(field).toHaveFocus();
-    field.blur();
-    await act(async () => {
       fireEvent.keyDown(document.body, { key: "/" });
     });
     expect(field).toHaveFocus();
+  });
+
+  it("opens the command menu with Cmd+K and goes where it is told", async () => {
+    renderShell("/about");
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "k", metaKey: true });
+    });
+    const menu = await screen.findByRole("dialog", { name: "Go to" });
+    const field = within(menu).getByRole("combobox", {
+      name: /Go to a place, or search/u,
+    });
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(within(menu).getByRole("option", { name: /Jobs/u })).toBeVisible();
+    expect(within(menu).getByRole("option", { name: /Map/u })).toBeVisible();
+    fireEvent.change(field, { target: { value: "nurse" } });
+    expect(
+      within(menu).getByRole("option", {
+        name: /Search events for “nurse”/u,
+      }),
+    ).toBeVisible();
   });
 
   it("leaves a typed slash alone in another field", async () => {
