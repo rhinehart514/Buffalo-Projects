@@ -62,6 +62,7 @@ import {
   loadProject,
   personGrant,
   projectRef,
+  projectsOf,
   RECORD_COLLECTIONS,
   type RepoCandidate,
   updateProject,
@@ -202,6 +203,44 @@ export async function setProjectShareLink(
     }
     await turnOffShareLink(adminDb, grant, id);
     return { link: null };
+  });
+}
+
+/** One project you own: whether its link is on, and who asked to join from it. */
+export interface YourSharing {
+  readonly projectId: string;
+  readonly name: string;
+  readonly link: string | null;
+  readonly asks: readonly JoinAsk[];
+}
+
+/**
+ * Every project the signed-in person owns, with its link and who is waiting
+ * on a yes: the same reads the project's own controls make, one per project,
+ * so the chip, the Share popover, Projects and Settings all say one thing.
+ */
+export async function readYourSharing(
+  token: string,
+): Promise<OwnerResult<readonly YourSharing[]>> {
+  return asOwner(token, "read what you share", async (subject) => {
+    const grant = personGrant(subject.uid);
+    const owned = (await projectsOf(adminDb, subject.uid)).filter(
+      (project) => project.members[subject.uid] === "owner",
+    );
+    return Promise.all(
+      owned.map(async (project) => {
+        const [link, people] = await Promise.all([
+          shareLinkOf(adminDb, grant, project.id),
+          readJoinAsks(adminDb, grant, project.id),
+        ]);
+        return {
+          projectId: project.id,
+          name: project.name,
+          link,
+          asks: people.asks,
+        };
+      }),
+    );
   });
 }
 
