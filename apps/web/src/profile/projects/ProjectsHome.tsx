@@ -619,7 +619,9 @@ export function ProjectsHome({
     <div className={styles["page"]}>
       <PageBar
         title="Projects"
-        purpose="Every project, measured from its sources"
+        purpose={
+          empty ? "" : "Where each project stands, from what it’s connected to"
+        }
         stamp={stamp}
         tools={
           all.length ? (

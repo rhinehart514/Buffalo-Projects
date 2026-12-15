@@ -86,7 +86,7 @@ export const FORMULAS = {
   health: { name: "Health", line: "what its Stage expects, out of 100" },
   days: { name: "Days worked", line: "days with progress ÷ last 28" },
   pace: { name: "Pace", line: "this week ÷ average of the last 4" },
-  quiet: { name: "Quiet", line: "days since progress; amber at 14" },
+  quiet: { name: "Last progress", line: "days since progress; amber at 14" },
   happened: { name: "Went live", line: "live days ÷ work days, a week each" },
   sessions: { name: "Sessions", line: "progress under 90 min apart is one" },
   when: { name: "When", line: "progress by weekday × hour" },

@@ -80,3 +80,10 @@
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
 }
+
+/* A lane nothing has filled yet: a muted dash, never a second ask. */
+.laneNone {
+  display: block;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}

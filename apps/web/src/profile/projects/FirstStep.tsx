@@ -87,8 +87,7 @@ export function FirstStep({
             }}
           />
           <p className={styles["quiet"]}>
-            A repo, a site, a shop, a channel, a package or an events page.
-            Nothing built yet? It’s saved as an Idea.
+            Nothing built yet? It stays an Idea.
           </p>
         </div>
       ) : (
