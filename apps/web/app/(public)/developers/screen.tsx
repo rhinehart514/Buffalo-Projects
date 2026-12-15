@@ -220,13 +220,6 @@ function McpSetup() {
         >
           Glama
         </a>
-        , and installable as a Claude Code plugin or Gemini CLI extension from{" "}
-        <a
-          className={inlineLink}
-          href="https://github.com/rhinehart514/buffalo-projects-mcp"
-        >
-          our public tools repository
-        </a>
         .
       </p>
       <h3 className="mt-12 text-read font-medium text-ink">Tools</h3>
