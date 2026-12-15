@@ -67,6 +67,20 @@ export function JobsSinceYouLooked({
   href?: string;
 }) {
   const since = useJobsLastLooked();
+  // The rows themselves say which came since: each carries when it was first
+  // seen, and the list draws a blue edge on the new ones for a moment.
+  useEffect(() => {
+    if (since === undefined || since === null) {
+      return;
+    }
+    for (const row of document.querySelectorAll<HTMLElement>(
+      "[data-first-seen]",
+    )) {
+      if (Number(row.dataset["firstSeen"]) > since) {
+        row.dataset["new"] = "";
+      }
+    }
+  }, [since]);
   if (since === undefined || since === null) {
     return null;
   }

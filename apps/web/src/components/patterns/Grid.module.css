@@ -141,6 +141,26 @@
 .row[data-opened] > td {
   background: var(--color-hover);
 }
+/* New since this browser last looked: the selected row's 2px edge, in the
+   live blue, held long enough to find and then let go. The words above the
+   list keep saying how many came. */
+.row[data-new] > td:first-child {
+  animation: new-edge calc(var(--duration-ambient) * 2) var(--ease-out)
+    calc(var(--duration-ambient) * 3) both;
+}
+@keyframes new-edge {
+  from {
+    box-shadow: inset 2px 0 0 var(--color-live);
+  }
+  to {
+    box-shadow: inset 2px 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row[data-new] > td:first-child {
+    animation-timing-function: step-end;
+  }
+}
 .row:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: -2px;
