@@ -87,8 +87,8 @@ describe("project record tools", () => {
     }
   });
 
-  it("draw buffalo.project in the Your projects card, served on the same connection", async () => {
-    const { tool, resources, card } = await withClient(async (client) => {
+  it("draw buffalo.project and buffalo.team in the same card, served on the same connection", async () => {
+    const { tool, team, resources, card } = await withClient(async (client) => {
       const listed = (await client.listTools()).tools;
       const project = listed.find((t) => t.name === "buffalo.project");
       const uri = z
@@ -96,18 +96,20 @@ describe("project record tools", () => {
         .parse(project?._meta).ui.resourceUri;
       return {
         tool: project,
+        team: listed.find((t) => t.name === "buffalo.team"),
         resources: (await client.listResources()).resources,
         card: await client.readResource({ uri }),
       };
     });
     expect(tool?._meta).toEqual({
       ui: {
-        resourceUri: "ui://buffalo-projects/projects/v1.html",
+        resourceUri: "ui://buffalo-projects/projects/v2.html",
         visibility: ["model", "app"],
       },
     });
+    expect(team?._meta).toEqual(tool?._meta);
     expect(resources.map((resource) => resource.uri)).toContain(
-      "ui://buffalo-projects/projects/v1.html",
+      "ui://buffalo-projects/projects/v2.html",
     );
     const [contents] = card.contents;
     expect(contents?.mimeType).toBe("text/html;profile=mcp-app");

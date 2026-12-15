@@ -81,9 +81,60 @@ const oneProject = {
   },
 };
 
-async function host(initial: CallToolResult) {
+const teamRow = (
+  id: string,
+  name: string,
+  quiet: boolean,
+  score: number,
+  owner: string | null,
+) => ({
+  project: { id, name, line: "", status: "active" },
+  focus: quiet ? "No progress in 30 days." : "Worked 5 of the last 28 days.",
+  quiet,
+  stage: "building",
+  health: { score, urgent: [{ fact: `${name} has no site`, points: 20 }] },
+  weekDays: [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+  cells: {
+    owner: owner
+      ? {
+          kind: "value",
+          value: owner,
+          by: { kind: "agent", name: "Jacob", label: "Claude (signed in)" },
+          at: "2026-12-14T00:00:00.000Z",
+        }
+      : null,
+    days: { kind: "formula", value: 12 },
+  },
+});
+
+const team = {
+  team: { id: "t1", name: "469 Franklin", role: "owner" },
+  people: [{ name: "Jacob" }, { name: "Maya" }],
+  columns: [
+    { id: "owner", name: "Owner", kind: "value", valueType: "text" },
+    { id: "days", name: "Days", kind: "formula", formula: "daysWorked" },
+  ],
+  groupings: [{ id: "g1", name: "By owner" }],
+  rows: [
+    teamRow("busy-one", "Busy one", false, 42, "Maya"),
+    teamRow("quiet-one", "Quiet one", true, 8, null),
+  ],
+  readings: {
+    reallyWorkedOn: 1.4,
+    teamWeekDays: [1, 2, 3, 0, 4, 5, 2, 1, 0, 3, 6, 4],
+  },
+  view: null,
+  open: [{ projectId: "busy-one" }, { projectId: "busy-one" }],
+};
+
+type Respond = (request: Message) => CallToolResult;
+
+async function host(
+  initial: CallToolResult,
+  first: Respond = () => asText(oneProject),
+) {
   const sent: Message[] = [];
-  let respond: (request: Message) => CallToolResult = () => asText(oneProject);
+  let respond = first;
   const dom = new JSDOM(projectsCardHtml, {
     url: "https://widget.example.com",
     runScripts: "dangerously",
@@ -209,6 +260,140 @@ describe("Your projects card through the standard host bridge", () => {
     more.click();
     expect(dom.window.document.querySelectorAll(".row")).toHaveLength(11);
     expect(dom.window.document.querySelector(".more")).toBeNull();
+  });
+
+  it("draws a team as a standup, with its columns and the handoffs waiting", async () => {
+    const { dom, sent } = await host(asText(team));
+    await vi.waitFor(() =>
+      expect(dom.window.document.querySelector(".waiting")?.textContent).toBe(
+        "2 handoffs waiting",
+      ),
+    );
+    // One buffalo.team read carries the open handoffs: the card calls nothing else.
+    expect(
+      sent.filter((message) => message.method === "tools/call"),
+    ).toHaveLength(0);
+    expect(textOf(dom)).toContain("2 people · 2 projects · 1 quiet");
+    expect(textOf(dom)).toContain("1.4");
+    const rows = [...dom.window.document.querySelectorAll(".item")];
+    expect(rows[0]!.textContent).toContain("Busy one has no site");
+    expect(rows[0]!.textContent).toContain("42health");
+    expect(textOf(dom)).toContain("Seen only by this team.");
+    expect(rows[0]!.textContent).toContain("OwnerMaya");
+    expect(rows[0]!.textContent).toContain("Days12");
+    expect(rows[1]!.textContent).toContain("No progress in 30 days.");
+    expect(
+      rows[0]!.querySelector(".cell.editable")!.getAttribute("aria-label"),
+    ).toBe("Owner: Maya, written by Claude (signed in). Edit");
+  });
+
+  it("writes a value column in place with buffalo.column, then reads the table again", async () => {
+    const { dom, sent } = await host(asText(team), (message) => {
+      const name = message.params?.["name"];
+      if (name === "buffalo.column") {
+        return asText({ ok: true });
+      }
+      if (name === "buffalo.team") {
+        return asText({
+          ...team,
+          rows: [
+            teamRow("busy-one", "Busy one", false, 42, "Sam"),
+            team.rows[1],
+          ],
+        });
+      }
+      return asText({ counts: {} });
+    });
+    await vi.waitFor(() =>
+      expect(
+        dom.window.document.querySelectorAll(".cell.editable"),
+      ).toHaveLength(2),
+    );
+    dom.window.document
+      .querySelector<HTMLButtonElement>(".cell.editable")!
+      .click();
+    const input =
+      dom.window.document.querySelector<HTMLInputElement>(".cell-edit input")!;
+    expect(input.value).toBe("Maya");
+    input.value = "Sam";
+    dom.window.document
+      .querySelector<HTMLFormElement>(".cell-edit")!
+      .dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(textOf(dom)).toContain("OwnerSam"));
+    const write = sent.find(
+      (message) =>
+        message.method === "tools/call" &&
+        message.params?.["name"] === "buffalo.column",
+    );
+    expect(write?.params?.["arguments"]).toEqual({
+      teamId: "t1",
+      columnId: "owner",
+      projectId: "busy-one",
+      value: "Sam",
+    });
+  });
+
+  it("switches saved views through buffalo.team and opens a project with Back to the team", async () => {
+    const { dom, sent } = await host(asText(team), (message) => {
+      const name = message.params?.["name"];
+      if (name === "buffalo.team") {
+        return asText({
+          ...team,
+          view: {
+            groupingId: "g1",
+            groups: [
+              { group: "Maya", projectIds: ["busy-one"] },
+              { group: null, projectIds: ["quiet-one"] },
+            ],
+          },
+        });
+      }
+      if (name === "buffalo.project") {
+        return asText(oneProject);
+      }
+      return asText(oneProject);
+    });
+    await vi.waitFor(() => expect(textOf(dom)).toContain("2 handoffs waiting"));
+    dom.window.document
+      .querySelectorAll<HTMLButtonElement>(".view")[1]!
+      .click();
+    await vi.waitFor(() => expect(textOf(dom)).toContain("No value"));
+    // The re-read team carries its own open handoffs.
+    expect(textOf(dom)).toContain("2 handoffs waiting");
+    expect(
+      sent.some(
+        (message) =>
+          message.method === "tools/call" &&
+          message.params?.["name"] === "buffalo.team" &&
+          JSON.stringify(message.params?.["arguments"]) ===
+            JSON.stringify({ teamId: "t1", grouping: "g1" }),
+      ),
+    ).toBe(true);
+    dom.window.document.querySelector<HTMLButtonElement>(".row")!.click();
+    await vi.waitFor(() => expect(textOf(dom)).toContain("Approve publishing"));
+    const back = dom.window.document.querySelector<HTMLButtonElement>(".back")!;
+    expect(back.textContent).toBe("469 Franklin");
+    back.click();
+    expect(textOf(dom)).toContain("No value");
+  });
+
+  it("lists teams and opens one", async () => {
+    const { dom } = await host(
+      asText({ teams: [{ id: "t1", name: "469 Franklin", role: "owner" }] }),
+      (message) =>
+        message.params?.["name"] === "buffalo.team"
+          ? asText(team)
+          : asText({ counts: {} }),
+    );
+    await vi.waitFor(() => expect(textOf(dom)).toContain("Your teams"));
+    expect(textOf(dom)).toContain("You own it");
+    dom.window.document.querySelector<HTMLButtonElement>(".row")!.click();
+    await vi.waitFor(() =>
+      expect(textOf(dom)).toContain("2 people · 2 projects"),
+    );
+    expect(dom.window.document.querySelector(".back")?.textContent).toBe(
+      "Your teams",
+    );
   });
 
   it("says so instead of drawing a failed read", async () => {
