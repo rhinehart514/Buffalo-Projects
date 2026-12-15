@@ -253,7 +253,7 @@
 /* The keyboard's row (J, K): a 2px edge and the well behind it. */
 .row[data-active],
 .row[data-active] .rowHead {
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 
 .row[data-active] .rowHead {

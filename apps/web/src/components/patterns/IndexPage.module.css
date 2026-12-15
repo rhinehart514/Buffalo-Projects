@@ -117,7 +117,7 @@
 }
 @media (hover: hover) {
   .jump a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .jump a span,
@@ -295,7 +295,7 @@
 }
 @media (hover: hover) {
   .rest summary:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .rest[open] summary {
@@ -354,7 +354,7 @@
 }
 @media (hover: hover) {
   .links a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 .links a[aria-current="page"] {
@@ -524,7 +524,7 @@
 /* The current chip takes the sidebar's picked look: the well, no colour. */
 .chip[aria-current="page"] {
   border-color: var(--color-line-strong);
-  background: var(--color-well);
+  background: var(--color-hover);
   color: var(--color-ink);
 }
 

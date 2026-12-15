@@ -134,7 +134,7 @@
 
 @media (hover: hover) {
   .project:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }

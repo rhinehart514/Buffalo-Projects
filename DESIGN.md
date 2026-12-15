@@ -3,10 +3,10 @@ version: alpha
 name: Buffalo Projects
 description: The live, sourced record of Buffalo's builders, companies and opportunities, readable by people and agents.
 colors:
-  canvas: "#FAFAFB"
+  canvas: "#FFFFFF"
   card: "#FFFFFF"
-  well: "#F4F4F5"
-  hover: "#ECECEE"
+  well: "#FFFFFF"
+  hover: "#EFF6FF"
   ink: "#09090B"
   ink-2: "#52525B"
   ink-3: "#6A6A73"
@@ -122,7 +122,7 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
   button-secondary-hover:
-    backgroundColor: "{colors.well}"
+    backgroundColor: "{colors.hover}"
   field:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.control}"
@@ -159,9 +159,9 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 ## Rules
 
 1. Light only. No dark theme, no `dark:` variants, no dark surface, and no black cards (Jacob, 2026-12-14, overturning 12/10's ink `DeadlineTile`): a deadline is a mono count in a row like any other figure.
-2. Flat, edged by hairlines (2026-12-14, replacing 12/08's elevation). A card, a plate and the page pane are white with a 1px hairline (`shadow-card`, a ring, over `border: 1px solid transparent` so forced-colors mode still draws the edge); hovering one that opens something darkens the ring (`shadow-card-hover`). Only what floats casts a shadow: menus, popovers, drawers, modals and toasts on `shadow-float`. A 1px `line` divides rows, table cells, inputs and selected edges. Controls are flat fills. No glow, no gradient.
+2. Flat, edged by hairlines (2026-12-14, replacing 12/08's elevation). A card, a plate and the page pane are white with a 1px hairline (`shadow-card`, a ring, over `border: 1px solid transparent` so forced-colors mode still draws the edge); hovering one that opens something darkens the ring (`shadow-card-hover`). Only what floats casts a shadow: menus, popovers, drawers, modals and toasts on `shadow-float`. A 1px `line` divides rows, table cells, inputs and selected edges. No light gray fills (Jacob, 2026-12-15): the page, cards, wells and secondary buttons are all white, and a hairline, not a gray fill, gives a box its shape. No glow, no gradient.
 3. Small radii: `mark` 2 for data marks (a bar, a swatch, a diagram unit), `tag` 4, `control` 6, `well` 8, `menu` and `card` 10. Every `border-radius` is one of these, `0`, `50%` for a true circle, or `inherit`. A nested radius is the outer minus the inset between them (a segmented track is `well` 8 around 4px thumbs at 4px; a menu is `menu` 10 around 4px items at 6px). Past 24px of inset they are separate surfaces. `pill` only for avatars, dots, a switch and its thumb, a sheet's grab bar, and thin progress lines; never a button, chip or field.
-4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
+4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. The one exception is `hover`, a faint blue tint (#EFF6FF) for a hovered or selected row, chip or nav item, so those states are never gray. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
 5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
 6. Every text token reads at 4.5:1 or more on every surface it can sit on, row hover included (`ink-3` darkened to #6A6A73 on 2026-12-14 so metadata no longer fails inside a `well` or under a hovered row). `live` (3.65:1 on white) is never text and never a fill under text.
 7. Type. Linear's interface scale (Jacob, 2026-12-15). What is scanned or pressed is 13: rows, cells, labels, buttons, nav and one-line notes (`text-body`, `text-control`). What is read is 15 at a looser 1.6 line: paragraphs, guide, report and about prose, answers under a question, empty-state and sheet sentences (`text-read`), and the line under a page title (`text-lede`). A list row's second line stays 13; a paragraph is 15. Titles are display sizes, tracked tighter as they grow: a section title 15 (`text-title`), a page title and a number 24 (`text-page`, `text-number`), the hero 32 (`text-hero`); each carries its own letter-spacing and line-height tokens. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold; 600 (`font-weight-semibold`) exists for a display title that needs it and is not used for text. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.

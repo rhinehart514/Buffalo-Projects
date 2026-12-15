@@ -122,7 +122,7 @@
 
 .filter[aria-pressed="true"] {
   border-color: var(--color-line-strong);
-  background: var(--color-well);
+  background: var(--color-hover);
   color: var(--color-ink);
 }
 
@@ -278,7 +278,7 @@
 /* The pick: a neutral well ground and the action edge, never a blue tint. */
 .card[data-selected],
 .run[data-selected] {
-  background: var(--color-well);
+  background: var(--color-hover);
   box-shadow: inset 2px 0 0 var(--color-action);
 }
 

@@ -718,7 +718,7 @@ export default async function EventDetailPage({ params }: Props) {
               word of the next one. */}
           {native && !(series && series.upcoming.length >= 2) ? null : (
             <InterestControl
-              className="pb-5"
+              className="pt-2 pb-5"
               target={{
                 kind: "event",
                 id: targetIdFromHref(view.detailPath),

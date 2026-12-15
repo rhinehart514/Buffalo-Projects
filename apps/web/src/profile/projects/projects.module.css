@@ -245,7 +245,7 @@
 
 .stages li {
   padding-top: calc(var(--spacing) * 2);
-  border-top: calc(var(--spacing) * 1) solid var(--color-well);
+  border-top: calc(var(--spacing) * 1) solid var(--color-line);
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
   color: var(--color-ink-3);
@@ -471,6 +471,7 @@
 
 .pane[data-focus] {
   background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .inline {
@@ -634,7 +635,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 2);
   padding-left: calc(var(--spacing) * 2.5);
-  border-left: 2px solid var(--color-well);
+  border-left: 2px solid var(--color-line);
   font-size: var(--text-meta);
   color: var(--color-ink-3);
 }
@@ -653,7 +654,7 @@
    the rung below, then its words come up to full ink. */
 .ladder li[data-rose] {
   position: relative;
-  border-left-color: var(--color-well);
+  border-left-color: var(--color-line);
   animation: rung-words var(--duration-settle) var(--ease-out)
     calc(var(--duration-settle) * 1.5) both;
 }

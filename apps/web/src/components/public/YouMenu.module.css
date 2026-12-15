@@ -32,7 +32,7 @@
 
 @media (hover: hover) {
   .who:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
@@ -88,7 +88,7 @@
 
 @media (hover: hover) {
   .settings:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }
@@ -149,7 +149,7 @@
 
 @media (hover: hover) {
   .places a:hover {
-    background: var(--color-well);
+    background: var(--color-hover);
   }
 }
 
