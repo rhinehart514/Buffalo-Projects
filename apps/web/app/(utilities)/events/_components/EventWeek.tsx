@@ -837,22 +837,6 @@ function WeekBody({
           ) : null}
           <h2 className={styles["phoneDay"]}>{phoneDay.day.label}</h2>
           <ol className={styles["list"]}>
-            {phoneRuns.length > 0 ? (
-              <li className={styles["listRow"]}>
-                <span className={styles["listTime"]}>Several days</span>
-                <div className={styles["listItems"]}>
-                  {phoneRuns.map(({ card, when: days }) => (
-                    <Card
-                      key={card.key}
-                      card={card}
-                      selected={false}
-                      dim={false}
-                      note={days}
-                    />
-                  ))}
-                </div>
-              </li>
-            ) : null}
             {phoneDay.allDay.length + phoneDay.piles.length > 0 ? (
               <li className={styles["listRow"]}>
                 <span className={styles["listTime"]}>All day</span>
@@ -872,6 +856,25 @@ function WeekBody({
                   </div>
                 </li>
               ))}
+            {/* What runs all week goes under the day's own events, so a
+                phone opens on what happens today, not the same library
+                programs every day. */}
+            {phoneRuns.length > 0 ? (
+              <li className={styles["listRow"]}>
+                <span className={styles["listTime"]}>Several days</span>
+                <div className={styles["listItems"]}>
+                  {phoneRuns.map(({ card, when: days }) => (
+                    <Card
+                      key={card.key}
+                      card={card}
+                      selected={false}
+                      dim={false}
+                      note={days}
+                    />
+                  ))}
+                </div>
+              </li>
+            ) : null}
           </ol>
           {phoneDay.count === 0 ? (
             <p className={styles["empty"]}>

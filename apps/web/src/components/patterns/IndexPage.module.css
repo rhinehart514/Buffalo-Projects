@@ -514,3 +514,31 @@
   background: var(--color-well);
   color: var(--color-ink);
 }
+
+/* Chips and the jump strip scroll sideways when they outrun the column. The
+   end fades while more waits past it, and the fade leaves once the strip is
+   scrolled to its end, driven by the scroll itself. A strip that fits never
+   fades; browsers without scroll timelines keep the plain strip. */
+@supports (animation-timeline: scroll()) {
+  .toolbar ul,
+  .jump ol {
+    mask-image: linear-gradient(
+      to right,
+      var(--color-black) calc(100% - calc(var(--spacing) * 12)),
+      transparent
+    );
+    mask-repeat: no-repeat;
+    mask-size: calc(100% + calc(var(--spacing) * 12)) 100%;
+    animation: strip-more linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes strip-more {
+  from {
+    mask-size: 100% 100%;
+  }
+  to {
+    mask-size: calc(100% + calc(var(--spacing) * 12)) 100%;
+  }
+}

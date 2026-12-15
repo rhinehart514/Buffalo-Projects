@@ -586,19 +586,13 @@ export default async function EventDetailPage({ params }: Props) {
     ],
   };
 
+  // The line under the title names the host and the figures beside it the
+  // day and start, so the facts say only what those don't, such as when it
+  // ends.
   const facts = [
-    [
-      "Host",
-      host ? (
-        <Link href={organizationPath(host.slug)}>{view.host}</Link>
-      ) : (
-        view.host
-      ),
-    ],
     ...(upcomingDate
       ? ([
-          ["Date", longEventDate(upcomingDate)],
-          ...(time ? ([["Time", time]] as const) : []),
+          ...(time?.includes(" to ") ? ([["Time", time]] as const) : []),
           ...(record.isRecurring || record.occurrenceDates.length > 1
             ? ([["Schedule", readableSchedule(view.dateOrCadence)]] as const)
             : []),
@@ -614,9 +608,7 @@ export default async function EventDetailPage({ params }: Props) {
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),
-    // An Organization's own event may not say who it's for.
-    ...(view.audience.trim() ? ([["Audience", view.audience]] as const) : []),
-    ["Type", view.type],
+    // What it is and who it's for are the sentence under the title.
     ...(record.admission
       ? ([
           [
@@ -814,11 +806,6 @@ export default async function EventDetailPage({ params }: Props) {
       <EventFacts
         // The host wrote a native event's page: no source to credit or check.
         title={native ? "When and where" : "Event details"}
-        lead={
-          native
-            ? ""
-            : "Published information from the credited organizer source."
-        }
         facts={native ? nativeFacts : facts}
         notices={[
           ...(native

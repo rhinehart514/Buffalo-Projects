@@ -9,6 +9,7 @@ import { IndexAnswers, IndexLinks } from "@/components/patterns/IndexPage";
 import { buildHolidayThemePage } from "@/events/holidayPages";
 import {
   HOLIDAYS_PATH,
+  HOLIDAY_THEMES,
   HOLIDAY_THEME_SLUGS,
   findHolidayTheme,
 } from "@/events/holidays";
@@ -109,21 +110,27 @@ export default async function HolidayThemePage({ params }: Props) {
           { label: "Events", href: "/events" },
           { label: "Holidays", href: HOLIDAYS_PATH },
         ]}
-        aside={
-          <IndexLinks
-            title="Other holidays"
-            links={[
-              {
-                href: HOLIDAYS_PATH,
-                label: `Holiday events in Buffalo ${page.year}`,
-              },
-              ...page.siblings.map((sibling) => ({
-                href: sibling.path,
-                label: sibling.label,
+        chips={{
+          label: "Holidays",
+          current: page.path,
+          links: [
+            { href: HOLIDAYS_PATH, label: "All holidays" },
+            ...[
+              { ...theme, path: page.path, count: page.count },
+              ...page.siblings,
+            ]
+              .sort(
+                (a, b) =>
+                  HOLIDAY_THEMES.findIndex((one) => one.slug === a.slug) -
+                  HOLIDAY_THEMES.findIndex((one) => one.slug === b.slug),
+              )
+              .map((link) => ({
+                href: link.path,
+                label: link.label,
+                count: link.count,
               })),
-            ]}
-          />
-        }
+          ],
+        }}
         more={
           <>
             <IndexAnswers title="Quick answers" answers={page.answers} />

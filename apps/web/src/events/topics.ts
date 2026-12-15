@@ -416,6 +416,18 @@ function clock(minutes: number): string {
 }
 
 /**
+ * Minutes after midnight the event starts on `date`, as published; null when
+ * the source gave no time for that day.
+ */
+export function eventStartMinutes(
+  dateOrCadence: string,
+  date: string,
+): number | null {
+  const timing = parseLocalEventTiming(dateOrCadence, date);
+  return timing && timing.startDate >= date ? timing.startMinutes : null;
+}
+
+/**
  * The published start time, with the end only when the host stated one;
  * null when the source gave no time.
  */
