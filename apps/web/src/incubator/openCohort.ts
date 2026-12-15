@@ -10,6 +10,4 @@ export const OPEN_COHORT_INTEREST = {
   time: WEEKLY_MEETING_TIME,
   planningWindow: `Every ${WEEKLY_COHORT_NIGHT.day}, ${WEEKLY_COHORT_NIGHT.hours}`,
   status: `Interest form open; we meet ${WEEKLY_MEETING_TIME}`,
-  otherDays:
-    "Tuesdays don’t work for you? We’re planning groups on other days too. Register interest to hear when they’re set.",
 } as const;

@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { countFunding } from "./catalog";
 import type { FundingProgram } from "./contracts";
 import {
+  formatDollars,
   fundingAmount,
-  fundingClosingWithin,
+  fundingCountFigures,
   fundingDaysLeft,
   fundingEligibilityQuotes,
   fundingPlace,
   fundingTown,
   fundingWhenCounted,
+  organizerShortName,
 } from "./display";
 
 function program(overrides: Partial<FundingProgram> = {}): FundingProgram {
@@ -69,25 +72,8 @@ describe("funding display", () => {
     ).toBeNull();
   });
 
-  it("keeps deadlines inside the window, soonest first", () => {
-    const later = program({
-      id: "later",
-      name: "Later",
-      deadline: "2027-01-15",
-    });
-    const far = program({ id: "far", name: "Far", deadline: "2027-03-01" });
-    const rolling = program({ id: "r", status: "rolling", deadline: null });
-    expect(
-      fundingClosingWithin(
-        [later, far, rolling, program()],
-        "2026-12-10",
-        40,
-      ).map((entry) => entry.id),
-    ).toEqual(["test-program", "later"]);
-  });
-
   it("states only the amount the award fact says, with its own limit word", () => {
-    expect(fundingAmount(program())).toBe("$100K");
+    expect(fundingAmount(program())).toBe("$100,000");
     expect(fundingAmount(award("Grants of up to $25,000 per business."))).toBe(
       "Up to $25,000",
     );
@@ -102,7 +88,7 @@ describe("funding display", () => {
     ).toBe("Typically $75,000");
     expect(
       fundingAmount(award("Microloans of $500 to $25,000, and more.")),
-    ).toBe("$500 to $25,000");
+    ).toBe("$500–$25,000");
     expect(
       fundingAmount(
         award("Includes financial resources; no amount is stated."),
@@ -111,6 +97,54 @@ describe("funding display", () => {
     expect(
       fundingAmount(program({ facts: program().facts.slice(1) })),
     ).toBeNull();
+  });
+
+  it("says money one way: whole dollars, then millions and billions in words", () => {
+    expect(formatDollars(20_000)).toBe("$20,000");
+    expect(formatDollars(287_500)).toBe("$287,500");
+    expect(formatDollars(1_000_000)).toBe("$1 million");
+    expect(formatDollars(311_300_000)).toBe("$311.3 million");
+    expect(formatDollars(1_200_000_000)).toBe("$1.2 billion");
+    expect(
+      fundingAmount(award("Typically $75,000 to $200,000 per project.")),
+    ).toBe("Typically $75,000–$200,000");
+    expect(fundingAmount(award("Loans up to $1M for equipment."))).toBe(
+      "Up to $1 million",
+    );
+  });
+
+  it("names an organizer without its aside", () => {
+    expect(
+      organizerShortName(
+        "Reach East (The Exchange at Beverly Gray and The Foundry)",
+      ),
+    ).toBe("Reach East");
+    expect(organizerShortName("Launch NY")).toBe("Launch NY");
+  });
+
+  it("counts the open list one way: open, closing soon, opening later", () => {
+    const counts = countFunding("2026-12-15", [
+      program(),
+      program({ id: "far", deadline: "2027-03-01" }),
+      program({ id: "r", status: "rolling", deadline: null }),
+      program({
+        id: "u",
+        status: "upcoming",
+        deadline: null,
+        opensAt: "2027-01-11",
+      }),
+      program({ id: "gone", deadline: "2026-12-01" }),
+    ]);
+    expect(counts).toEqual({
+      open: 3,
+      closing: 1,
+      closingDays: 40,
+      rolling: 1,
+      upcoming: ["2027-01-11"],
+    });
+    expect(
+      fundingCountFigures(counts).map((f) => `${f.value} ${f.label}`),
+    ).toEqual(["3 open", "1 closes within 40 days", "1 opens Jan 11"]);
   });
 
   it("counts a deadline in days in the list, and says the rest in words", () => {

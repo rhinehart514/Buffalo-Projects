@@ -134,7 +134,7 @@ test.describe("Edge Cases — Images and Links", () => {
     const images = page.locator("img");
     const count = await images.count();
     await expect(
-      page.getByRole("heading", { name: "Find your people." }),
+      page.getByRole("heading", { name: "Tuesday nights at 469 Franklin" }),
     ).toBeVisible();
 
     for (let i = 0; i < count; i++) {

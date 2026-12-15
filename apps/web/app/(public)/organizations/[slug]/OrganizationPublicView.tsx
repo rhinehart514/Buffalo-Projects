@@ -747,7 +747,7 @@ export function OrganizationPublicView({
       {funding.length > 0 ? (
         <DetailSection
           id="organization-funding"
-          title={`Money and programs from ${organization.displayName}`}
+          title={`Funding from ${organization.displayName}`}
         >
           <ul className={styles["relationList"]}>
             {funding.map((program) => (

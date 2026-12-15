@@ -6,8 +6,6 @@ import { FundingActions } from "../FundingActions";
 
 import { Link } from "@/components/common/Link";
 import {
-  DetailEvent,
-  DetailFeed,
   DetailHead,
   DetailPage,
   DetailProperties,
@@ -23,13 +21,12 @@ import {
   getOpenFunding,
   listOpenFunding,
 } from "@/funding/catalog";
-import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
+import { FUNDING_KIND_LABELS } from "@/funding/contracts";
 import type { FundingProgram } from "@/funding/contracts";
 import {
   fundingActionProps,
   fundingAmount,
   fundingDaysLeft,
-  fundingDueSoon,
   fundingEligibilityQuotes,
   fundingPlace,
   fundingTown,
@@ -75,16 +72,6 @@ export async function generateMetadata({
   });
 }
 
-/** Two letters for who said it: the organizer. */
-function initials(name: string): string {
-  return name
-    .split(/\s+/u)
-    .filter((word) => /^[A-Za-z0-9]/u.test(word))
-    .slice(0, 2)
-    .map((word) => word[0]!.toUpperCase())
-    .join("");
-}
-
 /**
  * The program's own place: Rochester's river when its location fact puts it
  * in Rochester, else its town's photo; none when its page names no town.
@@ -100,18 +87,15 @@ function coverPhoto(program: FundingProgram): PlacePhoto | null {
 }
 
 /**
- * Up to three of what its page states: the amount, when, where. A deadline
- * is left to the tile under the name, which counts its days, so the date is
- * not said twice in the head.
+ * What its page states, beside the name: the amount and where. When to
+ * apply is said once, in the Deadline line of the side (or the tile under
+ * the name, which counts a dated one down).
  */
 function programFigures(program: FundingProgram): PageFigure[] {
   const amount = fundingAmount(program);
   const place = fundingPlace(program);
   return [
     ...(amount ? [{ value: amount, label: "stated award" }] : []),
-    ...(program.status === "deadline"
-      ? []
-      : [{ value: fundingWhen(program), label: "when" }]),
     ...(place ? [{ value: place, label: "where" }] : []),
   ];
 }
@@ -156,7 +140,7 @@ export default async function FundingProgramPage({
       },
       breadcrumbList([
         {
-          name: "Money and programs for founders",
+          name: "Funding for builders in Buffalo and WNY",
           url: publicPageUrl(FUNDING_PATH),
         },
         { name: program.name, url: pageUrl },
@@ -174,7 +158,7 @@ export default async function FundingProgramPage({
           cover ? <PlaceBand photo={cover} tone="color" size="cover" /> : null
         }
         trail={[
-          { label: "Money and programs", href: FUNDING_PATH },
+          { label: "Funding", href: FUNDING_PATH },
           { label: program.name },
         ]}
         side={
@@ -206,17 +190,11 @@ export default async function FundingProgramPage({
             <DetailProperty label="Kind">
               {FUNDING_KIND_LABELS[program.kind]}
             </DetailProperty>
-            <DetailProperty
-              label={program.status === "deadline" ? "Apply by" : "When"}
-            >
-              <DetailWord
-                tone={fundingDueSoon(program, today) ? "live" : undefined}
-              >
-                {program.status === "deadline" && program.deadline
-                  ? formatBuffaloDate(program.deadline)
-                  : fundingWhen(program)}
-              </DetailWord>
-            </DetailProperty>
+            {program.status === "deadline" ? null : (
+              <DetailProperty label="Deadline">
+                <DetailWord>{fundingWhen(program)}</DetailWord>
+              </DetailProperty>
+            )}
           </DetailProperties>
         }
       >
@@ -229,7 +207,7 @@ export default async function FundingProgramPage({
             <DeadlineTile
               className={styles["programDeadline"]}
               days={daysLeft}
-              title={`apply by ${formatBuffaloDate(program.deadline ?? "", { month: "short", day: "numeric", year: undefined })}`}
+              title={`apply by ${fundingWhen(program)}`}
               detail={`On ${sourceHost(program.applyUrl ?? program.sourceUrl)}`}
             />
           )}
@@ -265,16 +243,15 @@ export default async function FundingProgramPage({
             title="What their page says"
             count={otherFacts.length}
           >
-            <DetailFeed>
+            <ul className={styles["quotes"]}>
               {otherFacts.map((fact) => (
-                <DetailEvent
-                  key={`${fact.field}-${fact.quote}`}
-                  mark={initials(program.organizer.name)}
-                  line={`${FUNDING_FACT_LABELS[fact.field]}: ${fact.text}`}
-                  quote={`“${fact.quote}”`}
-                />
+                <li key={`${fact.field}-${fact.quote}`}>
+                  <blockquote cite={program.sourceUrl}>
+                    &ldquo;{fact.quote}&rdquo;
+                  </blockquote>
+                </li>
               ))}
-            </DetailFeed>
+            </ul>
           </DetailSection>
         ) : null}
         <DetailSection id="source" title="Where this comes from">

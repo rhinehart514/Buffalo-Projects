@@ -874,11 +874,7 @@ export function ProjectsHome({
             />
           </div>
         ) : all.length || starting ? (
-          <AroundYou
-            around={around}
-            className={styles["around"]}
-            {...(starting ? { title: "Coming up in Buffalo" } : {})}
-          />
+          <AroundYou around={around} className={styles["around"]} />
         ) : null}
       </div>
     </div>

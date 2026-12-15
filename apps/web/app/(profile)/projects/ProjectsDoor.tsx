@@ -205,11 +205,7 @@ export function ProjectsDoor({
         </form>
         <AgentWay wants={wants} onWants={onWants} onPaste={() => onBring([])} />
         {around ? (
-          <AroundYou
-            around={around}
-            title="Coming up in Buffalo"
-            className={styles["around"]}
-          />
+          <AroundYou around={around} className={styles["around"]} />
         ) : null}
       </div>
     </div>
