@@ -85,7 +85,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [Public MCP](${SITE_URL}/mcp): Accountless, rate-limited Streamable HTTP for jobs, events, organizations, funding and project checks. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Every tool reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [MCP](${SITE_URL}/mcp): Streamable HTTP, mainly for a person's own projects and account, so every call needs a free Buffalo Projects account: an MCP client opens sign-in (OAuth 2.1 with PKCE) when it connects, or send an agent key from ${SITE_URL}/agents. Rate-limited. Beside the person's own buffalo.* tools, its ${PUBLIC_MCP_TOOLS.length} tools for jobs, events, organizations, funding and project checks: ${PUBLIC_MCP_TOOLS.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
 - [A2A agent card](${SITE_URL}/.well-known/agent-card.json): The same capabilities as an Agent2Agent card (skills, examples, the MCP endpoint), for agent registries.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.

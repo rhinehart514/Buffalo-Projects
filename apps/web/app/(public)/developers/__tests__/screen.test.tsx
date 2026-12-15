@@ -24,7 +24,7 @@ describe("DevelopersScreen", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/no account or API key is needed/),
+      screen.getByText(/one MCP server for agents with a free account/),
     ).toBeInTheDocument();
 
     for (const name of [
@@ -62,9 +62,11 @@ describe("DevelopersScreen", () => {
     });
     expect(screen.queryByText(/buffalo-projects"?\s/u)).toBeNull();
     expect(document.body.textContent).not.toContain("Apps & Connectors");
+    // Every call needs an account (12/15): no step leaves sign-in off.
     expect(document.getElementById("mcp")!.textContent).toContain(
-      "Have projects here? Use https://buffaloprojects.com/api/agent/mcp instead and sign in when your app asks.",
+      "Every call needs a free Buffalo Projects account",
     );
+    expect(document.body.textContent).not.toMatch(/authentication off/iu);
     expect(screen.getAllByText(/Add custom connector/).length).toBeGreaterThan(
       0,
     );

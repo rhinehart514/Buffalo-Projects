@@ -57,12 +57,13 @@ Newest first. Strategy notes in the untracked `founder/` folder are not commitme
 - **11/29: builders get the record before the network.** Two months of participation features (asks, credits, responses, vouches, teams, the waitlist) produced 1 recent non-admin account, 0 recent non-admin work entries and 0 outside MCP callers in 7 days. `/builders` and `/asks` are empty, and every builder button ends at the closed beta. The ten drafts built by hand from public evidence (11/26) were too thin and too old to be worth having. So the builder side stops building for a network and builds what one person gets alone. The full rules are under [Builders](#builders).
 - **11/29: Opportunity to Action retired** in favor of the 11/17 frame. The `/shipped` Build area, exhibit and production pages left the public site; their code was deleted 12/9, and account deletion still reaches their stored records.
 - **11/24: how people take part in projects.** Buffalo Projects is the ground, not a studio: it never picks projects, places people, sets terms, takes a stake or matches anyone.
+- **12/15: the MCP needs an account.** It is mainly for a person's own projects and account, and it is the live service, not a sandbox. Every call to `/mcp` signs in (OAuth or an agent key from `/agents`); jobs, events and funding stay free and keyless on the site, the JSON API, the feeds and the CSV files.
 - **11/17: startup ecosystem infrastructure** (the frame above).
 - **10/14: show only what the source says.** Pay appears only when the employer posted it. Nothing inferred about an organization goes public without its say. Employers can opt out (`apps/web/src/jobs/employerOptOuts.ts`).
 - **10/14: Tuesday nights are a check-in, not co-working.** Everyone shares what got done and what's next, then open time for feedback. Weekly since October 13. Schedule and cancellations: `apps/web/src/incubator/weeklyNight.ts`.
 - **469 Franklin is independently operated.** Its operator approves equipment, access, safety and participation. Public copy says "independently operated" and never that Buffalo Projects owns or runs the space.
 - **9/29: not profit-driven.** Jobs and labor data are open, attributed civic data, published under CC BY 4.0. Legal nonprofit status is unconfirmed; check before relying on any nonprofit-only license.
-- **9/29, 10/22: discovery is free.** Jobs, events and public MCP access need no account or payment, and there is no paywall on the jobs API. Free discovery does not promise free admission to someone else's event, unlimited compute or unrestricted redistribution of licensed data. Institutions may pay later for derived data; nothing is for sale and no price is set.
+- **9/29, 10/22: discovery is free.** Jobs and events need no account or payment on the site, the API and the data files (the MCP needs a free account since 12/15), and there is no paywall on the jobs API. Free discovery does not promise free admission to someone else's event, unlimited compute or unrestricted redistribution of licensed data. Institutions may pay later for derived data; nothing is for sale and no price is set.
 - **9/21: rolling participation.** A 12-week arc instead of synchronized batches. A public day should feel like a science fair: real work, talk to its makers. The weekly obligation (ship a project or open-source a useful one) belongs to the team, never to participants, customers or partners.
 
 ## Boundaries
@@ -125,7 +126,7 @@ A page for each named body we know through evidence: employers, nonprofits, prog
 
 ### Agent access
 
-The record from whatever agent a builder or institution already runs, free and without an account. If a person can read it on the site, an agent can reach it. Endpoints and tools: [mcp.md](mcp.md).
+The record from whatever agent a builder or institution already runs, free with a Buffalo Projects account (12/15). If a person can read it on the site, a signed-in agent can reach it. Endpoints and tools: [mcp.md](mcp.md).
 
 - A new public read ships to MCP in the same change, with a protocol test and a production tool-list check after deploy.
 - Answer usage questions with `pnpm --filter @buffalo/web mcp:usage`, never raw request counts.

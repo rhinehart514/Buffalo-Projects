@@ -7,7 +7,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { handlePublicMcpRequest } from "./handler";
+import { signedInMcp } from "@/test/signedInMcp";
 import { createPublicMcpServer } from "./publicServer";
 
 import {
@@ -201,8 +201,8 @@ async function connect(
           const body = await request.clone().json();
           methods.push(body.method);
         }
-        return handlePublicMcpRequest(request, {
-          enforceRateLimit: async () => ({ allowed: true }),
+        return signedInMcp(request, {
+          limitIp: async () => ({ allowed: true }),
           createServer,
         });
       },
@@ -216,7 +216,7 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     const { client, methods } = await connect();
     const receipt = await runPluginAcceptance(client);
     expect(receipt).toMatchObject({
-      toolCount: 23,
+      toolCount: 22,
       resourceUri: discoveryAppResourceUri,
       protocolAcceptance: "passed",
       hostInstallation: "not observed",

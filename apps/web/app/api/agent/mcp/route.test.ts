@@ -45,8 +45,8 @@ const keys = new Map([
 
 const recorded: { keyId: string; calls: readonly AgentCallInput[] }[] = [];
 
-function handler() {
-  return createAgentMcpPostHandler({
+function deps() {
+  return {
     recordCalls: async (grant, calls) => {
       if (grant.actor.kind === "agent" && calls.length) {
         recorded.push({ keyId: grant.actor.keyId, calls });
@@ -59,7 +59,11 @@ function handler() {
         (request.headers.get("Authorization") ?? "").replace("Bearer ", ""),
       ) ?? null,
     baseUrl: () => BASE_URL,
-  });
+  } satisfies Parameters<typeof createAgentMcpPostHandler>[0];
+}
+
+function handler() {
+  return createAgentMcpPostHandler(deps());
 }
 
 const initialize = {
@@ -152,7 +156,7 @@ describe("/api/agent/mcp", () => {
     );
     // A signed-in agent is told it is signed in, and that this is no sandbox.
     expect(body.result?.instructions).toMatch(
-      /^Buffalo Projects is mainly for a person's own work, and this connection is signed in as them/u,
+      /^Buffalo Projects is mainly for a person's own work, and every connection is signed in as one person/u,
     );
     expect(body.result?.instructions).toContain("not a test or sandbox");
 
@@ -190,22 +194,33 @@ describe("/api/agent/mcp", () => {
     );
   });
 
-  it("is one server: /mcp with a key answers exactly as this route", async () => {
-    const post = handler();
-    const viaPublic = await handlePublicMcpRequest(
+  it("is one server: /mcp answers exactly as this route, and nothing without a key", async () => {
+    const viaMcp = await handlePublicMcpRequest(
       rpc("tools/list", undefined, { Authorization: `Bearer ${AGENT_KEY}` }),
-      {
-        enforceRateLimit: async () => ({ allowed: true }),
-        createServer: () => {
-          throw new Error("a keyed call never builds the accountless server");
-        },
-        keyed: post,
-      },
+      deps(),
     );
-    const names = ((await reply(viaPublic)).result?.tools ?? []).map(
+    const names = ((await reply(viaMcp)).result?.tools ?? []).map(
       (tool) => tool.name,
     );
-    expect(names.sort()).toEqual((await toolNames(post, AGENT_KEY)).sort());
+    expect(names.sort()).toEqual(
+      (await toolNames(handler(), AGENT_KEY)).sort(),
+    );
+
+    const noKey = await handlePublicMcpRequest(
+      new Request("https://buffaloprojects.com/mcp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/event-stream",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+      deps(),
+    );
+    expect(noKey.status).toBe(401);
+    expect(noKey.headers.get("WWW-Authenticate")).toContain(
+      `resource_metadata="${BASE_URL}/.well-known/oauth-protected-resource/mcp"`,
+    );
   });
 
   it("runs each tool as the key's owner against the site's own API", async () => {

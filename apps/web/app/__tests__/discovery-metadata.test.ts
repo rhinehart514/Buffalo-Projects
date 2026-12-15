@@ -376,9 +376,7 @@ describe("public discovery metadata", () => {
     expect(machineManifest.current_actions.events_mcp).toBe(
       "https://buffaloprojects.com/mcp",
     );
-    expect(llmsText).toContain(
-      "- [Public MCP](https://buffaloprojects.com/mcp):",
-    );
+    expect(llmsText).toContain("- [MCP](https://buffaloprojects.com/mcp):");
     expect(llmsText).not.toMatch(/\/api\/(?:jobs|events)\/mcp/u);
     expect(llmsText).toContain(
       "- [Developer documentation](https://buffaloprojects.com/developers):",

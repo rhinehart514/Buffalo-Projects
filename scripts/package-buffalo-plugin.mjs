@@ -289,8 +289,8 @@ export async function validatePackage(
   keys(server.extensions["com.openai"], ["auth"], "remote server OpenAI extension");
   keys(server.extensions["com.openai"].auth, ["type"], "remote server auth");
   assert(
-    server.extensions["com.openai"].auth.type === "none",
-    'The public MCP server needs no sign-in, so auth.type must be "none"',
+    server.extensions["com.openai"].auth.type === "oauth",
+    'Every call to /mcp needs an account (12/15), so auth.type must be "oauth"',
   );
   assert(
     server.type === "streamable-http" && server.url === remoteURL,

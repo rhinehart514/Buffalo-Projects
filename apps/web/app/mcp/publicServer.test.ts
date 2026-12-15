@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { POST as eventsMcpPost } from "../api/events/mcp/route";
 import { GET as jobsMcpGet, POST as jobsMcpPost } from "../api/jobs/mcp/route";
 
-import { handlePublicMcpRequest } from "./handler";
+import { signedInMcp } from "@/test/signedInMcp";
 import { createPublicMcpServer } from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
@@ -190,7 +190,7 @@ async function post(
   method: string,
   params?: ToolCallParameters | InitializeParameters,
 ) {
-  return handlePublicMcpRequest(
+  return signedInMcp(
     new Request("https://buffaloprojects.com/mcp", {
       method: "POST",
       headers: {
@@ -200,7 +200,7 @@ async function post(
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     }),
     {
-      enforceRateLimit: async () => ({ allowed: true }),
+      limitIp: async () => ({ allowed: true }),
       createServer: () =>
         createPublicMcpServer({
           publicReader,
@@ -949,7 +949,7 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
       { firstSeenAt: string; removedAt: string | null }
     > = {},
   ) {
-    const response = await handlePublicMcpRequest(
+    const response = await signedInMcp(
       new Request("https://buffaloprojects.com/mcp", {
         method: "POST",
         headers: {
@@ -964,7 +964,7 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
         }),
       }),
       {
-        enforceRateLimit: async () => ({ allowed: true }),
+        limitIp: async () => ({ allowed: true }),
         createServer: () =>
           createPublicMcpServer({
             publicReader,
@@ -1086,12 +1086,10 @@ describe("every public read result says how to credit it (12/15)", () => {
     }
     expect(isCreditedTool("report_job_issue")).toBe(false);
     expect(isCreditedTool("show_buffalo_opportunities")).toBe(false);
-    expect(isCreditedTool("sign_in")).toBe(false);
     // A new public read fails here until it is credited (src/adapters/mcp/credit.ts).
     const uncredited = new Set([
       "report_job_issue",
       "show_buffalo_opportunities",
-      "sign_in",
     ]);
     for (const name of PUBLIC_MCP_TOOLS) {
       expect(isCreditedTool(name), name).toBe(!uncredited.has(name));

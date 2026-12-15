@@ -75,18 +75,10 @@ function Limit({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Every client's setup, from the one list Agents and /chatgpt use too. */
-function ClientSteps({
-  url,
-  signIn,
-  label,
-}: {
-  url: string;
-  signIn: boolean;
-  label: string;
-}) {
+function ClientSteps({ url, label }: { url: string; label?: string }) {
   return (
     <div className="mt-8 grid gap-8 md:grid-cols-2">
-      {agentClients(url, { signIn }).map((client) => (
+      {agentClients(url).map((client) => (
         <SetupStep key={client.client} title={client.client}>
           {client.steps ? <p>{client.steps}</p> : null}
           {client.install ? (
@@ -102,9 +94,9 @@ function ClientSteps({
           {client.code ? (
             <CodeBlock
               label={
-                signIn
-                  ? `${client.client} setup`
-                  : `${client.client} ${label} setup`
+                label
+                  ? `${client.client} ${label} setup`
+                  : `${client.client} setup`
               }
             >
               {client.code}
@@ -122,7 +114,7 @@ function Hero() {
       <p className="eyebrow mb-3">Developers</p>
       <DetailHead
         title="Build with Buffalo jobs and events."
-        lede="Current openings and events across Buffalo and Western New York, from a JSON API, one MCP server for agents, and open CSV files. Free, and no account or API key is needed."
+        lede="Current openings and events across Buffalo and Western New York, from a JSON API and open CSV files with no key, and one MCP server for agents with a free account."
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink render={<a href="#quickstart" />}>Quickstart</ButtonLink>
@@ -190,13 +182,13 @@ function McpSetup() {
     <DocSection
       id="mcp"
       eyebrow="MCP"
-      title="Give your agent Buffalo jobs and events."
+      title="Give your agent your projects, and Buffalo."
     >
       <p className={cn("mt-5", prose)}>
-        One server carries every public tool over Streamable HTTP. No account
-        needed: leave authentication off when your client asks. Have projects
-        here? Use <Code>{AGENT_MCP_URL}</Code> instead and sign in when your app
-        asks. It has the same tools, plus your projects.{" "}
+        One server over Streamable HTTP for your own projects and account, plus
+        every jobs, events and funding tool. Every call needs a free Buffalo
+        Projects account: your app opens sign-in the first time it connects, and
+        you say yes once.{" "}
         <a className={inlineLink} href="#builder-mcp">
           Your projects, from your agent
         </a>
@@ -207,7 +199,7 @@ function McpSetup() {
           {PUBLIC_MCP_URL}
         </dd>
       </dl>
-      <ClientSteps url={PUBLIC_MCP_URL} signIn={false} label="public" />
+      <ClientSteps url={PUBLIC_MCP_URL} label="public" />
       <p className={cn("mt-4", prose)}>
         <Link className={inlineLink} href="/chatgpt">
           Step-by-step ChatGPT setup
@@ -546,7 +538,8 @@ function DataQuality() {
           data changes once a day, so polling faster gains nothing.
         </Limit>
         <Limit title="Free, with credit">
-          Everything here is free, with no key. The{" "}
+          Everything here is free. The API and files need no key; the MCP server
+          needs a free account. The{" "}
           <Link className={inlineLink} href="/data/jobs">
             Buffalo Jobs Data
           </Link>{" "}
@@ -624,7 +617,7 @@ function BuilderMcp() {
         <dt className="font-medium text-ink">Sign-in</dt>
         <dd className="text-ink-2">MCP authorization: OAuth 2.1 with PKCE</dd>
       </dl>
-      <ClientSteps url={AGENT_MCP_URL} signIn label="builder" />
+      <ClientSteps url={AGENT_MCP_URL} />
       <p className={cn("mt-10", prose)}>
         A client that can&rsquo;t sign in takes a key instead: make one on
         Agents (<Code>{AGENT_KEY_PLACEHOLDER}</Code>) and send it in an{" "}

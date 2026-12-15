@@ -6,6 +6,7 @@ import { z } from "zod";
 import { asksForToolList, leanToolListBody } from "../../../mcp/leanToolList";
 import { createPublicMcpServer } from "../../../mcp/publicServer";
 
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
@@ -50,7 +51,7 @@ function failure(status: number, code: number, message: string): Response {
 /**
  * No key: point the client at sign-in (RFC 9728) for the address it called,
  * so Claude, ChatGPT, Cursor and VS Code open the browser instead of asking
- * anyone to paste a key. `/mcp` answers this to `sign_in` and to a revoked key.
+ * anyone to paste a key. Both addresses answer this to any call without a live key.
  */
 export function signInRequired(
   site: string,
@@ -245,6 +246,8 @@ export function createAgentMcpPostHandler(
     }
 
     await logMcpUsage(request, new URL(request.url).pathname);
+    // Only signed-in requests pay for the live events and Organizations load.
+    await syncLiveEvents();
     const body = await request
       .clone()
       .text()
@@ -265,7 +268,7 @@ export function createAgentMcpPostHandler(
         headers.set(name, value);
       }
       const raw = await response.text();
-      // The same lean list the accountless /mcp serves: agents pay for it every turn.
+      // A lean tool list: agents pay for it every turn.
       const answer =
         response.ok && asksForToolList(body) ? leanToolListBody(raw) : raw;
       if (answer !== raw) {

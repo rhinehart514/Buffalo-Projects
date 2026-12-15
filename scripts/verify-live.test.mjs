@@ -25,30 +25,16 @@ const HEALTHY = {
   },
   "GET /jobs/employer/acme": { body: "ok" },
   "POST /mcp": {
-    headers: { "content-type": "text/event-stream" },
-    body: 'event: message\ndata: {"result":{"tools":[{"name":"x"}]}}',
+    status: 401,
+    headers: {
+      "www-authenticate": `Bearer realm="buffalo-projects", resource_metadata="${BASE}/.well-known/oauth-protected-resource/mcp"`,
+    },
+    body: '{"error":{"message":"Not signed in."}}',
+  },
+  "GET /.well-known/oauth-protected-resource/mcp": {
+    body: JSON.stringify({ authorization_servers: [BASE] }),
   },
 };
-
-test("reads a plain JSON tools/list even when a description says data:", async () => {
-  const lines = [];
-  const failed = await runSmoke({
-    base: BASE,
-    fetcher: fakeFetch({
-      ...HEALTHY,
-      "POST /mcp": {
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          result: {
-            tools: [{ name: "get_builder", description: "Public data: name, bio" }],
-          },
-        }),
-      },
-    }),
-    log: (line) => lines.push(line),
-  });
-  assert.equal(failed, 0, lines.join("\n"));
-});
 
 test("a healthy site passes every smoke check", async () => {
   const lines = [];
@@ -61,7 +47,7 @@ test("a healthy site passes every smoke check", async () => {
   assert.equal(lines.length, 4);
 });
 
-test("a broken jobs API and an empty MCP fail by name", async () => {
+test("a broken jobs API and an MCP that answers without sign-in fail by name", async () => {
   const lines = [];
   const failed = await runSmoke({
     base: BASE,
@@ -74,7 +60,7 @@ test("a broken jobs API and an empty MCP fail by name", async () => {
   });
   assert.equal(failed, 2);
   assert.match(lines.join("\n"), /FAIL {2}GET \/api\/jobs.*500/u);
-  assert.match(lines.join("\n"), /FAIL {2}POST \/mcp tools\/list: listed no tools/u);
+  assert.match(lines.join("\n"), /FAIL {2}POST \/mcp asks to sign in: answered 200, not 401/u);
 });
 
 test("a cold rollout's timeouts and 503s are retried until the site answers", async () => {

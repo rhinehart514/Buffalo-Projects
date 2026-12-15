@@ -31,10 +31,12 @@ export const publicToolNames = [
   "find_funding_calls",
   "list_federal_buyers",
   "check_project_address",
-  "sign_in",
 ].sort();
 
-export function assertToolContract(tools) {
+export function assertToolContract(listed) {
+  // Signed in, the person's own buffalo.* tools are listed too; the rest is
+  // the public record and must stay exactly these reads.
+  const tools = listed.filter(({ name }) => !name.startsWith("buffalo."));
   assert.deepEqual(
     tools.map(({ name }) => name).sort(),
     publicToolNames,
@@ -399,6 +401,11 @@ async function main() {
     "Provide an HTTP(S) URL without credentials, query, or fragment",
   );
   const endpoint = new URL("/mcp", base);
+  const agentKey = process.env.BUFFALO_AGENT_KEY;
+  assert(
+    agentKey,
+    "Set BUFFALO_AGENT_KEY to an agent key made on /agents: /mcp needs an account",
+  );
   const client = new Client(
     { name: "buffalo-chatgpt-plugin-acceptance", version: "1.0.0" },
     {
@@ -416,6 +423,10 @@ async function main() {
     await client.connect(
       new StreamableHTTPClientTransport(endpoint, {
         fetch: createPacedFetch(),
+        // Every call to /mcp needs an account: an agent key from /agents.
+        requestInit: {
+          headers: { Authorization: `Bearer ${agentKey}` },
+        },
       }),
       { timeout: 30_000 },
     );

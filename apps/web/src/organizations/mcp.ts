@@ -910,7 +910,7 @@ export function registerOrganizationMcpTools(
     {
       title: "Find Organizations",
       description:
-        "Find source-backed Buffalo and WNY Organizations by name, alias, description or website, or omit query to browse them all a page at a time. Read-only and accountless.",
+        "Find source-backed Buffalo and WNY Organizations by name, alias, description or website, or omit query to browse them all a page at a time. Read-only.",
       inputSchema: findOrganizationInputSchema,
       outputSchema: findOrganizationOutputSchema,
       annotations: {
@@ -944,7 +944,7 @@ export function registerOrganizationMcpTools(
             sourceOwnership:
               "Sources retain authority over their Jobs, Events, rules, and decisions.",
             privacy:
-              "This read is accountless and does not create, save, or publish private work.",
+              "This read does not create, save, or publish private work.",
           },
         },
       );
