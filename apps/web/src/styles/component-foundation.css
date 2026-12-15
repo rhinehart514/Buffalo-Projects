@@ -207,6 +207,14 @@
   transform: scale(0.96);
   transition-duration: var(--duration-micro);
 }
+/* DESIGN's button-pressed: the blue deepens under the finger, on touch too,
+   so a press reads even where hover never ran. */
+.ui-action:is(
+    [data-variant="primary"],
+    [data-variant="continuation"]
+  ):active:not(:disabled) {
+  background: var(--color-action-pressed);
+}
 /* A whole row is a button too: 4% of a 540px row is a 22px lurch, so a
    wide press settles by 1%, the same felt depth as a 32px button's 4%. */
 .ui-action.ui-action-content:active:not(:disabled) {

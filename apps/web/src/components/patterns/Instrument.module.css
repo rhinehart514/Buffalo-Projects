@@ -199,6 +199,13 @@
   padding-right: var(--page-gutter);
 }
 
+/* The last column carries the page gutter as padding, so it gets that width
+   back: its value ("6 days ago" beside the hourglass) keeps the same room as
+   every other column instead of running to the pane's edge. */
+.table thead th:last-child {
+  width: calc(var(--spacing) * 30 + var(--page-gutter));
+}
+
 .table th,
 .table td {
   padding: calc(var(--spacing) * 3);

@@ -54,6 +54,9 @@
 
 .more {
   justify-self: start;
+  /* A link-styled button keeps its padding as hit area, but its words sit on
+     the rows' left edge, not 8px in. */
+  margin-inline-start: calc(var(--action-pad) * -1);
 }
 
 .panel {

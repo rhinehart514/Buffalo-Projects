@@ -15,7 +15,6 @@ const SITE_URL = PUBLIC_SITE_URL;
 const PATH = WEEKLY_COHORT_NIGHT.path;
 const HEADING = `Tuesday nights at ${WEEKLY_COHORT_NIGHT.place}`;
 const TITLE = `${HEADING} | Buffalo Projects`;
-const LEDE = `Builders and Buffalo business people, one room, ${WEEKLY_COHORT_NIGHT.hours} every Tuesday. Free, no sign-up. 469 Franklin is independently operated.`;
 const DESCRIPTION = `Builders and Buffalo business people meet every Tuesday, ${WEEKLY_COHORT_NIGHT.hours}, at 469 Franklin in Buffalo. Free, no sign-up.`;
 
 export const metadata: Metadata = publicPageMetadata({
@@ -97,7 +96,17 @@ export default async function TuesdayNightsPage({
       <ReadPage
         crumbs={[{ label: "Buffalo Projects", href: "/" }]}
         title={HEADING}
-        lede={<p>{LEDE}</p>}
+        lede={
+          <p>
+            Builders and Buffalo business people, one room,{" "}
+            <span className="whitespace-nowrap">
+              {WEEKLY_COHORT_NIGHT.hours}
+            </span>{" "}
+            every Tuesday. Free, no{" "}
+            <span className="whitespace-nowrap">sign-up</span>. 469 Franklin is
+            independently operated.
+          </p>
+        }
       >
         <p className={styles["next"]}>
           <NextNightDate />
