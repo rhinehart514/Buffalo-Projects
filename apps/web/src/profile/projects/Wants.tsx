@@ -477,7 +477,7 @@ export function RouteRows({
             <span className={routeStyles["name"]}>{stop.name}</span>
             <span className={routeStyles["quiet"]}>
               {stop.fit === "unknown"
-                ? `Waits on an answer · ${stop.organizer}`
+                ? `Needs one answer · ${stop.organizer}`
                 : stop.organizer}
             </span>
           </Link>
@@ -517,10 +517,8 @@ export function RouteRows({
       {wants.some((want) => want !== "jobs") ? (
         <li>
           <Link href={night.href} className={routeStyles["row"]}>
-            <span className={routeStyles["figure"]}>Tuesdays</span>
-            <span className={routeStyles["name"]}>
-              Where this becomes people
-            </span>
+            <span className={routeStyles["figure"]}>Weekly</span>
+            <span className={routeStyles["name"]}>Tuesday nights</span>
             <span className={routeStyles["quiet"]}>
               {night.hours} at {night.place}, independently operated. Free.
             </span>

@@ -234,7 +234,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
           ? `with ${agentNames}`
           : "no agent named"
         : r.connected.includes("repo")
-          ? "no commits yet"
+          ? "no commits in 12 weeks"
           : "needs GitHub",
       chart: (_height, title) =>
         help ? (

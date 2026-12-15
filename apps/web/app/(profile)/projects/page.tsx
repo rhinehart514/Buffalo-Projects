@@ -15,7 +15,7 @@ import { wantsOf } from "@/week/wants";
 export const metadata: Metadata = publicPageMetadata({
   title: "Start a project",
   description:
-    "One sentence starts a project, or your agent names your repositories and their last twelve weeks are read from GitHub. Private until you share it.",
+    "One sentence starts a project, or your agent names your repositories and their last twelve weeks are checked on GitHub. Private until you share it.",
   path: "/projects",
 });
 
@@ -36,7 +36,8 @@ async function hintedSignedIn(): Promise<boolean> {
  * column a chart read from its connected sources. Signed out, the door: one
  * line to give your agent, or a repository or an idea typed here. With
  * `bring=owner/name,…` (the link an agent hands back), the reading of those
- * repositories, kept only when the person chooses; `heading` and `facts`
+ * repositories, kept only when the person chooses; with `idea=<words>`, a
+ * sentence at where it's going; `heading` and `facts`
  * carry where they said it's going and what they answered, so the route
  * survives sign-in and an agent's link opens the same one.
  */
@@ -53,6 +54,7 @@ export default async function ProjectsPage({
       <Projects
         hinted={await hintedSignedIn()}
         bring={bringList(first(params["bring"]))}
+        idea={first(params["idea"])}
         heading={headingOf(first(params["heading"]))}
         facts={readFacts(first(params["facts"]))}
         around={{

@@ -64,9 +64,9 @@ import type { Want } from "@/week/wants";
 
 /*
  * Projects, the signed-in home (12/14, the Instrument frame): the bar with
- * one blue "Add project", four figures across every project, then one table
+ * one blue "Start a project", four figures across every project, then one table
  * of every project you are on, each column a chart of our own measures read
- * from its connected sources. Adding opens under the bar.
+ * from its connected sources. Starting opens under the bar.
  */
 
 /** One repository or site address, read as a source rather than kept as words. */
@@ -103,7 +103,7 @@ export function ProjectsHome({
   onWants?: ((wants: Want[]) => void) | undefined;
   /** Buffalo's day, from the server, so routes count days as the catalog does. */
   today: string;
-  /** Opens bringing projects in through your agent, the sheet of four steps. */
+  /** Opens the start flow at your agent's line. */
   onBring?: (() => void) | undefined;
   /** What is open in Buffalo around every project: Tuesday night, deadlines. */
   around: Around;
@@ -362,7 +362,7 @@ export function ProjectsHome({
         field.current?.focus();
         say({
           look: "toast",
-          text: "Press Add to keep it as your project.",
+          text: "Press Start to keep it as your project.",
           irreversible: true,
         });
       }
@@ -656,7 +656,7 @@ export function ProjectsHome({
             >
               <Icon name="plus" size={16} />
               <span>
-                Add <span className={styles["addWord"]}>project</span>
+                Start <span className={styles["addWord"]}>a project</span>
               </span>
             </Button>
           )
@@ -674,7 +674,7 @@ export function ProjectsHome({
             className={styles["add"]}
             data-picking={picking ? "" : undefined}
             data-starting={starting ? "" : undefined}
-            aria-label={starting ? undefined : "Add a project"}
+            aria-label={starting ? undefined : "Start a project"}
             aria-labelledby={starting ? "start-title" : undefined}
           >
             {picking && repos.status === "ready" ? (
@@ -706,7 +706,7 @@ export function ProjectsHome({
                 </h2>
                 <p className={styles["startNote"]}>
                   A sentence is enough. Paste a GitHub repository or a site and
-                  we read it now. Only you see it until you share it.
+                  we check it now. Only you see it until you share it.
                 </p>
               </div>
             ) : null}
@@ -727,9 +727,9 @@ export function ProjectsHome({
                 type="submit"
                 disabled={keeping}
                 status={readingAddress ? "pending" : "idle"}
-                widest="Reading"
+                widest="Checking"
               >
-                {readingAddress ? "Reading" : starting ? "Start" : "Add"}
+                {readingAddress ? "Checking" : "Start"}
               </Button>
               {starting ? null : (
                 <div
@@ -760,7 +760,7 @@ export function ProjectsHome({
             </form>
             <p className={styles["startNote"]} role="status">
               {readingAddress
-                ? "Reading its last twelve weeks. This takes up to half a minute."
+                ? "Checking its last twelve weeks. This takes up to half a minute."
                 : null}
             </p>
             {starting && onBring ? (

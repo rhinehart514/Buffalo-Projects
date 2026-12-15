@@ -89,7 +89,7 @@ it("shows each project's agent help as the share of commits an agent co-wrote", 
   expect(agents.sub).toBe("with Claude");
   const none = measureViews(readings(0, 0)).find((v) => v.key === "agents")!;
   expect(none.value).toBe("–");
-  expect(none.sub).toBe("no commits yet");
+  expect(none.sub).toBe("no commits in 12 weeks");
 });
 
 it("sends Connect a source to Sources, and sums agent help across projects", () => {
