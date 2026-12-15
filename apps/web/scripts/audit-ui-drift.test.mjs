@@ -515,23 +515,23 @@ test("only the foundations may write a literal color; other token files are scan
 test("an undefined var() fails --check with a message naming the fix, and cannot be baselined", async () => {
   const root = await fixture({
     "src/styles/globals.css":
-      ":root { --bp-radius: 24px; }\n:focus-visible { outline: 2px solid currentColor; }\n",
+      ":root { --bp-width: 24px; }\n:focus-visible { outline: 2px solid currentColor; }\n",
     "app/page.module.css":
-      ".panel { border-radius: var(--bp-radius); }\n.old { border-radius: var(--bp-radius-panel); }\n",
+      ".panel { width: var(--bp-width); }\n.old { width: var(--bp-width-panel); }\n",
   });
   const report = collectUiDrift(root);
   assert.deepEqual(
     report.undefinedCustomProperties.map(({ name, file }) => ({ name, file })),
-    [{ name: "--bp-radius-panel", file: "app/page.module.css" }],
+    [{ name: "--bp-width-panel", file: "app/page.module.css" }],
   );
   const baseline = createUiDriftBaseline(report);
   assert.equal(
     Object.values(baseline.categories)
       .flat()
-      .some((entry) => entry.value.includes("--bp-radius-panel")),
+      .some((entry) => entry.value.includes("--bp-width-panel")),
     false,
   );
   const errors = undefinedCustomPropertyErrors(report).join("\n");
-  assert.match(errors, /app\/page\.module\.css:2 --bp-radius-panel/u);
+  assert.match(errors, /app\/page\.module\.css:2 --bp-width-panel/u);
   assert.match(errors, /Fix: point the read at the real token/u);
 });
