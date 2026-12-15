@@ -22,6 +22,9 @@ export const dynamic = "force-dynamic";
 
 type Params = Record<string, string | string[] | undefined>;
 
+const INCOMPLETE =
+  "It’s missing a part. Go back to Claude or ChatGPT and choose Connect again.";
+
 /**
  * Where Claude, ChatGPT, Cursor or VS Code send a person to connect the
  * builder MCP. The request is checked here first: a bad one is explained on
@@ -42,7 +45,16 @@ export default async function AuthorizePage({
   let client: { name: string; returnsTo: string } | null = null;
   let problem: string | null = null;
   try {
-    const request = parseAuthorizeRequest(query, getSiteUrl());
+    let request;
+    try {
+      request = parseAuthorizeRequest(query, getSiteUrl());
+    } catch (error) {
+      // A malformed link is the app's to fix; the person can only retry.
+      if (error instanceof OAuthError) {
+        throw new OAuthError(error.code, INCOMPLETE);
+      }
+      throw error;
+    }
     const registered = await clientForAuthorize(adminDb, request);
     client = {
       name: registered.name,
@@ -65,11 +77,9 @@ export default async function AuthorizePage({
           query={query.toString()}
         />
       ) : (
-        <FormPage width="narrow" title="This connection link doesn't work">
+        <FormPage width="narrow" title="This sign-in link doesn’t work">
           <Plate radius="lg" padding="lg">
-            <p className="text-body leading-body text-ink-2">
-              {problem} Start again from the app you were connecting.
-            </p>
+            <p className="text-body leading-body text-ink-2">{problem}</p>
           </Plate>
         </FormPage>
       )}

@@ -19,10 +19,12 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 
 Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
+Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `agentClients` in `apps/web/src/profile/public/record/agentClients.ts`: one server name, `buffalo`, and one ChatGPT path (Plugins, then Add custom MCP server). `/chatgpt` gives a signed-in person the builder address and everyone else `/mcp`.
+
 ```json
 {
   "mcpServers": {
-    "buffalo-projects": {
+    "buffalo": {
       "type": "http",
       "url": "https://buffaloprojects.com/mcp"
     }

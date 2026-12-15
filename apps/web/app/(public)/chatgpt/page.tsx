@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { AddSteps } from "./AddSteps";
 import styles from "./ChatGPT.module.css";
 import { publicPage } from "./publicPage";
 
-import { CopyButton } from "@/components/common/CopyButton";
 import {
   DetailHead,
   DetailPage,
@@ -14,7 +14,6 @@ import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 const SITE_URL = PUBLIC_SITE_URL;
-const SERVER_URL = `${SITE_URL}/mcp`;
 const DESCRIPTION =
   "Add Buffalo Projects to ChatGPT and ask for current Buffalo and Western New York jobs and events, with links to the original postings.";
 
@@ -57,41 +56,11 @@ export default function ChatGPTPage() {
         </div>
         <DetailHead
           title="Ask ChatGPT what’s open in Buffalo."
-          lede="Find current jobs and events across Buffalo and Western New York without leaving ChatGPT. Results link to the original posting. It’s free and needs no Buffalo Projects account."
+          lede="Find current jobs and events across Buffalo and Western New York without leaving ChatGPT. Results link to the original posting."
         />
 
         <DetailSection id="add-steps" title="Add it in about a minute">
-          <ol className={styles["steps"]}>
-            <li>
-              Open{" "}
-              <a
-                href="https://chatgpt.com/plugins"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ChatGPT Plugins
-              </a>
-              , select <strong>+</strong>, then{" "}
-              <strong>Add custom MCP server</strong>.
-            </li>
-            <li>
-              Name it <strong>Buffalo Projects</strong> and paste this server
-              URL:
-              <div className={styles["copy"]}>
-                <code>{SERVER_URL}</code>
-                <CopyButton text={SERVER_URL} />
-              </div>
-            </li>
-            <li>Leave authentication off. It reads public listings only.</li>
-            <li>
-              Confirm the warning, then select{" "}
-              <strong>Create as a plugin</strong>.
-            </li>
-            <li>
-              Start a new chat, type <strong>@</strong>, and choose{" "}
-              <strong>Buffalo Projects</strong>.
-            </li>
-          </ol>
+          <AddSteps />
           <p className={styles["note"]}>
             Some work and school accounts turn off custom servers. If you don’t
             see the option, ask your workspace admin.
@@ -105,9 +74,8 @@ export default function ChatGPTPage() {
             ))}
           </ul>
           <p className={styles["note"]}>
-            Buffalo Projects only reads public jobs and events. It never
-            applies, registers, or contacts anyone for you. Employers and
-            organizers decide who gets in.
+            It never applies, registers, or contacts anyone for you. Employers
+            and organizers decide who gets in.
           </p>
         </DetailSection>
       </article>

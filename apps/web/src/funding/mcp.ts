@@ -128,7 +128,7 @@ export const checkFundingFitMcpInputSchema = z
       .enum(["money", "programs"])
       .optional()
       .describe(
-        "Where the founder says the project is going, in their words: money (grants, investment, loans) or programs (accelerators, incubators). Returns the route there. Never pick one for them.",
+        "Where the builder says the project is going, in their words: money (grants, investment, loans) or programs (accelerators, incubators). Returns the route there. Never pick one for them.",
       ),
   })
   .strict();

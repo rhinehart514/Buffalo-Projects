@@ -1,24 +1,17 @@
-.principles {
-  margin-top: calc(var(--spacing) * 2);
-  padding-top: calc(var(--spacing) * 4);
-  border-top: 1px solid var(--color-line-strong);
-}
-
 .story {
   color: var(--color-ink-2);
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
 }
 
-/* Chapters part by room; only the newest chapter carries a rule, the same
-   hairline as the principles above it. */
 .story > section {
   padding: calc(var(--spacing) * 10) 0;
+  border-top: 1px solid var(--color-line);
   scroll-margin-top: 80px;
 }
 
 .story > section > h2 {
-  margin: calc(var(--spacing) * 3) 0 0;
+  margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
   font-variant-numeric: normal;
@@ -27,48 +20,4 @@
   letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--font-weight-medium);
   text-wrap: balance;
-}
-
-.story > .chapter {
-  border-top: 1px solid var(--color-line-strong);
-}
-
-/* The release's four parts as a contents list in the reading column:
-   numbered rows on hairlines, the row's ground only under the pointer. */
-.releaseNav {
-  display: grid;
-  max-width: var(--page-measure);
-  margin-bottom: calc(var(--spacing) * 10);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.releaseNav a {
-  display: grid;
-  grid-template-columns: 32px 1fr 16px;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
-  border-top: 1px solid var(--color-line);
-  color: var(--color-ink);
-  font-size: var(--text-control);
-  line-height: var(--leading-ui);
-  text-decoration: none;
-  transition: background var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .releaseNav a:hover {
-    background: var(--color-hover);
-  }
-}
-
-.releaseNav a > span:first-child {
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-}
-
-.releaseNav a > span:last-child {
-  color: var(--color-ink-3);
 }
