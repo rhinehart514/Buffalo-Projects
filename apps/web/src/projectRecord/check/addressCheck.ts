@@ -1048,9 +1048,14 @@ export async function checkAddress(
         lines.push({ tone: "fact", text: line.text, source: line.source });
       }
       for (const measure of read.measures) {
+        const value = measure.value.toLocaleString("en-US");
+        // A reader's own line often already states the number.
+        if (read.lines.some((line) => line.text.includes(value))) {
+          continue;
+        }
         lines.push({
           tone: "fact",
-          text: `${measure.name}: ${measure.value.toLocaleString("en-US")}`,
+          text: `${measure.name}: ${value}`,
           source: known.ref,
         });
       }
@@ -1066,7 +1071,7 @@ export async function checkAddress(
     } else {
       lines.push({
         tone: "fact",
-        text: `${known.service} didn’t answer as its public pages do, so nothing it published could be read just now`,
+        text: `What ${known.service} published couldn’t be read just now: it didn’t answer as its public pages do, or its rules don’t allow automated readers`,
         source: known.ref,
       });
     }
