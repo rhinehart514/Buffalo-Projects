@@ -10,6 +10,7 @@ import {
   asksForToolList,
   leanSchema,
   leanToolListBody,
+  shallowOutputSchema,
   sharedDefinitions,
 } from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
@@ -73,6 +74,8 @@ describe("public tools/list", () => {
     const tools: { name: string; description: string; inputSchema: object }[] =
       body.result.tools;
     expect(tools.length).toBeGreaterThan(15);
+    // Agents load the whole list every turn: keep it inside a small budget.
+    expect(text.length).toBeLessThan(60_000);
     expect(text).not.toContain("[02468][048]");
     expect(text).not.toContain('"$schema"');
     const search = tools.find((tool) => tool.name === "search_jobs");
@@ -183,7 +186,11 @@ describe("the keyed tools/list", () => {
     }
     // A real search answer validates against the schema the client was given.
     const search = tools.find((tool) => tool.name === "search_jobs")!;
-    expect(JSON.stringify(search.outputSchema)).toContain('"$defs"');
+    // Top-level fields only: nested shape is in the answer, not the list.
+    expect(Object.keys(search.outputSchema!.properties ?? {})).toContain(
+      "jobs",
+    );
+    expect(text.length).toBeLessThan(90_000);
     const call = await handlePublicMcpRequest(
       new Request("https://buffaloprojects.com/mcp", {
         method: "POST",
@@ -207,5 +214,38 @@ describe("the keyed tools/list", () => {
     const check = validators.getValidator(search.outputSchema!)(answer);
     expect(check.errorMessage).toBeUndefined();
     expect(check.valid).toBe(true);
+  });
+});
+
+describe("shallowOutputSchema", () => {
+  it("keeps top-level fields with their descriptions and drops nested shape", () => {
+    const schema = {
+      type: "object",
+      properties: {
+        jobs: {
+          type: "array",
+          description: "The openings.",
+          items: {
+            type: "object",
+            properties: { title: { type: "string" } },
+            required: ["title"],
+          },
+        },
+        total: { type: "integer", description: "How many matched." },
+      },
+      required: ["jobs", "total"],
+    };
+    expect(shallowOutputSchema(schema)).toEqual({
+      type: "object",
+      properties: {
+        jobs: {
+          type: "array",
+          description: "The openings.",
+          items: { type: "object" },
+        },
+        total: { type: "integer", description: "How many matched." },
+      },
+      required: ["jobs", "total"],
+    });
   });
 });
