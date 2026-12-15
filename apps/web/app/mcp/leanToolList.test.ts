@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { handlePublicMcpRequest } from "./handler";
-import { leanSchema, leanToolListBody } from "./leanToolList";
+import {
+  leanSchema,
+  leanToolListBody,
+  shallowOutputSchema,
+} from "./leanToolList";
 import { createPublicMcpServer } from "./publicServer";
 
 describe("leanSchema", () => {
@@ -66,5 +70,43 @@ describe("public tools/list", () => {
     expect(text).not.toContain('"$schema"');
     const search = tools.find((tool) => tool.name === "search_jobs");
     expect(JSON.stringify(search?.inputSchema)).toContain("in plain language");
+    // Agents load the whole list every turn: keep it inside a small budget.
+    expect(text.length).toBeLessThan(60_000);
+  });
+});
+
+describe("shallowOutputSchema", () => {
+  it("keeps top-level fields with their descriptions and drops nested shape", () => {
+    const schema = {
+      type: "object",
+      properties: {
+        jobs: {
+          type: "array",
+          description: "The openings.",
+          items: {
+            type: "object",
+            properties: { title: { type: "string" } },
+            required: ["title"],
+            additionalProperties: false,
+          },
+        },
+        total: { type: "integer", description: "How many matched." },
+      },
+      required: ["jobs", "total"],
+      additionalProperties: false,
+    };
+    expect(shallowOutputSchema(schema)).toEqual({
+      type: "object",
+      properties: {
+        jobs: {
+          type: "array",
+          description: "The openings.",
+          items: { type: "object" },
+        },
+        total: { type: "integer", description: "How many matched." },
+      },
+      required: ["jobs", "total"],
+      additionalProperties: false,
+    });
   });
 });

@@ -91,7 +91,8 @@ export const searchFundingMcpInputSchema = z
       .boolean()
       .optional()
       .describe("Only programs whose own page says they take no equity."),
-    limit: cappedLimit(50, 20),
+    // Ten is about 15K characters; total says how many more there are.
+    limit: cappedLimit(50, 10),
   })
   .strict();
 

@@ -1,6 +1,6 @@
 # Buffalo Projects MCP
 
-Free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads any project's site or repository by its address. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
+Free access to the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Nothing about a builder is public (12/8), so there are no builder reads; `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed, never the platform's certificate or sitemap. No account. Every tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
 
 The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`; production `tools/list` is what's live. A tool isn't live until it's merged, deployed and listed by `tools/list`.
 
@@ -36,6 +36,8 @@ Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 ## Tools on `/mcp`
 
 Names, arguments and limits: the tool list above and each tool's schema in `tools/list`.
+
+`tools/list` keeps each output schema to its top-level fields (`shallowOutputSchema` in `app/mcp/leanToolList.ts`): nested result shape was 80% of the list, and every result still carries every field. `search_funding` returns 10 programs by default; `total` says how many matched.
 
 `coverageDetail: "compact"` on `search_jobs` trims what comes after the jobs. On a 3-job search the failed-read reasons alone were 8.8K characters, more than the jobs.
 

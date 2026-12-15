@@ -407,3 +407,57 @@ describe("checking an address", () => {
     expect(world.calls).toEqual([]);
   });
 });
+
+describe("pages on someone else's platform", () => {
+  const CHANNEL = "UCabcdefghijklmnopqrstuv";
+  const FEED = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+<title>Niagara Builds</title>
+<entry><id>yt:video:1</id><title>Welding a bike frame</title><published>2026-12-01T12:00:00+00:00</published><link rel="alternate" href="https://www.youtube.com/watch?v=1"/></entry>
+<entry><id>yt:video:2</id><title>Shop tour</title><published>2026-11-10T12:00:00+00:00</published><link rel="alternate" href="https://www.youtube.com/watch?v=2"/></entry>
+</feed>`;
+
+  it("reads a YouTube channel from its own feed, not youtube.com's certificate or sitemap", async () => {
+    const channel = "https://www.youtube.com/@niagarabuilds";
+    const d = deps({
+      [channel]: () =>
+        html(
+          `<html><head><title>Niagara Builds - YouTube</title></head><body>"externalId":"${CHANNEL}"</body></html>`,
+        ),
+      [`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`]: () =>
+        new Response(FEED, {
+          headers: { "Content-Type": "application/atom+xml" },
+        }),
+    });
+    const result = await checkAddress(channel, d);
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    const texts = result.check.lines.map((line) => line.text);
+    expect(
+      texts.some(
+        (t) => t.includes("Welding a bike frame") && t.includes("2026-12-01"),
+      ),
+    ).toBe(true);
+    expect(texts.some((t) => /certificate|sitemap/i.test(t))).toBe(false);
+    expect(d.calls.some((url) => url.endsWith("/sitemap.xml"))).toBe(false);
+    expect(result.check.stage.word).toBe("Live");
+  });
+
+  it("says a sign-in wall is a sign-in wall instead of reporting its title as the page", async () => {
+    const profile = "https://www.instagram.com/buffalomakers";
+    const d = deps({
+      [profile]: () =>
+        html("<html><head><title>Login • Instagram</title></head></html>"),
+    });
+    const result = await checkAddress(profile, d);
+    if (result.status !== "checked") {
+      throw new Error("expected a check");
+    }
+    const texts = result.check.lines.map((line) => line.text);
+    expect(texts.some((t) => t.includes("sign-in page"))).toBe(true);
+    expect(texts.some((t) => /Titled|certificate|sitemap/i.test(t))).toBe(
+      false,
+    );
+  });
+});
