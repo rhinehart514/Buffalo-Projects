@@ -27,6 +27,21 @@ export function fundingWhen(program: FundingProgram): string {
   return formatBuffaloDate(program.deadline ?? "", short);
 }
 
+/**
+ * When to apply, said as the list says it: a deadline as the days left
+ * ("27 days", "1 day", "Today"), else "Rolling" or "Opens Jan 15".
+ */
+export function fundingWhenCounted(
+  program: FundingProgram,
+  today: string,
+): string {
+  const days = fundingDaysLeft(program, today);
+  if (days === null) {
+    return fundingWhen(program);
+  }
+  return days === 0 ? "Today" : `${days} ${days === 1 ? "day" : "days"}`;
+}
+
 /** A deadline within fourteen days of today. */
 export function fundingDueSoon(
   program: FundingProgram,
@@ -218,12 +233,4 @@ export function fundingEligibilityQuotes(
         .map((fact) => fact.quote),
     ),
   ];
-}
-
-/** Its stated amount and its own date, for a deadline tile: "$100K · apply by Jan 11". */
-export function fundingDeadlineDetail(program: FundingProgram): string {
-  const by = program.deadline
-    ? `apply by ${formatBuffaloDate(program.deadline, { month: "short", year: undefined })}`
-    : null;
-  return [fundingAmount(program), by].filter(Boolean).join(" · ");
 }

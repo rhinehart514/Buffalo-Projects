@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { OpenRole, OpenRolesRead } from "../openRolesRead";
 
-import { OpenRoles } from "./OpenRoles";
+import { OpenRoles, placeLabel } from "./OpenRoles";
 
 const role = (id: string, over: Partial<OpenRole> = {}): OpenRole => ({
   id,
@@ -202,5 +202,17 @@ describe("the open roles", () => {
     expect(screen.getAllByRole("link")).toHaveLength(30);
     fireEvent.click(screen.getByRole("button", { name: "Show 15 more" }));
     expect(screen.getAllByRole("link")).toHaveLength(45);
+  });
+});
+
+describe("placeLabel", () => {
+  it("drops the country every Buffalo listing repeats, and nothing else", () => {
+    expect(placeLabel("Buffalo, NY, USA; Chicago, IL, USA")).toBe(
+      "Buffalo, NY; Chicago, IL",
+    );
+    expect(placeLabel("Buffalo, NY")).toBe("Buffalo, NY");
+    expect(placeLabel("USA Niagara Development, Buffalo, NY")).toBe(
+      "USA Niagara Development, Buffalo, NY",
+    );
   });
 });

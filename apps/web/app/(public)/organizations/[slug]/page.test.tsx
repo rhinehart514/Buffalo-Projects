@@ -133,8 +133,9 @@ describe("OrganizationPage", () => {
       "href",
       "/events/open-studio",
     );
-    // The event's cover leads the row; the line under the name says the day.
-    expect(screen.getByText("Thu, Sep 10 · Buffalo, NY")).toBeInTheDocument();
+    // With no cover of its own, the event's day leads the row as a tile, and
+    // the line under the name says the weekday, so the date is said once.
+    expect(screen.getByText("Thursday · Buffalo, NY")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Listed on test.example.org" }),
     ).toHaveAttribute("href", "https://test.example.org/events");
