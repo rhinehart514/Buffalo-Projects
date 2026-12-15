@@ -35,14 +35,14 @@
         "quote": "Attend regular invitation-only meetings to consider pre-screened early-stage investment opportunities"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "Usually invests after a company presents at a WNYVA forum.",
         "quote": "Buffalo Angels typically consider investment opportunities after they have presented to the WNYVA."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "ccida-al-tech-revolving-loan-fund",
@@ -75,7 +75,6 @@
         "quote": "4.00% A.P.R. Fixed and Fully Amortized"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -95,7 +94,8 @@
         "line": "Manufacturing, industrial, distribution, technology and agribusiness only.",
         "quote": "manufacturing, industrial, warehousing/distribution, technology, and agri-business concerns in Chautauqua County"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "ccida-chautauqua-revolving-loan-fund",
@@ -133,7 +133,6 @@
         "quote": "4.00% A.P.R. Fixed and Fully Amortized"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -146,7 +145,8 @@
         "line": "The loan must create or keep jobs.",
         "quote": "The loan limit is typically $75,000, maturing in 5 years, and must result in job creation and/or retention."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "ecida-rdc-business-expansion-loans",
@@ -189,7 +189,6 @@
         "quote": "Special terms are available for Minority and Women-owned Business Enterprises (MWBEs) and veteran-owned businesses."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -197,7 +196,8 @@
         "line": "Only for businesses operating in Erie County.",
         "quote": "Loans are available only to businesses operating in Erie County"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "ecida-rdc-small-business-line-of-credit",
@@ -235,7 +235,6 @@
         "quote": "Loans are available only to businesses operating in Erie County"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -248,7 +247,8 @@
         "line": "Only four industry categories; their page lists them.",
         "quote": "Qualified businesses in one of four industry categories"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "erie-county-microenterprise-loan-grant",
@@ -291,7 +291,6 @@
         "quote": "The funding for the program is through the Erie County Community Development Consortium"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "max-team",
@@ -315,7 +314,8 @@
         "line": "Only in certain Erie County communities; check the map on their page.",
         "quote": "the business must be located in one of the green-shaded Community Development Block Grant Communities"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "fuzehub-manufacturing-grants-2027-round-1",
@@ -353,7 +353,6 @@
         "quote": "ROUND 1 APPLICATION PERIOD OPENS JANUARY 11, 2027"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -378,7 +377,8 @@
         "line": "A New York nonprofit applies, with your company as its partner.",
         "quote": "New York State not-for-profit organizations that partner with at least one early-stage New York State manufacturer or technology company."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "intersect-buffalo-ic-growth",
@@ -411,14 +411,14 @@
         "quote": "Financial resources to fuel expansion."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "For entrepreneurs from underserved communities.",
         "quote": "equips intermediate-level entrepreneurs from underserved communities with the tools, mentorship, and resources to grow and scale their businesses"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "intersect-buffalo-ic-success",
@@ -456,14 +456,14 @@
         "quote": "Our Address: 1001 E Delavan Ave"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "For early-stage entrepreneurs from historically underserved communities.",
         "quote": "empowering early-stage entrepreneurs from marginalized and historically underserved communities"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "launch-ny-eco-incubator",
@@ -496,7 +496,6 @@
         "quote": "Personalized pro bono 1:1 mentoring tailored to your schedule."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -510,7 +509,8 @@
         "line": "Clean energy startups only.",
         "quote": "The ECO 2.0 Incubator is designed for: Cleantech startups based in Upstate NY."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "launch-ny-founders-go-big",
@@ -543,14 +543,14 @@
         "quote": "Connections to Minimum Viable Product funding sources"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "From idea through early revenue.",
         "quote": "Currently at the idea, validation, early traction, or early revenue stage"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "launch-ny-mentorship-seed",
@@ -588,7 +588,6 @@
         "quote": "helps mentored startups access our InvestLocal Financing programs"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -596,7 +595,8 @@
         "line": "Startups in Upstate New York.",
         "quote": "supporting high-growth potential startup businesses across 36 counties of Upstate NY"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "launch-ny-ssbci-technical-assistance",
@@ -629,14 +629,14 @@
         "quote": "Focus areas include pre-seed or seed-stage companies in a range of industries"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "Fewer than 10 employees is one way to qualify; their page lists the others.",
         "quote": "A business with fewer than 10 employees (includes independent contractors and sole proprietors)."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "luminate-ny-cohort-10",
@@ -679,7 +679,6 @@
         "quote": "Cohort members are expected to participate in-person for one week per month throughout the course of the program for meetings in Rochester, NY"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "sector",
@@ -697,7 +696,8 @@
         "line": "One week a month in person in Rochester.",
         "quote": "Cohort members are expected to participate in-person for one week per month throughout the course of the program for meetings in Rochester, NY"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "niagara-county-microenterprise-grant",
@@ -740,7 +740,6 @@
         "quote": "This is a reimbursable Grant."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -754,7 +753,8 @@
         "line": "Five or fewer employees.",
         "quote": "A new start-up business (operating less than 6 months) or an existing business that is expanding and has five or fewer employees"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "niagara-county-revolving-loan-fund",
@@ -797,7 +797,6 @@
         "quote": "Niagara County Revolving Loan Fund (RLF) Direct loan program designed to promote economic development"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -810,7 +809,8 @@
         "line": "The loan size depends on jobs created or kept.",
         "quote": "Loan amount is based on number of jobs created and/or retained."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "ny-ventures-pre-seed-seed-matching-fund",
@@ -853,7 +853,6 @@
         "quote": "This program is administered via a competitive application process"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -872,7 +871,8 @@
         "line": "Needs at least $1 of private investment for every $1 they put in.",
         "quote": "there must be at least $1 of qualified private sector investment for every $1 NY Ventures invests"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "nys-bridge-to-success-loan-program",
@@ -910,7 +910,6 @@
         "quote": "Participating lenders make credit decisions and determine interest rates and applicable fees"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "mwbe",
@@ -923,7 +922,8 @@
         "line": "Lenders serve Western New York and other Upstate regions.",
         "quote": "Western NY, Finger Lakes, Southern Tier, Central NY, Mohawk Valley, Capital District"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "nys-capital-project-loan-fund",
@@ -961,7 +961,6 @@
         "quote": "growth of manufacturing and other eligible businesses within New York State"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -974,7 +973,8 @@
         "line": "For manufacturing, distribution, warehousing and certain service businesses.",
         "quote": "Facilities to be used for manufacturing, distribution, warehousing and certain service businesses are eligible for CPLF loans."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "nys-innovation-venture-capital-fund",
@@ -1012,7 +1012,6 @@
         "quote": "We also consider companies willing to relocate to New York."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "sector",
@@ -1025,7 +1024,8 @@
         "line": "New York companies, or ones willing to move here.",
         "quote": "We also consider companies willing to relocate to New York."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "nys-main-street-capital-loan-fund",
@@ -1063,7 +1063,6 @@
         "quote": "fixed interest rate and require only interest payments for the first year"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "max-age",
@@ -1076,7 +1075,8 @@
         "line": "Owned by a New York State resident.",
         "quote": "Be owned by a New York State resident"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "nys-regional-revolving-loan-trust-fund-wny",
@@ -1114,14 +1114,14 @@
         "quote": "A written business plan, business and personal financial statements and financial projections are required of all applicants."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "For businesses that can't get fair terms from a bank.",
         "quote": "are unable to obtain adequate credit or adequate terms from commercial lenders"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "nys-small-business-revolving-loan-fund-round-2",
@@ -1159,7 +1159,6 @@
         "quote": "Erie, Niagara, Onandaga, Broome, Ulster, Westchester"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "max-team",
@@ -1167,7 +1166,8 @@
         "line": "100 or fewer full-time employees.",
         "quote": "employs one hundred or fewer persons on a full-time basis"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "radial-ventures",
@@ -1205,7 +1205,6 @@
         "quote": "Radial is a venture studio that partners with founders to turn transformational ideas into high-growth companies."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
@@ -1217,7 +1216,8 @@
         "line": "Builds companies in Buffalo.",
         "quote": "Create and scale successful companies in Buffalo, NY."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "reach-east-marketing-accelerator-spring-2027",
@@ -1260,7 +1260,6 @@
         "quote": "must commit to attending bi-monthly, full-day Saturday workshops from February to May"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -1273,7 +1272,8 @@
         "line": "Located in, or majority owned by residents of, Buffalo.",
         "quote": "applicants must be a business located in or majority owned by residents of Buffalo"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "wedi-microloans",
@@ -1311,14 +1311,14 @@
         "quote": "Fill out our form and you will be contacted by a staff member to discuss our loan program and application process."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "For people without access to a bank loan.",
         "quote": "who lack access to traditional financial institutions"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "wedi-west-side-bazaar-incubator",
@@ -1351,7 +1351,6 @@
         "quote": "WEDI's staff and volunteer professional mentors provide ongoing coaching and support to clients."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "place",
@@ -1359,7 +1358,8 @@
         "line": "Erie and Niagara counties.",
         "quote": "ED offers two programs available to small business owners of Erie and Niagara County, NY"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "wny-power-proceeds-economic-development-fund",
@@ -1397,14 +1397,14 @@
         "quote": "Contact WNYPPAB staff for important program details and guidance on the application process."
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "Within 30 miles of the power plant.",
         "quote": "a fund to support economic development in the 30-mile zone surrounding the generation plant"
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "wnyva-venture-forum",
@@ -1442,13 +1442,13 @@
         "quote": "chooses two that it believes will be of most interest to the audience at the next WNYVA forum"
       }
     ],
-    "checkedAt": "2026-12-07",
     "rules": [
       {
         "kind": "note",
         "line": "Send a complete business plan first.",
         "quote": "All potential presenters must submit a complete business plan to WNYVA."
       }
-    ]
+    ],
+    "checkedAt": "2026-12-15"
   }
 ]
