@@ -18,13 +18,14 @@ Buffalo Projects reads a project's last twelve weeks from its public GitHub repo
 ## What to do
 
 1. Find the GitHub repositories your person is working on now. Look at the git remotes of the folders you can see (\`git remote get-url origin\`), or ask them once. Use public repositories only, as owner/name. At most ${BRING_MAX}, most recently worked on first.
-2. Give your person this link, with the repositories comma-separated:
+2. If your person said what they want from Buffalo, carry it in the link as \`want=\`, comma-separated, using only these words: \`build\` (building their product), \`funding\`, \`mentors\`, \`jobs\`. If they said nothing, leave it out; the page asks them.
+3. Give your person this link, with the repositories comma-separated:
 
-   ${PUBLIC_SITE_URL}/projects?bring=owner/name,owner/name
+   ${PUBLIC_SITE_URL}/projects?bring=owner/name,owner/name&want=funding,mentors
 
-3. Tell them in one line what it is: their last twelve weeks, read from GitHub, private to them, kept only if they choose "Keep these".
+4. Tell them in one line what it is: their last twelve weeks, read from GitHub, private to them, with the route to what they want in Buffalo, kept only if they choose "Keep these".
 
-Do not open the link for them, sign in for them or keep anything for them. Do not add anything to the link beyond the repositories.
+Do not open the link for them, sign in for them or keep anything for them. Do not add anything to the link beyond the repositories and what they want.
 
 ## If you are connected to Buffalo Projects already
 

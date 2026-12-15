@@ -33,6 +33,8 @@ const around: Around = {
     },
   ],
   openPrograms: 2,
+  mentors: [],
+  jobs: null,
 };
 
 describe("AroundRows", () => {

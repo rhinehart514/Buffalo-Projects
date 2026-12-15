@@ -2,7 +2,7 @@ import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { weekMutationSchema } from "@/week/contracts";
-import { mutateWeek, readWeek } from "@/week/service";
+import { mutateWeek, readWants, readWeek } from "@/week/service";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,11 +10,15 @@ export const runtime = "nodejs";
 /**
  * GET /api/week: the signed-in person's week, or their agent's read of it
  * with a key that may read. Private to that person; never cached.
+ * `?only=wants` answers just what they want from Buffalo, for Projects.
  */
 export function GET(request: Request) {
   return recordRoute(request, async (grant) => {
     if (grant.scopes !== "person" && !grant.scopes.includes("read")) {
       return buildJson({ error: "This key may not read" }, 403);
+    }
+    if (new URL(request.url).searchParams.get("only") === "wants") {
+      return buildJson({ wants: await readWants(adminDb, grant.principalId) });
     }
     return buildJson(
       await readWeek(adminDb, adminAuth, grant.principalId, new Date()),

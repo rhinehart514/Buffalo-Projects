@@ -92,11 +92,13 @@ const view = (): WeekView => ({
       posting: { state: "pay-posted", at: null, pay: "$17.50/hr" },
     },
   ],
+  wants: [],
 });
 
 function fakeApi(read: () => WeekView = view): WeekApi {
   return {
     read: vi.fn(async () => read()),
+    wants: vi.fn(async () => []),
     look: vi.fn(async () => SINCE),
     change: vi.fn(async () => undefined),
     save: vi.fn(async () => undefined),

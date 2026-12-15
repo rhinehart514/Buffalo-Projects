@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { clientRequest } from "@/lib/http/clientRequest";
 import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import { sourceOf } from "@/profile/ownerReads";
@@ -7,10 +9,13 @@ import {
   type WeekMutation,
   type WeekView,
 } from "@/week/contracts";
+import { type Want, wantsOf } from "@/week/wants";
 
 /** What Your week asks of the server. Tests hand it a fake. */
 export interface WeekApi {
   read(): Promise<WeekView>;
+  /** Just what they want from Buffalo. */
+  wants(): Promise<Want[]>;
   /** Records this look and answers the one it compares against. */
   look(): Promise<string | null>;
   change(mutation: Exclude<WeekMutation, { action: "look" }>): Promise<void>;
@@ -58,8 +63,22 @@ async function asAccount<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
+const readWantsNow = async () =>
+  wantsOf(
+    wantsAnswer.parse(
+      await clientRequest<unknown>(
+        "/api/week?only=wants",
+        { cache: "no-store" },
+        "What you want didn’t load.",
+      ),
+    ).wants,
+  );
+
+const wantsAnswer = z.object({ wants: z.array(z.string()) });
+
 export const weekApi: WeekApi = {
   read: () => asAccount(readWeek),
+  wants: () => asAccount(readWantsNow),
   look: () => asAccount(lookNow),
   async change(mutation) {
     await clientRequest<unknown>(

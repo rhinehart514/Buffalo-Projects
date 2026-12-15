@@ -15,6 +15,7 @@ import {
 } from "./contracts";
 import { WEEK_DAYS, weekMatches } from "./matches";
 import { postingNow } from "./posting";
+import { type Want, wantsOf } from "./wants";
 
 import { newMapItems } from "@/alerts/digest";
 import { firestoreAlertsStore } from "@/alerts/store";
@@ -58,6 +59,7 @@ function home(db: Firestore, uid: string) {
     hidden: builder.collection("weekHidden"),
     applications: builder.collection("applications"),
     visit: builder.collection("privateContext").doc("weekVisit"),
+    wants: builder.collection("privateContext").doc("wants"),
   };
 }
 
@@ -180,13 +182,15 @@ export async function readWeek(
   uid: string,
   now: Date,
 ): Promise<WeekView> {
-  const [since, searches, hidden, changes, applications] = await Promise.all([
-    lastLook(home(db, uid).visit),
-    firestoreAlertsStore(db, auth).listSearches(uid),
-    readHiddenKeys(db, uid),
-    savedChanges(uid),
-    readApplications(db, uid, now),
-  ]);
+  const [since, searches, hidden, changes, applications, wants] =
+    await Promise.all([
+      lastLook(home(db, uid).visit),
+      firestoreAlertsStore(db, auth).listSearches(uid),
+      readHiddenKeys(db, uid),
+      savedChanges(uid),
+      readApplications(db, uid, now),
+      readWants(db, uid),
+    ]);
   const items = searches.length
     ? newMapItems(
         getBuffaloNowProjection(),
@@ -208,8 +212,17 @@ export async function readWeek(
     searches: matched.searches,
     savedChanges: changes,
     applications,
+    wants,
   };
 }
+
+/** What this person said they want from Buffalo; empty until they say. */
+export async function readWants(db: Firestore, uid: string): Promise<Want[]> {
+  const snapshot = await home(db, uid).wants.get();
+  return wantsOf(storedWantsSchema.safeParse(snapshot.data()).data?.wants);
+}
+
+const storedWantsSchema = z.object({ wants: z.array(z.string()) });
 
 /** The outcome of a change, as the route answers it. */
 export type WeekOutcome =
@@ -225,6 +238,9 @@ export async function mutateWeek(
   const place = home(db, uid);
   const at = now.toISOString();
   switch (body.action) {
+    case "wants":
+      await place.wants.set({ wants: wantsOf(body.wants), at });
+      return { status: 200, body: { ok: true } };
     case "look":
       return {
         status: 200,

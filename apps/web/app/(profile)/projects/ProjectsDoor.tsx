@@ -10,14 +10,17 @@ import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
-import { Bot, Github } from "@/icons";
+import { Github } from "@/icons";
+import { AgentWay } from "@/profile/projects/AgentWay";
 import type { Around } from "@/profile/projects/around";
 import { AroundYou } from "@/profile/projects/AroundYou";
 import { markKeepHandoff } from "@/profile/projects/keepHandoff";
 import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
+import { stashWants } from "@/profile/projects/Wants";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
+import type { Want } from "@/week/wants";
 
 /**
  * Whether to show the door: once auth has read, whether anyone is signed in;
@@ -53,6 +56,7 @@ export function Projects({
   facts,
   around,
   today,
+  wants: givenWants = [],
   ...home
 }: {
   hinted: boolean;
@@ -61,9 +65,17 @@ export function Projects({
   facts: FundingAnswers;
   around: Around;
   today: string;
-} & Omit<ComponentProps<typeof ProjectsHome>, "around">) {
+  /** What the link says they want from Buffalo (`want=funding,jobs`). */
+  wants?: readonly Want[];
+} & Omit<ComponentProps<typeof ProjectsHome>, "around" | "wants" | "onWants">) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
+  const [wants, setWants] = useState<readonly Want[]>(givenWants);
+  const pick = (next: Want[]) => {
+    setWants(next);
+    // Kept in this browser so every way of signing in carries it.
+    stashWants(next);
+  };
   const [opened, setOpened] = useState<Opened | null>(
     bring.length ? { start: "reading", repos: bring } : null,
   );
@@ -82,6 +94,8 @@ export function Projects({
         <ProjectsDoor
           said={home.start || home.keep}
           around={around}
+          wants={wants}
+          onWants={pick}
           onBring={(repos) =>
             setOpened({ start: repos.length ? "reading" : "agent", repos })
           }
@@ -90,6 +104,9 @@ export function Projects({
         <ProjectsHome
           {...home}
           around={around}
+          today={today}
+          wants={wants}
+          onWants={setWants}
           onBring={() => setOpened({ start: "agent", repos: [] })}
         />
       )}
@@ -99,6 +116,7 @@ export function Projects({
           repos={opened.repos}
           heading={heading}
           facts={facts}
+          wants={wants}
           around={around}
           today={today}
           onClose={close}
@@ -108,14 +126,17 @@ export function Projects({
   );
 }
 
-const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
-
 export function ProjectsDoor({
   said: first = "",
   around,
+  wants = [],
+  onWants = () => undefined,
   onBring,
 }: {
   said?: string;
+  /** What they want from Buffalo, picked under the question. */
+  wants?: readonly Want[];
+  onWants?: (wants: Want[]) => void;
   /** What is open in Buffalo, under the question, so the page never reads empty. */
   around?: Around;
   /** Opens bringing projects in: at the reading when repositories are named. */
@@ -214,16 +235,11 @@ export function ProjectsDoor({
                 {repos.length ? "Read" : "Start"}
               </Button>
             </form>
-            <div className={styles["others"]}>
-              <ButtonLink href={GITHUB_IMPORT} variant="ghost" size="sm">
-                <Github aria-hidden="true" />
-                Import from GitHub
-              </ButtonLink>
-              <Button variant="ghost" size="sm" onClick={() => onBring([])}>
-                <Bot aria-hidden="true" />
-                Have your agent bring them
-              </Button>
-            </div>
+            <AgentWay
+              wants={wants}
+              onWants={onWants}
+              onPaste={() => onBring([])}
+            />
           </>
         )}
         {around ? (

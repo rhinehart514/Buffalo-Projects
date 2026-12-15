@@ -16,6 +16,13 @@ import { CrosshairProvider, measureViews } from "./measures/charts";
 import { dayWord, FORMULAS, hourWord, times } from "./measures/words";
 import styles from "./Onboarding.module.css";
 import { dollarsWord, RouteView } from "./Route";
+import {
+  type RouteFrom,
+  RouteRows,
+  routeLine,
+  useFundingRoute,
+  WantsChoice,
+} from "./Wants";
 
 import { CopyButton } from "@/components/common/CopyButton";
 import { HeatGrid } from "@/components/patterns/Chart";
@@ -23,19 +30,11 @@ import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
-import {
-  fundingRoute,
-  HEADING_WORDS,
-  HEADINGS,
-  type Heading,
-  LIVE_HEADINGS,
-  type MoneyKind,
-} from "@/funding/route";
+import type { Heading, MoneyKind } from "@/funding/route";
 import { bringHref, companyLinesOf } from "@/funding/routeLink";
 import { Github } from "@/icons";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -47,10 +46,12 @@ import {
   setProjectHeading,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
+import { weekApi } from "@/profile/week/weekApi";
 import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
+import { type Want, wantsSentence } from "@/week/wants";
 
 /*
  * Bringing what you're building, in one modal of three steps (Jacob, 12/14),
@@ -64,17 +65,33 @@ import { useAuthStore } from "@/stores/authStore";
  * keeps them on the way back.
  */
 
-export type OnboardingStep = "agent" | "reading" | "heading" | "keep";
+export type OnboardingStep = "agent" | "reading" | "wants" | "keep";
 
-const STEPS: readonly OnboardingStep[] = [
-  "agent",
-  "reading",
-  "heading",
-  "keep",
-];
+const STEPS: readonly OnboardingStep[] = ["agent", "reading", "wants", "keep"];
 
-/** What a person says to their agent: it reads /bring.md and hands back one link. */
-export const AGENT_LINE = `Read ${PUBLIC_SITE_URL.replace(/^https:\/\//u, "")}/bring.md and bring my projects into Buffalo Projects.`;
+/**
+ * What a person hands their agent: it reads /bring.md and hands back one
+ * link. What they want from Buffalo rides along, so the link carries it.
+ */
+export function agentLine(wants: readonly Want[] = []): string {
+  return [
+    `Read ${PUBLIC_SITE_URL.replace(/^https:\/\//u, "")}/bring.md and bring my projects into Buffalo Projects.`,
+    wantsSentence(wants),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export const AGENT_LINE = agentLine();
+
+/** What an older link's heading says they want, for links made before wants. */
+function wantsOfHeading(heading: Heading | null): Want[] {
+  return heading === "money" || heading === "programs"
+    ? ["funding"]
+    : heading === "hired"
+      ? ["jobs"]
+      : [];
+}
 
 /** A reading anyone can open: this project's own public repository. */
 const EXAMPLE = ["rhinehart514/Buffalo-Projects"];
@@ -143,8 +160,9 @@ function handoffWords(
   repos: readonly string[],
   heading: Heading | null,
   answers: FundingAnswers,
+  wants: readonly Want[],
 ): string {
-  return `bring:${bringHref(repos, heading, answers)}`;
+  return `bring:${bringHref(repos, heading, answers, wants)}`;
 }
 
 export function Onboarding({
@@ -152,6 +170,7 @@ export function Onboarding({
   repos: given,
   heading: givenHeading = null,
   facts = {},
+  wants: givenWants = [],
   around,
   today,
   onClose,
@@ -161,6 +180,8 @@ export function Onboarding({
   /** Where the link said the projects are going, and the answers it carried. */
   heading?: Heading | null;
   facts?: FundingAnswers;
+  /** What they said they want from Buffalo, on the door or in the link. */
+  wants?: readonly Want[];
   around: Around;
   /** Buffalo's day, from the server, so the route counts days as the catalog does. */
   today: string;
@@ -177,7 +198,12 @@ export function Onboarding({
   const [rows, setRows] = useState<Readonly<Record<string, Row>>>({});
   const [pasted, setPasted] = useState("");
   const [email, setEmail] = useState(false);
-  const [heading, setHeading] = useState<Heading | null>(givenHeading);
+  const heading = givenHeading;
+  const [wants, setWants] = useState<readonly Want[]>(
+    givenWants.length ? givenWants : wantsOfHeading(givenHeading),
+  );
+  // Said already (the door, the link): the reading goes straight to the route.
+  const [askWants] = useState(() => wants.length === 0);
   const [answers, setAnswers] = useState<FundingAnswers>(facts);
   const [keeping, setKeeping] = useState(false);
   const kept = useRef(false);
@@ -228,8 +254,10 @@ export function Onboarding({
         count += 1;
         // Their own note and their own answers, kept with each project.
         const { projectId } = added.value;
-        if (heading) {
-          await setProjectHeading(token, projectId, heading).catch(() => null);
+        const note =
+          heading ?? (wants.includes("funding") ? ("money" as const) : null);
+        if (note) {
+          await setProjectHeading(token, projectId, note).catch(() => null);
         }
         for (const line of lines) {
           await changeCompanyFact(token, projectId, line).catch(() => null);
@@ -237,6 +265,11 @@ export function Onboarding({
       } else {
         missed.push(`${preview.fullName}: ${added.error}`);
       }
+    }
+    if (count && wants.length) {
+      await weekApi
+        .change({ action: "wants", wants: [...wants] })
+        .catch(() => null);
     }
     setKeeping(false);
     if (!count) {
@@ -258,14 +291,16 @@ export function Onboarding({
     });
     kept.current = true;
     onClose(true);
-  }, [read, onClose, heading, answers]);
+  }, [read, onClose, heading, answers, wants]);
 
   // Back from signing in with "Keep with GitHub": keep once every read lands.
   useEffect(() => {
     if (!signedIn || !repos.length) {
       return;
     }
-    autoKeep.current ??= takeKeepHandoff(handoffWords(repos, heading, answers));
+    autoKeep.current ??= takeKeepHandoff(
+      handoffWords(repos, heading, answers, wants),
+    );
     if (autoKeep.current) {
       setStep("keep");
       if (settled) {
@@ -273,11 +308,13 @@ export function Onboarding({
         void keep();
       }
     }
-  }, [signedIn, repos, settled, keep, heading, answers]);
+  }, [signedIn, repos, settled, keep, heading, answers, wants]);
 
-  const here = bringHref(repos, heading, answers);
+  const here = bringHref(repos, heading, answers, wants);
   const github = `/api/auth/github?redirect=${encodeURIComponent(here)}`;
-  const at = STEPS.indexOf(step);
+  // The steps this person walks: what they want is asked only if unsaid.
+  const steps = askWants ? STEPS : STEPS.filter((s) => s !== "wants");
+  const at = steps.indexOf(step);
   const pastedList = pastedRepos(pasted);
   // Says what is kept: every repository asked for until the reads land.
   const keeping_n = settled ? read.length : repos.length;
@@ -286,8 +323,10 @@ export function Onboarding({
   // Back goes one step; not to the agent's line when the agent's link opened this.
   const back =
     step === "keep"
-      ? "heading"
-      : step === "heading"
+      ? askWants
+        ? "wants"
+        : "reading"
+      : step === "wants"
         ? "reading"
         : step === "reading" && !given.length
           ? "agent"
@@ -311,7 +350,7 @@ export function Onboarding({
         <div className={sheet["composer"]}>
           <div className={cn(sheet["body"], styles["body"])} key={step}>
             <p className={styles["where"]}>
-              Step {at + 1} of {STEPS.length}
+              Step {at + 1} of {steps.length}
             </p>
             {step === "agent" ? (
               <AgentStep
@@ -319,16 +358,21 @@ export function Onboarding({
                 onPaste={setPasted}
                 onBring={bring}
                 repos={pastedList}
+                wants={wants}
               />
             ) : step === "reading" ? (
               <ReadingStep repos={repos} rows={rows} read={read} />
-            ) : step === "heading" ? (
-              <HeadingStep heading={heading} onHeading={setHeading} />
+            ) : step === "wants" ? (
+              <WantsStep wants={wants} onWants={setWants} />
             ) : (
               <KeepStep
                 count={read.length}
-                stage={read[0]?.stage ?? null}
-                heading={heading}
+                from={
+                  read[0]
+                    ? { stage: read[0].stage, readings: read[0].readings }
+                    : null
+                }
+                wants={wants}
                 answers={answers}
                 onAnswers={setAnswers}
                 today={today}
@@ -363,19 +407,22 @@ export function Onboarding({
             ) : step === "reading" ? (
               <Button
                 disabled={!read.length}
-                onClick={() => setStep("heading")}
+                onClick={() => setStep(askWants ? "wants" : "keep")}
               >
-                Choose where it’s going
+                {askWants ? "Choose what you want" : "See your route"}
               </Button>
-            ) : step === "heading" ? (
+            ) : step === "wants" ? (
               <>
-                {heading ? null : (
+                {wants.length ? null : (
                   <Button variant="ghost" onClick={() => setStep("keep")}>
                     Skip
                   </Button>
                 )}
-                <Button disabled={!heading} onClick={() => setStep("keep")}>
-                  See the route
+                <Button
+                  disabled={!wants.length}
+                  onClick={() => setStep("keep")}
+                >
+                  See your route
                 </Button>
               </>
             ) : signedIn ? (
@@ -396,7 +443,9 @@ export function Onboarding({
                 <ButtonLink
                   href={github}
                   onClick={() =>
-                    markKeepHandoff(handoffWords(repos, heading, answers))
+                    markKeepHandoff(
+                      handoffWords(repos, heading, answers, wants),
+                    )
                   }
                 >
                   <Github aria-hidden="true" />
@@ -448,16 +497,19 @@ function AgentStep({
   onPaste,
   onBring,
   repos,
+  wants,
 }: {
   pasted: string;
   onPaste: (value: string) => void;
   onBring: (repos: string[]) => void;
   repos: string[];
+  wants: readonly Want[];
 }) {
+  const line = agentLine(wants);
   return (
     <>
       <Lead
-        line="Give your agent one line"
+        line="Hand this to your agent"
         sentence={
           <>
             It finds what you’re working on and hands back one link to paste
@@ -486,8 +538,8 @@ function AgentStep({
         }}
       >
         <div className={styles["say"]}>
-          <p className={styles["sayText"]}>{AGENT_LINE}</p>
-          <CopyButton text={AGENT_LINE} label="Copy" variant="secondary" />
+          <p className={styles["sayText"]}>{line}</p>
+          <CopyButton text={line} label="Copy" variant="secondary" />
         </div>
         <label htmlFor="onboarding-paste" className={styles["paste"]}>
           <span className={styles["pasteLabel"]}>Then paste its link</span>
@@ -725,47 +777,22 @@ function RepoRow({ repo, row }: { repo: string; row: Row | undefined }) {
   );
 }
 
-/* ---------- 3. where it's going ---------- */
+/* ---------- 3. what you want ---------- */
 
-function HeadingStep({
-  heading,
-  onHeading,
+function WantsStep({
+  wants,
+  onWants,
 }: {
-  heading: Heading | null;
-  onHeading: (heading: Heading) => void;
+  wants: readonly Want[];
+  onWants: (wants: Want[]) => void;
 }) {
-  // The group owns its value; it starts at what the link or an earlier visit said.
-  const [first] = useState(heading);
   return (
     <>
       <Lead
-        line="Where do you want this to go?"
-        sentence="Your call, kept as your own note. It changes what we read for you, never your Stage, and nobody else sees it."
+        line="What do you want from Buffalo?"
+        sentence="Pick any. It chooses what your route shows, never your Stage, and only you and your own agent see it."
       />
-      <RadioChoiceGroup<Heading>
-        defaultValue={first ?? undefined}
-        onValueChange={onHeading}
-        aria-label="Where it’s going"
-        className={styles["headings"]}
-      >
-        {HEADINGS.map((h) => (
-          <RadioChoiceCard<Heading>
-            key={h}
-            value={h}
-            title={
-              LIVE_HEADINGS.includes(h) ? (
-                HEADING_WORDS[h].name
-              ) : (
-                <span className={styles["headingNext"]}>
-                  {HEADING_WORDS[h].name}
-                  <span className={styles["next"]}>Opens next</span>
-                </span>
-              )
-            }
-            description={HEADING_WORDS[h].line}
-          />
-        ))}
-      </RadioChoiceGroup>
+      <WantsChoice wants={wants} onWants={onWants} />
     </>
   );
 }
@@ -781,8 +808,8 @@ const KIND_WORD: Readonly<Record<MoneyKind, string>> = {
 
 function KeepStep({
   count,
-  stage,
-  heading,
+  from,
+  wants,
   answers,
   onAnswers,
   today,
@@ -792,8 +819,8 @@ function KeepStep({
   around,
 }: {
   count: number;
-  stage: RepoPreview["stage"] | null;
-  heading: Heading | null;
+  from: RouteFrom | null;
+  wants: readonly Want[];
   answers: FundingAnswers;
   onAnswers: (answers: FundingAnswers) => void;
   today: string;
@@ -802,11 +829,7 @@ function KeepStep({
   here: string;
   around: Around;
 }) {
-  const live = heading === "money" || heading === "programs" ? heading : null;
-  const route = useMemo(
-    () => (live ? fundingRoute(live, answers, today) : null),
-    [live, answers, today],
-  );
+  const route = useFundingRoute(wants, answers, today);
   const them = count > 1 ? "them" : "it";
   const keepLine = `Keep ${count > 1 ? `these ${count}` : "it"} privately and ${count > 1 ? "they’re" : "it’s"} read again every night; the route changes when your evidence does.`;
   if (email && !signedIn) {
@@ -814,7 +837,7 @@ function KeepStep({
       <>
         <Lead
           line="Keep it with your email"
-          sentence="We send a link; open it here and your projects are kept, with where they’re going."
+          sentence="We send a link; open it here and your projects are kept, with your route."
         />
         <EmailDoorField
           returnTo={here}
@@ -825,7 +848,7 @@ function KeepStep({
       </>
     );
   }
-  if (!heading) {
+  if (!wants.length) {
     return (
       <Lead
         line={
@@ -837,55 +860,74 @@ function KeepStep({
             "Keep it, privately"
           )
         }
-        sentence={`Only you see ${them}, read again every night. Choose where ${count > 1 ? "they’re" : "it’s"} going any time and the route appears.`}
+        sentence={`Only you see ${them}, read again every night. Say what you want from Buffalo any time and your route appears.`}
       />
     );
   }
-  if (!route) {
+  // Funding alone: the route line itself, with the question that decides most.
+  if (route && wants.length === 1) {
+    const total = route.totals.reduce((n, t) => n + t.amount, 0);
+    const split = route.totals
+      .filter((t) => t.amount > 0)
+      .map((t) => `${dollarsWord(t.amount)} ${KIND_WORD[t.kind]}`);
+    const met = route.meets.length;
     return (
-      <Lead
-        line={`${HEADING_WORDS[heading].name} opens next`}
-        sentence={`We’re building it now, from sources the way Money is. Keep ${them} with ${HEADING_WORDS[heading].name} as where ${count > 1 ? "they’re" : "it’s"} going and the route appears here the day it opens. Nothing is counted before then.`}
-      />
+      <>
+        <Lead
+          line={
+            total > 0 ? (
+              <>
+                Up to <em>{dollarsWord(total)}</em> across{" "}
+                {times(met, "program")} whose stated rules{" "}
+                {count > 1 ? "these meet" : "this meets"} today
+              </>
+            ) : met ? (
+              <>
+                <em>{met}</em> {met === 1 ? "program" : "programs"} whose stated
+                rules {count > 1 ? "these meet" : "this meets"} today
+              </>
+            ) : (
+              <>
+                <em>{route.open.length}</em> programs to check on the way to
+                funding
+              </>
+            )
+          }
+          sentence={[
+            split.length
+              ? `${split.join(", ")}, each the most its organizer’s own page states.`
+              : null,
+            total > 0 &&
+            met >
+              route.totals.reduce((n, t) => n + (t.amount ? t.programs : 0), 0)
+              ? "Programs that state no amount count, and add nothing."
+              : null,
+            route.next
+              ? `Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
+              : null,
+            keepLine,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
+        <RouteView
+          route={route}
+          now={from ? <StageGlyph stage={from.stage} word /> : null}
+          nowWord={from?.stage ?? "unread"}
+          to="Funding"
+          answers={answers}
+          onAnswer={onAnswers}
+          night={around.night}
+        />
+      </>
     );
   }
-  const total = route.totals.reduce((n, t) => n + t.amount, 0);
-  const split = route.totals
-    .filter((t) => t.amount > 0)
-    .map((t) => `${dollarsWord(t.amount)} ${KIND_WORD[t.kind]}`);
-  const met = route.meets.length;
-  const programsWord = times(met, "program");
   return (
     <>
       <Lead
-        line={
-          total > 0 ? (
-            <>
-              Up to <em>{dollarsWord(total)}</em> across {programsWord} whose
-              stated rules {count > 1 ? "these meet" : "this meets"} today
-            </>
-          ) : met ? (
-            <>
-              <em>{met}</em> {met === 1 ? "program" : "programs"} whose stated
-              rules {count > 1 ? "these meet" : "this meets"} today
-            </>
-          ) : (
-            <>
-              <em>{route.open.length}</em> to check on the way to{" "}
-              {HEADING_WORDS[heading].name.toLowerCase()}
-            </>
-          )
-        }
+        line={routeLine(wants, from, route, around)}
         sentence={[
-          split.length
-            ? `${split.join(", ")}, each the most its organizer’s own page states.`
-            : null,
-          total > 0 &&
-          met >
-            route.totals.reduce((n, t) => n + (t.amount ? t.programs : 0), 0)
-            ? "Programs that state no amount count, and add nothing."
-            : null,
-          route.next
+          route?.next
             ? `Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
             : null,
           keepLine,
@@ -893,15 +935,7 @@ function KeepStep({
           .filter(Boolean)
           .join(" ")}
       />
-      <RouteView
-        route={route}
-        now={stage ? <StageGlyph stage={stage} word /> : null}
-        nowWord={stage ?? "unread"}
-        to={HEADING_WORDS[heading].name}
-        answers={answers}
-        onAnswer={onAnswers}
-        night={around.night}
-      />
+      <RouteRows wants={wants} from={from} route={route} around={around} />
     </>
   );
 }
