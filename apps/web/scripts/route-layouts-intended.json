@@ -65,6 +65,7 @@
   "/organizations/[slug]/claim": "Form",
   "/organizations/[slug]/corrections": "Form",
   "/organizations/add": "Form",
+  "/releases": "Read",
   "/reports": "Index",
   "/reports/buffalo-jobs": "Read",
   "/reports/buffalo-jobs/[month]": "Read",

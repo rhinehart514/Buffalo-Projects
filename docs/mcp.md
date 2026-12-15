@@ -33,6 +33,10 @@ Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
 `server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). The registry name is GitHub-namespaced, so it stays. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`. The registry refuses a version it already has, so bump `version` with any change.
 
+## Resources on `/mcp`
+
+`buffalo://capabilities` is the public capability manifest. `buffalo://releases` is the release log at `/releases` (one release a day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live) as JSON: each day holds its items, each with what an agent can now do (`agents`), absolute links and the pull requests behind it; `apps/web/src/releases/releases.ts` is its one list.
+
 ## Tools on `/mcp`
 
 Names, arguments and limits: the tool list above and each tool's schema in `tools/list`.

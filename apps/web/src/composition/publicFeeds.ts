@@ -1,6 +1,7 @@
 import { EVENTS_FEED_PATH } from "@/events/feed";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { RELEASES_FEED_PATH } from "@/releases/releases";
 
 /**
  * Feeds and calendars anyone can subscribe to: agents on a schedule, feed
@@ -35,6 +36,11 @@ export const PUBLIC_FEEDS: readonly PublicFeed[] = [
     name: "Startup and founder events calendar",
     url: `${SITE}/events/calendar.ics?topic=startups`,
     what: "The same events as a subscribable calendar; ?topic= works the same way.",
+  },
+  {
+    name: "Releases feed (RSS)",
+    url: `${SITE}${RELEASES_FEED_PATH}.xml`,
+    what: "A new Buffalo Projects release every day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live. JSON Feed: same path ending .json.",
   },
 ];
 

@@ -6,6 +6,7 @@ import { publicPage as developersPage } from "../(public)/developers/publicPage"
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
+import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
@@ -46,6 +47,10 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 ## Tuesday nights
 
 ${llmsPageLinks([tuesdaysPage])}
+
+## Releases
+
+${llmsPageLinks([releasesPage])}
 
 ## Jobs and events
 

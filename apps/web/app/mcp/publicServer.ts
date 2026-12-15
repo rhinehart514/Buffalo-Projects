@@ -43,6 +43,7 @@ import {
 } from "@/organizations/mcp";
 import type { AddressCheckDeps } from "@/projectRecord/check/addressCheck";
 import { registerProjectCheckMcpTool } from "@/projectRecord/check/checkMcp";
+import { RELEASES_RESOURCE, readReleasesResource } from "@/releases/mcp";
 
 export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly discoveryDependencies?: FindWhatMattersDependencies;
@@ -127,6 +128,12 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   if (record) {
     registerRecordTools(server, record === true ? {} : record);
   }
+  server.registerResource(
+    "releases",
+    RELEASES_RESOURCE.uri,
+    RELEASES_RESOURCE.metadata,
+    (uri) => readReleasesResource(uri, events?.today?.()),
+  );
   server.registerResource(
     "public-capabilities",
     "buffalo://capabilities",
