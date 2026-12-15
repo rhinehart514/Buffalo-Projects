@@ -107,7 +107,8 @@ export function rssFeed(meta: FeedMeta, items: readonly FeedItem[]): string {
   ].join("\n");
 }
 
-const CACHE = "public, max-age=300, s-maxage=900, stale-while-revalidate=3600";
+// Not held by the CDN, so every read reaches the server and is counted.
+const CACHE = "private, max-age=300";
 
 export function feedResponse(
   format: "json" | "xml",

@@ -67,7 +67,7 @@ ${llmsPageLinks(reportDiscoveryPages())}
 
 ## Feeds and calendars
 
-${feedLinksMarkdown()}
+${feedLinksMarkdown("llms-txt")}
 
 ## Organizations
 
