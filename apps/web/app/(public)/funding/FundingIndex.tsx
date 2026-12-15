@@ -485,7 +485,7 @@ function FundingIndexBody({
     <>
       <section className={styles["fit"]} aria-labelledby="fit-title">
         <div className={styles["fitHead"]}>
-          <h2 id="fit-title">See what’s open to you</h2>
+          <h2 id="fit-title">See which stated rules fit you</h2>
           <p>
             Answer what you like. We check each program’s own rules. Your
             answers go in this page’s address, so you can send the list as you
@@ -550,7 +550,7 @@ function FundingIndexBody({
         </div>
         {personal ? (
           <p className={styles["fitSummary"]} aria-live="polite">
-            <strong>{counts.open} open to you</strong>
+            <strong>{counts.open} whose stated rules fit</strong>
             {counts.unknown
               ? `, ${counts.unknown} need another answer or a look at their page`
               : ""}
@@ -619,7 +619,7 @@ function FundingIndexBody({
           </ul>
         </nav>
         <p className="sr-only" aria-live="polite">
-          {rows.length} open
+          {rows.length} programs
         </p>
       </div>
       {rows.length > 0 ? (

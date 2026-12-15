@@ -113,7 +113,7 @@ describe("the funding list's address", () => {
     ).toHaveValue("erie");
     expect(programs()).toEqual(["County Loan"]);
     // The search narrows the rows; the count is across every program.
-    expect(screen.getByText("1 open to you")).toBeInTheDocument();
+    expect(screen.getByText("1 whose stated rules fit")).toBeInTheDocument();
   });
 
   it("writes each change to the address and clears it on Any", async () => {
