@@ -10,6 +10,7 @@ import {
   type PastEventEntry,
 } from "./series";
 
+import { counted } from "@/lib/counted";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /**
@@ -257,10 +258,6 @@ export function organizationEventHistory(
   return best ? historySentence(best, "event", today) : null;
 }
 
-function plural(n: number, one: string): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : `${one}s`}`;
-}
-
 const monthYear = (date: string) =>
   formatBuffaloDate(date, { month: "long", day: undefined, year: "numeric" });
 const dayLabel = (date: string, today?: string) =>
@@ -287,7 +284,7 @@ export function historySentence(
     return null;
   }
   const parts = [
-    `${plural(dates.pastCount, `past ${unit}`)} on record since ${monthYear(dates.firstDate)}`,
+    `${counted(dates.pastCount, `past ${unit}`)} on record since ${monthYear(dates.firstDate)}`,
   ];
   if (dates.everyMonth) {
     parts[0] += `, with a listed date in every month from ${monthYear(dates.everyMonth.from)} to ${monthYear(dates.everyMonth.to)}`;

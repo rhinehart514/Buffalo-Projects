@@ -10,24 +10,46 @@ import {
   type FormEvent,
 } from "react";
 
+import { FirstStep } from "./FirstStep";
 import { failed } from "./frame";
+import { suggest, type Suggestion } from "./intent";
 import { takeKeepHandoff } from "./keepHandoff";
-import { useLeaving } from "./leaving";
-import { ProjectsTable, type Readings } from "./measures/ProjectsTable";
-import { ImportPanel, WAYS, type Way } from "./panes";
+import { deleteWithUndo, useLeaving } from "./leaving";
+import {
+  ProjectsTable,
+  stampOf,
+  type Readings,
+  type TableHandle,
+} from "./measures/ProjectsTable";
+import type { RowView } from "./measures/rows";
+import { ImportPanel, WAYS, type Candidates, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
+import { RepoPicker, type Adding } from "./RepoPicker";
 
 import { Link } from "@/components/common/Link";
-import { PageCrumbs } from "@/components/patterns/PageHead";
+import { CommandField } from "@/components/patterns/CommandField";
+import { PageBar } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
+import {
+  fetchLookedAt,
+  fetchYourProjects,
+  heldReadings,
+  LOOKED,
+  PROJECTS,
+  readReadings,
+  useHeldReads,
+  useYourProjects,
+} from "@/profile/ownerData";
+import { peekOwnerRead, readOwner } from "@/profile/ownerReads";
 import {
   addRepository,
   keepYourProject,
-  readYourProjects,
-  readYourReadings,
+  readYourNews,
+  repositoryCandidates,
+  setBackBurner,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
@@ -35,10 +57,16 @@ import { useShellYoursStore } from "@/profile/shellYoursStore";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
- * Projects, the signed-in home (12/14): what you are building, what is
- * waiting on you, then one table of every project you are on, each column a
- * chart of our own measures read from its connected sources.
+ * Projects, the signed-in home (12/14, the Instrument frame): the bar with
+ * one blue "Add project", four figures across every project, then one table
+ * of every project you are on, each column a chart of our own measures read
+ * from its connected sources. Adding opens under the bar.
  */
+
+/** How often an open page checks for records that arrived. */
+const POLL_MS = 45_000;
+/** Repositories read at once when several are added together. */
+const ADD_AT_ONCE = 3;
 
 type Yours =
   | { readonly status: "loading" }
@@ -61,50 +89,93 @@ export function ProjectsHome({
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const [said, setSaid] = useState(start);
-  const [yours, setYours] = useState<Yours>({ status: "loading" });
-  const [readings, setReadings] = useState<Readings>({ status: "loading" });
   const [keeping, setKeeping] = useState(false);
   const [way, setWay] = useState<Way | null>(
     add === "github" ? "github" : null,
   );
+  // The field and the ways in, under the bar: open when asked, when a
+  // handoff or a typed idea arrives, and always while there is no project.
+  const [adding, setAdding] = useState(Boolean(add || start.trim() || keep));
+  const [landed, setLanded] = useState<string | null>(null);
+  const [repos, setRepos] = useState<Candidates>({ status: "loading" });
+  const [addingRepos, setAddingRepos] = useState<Adding | null>(null);
   const ran = useRef(false);
   const field = useRef<HTMLInputElement>(null);
+  const table = useRef<TableHandle>(null);
+  const [typed, setTyped] = useState("");
+  const [view, setView] = useState<RowView>({ kind: "all" });
+  const polled = useRef<string>(new Date().toISOString());
+  // A beat for the poll to re-render on, so an agent's thirty minutes run
+  // out on time.
+  const [, setBeat] = useState(0);
 
-  const readMeasures = useCallback(async (ids: readonly string[]) => {
-    if (!ids.length) {
-      setReadings({ status: "ready", value: {} });
-      return;
+  // Your projects and their readings come from the cache every signed-in
+  // page shares: shown at once when held, read again behind them.
+  const projectsRead = useYourProjects(initialized ? uid : null);
+  const yours = useMemo<Yours>(
+    () =>
+      projectsRead.value !== undefined
+        ? { status: "ready", value: projectsRead.value }
+        : projectsRead.error
+          ? { status: "failed", error: projectsRead.error }
+          : { status: "loading" },
+    [projectsRead.value, projectsRead.error],
+  );
+  const readingIds = useMemo(
+    () =>
+      (projectsRead.value?.projects ?? [])
+        .filter((item) => item.project.status !== "paused")
+        .map((item) => item.project.id),
+    [projectsRead.value],
+  );
+  // Re-renders as each reading lands.
+  useHeldReads();
+  // When the person last looked before this sitting: what arrived after it
+  // rises, marked. Read once a sitting (held across pages, so coming back
+  // keeps the marks); undefined until it is.
+  const looked = peekOwnerRead<string | null>(uid, LOOKED);
+  const since = looked.at ? (looked.value ?? null) : undefined;
+  const lookedAt = since ?? null;
+  useEffect(() => {
+    if (uid && !peekOwnerRead(uid, LOOKED).at) {
+      void readOwner(uid, LOOKED, fetchLookedAt);
     }
-    const read = await readYourReadings(await ownerToken(), ids).catch(() => ({
-      ok: false as const,
-    }));
-    setReadings(
-      read.ok ? { status: "ready", value: read.value } : { status: "failed" },
-    );
-  }, []);
+  }, [uid]);
+  // Until the marks are read, the plain readings (the same charts) show.
+  const readings: Readings =
+    projectsRead.value === undefined
+      ? { status: "loading" }
+      : heldReadings(uid, readingIds, lookedAt);
+  useEffect(() => {
+    if (uid && readingIds.length && since !== undefined) {
+      polled.current = new Date().toISOString();
+      void readReadings(uid, readingIds, since);
+    }
+  }, [uid, readingIds, since]);
+
+  const readMeasures = useCallback(
+    async (ids: readonly string[]) => {
+      if (uid && ids.length) {
+        await readReadings(uid, ids, since ?? null, { force: true });
+      }
+    },
+    [uid, since],
+  );
 
   const load = useCallback(async () => {
-    const token = await ownerToken();
-    let result = await readYourProjects(token);
-    // A new account may not have its Builder yet: make it, then read again.
-    if ((!result.ok || result.value === null) && (await ensureOwnBuilder())) {
-      result = await readYourProjects(await ownerToken());
+    if (!uid) {
+      return;
     }
-    setYours(
-      result.ok
-        ? { status: "ready", value: result.value }
-        : { status: "failed", error: result.error },
+    await readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
+    const value = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
+    await readMeasures(
+      (value?.projects ?? [])
+        .filter((item) => item.project.status !== "paused")
+        .map((item) => item.project.id),
     );
-    if (result.ok) {
-      void readMeasures(
-        (result.value?.projects ?? [])
-          .filter((item) => item.project.status !== "paused")
-          .map((item) => item.project.id),
-      );
-      // A project kept, renamed or let go here shows in the sidebar too.
-      void useShellYoursStore.getState().refresh();
-    }
-  }, [readMeasures]);
+    // A project kept, renamed or let go here shows in the sidebar too.
+    void useShellYoursStore.getState().refresh();
+  }, [uid, readMeasures]);
 
   const keepIt = useCallback(
     async (text: string) => {
@@ -116,6 +187,7 @@ export function ProjectsHome({
           return;
         }
         setSaid("");
+        setAdding(false);
         say({
           look: "toast",
           text: "Kept. Only you see it.",
@@ -148,7 +220,94 @@ export function ProjectsHome({
         irreversible: true,
       });
       setWay(null);
+      setAdding(false);
       await load();
+    },
+    [load],
+  );
+
+  // Your GitHub repositories not yet on a project, from the read GitHub
+  // sign-in already made. Read once the builder exists.
+  const builderReady = projectsRead.value !== undefined;
+  useEffect(() => {
+    if (!uid || !builderReady) {
+      return undefined;
+    }
+    let live = true;
+    void ownerToken()
+      .then(repositoryCandidates)
+      .then((result) => {
+        if (live) {
+          setRepos({ status: "ready", list: result.ok ? result.value : [] });
+        }
+      })
+      .catch(() => live && setRepos({ status: "ready", list: [] }));
+    return () => {
+      live = false;
+    };
+  }, [uid, builderReady]);
+
+  /**
+   * Every ticked repository becomes its own private project, read now, a
+   * few at a time; the table takes over once they are all in.
+   */
+  const addRepos = useCallback(
+    async (fullNames: readonly string[]) => {
+      if (!fullNames.length) {
+        return;
+      }
+      let done = 0;
+      const added: string[] = [];
+      const problems: string[] = [];
+      setAddingRepos({ done, of: fullNames.length });
+      // Quietest first, so the busiest is kept last and leads the table.
+      const queue = [...fullNames].reverse();
+      const worker = async () => {
+        for (let name = queue.shift(); name; name = queue.shift()) {
+          const result = await ownerToken()
+            .then((token) => addRepository(token, name))
+            .catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
+          if (result.ok) {
+            added.push(name);
+          } else {
+            problems.push(`${name}: ${result.error}`);
+          }
+          done += 1;
+          setAddingRepos({ done, of: fullNames.length });
+        }
+      };
+      await Promise.all(
+        Array.from({ length: Math.min(ADD_AT_ONCE, fullNames.length) }, worker),
+      );
+      await load();
+      setRepos((now) =>
+        now.status === "ready"
+          ? {
+              status: "ready",
+              list: now.list.filter((repo) => !added.includes(repo.fullName)),
+            }
+          : now,
+      );
+      setAddingRepos(null);
+      if (added.length) {
+        setWay(null);
+        setAdding(false);
+        say({
+          look: "toast",
+          text:
+            added.length === 1
+              ? "Added. Only you see it."
+              : `Added ${added.length} projects. Only you see them.`,
+          irreversible: true,
+        });
+      }
+      if (problems.length) {
+        failed(
+          problems.length === 1
+            ? `Couldn’t add ${problems[0]}`
+            : `Couldn’t add ${problems.length}: ${problems.join("; ")}`,
+        );
+      }
     },
     [load],
   );
@@ -157,9 +316,6 @@ export function ProjectsHome({
     if (!initialized || !uid) {
       return;
     }
-    void load().catch(() =>
-      setYours({ status: "failed", error: "Your projects didn’t load." }),
-    );
     if (ran.current) {
       return;
     }
@@ -170,6 +326,7 @@ export function ProjectsHome({
       } else {
         // A link someone sent: put the words in the field and let them choose.
         setSaid(keep);
+        setAdding(true);
         router.replace("/projects");
         field.current?.focus();
         say({
@@ -182,6 +339,156 @@ export function ProjectsHome({
       void keepIt(start.trim());
     }
   }, [initialized, uid, keep, start, load, keepIt, router]);
+
+  // Records that arrive while the page is open move into their cells: a
+  // small check a minute for anything new, then only the projects that
+  // moved are read again.
+  useEffect(() => {
+    if (!uid || !readingIds.length || since === undefined) {
+      return undefined;
+    }
+    const tick = async () => {
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+      const token = await ownerToken();
+      const after = polled.current;
+      polled.current = new Date().toISOString();
+      const news = await readYourNews(token, readingIds, after).catch(
+        () => null,
+      );
+      if (!news?.ok || !news.value.length) {
+        setBeat((beat) => beat + 1);
+        return;
+      }
+      // Only the projects that moved, into the same cache every page reads.
+      await readReadings(uid, news.value, since, { force: true });
+    };
+    const timer = window.setInterval(() => void tick(), POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [uid, readingIds, since]);
+
+  const openAdd = useCallback((words = "") => {
+    setAdding(true);
+    if (words) {
+      setSaid(words);
+    }
+    window.requestAnimationFrame(() => field.current?.focus());
+  }, []);
+
+  const moveToBackBurner = useCallback(
+    async (projectId: string, name: string, on: boolean) => {
+      const moved = await setBackBurner(await ownerToken(), projectId, on);
+      if (!moved.ok) {
+        failed(moved.error);
+        return;
+      }
+      await load();
+      say({
+        look: "toast",
+        text: on
+          ? `${name} is on the back burner.`
+          : `${name} is back in the table.`,
+        undo: () =>
+          void (async () => {
+            const back = await setBackBurner(
+              await ownerToken(),
+              projectId,
+              !on,
+            );
+            if (back.ok) {
+              await load();
+            } else {
+              failed(back.error);
+            }
+          })(),
+      });
+    },
+    [load],
+  );
+
+  const intentProjects = useMemo(
+    () =>
+      (yours.status === "ready" && yours.value ? yours.value.projects : []).map(
+        (item) => ({
+          id: item.project.id,
+          name: item.project.name,
+          backBurner: item.project.status === "paused",
+        }),
+      ),
+    [yours],
+  );
+  const suggestions = useMemo(
+    () => suggest(typed, intentProjects),
+    [typed, intentProjects],
+  );
+  const run = useCallback(
+    (suggestion: Suggestion | undefined) => {
+      if (!suggestion) {
+        return;
+      }
+      const intent = suggestion.intent;
+      const previous = view;
+      const narrow = (next: RowView, words: string) => {
+        setView(next);
+        say({
+          look: "toast",
+          text: words,
+          undo: () => setView(previous),
+        });
+      };
+      switch (intent.kind) {
+        case "filter":
+          setView({ kind: "filter", text: intent.text });
+          return;
+        case "quiet":
+          setTyped("");
+          narrow(
+            { kind: "quiet", days: intent.days },
+            `Showing projects quiet ${intent.days} days or more.`,
+          );
+          return;
+        case "moving":
+          setTyped("");
+          narrow({ kind: "moving" }, "Showing projects moving this week.");
+          return;
+        case "connect":
+          setTyped("");
+          router.push(
+            `/sources?connect=${intent.service}&project=${encodeURIComponent(intent.project.id)}`,
+          );
+          return;
+        case "backBurner":
+          setTyped("");
+          void moveToBackBurner(
+            intent.project.id,
+            intent.project.name,
+            intent.on,
+          );
+          return;
+        case "open": {
+          setTyped("");
+          const item = (
+            yours.status === "ready" && yours.value ? yours.value.projects : []
+          ).find((p) => p.project.id === intent.project.id);
+          if (item) {
+            router.push(item.project.path);
+          }
+          return;
+        }
+        case "peek":
+          setTyped("");
+          setView({ kind: "all" });
+          table.current?.peek(intent.project.id);
+          return;
+        case "add":
+          setTyped("");
+          openAdd(intent.text);
+          return;
+      }
+    },
+    [view, router, moveToBackBurner, openAdd, yours],
+  );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -211,75 +518,186 @@ export function ProjectsHome({
   const reading = yours.status === "loading";
   const empty = yours.status === "ready" && all.length === 0;
 
+  // A first sitting: nothing of theirs reads a source yet, so the table
+  // would be blanks. The newest project and its one step stand in for it.
+  // Its readings decide once held, so a source just added keeps this in
+  // place until the table has the charts it read, never a row of blanks.
+  const unread =
+    projects.length > 0 &&
+    projects.every((item) => {
+      const held =
+        readings.status === "ready"
+          ? readings.value[item.project.id]
+          : undefined;
+      return held
+        ? held.connected.length === 0
+        : item.project.sources.length === 0;
+    });
+  // Once a source is added, the step stays to say what it proved until
+  // the person moves on to the table.
+  const first =
+    (landed ? projects.find((item) => item.project.id === landed) : null) ??
+    (unread
+      ? projects.reduce((newest, item) =>
+          (item.since ?? "") > (newest.since ?? "") ? item : newest,
+        )
+      : null);
+
+  const open = adding || empty;
+  // A first sitting with GitHub connected (nothing yet, or just back from
+  // GitHub): your repositories lead, every one shown already ticked, and
+  // an idea or a link waits under them.
+  const picking =
+    open &&
+    Boolean(uid) &&
+    (empty || add === "github") &&
+    repos.status === "ready" &&
+    repos.list.length > 0;
+  // Nothing yet and your repositories still being read: wait for them, so
+  // the ways in don't show and then give way to the list.
+  const deciding = empty && Boolean(uid) && repos.status === "loading";
+  const stamp = readings.status === "ready" ? stampOf(readings.value) : null;
+
   return (
     <div className={styles["page"]}>
-      <PageCrumbs
-        crumbs={[]}
+      <PageBar
         title="Projects"
-        figures={
-          reading
-            ? []
-            : [
-                {
-                  value: projects.length,
-                  label: projects.length === 1 ? "project" : "projects",
-                },
-              ]
+        purpose="Every project, measured from its sources"
+        stamp={stamp}
+        tools={
+          all.length ? (
+            <CommandField
+              value={typed}
+              onChange={(next) => {
+                setTyped(next);
+                if (!next.trim() && view.kind === "filter") {
+                  setView({ kind: "all" });
+                }
+              }}
+              suggestions={suggestions.map((item, index) => ({
+                key: `${index}:${item.label}`,
+                label: item.label,
+              }))}
+              onRun={(index) => run(suggestions[index])}
+              label="Find a project or type what to do"
+              placeholder="Find or do"
+            />
+          ) : null
+        }
+        action={
+          empty ? null : (
+            <Button
+              size="sm"
+              aria-expanded={open}
+              aria-controls="add-project"
+              onClick={() => {
+                setAdding(!open);
+                if (!open) {
+                  window.requestAnimationFrame(() => field.current?.focus());
+                }
+              }}
+            >
+              <Icon name="plus" size={16} />
+              <span>
+                Add <span className={styles["addWord"]}>project</span>
+              </span>
+            </Button>
+          )
         }
       />
       <div className={styles["body"]}>
-        <form className={styles["ask"]} onSubmit={submit}>
-          <Input
-            ref={field}
-            name="said"
-            value={said}
-            onChange={(event) => setSaid(event.target.value)}
-            aria-label="What are you building? An idea in a sentence, or a link to what you made"
-            placeholder="What are you building? An idea, or a link to what you made"
-            // The shell gives ⌘K and / to this field instead of its search.
-            data-shell-bar=""
-            maxLength={500}
-            autoComplete="off"
-          />
-          <Button type="submit" disabled={keeping}>
-            Add
-          </Button>
-          <div className={styles["ways"]} role="group" aria-label="Add from">
-            {WAYS.filter((item) => item.way !== "idea").map((item) => (
-              <Button
-                key={item.way}
-                type="button"
-                variant={way === item.way ? "secondary" : "ghost"}
-                size="xs"
-                aria-pressed={way === item.way}
-                aria-label={item.label}
-                onClick={() => setWay(way === item.way ? null : item.way)}
-              >
-                {item.icon}
-                {item.short}
-              </Button>
-            ))}
-          </div>
-        </form>
-        {way !== null || empty ? (
-          <div className={styles["import"]}>
-            <ImportPanel
-              signedIn={Boolean(uid)}
-              ready={yours.status === "ready"}
-              focus={way}
-              onAddress={addAddress}
-              onClose={empty ? null : () => setWay(null)}
-              bare={empty}
-            />
-          </div>
+        {deciding ? (
+          <p className={styles["note"]} role="status">
+            Opening your projects…
+          </p>
         ) : null}
-
-        <section className={styles["waiting"]} aria-labelledby="waiting-on-you">
-          <h2 id="waiting-on-you" className={styles["waitingTitle"]}>
-            Waiting on you
-          </h2>
-          <p className={styles["waitingNone"]}>Nothing is waiting on you.</p>
-        </section>
+        {open && !deciding ? (
+          <section
+            id="add-project"
+            className={styles["add"]}
+            data-picking={picking ? "" : undefined}
+            aria-label="Add a project"
+          >
+            {picking && repos.status === "ready" ? (
+              <section className={styles["pick"]} aria-labelledby="pick-repos">
+                <div className={styles["pickHead"]}>
+                  <h2 id="pick-repos" className={styles["pickTitle"]}>
+                    Your repositories
+                  </h2>
+                  <p className={styles["note"]}>
+                    Each ticked one becomes its own project, measured from its
+                    commits. Untick any that aren’t yours to measure.
+                  </p>
+                </div>
+                <RepoPicker
+                  candidates={repos.list}
+                  startTicked
+                  adding={addingRepos}
+                  onAdd={(names) => void addRepos(names)}
+                />
+              </section>
+            ) : null}
+            {picking ? (
+              <p className={styles["or"]}>Or start from an idea or a link</p>
+            ) : null}
+            <form className={styles["ask"]} onSubmit={submit}>
+              <Input
+                ref={field}
+                name="said"
+                value={said}
+                onChange={(event) => setSaid(event.target.value)}
+                aria-label="What are you building? An idea in a sentence, or a link to what you made"
+                placeholder="What are you building? An idea, or a link to what you made"
+                // The shell gives ⌘K and / to this field instead of its search.
+                data-shell-bar=""
+                maxLength={500}
+                autoComplete="off"
+              />
+              <Button type="submit" disabled={keeping}>
+                Add
+              </Button>
+              <div
+                className={styles["ways"]}
+                role="group"
+                aria-label="Add from"
+              >
+                {WAYS.filter(
+                  (item) =>
+                    item.way !== "idea" && !(picking && item.way === "github"),
+                ).map((item) => (
+                  <Button
+                    key={item.way}
+                    type="button"
+                    variant={way === item.way ? "secondary" : "ghost"}
+                    size="xs"
+                    aria-pressed={way === item.way}
+                    aria-label={item.label}
+                    onClick={() => setWay(way === item.way ? null : item.way)}
+                  >
+                    {item.icon}
+                    {item.short}
+                  </Button>
+                ))}
+              </div>
+            </form>
+            {way !== null || (empty && !picking) ? (
+              <div className={styles["import"]}>
+                <ImportPanel
+                  signedIn={Boolean(uid)}
+                  ready={yours.status === "ready"}
+                  repos={repos}
+                  adding={addingRepos}
+                  onRepos={(names) => void addRepos(names)}
+                  github={!picking}
+                  focus={way}
+                  onAddress={addAddress}
+                  onClose={empty ? null : () => setWay(null)}
+                  bare={empty}
+                />
+              </div>
+            ) : null}
+          </section>
+        ) : null}
 
         {yours.status === "failed" ? (
           <p className={styles["note"]} role="status">
@@ -294,8 +712,40 @@ export function ProjectsHome({
             Opening your projects…
           </p>
         ) : null}
-        {projects.length ? (
+        {first && !adding ? (
+          <FirstStep
+            key={first.project.id}
+            item={first}
+            onAdded={() => {
+              setLanded(first.project.id);
+              void load();
+            }}
+            onDone={() => setLanded(null)}
+          />
+        ) : null}
+        {projects.length > (first && !adding ? 1 : 0) ? (
           <ProjectsTable
+            handle={table}
+            view={view}
+            narrowed={
+              view.kind === "quiet" || view.kind === "moving" ? (
+                <>
+                  {view.kind === "quiet"
+                    ? `Showing projects quiet ${view.days} days or more.`
+                    : "Showing projects moving this week."}{" "}
+                  <Button
+                    variant="link"
+                    size="xs"
+                    onClick={() => setView({ kind: "all" })}
+                  >
+                    Show all
+                  </Button>
+                </>
+              ) : null
+            }
+            since={lookedAt}
+            onAdd={() => openAdd()}
+            onDelete={(item) => deleteWithUndo(item.project)}
             projects={projects}
             readings={readings}
             onRetry={() =>
@@ -303,23 +753,15 @@ export function ProjectsHome({
             }
           />
         ) : null}
-        {projects.length ? (
-          <p className={styles["note"]}>
-            Twelve weeks, Buffalo time. Every chart reads what a connected
-            source wrote; nothing is typed. Rows grey after 14 days without
-            progress.
-          </p>
-        ) : null}
         {backBurner.length ? (
           <p className={styles["note"]}>
-            On the back burner, its sources not read nightly:{" "}
+            Back burner:{" "}
             {backBurner.map((item, index) => (
               <span key={item.project.id}>
                 {index ? ", " : null}
                 <Link href={item.project.path}>{item.project.name}</Link>
               </span>
             ))}
-            .
           </p>
         ) : null}
       </div>

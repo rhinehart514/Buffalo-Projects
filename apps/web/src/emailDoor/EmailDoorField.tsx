@@ -296,7 +296,7 @@ export function EmailDoorField({
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="you@email.com"
+            placeholder="you@example.com"
             value={email}
             tabIndex={open ? 0 : -1}
             readOnly={working}
@@ -365,7 +365,7 @@ export function DoorAddressForm({
           autoCapitalize="none"
           spellCheck={false}
           autoFocus
-          placeholder="you@email.com"
+          placeholder="you@example.com"
           value={value}
           aria-invalid={error ? true : undefined}
           onChange={(event) => setValue(event.target.value)}

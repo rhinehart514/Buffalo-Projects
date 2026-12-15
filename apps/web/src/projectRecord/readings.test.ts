@@ -52,6 +52,29 @@ function event(
 }
 
 describe("readingsFrom", () => {
+  it("counts each source's evidence by day and sums the people a site reached", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(0),
+        event(0),
+        event(3),
+        event(1, "measure", "source", {
+          name: "people reached",
+          value: 40,
+          unit: "people",
+        }),
+      ],
+      NOW,
+    );
+    const days = r.sourceDays["s1"] ?? [];
+    expect(days).toHaveLength(MEASURE_DAYS);
+    expect(days.at(-1)).toBe(2);
+    expect(days.at(-4)).toBe(1);
+    expect(r.reached.at(-2)).toBe(40);
+    expect(r.reached.reduce((a, b) => a + b, 0)).toBe(40);
+  });
+
   it("counts only what a connected source wrote itself, never what a person typed naming it", () => {
     const r = readingsFrom(
       [repo],
@@ -88,6 +111,28 @@ describe("readingsFrom", () => {
     expect(r.lanes.live.at(-1)).toBe(0);
     expect(r.lanes.made.at(-1)).toBe(1);
     expect(r.measures.happened.at(-1)?.live).toBe(1);
+  });
+
+  it("reports going live only once a source has shown it can, so a repo without deploys shows no 0", () => {
+    const quietRepo = readingsFrom([repo], [event(0), event(3)], NOW);
+    expect(quietRepo.reports).toEqual({
+      progress: true,
+      live: false,
+      saved: true,
+    });
+    // A release from before the twelve weeks still says the repo can report it.
+    const older = { ...event(0, "release"), at: "2026-06-01T17:00:00.000Z" };
+    const released = readingsFrom([repo], [event(0)], NOW, {
+      history: [older],
+    });
+    expect(released.reports.live).toBe(true);
+    expect(released.measures.happened.every((w) => w.live === 0)).toBe(true);
+  });
+
+  it("reports no progress from a visitors source alone", () => {
+    const stats: RecordSource = { ...repo, id: "s2", kind: "analytics" };
+    const r = readingsFrom([stats], [], NOW, { privateSources: true });
+    expect(r.reports).toEqual({ progress: false, live: false, saved: false });
   });
 
   it("says no source is connected rather than showing a zero", () => {

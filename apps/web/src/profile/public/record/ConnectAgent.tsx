@@ -123,8 +123,8 @@ export function ConnectAgent({
     <div className={styles["connect"]} data-testid="connect-agent">
       {line ? <p className={styles["quiet"]}>{line}</p> : null}
       <p className={styles["quiet"]}>
-        One address for Claude, ChatGPT, Cursor or VS Code. Your agent reads
-        your projects and records what it did; it never makes anything public.
+        One address for Claude, ChatGPT, Cursor or Codex. Your agent reads your
+        projects and records what it did; it never makes anything public.
       </p>
       <span className={styles["copyRow"]}>
         <code className={styles["code"]} aria-label="Your agent’s address">

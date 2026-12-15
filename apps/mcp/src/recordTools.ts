@@ -11,9 +11,11 @@ import { z } from "zod";
 import { resolveBaseUrl } from "./context.js";
 import { content } from "./format.js";
 import { registerFundingTools } from "./fundingTools.js";
+import { registerHandoffTools } from "./handoffTools.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 import { registerStartTool } from "./startTool.js";
 import { registerTeamTools } from "./teamTools.js";
+import { registerWeekTools } from "./weekTools.js";
 
 /**
  * The project record for agents: four tools over one shared record, plus
@@ -94,7 +96,7 @@ function withNext(raw: Json): Json {
   const site = resolveBaseUrl().replace(/\/+$/u, "");
   const next = first
     ? `Read a project before working on it: buffalo.project { projectId: "${first.id}" } (${first.name}) returns its record, its owners' notes and what moves its Stage next.`
-    : `No projects reach this key yet. Start your person's projects with buffalo.start (name, one line, and their repo or site); they can also add one at ${site}/projects.`;
+    : `No projects reach this key yet. Start your person's projects with buffalo.start (name, one line, and their repo or site); they can also add one at ${site}/projects. If they have projects, this key was limited to ones that are gone; see ${site}/agents.`;
   return jsonSchema.parse({ ...parsed.data, next });
 }
 
@@ -116,7 +118,7 @@ export function registerRecordTools(server: McpServer): void {
     name: "buffalo.project",
     title: "Read your projects, or one project",
     readOnly: true,
-    description: `Start here. Without projectId: every project you can reach, each with its Stage and failing checks; projects[].project.id is the projectId every other tool takes, and next says what to call after it. With projectId: the project's owners' notes (brief, Markdown), its record (state, sources, latest events, people), its measures over twelve weeks (record.measures: days worked, pace against its usual, quiet stretches, what happened each week, work sessions, when work happens, and one plain fact as focus; read only from evidence its connected sources wrote, never typed numbers; connected is empty when no source is; record.measures.skeleton lists its slots per track (software, made), each filled or empty, the evidence that filled it, and fills: the kinds of source whose evidence would fill it; record.measures.backBurner is true when a person moved it to the back burner (status paused: out of the main table, its sources not read nightly)), its lineage (record.lineage: the project it was forked from and the ones forked from it), what moves its Stage next (only evidence a source shows: a linked repo's commits, a passing site check or deploy, a user count, a live payment), agentHelp (of the commits its repos recorded in the last 12 weeks, the share an AI agent co-wrote per Co-Authored-By trailers: weekly commits, agentCommits and share, oldest week first, plus overall and which agents; share is null in a week with no commits), and changesCursor. Pass since (the changesCursor from your last read) to also get changes: everything recorded after it, oldest first, each with when, its kind, who did it, a summary, its data and its source. Changes from the last minute can come again with the same id: skip ids you already handled. ${RECORD_RULE}`,
+    description: `Start here. Without projectId: every project you can reach, each with its Stage and failing checks; projects[].project.id is the projectId every other tool takes, and next says what to call after it; agents lists your person's agents that share your projects (you: true is you), what each may do and its weekly events, agents.recent what agents recorded lately, and agents.calls the record tools agents called (newest first, each with words, the project, whether it went through, and when) with hours, calls each of the last 24 hours. Only your person adds, changes or switches off an agent. With projectId: the project's owners' notes (brief, Markdown), its record (state, sources, latest events, people), its measures over twelve weeks (record.measures: days worked, pace against its usual, quiet stretches, what happened each week, work sessions, when work happens, and one plain fact as focus; read only from evidence its connected sources wrote, never typed numbers; connected is empty when no source is; record.measures.skeleton lists its slots per track (software, made), each filled or empty, the evidence that filled it, and fills: the kinds of source whose evidence would fill it; record.measures.backBurner is true when a person moved it to the back burner (status paused: out of the main table, its sources not read nightly); record.measures.health is its health score (formula names the version): read urgent first, at most three things costing the score most, in the order quiet, broken, not-connected, slowing, below-the-bar, each a fact with the points it costs and, for not-connected, fills (the kinds of source that would answer it); score 0-100 is the average of the parts its stage expects (shipping, production, usage, revenue; a project made or sold off a screen skips production), each check earned 0-1 on a sliding scale against a bar few projects reach, so 100 is near impossible, and an expected part with no source scores 0; weeks is the score at the end of each of the last 12 weeks; funding counts open programs its confirmed company facts meet, beside the score, never in it. Only what a source read moves it: work, or connect a source with buffalo.connect), its lineage (record.lineage: the project it was forked from and the ones forked from it), what moves its Stage next (only evidence a source shows: a linked repo's commits, a passing site check or deploy, a user count, a live payment), agentHelp (of the commits its repos recorded in the last 12 weeks, the share an AI agent co-wrote per Co-Authored-By trailers: weekly commits, agentCommits and share, oldest week first, plus overall and which agents; share is null in a week with no commits), and changesCursor. Pass since (the changesCursor from your last read) to also get changes: everything recorded after it, oldest first, each with when, its kind, who did it, a summary, its data and its source. Changes from the last minute can come again with the same id: skip ids you already handled. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema.optional(),
@@ -125,7 +127,15 @@ export function registerRecordTools(server: McpServer): void {
       .strict(),
     handler: async ({ projectId, since }) => {
       if (!projectId) {
-        return withNext(await call("/api/projects", "read your projects"));
+        // Who else works here, read through this key's own reach. A missed
+        // read never blocks the portfolio.
+        const [portfolio, agents] = await Promise.all([
+          call("/api/projects", "read your projects"),
+          call("/api/agents", "read your agents").catch(() => null),
+        ]);
+        const read = withNext(portfolio);
+        const fields = z.record(z.string(), z.json()).safeParse(read);
+        return agents && fields.success ? { ...fields.data, agents } : read;
       }
       const changesPath = `/api/projects/${projectId}/changes${since ? `?since=${encodeURIComponent(since)}` : ""}`;
       const [brief, record, changes, agentHelp] = await Promise.all([
@@ -263,5 +273,7 @@ export function registerRecordTools(server: McpServer): void {
   });
   registerStartTool(server);
   registerFundingTools(server);
+  registerHandoffTools(server);
   registerTeamTools(server);
+  registerWeekTools(server);
 }

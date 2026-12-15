@@ -65,6 +65,7 @@
 }
 
 .skip:focus {
+  border: 1px solid transparent;
   position: fixed;
   z-index: var(--z-toast);
   top: 8px;
@@ -385,6 +386,7 @@
   margin: 0 0 calc(var(--spacing) * 2);
 }
 .searchSide .search {
+  border: 1px solid transparent;
   gap: calc(var(--spacing) * 2);
   padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 2);
   border-radius: var(--radius-control);

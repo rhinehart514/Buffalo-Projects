@@ -54,19 +54,22 @@ export function shellPlaces(): ShellPlace[] {
 
 /** A place that is the signed-in person's own, above Buffalo's places. */
 export interface YourPlace {
-  readonly key: "projects" | "sources" | "saved";
+  readonly key: "week" | "projects" | "sources" | "saved";
   readonly href: string;
   readonly label: string;
 }
 
+export const WEEK_PATH = "/week";
+
 /**
- * Signed in, your own places lead the sidebar (12/14): Your projects, the
- * home; Sources, what every project's charts read; then what you saved.
- * Agents joins once its route ships; Settings and your profile stay in the
- * avatar menu.
+ * Signed in, your own places lead the sidebar (12/14): Your week (what is
+ * new for what you follow, and what you applied to), Projects, Sources (what
+ * every project's charts read), then what you saved. Agents joins once its
+ * route ships; Settings and your profile stay in the avatar menu.
  */
 export const YOUR_PLACES: readonly YourPlace[] = [
-  { key: "projects", href: PROJECTS_PATH, label: "Your projects" },
+  { key: "week", href: WEEK_PATH, label: "Your week" },
+  { key: "projects", href: PROJECTS_PATH, label: "Projects" },
   { key: "sources", href: "/sources", label: "Sources" },
   { key: "saved", href: `${MAP_PATH}?saved=1`, label: "Saved" },
 ];
@@ -76,6 +79,9 @@ export function isYourPlaceCurrent(
   place: YourPlace,
   pathname: string,
 ): boolean {
+  if (place.key === "week") {
+    return /^\/week(?:\/|$)/u.test(pathname);
+  }
   if (place.key === "sources") {
     return /^\/sources(?:\/|$)/u.test(pathname);
   }
@@ -181,8 +187,9 @@ function counted(noun: string, count: ShellCount | undefined): string {
 }
 
 // Signed-in and sign-in screens carry no search: nothing on them is a list.
+// Sources and Agents are signed-in places like Projects.
 const NO_SITE_SEARCH =
-  /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli)(?:\/|$)/u;
+  /^\/(?:admin|app|signin|github-complete|linkedin-complete|oauth|cli|sources|agents)(?:\/|$)/u;
 
 // Lists that filter as you type in a field of their own: the bar would be a
 // second box searching the same thing, so it steps aside there. Their

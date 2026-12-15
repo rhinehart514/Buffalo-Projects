@@ -10,6 +10,7 @@ import {
 import { getJobRoles, roleSearchName, roleTitle } from "../../_lib/roles";
 
 import { roleDaysListed } from "@/changes/jobHistoryLedger";
+import { counted } from "@/lib/counted";
 import { publicPageMetadata } from "@/lib/publicPages";
 import {
   formatPostedAmount,
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const named = searchName
     ? `${searchName} (${role.name.toLowerCase()})`
     : role.name.toLowerCase();
-  const description = `${role.openings} current ${named} opening${role.openings === 1 ? "" : "s"} at ${role.employers} Buffalo and WNY employer${role.employers === 1 ? "" : "s"}.${payClause(role)} Apply through each original listing.`;
+  const description = `${counted(role.openings, `current ${named} opening`)} at ${counted(role.employers, "Buffalo and WNY employer")}.${payClause(role)} Apply through each original listing.`;
   // Robots follow role.indexable, as the sitemap does: the collection rule
   // (3 openings) would index 3–4 opening roles the sitemap leaves out.
   return publicPageMetadata({

@@ -1,0 +1,293 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+
+import type { Auth } from "firebase-admin/auth";
+import type { Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
+
+import {
+  APPLICATION_ANSWERS,
+  type WeekApplication,
+  type WeekMutation,
+  type WeekSavedChange,
+  type WeekView,
+} from "./contracts";
+import { WEEK_DAYS, weekMatches } from "./matches";
+import { postingNow } from "./posting";
+
+import { newMapItems } from "@/alerts/digest";
+import { firestoreAlertsStore } from "@/alerts/store";
+import { lastLook, lookAt } from "@/builders/projectsVisit";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { jobHistory } from "@/changes/jobHistoryLedger";
+import { getPublicMapObjectInspectors } from "@/composition/publicMap";
+import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+import { readPublishedJob } from "@/jobs/publicRead";
+import { savedOpportunitySchema } from "@/next-steps/contracts";
+import { loadNextSteps } from "@/next-steps/service";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+
+const DAY_MS = 86_400_000;
+/** Applications a person keeps on their week; the oldest fall off. */
+const MAX_APPLICATIONS = 100;
+
+/** Firestore ids from row keys and job ids, which may hold any character. */
+export function weekDocId(value: string): string {
+  return createHash("sha256").update(value).digest("hex").slice(0, 40);
+}
+
+const hiddenSchema = z.object({ key: z.string(), hiddenAt: z.string() });
+
+const applicationSchema = z.object({
+  jobId: z.string(),
+  title: z.string(),
+  employer: z.string(),
+  href: z.string(),
+  openedAt: z.string(),
+  payAtOpen: z.string().nullable(),
+  spansAtOpen: z.number().int().nonnegative(),
+  answer: z.enum(APPLICATION_ANSWERS),
+  answeredAt: z.string().nullable(),
+});
+type StoredApplication = z.infer<typeof applicationSchema>;
+
+function home(db: Firestore, uid: string) {
+  const builder = db.collection("builders").doc(uid);
+  return {
+    hidden: builder.collection("weekHidden"),
+    applications: builder.collection("applications"),
+    visit: builder.collection("privateContext").doc("weekVisit"),
+  };
+}
+
+/** The keys of the rows this person said are not for them. */
+export async function readHiddenKeys(
+  db: Firestore,
+  uid: string,
+): Promise<Set<string>> {
+  const snapshot = await home(db, uid).hidden.get();
+  return new Set(
+    snapshot.docs.flatMap((doc) => {
+      const parsed = hiddenSchema.safeParse(doc.data());
+      return parsed.success ? [parsed.data.key] : [];
+    }),
+  );
+}
+
+/** The fields of a save that the week compares; a save missing one is skipped. */
+const savedFactsSchema = savedOpportunitySchema.pick({
+  id: true,
+  kind: true,
+  title: true,
+  organization: true,
+  href: true,
+  facts: true,
+});
+
+/** What a saved item's source says now against what it said when saved. */
+async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
+  const saved = (await loadNextSteps(uid)).items.flatMap((item) => {
+    const parsed = savedFactsSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+  if (saved.length === 0) {
+    return [];
+  }
+  const current = await getPublicMapObjectInspectors(
+    saved.map((item) => item.id),
+  );
+  return saved.flatMap((item): WeekSavedChange[] => {
+    const now = current.get(item.id)?.data.item.facts ?? null;
+    if (now === null) {
+      return [
+        {
+          id: item.id,
+          kind: item.kind,
+          title: item.title,
+          organization: item.organization,
+          href: item.href,
+          change: "gone",
+          was: item.facts,
+          now: [],
+        },
+      ];
+    }
+    const same =
+      now.length === item.facts.length &&
+      now.every((fact, index) => fact === item.facts[index]);
+    return same
+      ? []
+      : [
+          {
+            id: item.id,
+            kind: item.kind,
+            title: item.title,
+            organization: item.organization,
+            href: item.href,
+            change: "changed",
+            was: item.facts,
+            now: [...now],
+          },
+        ];
+  });
+}
+
+function applicationView(
+  stored: StoredApplication,
+  now: Date,
+): WeekApplication {
+  const listed = readPublishedJob(stored.jobId, now);
+  const spans = jobHistory().jobs[stored.jobId]?.intervals ?? [];
+  return {
+    jobId: stored.jobId,
+    title: stored.title,
+    employer: stored.employer,
+    href: stored.href,
+    openedAt: stored.openedAt,
+    answer: stored.answer,
+    answeredAt: stored.answeredAt,
+    posting: postingNow(stored, listed, spans),
+  };
+}
+
+async function readApplications(
+  db: Firestore,
+  uid: string,
+  now: Date,
+): Promise<WeekApplication[]> {
+  const snapshot = await home(db, uid)
+    .applications.orderBy("openedAt", "desc")
+    .limit(MAX_APPLICATIONS)
+    .get();
+  return snapshot.docs.flatMap((doc) => {
+    const parsed = applicationSchema.safeParse(doc.data());
+    return parsed.success && parsed.data.answer !== "not-applied"
+      ? [applicationView(parsed.data, now)]
+      : [];
+  });
+}
+
+/**
+ * The week for one person: their saved searches' new matches, what changed
+ * on what they saved, and the jobs they opened an apply link for. Read only:
+ * a look is recorded by `look`, so an agent reading it never moves the
+ * person's "since".
+ */
+export async function readWeek(
+  db: Firestore,
+  auth: Auth,
+  uid: string,
+  now: Date,
+): Promise<WeekView> {
+  const [since, searches, hidden, changes, applications] = await Promise.all([
+    lastLook(home(db, uid).visit),
+    firestoreAlertsStore(db, auth).listSearches(uid),
+    readHiddenKeys(db, uid),
+    savedChanges(uid),
+    readApplications(db, uid, now),
+  ]);
+  const items = searches.length
+    ? newMapItems(
+        getBuffaloNowProjection(),
+        FIRST_SEEN_LEDGER,
+        new Date(now.getTime() - WEEK_DAYS * DAY_MS).toISOString(),
+      )
+    : [];
+  const matched = weekMatches({
+    items,
+    ledger: FIRST_SEEN_LEDGER,
+    searches: searches.filter((search) => search.layers.length > 0),
+    hidden,
+    asOf: now,
+  });
+  return {
+    since,
+    checkedAt: currentJobsSnapshot().generatedAt,
+    days: matched.days,
+    searches: matched.searches,
+    savedChanges: changes,
+    applications,
+  };
+}
+
+/** The outcome of a change, as the route answers it. */
+export type WeekOutcome =
+  | { status: 200; body: { ok: true } | { since: string | null } }
+  | { status: 404; body: { error: string } };
+
+export async function mutateWeek(
+  db: Firestore,
+  uid: string,
+  body: WeekMutation,
+  now: Date,
+): Promise<WeekOutcome> {
+  const place = home(db, uid);
+  const at = now.toISOString();
+  switch (body.action) {
+    case "look":
+      return {
+        status: 200,
+        body: { since: await lookAt(db, place.visit, now) },
+      };
+    case "hide":
+      await place.hidden
+        .doc(weekDocId(body.key))
+        .set({ key: body.key, hiddenAt: at });
+      return { status: 200, body: { ok: true } };
+    case "unhide":
+      await place.hidden.doc(weekDocId(body.key)).delete();
+      return { status: 200, body: { ok: true } };
+    case "forget":
+      await place.applications.doc(weekDocId(body.jobId)).delete();
+      return { status: 200, body: { ok: true } };
+    case "opened": {
+      const listed = readPublishedJob(body.jobId, now);
+      if (!listed) {
+        return {
+          status: 404,
+          body: { error: "This posting is no longer listed." },
+        };
+      }
+      const ref = place.applications.doc(weekDocId(body.jobId));
+      const spans = jobHistory().jobs[body.jobId]?.intervals.length ?? 0;
+      await db.runTransaction(async (transaction) => {
+        // Kept once: opening the link again never resets an answer.
+        if ((await transaction.get(ref)).exists) {
+          return;
+        }
+        transaction.set(ref, {
+          jobId: body.jobId,
+          title: listed.title,
+          employer: listed.employer,
+          href: listed.detailPath,
+          openedAt: at,
+          payAtOpen: listed.pay,
+          spansAtOpen: spans,
+          answer: "opened",
+          answeredAt: null,
+        } satisfies StoredApplication);
+      });
+      return { status: 200, body: { ok: true } };
+    }
+    case "answer": {
+      const ref = place.applications.doc(weekDocId(body.jobId));
+      const found = await db.runTransaction(async (transaction) => {
+        if (!(await transaction.get(ref)).exists) {
+          return false;
+        }
+        transaction.update(ref, {
+          answer: body.answer,
+          answeredAt: body.answer === "opened" ? null : at,
+        });
+        return true;
+      });
+      return found
+        ? { status: 200, body: { ok: true } }
+        : {
+            status: 404,
+            body: { error: "That application isn’t on your week." },
+          };
+    }
+  }
+}

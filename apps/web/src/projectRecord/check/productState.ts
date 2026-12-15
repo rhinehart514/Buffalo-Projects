@@ -15,6 +15,7 @@ import type { StoredCheck } from "@buffalo/schema";
 
 import { REVENUE_CHECK_KEYS, USERS_CHECK_KEYS } from "./productStateKeys";
 
+import { counted } from "@/lib/counted";
 import { timeAgo } from "@/time/ago";
 
 const DAY_MS = 86_400_000;
@@ -129,10 +130,6 @@ export interface ProductState {
 function within(iso: string, nowMs: number, days: number): boolean {
   const at = Date.parse(iso);
   return Number.isFinite(at) && at <= nowMs && nowMs - at < days * DAY_MS;
-}
-
-function counted(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
 }
 
 /** The result's own words for what happened: its verdict, else its number. */

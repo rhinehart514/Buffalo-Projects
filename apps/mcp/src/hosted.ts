@@ -13,7 +13,7 @@ export function hostedReadConfig() {
 
   if (!token) {
     throw new Error(
-      `Buffalo Projects needs a key. Connect to ${baseUrl.replace(/\/+$/g, "")}/api/agent/mcp and sign in, or send an agent key from Settings, under Your agents.`,
+      `Buffalo Projects needs a key. Connect to ${baseUrl.replace(/\/+$/g, "")}/api/agent/mcp and sign in, or make an agent key at ${baseUrl.replace(/\/+$/g, "")}/agents.`,
     );
   }
 

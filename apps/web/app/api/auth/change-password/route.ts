@@ -74,7 +74,10 @@ export async function POST(request: Request) {
     await adminAuth.updateUser(decoded.uid, { password: newPassword });
   } catch (err) {
     logger.error("change-password error", err);
-    return noStoreJson({ error: "Failed to update password" }, 500);
+    return noStoreJson(
+      { error: "Unable to update your password. Try again." },
+      500,
+    );
   }
 
   // End every existing session: refresh tokens minted before the change stop

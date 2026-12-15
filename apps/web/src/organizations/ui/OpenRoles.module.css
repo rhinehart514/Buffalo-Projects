@@ -331,6 +331,7 @@
 /* Sheet */
 
 .sheet {
+  border: 1px solid transparent;
   position: fixed;
   z-index: 40;
   top: calc(var(--layout-nav-offset) + 1.5rem);

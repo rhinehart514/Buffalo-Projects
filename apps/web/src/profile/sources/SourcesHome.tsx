@@ -1,64 +1,92 @@
 "use client";
 
+import type { KeyConnector } from "@buffalo/schema";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
-  type FormEvent,
+  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 
+import { removeYourSource, type YourSources } from "./actions";
 import {
-  connectYourSource,
-  readYourSources,
-  removeYourSource,
-  type ConnectorOffer,
-  type YourSources,
-} from "./actions";
+  byWeek,
+  COVERAGE,
+  evidenceByDay,
+  filledCount,
+  KEYED,
+} from "./coverage";
+import { CoverageList, CoverageTable, type Opening } from "./CoverageMap";
+import { SourceList, type ListedSource } from "./SourceList";
+import { needsYou, SourcePanel } from "./SourcePanel";
 import styles from "./sources.module.css";
 
+import {
+  CHART_DAYS,
+  CHART_WEEKS,
+  CrosshairProvider,
+  DayStrip,
+  SinceBullet,
+  WeekBars,
+} from "@/components/patterns/Chart";
 import { Empty } from "@/components/patterns/Empty";
-import { IndexPage } from "@/components/patterns/IndexPage";
+import {
+  EmptySlot,
+  Figure,
+  LeadRow,
+  PageBar,
+} from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
-import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Row, Rows } from "@/components/ui/Rows";
-import { NativeSelect } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { kindMarks, markWords } from "@/profile/marks";
+import {
+  fetchYourProjects,
+  fetchYourSources,
+  heldReadings,
+  PROJECTS,
+  readReadings,
+  SOURCES,
+  useHeldReads,
+  useYourProjects,
+  useYourSources,
+} from "@/profile/ownerData";
+import { readOwner } from "@/profile/ownerReads";
+import { dayWord, times, weekWord } from "@/profile/projects/measures/words";
+import type { YourProject } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
-import { describeAge } from "@/record/freshness";
+import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
- * Sources: everything a person brought across their projects, what each one
- * fills in a project's charts, and how its nightly read is going. Connecting
- * one takes a read-only key; it is never shown again.
+ * Sources, signed in (12/14, the coverage map on the Instrument frame): the
+ * bar with one blue Connect a source, four figures (charts filled, what
+ * needs you, sold, people reached), the map of every project's charts
+ * filled or waiting on a source, then every source read nightly. A cell or
+ * row opens the project's panel with the key field in place. A key is
+ * sealed on the server and never shown again.
  */
 
-const CRUMBS = [{ label: "Your projects", href: "/projects" }] as const;
+const PHONE = "(max-width: 767px)";
+const LEAD_CHART = 40;
+const DAY_MS = 86_400_000;
 
-const STATE_WORD: Record<SourceRow["state"], string> = {
-  reading: "Reading",
-  failing: "Failing",
-  reconnect: "Needs reconnecting",
-  waiting: "Not connected",
-  "not-connected": "Not connected",
-  idle: "Not read",
-};
-
-function readLine(row: SourceRow, now: number): string {
-  const age = describeAge(row.lastReadAt, now);
-  if (row.state === "reading") {
-    return age ? `Read ${age.ago}` : "First read tonight";
-  }
-  return STATE_WORD[row.state];
+function subscribePhone(onChange: () => void): () => void {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
-function fillsLine(fills: readonly string[]): string {
-  return fills.length ? `Fills ${fills.join(", ")}` : "Fills nothing yet";
+function usePhone(): boolean {
+  return useSyncExternalStore(
+    subscribePhone,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
 }
 
 export interface ConnectAsk {
@@ -66,18 +94,29 @@ export interface ConnectAsk {
   readonly projectId: string;
 }
 
+type Loaded =
+  | { readonly status: "loading" }
+  | { readonly status: "failed"; readonly error: string }
+  | {
+      readonly status: "ready";
+      readonly projects: readonly YourProject[];
+      readonly sources: YourSources;
+    };
+
+const NONE: Readonly<Record<string, ProjectReadings>> = {};
+
+function isKeyed(connector: string): connector is KeyConnector {
+  return connector in KEYED;
+}
+
 export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
-  const [data, setData] = useState<YourSources | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [connecting, setConnecting] = useState<{
-    offer: ConnectorOffer;
-    projectId: string | null;
-  } | null>(null);
+  const phone = usePhone();
+  const [opening, setOpening] = useState<Opening | null>(null);
   const asked = useRef(false);
   // The shell's own overlay layer, outside the page's stacking context, so a
-  // phone's drawer rises over the search dock instead of under it.
+  // phone's sheet rises over the search dock instead of under it.
   const [overlays, setOverlays] = useState<HTMLElement | null>(null);
   useEffect(() => {
     setOverlays(
@@ -87,47 +126,87 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     );
   }, []);
 
+  // Your projects, sources and readings come from the cache every signed-in
+  // page shares: shown at once when held, read again behind them.
+  const projectsRead = useYourProjects(uid);
+  const sourcesRead = useYourSources(uid);
+  const loaded = useMemo<Loaded>(() => {
+    if (sourcesRead.value === undefined) {
+      return sourcesRead.error
+        ? { status: "failed", error: sourcesRead.error }
+        : { status: "loading" };
+    }
+    if (projectsRead.value === undefined && !projectsRead.error) {
+      return { status: "loading" };
+    }
+    return {
+      status: "ready",
+      projects: (projectsRead.value?.projects ?? []).filter(
+        (item) => item.project.status !== "archived",
+      ),
+      sources: sourcesRead.value,
+    };
+  }, [
+    projectsRead.value,
+    projectsRead.error,
+    sourcesRead.value,
+    sourcesRead.error,
+  ]);
+  const readingIds = useMemo(
+    () =>
+      loaded.status === "ready"
+        ? loaded.projects
+            .filter((item) => item.project.status !== "paused")
+            .map((item) => item.project.id)
+        : [],
+    [loaded],
+  );
+  useEffect(() => {
+    if (uid && readingIds.length) {
+      void readReadings(uid, readingIds);
+    }
+  }, [uid, readingIds]);
+  useHeldReads();
+  const held = loaded.status === "ready" ? heldReadings(uid, readingIds) : null;
+  const read: Readonly<Record<string, ProjectReadings>> | null =
+    held === null || held.status === "loading"
+      ? null
+      : held.status === "ready"
+        ? held.value
+        : NONE;
+
   const load = useCallback(async () => {
-    try {
-      const result = await readYourSources(await ownerToken());
-      if (result.ok) {
-        setData(result.value);
-        setProblem(null);
-      } else {
-        setProblem(result.error);
-      }
-    } catch (error) {
-      setProblem(
-        error instanceof Error ? error.message : "Couldn’t read your sources.",
-      );
+    if (!uid) {
+      return;
     }
-  }, []);
-
-  useEffect(() => {
-    if (uid) {
-      void load();
+    await Promise.all([
+      readOwner(uid, PROJECTS, fetchYourProjects, { force: true }),
+      readOwner(uid, SOURCES, fetchYourSources, { force: true }),
+    ]);
+    if (readingIds.length) {
+      await readReadings(uid, readingIds, null, { force: true });
     }
-  }, [uid, load]);
+  }, [uid, readingIds]);
 
-  // A consent link from an agent opens the connect sheet on its project.
+  // An agent's consent link opens the panel on its project, key field ready.
   useEffect(() => {
-    if (!data || !ask || asked.current) {
+    if (loaded.status !== "ready" || !ask || asked.current) {
       return;
     }
     asked.current = true;
-    const offer = data.offers.find((o) => o.connector === ask.connector);
-    if (offer) {
-      setConnecting({ offer, projectId: ask.projectId });
+    if (isKeyed(ask.connector)) {
+      setOpening({
+        projectId: ask.projectId,
+        connector: ask.connector,
+        asked: true,
+      });
     }
-  }, [data, ask]);
+  }, [loaded, ask]);
 
   if (initialized && !uid) {
     return (
-      <IndexPage
-        crumbs={CRUMBS}
-        title="Sources"
-        summary="Where the numbers in your projects come from."
-      >
+      <div className={styles["page"]}>
+        <PageBar title="Sources" purpose="Where every chart reads from" />
         <Empty
           variant="gated"
           title="Sign in to see your sources"
@@ -141,19 +220,45 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
             label: "Sign in",
           }}
         />
-      </IndexPage>
+      </div>
     );
   }
 
-  const now = Date.now();
-  const owned = data?.projects.filter((p) => p.owner) ?? [];
-  const byProject = (data?.projects ?? [])
-    .map((project) => ({
-      project,
-      rows: (data?.sources ?? []).filter((s) => s.projectId === project.id),
-    }))
-    .filter((group) => group.rows.length > 0);
-  const count = data?.sources.length ?? 0;
+  const ready = loaded.status === "ready" ? loaded : null;
+  const projects = ready?.projects ?? [];
+  const data = ready?.sources ?? null;
+  const owners = new Set(
+    (data?.projects ?? []).filter((p) => p.owner).map((p) => p.id),
+  );
+  const ownedProjects = projects.filter((item) => owners.has(item.project.id));
+  const readings = read ?? NONE;
+
+  const stampRows = (data?.sources ?? []).filter((row) => row.lastReadAt);
+  const stamp = stampRows.length
+    ? {
+        from: markWords(kindMarks(stampRows.map((row) => row.kind))),
+        checkedAt:
+          stampRows
+            .map((row) => row.lastReadAt)
+            .filter((at): at is string => at !== null)
+            .sort()
+            .at(-1) ?? null,
+      }
+    : null;
+
+  const firstOwned = ownedProjects[0]?.project.id ?? null;
+  const connectAction = ownedProjects.length ? (
+    <Button
+      size="sm"
+      onClick={() => setOpening({ projectId: null, connector: "stripe" })}
+    >
+      Connect a source
+    </Button>
+  ) : null;
+
+  const opened = opening
+    ? (projects.find((item) => item.project.id === opening.projectId) ?? null)
+    : null;
 
   const remove = async (row: SourceRow) => {
     const result = await removeYourSource(
@@ -181,302 +286,337 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   };
 
   return (
-    <IndexPage
-      crumbs={CRUMBS}
-      title="Sources"
-      summary={
-        data
-          ? `${count} ${count === 1 ? "source" : "sources"} across ${data.projects.length} ${data.projects.length === 1 ? "project" : "projects"}. Every chart reads only what a source says, read by us every night.`
-          : "Where the numbers in your projects come from."
-      }
-    >
-      {problem ? (
-        <Empty
-          variant="error"
-          title="Your sources didn’t load"
-          description={problem}
-          action={
-            <Button variant="secondary" size="sm" onClick={() => void load()}>
-              Try again
-            </Button>
-          }
+    <CrosshairProvider>
+      <div className={styles["page"]}>
+        <PageBar
+          title="Sources"
+          purpose="Where every chart reads from"
+          stamp={stamp}
+          action={connectAction}
         />
-      ) : !data ? (
-        <div className={styles["loading"]} aria-busy="true">
-          <Skeleton className="h-6 w-1/2" />
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-6 w-1/3" />
-        </div>
-      ) : (
-        <div className={styles["stack"]}>
-          {data.projects.length === 0 ? (
-            <Empty
-              title="Start a project first"
-              description="A source belongs to a project. Start one, then bring what it reads."
-              action={{ href: "/projects", label: "Your projects" }}
+        {loaded.status === "failed" ? (
+          <Empty
+            variant="error"
+            title="Your sources didn’t load"
+            description={loaded.error}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => void load()}>
+                Try again
+              </Button>
+            }
+          />
+        ) : !ready || !data ? (
+          <div className={styles["loading"]} aria-busy="true">
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="h-6 w-1/3" />
+          </div>
+        ) : projects.length === 0 ? (
+          <Empty
+            title="Start a project first"
+            description="A source belongs to a project. Start one, then bring what it reads."
+            action={{ href: "/projects", label: "Your projects" }}
+          />
+        ) : (
+          <>
+            <Lead
+              projects={projects}
+              read={read}
+              rows={data.sources}
+              onConnect={(connector) =>
+                setOpening({ projectId: firstOwned, connector })
+              }
+              canConnect={ownedProjects.length > 0}
             />
-          ) : null}
-          {byProject.map(({ project, rows }) => (
-            <Rows key={project.id} label={project.name}>
-              {rows.map((row) => (
-                <Row
-                  key={row.sourceId}
-                  lead={row.label}
-                  detail={[
-                    fillsLine(row.fills),
-                    row.last4 ? `key ending ${row.last4}` : null,
-                    row.state === "reading" || row.state === "idle"
-                      ? readLine(row, now)
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  note={
-                    row.state === "reading" || row.state === "idle"
-                      ? undefined
-                      : `${STATE_WORD[row.state]}. ${row.reason ?? ""}`.trim()
-                  }
-                  action={
-                    row.canChange ? (
-                      <span className={styles["actions"]}>
-                        {row.connector &&
-                        row.state !== "reading" &&
-                        row.state !== "waiting" ? (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => {
-                              const offer = data.offers.find(
-                                (o) => o.connector === row.connector,
-                              );
-                              if (offer) {
-                                setConnecting({
-                                  offer,
-                                  projectId: row.projectId,
-                                });
-                              }
-                            }}
-                          >
-                            Reconnect
-                          </Button>
-                        ) : null}
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => void remove(row)}
-                        >
-                          Remove
-                        </Button>
-                      </span>
-                    ) : null
-                  }
-                  weight={row.state === "idle" ? 0.6 : 1}
-                />
-              ))}
-            </Rows>
-          ))}
-          {data.projects.length > 0 ? (
-            <Rows label="Connect a source">
-              {data.offers.map((offer) => (
-                <Row
-                  key={offer.connector}
-                  lead={offer.name}
-                  detail={`${fillsLine(offer.fills)} · with a read-only key`}
-                  action={
-                    owned.length ? (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          setConnecting({ offer, projectId: null })
-                        }
-                      >
-                        Connect
-                      </Button>
-                    ) : null
-                  }
-                />
-              ))}
-              {data.comingSoon.map((soon) => (
-                <Row
-                  key={soon.name}
-                  lead={soon.name}
-                  detail={`${fillsLine(soon.fills)} · not available yet`}
-                  weight={0.6}
-                />
-              ))}
-            </Rows>
-          ) : null}
-          {data.projects.length > 0 && owned.length === 0 ? (
-            <p className={styles["note"]}>
-              Only a project’s owners connect sources.
+            {phone ? (
+              <CoverageList
+                projects={projects}
+                read={readings}
+                loading={read === null}
+                owners={owners}
+                onOpen={setOpening}
+              />
+            ) : (
+              <CoverageTable
+                projects={projects}
+                read={readings}
+                loading={read === null}
+                owners={owners}
+                open={opening?.projectId ?? null}
+                onOpen={setOpening}
+              />
+            )}
+            <SourceList
+              sources={listed(data.sources, readings)}
+              paths={Object.fromEntries(
+                projects.map((item) => [item.project.id, item.project.path]),
+              )}
+              phone={phone}
+              onOpen={setOpening}
+            />
+            <p className={styles["agentLine"]}>
+              Your agent connects these with <code>buffalo.connect</code>, or
+              sends you a link to finish here.
             </p>
-          ) : null}
-          {data.projects.length > 0 ? (
-            <p className={styles["note"]}>
-              Your agent can connect these too: give it a key with the sources
-              scope and it calls buffalo.connect, or it sends you a link to
-              finish here. A number an agent only reports is never charted.
-            </p>
-          ) : null}
-        </div>
-      )}
-      {connecting && data && overlays
-        ? createPortal(
-            <ConnectSheet
-              offer={connecting.offer}
-              projects={owned}
-              projectId={connecting.projectId}
-              canStoreKeys={data.canStoreKeys}
-              onClose={() => setConnecting(null)}
-              onConnected={async (label, last4) => {
-                setConnecting(null);
-                say({
-                  look: "toast",
-                  text: `Connected ${label}`,
-                  detail: `Key ending ${last4}. We read it every night.`,
-                  irreversible: true,
-                });
-                await load();
-              }}
-            />,
-            overlays,
-          )
+          </>
+        )}
+      </div>
+      {opening && data && (phone ? overlays : true)
+        ? (() => {
+            const panel = (
+              <SourcePanel
+                item={opened}
+                projects={ownedProjects}
+                r={opened ? readings[opened.project.id] : undefined}
+                rows={
+                  opened
+                    ? data.sources.filter(
+                        (row) => row.projectId === opened.project.id,
+                      )
+                    : []
+                }
+                offers={data.offers}
+                connector={opening.connector}
+                asked={Boolean(opening.asked)}
+                owner={opened ? owners.has(opened.project.id) : false}
+                canStoreKeys={data.canStoreKeys}
+                phone={phone}
+                onPick={(projectId, connector) =>
+                  setOpening({ projectId, connector, asked: opening.asked })
+                }
+                onClose={() => setOpening(null)}
+                onConnected={async (label, last4) => {
+                  setOpening(null);
+                  say({
+                    look: "toast",
+                    text: `Connected ${label}`,
+                    detail: `Key ending ${last4}. Read every night.`,
+                    irreversible: true,
+                  });
+                  await load();
+                }}
+                onRemove={remove}
+              />
+            );
+            return phone && overlays ? createPortal(panel, overlays) : panel;
+          })()
         : null}
-    </IndexPage>
+    </CrosshairProvider>
   );
 }
 
-function ConnectSheet({
-  offer,
-  projects,
-  projectId,
-  canStoreKeys,
-  onClose,
-  onConnected,
-}: {
-  offer: ConnectorOffer;
-  projects: readonly { id: string; name: string }[];
-  projectId: string | null;
-  canStoreKeys: boolean;
-  onClose: () => void;
-  onConnected: (label: string, last4: string) => Promise<void>;
-}) {
-  const [project, setProject] = useState(
-    projects.find((p) => p.id === projectId)?.id ?? projects[0]?.id ?? "",
-  );
-  const [key, setKey] = useState("");
-  const [site, setSite] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const first = useRef<HTMLInputElement>(null);
+/** Each source with the days it wrote evidence, needs-you first. */
+function listed(
+  rows: readonly SourceRow[],
+  read: Readonly<Record<string, ProjectReadings>>,
+): ListedSource[] {
+  return rows.map((row) => {
+    const r = read[row.projectId];
+    return {
+      row,
+      days: r?.sourceDays[row.sourceId] ?? null,
+      from: r?.from ?? null,
+    };
+  });
+}
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!project || key.trim().length < 8) {
-      setError("Paste the key first.");
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      const result = await connectYourSource(await ownerToken(), project, {
-        connector: offer.connector,
-        key: key.trim(),
-        site: offer.needsSite ? site.trim() : undefined,
-      });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      setKey("");
-      await onConnected(result.value.label, result.value.last4);
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Couldn’t connect it.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+/* ---------- the lead row ---------- */
+
+function Lead({
+  projects,
+  read,
+  rows,
+  canConnect,
+  onConnect,
+}: {
+  projects: readonly YourProject[];
+  read: Readonly<Record<string, ProjectReadings>> | null;
+  rows: readonly SourceRow[];
+  canConnect: boolean;
+  onConnect: (connector: KeyConnector) => void;
+}) {
+  const measured = useMemo(
+    () =>
+      read
+        ? projects.flatMap((item) => {
+            const r = read[item.project.id];
+            return r ? [r] : [];
+          })
+        : [],
+    [projects, read],
+  );
+
+  if (!read) {
+    return (
+      <LeadRow label="Across your sources" busy>
+        {["Charts filled", "Needs you", "Sold", "People reached"].map(
+          (label) => (
+            <Figure
+              key={label}
+              label={label}
+              empty={<Skeleton variant="block" />}
+            />
+          ),
+        )}
+      </LeadRow>
+    );
+  }
+
+  const from = measured[0]?.from ?? null;
+  const total = projects.length * COVERAGE.length;
+  const filled = projects.reduce(
+    (sum, item) => sum + filledCount(read[item.project.id]?.connected ?? []),
+    0,
+  );
+  const daily = evidenceByDay(measured, CHART_DAYS);
+  const pieces = daily.reduce((a, b) => a + b, 0);
+
+  const needing = rows.filter(needsYou);
+  const readAts = rows
+    .filter((row) => !needsYou(row) && row.lastReadAt)
+    .map((row) => Date.parse(row.lastReadAt ?? ""))
+    .filter(Number.isFinite);
+  const stalest = readAts.length ? Math.min(...readAts) : null;
+  const staleDays =
+    stalest === null
+      ? null
+      : Math.max(0, Math.floor((Date.now() - stalest) / DAY_MS));
+
+  const paying = measured.filter((r) => r.connected.includes("payments"));
+  const sold = byWeek(
+    Array.from({ length: CHART_DAYS }, (_, d) =>
+      paying.reduce((sum, r) => sum + (r.lanes.sold[d] ?? 0), 0),
+    ),
+    CHART_WEEKS,
+  );
+  const soldAll = sold.reduce((a, b) => a + b, 0);
+
+  const counting = measured.filter((r) => r.connected.includes("analytics"));
+  const reached = byWeek(
+    Array.from({ length: CHART_DAYS }, (_, d) =>
+      counting.reduce((sum, r) => sum + (r.reached[d] ?? 0), 0),
+    ),
+    CHART_WEEKS,
+  );
+  const reachedAll = reached.reduce((a, b) => a + b, 0);
+
+  const connect = (connector: KeyConnector, name: string) =>
+    canConnect ? (
+      <Button
+        variant="secondary"
+        size="xs"
+        onClick={() => onConnect(connector)}
+      >
+        Connect {name}
+      </Button>
+    ) : null;
 
   return (
-    <Sheet
-      title={`Connect ${offer.name}`}
-      locked={saving}
-      initialFocus={first}
-      onClose={onClose}
-    >
-      <form className={sheet["composer"]} onSubmit={(e) => void submit(e)}>
-        <div className={sheet["body"]}>
-          <p className={styles["howTo"]}>{offer.howTo}</p>
-          {projects.length > 1 ? (
-            <label className={sheet["line"]}>
-              <span className={sheet["label"]}>Project</span>
-              <NativeSelect
-                value={project}
-                onChange={(e) => setProject(e.target.value)}
-              >
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
-          ) : null}
-          <label className={sheet["line"]}>
-            <span className={sheet["label"]}>
-              {offer.connector === "stripe"
-                ? "Restricted key"
-                : "Stats API key"}
-            </span>
-            <Input
-              ref={first}
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder={
-                offer.connector === "stripe" ? "rk_live_…" : "Paste the key"
-              }
+    <LeadRow label="Across your sources">
+      <Figure
+        label="Charts filled"
+        value={String(filled)}
+        unit={`of ${total}`}
+        chart={
+          from ? (
+            <DayStrip
+              label={`Charts filled: ${filled} of ${total} read a source; ${times(pieces, "piece")} of evidence read in twelve weeks.`}
+              values={daily}
+              scaled
+              height={LEAD_CHART}
+              tip={(d) => ({
+                when: dayWord(from, d),
+                value: daily[d]
+                  ? times(daily[d] ?? 0, "piece") + " read"
+                  : "Nothing read",
+              })}
             />
-          </label>
-          {offer.needsSite ? (
-            <label className={sheet["line"]}>
-              <span className={sheet["label"]}>Site in Plausible</span>
-              <Input
-                value={site}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => setSite(e.target.value)}
-                placeholder="example.com"
-              />
-            </label>
-          ) : null}
-          {!canStoreKeys ? (
-            <p className={sheet["problem"]} role="alert">
-              Buffalo Projects can’t store keys safely yet, so sources can’t be
-              connected. Nothing you need to do.
-            </p>
-          ) : null}
-          {error ? (
-            <p className={sheet["problem"]} role="alert">
-              {error}
-            </p>
-          ) : null}
-        </div>
-        <div className={sheet["foot"]}>
-          <p className={sheet["promise"]}>
-            Read-only. Stored sealed; you’ll only see its last four characters.
-            Remove it any time.
-          </p>
-          <Button type="submit" disabled={!canStoreKeys || saving}>
-            {saving ? "Connecting…" : "Connect"}
-          </Button>
-        </div>
-      </form>
-    </Sheet>
+          ) : null
+        }
+      />
+      <Figure
+        label="Needs you"
+        value={String(needing.length)}
+        unit={
+          needing.length
+            ? markWords(kindMarks(needing.map((r) => r.kind)))
+            : "sources"
+        }
+        tone={needing.length ? "warn" : undefined}
+        chart={
+          <SinceBullet
+            label={
+              staleDays === null
+                ? "Nothing read yet."
+                : `The longest since a source was read: ${times(staleDays, "day")}.`
+            }
+            days={staleDays}
+            after={2}
+            max={14}
+            height={LEAD_CHART}
+            tip={
+              staleDays === null
+                ? null
+                : {
+                    when: "Longest since a read",
+                    value: `${times(staleDays, "day")} · amber at 2`,
+                  }
+            }
+          />
+        }
+      />
+      <Figure
+        label="Sold"
+        value={String(soldAll)}
+        unit="payments, 12 weeks"
+        empty={
+          paying.length || !from ? undefined : (
+            <EmptySlot
+              sources={[{ name: "stripe", label: "Stripe" }]}
+              action={connect("stripe", "Stripe")}
+            />
+          )
+        }
+        chart={
+          from ? (
+            <WeekBars
+              label={`Sold: ${times(soldAll, "payment")} in twelve weeks, from Stripe.`}
+              values={sold}
+              height={LEAD_CHART}
+              tip={(w) => ({
+                when: weekWord(from, w),
+                value: times(sold[w] ?? 0, "payment"),
+              })}
+            />
+          ) : null
+        }
+      />
+      <Figure
+        label="People reached"
+        value={reachedAll.toLocaleString("en-US")}
+        unit="in 12 weeks"
+        empty={
+          counting.length || !from ? undefined : (
+            <EmptySlot
+              sources={[{ name: "plausible", label: "Plausible" }]}
+              action={connect("plausible", "Plausible")}
+            />
+          )
+        }
+        chart={
+          from ? (
+            <WeekBars
+              label={`People reached: ${times(reachedAll, "person", "people")} in twelve weeks, from Plausible.`}
+              values={reached}
+              height={LEAD_CHART}
+              tip={(w) => ({
+                when: weekWord(from, w),
+                value: times(reached[w] ?? 0, "person", "people"),
+              })}
+            />
+          ) : null
+        }
+      />
+    </LeadRow>
   );
 }

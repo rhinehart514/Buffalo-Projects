@@ -145,14 +145,16 @@ describe("PublicShell", () => {
     const lists = within(nav).getAllByRole("list");
     const yours = within(lists[0]!).getAllByRole("link");
     expect(yours.map((link) => link.textContent)).toEqual([
-      "Your projects",
+      "Your week",
+      "Projects",
       "Sources",
       "Saved",
     ]);
-    expect(yours[0]).toHaveAttribute("href", "/projects");
-    expect(yours[0]).toHaveAttribute("aria-current", "page");
-    expect(yours[1]).toHaveAttribute("href", "/sources");
-    expect(yours[2]).toHaveAttribute("href", "/map?saved=1");
+    expect(yours[0]).toHaveAttribute("href", "/week");
+    expect(yours[1]).toHaveAttribute("href", "/projects");
+    expect(yours[1]).toHaveAttribute("aria-current", "page");
+    expect(yours[2]).toHaveAttribute("href", "/sources");
+    expect(yours[3]).toHaveAttribute("href", "/map?saved=1");
     // Projects is listed once, as yours; Buffalo's places follow it.
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),
@@ -246,6 +248,8 @@ describe("PublicShell", () => {
         </PublicShell>
       </NextRouterFrame>,
     );
+    // The field lives behind the bar's one button, Add project.
+    fireEvent.click(screen.getByRole("button", { name: "Add project" }));
     await act(async () => {
       fireEvent.keyDown(document, { key: "k", metaKey: true });
     });
@@ -311,6 +315,8 @@ describe("the search bar's target", () => {
     "/signin",
     "/projects",
     "/b/ada/x",
+    "/sources",
+    "/agents",
     // These lists filter as you type in a field of their own.
     "/organizations",
     "/funding",

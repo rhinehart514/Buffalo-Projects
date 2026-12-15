@@ -1,0 +1,149 @@
+/* A builder's first sitting: one column in the middle of the pane, the
+   project set large, its Stage as a track of five lines that fill as
+   sources prove them, and one question under it. */
+
+.step {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  width: 100%;
+  max-width: var(--container-modal);
+  margin-inline: auto;
+  padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 10);
+}
+
+.kept {
+  margin: 0 0 calc(var(--spacing) * -4);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* Five equal lines; a reached Stage's line fills left to right, one after
+   another, when the page first shows it and whenever a source moves it. */
+.track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track li {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: calc(var(--spacing) * 1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.bar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-live);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-settle) var(--ease-out);
+  transition-delay: calc(var(--i) * var(--duration-micro));
+}
+
+.track li[data-on] .bar::after {
+  transform: scaleX(1);
+
+  @starting-style {
+    transform: scaleX(0);
+  }
+}
+
+.word {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  transition: color var(--duration-settle) var(--ease-out);
+  transition-delay: calc(var(--i) * var(--duration-micro));
+}
+
+.track li[data-on] .word {
+  color: var(--color-ink);
+}
+
+.ask {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
+}
+
+.question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  line-height: var(--text-body--line-height);
+}
+
+/* What the source proved, said once, rising into place. */
+.landed {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 4);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-settle) var(--ease-out),
+    transform var(--duration-settle) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * 2));
+  }
+}
+
+.verdict {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::after,
+  .word,
+  .landed {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .step {
+    padding-top: calc(var(--spacing) * 8);
+  }
+}

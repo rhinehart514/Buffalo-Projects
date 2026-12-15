@@ -147,7 +147,7 @@ export default async function TuesdayNightsPage({
             <p className="mt-6 max-w-[44ch] text-body leading-body text-ink-2">
               {intakeEnabled
                 ? `Choose one or both groups. We meet ${WEEKLY_MEETING_TIME}. You don’t need to register to come; this gets you updates.`
-                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. You can still just come."}
+                : "We are not accepting new signups while confirmation email is unavailable. Check back later. You can still just come."}
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-control text-link">
               <Link className="underline underline-offset-4" href="/map">
@@ -158,7 +158,7 @@ export default async function TuesdayNightsPage({
               </Link>
             </nav>
           </div>
-          <div className="scroll-reveal border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-action [&_button[type=submit]]:text-inverse [&_button[type=submit]]:shadow-[0 0 transparent] [&_button[type=submit]]:hover:bg-live">
+          <div className="scroll-reveal border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
             {intakeEnabled ? (
               <CohortInterestForm
                 key={params.group ?? "all"}

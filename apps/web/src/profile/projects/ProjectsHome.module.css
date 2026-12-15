@@ -1,5 +1,5 @@
-/* Projects, the signed-in home: the page bar, the field, what waits on you,
-   then the table filling the pane (12/14). */
+/* Projects, the signed-in home (12/14): the page bar, the add panel when
+   open, then the lead row and the table across the whole pane. */
 
 .page {
   min-height: calc(100svh - var(--layout-nav-offset));
@@ -10,7 +10,18 @@
 
 .body {
   display: grid;
-  gap: 16px;
+  gap: 0;
+}
+
+.body > .note {
+  padding-block: 12px;
+}
+
+.add {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .ask {
@@ -33,37 +44,62 @@
 
 .import {
   max-width: 680px;
-  padding: 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-}
-
-.waiting {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: baseline;
-  padding: 12px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-}
-
-.waitingTitle {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.waitingNone {
-  color: var(--color-ink-3);
-  font-size: var(--text-body);
 }
 
 .note {
   color: var(--color-ink-3);
   font-size: var(--text-micro);
+}
+
+/* On a phone the bar button says "Add"; "project" stays for screen readers. */
+@media (max-width: 767px) {
+  .addWord {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A first sitting with GitHub connected: your repositories lead, ticked. */
+.pick {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  max-width: 680px;
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 2);
+}
+
+.pickHead {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.pickTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+
+.pickHead > .note {
+  margin: 0;
+  font-size: var(--text-meta);
+}
+
+.or {
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding-top: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+/* Under your repositories, the other ways in keep the same column. */
+.add[data-picking] .ask,
+.add[data-picking] .or {
+  max-width: 680px;
 }

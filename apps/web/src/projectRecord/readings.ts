@@ -6,6 +6,7 @@ import {
   type EventKind,
   type ProjectStatus,
   type RecordEvent,
+  type RecordProject,
   type RecordSource,
   type SourceKind,
 } from "@buffalo/schema";
@@ -17,8 +18,24 @@ import {
   authorize,
   readBySource,
   sourceStandsBehind,
+  stageFrom,
   type ActorGrant,
 } from "./core";
+import { fundingCountOf } from "./funding";
+import {
+  arrivedSince,
+  evidenceOf,
+  presenceOf,
+  type Arrived,
+  type Evidence,
+  type EvidenceWindow,
+  type Presence,
+} from "./glance";
+import {
+  projectHealth,
+  type HealthFunding,
+  type ProjectHealth,
+} from "./health";
 import {
   MEASURE_DAYS,
   QUIET_DAYS,
@@ -32,7 +49,9 @@ import {
   USAGE_NAME,
   type SkeletonTrackSlots,
 } from "./skeleton";
-import { loadProject } from "./store";
+import { loadProject, readProjectFacts } from "./store";
+
+import { calendarDay } from "@/time/buffaloDate";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
@@ -98,6 +117,13 @@ export interface ProjectReadings {
   readonly connected: readonly SourceKind[];
   /** Per lane, how many pieces of evidence landed each day, oldest first. */
   readonly lanes: Readonly<Record<Lane, readonly number[]>>;
+  /**
+   * Per counted source, how many pieces of evidence it wrote each day,
+   * oldest first: what Sources draws for each source.
+   */
+  readonly sourceDays: Readonly<Record<string, readonly number[]>>;
+  /** People a site's analytics said it reached, each day, oldest first. */
+  readonly reached: readonly number[];
   /** Pieces of evidence each week: the raw activity, beside days worked. */
   readonly weekEvents: readonly number[];
   readonly lastEvidenceAt: string | null;
@@ -112,6 +138,8 @@ export interface ProjectReadings {
    * week by week (agentHelp.ts), from the same evidence as the measures.
    */
   readonly agentHelp: AgentHelp;
+  /** When a source was last read for this project; null before any read. */
+  readonly checkedAt: string | null;
   /**
    * On the back burner (stored as status paused): out of the main table, its
    * sources not read nightly, its record kept. Only a person moves it.
@@ -119,6 +147,72 @@ export interface ProjectReadings {
   readonly backBurner: boolean;
   /** Skeleton slots, each filled only by evidence a source wrote itself. */
   readonly skeleton: readonly SkeletonTrackSlots[];
+  /**
+   * Which measures a connected source can report at all. False: no source
+   * that could say it is connected, so a screen shows the empty slot naming
+   * one, never a 0. A 0 shows only when a source that reports it read none.
+   */
+  readonly reports: MeasureReports;
+  /**
+   * What each number is made of (glance.ts): counts by kind and source, and
+   * the newest few records, per window a measure reads.
+   */
+  readonly evidence: Readonly<Record<EvidenceWindow, Evidence>>;
+  /** What arrived since the caller's `since`; null when nothing did or none was asked. */
+  readonly arrived: Arrived | null;
+  /**
+   * The agent on it now: a focus recorded in the last thirty minutes. Only
+   * for the project's own people (`privateSources`); null otherwise.
+   */
+  readonly presence: Presence | null;
+  /**
+   * Its health (health.ts): parts of checks against its Stage, from the same
+   * evidence as the measures; funding counted beside it for its own people.
+   */
+  readonly health: ProjectHealth;
+}
+
+export interface MeasureReports {
+  /** Days worked, pace, sessions, when and quiet: any source but visitors. */
+  readonly progress: boolean;
+  /**
+   * Went live: a deploy source, or a repository that has ever shown a
+   * release or a production deploy (a repo with neither can't say).
+   */
+  readonly live: boolean;
+  /** Agent help: the share of saved work, read from a repository. */
+  readonly saved: boolean;
+}
+
+/** Kinds whose evidence counts as progress (visitors are a reading, not work). */
+const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
+  "repo",
+  "deploy",
+  "site",
+  "device",
+  "store",
+  "business",
+  "doc",
+  "tool",
+  "payments",
+]);
+
+/** Which measures these sources can report, from what they have ever shown. */
+export function measureReports(
+  connected: readonly SourceKind[],
+  skeleton: readonly SkeletonTrackSlots[],
+  liveInWindow: boolean,
+): MeasureReports {
+  const liveSlot = skeleton.some((track) =>
+    track.slots.some((slot) => slot.id === "live" && slot.filled),
+  );
+  return {
+    progress: connected.some((kind) => PROGRESS_KINDS.has(kind)),
+    live:
+      connected.includes("deploy") ||
+      (connected.includes("repo") && (liveInWindow || liveSlot)),
+    saved: connected.includes("repo"),
+  };
 }
 
 function laneDays(
@@ -197,6 +291,40 @@ export function focusLine(input: {
   return `${measures.daysWorked} of the last 28 days had progress.`;
 }
 
+/**
+ * Health now, and at the end of each of the last twelve weeks over what had
+ * been read by then, so its line shows how it got here.
+ */
+function healthOverWeeks(
+  sources: readonly RecordSource[],
+  sourced: readonly RecordEvent[],
+  history: readonly RecordEvent[],
+  now: Date,
+  funding: HealthFunding | null,
+): ProjectHealth {
+  const at = (then: Date) => {
+    const by = (event: RecordEvent) => Date.parse(event.at) <= then.getTime();
+    const events = sourced.filter(by);
+    return projectHealth({
+      sources,
+      sourced: events,
+      measures: projectMeasures(events.flatMap(asMeasureEvent), then),
+      // Stage from any time: a payment read last year still proves Paid.
+      stage: stageFrom([...history.filter(by), ...events], sources),
+      now: then,
+      funding,
+    });
+  };
+  const weeks = Array.from(
+    { length: MEASURE_DAYS / 7 - 1 },
+    (_, w) =>
+      at(new Date(now.getTime() - (MEASURE_DAYS / 7 - 1 - w) * 7 * DAY_MS))
+        .score,
+  );
+  const current = at(now);
+  return { ...current, weeks: [...weeks, current.score] };
+}
+
 /** Readings from a project's sources and events: pure, so tests hold it. */
 export function readingsFrom(
   sources: readonly RecordSource[],
@@ -211,6 +339,12 @@ export function readingsFrom(
      * for the project's own people and their agents.
      */
     readonly privateSources?: boolean;
+    /** When each source was last read, as the reader stored it. */
+    readonly readAt?: readonly string[];
+    /** When the reader last looked: what arrived after it comes back as `arrived`. */
+    readonly since?: string | null;
+    /** Open funding programs its confirmed facts meet, for its own people. */
+    readonly funding?: HealthFunding | null;
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
@@ -218,16 +352,40 @@ export function readingsFrom(
     ? sources
     : sources.filter((source) => source.countsPublicly);
   const byId = new Map(counted.map((source) => [source.id, source]));
-  const sourced = events.filter((event) => {
+  const bySource = (event: RecordEvent) => {
     const source = byId.get(event.sourceId ?? "") ?? null;
     return options.privateSources
       ? readBySource(event, source)
       : sourceStandsBehind(event, source) !== null;
-  });
+  };
+  const sourced = events.filter(bySource);
   const measures = projectMeasures(sourced.flatMap(asMeasureEvent), now);
   const today = buffaloDay(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const lanes = laneDays(sourced, first);
+  const sourceDays: Record<string, number[]> = Object.fromEntries(
+    counted.map((source) => [
+      source.id,
+      Array.from({ length: MEASURE_DAYS }, () => 0),
+    ]),
+  );
+  const reached = Array.from({ length: MEASURE_DAYS }, () => 0);
+  for (const event of sourced) {
+    const day = buffaloDay(Date.parse(event.at)) - first;
+    if (day < 0 || day >= MEASURE_DAYS) {
+      continue;
+    }
+    const days = sourceDays[event.sourceId ?? ""];
+    if (days) {
+      days[day]! += 1;
+    }
+    if (event.kind === "measure") {
+      const data = measureDataSchema.safeParse(event.data).data;
+      if (data && /^people reached$/iu.test(data.name)) {
+        reached[day]! += data.value;
+      }
+    }
+  }
   const weekEvents = Array.from({ length: MEASURE_DAYS / 7 }, (_, w) =>
     LANES.reduce(
       (total, lane) =>
@@ -252,11 +410,16 @@ export function readingsFrom(
   const check = lastCheck
     ? checkDataSchema.safeParse(lastCheck.data).data
     : undefined;
+  const skeleton = skeletonOf(sources, [...(options.history ?? []), ...events]);
+  const isLive = (event: RecordEvent) => laneOf(event) === "live";
+  const isProgress = (event: RecordEvent) => asMeasureEvent(event).length > 0;
   return {
     from: new Date((first + 0.5) * DAY_MS).toISOString().slice(0, 10),
     measures,
     connected,
     lanes,
+    sourceDays,
+    reached,
     weekEvents,
     lastEvidenceAt,
     sinceEvidence,
@@ -271,8 +434,31 @@ export function readingsFrom(
         check?.result === "fail" && !check.simulated ? check.name : null,
     }),
     agentHelp: agentHelp(sourced, now),
+    checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
-    skeleton: skeletonOf(sources, [...(options.history ?? []), ...events]),
+    skeleton,
+    reports: measureReports(
+      connected,
+      skeleton,
+      lanes.live.some((n) => n > 0),
+    ),
+    evidence: evidenceOf(sourced, counted, {
+      days: MEASURE_DAYS,
+      dayOf: (event) => buffaloDay(Date.parse(event.at)) - first,
+      isLive,
+      isProgress,
+    }),
+    arrived: options.since
+      ? arrivedSince(sourced, options.since, { isLive, isProgress })
+      : null,
+    presence: options.privateSources ? presenceOf(events, now) : null,
+    health: healthOverWeeks(
+      counted,
+      sourced,
+      (options.history ?? []).filter(bySource),
+      now,
+      options.funding ?? null,
+    ),
   };
 }
 
@@ -286,7 +472,10 @@ export async function readProjectReadings(
   grant: ActorGrant,
   projectId: string,
   now: Date,
-  options: { readonly privateSources?: boolean } = {},
+  options: {
+    readonly privateSources?: boolean;
+    readonly since?: string | null;
+  } = {},
 ): Promise<ProjectReadings> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
@@ -300,9 +489,17 @@ export async function readProjectReadings(
  */
 export async function readReadingsAfterCheck(
   db: Firestore,
-  project: { readonly id: string; readonly status: ProjectStatus },
+  project: {
+    readonly id: string;
+    readonly status: ProjectStatus;
+    /** The owners' notes, for the funding count; only with privateSources. */
+    readonly brief?: RecordProject["brief"];
+  },
   now: Date,
-  options: { readonly privateSources?: boolean } = {},
+  options: {
+    readonly privateSources?: boolean;
+    readonly since?: string | null;
+  } = {},
 ): Promise<ProjectReadings> {
   const base = projectRef(db, project.id);
   const since = new Date(
@@ -335,10 +532,11 @@ export async function readReadingsAfterCheck(
           .get(),
       ),
     ).then((snaps) => snaps.flatMap((snap) => snap.docs));
-  const [sources, eventDocs, historyDocs] = await Promise.all([
+  const [sources, eventDocs, historyDocs, facts] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
     readWindow(),
     readHistory(),
+    readProjectFacts(db, project.id),
   ]);
   const parseEvents = (docs: typeof eventDocs) =>
     docs.flatMap((doc) => {
@@ -356,6 +554,12 @@ export async function readReadingsAfterCheck(
       status: project.status,
       history: parseEvents(historyDocs),
       privateSources: options.privateSources ?? false,
+      readAt: facts.map((fact) => fact.readAt),
+      since: options.since ?? null,
+      funding:
+        options.privateSources && project.brief
+          ? fundingCountOf(project.brief, calendarDay(now))
+          : null,
     },
   );
 }

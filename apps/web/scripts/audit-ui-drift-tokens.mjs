@@ -666,6 +666,73 @@ export function findCardsOnALine({ file, source }) {
   return findings;
 }
 
+const RING_SHADOW = /var\(--shadow-(?:card|card-hover|float)\)/u;
+
+/** The selector a state rule styles: `.run:hover` and `.a[aria-pressed]` style `.run` and `.a`. */
+function stateless(selector) {
+  return selector
+    .replace(
+      /:(?:hover|focus-visible|focus-within|focus|active)(?![\w-])/gu,
+      "",
+    )
+    .replace(/\[[^\]]*\]/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+/**
+ * A surface whose edge is only a box-shadow ring. Forced-colors mode drops
+ * every box-shadow, so the surface loses its edge unless a border, even a
+ * transparent one, sits under the ring (DESIGN.md rule 2).
+ */
+export function findRingsWithoutEdge({ file, source }) {
+  if (!file.endsWith(".css") || isGeneratedFile(file)) return [];
+  const root = parseCss(file, source);
+  if (!root) return [];
+  const bordered = new Set();
+  const ringed = [];
+  root.walkRules((rule) => {
+    let ring = null;
+    let border = false;
+    rule.each((node) => {
+      if (node.type !== "decl") return;
+      if (node.prop === "box-shadow" && RING_SHADOW.test(node.value))
+        ring = node;
+      if (
+        /^border(?:-width|-style)?$/u.test(node.prop) &&
+        !/^(?:0|none)$/u.test(node.value.trim())
+      )
+        border = true;
+    });
+    for (const selector of rule.selectors ?? [rule.selector]) {
+      if (border) bordered.add(stateless(selector));
+    }
+    if (ring && !border) ringed.push({ rule, ring });
+  });
+  const findings = [];
+  for (const { rule, ring } of ringed) {
+    const selectors = rule.selectors ?? [rule.selector];
+    // `.shell .toggle` is covered when `.toggle` itself carries the edge.
+    const covered = (selector) => {
+      const plain = stateless(selector);
+      return (
+        bordered.has(plain) || bordered.has(plain.split(/[\s>+~]+/u).pop())
+      );
+    };
+    if (selectors.every(covered)) continue;
+    const context = rule.selector.replace(/\s+/gu, " ").trim();
+    findings.push({
+      file,
+      line: ring.source?.start?.line ?? 1,
+      name: "ring without an edge",
+      value: context,
+      context,
+      sample: context.slice(0, 240),
+    });
+  }
+  return findings;
+}
+
 export const UI_TOKEN_FINDING_NAMES = [
   "blue gradient",
   "literal typography",
@@ -674,10 +741,13 @@ export const UI_TOKEN_FINDING_NAMES = [
   "var fallback",
   "hover outside hover media",
   "card on a line",
+  "ring without an edge",
 ];
 
 /** The fix each ratcheted token finding names when it fails --check. */
 export const UI_TOKEN_FINDING_FIXES = {
+  "ring without an edge":
+    "put border: 1px solid transparent on the element under its shadow ring; forced-colors mode drops box-shadow and keeps the border",
   "hover outside hover media":
     "wrap the :hover rule in @media (hover: hover), so a tap on touch does not leave it stuck",
   "card on a line":

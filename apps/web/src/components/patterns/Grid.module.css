@@ -311,6 +311,7 @@
 
 /* The record beside the grid. */
 .peek {
+  border: 1px solid transparent;
   position: fixed;
   z-index: var(--z-drawer);
   top: var(--layout-nav-offset);

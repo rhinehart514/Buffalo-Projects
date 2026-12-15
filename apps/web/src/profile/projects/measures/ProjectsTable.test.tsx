@@ -1,4 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import {
+  AppRouterContext,
+  type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { expect, it } from "vitest";
 
 import { measureViews } from "./charts";
@@ -8,6 +13,19 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
 import { readingsFrom, type ProjectReadings } from "@/projectRecord/readings";
 
 const NOW = new Date("2026-12-15T04:30:00Z");
+
+// The keyboard's row scrolls itself into view; jsdom has no layout.
+Element.prototype.scrollIntoView ??= () => undefined;
+
+// The table opens a project on Enter, so it needs an app router to render.
+const router: AppRouterInstance = {
+  back: () => undefined,
+  forward: () => undefined,
+  refresh: () => undefined,
+  push: () => undefined,
+  replace: () => undefined,
+  prefetch: () => undefined,
+};
 
 function project(id: string, name: string): YourProject {
   return {
@@ -68,7 +86,7 @@ function readings(helped: number, commits: number): ProjectReadings {
 it("shows each project's agent help as the share of commits an agent co-wrote", () => {
   const agents = measureViews(readings(1, 4)).find((v) => v.key === "agents")!;
   expect(agents.value).toBe("25%");
-  expect(agents.sub).toBe("of commits");
+  expect(agents.sub).toBe("with Claude");
   const none = measureViews(readings(0, 0)).find((v) => v.key === "agents")!;
   expect(none.value).toBe("–");
   expect(none.sub).toBe("no commits yet");
@@ -76,14 +94,16 @@ it("shows each project's agent help as the share of commits an agent co-wrote", 
 
 it("sends Connect a source to Sources, and sums agent help across projects", () => {
   render(
-    <ProjectsTable
-      projects={[project("p1", "Koda"), project("p2", "Quiet one")]}
-      readings={{
-        status: "ready",
-        value: { p1: readings(3, 4), p2: readingsFrom([], [], NOW) },
-      }}
-      onRetry={() => undefined}
-    />,
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p1", "Koda"), project("p2", "Quiet one")]}
+        readings={{
+          status: "ready",
+          value: { p1: readings(3, 4), p2: readingsFrom([], [], NOW) },
+        }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
   );
   for (const link of screen.getAllByRole("link", {
     name: "Connect a source",
@@ -91,10 +111,73 @@ it("sends Connect a source to Sources, and sums agent help across projects", () 
     expect(link).toHaveAttribute("href", "/sources");
   }
   // The band reads every project: 3 of 4 commits had an agent co-author.
-  expect(screen.getByText("of commits had an agent co-author")).toBeVisible();
   expect(
-    screen.getAllByRole("img", {
-      name: "Agent help: an agent co-wrote 75% of commits in twelve weeks.",
-    }).length,
-  ).toBeGreaterThan(0);
+    screen.getByRole("img", {
+      name: "Agent help: 75% of the work saved across your repositories had an AI agent as co-author.",
+    }),
+  ).toBeInTheDocument();
+});
+
+it("walks Peek with the arrows, keeps one history entry, and Esc returns focus to the row", async () => {
+  const user = userEvent.setup();
+  window.history.replaceState(null, "", "/projects");
+  const start = window.history.length;
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[
+          project("p1", "Koda"),
+          project("p2", "Second"),
+          project("p3", "Third"),
+        ]}
+        readings={{ status: "ready", value: {} }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
+  );
+  await user.click(screen.getByRole("link", { name: "Koda" }));
+  expect(screen.getByRole("dialog", { name: "Koda" })).toBeInTheDocument();
+  expect(window.location.pathname).toBe("/b/ada/p1");
+  expect(screen.getByText(/move/)).toHaveTextContent("↑↓ move Esc closes");
+
+  await user.keyboard("{ArrowDown}");
+  expect(screen.getByRole("dialog", { name: "Second" })).toBeInTheDocument();
+  await user.keyboard("{ArrowDown}");
+  expect(screen.getByRole("dialog", { name: "Third" })).toBeInTheDocument();
+  await user.keyboard("{ArrowUp}");
+  expect(screen.getByRole("dialog", { name: "Second" })).toBeInTheDocument();
+  expect(window.location.pathname).toBe("/b/ada/p2");
+  // Walking replaced the entry it pushed: one Back leaves Peek.
+  expect(window.history.length).toBe(start + 1);
+  const row = screen.getByRole("link", { name: "Second" }).closest("tr");
+  expect(row).toHaveAttribute("data-selected");
+
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await waitFor(() =>
+    expect(screen.getByRole("link", { name: "Second" })).toHaveFocus(),
+  );
+});
+
+it("offers Delete in Peek, closing it onto the next row", async () => {
+  const user = userEvent.setup();
+  window.history.replaceState(null, "", "/projects");
+  const deleted: string[] = [];
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p1", "Koda"), project("p2", "Second")]}
+        readings={{ status: "ready", value: {} }}
+        onRetry={() => undefined}
+        onDelete={(item) => deleted.push(item.project.id)}
+      />
+    </AppRouterContext.Provider>,
+  );
+  await user.click(screen.getByRole("link", { name: "Koda" }));
+  await user.click(screen.getByRole("button", { name: "Delete project" }));
+  expect(deleted).toEqual(["p1"]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await waitFor(() =>
+    expect(screen.getByRole("link", { name: "Second" })).toHaveFocus(),
+  );
 });

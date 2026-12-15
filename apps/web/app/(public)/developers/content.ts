@@ -181,7 +181,7 @@ export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api
   -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo"}'`;
 
 /**
- * The builder MCP's nine tools, in plain words. `screen.test.tsx` holds this
+ * The builder MCP's twelve tools, in plain words. `screen.test.tsx` holds this
  * list to the tools the server registers.
  */
 export const BUILDER_TOOLS: readonly {
@@ -217,8 +217,24 @@ export const BUILDER_TOOLS: readonly {
     does: "Programs open on /funding for this project by its company facts, or one program’s packet to draft from. A person sends the application.",
   },
   {
+    name: "buffalo.handoffs",
+    does: "What is this agent’s move and what waits on its person, or one project’s handoffs and who on it can take one. Each says the next call and the link a person opens.",
+  },
+  {
+    name: "buffalo.handoff",
+    does: "Give a person or an agent on the project something to do. Attributed to the agent; when the last step is a person’s to allow, it finishes only after they approve.",
+  },
+  {
+    name: "buffalo.handoff_state",
+    does: "Move a handoff: take it, ask a question, ask a person to approve a step, done with links to what was made, failed with why, or canceled.",
+  },
+  {
     name: "buffalo.team",
     does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
+  },
+  {
+    name: "buffalo.week",
+    does: "Your person’s week: what is new for their saved jobs and events searches since they last looked, what changed on what they saved, and whether each job they applied to is still listed, came down, was reposted or posted pay. Read only.",
   },
   {
     name: "buffalo.column",

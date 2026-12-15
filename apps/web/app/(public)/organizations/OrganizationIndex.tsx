@@ -15,6 +15,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
+import { counted } from "@/lib/counted";
 import { eventDateLabel } from "@/organizations/summary";
 
 export interface OrganizationIndexItem {
@@ -108,18 +109,14 @@ const COLUMNS: readonly GridColumn<OrganizationColumn>[] = [
   },
 ];
 
-function plural(count: number, one: string, many: string): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-}
-
 /** What it has open, in words; nothing open is said once, quietly. */
 function OpenNow({ organization }: { organization: OrganizationIndexItem }) {
   const parts = [
     organization.jobCount > 0
-      ? plural(organization.jobCount, "role", "roles")
+      ? counted(organization.jobCount, "role", "roles")
       : null,
     organization.eventCount > 0
-      ? plural(organization.eventCount, "event", "events")
+      ? counted(organization.eventCount, "event", "events")
       : null,
   ].filter(Boolean);
   return parts.length > 0 ? (
@@ -326,7 +323,7 @@ function OrganizationIndexBody({
           </ul>
         </nav>
         <p className="sr-only" aria-live="polite">
-          {plural(rows.length, "organization", "organizations")}
+          {counted(rows.length, "organization", "organizations")}
         </p>
       </div>
       {rows.length > 0 ? (

@@ -4,6 +4,8 @@ import {
   type TeamFormulaField,
 } from "@buffalo/schema";
 
+import { counted } from "@/lib/counted";
+
 // The small expression language a team's formula columns, filters and sorts
 // are written in (docs/product.md, 12/14). A hand-written parser over a fixed
 // list of fields, operators and functions: nothing here evaluates code, looks
@@ -343,7 +345,7 @@ class Parser {
         if (args.length < fn.min || args.length > fn.max) {
           throw new FormulaError(
             fn.min === fn.max
-              ? `${fn.name} takes ${fn.min} value${fn.min === 1 ? "" : "s"}`
+              ? `${fn.name} takes ${counted(fn.min, "value")}`
               : `${fn.name} takes ${fn.min} to ${fn.max} values`,
             token.at,
           );

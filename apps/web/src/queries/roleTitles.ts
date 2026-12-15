@@ -1,5 +1,6 @@
 import type { JobRoleSummary, PostedPaySummary } from "./jobRoles";
 
+import { counted } from "@/lib/counted";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 
 /**
@@ -56,7 +57,7 @@ export function roleTitleWithPay(
   if (!pay) {
     return fallback;
   }
-  const count = `${role.openings} opening${role.openings === 1 ? "" : "s"}`;
+  const count = `${counted(role.openings, "opening")}`;
   const lead = searchName ?? role.name;
   const candidates = [
     ...(searchName

@@ -4,6 +4,7 @@ import {
   describeCompletenessDrift,
   type CompletenessDrift,
 } from "@/jobs/completeness";
+import { counted } from "@/lib/counted";
 
 const BASIS_NOTE: Record<TriageEntry["analysis"]["basis"], string> = {
   jev: "Cause chosen by Jev and backed by report text.",
@@ -36,7 +37,7 @@ export function renderTriageMarkdown(input: {
     "",
     entries.length === 0 && validationErrors.length === 0
       ? `Every source published a complete read.${drift.length > 0 ? " Some state fields less often than before; see below." : ""}`
-      : `${entries.length} source${entries.length === 1 ? "" : "s"} need${entries.length === 1 ? "s" : ""} attention.${input.jevConfigured ? "" : " No Jev key was set, so causes come from known failure patterns only."}`,
+      : `${counted(entries.length, "source needs", "sources need")} attention.${input.jevConfigured ? "" : " No Jev key was set, so causes come from known failure patterns only."}`,
   ];
   if (validationErrors.length > 0) {
     lines.push(

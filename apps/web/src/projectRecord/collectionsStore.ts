@@ -17,6 +17,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   state: "recordState",
   sourceKeys: "recordSourceKeys",
   agentKeys: "recordAgentKeys",
+  /** What each agent called through the builder MCP, under its person; server-only, kept 30 days. */
+  agentCalls: "recordAgentCalls",
   cursors: "recordCursors",
   /** Work handed to someone before 12/12: stored only, deleted with them or the project. */
   inbox: "recordInbox",
@@ -26,6 +28,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   signals: "recordSignals",
   /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
   shareLinks: "recordShareLinks",
+  /** Work handed between people and agents on a project, A2A task-shaped (12/14). */
+  handoffs: "recordHandoffs",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */

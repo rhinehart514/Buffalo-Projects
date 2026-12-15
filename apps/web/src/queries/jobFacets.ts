@@ -22,6 +22,7 @@ import {
 import { isTechOpening } from "@/jobs/occupations";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
+import { counted, noun } from "@/lib/counted";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -170,10 +171,6 @@ export const JOB_FACETS: Readonly<Record<JobFacet, FacetDefinition>> = {
 
 const REGION_TITLE_PLACE = "Buffalo & WNY";
 const REGION_SCOPE = "in Buffalo and Western New York";
-
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-}
 
 /** Ends a sentence once, even after a name that ends in a period ("People Inc."). */
 function sentence(text: string): string {
@@ -657,7 +654,7 @@ export function listIndexableJobFacetPages(
 export function jobFacetTitle(page: JobFacetPage): string {
   const { titleLead } = JOB_FACETS[page.facet];
   const count = page.projection.data.jobs.length;
-  const openings = plural(count, "opening");
+  const openings = counted(count, "opening");
   const shortPlace = page.titlePlace.replace(/, NY$/u, "");
   const candidates = [
     `${titleLead} in ${page.titlePlace}: ${openings}`,
@@ -683,7 +680,7 @@ export function townJobsTitle(projection: JobCollectionProjection): string {
   const place = townPlaceName(collection.label, jobs);
   const n = jobs.length;
   const count = n.toLocaleString("en-US");
-  const s = n === 1 ? "" : "s";
+  const s = noun(n, "", "s");
   const candidates = [
     ...(n > 0 && facts.fullTime === n
       ? [`Jobs in ${place}: ${count} full-time opening${s}`]
@@ -719,7 +716,7 @@ export function jobFacetSummary(page: JobFacetPage): string {
 export function jobFacetDescription(page: JobFacetPage): string {
   const { jobs, facts } = page.projection.data;
   const definition = JOB_FACETS[page.facet];
-  return `${plural(jobs.length, `current ${definition.opening[0]}`, `current ${definition.opening[1]}`)} in ${page.titlePlace} from ${plural(facts.employers, "employer")}. Compare employer-posted pay and apply at source.`;
+  return `${counted(jobs.length, `current ${definition.opening[0]}`, `current ${definition.opening[1]}`)} in ${page.titlePlace} from ${counted(facts.employers, "employer")}. Compare employer-posted pay and apply at source.`;
 }
 
 /** How the facet is read, in words the page shows under its heading. */
@@ -756,11 +753,11 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
     {
       question: definition.whoQuestion(scope),
       answer: `${sentence(
-        `${plural(
+        `${counted(
           jobs.length,
           `current ${definition.opening[0]}`,
           `current ${definition.opening[1]}`,
-        )} from ${plural(facts.employers, "employer")}${
+        )} from ${counted(facts.employers, "employer")}${
           top.length > 1
             ? `. The most are at ${withCounts(top)}`
             : top[0]
@@ -791,7 +788,7 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
   ) {
     answers.push({
       question: `How many jobs ${scope} are ${page.facet}?`,
-      answer: `${jobs.length.toLocaleString("en-US")} of the ${plural(page.townTotal, "current opening")} ${scope} ${jobs.length === 1 ? "is" : "are"} ${page.facet}, as each listing states.`,
+      answer: `${jobs.length.toLocaleString("en-US")} of the ${counted(page.townTotal, "current opening")} ${scope} ${jobs.length === 1 ? "is" : "are"} ${page.facet}, as each listing states.`,
     });
   }
   if (page.facet === "part-time" && page.town === null) {
@@ -809,7 +806,7 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
     const localRemote = remote.filter((job) => job.locationPath).length;
     answers.push({
       question: "Are these fully remote?",
-      answer: `${plural(remote.length, "opening is", "openings are")} fully remote and ${plural(hybrid, "is", "are")} hybrid.${
+      answer: `${counted(remote.length, "opening is", "openings are")} fully remote and ${counted(hybrid, "is", "are")} hybrid.${
         remote.length
           ? ` ${localRemote.toLocaleString("en-US")} of the fully remote openings name a Western New York location; the rest do not name a local town.`
           : ""
@@ -836,7 +833,7 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
             : "Are these jobs full-time or part-time?",
         answer: `${listOf(stated.map(([n, label]) => `${n.toLocaleString("en-US")} ${label}`))}${
           other
-            ? `; ${plural(other, "listing is", "listings are")} not labeled full-time or part-time`
+            ? `; ${counted(other, "listing is", "listings are")} not labeled full-time or part-time`
             : ""
         }.`,
       });

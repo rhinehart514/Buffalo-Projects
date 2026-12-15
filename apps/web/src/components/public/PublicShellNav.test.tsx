@@ -113,14 +113,18 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Your projects, Sources and Saved lead the sidebar (12/14); the menu
-    // keeps Settings.
+    // Projects, Sources and Saved lead the sidebar (12/14); the menu keeps
+    // Agents until the sidebar carries it, and Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Settings"],
+      ["Agents", "Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/app/settings",
+    );
+    expect(places.getByRole("link", { name: "Agents" })).toHaveAttribute(
+      "href",
+      "/agents",
     );
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
@@ -139,7 +143,7 @@ describe("PublicShellNav account", () => {
     const user = await openAccount();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(toastError).toHaveBeenCalledWith(
-      "Could not sign out. Please try again.",
+      "Unable to sign out. Check your connection and try again.",
     );
     expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
   });

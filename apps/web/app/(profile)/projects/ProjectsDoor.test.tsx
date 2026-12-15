@@ -12,7 +12,7 @@ describe("/projects signed out", () => {
     vi.restoreAllMocks();
   });
 
-  it("asks one question and says what a project holds", () => {
+  it("asks one question and nothing else", () => {
     render(<ProjectsDoor />);
     expect(
       screen.getByRole("heading", { level: 1, name: "What are you building?" }),
@@ -25,11 +25,6 @@ describe("/projects signed out", () => {
     expect(
       screen.getByPlaceholderText("A delivery app for Buffalo bakeries…"),
     ).toBeInTheDocument();
-    const facts = screen.getByRole("list", { name: "What a project holds" });
-    expect(facts.querySelectorAll("li")).toHaveLength(3);
-    expect(facts).toHaveTextContent("Deadlines");
-    expect(facts).toHaveTextContent("Team board");
-    expect(facts).toHaveTextContent("Yours");
     // Nothing to keep until there is a sentence.
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
   });
@@ -50,6 +45,16 @@ describe("/projects signed out", () => {
       "A delivery app for Buffalo bakeries",
     );
     await user.click(screen.getByRole("button", { name: "Start" }));
+    // The sentence is the headline now, and its field gives way to the email.
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "A delivery app for Buffalo bakeries",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("What are you building, in a sentence"),
+    ).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Email address"), "ada@example.com");
     await user.click(screen.getByRole("button", { name: "Keep" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));

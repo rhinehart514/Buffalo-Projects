@@ -38,6 +38,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "teamInvites/invite-hash-1",
   "teamValues/team-1_column-1_project-1",
   "recordTeamLinks/project-1",
+  // Handoffs (12/14): read and changed only through the handoff APIs.
+  "recordHandoffs/handoff-1",
 ] as const;
 
 const RETIRED_PATHS = [
