@@ -57,7 +57,18 @@ export const SURFACES: readonly Surface[] = [
     summary:
       "Monthly counts of Western New York job postings, each with a CSV download.",
   },
+  {
+    name: "Widgets for your site",
+    endpoint: "/embed/funding, /embed/events",
+    href: "#widgets",
+    summary:
+      "Open startup funding or upcoming events as one iframe on any site, live, each row linked to its source page.",
+  },
 ];
+
+export const FUNDING_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/funding?rows=6" title="Startup funding open in Buffalo & WNY" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
+
+export const EVENTS_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/events?topic=startups&rows=6" title="Startup events in Buffalo" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
 
 export const JOBS_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10'`;
 

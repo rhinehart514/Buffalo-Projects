@@ -56,7 +56,7 @@ People authenticate individually when they need account recovery, repeated priva
 
 The accountless /mcp endpoint (Streamable HTTP, no key) is rate-limited and serves jobs, events, organizations, funding and project checks. Every tool reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
-Read-only Organization embeds exist at /embed/organizations/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable.
+Read-only Organization embeds exist at /embed/organizations/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable. Two widgets are open to any site with no configuration: ${SITE_URL}/embed/funding (open startup funding, soonest deadline first) and ${SITE_URL}/embed/events?topic=startups (upcoming events for one topic). Both are plain HTML for an iframe, run no script, show only what /funding and /events publish, and take ?rows= (up to 30) and ?via=<site>. Snippets: ${SITE_URL}/developers#widgets.
 
 ## Feeds and calendars
 

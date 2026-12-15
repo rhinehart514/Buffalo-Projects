@@ -94,6 +94,8 @@ ${Object.entries(PUBLIC_SCHEMA_URLS)
 
 ${llmsPageLinks([aboutPage])}
 ${llmsPageLinks([mapIndexPage()])}
+- [Funding widget](${SITE_URL}/embed/funding): Open startup funding, soonest deadline first, as HTML any site may iframe (no script). ?rows= up to 30, ?via=<site> to be credited.
+- [Events widget](${SITE_URL}/embed/events?topic=startups): Upcoming events for one topic (default startups, or all) as HTML any site may iframe. Same ?rows= and ?via=.
 - [Embed client loader](${SITE_URL}/embed/client.js): Read-only Organization embeds at /embed/organizations/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
 `;
 
