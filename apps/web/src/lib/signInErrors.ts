@@ -5,21 +5,26 @@
  */
 export const SIGN_IN_ERROR_MESSAGES = {
   linkedin_denied: "LinkedIn sign-in was cancelled.",
-  linkedin_missing_code: "LinkedIn sign-in did not finish. Please try again.",
-  linkedin_invalid_state: "LinkedIn sign-in expired. Please try again.",
-  linkedin_token_failed: "Failed to authenticate with LinkedIn.",
-  linkedin_profile_failed: "Failed to get your LinkedIn profile.",
+  linkedin_missing_code:
+    "LinkedIn sign-in did not finish. Sign in with LinkedIn again.",
+  linkedin_invalid_state:
+    "LinkedIn sign-in expired. Sign in with LinkedIn again.",
+  linkedin_token_failed:
+    "LinkedIn did not confirm your sign-in. Try LinkedIn again, or use your email.",
+  linkedin_profile_failed:
+    "LinkedIn did not send your profile. Try LinkedIn again, or use your email.",
   linkedin_unverified_email:
-    "LinkedIn account must provide a verified email address.",
+    "Your LinkedIn account has no verified email. Verify one on LinkedIn, or use your email.",
   linkedin_email_exists:
     "This email is already registered. Sign in with your existing method before connecting LinkedIn.",
-  linkedin_failed: "Something went wrong. Please try again.",
+  linkedin_failed:
+    "Unable to finish LinkedIn sign-in. Try again, or use your email.",
   reauth_required: "For your security, sign in again to continue.",
 } as const;
 
 export type SignInErrorCode = keyof typeof SIGN_IN_ERROR_MESSAGES;
 
-export const GENERIC_SIGN_IN_ERROR = "Sign-in failed. Please try again.";
+export const GENERIC_SIGN_IN_ERROR = "Unable to sign in. Try again.";
 
 export function signInErrorMessage(code: string | null): string | null {
   if (!code) {

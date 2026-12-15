@@ -141,6 +141,7 @@ function EmptyCell({
   ) : (
     <ButtonLink
       href={item.project.path}
+      render={<Link href={item.project.path} />}
       variant="ghost"
       size="xs"
       aria-label={`Add a repository or site to ${item.project.name}`}

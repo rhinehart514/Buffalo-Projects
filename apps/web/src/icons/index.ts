@@ -28,6 +28,7 @@ export {
   CheckCircleIcon as CheckCircle,
   CheckCircleIcon as CheckCircle2,
   CheckSquareIcon as CheckSquare,
+  ClockIcon as Clock,
   CaretDownIcon as ChevronDown,
   CaretLeftIcon as ChevronLeft,
   ArrowLeftIcon as ArrowLeft,

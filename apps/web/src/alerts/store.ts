@@ -1,5 +1,6 @@
 import type { Auth } from "firebase-admin/auth";
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   AlertPreferencesSchema,
@@ -22,6 +23,8 @@ export interface Subscriber {
   searches: SavedSearch[];
   /** Saved map ids (`event:<id>`) that have an alert in this run. */
   savedEventIds: string[];
+  /** Rows they marked "not for me" on Your week: never emailed either. */
+  hiddenKeys?: readonly string[];
 }
 
 export interface AlertsStore {
@@ -52,6 +55,9 @@ export interface AlertsStore {
 }
 
 const GET_USERS_LIMIT = 100;
+
+/** A row marked "not for me" on Your week (builders/{uid}/weekHidden). */
+const HiddenRowSchema = z.object({ key: z.string() });
 
 function chunks<T>(values: readonly T[], size: number): T[][] {
   const result: T[][] = [];
@@ -164,6 +170,15 @@ export function firestoreAlertsStore(db: Firestore, auth: Auth): AlertsStore {
       )) {
         entry(uid).saved.push(id);
       }
+      const hidden = new Map<string, string[]>();
+      const rows = await db.collectionGroup("weekHidden").get();
+      for (const doc of rows.docs) {
+        const uid = doc.ref.parent.parent?.id;
+        const marked = HiddenRowSchema.safeParse(doc.data());
+        if (uid && byUid.has(uid) && marked.success) {
+          hidden.set(uid, [...(hidden.get(uid) ?? []), marked.data.key]);
+        }
+      }
       const uids = [...byUid.keys()];
       const refs = uids.map(preferences);
       const snapshots = refs.length ? await db.getAll(...refs) : [];
@@ -180,6 +195,7 @@ export function firestoreAlertsStore(db: Firestore, auth: Auth): AlertsStore {
             preferences: parsed.data,
             searches: value.searches,
             savedEventIds: value.saved,
+            hiddenKeys: hidden.get(uid) ?? [],
           },
         ];
       });

@@ -47,7 +47,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools (builder MCP, beta)
 
-`apps/mcp` holds twelve tools over a builder's own projects, teams and handoffs. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these twelve, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
+`apps/mcp` holds thirteen tools over a person's own projects, teams, handoffs and week. There is one server (12/14): a caller with a key or a sign-in gets every public tool and these thirteen, at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) and at `/mcp` alike, from `createPublicMcpServer({ record: true })`. A caller with no key on `/mcp` gets the public tools only. Keyed calls are logged by `logMcpUsage` under the path they came in on. There is no local server; the npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
 ### Hosted, for a team
 
@@ -65,7 +65,7 @@ Cursor uses `mcpServers.buffalo` with `url` and `headers`. Codex uses `[mcp_serv
 
 ### Sign in instead of pasting a key
 
-Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record, sources and team (`OAUTH_SCOPES`), so it can attach a source and read its person's teams as well as record. A connection made before 12/14 has no team scope until it signs in again.
+Claude.ai, ChatGPT, Claude Code, Cursor and VS Code can connect with just the URL: they find sign-in on their own (MCP authorization, OAuth 2.1 with PKCE), open the browser, and the person says yes on `/oauth/authorize`. Only a signed-in person can approve, and an agent key never can. A signed-in agent gets read, record, sources and team (`OAUTH_SCOPES`), so it can attach a source and read its person's teams as well as record. A connection made before 12/14 has no team scope until it signs in again. The consent page lists exactly these, a line each (`projectRecord/consentLines.ts`, held equal to `OAUTH_SCOPES` by its test); there is no subset to pick, because the server grants the whole set.
 
 Code: `apps/web/src/projectRecord/oauth.ts` (rules) and `oauthStore.ts` (clients in `recordOAuthClients`, hashed codes in `recordOAuthCodes`).
 
@@ -89,6 +89,8 @@ These are not on the public `/mcp` endpoint.
 
 `/agents` shows a signed-in person every agent they connected (keys and sign-ins alike: a sign-in is a key labelled "(signed in)"), what each may do, which projects it reaches, when it was last used, its events per week for twelve weeks, and what agents recorded lately on their projects. All of it is read from the record's events, by `actor`, never from logs (`projectRecord/agents.ts`, `GET /api/agents`).
 
+Under the table is the log: one row per record tool (`buffalo.*`) an agent called through this server, newest first, with a strip of calls each hour for the last day and the agents that called in the last five minutes. The MCP route writes the row once the call answers (`answeredRecordCalls` in `app/api/agent/mcp/handler.ts`, `projectRecord/agentCallStore.ts`): the tool, the key, the project or team it named, a few counts, and whether it went through, never the text it sent. Public tools are not logged here. Rows live under the person, only the server reads them, they are kept 30 days and go with the account. `GET /api/agents` carries them as `calls`; `GET /api/agents/calls?since=` returns what came after, so an open page adds rows as they arrive. An agent reads the same as `agents.calls` in `buffalo.project` without a projectId: a key that reaches every project sees every call, one limited to some sees its own calls and calls on the projects it reaches.
+
 An agent reads the same through its own reach, in `buffalo.project` without a projectId (`agents`): itself (`you: true`), and its person's other agents that share a project with it, each listed with only the shared projects, plus what agents recorded on the projects it reaches. A key limited to one project never learns the names of the others. A key without `read` gets nothing.
 
 Making, renaming, limiting and switching off an agent are a signed-in person's only (`/api/agent-keys` is person-only), so no agent can make a key or widen its own permissions or reach. Switching one off stops its key on the next request; what it recorded stays.
@@ -105,7 +107,7 @@ A `decision` is a person's; an agent that sends one is told to record a note. No
 
 Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage.
 
-`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source's own reader wrote (`readBySource`), private sources such as Stripe and Plausible included, since only the project's people and their agents read them (a public card and a Team's table read public sources only); `connected` is empty when no source is, and `agentHelp` is the same weekly share as the top-level `agentHelp`, from the same evidence. The readings also carry `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
+`buffalo.project` with a `projectId` also returns `record.measures`: the same readings the signed-in Projects table charts (days worked, pace, quiet stretches, what happened, work sessions, when work happens, and one plain fact as `focus`), from `projectRecord/readings.ts`. They read only evidence a connected source's own reader wrote (`readBySource`), private sources such as Stripe and Plausible included, since only the project's people and their agents read them (a public card and a Team's table read public sources only); `connected` is empty when no source is, and `agentHelp` is the same weekly share as the top-level `agentHelp`, from the same evidence. The readings also carry `health` (`projectRecord/health.ts`: `urgent`, at most three things costing the score most with the points each costs, the score, its `formula`, each part's checks with what its source showed and the source kinds that would answer an unanswered one, the score at the end of each of the last twelve weeks, and the funding count beside it), `skeleton` (each slot filled or empty, the evidence that filled it, and `fills`: the kinds of source whose evidence would fill it) and `backBurner`; `record.lineage` names the project it was forked from and the ones forked from it that the caller may read. Only a person moves a project to the back burner, brings it back or forks it. Only a person writes a line. The wording comes from `packages/schema/src/recordBriefText.ts`, so the page, MCP and context files read the same.
 
 `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 
@@ -122,6 +124,10 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 Company facts are the brief's `company` section. People write them on the project.
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs the project's own key; the public `/mcp` never reads a private record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
+
+### Your week
+
+`buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/week` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed). Hiding a row, answering "did you apply" and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#your-week).
 
 ### Handoffs
 

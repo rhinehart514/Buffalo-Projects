@@ -594,6 +594,7 @@
   border-radius: var(--radius-card);
 }
 .ui-plate-floating {
+  border: 1px solid transparent;
   position: relative;
   display: flex;
   min-width: 0;
@@ -748,6 +749,11 @@
   [data-slot="select-popup"]
 )[data-ending-style] {
   transition-duration: var(--duration-exit);
+}
+/* A reading popover (what a number is made of): small, 12px in. */
+[data-slot="popover-popup"][data-size="tip"] {
+  padding: calc(var(--spacing) * 3);
+  max-width: min(320px, calc(100vw - 24px));
 }
 /* A menu item's 6px curve sits 6px inside the menu's 12px one. */
 :is([data-slot="dropdown-menu-content"], [data-slot="select-popup"]) {
@@ -1707,4 +1713,40 @@ body:has(.bp-system[data-material="workspace"]) {
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* RollingNumber: the change beside a number that just changed, held, then
+   faded once. Never looping; reduced motion shows it still, then it goes. */
+
+[data-slot="rolling-number"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="rolling-change"] {
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  animation: rolling-change 1600ms var(--ease-out) both;
+}
+
+@keyframes rolling-change {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="rolling-change"] {
+    animation: none;
+  }
 }

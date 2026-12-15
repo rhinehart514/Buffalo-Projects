@@ -7,7 +7,6 @@ import styles from "./ProjectsDoor.module.css";
 import { PageHead } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Plate } from "@/components/ui/Plate";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
@@ -20,22 +19,6 @@ import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-
-/** Each one is something a kept project does today, read from its code. */
-const FACTS = [
-  {
-    label: "Read, not typed",
-    text: "Days worked, pace, what went live and agent help, from the repo’s own history.",
-  },
-  {
-    label: "Around you",
-    text: "Funding deadlines and Tuesday nights in Buffalo, each from its own page.",
-  },
-  {
-    label: "Yours",
-    text: "Nobody sees it until you share it, and you can delete it any time.",
-  },
-] as const;
 
 /**
  * Whether to show the door: once auth has read, whether anyone is signed in;
@@ -162,52 +145,14 @@ export function ProjectsDoor({
     <div className={styles["page"]}>
       <PlaceBand photo={landmarkPhoto("grain-elevators")} size="cover" />
       <div className={styles["column"]}>
-        <PageHead
-          title="Bring what you’re building"
-          summary="Your agent names your repositories. We read their last twelve weeks from GitHub and set them beside what’s open in Buffalo. Nothing typed, nothing kept until you say so."
-        />
-        <div className={styles["bring"]}>
-          <Button size="lg" onClick={() => onBring([])}>
-            Bring your projects
-          </Button>
-          <p className={styles["bringNote"]}>
-            Three steps, about a minute: give your agent one line, see your
-            twelve weeks, keep them.
-          </p>
-        </div>
-        <p className={styles["or"]}>
-          <span>or type it here</span>
-        </p>
-        <form className={styles["ask"]} onSubmit={submit}>
-          <label htmlFor="projects-said" className="sr-only">
-            A GitHub repository, or what you are building in a sentence
-          </label>
-          <Input
-            id="projects-said"
-            variant="surface"
-            className={styles["said"]}
-            name="said"
-            value={said}
-            onChange={(event) => {
-              setSaid(event.target.value);
-              if (keeping !== null) {
-                setKeeping(null);
-              }
-            }}
-            placeholder="github.com/you/repo, or an idea in a sentence"
-            maxLength={500}
-            autoComplete="off"
-          />
-          <Button type="submit" size="lg" widest="Start">
-            {repos.length ? "Read" : "Start"}
-          </Button>
-        </form>
         {keeping && github ? (
+          // The sentence is the headline now; the field it was typed in
+          // becomes the one way to keep it.
           <section className={styles["keep"]} aria-label="Keep it">
-            <p className={styles["keepLine"]}>
-              Keep it with your email. Open the link we send and it’s your
-              project.
-            </p>
+            <PageHead
+              title={keeping}
+              summary="Yours with one emailed link. No password, and only you see it."
+            />
             <EmailDoorField
               key={keeping}
               intent={{ kind: "keepProject", payload: { said: keeping } }}
@@ -217,26 +162,54 @@ export function ProjectsDoor({
               size="lg"
               startOpen
             />
-            <ButtonLink
-              href={github}
-              onClick={() => markKeepHandoff(keeping)}
-              variant="ghost"
-              size="sm"
-              className={styles["github"]}
-            >
-              <Github aria-hidden="true" />
-              Keep with GitHub instead
-            </ButtonLink>
+            <p className={styles["aside"]}>
+              <Button variant="link" size="xs" onClick={() => setKeeping(null)}>
+                Change the words
+              </Button>
+              <span aria-hidden="true">·</span>
+              <ButtonLink
+                href={github}
+                onClick={() => markKeepHandoff(keeping)}
+                variant="link"
+                size="xs"
+              >
+                <Github aria-hidden="true" />
+                Keep with GitHub
+              </ButtonLink>
+            </p>
           </section>
-        ) : null}
-        <ul className={styles["facts"]} aria-label="What a project holds">
-          {FACTS.map((fact) => (
-            <Plate as="li" key={fact.label} padding="sm">
-              <p className={styles["factLabel"]}>{fact.label}</p>
-              <p className={styles["factText"]}>{fact.text}</p>
-            </Plate>
-          ))}
-        </ul>
+        ) : (
+          <>
+            <PageHead
+              title="What are you building?"
+              summary="One sentence starts a project. It stays private until you share it."
+            />
+            <form className={styles["ask"]} onSubmit={submit}>
+              <label htmlFor="projects-said" className="sr-only">
+                What you are building in a sentence, or a GitHub repository
+              </label>
+              <Input
+                id="projects-said"
+                variant="surface"
+                className={styles["said"]}
+                name="said"
+                value={said}
+                onChange={(event) => setSaid(event.target.value)}
+                placeholder="A delivery app for Buffalo bakeries, or github.com/you/repo"
+                maxLength={500}
+                autoComplete="off"
+              />
+              <Button type="submit" size="lg" widest="Start">
+                {repos.length ? "Read" : "Start"}
+              </Button>
+            </form>
+            <p className={styles["aside"]}>
+              <Button variant="link" size="xs" onClick={() => onBring([])}>
+                Or have your agent bring your projects
+              </Button>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

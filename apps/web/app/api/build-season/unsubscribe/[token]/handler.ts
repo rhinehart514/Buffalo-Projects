@@ -94,7 +94,7 @@ export async function handleBuildSeasonUnsubscribePost(
     logger.error("Build Season unsubscribe failed", error);
     return respondWithPage(
       alertPage(
-        "Something went wrong",
+        "Unable to unsubscribe",
         "Nothing was changed. Try the link again in a minute.",
         "",
       ),

@@ -9,6 +9,7 @@ export {
 export { RECORD_TOOL_NAMES, registerRecordTools } from "./recordTools.js";
 export { TEAM_TOOL_NAMES } from "./teamTools.js";
 export { HANDOFF_TOOL_NAMES } from "./handoffTools.js";
+export { WEEK_TOOL_NAMES } from "./weekTools.js";
 
 export const RECORD_INSTRUCTIONS = [
   "Buffalo Projects: your person's projects, kept true from evidence (commits, deploys, site checks, payments), and what is open to them in Western New York.",
@@ -20,6 +21,7 @@ export const RECORD_INSTRUCTIONS = [
   "3. buffalo.funding { projectId }: the programs open to it, and one program's packet to draft from.",
   "4. buffalo.team: the teams your person is on; with a teamId, the team's table of projects and their measures. buffalo.column writes in a team's value column.",
   "5. buffalo.handoffs: what is your move, oldest first, and what waits on your person (give them each link). buffalo.handoffs { projectId } lists who you can hand work to; buffalo.handoff hands it off; buffalo.handoff_state moves it. Each answer's next says the call to make. The hand_off_work prompt walks through it.",
+  "6. buffalo.week: what is new for the jobs and events searches your person saved since they last looked, and where each job they applied to stands at its source.",
   "",
   "Rules: everything you record is private and attributed to this key. Stage moves only on what a source shows, never on what is typed. Only a person publishes, changes a project's status, sends an application, approves a step an agent asks to take, or starts a team or changes who is on it.",
   "",

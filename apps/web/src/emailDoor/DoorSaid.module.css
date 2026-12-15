@@ -9,6 +9,7 @@
 }
 
 .say {
+  border: 1px solid transparent;
   display: flex;
   min-height: 44px;
   max-width: 100%;

@@ -9,6 +9,7 @@
   display: flex;
   gap: calc(var(--spacing) * 3);
   align-items: center;
+  min-width: 0;
 }
 
 .barStamp {
@@ -94,6 +95,19 @@
   color: var(--color-warn-ink);
 }
 
+.figureWhen {
+  margin-left: calc(var(--spacing) * 2);
+  color: var(--color-link);
+  font-weight: var(--font-weight-normal);
+}
+
+.figureDelta {
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .figureUnit {
   overflow: hidden;
   color: var(--color-ink-3);
@@ -145,6 +159,16 @@
 @media (max-width: 767px) {
   .figure {
     padding-inline: var(--page-gutter);
+  }
+
+  /* Two figures a row: the unit and the delta wrap under the value. */
+  .figureLine {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .figureUnit {
+    white-space: normal;
   }
 
   .sentence {
@@ -224,6 +248,27 @@
   box-shadow: inset 2px 0 0 var(--color-live);
 }
 
+/* The keyboard's row (J, K): a 2px edge and the well behind it. */
+.row[data-active],
+.row[data-active] .rowHead {
+  background: var(--color-well);
+}
+
+.row[data-active] .rowHead {
+  box-shadow: inset 2px 0 0 var(--color-ink-3);
+}
+
+/* Open in Peek wins over the keyboard's row: the arrows walk Peek, and the
+   row it shows keeps the tint Peek grew out of. */
+.row[data-active][data-selected],
+.row[data-active][data-selected] .rowHead {
+  background: var(--color-live-tint);
+}
+
+.row[data-active][data-selected] .rowHead {
+  box-shadow: inset 2px 0 0 var(--color-live);
+}
+
 /* Fourteen days without evidence: the row greys. */
 .row[data-quiet] > * {
   opacity: 0.55;
@@ -248,6 +293,73 @@
   color: var(--color-ink);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headText {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+/* "since Tue": something arrived since the last look. Quiet, never a dot. */
+.since {
+  color: var(--color-link);
+  line-height: var(--leading-ui);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+}
+
+/* An agent on the record now: its mark breathes, its focus line follows. */
+.presence {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  min-width: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+.presenceMark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--radius-pill);
+}
+
+.presenceMark::after {
+  position: absolute;
+  inset: calc(var(--spacing) * -0.75);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px var(--color-line-active);
+  content: "";
+  animation: breathe calc(var(--duration-settle) * 11) var(--ease-out) infinite;
+}
+
+@keyframes breathe {
+  0% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presenceMark::after {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.presenceWords {
+  overflow: hidden;
+  min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -277,6 +389,145 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-ui);
   white-space: nowrap;
+}
+
+/* Arrived since the last look: an outline drawn once, then gone. Only its
+   colour moves, so reduced motion keeps it. */
+.cell[data-changed] {
+  border-radius: var(--radius-tag);
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  animation: arrived calc(var(--duration-settle) * 13) var(--ease-out)
+    var(--duration-settle) 1 both;
+}
+
+@keyframes arrived {
+  0%,
+  40% {
+    outline-color: var(--color-line-active);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+/* A value that says what it is made of: a button that looks like the number. */
+.evidenceValue {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-ui);
+  text-decoration: underline dotted var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.evidenceValue[data-variant="figure"] {
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.evidenceValue:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.cell[data-tone="warn"] .evidenceValue {
+  color: var(--color-warn-ink);
+}
+
+.evidence {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+.evidenceHead {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.evidenceList {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: calc(var(--spacing) * 2) 0 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.evidenceList li {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  justify-content: space-between;
+  min-width: 0;
+}
+
+/* Two lines at most: a health fact reads whole, a long commit is cut. */
+.evidenceTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+a.evidenceTitle {
+  color: var(--color-link);
+}
+
+.evidenceWhen {
+  flex: none;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+}
+
+/* ---------- a fold of quiet rows ---------- */
+
+.fold .rowHead,
+.fold td {
+  vertical-align: middle;
+}
+
+.foldCaret {
+  transition: rotate var(--duration-snap) var(--ease-snap);
+}
+
+.fold[data-open] .foldCaret {
+  rotate: 90deg;
+}
+
+.foldStrips {
+  display: flex;
+  gap: calc(var(--spacing) * 6);
+  align-items: center;
+  min-width: 0;
+  transition: opacity var(--duration-snap) var(--ease-out);
+}
+
+.foldStrips > * {
+  flex: 0 1 calc(var(--spacing) * 40);
+  min-width: 0;
+}
+
+.fold[data-open] .foldStrips {
+  opacity: 0;
 }
 
 .cell[data-tone="warn"] .cellValue {
@@ -358,4 +609,264 @@
 .emptyWords {
   color: var(--color-ink-3);
   font-size: var(--text-meta);
+}
+
+/* One measure's slot in a cell: marks over the words, the cell's height. */
+.empty[data-size="cell"] {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  align-content: start;
+}
+
+.empty[data-size="cell"] .emptyMarks {
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.empty[data-size="cell"] .emptyWords {
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+/* ---------- figure grid ---------- */
+
+/* Figures further down a page (four to a row) or in Peek (two), on the
+   lead row's hairlines. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: calc(var(--page-gutter) * -1);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.figures[data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-inline: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.figures > .figure {
+  border-left: 1px solid var(--color-line);
+}
+
+.figures > .figure:first-child,
+.figures[data-columns="2"] > .figure:nth-child(odd) {
+  border-left: 0;
+}
+
+.figures[data-columns="2"] > .figure {
+  padding-inline: calc(var(--spacing) * 3);
+}
+
+.figures[data-columns="2"] > .figure:nth-child(odd) {
+  padding-left: 0;
+}
+
+.figures[data-columns="2"] > .figure:nth-child(n + 3) {
+  border-top: 1px solid var(--color-line);
+}
+
+.figures[data-columns="2"] .figureValue {
+  font-size: var(--text-page);
+}
+
+@media (max-width: 1023px) {
+  .figures:not([data-columns="2"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .figures:not([data-columns="2"]) > .figure:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .figures:not([data-columns="2"]) > .figure:nth-child(n + 3) {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+/* ---------- Stage ladder ---------- */
+
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rung {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+}
+
+.rungBar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+
+.rung[data-state="current"] .rungBar {
+  background: var(--color-live);
+}
+
+.rung[data-state="ahead"] .rungBar {
+  height: 0;
+  margin-block: calc(var(--spacing) * 0.5) 0;
+  border-top: 1px dashed var(--color-line-strong);
+  background: none;
+}
+
+.rungName {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.rung[data-state="current"] .rungName {
+  color: var(--color-link);
+}
+
+.rung[data-state="ahead"] .rungName {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+}
+
+.rungFact,
+.rungSlot {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  min-width: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+.rungFact time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rungSlot {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-control);
+}
+
+.rungSlot > span:last-child {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ladder[data-compact] .rungSlot {
+  padding: 0;
+  border: 0;
+}
+
+.ladder[data-compact] .rungName {
+  font-size: var(--text-micro);
+}
+
+@media (max-width: 767px) {
+  .ladder:not([data-compact]) .rungName {
+    font-size: var(--text-micro);
+  }
+
+  .ladder:not([data-compact]) .rungName > svg {
+    display: none;
+  }
+
+  .ladder:not([data-compact]) .rungSlot {
+    padding: 0;
+    border: 0;
+  }
+
+  .ladder:not([data-compact]) .rungSlot > span:last-child,
+  .ladder:not([data-compact]) .rungFact time {
+    display: none;
+  }
+}
+
+/* ---------- record rows ---------- */
+
+.records {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 14) auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: var(--size-row);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-meta);
+}
+
+.recordDate {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recordKind {
+  display: inline-flex;
+  color: var(--color-ink-3);
+}
+
+.record[data-live] .recordKind {
+  color: var(--color-link);
+}
+
+.recordTitle {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recordTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .recordTitle a:hover {
+    text-decoration: underline;
+  }
+}
+
+.figureNote {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figure:has(> .figureNote) {
+  grid-template-rows: auto auto 1fr auto;
+}
+
+@media (max-width: 767px) {
+  .figureNote {
+    display: none;
+  }
 }

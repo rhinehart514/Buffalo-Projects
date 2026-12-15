@@ -252,7 +252,7 @@ describe("FirebaseAuthService", () => {
     });
 
     await expect(authService.signIn("not-email", "pass")).rejects.toThrow(
-      "Invalid email address",
+      "Enter an email address like name@example.com",
     );
   });
 
@@ -264,7 +264,7 @@ describe("FirebaseAuthService", () => {
 
     await expect(
       authService.signIn("test@example.com", "pass"),
-    ).rejects.toThrow("Too many failed attempts");
+    ).rejects.toThrow("Too many attempts");
   });
 
   it("maps auth/network-request-failed to friendly error", async () => {
@@ -275,7 +275,7 @@ describe("FirebaseAuthService", () => {
 
     await expect(
       authService.signIn("test@example.com", "pass"),
-    ).rejects.toThrow("Network error");
+    ).rejects.toThrow("Unable to reach Buffalo Projects");
   });
 
   it("maps auth/user-disabled to friendly error", async () => {

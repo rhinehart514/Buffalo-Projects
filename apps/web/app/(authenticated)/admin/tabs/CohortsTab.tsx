@@ -35,7 +35,7 @@ export function CohortsTab() {
       setInterests(json.data ?? []);
     } catch (err) {
       logger.error("Failed to load admin/cohort/interests:", err);
-      setError("Failed to load cohort interest.");
+      setError("Unable to load cohort interest. Refresh to try again.");
     } finally {
       setLoading(false);
     }

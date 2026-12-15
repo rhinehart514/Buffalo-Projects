@@ -51,6 +51,8 @@ const WEB_APPLICATION_LAYERS = new Set([
   "citations",
   // Search demand records what the Map's search was asked.
   "demand",
+  // Your week reads saved searches, saves, the change ledger and jobs.
+  "week",
 ]);
 const WEB_DOMAIN_OWNERS = new Set([
   "domain",
@@ -178,7 +180,7 @@ const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
 const PROJECT_RECORD_COLLECTION_PATTERN =
-  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes|recordSourceSecrets|recordTeamLinks|recordHandoffs)["'`]/u;
+  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordAgentCalls|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes|recordSourceSecrets|recordTeamLinks|recordHandoffs)["'`]/u;
 
 const MCP_RAW_FETCH_OWNERS = new Set(["apps/mcp/src/hosted.ts"]);
 

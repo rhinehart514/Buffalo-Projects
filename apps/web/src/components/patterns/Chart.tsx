@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -36,25 +37,111 @@ export interface ChartTip {
 }
 
 interface Crosshair {
+  /** The day every time chart marks: under the pointer, else the one stepped to. */
   readonly day: number | null;
+  /** The pointer's day (null when it leaves a chart). */
   readonly set: (day: number | null) => void;
+  /** The day stepped to by keyboard, kept until Escape. */
+  readonly pinned: number | null;
+  readonly pin: (day: number | null) => void;
 }
 
 const CrosshairContext = createContext<Crosshair>({
   day: null,
   set: () => undefined,
+  pinned: null,
+  pin: () => undefined,
 });
 
-/** One crosshair for every time chart inside it: the day under the pointer. */
+/**
+ * One clock for every time chart inside it (12/14): the day under the
+ * pointer, or the week stepped to with the arrow keys (`useClockKeys`).
+ * Every chart draws its crosshair there and a lead row restates its figures
+ * for that week (`useClock`).
+ */
 export function CrosshairProvider({ children }: { children: ReactNode }) {
-  const [day, setDay] = useState<number | null>(null);
-  const set = useCallback((next: number | null) => setDay(next), []);
-  const value = useMemo(() => ({ day, set }), [day, set]);
+  const [hover, setHover] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const set = useCallback((next: number | null) => setHover(next), []);
+  const pin = useCallback((next: number | null) => setPinned(next), []);
+  const value = useMemo(
+    () => ({ day: hover ?? pinned, set, pinned, pin }),
+    [hover, pinned, set, pin],
+  );
   return (
     <CrosshairContext.Provider value={value}>
       {children}
     </CrosshairContext.Provider>
   );
+}
+
+/** The clock's week (0 oldest, 11 this week), or null at now. */
+export function useClock(): {
+  readonly week: number | null;
+  readonly pinned: number | null;
+  readonly pin: (week: number | null) => void;
+} {
+  const { day, pinned, pin } = useContext(CrosshairContext);
+  return {
+    week: day === null ? null : Math.floor(day / 7),
+    pinned: pinned === null ? null : Math.floor(pinned / 7),
+    pin: useCallback(
+      (week: number | null) => pin(week === null ? null : week * 7 + 3),
+      [pin],
+    ),
+  };
+}
+
+/** Whether a key press lands in something a person is typing into. */
+export function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+      Boolean(target.closest("[role=dialog], [role=listbox]")))
+  );
+}
+
+/**
+ * The arrow keys step the clock a week at a time, from this week back;
+ * Escape returns it to now. Off while typing or inside a dialog.
+ */
+export function useClockKeys(enabled = true): void {
+  const { pinned, pin } = useClock();
+  useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        isTyping(event.target)
+      ) {
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const from = pinned ?? CHART_WEEKS;
+        const next = Math.min(
+          CHART_WEEKS - 1,
+          Math.max(0, from + (event.key === "ArrowLeft" ? -1 : 1)),
+        );
+        pin(
+          event.key === "ArrowRight" && pinned === CHART_WEEKS - 1
+            ? null
+            : next,
+        );
+      } else if (event.key === "Escape" && pinned !== null) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pin(null);
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [enabled, pinned, pin]);
 }
 
 /** The element's width, read before paint and kept as it resizes. */

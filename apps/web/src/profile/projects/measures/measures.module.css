@@ -38,3 +38,28 @@
 .cell[data-tone="warn"] .figure {
   color: var(--color-warn-ink);
 }
+
+/* A measure a connected source reported none of: a dashed baseline. */
+.none {
+  display: block;
+  border-bottom: 1px dashed var(--color-line-strong);
+}
+
+/* Arrived since the last look: an outline drawn once, then gone. */
+.cell[data-changed] {
+  border-radius: var(--radius-tag);
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  animation: arrived calc(var(--duration-settle) * 13) var(--ease-out)
+    var(--duration-settle) 1 both;
+}
+
+@keyframes arrived {
+  0%,
+  40% {
+    outline-color: var(--color-line-active);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}

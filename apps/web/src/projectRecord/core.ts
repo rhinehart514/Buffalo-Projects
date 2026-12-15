@@ -348,7 +348,7 @@ export function withoutPerson(
 }
 
 export type Stage = RecordStage;
-const STAGE_ORDER: readonly Stage[] = [
+export const STAGE_ORDER: readonly Stage[] = [
   "idea",
   "building",
   "live",

@@ -15,7 +15,7 @@ export default function AuthError({ error, reset }: AuthErrorProps) {
       error={error}
       onRetry={reset}
       title="Sign-in service unavailable"
-      description="Authentication hit a snag. Please refresh and try again."
+      description="Unable to sign you in. Refresh the page and try again."
     />
   );
 }

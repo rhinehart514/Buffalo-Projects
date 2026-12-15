@@ -55,7 +55,7 @@ function AutocompleteContent({
   return (
     <AutocompletePrimitive.Portal>
       <AutocompletePrimitive.Positioner
-        className={cn("bp-system", positionerClassName)}
+        className={cn("bp-system z-50", positionerClassName)}
         data-slot="autocomplete-positioner"
         anchor={anchor}
         align={align}

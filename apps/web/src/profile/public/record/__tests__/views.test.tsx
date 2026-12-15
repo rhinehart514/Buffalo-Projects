@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NOW, project, projectPage } from "./fixtures";
 
+import type { User } from "firebase/auth";
+
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 const actions = vi.hoisted(() => ({
@@ -40,6 +42,8 @@ vi.mock("@/components/patterns/Say/say", () => ({
 }));
 
 const { ProjectView } = await import("../ProjectView");
+const { forgetOwnerReads } = await import("@/profile/ownerReads");
+const { useAuthStore } = await import("@/stores/authStore");
 const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
 
 const reload = vi.fn(async () => undefined);
@@ -88,17 +92,27 @@ describe("ProjectView", () => {
 const nothing = { ok: false, error: "not in this test" };
 
 /** Opens the room and waits for the canvas's read of the project to land. */
-async function room(router = recordingRouter()) {
+/** The room, with its settings sheet open unless `settings` is false. */
+async function room(router = recordingRouter(), settings = true) {
   render(
     <NextRouterFrame pathname="/b/ada/truckmap" router={router}>
       <ProjectRoom page={projectPage(true)} owner={{ reload }} />
     </NextRouterFrame>,
+  );
+  if (!settings) {
+    return;
+  }
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Project settings" }),
   );
   await screen.findByRole("button", { name: "Unlink ada/truckmap" });
 }
 
 describe("ProjectRoom", () => {
   beforeEach(() => {
+    // The room reads its row from the cache the signed-in pages share.
+    forgetOwnerReads();
+    useAuthStore.setState({ user: { uid: "ada" } as User, initialized: true });
     actions.readYourProjects.mockResolvedValue({
       ok: true,
       value: {
@@ -163,7 +177,8 @@ describe("ProjectRoom", () => {
 
   it("gives the owner a show or hide on every line, unlink and delete", async () => {
     const user = userEvent.setup();
-    await room();
+    await room(recordingRouter(), false);
+    await user.click(await screen.findByRole("button", { name: /^All \d/u }));
     const hidden = screen.getByRole("switch", {
       name: "Show “Fix the menu sync” to people you share it with",
     });
@@ -171,6 +186,7 @@ describe("ProjectRoom", () => {
     await user.click(hidden);
     expect(client.publishLines).toHaveBeenCalledWith("truckmap", ["e2"], true);
     expect(hidden).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Project settings" }));
     expect(
       await screen.findByRole("button", { name: "Unlink ada/truckmap" }),
     ).toBeVisible();
@@ -231,10 +247,11 @@ describe("ProjectRoom", () => {
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
   });
 
-  it("heads the room with its frame: Stage now, and what moves it next", async () => {
-    await room();
-    expect(screen.getByRole("list", { name: /^Stage: / })).toBeVisible();
-    expect(screen.getByText("Next")).toBeVisible();
+  it("heads the room with its Stage ladder and the move that fills the next rung", async () => {
+    await room(recordingRouter(), false);
+    expect(await screen.findByRole("list", { name: /^Stage: / })).toBeVisible();
+    // Rungs not reached name the sources that would fill them.
+    expect(screen.getAllByText(/^From /u).length).toBeGreaterThan(0);
     // The team board is gone: no week, no who-has-what, no hand bar.
     expect(screen.queryByText(/Who has what/u)).toBeNull();
     expect(

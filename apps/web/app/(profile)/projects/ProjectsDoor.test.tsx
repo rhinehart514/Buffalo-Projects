@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectsDoor, showsDoor } from "./ProjectsDoor";
 
-const FIELD = "A GitHub repository, or what you are building in a sentence";
+const FIELD = "What you are building in a sentence, or a GitHub repository";
 
 describe("/projects signed out", () => {
   beforeEach(() => {
@@ -14,28 +14,21 @@ describe("/projects signed out", () => {
     vi.restoreAllMocks();
   });
 
-  it("leads with bringing projects in, then the field and three facts", async () => {
+  it("asks one question, with the agent's way in beneath it", async () => {
     const user = userEvent.setup();
     const onBring = vi.fn();
     render(<ProjectsDoor onBring={onBring} />);
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Bring what you’re building",
-      }),
+      screen.getByRole("heading", { level: 1, name: "What are you building?" }),
     ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Bring your projects" }),
-    );
-    expect(onBring).toHaveBeenCalledWith([]);
-    expect(screen.getByLabelText(FIELD)).toBeInTheDocument();
-    const facts = screen.getByRole("list", { name: "What a project holds" });
-    expect(facts.querySelectorAll("li")).toHaveLength(3);
-    expect(facts).toHaveTextContent("Read, not typed");
-    expect(facts).toHaveTextContent("Around you");
-    expect(facts).toHaveTextContent("Yours");
     // Nothing to keep until there is a sentence.
     expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", {
+        name: "Or have your agent bring your projects",
+      }),
+    );
+    expect(onBring).toHaveBeenCalledWith([]);
   });
 
   it("opens the reading when what is typed is repositories", async () => {
@@ -77,6 +70,14 @@ describe("/projects signed out", () => {
       "A delivery app for Buffalo bakeries",
     );
     await user.click(screen.getByRole("button", { name: "Start" }));
+    // The sentence is the headline now, and its field gives way to the email.
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "A delivery app for Buffalo bakeries",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(FIELD)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Email address"), "ada@example.com");
     await user.click(screen.getByRole("button", { name: "Keep" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));

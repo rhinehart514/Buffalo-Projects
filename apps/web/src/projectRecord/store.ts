@@ -23,6 +23,7 @@ import {
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { deleteAgentCalls } from "./agentCallStore";
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { trendSchema } from "./contracts";
 import {
@@ -62,6 +63,8 @@ import {
   deleteSourceSecretIn,
   heldSecretsIn,
 } from "./sourceSecretStore";
+
+import { counted } from "@/lib/counted";
 
 export { child, projectRef, RECORD_COLLECTIONS };
 
@@ -1251,7 +1254,7 @@ export async function setPublished(
         grant.actor,
         now,
         "project",
-        `${published ? "Published" : "Unpublished"} ${changed} update${changed === 1 ? "" : "s"}`,
+        `${published ? "Published" : "Unpublished"} ${counted(changed, "update")}`,
         `publish:${eventIds.join(",")}:${published}:${now.getTime()}`,
       );
     }
@@ -1336,6 +1339,8 @@ export async function leaveProjectRecords(
   await Promise.all(codes.docs.map((doc) => doc.ref.delete()));
   // Every source key the account brought, on any project, before anything reads one.
   await deleteHolderSourceSecrets(db, uid);
+  // What the account's agents called: a log of its own, not the record's.
+  await deleteAgentCalls(db, uid);
   await leaveSharedBoards(db, uid, now);
   const labels = new Set<string>();
   let keysRevoked = await revokeHeldKeys(db, uid, now, labels);

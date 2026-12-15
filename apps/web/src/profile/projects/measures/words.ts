@@ -1,3 +1,7 @@
+import type { EventKind, SourceKind } from "@buffalo/schema";
+
+import { kindMark } from "@/profile/marks";
+import type { Evidence } from "@/projectRecord/glance";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 // The plain words every chart speaks: dates, hours, pace, and each measure's
@@ -84,43 +88,19 @@ export function typicalMinutes(
   return known[Math.floor(known.length / 2)] ?? null;
 }
 
-/** Each measure: its name, what it is in a sentence, and how it is worked out. */
+/**
+ * Each measure: its name, and how it is worked out in one line under its
+ * chart. The chart's chip carries the exact value for each day or week.
+ */
 export const FORMULAS = {
-  days: {
-    name: "Days worked",
-    formula:
-      "A day counts when a connected source read any progress that day, Buffalo time. The number is days in the last 28.",
-  },
-  pace: {
-    name: "Pace",
-    formula:
-      "Days worked this week, divided by the average week over the last four. 1.0× is usual. It waits for 5 days worked in those four weeks before it says anything.",
-  },
-  quiet: {
-    name: "Quiet",
-    formula:
-      "Days since a connected source last read any progress. Fourteen days or more shows amber and greys the row.",
-  },
-  happened: {
-    name: "Went live",
-    formula:
-      "Each week: the days something went live (a launch or a new version) in blue, against the days with progress in grey, and days something sold once a payments source is connected.",
-  },
-  sessions: {
-    name: "Sessions",
-    formula:
-      "Progress less than 90 minutes apart is one sitting. A sitting with one piece of progress counts as 15 minutes. Typical length is the middle sitting.",
-  },
-  when: {
-    name: "When",
-    formula:
-      "Every piece of progress by weekday and hour, Buffalo time. Late night is 10pm to 6am.",
-  },
-  agents: {
-    name: "Agent help",
-    formula:
-      "Of the work saved in its repositories each week, the share whose own note names an AI agent (Claude, Cursor, Copilot and others) as co-author. Read from GitHub.",
-  },
+  health: { name: "Health", line: "what its Stage expects, out of 100" },
+  days: { name: "Days worked", line: "days with progress ÷ last 28" },
+  pace: { name: "Pace", line: "this week ÷ average of the last 4" },
+  quiet: { name: "Quiet", line: "days since progress; amber at 14" },
+  happened: { name: "Went live", line: "live days ÷ work days, a week each" },
+  sessions: { name: "Sessions", line: "progress under 90 min apart is one" },
+  when: { name: "When", line: "progress by weekday × hour" },
+  agents: { name: "Agent help", line: "agent co-authored ÷ saved work" },
 } as const;
 
 export type MeasureKey = keyof typeof FORMULAS;
@@ -135,3 +115,50 @@ export const LANE_WORDS: Readonly<
   used: "People using it",
   sold: "Sold",
 };
+
+/* ---------- what a number is made of ---------- */
+
+const KIND_WORDS: Partial<Record<EventKind, readonly [string, string]>> = {
+  commit: ["commit", "commits"],
+  deploy: ["production deploy", "production deploys"],
+  release: ["release", "releases"],
+  check: ["site check", "site checks"],
+  order: ["sale", "sales"],
+  measure: ["count", "counts"],
+  reading: ["reading", "readings"],
+};
+
+/** "312 commits", "1 production deploy". */
+export function kindWord(kind: EventKind, n: number): string {
+  const [one, many] = KIND_WORDS[kind] ?? ["record", "records"];
+  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+}
+
+const sourceName = (kind: SourceKind) => kindMark(kind).label;
+
+/**
+ * Counts by kind and source, said plainly: "312 commits, 47 production
+ * deploys, from GitHub", or each with its source when there are several.
+ */
+export function countsWords(evidence: Evidence): string {
+  if (!evidence.counts.length) {
+    return "nothing read";
+  }
+  const sources = [...new Set(evidence.counts.map((c) => c.source))];
+  if (sources.length === 1) {
+    return `${evidence.counts.map((c) => kindWord(c.kind, c.n)).join(", ")}, from ${sourceName(sources[0]!)}`;
+  }
+  return evidence.counts
+    .map((c) => `${kindWord(c.kind, c.n)} from ${sourceName(c.source)}`)
+    .join(", ");
+}
+
+/** The newest records, ready for an EvidenceBody. */
+export function evidenceRecords(evidence: Evidence) {
+  return evidence.newest.map((record, index) => ({
+    key: `${record.at}-${index}`,
+    title: record.title,
+    when: short.format(Date.parse(record.at)),
+    href: record.url,
+  }));
+}

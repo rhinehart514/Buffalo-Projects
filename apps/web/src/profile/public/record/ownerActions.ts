@@ -9,6 +9,7 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
+import { lookAtProjects } from "@/builders/projectsVisit";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
@@ -726,13 +727,64 @@ export async function keepYourProject(
 const readingIdsSchema = z.array(recordIdSchema).max(200);
 
 /**
+ * Which of these projects recorded anything after `after`: one small read
+ * each (newest first, one record), so an open Projects page can re-read only
+ * what moved instead of every chart. Projects the person may not read are
+ * left out.
+ */
+export async function readYourNews(
+  token: string,
+  projectIds: readonly string[],
+  after: string,
+): Promise<OwnerResult<readonly string[]>> {
+  const since = z.string().datetime().parse(after);
+  return asOwner(token, "check for news", async (subject) => {
+    const grant = personGrant(subject.uid);
+    const moved = await Promise.all(
+      readingIdsSchema.parse(projectIds).map(async (id) => {
+        try {
+          authorize(grant, await loadProject(adminDb, id), "read");
+        } catch (error) {
+          if (error instanceof RecordRuleBroken) {
+            return null;
+          }
+          throw error;
+        }
+        const snap = await projectRef(adminDb, id)
+          .collection(RECORD_COLLECTIONS.events)
+          .where("recordedAt", ">", since)
+          .limit(1)
+          .get();
+        return snap.empty ? null : id;
+      }),
+    );
+    return moved.filter((id): id is string => id !== null);
+  });
+}
+
+/**
+ * Records that the person is looking at Projects and returns when they last
+ * looked before this sitting (null the first time). Their own record only.
+ */
+export async function lookAtYourProjects(
+  token: string,
+): Promise<OwnerResult<string | null>> {
+  return asOwner(token, "remember your last look", (subject) =>
+    lookAtProjects(adminDb, subject.uid, new Date()),
+  );
+}
+
+/**
  * Our own measures of each project, read from what its connected sources
  * wrote: a project the person may not read is left out, never guessed.
  */
 export async function readYourReadings(
   token: string,
   projectIds: readonly string[],
+  /** When the person last looked: what arrived after it comes back as `arrived`. */
+  since: string | null = null,
 ): Promise<OwnerResult<Readonly<Record<string, ProjectReadings>>>> {
+  const after = z.string().datetime().nullable().catch(null).parse(since);
   return asOwner(token, "read your measures", async (subject) => {
     const now = new Date();
     const grant = personGrant(subject.uid);
@@ -743,6 +795,7 @@ export async function readYourReadings(
             id,
             await readProjectReadings(adminDb, grant, id, now, {
               privateSources: true,
+              since: after,
             }),
           ];
           return entry;

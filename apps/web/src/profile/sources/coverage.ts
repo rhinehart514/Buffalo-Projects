@@ -25,6 +25,8 @@ export interface CoverageColumn {
 const ANY: readonly SourceKind[] = ["repo", "site", "payments"];
 
 const FED_BY: Readonly<Record<MeasureKey, readonly SourceKind[]>> = {
+  // Health reads every part; it is not a column of its own on the map.
+  health: ["repo", "site", "analytics", "payments"],
   days: ANY,
   pace: ANY,
   happened: ["repo", "site"],

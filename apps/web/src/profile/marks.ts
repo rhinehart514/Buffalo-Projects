@@ -4,7 +4,7 @@ import {
   type SourceKind,
 } from "@buffalo/schema";
 
-import type { BrandMarkName } from "@/components/patterns/Instrument";
+import type { BrandMarkName, Marked } from "@/components/patterns/Instrument";
 
 /*
  * Which mark stands for each kind of source and each agent on the signed-in
@@ -13,10 +13,7 @@ import type { BrandMarkName } from "@/components/patterns/Instrument";
  * with no single service carries the product glyph.
  */
 
-export interface Marked {
-  readonly name: BrandMarkName;
-  readonly label: string;
-}
+export type { Marked };
 
 const KIND: Readonly<Record<SourceKind, Marked>> = {
   repo: { name: "github", label: "GitHub" },
@@ -57,6 +54,26 @@ export const FILLS_PROJECT: readonly Marked[] = kindMarks([
   "analytics",
 ]);
 
+/** What reports going live: GitHub releases, or deploys GitHub hears of. */
+export const FILLS_LIVE: readonly Marked[] = [
+  { name: "github", label: "GitHub releases" },
+  { name: "vercel", label: "Vercel" },
+  { name: "netlify", label: "Netlify" },
+];
+
+/** What reports progress (days worked, pace, sessions, when, quiet). */
+export const FILLS_PROGRESS: readonly Marked[] = kindMarks(["repo", "site"]);
+
+/** What reports agent help: saved work in a repository. */
+export const FILLS_SAVED: readonly Marked[] = kindMarks(["repo"]);
+
+/** One line for a cell, where the marks already name each source. */
+export const FILLS_WORDS = {
+  live: "From releases or deploys",
+  progress: "From GitHub or a site",
+  saved: "From GitHub",
+} as const;
+
 /** "GitHub", "GitHub and Stripe", "GitHub, a site and Stripe". */
 export function markWords(marks: readonly Marked[]): string {
   const words = marks.map((mark) => mark.label);
@@ -81,6 +98,20 @@ const AGENT: Readonly<Partial<Record<CommitAgent, BrandMarkName>>> = {
 export function agentMark(agent: CommitAgent): Marked {
   return { name: AGENT[agent] ?? "agent", label: agent };
 }
+
+/**
+ * The sources whose evidence fills each Stage rung (projectRecord/skeleton):
+ * Building from a repo, Live from a site or a repo's releases and deploys,
+ * Used from a visitor count, Paid from a payment. Idea needs none.
+ */
+export const FILLS_STAGE: Readonly<
+  Partial<Record<"building" | "live" | "used" | "paid", readonly Marked[]>>
+> = {
+  building: kindMarks(["repo"]),
+  live: kindMarks(["site", "repo"]),
+  used: kindMarks(["analytics", "site"]),
+  paid: kindMarks(["payments"]),
+};
 
 /**
  * The agent a connected agent's name says it is ("Claude", "Cursor on my
