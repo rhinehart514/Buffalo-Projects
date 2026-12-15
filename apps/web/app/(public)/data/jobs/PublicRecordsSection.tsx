@@ -17,7 +17,7 @@ function shortDay(day: string): string {
   return formatBuffaloDate(day, { year: undefined, month: "short" });
 }
 
-const prose = "text-body leading-body text-ink-2";
+const prose = "text-read text-ink-2";
 const strong = "font-medium text-ink";
 const link = "underline underline-offset-4";
 
@@ -140,7 +140,7 @@ export function PublicRecordsSection({
           day they first appeared start once those reads cover 30 days.
         </li>
       </ul>
-      <p className="mt-6 text-body leading-body text-ink-2">
+      <p className="mt-6 text-read text-ink-2">
         <a
           className={cn("font-sans text-link", link)}
           href={PUBLIC_RECORDS_CSV_PATH}

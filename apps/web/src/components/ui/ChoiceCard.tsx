@@ -151,7 +151,7 @@ export function CheckboxChoiceCard({
       className={cn(indicatorClassName(indicatorPosition), "size-4 rounded")}
     >
       <CheckboxPrimitive.Indicator className="flex items-center justify-center">
-        <Check aria-hidden className="size-3" strokeWidth={3} />
+        <Check aria-hidden className="size-3" />
       </CheckboxPrimitive.Indicator>
     </span>
   );

@@ -82,6 +82,16 @@
   margin-left: 0;
 }
 
+/* Two questions, when and what: a hairline between the groups so each
+   reads as its own pick, not two picks in one row. */
+.head > .chips {
+  column-gap: calc(var(--spacing) * 3);
+}
+.chips .chips + .chips {
+  padding-left: calc(var(--spacing) * 3);
+  border-left: 1px solid var(--color-line);
+}
+
 /* The jobs list's chips: a 32px outline, the current one on the well like
    the sidebar's picked place. */
 .filter {
@@ -514,7 +524,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .inspector {
-    transition: opacity var(--duration-snap) linear;
+    transition: opacity var(--duration-snap) var(--ease-out);
 
     @starting-style {
       translate: none;
@@ -557,6 +567,7 @@
   background: var(--color-well);
   font-family: var(--font-display);
   font-size: var(--text-page);
+  letter-spacing: var(--text-page--letter-spacing);
   color: var(--color-ink-3);
 }
 
@@ -638,6 +649,7 @@
   margin: calc(var(--spacing) * 10) 0 0;
   font-family: var(--font-display);
   font-size: var(--text-title);
+  letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--font-weight-medium);
 }
 
@@ -726,7 +738,7 @@
 }
 
 /* Phone: one day at a time, the days as a strip. */
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   /* Every chip stays in view: the row wraps instead of scrolling off. */
   .chips {
     width: 100%;

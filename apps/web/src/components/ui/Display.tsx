@@ -17,7 +17,7 @@ const displayVariants = cva(
   {
     variants: {
       size: {
-        xl: "text-[length:var(--text-hero)] leading-tight",
+        xl: "text-hero leading-tight",
         lg: "text-[length:inherit] leading-tight",
         md: "text-number leading-tight sm:text-page",
       },

@@ -122,7 +122,7 @@ export default async function TuesdayNightsPage({
           Startup people and business leaders in one room. Bring what you’re
           building or a challenge to work through together. No selling.
         </p>
-        <div className="mt-8 max-w-170 border-l-2 border-action pl-5 text-body leading-body text-ink-2">
+        <div className="mt-8 max-w-170 border-l-2 border-action pl-5 text-read text-ink-2">
           {OPEN_COHORT_INTEREST.planningWindow}, at {OPEN_COHORT_INTEREST.place}
           . Free; just come. 469 Franklin is independently operated.
           <NextNightDate />{" "}
@@ -144,7 +144,7 @@ export default async function TuesdayNightsPage({
                 ? "Who would you like to meet?"
                 : "Signup is temporarily unavailable."}
             </h2>
-            <p className="mt-6 max-w-[44ch] text-body leading-body text-ink-2">
+            <p className="mt-6 max-w-[44ch] text-read text-ink-2">
               {intakeEnabled
                 ? `Choose one or both groups. We meet ${WEEKLY_MEETING_TIME}. You don’t need to register to come; this gets you updates.`
                 : "We are not accepting new signups while confirmation email is unavailable. Check back later. You can still just come."}
@@ -167,7 +167,7 @@ export default async function TuesdayNightsPage({
                 initialExploration={initialExploration}
               />
             ) : (
-              <p className="text-body leading-body text-ink-2">
+              <p className="text-read text-ink-2">
                 You can still explore local jobs, events and organizations.
               </p>
             )}
@@ -194,7 +194,7 @@ export default async function TuesdayNightsPage({
                 </summary>
                 <p
                   data-bp-disclosure-content
-                  className="max-w-[68ch] pb-6 text-body leading-body text-ink-2"
+                  className="max-w-[68ch] pb-6 text-read text-ink-2"
                 >
                   {answer}
                 </p>

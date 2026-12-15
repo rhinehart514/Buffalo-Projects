@@ -3,7 +3,7 @@
 
 .head {
   display: grid;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   justify-items: start;
 }
 
@@ -43,12 +43,12 @@
 
 .section {
   display: grid;
-  gap: 10px;
+  gap: calc(var(--spacing) * 2.5);
 }
 
 .lines {
   display: grid;
-  gap: 10px;
+  gap: calc(var(--spacing) * 2.5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -57,7 +57,7 @@
 .lines > li {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
   align-items: start;
   color: var(--color-ink);
   font-size: var(--text-body);
@@ -101,5 +101,5 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }

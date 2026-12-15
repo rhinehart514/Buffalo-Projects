@@ -1,6 +1,8 @@
 /* The six charts (12/14): blue is the measure, grey the baseline, amber
    "needs a look". One 1px crosshair, one chip with the date and the exact
-   value. Flat: no gradient, no glow. */
+   value. Flat: no gradient, no glow. Two stroke widths: 1 for what a chart
+   stands on (baselines, usual, ticks, the crosshair), 1.5 for what it
+   measures (lines, rings, arrows); cells and bars take --radius-mark. */
 
 .chart {
   position: relative;
@@ -95,27 +97,43 @@
   stroke-linejoin: round;
 }
 
+/* The heat grid reads like a contribution graph: square cells on a small
+   gap, the mark radius, an empty cell the quiet baseline tone, and four
+   steps of blue that never reach the full live colour. */
+.heat0,
+.heat1,
+.heat2,
+.heat3,
+.heat4 {
+  rx: var(--radius-mark);
+  ry: var(--radius-mark);
+}
+
 .heat0 {
-  fill: var(--color-well);
+  fill: var(--color-heat-0);
 }
 
 .heat1 {
-  fill: var(--color-live);
-  opacity: 0.25;
+  fill: var(--color-heat-1);
 }
 
 .heat2 {
-  fill: var(--color-live);
-  opacity: 0.5;
+  fill: var(--color-heat-2);
 }
 
 .heat3 {
-  fill: var(--color-live);
-  opacity: 0.75;
+  fill: var(--color-heat-3);
 }
 
 .heat4 {
-  fill: var(--color-live);
+  fill: var(--color-heat-4);
+}
+
+/* A bar or a bullet's track: the mark radius, clamped by the browser to
+   half a thin bar. */
+.bar {
+  rx: var(--radius-mark);
+  ry: var(--radius-mark);
 }
 
 /* The chip: the date, then the exact value, floating over the chart. */
@@ -200,7 +218,7 @@
 .strokeGlyph,
 .strokeWarn {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -216,13 +234,13 @@
 .ringTrack {
   fill: none;
   stroke: var(--color-well);
-  stroke-width: 3;
+  stroke-width: 1.5;
 }
 
 .ringArc {
   fill: none;
   stroke: var(--color-glyph);
-  stroke-width: 3;
+  stroke-width: 1.5;
   stroke-linecap: round;
   transition: stroke-dashoffset var(--duration-settle) var(--ease-out);
   animation: chart-sweep var(--duration-draw) var(--ease-out) backwards;
@@ -276,7 +294,7 @@
 
 .ray {
   stroke: var(--color-glyph);
-  stroke-width: 1.1;
+  stroke-width: 1;
   stroke-linecap: round;
 }
 

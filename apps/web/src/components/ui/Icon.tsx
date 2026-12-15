@@ -74,11 +74,12 @@ export type IconName =
   | keyof typeof SCALED;
 
 /**
- * The stroke in screen pixels, whatever the size: it tracks the weight of
- * the words beside it. Medium (2) beside 500 text, the default; regular
- * (1.5) beside 400 text, such as a note or what you type.
+ * One stroke, 1.5 on the 24 grid, scaling with the glyph: 6.25% of its box,
+ * the same as Phosphor's regular weight (16 on its 256 grid), so a drawn
+ * glyph and a Phosphor one beside it read as one family at any size (1px at
+ * 16, 1.25px at 20).
  */
-const STROKE = { regular: 1.5, medium: 2 } as const;
+const STROKE = 1.5;
 
 function isFilled(name: IconName): name is keyof typeof FILLED {
   return name in FILLED;
@@ -89,18 +90,17 @@ function isScaled(name: IconName): name is keyof typeof SCALED {
 }
 
 /**
- * Sizes sit on one grid: 12 beside small words, 14 in a 32-high control, 16
- * in a 40-high one, 20 in the dock.
+ * Sizes, the same set as every Phosphor icon: 16 by default, 14 in a dense
+ * row, 20 in a large button or the dock, and 12 only inside a mark (a check
+ * box, a face).
  */
 export function Icon({
   name,
   size = 16,
-  weight = "medium",
   className,
 }: {
   name: IconName;
-  size?: 12 | 14 | 16 | 18 | 20;
-  weight?: keyof typeof STROKE;
+  size?: 12 | 14 | 16 | 20;
   className?: string | undefined;
 }) {
   if (isScaled(name)) {
@@ -121,20 +121,14 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={STROKE[weight]}
+      strokeWidth={STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
     >
-      {isFilled(name) ? (
-        <path
-          data-fill=""
-          d={FILLED[name].fill}
-          vectorEffect="non-scaling-stroke"
-        />
-      ) : null}
+      {isFilled(name) ? <path data-fill="" d={FILLED[name].fill} /> : null}
       {paths.map((d) => (
-        <path key={d} d={d} vectorEffect="non-scaling-stroke" />
+        <path key={d} d={d} />
       ))}
     </svg>
   );

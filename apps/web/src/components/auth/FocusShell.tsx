@@ -56,9 +56,7 @@ export function AuthHeader({
         {title}
       </PlateTitle>
       {description && (
-        <PlateDescription className="text-body leading-body">
-          {description}
-        </PlateDescription>
+        <PlateDescription className="text-read">{description}</PlateDescription>
       )}
     </PlateHeader>
   );

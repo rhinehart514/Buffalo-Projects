@@ -31,7 +31,7 @@
   width: min(100%, 68ch);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1279px) {
   :where(.field) {
     grid-template-areas: "rail frame";
     grid-template-columns: 5rem minmax(0, 1fr);
@@ -42,7 +42,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 639px) {
   :where(.field) {
     display: block;
     padding-block-end: calc(var(--spacing) * 8);

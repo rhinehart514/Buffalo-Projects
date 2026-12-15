@@ -13,8 +13,9 @@
   display: flex;
   max-width: calc(100vw - 32px);
   align-items: center;
-  gap: 12px;
-  padding: 4px 4px 4px 16px;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1)
+    calc(var(--spacing) * 1) calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
@@ -45,7 +46,7 @@
   min-width: 0;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 8px;
+  column-gap: calc(var(--spacing) * 2);
   margin: 0;
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -62,11 +63,11 @@
 .choices {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
 }
 
 /* On a phone the row spans the screen, and only the question shows. */
-@media (max-width: 40rem) {
+@media (max-width: 639px) {
   .card {
     right: 8px;
     left: 8px;

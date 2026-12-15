@@ -127,13 +127,13 @@ export function UsersTab({
                           : `Suspend ${b.name}`
                       }
                       onClick={() => onSuspendBuilder(b)}
-                      icon={<Ban size={16} strokeWidth={1.5} />}
+                      icon={<Ban size={16} />}
                       destructive
                     />
                     <IconAction
                       label={`Delete ${b.name}`}
                       onClick={() => onDeleteBuilder(b)}
-                      icon={<Trash2 size={16} strokeWidth={1.5} />}
+                      icon={<Trash2 size={16} />}
                       destructive
                     />
                   </div>

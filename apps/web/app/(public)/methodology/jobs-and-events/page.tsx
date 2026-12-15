@@ -82,10 +82,10 @@ export default function MethodologyPage() {
               key={title}
               className="grid gap-3 py-5 sm:grid-cols-[50px_180px_1fr]"
             >
-              <span className="text-body font-medium tabular-nums text-link">
+              <span className="text-read font-medium tabular-nums text-link">
                 {index + 1}
               </span>
-              <h2 className="text-body font-medium text-ink">{title}</h2>
+              <h2 className="text-read font-medium text-ink">{title}</h2>
               <p className="text-ink-2">{description}</p>
             </li>
           ))}
@@ -104,7 +104,7 @@ export default function MethodologyPage() {
             on that list. We log every change to the list and to these rules
             below.
           </p>
-          <h3 className="mt-6 text-body font-medium text-ink">Included</h3>
+          <h3 className="mt-6 text-read font-medium text-ink">Included</h3>
           <ul className="mt-2 list-disc space-y-2 pl-5">
             <li>
               Openings at a place in Western New York (the eight counties: Erie,
@@ -118,7 +118,7 @@ export default function MethodologyPage() {
               place.
             </li>
           </ul>
-          <h3 className="mt-6 text-body font-medium text-ink">Excluded</h3>
+          <h3 className="mt-6 text-read font-medium text-ink">Excluded</h3>
           <ul className="mt-2 list-disc space-y-2 pl-5">
             <li>
               On-site or hybrid openings located outside Western New York, even
@@ -134,7 +134,7 @@ export default function MethodologyPage() {
               posting.
             </li>
           </ul>
-          <h3 className="mt-6 text-body font-medium text-ink">
+          <h3 className="mt-6 text-read font-medium text-ink">
             How remote jobs are labeled and counted
           </h3>
           <p className="mt-2">
@@ -146,7 +146,7 @@ export default function MethodologyPage() {
             search engines, these jobs are marked as remote and open to US
             applicants.
           </p>
-          <h3 className="mt-6 text-body font-medium text-ink">
+          <h3 className="mt-6 text-read font-medium text-ink">
             Changes to coverage
           </h3>
           <ul className="mt-2 space-y-3">

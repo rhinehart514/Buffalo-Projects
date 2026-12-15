@@ -65,7 +65,7 @@ function percent(count: number, of: number): string {
   return of > 0 ? `${Math.round((count / of) * 100)}%` : "—";
 }
 
-const prose = "text-body leading-body text-ink-2";
+const prose = "text-read text-ink-2";
 const strong = "font-medium text-ink";
 const underline = "underline underline-offset-4";
 const headCell = "px-3 py-2.5 font-normal";
@@ -429,7 +429,7 @@ function Coverage({ coverage }: { coverage: RegionalCoverage }) {
       </DataSource>
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div>
-          <h3 className="text-body font-medium text-ink">Method</h3>
+          <h3 className="text-read font-medium text-ink">Method</h3>
           <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
             {coverage.method.map((line) => (
               <li key={line}>{line}</li>
@@ -437,7 +437,7 @@ function Coverage({ coverage }: { coverage: RegionalCoverage }) {
           </ul>
         </div>
         <div>
-          <h3 className="text-body font-medium text-ink">Limits</h3>
+          <h3 className="text-read font-medium text-ink">Limits</h3>
           <ul className={cn("mt-2 list-disc space-y-2 pl-5", prose)}>
             {coverage.limits.map((line) => (
               <li key={line}>{line}</li>
@@ -457,7 +457,7 @@ function Columns() {
       note="jobs.csv has one row per job listed today."
     >
       <ColumnTable caption="jobs.csv columns" columns={LIVE_JOBS_COLUMNS} />
-      <p className="mt-8 text-body leading-body text-ink-2">
+      <p className="mt-8 text-read text-ink-2">
         history.csv has one row each time a posting was listed. It has employer,
         title, sector, work_mode, seniority, degree, and the pay columns as
         above, plus these.

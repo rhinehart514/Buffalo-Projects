@@ -122,7 +122,7 @@ export function CohortInterestForm({
   return (
     <div>
       {isCohortSignup && !compact ? (
-        <p className="mb-6 max-w-prose text-body leading-body text-ink-2">
+        <p className="mb-6 max-w-prose text-read text-ink-2">
           {OPEN_COHORT_INTEREST.otherDays}
         </p>
       ) : null}
@@ -220,7 +220,7 @@ export function CohortInterestForm({
           hidden={!planningExpanded}
           className="mt-4 space-y-6"
         >
-          <p className="max-w-[56ch] text-body leading-body text-ink-2">
+          <p className="max-w-[56ch] text-read text-ink-2">
             These answers are optional and private. They help us plan groups and
             meeting times.
           </p>

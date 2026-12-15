@@ -18,7 +18,6 @@
   --link: var(--color-link);
   --sans: var(--font-sans);
   --display: var(--font-display);
-  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
 
   color: var(--ink);
   font-family: var(--sans);
@@ -97,7 +96,7 @@
 }
 
 .mastInner {
-  margin-bottom: 8px;
+  margin-bottom: calc(var(--spacing) * 2);
 }
 
 .masthead a:not([data-slot]) {
@@ -107,9 +106,9 @@
 .kicker {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: calc(var(--spacing) * 3);
   font-size: var(--text-meta);
   color: var(--ink-2);
 }
@@ -128,14 +127,14 @@
 
 .bigRow,
 .dekRow {
-  margin-top: 24px;
+  margin-top: calc(var(--spacing) * 6);
 }
 
 .bigRow {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 16px 32px;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 8);
 }
 
 .bigNumber {
@@ -160,7 +159,7 @@
   display: grid;
   justify-items: start;
   max-width: var(--page-measure);
-  padding-bottom: 4px;
+  padding-bottom: calc(var(--spacing) * 1);
 }
 
 .bigLabel {
@@ -173,14 +172,14 @@
 .dekRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: calc(var(--spacing) * 6);
 }
 
 .dek {
   max-width: var(--page-measure);
   font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -188,14 +187,14 @@
 .metaColumn {
   display: grid;
   align-content: start;
-  gap: 24px;
+  gap: calc(var(--spacing) * 6);
 }
 
 .byline {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 16px 28px;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 7);
   font-size: var(--text-meta);
 }
 
@@ -210,14 +209,14 @@
 
 .bylineItem {
   display: grid;
-  gap: 0.3rem;
+  gap: calc(var(--spacing) * 1);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.5rem;
+  gap: calc(var(--spacing) * 2.5);
+  margin-top: calc(var(--spacing) * 6);
 }
 
 .metaColumn .actions {
@@ -227,7 +226,7 @@
 /* The headline number's digits roll up once on load. CSS only, so it does
    not wait for scripts. */
 .paper[data-motion] .digits > span {
-  animation: digit var(--duration-settle) var(--ease) both;
+  animation: digit var(--duration-settle) var(--ease-out) both;
   animation-delay: calc(
     var(--i, 0) * var(--duration-micro) + var(--duration-micro)
   );
@@ -242,21 +241,21 @@
 /* ---- Edition totals ----------------------------------------------------- */
 
 .hero {
-  padding-block: 40px;
+  padding-block: calc(var(--spacing) * 10);
 }
 
 /* Two across: four would not fit a value like "1 in 12" in the column. */
 .heroGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  gap: calc(var(--spacing) * 8);
 }
 
 .heroStat {
   display: grid;
   align-content: start;
-  gap: 0.75rem;
-  padding-block: 0.25rem;
+  gap: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 1);
 }
 
 .heroValue {
@@ -292,8 +291,8 @@
 
 .findingsInner {
   display: grid;
-  gap: 8px;
-  padding: 32px 24px;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
 }
 
 .findingsTitle {
@@ -313,8 +312,8 @@
 .findingsList li {
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 16px 0;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) 0;
 }
 
 .findingNumber {
@@ -327,14 +326,14 @@
 
 .findingsList p {
   max-width: var(--page-measure);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
 .findingsList strong {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: calc(var(--spacing) * 2);
   font-family: var(--sans);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -345,33 +344,33 @@
 /* ---- Body: contents, then the reading column ---------------------------- */
 
 .layout {
-  padding-bottom: 64px;
+  padding-bottom: calc(var(--spacing) * 16);
 }
 
 .toc {
-  padding-top: 40px;
+  padding-top: calc(var(--spacing) * 10);
   font-size: var(--text-meta);
 }
 
 .tocTitle {
   color: var(--ink-3);
-  margin-bottom: 0.75rem;
+  margin-bottom: calc(var(--spacing) * 3);
 }
 
 .toc ol {
   display: grid;
-  gap: 0.15rem;
+  gap: calc(var(--spacing) * 0.5);
 }
 
 .toc a {
   display: block;
-  padding: 0.35rem 0;
+  padding: calc(var(--spacing) * 1.5) 0;
   color: var(--ink-3);
   text-decoration: none;
   line-height: var(--leading-ui);
   transition:
     color var(--duration-snap),
-    padding var(--duration-snap) var(--ease);
+    padding var(--duration-snap) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -381,7 +380,7 @@
 }
 
 .toc a[aria-current] {
-  padding-left: 0.4rem;
+  padding-left: calc(var(--spacing) * 1.5);
   color: var(--ink);
   font-weight: var(--font-weight-medium);
 }
@@ -389,8 +388,8 @@
 .body {
   max-width: var(--page-measure);
   font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
@@ -399,8 +398,8 @@
 }
 
 .body h2 {
-  margin-top: 64px;
-  margin-bottom: 16px;
+  margin-top: calc(var(--spacing) * 16);
+  margin-bottom: calc(var(--spacing) * 4);
   font-family: var(--display);
   font-weight: var(--font-weight-normal);
   font-size: var(--text-title);
@@ -412,10 +411,11 @@
 }
 
 .body h3 {
-  margin-top: 2rem;
-  margin-bottom: 0.5rem;
+  margin-top: calc(var(--spacing) * 8);
+  margin-bottom: calc(var(--spacing) * 2);
   font-family: var(--sans);
-  font-size: var(--text-body);
+  font-size: var(--text-read);
+  line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
 }
 
@@ -430,7 +430,7 @@
 
 .sectionNumber {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: calc(var(--spacing) * 2);
   font-family: var(--display);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -440,7 +440,7 @@
 /* ---- The month's largest shift, set apart in the reading column -------- */
 
 .shiftBand {
-  margin-top: 64px;
+  margin-top: calc(var(--spacing) * 16);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -451,13 +451,13 @@
 
 .shiftInner {
   display: grid;
-  gap: 24px;
-  padding: 32px 24px;
+  gap: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
 }
 
 .shiftNumber {
   display: grid;
-  gap: 0.75rem;
+  gap: calc(var(--spacing) * 3);
 }
 
 .shiftValue {
@@ -478,7 +478,7 @@
 
 .shiftText {
   display: grid;
-  gap: 1.5rem;
+  gap: calc(var(--spacing) * 6);
 }
 
 .shiftStatement {
@@ -491,15 +491,15 @@
 
 .shiftBody {
   max-width: var(--page-measure);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
 .shiftBars {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  gap: calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 2);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
@@ -508,7 +508,7 @@
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr) 3.5rem;
   align-items: center;
-  gap: 1rem;
+  gap: calc(var(--spacing) * 4);
   color: var(--ink-2);
 }
 
@@ -521,7 +521,7 @@
 .shiftTrack {
   display: block;
   height: 0.875rem;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   background: var(--color-well);
   overflow: hidden;
 }
@@ -529,7 +529,7 @@
 .shiftTrack > span {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   background: var(--ink-3);
 }
 
@@ -549,13 +549,13 @@
 
 .editionsInner {
   display: grid;
-  gap: 32px;
-  padding: 32px 24px;
+  gap: calc(var(--spacing) * 8);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
 }
 
 .editionsIntro {
   display: grid;
-  gap: 1.25rem;
+  gap: calc(var(--spacing) * 5);
 }
 
 .editionsTitle {
@@ -569,8 +569,8 @@
 
 .editionsNote {
   max-width: var(--page-measure);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
@@ -578,12 +578,12 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
+  gap: clamp(calc(var(--spacing) * 3), 2vw, calc(var(--spacing) * 6));
 }
 
 .editionColumn {
   display: grid;
-  gap: 0.35rem;
+  gap: calc(var(--spacing) * 1.5);
   color: inherit;
   text-decoration: none !important;
 }
@@ -592,9 +592,9 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 0.9rem;
+  gap: calc(var(--spacing) * 3.5);
   height: 16rem;
-  margin-bottom: 0.65rem;
+  margin-bottom: calc(var(--spacing) * 2.5);
 }
 
 .editionValue {
@@ -643,7 +643,7 @@
 /* ---- Figures ----------------------------------------------------------- */
 
 .figure {
-  margin: 3rem 0;
+  margin: calc(var(--spacing) * 12) 0;
   font-family: var(--sans);
 }
 
@@ -655,12 +655,12 @@
 .figureTitle {
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  margin-bottom: 1.25rem;
+  margin-bottom: calc(var(--spacing) * 5);
   color: var(--ink);
 }
 
 .caption {
-  margin-top: 1rem;
+  margin-top: calc(var(--spacing) * 4);
   font-size: var(--text-meta);
   line-height: var(--leading-body);
   color: var(--ink-3);
@@ -674,8 +674,8 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.1rem;
-  margin-bottom: 1rem;
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 4.5);
+  margin-bottom: calc(var(--spacing) * 4);
   font-size: var(--text-meta);
   color: var(--ink-2);
 }
@@ -683,13 +683,13 @@
 .legendKey {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: calc(var(--spacing) * 1.5);
 }
 
 .swatch {
   width: 0.7rem;
   height: 0.7rem;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   background: var(--ink);
 }
 
@@ -722,7 +722,7 @@
 
 .chart th,
 .chart td {
-  padding: 0.5rem 0;
+  padding: calc(var(--spacing) * 2) 0;
   vertical-align: middle;
   text-align: left;
   font-weight: var(--font-weight-normal);
@@ -731,12 +731,12 @@
 .chart thead th {
   font-size: var(--text-meta);
   color: var(--ink-3);
-  padding-bottom: 0.6rem;
+  padding-bottom: calc(var(--spacing) * 2.5);
 }
 
 .rowLabel {
   width: 32%;
-  padding-right: 0.75rem !important;
+  padding-right: calc(var(--spacing) * 3) !important;
   color: var(--ink);
   line-height: var(--leading-snug);
 }
@@ -747,7 +747,7 @@
 
 .valueCell {
   width: 22%;
-  padding-left: 0.75rem !important;
+  padding-left: calc(var(--spacing) * 3) !important;
   text-align: right !important;
   white-space: nowrap;
   color: var(--ink);
@@ -762,7 +762,7 @@
 .track {
   display: flex;
   height: 0.875rem;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   overflow: hidden;
 }
 
@@ -789,7 +789,7 @@
 
 .pair {
   display: grid;
-  gap: 3px;
+  gap: calc(var(--spacing) * 1);
 }
 
 .pair .track {
@@ -805,7 +805,7 @@
   color: var(--ink-3);
 }
 
-@media (max-width: 36rem) {
+@media (max-width: 639px) {
   .rowLabel {
     width: 38%;
   }
@@ -822,7 +822,7 @@
 /* Stacked single bar (listing age). */
 .stack {
   display: flex;
-  gap: 2px;
+  gap: calc(var(--spacing) * 0.5);
   height: 2.5rem;
   border-radius: var(--radius-tag);
   overflow: hidden;
@@ -831,7 +831,7 @@
 .stack > span {
   display: flex;
   align-items: center;
-  padding-left: 0.6rem;
+  padding-left: calc(var(--spacing) * 2.5);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   color: var(--color-inverse);
@@ -843,7 +843,7 @@
 
 .table {
   width: 100%;
-  margin-top: 2rem;
+  margin-top: calc(var(--spacing) * 8);
   border-collapse: collapse;
   font-family: var(--sans);
   font-size: var(--text-body);
@@ -852,7 +852,8 @@
 
 .table th,
 .table td {
-  padding: 0.6rem 0.5rem 0.6rem 0;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 2.5) 0;
   text-align: left;
   font-weight: var(--font-weight-normal);
   color: var(--ink);
@@ -864,7 +865,7 @@
 }
 
 .num {
-  padding-left: 1rem !important;
+  padding-left: calc(var(--spacing) * 4) !important;
   text-align: right !important;
   padding-right: 0 !important;
   white-space: nowrap;
@@ -880,15 +881,15 @@
 /* ---- Notes, scope, method, citation ------------------------------------ */
 
 .note {
-  margin: 3rem 0 0;
+  margin: calc(var(--spacing) * 12) 0 0;
   font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
   color: var(--ink-2);
 }
 
 .note p + p {
-  margin-top: 0.75rem;
+  margin-top: calc(var(--spacing) * 3);
 }
 
 .note strong {
@@ -912,14 +913,14 @@
 }
 
 .cite {
-  margin-top: 1.5rem;
+  margin-top: calc(var(--spacing) * 6);
   font-family: var(--sans);
 }
 
 .citeLabel {
   font-size: var(--text-meta);
   color: var(--ink-3);
-  margin-bottom: 0.4rem;
+  margin-bottom: calc(var(--spacing) * 1.5);
 }
 
 .citeText {
@@ -931,8 +932,8 @@
 }
 
 .bibtex {
-  margin-top: 1rem;
-  padding: 1rem 1.1rem;
+  margin-top: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4.5);
   border-radius: var(--radius-control);
   background: var(--color-well);
   color: var(--ink);
@@ -944,7 +945,7 @@
 }
 
 .footnotes {
-  margin-top: 5rem;
+  margin-top: calc(var(--spacing) * 20);
   font-family: var(--sans);
   font-size: var(--text-meta);
   line-height: var(--leading-body);
@@ -953,8 +954,8 @@
 
 .footnotes ol {
   display: grid;
-  gap: 0.6rem;
-  padding-left: 1.25rem;
+  gap: calc(var(--spacing) * 2.5);
+  padding-left: calc(var(--spacing) * 5);
   list-style: decimal;
 }
 
@@ -963,7 +964,7 @@
 }
 
 .archive {
-  margin-top: 3rem;
+  margin-top: calc(var(--spacing) * 12);
   font-family: var(--sans);
 }
 
@@ -974,7 +975,7 @@
 .paper[data-motion] [data-reveal] .stack,
 .paper[data-motion] [data-reveal] .shiftTrack > span {
   clip-path: inset(0 0 0 0);
-  transition: clip-path var(--duration-settle) var(--ease);
+  transition: clip-path var(--duration-settle) var(--ease-out);
   transition-delay: calc(
     var(--i, 0) * var(--duration-micro) + var(--duration-micro)
   );
@@ -996,7 +997,7 @@
 .paper[data-motion] [data-reveal] .editionBar {
   transform-origin: bottom;
   transition:
-    transform var(--duration-settle) var(--ease),
+    transform var(--duration-settle) var(--ease-out),
     background-color var(--duration-snap);
   transition-delay: calc(
     var(--i, 0) * var(--duration-micro) + var(--duration-micro)
@@ -1008,7 +1009,7 @@
 }
 
 .paper[data-motion] [data-reveal] .editionValue {
-  transition: opacity var(--duration-settle) var(--ease);
+  transition: opacity var(--duration-settle) var(--ease-out);
   transition-delay: calc(
     var(--i, 0) * var(--duration-micro) + var(--duration-settle)
   );

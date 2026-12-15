@@ -113,7 +113,7 @@ export function PageHeader({
         {description && (
           <p
             data-slot="page-header-description"
-            className="mt-4 max-w-165 text-body leading-body text-ink-2 [text-wrap:pretty]"
+            className="mt-4 max-w-165 text-read text-ink-2 [text-wrap:pretty]"
           >
             {description}
           </p>

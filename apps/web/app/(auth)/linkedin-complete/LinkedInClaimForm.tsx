@@ -122,11 +122,7 @@ export function LinkedInClaimForm({
           disabled
           title="Email comes from your LinkedIn account."
           rightSlot={
-            <Lock
-              className="size-3.5 text-ink-2"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
+            <Lock className="size-3.5 text-ink-2" aria-hidden="true" />
           }
         />
 

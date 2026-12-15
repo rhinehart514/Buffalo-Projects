@@ -1,15 +1,15 @@
 .brand {
   display: grid;
   justify-items: start;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: calc(var(--spacing) * 4);
+  margin-bottom: calc(var(--spacing) * 4);
 }
 
 .steps {
   display: grid;
-  gap: 20px;
+  gap: calc(var(--spacing) * 5);
   max-width: var(--page-measure);
-  margin: 16px 0 0;
+  margin: calc(var(--spacing) * 4) 0 0;
   padding: 0 0 0 1.4em;
   list-style: decimal;
   color: var(--color-ink-2);
@@ -29,9 +29,10 @@
 .copy {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 6px 6px 6px 14px;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5)
+    calc(var(--spacing) * 1.5) calc(var(--spacing) * 3.5);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-well);
 }
@@ -46,22 +47,22 @@
 /* Each prompt is something to type, so it sits in a well like a message. */
 .prompts {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   max-width: var(--page-measure);
-  margin: 16px 0 0;
+  margin: calc(var(--spacing) * 4) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .prompts li {
-  padding: 12px 16px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-radius: var(--radius-well);
   background: var(--color-well);
   color: var(--color-ink);
 }
 
 .note {
-  margin: 16px 0 0;
+  margin: calc(var(--spacing) * 4) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }

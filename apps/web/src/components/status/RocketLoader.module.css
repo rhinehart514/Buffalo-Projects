@@ -2,8 +2,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  animation: reveal 160ms 600ms both;
+  gap: calc(var(--spacing) * 6);
+  animation: reveal var(--duration-snap) var(--ease-out)
+    calc(var(--duration-ambient) * 0.3) both;
 }
 .rocket {
   width: 96px;
@@ -20,19 +21,20 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: build 7s ease-in-out infinite;
+  animation: build calc(var(--duration-ambient) * 3.5) var(--ease-in-out)
+    infinite;
 }
 .rocket .part0 {
-  animation-delay: 600ms;
+  animation-delay: calc(var(--duration-ambient) * 0.3);
 }
 .rocket .part1 {
-  animation-delay: 900ms;
+  animation-delay: calc(var(--duration-ambient) * 0.45);
 }
 .rocket .part2 {
-  animation-delay: 1200ms;
+  animation-delay: calc(var(--duration-ambient) * 0.6);
 }
 .rocket .part3 {
-  animation-delay: 1500ms;
+  animation-delay: calc(var(--duration-ambient) * 0.75);
 }
 .message {
   color: var(--color-ink-2);
@@ -41,7 +43,7 @@
   text-align: center;
 }
 .compact {
-  gap: 12px;
+  gap: calc(var(--spacing) * 3);
 }
 .compact .rocket {
   width: 40px;

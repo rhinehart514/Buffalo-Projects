@@ -41,7 +41,7 @@ function CollectionLinks({
   }
   return (
     <section>
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
         {collections.map((collection) => (
           <li key={collection.slug}>

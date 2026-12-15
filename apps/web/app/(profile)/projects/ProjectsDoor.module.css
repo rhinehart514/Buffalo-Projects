@@ -20,9 +20,9 @@
   display: flex;
   height: 52px;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--spacing) * 1);
   margin-top: calc(var(--spacing) * 3);
-  padding: 5px;
+  padding: calc(var(--spacing) * 1.5);
   border-radius: var(--radius-menu);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
@@ -37,7 +37,7 @@
   height: 100%;
   min-width: 0;
   flex: 1;
-  padding: 0 12px;
+  padding: 0 calc(var(--spacing) * 3);
   border: 0;
   background: transparent;
   color: var(--color-ink);
@@ -65,7 +65,7 @@
 }
 
 /* A phone: the button drops under the sentence. */
-@media (max-width: 480px) {
+@media (max-width: 639px) {
   .ask {
     height: auto;
     flex-direction: column;

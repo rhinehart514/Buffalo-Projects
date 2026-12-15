@@ -65,9 +65,7 @@ export function PublicLegalPage({
             id={sectionId(section.heading)}
             title={section.heading}
           >
-            <p className="mt-3 px-2 text-body leading-body text-ink-2">
-              {section.body}
-            </p>
+            <p className="mt-3 px-2 text-read text-ink-2">{section.body}</p>
           </DetailSection>
         ))}
         {children}

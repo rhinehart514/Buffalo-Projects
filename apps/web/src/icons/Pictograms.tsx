@@ -61,7 +61,8 @@ export function Pictogram({
 }
 
 /**
- * Phosphor's hourglass-medium silhouette at a 1.25/1.75 stroke, with sand
+ * Phosphor's hourglass-medium silhouette at one 1.5 stroke on its 24-high
+ * grid (Phosphor regular's weight at any size), with sand
  * that has run `fallen` of the way (0 full on top, 1 all fallen). The sand's
  * scale eases with CSS, so a change retargets rather than jumps.
  */
@@ -91,12 +92,9 @@ export function HourglassGlyph({
       className={className}
       aria-hidden="true"
     >
-      <g fill="none" strokeLinecap="round">
-        <path d="M3.5 2H16.5M3.5 22H16.5" strokeWidth={1.75} />
-        <path
-          d="M5 2.5C5 8 9.2 9.8 9.2 12C9.2 14.2 5 16 5 21.5M15 2.5C15 8 10.8 9.8 10.8 12C10.8 14.2 15 16 15 21.5"
-          strokeWidth={1.25}
-        />
+      <g fill="none" strokeLinecap="round" strokeWidth={1.5}>
+        <path d="M3.5 2H16.5M3.5 22H16.5" />
+        <path d="M5 2.5C5 8 9.2 9.8 9.2 12C9.2 14.2 5 16 5 21.5M15 2.5C15 8 10.8 9.8 10.8 12C10.8 14.2 15 16 15 21.5" />
       </g>
       <path
         className={sandClassName}

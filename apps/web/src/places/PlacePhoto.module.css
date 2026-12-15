@@ -1,8 +1,8 @@
 /* A town's photo: wide and low, so the openings stay near the top. */
 .photo {
   display: grid;
-  gap: 8px;
-  margin: 24px 0 0;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 6) 0 0;
 }
 .photo img {
   width: 100%;

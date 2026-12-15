@@ -141,7 +141,7 @@ export interface GridProps<Key extends string> {
 const SORT = "sort";
 const ACTION_CAP = 2;
 const BULK_CAP = 4;
-const PHONE = "(max-width: 767px)";
+const PHONE = "(max-width: 639px)";
 
 type Direction = "asc" | "desc";
 interface Sort {
@@ -922,7 +922,7 @@ function GridView<Key extends string>({
                         {sorted ? (
                           <Icon
                             name="chevronDown"
-                            size={12}
+                            size={14}
                             className={
                               sorted === "asc" ? styles["up"] : undefined
                             }

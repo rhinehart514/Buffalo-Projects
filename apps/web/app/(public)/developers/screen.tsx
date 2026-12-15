@@ -59,7 +59,7 @@ function ContractItem({
 }) {
   return (
     <div className="border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0">
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <p className="mt-2 text-ink-2">{children}</p>
     </div>
   );
@@ -74,7 +74,7 @@ function SetupStep({
 }) {
   return (
     <article className="min-w-0">
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <div className="mt-3 space-y-3 text-ink-2">{children}</div>
     </article>
   );
@@ -83,7 +83,7 @@ function SetupStep({
 function Limit({ title, children }: { title: string; children: ReactNode }) {
   return (
     <li className="border-t border-line py-5 first:border-t-0 first:pt-0">
-      <h3 className="text-body font-medium text-ink">{title}</h3>
+      <h3 className="text-read font-medium text-ink">{title}</h3>
       <div className="mt-2 text-ink-2">{children}</div>
     </li>
   );
@@ -114,7 +114,7 @@ function Surfaces() {
       <ul className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
         {SURFACES.map((surface) => (
           <li key={surface.name} className="min-w-0 border-t border-line pt-5">
-            <h3 className="text-body font-medium text-ink">
+            <h3 className="text-read font-medium text-ink">
               <a className="hover:underline" href={surface.href}>
                 {surface.name}
               </a>
@@ -208,7 +208,7 @@ function McpSetup() {
           </CodeBlock>
         </SetupStep>
       </div>
-      <h3 className="mt-12 text-body font-medium text-ink">Tools</h3>
+      <h3 className="mt-12 text-read font-medium text-ink">Tools</h3>
       <ul className="mt-3 space-y-2 text-ink-2">
         <li>
           <Code>search_jobs</Code>: describe what you want in plain language in{" "}
@@ -295,7 +295,7 @@ function JobsApiReference() {
           </tbody>
         </table>
       </div>
-      <h3 className="mt-12 text-body font-medium text-ink">Sample response</h3>
+      <h3 className="mt-12 text-read font-medium text-ink">Sample response</h3>
       <p className={cn("mt-3", prose)}>
         A real response from October 26, 2026, trimmed to one job and the main
         coverage fields. <Code>jobs</Code>, <Code>pagination</Code>, and{" "}
@@ -484,7 +484,7 @@ function BuilderMcp() {
         linked repository&rsquo;s commits, a passing site check or deploy, a
         count of users, a live payment. Nothing an agent writes moves it.
       </p>
-      <h3 className="mt-10 text-body font-medium text-ink">Twelve tools</h3>
+      <h3 className="mt-10 text-read font-medium text-ink">Twelve tools</h3>
       <dl
         aria-label="Builder MCP tools"
         className="mt-4 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"

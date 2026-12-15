@@ -319,7 +319,7 @@
 
 /* 180ms: inside the 150-200ms a move between pages gets, never longer. */
 ::view-transition-new(.bp-route) {
-  animation: bp-route-enter 180ms var(--ease-out) both;
+  animation: bp-route-enter var(--duration-settle) var(--ease-out) both;
 }
 
 /* The shell holds still across every move, Linear's way: the sidebar and
@@ -361,7 +361,7 @@
 }
 
 ::view-transition-new(bp-page-bar) {
-  animation: bp-page-fade 180ms var(--ease-out) both;
+  animation: bp-page-fade var(--duration-settle) var(--ease-out) both;
 }
 
 /* Clicks during a move reach the page instead of the overlay. */
@@ -590,12 +590,12 @@ details[open] [data-bp-disclosure-content] {
   inset: auto 12px 0;
   width: auto;
   height: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-pill);
   background: var(--color-ink-3);
   content: "";
   opacity: 0.5;
   transform-origin: left;
-  animation: toast-runs var(--said-for, 20000ms) linear both;
+  animation: toast-runs var(--said-for) linear both;
 }
 
 [data-sonner-toaster]
