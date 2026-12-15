@@ -57,6 +57,12 @@ const readings = {
     weekDays: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4],
     when: Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0)),
   },
+  health: {
+    stage: "live",
+    score: 41,
+    urgent: [{ why: "broken", fact: "Its site failed its latest check" }],
+    parts: [{ part: "shipping", score: 80 }],
+  },
 };
 
 describe("team tools", () => {
@@ -134,6 +140,8 @@ describe("team tools", () => {
       quiet: false,
       connected: ["repo"],
       lastEvidenceAt: readings.lastEvidenceAt,
+      stage: "live",
+      health: { score: 41, urgent: readings.health.urgent },
       measures: { daysWorked: 5, pace: null },
       weekDays: readings.measures.weekDays,
       weekEvents: readings.weekEvents,

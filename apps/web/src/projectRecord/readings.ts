@@ -433,10 +433,15 @@ export function readingsFrom(
       0,
     ),
   );
-  // Progress only: our nightly check says the site answered, not that anyone worked.
+  // Progress or use only: our nightly check, and a count a source re-reads
+  // every night (open issues, contributors), say nothing anyone did.
   const lastEvidenceAt =
     sourced
-      .filter((event) => event.kind !== "check")
+      .filter(
+        (event) =>
+          asMeasureEvent(event, sourceOf).length > 0 ||
+          laneOf(event, sourceOf) === "used",
+      )
       .map((event) => event.at)
       .filter((at) => Date.parse(at) <= now.getTime())
       .sort()
