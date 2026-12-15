@@ -47,7 +47,6 @@ import {
   AgentPresence,
   BrandMark,
   ChartCell,
-  ChartCellEmpty,
   ChartFold,
   ChartRow,
   ChartRowSpan,
@@ -685,53 +684,94 @@ function Row({
           </td>
         ))
       ) : r && r.connected.length ? (
-        measureViews(r).map((view) =>
-          view.empty ? (
-            <ChartCellEmpty
-              key={view.key}
-              sources={view.empty}
-              words={view.emptyWords}
-            />
-          ) : (
-            <ChartCell
-              // A new value remounts the cell, so its outline draws again.
-              key={`${view.key}:${view.value}`}
-              value={view.value}
-              tone={view.tone}
-              changed={changed.has(view.key)}
-              side
-              evidence={{
-                label: view.evidence.label,
-                body: (
-                  <EvidenceBody
-                    head={view.evidence.head}
-                    records={view.evidence.records}
-                  />
-                ),
-              }}
-            >
-              {view.chart(ROW_CHART, item.project.name)}
-            </ChartCell>
-          ),
-        )
+        <MeasuredCells item={item} r={r} changed={changed} />
       ) : (
         <ChartRowSpan span={COLUMNS.length}>
-          <EmptySlot
-            sources={FILLS_PROJECT}
-            action={
-              <ButtonLink
-                href={SOURCES_HREF}
-                render={<Link href={SOURCES_HREF} />}
-                variant="secondary"
-                size="xs"
-              >
-                Connect a source
-              </ButtonLink>
-            }
-          />
+          <RowNote words={NOTHING_CONNECTED} />
         </ChartRowSpan>
       )}
     </ChartRow>
+  );
+}
+
+/** A project with no source yet: said once across its row. */
+const NOTHING_CONNECTED =
+  "Nothing connected yet. Its repo, site, Stripe or Plausible shows how it’s going.";
+/** Connected, but nothing it has counts work (a site only answers whether it is up). */
+const NOTHING_COUNTS =
+  "Its site is checked. Nothing counts work yet: its repo, deploys or orders would.";
+
+/** One muted line and the one move, spanning the cells it stands for. */
+function RowNote({ words }: { words: string }) {
+  return (
+    <div className={styles["rowNote"]}>
+      <span>{words}</span>
+      <ButtonLink
+        href={SOURCES_HREF}
+        render={<Link href={SOURCES_HREF} />}
+        variant="secondary"
+        size="xs"
+      >
+        Connect a source
+      </ButtonLink>
+    </div>
+  );
+}
+
+/**
+ * A measured row's cells. When nothing but Health has a value, the rest is
+ * one line across them; otherwise a measure its sources can't report is a
+ * dash, and its tooltip-free name says which source would fill it.
+ */
+function MeasuredCells({
+  item,
+  r,
+  changed,
+}: {
+  item: YourProject;
+  r: ProjectReadings;
+  changed: ReadonlySet<string>;
+}) {
+  const views = measureViews(r);
+  const rest = views.filter((view) => view.key !== "health");
+  const nothing = rest.every((view) => view.empty);
+  const cell = (view: (typeof views)[number]) =>
+    view.empty ? (
+      <td key={view.key} className={styles["dash"]}>
+        <span aria-hidden>–</span>
+        <span className="sr-only">{view.emptyWords ?? "No source yet"}</span>
+      </td>
+    ) : (
+      <ChartCell
+        // A new value remounts the cell, so its outline draws again.
+        key={`${view.key}:${view.value}`}
+        value={view.value}
+        tone={view.tone}
+        changed={changed.has(view.key)}
+        side
+        evidence={{
+          label: view.evidence.label,
+          body: (
+            <EvidenceBody
+              head={view.evidence.head}
+              records={view.evidence.records}
+            />
+          ),
+        }}
+      >
+        {view.chart(ROW_CHART, item.project.name)}
+      </ChartCell>
+    );
+  if (!nothing) {
+    return <>{views.map(cell)}</>;
+  }
+  return (
+    <>
+      {views.filter((view) => view.key === "health").map(cell)}
+      <ChartRowSpan span={rest.length}>
+        <RowNote words={NOTHING_COUNTS} />
+      </ChartRowSpan>
+    </>
   );
 }
 
@@ -835,19 +875,11 @@ function PhoneRow({
       {loading && !r ? (
         <Skeleton variant="block" />
       ) : !r || !r.connected.length ? (
-        <EmptySlot
-          sources={FILLS_PROJECT}
-          action={
-            <ButtonLink
-              href={SOURCES_HREF}
-              render={<Link href={SOURCES_HREF} />}
-              variant="secondary"
-              size="xs"
-            >
-              Connect a source
-            </ButtonLink>
-          }
-        />
+        <RowNote words={NOTHING_CONNECTED} />
+      ) : measureViews(r).every(
+          (view) => view.key === "health" || view.empty,
+        ) ? (
+        <RowNote words={NOTHING_COUNTS} />
       ) : (
         <div className={styles["phoneCharts"]}>
           {measureViews(r)

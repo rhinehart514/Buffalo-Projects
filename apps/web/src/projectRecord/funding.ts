@@ -143,7 +143,11 @@ export function fundingCountOf(
   programs?: readonly FundingProgram[],
 ): HealthFunding {
   const answers = fundingAnswersOf(companyFactsOf(brief).facts, today);
-  const open = listOpenFunding(today, programs);
+  // Open means taking applications today, the count every page shows: a
+  // program that opens later is not one of them yet.
+  const open = listOpenFunding(today, programs).filter(
+    (program) => program.status !== "upcoming",
+  );
   const fits = open.map((program) => fundingFit(program, answers).state);
   return {
     meets: fits.filter((state) => state === "open").length,

@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { CommandMenu } from "./CommandMenu";
+import { CommandMenu, openCommandMenu } from "./CommandMenu";
 import {
   isShellPlaceCurrent,
   isYourPlaceCurrent,
@@ -35,6 +35,7 @@ import { YouMenu, YouTrigger } from "./YouMenu";
 import { Link } from "@/components/common/Link";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
+import { Key } from "@/components/ui/Key";
 import {
   Activity,
   BookmarkSimple,
@@ -45,6 +46,7 @@ import {
   CalendarDots,
   CurrencyDollar,
   GridFour,
+  MagnifyingGlass,
   Menu,
   Plus,
 } from "@/icons";
@@ -377,23 +379,18 @@ export function PublicShell({
       return;
     }
     const focus = (event: KeyboardEvent) => {
-      // ⌘K opens the CommandMenu, unless the page brings a field of its own.
-      const command =
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === "k" &&
-        pageOwnField() !== null;
+      // "/" reaches the field for this page: its own (Projects' filter),
+      // else the list search in the sidebar or the foot bar. ⌘K is the
+      // CommandMenu's, on every page.
       const slash =
         event.key === "/" &&
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
         !isTyping(event.target);
-      if (!command && !slash) {
+      if (!slash) {
         return;
       }
-      // One search field: a page that brings its own (the canvas bar on
-      // Projects) takes the shortcut; otherwise whichever of the
-      // sidebar field and the foot bar is showing at this width.
       const field =
         pageOwnField() ??
         [sideSearchRef.current, dockSearchRef.current].find(
@@ -438,15 +435,19 @@ export function PublicShell({
             <span className={styles["word"]}>Buffalo Projects</span>
           </Link>
         </div>
+        {/* One search, in one place on every page: the list you are on,
+            or, where there is none, the ⌘K menu that searches them all. */}
         {search ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<SearchOpener />}>
             <PublicShellSearch
               ref={sideSearchRef}
               search={search}
               placement="side"
             />
           </Suspense>
-        ) : null}
+        ) : (
+          <SearchOpener />
+        )}
         {session === "in" ? <YoursCard /> : null}
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
@@ -517,6 +518,28 @@ export function PublicShell({
         ) : null}
       </div>
       <CommandMenu />
+    </div>
+  );
+}
+
+/** The sidebar's search where the page has no list of its own: it opens ⌘K. */
+function SearchOpener() {
+  return (
+    <div className={styles["searchSide"]} data-site-search="side">
+      <Button
+        variant="surface"
+        size="content"
+        className={cn(styles["search"], styles["searchOpen"])}
+        aria-keyshortcuts="Meta+K"
+        aria-haspopup="dialog"
+        onClick={openCommandMenu}
+      >
+        <MagnifyingGlass size={16} aria-hidden />
+        <span className={styles["searchWord"]}>Search Buffalo</span>
+        <span className={styles["searchKey"]} aria-hidden>
+          <Key>⌘K</Key>
+        </span>
+      </Button>
     </div>
   );
 }

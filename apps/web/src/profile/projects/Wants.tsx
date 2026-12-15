@@ -625,8 +625,9 @@ export function useYourWants(uid: string | null): YourWants {
 }
 
 /**
- * The question, on Projects, for a builder who hasn't answered it: the same
- * four cards new builders pick from while bringing projects in.
+ * The question, on Projects, for a builder who hasn't answered it: under
+ * the table, the four wants as chips and one move, so the projects stay on
+ * the first screen.
  */
 export function WantsAsk({ yours }: { yours: YourWants }) {
   const [picked, setPicked] = useState<Want[]>(() => [...(yours.wants ?? [])]);
@@ -637,17 +638,39 @@ export function WantsAsk({ yours }: { yours: YourWants }) {
         <h2 id="wants-ask" className={styles["partName"]}>
           What do you want from Buffalo?
         </h2>
-        <p className={styles["partLine"]}>
-          Pick any and your route appears here, each stop from its own source.
-          Only you and your own agent see it.
+        <p className={styles["askNote"]}>
+          Pick any. Only you and your agent see it.
         </p>
       </div>
-      <WantsChoice wants={picked} onWants={setPicked} />
       <div className={styles["askFoot"]}>
+        <div
+          className={styles["chipRow"]}
+          role="group"
+          aria-labelledby="wants-ask"
+        >
+          {WANTS.map((want) => (
+            <Toggle
+              key={want}
+              variant="chip"
+              pressed={picked.includes(want)}
+              onPressedChange={(on) => setPicked(toggled(picked, want, on))}
+            >
+              {WANT_WORDS[want].name}
+            </Toggle>
+          ))}
+        </div>
         <Button
-          disabled={!picked.length}
+          variant="secondary"
           working={saving ? "Saving" : undefined}
           onClick={() => {
+            if (!picked.length) {
+              say({
+                look: "toast",
+                text: "Pick one or more first.",
+                irreversible: true,
+              });
+              return;
+            }
             setSaving(true);
             void yours
               .save(picked)
@@ -662,7 +685,7 @@ export function WantsAsk({ yours }: { yours: YourWants }) {
               .finally(() => setSaving(false));
           }}
         >
-          Show my route
+          Show what’s open
         </Button>
         {yours.wants?.length ? (
           <Button variant="ghost" onClick={yours.cancel}>

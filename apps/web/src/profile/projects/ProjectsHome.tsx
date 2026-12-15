@@ -639,8 +639,8 @@ export function ProjectsHome({
                 label: item.label,
               }))}
               onRun={(index) => run(suggestions[index])}
-              label="Find a project or type what to do"
-              placeholder="Find or do"
+              label="Filter projects, or type what to do"
+              placeholder="Filter projects"
             />
           ) : null
         }
@@ -722,7 +722,7 @@ export function ProjectsHome({
                 onChange={(event) => setSaid(event.target.value)}
                 aria-label="What you’re building in a sentence, or a repository or site address"
                 placeholder="A delivery app for Buffalo bakeries"
-                // The shell gives ⌘K and / to this field instead of its search.
+                // The shell gives / to this field instead of its filter.
                 data-shell-bar=""
                 maxLength={500}
                 autoComplete="off"
@@ -822,11 +822,6 @@ export function ProjectsHome({
             onDone={() => setLanded(null)}
           />
         ) : null}
-        {askingWants ? (
-          <div className={styles["wants"]}>
-            <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
-          </div>
-        ) : null}
         {projects.length > (first && !adding ? 1 : 0) ? (
           <ProjectsTable
             handle={table}
@@ -875,6 +870,11 @@ export function ProjectsHome({
               name: item.project.name,
             }))}
           />
+        ) : null}
+        {askingWants ? (
+          <div className={styles["wants"]}>
+            <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
+          </div>
         ) : null}
         {all.length && !askingWants && yourWants.wants?.length ? (
           <div className={styles["around"]}>

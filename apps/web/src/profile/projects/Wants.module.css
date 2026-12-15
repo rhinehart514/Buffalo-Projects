@@ -74,6 +74,12 @@
   gap: calc(var(--spacing) * 1);
 }
 
+.askNote {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+}
+
 .askFoot,
 .routeHead {
   display: flex;

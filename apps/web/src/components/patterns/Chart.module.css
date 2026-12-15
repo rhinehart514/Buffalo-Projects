@@ -343,7 +343,6 @@
 }
 
 .tickOn,
-.tickOff,
 .tickLive,
 .tickQuiet {
   stroke-linecap: round;
@@ -355,10 +354,6 @@
 
 .tickLive {
   stroke: var(--color-live);
-}
-
-.tickOff {
-  stroke: var(--color-hover);
 }
 
 .tickQuiet {
