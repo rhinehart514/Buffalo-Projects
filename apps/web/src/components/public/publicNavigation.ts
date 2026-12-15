@@ -108,13 +108,13 @@ export function isShellPlaceCurrent(
   return SHELL_CURRENT[place.key](pathname);
 }
 
-// Art-directed pages draw their own room and keep the one top bar (or hide
-// it): Tuesday nights.
-const OWN_CHROME = /^\/tuesdays(?:\/|$)/u;
+// Art-directed pages that keep the one top bar instead of the sidebar. None
+// today: Tuesday nights joined the sidebar like every page (12/15).
+const OWN_CHROME: readonly RegExp[] = [];
 
 /** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
 export function keepsOwnChrome(pathname: string): boolean {
-  return OWN_CHROME.test(pathname);
+  return OWN_CHROME.some((page) => page.test(pathname));
 }
 
 // Every sitemap page needs an inbound link, or search engines treat it as an
@@ -238,8 +238,8 @@ export function siteSearchFor(
     return {
       action: "/funding",
       hidden: {},
-      placeholder: "Search money and programs",
-      label: "Search money and programs for founders",
+      placeholder: "Search funding",
+      label: "Search funding for builders",
     };
   }
   if (pathname === MAP_PATH || pathname.startsWith(`${MAP_PATH}/`)) {

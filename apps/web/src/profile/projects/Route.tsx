@@ -8,6 +8,7 @@ import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/toggle";
 import { FUNDING_SECTORS } from "@/funding/contracts";
+import { formatDollars } from "@/funding/display";
 import {
   FUNDING_AGE_LABELS,
   FUNDING_AGES,
@@ -82,14 +83,9 @@ function answeredWords(answers: FundingAnswers): string[] {
 }
 
 /** "$3.2M", "$120K", "$5,000": an amount said the way a person says it. */
+/** Money in the route, said as every page says it: "$100,000", "$1 million". */
 export function dollarsWord(amount: number): string {
-  if (amount >= 1_000_000) {
-    return `$${(amount / 1_000_000).toFixed(amount % 1_000_000 ? 1 : 0)}M`;
-  }
-  if (amount >= 10_000) {
-    return `$${Math.round(amount / 1_000)}K`;
-  }
-  return `$${amount.toLocaleString("en-US")}`;
+  return formatDollars(amount);
 }
 
 function whenWord(stop: RouteStop): string {

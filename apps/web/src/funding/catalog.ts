@@ -65,6 +65,47 @@ export function listOpenFunding(
     .sort(byUrgency);
 }
 
+/** How far ahead "closing soon" looks, on every page that counts it. */
+export const FUNDING_CLOSING_DAYS = 40;
+
+/**
+ * The open list counted one way for every page that says a number (home,
+ * Coming up in Buffalo, /funding): `open` takes applications today (a
+ * deadline still ahead, or rolling); `closing` is the part of it with a
+ * deadline inside `FUNDING_CLOSING_DAYS`; `upcoming` is what is announced
+ * but not open yet, by the day each opens. open + upcoming is the list.
+ */
+export interface FundingCounts {
+  readonly open: number;
+  readonly closing: number;
+  readonly closingDays: number;
+  readonly rolling: number;
+  /** The days announced programs open, soonest first; null when unstated. */
+  readonly upcoming: readonly (string | null)[];
+}
+
+export function countFunding(
+  today: string = todayIso(),
+  programs: readonly FundingProgram[] = CATALOG,
+): FundingCounts {
+  const listed = listOpenFunding(today, programs);
+  const closingBy = new Date(Date.parse(`${today}T12:00:00Z`));
+  closingBy.setUTCDate(closingBy.getUTCDate() + FUNDING_CLOSING_DAYS);
+  const last = closingBy.toISOString().slice(0, 10);
+  return {
+    open: listed.filter((program) => program.status !== "upcoming").length,
+    closing: listed.filter(
+      (program) =>
+        program.status === "deadline" && (program.deadline ?? "") <= last,
+    ).length,
+    closingDays: FUNDING_CLOSING_DAYS,
+    rolling: listed.filter((program) => program.status === "rolling").length,
+    upcoming: listed
+      .filter((program) => program.status === "upcoming")
+      .map((program) => program.opensAt),
+  };
+}
+
 export function getOpenFunding(
   id: string,
   today: string = todayIso(),

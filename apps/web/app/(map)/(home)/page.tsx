@@ -22,6 +22,7 @@ import {
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 import { MAP_PATH } from "@/map/view";
+import { aroundBuffalo } from "@/profile/projects/around";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
 
@@ -169,7 +170,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <HomeWeek week={week} />
+      <HomeWeek week={week} around={aroundBuffalo()} />
     </>
   );
 }

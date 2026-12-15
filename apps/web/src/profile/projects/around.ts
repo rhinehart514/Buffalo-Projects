@@ -1,4 +1,8 @@
-import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
+import {
+  countFunding,
+  fundingProgramPath,
+  listOpenFunding,
+} from "@/funding/catalog";
 import { fundingAmount, fundingDaysLeft } from "@/funding/display";
 import { longDate, nextNight, type NightPhase } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
@@ -36,7 +40,7 @@ export interface Around {
     readonly href: string;
   };
   readonly deadlines: readonly AroundDeadline[];
-  /** Every program open today, for "all of them" on /funding. */
+  /** Programs taking applications today, counted as home and /funding count them. */
   readonly openPrograms: number;
   /** Open programs whose own page says they offer mentors, with those words. */
   readonly mentors: readonly AroundMentors[];
@@ -85,7 +89,7 @@ export function aroundBuffalo(now: Date = new Date()): Around {
             ];
       })
       .slice(0, DEADLINES),
-    openPrograms: open.length,
+    openPrograms: countFunding(today).open,
     mentors: open.flatMap((program) => {
       const said = program.facts.find((fact) => MENTORS.test(fact.quote));
       return said

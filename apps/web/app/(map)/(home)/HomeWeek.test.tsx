@@ -1,16 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import {
-  buildHomeWeek,
-  countProgramsOpen,
-  selectClosingSoon,
-  selectWorthLeaving,
-} from "./weekSelection";
+import { buildHomeWeek, selectWorthLeaving } from "./weekSelection";
 import { HomeWeek } from "./HomeWeek";
 
 import type { WeekCard, WeekDay } from "@/events/week";
+import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
+import type { Around } from "@/profile/projects/around";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 const TODAY = "2026-12-10";
@@ -170,6 +167,30 @@ const newJobs = [
 ];
 const NEW_SINCE = "2026-12-03T12:00:00Z";
 
+const around: Around = {
+  night: {
+    date: "2026-12-15",
+    day: "Tuesday, December 15",
+    phase: "ahead",
+    hours: "6–9 pm",
+    place: "469 Franklin",
+    href: "/tuesdays",
+  },
+  deadlines: [
+    {
+      id: "soon",
+      name: "Soon Grant",
+      organizer: "Fixture Fund",
+      amount: "$100,000",
+      daysLeft: 13,
+      href: "/funding/soon",
+    },
+  ],
+  openPrograms: 5,
+  mentors: [],
+  jobs: null,
+};
+
 describe("the week's selection", () => {
   it("picks one event per day with a cover first, each event once, in date order", () => {
     const picked = selectWorthLeaving({ today: TODAY, days });
@@ -188,21 +209,8 @@ describe("the week's selection", () => {
     expect(picked[1]?.when).toBe("Fri · 7:30 PM");
   });
 
-  it("counts down only stated deadlines within forty days, soonest first, three at most", () => {
-    expect(
-      selectClosingSoon(programs, TODAY).map((program) => [
-        program.name,
-        program.days,
-      ]),
-    ).toEqual([
-      ["Today Grant", 0],
-      ["Soon Grant", 13],
-      ["Later Grant", 32],
-    ]);
-  });
-
   it("counts a program open when its deadline is ahead or it is rolling", () => {
-    expect(countProgramsOpen(programs, TODAY)).toBe(5);
+    expect(countFunding(TODAY, programs).open).toBe(5);
   });
 });
 
@@ -221,7 +229,7 @@ describe("HomeWeek", () => {
     });
     return render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} />
+        <HomeWeek week={home} around={around} />
       </NextRouterFrame>,
     );
   }
@@ -250,16 +258,26 @@ describe("HomeWeek", () => {
     expect(screen.getByRole("img", { name: /grain elevators/u })).toBeVisible();
   });
 
-  it("renders the sections in order: events, new jobs, closing soon", () => {
+  it("renders the sections in order: coming up, events, new jobs", () => {
     renderHome();
     const headings = screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent);
     expect(headings.slice(0, 3)).toEqual([
+      "Coming up in Buffalo",
       "Worth leaving the house for",
       "New jobs this week",
-      "Closing soon",
     ]);
+  });
+
+  it("asks a builder to start a project, under the title", () => {
+    renderHome();
+    expect(
+      screen.getByText(/Building something\? See your last twelve weeks/u),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Start a project" }),
+    ).toHaveAttribute("href", "/projects");
   });
 
   it("links each event, with the host's cover or else its day", () => {
@@ -340,29 +358,24 @@ describe("HomeWeek", () => {
     expect(screen.queryByText("New since you looked")).toBeNull();
   });
 
-  it("counts deadlines down on ink tiles that open the program", () => {
+  it("puts the next Tuesday night first, then deadlines, on the rows Projects uses", () => {
     renderHome();
-    const closing = screen
-      .getByRole("heading", { name: "Closing soon" })
+    const coming = screen
+      .getByRole("heading", { name: "Coming up in Buffalo" })
       .closest("section")!;
     expect(
-      within(closing).getByRole("link", { name: "All funding →" }),
+      within(coming).getByRole("link", { name: "All 5 open programs" }),
     ).toHaveAttribute("href", "/funding");
-    const tiles = within(closing)
+    const rows = within(coming)
       .getAllByRole("listitem")
       .map((item) => within(item).getByRole("link"));
-    expect(tiles.map((tile) => tile.getAttribute("href"))).toEqual([
-      "/funding/today",
+    expect(rows.map((row) => row.getAttribute("href"))).toEqual([
+      "/tuesdays",
       "/funding/soon",
-      "/funding/later",
     ]);
-    expect(tiles[1]).toHaveAccessibleName(
-      /^13 days left: Soon Grant\. Dec 23/u,
+    expect(rows[1]).toHaveTextContent(
+      "13 daysSoon Grant$100,000 · Fixture Fund",
     );
-    expect(tiles[1]).toHaveTextContent(
-      "Dec 23 · Fixture Fund · $100K at the start",
-    );
-    expect(tiles[0]).toHaveTextContent("Today");
   });
 
   it("leaves out a section with nothing in it", () => {
@@ -374,10 +387,9 @@ describe("HomeWeek", () => {
     });
     render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} />
+        <HomeWeek week={home} around={around} />
       </NextRouterFrame>,
     );
-    expect(screen.queryByRole("heading", { name: "Closing soon" })).toBeNull();
     expect(screen.queryByRole("heading", { name: /New jobs/u })).toBeNull();
     expect(
       screen.queryByRole("navigation", { name: "Everything in Buffalo" }),

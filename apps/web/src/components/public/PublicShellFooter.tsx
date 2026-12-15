@@ -34,7 +34,8 @@ function FooterAccount() {
   return (
     <div className="grid max-w-88 gap-2">
       <p className="text-control leading-body text-ink-2">
-        Save jobs and events, and hear when something new opens.
+        Save jobs and events, and keep your projects. One emailed link, no
+        password.
       </p>
       <EmailDoorField actionLabel="Continue with email" />
     </div>

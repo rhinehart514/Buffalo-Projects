@@ -1,4 +1,4 @@
-/* Money and programs for founders: the list, then where it comes from.
+/* Funding for builders: the list, then where it comes from.
    The page itself is an IndexPage; these are its parts. */
 
 /* After the list: the federal calls, then how the list works, across the
@@ -85,6 +85,16 @@
 /* A value the source didn't state is quieter than one it did. */
 .unstated {
   color: var(--color-ink-3);
+}
+/* The deadline column: a mono figure, as every deadline row on the site. */
+.whenCell {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+/* The town, when the page puts the program outside Buffalo. */
+.rowPlace {
+  color: var(--color-ink-2);
 }
 /* A deadline inside two weeks is the one thing in the row that is urgent. */
 .soon {

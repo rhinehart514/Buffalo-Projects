@@ -75,9 +75,14 @@ describe("shell places", () => {
     expect(isShellPlaceCurrent(funding!, "/fundingx")).toBe(false);
   });
 
-  it("leaves art-directed pages their own chrome", () => {
-    expect(keepsOwnChrome("/tuesdays")).toBe(true);
-    for (const path of ["/events/abc", "/about", "/vision", "/jobs"]) {
+  it("puts every page, Tuesday nights included, in the sidebar frame", () => {
+    for (const path of [
+      "/tuesdays",
+      "/events/abc",
+      "/about",
+      "/vision",
+      "/jobs",
+    ]) {
       expect(keepsOwnChrome(path)).toBe(false);
     }
   });
@@ -311,10 +316,10 @@ describe("PublicShell", () => {
     expect(within(sheet).queryByRole("link", { name: "Reports" })).toBeNull();
   });
 
-  it("keeps the top bar on an art-directed page", () => {
+  it("draws Tuesday nights in the sidebar frame", () => {
     const { container } = renderShell("/tuesdays");
-    expect(container.querySelector("[data-public-shell-nav]")).not.toBeNull();
-    expect(container.querySelector("[data-public-sidebar]")).toBeNull();
+    expect(container.querySelector("[data-public-shell-nav]")).toBeNull();
+    expect(container.querySelector("[data-public-sidebar]")).not.toBeNull();
   });
 });
 
@@ -330,7 +335,7 @@ describe("the search bar's target", () => {
     ["/events", "/events", {}, "Search events"],
     ["/events/abc", "/events", {}, "Search events"],
     ["/organizations/x", "/organizations", {}, "Search organizations"],
-    ["/funding/sbir-1", "/funding", {}, "Search money and programs"],
+    ["/funding/sbir-1", "/funding", {}, "Search funding"],
     ["/map", "/map", {}, "Search the map"],
     ["/", "/jobs", {}, "Search 3,723 jobs"],
     ["/about", "/jobs", {}, "Search 3,723 jobs"],

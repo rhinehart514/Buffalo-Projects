@@ -24,6 +24,7 @@ const item = (
   href: `/funding/${id}`,
   name: `Program ${id}`,
   organizer: "Fixture Agency",
+  place: null,
   kind: "Loan",
   group: "money",
   award: null,

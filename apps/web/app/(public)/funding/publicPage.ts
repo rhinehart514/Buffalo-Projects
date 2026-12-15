@@ -17,10 +17,10 @@ export function fundingPublicPages(today?: string): PublicPageDescriptor[] {
       path: FUNDING_PATH,
       discovery: {
         llms: {
-          label: "Money and programs for founders",
+          label: "Funding for builders in Buffalo and WNY",
           description: LLMS_DESCRIPTION,
         },
-        agents: { label: "Money and programs for Buffalo founders" },
+        agents: { label: "Funding for builders in Buffalo and WNY" },
       },
       lastModified: fundingCheckedAt(programs) ?? "2026-12-07",
       changeFrequency: "daily",

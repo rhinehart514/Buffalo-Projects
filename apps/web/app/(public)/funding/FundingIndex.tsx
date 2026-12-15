@@ -53,8 +53,11 @@ export interface FundingIndexItem {
   readonly id: string;
   readonly href: string;
   readonly name: string;
+  /** Who runs it, said short ("Reach East"). */
   readonly organizer: string;
-  /** Our own path to the organizer's logo; null shows its letters. */
+  /** The town its own page puts it in, when that isn't Buffalo ("Rochester"). */
+  readonly place: string | null;
+  /** Our own path to the organizer's logo; null shows nothing. */
   readonly mark?: string | null;
   readonly kind: string;
   readonly group: Group;
@@ -218,7 +221,16 @@ function writeAnswers(answers: FundingAnswers): void {
 }
 
 function columns(personal: boolean): readonly GridColumn<Column>[] {
+  // The deadline leads, as a mono figure in its own column, the way every
+  // deadline row on the site reads (home, Projects, the start flow).
   return [
+    {
+      key: "when",
+      header: "Deadline",
+      width: "sm",
+      sortable: true,
+      ...(personal ? { hideBelow: "md" as const } : { phone: "side" as const }),
+    },
     {
       key: "name",
       header: "Program",
@@ -245,13 +257,6 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
           },
         ]
       : []),
-    {
-      key: "when",
-      header: "Deadline",
-      width: "sm",
-      sortable: true,
-      ...(personal ? { hideBelow: "md" as const } : { phone: "side" as const }),
-    },
   ];
 }
 
@@ -267,7 +272,14 @@ function fundingRow(
       name: <Mark name={item.organizer} src={item.mark} size="sm" />,
     },
     cells: {
-      name: <Link href={item.href}>{item.name}</Link>,
+      name: (
+        <>
+          <Link href={item.href}>{item.name}</Link>
+          {item.place && item.place !== "Buffalo" ? (
+            <span className={styles["rowPlace"]}> · {item.place}</span>
+          ) : null}
+        </>
+      ),
       organizer: item.organizer,
       award: item.award ?? (
         <span className={styles["unstated"]}>Not stated</span>
@@ -278,7 +290,11 @@ function fundingRow(
         </StatusWord>
       ) : null,
       when: (
-        <span className={cn(item.dueSoon && styles["soon"])}>{item.when}</span>
+        <span
+          className={cn(styles["whenCell"], item.dueSoon && styles["soon"])}
+        >
+          {item.when}
+        </span>
       ),
     },
     sort: {

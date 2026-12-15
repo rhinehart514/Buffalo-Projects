@@ -16,12 +16,9 @@ test.describe("Buffalo Projects experience architecture", () => {
     await page.goto("/tuesdays", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
-        name: "Find your people.",
+        name: "Tuesday nights at 469 Franklin",
       }),
     ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.getByRole("link", { name: "Explore the Buffalo map" }),
-    ).toHaveAttribute("href", "/");
 
     await page.goto("/about", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/about$/, { timeout: 15_000 });

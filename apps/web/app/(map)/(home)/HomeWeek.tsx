@@ -9,13 +9,15 @@ import {
   IndexRows,
 } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
-import { DeadlineTile } from "@/components/ui/DeadlineTile";
+import { PROJECTS_PATH } from "@/components/public/publicNavigation";
 import { Mark } from "@/components/ui/Mark";
 import { JobsSinceYouLooked, NewSinceDot } from "@/jobs/SinceYouLooked";
 import { compactPay } from "@/map/compactPay";
 import { organizationMark } from "@/organizations/marks";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
+import type { Around } from "@/profile/projects/around";
+import { AroundYou } from "@/profile/projects/AroundYou";
 
 const number = (value: number) => value.toLocaleString("en-US");
 
@@ -31,13 +33,15 @@ function AllLink({ href, children }: { href: string; children: string }) {
  * "Buffalo, this week": the week in Buffalo and WNY on one page, built from
  * the same parts as every list. The grain elevators in ink across the top,
  * the week's three numbers large under the title, each opening its list,
- * then the events worth leaving the house for (their covers printed in the
- * same ink), the jobs that are new this week and the money closing soon.
+ * then what is coming up in Buffalo (the next Tuesday night, then the
+ * soonest funding deadlines, the same rows Projects shows), the events
+ * worth leaving the house for (their covers printed in the same ink) and
+ * the jobs that are new this week.
  * Nothing is said twice: the counts live in the head, the way around lives
  * in the sidebar.
  */
-export function HomeWeek({ week }: { week: Week }) {
-  const { figures, events, jobDays, closing } = week;
+export function HomeWeek({ week, around }: { week: Week; around: Around }) {
+  const { figures, events, jobDays } = week;
   const jobs = jobDays.flatMap((day) =>
     day.jobs.map((job) => ({ ...job, day: day.label })),
   );
@@ -45,7 +49,12 @@ export function HomeWeek({ week }: { week: Week }) {
     <IndexPage
       crumbs={[]}
       title="Buffalo, this week"
-      summary={null}
+      summary={
+        <>
+          Building something? See your last twelve weeks next to what&rsquo;s
+          open. <Link href={PROJECTS_PATH}>Start a project</Link>
+        </>
+      }
       band={<PlaceBand photo={landmarkPhoto("grain-elevators")} />}
       photo={
         <ul
@@ -78,6 +87,7 @@ export function HomeWeek({ week }: { week: Week }) {
         </ul>
       }
     >
+      <AroundYou around={around} className={styles["section"]} />
       {events.length > 0 ? (
         <section aria-labelledby="home-events" className={styles["section"]}>
           <SectionHead
@@ -141,36 +151,6 @@ export function HomeWeek({ week }: { week: Week }) {
               />
             ))}
           </IndexRows>
-        </section>
-      ) : null}
-      {closing.length > 0 ? (
-        <section aria-labelledby="home-closing" className={styles["section"]}>
-          <SectionHead
-            id="home-closing"
-            title="Closing soon"
-            aside={<AllLink href="/funding">All funding</AllLink>}
-          />
-          <ul className={styles["deadlines"]}>
-            {closing.map((program) => (
-              <li key={program.id}>
-                <Link href={program.path} className={styles["deadline"]}>
-                  <DeadlineTile
-                    days={program.days}
-                    title={program.name}
-                    detail={[
-                      program.closes,
-                      program.name.includes(program.organizer)
-                        ? null
-                        : program.organizer,
-                      program.award,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
       ) : null}
     </IndexPage>

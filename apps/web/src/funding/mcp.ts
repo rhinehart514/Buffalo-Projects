@@ -300,7 +300,7 @@ export function registerFundingMcpTools(
   server.registerTool(
     SEARCH_FUNDING_TOOL,
     {
-      title: "Find money and programs for Buffalo founders",
+      title: "Find funding for builders in Buffalo and WNY",
       description:
         "Search grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York. Each result quotes the organizer's own page and links to where to apply. Soonest deadline first.",
       inputSchema: searchFundingMcpInputSchema,

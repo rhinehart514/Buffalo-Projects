@@ -17,6 +17,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
 import {
+  countFunding,
   fundingCheckedAt,
   fundingProgramPath,
   FUNDING_PATH,
@@ -31,8 +32,10 @@ import {
 import {
   fundingAmount,
   fundingAward,
-  fundingClosingWithin,
+  fundingCountFigures,
   fundingDueSoon,
+  fundingTown,
+  organizerShortName,
   fundingWhenCounted,
 } from "@/funding/display";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
@@ -41,7 +44,7 @@ import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 
-const TITLE = "Money and programs for Buffalo founders";
+const TITLE = "Funding for builders in Buffalo and WNY";
 /** The search title says it the way founders ask: funding, accelerators, investors. */
 const SEARCH_TITLE = "Buffalo Startup Funding, Accelerators & Investors";
 const DESCRIPTION =
@@ -79,7 +82,8 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     id: program.id,
     href: fundingProgramPath(program.id),
     name: program.name,
-    organizer: program.organizer.name,
+    organizer: organizerShortName(program.organizer.name),
+    place: fundingTown(program)?.name ?? null,
     mark: organizationMark(program.organizer.name)?.src ?? null,
     kind: FUNDING_KIND_LABELS[program.kind],
     group: GROUPS[program.kind],
@@ -107,9 +111,6 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
       .toLocaleLowerCase(),
   };
 }
-
-/** The page bar counts the deadlines inside this many days. */
-const CLOSING_DAYS = 40;
 
 export default function FundingPage() {
   const today = todayIso();
@@ -145,9 +146,6 @@ export default function FundingPage() {
     ],
   };
 
-  const closing = fundingClosingWithin(programs, today, CLOSING_DAYS);
-  const rolling = programs.filter((program) => program.status === "rolling");
-
   return (
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
@@ -158,14 +156,7 @@ export default function FundingPage() {
           calendarUrl={FUNDING_WATCH.calendarUrl}
         />
       }
-      figures={[
-        { value: programs.length.toLocaleString("en-US"), label: "open" },
-        {
-          value: closing.length.toLocaleString("en-US"),
-          label: `closing in ${CLOSING_DAYS} days`,
-        },
-        { value: rolling.length.toLocaleString("en-US"), label: "rolling" },
-      ]}
+      figures={fundingCountFigures(countFunding(today))}
       summary="Grants, loans, investment and programs you can apply to from WNY, soonest deadline first."
       stamp={{
         from: "each organizer’s own page",
@@ -181,18 +172,17 @@ export default function FundingPage() {
           <section className={styles["how"]} aria-labelledby="funding-how">
             <h2 id="funding-how">How this list works</h2>
             <p>
-              We read each program&rsquo;s own page and keep only what it says:
+              We check each program&rsquo;s own page and keep only what it says:
               the amount, the deadline, who can apply and whether it takes
               equity. A program leaves the list the day its deadline passes. The
               organizer decides who gets in; we apply for no one and take no
               stake.
             </p>
             <p>
-              Your AI assistant can search this list and the federal calls too,
-              through the{" "}
-              <Link href="/developers">Buffalo Projects MCP server</Link>. Run a
-              program that belongs here, or see a line that&rsquo;s wrong? Tell
-              us at a <Link href="/tuesdays">Tuesday night</Link> or on the
+              Your agent can search this list and the federal calls too, through
+              the <Link href="/developers">Buffalo Projects MCP server</Link>.
+              Run a program that belongs here, or see a line that&rsquo;s wrong?
+              Tell us at a <Link href="/tuesdays">Tuesday night</Link> or on the
               organizer&rsquo;s page for it.
             </p>
           </section>

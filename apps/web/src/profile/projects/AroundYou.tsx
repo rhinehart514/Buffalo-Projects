@@ -2,6 +2,7 @@ import styles from "./AroundYou.module.css";
 
 import { Link } from "@/components/common/Link";
 import { SectionHead } from "@/components/patterns/PageHead";
+import { organizerShortName } from "@/funding/display";
 import { cn } from "@/lib/utils";
 import type { Around, AroundDeadline } from "@/profile/projects/around";
 
@@ -33,7 +34,7 @@ function shortDay(day: string): string {
  * name already says it.
  */
 function whoRuns({ name, organizer }: AroundDeadline): string | null {
-  const short = organizer.replace(/\s*\(.*\)\s*$/u, "").trim();
+  const short = organizerShortName(organizer);
   return name.includes(short) ? null : short;
 }
 
@@ -81,14 +82,15 @@ export function AroundRows({
   );
 }
 
-/** On Projects, under the table: its heading, then the same rows. */
+/**
+ * "Coming up in Buffalo", the same heading and rows wherever it shows: home,
+ * Projects signed in or out, and the start flow.
+ */
 export function AroundYou({
   around,
-  title = "Around your projects",
   className,
 }: {
   around: Around;
-  title?: string;
   /** Placement only: the space above it on the page that holds it. */
   className?: string;
 }) {
@@ -99,7 +101,7 @@ export function AroundYou({
     >
       <SectionHead
         id="around-title"
-        title={title}
+        title="Coming up in Buffalo"
         aside={
           <Link href="/funding" className={styles["all"]}>
             All {around.openPrograms} open programs

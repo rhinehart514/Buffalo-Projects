@@ -13,17 +13,19 @@ describe("NextNightDate", () => {
     vi.setSystemTime(new Date("2026-10-14T12:00:00-04:00"));
     const { container } = render(
       <p>
-        Free.
         <NextNightDate />
+        Add to calendar
       </p>,
     );
-    expect(container).toHaveTextContent("Free. Next one: Tuesday, October 20.");
+    expect(container).toHaveTextContent(
+      "Next: Tuesday, October 20 · Add to calendar",
+    );
   });
 
   it("says tonight on the night itself", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-20T10:00:00-04:00"));
     const { container } = render(<NextNightDate />);
-    expect(container).toHaveTextContent("Next one: tonight, 6–9 pm.");
+    expect(container).toHaveTextContent("Next: tonight ·");
   });
 });

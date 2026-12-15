@@ -282,7 +282,7 @@ describe("OrganizationPage", () => {
       />,
     );
     const section = screen.getByRole("region", {
-      name: "Money and programs from Test Organization",
+      name: "Funding from Test Organization",
     });
     expect(
       within(section).getByRole("link", { name: "Seed Loan" }),
@@ -294,9 +294,7 @@ describe("OrganizationPage", () => {
 
   it("has no funding section when it runs none", () => {
     render(<OrganizationPublicView projection={projection} />);
-    expect(
-      screen.queryByRole("region", { name: /Money and programs/u }),
-    ).toBeNull();
+    expect(screen.queryByRole("region", { name: /Funding from/u })).toBeNull();
   });
 
   it("shows benchmarks only when there is enough evidence", () => {

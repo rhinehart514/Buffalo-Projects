@@ -65,7 +65,7 @@ const SEARCHES = [
   },
   {
     key: "funding",
-    noun: "money and programs",
+    noun: "funding",
     action: "/funding",
     icon: CurrencyDollar,
   },
