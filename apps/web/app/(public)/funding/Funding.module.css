@@ -1,30 +1,12 @@
 /* Money and programs for founders: the list, then where it comes from.
    The page itself is an IndexPage; these are its parts. */
 
-/* What closes inside forty days, one ink tile each, above the list. */
-.deadlines {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: calc(var(--spacing) * 3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.deadline {
-  display: block;
-  border-radius: var(--radius-card);
-  color: inherit;
-  text-decoration: none;
-  transition: opacity var(--duration-micro) var(--ease-out);
-}
-@media (hover: hover) {
-  .deadline:hover {
-    opacity: 0.88;
-  }
-}
-/* After the list: the federal calls, then how the list works. */
+/* After the list: the federal calls, then how the list works, across the
+   pane like the list above them (IndexPage lays its after-part out in
+   modal-wide tracks, which squeezed the calls into the first one). */
 .after {
   display: grid;
+  grid-column: 1 / -1;
   gap: var(--page-section);
 }
 .lede {
@@ -48,29 +30,57 @@
 .search input {
   background: var(--color-card);
 }
+/* The Index list's filter chips, drawn as /organizations draws them: a link
+   per filter, sized to its words, its count after it, the current one on a
+   blue edge. (IndexPage.module.css .chip; one shared chip would retire this
+   copy and the one in Organizations.module.css.) */
 .filters {
+  min-width: 0;
+}
+/* Chips wrap rather than run off a phone's edge. */
+.filters ul {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 1);
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.filter {
-  color: var(--color-ink-2);
-}
-.filter[aria-pressed="true"] {
+.chip {
+  display: inline-flex;
+  height: calc(var(--spacing) * 7);
+  align-items: center;
+  gap: calc(var(--spacing) * 1.25);
+  padding: 0 calc(var(--spacing) * 2.5);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
   background: var(--color-card);
-  color: var(--color-ink);
-}
-@media (pointer: coarse) {
-  .filter {
-    min-height: 44px;
-  }
-}
-.count {
-  margin: 0 0 0 auto;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
+  text-decoration: none;
   white-space: nowrap;
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+.chip span {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-ink-3);
+    color: var(--color-ink);
+  }
+}
+.chip[aria-current="page"] {
+  border-color: var(--color-action);
+  color: var(--color-ink);
+}
+.chip:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
 }
 /* A value the source didn't state is quieter than one it did. */
 .unstated {
@@ -136,23 +146,16 @@
   .search {
     max-width: none;
   }
-  .count {
-    margin: 0;
-  }
 }
 
-/* What fits you: a few questions above the list, answered in place. */
-/* The list fills the pane; the questions keep the frame's width, so six
-   selects never stretch past what an answer needs. */
+/* What fits you: a few questions above the list, answered in place, on the
+   page itself rather than in a card (Jacob, 2026-12-14: flat, no box around
+   what a list already frames). The list fills the pane; the questions keep
+   the frame's width, so six selects never stretch past what an answer needs. */
 .fit {
   display: grid;
   max-width: var(--page-max);
-  gap: calc(var(--spacing) * 4);
-  padding: calc(var(--spacing) * 5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
+  gap: calc(var(--spacing) * 3);
 }
 .fitHead {
   display: grid;
@@ -198,9 +201,6 @@
   }
 }
 @media (max-width: 1023px) {
-  .fit {
-    padding: calc(var(--spacing) * 4);
-  }
   .questions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -61,7 +61,9 @@ describe("Organization directory", () => {
     const headers = within(screen.getByRole("table", { name: "Organizations" }))
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).toEqual(["Organization", "Open now", "Next event"]);
+    // The next event's day rides with the count: a column of its own was
+    // blank on every employer's row.
+    expect(headers).toEqual(["Organization", "Open now"]);
     expect(screen.queryByText(/Sector|Claimed|Trend/u)).toBeNull();
   });
 
@@ -73,10 +75,7 @@ describe("Organization directory", () => {
       within(workshop).getByRole("link", { name: "Example Workshop" }),
     ).toHaveAttribute("href", "/organizations/example-workshop");
     expect(workshop.querySelector('[data-col="open"]')?.textContent).toBe(
-      "2 roles · 1 event",
-    );
-    expect(workshop.querySelector('[data-col="next"]')?.textContent).toBe(
-      "Wed, Dec 9",
+      "2 roles · 1 event · next Dec 9",
     );
     // What it has open, by name, after its name.
     expect(workshop.querySelector('[data-col="name"]')).toHaveTextContent(

@@ -14,7 +14,6 @@ import { peekFunding } from "./peekFunding";
 import { Link } from "@/components/common/Link";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
-import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import {
   fundingCheckedAt,
   fundingProgramPath,
@@ -28,15 +27,15 @@ import {
   type FundingProgram,
 } from "@/funding/contracts";
 import {
+  fundingAmount,
   fundingAward,
   fundingClosingWithin,
-  fundingDaysLeft,
-  fundingDeadlineDetail,
   fundingDueSoon,
-  fundingWhen,
+  fundingWhenCounted,
 } from "@/funding/display";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Money and programs for Buffalo founders";
@@ -68,10 +67,13 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     href: fundingProgramPath(program.id),
     name: program.name,
     organizer: program.organizer.name,
+    mark: organizationMark(program.organizer.name)?.src ?? null,
     kind: FUNDING_KIND_LABELS[program.kind],
     group: GROUPS[program.kind],
-    award: fundingAward(program),
-    when: fundingWhen(program),
+    // The stated amount when its page gives one ("Up to $5,000"), so the
+    // column reads at a glance; the whole sentence is in the peek.
+    award: fundingAmount(program) ?? fundingAward(program),
+    when: fundingWhenCounted(program, today),
     whenSort:
       program.status === "deadline"
         ? `0 ${program.deadline}`
@@ -93,9 +95,8 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
   };
 }
 
-/** A deadline inside this many days gets a tile above the list. */
+/** The page bar counts the deadlines inside this many days. */
 const CLOSING_DAYS = 40;
-const MAX_TILES = 3;
 
 export default function FundingPage() {
   const today = todayIso();
@@ -179,24 +180,9 @@ export default function FundingPage() {
         </div>
       }
     >
-      {closing.length ? (
-        <ul className={styles["deadlines"]} aria-label="Closing soon">
-          {closing.slice(0, MAX_TILES).map((program) => (
-            <li key={program.id}>
-              <Link
-                href={fundingProgramPath(program.id)}
-                className={styles["deadline"]}
-              >
-                <DeadlineTile
-                  days={fundingDaysLeft(program, today) ?? 0}
-                  title={program.name}
-                  detail={fundingDeadlineDetail(program)}
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {/* Deadlines are a count of days in the list's own column, soonest
+          first, so nothing is stacked above it (Jacob, 2026-12-14: no stat
+          block above a list). */}
       <NuqsAdapter>
         <MotionProvider>
           <FundingIndex

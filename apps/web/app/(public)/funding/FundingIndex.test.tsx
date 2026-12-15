@@ -108,7 +108,7 @@ describe("the funding list's address", () => {
       screen.getByRole("searchbox", { name: "Search programs" }),
     ).toHaveValue("county");
     expect(
-      screen.getByRole("combobox", { name: "Where is your company?" }),
+      screen.getByRole("combobox", { name: "Where it’s based" }),
     ).toHaveValue("erie");
     expect(programs()).toEqual(["County Loan"]);
     // The search narrows the rows; the count is across every program.
@@ -130,7 +130,7 @@ describe("the funding list's address", () => {
     );
 
     const where = screen.getByRole("combobox", {
-      name: "Where is your company?",
+      name: "Where it’s based",
     });
     fireEvent.change(where, { target: { value: "chautauqua" } });
     await waitFor(() =>
@@ -145,7 +145,10 @@ describe("the funding list's address", () => {
       ),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Competitions" }));
+    const competitions = screen.getByRole("link", { name: "Competitions 1" });
+    // A chip is a link to the list it shows, so it opens in a new tab too.
+    expect(competitions).toHaveAttribute("href", "/funding?show=competitions");
+    fireEvent.click(competitions);
     await waitFor(() =>
       expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get("show")).toBe(
         "competitions",
@@ -156,12 +159,12 @@ describe("the funding list's address", () => {
   it("asks plain questions, each starting at Any", () => {
     renderAt("");
     for (const name of [
-      "Where is your company?",
-      "How long has it been running?",
-      "How many people work on it, counting you?",
-      "How much investment has it raised?",
-      "What does it do?",
-      "Is it certified by New York State as minority- or women-owned?",
+      "Where it’s based",
+      "How long it’s run",
+      "Team, counting you",
+      "Investment raised",
+      "What it does",
+      "NYS-certified minority- or women-owned",
     ]) {
       const question = screen.getByRole("combobox", { name });
       expect(question).toHaveValue("");
@@ -178,7 +181,7 @@ describe("the funding list's address", () => {
     );
     renderAt("?where=erie");
     expect(
-      screen.getByRole("combobox", { name: "Where is your company?" }),
+      screen.getByRole("combobox", { name: "Where it’s based" }),
     ).toHaveValue("erie");
   });
 });

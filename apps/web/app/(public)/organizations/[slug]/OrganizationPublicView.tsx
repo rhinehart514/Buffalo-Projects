@@ -422,7 +422,6 @@ export function OrganizationPublicView({
     projection,
     offerings,
     changes,
-    pay: benchmarks?.pay ?? null,
     newRoleCount: newIds.size,
     nowMs,
   });
@@ -692,24 +691,36 @@ export function OrganizationPublicView({
                 const venue = venueLabel(event.venueLabel);
                 const host = sourceHost(event.sourceUrl);
                 const day = calendarTile(date);
+                const cover = eventCovers[event.recordId];
                 return (
                   <li
                     key={`${event.sourceId}:${event.recordId}`}
                     className={styles["eventRow"]}
                   >
-                    <span className={styles["cover"]} aria-hidden="true">
-                      <CoverImage
-                        src={eventCovers[event.recordId]}
-                        host={organization.displayName}
-                        sizes="40px"
-                      />
-                    </span>
+                    {/* Its own cover; without one, its day, never the host's
+                        first letter repeated down the list. */}
+                    {cover ? (
+                      <span className={styles["cover"]} aria-hidden="true">
+                        <CoverImage
+                          src={cover}
+                          host={organization.displayName}
+                          sizes="40px"
+                        />
+                      </span>
+                    ) : (
+                      // Read aloud: the line under the name says only the weekday.
+                      <span className={styles["dayTile"]}>
+                        <span>{day.month}</span>
+                        <strong>{day.day}</strong>
+                      </span>
+                    )}
                     <div className={styles["eventBody"]}>
                       <Link className={styles["eventName"]} href={event.href}>
                         {event.name}
                       </Link>
                       <p className={styles["relationMeta"]}>
-                        {date ? eventDateLabel(date) : day.weekday}
+                        {/* The tile already says the day of the month. */}
+                        {date && cover ? eventDateLabel(date) : day.weekday}
                         {venue ? ` · ${venue}` : ""}
                       </p>
                       {!eventSite && host && event.sourceUrl ? (

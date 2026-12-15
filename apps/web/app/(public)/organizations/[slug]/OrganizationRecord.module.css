@@ -179,9 +179,11 @@
 
 /* ── Sections ────────────────────────────────────────── */
 
+/* Every section's words, figures and rows start on its title's edge; a
+   row's hover ground reaches past them instead (Detail's own rows). */
 .sectionIntro {
-  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 1);
+  max-width: var(--page-measure);
+  margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
@@ -200,12 +202,8 @@
   text-underline-offset: 0.25em;
 }
 
-.sectionLink {
-  margin-inline: calc(var(--spacing) * 2);
-}
-
 .relationList {
-  margin: 0;
+  margin: 0 calc(var(--spacing) * -2);
   padding: 0;
   list-style: none;
 }
@@ -292,7 +290,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   column-gap: calc(var(--spacing) * 8);
-  margin: calc(var(--spacing) * 1) 0 0;
+  margin: 0 calc(var(--spacing) * -2);
   padding: 0;
   list-style: none;
 }
@@ -388,7 +386,7 @@
 
 .benchmarkList {
   display: grid;
-  margin: 0;
+  margin: 0 calc(var(--spacing) * -2);
 }
 
 .benchmark {
@@ -458,6 +456,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--size-control);
+  margin-inline: calc(var(--spacing) * -2);
   padding: 0 calc(var(--spacing) * 2);
   border-radius: var(--radius-control);
   color: var(--color-ink-2);
@@ -491,7 +490,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: calc(var(--spacing) * 8);
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 3) 0;
 }
 
 .detailsColumn {
@@ -601,8 +600,7 @@
   display: grid;
   justify-content: start;
   gap: calc(var(--spacing) * 1.5);
-  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 2);
+  margin: 0;
 }
 
 .monthsPlot {
