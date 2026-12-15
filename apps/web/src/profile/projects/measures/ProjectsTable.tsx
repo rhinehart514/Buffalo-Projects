@@ -30,7 +30,6 @@ import {
   ProjectTimeline,
   REST_KEYS,
   SOURCES_HREF,
-  UsedFigure,
 } from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
 import {
@@ -578,7 +577,7 @@ function Table({
         </ul>
       ) : (
         <ChartTable
-          caption="Your projects, each measured over twelve weeks from its connected sources"
+          caption="Your projects over twelve weeks, from what each is connected to"
           head="Project"
           columns={COLUMNS}
         >
@@ -953,7 +952,6 @@ function ProjectPeek({
                   title={item.project.name}
                 />
               ))}
-            <UsedFigure r={r} height={36} />
           </FigureGrid>
         </>
       ) : (

@@ -250,8 +250,8 @@ describe("ProjectRoom", () => {
   it("heads the room with its Stage ladder and the move that fills the next rung", async () => {
     await room(recordingRouter(), false);
     expect(await screen.findByRole("list", { name: /^Stage: / })).toBeVisible();
-    // Rungs not reached name the sources that would fill them.
-    expect(screen.getAllByText(/^From /u).length).toBeGreaterThan(0);
+    // Rungs not reached stay blank: the bar's one button asks for a source.
+    expect(screen.queryAllByText(/^From /u)).toHaveLength(0);
     // The team board is gone: no week, no who-has-what, no hand bar.
     expect(screen.queryByText(/Who has what/u)).toBeNull();
     expect(
@@ -284,8 +284,8 @@ describe("ProjectRoom", () => {
     await room();
     const program = await screen.findByRole("link", { name: "43North" });
     expect(program).toHaveAttribute("href", "/funding/43north");
-    expect(screen.getByText("Open to you")).toBeVisible();
-    expect(screen.getByText("Needs an answer")).toBeVisible();
+    expect(screen.getByText("Stated rules fit")).toBeVisible();
+    expect(screen.getByText("Needs one answer")).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Everything open on Funding" }),
     ).toHaveAttribute("href", "/funding");

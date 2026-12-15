@@ -474,7 +474,7 @@ export function SourceAdder({
             setAddress(event.target.value);
             setProblem(null);
           }}
-          placeholder="A repo, site, shop, channel, package or events page"
+          placeholder="Paste a repo, site, shop or channel"
           maxLength={500}
           disabled={working !== null}
         />

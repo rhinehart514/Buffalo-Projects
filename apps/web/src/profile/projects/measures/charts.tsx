@@ -90,6 +90,15 @@ export function sinceWord(days: number | null): string {
   return days === null ? "–" : days === 0 ? "today" : `${days}d`;
 }
 
+/** How long since the last progress: "today", "1 day ago", "6 days ago". */
+export function agoWord(days: number | null): string {
+  return days === null
+    ? "–"
+    : days === 0
+      ? "today"
+      : `${days} ${days === 1 ? "day" : "days"} ago`;
+}
+
 /** The last 28 days the glyph grids draw. */
 const GRID_DAYS = 28;
 
@@ -232,7 +241,7 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       sub: help
         ? agentNames
           ? `with ${agentNames}`
-          : "no agent named"
+          : "no commits name an agent"
         : r.connected.includes("repo")
           ? "no commits in 12 weeks"
           : "needs GitHub",
@@ -305,8 +314,8 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
     },
     {
       key: "quiet",
-      value: sinceWord(r.sinceEvidence),
-      sub: r.sinceEvidence === null ? "nothing read" : "since progress",
+      value: agoWord(r.sinceEvidence),
+      sub: "",
       tone:
         r.sinceEvidence !== null && r.sinceEvidence >= QUIET_DAYS
           ? "warn"

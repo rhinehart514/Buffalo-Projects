@@ -66,7 +66,11 @@ export const FILLS_LIVE: readonly Marked[] = [
 ];
 
 /** What reports progress (days worked, pace, sessions, when, quiet). */
-export const FILLS_PROGRESS: readonly Marked[] = kindMarks(["repo", "site"]);
+export const FILLS_PROGRESS: readonly Marked[] = kindMarks([
+  "repo",
+  "payments",
+  "store",
+]);
 
 /** What reports agent help: saved work in a repository. */
 export const FILLS_SAVED: readonly Marked[] = kindMarks(["repo"]);
@@ -74,7 +78,7 @@ export const FILLS_SAVED: readonly Marked[] = kindMarks(["repo"]);
 /** One line for a cell, where the marks already name each source. */
 export const FILLS_WORDS = {
   live: "From releases or deploys",
-  progress: "From GitHub or a site",
+  progress: "From GitHub, Stripe or a store",
   saved: "From GitHub",
 } as const;
 

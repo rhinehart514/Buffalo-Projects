@@ -294,6 +294,48 @@ describe("readingsFrom", () => {
     expect(r.focus).toBe("Its last check failed: Home page.");
   });
 
+  it("never counts a site check as a day worked or as progress", () => {
+    const site: RecordSource = {
+      ...repo,
+      kind: "site",
+      key: "site:koda.dev",
+      label: "koda.dev",
+      url: "https://koda.dev",
+    };
+    const checked = (daysAgo: number) =>
+      event(daysAgo, "check", "source", {
+        name: "Site answers",
+        result: "pass",
+        simulated: false,
+      });
+    const r = readingsFrom([site], [checked(0), checked(1), checked(6)], NOW);
+    expect(r.measures.daysWorked).toBe(0);
+    expect(r.measures.sessions.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(r.measures.busiestHour).toBeNull();
+    expect(r.lastEvidenceAt).toBeNull();
+    expect(r.sinceEvidence).toBeNull();
+    expect(r.reports.progress).toBe(false);
+    expect(r.lanes.checked.reduce((a, b) => a + b, 0)).toBe(3);
+    expect(r.focus).toBe("Nothing connected shows work on it yet.");
+  });
+
+  it("counts Quiet from the last work, not a later check", () => {
+    const r = readingsFrom(
+      [repo],
+      [
+        event(6),
+        event(0, "check", "source", {
+          name: "Site answers",
+          result: "pass",
+          simulated: false,
+        }),
+      ],
+      NOW,
+    );
+    expect(r.sinceEvidence).toBe(6);
+    expect(r.measures.daysWorked).toBe(1);
+  });
+
   it("otherwise states days worked as a fact", () => {
     const r = readingsFrom([repo], [event(0), event(3)], NOW);
     expect(r.quiet).toBe(false);

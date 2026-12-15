@@ -193,7 +193,9 @@ describe("health", () => {
     ]);
     expect(health.urgent[0]!.fact).toBe("No progress read in 20 days");
     expect(health.urgent[1]!.fact).toBe("Its site failed its latest check");
-    expect(health.urgent[2]!.fact).toBe("Usage has no source, so it scores 0");
+    expect(health.urgent[2]!.fact).toBe(
+      "Nothing counts people using it yet: no visitor counter or sales",
+    );
     expect(health.urgent[2]!.fills).toContain("analytics");
     expect(health.urgent[2]!.points).toBe(33);
     for (const u of health.urgent) {

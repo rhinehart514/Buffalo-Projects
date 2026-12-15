@@ -96,7 +96,8 @@ function laneOf(event: RecordEvent, sourceOf: SourceOf): Lane | null {
 
 /**
  * What the measures read: a snapshot of a number (stars, visitors) is not a
- * day worked, and a preview deploy is progress but did not go live.
+ * day worked, a site check is when we looked, not when anyone worked (it
+ * feeds Live only), and a preview deploy is progress but did not go live.
  */
 function asMeasureEvent(event: RecordEvent, sourceOf: SourceOf) {
   // A check is our own nightly read of the project, not work its team did:
@@ -205,11 +206,13 @@ export interface MeasureReports {
   readonly saved: boolean;
 }
 
-/** Kinds whose evidence counts as progress (visitors are a reading, not work). */
+/**
+ * Kinds whose evidence counts as progress (visitors are a reading, not work).
+ * A site is not one: all it records is that we checked it answered.
+ */
 const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
   "repo",
   "deploy",
-  "site",
   "device",
   "store",
   "business",
@@ -309,6 +312,9 @@ export function focusLine(input: {
   }
   if (input.connected.length === 0) {
     return "No source is connected, so nothing has been read yet.";
+  }
+  if (!input.connected.some((kind) => PROGRESS_KINDS.has(kind))) {
+    return "Nothing connected shows work on it yet.";
   }
   if (!input.lastEvidenceAt) {
     return "A source is connected and nothing has been read from it in twelve weeks.";
