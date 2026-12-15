@@ -1,0 +1,46 @@
+/* Your repositories as one list to tick: the tally on top, one row per
+   repository, then the one button that adds every ticked one. */
+
+.picker {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.all {
+  padding-bottom: calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.repos {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more {
+  justify-self: start;
+}
+
+/* The one button stays in reach however long the list runs. */
+.act {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  margin-top: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-canvas);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}

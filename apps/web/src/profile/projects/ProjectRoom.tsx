@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { EditableName, projectFrame } from "./frame";
-import { markLeaving } from "./leaving";
+import { deleteWithUndo } from "./leaving";
 import { CrosshairProvider, measureViews } from "./measures/charts";
 import { HealthOpen } from "./measures/HealthOpen";
 import {
@@ -44,26 +44,28 @@ import { Settings } from "@/icons";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { FILLS_PROJECT, kindMark, kindMarks } from "@/profile/marks";
+import {
+  fetchYourProjects,
+  PROJECTS,
+  useYourProjects,
+} from "@/profile/ownerData";
+import { readOwner } from "@/profile/ownerReads";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
   fundingOpenTo,
-  readYourProjects,
   relinkSource,
   renameProject,
   unlinkSource,
   type ProgramOpenToIt,
   type YourProject,
 } from "@/profile/public/record/ownerActions";
-import {
-  deleteProjectLater,
-  ownerToken,
-  publishLines,
-} from "@/profile/public/record/ownerClient";
+import { ownerToken, publishLines } from "@/profile/public/record/ownerClient";
 import { ProjectPeople } from "@/profile/public/record/People";
 import { ShareLink } from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OwnerControls {
@@ -94,27 +96,30 @@ export function ProjectRoom({
   const router = useRouter();
   const [project, setProject] = useState(page.project);
   useEffect(() => setProject(page.project), [page.project]);
+  // Its row in Your projects, from the cache every signed-in page shares.
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const yours = useYourProjects(uid).value;
+  const held = useMemo(() => {
+    const index = (yours?.projects ?? []).findIndex(
+      (each) => each.project.id === page.project.id,
+    );
+    const value = yours?.projects[index];
+    return value ? { value, index } : null;
+  }, [yours, page.project.id]);
   const [item, setItem] = useState<{
     readonly value: YourProject;
     readonly index: number;
-  } | null>(null);
+  } | null>(held);
+  useEffect(() => setItem(held), [held]);
   const [attaching, setAttaching] = useState(false);
 
-  const readItem = useCallback(async () => {
-    const result = await readYourProjects(await ownerToken());
-    if (!result.ok || !result.value) {
-      return;
-    }
-    const index = result.value.projects.findIndex(
-      (each) => each.project.id === page.project.id,
-    );
-    const value = result.value.projects[index];
-    setItem(value ? { value, index } : null);
-  }, [page.project.id]);
-
-  useEffect(() => {
-    void readItem().catch(() => undefined);
-  }, [readItem]);
+  const readItem = useCallback(
+    () =>
+      uid
+        ? readOwner(uid, PROJECTS, fetchYourProjects, { force: true })
+        : Promise.resolve(),
+    [uid],
+  );
 
   const reload = useCallback(() => {
     void Promise.all([owner.reload(), readItem()]).catch(() => undefined);
@@ -201,24 +206,7 @@ export function ProjectRoom({
   }
 
   function remove() {
-    const later = deleteProjectLater(project.id);
-    markLeaving(project.id, true);
-    say({
-      look: "toast",
-      tone: "done",
-      text: `${project.name} deleted`,
-      detail: "Its sources can be added again.",
-      undo: () => {
-        later.undo();
-        markLeaving(project.id, false);
-        router.push(project.path);
-      },
-    });
-    // Once deleted it stays marked: it's gone, and the canvas's next read agrees.
-    later.done.catch(() => {
-      markLeaving(project.id, false);
-      failed(`Couldn’t delete ${project.name}.`);
-    });
+    deleteWithUndo(project, { onUndo: () => router.push(project.path) });
     router.push("/projects");
   }
 
@@ -364,17 +352,26 @@ export function ProjectRoom({
           </LeadRow>
         )}
         <div className={room["body"]}>
+          {r && r.connected.length ? (
+            <section className={room["band"]}>
+              <HealthOpen
+                health={r.health}
+                fixes={{
+                  projectId: project.id,
+                  onAdded: () => {
+                    reload();
+                    readings.again();
+                  },
+                  onConnect: () => openSettings(true),
+                }}
+              />
+            </section>
+          ) : null}
           <section className={room["band"]} aria-label="Stage">
             <ProjectLadder stage={stage} r={r ?? undefined} />
           </section>
           {r && r.connected.length ? (
             <>
-              <section className={room["band"]}>
-                <HealthOpen
-                  health={r.health}
-                  onConnect={() => openSettings(true)}
-                />
-              </section>
               <section className={room["band"]} aria-label="Twelve weeks">
                 <ProjectTimeline r={r} height={20} title={project.name} />
               </section>
@@ -514,7 +511,11 @@ function NextRung({
   }
   if (stage === "live" || stage === "used") {
     return (
-      <ButtonLink href={SOURCES_HREF} size="sm">
+      <ButtonLink
+        href={SOURCES_HREF}
+        render={<Link href={SOURCES_HREF} />}
+        size="sm"
+      >
         {stage === "live" ? "Connect a visitor counter" : "Connect payments"}
       </ButtonLink>
     );
@@ -538,7 +539,12 @@ function UnconnectedSlot({ connected }: { connected: readonly string[] }) {
     <EmptySlot
       sources={missing}
       action={
-        <ButtonLink href={SOURCES_HREF} variant="secondary" size="xs">
+        <ButtonLink
+          href={SOURCES_HREF}
+          render={<Link href={SOURCES_HREF} />}
+          variant="secondary"
+          size="xs"
+        >
           Connect
         </ButtonLink>
       }

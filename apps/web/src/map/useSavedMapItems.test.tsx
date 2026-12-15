@@ -263,3 +263,55 @@ it("chunks large imports and keeps network failures distinct from unavailable li
     ),
   ).toEqual({ version: 1, ids: ["event:100"] });
 });
+
+it("unsaves a browser save at once and puts it back on undo", async () => {
+  const { result } = renderHook(() => useSavedMapItems());
+  await act(async () => {
+    await result.current.toggle("event:a");
+  });
+  let undo: (() => Promise<boolean>) | null = null;
+  await act(async () => {
+    undo = await result.current.unsave("event:a");
+  });
+  expect(result.current.saved.has("event:a")).toBe(false);
+  expect(
+    window.localStorage.getItem("buffalo-projects:public-map:saved:v1"),
+  ).toBe(JSON.stringify({ version: 1, ids: [] }));
+  await act(async () => {
+    await undo?.();
+  });
+  expect(result.current.saved.has("event:a")).toBe(true);
+});
+
+it("removes an account save at once and restores the same record on undo", async () => {
+  signIn("owner");
+  const changed = ["new time"];
+  const bodies: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      account.requests += 1;
+      if (init?.method === "PUT") {
+        bodies.push(JSON.parse(String(init.body)));
+        return Response.json({ ok: true });
+      }
+      return Response.json({
+        intention: { text: "", projectId: null },
+        items: [{ ...savedItem("event:a"), note: "go", changed }],
+      });
+    }),
+  );
+  const { result } = await renderLoaded();
+  expect(result.current.changes.get("event:a")).toEqual(changed);
+  let undo: (() => Promise<boolean>) | null = null;
+  await act(async () => {
+    undo = await result.current.unsave("event:a");
+  });
+  await act(async () => {
+    await undo?.();
+  });
+  expect(bodies).toEqual([
+    { action: "remove", id: "event:a" },
+    { action: "restore", item: { ...savedItem("event:a"), note: "go" } },
+  ]);
+});

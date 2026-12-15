@@ -9,7 +9,7 @@ colors:
   hover: "#ECECEE"
   ink: "#09090B"
   ink-2: "#52525B"
-  ink-3: "#71717A"
+  ink-3: "#6A6A73"
   inverse: "#FFFFFF"
   brand: "#51ABF6"
   brand-on: "#F5F4EF"
@@ -152,7 +152,7 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 3. Small radii: `tag` 4, `control` 6, `well` 8, `menu` and `card` 10. A nested radius is the outer minus the inset between them (a segmented track is `well` 8 around 4px thumbs at 4px; a menu is `menu` 10 around 4px items at 6px). Past 24px of inset they are separate surfaces. `pill` only for avatars and dots.
 4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
 5. Status color is a dot and a border. Warning text is `warn-ink`; error text is `error-ink`.
-6. `ink-3` reads on `card` and `canvas`. Inside a `well`, metadata uses `ink-2`.
+6. Every text token reads at 4.5:1 or more on every surface it can sit on, row hover included (`ink-3` darkened to #6A6A73 on 2026-12-14 so metadata no longer fails inside a `well` or under a hovered row). `live` (3.65:1 on white) is never text and never a fill under text.
 7. Type. Funnel Display at 500 (`font-display`) for page titles, section titles and numbers, never synthesised bold. Funnel Sans (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except that the display face's tabular figures widen spaces and punctuation, so `h1`, `h2` and `.font-display` reset `font-variant-numeric` to normal.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
 9. Motion: `--duration-micro` for hover and press, `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses, except an agent at work on a record right now (`AgentPresence`): its ring breathes, and stands still under reduced motion.

@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   buildHomeWeek,
@@ -157,6 +157,7 @@ const newJobs = [
     employer: "Fixture Cheese",
     pay: "$27.90 - $34.60 per hour",
     detailPath: "/jobs/night-shift",
+    firstSeenAt: "2026-12-10T12:00:00Z",
   },
   {
     id: "job:2",
@@ -164,8 +165,10 @@ const newJobs = [
     employer: "Fixture Telecom",
     pay: null,
     detailPath: "/jobs/sales",
+    firstSeenAt: "2026-12-09T12:00:00Z",
   },
 ];
+const NEW_SINCE = "2026-12-03T12:00:00Z";
 
 describe("the week's selection", () => {
   it("picks one event per day with a cover first, each event once, in date order", () => {
@@ -204,8 +207,18 @@ describe("the week's selection", () => {
 });
 
 describe("HomeWeek", () => {
+  afterEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
+
   function renderHome() {
-    const home = buildHomeWeek({ week, newJobs, programs });
+    const home = buildHomeWeek({
+      week,
+      newJobs,
+      newSince: NEW_SINCE,
+      programs,
+    });
     return render(
       <NextRouterFrame pathname="/">
         <HomeWeek week={home} jobsOpen={120} />
@@ -267,11 +280,50 @@ describe("HomeWeek", () => {
 
   it("shows pay only when the employer posted it", () => {
     renderHome();
-    const jobs = screen.getByRole("list", { name: "New jobs this week" });
+    const today = screen.getByRole("list", {
+      name: "New jobs first seen Today",
+    });
     expect(
-      within(jobs).getByText("Fixture Cheese · $27.90–34.60/hr"),
+      within(today).getByText("Fixture Cheese · $27.90–34.60/hr"),
     ).toBeVisible();
-    expect(within(jobs).getByText("Fixture Telecom")).toBeVisible();
+    const yesterday = screen.getByRole("list", {
+      name: "New jobs first seen Yesterday",
+    });
+    expect(within(yesterday).getByText("Fixture Telecom")).toBeVisible();
+  });
+
+  it("groups the week's new jobs by the day they first appeared, newest day first", () => {
+    renderHome();
+    const days = screen
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(days).toEqual(["Today1 new", "Yesterday1 new"]);
+  });
+
+  it("marks what is new since this browser last looked, and says how many", async () => {
+    window.localStorage.setItem(
+      "bp:since:jobs",
+      String(Date.parse("2026-12-10T00:00:00Z")),
+    );
+    await act(async () => {
+      renderHome();
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /^1 new since you looked on /u,
+    );
+    expect(screen.getAllByText("New since you looked")).toHaveLength(1);
+    const today = screen.getByRole("list", {
+      name: "New jobs first seen Today",
+    });
+    expect(within(today).getByText("New since you looked")).toBeInTheDocument();
+  });
+
+  it("says nothing about a last visit on a first visit", async () => {
+    await act(async () => {
+      renderHome();
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("New since you looked")).toBeNull();
   });
 
   it("counts deadlines down on ink tiles that open the program", () => {
@@ -303,6 +355,7 @@ describe("HomeWeek", () => {
     const home = buildHomeWeek({
       week: { today: TODAY, days: [], count: 0 },
       newJobs: [],
+      newSince: NEW_SINCE,
       programs: [],
     });
     render(

@@ -17,6 +17,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   state: "recordState",
   sourceKeys: "recordSourceKeys",
   agentKeys: "recordAgentKeys",
+  /** What each agent called through the builder MCP, under its person; server-only, kept 30 days. */
+  agentCalls: "recordAgentCalls",
   cursors: "recordCursors",
   /** Work handed to someone before 12/12: stored only, deleted with them or the project. */
   inbox: "recordInbox",

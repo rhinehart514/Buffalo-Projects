@@ -30,19 +30,24 @@ export async function publishLines(
 }
 
 export interface DeleteLater {
-  /** Puts it back before it is gone. */
-  readonly undo: () => void;
+  /** Puts it back before it is gone; false once the delete was sent. */
+  readonly undo: () => boolean;
+  /** Sends the delete now: its Undo window closed. */
+  readonly now: () => void;
   /** Resolves once it is deleted, or rejects when the delete failed. */
   readonly done: Promise<"deleted" | "kept">;
 }
 
 /**
- * A delete that waits as long as its Undo is offered, then goes. Leaving the
- * page sends it at once with keepalive, so the choice is never lost.
+ * A delete that waits as long as its Undo is offered, then goes: when the
+ * Undo's window closes (`now`), or after `waitMs` if nothing says so. Leaving
+ * the page sends it at once with keepalive, so the choice is never lost.
  */
 export function deleteProjectLater(
   projectId: string,
-  waitMs: number = UNDO_FOR_MS,
+  // A fallback: the toast's closing (`now`) is what sends it, and a toast
+  // pointed at holds past UNDO_FOR_MS.
+  waitMs: number = UNDO_FOR_MS * 3,
 ): DeleteLater {
   const path = `/api/projects/${encodeURIComponent(projectId)}`;
   let settle: (value: "deleted" | "kept") => void = () => undefined;
@@ -71,14 +76,16 @@ export function deleteProjectLater(
   window.addEventListener("pagehide", onLeave);
   return {
     done,
+    now: () => void send(false),
     undo: () => {
       if (finished) {
-        return;
+        return false;
       }
       finished = true;
       window.clearTimeout(timer);
       window.removeEventListener("pagehide", onLeave);
       settle("kept");
+      return true;
     },
   };
 }

@@ -59,3 +59,27 @@
   align-items: center;
   gap: 6px;
 }
+
+/* A role posted at several places: the title, then how many, quieter. The
+   count gives way first, so a narrow row still shows the role. */
+.fold {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+.fold > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fold > span:first-child {
+  flex: 0 1 auto;
+}
+.foldCount {
+  flex: 0 1000 auto;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}

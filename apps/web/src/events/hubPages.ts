@@ -36,6 +36,7 @@ import {
 } from "./venuePages";
 import { eventVenueLabel } from "./venues";
 
+import { counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { TITLE_LIMIT, metaDescription, pageTitle } from "@/lib/searchSnippet";
 import {
@@ -56,10 +57,6 @@ export interface PlaceLink {
   readonly address: string | null;
   /** The venue page, when it is indexable. */
   readonly path: string | null;
-}
-
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
 function listOf(names: readonly string[]): string {
@@ -258,7 +255,7 @@ export function seriesPageTitle(
   upcoming: number,
   place: string | null,
 ): string {
-  const dates = plural(upcoming, "upcoming date");
+  const dates = counted(upcoming, "upcoming date");
   return pageTitle(
     firstFitting([
       ...(place ? [`${name} at ${place}: ${dates}`] : []),
@@ -289,7 +286,7 @@ function seriesAnswers(
       nextPlace === "Online" ? ", online" : nextPlace ? `, at ${nextPlace}` : ""
     }.${
       later > 0
-        ? ` ${plural(later, "more date is", "more dates are")} listed after that, through ${formatBuffaloDate(series.upcoming.at(-1)!.date, { month: "long", day: "numeric", year: "numeric" })}.`
+        ? ` ${counted(later, "more date is", "more dates are")} listed after that, through ${formatBuffaloDate(series.upcoming.at(-1)!.date, { month: "long", day: "numeric", year: "numeric" })}.`
         : ""
     }`,
   });
@@ -307,8 +304,8 @@ function seriesAnswers(
     const more = places.length - named.length;
     answers.push({
       question: `Where is ${series.name}?`,
-      answer: `At ${plural(places.length, "place")}: ${listOf(
-        more > 0 ? [...named, `${plural(more, "other")}`] : named,
+      answer: `At ${counted(places.length, "place")}: ${listOf(
+        more > 0 ? [...named, `${counted(more, "other")}`] : named,
       )}. Each date below names its place.`,
     });
   }
@@ -358,7 +355,7 @@ export function buildSeriesPage(
       : single
         ? ` at ${single}`
         : places.length > 1
-          ? ` at ${plural(places.length, "place")}`
+          ? ` at ${counted(places.length, "place")}`
           : "";
   return {
     summary,
@@ -372,7 +369,7 @@ export function buildSeriesPage(
     heading: series.name,
     description: metaDescription(
       first && last
-        ? `${series.name}, hosted by ${series.host}: ${plural(upcoming.length, "upcoming date")}${first === last ? ` on ${shortDate(first)}` : `, ${dateRangeLabel(first, last)}`}${where}. Times, places, and links to register with the host.`
+        ? `${series.name}, hosted by ${series.host}: ${counted(upcoming.length, "upcoming date")}${first === last ? ` on ${shortDate(first)}` : `, ${dateRangeLabel(first, last)}`}${where}. Times, places, and links to register with the host.`
         : `${series.name}, hosted by ${series.host}.`,
     ),
     about: kind
@@ -449,7 +446,7 @@ export function buildVenuePage(
     const names = [...new Set(soon.map(({ event }) => event.name))];
     answers.push({
       question: `What's on at ${venue.name} this week?`,
-      answer: `${plural(soon.length, "event")} through ${longDay(addDays(today, 6))}${
+      answer: `${counted(soon.length, "event")} through ${longDay(addDays(today, 6))}${
         names.length > 0 ? `, including ${listOf(names.slice(0, 3))}` : ""
       }.`,
     });
@@ -466,8 +463,8 @@ export function buildVenuePage(
       answer: `${listOf(
         hosts
           .slice(0, 3)
-          .map((host) => `${host.name} (${plural(host.eventCount, "event")})`),
-      )}${hosts.length > 3 ? `, and ${plural(hosts.length - 3, "other host")}` : ""}.`,
+          .map((host) => `${host.name} (${counted(host.eventCount, "event")})`),
+      )}${hosts.length > 3 ? `, and ${counted(hosts.length - 3, "other host")}` : ""}.`,
     });
   }
   const topHost = hosts[0]?.name;
@@ -478,7 +475,7 @@ export function buildVenuePage(
     title: venuePageTitle(venue.name, count),
     heading: `Events at ${venue.name}`,
     description: metaDescription(
-      `${plural(count, "upcoming event")} at ${venue.name}${venue.address ? `, ${venue.address}` : ""}${topHost ? `, from ${topHost}${hosts.length > 1 ? " and others" : ""}` : ""}. Dates, times, and links to each host.`,
+      `${counted(count, "upcoming event")} at ${venue.name}${venue.address ? `, ${venue.address}` : ""}${topHost ? `, from ${topHost}${hosts.length > 1 ? " and others" : ""}` : ""}. Dates, times, and links to each host.`,
     ),
     groups: weekGroups(venue.upcoming, today, hostSlug),
     rows: datedRows(venue.upcoming, hostSlug),
@@ -544,7 +541,7 @@ export function weekendAnswers(
   if (dated.length > 0) {
     answers.push({
       question: "What is there to do in Buffalo this weekend?",
-      answer: `${plural(dated.length, "public event")} ${range.from === range.sunday ? `on ${longDay(range.sunday)}` : `from ${longDay(range.from)} to ${longDay(range.sunday)}`}, including ${listOf(
+      answer: `${counted(dated.length, "public event")} ${range.from === range.sunday ? `on ${longDay(range.sunday)}` : `from ${longDay(range.from)} to ${longDay(range.sunday)}`}, including ${listOf(
         [...new Set(dated.map(({ event }) => event.name))].slice(0, 3),
       )}. Each listing links to its host for times, tickets, and registration.`,
     });
@@ -552,7 +549,7 @@ export function weekendAnswers(
   if (free.length > 0) {
     answers.push({
       question: "Are there free events in Buffalo this weekend?",
-      answer: `Yes. ${plural(free.length, "listing says", "listings say")} admission is free, including ${listOf(
+      answer: `Yes. ${counted(free.length, "listing says", "listings say")} admission is free, including ${listOf(
         [...new Set(free.map(({ event }) => event.name))].slice(0, 3),
       )}.`,
     });

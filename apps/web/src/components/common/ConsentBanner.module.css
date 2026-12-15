@@ -5,6 +5,7 @@
    action. Two answers of equal weight. Server-rendered, so it paints with
    the first frame; the pre-paint script hides it once a choice is stored. */
 .card {
+  border: 1px solid transparent;
   position: fixed;
   z-index: 60;
   right: max(16px, env(safe-area-inset-right));

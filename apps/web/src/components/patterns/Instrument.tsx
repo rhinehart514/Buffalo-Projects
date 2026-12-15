@@ -8,6 +8,7 @@ import { PageCrumbs, type PageCrumb } from "./PageHead";
 import { Button } from "@/components/ui/Button";
 import { Freshness } from "@/components/ui/Freshness";
 import { Popover } from "@/components/ui/Popover";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
   Bot,
@@ -244,13 +245,17 @@ export function Figure({
               {evidence ? (
                 <EvidenceTip
                   label={evidence.label}
-                  value={value}
+                  value={
+                    value === undefined ? undefined : (
+                      <RollingNumber text={value} of={when ?? null} />
+                    )
+                  }
                   variant="figure"
                 >
                   {evidence.body}
                 </EvidenceTip>
-              ) : (
-                value
+              ) : value === undefined ? null : (
+                <RollingNumber text={value} of={when ?? null} />
               )}
             </span>
             {unit ? <span className={styles["figureUnit"]}>{unit}</span> : null}
@@ -397,6 +402,7 @@ export function ChartTable({
  */
 export function ChartRow({
   head,
+  rowId,
   selected = false,
   quiet = false,
   active = false,
@@ -406,6 +412,8 @@ export function ChartRow({
   children,
 }: {
   head: ReactNode;
+  /** The record's id, so the page can find its row (to open from, focus). */
+  rowId?: string | undefined;
   selected?: boolean;
   quiet?: boolean;
   /** The keyboard's row (J and K move it): a 2px edge, scrolled into view. */
@@ -420,6 +428,7 @@ export function ChartRow({
   return (
     <tr
       className={cn(styles["row"], onOpen && styles["opens"])}
+      data-row={rowId}
       style={
         index === undefined ? undefined : ({ "--row": index } as CSSProperties)
       }

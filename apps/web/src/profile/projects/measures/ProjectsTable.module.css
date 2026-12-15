@@ -96,11 +96,28 @@
   }
 }
 
+.peekInside {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
 .peekHead {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 8px 8px 0 20px;
+}
+
+/* The keys that work while it is open, and the one way to delete it. */
+.peekFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 20px;
+  border-top: 1px solid var(--color-line);
 }
 
 .peekKeys {

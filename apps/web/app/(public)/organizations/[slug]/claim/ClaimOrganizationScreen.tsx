@@ -430,7 +430,10 @@ export function ClaimOrganizationFlow({
   if (claimState === "error") {
     return (
       <>
-        <Head title={manageTitle} lede="Something went wrong on our side." />
+        <Head
+          title={manageTitle}
+          lede="Unable to check this request on our side."
+        />
         <section className={styles["plate"]} role="alert">
           <div className={styles["section"]}>
             <h2>We could not check this request.</h2>

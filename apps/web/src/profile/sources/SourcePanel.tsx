@@ -8,6 +8,7 @@ import { wouldFill } from "./coverage";
 import { CoverageTiles } from "./CoverageMap";
 import styles from "./sources.module.css";
 
+import { Link } from "@/components/common/Link";
 import {
   BrandMark,
   SourceStamp,
@@ -166,6 +167,7 @@ export function SourcePanel({
               <span>A repository or site</span>
               <ButtonLink
                 href={item.project.path}
+                render={<Link href={item.project.path} />}
                 variant="secondary"
                 size="xs"
               >

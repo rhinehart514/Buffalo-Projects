@@ -49,7 +49,7 @@ export function weekIndex(at: string, now: Date): number {
 }
 
 /** The projects a credential reaches, by id, with their names. */
-async function reachableProjects(
+export async function reachableProjects(
   db: Firestore,
   grant: ActorGrant,
 ): Promise<Map<string, string>> {

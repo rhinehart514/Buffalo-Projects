@@ -233,6 +233,10 @@ export const BUILDER_TOOLS: readonly {
     does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined and its saved views. Nothing measures a person.",
   },
   {
+    name: "buffalo.week",
+    does: "Your person’s week: what is new for their saved jobs and events searches since they last looked, what changed on what they saved, and whether each job they applied to is still listed, came down, was reposted or posted pay. Read only.",
+  },
+  {
     name: "buffalo.column",
     does: "Write one value in a team’s column for one of its projects, shown as yours and never charted. Only a person changes who is on a team.",
   },

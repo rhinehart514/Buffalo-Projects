@@ -227,7 +227,7 @@ function Footer({ onNavigate }: { onNavigate: () => void }) {
               say({
                 look: "toast",
                 tone: "failed",
-                text: "Could not sign out. Please try again.",
+                text: "Unable to sign out. Check your connection and try again.",
                 irreversible: true,
               }),
             )

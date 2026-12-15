@@ -193,7 +193,7 @@ describe("DELETE /api/builder/me", () => {
 
     expect(response.status).toBe(500);
     await expect(response.json()).resolves.toEqual({
-      error: "Account deletion failed. Please contact support.",
+      error: "Unable to delete your account. Try again.",
     });
     expect(mockDeleteUser).not.toHaveBeenCalled();
   });
