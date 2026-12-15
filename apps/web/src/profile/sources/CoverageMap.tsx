@@ -19,12 +19,14 @@ import { DayStrip } from "@/components/patterns/Chart";
 import {
   BrandMark,
   ChartCell,
+  ChartCellEmpty,
   ChartRow,
   ChartRowSpan,
   ChartTable,
   EmptySlot,
   RowHead,
   StageGlyph,
+  type Marked,
 } from "@/components/patterns/Instrument";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -82,6 +84,9 @@ export interface CellView {
   readonly chart: (height: number, title?: string) => ReactNode;
   /** An instrument drawn at its own size: the value sits to its right. */
   readonly side?: boolean;
+  /** No connected source reports it: the marks of those that would. */
+  readonly empty?: readonly Marked[] | undefined;
+  readonly emptyWords?: string | undefined;
 }
 
 /** A filled column's value and chart: the Projects measure, drawn its way. */
@@ -90,6 +95,7 @@ export function cellView(r: ProjectReadings, key: ColumnKey): CellView {
     const total = r.lanes.sold.reduce((a, b) => a + b, 0);
     return {
       value: String(total),
+      side: true,
       chart: (height) => (
         <LaneChart r={r} lane="sold" label="Sold" height={height} />
       ),
@@ -99,6 +105,7 @@ export function cellView(r: ProjectReadings, key: ColumnKey): CellView {
     const total = r.reached.reduce((a, b) => a + b, 0);
     return {
       value: total.toLocaleString("en-US"),
+      side: true,
       chart: (height, title) => (
         <DayStrip
           label={`People reached: ${times(total, "person", "people")} in twelve weeks.`}
@@ -118,7 +125,14 @@ export function cellView(r: ProjectReadings, key: ColumnKey): CellView {
   }
   const view = measureViews(r).find((v) => v.key === key);
   return view
-    ? { value: view.value, tone: view.tone, chart: view.chart, side: true }
+    ? {
+        value: view.value,
+        tone: view.tone,
+        chart: view.chart,
+        side: true,
+        empty: view.empty,
+        emptyWords: view.emptyWords,
+      }
     : { value: "–", chart: () => null };
 }
 
@@ -297,6 +311,15 @@ export function CoverageTable({
                   );
                 }
                 const view = cellView(r, column.key);
+                if (view.empty) {
+                  return (
+                    <ChartCellEmpty
+                      key={column.key}
+                      sources={view.empty}
+                      words={view.emptyWords}
+                    />
+                  );
+                }
                 return (
                   <ChartCell
                     key={column.key}
@@ -339,7 +362,8 @@ export function CoverageTiles({
       {COVERAGE.map((column) => {
         const filled = r ? isFilled(column, connected) : false;
         const fill = fills.includes(column.key);
-        const view = filled && r ? cellView(r, column.key) : null;
+        const read = filled && r ? cellView(r, column.key) : null;
+        const view = read?.empty ? null : read;
         return (
           <li
             key={column.key}

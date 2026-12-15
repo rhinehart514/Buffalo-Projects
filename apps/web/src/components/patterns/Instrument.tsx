@@ -544,25 +544,27 @@ export function ChartCell({
 }) {
   return (
     <td className={styles["cellBox"]}>
-      <div
-        className={styles["cell"]}
-        data-tone={tone}
-        data-changed={changed ? "" : undefined}
-        data-side={side ? "" : undefined}
-      >
-        {evidence && value ? (
-          <EvidenceTip label={evidence.label} value={value}>
-            {evidence.body}
-          </EvidenceTip>
-        ) : (
-          <span
-            className={styles["cellValue"]}
-            aria-hidden={value ? undefined : true}
-          >
-            {value ?? " "}
-          </span>
-        )}
-        {children}
+      <div className={styles["cellFrame"]}>
+        <div
+          className={styles["cell"]}
+          data-tone={tone}
+          data-changed={changed ? "" : undefined}
+          data-side={side ? "" : undefined}
+        >
+          {evidence && value ? (
+            <EvidenceTip label={evidence.label} value={value}>
+              {evidence.body}
+            </EvidenceTip>
+          ) : (
+            <span
+              className={styles["cellValue"]}
+              aria-hidden={value ? undefined : true}
+            >
+              {value ?? " "}
+            </span>
+          )}
+          {children}
+        </div>
       </div>
     </td>
   );
@@ -663,6 +665,8 @@ export function ChartCellNone({ label }: { label: string }) {
 /**
  * A cell whose measure no connected source can report: the compact
  * EmptySlot naming the sources that would, never a 0 that reads as measured.
+ * Marks on a dashed baseline, like every empty cell; the words are its
+ * accessible name, never a line under the chart.
  */
 export function ChartCellEmpty({
   sources,
@@ -674,7 +678,7 @@ export function ChartCellEmpty({
 }) {
   return (
     <td className={styles["cellBox"]}>
-      <EmptySlot sources={sources} size="cell" words={words} />
+      <EmptySlot sources={sources} words={words} compact />
     </td>
   );
 }
