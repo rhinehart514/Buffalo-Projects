@@ -37,7 +37,7 @@ function originOffset(): { x: number; y: number } {
 }
 
 /** The width at which the sheet sits at the foot of the window: a phone. */
-const PHONE = "(max-width: 640px)";
+const PHONE = "(max-width: 639px)";
 
 function subscribePhone(onChange: () => void): () => void {
   const query = window.matchMedia(PHONE);

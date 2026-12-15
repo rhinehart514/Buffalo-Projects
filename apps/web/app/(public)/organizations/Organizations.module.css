@@ -134,7 +134,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .directory {
     gap: calc(var(--spacing) * 4);
   }

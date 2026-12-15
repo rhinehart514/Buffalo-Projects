@@ -2,13 +2,14 @@
   /* The map fills the window beside the site's sidebar (or under its phone
      bar, which the shell's body already clears). */
   --map-frame-height: 0px;
-  --map-radius-control: var(--radius-control);
   position: relative;
   display: block;
   width: 100%;
   height: calc(100dvh - var(--layout-nav-offset));
   min-height: 560px;
   overflow: hidden;
+  /* The wide-map layouts below ask how wide the map is. */
+  container: map-shell / inline-size;
   background: var(--color-canvas);
   color: var(--color-ink);
 }
@@ -282,7 +283,7 @@
   position: absolute;
   z-index: -1;
   inset: 4px 0;
-  border-radius: 16px;
+  border-radius: var(--radius-well);
   background: var(--color-hover);
   opacity: 0;
   content: "";
@@ -355,7 +356,7 @@
   height: 48px;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-well);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
@@ -450,7 +451,7 @@
   height: 44px;
   min-height: 44px;
   color: var(--color-ink-2);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .saveIcon[aria-pressed="true"] {
   color: var(--color-link);
@@ -530,7 +531,7 @@
   align-items: center;
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
@@ -555,7 +556,7 @@
 .mapCanvas :global(.maplibregl-ctrl-group) {
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
@@ -575,7 +576,7 @@
   max-width: calc(100% - 48px);
   padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -603,7 +604,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid transparent;
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   color: var(--color-ink);
   box-shadow: var(--shadow-float);
@@ -650,7 +651,7 @@
   height: 184px;
   margin: calc(var(--spacing) * 4) calc(var(--spacing) * 4) 0;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-well);
   background: var(--color-hover);
 }
 .inspectorImage img {
@@ -659,7 +660,7 @@
 .inspectorImage {
   height: 212px;
   border: 5px solid var(--color-card);
-  border-radius: 20px;
+  border-radius: var(--radius-well);
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent),
     0 12px 28px color-mix(in srgb, var(--color-ink) 9%, transparent),
@@ -718,7 +719,7 @@
   gap: calc(var(--spacing) * 3);
   margin-top: calc(var(--spacing) * 6);
   padding: calc(var(--spacing) * 4);
-  border-radius: 16px;
+  border-radius: var(--radius-well);
   background: var(--color-canvas);
   color: var(--color-ink);
   transition: background-color var(--duration-micro);
@@ -898,7 +899,7 @@
 .inspectorLoadingLine {
   display: block;
   height: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-tag);
   background: var(--color-hover);
 }
 .inspectorLoadingLine + .inspectorLoadingLine {
@@ -907,7 +908,7 @@
 .saveNotice {
   padding: calc(var(--spacing) * 4);
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
   font-size: var(--text-body);
@@ -1014,7 +1015,7 @@
   top: 16px;
   left: 16px;
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--color-card);
   background: var(--color-ink);
 }
@@ -1034,20 +1035,7 @@
   }
 }
 
-@media (max-width: 1023px) and (min-width: 841px) {
-  .shell,
-  .shell[data-lens="job"],
-  .shell[data-lens="event"] {
-    --map-workspace-width: 360px;
-  }
-  .inspector {
-    width: min(400px, calc(100% - 392px));
-  }
-  .discoveryHeading {
-    padding: calc(var(--spacing) * 6);
-  }
-}
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   .shell,
   .shell[data-lens="job"],
   .shell[data-lens="event"] {
@@ -1174,11 +1162,6 @@
     contain-intrinsic-size: auto 111px;
   }
 }
-@media (max-width: 380px) {
-  .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
-    padding-right: calc(var(--spacing) * 8);
-  }
-}
 /* Reduced motion: the save notice fades in place. Everything else in the
    shell already answers it (arrivals are opt-in below, and the global rule
    keeps transitions to opacity and color). */
@@ -1202,7 +1185,7 @@
   max-width: 15rem;
   padding: 0.6rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--color-ink) 13%, transparent);
-  border-radius: var(--map-radius-control);
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
@@ -1219,7 +1202,7 @@
 .mapCanvas :global(.bp-selected-popup .maplibregl-popup-content) {
   min-width: 17rem;
   padding: 0.8rem 0.85rem 0.72rem;
-  border-radius: 18px;
+  border-radius: var(--radius-menu);
   background: var(--color-card);
   box-shadow:
     0 1.4rem 3.8rem color-mix(in srgb, var(--color-ink) 15%, transparent),
@@ -1246,7 +1229,7 @@
   place-items: center;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-well);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
   color: var(--color-ink-2);
@@ -1412,7 +1395,7 @@
 }
 
 /* Details replace the result rail, keeping the selected place visible. */
-@media (min-width: 841px) {
+@media (min-width: 1024px) {
   .inspector {
     left: 16px;
     right: auto;
@@ -1433,7 +1416,7 @@
   }
 }
 
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   /* Four lenses share a 358px phone row: "Tuesday nights" was clipped at
      the control's full padding. */
   .lensBar :global(.ui-segment-label),
@@ -1466,7 +1449,7 @@
 /* Glass: on wide screens the map runs full width and the results rail,
    details and map controls float over it on frosted panels. Blue stays for
    focus, selection and the one primary action. */
-@media (min-width: 841px) {
+@media (min-width: 1024px) {
   .shell {
     --map-glass: color-mix(in srgb, var(--color-canvas) 78%, transparent);
     --map-glass-edge: color-mix(in srgb, var(--color-card) 72%, transparent);
@@ -1484,7 +1467,7 @@
     width: calc(var(--map-workspace-width) - 16px);
     overflow: hidden;
     border: 1px solid var(--map-glass-edge);
-    border-radius: 24px;
+    border-radius: var(--radius-card);
     background: var(--map-glass);
     box-shadow: var(--map-glass-shadow);
     -webkit-backdrop-filter: var(--map-glass-blur);
@@ -1559,20 +1542,20 @@
 .resultsRail[data-answered] .lensBar {
   padding-top: calc(var(--spacing) * 4);
 }
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   /* On phones the layout toggles float over the map; an answer needs no row. */
   .resultsRail[data-answered] .resultToolbar {
     display: none;
   }
 }
 
-/* A wider window gets more beside what is there: from 1600px the details
-   open beside the results instead of over them, and from 1840px the results
-   run in two columns with slightly larger type. */
-@media (min-width: 1600px) {
-  .shell,
-  .shell[data-lens="job"],
-  .shell[data-lens="event"] {
+/* A wider map gets more beside what is there: from 1344px of map (a 1600px
+   window beside the sidebar) the details open beside the results instead of
+   over them, and from 1584px the results run in two columns with slightly
+   larger type. Measured on the map itself, not the window, so these are
+   container queries, not breakpoints. */
+@container map-shell (min-width: 1344px) {
+  .shell > * {
     --map-workspace-width: clamp(560px, 32vw, 640px);
   }
   .shell[data-display="split"] .inspector {
@@ -1586,10 +1569,8 @@
     left: calc(var(--map-workspace-width) + 480px);
   }
 }
-@media (min-width: 1840px) {
-  .shell,
-  .shell[data-lens="job"],
-  .shell[data-lens="event"] {
+@container map-shell (min-width: 1584px) {
+  .shell > * {
     --map-workspace-width: clamp(880px, 44vw, 1120px);
   }
   .shell[data-display="split"] .inspector {

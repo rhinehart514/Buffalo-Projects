@@ -57,7 +57,7 @@
 }
 
 /* On a phone the bar button says "Add"; "project" stays for screen readers. */
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .addWord {
     position: absolute;
     overflow: hidden;

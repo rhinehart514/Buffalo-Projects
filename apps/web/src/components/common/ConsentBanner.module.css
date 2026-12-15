@@ -67,7 +67,7 @@
 }
 
 /* On a phone the row spans the screen, and only the question shows. */
-@media (max-width: 40rem) {
+@media (max-width: 639px) {
   .card {
     right: 8px;
     left: 8px;

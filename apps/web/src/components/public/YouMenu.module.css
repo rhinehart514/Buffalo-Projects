@@ -3,7 +3,7 @@
   display: grid;
   width: min(23rem, calc(100vw - 2rem));
   padding: calc(var(--spacing) * 2);
-  border-radius: 20px;
+  border-radius: var(--radius-menu);
   background: var(--color-canvas);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
@@ -25,7 +25,7 @@
   gap: calc(var(--spacing) * 3);
   margin: calc(var(--spacing) * -1);
   padding: calc(var(--spacing) * 1);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   text-decoration: none;
   transition: background-color var(--duration-micro) var(--ease-out);
 }
@@ -79,7 +79,7 @@
   height: 36px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   color: var(--color-ink-2);
   transition:
     background-color var(--duration-micro) var(--ease-out),
@@ -141,7 +141,7 @@
   align-items: center;
   gap: calc(var(--spacing) * 3);
   padding: 0 calc(var(--spacing) * 3);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   font-size: var(--text-body);
   text-decoration: none;
   transition: background-color var(--duration-micro) var(--ease-out);
@@ -200,15 +200,15 @@
   }
 
   .panel > :nth-child(3) {
-    animation-delay: 40ms;
+    animation-delay: var(--duration-stagger);
   }
 
   .panel > :nth-child(4) {
-    animation-delay: 80ms;
+    animation-delay: calc(var(--duration-stagger) * 2);
   }
 
   .panel > :nth-child(5) {
-    animation-delay: 120ms;
+    animation-delay: calc(var(--duration-stagger) * 3);
   }
 }
 

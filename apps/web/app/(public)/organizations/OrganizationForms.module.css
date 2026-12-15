@@ -319,7 +319,7 @@
   line-height: var(--leading-body);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .title {
     font-size: var(--text-number);
     line-height: var(--leading-ui);

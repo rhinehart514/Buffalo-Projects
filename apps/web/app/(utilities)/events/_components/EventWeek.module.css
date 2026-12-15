@@ -514,7 +514,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .inspector {
-    transition: opacity var(--duration-snap) linear;
+    transition: opacity var(--duration-snap) var(--ease-out);
 
     @starting-style {
       translate: none;
@@ -726,7 +726,7 @@
 }
 
 /* Phone: one day at a time, the days as a strip. */
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   /* Every chip stays in view: the row wraps instead of scrolling off. */
   .chips {
     width: 100%;

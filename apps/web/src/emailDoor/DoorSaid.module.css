@@ -15,7 +15,7 @@
   max-width: 100%;
   align-items: center;
   margin: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   padding: 0 calc(var(--spacing) * 5);
   background: var(--color-ink);
   color: var(--color-inverse);
@@ -23,7 +23,7 @@
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   box-shadow: var(--shadow-float);
-  animation: say-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: say-rise var(--duration-settle) var(--ease-out) backwards;
 }
 
 @keyframes say-rise {

@@ -64,7 +64,7 @@
   font-size: var(--text-micro);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .lane {
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 1);

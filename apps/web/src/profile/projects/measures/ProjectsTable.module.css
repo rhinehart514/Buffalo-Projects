@@ -169,7 +169,7 @@
   height: auto;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .faces {
     gap: calc(var(--spacing) * 2);
   }

@@ -87,7 +87,7 @@
   color: var(--color-link);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .row {
     grid-template-columns: 1fr;
     gap: calc(var(--spacing) * 0.5);

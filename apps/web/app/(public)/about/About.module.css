@@ -65,7 +65,7 @@
   line-height: var(--leading-ui);
 }
 
-@media (width <= 639px) {
+@media (max-width: 639px) {
   .releaseNav {
     grid-template-columns: 1fr;
   }

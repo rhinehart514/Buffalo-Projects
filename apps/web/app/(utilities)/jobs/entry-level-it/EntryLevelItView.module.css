@@ -55,7 +55,7 @@
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 0 transparent;
   font-size: var(--text-body);
@@ -97,7 +97,7 @@
     color: var(--color-link);
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .table thead {
     display: none;
   }

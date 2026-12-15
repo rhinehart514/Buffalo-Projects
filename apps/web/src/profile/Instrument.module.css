@@ -318,7 +318,7 @@ h1.statement {
   padding: 0 calc(var(--spacing) * 3);
   background: var(--color-hover);
   color: var(--color-ink);
-  transition: background-color var(--duration-micro) ease-out;
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -549,9 +549,9 @@ h1.statement {
   /* Hover is high-frequency: opacity and colour only, 120 ms. Selection
      fades its shadow in 150 ms; its shape (inset, radius) snaps. */
   transition:
-    opacity var(--duration-micro) ease-out,
-    background-color var(--duration-micro) ease-out,
-    box-shadow var(--duration-micro) ease-out;
+    opacity var(--duration-micro) var(--ease-out),
+    background-color var(--duration-micro) var(--ease-out),
+    box-shadow var(--duration-micro) var(--ease-out);
 }
 
 .row[data-cursor="true"]::before,
@@ -697,7 +697,7 @@ h1.statement {
   display: inline-flex;
   width: 14px;
   opacity: 0;
-  transition: opacity var(--duration-micro) ease-out;
+  transition: opacity var(--duration-micro) var(--ease-out);
 }
 
 .cell:is(:focus-visible, [aria-expanded="true"]) .chevron {
@@ -715,7 +715,7 @@ h1.statement {
 }
 
 .cell .chevron svg {
-  transition: transform var(--duration-micro) ease-out;
+  transition: transform var(--duration-micro) var(--ease-out);
 }
 
 .sharedCell {
@@ -947,7 +947,7 @@ a.name:focus-visible,
 
 /* A word that changed: the new one settles in from just below. */
 .swap {
-  animation: fade 260ms ease-out backwards;
+  animation: fade var(--duration-settle) var(--ease-out) backwards;
 }
 
 /* On People the person's work follows their name by one beat. */
@@ -994,7 +994,7 @@ a.name:focus-visible,
 .choice {
   transition-property: scale, background-color, color, box-shadow;
   transition-duration: var(--duration-micro);
-  transition-timing-function: ease-out;
+  transition-timing-function: var(--ease-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1192,7 +1192,7 @@ a.name:focus-visible,
   cursor: pointer;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  transition: background-color var(--duration-micro) ease-out;
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -1367,7 +1367,7 @@ a.name:focus-visible,
   /* The move starts under the call's name: 8 in, the 44 tile, then 12. */
 }
 
-@media (max-width: 720px) {
+@media (max-width: 639px) {
   .screen {
     padding: 0 calc(var(--spacing) * 4)
       calc(calc(var(--spacing) * 8) + env(safe-area-inset-bottom));
@@ -1734,7 +1734,7 @@ a.name:focus-visible,
   width: 420px;
   /* 11 + the edge = 12 in: its r12 controls nest, 12 + 12 = 24. */
   padding: calc(var(--spacing) * 3);
-  border-radius: 24px;
+  border-radius: var(--radius-menu);
 }
 
 /* The switch is a plane, so it sits on the page edge with the row planes. */
@@ -1746,7 +1746,7 @@ a.name:focus-visible,
   gap: calc(var(--spacing) * 0.5);
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
     calc(var(--spacing) * 1) calc(var(--spacing) * 1);
-  border-radius: 18px;
+  border-radius: var(--radius-well);
   background: var(--color-well);
 }
 
@@ -1754,7 +1754,7 @@ a.name:focus-visible,
   height: 30px;
   padding: 0 calc(var(--spacing) * 3.5);
   border: 1px solid transparent; /* forced colours draw the chosen one */
-  border-radius: 15px; /* the r18 track less its 3 px inset */
+  border-radius: var(--radius-tag);
   background: transparent;
   color: var(--color-ink-2);
   cursor: pointer;
@@ -2069,18 +2069,6 @@ a.name:focus-visible,
   }
 }
 
-/* The narrowest phones: the count goes to the screen reader only, so the
-   four actions and clear still fit on one line. */
-@media (max-width: 359px) {
-  .capsule:not([data-size="small"]) > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
 .laneDetail {
   position: relative;
   display: flex;
@@ -2136,11 +2124,11 @@ a.name:focus-visible,
   align-items: center;
   gap: calc(var(--spacing) * 3);
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  transition: background var(--duration-micro) ease-out;
+  transition: background var(--duration-micro) var(--ease-out);
 }
 
 .findItem[aria-selected="true"] {
@@ -2249,7 +2237,7 @@ a.name:focus-visible,
       150px,
       220px
     );
-  transition: background-color var(--duration-micro) ease-out;
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -2357,7 +2345,7 @@ a.name:focus-visible,
  * Wide: each Team section reads like settings people know, the section's
  * name and what it is for on the left, what you act on to the right.
  */
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .teamPage {
     max-width: 1120px;
     gap: calc(var(--spacing) * 14);
@@ -2487,7 +2475,7 @@ a.name:focus-visible,
 
 /* Narrow Team: rows hang their 8 px hover ground outside, so labels, faces
    and names start on the title's edge. */
-@media (max-width: 1099px) {
+@media (max-width: 1023px) {
   .teamGroup {
     margin-inline: calc(var(--spacing) * -2);
   }
@@ -2552,7 +2540,7 @@ a.name:focus-visible,
 :is(.primary, [data-variant="move"]) {
   transition-property: scale, background-color, box-shadow, color;
   transition-duration: var(--duration-micro);
-  transition-timing-function: ease-out;
+  transition-timing-function: var(--ease-out);
 }
 
 :is(.primary, [data-variant="move"]):not(:disabled):active {
@@ -2603,12 +2591,12 @@ a.name:focus-visible,
   position: absolute;
   inset: auto 12px 0;
   height: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-pill);
   background: var(--color-ink-3);
   content: "";
   opacity: 0.5;
   transform-origin: left;
-  animation: said-runs var(--said-for, 4200ms) linear both;
+  animation: said-runs var(--said-for) linear both;
 }
 
 .capsule[data-said]:focus-within::after {
@@ -2655,7 +2643,7 @@ a.name:focus-visible,
 
 /* A phone has no room beside a move: a panel rises as a sheet above the
    the foot of the screen, its full width, and scrolls inside itself. */
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .panel,
   .floats > .panel,
   .panel[data-flip="true"] {
@@ -2675,7 +2663,7 @@ a.name:focus-visible,
 
 /* A phone: the team switcher goes under the team's name, the screen's width,
    and scrolls sideways when the teams' names run past it. */
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .teamHead {
     flex-direction: column;
     align-items: stretch;
@@ -2690,54 +2678,6 @@ a.name:focus-visible,
   .teamHead > .segmented > .segment {
     flex: none;
     white-space: nowrap;
-  }
-}
-
-/* A wide window: Team in two columns, the Organization's work beside the
-   people and their settings. The head spans both. */
-@media (min-width: 1800px) {
-  .teamPage {
-    display: block;
-    max-width: none;
-    columns: 2;
-    column-gap: calc(var(--spacing) * 18);
-  }
-
-  .teamPage > * {
-    break-inside: avoid;
-    margin-bottom: calc(var(--spacing) * 14);
-  }
-
-  .teamPage > .teamHead,
-  .teamPage > .teamGroup:has(.teamProducts) {
-    column-span: all;
-  }
-
-  /* A column drops its last margin before a spanner: the spanner keeps the gap. */
-  .teamPage > .teamGroup:has(.teamProducts) {
-    margin-top: calc(var(--spacing) * 14);
-  }
-
-  /* Half the room each: a narrower label column, and the control takes only
-     what it needs, so what a row says keeps its line. */
-  .teamGroup {
-    grid-template-columns: 208px minmax(0, 1fr);
-    column-gap: calc(var(--spacing) * 6);
-  }
-
-  /* One line, so the line under it never collides with a wrapped name. */
-  .teamGroup > .groupLabel {
-    white-space: nowrap;
-  }
-
-  .teamRow,
-  .teamGroup:last-child .teamRow {
-    grid-template-columns: 160px minmax(0, 1fr) auto;
-  }
-
-  /* A person: name, their place on the team, what they share, the move. */
-  .teamRow:has(> [data-slot="face"]) {
-    grid-template-columns: 160px max-content minmax(0, 1fr) auto;
   }
 }
 
@@ -2785,7 +2725,7 @@ a.name:focus-visible,
   box-shadow: var(--shadow-card);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .teamGroup > .groupLabel {
     padding-top: calc(var(--spacing) * 2.5);
     font-size: var(--text-title);
@@ -2810,7 +2750,7 @@ a.name:focus-visible,
   position: relative;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .teamPage {
     max-width: none;
     gap: calc(var(--spacing) * 4);
@@ -2825,7 +2765,7 @@ a.name:focus-visible,
 /* Room for two: the Organization's work and people on the leading side,
    products and settings beside them. A section's name heads its own plate,
    and every row keeps its face or picture inside it. */
-@media (min-width: 1320px) {
+@media (min-width: 1280px) {
   .teamPage {
     display: block;
     columns: 2;
@@ -2912,7 +2852,7 @@ a.name:focus-visible,
 /* Inviting stays the quiet line it was. */
 
 /* A setting's name keeps one line beside what it does. */
-@media (min-width: 1320px) {
+@media (min-width: 1280px) {
   .teamRow,
   .teamGroup:last-child .teamRow {
     grid-template-columns: 176px minmax(0, 1fr) auto;
@@ -2959,19 +2899,19 @@ a.name:focus-visible,
 
 @media (prefers-reduced-motion: no-preference) {
   .waitRows > span {
-    animation: wait-breathe 2s ease-in-out infinite;
+    animation: wait-breathe var(--duration-ambient) var(--ease-in-out) infinite;
   }
 
   .waitRows > span:nth-child(2) {
-    animation-delay: 120ms;
+    animation-delay: calc(var(--duration-stagger) * 3);
   }
 
   .waitRows > span:nth-child(3) {
-    animation-delay: 240ms;
+    animation-delay: calc(var(--duration-stagger) * 6);
   }
 
   .waitRows > span:nth-child(4) {
-    animation-delay: 360ms;
+    animation-delay: calc(var(--duration-stagger) * 9);
   }
 }
 
@@ -2989,17 +2929,18 @@ a.name:focus-visible,
   :is(.primary, [data-variant="move"]),
   :is(.quiet, [data-variant="move-quiet"]) {
     transition:
-      background-color var(--duration-micro) ease-out,
-      color var(--duration-micro) ease-out,
-      box-shadow var(--duration-micro) ease-out,
-      scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      background-color var(--duration-micro) var(--ease-out),
+      color var(--duration-micro) var(--ease-out),
+      box-shadow var(--duration-micro) var(--ease-out),
+      scale var(--duration-settle) var(--ease-settle);
   }
 
   :is(.primary, [data-variant="move"]):not(:disabled):active,
   :is(.quiet, [data-variant="move-quiet"]):not(:disabled):active {
     scale: 0.96;
     transition-duration:
-      var(--duration-micro), var(--duration-micro), var(--duration-micro), 70ms;
+      var(--duration-micro), var(--duration-micro), var(--duration-micro),
+      var(--duration-micro);
   }
 }
 
@@ -3018,7 +2959,7 @@ a.name:focus-visible,
 /* ── Workspace: the list beside the open project ────────────────────── */
 
 /* Wide, with a pointer: the page keeps its wider leading gutter. */
-@media (hover: hover) and (min-width: 861px) {
+@media (hover: hover) and (min-width: 1024px) {
   .screen {
     padding-inline: calc(var(--spacing) * 14) calc(var(--spacing) * 8);
   }
@@ -3118,7 +3059,7 @@ a.name:focus-visible,
     background: var(--color-action);
     content: "";
     opacity: 0;
-    transition: opacity var(--duration-micro) ease-out;
+    transition: opacity var(--duration-micro) var(--ease-out);
   }
 
   .workspaceDivider:focus-visible::after,

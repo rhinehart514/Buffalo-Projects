@@ -271,7 +271,7 @@
 }
 
 /* On a phone the name sits over what it says, the action at the right. */
-@media (max-width: 560px) {
+@media (max-width: 639px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: calc(var(--spacing) * 0.5);

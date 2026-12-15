@@ -142,7 +142,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .step {
     padding-top: calc(var(--spacing) * 8);
   }

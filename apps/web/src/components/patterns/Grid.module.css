@@ -393,7 +393,7 @@
 /* A touch screen wide enough for the table (a tablet, a touch laptop): the
    40px row is too small a target, so rows and their small controls grow
    to a fingertip. Widths stay as they are, so no column moves. */
-@media (pointer: coarse) and (min-width: 768px) {
+@media (pointer: coarse) and (min-width: 640px) {
   .row,
   .row > td {
     height: var(--size-touch);
@@ -407,7 +407,7 @@
 }
 
 /* A phone: each row is two lines, the name and a figure, then the rest. */
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .table,
   .table tbody {
     display: block;

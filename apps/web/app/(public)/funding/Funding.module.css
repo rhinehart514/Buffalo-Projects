@@ -127,7 +127,7 @@
     text-decoration-color: currentColor;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -193,7 +193,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .fit {
     padding: calc(var(--spacing) * 4);
   }

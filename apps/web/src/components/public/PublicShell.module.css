@@ -342,13 +342,6 @@
   padding: 0 calc(var(--spacing) * 2.5);
 }
 
-@media (max-width: 380px) {
-  /* The words go; the mark stays as the home link. */
-  .barWord {
-    display: none;
-  }
-}
-
 /* ── Menu sheet ────────────────────────────────────────────────────── */
 
 .menu {
