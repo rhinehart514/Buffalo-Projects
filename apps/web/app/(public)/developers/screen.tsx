@@ -5,6 +5,8 @@ import cliPackage from "../../../../cli/package.json";
 import {
   BUILDER_TOOLS,
   CLAUDE_CODE_COMMANDS,
+  EVENTS_CALENDAR_URL,
+  EVENTS_CURL,
   EVENTS_WIDGET_SNIPPET,
   FUNDING_WIDGET_SNIPPET,
   GENERIC_MCP_CONFIG,
@@ -24,6 +26,7 @@ import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
+import { EVENTS_PARAMETERS } from "@/events/restParameters";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 import { cn } from "@/lib/utils";
 import { agentClients } from "@/profile/public/record/agentClients";
@@ -258,6 +261,86 @@ function McpSetup() {
   );
 }
 
+function ParameterTable({
+  caption,
+  rows,
+}: {
+  caption: string;
+  rows: readonly { name: string; values: string }[];
+}) {
+  return (
+    <div className="mt-8 overflow-x-auto">
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th
+              scope="col"
+              className="w-[38%] py-3 pr-4 font-medium text-ink sm:w-42.5 sm:pr-6"
+            >
+              Parameter
+            </th>
+            <th scope="col" className="py-3 font-medium text-ink">
+              Values
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((parameter) => (
+            <tr key={parameter.name} className="border-b border-line align-top">
+              <td className="break-all py-3 pr-4 font-sans text-control text-ink sm:pr-6">
+                {parameter.name}
+              </td>
+              <td className="py-3 text-ink-2">{parameter.values}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function EventsApiReference() {
+  return (
+    <DocSection id="events-api" eyebrow="Events API" title="GET /api/events">
+      <p className={cn("mt-5", prose)}>
+        Returns upcoming events, soonest first: the same search, filters and
+        response as the MCP&apos;s <Code>search_events</Code>. Every parameter
+        is optional. An invalid value returns HTTP 400 with an{" "}
+        <Code>error</Code> that names the parameter. Each event carries its
+        organizer, <Code>sourceUrl</Code> and <Code>checkedAt</Code>; the
+        organizer stays the authority on time, place and registration.
+      </p>
+      <div className="mt-6">
+        <CodeBlock label="Events API request">{EVENTS_CURL}</CodeBlock>
+      </div>
+      <ParameterTable
+        caption="Events API query parameters"
+        rows={EVENTS_PARAMETERS}
+      />
+      <h3 className="mt-12 text-read font-medium text-ink">
+        Citywide calendar
+      </h3>
+      <p className={cn("mt-3", prose)}>
+        Subscribe any calendar app to{" "}
+        <a className={inlineLink} href="/events/calendar.ics">
+          {EVENTS_CALENDAR_URL}
+        </a>{" "}
+        for every published event. Add <Code>?topic=tech</Code> (or any topic
+        above) for one topic. The same events come as{" "}
+        <a className={inlineLink} href="/events/feed.xml">
+          RSS
+        </a>{" "}
+        and{" "}
+        <a className={inlineLink} href="/events/feed.json">
+          JSON Feed
+        </a>
+        .
+      </p>
+    </DocSection>
+  );
+}
+
 function JobsApiReference() {
   return (
     <DocSection id="jobs-api" eyebrow="Jobs API" title="GET /api/jobs">
@@ -266,37 +349,10 @@ function JobsApiReference() {
         invalid value returns HTTP 400 with an <Code>error</Code> message that
         lists the allowed values.
       </p>
-      <div className="mt-8 overflow-x-auto">
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">Jobs API query parameters</caption>
-          <thead>
-            <tr className="border-b border-line">
-              <th
-                scope="col"
-                className="w-[38%] py-3 pr-4 font-medium text-ink sm:w-42.5 sm:pr-6"
-              >
-                Parameter
-              </th>
-              <th scope="col" className="py-3 font-medium text-ink">
-                Values
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {JOBS_PARAMETERS.map((parameter) => (
-              <tr
-                key={parameter.name}
-                className="border-b border-line align-top"
-              >
-                <td className="break-all py-3 pr-4 font-sans text-control text-ink sm:pr-6">
-                  {parameter.name}
-                </td>
-                <td className="py-3 text-ink-2">{parameter.values}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ParameterTable
+        caption="Jobs API query parameters"
+        rows={JOBS_PARAMETERS}
+      />
       <h3 className="mt-12 text-read font-medium text-ink">Sample response</h3>
       <p className={cn("mt-3", prose)}>
         A real response from October 26, 2026, trimmed to one job and the main
@@ -714,6 +770,7 @@ export function DevelopersScreen() {
       <Quickstart />
       <McpSetup />
       <JobsApiReference />
+      <EventsApiReference />
       <ReportListing />
       <Organizations />
       <Widgets />

@@ -420,11 +420,11 @@ export const EVENTS_MCP_INSTRUCTIONS = [
   "Never imply that Buffalo Projects runs, endorses, or confirmed an event, or registered anyone.",
 ] as const;
 
-/** Register the Events read tools on the public server. */
-export function registerEventsMcpTools(
-  server: McpServer,
-  options: EventsMcpServerOptions = {},
-): void {
+export type SearchEventsInput = z.output<typeof searchEventsMcpInputSchema>;
+export type SearchEventsResult = z.infer<typeof searchEventsMcpOutputSchema>;
+
+/** The live readers every Events tool shares, or the fixed ones tests pass. */
+function eventsReaders(options: EventsMcpServerOptions) {
   const readSnapshot = async () =>
     options.snapshot ??
     (await (await import("./readContext")).readEventContext()).snapshot;
@@ -447,6 +447,78 @@ export function registerEventsMcpTools(
       );
     });
   };
+  return { readSnapshot, today, listedAfter };
+}
+
+/**
+ * One search of published events: search_events answers with it on /mcp and
+ * GET /api/events over HTTP, so the two can never disagree.
+ */
+export async function searchAgentEvents(
+  input: SearchEventsInput,
+  options: EventsMcpServerOptions = {},
+): Promise<SearchEventsResult> {
+  const { readSnapshot, today, listedAfter } = eventsReaders(options);
+  const snapshot = await readSnapshot();
+  const from = input.from ?? today();
+  const to = input.to ?? null;
+  const series = sameEventDates(snapshot.events, from);
+  const venue = input.venue?.trim() || null;
+  const venueSlugWanted = venue === null ? null : requestedVenueSlug(venue);
+  const atVenue =
+    venue === null || venueSlugWanted === null
+      ? snapshot.events
+      : snapshot.events.filter((event) =>
+          isAtVenue(event, venue, venueSlugWanted),
+        );
+  const candidates = input.newSince
+    ? await listedAfter(atVenue, input.newSince)
+    : atVenue;
+  const result = searchEvents(candidates, {
+    text: input.query?.trim() || null,
+    from,
+    to,
+    host: input.host?.trim() || null,
+    type: input.type?.trim() || null,
+    topics: input.topic ?? null,
+    offset: input.offset,
+    limit: input.limit,
+  });
+  return searchEventsMcpOutputSchema.parse({
+    events: result.matches.map((match) => {
+      const full = toAgentEvent(match.event, match.nextDate);
+      return input.detail === "full"
+        ? full
+        : summarizeEvent(full, from, series);
+    }),
+    pagination: {
+      offset: input.offset,
+      limit: input.limit,
+      nextOffset: result.nextOffset,
+      totalMatching: result.totalMatching,
+    },
+    coverage: {
+      generatedAt: snapshot.generatedAt,
+      publishedEventCount: snapshot.events.length,
+      from,
+      to,
+      venue: venueSlugWanted
+        ? {
+            slug: venueSlugWanted,
+            pageUrl: agentPageUrl(venuePath(venueSlugWanted)),
+          }
+        : undefined,
+    },
+    guidance: eventsGuidance(),
+  });
+}
+
+/** Register the Events read tools on the public server. */
+export function registerEventsMcpTools(
+  server: McpServer,
+  options: EventsMcpServerOptions = {},
+): void {
+  const { readSnapshot, today } = eventsReaders(options);
 
   server.registerTool(
     "search_events",
@@ -458,62 +530,7 @@ export function registerEventsMcpTools(
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    async (input) => {
-      const snapshot = await readSnapshot();
-      const from = input.from ?? today();
-      const to = input.to ?? null;
-      const series = sameEventDates(snapshot.events, from);
-      const venue = input.venue?.trim() || null;
-      const venueSlugWanted = venue === null ? null : requestedVenueSlug(venue);
-      const atVenue =
-        venue === null || venueSlugWanted === null
-          ? snapshot.events
-          : snapshot.events.filter((event) =>
-              isAtVenue(event, venue, venueSlugWanted),
-            );
-      const candidates = input.newSince
-        ? await listedAfter(atVenue, input.newSince)
-        : atVenue;
-      const result = searchEvents(candidates, {
-        text: input.query?.trim() || null,
-        from,
-        to,
-        host: input.host?.trim() || null,
-        type: input.type?.trim() || null,
-        topics: input.topic ?? null,
-        offset: input.offset,
-        limit: input.limit,
-      });
-      return jsonResult(
-        searchEventsMcpOutputSchema.parse({
-          events: result.matches.map((match) => {
-            const full = toAgentEvent(match.event, match.nextDate);
-            return input.detail === "full"
-              ? full
-              : summarizeEvent(full, from, series);
-          }),
-          pagination: {
-            offset: input.offset,
-            limit: input.limit,
-            nextOffset: result.nextOffset,
-            totalMatching: result.totalMatching,
-          },
-          coverage: {
-            generatedAt: snapshot.generatedAt,
-            publishedEventCount: snapshot.events.length,
-            from,
-            to,
-            venue: venueSlugWanted
-              ? {
-                  slug: venueSlugWanted,
-                  pageUrl: agentPageUrl(venuePath(venueSlugWanted)),
-                }
-              : undefined,
-          },
-          guidance: eventsGuidance(),
-        }),
-      );
-    },
+    async (input) => jsonResult(await searchAgentEvents(input, options)),
   );
 
   server.registerTool(

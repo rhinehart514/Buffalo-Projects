@@ -51,6 +51,7 @@ ${llmsPageLinks([tuesdaysPage])}
 
 ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
+- [Events API](${SITE_URL}/api/events): Free JSON, no key. Upcoming events soonest first, the same search and response as the MCP's search_events: q, topic, from, to, host, venue, type, newSince, limit up to 50, offset. Parameters are documented at /developers#events-api. Every published event as a calendar to subscribe to: ${SITE_URL}/events/calendar.ics.
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks([eventIndexPage()])}

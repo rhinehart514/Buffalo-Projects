@@ -9,11 +9,11 @@ import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
 export const PUBLIC_MCP_IDENTITY = {
   name: "io.github.rhinehart514/buffalo-projects",
   title: "Buffalo Projects",
-  version: "1.2.1",
+  version: "1.2.2",
 } as const;
 
 export const PUBLIC_MCP_DESCRIPTION =
-  "Free, sourced Buffalo and Western New York jobs, events, organizations, funding and project address checks. No key.";
+  "Free, sourced Buffalo and Western New York jobs, events, organizations and startup funding. No key.";
 
 /**
  * The tools `/mcp` registers, for the card, llms.txt and the agent pages.
