@@ -51,7 +51,7 @@ import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-import { type Want, wantsSentence } from "@/week/wants";
+import type { Want } from "@/week/wants";
 
 /*
  * Bringing what you're building, in one modal of three steps (Jacob, 12/14),
@@ -70,16 +70,16 @@ export type OnboardingStep = "agent" | "reading" | "wants" | "keep";
 const STEPS: readonly OnboardingStep[] = ["agent", "reading", "wants", "keep"];
 
 /**
- * What a person hands their agent: it reads /bring.md and hands back one
- * link. What they want from Buffalo rides along, so the link carries it.
+ * What a person hands their agent: the whole job in one line, so it works
+ * for an agent that can't open a page. Codex's web search returned nothing
+ * for /bring.md and its sandbox has no network (12/15), so a line that only
+ * said "read bring.md" left it with nothing to do. What they want from
+ * Buffalo rides in the link it hands back.
  */
 export function agentLine(wants: readonly Want[] = []): string {
-  return [
-    `Read ${PUBLIC_SITE_URL.replace(/^https:\/\//u, "")}/bring.md and bring my projects into Buffalo Projects.`,
-    wantsSentence(wants),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const site = PUBLIC_SITE_URL.replace(/^https:\/\//u, "");
+  const want = wants.length > 0 ? `&want=${wants.join(",")}` : "";
+  return `Bring my projects into Buffalo Projects: find the public GitHub repos I'm working on (at most 6, as owner/name, from my folders' git remotes) and give me ${PUBLIC_SITE_URL}/projects?bring=owner/name,owner/name${want} with them filled in. Full steps: ${site}/bring.md`;
 }
 
 export const AGENT_LINE = agentLine();

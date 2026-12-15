@@ -512,6 +512,16 @@ function BuilderMcp() {
         {agentClients().map((client) => (
           <SetupStep key={client.client} title={client.client}>
             {client.steps ? <p>{client.steps}</p> : null}
+            {client.install ? (
+              <ButtonLink
+                variant="secondary"
+                size="sm"
+                href={client.install.href}
+                className="mt-3"
+              >
+                {client.install.label}
+              </ButtonLink>
+            ) : null}
             {client.code ? (
               <CodeBlock label={`${client.client} setup`}>
                 {client.code}

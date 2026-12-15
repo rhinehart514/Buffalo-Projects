@@ -6,7 +6,7 @@ import { agentClients } from "./agentClients";
 import styles from "./Record.module.css";
 
 import { say } from "@/components/patterns/Say/say";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { timeAgo } from "@/profile/public/components/checkedAgo";
@@ -100,6 +100,15 @@ export function ConnectAgent({
           <dd>
             {client.steps ? (
               <span className={styles["quiet"]}>{client.steps}</span>
+            ) : null}
+            {client.install ? (
+              <ButtonLink
+                variant="secondary"
+                size="sm"
+                href={client.install.href}
+              >
+                {client.install.label}
+              </ButtonLink>
             ) : null}
             {client.code ? (
               <span className={styles["copyRow"]}>
