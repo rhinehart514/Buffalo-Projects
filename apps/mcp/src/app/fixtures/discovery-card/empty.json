@@ -1,0 +1,25 @@
+{
+  "about": "A search that matched nothing.",
+  "input": {
+    "query": "underwater basket weaving"
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"jobs\":[],\"pagination\":{\"totalMatching\":0,\"nextCursor\":null},\"coverage\":{\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"generatedAt\":\"2026-10-23T11:30:00.000Z\"}}"
+      }
+    ],
+    "structuredContent": {
+      "jobs": [],
+      "pagination": {
+        "totalMatching": 0,
+        "nextCursor": null
+      },
+      "coverage": {
+        "checkedAt": "2026-10-23T11:17:15.262Z",
+        "generatedAt": "2026-10-23T11:30:00.000Z"
+      }
+    }
+  }
+}

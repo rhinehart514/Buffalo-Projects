@@ -1,0 +1,377 @@
+{
+  "about": "A team standup: chips, columns, waiting handoffs. Edit Owner to see buffalo.column.",
+  "result": {
+    "json": {
+      "team": {
+        "id": "t1",
+        "name": "469 Franklin",
+        "role": "owner"
+      },
+      "people": [
+        {
+          "name": "Jacob"
+        },
+        {
+          "name": "Maya"
+        },
+        {
+          "name": "Dev"
+        }
+      ],
+      "columns": [
+        {
+          "id": "owner",
+          "name": "Owner",
+          "kind": "value",
+          "valueType": "text"
+        },
+        {
+          "id": "days",
+          "name": "Days",
+          "kind": "formula",
+          "formula": "daysWorked"
+        },
+        {
+          "id": "shipped",
+          "name": "Shipped",
+          "kind": "value",
+          "valueType": "boolean"
+        }
+      ],
+      "groupings": [
+        {
+          "id": "g1",
+          "name": "By owner"
+        }
+      ],
+      "rows": [
+        {
+          "project": {
+            "id": "busy-one",
+            "name": "Harbor Lights",
+            "line": "",
+            "status": "active"
+          },
+          "focus": "Worked 5 of the last 28 days.",
+          "quiet": false,
+          "stage": "building",
+          "health": {
+            "score": 42,
+            "urgent": [
+              {
+                "fact": "Harbor Lights has no site",
+                "points": 20
+              }
+            ]
+          },
+          "weekDays": [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+          "cells": {
+            "owner": {
+              "kind": "value",
+              "value": "Maya",
+              "by": {
+                "kind": "agent",
+                "name": "Jacob",
+                "label": "Claude (signed in)"
+              },
+              "at": "2026-12-15T19:00:00.000Z"
+            },
+            "days": {
+              "kind": "formula",
+              "value": 12
+            },
+            "shipped": {
+              "kind": "value",
+              "value": true
+            }
+          }
+        },
+        {
+          "project": {
+            "id": "bp-ledger",
+            "name": "Snowplow Ledger",
+            "line": "",
+            "status": "active"
+          },
+          "focus": "Worked 5 of the last 28 days.",
+          "quiet": false,
+          "stage": "building",
+          "health": {
+            "score": 30,
+            "urgent": [
+              {
+                "fact": "Snowplow Ledger has no site",
+                "points": 20
+              }
+            ]
+          },
+          "weekDays": [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+          "cells": {
+            "owner": {
+              "kind": "value",
+              "value": "Dev",
+              "by": {
+                "kind": "agent",
+                "name": "Jacob",
+                "label": "Claude (signed in)"
+              },
+              "at": "2026-12-15T19:00:00.000Z"
+            },
+            "days": {
+              "kind": "formula",
+              "value": 12
+            },
+            "shipped": {
+              "kind": "value",
+              "value": true
+            }
+          }
+        },
+        {
+          "project": {
+            "id": "quiet-one",
+            "name": "Rust Belt Recipes",
+            "line": "",
+            "status": "active"
+          },
+          "focus": "No progress in 30 days.",
+          "quiet": true,
+          "stage": "building",
+          "health": {
+            "score": 8,
+            "urgent": [
+              {
+                "fact": "Rust Belt Recipes has no site",
+                "points": 20
+              }
+            ]
+          },
+          "weekDays": [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+          "cells": {
+            "owner": null,
+            "days": {
+              "kind": "formula",
+              "value": 12
+            },
+            "shipped": {
+              "kind": "value",
+              "value": true
+            }
+          }
+        }
+      ],
+      "readings": {
+        "reallyWorkedOn": 1.4,
+        "teamWeekDays": [1, 2, 3, 0, 4, 5, 2, 1, 0, 3, 6, 4]
+      },
+      "view": null,
+      "open": [
+        {
+          "projectId": "busy-one"
+        },
+        {
+          "projectId": "busy-one"
+        }
+      ]
+    }
+  },
+  "calls": [
+    {
+      "name": "buffalo.team",
+      "arguments": {
+        "grouping": "g1"
+      },
+      "result": {
+        "json": {
+          "team": {
+            "id": "t1",
+            "name": "469 Franklin",
+            "role": "owner"
+          },
+          "people": [
+            {
+              "name": "Jacob"
+            },
+            {
+              "name": "Maya"
+            },
+            {
+              "name": "Dev"
+            }
+          ],
+          "columns": [
+            {
+              "id": "owner",
+              "name": "Owner",
+              "kind": "value",
+              "valueType": "text"
+            },
+            {
+              "id": "days",
+              "name": "Days",
+              "kind": "formula",
+              "formula": "daysWorked"
+            },
+            {
+              "id": "shipped",
+              "name": "Shipped",
+              "kind": "value",
+              "valueType": "boolean"
+            }
+          ],
+          "groupings": [
+            {
+              "id": "g1",
+              "name": "By owner"
+            }
+          ],
+          "rows": [
+            {
+              "project": {
+                "id": "busy-one",
+                "name": "Harbor Lights",
+                "line": "",
+                "status": "active"
+              },
+              "focus": "Worked 5 of the last 28 days.",
+              "quiet": false,
+              "stage": "building",
+              "health": {
+                "score": 42,
+                "urgent": [
+                  {
+                    "fact": "Harbor Lights has no site",
+                    "points": 20
+                  }
+                ]
+              },
+              "weekDays": [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+              "cells": {
+                "owner": {
+                  "kind": "value",
+                  "value": "Maya",
+                  "by": {
+                    "kind": "agent",
+                    "name": "Jacob",
+                    "label": "Claude (signed in)"
+                  },
+                  "at": "2026-12-15T19:00:00.000Z"
+                },
+                "days": {
+                  "kind": "formula",
+                  "value": 12
+                },
+                "shipped": {
+                  "kind": "value",
+                  "value": true
+                }
+              }
+            },
+            {
+              "project": {
+                "id": "bp-ledger",
+                "name": "Snowplow Ledger",
+                "line": "",
+                "status": "active"
+              },
+              "focus": "Worked 5 of the last 28 days.",
+              "quiet": false,
+              "stage": "building",
+              "health": {
+                "score": 30,
+                "urgent": [
+                  {
+                    "fact": "Snowplow Ledger has no site",
+                    "points": 20
+                  }
+                ]
+              },
+              "weekDays": [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+              "cells": {
+                "owner": {
+                  "kind": "value",
+                  "value": "Dev",
+                  "by": {
+                    "kind": "agent",
+                    "name": "Jacob",
+                    "label": "Claude (signed in)"
+                  },
+                  "at": "2026-12-15T19:00:00.000Z"
+                },
+                "days": {
+                  "kind": "formula",
+                  "value": 12
+                },
+                "shipped": {
+                  "kind": "value",
+                  "value": true
+                }
+              }
+            },
+            {
+              "project": {
+                "id": "quiet-one",
+                "name": "Rust Belt Recipes",
+                "line": "",
+                "status": "active"
+              },
+              "focus": "No progress in 30 days.",
+              "quiet": true,
+              "stage": "building",
+              "health": {
+                "score": 8,
+                "urgent": [
+                  {
+                    "fact": "Rust Belt Recipes has no site",
+                    "points": 20
+                  }
+                ]
+              },
+              "weekDays": [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
+              "cells": {
+                "owner": null,
+                "days": {
+                  "kind": "formula",
+                  "value": 12
+                },
+                "shipped": {
+                  "kind": "value",
+                  "value": true
+                }
+              }
+            }
+          ],
+          "readings": {
+            "reallyWorkedOn": 1.4,
+            "teamWeekDays": [1, 2, 3, 0, 4, 5, 2, 1, 0, 3, 6, 4]
+          },
+          "view": {
+            "groupingId": "g1",
+            "groups": [
+              {
+                "group": "Maya",
+                "projectIds": ["busy-one"]
+              },
+              {
+                "group": "Dev",
+                "projectIds": ["bp-ledger"]
+              },
+              {
+                "group": null,
+                "projectIds": ["quiet-one"]
+              }
+            ]
+          },
+          "open": [
+            {
+              "projectId": "busy-one"
+            },
+            {
+              "projectId": "busy-one"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "about": "A result with no jobs or events.",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "No results."
+      }
+    ]
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "about": "search_jobs: a page of jobs with a next page. Try Next or Search.",
+  "input": {
+    "query": "operations",
+    "limit": 3
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"jobs\":[{\"id\":\"43north-jobs-43north-org-jobs:a3e68280-67ae-4e0f-864e-5af0dca04c14\",\"title\":\"Commercial Operations Manager\",\"employer\":\"Centivo\",\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"freshness\":\"current\",\"applicationUrl\":\"https://jobs.ashbyhq.com/centivo/a3e68280-67ae-4e0f-864e-5af0dca04c14?utm_source=jobs.43north.org\",\"workMode\":\"remote\",\"employmentType\":\"full_time\",\"postedAt\":\"2026-09-14T00:00:00Z\",\"deadline\":null,\"location\":{\"display\":\"Buffalo, New York, United States; Remote\"},\"source\":{\"organization\":\"43North\",\"sourceUrl\":\"https://jobs.43north.org/jobs\"},\"compensation\":{\"provenance\":\"disclosed\",\"display\":\"$110,000–$120,000 per year\"},\"facts\":{\"pay\":{\"value\":{\"min\":110000,\"max\":120000,\"period\":\"year\",\"currency\":\"USD\"},\"quote\":null,\"origin\":\"source-field\"}},\"attributes\":{\"workMode\":{\"value\":\"remote\",\"basis\":\"posting\"}}},{\"id\":\"43north-jobs-43north-org-jobs:96d3d654-96d5-459b-b320-f96a6fccb8c8\",\"title\":\"Associate Consultant, Customer Energy Solutions\",\"employer\":\"E Source\",\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"freshness\":\"current\",\"applicationUrl\":\"https://jobs.ashbyhq.com/e-source/96d3d654-96d5-459b-b320-f96a6fccb8c8?utm_source=jobs.43north.org\",\"workMode\":\"remote\",\"employmentType\":\"full_time\",\"postedAt\":\"2026-10-15T00:00:00Z\",\"deadline\":null,\"location\":{\"display\":\"United States\"},\"source\":{\"organization\":\"43North\",\"sourceUrl\":\"https://jobs.43north.org/jobs\"},\"compensation\":{\"provenance\":\"disclosed\",\"display\":\"$61,000–$82,000 per year\"},\"facts\":{\"pay\":{\"value\":{\"min\":61000,\"max\":82000,\"period\":\"year\",\"currency\":\"USD\"},\"quote\":null,\"origin\":\"source-field\"}},\"attributes\":{\"workMode\":{\"value\":\"remote\",\"basis\":\"posting\"}}},{\"id\":\"43north-jobs-43north-org-jobs:38546\",\"title\":\"Analytics Engineer III, Assurance\",\"employer\":\"ACV Auctions\",\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"freshness\":\"current\",\"applicationUrl\":\"https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38546\",\"workMode\":\"remote\",\"employmentType\":\"unknown\",\"postedAt\":\"2026-08-19T04:00:00Z\",\"deadline\":null,\"location\":{\"display\":\"Buffalo, NY, USA\"},\"source\":{\"organization\":\"43North\",\"sourceUrl\":\"https://jobs.43north.org/jobs\"},\"compensation\":null,\"facts\":{\"pay\":null},\"attributes\":{\"workMode\":{\"value\":\"remote\",\"basis\":\"posting\"}}}],\"pagination\":{\"totalMatching\":14,\"nextCursor\":\"c2\"},\"coverage\":{\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"generatedAt\":\"2026-10-23T11:30:00.000Z\"},\"interpreted\":{\"interpretation\":\"operations jobs in Western New York\"}}"
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": "43north-jobs-43north-org-jobs:a3e68280-67ae-4e0f-864e-5af0dca04c14",
+          "title": "Commercial Operations Manager",
+          "employer": "Centivo",
+          "checkedAt": "2026-10-23T11:17:15.262Z",
+          "freshness": "current",
+          "applicationUrl": "https://jobs.ashbyhq.com/centivo/a3e68280-67ae-4e0f-864e-5af0dca04c14?utm_source=jobs.43north.org",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "postedAt": "2026-09-14T00:00:00Z",
+          "deadline": null,
+          "location": {
+            "display": "Buffalo, New York, United States; Remote"
+          },
+          "source": {
+            "organization": "43North",
+            "sourceUrl": "https://jobs.43north.org/jobs"
+          },
+          "compensation": {
+            "provenance": "disclosed",
+            "display": "$110,000–$120,000 per year"
+          },
+          "facts": {
+            "pay": {
+              "value": {
+                "min": 110000,
+                "max": 120000,
+                "period": "year",
+                "currency": "USD"
+              },
+              "quote": null,
+              "origin": "source-field"
+            }
+          },
+          "attributes": {
+            "workMode": {
+              "value": "remote",
+              "basis": "posting"
+            }
+          }
+        },
+        {
+          "id": "43north-jobs-43north-org-jobs:96d3d654-96d5-459b-b320-f96a6fccb8c8",
+          "title": "Associate Consultant, Customer Energy Solutions",
+          "employer": "E Source",
+          "checkedAt": "2026-10-23T11:17:15.262Z",
+          "freshness": "current",
+          "applicationUrl": "https://jobs.ashbyhq.com/e-source/96d3d654-96d5-459b-b320-f96a6fccb8c8?utm_source=jobs.43north.org",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "postedAt": "2026-10-15T00:00:00Z",
+          "deadline": null,
+          "location": {
+            "display": "United States"
+          },
+          "source": {
+            "organization": "43North",
+            "sourceUrl": "https://jobs.43north.org/jobs"
+          },
+          "compensation": {
+            "provenance": "disclosed",
+            "display": "$61,000–$82,000 per year"
+          },
+          "facts": {
+            "pay": {
+              "value": {
+                "min": 61000,
+                "max": 82000,
+                "period": "year",
+                "currency": "USD"
+              },
+              "quote": null,
+              "origin": "source-field"
+            }
+          },
+          "attributes": {
+            "workMode": {
+              "value": "remote",
+              "basis": "posting"
+            }
+          }
+        },
+        {
+          "id": "43north-jobs-43north-org-jobs:38546",
+          "title": "Analytics Engineer III, Assurance",
+          "employer": "ACV Auctions",
+          "checkedAt": "2026-10-23T11:17:15.262Z",
+          "freshness": "current",
+          "applicationUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38546",
+          "workMode": "remote",
+          "employmentType": "unknown",
+          "postedAt": "2026-08-19T04:00:00Z",
+          "deadline": null,
+          "location": {
+            "display": "Buffalo, NY, USA"
+          },
+          "source": {
+            "organization": "43North",
+            "sourceUrl": "https://jobs.43north.org/jobs"
+          },
+          "compensation": null,
+          "facts": {
+            "pay": null
+          },
+          "attributes": {
+            "workMode": {
+              "value": "remote",
+              "basis": "posting"
+            }
+          }
+        }
+      ],
+      "pagination": {
+        "totalMatching": 14,
+        "nextCursor": "c2"
+      },
+      "coverage": {
+        "checkedAt": "2026-10-23T11:17:15.262Z",
+        "generatedAt": "2026-10-23T11:30:00.000Z"
+      },
+      "interpreted": {
+        "interpretation": "operations jobs in Western New York"
+      }
+    }
+  },
+  "calls": [
+    {
+      "name": "search_jobs",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"jobs\":[{\"id\":\"43north-jobs-43north-org-jobs:38546\",\"title\":\"Analytics Engineer III, Assurance\",\"employer\":\"ACV Auctions\",\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"freshness\":\"current\",\"applicationUrl\":\"https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38546\",\"workMode\":\"remote\",\"employmentType\":\"unknown\",\"postedAt\":\"2026-08-19T04:00:00Z\",\"deadline\":null,\"location\":{\"display\":\"Buffalo, NY, USA\"},\"source\":{\"organization\":\"43North\",\"sourceUrl\":\"https://jobs.43north.org/jobs\"},\"compensation\":null,\"facts\":{\"pay\":null},\"attributes\":{\"workMode\":{\"value\":\"remote\",\"basis\":\"posting\"}}}],\"pagination\":{\"totalMatching\":14,\"nextCursor\":null},\"coverage\":{\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"generatedAt\":\"2026-10-23T11:30:00.000Z\"}}"
+          }
+        ],
+        "structuredContent": {
+          "jobs": [
+            {
+              "id": "43north-jobs-43north-org-jobs:38546",
+              "title": "Analytics Engineer III, Assurance",
+              "employer": "ACV Auctions",
+              "checkedAt": "2026-10-23T11:17:15.262Z",
+              "freshness": "current",
+              "applicationUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38546",
+              "workMode": "remote",
+              "employmentType": "unknown",
+              "postedAt": "2026-08-19T04:00:00Z",
+              "deadline": null,
+              "location": {
+                "display": "Buffalo, NY, USA"
+              },
+              "source": {
+                "organization": "43North",
+                "sourceUrl": "https://jobs.43north.org/jobs"
+              },
+              "compensation": null,
+              "facts": {
+                "pay": null
+              },
+              "attributes": {
+                "workMode": {
+                  "value": "remote",
+                  "basis": "posting"
+                }
+              }
+            }
+          ],
+          "pagination": {
+            "totalMatching": 14,
+            "nextCursor": null
+          },
+          "coverage": {
+            "checkedAt": "2026-10-23T11:17:15.262Z",
+            "generatedAt": "2026-10-23T11:30:00.000Z"
+          }
+        }
+      }
+    }
+  ]
+}

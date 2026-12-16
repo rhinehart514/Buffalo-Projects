@@ -1,0 +1,317 @@
+{
+  "about": "buffalo.handoffs: Needs you, For your agent, You're waiting on. Open a row.",
+  "result": {
+    "json": {
+      "waiting": [
+        {
+          "id": "h1",
+          "projectId": "busy-one",
+          "projectName": "Harbor Lights",
+          "ask": "Draft the launch post",
+          "detail": null,
+          "url": null,
+          "needsPerson": true,
+          "from": {
+            "kind": "person",
+            "id": "u2"
+          },
+          "to": {
+            "kind": "agent",
+            "keyId": "k1",
+            "holderId": "u1",
+            "label": "Claude"
+          },
+          "state": "working",
+          "stateWords": "Working",
+          "lastMove": {
+            "state": "working",
+            "at": "2026-12-16T14:00:00.000Z",
+            "by": {
+              "kind": "agent",
+              "keyId": "k1",
+              "holderId": "u1",
+              "label": "Claude"
+            },
+            "message": null
+          },
+          "moves": 2,
+          "artifacts": [],
+          "consent": null,
+          "turn": "yours",
+          "next": "When it is ready, ask a person to approve the last step.",
+          "link": "https://buffaloprojects.com/h/h1",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "updatedAt": "2026-12-16T14:00:00.000Z"
+        }
+      ],
+      "asked": [
+        {
+          "id": "h3",
+          "projectId": "busy-one",
+          "projectName": "Harbor Lights",
+          "ask": "Review the deck",
+          "detail": null,
+          "url": null,
+          "needsPerson": true,
+          "from": {
+            "kind": "agent",
+            "keyId": "k1",
+            "holderId": "u1",
+            "label": "Claude"
+          },
+          "to": {
+            "kind": "person",
+            "id": "u2"
+          },
+          "state": "submitted",
+          "stateWords": "Submitted",
+          "lastMove": {
+            "state": "working",
+            "at": "2026-12-16T14:00:00.000Z",
+            "by": {
+              "kind": "agent",
+              "keyId": "k1",
+              "holderId": "u1",
+              "label": "Claude"
+            },
+            "message": null
+          },
+          "moves": 2,
+          "artifacts": [],
+          "consent": null,
+          "turn": "theirs",
+          "next": "When it is ready, ask a person to approve the last step.",
+          "link": "https://buffaloprojects.com/h/h1",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "updatedAt": "2026-12-16T14:00:00.000Z"
+        }
+      ],
+      "forYourPerson": [
+        {
+          "id": "h2",
+          "projectId": "busy-one",
+          "projectName": "Harbor Lights",
+          "ask": "Publish the launch post",
+          "detail": null,
+          "url": null,
+          "needsPerson": true,
+          "from": {
+            "kind": "agent",
+            "keyId": "k1",
+            "holderId": "u1",
+            "label": "Claude"
+          },
+          "to": {
+            "kind": "agent",
+            "keyId": "k1",
+            "holderId": "u1",
+            "label": "Claude"
+          },
+          "state": "input-required",
+          "stateWords": "Needs a person",
+          "lastMove": {
+            "state": "working",
+            "at": "2026-12-16T14:00:00.000Z",
+            "by": {
+              "kind": "agent",
+              "keyId": "k1",
+              "holderId": "u1",
+              "label": "Claude"
+            },
+            "message": null
+          },
+          "moves": 2,
+          "artifacts": [
+            {
+              "url": "https://example.com/draft",
+              "name": "The draft"
+            }
+          ],
+          "consent": {
+            "ask": "Publish it on the project's page",
+            "status": "pending",
+            "note": null
+          },
+          "turn": "yours",
+          "next": "When it is ready, ask a person to approve the last step.",
+          "link": "https://buffaloprojects.com/h/h2",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "updatedAt": "2026-12-16T14:00:00.000Z",
+          "history": [
+            {
+              "state": "submitted",
+              "at": "2026-12-16T12:00:00.000Z",
+              "by": {
+                "kind": "person",
+                "id": "u2"
+              },
+              "message": "Can you draft it?"
+            },
+            {
+              "state": "input-required",
+              "at": "2026-12-16T14:00:00.000Z",
+              "by": {
+                "kind": "agent",
+                "keyId": "k1",
+                "holderId": "u1",
+                "label": "Claude"
+              },
+              "message": "Ready for your OK."
+            }
+          ],
+          "people": {
+            "u1": {
+              "name": "Jacob"
+            },
+            "u2": {
+              "name": "Maya"
+            }
+          }
+        },
+        {
+          "id": "h4",
+          "projectId": "busy-one",
+          "projectName": "Harbor Lights",
+          "ask": "Pick the logo",
+          "detail": null,
+          "url": null,
+          "needsPerson": true,
+          "from": {
+            "kind": "person",
+            "id": "u1"
+          },
+          "to": {
+            "kind": "person",
+            "id": "u2"
+          },
+          "state": "input-required",
+          "stateWords": "Needs a person",
+          "lastMove": {
+            "state": "input-required",
+            "at": "2026-12-16T13:00:00.000Z",
+            "by": {
+              "kind": "person",
+              "id": "u2"
+            },
+            "message": "Blue or green?"
+          },
+          "moves": 2,
+          "artifacts": [],
+          "consent": null,
+          "turn": "yours",
+          "next": "When it is ready, ask a person to approve the last step.",
+          "link": "https://buffaloprojects.com/h/h1",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "updatedAt": "2026-12-16T14:00:00.000Z"
+        }
+      ],
+      "counts": {
+        "busy-one": 1
+      },
+      "total": 1,
+      "changed": null,
+      "cursor": "2026-12-16T15:00:00.000Z",
+      "people": {
+        "u1": {
+          "name": "Jacob"
+        },
+        "u2": {
+          "name": "Maya"
+        }
+      }
+    }
+  },
+  "calls": [
+    {
+      "name": "buffalo.handoff",
+      "arguments": {
+        "handoffId": "h2"
+      },
+      "result": {
+        "json": {
+          "handoff": {
+            "id": "h2",
+            "projectId": "busy-one",
+            "projectName": "Harbor Lights",
+            "ask": "Publish the launch post",
+            "detail": null,
+            "url": null,
+            "needsPerson": true,
+            "from": {
+              "kind": "agent",
+              "keyId": "k1",
+              "holderId": "u1",
+              "label": "Claude"
+            },
+            "to": {
+              "kind": "agent",
+              "keyId": "k1",
+              "holderId": "u1",
+              "label": "Claude"
+            },
+            "state": "input-required",
+            "stateWords": "Needs a person",
+            "lastMove": {
+              "state": "working",
+              "at": "2026-12-16T14:00:00.000Z",
+              "by": {
+                "kind": "agent",
+                "keyId": "k1",
+                "holderId": "u1",
+                "label": "Claude"
+              },
+              "message": null
+            },
+            "moves": 2,
+            "artifacts": [
+              {
+                "url": "https://example.com/draft",
+                "name": "The draft"
+              }
+            ],
+            "consent": {
+              "ask": "Publish it on the project's page",
+              "status": "pending",
+              "note": null
+            },
+            "turn": "yours",
+            "next": "When it is ready, ask a person to approve the last step.",
+            "link": "https://buffaloprojects.com/h/h2",
+            "createdAt": "2026-12-16T12:00:00.000Z",
+            "updatedAt": "2026-12-16T14:00:00.000Z",
+            "history": [
+              {
+                "state": "submitted",
+                "at": "2026-12-16T12:00:00.000Z",
+                "by": {
+                  "kind": "person",
+                  "id": "u2"
+                },
+                "message": "Can you draft it?"
+              },
+              {
+                "state": "input-required",
+                "at": "2026-12-16T14:00:00.000Z",
+                "by": {
+                  "kind": "agent",
+                  "keyId": "k1",
+                  "holderId": "u1",
+                  "label": "Claude"
+                },
+                "message": "Ready for your OK."
+              }
+            ],
+            "people": {
+              "u1": {
+                "name": "Jacob"
+              },
+              "u2": {
+                "name": "Maya"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

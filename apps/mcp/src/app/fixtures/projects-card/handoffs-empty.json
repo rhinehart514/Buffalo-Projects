@@ -1,0 +1,12 @@
+{
+  "about": "Nothing waiting anywhere.",
+  "result": {
+    "json": {
+      "waiting": [],
+      "asked": [],
+      "forYourPerson": [],
+      "cursor": "2026-12-16T15:00:00.000Z",
+      "people": {}
+    }
+  }
+}

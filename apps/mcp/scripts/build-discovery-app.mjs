@@ -80,7 +80,7 @@ async function dependencyNotices(metafile) {
 }
 
 /** Bundle one card's script into its template; returns the HTML. */
-async function bundleCard({ name, tokenCss, media }) {
+export async function bundleCard({ name, tokenCss, media, minify = true }) {
   const bundle = await build({
     absWorkingDir: appDirectory,
     entryPoints: [join(appDirectory, `src/app/${name}.ts`)],
@@ -89,7 +89,7 @@ async function bundleCard({ name, tokenCss, media }) {
     format: "iife",
     platform: "browser",
     target: "es2020",
-    minify: true,
+    minify,
     metafile: true,
   });
   const notices = await dependencyNotices(bundle.metafile);
