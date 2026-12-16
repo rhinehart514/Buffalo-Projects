@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
-  EXCLUDE,
+  isExcluded,
   rootFiles,
   MCP_URL,
   findForbidden,
@@ -78,13 +78,12 @@ test("a sync whose push failed is pushed by the next run", () => {
 // pull request fails instead.
 test("the checked-in files the mirror exports pass the scan", () => {
   const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const excluded = new Set(EXCLUDE);
   const files = execFileSync("git", ["ls-files", "--", ...INCLUDE], {
     cwd: repoRoot,
     encoding: "utf8",
   })
     .split("\n")
-    .filter((file) => file && !excluded.has(file));
+    .filter((file) => file && !isExcluded(file));
   const hits = files.flatMap((file) => {
     let bytes;
     try {

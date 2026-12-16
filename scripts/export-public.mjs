@@ -51,7 +51,14 @@ export const INCLUDE = [
 export const EXCLUDE = [
   "apps/mcp/scripts/build-discovery-app.mjs",
   "apps/mcp/scripts/build-discovery-app.test.mjs",
+  // The local card workbench and its sample data: dev-only, built from the web app.
+  "apps/mcp/scripts/cards.mjs",
+  "apps/mcp/src/app/fixtures/",
 ];
+
+/** A path the mirror leaves out: an EXCLUDE file, or anything under an EXCLUDE folder (ending in "/"). */
+export const isExcluded = (file) =>
+  EXCLUDE.some((path) => (path.endsWith("/") ? file.startsWith(path) : file === path));
 
 /** Content that must never reach the public repo, with the reason shown on a hit. */
 export const FORBIDDEN = [
@@ -217,7 +224,7 @@ export function exportPublic({ ref = "origin/main", out, repoRoot }) {
   });
   if (archive.status !== 0) throw new Error(archive.stderr.toString());
   execFileSync("tar", ["-x", "-C", out], { input: archive.stdout });
-  for (const path of EXCLUDE) rmSync(join(out, path), { force: true });
+  for (const path of EXCLUDE) rmSync(join(out, path), { force: true, recursive: true });
 
   const tsconfig = JSON.parse(git(["show", `${ref}:tsconfig.base.json`], repoRoot));
   tsconfig.compilerOptions.paths = prunePaths(tsconfig.compilerOptions.paths, (path) => {
