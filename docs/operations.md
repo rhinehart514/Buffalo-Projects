@@ -161,7 +161,7 @@ One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BAS
 
 Not covered by `pnpm status`; re-measure fresh before quoting: search clicks (`seo gsc --site=buffaloprojects.com`), GA4 (consent gating undercounts), Firestore counts (accounts, Projects, claims, `alertEmailSubscriptions`), outside MCP use (`pnpm --filter @buffalo/web mcp:usage [--since 30d]`; quote readers, returning readers and real reads, never raw requests or callers; see [mcp](mcp.md#changing-mcp)), live coverage (`/api/jobs?limit=1`), and the published-job error rate (`apps/web/src/data/reports/jobs-accuracy-history.json`).
 
-GA4 is the only client-side analytics, and it loads only after a visitor accepts.
+GA4 is the only client-side analytics, and it loads only after a visitor accepts. It counts page views on public and sign-in pages, `source_opened` and `outbound_click`, `share`, and `sign_up` or `login` with the method; a builder's own pages are sent as `/b/:handle/:project`, never their handle, project or title.
 
 ## Sources
 

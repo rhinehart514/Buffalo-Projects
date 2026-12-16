@@ -24,10 +24,23 @@ export function isAnalyticsHostAllowed(url: string): boolean {
   }
 }
 
+/**
+ * A builder's own pages (`/b/<handle>` and `/b/<handle>/<project>`) are
+ * private, so analytics names their shape, never the handle or project.
+ */
+export function analyticsPrivatePath(pathname: string): string | null {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] !== "b" || parts.length < 2) {
+    return null;
+  }
+  return parts.length === 2 ? "/b/:handle" : "/b/:handle/:project";
+}
+
 /** Only campaign labels, never searches, recovery tokens or click identifiers. */
 export function analyticsPageUrl(value: string, baseUrl: string): string {
   try {
     const url = new URL(value, baseUrl);
+    url.pathname = analyticsPrivatePath(url.pathname) ?? url.pathname;
     const campaign = new URLSearchParams();
     for (const key of CAMPAIGN_PARAMETERS) {
       const label = url.searchParams.get(key);

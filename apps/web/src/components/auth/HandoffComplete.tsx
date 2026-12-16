@@ -10,6 +10,7 @@ import { FormPage } from "@/components/patterns/FormPage";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
+import AnalyticsService from "@/services/analyticsService";
 import { auth } from "@/services/firebaseAuthClient";
 import { logger } from "@/utils/logger";
 
@@ -66,7 +67,10 @@ function HandoffInner({ endpoint, door }: HandoffProps) {
       .then(({ customToken }) =>
         signInWithCustomToken(firebaseAuth, customToken),
       )
-      .then(() => setSessionCookie(true))
+      .then(({ user }) => {
+        AnalyticsService.signedIn(door.toLowerCase(), user);
+        return setSessionCookie(true);
+      })
       .then(() => router.replace(destination))
       .catch((error) => {
         logger.error(`${door} sign-in completion failed:`, error);

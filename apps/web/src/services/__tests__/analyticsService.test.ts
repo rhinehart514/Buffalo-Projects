@@ -301,4 +301,42 @@ describe("AnalyticsService", () => {
     expect(window).toHaveProperty("ga-disable-G-TEST", true);
     setItemMock.mockRestore();
   });
+
+  it("sends a private builder page's shape, never its handle, project or title", () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/b/jane-doe/secret-launch?utm_source=x",
+    );
+    document.title = "Secret Launch · Buffalo Projects";
+    AnalyticsService.pageView("/b/jane-doe/secret-launch");
+    AnalyticsService.track("outbound_click", { destination_host: "a.com" });
+
+    const payload = JSON.stringify(sentEvents());
+    expect(payload).not.toMatch(/jane-doe|secret-launch|Secret Launch/);
+    expect(sent("page_view")[0]).toMatchObject({
+      page_path: "/b/:handle/:project",
+      page_title: "/b/:handle/:project",
+      content_group: "builders",
+    });
+    expect(sent("outbound_click")[0]).toMatchObject({
+      page_location:
+        "https://buffaloprojects.com/b/:handle/:project?utm_source=x",
+      page_title: "/b/:handle/:project",
+    });
+  });
+
+  it("counts an account's first sign-in as sign_up and later ones as login", () => {
+    const now = new Date().toUTCString();
+    AnalyticsService.signedIn("github", { metadata: { creationTime: now } });
+    AnalyticsService.signedIn("email", {
+      metadata: { creationTime: "Mon, 01 Dec 2025 00:00:00 GMT" },
+    });
+    expect(sent("sign_up")).toEqual([
+      expect.objectContaining({ method: "github" }),
+    ]);
+    expect(sent("login")).toEqual([
+      expect.objectContaining({ method: "email" }),
+    ]);
+  });
 });
