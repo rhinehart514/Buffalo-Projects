@@ -36,13 +36,18 @@ export async function POST(request: Request) {
 }
 
 /**
- * GET /api/census: the address this server sees for you, so anyone can check
- * that the count sees real visitors and not the host's proxy. It shows only
- * your own address back to you and stores nothing.
+ * GET /api/census: what this server sees of you, so anyone can check that the
+ * count sees real visitors and not the host's proxy: your own address and
+ * browser name back to you, and the names (never values) of the headers that
+ * arrived. Stores nothing.
  */
 export function GET(request: Request) {
   return Response.json(
-    { yourAddress: proxyAddress(request) },
+    {
+      yourAddress: proxyAddress(request),
+      yourUserAgent: request.headers.get("user-agent"),
+      headerNames: [...request.headers.keys()].sort(),
+    },
     { headers: NO_STORE },
   );
 }

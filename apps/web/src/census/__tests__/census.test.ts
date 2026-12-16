@@ -1,8 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { firstPing } from "../CensusPing";
-import { censusView, isGoogleSearch, referrerHost } from "../policy";
+import { firstPing, withWeek } from "../CensusPing";
+import {
+  CENSUS_WEEK_KEY,
+  censusView,
+  isGoogleSearch,
+  isoWeekOf,
+  referrerHost,
+  weekReturn,
+} from "../policy";
 import { censusDaySchema, censusWeek, searchCoverage } from "../report";
 import {
   censusFields,
@@ -27,6 +34,7 @@ const ORIGIN = "https://buffaloprojects.com";
 
 function deps(seen = new Set<string>()) {
   const writes: Array<{ date: string; fields: CensusFields }> = [];
+  const weekWrites: Array<{ week: string; fields: CensusFields }> = [];
   const dependencies: CensusDependencies = {
     configured: () => true,
     address: () => "203.0.113.7",
@@ -43,8 +51,11 @@ function deps(seen = new Set<string>()) {
     write: async (date, fields) => {
       writes.push({ date, fields });
     },
+    writeWeek: async (week, fields) => {
+      weekWrites.push({ week, fields });
+    },
   };
-  return { dependencies, writes };
+  return { dependencies, writes, weekWrites };
 }
 
 const keys = (fields: CensusFields) => [...fields.keys()].sort();
@@ -187,6 +198,77 @@ describe("census report command", () => {
     const imports = [...script.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
     expect(imports.filter((path) => path?.includes("census/"))).toEqual([
       "../src/census/report",
+    ]);
+  });
+});
+
+/** A Storage stand-in for the browser's localStorage. */
+function memoryStorage(seed: [string, string][] = []): Storage {
+  const values = new Map(seed);
+  return {
+    get length() {
+      return values.size;
+    },
+    clear: () => values.clear(),
+    getItem: (key) => values.get(key) ?? null,
+    key: (index) => [...values.keys()][index] ?? null,
+    removeItem: (key) => {
+      values.delete(key);
+    },
+    setItem: (key, value) => {
+      values.set(key, value);
+    },
+  };
+}
+
+describe("weekly returns", () => {
+  it("names ISO weeks across a year end", () => {
+    expect(isoWeekOf("2026-12-16")).toBe("2026-W51");
+    expect(isoWeekOf("2026-12-28")).toBe("2026-W53");
+    expect(isoWeekOf("2027-01-04")).toBe("2027-W01");
+  });
+
+  it("says whether a browser is new, back from last week, or back after a gap", () => {
+    expect(weekReturn(null, "2026-12-16")).toBe("new");
+    expect(weekReturn("2026-W50", "2026-12-16")).toBe("back");
+    expect(weekReturn("2026-W47", "2026-12-16")).toBe("again");
+    expect(weekReturn("2026-W51", "2026-12-16")).toBeNull();
+    expect(weekReturn("2026-W53", "2027-01-04")).toBe("back");
+    expect(weekReturn("garbage", "2026-12-16")).toBe("new");
+  });
+
+  it("sends the week once and remembers only the week, nothing that identifies", () => {
+    const storage = memoryStorage([[CENSUS_WEEK_KEY, "2026-W50"]]);
+    expect(withWeek({ p: "/jobs" }, storage, "2026-12-16")).toEqual({
+      p: "/jobs",
+      w: "back",
+    });
+    expect(withWeek({ p: "/events" }, storage, "2026-12-16")).toEqual({
+      p: "/events",
+    });
+    expect(storage.length).toBe(1);
+    expect(storage.getItem(CENSUS_WEEK_KEY)).toBe("2026-W51");
+  });
+
+  it("counts a weekly return in that week's document, not for bots", async () => {
+    const { dependencies, weekWrites } = deps();
+    await recordCensus(
+      { p: "/", l: 1, w: "back" },
+      new Request(ORIGIN),
+      dependencies,
+    );
+    await recordCensus(
+      { p: "/", l: 1, w: "new", b: 1 },
+      new Request(ORIGIN),
+      dependencies,
+    );
+    expect(weekWrites).toHaveLength(1);
+    expect(weekWrites[0]!.week).toBe("2026-W51");
+    expect(Object.keys(nestedFields(weekWrites[0]!.fields)).sort()).toEqual([
+      "returns",
+      "updatedAt",
+      "visitors",
+      "week",
     ]);
   });
 });

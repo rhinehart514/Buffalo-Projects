@@ -17,11 +17,55 @@ export const CENSUS_ENDPOINT = "/api/census";
  */
 export const censusPingSchema = z.object({
   p: z.string().max(2048),
+  w: z.enum(["new", "back", "again"]).optional(),
   l: z.literal(1).optional(),
   r: z.string().max(2048).optional(),
   b: z.literal(1).optional(),
 });
 export type CensusPing = z.infer<typeof censusPingSchema>;
+
+/**
+ * The one thing the browser remembers: the ISO week it was last counted in,
+ * like "2026-W51". No identifier. On the first page of a new week it sends
+ * how this week relates to that one, once:
+ * - "new": no week remembered (first visit, or storage was cleared)
+ * - "back": last counted the week before, the bet's "every week"
+ * - "again": last counted in some earlier week
+ */
+export const CENSUS_WEEK_KEY = "buffalo-census-week";
+export type WeekReturn = "new" | "back" | "again";
+
+/** "2026-W51" for a YYYY-MM-DD day: ISO weeks start Monday; week 1 holds a Thursday. */
+export function isoWeekOf(isoDay: string): string {
+  const day = new Date(`${isoDay}T00:00:00Z`);
+  const weekday = day.getUTCDay() || 7;
+  day.setUTCDate(day.getUTCDate() + 4 - weekday);
+  const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1);
+  const week = Math.ceil((day.getTime() - yearStart) / 86_400_000 / 7 + 1 / 7);
+  return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+/** The ISO week before the one holding `isoDay`, across year ends. */
+export function weekBefore(isoDay: string): string {
+  const day = new Date(`${isoDay}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 7);
+  return isoWeekOf(day.toISOString().slice(0, 10));
+}
+
+/** How today's week relates to the remembered one; null when already counted this week. */
+export function weekReturn(
+  remembered: string | null,
+  today: string,
+): WeekReturn | null {
+  const thisWeek = isoWeekOf(today);
+  if (remembered === thisWeek) {
+    return null;
+  }
+  if (!remembered || !/^\d{4}-W\d{2}$/.test(remembered)) {
+    return "new";
+  }
+  return remembered === weekBefore(today) ? "back" : "again";
+}
 
 export interface CensusView {
   section: string;
@@ -30,6 +74,7 @@ export interface CensusView {
   /** Hostname of the site that sent the visit; null when none or our own. */
   referrer: string | null;
   bot: boolean;
+  week: WeekReturn | null;
 }
 
 /** Only a hostname: never a referring path, query or search text. */
@@ -74,5 +119,6 @@ export function censusView(ping: CensusPing): CensusView {
     landing: ping.l === 1,
     referrer: ping.l === 1 ? referrerHost(ping.r) : null,
     bot: ping.b === 1,
+    week: ping.w ?? null,
   };
 }

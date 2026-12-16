@@ -7,8 +7,10 @@ import {
   isGoogleSearch,
   referrerKey,
   type CensusPing,
+  isoWeekOf,
+  type WeekReturn,
 } from "./policy";
-import { CENSUS_COLLECTION } from "./report";
+import { CENSUS_COLLECTION, CENSUS_WEEKS_COLLECTION } from "./report";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { proxyAddress } from "@/lib/http/proxyAddress";
@@ -101,6 +103,17 @@ export function nestedFields(fields: CensusFields) {
   );
 }
 
+/** One visitor's first page of a week: +1 visitor, +1 for how they came back. */
+export function censusWeekFields(week: string, kind: WeekReturn): CensusFields {
+  const one = FieldValue.increment(1);
+  return new Map<string, FieldValue | string>([
+    ["week", week],
+    ["visitors", one],
+    [`returns.${kind}`, one],
+    ["updatedAt", FieldValue.serverTimestamp()],
+  ]);
+}
+
 export interface CensusDependencies {
   configured: () => boolean;
   address: (request: Request) => string;
@@ -108,6 +121,7 @@ export interface CensusDependencies {
   today: () => string;
   check: typeof checkRateLimit;
   write: (date: string, fields: CensusFields) => Promise<void>;
+  writeWeek: (week: string, fields: CensusFields) => Promise<void>;
 }
 
 export const censusDependencies: CensusDependencies = {
@@ -120,6 +134,12 @@ export const censusDependencies: CensusDependencies = {
     await adminDb
       .collection(CENSUS_COLLECTION)
       .doc(date)
+      .set(nestedFields(fields), { merge: true });
+  },
+  writeWeek: async (week, fields) => {
+    await adminDb
+      .collection(CENSUS_WEEKS_COLLECTION)
+      .doc(week)
       .set(nestedFields(fields), { merge: true });
   },
 };
@@ -156,5 +176,13 @@ export async function recordCensus(
     date,
     censusFields({ ...view, date, newVisitor: first.allowed }),
   );
+  if (view.week) {
+    // A household's few browsers count; clearing storage over and over doesn't.
+    const weekly = await deps.check("census.visitor-week", visitor);
+    if (weekly.allowed) {
+      const week = isoWeekOf(date);
+      await deps.writeWeek(week, censusWeekFields(week, view.week));
+    }
+  }
   return "counted";
 }
