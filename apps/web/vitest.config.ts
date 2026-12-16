@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
         ...Object.entries({
           // Ahead of "@": next/font only runs inside Next's compiler.
           "@/fonts/franklin": path.resolve(__dirname, "./src/test/franklin.ts"),
-          "@/fonts/funnel": path.resolve(__dirname, "./src/test/funnel.ts"),
+          "@/fonts/site": path.resolve(__dirname, "./src/test/site.ts"),
           "@": path.resolve(__dirname, "./src"),
           "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
           ...Object.fromEntries(

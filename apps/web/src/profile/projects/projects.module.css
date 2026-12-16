@@ -1,11 +1,11 @@
 /* Your projects as a canvas (picked 2026-12-09, from pen.dev): frames on a
    dotted ground, agents as named cursors on the work, an inspector on the
-   right, the question as a bar along the bottom. Funnel type, Geist Mono for
-   labels and figures, 4px frames, 8px floating tools. Palette unchanged. */
+   right, the question as a bar along the bottom. The site's type, Geist Mono
+   for labels and figures, 4px frames, 8px floating tools. Palette unchanged. */
 .page {
-  --canvas-display: var(--font-funnel-display), var(--font-display);
-  --canvas-sans: var(--font-funnel-sans), var(--font-sans);
-  --canvas-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --canvas-display: var(--font-display);
+  --canvas-sans: var(--font-sans);
+  --canvas-mono: var(--font-mono);
 
   position: relative;
   height: calc(100dvh - var(--layout-nav-offset));

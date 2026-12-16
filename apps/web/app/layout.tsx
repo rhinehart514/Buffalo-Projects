@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import "@/styles/component-foundation.css";
 import { DoorSaid } from "@/emailDoor/DoorSaid";
-import { canvasFonts } from "@/fonts/funnel";
+import { siteFonts } from "@/fonts/site";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SUMMARY } from "@/lib/siteIdentity";
 import { ANALYTICS_CONSENT_STORED_SCRIPT } from "@/services/analyticsConsent";
@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={canvasFonts}
+      className={siteFonts}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
