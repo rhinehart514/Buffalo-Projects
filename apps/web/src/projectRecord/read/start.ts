@@ -6,6 +6,7 @@ import "server-only";
 
 import {
   RECORD_LIMITS,
+  recordProjectSchema,
   type RecordProject,
   type RecordSource,
   type SourceKind,
@@ -19,6 +20,7 @@ import {
   createProject,
   findProjectBySource,
   loadProject,
+  projectRef,
   RECORD_COLLECTIONS,
   systemGrant,
   updateProject,
@@ -181,7 +183,7 @@ async function asRecognized<
     : input;
 }
 
-interface Wanted {
+export interface Wanted {
   readonly kind: SourceKind;
   readonly ref: string;
   readonly label?: string;
@@ -243,6 +245,106 @@ async function wantedSources(
   return wanted;
 }
 
+/**
+ * What a start would find, decided before anything is written. new: nothing
+ * holds its sources, so a start makes it. yours: it is already one of this
+ * person's projects (by its repo or site, or the same clientId). taken: a
+ * source is on someone else's project, and whose stays private. invalid: the
+ * repo or site can't be read as an address; note says why.
+ */
+export type StartPlan =
+  | { readonly status: "new"; readonly wanted: readonly Wanted[] }
+  | {
+      readonly status: "yours";
+      readonly wanted: readonly Wanted[];
+      /** null when the project is outside this key's reach. */
+      readonly project: Pick<RecordProject, "id" | "name" | "line"> | null;
+    }
+  | {
+      readonly status: "taken";
+      readonly wanted: readonly Wanted[];
+      readonly note: string;
+    }
+  | { readonly status: "invalid"; readonly note: string };
+
+/** The id createProject gives a clientId, scoped to its holder. */
+function clientProjectId(principalId: string, clientId: string): string {
+  return `p${sha256(`${principalId}\n${clientId}`).slice(0, 31)}`;
+}
+
+/**
+ * The one rule for whether a start would make a project: shared by
+ * startProject and the read-only plan an agent shows its person first.
+ * Reads only; never writes.
+ */
+export async function planStart(
+  db: Firestore,
+  grant: ActorGrant,
+  input: {
+    clientId?: string | undefined;
+    repo?: string | undefined;
+    site?: string | undefined;
+  },
+  deps: ReadDeps = {},
+): Promise<StartPlan> {
+  let wanted: Wanted[];
+  try {
+    wanted = await wantedSources(input.repo, input.site, deps);
+  } catch (error) {
+    if (error instanceof RecordRuleBroken && error.code === "invalid") {
+      return { status: "invalid", note: error.message };
+    }
+    throw error;
+  }
+  for (const source of wanted) {
+    let found: Awaited<ReturnType<typeof findProjectBySource>>;
+    try {
+      found = await findProjectBySource(db, grant, source.kind, source.ref);
+    } catch (error) {
+      // On one of this person's projects, outside this key's reach.
+      if (error instanceof RecordRuleBroken) {
+        return { status: "yours", wanted, project: null };
+      }
+      throw error;
+    }
+    if (found) {
+      const { id, name, line } = found.project;
+      return { status: "yours", wanted, project: { id, name, line } };
+    }
+    const held = await db
+      .collection(RECORD_COLLECTIONS.sourceKeys)
+      .doc(sha256(sourceKey(source.kind, source.ref)))
+      .get();
+    if (held.exists) {
+      return {
+        status: "taken",
+        wanted,
+        note: `${source.label ?? source.ref} already belongs to another project`,
+      };
+    }
+  }
+  if (input.clientId) {
+    const existing = await projectRef(
+      db,
+      clientProjectId(grant.principalId, input.clientId),
+    ).get();
+    const project = existing.exists
+      ? recordProjectSchema.safeParse(existing.data()).data
+      : undefined;
+    if (project?.members[grant.principalId]) {
+      const { id, name, line } = project;
+      const reached =
+        grant.projectIds === null || grant.projectIds.includes(id);
+      return {
+        status: "yours",
+        wanted,
+        project: reached ? { id, name, line } : null,
+      };
+    }
+  }
+  return { status: "new", wanted };
+}
+
 export interface Started {
   readonly project: Pick<RecordProject, "id" | "name" | "line">;
   /** false when this person already had it: same clientId, or the repo is on their project. */
@@ -276,7 +378,17 @@ export async function startProject(
   deps: ReadDeps = {},
 ): Promise<Started> {
   assertCanStart(grant, input.status);
-  const wanted = await wantedSources(input.repo, input.site, deps);
+  // A retry by clientId still attaches what it names, so only sources decide here.
+  const plan = await planStart(
+    db,
+    grant,
+    { repo: input.repo, site: input.site },
+    deps,
+  );
+  if (plan.status === "invalid") {
+    throw new RecordRuleBroken("invalid", plan.note);
+  }
+  const { wanted } = plan;
   if (
     wanted.length > 0 &&
     grant.scopes !== "person" &&
@@ -287,22 +399,14 @@ export async function startProject(
       "This key cannot attach sources; start the project without repo or site",
     );
   }
-  for (const source of wanted) {
-    const found = await findProjectBySource(db, grant, source.kind, source.ref);
-    if (found) {
-      const { id, name, line } = found.project;
-      return { project: { id, name, line }, started: false, sources: [] };
+  if (plan.status === "yours") {
+    if (!plan.project) {
+      throw new RecordRuleBroken("not-found", "Project is unavailable");
     }
-    const held = await db
-      .collection(RECORD_COLLECTIONS.sourceKeys)
-      .doc(sha256(sourceKey(source.kind, source.ref)))
-      .get();
-    if (held.exists) {
-      throw new RecordRuleBroken(
-        "taken",
-        `${source.label ?? source.ref} already belongs to another project`,
-      );
-    }
+    return { project: plan.project, started: false, sources: [] };
+  }
+  if (plan.status === "taken") {
+    throw new RecordRuleBroken("taken", plan.note);
   }
   const project = await createProject(
     db,

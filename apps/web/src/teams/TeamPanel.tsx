@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { teamClient, type MyTeam } from "./client";
+import { joinTokenIn } from "./contracts";
 import styles from "./TeamPanel.module.css";
 
 import { CopyButton } from "@/components/common/CopyButton";
@@ -45,6 +46,9 @@ function message(error: Error | null): string {
 }
 
 const enc = encodeURIComponent;
+const JOINED = "buffalo:team-joined";
+/** A join link pasted on this page: `?join=` is set, so TeamJoin asks. */
+const JOIN_OPENED = "buffalo:team-join-opened";
 
 /** Through sign-in, which sends someone already signed in straight on. */
 export function joinAddress(token: string): string {
@@ -142,11 +146,31 @@ function JoinAsk({ token, onJoined }: { token: string; onJoined: () => void }) {
   );
 }
 
-/** No team yet: one name and one button. */
+/** The token in a pasted join or invite address, or the bare token. */
+function pastedToken(pasted: string): string | null {
+  return joinTokenIn(pasted, window.location.origin);
+}
+
+/** No team yet: one name and one button, or a join link someone sent. */
 function StartTeam({ onStarted }: { onStarted: () => void }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pasted, setPasted] = useState("");
+
+  // A pasted link opens the same yes as opening it: `?join=` and TeamJoin.
+  const open = (event: FormEvent) => {
+    event.preventDefault();
+    const token = pastedToken(pasted);
+    if (!token) {
+      setError("That isn’t a join link. Paste the whole link you were sent.");
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("join", token);
+    window.history.replaceState(null, "", url);
+    window.dispatchEvent(new Event(JOIN_OPENED));
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -194,6 +218,25 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
           status={busy ? "pending" : "idle"}
         >
           Start a team
+        </Button>
+      </form>
+      <form className={styles["form"]} onSubmit={open}>
+        <Input
+          name="join"
+          value={pasted}
+          onChange={(event) => setPasted(event.target.value)}
+          aria-label="Join link"
+          placeholder="Have a join link? Paste it"
+          maxLength={500}
+          autoComplete="off"
+        />
+        <Button
+          type="submit"
+          size="sm"
+          variant="ghost"
+          disabled={!pasted.trim()}
+        >
+          Open link
         </Button>
       </form>
       {error ? (
@@ -366,8 +409,6 @@ function TeamBody({
   );
 }
 
-const JOINED = "buffalo:team-joined";
-
 function joinTokenNow(): string | null {
   return new URL(window.location.href).searchParams.get("join");
 }
@@ -377,7 +418,10 @@ export function TeamJoin() {
   const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    setToken(joinTokenNow());
+    const read = () => setToken(joinTokenNow());
+    read();
+    window.addEventListener(JOIN_OPENED, read);
+    return () => window.removeEventListener(JOIN_OPENED, read);
   }, []);
 
   if (!token) {
@@ -421,8 +465,13 @@ export function TeamPanel({
 
   useEffect(() => {
     load();
+    const opened = () => setJoining(joinTokenNow() !== null);
     window.addEventListener(JOINED, load);
-    return () => window.removeEventListener(JOINED, load);
+    window.addEventListener(JOIN_OPENED, opened);
+    return () => {
+      window.removeEventListener(JOINED, load);
+      window.removeEventListener(JOIN_OPENED, opened);
+    };
   }, [load]);
 
   const own = teams.status === "ready" ? teams.value : [];

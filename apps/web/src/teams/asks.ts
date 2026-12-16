@@ -2,12 +2,18 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import type { TeamAsk, TeamColumnInput } from "@buffalo/schema";
+import {
+  HANDOFF_LIMITS,
+  type RecordProject,
+  type TeamAsk,
+  type TeamColumnInput,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { authorizeTeam } from "./access";
-import { membershipOf, readTeam } from "./store";
+import { joinTokenIn } from "./contracts";
+import { createTeam, joinPreview, membershipOf, readTeam } from "./store";
 import { defineColumn, moveProjectIn, teamLink } from "./tableStore";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
@@ -17,25 +23,40 @@ import {
   type HandoffRead,
 } from "@/projectRecord/handoffStore";
 import { loadProject } from "@/projectRecord/store";
-import { projectInTeam, teamLinks } from "@/projectRecord/teamLinksStore";
+import {
+  projectInTeam,
+  teamLinks,
+  teamOfProjects,
+} from "@/projectRecord/teamLinksStore";
+import { getSiteUrl } from "@/utils/env";
 
 // An agent asks its person to change a team (docs/product.md, 12/15): put
-// some of the person's projects in it, or add a column. Each ask is a handoff
-// the agent hands its person, waiting on their one approval on the
-// handoff's page (`/h/:id`); nothing changes until the person says yes there,
-// and then the change is the person's own act (`carryOutTeamAsk`). What the
-// handoff will do is kept beside it, by its id, never inside it:
+// some of the person's projects in it, add a column, or start a team with
+// projects they own. Each ask is a handoff the agent hands its person,
+// waiting on their one approval on the handoff's page (`/h/:id`); nothing
+// changes until the person says yes there, and then the change is the
+// person's own act (`carryOutTeamAsk`). What the handoff will do is kept
+// beside it, by its id, never inside it:
 //
-// teamAsks/{handoffId}   { teamId, projectId, change, holderId, askedAt }
+// teamAsks/{handoffId}   { teamId (null to start one), projectId, change, holderId, askedAt }
+//
+// A join link the person gave their agent is only read (`joinPreview`): the
+// agent gets the team's name and the page where the person says yes, and
+// never redeems the token.
 
 const asks = (db: Firestore) => db.collection("teamAsks");
 
 const storedAskSchema = z.object({
-  teamId: z.string().min(1),
+  teamId: z.string().min(1).nullable(),
   projectId: z.string().min(1),
   change: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("put-in") }),
     z.object({ kind: z.literal("column"), column: z.json() }),
+    z.object({
+      kind: z.literal("start"),
+      name: z.string().min(1),
+      projectIds: z.array(z.string().min(1)).min(1),
+    }),
   ]),
   holderId: z.string().min(1),
   askedAt: z.string(),
@@ -50,6 +71,25 @@ export interface TeamAskResult {
   readonly note: string;
 }
 
+type StoredChange =
+  | { kind: "put-in" }
+  | { kind: "column"; column: TeamColumnInput }
+  | { kind: "start"; name: string; projectIds: string[] };
+
+/** What a join link is for: the team's name and the page where the person says yes. */
+export interface TeamJoinRead {
+  readonly name: string;
+  readonly on: boolean;
+  /** Only when the person is already on it. */
+  readonly teamId?: string;
+  readonly link: string;
+  readonly note: string;
+}
+
+export type TeamAskReply =
+  | { asked: TeamAskResult[]; team: string | null }
+  | { join: TeamJoinRead };
+
 const short = (value: string) =>
   createHash("sha256").update(value).digest("hex").slice(0, 16);
 
@@ -63,15 +103,116 @@ function agentOf(grant: ActorGrant) {
   return grant.actor;
 }
 
-/** An agent asks its person; returns one approval link per change. */
+function teamScoped(grant: ActorGrant) {
+  if (grant.scopes !== "person" && !grant.scopes.includes("team")) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "This key has no team scope; its person can add one",
+    );
+  }
+}
+
+/** A project the person owns and this key reaches, or the rule it breaks. */
+async function ownedProject(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  what: string,
+): Promise<RecordProject> {
+  const project = await loadProject(db, projectId).catch(() => null);
+  if (
+    !project ||
+    !project.members[grant.principalId] ||
+    (grant.projectIds !== null && !grant.projectIds.includes(projectId))
+  ) {
+    throw new RecordRuleBroken(
+      "not-found",
+      `Project ${projectId} is unavailable`,
+    );
+  }
+  if (project.members[grant.principalId] !== "owner") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      `Only an owner of ${project.name} ${what}; ask them`,
+    );
+  }
+  return project;
+}
+
+/** Projects already in a team can't start another (a project is in one team). */
+async function refuseTeamed(
+  db: Firestore,
+  projects: readonly Pick<RecordProject, "id" | "name">[],
+) {
+  const teamed = await teamOfProjects(
+    db,
+    projects.map((project) => project.id),
+  );
+  const taken = projects.find((project) => teamed.has(project.id));
+  if (taken) {
+    throw new RecordRuleBroken(
+      "conflict",
+      `${taken.name} is in another team; take it out of that one first`,
+    );
+  }
+}
+
+/** Names that fit in room characters: "A, B" or "A, B and 3 more". */
+function listed(names: readonly string[], room: number): string {
+  for (let shown = names.length; shown > 0; shown -= 1) {
+    const head = names.slice(0, shown).join(", ");
+    const text =
+      shown === names.length
+        ? head
+        : `${head} and ${names.length - shown} more`;
+    if (text.length <= room) {
+      return text;
+    }
+  }
+  return `${names.length} projects`;
+}
+
+/** Fills {list} in template with as many names as fit in max characters. */
+function fitted(template: string, names: readonly string[], max: number) {
+  const room = max - template.replace("{list}", "").length;
+  return template.replace("{list}", listed(names, room));
+}
+
+/** The token in a join or invite address, or the bare token. */
+function joinTokenOf(link: string): string | null {
+  return joinTokenIn(link, getSiteUrl());
+}
+
+/**
+ * An agent asks its person; returns one approval link per change. put-in and
+ * column name a team (teamId); start and join don't (teamId null).
+ */
 export async function askTeamChange(
   db: Firestore,
   grant: ActorGrant,
-  teamId: string,
+  teamId: string | null,
   ask: TeamAsk,
   now: Date,
-): Promise<{ asked: TeamAskResult[]; team: string }> {
+): Promise<TeamAskReply> {
   agentOf(grant);
+  if (ask.kind === "start" || ask.kind === "join") {
+    if (teamId !== null) {
+      throw new RecordRuleBroken(
+        "invalid",
+        `kind ${ask.kind} doesn't name a team: call buffalo.team_ask without teamId (POST /api/teams/asks)`,
+      );
+    }
+    teamScoped(grant);
+    return ask.kind === "start"
+      ? askToStart(db, grant, ask, now)
+      : readJoinLink(db, grant, ask.link, now);
+  }
+  if (teamId === null) {
+    throw new RecordRuleBroken(
+      "invalid",
+      `kind ${ask.kind} names a team: pass teamId, teams[].id from buffalo.team (POST /api/teams/:teamId/asks)`,
+    );
+  }
   const [team, member] = await Promise.all([
     readTeam(teamId, db),
     membershipOf(db, teamId, grant.principalId),
@@ -113,19 +254,12 @@ export async function askTeamChange(
   }
   const asked: TeamAskResult[] = [];
   for (const projectId of [...new Set(ask.projectIds)]) {
-    const project = await loadProject(db, projectId).catch(() => null);
-    if (!project || !project.members[grant.principalId]) {
-      throw new RecordRuleBroken(
-        "not-found",
-        `Project ${projectId} is unavailable`,
-      );
-    }
-    if (project.members[grant.principalId] !== "owner") {
-      throw new RecordRuleBroken(
-        "forbidden",
-        `Only an owner of ${project.name} puts it in a team; ask them`,
-      );
-    }
+    const project = await ownedProject(
+      db,
+      grant,
+      projectId,
+      "puts it in a team",
+    );
     if (await projectInTeam(db, projectId, teamId)) {
       asked.push({
         projectId,
@@ -150,13 +284,90 @@ export async function askTeamChange(
   return { asked, team: teamLink(teamId) };
 }
 
+/** One approval to start a team with projects the person owns. */
+async function askToStart(
+  db: Firestore,
+  grant: ActorGrant,
+  ask: Extract<TeamAsk, { kind: "start" }>,
+  now: Date,
+): Promise<TeamAskReply> {
+  const projectIds = [...new Set(ask.projectIds)];
+  const projects: RecordProject[] = [];
+  for (const projectId of projectIds) {
+    projects.push(
+      await ownedProject(db, grant, projectId, "puts it in a team"),
+    );
+  }
+  await refuseTeamed(db, projects);
+  const names = projects.map((project) => project.name);
+  const asked = await askOne(db, grant, {
+    teamId: null,
+    projectId: projectIds[0]!,
+    change: { kind: "start", name: ask.name, projectIds },
+    ask: fitted(
+      `Start the team ${ask.name} with {list}`,
+      names,
+      HANDOFF_LIMITS.ask,
+    ),
+    consent: fitted(
+      `Start the team ${ask.name} and put {list} in it: everyone you add to the team works on them, reading their record and sources, recording on them and taking handoffs`,
+      names,
+      HANDOFF_LIMITS.consent,
+    ),
+    now,
+  });
+  return {
+    asked: [
+      {
+        ...asked,
+        note: "Give your person the link: the team starts when they approve it there; then read buffalo.team",
+      },
+    ],
+    team: null,
+  };
+}
+
+/** What a join link the person gave is for. Never redeems it: they say yes on its page. */
+async function readJoinLink(
+  db: Firestore,
+  grant: ActorGrant,
+  link: string,
+  now: Date,
+): Promise<TeamAskReply> {
+  const token = joinTokenOf(link);
+  if (!token) {
+    throw new RecordRuleBroken(
+      "not-found",
+      "That link was turned off or ran out",
+    );
+  }
+  const preview = await joinPreview(db, grant.principalId, token, now);
+  const page = `${getSiteUrl()}/projects?join=${token}`;
+  return {
+    join: preview.on
+      ? {
+          name: preview.name,
+          on: true,
+          teamId: preview.teamId,
+          link: page,
+          note: `Your person is already on ${preview.name}: read it with buffalo.team and this teamId`,
+        }
+      : {
+          name: preview.name,
+          on: false,
+          link: page,
+          note: `Give your person this link: they join ${preview.name} when they say yes there. You never join for them`,
+        },
+  };
+}
+
 async function askOne(
   db: Firestore,
   grant: ActorGrant,
   input: {
-    teamId: string;
+    teamId: string | null;
     projectId: string;
-    change: { kind: "put-in" } | { kind: "column"; column: TeamColumnInput };
+    change: StoredChange;
     ask: string;
     consent: string;
     now: Date;
@@ -168,7 +379,7 @@ async function askOne(
     grant,
     projectId,
     {
-      clientId: `team-ask:${teamId}:${short(JSON.stringify(change))}`,
+      clientId: `team-ask:${teamId ?? "start"}:${short(JSON.stringify(change))}`,
       ask: input.ask,
       to: { kind: "person", id: grant.principalId },
       needsPerson: true,
@@ -223,16 +434,40 @@ export async function carryOutTeamAsk(
     return handoff;
   }
   let message: string;
+  let teamId = stored.teamId;
+  /** A team this yes started, kept when a later step fails. */
+  let started: string | null = null;
   try {
-    if (stored.change.kind === "put-in") {
-      await moveProjectIn(db, grant, stored.teamId, stored.projectId, now);
+    const change = stored.change;
+    if (change.kind === "start") {
+      // Checked again at the yes, so a refusal starts no empty team.
+      const projects: RecordProject[] = [];
+      for (const projectId of change.projectIds) {
+        projects.push(
+          await ownedProject(db, grant, projectId, "puts it in a team"),
+        );
+      }
+      await refuseTeamed(db, projects);
+      const team = await createTeam(db, grant.principalId, change.name, now);
+      teamId = started = team.id;
+      for (const projectId of change.projectIds) {
+        await moveProjectIn(db, grant, team.id, projectId, now);
+      }
+      message = `Started ${team.name} with ${listed(
+        projects.map((project) => project.name),
+        800,
+      )}. To bring people in, make a join link on the team page.`;
+    } else if (teamId === null) {
+      return handoff;
+    } else if (change.kind === "put-in") {
+      await moveProjectIn(db, grant, teamId, stored.projectId, now);
       message = "Put in the team: everyone on it works on it now";
     } else {
       const column = await defineColumn(
         db,
         grant,
-        stored.teamId,
-        stored.change.column as TeamColumnInput,
+        teamId,
+        change.column as TeamColumnInput,
       );
       message = `Added the column "${column.name}"`;
     }
@@ -245,7 +480,16 @@ export async function carryOutTeamAsk(
       grant,
       stored.projectId,
       handoff.id,
-      { state: "failed", message: error.message.slice(0, 900) },
+      {
+        state: "failed",
+        message: (started
+          ? `${error.message}. The team was started without every project: put the rest in from its page`
+          : error.message
+        ).slice(0, 900),
+        artifacts: started
+          ? [{ url: teamLink(started), name: "The team" }]
+          : [],
+      },
       now,
     );
   }
@@ -257,7 +501,7 @@ export async function carryOutTeamAsk(
     {
       state: "completed",
       message,
-      artifacts: [{ url: teamLink(stored.teamId), name: "The team" }],
+      artifacts: [{ url: teamLink(teamId), name: "The team" }],
     },
     now,
   );

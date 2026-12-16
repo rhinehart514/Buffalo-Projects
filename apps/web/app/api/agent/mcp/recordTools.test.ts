@@ -36,7 +36,7 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list six record tools plus funding, the three team tools, handoffs and the week, with honest annotations", async () => {
+  it("list seven record tools plus funding, the three team tools, handoffs and the week, with honest annotations", async () => {
     // The composed server also lists every public tool; these are the record's.
     const tools = await withClient(async (client) =>
       (await client.listTools()).tools.filter((tool) =>
@@ -55,8 +55,8 @@ describe("project record tools", () => {
       ].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
-    expect(record).toHaveLength(6);
-    expect(tools).toHaveLength(14);
+    expect(record).toHaveLength(7);
+    expect(tools).toHaveLength(15);
     expect(
       tools.find((t) => t.name === "buffalo.week")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -77,7 +77,7 @@ describe("project record tools", () => {
     for (const tool of record) {
       expect(tool.description).toContain("cannot publish");
       expect(tool.description).not.toMatch(
-        /Ask first|briefVersion|boundar|board|loop|inbox|buffalo\.(portfolio|loop|inbox|hand|propose|ask)\b/iu,
+        /Ask first|briefVersion|boundar|(?<!on)board|loop|inbox|buffalo\.(portfolio|loop|inbox|hand|propose|ask)\b/iu,
       );
     }
     for (const tool of tools) {
@@ -87,8 +87,8 @@ describe("project record tools", () => {
     }
   });
 
-  it("draw buffalo.project, buffalo.team and the handoff tools in the same card, served on the same connection", async () => {
-    const { tool, team, handoffs, resources, card } = await withClient(
+  it("draw buffalo.project, buffalo.onboard, buffalo.team and the handoff tools in the same card, served on the same connection", async () => {
+    const { tool, onboard, team, handoffs, resources, card } = await withClient(
       async (client) => {
         const listed = (await client.listTools()).tools;
         const project = listed.find((t) => t.name === "buffalo.project");
@@ -97,6 +97,7 @@ describe("project record tools", () => {
           .parse(project?._meta).ui.resourceUri;
         return {
           tool: project,
+          onboard: listed.find((t) => t.name === "buffalo.onboard"),
           team: listed.find((t) => t.name === "buffalo.team"),
           handoffs: [
             "buffalo.handoffs",
@@ -110,14 +111,15 @@ describe("project record tools", () => {
     );
     expect(tool?._meta).toEqual({
       ui: {
-        resourceUri: "ui://buffalo-projects/projects/v3.html",
+        resourceUri: "ui://buffalo-projects/projects/v4.html",
         visibility: ["model", "app"],
       },
     });
     expect(team?._meta).toEqual(tool?._meta);
+    expect(onboard?._meta).toEqual(tool?._meta);
     expect(handoffs).toEqual([tool?._meta, tool?._meta, tool?._meta]);
     expect(resources.map((resource) => resource.uri)).toContain(
-      "ui://buffalo-projects/projects/v3.html",
+      "ui://buffalo-projects/projects/v4.html",
     );
     const [contents] = card.contents;
     expect(contents?.mimeType).toBe("text/html;profile=mcp-app");
@@ -885,7 +887,7 @@ describe("buffalo.start", () => {
     expect(results[1]).toEqual({
       clientId: "github:ana/taken",
       error:
-        "ana/taken already belongs to another project. It is not on any project of your person's, so retrying or reading their projects won't help, and whose it is stays private. Tell your person.",
+        "ana/taken already belongs to another project. It is not on any project of your person's, so retrying or reading their projects won't help, and whose it is stays private. Tell your person. If it is a teammate's, ask them for their team's join link, then call buffalo.team_ask { kind: \"join\", link }; their projects come with the team.",
     });
     expect(results[2]).toMatchObject({ projectId: "p-Van" });
     expect(next).toContain("Some weren't started");
@@ -977,5 +979,199 @@ describe("buffalo.start", () => {
     });
     expect(start?.description).toContain("private");
     expect(start?.description).toContain("nothing becomes public");
+  });
+});
+
+describe("buffalo.onboard", () => {
+  function connectedWith(fetchMock: ReturnType<typeof vi.fn>) {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_BASE_URL", "https://buffaloprojects.com");
+    vi.stubGlobal("fetch", fetchMock);
+  }
+
+  const answer = z.object({
+    candidates: z.array(
+      z.looseObject({
+        clientId: z.string(),
+        status: z.string(),
+        note: z.string(),
+      }),
+    ),
+    steps: z.array(
+      z.object({
+        id: z.string(),
+        done: z.boolean(),
+        says: z.string(),
+        call: z
+          .object({
+            tool: z.string(),
+            arguments: z.record(z.string(), z.unknown()),
+          })
+          .nullable(),
+      }),
+    ),
+    next: z.string(),
+    wants: z.array(z.string()),
+  });
+
+  function read(result: Awaited<ReturnType<Client["callTool"]>>) {
+    const [first] = z
+      .array(z.object({ text: z.string() }))
+      .parse(result.content);
+    return answer.parse(JSON.parse(first?.text ?? "{}"));
+  }
+
+  const candidate = (
+    clientId: string,
+    status: string,
+    extra: { pushedAt?: string } = {},
+  ) => ({
+    clientId,
+    name: clientId,
+    repo: clientId,
+    status,
+    projectId: status === "yours" ? "p-live" : null,
+    note:
+      status === "taken"
+        ? `${clientId} already belongs to another project`
+        : "",
+    ...extra,
+  });
+
+  it("is listed read-only, drawn in the projects card, and says it writes nothing", async () => {
+    const tools = await withClient(
+      async (client) => (await client.listTools()).tools,
+    );
+    const onboard = tools.find((tool) => tool.name === "buffalo.onboard");
+    expect(onboard?.annotations).toMatchObject({
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    });
+    expect(onboard?._meta).toEqual(
+      tools.find((tool) => tool.name === "buffalo.project")?._meta,
+    );
+    expect(onboard?.description).toMatch(
+      /^Read-only: writes nothing\. Call it first/u,
+    );
+    expect(onboard?.description).toContain("really has");
+    expect(
+      tools.find((tool) => tool.name === "buffalo.start")?.description,
+    ).toContain("Call buffalo.onboard first");
+  });
+
+  it("sends the candidates to the plan, orders them by push, and spells out each step's call", async () => {
+    const sent: unknown[] = [];
+    connectedWith(
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        expect(new URL(request.url).pathname).toBe("/api/projects/plan");
+        expect(request.method).toBe("POST");
+        sent.push(await request.json());
+        return Response.json({
+          candidates: [
+            candidate("ana/old", "new", { pushedAt: "2026-01-01T00:00:00Z" }),
+            candidate("ana/live", "yours"),
+            candidate("ana/fresh", "new", { pushedAt: "2026-12-10T00:00:00Z" }),
+            candidate("kiln/shared", "taken"),
+          ],
+          projects: [{ id: "p-live", name: "Live", team: null }],
+          teams: [],
+          wants: ["build"],
+        });
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.onboard",
+        arguments: {
+          candidates: [
+            {
+              clientId: "ana/old",
+              name: "Old",
+              repo: "ana/old",
+              pushedAt: "2026-01-01T00:00:00Z",
+            },
+            { clientId: "ana/live", name: "Live", repo: "ana/live" },
+            {
+              clientId: "ana/fresh",
+              name: "Fresh",
+              repo: "ana/fresh",
+              pushedAt: "2026-12-10T00:00:00Z",
+            },
+            { clientId: "kiln/shared", name: "Shared", repo: "kiln/shared" },
+          ],
+        },
+      }),
+    );
+    expect(result.isError ?? false).toBe(false);
+    expect(sent).toHaveLength(1);
+    const { candidates, steps, next, wants } = read(result);
+    expect(candidates.map((c) => c.clientId)).toEqual([
+      "ana/fresh",
+      "ana/old",
+      "ana/live",
+      "kiln/shared",
+    ]);
+    expect(candidates[3]?.note).toContain("join link");
+    expect(candidates[3]?.hint).toContain(
+      `buffalo.team_ask { kind: "join", link }`,
+    );
+    expect(wants).toEqual(["build"]);
+    expect(steps.map((step) => [step.id, step.done])).toEqual([
+      ["projects", false],
+      ["team", false],
+      ["put-in", false],
+    ]);
+    expect(steps[0]?.call).toEqual({
+      tool: "buffalo.start",
+      arguments: {
+        projects: [
+          { clientId: "ana/fresh", name: "ana/fresh", repo: "ana/fresh" },
+          { clientId: "ana/old", name: "ana/old", repo: "ana/old" },
+        ],
+      },
+    });
+    expect(steps[0]?.says).toContain("never pick for them");
+    expect(steps[1]?.says).toContain(`kind: "start", name, projectIds`);
+    expect(steps[1]?.says).toContain(`kind: "join", link`);
+    expect(next).toMatch(/^Next: the projects step/u);
+  });
+
+  it("with no candidates reads the state, and on a team names the put-in call", async () => {
+    connectedWith(
+      vi.fn(async () =>
+        Response.json({
+          candidates: [],
+          projects: [
+            { id: "p1", name: "Live", team: { id: "t1", name: "Kiln" } },
+            { id: "p2", name: "Tool", team: null },
+          ],
+          teams: [
+            {
+              id: "t1",
+              name: "Kiln",
+              role: "owner",
+              link: "https://buffaloprojects.com/projects?team=t1",
+            },
+          ],
+          wants: [],
+        }),
+      ),
+    );
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.onboard", arguments: {} }),
+    );
+    const { steps, next } = read(result);
+    expect(steps.map((step) => [step.id, step.done])).toEqual([
+      ["projects", true],
+      ["team", true],
+      ["put-in", false],
+    ]);
+    expect(steps[2]?.call).toEqual({
+      tool: "buffalo.team_ask",
+      arguments: { kind: "put-in", teamId: "t1", projectIds: ["p2"] },
+    });
+    expect(next).toMatch(/^Next: the put-in step/u);
   });
 });

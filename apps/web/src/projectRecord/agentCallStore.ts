@@ -73,6 +73,7 @@ export const callArgsSchema = z
     teamId: idSchema.optional().catch(undefined),
     events: z.array(z.unknown()).optional().catch(undefined),
     projects: z.array(z.unknown()).optional().catch(undefined),
+    candidates: z.array(z.unknown()).optional().catch(undefined),
     kind: z.string().max(40).optional().catch(undefined),
     connector: z.string().max(40).optional().catch(undefined),
     key: z.string().optional().catch(undefined),
@@ -96,7 +97,12 @@ export function callTarget(
     detail.count = Math.min(1000, a.events?.length ?? 0);
   } else if (tool === "buffalo.start") {
     detail.count = Math.min(1000, a.projects?.length ?? 0);
-  } else if (tool === "buffalo.attach" && a.kind) {
+  } else if (tool === "buffalo.onboard") {
+    detail.count = Math.min(1000, a.candidates?.length ?? 0);
+  } else if (
+    (tool === "buffalo.attach" || tool === "buffalo.team_ask") &&
+    a.kind
+  ) {
     detail.kind = a.kind;
   } else if (tool === "buffalo.connect") {
     if (a.connector) {

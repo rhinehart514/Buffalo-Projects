@@ -708,4 +708,344 @@ describe("Your projects card through the standard host bridge", () => {
       "Busy one handoffs",
     );
   });
+
+  describe("bringing projects in from buffalo.onboard", () => {
+    const pushed = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    const candidate = <T>(over: T) => ({
+      clientId: "c1",
+      name: "Tidepool",
+      line: "Tide charts for anglers",
+      repo: "maya/tidepool",
+      site: null,
+      pushedAt: pushed,
+      status: "new",
+      projectId: null,
+      note: null,
+      ...over,
+    });
+    const onboard = {
+      candidates: [
+        candidate({}),
+        candidate({ clientId: "c2", name: "Rink", repo: "maya/rink" }),
+        candidate({
+          clientId: "c3",
+          name: "Busy one",
+          status: "yours",
+          projectId: "busy-one",
+        }),
+        candidate({
+          clientId: "c4",
+          name: "Fork",
+          status: "taken",
+          note: "On someone else's project",
+        }),
+      ],
+      projects: [{ id: "busy-one", name: "Busy one", team: null }],
+      teams: [],
+      wants: [],
+      steps: [
+        {
+          id: "projects",
+          done: false,
+          says: "Pick which to bring in.",
+          call: null,
+        },
+        { id: "team", done: false, says: "Start or join a team.", call: null },
+      ],
+      next: "Ask which to bring in.",
+    };
+    const calls = (sent: Message[], name: string) =>
+      sent.filter(
+        (message) =>
+          message.method === "tools/call" && message.params?.["name"] === name,
+      );
+    const button = (dom: JSDOM, text: string) =>
+      [
+        ...dom.window.document.querySelectorAll<HTMLButtonElement>("button"),
+      ].find((b) => b.textContent === text);
+
+    it("lists what the agent found with nothing picked, then starts only what the person picks", async () => {
+      const { dom, sent } = await host(asText(onboard), (message) => {
+        const name = message.params?.["name"];
+        if (name === "buffalo.start") {
+          return asText({
+            results: [
+              {
+                clientId: "c1",
+                projectId: "p1",
+                name: "Tidepool",
+                line: "",
+                started: true,
+                sources: [],
+              },
+            ],
+            remaining: [],
+            next: "",
+          });
+        }
+        return asText({
+          ...onboard,
+          candidates: onboard.candidates.map((c) =>
+            c.clientId === "c1"
+              ? { ...c, status: "yours", projectId: "p1" }
+              : c,
+          ),
+          projects: [
+            ...onboard.projects,
+            { id: "p1", name: "Tidepool", team: null },
+          ],
+        });
+      });
+      await vi.waitFor(() =>
+        expect(textOf(dom)).toContain("Bring your projects in"),
+      );
+      const boxes = [
+        ...dom.window.document.querySelectorAll<HTMLInputElement>(
+          ".picks input[type=checkbox]",
+        ),
+      ];
+      expect(boxes).toHaveLength(2);
+      expect(boxes.every((box) => !box.checked)).toBe(true);
+      expect(textOf(dom)).toContain("Last worked 3d ago");
+      expect(textOf(dom)).toContain("On someone else's project");
+      expect(button(dom, "Start")?.disabled).toBe(true);
+      boxes[0]!.click();
+      expect(button(dom, "Start 1")?.disabled).toBe(false);
+      button(dom, "Start 1")!.click();
+      await vi.waitFor(() => expect(textOf(dom)).toContain("Started"));
+      expect(calls(sent, "buffalo.start")[0]?.params?.["arguments"]).toEqual({
+        projects: [
+          {
+            clientId: "c1",
+            name: "Tidepool",
+            line: "Tide charts for anglers",
+            repo: "maya/tidepool",
+          },
+        ],
+      });
+      // Read again with the same candidates, so the card shows the record.
+      await vi.waitFor(() =>
+        expect(calls(sent, "buffalo.onboard")).toHaveLength(1),
+      );
+      const reread = JSON.stringify(
+        calls(sent, "buffalo.onboard")[0]?.params?.["arguments"],
+      );
+      expect(
+        [...reread.matchAll(/"clientId":"(\w+)"/gu)].map((match) => match[1]),
+      ).toEqual(["c1", "c2", "c3", "c4"]);
+      await vi.waitFor(() =>
+        expect(
+          dom.window.document.querySelectorAll(".picks input[type=checkbox]"),
+        ).toHaveLength(1),
+      );
+      // The project just started is offered for a new team.
+      expect(
+        [...dom.window.document.querySelectorAll(".project-picks .check")].map(
+          (label) => label.textContent,
+        ),
+      ).toEqual(["Busy one", "Tidepool"]);
+    });
+
+    it("offers the rest when a start runs out of time", async () => {
+      const { dom, sent } = await host(asText(onboard), (message) => {
+        const name = message.params?.["name"];
+        if (name === "buffalo.start") {
+          return calls(sent, "buffalo.start").length === 1
+            ? asText({
+                results: [
+                  {
+                    clientId: "c1",
+                    projectId: "p1",
+                    name: "Tidepool",
+                    started: true,
+                  },
+                ],
+                remaining: ["c2"],
+                next: "",
+              })
+            : asText({
+                results: [
+                  {
+                    clientId: "c2",
+                    error: "That repo is on someone else's project.",
+                  },
+                ],
+                remaining: [],
+                next: "",
+              });
+        }
+        return asText(onboard);
+      });
+      await vi.waitFor(() =>
+        expect(
+          dom.window.document.querySelectorAll(".picks input[type=checkbox]"),
+        ).toHaveLength(2),
+      );
+      for (const box of dom.window.document.querySelectorAll<HTMLInputElement>(
+        ".picks input[type=checkbox]",
+      )) {
+        box.click();
+      }
+      button(dom, "Start 2")!.click();
+      await vi.waitFor(() =>
+        expect(button(dom, "Finish the rest")).toBeTruthy(),
+      );
+      button(dom, "Finish the rest")!.click();
+      await vi.waitFor(() =>
+        expect(textOf(dom)).toContain(
+          "That repo is on someone else's project.",
+        ),
+      );
+      expect(calls(sent, "buffalo.start")[1]?.params?.["arguments"]).toEqual({
+        projects: [
+          {
+            clientId: "c2",
+            name: "Rink",
+            line: "Tide charts for anglers",
+            repo: "maya/rink",
+          },
+        ],
+      });
+    });
+
+    it("opens a project that's already in", async () => {
+      const { dom, sent } = await host(asText(onboard));
+      await vi.waitFor(() =>
+        expect(textOf(dom)).toContain("Already in Buffalo Projects"),
+      );
+      dom.window.document
+        .querySelector<HTMLButtonElement>('[data-client-id="c3"] .row')!
+        .click();
+      await vi.waitFor(() => expect(textOf(dom)).toContain("To reach used"));
+      expect(calls(sent, "buffalo.project")[0]?.params?.["arguments"]).toEqual({
+        projectId: "busy-one",
+      });
+      dom.window.document.querySelector<HTMLButtonElement>(".back")!.click();
+      expect(textOf(dom)).toContain("Bring your projects in");
+    });
+
+    it("starts a team with the projects picked, then shows where to say yes", async () => {
+      const { dom, sent } = await host(asText(onboard), (message) =>
+        message.params?.["name"] === "buffalo.team_ask"
+          ? asText({
+              asked: [
+                {
+                  projectId: "busy-one",
+                  status: "asked",
+                  link: "https://buffaloprojects.com/h/t9",
+                  handoffId: "h9",
+                  note: "",
+                },
+              ],
+              team: null,
+            })
+          : asText(onboard),
+      );
+      await vi.waitFor(() => expect(textOf(dom)).toContain("Start a team"));
+      expect(textOf(dom)).toContain("Join a team");
+      expect(textOf(dom)).toContain(
+        "Nothing changes until you say yes on Buffalo Projects.",
+      );
+      const form =
+        dom.window.document.querySelector<HTMLFormElement>(".choice")!;
+      form.querySelector<HTMLInputElement>(
+        "input:not([type=checkbox])",
+      )!.value = "Lake crew";
+      const box = form.querySelector<HTMLInputElement>("input[type=checkbox]")!;
+      expect(box.checked).toBe(false);
+      box.click();
+      form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+      await vi.waitFor(() =>
+        expect(textOf(dom)).toContain("Approve on Buffalo Projects"),
+      );
+      expect(calls(sent, "buffalo.team_ask")[0]?.params?.["arguments"]).toEqual(
+        {
+          kind: "start",
+          name: "Lake crew",
+          projectIds: ["busy-one"],
+        },
+      );
+      expect(
+        dom.window.document
+          .querySelector<HTMLAnchorElement>(".approvals a")
+          ?.getAttribute("href"),
+      ).toBe("https://buffaloprojects.com/h/t9");
+    });
+
+    it("joins a team from a pasted link", async () => {
+      const { dom, sent } = await host(asText(onboard), (message) =>
+        message.params?.["name"] === "buffalo.team_ask"
+          ? asText({
+              join: {
+                name: "Lake crew",
+                on: false,
+                link: "https://buffaloprojects.com/join/abc",
+                note: "",
+              },
+            })
+          : asText(onboard),
+      );
+      await vi.waitFor(() => expect(textOf(dom)).toContain("Join a team"));
+      const form = [
+        ...dom.window.document.querySelectorAll<HTMLFormElement>(".choice"),
+      ][1]!;
+      form.querySelector("input")!.value = "https://buffaloprojects.com/t/abc";
+      form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+      await vi.waitFor(() => expect(textOf(dom)).toContain("Join Lake crew"));
+      expect(calls(sent, "buffalo.team_ask")[0]?.params?.["arguments"]).toEqual(
+        {
+          kind: "join",
+          link: "https://buffaloprojects.com/t/abc",
+        },
+      );
+    });
+
+    it("asks to put projects in the team the person is on", async () => {
+      const onTeam = {
+        ...onboard,
+        teams: [
+          {
+            id: "t1",
+            name: "Lake crew",
+            role: "member",
+            link: "https://b/t/t1",
+          },
+        ],
+      };
+      const { dom, sent } = await host(asText(onTeam), (message) =>
+        message.params?.["name"] === "buffalo.team_ask"
+          ? asText({
+              asked: [
+                {
+                  projectId: "busy-one",
+                  status: "asked",
+                  link: null,
+                  handoffId: "h1",
+                  note: "",
+                },
+              ],
+              team: "https://buffaloprojects.com/teams/t1",
+            })
+          : asText(onTeam),
+      );
+      await vi.waitFor(() =>
+        expect(textOf(dom)).toContain("You're on Lake crew."),
+      );
+      expect(textOf(dom)).not.toContain("Start a team");
+      dom.window.document
+        .querySelector<HTMLInputElement>(".project-picks input")!
+        .click();
+      button(dom, "Ask to put these in Lake crew")!.click();
+      await vi.waitFor(() =>
+        expect(textOf(dom)).toContain("Approve on Buffalo Projects"),
+      );
+      expect(calls(sent, "buffalo.team_ask")[0]?.params?.["arguments"]).toEqual(
+        {
+          kind: "put-in",
+          teamId: "t1",
+          projectIds: ["busy-one"],
+        },
+      );
+    });
+  });
 });

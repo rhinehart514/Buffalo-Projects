@@ -65,6 +65,30 @@ export const renameTeamInputSchema = createTeamInputSchema;
 export const inviteInputSchema = z
   .object({ label: z.string().trim().max(120).default("") })
   .strict();
+/**
+ * The token in a join or invite address, or the bare token. The address the
+ * team page copies goes through sign-in (`/signin?redirect=/projects?join=`),
+ * so the token may sit inside `redirect`.
+ */
+export function joinTokenIn(link: string, origin: string): string | null {
+  const raw = link.trim();
+  if (teamTokenSchema.safeParse(raw).success) {
+    return raw;
+  }
+  if (!URL.canParse(raw, origin)) {
+    return null;
+  }
+  const url = new URL(raw, origin);
+  const redirect = url.searchParams.get("redirect");
+  const token =
+    url.searchParams.get("join") ??
+    (redirect && URL.canParse(redirect, origin)
+      ? new URL(redirect, origin).searchParams.get("join")
+      : null) ??
+    "";
+  return teamTokenSchema.safeParse(token).success ? token : null;
+}
+
 export const joinInputSchema = z.object({ token: teamTokenSchema }).strict();
 export const memberRoleInputSchema = z
   .object({ role: teamRoleSchema })
