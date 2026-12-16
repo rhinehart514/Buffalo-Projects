@@ -1,6 +1,6 @@
 /**
- * Coming soon (12/16): every page shows "Something fun is coming" while the
- * next Buffalo Projects is built. Set COMING_SOON to false and ship to bring
+ * Coming soon (12/16): every page shows "Something fun is coming" while
+ * new work is built. Set COMING_SOON to false and ship to bring
  * every page back. Agents and apps keep working the whole time: the API, the
  * MCP servers, their sign-in, files (robots.txt, sitemap.xml, llms.txt) and
  * anything that is not a page read pass through untouched.
