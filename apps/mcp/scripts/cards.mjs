@@ -40,7 +40,7 @@ const page = `<!doctype html>
   .row header { display: flex; gap: 12px; align-items: baseline; margin: 0 0 10px; }
   .row h2 { font-size: 13px; font-weight: 600; margin: 0; }
   .row header p { margin: 0; color: #52525B; }
-  .tiles { display: flex; gap: 20px; align-items: flex-start; overflow-x: auto; padding-bottom: 4px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding-bottom: 4px; }
   .tile { margin: 0; flex: none; display: flex; flex-direction: column; gap: 6px; }
   .tile figcaption { display: flex; justify-content: space-between; gap: 8px; color: #52525B; font-size: 12px; }
   .tile figcaption b { color: #09090B; font-weight: 500; }
