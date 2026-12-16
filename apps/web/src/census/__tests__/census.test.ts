@@ -176,3 +176,17 @@ describe("census", () => {
     expect(Object.keys(stored["sections"] ?? {})).toEqual(["jobs"]);
   });
 });
+
+describe("census report command", () => {
+  it("loads nothing server-only, so it runs from a terminal", async () => {
+    const { readFileSync } = await import("node:fs");
+    const script = readFileSync(
+      new URL("../../../scripts/census.ts", import.meta.url),
+      "utf8",
+    );
+    const imports = [...script.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
+    expect(imports.filter((path) => path?.includes("census/"))).toEqual([
+      "../src/census/report",
+    ]);
+  });
+});

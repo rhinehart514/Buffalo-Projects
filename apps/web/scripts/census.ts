@@ -21,12 +21,12 @@ import { z } from "zod";
 import { getFirestore } from "firebase-admin/firestore";
 
 import {
+  CENSUS_COLLECTION,
   censusDaySchema,
   censusWeek,
   searchCoverage,
   type CensusDay,
 } from "../src/census/report";
-import { CENSUS_COLLECTION } from "../src/census/store";
 import { todayIso } from "../src/time/buffaloDate";
 
 const PROJECT = process.env["BP_GCP_PROJECT"] ?? "buffalo-projects-4ca32";
