@@ -95,6 +95,40 @@ export function groupRoles<T extends RequisitionFields>(
   }));
 }
 
+/**
+ * At most `run` groups in a row from one employer, keeping the list's order
+ * otherwise: when the next group would make one employer's run too long, the
+ * first group from another employer moves up ahead of it. A hospital posting
+ * fourteen roles on one day no longer fills the first screen, and a list of
+ * one employer's jobs stays as it was.
+ */
+export function spreadEmployers<T extends RequisitionFields>(
+  groups: readonly RequisitionGroup<T>[],
+  run = 2,
+): RequisitionGroup<T>[] {
+  const employerOf = (group: RequisitionGroup<T>) =>
+    normalizeText(group.jobs[0]!.employer);
+  const queue = [...groups];
+  const spread: RequisitionGroup<T>[] = [];
+  let last = "";
+  let length = 0;
+  while (queue.length) {
+    let index = 0;
+    if (length >= run) {
+      index = queue.findIndex((group) => employerOf(group) !== last);
+      if (index < 0) {
+        return [...spread, ...queue];
+      }
+    }
+    const [next] = queue.splice(index, 1);
+    const employer = employerOf(next!);
+    length = employer === last ? length + 1 : 1;
+    last = employer;
+    spread.push(next!);
+  }
+  return spread;
+}
+
 /** How many places a group names: each store or location once. */
 export function placeCount(jobs: readonly RequisitionFields[]): number {
   return new Set(
