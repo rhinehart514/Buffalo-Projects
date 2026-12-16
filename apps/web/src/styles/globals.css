@@ -237,6 +237,7 @@
      and other in-card labels that need slightly more presence than a
      section eyebrow (secondary color, not tertiary). */
   .eyebrow-strong {
+    font-family: var(--font-sans);
     font-size: var(--text-control);
     line-height: var(--leading-ui);
     font-weight: var(--font-weight-medium);

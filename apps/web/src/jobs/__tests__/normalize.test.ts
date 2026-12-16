@@ -6,7 +6,9 @@ import {
   normalizeCompensation,
   normalizeJobPosting,
   normalizeLocation,
+  postingText,
   stableJobId,
+  statedDeadline,
   trimOrNull,
 } from "../normalize";
 import { canonicalEmployer } from "../employerIdentity";
@@ -442,5 +444,38 @@ describe("job normalization", () => {
         opportunityKind: "apprenticeship",
       }).opportunityKind,
     ).toBe("apprenticeship");
+  });
+
+  it("decodes HTML entities a hiring system leaves in a title, even twice", () => {
+    // isolved's JobPosting JSON on btpm.isolvedhire.com/jobs/1919636.html.
+    const posting = normalizeJobPosting({
+      sourceId: "btpm",
+      externalId: "1919636",
+      title: "Marketing &amp; Communications Coordinator",
+    });
+    expect(posting.title).toBe("Marketing & Communications Coordinator");
+    expect(postingText("Marketing &amp;amp; Communications")).toBe(
+      "Marketing & Communications",
+    );
+    expect(postingText("Women&#39;s Hockey Coach")).toBe(
+      "Women's Hockey Coach",
+    );
+  });
+
+  it("drops a hiring-system deadline more than a year after posting", () => {
+    // isolved's default validThrough on btpm.isolvedhire.com/jobs/1917832.html,
+    // a date the posting text never states.
+    const placeholder = normalizeJobPosting({
+      sourceId: "btpm",
+      externalId: "1917832",
+      title: "Events Manager",
+      postedAt: "2026-12-07",
+      deadline: "2031-12-15",
+    });
+    expect(placeholder.deadline).toBeNull();
+    expect(statedDeadline("2027-01-15", "2026-12-07")).toBe("2027-01-15");
+    expect(statedDeadline("2027-12-07", "2026-12-07")).toBe("2027-12-07");
+    // Without a posted date there is nothing to judge it against.
+    expect(statedDeadline("2031-12-15", null)).toBe("2031-12-15");
   });
 });

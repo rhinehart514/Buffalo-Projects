@@ -198,6 +198,15 @@ function fold(cards: readonly WeekCard[]): WeekItem[] {
   return items.sort((a, b) => itemStart(a) - itemStart(b));
 }
 
+/**
+ * Free by the same rule as the Free events page (the `free` topic): the
+ * organizer's source says so, or the title does. The Free chip, the Free tag
+ * and the topic page agree because they all read this.
+ */
+export function isFreeCard(card: Pick<WeekCard, "topics">): boolean {
+  return card.topics.includes("free");
+}
+
 export function itemStart(item: WeekItem): number {
   return (item.kind === "card" ? item.card.start : item.stack.start) ?? -1;
 }

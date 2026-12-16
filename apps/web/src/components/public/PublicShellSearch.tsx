@@ -1,11 +1,12 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import type { Ref } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { type Ref, useTransition } from "react";
 
 import type { SiteSearch } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 
+import { useReportPending } from "@/components/common/navigationPending";
 import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
 import { MagnifyingGlass } from "@/icons";
@@ -23,7 +24,10 @@ import { MAP_PATH } from "@/map/view";
  * already made there and keeps the chip that is on (`?show=`), so it is the
  * list's own search box too. On the map it asks in place: the address
  * takes the new `?q=` without a reload, so the map's answer and its
- * conversation stay on screen.
+ * conversation stay on screen. Elsewhere, once the page is awake, a search
+ * is a client move: the list on screen stays until the searched one
+ * arrives, with the shell's loading signal, instead of a blank page while
+ * the server reads the new list.
  */
 export function PublicShellSearch({
   search,
@@ -36,6 +40,9 @@ export function PublicShellSearch({
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
+  const router = useRouter();
+  const [searching, startSearching] = useTransition();
+  useReportPending(searching);
   // A list searched by address may be served from its `/search` or
   // `/show/…` twin (/jobs?q= is read on /jobs/search, /jobs?show=pay on
   // /jobs/show/pay), which is the same list.
@@ -60,25 +67,16 @@ export function PublicShellSearch({
         action={search.action}
         method="get"
         className={styles["search"]}
-        onSubmit={
-          pathname === MAP_PATH
-            ? (event) => {
-                event.preventDefault();
-                const field = event.currentTarget.elements.namedItem("q");
-                const text =
-                  field instanceof HTMLInputElement ? field.value.trim() : "";
-                const next = new URL(window.location.href);
-                if (text) {
-                  next.searchParams.set("q", text);
-                } else {
-                  next.searchParams.delete("q");
-                }
-                // A search looks past Saved, as it does from any page.
-                next.searchParams.delete("saved");
-                writeMapUrl(next, "push");
-              }
-            : undefined
-        }
+        aria-busy={searching || undefined}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (pathname === MAP_PATH) {
+            searchMapInPlace(event.currentTarget);
+            return;
+          }
+          const href = searchHref(event.currentTarget, search.action);
+          startSearching(() => router.push(href));
+        }}
       >
         <MagnifyingGlass size={placement === "side" ? 16 : 20} aria-hidden />
         {[...hidden].map(([name, value]) => (
@@ -106,4 +104,32 @@ export function PublicShellSearch({
       </form>
     </div>
   );
+}
+
+/** The map answers a new `?q=` in place, without a reload. */
+function searchMapInPlace(form: HTMLFormElement): void {
+  const field = form.elements.namedItem("q");
+  const text = field instanceof HTMLInputElement ? field.value.trim() : "";
+  const next = new URL(window.location.href);
+  if (text) {
+    next.searchParams.set("q", text);
+  } else {
+    next.searchParams.delete("q");
+  }
+  // A search looks past Saved, as it does from any page.
+  next.searchParams.delete("saved");
+  writeMapUrl(next, "push");
+}
+
+/** The address the form would GET, an empty search left out. */
+function searchHref(form: HTMLFormElement, action: string): string {
+  const params = new URLSearchParams();
+  for (const [name, value] of new FormData(form)) {
+    const text = value instanceof File ? "" : value.trim();
+    if (text) {
+      params.set(name, text);
+    }
+  }
+  const query = params.toString();
+  return query ? `${action}?${query}` : action;
 }

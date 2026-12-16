@@ -96,6 +96,22 @@ describe("job facet gating", () => {
     expect(new Set(pages.map((page) => page.path)).size).toBe(pages.length);
   });
 
+  it("builds a projection's pages once, and a new projection's afresh", () => {
+    // /jobs asks for these on every search; rebuilding them per ask took
+    // over a second a request.
+    expect(listIndexableJobFacetPages(now)).toBe(
+      listIndexableJobFacetPages(now),
+    );
+    expect(listFullTimeTowns(now)).toBe(listFullTimeTowns(now));
+    const fewer = withJobs(now.data.jobs.slice(0, 10));
+    expect(listIndexableJobFacetPages(fewer)).not.toBe(
+      listIndexableJobFacetPages(now),
+    );
+    expect(listFullTimeTowns(fewer).length).toBeLessThan(
+      listFullTimeTowns(now).length,
+    );
+  });
+
   it("counts no degree only from a confident or stated decision", () => {
     const decision = (basis: "posting" | "classified", confidence: number) =>
       job({

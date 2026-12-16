@@ -11,7 +11,10 @@ import {
 import styles from "./IndexPage.module.css";
 
 import { Link } from "@/components/common/Link";
-import { announceCount } from "@/components/ui/RollingNumber";
+import {
+  announceCount,
+  type CountFigures,
+} from "@/components/ui/RollingNumber";
 
 /** The one filter chip's class, for a list that keeps its chips in its own
  * state (Organizations, Funding): the same chip as every Index list. */
@@ -28,6 +31,12 @@ export interface IndexFilter {
    * before the narrowed list arrives from the server.
    */
   readonly tag?: string | undefined;
+  /**
+   * The page's other counts as this chip's list would show them, keyed by
+   * each `RollingCount`'s memory ("jobs-new-week"), so the whole bar moves
+   * with the chip instead of only `count`.
+   */
+  readonly figures?: CountFigures | undefined;
 }
 
 /** A navigation that never lands is finished by the browser itself. */
@@ -129,7 +138,7 @@ export function IndexFilters({
     // The link itself navigates; this only answers before it lands.
     setPicked(filter.href);
     if (filter.count !== undefined) {
-      announceCount(filter.count);
+      announceCount(filter.count, filter.figures);
     }
     const root = nav.current?.closest("[data-layout=index]");
     if (root) {

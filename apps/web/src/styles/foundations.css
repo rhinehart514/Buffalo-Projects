@@ -325,6 +325,10 @@
      calc(35 * var(--ch)) hold from the first frame. */
   --ch: 0.663em; /* Geist */
   --ch-display: 0.614em; /* Cal Sans */
+  /* Cal Sans draws its word space at 0.155em; with display tracking a
+     title reads as one word ("Aboutthisrole"). This brings it to about a
+     fifth of an em, where words separate at every display size. */
+  --word-space-display: 0.06em;
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;
@@ -368,6 +372,7 @@
   :where(h1, h2),
   .font-display {
     font-variant-numeric: normal;
+    word-spacing: var(--word-space-display);
   }
 
   ::selection {

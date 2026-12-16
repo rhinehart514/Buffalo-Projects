@@ -26,7 +26,7 @@ export function FixtureSection({
 }) {
   return (
     <section className="grid gap-4">
-      <h2 className="text-body font-medium text-ink-2">{title}</h2>
+      <h2 className="font-sans text-body font-medium text-ink-2">{title}</h2>
       {note ? <p className="text-meta text-ink-2">{note}</p> : null}
       {children}
     </section>

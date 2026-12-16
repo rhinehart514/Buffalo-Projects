@@ -28,6 +28,8 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-title--line-height);

@@ -169,6 +169,8 @@
 
 .dayHead b {
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -243,7 +245,6 @@
   flex: none;
   max-width: 70%;
   overflow: hidden;
-  font-family: var(--font-display);
   font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -344,7 +345,6 @@
 .cardName {
   display: -webkit-box;
   overflow: hidden;
-  font-family: var(--font-display);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-control--line-height);
@@ -364,6 +364,9 @@
   border-radius: var(--radius-tag);
   background: var(--color-well);
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
+  font-size: var(--text-title);
   color: var(--color-ink-3);
 }
 
@@ -417,7 +420,6 @@
 }
 
 .stackName {
-  font-family: var(--font-display);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-control--line-height);
@@ -577,6 +579,8 @@
   border-radius: var(--radius-tag);
   background: var(--color-well);
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-page);
   letter-spacing: var(--text-page--letter-spacing);
   color: var(--color-ink-3);
@@ -585,6 +589,8 @@
 .inspectName {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -659,6 +665,8 @@
 .questions h2 {
   margin: calc(var(--spacing) * 10) 0 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-title);
   letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--font-weight-medium);
@@ -798,7 +806,6 @@
   }
 
   .stripDay b {
-    font-family: var(--font-display);
     font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
   }
@@ -811,6 +818,8 @@
   .phoneDay {
     margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4);
     font-family: var(--font-display);
+    font-variant-numeric: normal;
+    word-spacing: var(--word-space-display);
     font-size: var(--text-title);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--text-title--letter-spacing);

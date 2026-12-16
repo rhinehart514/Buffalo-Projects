@@ -207,7 +207,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
           aria-labelledby="approve"
           className="mt-8 border-t border-line pt-6"
         >
-          <h2 id="approve" className="text-body font-medium text-ink">
+          <h2 id="approve" className="font-sans text-body font-medium text-ink">
             {agent} asks your approval to
           </h2>
           <p className="mt-2 text-lede text-ink">{consent.ask}</p>
@@ -266,7 +266,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
           aria-labelledby="answer"
           className="mt-8 border-t border-line pt-6"
         >
-          <h2 id="answer" className="text-body font-medium text-ink">
+          <h2 id="answer" className="font-sans text-body font-medium text-ink">
             It asks
           </h2>
           <p className="mt-2 text-lede text-ink">
@@ -317,7 +317,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
 
       {handoff.artifacts.length ? (
         <section aria-labelledby="made" className="mt-8">
-          <h2 id="made" className="text-body font-medium text-ink">
+          <h2 id="made" className="font-sans text-body font-medium text-ink">
             What’s ready
           </h2>
           <ul className="mt-2">
@@ -333,7 +333,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
       ) : null}
 
       <section aria-labelledby="moves" className="mt-8">
-        <h2 id="moves" className="text-body font-medium text-ink">
+        <h2 id="moves" className="font-sans text-body font-medium text-ink">
           Every move
         </h2>
         <ol className="mt-2">

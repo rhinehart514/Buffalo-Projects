@@ -20,6 +20,8 @@
 .heroTitle {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-hero);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-hero--letter-spacing);
@@ -57,6 +59,7 @@
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-hero--letter-spacing);
   line-height: var(--text-hero--line-height);
@@ -269,6 +272,7 @@
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-hero--letter-spacing);
   line-height: var(--text-hero--line-height);

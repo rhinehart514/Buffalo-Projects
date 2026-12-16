@@ -84,6 +84,7 @@
   max-width: calc(16 * var(--ch-display));
   font-family: var(--font-display);
   font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-page);
   line-height: var(--leading-tight);
   font-weight: var(--font-weight-medium);
@@ -255,6 +256,7 @@
 .eventTimeGroupHeading h2 {
   font-family: var(--font-display);
   font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
@@ -486,6 +488,7 @@
   font-family: var(--font-display);
   /* Cal Sans's tabular figures widen its spaces. */
   font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);

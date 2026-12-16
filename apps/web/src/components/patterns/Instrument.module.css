@@ -87,6 +87,8 @@
 .figureValue {
   color: var(--color-ink);
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-hero);
   letter-spacing: var(--text-hero--letter-spacing);
   font-weight: var(--font-weight-medium);
@@ -143,6 +145,8 @@
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-page);
   letter-spacing: var(--text-page--letter-spacing);
   font-weight: var(--font-weight-medium);
@@ -492,6 +496,8 @@
 .evidenceValue[data-variant="figure"] {
   color: inherit;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-hero);
   letter-spacing: var(--text-hero--letter-spacing);
   font-weight: var(--font-weight-medium);

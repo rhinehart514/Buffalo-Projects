@@ -1,4 +1,11 @@
-import { render as renderPage, screen } from "@testing-library/react";
+import "@/test/pinJobsSnapshotClock";
+
+import {
+  cleanup,
+  fireEvent,
+  render as renderPage,
+  screen,
+} from "@testing-library/react";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactElement } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -71,4 +78,44 @@ describe("the jobs list", () => {
     );
     expect(chips()).toContain("/jobs?q=zzqx-nothing-matches&show=pay");
   });
+
+  it("moves the whole bar with a pressed chip, to the numbers that chip's page says", async () => {
+    render(await JobsIndex({ params: {} }));
+    const before = bar();
+    // The first chip the sample has openings for.
+    const href = chips().find((chip) => chip.includes("show="));
+    const show = new URLSearchParams(href?.split("?")[1]).get("show");
+    expect(show).toBeTruthy();
+    cleanup();
+
+    // What the bar says once that chip's list has landed.
+    render(await JobsIndex({ params: { show: show ?? "" } }));
+    const landed = bar();
+    cleanup();
+
+    render(await JobsIndex({ params: {} }));
+    const [link] = screen
+      .getAllByRole("link")
+      .filter((chip) => chip.getAttribute("href") === href);
+    if (!link) {
+      throw new Error(`No chip links to ${href}`);
+    }
+    // Stop the move itself: what is under test is the bar before it lands.
+    link.addEventListener("click", (event) => event.preventDefault(), {
+      once: true,
+    });
+    fireEvent.click(link);
+
+    // Open, New this week, Post pay and the employers in the stamp, together.
+    expect(landed).toHaveLength(4);
+    expect(before).not.toEqual(landed);
+    expect(bar()).toEqual(landed);
+  });
 });
+
+/** Every rolling number on the page, as read aloud, in order. */
+function bar(): string[] {
+  return [...document.querySelectorAll('[data-slot="rolling-text"]')].map(
+    (number) => number.textContent ?? "",
+  );
+}

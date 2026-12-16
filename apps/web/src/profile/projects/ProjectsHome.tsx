@@ -747,7 +747,7 @@ export function ProjectsHome({
                 value={said}
                 onChange={(event) => setSaid(event.target.value)}
                 aria-label="What you’re building in a sentence, or a repository or site address"
-                placeholder="A delivery app for Buffalo bakeries"
+                placeholder="e.g. a delivery app for Buffalo bakeries"
                 // The shell gives / to this field instead of its filter.
                 data-shell-bar=""
                 maxLength={500}

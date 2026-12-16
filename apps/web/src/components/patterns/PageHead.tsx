@@ -148,7 +148,7 @@ export function PageHead({
 
 export interface SourceStampProps {
   /** Whose word it is, after "From": "180 employers' own sites". */
-  readonly from: string;
+  readonly from: ReactNode;
   /** When we last read those sources: an instant, or a calendar day. */
   readonly checkedAt: string | null;
   /** Hours before the check counts as an earlier one. Default 48. */

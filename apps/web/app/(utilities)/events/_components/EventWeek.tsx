@@ -7,7 +7,9 @@ import {
   type ReactNode,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -34,6 +36,8 @@ import {
   type WeekDay,
   type WeekItem,
   type WeekStack,
+  isFreeCard,
+  WEEK_FOLD_AT,
   WEEK_WHEN,
   type WeekWhen,
   weekDatesFor,
@@ -57,6 +61,90 @@ type Only = (typeof ONLY)[number];
 const URL_OPTIONS = { history: "replace", scroll: false } as const;
 /** Below this the inspector folds away and a card opens its own page. */
 const DESKTOP = "(min-width: 900px)";
+
+/** From this width the inspector can float on the left (EventWeek.module.css). */
+const FLIPS = "(min-width: 1024px)";
+
+export interface InspectorPlacement {
+  readonly side: "left" | "right";
+  /** Where the page bar ends: the inspector's top sits under it. */
+  readonly below: number;
+}
+
+interface Span {
+  readonly left: number;
+  readonly right: number;
+}
+
+function overlap(a: Span, b: Span): number {
+  return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+}
+
+/**
+ * Where the inspector floats: under the sticky page bar, so its head is never
+ * hidden behind it, and against whichever edge covers less of the picked
+ * card (the right edge when they tie, or when the screen cannot flip it).
+ */
+export function placeInspector({
+  card,
+  width,
+  leftEdge,
+  rightEdge,
+  barBottom,
+  canFlip,
+}: {
+  readonly card: Span | null;
+  readonly width: number;
+  /** Where the first day starts: the left-hand inspector's edge. */
+  readonly leftEdge: number;
+  /** Where the board ends: the right-hand inspector's edge. */
+  readonly rightEdge: number;
+  readonly barBottom: number;
+  readonly canFlip: boolean;
+}): InspectorPlacement {
+  const below = Math.max(0, Math.round(barBottom));
+  if (!card || !canFlip) {
+    return { side: "right", below };
+  }
+  const onRight = overlap(card, { left: rightEdge - width, right: rightEdge });
+  const onLeft = overlap(card, { left: leftEdge, right: leftEdge + width });
+  return { side: onRight > onLeft ? "left" : "right", below };
+}
+
+/**
+ * The phone's day: the one asked for, else the first day with something that
+ * matches (today first), so a filter never opens on an empty day when a later
+ * one has matches; else today, else the first day shown.
+ */
+export function openingDay<
+  T extends { readonly day: WeekDay; readonly count: number },
+>(shown: readonly T[], dayParam: string | null, today: string): T {
+  return (
+    shown.find((day) => day.day.date === dayParam) ??
+    shown.find((day) => day.day.date === today && day.count > 0) ??
+    shown.find((day) => day.day.date >= today && day.count > 0) ??
+    shown.find((day) => day.day.date === today) ??
+    shown[0]!
+  );
+}
+
+/** The bar's counts, the span of days being looked at first: a phone shows one. */
+export function orderFigures<
+  F extends {
+    readonly when: WeekWhen | null;
+    readonly label: string;
+    readonly value: number;
+  },
+>(
+  figures: readonly F[],
+  when: WeekWhen | null,
+): { label: string; value: number }[] {
+  const active = figures.find((figure) => figure.when === when);
+  return [
+    ...(active ? [active] : []),
+    ...figures.filter((figure) => figure !== active),
+  ].map(({ label, value }) => ({ label, value }));
+}
 
 function cardsOf(item: WeekItem): readonly WeekCard[] {
   return item.kind === "card" ? [item.card] : item.stack.cards;
@@ -120,27 +208,24 @@ function matches(
     only === "builders"
       ? card.forBuilders
       : only === "free"
-        ? card.admission === "free"
+        ? isFreeCard(card)
         : true;
   return kind && matchesWords(card, words);
 }
 
-/** The item with only the cards that pass; a stack of one is a card again. */
-function narrow(
-  item: WeekItem,
-  keep: (card: WeekCard) => boolean,
-): WeekItem | null {
+/**
+ * The item with only the cards that pass. A pile left with fewer cards than
+ * make a busy day is cards again, each at its own hour.
+ */
+function narrow(item: WeekItem, keep: (card: WeekCard) => boolean): WeekItem[] {
   if (item.kind === "card") {
-    return keep(item.card) ? item : null;
+    return keep(item.card) ? [item] : [];
   }
   const cards = item.stack.cards.filter(keep);
-  if (cards.length === 0) {
-    return null;
+  if (cards.length >= WEEK_FOLD_AT) {
+    return [{ kind: "stack", stack: { ...item.stack, cards } }];
   }
-  if (cards.length === 1) {
-    return { kind: "card", card: cards[0]! };
-  }
-  return { kind: "stack", stack: { ...item.stack, cards } };
+  return cards.map((card) => ({ kind: "card", card }));
 }
 
 /** One untimed event as a reader tells it apart: its name and its host. */
@@ -232,29 +317,34 @@ interface Shown {
  * week shows first (picked 2026-12-10). A filter or a search keeps piles in
  * place, so what matched is never folded away.
  */
-function showDay(
+export function showDay(
   day: WeekDay,
   keep: (card: WeekCard) => boolean,
   fold = false,
 ): Shown {
   const piles: WeekStack[] = [];
-  const pick = (items: readonly WeekItem[]) =>
-    items.flatMap((item) => {
-      const kept = narrow(item, keep);
-      if (fold && kept?.kind === "stack") {
-        piles.push(kept.stack);
-        return [];
-      }
-      return kept ? [kept] : [];
-    });
-  const allDay = pick(day.allDay);
-  const hours = new Map<number, readonly WeekItem[]>();
-  for (const [hour, items] of Object.entries(day.hours)) {
-    const kept = pick(items);
-    if (kept.length > 0) {
-      hours.set(Number(hour), kept);
+  const allDay: WeekItem[] = [];
+  const byHour = new Map<number, WeekItem[]>();
+  const items = [...day.allDay, ...Object.values(day.hours).flat()];
+  // Placed after narrowing: a card that left a pile goes back to its hour.
+  for (const item of items.flatMap((each) => narrow(each, keep))) {
+    if (item.kind === "stack" && fold) {
+      piles.push(item.stack);
+    } else if (item.kind === "stack" || item.card.start === null) {
+      allDay.push(item);
+    } else {
+      const hour = Math.floor(item.card.start / 60);
+      byHour.set(hour, [...(byHour.get(hour) ?? []), item]);
     }
   }
+  const hours = new Map<number, readonly WeekItem[]>(
+    [...byHour.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([hour, kept]) => [
+        hour,
+        kept.sort((a, b) => itemStart(a) - itemStart(b)),
+      ]),
+  );
   const count =
     [...allDay, ...[...hours.values()].flat()].reduce(
       (sum, item) => sum + cardsOf(item).length,
@@ -456,15 +546,24 @@ function WeekBody({
       dates.reduce((all, date) => all + (counts.get(date) ?? 0), 0);
     const weekDates = weekDatesFor(week, null, today);
     const weekendDates = weekDatesFor(week, "weekend", today);
-    return [
-      { label: "This week", value: sum(weekDates) },
-      { label: "Today", value: counts.get(today) ?? 0 },
-      // A week with no weekend left in it shows no weekend figure.
-      ...(weekendDates.length < weekDates.length
-        ? [{ label: "This weekend", value: sum(weekendDates) }]
-        : []),
-    ];
-  }, [week, only, words, today]);
+    return orderFigures(
+      [
+        { when: null, label: "This week", value: sum(weekDates) },
+        { when: "today", label: "Today", value: counts.get(today) ?? 0 },
+        // A week with no weekend left in it shows no weekend figure.
+        ...(weekendDates.length < weekDates.length
+          ? [
+              {
+                when: "weekend" as const,
+                label: "This weekend",
+                value: sum(weekendDates),
+              },
+            ]
+          : []),
+      ],
+      when,
+    );
+  }, [week, only, words, today, when]);
   const listed = shown.reduce((sum, { day }) => sum + day.count, 0);
   const first = shown[0]?.day;
   const last = shown.at(-1)?.day;
@@ -507,10 +606,7 @@ function WeekBody({
     ? week.days.findIndex((day) => day.date === cardsOf(picked)[0]?.date)
     : -1;
 
-  const phoneDay =
-    shown.find((day) => day.day.date === dayParam) ??
-    shown.find((day) => day.day.date === today) ??
-    shown[0]!;
+  const phoneDay = openingDay(shown, dayParam, today);
 
   // On a phone a run sits on each of its days, since one day shows at a time.
   const phoneRuns = [
@@ -521,6 +617,39 @@ function WeekBody({
       .filter((run) => run.dates.includes(phoneDay.day.date))
       .map((run) => ({ card: run.card, when: runDays(run.dates, week.days) })),
   ];
+
+  // The inspector floats under the page bar, never behind it, on the side
+  // away from the picked card, so it covers neither.
+  const inspectorRef = useRef<HTMLElement>(null);
+  const [placement, setPlacement] = useState<InspectorPlacement>({
+    side: "right",
+    below: 0,
+  });
+  useLayoutEffect(() => {
+    const aside = inspectorRef.current;
+    if (!selected || !aside) {
+      return;
+    }
+    const card = [
+      ...document.querySelectorAll<HTMLElement>("[data-selected]"),
+    ].find((element) => element.getBoundingClientRect().width > 0);
+    const bar = document.querySelector("[data-page-bar]");
+    const firstDay = document.querySelector("[data-day-head]");
+    const board = firstDay?.closest("[role=region]")?.parentElement;
+    setPlacement(
+      placeInspector({
+        card: card?.getBoundingClientRect() ?? null,
+        width: aside.getBoundingClientRect().width,
+        leftEdge: firstDay?.getBoundingClientRect().left ?? 0,
+        rightEdge: Math.min(
+          board?.getBoundingClientRect().right ?? window.innerWidth,
+          window.innerWidth,
+        ),
+        barBottom: bar?.getBoundingClientRect().bottom ?? 0,
+        canFlip: window.matchMedia(FLIPS).matches,
+      }),
+    );
+  }, [selected, shown]);
 
   // Escape lets go of the pick.
   useEffect(() => {
@@ -714,6 +843,7 @@ function WeekBody({
                 <div
                   key={day.date}
                   className={styles["dayHead"]}
+                  data-day-head=""
                   data-today={day.date === today ? "" : undefined}
                   aria-label={`${day.label}, ${count} events`}
                 >
@@ -833,7 +963,11 @@ function WeekBody({
                   className={styles["stripDay"]}
                   aria-pressed={day.date === phoneDay.day.date}
                   onClick={() =>
-                    void setDay(day.date === today ? null : day.date)
+                    void setDay(
+                      day.date === openingDay(shown, null, today).day.date
+                        ? null
+                        : day.date,
+                    )
                   }
                 >
                   <span>{day.date === today ? "Today" : day.weekday}</span>
@@ -894,8 +1028,14 @@ function WeekBody({
 
         {picked?.kind === "card" ? (
           <aside
+            ref={inspectorRef}
             className={styles["inspector"]}
-            data-side={pickedDay >= 5 ? "left" : undefined}
+            data-side={placement.side === "left" ? "left" : undefined}
+            style={
+              {
+                "--layout-nav-offset": `${placement.below}px`,
+              } as CSSProperties
+            }
             aria-label="Selected event"
           >
             <CardInspector
@@ -954,9 +1094,7 @@ function Card({
         {card.start === null ? null : shortTime(card)}
         {status ? <i className={styles["status"]}>{status}</i> : null}
         {note ? <i className={styles["tag"]}>{note}</i> : null}
-        {card.admission === "free" ? (
-          <i className={styles["tag"]}>Free</i>
-        ) : null}
+        {isFreeCard(card) ? <i className={styles["tag"]}>Free</i> : null}
       </span>
       <span className={styles["cardMain"]}>
         <b className={styles["cardName"]}>{card.name}</b>
@@ -1126,10 +1264,10 @@ function CardInspector({
             card.host
           )}
         </dd>
-        {card.admission ? (
+        {isFreeCard(card) || card.admission === "paid" ? (
           <>
             <dt>Cost</dt>
-            <dd>{card.admission === "free" ? "Free" : "Ticketed"}</dd>
+            <dd>{isFreeCard(card) ? "Free" : "Ticketed"}</dd>
           </>
         ) : null}
         {card.source ? (

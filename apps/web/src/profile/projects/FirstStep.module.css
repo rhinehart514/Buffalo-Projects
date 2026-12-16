@@ -21,6 +21,8 @@
 .name {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-hero);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-hero--line-height);
@@ -94,6 +96,8 @@
 .question {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
@@ -128,6 +132,8 @@
 .verdict {
   margin: 0;
   font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-size: var(--text-hero);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-hero--line-height);

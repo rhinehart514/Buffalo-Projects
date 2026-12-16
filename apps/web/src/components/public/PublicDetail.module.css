@@ -201,6 +201,7 @@
   font-family: var(--font-display);
   font-size: var(--text-title);
   font-variant-numeric: normal;
+  word-spacing: var(--word-space-display);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
   line-height: var(--leading-snug);

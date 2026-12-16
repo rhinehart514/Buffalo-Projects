@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EventWeek, repeatedRuns } from "./EventWeek";
+import { EventWeek, placeInspector, repeatedRuns, showDay } from "./EventWeek";
 
 import { getPublicEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
@@ -286,5 +286,124 @@ describe("events on several days", () => {
       () => null,
     );
     expect(repeatedRuns(once.days, () => true)).toEqual([]);
+  });
+});
+
+describe("a filtered weekend (found on /events, 2026-12-16)", () => {
+  const federation = "Jewish Federation of Greater Buffalo";
+  // A host with four Sunday events folds into a pile; one is free, 1:30 to 4:30.
+  const sunday = [
+    ...["a", "b", "c"].map((id) =>
+      event(`fed-${id}`, "2026-12-13", federation, "org-federation"),
+    ),
+    {
+      ...event("art", "2026-12-13", federation, "org-federation"),
+      name: "Make and Take Art Days",
+      dateOrCadence: "2026-12-13 1:30 PM to 4:30 PM",
+      admission: "free" as const,
+    },
+  ];
+  const weekend = buildEventWeek(
+    [
+      ...sunday,
+      event("friday", "2026-12-11", "Infosec 716", "org-infosec"),
+      // Free by its title, as the Free events page counts it.
+      {
+        ...event("family", "2026-12-12", "Buffalo Place", "org-place"),
+        name: "Free Family Day",
+      },
+    ],
+    today,
+    () => null,
+  );
+  const free = (card: { topics: readonly string[] }) =>
+    card.topics.includes("free");
+
+  it("puts a timed event that leaves a host's pile at its hour, not all day", () => {
+    const day = weekend.days.find((each) => each.date === "2026-12-13")!;
+    // Unfiltered, the four fold into one pile.
+    expect(day.allDay).toHaveLength(1);
+    const shown = showDay(day, free);
+    expect(shown.allDay).toEqual([]);
+    expect(shown.hours.get(13)?.map((item) => item.kind)).toEqual(["card"]);
+  });
+
+  it("opens the phone on the first day with a match and leads the bar with the weekend", () => {
+    const { container } = render(
+      <EventWeek week={weekend} calendarPath="/c.ics" mapPath="/m" />,
+      {
+        wrapper: ({ children }) => (
+          <NuqsTestingAdapter searchParams="?when=weekend&only=free">
+            {children}
+          </NuqsTestingAdapter>
+        ),
+      },
+    );
+    // Friday has nothing free; Saturday does.
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Saturday, December 12" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing that matches/u)).toBeNull();
+    // A phone shows the bar's first count: the span being looked at.
+    const first = container.querySelector("[data-page-bar] dl > div");
+    expect(first).toHaveTextContent("This weekend");
+    expect(first).toHaveTextContent("2");
+    expect(screen.getByText(/2 of 6 this weekend/u)).toBeInTheDocument();
+  });
+
+  it("counts an event free by its title, as the Free events page does", () => {
+    render(<EventWeek week={weekend} calendarPath="/c.ics" mapPath="/m" />, {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter searchParams="?only=free">
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    });
+    expect(
+      within(desktopWeek()).getByRole("link", { name: /Free Family Day/u }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("where the inspector floats", () => {
+  // 1440 wide: days from 336 to 1416, a 288-wide inspector, a 56-tall bar.
+  const frame = {
+    width: 288,
+    leftEdge: 336,
+    rightEdge: 1416,
+    barBottom: 56,
+    canFlip: true,
+  };
+
+  it("sits under the page bar, never behind it", () => {
+    expect(placeInspector({ ...frame, card: null }).below).toBe(56);
+    expect(placeInspector({ ...frame, card: null, barBottom: -4 }).below).toBe(
+      0,
+    );
+  });
+
+  it("floats away from the picked card", () => {
+    // Sunday's column of seven: under the right-hand inspector.
+    expect(
+      placeInspector({ ...frame, card: { left: 1110, right: 1260 } }).side,
+    ).toBe("left");
+    // Wednesday's: clear of the right edge.
+    expect(
+      placeInspector({ ...frame, card: { left: 345, right: 480 } }).side,
+    ).toBe("right");
+    // The last of three weekend columns, which the old day-index rule missed.
+    expect(
+      placeInspector({ ...frame, card: { left: 1060, right: 1410 } }).side,
+    ).toBe("left");
+  });
+
+  it("stays right where the screen is too narrow to flip", () => {
+    expect(
+      placeInspector({
+        ...frame,
+        canFlip: false,
+        card: { left: 1110, right: 1260 },
+      }).side,
+    ).toBe("right");
   });
 });
