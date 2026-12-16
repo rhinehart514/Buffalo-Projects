@@ -65,9 +65,11 @@ import type { Want } from "@/week/wants";
  * to DESIGN.md "Sheets and steps": one line, one sentence, one object, and its
  * moves in the foot. Repositories: your agent's line, then their last twelve
  * weeks checked on GitHub now, measured exactly as a kept project is. A
- * sentence skips the twelve weeks and stays an Idea. Both then say what they
- * want from Buffalo (unless said already) and see what's open, and keep sits
- * under that with one button. The agent's link (/projects?bring=…) opens at
+ * sentence skips the twelve weeks and stays an Idea, and goes straight to
+ * keep: the door already asked what they want from Buffalo, so the sheet
+ * never asks again, and keep says their sentence back. Repositories ask what
+ * they want only when nothing was picked yet. Keep shows what's open for
+ * what they picked, with one button. The agent's link (/projects?bring=…) opens at
  * the twelve weeks, a sentence (/projects?idea=…) after them. Nothing is
  * stored until the person keeps: signed in, now; with GitHub, the one-time
  * handoff marker keeps it on the way back; with email, opening the link does.
@@ -207,14 +209,10 @@ export function Onboarding({
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const signedIn = initialized && uid !== null;
+  // A sentence comes from the door, which already asked what they want:
+  // straight to keep, picked or not, so every screen takes the same steps.
   const [step, setStep] = useState<OnboardingStep>(() =>
-    said
-      ? givenWants.length || wantsOfHeading(givenHeading).length
-        ? "keep"
-        : "wants"
-      : given.length
-        ? start
-        : "agent",
+    said ? "keep" : given.length ? start : "agent",
   );
   const [repos, setRepos] = useState<readonly string[]>(given);
   const [rows, setRows] = useState<Readonly<Record<string, Row>>>({});
@@ -225,7 +223,8 @@ export function Onboarding({
     givenWants.length ? givenWants : wantsOfHeading(givenHeading),
   );
   // Said already (the door, the link): the reading goes straight to the route.
-  const [askWants] = useState(() => wants.length === 0);
+  // A sentence never asks: the door it came from asked already.
+  const [askWants] = useState(() => !said && wants.length === 0);
   const [answers, setAnswers] = useState<FundingAnswers>(facts);
   const [keeping, setKeeping] = useState(false);
   const kept = useRef(false);
@@ -365,9 +364,7 @@ export function Onboarding({
           ? null
           : "reading"
       : step === "wants"
-        ? said
-          ? null
-          : "reading"
+        ? "reading"
         : step === "reading" && !given.length
           ? "agent"
           : null;
@@ -417,6 +414,7 @@ export function Onboarding({
             ) : (
               <>
                 <KeepStep
+                  said={said}
                   count={keeping_n}
                   from={
                     said
@@ -476,8 +474,11 @@ export function Onboarding({
                 {askWants ? "Choose what you want" : "See what’s open"}
               </Button>
             ) : step === "wants" ? (
-              // One move: picking is optional, so it never waits on a pick.
-              <Button onClick={() => setStep("keep")}>See what’s open</Button>
+              // One move: picking is optional, so it never waits on a pick, and
+              // its words say where it goes: what's open only once there's a pick.
+              <Button onClick={() => setStep("keep")}>
+                {wants.length ? "See what’s open" : "Skip to keep"}
+              </Button>
             ) : signedIn ? (
               <Button
                 onClick={() => void keep()}
@@ -983,7 +984,14 @@ export function amountWords(
     : words;
 }
 
+/** Their sentence, quoted back, short enough for one line. */
+export function quoted(said: string): string {
+  const words = said.trim().replace(/\s+/gu, " ");
+  return `“${words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words}”`;
+}
+
 function KeepStep({
+  said = "",
   count,
   from,
   wants,
@@ -992,6 +1000,8 @@ function KeepStep({
   today,
   around,
 }: {
+  /** The sentence being kept, said back so they know what they keep. */
+  said?: string;
   count: number;
   from: RouteFrom | null;
   wants: readonly Want[];
@@ -1002,12 +1012,17 @@ function KeepStep({
 }) {
   const route = useFundingRoute(wants, answers, today);
   const them = count > 1 ? "them" : "it";
-  const keepLine = `Keep ${them} and ${count > 1 ? "they’re" : "it’s"} checked again every night.`;
+  // A sentence has nothing to check: keep says it back instead.
+  const keepLine = said
+    ? `Keep ${quoted(said)} as an Idea only you see.`
+    : `Keep ${them} and ${count > 1 ? "they’re" : "it’s"} checked again every night.`;
   if (!wants.length) {
     return (
       <Lead
         line={
-          count > 1 ? (
+          said ? (
+            `Keep ${quoted(said)}`
+          ) : count > 1 ? (
             <>
               Keep these <em>{count}</em>, privately
             </>
@@ -1015,7 +1030,7 @@ function KeepStep({
             "Keep it, privately"
           )
         }
-        sentence={`Only you see ${them}, checked again every night. Say what you want from Buffalo any time to see what’s open.`}
+        sentence={`${said ? "An Idea only you see until you share it." : `Only you see ${them}, checked again every night.`} Say what you want from Buffalo any time to see what’s open.`}
       />
     );
   }
@@ -1030,7 +1045,7 @@ function KeepStep({
         {asking && route.nextFact ? (
           <Lead
             line={route.nextFact.question}
-            sentence={`It decides ${times(route.nextFact.decides, "program")} open in Buffalo and WNY. Only you see your answer.`}
+            sentence={`It decides ${times(route.nextFact.decides, "program")} open in Buffalo and WNY. Only you see your answer.${said ? ` ${keepLine}` : ""}`}
           />
         ) : (
           <Lead

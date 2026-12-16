@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { matchesJobsQuery, readJobsQuery } from "../_lib/jobsQuery";
 import styles from "../Jobs.module.css";
 
 import { JobList, newestFirst } from "./JobCollectionPage";
@@ -14,7 +15,7 @@ import {
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
-import { RollingCount } from "@/components/ui/RollingNumber";
+import { type CountFigures, RollingCount } from "@/components/ui/RollingNumber";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
 import { counted } from "@/lib/counted";
@@ -123,14 +124,39 @@ function jobsHref(query: string, show: Show | null): string {
   return search ? `/jobs?${search}` : "/jobs";
 }
 
-/** Every word must appear in the title, employer, place or role. */
-function matchesQuery(job: BuffaloNowJob, words: readonly string[]): boolean {
-  if (!words.length) {
-    return true;
-  }
-  const text =
-    `${job.title} ${job.employer} ${job.city ?? ""} ${job.location ?? ""} ${job.occupation?.title ?? ""}`.toLocaleLowerCase();
-  return words.every((word) => text.includes(word));
+/** What the bar says about a list of openings, counted one way for it and
+ * for every chip that would show it. */
+export interface JobListCounts {
+  readonly open: number;
+  readonly newThisWeek: number;
+  readonly employers: number;
+  /** The share that posts pay, in whole percent; null for an empty list. */
+  readonly postPay: number | null;
+}
+
+export function countJobList(
+  jobs: readonly BuffaloNowJob[],
+  firstSeen: ReadonlyMap<string, number>,
+): JobListCounts {
+  return {
+    open: jobs.length,
+    newThisWeek: jobs.filter((job) => firstSeen.has(job.id)).length,
+    employers: new Set(jobs.map((job) => job.employer)).size,
+    postPay: jobs.length
+      ? Math.round((jobs.filter((job) => job.pay).length / jobs.length) * 100)
+      : null,
+  };
+}
+
+/** A list's counts by the memory each bar figure rolls under. */
+function barFigures(counts: JobListCounts): CountFigures {
+  const share: CountFigures =
+    counts.postPay === null ? [] : [["jobs-post-pay", counts.postPay]];
+  return [
+    ["jobs-new-week", counts.newThisWeek],
+    ["jobs-employers", counts.employers],
+    ...share,
+  ];
 }
 
 /**
@@ -148,8 +174,9 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const show = readShow(first(params["show"]));
   const projection = getBuffaloNowProjection();
   const allJobs = projection.data.jobs;
-  const words = query.toLocaleLowerCase().split(/\s+/u).filter(Boolean);
-  const found = allJobs.filter((job) => matchesQuery(job, words));
+  // "full time $25/hr" is a job type and a least pay, not three words.
+  const asked = readJobsQuery(query);
+  const found = allJobs.filter((job) => matchesJobsQuery(job, asked));
   const predicate = SHOWS.find(([key]) => key === show)?.[2];
   // Fresh postings first, newest first; ones up over 180 days go last.
   const jobs = (predicate ? found.filter(predicate) : found)
@@ -159,8 +186,6 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         Number(Boolean(left.alwaysHiring)) -
           Number(Boolean(right.alwaysHiring)) || newestFirst(left, right),
     );
-  const employers = new Set(jobs.map((job) => job.employer)).size;
-  const withPay = jobs.filter((job) => job.pay).length;
   // The same week /new-this-week lists: first seen in the last seven days,
   // not counting a board's first read.
   const update = selectNewThisWeek(projection);
@@ -173,20 +198,28 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
     const at = firstSeen.get(job.id);
     return at === undefined ? [] : [at];
   });
-  const newThisWeek = newInList.length;
+  const counts = countJobList(jobs, firstSeen);
   const checked = projection.data.jobsEvidence.checkedAt;
 
+  // Each chip carries the bar as its list would read, counted the same way,
+  // so pressing one moves every number at once, not only Open.
+  const chip = (
+    href: string,
+    label: string,
+    list: readonly BuffaloNowJob[],
+  ) => {
+    const figures = countJobList(list, firstSeen);
+    return { href, label, count: figures.open, figures: barFigures(figures) };
+  };
   const filters: IndexFilter[] = [
-    { href: jobsHref(query, null), label: "All", count: found.length },
+    chip(jobsHref(query, null), "All", found),
     // A chip that would list nothing is left out, unless it is the one on.
     ...SHOWS.map(([key, label, matches]) => ({
       key,
-      href: jobsHref(query, key),
-      label,
-      count: found.filter(matches).length,
+      ...chip(jobsHref(query, key), label, found.filter(matches)),
     }))
-      .filter((chip) => chip.count > 0 || chip.key === show)
-      .map(({ key, href, label, count }) => ({ href, label, count, tag: key })),
+      .filter((filter) => filter.count > 0 || filter.key === show)
+      .map(({ key, ...filter }) => ({ ...filter, tag: key })),
   ];
 
   const questions = jobsQuestions(projection);
@@ -230,21 +263,27 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   // Counted today from the list shown; the share is left out of an empty list.
   const figures = [
     {
-      value: <RollingCount value={jobs.length} memory="jobs-open" listen />,
+      value: <RollingCount value={counts.open} memory="jobs-open" listen />,
       label: "Open",
     },
     {
-      value: <RollingCount value={newThisWeek} memory="jobs-new-week" />,
+      value: <RollingCount value={counts.newThisWeek} memory="jobs-new-week" />,
       label: "New this week",
     },
-    ...(jobs.length
-      ? [
+    ...(counts.postPay === null
+      ? []
+      : [
           {
-            value: `${Math.round((withPay / jobs.length) * 100)}%`,
+            value: (
+              <RollingCount
+                value={counts.postPay}
+                memory="jobs-post-pay"
+                suffix="%"
+              />
+            ),
             label: "Post pay",
           },
-        ]
-      : []),
+        ]),
   ];
 
   const summary = query
@@ -252,13 +291,21 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
     : "Who’s hiring in Buffalo and WNY, each job linked to where it was posted.";
   // An empty list has no one to credit, so it gets no stamp.
   const stamp =
-    employers === 0
+    counts.employers === 0
       ? null
       : {
           from:
-            employers === 1
-              ? "1 employer’s postings"
-              : `${employers.toLocaleString("en-US")} employers’ postings`,
+            counts.employers === 1 ? (
+              "1 employer’s postings"
+            ) : (
+              <>
+                <RollingCount
+                  value={counts.employers}
+                  memory="jobs-employers"
+                />{" "}
+                employers’ postings
+              </>
+            ),
           checkedAt: checked ?? null,
           ask: true,
         };

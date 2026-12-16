@@ -82,11 +82,11 @@ export function Projects({
     bring.length
       ? { start: "reading", repos: bring }
       : idea.length >= 3
-        ? { start: "wants", repos: [], said: idea }
+        ? { start: "keep", repos: [], said: idea }
         : null,
   );
   const startSaid = (said: string) =>
-    setOpened({ start: "wants", repos: [], said });
+    setOpened({ start: "keep", repos: [], said });
   const close = (kept: boolean) => {
     setOpened(null);
     if (kept) {
@@ -192,10 +192,13 @@ export function ProjectsDoor({
             id="projects-said"
             variant="surface"
             className={styles["said"]}
-            name="said"
+            // Before the page's script runs, Start is a plain form: named
+            // "idea", it lands on /projects?idea=…, which opens on the
+            // sentence instead of dropping it.
+            name="idea"
             value={said}
             onChange={(event) => setSaid(event.target.value)}
-            placeholder="A delivery app for Buffalo bakeries"
+            placeholder="e.g. a delivery app for Buffalo bakeries"
             maxLength={500}
             autoComplete="off"
           />

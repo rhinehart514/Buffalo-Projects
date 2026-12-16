@@ -588,6 +588,15 @@ describe("public search", () => {
     expect(matches[0]?.postingId).toBe("engineer");
   });
 
+  it("reads an hourly rate as a year of full-time hours", () => {
+    const intent = buildLocalSearchIntent("full time $25/hr");
+
+    expect(intent.minimumAnnualPay).toBe(52_000);
+    expect(intent.employmentTypes).toEqual(["full_time"]);
+    expect(buildLocalSearchIntent("$18 an hour").minimumAnnualPay).toBe(37_440);
+    expect(buildLocalSearchIntent("40 hours").minimumAnnualPay).toBeNull();
+  });
+
   it("understands a comma-formatted salary as a required pay floor", () => {
     const intent = buildLocalSearchIntent("software paying at least $100,000");
 

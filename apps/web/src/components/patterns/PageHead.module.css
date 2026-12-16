@@ -41,10 +41,16 @@
   padding-inline: calc(var(--spacing) * 2) 0;
   color: var(--color-line-strong);
 }
+/* The bar is navigation, so its title is set like the trail beside it: the
+   h1 base rule's Cal Sans draws a 0.155em word space, which reads as
+   "EventsinBuffalo" at 13px. Geist keeps its own word space. */
 .barTitle {
   flex: none;
   margin: 0;
   color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-normal);
+  word-spacing: normal;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
@@ -277,7 +283,7 @@
 }
 .count {
   color: var(--color-ink-3);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
 }
 .sectionAside {
   color: var(--color-ink-2);

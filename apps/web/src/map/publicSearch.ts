@@ -262,9 +262,32 @@ function excludedSearchTerms(query: string): string[] {
   return uniqueStrings([...matches].flatMap((match) => match[1] ?? []));
 }
 
-function parseMinimumAnnualPay(query: string): number | null {
-  const annual =
-    /(?:\$|at least |over |above )(\d{2,3})(?:[,.]?(\d{3})|k)\b/i.exec(query);
+/** An hourly rate: "$25/hr", "$18.50 an hour", "25 per hour", "$25 hourly". */
+const HOURLY_PAY =
+  /(?:\$\s*(\d{1,3}(?:\.\d{1,2})?)|\b(\d{1,3}(?:\.\d{1,2})?)(?=\s*(?:dollars?\s*)?(?:\/|an?\s|per\s)))\s*(?:dollars?\s*)?(?:\/\s*|an?\s+|per\s+)?(?:hourly|hours?|hrs?|h)\b/i;
+/** A yearly amount: "$50k", "$50,000", "at least 60k", "$55,000/yr". */
+const ANNUAL_PAY =
+  /(?:\$|at least |over |above )(\d{2,3})(?:[,.]?(\d{3})|k)\b(?:\s*(?:\/\s*|an?\s+|per\s+)(?:yr|year|annum)\b)?/i;
+/** A year of full-time hours, as the jobs index annualizes posted pay. */
+const HOURS_A_YEAR = 2080;
+
+/**
+ * The least pay a query asks for, as a year's pay so hourly and yearly
+ * postings compare on the same scale (an hour is 2,080 a year, as
+ * `annualMinimumPay` counts it), with the words it was read from. Fixed
+ * rules, no model; null when the query names no pay.
+ */
+export function readMinimumPay(
+  query: string,
+): { annual: number; words: string } | null {
+  const hourly = HOURLY_PAY.exec(query);
+  if (hourly) {
+    const rate = Number(hourly[1] ?? hourly[2]);
+    return Number.isFinite(rate) && rate >= 5 && rate <= 500
+      ? { annual: Math.round(rate * HOURS_A_YEAR), words: hourly[0] }
+      : null;
+  }
+  const annual = ANNUAL_PAY.exec(query);
   if (!annual) {
     return null;
   }
@@ -273,8 +296,12 @@ function parseMinimumAnnualPay(query: string): number | null {
     ? Number(`${annual[1]}${annual[2]}`)
     : leading * 1_000;
   return Number.isFinite(value) && value >= 10_000 && value <= 1_000_000
-    ? value
+    ? { annual: value, words: annual[0] }
     : null;
+}
+
+function parseMinimumAnnualPay(query: string): number | null {
+  return readMinimumPay(query)?.annual ?? null;
 }
 
 export function formatSearchValue(value: string): string {

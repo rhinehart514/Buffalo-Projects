@@ -20,7 +20,7 @@ function FixtureSection({
 }) {
   return (
     <section className="grid gap-4 border-t border-line pt-6">
-      <h2 className="text-body font-medium text-ink-2">{title}</h2>
+      <h2 className="font-sans text-body font-medium text-ink-2">{title}</h2>
       {children}
     </section>
   );

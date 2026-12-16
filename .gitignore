@@ -105,6 +105,7 @@ apps/web/scripts/seed-*.mjs
 !apps/web/app/**/*.png
 !apps/web/public/**/*.png
 !apps/web/src/**/*.png
+!apps/web/tests/*-snapshots/*.png
 
 # rhino-os (eval/config — not project code)
 config/rhino.yml

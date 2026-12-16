@@ -38,6 +38,8 @@ import type {
 } from "./types";
 import { normalizedLocationWorkMode } from "./workMode";
 
+import { decodeHtmlEntities } from "@/lib/htmlEntities";
+
 const UNKNOWN_SOURCE_ID = "unknown";
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector values remain untrusted until this normalizer returns a string.
@@ -881,12 +883,58 @@ export function duplicateClusteringKey(
   ].join("|");
 }
 
+/**
+ * A title as the posting reads it. Hiring systems put HTML-escaped text in
+ * their JSON (isolved writes "Marketing &amp; Communications Coordinator"),
+ * sometimes escaped twice, so entities are decoded until none are left.
+ */
+export function postingText(value: string | null): string | null {
+  let text = value;
+  for (let pass = 0; text !== null && pass < 3; pass += 1) {
+    const decoded = decodeHtmlEntities(text);
+    if (decoded === text) {
+      break;
+    }
+    text = decoded;
+  }
+  return trimOrNull(text);
+}
+
+/** A hiring system's deadline further than this past the posted date is its default. */
+const MAX_DEADLINE_DAYS = 366;
+const DAY_MS = 86_400_000;
+
+/**
+ * The hiring system's deadline, unless it cannot be a real one: isolved
+ * fills `validThrough` with a date five years after posting
+ * ("2031-12-15" on a job posted 2026-12-07) when the employer set none, and
+ * the posting text never says it. A deadline more than a year after the
+ * posted date is that placeholder, so the posting has no stated deadline.
+ */
+export function statedDeadline(
+  deadline: string | null,
+  postedAt: string | null,
+): string | null {
+  const due = Date.parse(deadline?.slice(0, 10) ?? "");
+  const posted = Date.parse(postedAt?.slice(0, 10) ?? "");
+  if (
+    Number.isFinite(due) &&
+    Number.isFinite(posted) &&
+    due - posted > MAX_DEADLINE_DAYS * DAY_MS
+  ) {
+    return null;
+  }
+  return deadline;
+}
+
 /** Normalize a raw source record into the stable public index shape. */
 export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
   const source = normalizeJobSource(raw.source, raw.sourceId);
   const externalId = trimOrNull(raw.externalId) ?? trimOrNull(raw.id);
   // Some boards prefix every title with "Apply Now!", which is not the role.
-  const title = trimOrNull(raw.title?.replace(/^\s*apply now!*\s*/iu, ""));
+  const title = postingText(
+    trimOrNull(raw.title)?.replace(/^\s*apply now!*\s*/iu, "") ?? null,
+  );
   const employer =
     trimOrNull(raw.employer) ??
     trimOrNull(raw.organization) ??
@@ -935,7 +983,10 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     employmentType: postingEmploymentType(raw, title),
     freshness: normalizeFreshness(raw.freshness),
     postedAt: trimOrNull(raw.postedAt),
-    deadline: withoutDateZone(trimOrNull(raw.deadline)),
+    deadline: statedDeadline(
+      withoutDateZone(trimOrNull(raw.deadline)),
+      trimOrNull(raw.postedAt),
+    ),
     image,
     imageUrl: image.url,
     imageSourceUrl: image.sourceUrl,

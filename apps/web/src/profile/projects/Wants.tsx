@@ -17,7 +17,6 @@ import { CheckboxChoiceCard } from "@/components/ui/ChoiceCard";
 import { Toggle } from "@/components/ui/toggle";
 import type { FundingAnswers } from "@/funding/fit";
 import { type FundingRoute, fundingRoute } from "@/funding/route";
-import { FILLS_STAGE } from "@/profile/marks";
 import type { Around } from "@/profile/projects/around";
 import { weekApi } from "@/profile/week/weekApi";
 import type { ProjectReadings } from "@/projectRecord/readings";
@@ -349,6 +348,18 @@ const STAGE_WORD: Readonly<Record<StageName, string>> = {
   paid: "Paid",
 };
 
+/**
+ * What moves a project up to a Stage, in a builder's words: what they add or
+ * what happens, never a service's name alone ("Moves when GitHub shows it"
+ * read as jargon to a first-time visitor, 12/16).
+ */
+export const MOVES_TO: Readonly<Record<Exclude<StageName, "idea">, string>> = {
+  building: "Moves up once you add where its code lives",
+  live: "Moves up once its site or a release is out",
+  used: "Moves up once people are visiting its site",
+  paid: "Moves up once its payments come in",
+};
+
 function nextStage(stage: StageName): Exclude<StageName, "idea"> | null {
   const next = STAGE_ORDER[STAGE_ORDER.indexOf(stage) + 1];
   return next && next !== "idea" ? next : null;
@@ -433,9 +444,6 @@ export function RouteRows({
   around: Around;
 }) {
   const next = from ? nextStage(from.stage) : null;
-  const fills = next
-    ? (FILLS_STAGE[next] ?? []).map((mark) => mark.label).join(" or ")
-    : "";
   // Soonest deadline first, so the rows agree with the line above them.
   const stops = route
     ? [...route.meets, ...route.open]
@@ -459,9 +467,7 @@ export function RouteRows({
               {next ? `Next: ${STAGE_WORD[next]}` : "The top rung"}
             </span>
             <span className={routeStyles["quiet"]}>
-              {next
-                ? `Moves when ${fills || "a source"} shows it`
-                : "Read from your payments"}
+              {next ? MOVES_TO[next] : "Read from your payments"}
             </span>
           </div>
         </li>

@@ -306,6 +306,26 @@ export function listEmployerTownLinks(
     });
 }
 
+/**
+ * What a projection's facet pages are built from, counted once per
+ * projection: every town page asks for the same counts, and counting them
+ * per page took a search on /jobs past a second.
+ */
+function perProjection<Value>(
+  build: (buffaloNow: BuffaloNowProjection) => Value,
+): (buffaloNow: BuffaloNowProjection) => Value {
+  const built = new WeakMap<BuffaloNowProjection, Value>();
+  return (buffaloNow) => {
+    const kept = built.get(buffaloNow);
+    if (kept !== undefined) {
+      return kept;
+    }
+    const value = build(buffaloNow);
+    built.set(buffaloNow, value);
+    return value;
+  };
+}
+
 export interface EmploymentTown {
   readonly slug: string;
   readonly label: string;
@@ -315,7 +335,7 @@ export interface EmploymentTown {
 }
 
 /** Every town with a part-time opening; the indexable ones get a page in search. */
-export function listPartTimeTowns(
+export const listPartTimeTowns = perProjection(function listPartTimeTowns(
   buffaloNow: BuffaloNowProjection,
 ): readonly EmploymentTown[] {
   return townsOf(buffaloNow.data.jobs.filter(isPartTime)).map((town) => ({
@@ -325,10 +345,10 @@ export function listPartTimeTowns(
     path: `/jobs/part-time/${town.slug}`,
     indexable: town.jobs.length >= MIN_INDEXABLE_PART_TIME_TOWN_JOBS,
   }));
-}
+});
 
 /** Every town with a full-time opening; the indexable ones get a page in search. */
-export function listFullTimeTowns(
+export const listFullTimeTowns = perProjection(function listFullTimeTowns(
   buffaloNow: BuffaloNowProjection,
 ): readonly EmploymentTown[] {
   return townsOf(
@@ -340,7 +360,7 @@ export function listFullTimeTowns(
     path: `/jobs/full-time/${town.slug}`,
     indexable: town.jobs.length >= MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
   }));
-}
+});
 
 export interface JobFacetPage {
   readonly facet: JobFacet;
@@ -399,10 +419,8 @@ function employerLinks(
     });
 }
 
-function roleLinks(
-  jobs: readonly BuffaloNowJob[],
-  buffaloNow: BuffaloNowProjection,
-): readonly JobCollectionLink[] {
+/** Openings per role page across the whole projection. */
+const roleSizesOf = perProjection((buffaloNow) => {
   const roleSizes = new Map<string, number>();
   for (const job of buffaloNow.data.jobs) {
     if (job.occupation) {
@@ -410,6 +428,14 @@ function roleLinks(
       roleSizes.set(path, (roleSizes.get(path) ?? 0) + 1);
     }
   }
+  return roleSizes;
+});
+
+function roleLinks(
+  jobs: readonly BuffaloNowJob[],
+  buffaloNow: BuffaloNowProjection,
+): readonly JobCollectionLink[] {
+  const roleSizes = roleSizesOf(buffaloNow);
   return ranked(jobs.map((job) => job.occupation?.title))
     .map(([title, count]) => link(rolePath(title), title, count))
     .filter(
@@ -620,32 +646,34 @@ export function getFullTimeTownPage(
 }
 
 /** Every facet page search engines may list, for the sitemap and browse links. */
-export function listIndexableJobFacetPages(
-  buffaloNow: BuffaloNowProjection,
-): readonly JobFacetPage[] {
-  const facets: readonly RegionalJobFacet[] = [
-    "part-time",
-    "full-time",
-    "tech",
-    "remote",
-    "no-degree",
-    "internships",
-  ];
-  return [
-    ...facets.flatMap((facet) => {
-      const page = getJobFacetPage(facet, buffaloNow);
-      return page ? [page] : [];
-    }),
-    ...listFullTimeTowns(buffaloNow).flatMap((town) => {
-      const page = getFullTimeTownPage(town.slug, buffaloNow);
-      return page ? [page] : [];
-    }),
-    ...listPartTimeTowns(buffaloNow).flatMap((town) => {
-      const page = getPartTimeTownPage(town.slug, buffaloNow);
-      return page ? [page] : [];
-    }),
-  ].filter((page) => page.projection.data.collection.indexable);
-}
+export const listIndexableJobFacetPages = perProjection(
+  function listIndexableJobFacetPages(
+    buffaloNow: BuffaloNowProjection,
+  ): readonly JobFacetPage[] {
+    const facets: readonly RegionalJobFacet[] = [
+      "part-time",
+      "full-time",
+      "tech",
+      "remote",
+      "no-degree",
+      "internships",
+    ];
+    return [
+      ...facets.flatMap((facet) => {
+        const page = getJobFacetPage(facet, buffaloNow);
+        return page ? [page] : [];
+      }),
+      ...listFullTimeTowns(buffaloNow).flatMap((town) => {
+        const page = getFullTimeTownPage(town.slug, buffaloNow);
+        return page ? [page] : [];
+      }),
+      ...listPartTimeTowns(buffaloNow).flatMap((town) => {
+        const page = getPartTimeTownPage(town.slug, buffaloNow);
+        return page ? [page] : [];
+      }),
+    ].filter((page) => page.projection.data.collection.indexable);
+  },
+);
 
 /**
  * "Part-Time Jobs in Amherst, NY: 9 openings", shortened until it fits a

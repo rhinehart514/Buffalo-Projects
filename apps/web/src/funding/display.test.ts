@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countFunding } from "./catalog";
+import { countFunding, listOpenFunding } from "./catalog";
 import type { FundingProgram } from "./contracts";
 import {
   formatDollars,
@@ -123,7 +123,7 @@ describe("funding display", () => {
   });
 
   it("counts the open list one way: open, closing soon, opening later", () => {
-    const counts = countFunding("2026-12-15", [
+    const programs = [
       program(),
       program({ id: "far", deadline: "2027-03-01" }),
       program({ id: "r", status: "rolling", deadline: null }),
@@ -134,7 +134,8 @@ describe("funding display", () => {
         opensAt: "2027-01-11",
       }),
       program({ id: "gone", deadline: "2026-12-01" }),
-    ]);
+    ];
+    const counts = countFunding("2026-12-15", programs);
     expect(counts).toEqual({
       open: 3,
       closing: 1,
@@ -144,7 +145,11 @@ describe("funding display", () => {
     });
     expect(
       fundingCountFigures(counts).map((f) => `${f.value} ${f.label}`),
-    ).toEqual(["3 open", "1 closes within 40 days", "1 opens Jan 11"]);
+    ).toEqual(["3 open", "1 opens Jan 11", "1 closes within 40 days"]);
+    // Open and opening later, read side by side, are the "All" chip's count.
+    expect(listOpenFunding("2026-12-15", programs)).toHaveLength(
+      counts.open + counts.upcoming.length,
+    );
   });
 
   it("counts a deadline in days in the list, and says the rest in words", () => {

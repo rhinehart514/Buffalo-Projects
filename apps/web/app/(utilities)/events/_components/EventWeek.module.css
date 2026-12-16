@@ -245,9 +245,6 @@
   flex: none;
   max-width: 70%;
   overflow: hidden;
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -348,9 +345,6 @@
 .cardName {
   display: -webkit-box;
   overflow: hidden;
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-control--line-height);
@@ -372,6 +366,7 @@
   font-family: var(--font-display);
   font-variant-numeric: normal;
   word-spacing: var(--word-spacing-display);
+  font-size: var(--text-title);
   color: var(--color-ink-3);
 }
 
@@ -425,9 +420,6 @@
 }
 
 .stackName {
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-control--line-height);
@@ -814,9 +806,6 @@
   }
 
   .stripDay b {
-    font-family: var(--font-display);
-    font-variant-numeric: normal;
-    word-spacing: var(--word-spacing-display);
     font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
   }

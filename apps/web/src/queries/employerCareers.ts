@@ -176,14 +176,41 @@ export interface EmployerLocationPage {
   readonly jobs: readonly BuffaloNowJob[];
 }
 
+/**
+ * Each projection's employer-by-town pages, built once: every town page in
+ * the /jobs browse links asks for them, and building them per ask took a
+ * search on /jobs past a second.
+ */
+const employerLocationPages = new WeakMap<
+  BuffaloNowProjection,
+  readonly EmployerLocationPage[]
+>();
+
 /** Every employer-by-town page; the sitemap keeps the indexable ones. */
 export function listEmployerLocationPages(
+  buffaloNow: BuffaloNowProjection,
+): readonly EmployerLocationPage[] {
+  const known = employerLocationPages.get(buffaloNow);
+  if (known) {
+    return known;
+  }
+  const pages = buildEmployerLocationPages(buffaloNow);
+  employerLocationPages.set(buffaloNow, pages);
+  return pages;
+}
+
+function buildEmployerLocationPages(
   buffaloNow: BuffaloNowProjection,
 ): readonly EmployerLocationPage[] {
   const byEmployer = new Map<string, BuffaloNowJob[]>();
   for (const job of buffaloNow.data.jobs) {
     const slug = lastPathSegment(job.employerPath);
-    byEmployer.set(slug, [...(byEmployer.get(slug) ?? []), job]);
+    const jobs = byEmployer.get(slug);
+    if (jobs) {
+      jobs.push(job);
+    } else {
+      byEmployer.set(slug, [job]);
+    }
   }
   return [...byEmployer.entries()].flatMap(([employer, jobs]) =>
     employerTowns(employer, jobs).map((town) => ({
