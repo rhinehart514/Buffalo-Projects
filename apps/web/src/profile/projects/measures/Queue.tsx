@@ -1,12 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { z } from "zod";
 
 import styles from "./Queue.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { ChevronLeft, ChevronRight } from "@/icons";
 import {
   ageWords,
   holderWords,
@@ -142,14 +150,19 @@ export function useQueue(
 function MoveButton({
   item,
   onPeek,
+  lead = false,
 }: {
   item: QueueItem;
   onPeek?: ((projectId: string) => void) | undefined;
+  /** The deck's front card: the one blue action, a size up. */
+  lead?: boolean;
 }) {
   const { label, href, peek } = item.move;
+  const variant = lead ? "primary" : "secondary";
+  const size = lead ? "sm" : "xs";
   if (peek && onPeek) {
     return (
-      <Button variant="secondary" size="xs" onClick={() => onPeek(peek)}>
+      <Button variant={variant} size={size} onClick={() => onPeek(peek)}>
         {label}
       </Button>
     );
@@ -158,8 +171,8 @@ function MoveButton({
     <ButtonLink
       href={href}
       render={<Link href={href} />}
-      variant="secondary"
-      size="xs"
+      variant={variant}
+      size={size}
     >
       {label}
     </ButtonLink>
@@ -237,6 +250,29 @@ export function QueueList({ items }: { items: readonly QueueItem[] }) {
  * What needs a move across every project, before any figure. Their move
  * and anything overdue first; what waits calmly on someone else last.
  */
+/** Whose move, said on the card: "Your move", "Sam's move", "Waiting on Sam". */
+function turnWords(item: QueueItem): string {
+  if (item.holder.kind === "you") {
+    return "Your move";
+  }
+  const who = holderWords(item.holder);
+  return item.tier === 3 || item.overdue
+    ? `Waiting on ${who}`
+    : `${who}’s move`;
+}
+
+/** How many cards show behind the front one. */
+const DECK_DEPTH = 3;
+/** The front card leaves this long before the next one comes forward. */
+const LEAVE_MS = 200;
+
+/**
+ * Needs you (12/16, redrawn 12/16 without borders): on the left, how much is
+ * yours and every item as a quiet line; on the right, a deck. The item in
+ * hand is the front card with its one move; the next ones sit behind it,
+ * offset and smaller, so the pile shows how much is left. Picking a line
+ * brings its card forward; Snooze sends the front card off the deck.
+ */
 export function Queue({
   uid,
   items,
@@ -249,52 +285,203 @@ export function Queue({
 }) {
   const { open, snoozedCount, cleared, snooze } = useQueue(uid, items);
   const [all, setAll] = useState(false);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const leaveTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (leaveTimer.current !== null) {
+        window.clearTimeout(leaveTimer.current);
+      }
+    },
+    [],
+  );
   if (items === null) {
     return null;
   }
   const notes = [
-    cleared
-      ? `${cleared} cleared since you last looked, from what changed`
-      : null,
+    cleared ? `${cleared} cleared on their own since you last looked` : null,
     snoozedCount ? `${snoozedCount} snoozed` : null,
   ].filter(Boolean);
   if (!open.length) {
     return (
       <section className={styles["queue"]} aria-label="Needs you" data-calm="">
-        <p className={styles["lead"]}>
-          <b>Nothing needs you.</b>
+        <p className={styles["calm"]}>
+          <span className={styles["title"]}>Nothing needs you.</span>
           {notes.length ? ` ${notes.join(" · ")}.` : null}
         </p>
       </section>
     );
   }
+  const activeIndex = Math.max(
+    0,
+    open.findIndex((item) => item.key === activeKey),
+  );
+  const active = open[activeIndex] ?? open[0];
+  // The deck, front first: the item in hand, then the ones after it.
+  const deck = [
+    ...open.slice(activeIndex),
+    ...open.slice(0, activeIndex),
+  ].slice(0, DECK_DEPTH + 1);
   const shown = all ? open : open.slice(0, QUEUE_SHOWN);
   const more = open.length - shown.length;
-  const yours = open.filter((item) => item.tier < 3).length;
+  const yours = open.filter((item) => item.holder.kind === "you").length;
+  const waitingOn = open.length - yours;
+  const step = (by: number) => {
+    const next = open[(activeIndex + by + open.length) % open.length];
+    setActiveKey(next ? next.key : null);
+  };
+  const sendOff = (item: QueueItem) => {
+    setLeaving(item.key);
+    const after = open[(activeIndex + 1) % open.length];
+    leaveTimer.current = window.setTimeout(() => {
+      setLeaving(null);
+      setActiveKey(after && after.key !== item.key ? after.key : null);
+      snooze(item);
+    }, LEAVE_MS);
+  };
   return (
     <section className={styles["queue"]} aria-label="Needs you">
-      <p className={styles["lead"]}>
-        <b>Needs you</b>{" "}
-        <span className={styles["count"]}>
-          {yours ? `${yours} across your projects` : "Nothing is your move"}
-          {notes.length ? ` · ${notes.join(" · ")}` : null}
-        </span>
-      </p>
-      <ol className={styles["list"]}>
-        {shown.map((item) => (
-          <QueueRow
-            key={item.key}
-            item={item}
-            onPeek={onPeek}
-            onSnooze={snooze}
-          />
-        ))}
-      </ol>
-      {more > 0 || all ? (
-        <Button variant="link" size="xs" onClick={() => setAll(!all)}>
-          {all ? "Fewer" : `${more} more`}
-        </Button>
-      ) : null}
+      <div className={styles["layout"]}>
+        <div className={styles["summary"]}>
+          <p className={styles["eyebrow"]}>Needs you</p>
+          <p className={styles["headline"]}>
+            {yours ? (
+              <>
+                <span className={styles["figure"]}>{yours}</span>{" "}
+                {yours === 1 ? "is your move" : "are your move"}
+              </>
+            ) : (
+              "Nothing is your move"
+            )}
+            {waitingOn ? (
+              <span className={styles["aside"]}>
+                {" "}
+                · {waitingOn} waiting on others
+              </span>
+            ) : null}
+          </p>
+          {notes.length ? (
+            <p className={styles["notes"]}>{notes.join(" · ")}</p>
+          ) : null}
+          <ol className={styles["index"]}>
+            {shown.map((item) => {
+              const age = ageWords(item.ageDays);
+              return (
+                <li key={item.key}>
+                  <Button
+                    variant="surface"
+                    className={styles["line"]}
+                    aria-current={item.key === active?.key ? "true" : undefined}
+                    data-overdue={item.overdue ? "" : undefined}
+                    data-calm={item.tier === 3 ? "" : undefined}
+                    onClick={() => setActiveKey(item.key)}
+                  >
+                    <span className={styles["lineWho"]}>
+                      {holderWords(item.holder)}
+                    </span>
+                    <span className={styles["lineWhat"]}>
+                      <span className={styles["lineProject"]}>
+                        {item.projectName}
+                      </span>{" "}
+                      {item.fact}
+                    </span>
+                    <span className={styles["lineAge"]}>{age}</span>
+                  </Button>
+                </li>
+              );
+            })}
+          </ol>
+          {more > 0 || all ? (
+            <Button variant="link" size="xs" onClick={() => setAll(!all)}>
+              {all ? "Fewer" : `${more} more`}
+            </Button>
+          ) : null}
+        </div>
+        <div
+          className={styles["deck"]}
+          style={
+            {
+              "--deck-depth": Math.min(deck.length - 1, DECK_DEPTH),
+            } as CSSProperties
+          }
+        >
+          {deck
+            .map((item, depth) => {
+              const age = ageWords(item.ageDays);
+              const front = depth === 0;
+              return (
+                <article
+                  key={item.key}
+                  className={styles["card"]}
+                  style={{ "--depth": depth } as CSSProperties}
+                  data-front={front ? "" : undefined}
+                  data-leaving={leaving === item.key ? "" : undefined}
+                  data-overdue={item.overdue ? "" : undefined}
+                  aria-hidden={front ? undefined : true}
+                  inert={!front}
+                  aria-label={
+                    front
+                      ? `${turnWords(item)}: ${item.projectName}, ${item.fact}`
+                      : undefined
+                  }
+                >
+                  <div className={styles["cardHead"]}>
+                    <span
+                      className={styles["turn"]}
+                      data-you={item.holder.kind === "you" ? "" : undefined}
+                    >
+                      {turnWords(item)}
+                    </span>
+                    {age ? (
+                      <span className={styles["cardAge"]}>
+                        {item.overdue ? `waiting ${age}` : age}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className={styles["cardProject"]}>{item.projectName}</p>
+                  <p className={styles["cardFact"]}>{item.fact}</p>
+                  <div className={styles["cardFoot"]}>
+                    <MoveButton item={item} onPeek={onPeek} lead />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => sendOff(item)}
+                      aria-label={`Snooze for a week, or until it changes: ${item.projectName}, ${item.fact}`}
+                    >
+                      Snooze
+                    </Button>
+                    {open.length > 1 ? (
+                      <span className={styles["pager"]}>
+                        <span className={styles["pagerCount"]}>
+                          {activeIndex + 1} of {open.length}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Previous"
+                          onClick={() => step(-1)}
+                        >
+                          <ChevronLeft aria-hidden />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Next"
+                          onClick={() => step(1)}
+                        >
+                          <ChevronRight aria-hidden />
+                        </Button>
+                      </span>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })
+            // Back cards first in the DOM, so the front one paints on top.
+            .reverse()}
+        </div>
+      </div>
     </section>
   );
 }
