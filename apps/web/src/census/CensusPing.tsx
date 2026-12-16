@@ -3,10 +3,19 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-import { CENSUS_ENDPOINT, type CensusPing as Ping } from "./policy";
+import {
+  CENSUS_ENDPOINT,
+  CENSUS_WEEK_KEY,
+  weekReturn,
+  isoWeekOf,
+  type CensusPing as Ping,
+} from "./policy";
 
 import { isLikelyBot } from "@/lib/botTraffic";
-import { getStoredAnalyticsConsent } from "@/services/analyticsConsent";
+import {
+  ANALYTICS_CONSENT_CHANGED_EVENT,
+  getStoredAnalyticsConsent,
+} from "@/services/analyticsConsent";
 import {
   analyticsPrivacySignal,
   isAnalyticsHostAllowed,
@@ -43,7 +52,33 @@ export function firstPing(
   return ping;
 }
 
-function send(ping: Ping) {
+/** Today in Buffalo, as the server counts days. */
+function buffaloToday(): string {
+  return new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/New_York",
+  });
+}
+
+/**
+ * Adds how this week relates to the last one counted, once a week, and
+ * remembers this week. Storage that can't be read or written sends nothing.
+ */
+export function withWeek(ping: Ping, storage: Storage, today: string): Ping {
+  try {
+    const kind = weekReturn(storage.getItem(CENSUS_WEEK_KEY), today);
+    if (!kind) {
+      return ping;
+    }
+    storage.setItem(CENSUS_WEEK_KEY, isoWeekOf(today));
+    return { ...ping, w: kind };
+  } catch {
+    return ping;
+  }
+}
+
+/** Sent only once the page is shown, so a week is remembered only when counted. */
+function send(page: Ping) {
+  const ping = withWeek(page, localStorage, buffaloToday());
   const automated =
     navigator.webdriver === true || isLikelyBot(navigator.userAgent);
   const body = JSON.stringify(automated ? { ...ping, b: 1 } : ping);
@@ -63,6 +98,25 @@ function send(ping: Ping) {
 export function CensusPing() {
   const pathname = usePathname();
   const loaded = useRef(false);
+
+  // Declining analytics also forgets the remembered week.
+  useEffect(() => {
+    function forgetOnDecline() {
+      if (getStoredAnalyticsConsent() === "denied") {
+        try {
+          localStorage.removeItem(CENSUS_WEEK_KEY);
+        } catch {
+          // Nothing stored, or storage is off: nothing to forget.
+        }
+      }
+    }
+    window.addEventListener(ANALYTICS_CONSENT_CHANGED_EVENT, forgetOnDecline);
+    return () =>
+      window.removeEventListener(
+        ANALYTICS_CONSENT_CHANGED_EVENT,
+        forgetOnDecline,
+      );
+  }, []);
 
   useEffect(() => {
     if (!censusAllowed()) {

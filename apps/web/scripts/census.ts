@@ -22,7 +22,9 @@ import { getFirestore } from "firebase-admin/firestore";
 
 import {
   CENSUS_COLLECTION,
+  CENSUS_WEEKS_COLLECTION,
   censusDaySchema,
+  censusWeekDocSchema,
   censusWeek,
   searchCoverage,
   type CensusDay,
@@ -75,6 +77,13 @@ async function main() {
   const days: CensusDay[] = snapshot.docs.map((doc) =>
     censusDaySchema.parse(doc.data()),
   );
+  const weeks = (
+    await getFirestore(app)
+      .collection(CENSUS_WEEKS_COLLECTION)
+      .orderBy("week", "desc")
+      .limit(8)
+      .get()
+  ).docs.map((doc) => censusWeekDocSchema.parse(doc.data()));
   const week = censusWeek(days, end);
   const coverage = searchCoverage(
     week.googleLandings,
@@ -92,6 +101,7 @@ async function main() {
           },
           coverage,
           agents: agentSide,
+          weeks,
         },
         null,
         2,
@@ -118,6 +128,14 @@ async function main() {
         ? "  (add --search-clicks <Search Console clicks> to check coverage)"
         : `  vs ${clicks} Search Console clicks: the census sees ${Math.round(coverage * 100)}%`),
   );
+  console.log("");
+  console.log("  ISO week   people  first  back(last week)  again(earlier)");
+  for (const week of [...weeks].reverse()) {
+    const r = week.returns ?? {};
+    console.log(
+      `  ${week.week}  ${String(week.visitors ?? 0).padStart(6)}  ${String(r.new ?? 0).padStart(5)}  ${String(r.back ?? 0).padStart(15)}  ${String(r.again ?? 0).padStart(14)}`,
+    );
+  }
   console.log("");
   console.log("  day         people  views  google");
   for (const day of [...days]

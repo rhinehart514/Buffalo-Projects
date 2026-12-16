@@ -7,6 +7,25 @@ import { z } from "zod";
  */
 export const CENSUS_COLLECTION = "censusDays";
 
+/**
+ * One document per ISO week: distinct browsers that week, and how each came
+ * back (`returns.new`, `returns.back` for the week before, `returns.again`).
+ */
+export const CENSUS_WEEKS_COLLECTION = "censusWeeks";
+
+export const censusWeekDocSchema = z.object({
+  week: z.string(),
+  visitors: z.number().optional(),
+  returns: z
+    .object({
+      new: z.number().optional(),
+      back: z.number().optional(),
+      again: z.number().optional(),
+    })
+    .optional(),
+});
+export type CensusWeekDoc = z.infer<typeof censusWeekDocSchema>;
+
 const counts = z.map(z.string(), z.number());
 const countsFromObject = z
   .record(z.string(), z.number())

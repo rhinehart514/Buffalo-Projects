@@ -55,7 +55,8 @@ export type RateLimitClass =
   | "api.outbound-click-listing" // 1/day per IP + listing + link
   | "api.outbound-click-visitor-day" // counted outbound clicks per IP per day
   | "census.visitor-day" // 1 per connection per Buffalo day: a new visitor
-  | "census.visitor-day-views"; // counted page views per connection per day
+  | "census.visitor-day-views" // counted page views per connection per day
+  | "census.visitor-week"; // weekly returns counted per connection per day
 
 /** The identifier for classes that meter everyone together. */
 export const GLOBAL_RATE_LIMIT_KEY = "global";
@@ -299,6 +300,13 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "census.visitor-day": {
     backend: "firestore",
     limit: 1,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  // A few browsers in one home; past this, someone is clearing storage to inflate it.
+  "census.visitor-week": {
+    backend: "firestore",
+    limit: 3,
     window: "86400 s",
     windowSeconds: 86400,
   },
