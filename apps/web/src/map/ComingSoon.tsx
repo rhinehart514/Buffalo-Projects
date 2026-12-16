@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ComingSoon - the temporary home while the next Buffalo Projects is built.
+ * ComingSoon - the temporary home while something new is built.
  * Tiny rockets drift up the way the mark points; the ones near a pointer
  * launch. The proxy serves it for every page while COMING_SOON is on.
  */
@@ -165,7 +165,7 @@ export function ComingSoon() {
           Something fun is coming.
         </h1>
         <p className={styles["lede"]}>
-          We&apos;re building the next Buffalo Projects.
+          Back soon with something new for Buffalo.
         </p>
       </section>
       <p className={styles["footer"]}>Buffalo Projects</p>
