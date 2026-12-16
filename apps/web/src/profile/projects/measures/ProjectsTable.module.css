@@ -29,7 +29,7 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-.phoneRows > li[data-quiet] .phoneCharts {
+.phoneRows > li[data-quiet] .phoneCells {
   opacity: 0.55;
 }
 
@@ -46,12 +46,21 @@
   outline: none;
 }
 
-.phoneCharts {
+/* A phone row's cells: a label over each value, two to a line. */
+.phoneCells {
   display: grid;
-  /* Each instrument at its own size: a seal, two grids, an hourglass. */
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  margin: 0;
+}
+
+.phoneCells dt {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.phoneCells dd {
+  margin: 0;
 }
 
 .phoneFold {
@@ -198,21 +207,118 @@
 
 /* Under a project's name: its Stage in words, then what arrived. */
 /* A row's next action, after its Stage: the queue's first item for it. */
-.headNext {
+/* Stage, faces, the link: wraps inside the head rather than running into
+   the next column. */
+.headNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+}
+
+/* Above the board: what it shows, whose it is, who else sees it. */
+.boardBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+/* Each switch as wide as its words, side by side, not a full-width bar. */
+.boardBar .boardSegment {
+  width: auto;
+  flex: none;
+}
+
+.boardAudience {
+  margin-inline-start: auto;
+}
+
+/* A board cell: one value, at the cell's start, never a chart. */
+.cell {
+  vertical-align: middle;
+}
+
+.nextCell,
+.outcomeCell,
+.healthCell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
+  align-items: baseline;
+}
+
+.healthWeak {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+/* The board by person. */
+.laneToggle {
+  border-radius: var(--radius-tag);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.laneToggle:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+
+.laneNote,
+.laneProjects {
   overflow: hidden;
-  max-width: 16rem;
-  color: var(--color-ink-2);
+  max-width: 18rem;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.headNext::before {
-  content: "· ";
+.laneProjects {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
-.headNote {
-  display: flex;
+/* Under the lane's head, each ask with its project and age beside it,
+   kept to a reading width so nothing lands past the page's edge. */
+.laneItems {
+  display: grid;
+  max-width: calc(var(--spacing) * 150);
   gap: calc(var(--spacing) * 2);
-  align-items: center;
-  min-width: 0;
+  margin: 0;
+  padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 3);
+  list-style: none;
+}
+
+.laneItems li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 24) calc(
+      var(--spacing) * 16
+    );
+  gap: calc(var(--spacing) * 4);
+  align-items: baseline;
+  font-size: var(--text-body);
+}
+
+.laneProject {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.laneOpen > td {
+  padding-inline-start: calc(var(--spacing) * 10);
+}
+
+.phoneLane {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.phoneLaneLine {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
 }
