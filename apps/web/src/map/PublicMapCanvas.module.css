@@ -550,6 +550,7 @@
 .featuredLabel strong {
   font-family: var(--font-display), var(--font-sans), sans-serif;
   font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-micro);

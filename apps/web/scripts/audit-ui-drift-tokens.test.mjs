@@ -13,6 +13,7 @@ import {
   findUngatedHover,
   findCardsOnALine,
   findRingsWithoutEdge,
+  findDisplayWithoutSpacing,
   findUnreadTokenDefinitions,
   isBlueColor,
 } from "./audit-ui-drift-tokens.mjs";
@@ -471,6 +472,24 @@ test("a shadow ring with no border under it is found; an edge on the base rule c
     [
       { name: "ring without an edge", value: ".bare", line: 1 },
       { name: "ring without an edge", value: ".flat", line: 5 },
+    ],
+  );
+});
+
+test("the display face without its figures reset and word spacing is found", () => {
+  const source = [
+    ".name { font-family: var(--font-display); font-weight: var(--font-weight-medium); }",
+    ".title { font-family: var(--font-display); font-variant-numeric: normal; word-spacing: var(--word-spacing-display); }",
+    ".body { font-family: var(--font-sans); }",
+    ".tight { font-family: var(--font-display); font-variant-numeric: normal; }",
+  ].join("\n");
+  assert.deepEqual(
+    findDisplayWithoutSpacing({ file: "src/x/X.module.css", source }).map(
+      ({ name, value, line }) => ({ name, value, line }),
+    ),
+    [
+      { name: "display face without its spacing", value: ".name", line: 1 },
+      { name: "display face without its spacing", value: ".tight", line: 4 },
     ],
   );
 });

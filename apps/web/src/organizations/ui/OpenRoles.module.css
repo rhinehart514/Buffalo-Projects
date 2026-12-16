@@ -12,6 +12,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);

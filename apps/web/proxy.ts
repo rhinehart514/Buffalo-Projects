@@ -77,7 +77,7 @@ const PROTECTED_PATHS = ["/app", "/admin"] as const;
 
 /** /b/{handle}: a builder's page, which is Your projects now. */
 const BUILDER_PAGE = /^\/b\/[^/]+\/?$/u;
-/** /b/{handle}/{project}: one project's room, its owner's alone. */
+/** /b/{handle}/{project}: one project's room, for its people alone. */
 const BUILDER_PROJECT = /^\/b\/[^/]+\/[^/]+\/?$/u;
 
 function isProtectedPath(path: string): boolean {
@@ -162,7 +162,7 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(projects, 307));
   }
 
-  // One project's room opens only for its owner. Signed out, every project
+  // One project's room opens only for its people. Signed out, every project
   // address asks for sign in and comes back, the same for every address, so
   // a link from an email opens the project instead of a 404.
   if (BUILDER_PROJECT.test(pathname) && !hasAuthCookie(request)) {

@@ -153,6 +153,17 @@ describe("owner actions", () => {
       ok: true,
       value: null,
     });
+    // Someone else's project you are on (12/15): its record opens for you.
+    const teammate = {
+      ...projectPage(true),
+      isOwner: false,
+      role: "contributor" as const,
+    };
+    read.readProjectPage.mockResolvedValueOnce(teammate);
+    expect(await actions.readOwnProject(TOKEN, "bea", "truckmap")).toEqual({
+      ok: true,
+      value: teammate,
+    });
   });
 
   it("unlink a source and hand back what puts it back", async () => {

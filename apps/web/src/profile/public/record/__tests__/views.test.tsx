@@ -144,6 +144,9 @@ describe("ProjectRoom", () => {
         projects: [
           {
             project: project("truckmap", "TruckMap", "public"),
+            role: "owner",
+            ownerName: null,
+            team: null,
             people: [{ uid: "ada", name: "Ada Okafor", photo: null }],
             agents: [],
             since: null,
@@ -158,7 +161,9 @@ describe("ProjectRoom", () => {
     });
     actions.readYourSharing.mockResolvedValue({
       ok: true,
-      value: [{ projectId: "truckmap", name: "TruckMap", link: null, asks: [] }],
+      value: [
+        { projectId: "truckmap", name: "TruckMap", link: null, asks: [] },
+      ],
     });
     for (const read of [
       actions.companyFacts,
@@ -214,7 +219,12 @@ describe("ProjectRoom", () => {
           name: "TruckMap",
           link: "a".repeat(32),
           asks: [
-            { uid: "dev", name: "Dev Builder", photo: null, askedAt: new Date(NOW).toISOString() },
+            {
+              uid: "dev",
+              name: "Dev Builder",
+              photo: null,
+              askedAt: new Date(NOW).toISOString(),
+            },
           ],
         },
       ],
@@ -228,7 +238,9 @@ describe("ProjectRoom", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Share" }));
     expect(
-      await screen.findByText(/Never your name, email, company facts or funding/u),
+      await screen.findByText(
+        /Never your name, email, company facts or funding/u,
+      ),
     ).toBeVisible();
     expect(screen.getByText("Dev Builder asked to join")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Add" }));
@@ -255,7 +267,12 @@ describe("ProjectRoom", () => {
           name: "TruckMap",
           link: "a".repeat(32),
           asks: [
-            { uid: "dev", name: "Dev Builder", photo: null, askedAt: new Date(NOW).toISOString() },
+            {
+              uid: "dev",
+              name: "Dev Builder",
+              photo: null,
+              askedAt: new Date(NOW).toISOString(),
+            },
           ],
         },
       ],
@@ -461,5 +478,51 @@ describe("ProjectRoom", () => {
     );
     expect(client.deleteProjectLater).toHaveBeenCalledWith("truckmap");
     expect(router.visits).toEqual(["/projects"]);
+  });
+
+  it("opens for a teammate with its record and whose it is, never the owner's controls (12/15)", async () => {
+    const user = userEvent.setup();
+    actions.readYourProjects.mockResolvedValue({
+      ok: true,
+      value: {
+        handle: "sam",
+        name: "Sam",
+        projects: [
+          {
+            project: project("truckmap", "TruckMap", "public"),
+            role: "contributor",
+            ownerName: "Ada Okafor",
+            team: { id: "t1", name: "Northside" },
+            people: [{ uid: "sam", name: "You", photo: null }],
+            agents: [],
+            since: null,
+          },
+        ],
+      },
+    });
+    render(
+      <NextRouterFrame pathname="/b/ada/truckmap">
+        <ProjectRoom
+          page={{ ...projectPage(true), isOwner: false, role: "contributor" }}
+          owner={{ reload }}
+        />
+      </NextRouterFrame>,
+    );
+    expect(
+      await screen.findByText("Ada Okafor’s project · Northside"),
+    ).toBeVisible();
+    // Its whole record, the lines its owner hasn't shown anyone included.
+    await user.click(screen.getByRole("button", { name: /^All / }));
+    expect(screen.getByText("Fix the menu sync")).toBeVisible();
+    expect(screen.queryByRole("switch")).toBeNull();
+    for (const name of [
+      "Project settings",
+      "Share",
+      "Add its repo",
+      "Add its site",
+      "Delete this project",
+    ]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
   });
 });

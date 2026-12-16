@@ -282,6 +282,25 @@
   font-size: var(--text-body);
 }
 
+/* Whose a project you are on is, and its team: quiet, like the Stage word. */
+.headWhose {
+  overflow: hidden;
+  flex: none;
+  max-width: 10rem;
+  color: var(--color-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headWhose::before {
+  content: "· ";
+}
+
+.peekWhose {
+  display: block;
+  color: var(--color-ink-3);
+}
+
 /* Under the lane's head, each ask with its project and age beside it,
    kept to a reading width so nothing lands past the page's edge. */
 .laneItems {

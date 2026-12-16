@@ -364,7 +364,9 @@ function TeamBody({
         </ul>
       ) : (
         <p className={styles["note"]}>
-          Start a project, then put it in the team here.
+          {inTeam.size
+            ? "Its projects are on your Projects. Start one of your own to put it in here."
+            : "Start a project, then put it in the team here."}
         </p>
       )}
       {owner ? (

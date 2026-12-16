@@ -67,6 +67,11 @@ export interface QueueProject {
   readonly name: string;
   /** The project's own page. */
   readonly href: string;
+  /**
+   * Its owner's name when it isn't the viewer's own (a team's project, or one
+   * its owners added them to): its sources are the owner's to connect.
+   */
+  readonly owner?: string | null;
 }
 
 export type QueueReading = Pick<
@@ -203,6 +208,22 @@ function projectItems(
     const connector = gap.fills
       .map((kind) => CONNECTOR[kind])
       .find((found) => found !== undefined);
+    // Someone else's project: connecting it is its owner's move, waiting calmly.
+    if (project.owner) {
+      items.push({
+        key: `source:${project.id}:${gap.part}`,
+        version: `${gap.why}:${gap.fact}`,
+        projectId: project.id,
+        projectName: project.name,
+        holder: { kind: "person", name: project.owner },
+        fact: gap.fact,
+        ageDays: null,
+        overdue: false,
+        tier: 3,
+        move: { label: "Look", href: project.href, peek: project.id },
+      });
+      return items;
+    }
     items.push({
       key: `source:${project.id}:${gap.part}`,
       version: `${gap.why}:${gap.fact}`,

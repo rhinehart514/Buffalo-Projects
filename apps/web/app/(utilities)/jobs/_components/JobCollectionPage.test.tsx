@@ -304,6 +304,71 @@ describe("JobCollectionPage", () => {
     ).toHaveTextContent("$16/hr");
   });
 
+  it("names an opening by when it was posted, not its town twice, when a town has several", () => {
+    const nurse = {
+      ...baseJob,
+      title: "Home Health Nurse",
+      employer: "Lakeside Health",
+      sourceId: "lakeside",
+      sourceName: "Lakeside Health",
+      employerPath: "/jobs/employer/lakeside-health",
+      sector: "healthcare",
+      sectorPath: "/jobs/sector/healthcare",
+      alwaysHiring: false,
+      city: "Cheektowaga",
+      location: "Cheektowaga, NY",
+    } satisfies Partial<BuffaloNowJob>;
+    const jobs: BuffaloNowJob[] = [
+      {
+        ...nurse,
+        id: "h1",
+        detailPath: "/jobs/h1",
+        postedAt: "2026-08-26T12:00:00Z",
+      },
+      {
+        ...nurse,
+        id: "h2",
+        detailPath: "/jobs/h2",
+        postedAt: "2026-10-05T12:00:00Z",
+      },
+      {
+        ...nurse,
+        id: "h3",
+        detailPath: "/jobs/h3",
+        postedAt: "2026-10-01T12:00:00Z",
+        city: "Jamestown",
+        location: "Jamestown, NY",
+      },
+    ];
+    const projection = getJobCollectionProjection(
+      "employer",
+      "lakeside-health",
+      { ...BUFFALO_NOW, data: { ...BUFFALO_NOW.data, jobs } },
+    );
+    if (!projection) {
+      throw new Error("Expected the Lakeside collection projection");
+    }
+    render(
+      <JobCollectionPage
+        title="Lakeside Health jobs"
+        description="Openings."
+        projection={projection}
+        canonicalPath="/jobs/employer/lakeside-health"
+      />,
+    );
+    const table = screen.getByRole("table", { name: "Lakeside Health jobs" });
+    expect(table).toHaveTextContent("2 towns");
+    // Cheektowaga's two openings, newest first, then Jamestown's one.
+    const posted = screen
+      .getAllByRole("link", { name: /^Posted /u, hidden: true })
+      .map((link) => link.textContent);
+    expect(posted).toEqual([
+      "Posted October 5",
+      "Posted August 26",
+      "Posted October 1",
+    ]);
+  });
+
   it("groups identical requisitions, lists always-hiring roles apart, and counts apply clicks", () => {
     const nurse = {
       ...baseJob,
@@ -368,7 +433,7 @@ describe("JobCollectionPage", () => {
     );
 
     const fresh = screen.getByRole("table", { name: "Lakeside Health jobs" });
-    expect(fresh).toHaveTextContent("General Duty Nurse, 2 openings");
+    expect(fresh).toHaveTextContent("General Duty Nurse2 openings");
     expect(fresh).not.toHaveTextContent("Lecturer Pool");
     expect(
       screen.getByRole("link", {

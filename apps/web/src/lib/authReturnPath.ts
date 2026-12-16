@@ -5,6 +5,8 @@ const AUTH_PATHS = new Set([
   "/join",
   "/beta",
   "/linkedin-complete",
+  "/github-complete",
+  "/claude-complete",
 ]);
 
 /** Preserve local work destinations without returning into an auth loop. */
