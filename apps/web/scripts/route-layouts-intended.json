@@ -78,5 +78,6 @@
   "/x/[token]": "Form",
   "/agents": "Special",
   "/week": "Special",
-  "/claude-complete": "Form"
+  "/claude-complete": "Form",
+  "/coming-soon": "Special"
 }

@@ -80,6 +80,7 @@ export const EXEMPT = [
   "/agents", // Agents: the same Instrument frame, a table of charts filling the pane (12/14)
   "/map", // the full-screen map, moved from / on 12/10
   "/week", // Your week: the same Instrument frame, what is new for what you follow (12/14)
+  "/coming-soon", // Something fun is coming: the night sky every page shows while COMING_SOON is on (12/16)
 ];
 
 /**
