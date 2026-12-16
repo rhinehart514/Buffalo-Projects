@@ -58,6 +58,15 @@ describe("analytics environment and URL policy", () => {
     ).toBe("https://buffaloprojects.com/jobs?utm_source=linkedin");
   });
 
+  it("names a builder's private pages by shape only", () => {
+    const base = "https://buffaloprojects.com";
+    expect(analyticsPageUrl("/b/jane", base)).toBe(`${base}/b/:handle`);
+    expect(analyticsPageUrl("/b/jane/launch?via=share", base)).toBe(
+      `${base}/b/:handle/:project?via=share`,
+    );
+    expect(analyticsPageUrl("/builders", base)).toBe(`${base}/builders`);
+  });
+
   it("keeps how a visit came (a sent link or an agent's answer) and nothing else", () => {
     expect(
       analyticsPageUrl(

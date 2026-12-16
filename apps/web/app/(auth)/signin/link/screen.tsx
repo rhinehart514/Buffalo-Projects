@@ -23,6 +23,7 @@ import {
   EmailDoorField,
 } from "@/emailDoor/EmailDoorField";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
+import AnalyticsService from "@/services/analyticsService";
 import { requireFirebaseAuth } from "@/services/firebaseAuthClient";
 
 type Stage = "signing" | "ask" | "expired" | "failed";
@@ -86,6 +87,9 @@ export function LinkScreen() {
             ? current
             : (await signInWithEmailLink(auth, email, href)).user;
         rememberDoorEmail(email);
+        if (user !== current) {
+          AnalyticsService.signedIn("email", user);
+        }
         await setSessionCookie(true);
         const idToken = await user.getIdToken();
         const result = await completeDoor(idToken, door);

@@ -13,6 +13,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
+import AnalyticsService from "@/services/analyticsService";
 import { auth } from "@/services/firebaseAuthClient";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -56,7 +57,8 @@ function LinkedInCompleteInner() {
       .then(({ customToken }) =>
         signInWithCustomToken(firebaseAuth, customToken),
       )
-      .then(() => {
+      .then(({ user }) => {
+        AnalyticsService.signedIn("linkedin", user);
         return fetch("/api/auth/session", { method: "POST" });
       })
       .then(() => setTokenExchangeDone(true))

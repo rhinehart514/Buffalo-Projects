@@ -12,6 +12,7 @@ import {
   analyticsContentGroup,
   analyticsPageUrl,
   analyticsPrivacySignal,
+  analyticsPrivatePath,
   isAnalyticsHostAllowed,
 } from "./analyticsPolicy";
 
@@ -31,6 +32,18 @@ interface AnalyticsWindow extends Window {
 
 const analyticsWindow: AnalyticsWindow | undefined =
   typeof window !== "undefined" ? (window as AnalyticsWindow) : undefined;
+
+/** GA reads document.title and the address on every hit; a private page sends neither. */
+function privatePageFields(): AnalyticsProperties {
+  if (!analyticsWindow) {
+    return {};
+  }
+  const { href, origin, pathname } = analyticsWindow.location;
+  const shape = analyticsPrivatePath(pathname);
+  return shape
+    ? { page_location: analyticsPageUrl(href, origin), page_title: shape }
+    : {};
+}
 
 const isBrowserOffline = () =>
   typeof navigator !== "undefined" && navigator.onLine === false;
@@ -166,7 +179,10 @@ class AnalyticsService {
     }
     try {
       if (analyticsWindow?.gtag) {
-        analyticsWindow.gtag("event", event.name, event.properties);
+        analyticsWindow.gtag("event", event.name, {
+          ...event.properties,
+          ...privatePageFields(),
+        });
       }
     } catch (error) {
       logger.error("Failed to track event:", error);
@@ -202,7 +218,7 @@ class AnalyticsService {
       page_location: safePath,
       page_path: pagePath,
       content_group: analyticsContentGroup(pagePath),
-      page_title: title || document.title,
+      page_title: analyticsPrivatePath(pagePath) ?? (title || document.title),
       page_referrer: referrer,
     });
   }
@@ -217,6 +233,19 @@ class AnalyticsService {
     } else {
       this.track(`conversion_${type}`, { value, currency: "USD", ...details });
     }
+  }
+
+  /**
+   * GA4's recommended `sign_up` or `login`, with how the person came in. The
+   * first sign-in of an account (created within the last minute) is sign_up.
+   */
+  static signedIn(
+    method: string,
+    user?: { metadata: { creationTime?: string } },
+  ) {
+    const created = Date.parse(user?.metadata.creationTime ?? "");
+    const isNew = Number.isFinite(created) && Date.now() - created < 60_000;
+    this.track(isNew ? "sign_up" : "login", { method });
   }
 
   private static flushQueue() {
