@@ -6,11 +6,6 @@ import { jobsRoute } from "@/jobs/jobsAddress";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
-import {
-  COMING_SOON_PATH,
-  COMING_SOON_RETRY_AFTER,
-  showsComingSoon,
-} from "@/lib/comingSoon";
 import { foldedPageRedirect } from "@/lib/foldedPageRedirects";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
@@ -103,30 +98,7 @@ function hasAuthCookie(incoming: NextRequest): boolean {
 
 const MANAGE_OPERATOR_PAGE = /^\/manage\/(intelligence|actions)\/?$/u;
 
-/**
- * Coming soon (12/16): a page read gets "Something fun is coming" with a 503
- * and Retry-After, so crawlers wait instead of dropping pages. Redirects keep
- * redirecting; the API, MCP, sign-in for apps and files pass through.
- */
 export function proxy(request: NextRequest) {
-  const response = route(request);
-  if (!showsComingSoon(request.method, request.nextUrl.pathname)) {
-    return response;
-  }
-  if (response.status >= 300 && response.status < 400) {
-    return response;
-  }
-  const comingSoon = NextResponse.rewrite(
-    new URL(COMING_SOON_PATH, request.url),
-    { status: 503 },
-  );
-  comingSoon.headers.set("Retry-After", COMING_SOON_RETRY_AFTER);
-  comingSoon.headers.set("Cache-Control", "no-store");
-  comingSoon.headers.set("X-Coming-Soon", "1");
-  return applySecurityHeaders(comingSoon);
-}
-
-function route(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   // Dedicated embed handlers construct a resource-specific CSP from the
