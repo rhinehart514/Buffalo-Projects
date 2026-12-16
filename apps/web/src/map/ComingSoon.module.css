@@ -1,0 +1,74 @@
+/* The temporary site (12/16): the night sky the launch film ends on. A
+   deliberate, owner-approved exception to the light ground; every value is a
+   token. */
+.page {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-inverse);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.center {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--spacing) * 12) calc(var(--spacing) * 6);
+  text-align: center;
+}
+
+.mark {
+  margin-bottom: calc(var(--spacing) * 9);
+}
+
+.title {
+  color: var(--color-inverse);
+  font-family: var(--font-display);
+  font-size: calc(var(--text-hero) * 1.6);
+  font-variant-numeric: normal;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+  word-spacing: var(--word-spacing-display);
+}
+
+.lede {
+  max-width: 520px;
+  margin-top: calc(var(--spacing) * 5);
+  color: color-mix(in oklab, var(--color-inverse) 64%, transparent);
+  font-size: var(--text-lede);
+  line-height: var(--text-body--line-height);
+}
+
+.footer {
+  position: relative;
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 7);
+  color: color-mix(in oklab, var(--color-inverse) 36%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 639px) {
+  .title {
+    font-size: var(--text-hero);
+  }
+
+  .lede {
+    font-size: var(--text-body);
+  }
+}
