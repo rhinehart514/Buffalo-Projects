@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 
 import { Projects } from "./ProjectsDoor";
 
-import { canvasFonts } from "@/fonts/funnel";
 import { headingOf, readFacts } from "@/funding/routeLink";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { aroundBuffalo } from "@/profile/projects/around";
@@ -50,7 +49,7 @@ export default async function ProjectsPage({
   const first = (value: string | string[] | undefined) =>
     (Array.isArray(value) ? value[0] : value)?.trim().slice(0, 500) ?? "";
   return (
-    <div className={canvasFonts}>
+    <div>
       <Projects
         hinted={await hintedSignedIn()}
         bring={bringList(first(params["bring"]))}

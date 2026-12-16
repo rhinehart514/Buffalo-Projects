@@ -1,8 +1,8 @@
 /*
   Buffalo Projects foundations: the only place a design value is written.
-  Light only, Linear's geometry (Jacob, 2026-12-14). Funnel Display for
-  names and numbers, Funnel Sans for everything read or pressed and for
-  labels, Geist Mono for figures in a column. Surfaces are flat: a 1px
+  Light only, Linear's geometry (Jacob, 2026-12-14). Cal Sans for names
+  and numbers, Geist for everything read or pressed and for labels, Geist
+  Mono for figures in a column. Surfaces are flat: a 1px
   hairline draws every edge, small radii, and only things that float
   (menus, popovers, drawers, modals, toasts) cast a shadow. Buffalo Blue is
   the action and the live signal.
@@ -88,12 +88,11 @@
 
   /* Type */
   --font-*: initial;
-  /* One face family on every page (Jacob, 2026-12-09, B-prime): Funnel
-     Display for names, titles and numbers, Funnel Sans for everything read,
-     Geist Mono for small caps labels and figures. */
-  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Cal Sans for names, titles and numbers, Geist for everything read,
+     Geist Mono for figures in a column. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif,
+    var(--font-cal-sans), "Cal Sans Fallback", var(--font-geist), ui-sans-serif,
     sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -129,7 +128,7 @@
   --font-weight-*: initial;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600; /* display titles only: Funnel Display ships 500 and 600 */
+  --font-weight-semibold: 600; /* Geist only: Cal Sans ships one weight */
 
   --leading-*: initial;
   --leading-tight: 1.1;
@@ -322,8 +321,8 @@
      has loaded, so a 35ch line ran 14% narrower until Geist arrived and then
      rewrapped, moving everything under it. Measures written as
      calc(35 * var(--ch)) hold from the first frame. */
-  --ch: 0.55em; /* Funnel Sans */
-  --ch-display: 0.575em; /* Funnel Display */
+  --ch: 0.663em; /* Geist */
+  --ch-display: 0.614em; /* Cal Sans */
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;
@@ -334,6 +333,21 @@
 
 /* Reduced motion keeps these durations: fades and color changes still ease.
    What it drops is travel, in globals.css. */
+
+/* next/font has no metrics for Cal Sans, so it ships no matched fallback and
+   every heading reflowed when the face arrived (names wrapped to two lines,
+   then snapped to one). Arial sized to Cal Sans's own metrics holds each line
+   where Cal Sans will put it. Generated with Capsize from the latin woff2
+   (unitsPerEm 1000, ascent 1000, descent -300, xWidthAvg 442); regenerate if
+   the face changes, never hand-tune. */
+@font-face {
+  font-family: "Cal Sans Fallback";
+  src: local("Arial");
+  size-adjust: 99.15%;
+  ascent-override: 100.86%;
+  descent-override: 30.26%;
+  line-gap-override: 0%;
+}
 
 @layer base {
   html {

@@ -84,10 +84,10 @@ const F = FOUNDATIONS;
 const STYLE = `
 :root{color-scheme:light;--ink:${F.ink};--ink-2:${F.ink2};--ink-3:${F.ink3};--line:${F.line};--line-strong:${F.lineStrong};--link:${F.link};--brand:${F.brand};--hover:${F.hover};--warn-ink:${F.warnInk};--card:${F.card}}
 *{box-sizing:border-box}
-html,body{margin:0;background:transparent;color:var(--ink);font:15px/1.5 "Funnel Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:transparent;color:var(--ink);font:15px/1.5 "Geist",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .w{box-sizing:border-box;display:flex;flex-direction:column;max-height:100vh;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--card)}
 header{flex:none;padding:14px 16px 12px;border-bottom:1px solid var(--line);border-top:3px solid var(--brand)}
-h1{margin:0;font:500 15px/1.3 "Funnel Display",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em}
+h1{margin:0;font:500 15px/1.3 "Cal Sans",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em}
 .sub{margin:2px 0 0;color:var(--ink-2);font-size:12px;line-height:1.35}
 ol{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none}
 li{border-bottom:1px solid var(--line)}

@@ -39,7 +39,6 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
-import { canvasFonts } from "@/fonts/funnel";
 import type { FundingFitState } from "@/funding/fit";
 import { Settings } from "@/icons";
 import { publicPageUrl } from "@/lib/publicPages";
@@ -343,7 +342,7 @@ export function ProjectRoom({
   // arrive with its first source.
   if (stepping) {
     return (
-      <div className={cn(canvasFonts, room["page"])}>
+      <div className={room["page"]}>
         <PageBar
           crumbs={[{ label: "Projects", href: "/projects" }]}
           title={project.name}
@@ -363,7 +362,7 @@ export function ProjectRoom({
   }
 
   return (
-    <div className={cn(canvasFonts, room["page"])}>
+    <div className={room["page"]}>
       <PageBar
         crumbs={[{ label: "Projects", href: "/projects" }]}
         title={project.name}
