@@ -9,6 +9,7 @@ import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { Loader2 } from "@/icons";
+import { SourceMark } from "@/icons/SourceMark";
 import { authenticatedFetch } from "@/lib/http/clientFetch";
 import { ConsentCard } from "@/profile/agents/ConsentCard";
 import { OAUTH_CONSENT } from "@/projectRecord/consentLines";
@@ -28,10 +29,13 @@ export function AuthorizeScreen({
   clientName,
   returnsTo,
   query,
+  claudeHref,
 }: {
   clientName: string;
   returnsTo: string;
   query: string;
+  /** Continue with Claude, when Claude sent the person and the door is set up. */
+  claudeHref: string | null;
 }) {
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
@@ -108,6 +112,37 @@ export function AuthorizeScreen({
           <Plate radius="lg" padding="lg" className="flex items-center gap-2.5">
             <Loader2 className="size-4" aria-hidden="true" />
             <p className="text-body text-ink-2">Checking your session…</p>
+          </Plate>
+        ) : !user && claudeHref ? (
+          <Plate radius="lg" padding="lg" className="flex flex-col gap-4">
+            <p className="text-body text-ink-2">
+              Sign in with your Claude account. New here? That makes your free
+              Buffalo Projects account, then you come straight back.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <ButtonLink render={<a href={claudeHref} />} size="md">
+                <SourceMark source="claude" className="size-4" />
+                Continue with Claude
+              </ButtonLink>
+              <ButtonLink
+                render={<Link href={signInHref} />}
+                size="md"
+                variant="secondary"
+              >
+                Use a different login
+              </ButtonLink>
+            </div>
+            <p className="text-control text-ink-3">
+              By continuing you agree to our{" "}
+              <Link href="/legal/terms" className="underline">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/legal/privacy" className="underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
           </Plate>
         ) : !user ? (
           <Plate radius="lg" padding="lg" className="flex flex-col gap-4">

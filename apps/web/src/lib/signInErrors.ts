@@ -19,6 +19,21 @@ export const SIGN_IN_ERROR_MESSAGES = {
     "This email is already registered. Sign in with your existing method before connecting LinkedIn.",
   linkedin_failed:
     "Unable to finish LinkedIn sign-in. Try again, or use your email.",
+  claude_denied:
+    "Claude sign-in didn’t finish. Try Claude again, or use another way in.",
+  claude_invalid_state: "Claude sign-in expired. Try Claude again.",
+  claude_token_failed:
+    "Claude didn’t confirm your sign-in. Try Claude again, or use your email.",
+  claude_unverified_email:
+    "Claude didn’t send a verified email. Use your email to sign in instead.",
+  claude_email_exists:
+    "This email already has an account. Sign in the way you did before.",
+  claude_unavailable:
+    "This account can’t sign in with Claude. Use another way in.",
+  claude_not_configured:
+    "Claude sign-in isn’t available right now. Use your email.",
+  claude_failed:
+    "Couldn’t finish Claude sign-in. Try again, or use your email.",
   reauth_required: "For your security, sign in again to continue.",
 } as const;
 
