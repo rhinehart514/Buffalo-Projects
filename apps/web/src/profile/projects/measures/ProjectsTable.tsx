@@ -32,6 +32,7 @@ import {
   SOURCES_HREF,
 } from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
+import { Queue, QueueList } from "./Queue";
 import {
   arrangeRows,
   changedKeys,
@@ -76,6 +77,7 @@ import {
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { SharingChip } from "@/profile/public/record/Share";
 import { PRESENCE_MINUTES } from "@/projectRecord/glance";
+import { nextActionOf, type QueueItem } from "@/projectRecord/queue";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
@@ -281,10 +283,16 @@ export function ProjectsTable({
   onDelete,
   handle,
   narrowed,
+  uid = null,
+  queue = null,
 }: {
   projects: readonly YourProject[];
   readings: Readings;
   onRetry: () => void;
+  /** Who is signed in: snoozes are kept per person, in this browser. */
+  uid?: string | null;
+  /** The action queue across every project; null while it reads. */
+  queue?: readonly QueueItem[] | null;
   /** Says how the rows are narrowed, with the way back; under the lead row. */
   narrowed?: ReactNode;
   /** What the command field narrowed the rows to. */
@@ -309,6 +317,8 @@ export function ProjectsTable({
         onDelete={onDelete}
         handle={handle}
         narrowed={narrowed}
+        uid={uid}
+        queue={queue}
       />
     </CrosshairProvider>
   );
@@ -326,10 +336,14 @@ function Table({
   onDelete,
   handle,
   narrowed,
+  uid,
+  queue,
 }: {
   projects: readonly YourProject[];
   readings: Readings;
   onRetry: () => void;
+  uid: string | null;
+  queue: readonly QueueItem[] | null;
   narrowed?: ReactNode;
   view: RowView;
   since: string | null;
@@ -520,18 +534,19 @@ function Table({
 
   return (
     <>
+      <Queue
+        uid={uid}
+        items={queue}
+        onPeek={(projectId) => {
+          const item = projects.find((p) => p.project.id === projectId);
+          if (item) {
+            show(item);
+          }
+        }}
+      />
       {/* Figures across projects say nothing the one row doesn't. */}
       {projects.length > 1 ? (
-        <Lead
-          projects={projects}
-          readings={readings}
-          onPeek={(projectId) => {
-            const item = projects.find((p) => p.project.id === projectId);
-            if (item) {
-              show(item);
-            }
-          }}
-        />
+        <Lead projects={projects} readings={readings} />
       ) : null}
       {narrowed ? <p className={styles["note"]}>{narrowed}</p> : null}
       {readings.status === "failed" ? (
@@ -556,6 +571,7 @@ function Table({
               r={read[item.project.id]}
               loading={loading}
               mark={markOf(read[item.project.id])}
+              next={queue ? nextActionOf(item.project.id, queue) : null}
               onOpen={() => show(item)}
             />
           ))}
@@ -604,6 +620,7 @@ function Table({
               r={read[item.project.id]}
               loading={loading}
               mark={markOf(read[item.project.id])}
+              next={queue ? nextActionOf(item.project.id, queue) : null}
               selected={item.project.id === open}
               active={item.project.id === active}
               onOpen={() => show(item)}
@@ -638,6 +655,7 @@ function Table({
         <ProjectPeek
           item={opened}
           r={read[opened.project.id]}
+          items={(queue ?? []).filter((q) => q.projectId === opened.project.id)}
           phone={phone}
           from={from.current}
           onClose={() => close()}
@@ -668,6 +686,7 @@ function Row({
   r,
   loading,
   mark,
+  next = null,
   selected,
   active,
   onOpen,
@@ -677,6 +696,8 @@ function Row({
   r: ProjectReadings | undefined;
   loading: boolean;
   mark: string | null;
+  /** Its next action: its first item in the queue. */
+  next?: QueueItem | null;
   selected: boolean;
   active: boolean;
   onOpen: () => void;
@@ -691,7 +712,16 @@ function Row({
       active={active}
       arrived={Boolean(mark)}
       onOpen={onOpen}
-      head={<ProjectHead item={item} r={r} mark={mark} onOpen={onOpen} link />}
+      head={
+        <ProjectHead
+          item={item}
+          r={r}
+          mark={mark}
+          next={next}
+          onOpen={onOpen}
+          link
+        />
+      }
     >
       {loading && !r ? (
         COLUMNS.map((column) => (
@@ -814,12 +844,14 @@ function ProjectHead({
   item,
   r,
   mark,
+  next = null,
   onOpen,
   link = false,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   mark?: string | null;
+  next?: QueueItem | null;
   onOpen?: () => void;
   link?: boolean;
 }) {
@@ -846,6 +878,14 @@ function ProjectHead({
       note={
         <span className={styles["headNote"]}>
           <StageWord stage={item.project.stage} />
+          {next ? (
+            <span
+              className={styles["headNext"]}
+              data-you={next.holder.kind === "you" ? "" : undefined}
+            >
+              {next.fact}
+            </span>
+          ) : null}
           {mark ? <SinceMark since={mark} /> : null}
           {link ? (
             <SharingChip
@@ -882,12 +922,14 @@ function PhoneRow({
   r,
   loading,
   mark,
+  next = null,
   onOpen,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   loading: boolean;
   mark: string | null;
+  next?: QueueItem | null;
   onOpen: () => void;
 }) {
   const changed = changedKeys(r);
@@ -898,7 +940,7 @@ function PhoneRow({
         className={styles["phoneOpen"]}
         onClick={(event) => peekInstead(event, onOpen)}
       >
-        <ProjectHead item={item} r={r} mark={mark} />
+        <ProjectHead item={item} r={r} mark={mark} next={next} />
       </Link>
       {loading && !r ? (
         <Skeleton variant="block" />
@@ -938,9 +980,12 @@ function ProjectPeek({
   from,
   onClose,
   onDelete,
+  items,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
+  /** This project's items in the action queue, in its order. */
+  items: readonly QueueItem[];
   phone: boolean;
   /** The row it opened from. */
   from: DOMRect | null;
@@ -979,6 +1024,11 @@ function ProjectPeek({
         </PeekAction>
       }
     >
+      {items.length ? (
+        <section aria-label="Needs you here">
+          <QueueList items={items} />
+        </section>
+      ) : null}
       <ProjectLadder stage={item.project.stage} r={r} compact />
       {stamp ? <SourceStamp {...stamp} /> : null}
       {r && r.connected.length ? (

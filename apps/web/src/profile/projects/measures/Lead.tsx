@@ -2,11 +2,9 @@
 
 import { useMemo } from "react";
 
-import { needsOf, needWords } from "./needs";
 import styles from "./ProjectsTable.module.css";
 import { percent, times, weekWord } from "./words";
 
-import { Link } from "@/components/common/Link";
 import { ShareArea, useClock, WeekBars } from "@/components/patterns/Chart";
 import {
   deltaOf,
@@ -72,12 +70,9 @@ const TWO_WEEKS_MS = 14 * 86_400_000;
 export function Lead({
   projects,
   readings,
-  onPeek,
 }: {
   projects: readonly YourProject[];
   readings: Reads;
-  /** A project named in what needs you: open it in Peek. */
-  onPeek?: (projectId: string) => void;
 }) {
   const { week } = useClock();
   const measured = useMemo(() => {
@@ -233,13 +228,6 @@ export function Lead({
 
   return (
     <>
-      <NeedsLine
-        projects={measured.map(({ item }) => item)}
-        read={readings.status === "ready" ? readings.value : {}}
-        moving={moving[WEEKS - 1] ?? 0}
-        n={n}
-        onPeek={onPeek}
-      />
       <p className={styles["leadLine"]}>{line}</p>
       <div className={styles["leadWide"]}>
         <LeadRow label="Across your projects" announce={at}>
@@ -358,80 +346,5 @@ export function Lead({
         </LeadRow>
       </div>
     </>
-  );
-}
-
-/** How many needs are named before "and 2 more". */
-const NAMED = 3;
-
-/**
- * What needs you, before any figure (12/16): the projects whose own sources
- * say they slowed or are about to go quiet, each opening in Peek, and what
- * happens next. When nothing does, it says so once.
- */
-function NeedsLine({
-  projects,
-  read,
-  moving,
-  n,
-  onPeek,
-}: {
-  projects: readonly YourProject[];
-  read: Readonly<Record<string, ProjectReadings>>;
-  moving: number;
-  n: number;
-  onPeek?: ((projectId: string) => void) | undefined;
-}) {
-  const needs = needsOf(
-    projects.map((item) => item.project.id),
-    read,
-  );
-  const byId = new Map(projects.map((item) => [item.project.id, item]));
-  if (!needs.length) {
-    return (
-      <p className={styles["needs"]} data-calm="">
-        <span className={styles["needsLead"]}>Nothing needs you.</span> {moving}{" "}
-        of {n} moved this week.
-      </p>
-    );
-  }
-  const named = needs.slice(0, NAMED);
-  const more = needs.length - named.length;
-  return (
-    <p className={styles["needs"]}>
-      <span className={styles["needsLead"]}>Needs you:</span>{" "}
-      {named.map((need, index) => {
-        const item = byId.get(need.id);
-        if (!item) {
-          return null;
-        }
-        return (
-          <span key={need.id}>
-            {index ? " " : null}
-            <Link
-              href={item.project.path}
-              className={styles["needsName"]}
-              onClick={(event) => {
-                if (
-                  !onPeek ||
-                  event.metaKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.button !== 0
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                onPeek(need.id);
-              }}
-            >
-              {item.project.name}
-            </Link>{" "}
-            {needWords(need)}.
-          </span>
-        );
-      })}
-      {more ? ` And ${more} more.` : null}
-    </p>
   );
 }

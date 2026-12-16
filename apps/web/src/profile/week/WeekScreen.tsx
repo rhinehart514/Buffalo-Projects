@@ -29,6 +29,9 @@ import { BookmarkSimple, Check, X } from "@/icons";
 import { lookedLabel } from "@/jobs/SinceYouLooked";
 import { useNextSteps } from "@/next-steps/useNextSteps";
 import { useOwnerRead } from "@/profile/ownerReads";
+import { Queue } from "@/profile/projects/measures/Queue";
+import { useYourQueue } from "@/profile/projects/useYourQueue";
+import type { QueueItem } from "@/projectRecord/queue";
 import { useAuthStore } from "@/stores/authStore";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 import type {
@@ -77,8 +80,16 @@ export function WeekScreen({ api = weekApi }: { api?: WeekApi }) {
     [router],
   );
 
+  const queue = useYourQueue(initialized ? uid : null);
+
   return (
-    <WeekBody api={api} uid={uid} ready={initialized} onSignedOut={toSignIn} />
+    <WeekBody
+      api={api}
+      uid={uid}
+      ready={initialized}
+      onSignedOut={toSignIn}
+      queue={queue.projects ? queue.items : null}
+    />
   );
 }
 
@@ -88,12 +99,15 @@ export function WeekBody({
   uid,
   ready,
   onSignedOut,
+  queue = null,
   now = Date.now(),
 }: {
   api: WeekApi;
   uid: string | null;
   ready: boolean;
   onSignedOut: () => void;
+  /** The Projects action queue, for people with projects: the weekly review of it. */
+  queue?: readonly QueueItem[] | null;
   now?: number;
 }) {
   const read = useOwnerRead(ready ? uid : null, weekKey(api), () => api.read());
@@ -292,6 +306,7 @@ export function WeekBody({
             }
           />
         ) : null}
+        {uid && queue ? <Queue uid={uid} items={queue} /> : null}
         <CrosshairProvider>
           {view === null ? (
             read.error ? null : (

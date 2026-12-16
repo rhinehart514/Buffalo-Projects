@@ -1,7 +1,7 @@
-import { needOf } from "./needs";
 import type { MeasureKey } from "./words";
 
 import { QUIET_DAYS } from "@/projectRecord/measures";
+import { needOf } from "@/projectRecord/needs";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 // How the Projects rows are arranged (12/14): what arrived since the last

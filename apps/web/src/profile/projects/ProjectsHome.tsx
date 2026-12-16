@@ -24,10 +24,12 @@ import {
   type Readings,
   type TableHandle,
 } from "./measures/ProjectsTable";
+import { Queue } from "./measures/Queue";
 import type { RowView } from "./measures/rows";
 import { ImportPanel, WAYS, type Candidates, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 import { RepoPicker, type Adding } from "./RepoPicker";
+import { useWaitingOnYou } from "./useYourQueue";
 import { useYourWants, WantsAsk, WantsRoute } from "./Wants";
 
 import { Link } from "@/components/common/Link";
@@ -59,6 +61,7 @@ import {
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { JoinRequests } from "@/profile/public/record/Share";
 import { useShellYoursStore } from "@/profile/shellYoursStore";
+import { queueOf } from "@/projectRecord/queue";
 import { repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
 import { TeamJoin, TeamPanel } from "@/teams/TeamPanel";
@@ -279,6 +282,10 @@ export function ProjectsHome({
       live = false;
     };
   }, [uid, builderReady]);
+
+  // What waits on you across every project (handoffs: your move, and what
+  // you asked for that sits with someone else).
+  const waiting = useWaitingOnYou(uid, builderReady);
 
   /**
    * Every ticked repository becomes its own private project, read now, a
@@ -583,6 +590,24 @@ export function ProjectsHome({
         )
       : null);
 
+  // The action queue: one list across every project, computed from the
+  // handoffs and readings above; null until the readings are in. Cheap and
+  // pure, so it is worked out each render (the Queue keys on its content).
+  const queue =
+    readings.status === "ready" && uid && waiting !== undefined
+      ? queueOf({
+          projects: projects.map((item) => ({
+            id: item.project.id,
+            name: item.project.name,
+            href: item.project.path,
+          })),
+          readings: readings.value,
+          waiting,
+          viewerUid: uid,
+          now: new Date(),
+        })
+      : null;
+
   const open = adding || empty;
   // A first sitting with GitHub connected (nothing yet, or just back from
   // GitHub): your repositories lead, every one shown already ticked, and
@@ -813,6 +838,9 @@ export function ProjectsHome({
           </p>
         ) : null}
         <JoinRequests />
+        {first && !adding && projects.length === 1 ? (
+          <Queue uid={uid} items={queue} />
+        ) : null}
         {first && !adding ? (
           <FirstStep
             key={first.project.id}
@@ -827,6 +855,8 @@ export function ProjectsHome({
         {projects.length > (first && !adding ? 1 : 0) ? (
           <ProjectsTable
             handle={table}
+            uid={uid}
+            queue={queue}
             view={view}
             narrowed={
               view.kind === "quiet" || view.kind === "moving" ? (
