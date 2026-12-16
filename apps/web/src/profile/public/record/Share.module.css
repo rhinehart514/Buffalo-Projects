@@ -25,6 +25,11 @@
   color: var(--color-link);
 }
 
+/* In a table row's head (Projects): the state alone, unless someone asks. */
+.chip[data-brief]:not([data-asking]) .detail {
+  display: none;
+}
+
 /*
  * A phone keeps the state and drops its second half unless someone is
  * asking. The chip opens the same popover there, so Share steps aside and

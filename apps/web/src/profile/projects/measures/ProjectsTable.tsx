@@ -17,11 +17,12 @@ import {
 } from "react";
 
 import {
-  CrosshairProvider,
-  MeasureCell,
-  measureViews,
-  ProjectSeal,
-} from "./charts";
+  BoardCell,
+  boardColumns,
+  NextMove,
+  type BoardColumn,
+} from "./BoardCells";
+import { CrosshairProvider, measureViews, ProjectSeal } from "./charts";
 import { Lead } from "./Lead";
 import {
   LEAD_KEYS,
@@ -31,29 +32,23 @@ import {
   REST_KEYS,
   SOURCES_HREF,
 } from "./MeasuresOpen";
+import { PeopleBoard } from "./People";
 import styles from "./ProjectsTable.module.css";
 import { Queue, QueueList } from "./Queue";
-import {
-  arrangeRows,
-  changedKeys,
-  foldLabel,
-  sinceWord,
-  type RowView,
-} from "./rows";
-import { FORMULAS } from "./words";
+import { arrangeRows, foldLabel, sinceWord, type RowView } from "./rows";
+import { BoardBar, useMyTeams, useTeamView, type Scope } from "./Scope";
 
 import { Link } from "@/components/common/Link";
+import { FacePile } from "@/components/patterns/Cells";
 import { isTyping, useClockKeys } from "@/components/patterns/Chart";
 import {
   AgentPresence,
   BrandMark,
-  ChartCell,
   ChartFold,
   ChartRow,
   ChartRowSpan,
   ChartTable,
   EmptySlot,
-  EvidenceBody,
   FigureGrid,
   RowHead,
   SinceMark,
@@ -65,7 +60,9 @@ import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekNote } from "@/components/patterns/Peek";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import type { FacePerson } from "@/components/ui/Face";
 import { Icon } from "@/components/ui/Icon";
+import { initials } from "@/components/ui/initials";
 import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
@@ -90,7 +87,6 @@ import type { ProjectReadings } from "@/projectRecord/readings";
  */
 
 const PHONE = "(max-width: 639px)";
-const ROW_CHART = 28;
 
 function subscribePhone(onChange: () => void): () => void {
   const query = window.matchMedia(PHONE);
@@ -134,25 +130,6 @@ export type Readings =
     };
 
 const NONE: Readonly<Record<string, ProjectReadings>> = {};
-
-/**
- * The table's columns, in measureViews' order, each with what its number
- * counts (12/16). Sessions and When answer no decision at a glance: they
- * stay in Peek and on the project's page.
- */
-const COLUMNS = (
-  [
-    ["health", "of 100"],
-    ["days", "of the last 28"],
-    ["pace", "vs. usual"],
-    ["happened", "days of 28"],
-    ["agents", "of saved work"],
-    ["quiet", "days ago"],
-  ] as const
-).map(([key, unit]) => ({ key, label: FORMULAS[key].name, unit }));
-const COLUMN_KEYS: ReadonlySet<string> = new Set(
-  COLUMNS.map((column) => column.key),
-);
 
 /** What every measured project's stamp says: whose word, read when. */
 export function stampOf(
@@ -363,6 +340,13 @@ function Table({
     readings.status === "ready" ? readings.value : NONE;
   const loading = readings.status === "loading";
   useClockKeys(!phone);
+  const [lens, setLens] = useState<"projects" | "people">("projects");
+  const [scope, setScope] = useState<Scope>({ kind: "me" });
+  const teams = useMyTeams(uid);
+  const team = teams.find((t) => scope.kind === "team" && t.id === scope.id);
+  const teamView = useTeamView(team ? team.id : null);
+  const teamReady = teamView?.status === "ready" ? teamView.value : null;
+  const columns = boardColumns(Boolean(team));
 
   // Which project Peek has open, read by show without waiting a render.
   const openRef = useRef<string | null>(null);
@@ -435,10 +419,19 @@ function Table({
     return () => window.removeEventListener("popstate", onPop);
   }, [projects]);
 
+  const inScope = useMemo(
+    () =>
+      teamReady
+        ? projects.filter((item) => teamReady.projectIds.has(item.project.id))
+        : team
+          ? []
+          : projects,
+    [projects, team, teamReady],
+  );
   const arranged = useMemo(
     () =>
       arrangeRows(
-        projects.map((item) => ({
+        inScope.map((item) => ({
           id: item.project.id,
           name: item.project.name,
           item,
@@ -446,7 +439,7 @@ function Table({
         read,
         view,
       ),
-    [projects, read, view],
+    [inScope, read, view],
   );
   const folded = arranged.folded.map((row) => row.item);
   const shown = arranged.shown.map((row) => row.item);
@@ -549,7 +542,32 @@ function Table({
       {projects.length > 1 ? (
         <Lead projects={projects} readings={readings} />
       ) : null}
+      <BoardBar
+        lens={lens}
+        onLens={setLens}
+        scope={team ? { kind: "team", id: team.id } : { kind: "me" }}
+        onScope={setScope}
+        teams={teams}
+        people={teamReady?.people.length}
+      />
       {narrowed ? <p className={styles["note"]}>{narrowed}</p> : null}
+      {team && teamView?.status === "failed" ? (
+        <p className={styles["note"]} role="status">
+          {team.name} didn’t load.{" "}
+          <Button
+            variant="link"
+            size="xs"
+            onClick={() => setScope({ kind: "me" })}
+          >
+            Back to yours
+          </Button>
+        </p>
+      ) : null}
+      {team && teamReady && !inScope.length ? (
+        <p className={styles["note"]} role="status">
+          {team.name} has no projects you’re on yet.
+        </p>
+      ) : null}
       {readings.status === "failed" ? (
         <p className={styles["note"]} role="status">
           Your measures didn’t load.{" "}
@@ -563,7 +581,23 @@ function Table({
           No project matches.
         </p>
       ) : null}
-      {phone ? (
+      {lens === "people" && uid ? (
+        team && !teamReady ? (
+          <Skeleton variant="block" />
+        ) : (
+          <PeopleBoard
+            key={team?.id ?? "me"}
+            uid={uid}
+            projectIds={inScope.map((item) => item.project.id)}
+            within={
+              teamReady
+                ? new Set(teamReady.people.map((person) => person.uid))
+                : null
+            }
+            phone={phone}
+          />
+        )
+      ) : phone ? (
         <ul className={styles["phoneRows"]} aria-label="Your projects">
           {shown.map((item) => (
             <PhoneRow
@@ -573,6 +607,7 @@ function Table({
               loading={loading}
               mark={markOf(read[item.project.id])}
               next={queue ? nextActionOf(item.project.id, queue) : null}
+              columns={columns}
               onOpen={() => show(item)}
             />
           ))}
@@ -602,6 +637,8 @@ function Table({
                   r={read[item.project.id]}
                   loading={loading}
                   mark={null}
+                  next={queue ? nextActionOf(item.project.id, queue) : null}
+                  columns={columns}
                   onOpen={() => show(item)}
                 />
               ))
@@ -611,7 +648,7 @@ function Table({
         <ChartTable
           caption="Your projects over twelve weeks, from what each is connected to"
           head="Project"
-          columns={COLUMNS}
+          columns={columns}
         >
           {shown.map((item, index) => (
             <Row
@@ -622,6 +659,7 @@ function Table({
               loading={loading}
               mark={markOf(read[item.project.id])}
               next={queue ? nextActionOf(item.project.id, queue) : null}
+              columns={columns}
               selected={item.project.id === open}
               active={item.project.id === active}
               onOpen={() => show(item)}
@@ -630,7 +668,7 @@ function Table({
           {folded.length ? (
             <ChartFold
               label={foldLabel(arranged.folded, read)}
-              span={COLUMNS.length}
+              span={columns.length}
               open={unfolded}
               onToggle={() => setUnfolded(!unfolded)}
               strips={foldStrips}
@@ -644,6 +682,8 @@ function Table({
                   r={read[item.project.id]}
                   loading={loading}
                   mark={null}
+                  next={queue ? nextActionOf(item.project.id, queue) : null}
+                  columns={columns}
                   selected={item.project.id === open}
                   active={item.project.id === active}
                   onOpen={() => show(item)}
@@ -680,7 +720,7 @@ function Table({
   );
 }
 
-/** One project's row: its head, then a chart per measure. */
+/** One project's row: its head, then what to do next, a cell per column. */
 function Row({
   item,
   index,
@@ -688,6 +728,7 @@ function Row({
   loading,
   mark,
   next = null,
+  columns,
   selected,
   active,
   onOpen,
@@ -699,11 +740,13 @@ function Row({
   mark: string | null;
   /** Its next action: its first item in the queue. */
   next?: QueueItem | null;
+  columns: readonly BoardColumn[];
   selected: boolean;
   active: boolean;
   onOpen: () => void;
 }) {
-  const changed = changedKeys(r);
+  const faces = facesOf(item);
+  const [first, ...rest] = columns;
   return (
     <ChartRow
       rowId={item.project.id}
@@ -713,29 +756,34 @@ function Row({
       active={active}
       arrived={Boolean(mark)}
       onOpen={onOpen}
-      head={
-        <ProjectHead
-          item={item}
-          r={r}
-          mark={mark}
-          next={next}
-          onOpen={onOpen}
-          link
-        />
-      }
+      head={<ProjectHead item={item} r={r} mark={mark} onOpen={onOpen} link />}
     >
       {loading && !r ? (
-        COLUMNS.map((column) => (
+        columns.map((column) => (
           <td key={column.key}>
             <Skeleton variant="text" />
           </td>
         ))
-      ) : r && r.connected.length ? (
-        <MeasuredCells item={item} r={r} changed={changed} />
+      ) : r && countsAnything(r) ? (
+        columns.map((column) => (
+          <td key={column.key} className={styles["cell"]}>
+            <BoardCell column={column.key} r={r} next={next} people={faces} />
+          </td>
+        ))
       ) : (
-        <ChartRowSpan span={COLUMNS.length}>
-          <RowNote words={NOTHING_CONNECTED} owned={item.role === "owner"} />
-        </ChartRowSpan>
+        <>
+          {first ? (
+            <td className={styles["cell"]}>
+              <NextMove next={next} people={faces} />
+            </td>
+          ) : null}
+          <ChartRowSpan span={rest.length}>
+            <RowNote
+              words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
+              owned={item.role === "owner"}
+            />
+          </ChartRowSpan>
+        </>
       )}
     </ChartRow>
   );
@@ -744,9 +792,20 @@ function Row({
 /** A project with no source yet: said once across its row. */
 const NOTHING_CONNECTED =
   "Nothing connected yet. Its repo, site, Stripe or Plausible shows how it’s going.";
+
 /** Connected, but nothing it has counts work (a site only answers whether it is up). */
 const NOTHING_COUNTS =
   "Its site is checked. Nothing counts work yet: its repo, deploys or orders would.";
+
+/** Whether any connected source gives the board a number. */
+function countsAnything(r: ProjectReadings): boolean {
+  return (
+    r.reports.progress ||
+    r.reports.live ||
+    r.connected.includes("analytics") ||
+    r.connected.includes("payments")
+  );
+}
 
 /**
  * One muted line and the one move, spanning the cells it stands for. Only
@@ -770,61 +829,13 @@ function RowNote({ words, owned }: { words: string; owned: boolean }) {
   );
 }
 
-/**
- * A measured row's cells. When nothing but Health has a value, the rest is
- * one line across them; otherwise a measure its sources can't report is a
- * dash, and its tooltip-free name says which source would fill it.
- */
-function MeasuredCells({
-  item,
-  r,
-  changed,
-}: {
-  item: YourProject;
-  r: ProjectReadings;
-  changed: ReadonlySet<string>;
-}) {
-  const views = measureViews(r).filter((view) => COLUMN_KEYS.has(view.key));
-  const rest = views.filter((view) => view.key !== "health");
-  const nothing = rest.every((view) => view.empty);
-  const cell = (view: (typeof views)[number]) =>
-    view.empty ? (
-      <td key={view.key} className={styles["dash"]}>
-        <span aria-hidden>–</span>
-        <span className="sr-only">{view.emptyWords ?? "No source yet"}</span>
-      </td>
-    ) : (
-      <ChartCell
-        // A new value remounts the cell, so its outline draws again.
-        key={`${view.key}:${view.value}`}
-        value={view.value}
-        tone={view.tone}
-        changed={changed.has(view.key)}
-        side
-        evidence={{
-          label: view.evidence.label,
-          body: (
-            <EvidenceBody
-              head={view.evidence.head}
-              records={view.evidence.records}
-            />
-          ),
-        }}
-      >
-        {view.chart(ROW_CHART, item.project.name)}
-      </ChartCell>
-    );
-  if (!nothing) {
-    return <>{views.map(cell)}</>;
-  }
-  return (
-    <>
-      {views.filter((view) => view.key === "health").map(cell)}
-      <ChartRowSpan span={rest.length}>
-        <RowNote words={NOTHING_COUNTS} owned={item.role === "owner"} />
-      </ChartRowSpan>
-    </>
-  );
+/** The project's people as faces, the signed-in person first. */
+function facesOf(item: YourProject): FacePerson[] {
+  return item.people.map((person) => ({
+    name: person.name,
+    initials: initials(person.name),
+    photo: person.photo,
+  }));
 }
 
 /** The agent on it now, while its focus is under thirty minutes old. */
@@ -850,14 +861,12 @@ function ProjectHead({
   item,
   r,
   mark,
-  next = null,
   onOpen,
   link = false,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   mark?: string | null;
-  next?: QueueItem | null;
   onOpen?: () => void;
   link?: boolean;
 }) {
@@ -886,13 +895,9 @@ function ProjectHead({
         <span className={styles["headNote"]}>
           <StageWord stage={item.project.stage} />
           {whose ? <span className={styles["headWhose"]}>{whose}</span> : null}
-          {next ? (
-            <span
-              className={styles["headNext"]}
-              data-you={next.holder.kind === "you" ? "" : undefined}
-            >
-              {next.fact}
-            </span>
+          {item.people.length > 1 ? (
+            // Who else is on it: you are on every row, so your face says nothing.
+            <FacePile people={facesOf(item).slice(1)} />
           ) : null}
           {mark ? <SinceMark since={mark} /> : null}
           {link ? (
@@ -900,6 +905,7 @@ function ProjectHead({
               projectId={item.project.id}
               name={item.project.name}
               onlyShared
+              brief
             />
           ) : null}
         </span>
@@ -921,16 +927,17 @@ function ProjectHead({
   );
 }
 
-/** The measures a phone row keeps: four, compact, the rest in Peek. */
-const PHONE_KEYS = new Set(["health", "days", "happened", "quiet"]);
+/** What a phone row keeps, under the name: the next move and three counts. */
+const PHONE_COLUMNS = new Set(["next", "unshipped", "quiet", "pace"]);
 
-/** A phone's row: the head (opens Peek), then four compact charts. */
+/** A phone's row: the head (opens Peek), then its cells as labelled lines. */
 function PhoneRow({
   item,
   r,
   loading,
   mark,
   next = null,
+  columns,
   onOpen,
 }: {
   item: YourProject;
@@ -938,9 +945,10 @@ function PhoneRow({
   loading: boolean;
   mark: string | null;
   next?: QueueItem | null;
+  columns: readonly BoardColumn[];
   onOpen: () => void;
 }) {
-  const changed = changedKeys(r);
+  const faces = facesOf(item);
   return (
     <li data-row={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
       <Link
@@ -948,32 +956,33 @@ function PhoneRow({
         className={styles["phoneOpen"]}
         onClick={(event) => peekInstead(event, onOpen)}
       >
-        <ProjectHead item={item} r={r} mark={mark} next={next} />
+        <ProjectHead item={item} r={r} mark={mark} />
       </Link>
       {loading && !r ? (
         <Skeleton variant="block" />
-      ) : !r || !r.connected.length ? (
-        <RowNote words={NOTHING_CONNECTED} owned={item.role === "owner"} />
-      ) : measureViews(r).every(
-          (view) => view.key === "health" || view.empty,
-        ) ? (
-        <RowNote words={NOTHING_COUNTS} owned={item.role === "owner"} />
+      ) : !r || !countsAnything(r) ? (
+        <RowNote
+          words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
+          owned={item.role === "owner"}
+        />
       ) : (
-        <div className={styles["phoneCharts"]}>
-          {measureViews(r)
-            .filter((view) => PHONE_KEYS.has(view.key))
-            .map((view) => (
-              <MeasureCell
-                key={`${view.key}:${view.value}`}
-                view={view}
-                height={24}
-                title={item.project.name}
-                named
-                compact
-                changed={changed.has(view.key)}
-              />
+        <dl className={styles["phoneCells"]}>
+          {columns
+            .filter((column) => PHONE_COLUMNS.has(column.key))
+            .map((column) => (
+              <div key={column.key}>
+                <dt>{column.label}</dt>
+                <dd>
+                  <BoardCell
+                    column={column.key}
+                    r={r}
+                    next={next}
+                    people={faces}
+                  />
+                </dd>
+              </div>
             ))}
-        </div>
+        </dl>
       )}
     </li>
   );

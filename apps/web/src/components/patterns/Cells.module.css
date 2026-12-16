@@ -1,0 +1,130 @@
+/* One way to draw a number: mono, tabular, plain ink, warn ink past its
+   line. No rings, icons or floors. */
+
+.metric {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: baseline;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+
+.metric[data-words] {
+  font-family: inherit;
+  font-weight: var(--font-weight-medium);
+}
+
+.metric[data-attention] {
+  color: var(--color-warn-ink);
+}
+
+.unit {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+}
+
+.metric[data-attention] .unit {
+  color: inherit;
+}
+
+.none {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+}
+
+.turn {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  min-width: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.turn[data-you] {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.turnName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pile {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pile > :not(:first-child) {
+  margin-inline-start: calc(var(--spacing) * -1.5);
+  box-shadow: 0 0 0 2px var(--color-card);
+}
+
+.more {
+  margin-inline-start: calc(var(--spacing) * 1);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.bullet {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.track {
+  position: relative;
+  inline-size: calc(var(--spacing) * 14);
+  block-size: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-line);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--share) * 100%);
+  border-radius: inherit;
+  background: var(--color-glyph);
+}
+
+.bullet[data-attention] .bar {
+  background: var(--color-warn);
+}
+
+/* Usual: halfway, since the bar runs to twice usual. */
+.tick {
+  position: absolute;
+  inset-block: calc(var(--spacing) * -1);
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  background: var(--color-ink);
+}
+
+.bullet[data-attention] .metric {
+  color: var(--color-warn-ink);
+}
+
+.weekly {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: baseline;
+}
+
+.change {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}

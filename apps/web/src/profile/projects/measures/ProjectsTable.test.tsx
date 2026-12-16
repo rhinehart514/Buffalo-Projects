@@ -141,7 +141,11 @@ it("walks Peek with the arrows, keeps one history entry, and Esc returns focus t
   await user.click(screen.getByRole("link", { name: "Koda" }));
   expect(screen.getByRole("dialog", { name: "Koda" })).toBeInTheDocument();
   expect(window.location.pathname).toBe("/b/ada/p1");
-  expect(screen.getByText(/move/)).toHaveTextContent("↑↓ move Esc closes");
+  expect(
+    screen.getAllByText(
+      (_, node) => node?.textContent === "↑↓ move Esc closes",
+    )[0],
+  ).toBeInTheDocument();
 
   await user.keyboard("{ArrowDown}");
   expect(screen.getByRole("dialog", { name: "Second" })).toBeInTheDocument();
@@ -219,4 +223,32 @@ it("says once per row that nothing is connected, or that nothing counts work yet
   expect(
     screen.getAllByRole("link", { name: "Connect a source" }),
   ).toHaveLength(2);
+});
+
+it("reads as an action list that says who sees it", () => {
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p1", "Koda")]}
+        readings={{ status: "ready", value: { p1: readings(0, 4) } }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
+  );
+  for (const name of [
+    "Next move",
+    "Unshipped",
+    "Goes quiet",
+    "Pace",
+    "Health",
+  ]) {
+    expect(
+      screen.getByRole("columnheader", { name: new RegExp(name, "u") }),
+    ).toBeInTheDocument();
+  }
+  expect(
+    screen.queryByRole("columnheader", { name: /Agent help/u }),
+  ).toBeNull();
+  expect(screen.getByText(/Only you/u)).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "People" })).toBeInTheDocument();
 });

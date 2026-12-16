@@ -335,10 +335,13 @@ export function SharingChip({
   projectId,
   name,
   onlyShared = false,
+  brief = false,
 }: {
   projectId: string;
   name: string;
   onlyShared?: boolean;
+  /** In a narrow table cell: the state alone, its detail said aloud only. */
+  brief?: boolean;
 }) {
   const { all } = useSharing();
   // A project you're on but don't own isn't yours to share.
@@ -363,6 +366,7 @@ export function SharingChip({
           className={styles["chip"]}
           data-shared={shared ? "" : undefined}
           data-asking={entry.asks.length ? "" : undefined}
+          data-brief={brief ? "" : undefined}
           onClick={stop}
           onKeyDown={stop}
           aria-label={`Sharing: ${words.state}${words.detail ? `, ${words.detail}` : ""}`}
