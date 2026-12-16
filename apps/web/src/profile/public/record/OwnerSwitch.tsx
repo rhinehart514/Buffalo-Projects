@@ -74,7 +74,9 @@ function pathParts(pathname: string): {
  * Who is reading a builder's page. Everyone gets `children`: the visitor's
  * page, or the 404 when it isn't public. When the signed-in reader's own
  * handle is this page's, the server is asked for their page with everything
- * on it; only its answer turns the owner's controls on. While that is still
+ * on it; only its answer turns the owner's controls on. On someone else's
+ * project the server is asked too: a reader on it (its team, or its owners
+ * added them) gets its record without the owner's controls. While that is still
  * being worked out, `pending` shows instead, so an owner never sees a 404
  * flash before their own page.
  */
@@ -108,7 +110,13 @@ export function OwnerSwitch({
   );
   const ownership = useProfileOwnership(where.handle, subscribeToAuth);
   const readerHandle = useReaderHandle(subscribeToAuth);
-  const maybeOwner = ownership === "owner";
+  // Signed in on someone else's project: they may be on it (its team, or
+  // its owners added them), and only the server's answer says so.
+  const maybeMember =
+    ownership === "visitor" &&
+    Boolean(readerHandle) &&
+    Boolean(where.projectId);
+  const maybeOwner = ownership === "owner" || maybeMember;
   const following = useFollowedProject({
     projectId: where.projectId,
     handle: where.handle,
@@ -193,11 +201,16 @@ export function OwnerSwitch({
   if (owned?.kind === "project") {
     return <ProjectRoom page={owned.page} owner={{ reload }} />;
   }
-  if (held && ownership !== "visitor" && !readFailed && readError === null) {
+  if (
+    held &&
+    (ownership !== "visitor" || maybeMember) &&
+    !readFailed &&
+    readError === null
+  ) {
     return <ProjectRoom page={held} owner={{ reload }} />;
   }
   // Your own page failed to load: say so and offer another try, never the 404.
-  if (ownership === "owner" && readError !== null && pending !== undefined) {
+  if (maybeOwner && readError !== null && pending !== undefined) {
     return (
       <div className="grid justify-items-start gap-3 py-16" role="alert">
         <h1 className="text-title font-semibold">Your project didn’t load.</h1>
@@ -216,9 +229,7 @@ export function OwnerSwitch({
     );
   }
   const deciding =
-    ownership === "checking" ||
-    (ownership === "owner" && !readFailed) ||
-    following;
+    ownership === "checking" || (maybeOwner && !readFailed) || following;
   return <>{deciding && pending !== undefined ? pending : children}</>;
 }
 

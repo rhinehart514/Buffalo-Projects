@@ -7,8 +7,9 @@ import { ProjectGone } from "@/profile/public/record/ProjectGone";
  * /b/[handle]/[project] not-found boundary. /b/[handle] itself and a reader
  * with no sign-in cookie never get here: the middleware sends them to Your
  * projects or to sign in. Nothing about a builder is public, so the status
- * is always 404, with Next's noindex. When the reader owns the project, its
- * room opens in its place; while that is checked they see it loading. When
+ * is always 404, with Next's noindex. When the reader owns the project, or
+ * is on it (its team, or its owners added them), its room opens in its
+ * place; while that is checked they see it loading. When
  * it isn't theirs or is gone, ProjectGone says so and points back to Your
  * projects (or to sign in, if the session is gone), never out to the map.
  */

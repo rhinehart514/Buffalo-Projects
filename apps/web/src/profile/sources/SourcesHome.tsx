@@ -142,8 +142,10 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     }
     return {
       status: "ready",
+      // Only an owner connects a project's sources: a teammate's project
+      // stays on Projects, never here.
       projects: (projectsRead.value?.projects ?? []).filter(
-        (item) => item.project.status !== "archived",
+        (item) => item.project.status !== "archived" && item.role === "owner",
       ),
       sources: sourcesRead.value,
     };

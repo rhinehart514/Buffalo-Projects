@@ -74,6 +74,7 @@ import {
   kindMarks,
   markWords,
 } from "@/profile/marks";
+import { whoseWords } from "@/profile/projects/frame";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { SharingChip } from "@/profile/public/record/Share";
 import { PRESENCE_MINUTES } from "@/projectRecord/glance";
@@ -660,7 +661,7 @@ function Table({
           from={from.current}
           onClose={() => close()}
           onDelete={
-            onDelete
+            onDelete && opened.role === "owner"
               ? () => {
                   // Focus lands on the row that takes its place.
                   const at = order.findIndex(
@@ -733,7 +734,7 @@ function Row({
         <MeasuredCells item={item} r={r} changed={changed} />
       ) : (
         <ChartRowSpan span={COLUMNS.length}>
-          <RowNote words={NOTHING_CONNECTED} />
+          <RowNote words={NOTHING_CONNECTED} owned={item.role === "owner"} />
         </ChartRowSpan>
       )}
     </ChartRow>
@@ -747,19 +748,24 @@ const NOTHING_CONNECTED =
 const NOTHING_COUNTS =
   "Its site is checked. Nothing counts work yet: its repo, deploys or orders would.";
 
-/** One muted line and the one move, spanning the cells it stands for. */
-function RowNote({ words }: { words: string }) {
+/**
+ * One muted line and the one move, spanning the cells it stands for. Only
+ * its owner connects a source, so a teammate's project keeps the line alone.
+ */
+function RowNote({ words, owned }: { words: string; owned: boolean }) {
   return (
     <div className={styles["rowNote"]}>
       <span>{words}</span>
-      <ButtonLink
-        href={SOURCES_HREF}
-        render={<Link href={SOURCES_HREF} />}
-        variant="secondary"
-        size="xs"
-      >
-        Connect a source
-      </ButtonLink>
+      {owned ? (
+        <ButtonLink
+          href={SOURCES_HREF}
+          render={<Link href={SOURCES_HREF} />}
+          variant="secondary"
+          size="xs"
+        >
+          Connect a source
+        </ButtonLink>
+      ) : null}
     </div>
   );
 }
@@ -815,7 +821,7 @@ function MeasuredCells({
     <>
       {views.filter((view) => view.key === "health").map(cell)}
       <ChartRowSpan span={rest.length}>
-        <RowNote words={NOTHING_COUNTS} />
+        <RowNote words={NOTHING_COUNTS} owned={item.role === "owner"} />
       </ChartRowSpan>
     </>
   );
@@ -855,6 +861,7 @@ function ProjectHead({
   onOpen?: () => void;
   link?: boolean;
 }) {
+  const whose = whoseWords(item, true);
   const name = link ? (
     <Link
       href={item.project.path}
@@ -878,6 +885,7 @@ function ProjectHead({
       note={
         <span className={styles["headNote"]}>
           <StageWord stage={item.project.stage} />
+          {whose ? <span className={styles["headWhose"]}>{whose}</span> : null}
           {next ? (
             <span
               className={styles["headNext"]}
@@ -945,11 +953,11 @@ function PhoneRow({
       {loading && !r ? (
         <Skeleton variant="block" />
       ) : !r || !r.connected.length ? (
-        <RowNote words={NOTHING_CONNECTED} />
+        <RowNote words={NOTHING_CONNECTED} owned={item.role === "owner"} />
       ) : measureViews(r).every(
           (view) => view.key === "health" || view.empty,
         ) ? (
-        <RowNote words={NOTHING_COUNTS} />
+        <RowNote words={NOTHING_COUNTS} owned={item.role === "owner"} />
       ) : (
         <div className={styles["phoneCharts"]}>
           {measureViews(r)
@@ -1008,10 +1016,20 @@ function ProjectPeek({
     </Button>
   ) : null;
   const stamp = r ? stampOf({ [item.project.id]: r }) : null;
+  const whose = whoseWords(item);
   const body = (
     <Peek
       title={item.project.name}
-      subtitle={item.project.description || undefined}
+      subtitle={
+        whose || item.project.description ? (
+          <>
+            {whose ? (
+              <span className={styles["peekWhose"]}>{whose}</span>
+            ) : null}
+            {item.project.description || null}
+          </>
+        ) : undefined
+      }
       action={
         <PeekAction>
           <ButtonLink
@@ -1069,14 +1087,16 @@ function ProjectPeek({
           <EmptySlot
             sources={FILLS_PROJECT}
             action={
-              <ButtonLink
-                href={SOURCES_HREF}
-                render={<Link href={SOURCES_HREF} />}
-                variant="secondary"
-                size="xs"
-              >
-                Connect a source
-              </ButtonLink>
+              item.role !== "owner" ? null : (
+                <ButtonLink
+                  href={SOURCES_HREF}
+                  render={<Link href={SOURCES_HREF} />}
+                  variant="secondary"
+                  size="xs"
+                >
+                  Connect a source
+                </ButtonLink>
+              )
             }
           />
         </PeekNote>

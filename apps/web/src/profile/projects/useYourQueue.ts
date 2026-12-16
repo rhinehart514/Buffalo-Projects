@@ -107,6 +107,7 @@ export function useYourQueue(uid: string | null): {
               id: item.project.id,
               name: item.project.name,
               href: item.project.path,
+              owner: item.ownerName,
             })),
             readings: ready ?? {},
             waiting,

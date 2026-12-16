@@ -74,7 +74,7 @@
     "lint:design-system:baseline": "DESIGN_BASELINE=off oxlint -c oxlint.design.config.ts -f json app src | outtrue-baseline > scripts/design-system-baseline.json.tmp && mv scripts/design-system-baseline.json.tmp scripts/design-system-baseline.json",
     "prepare": "lefthook install || true",
     "test:e2e": "playwright test --project=chromium --grep-invert '@emulator|@analytics'",
-    "test:e2e:emulator": "playwright test --project=chromium tests/a11y-axe-sweep.next.spec.ts tests/a11y-signed-in.next.spec.ts tests/api-edge-cases.next.spec.ts tests/builder-proof-page.next.spec.ts tests/cohort-arc.next.spec.ts tests/native-events.next.spec.ts",
+    "test:e2e:emulator": "playwright test --project=chromium tests/a11y-axe-sweep.next.spec.ts tests/a11y-signed-in.next.spec.ts tests/api-edge-cases.next.spec.ts tests/builder-proof-page.next.spec.ts tests/cohort-arc.next.spec.ts tests/native-events.next.spec.ts tests/team-onboarding.next.spec.ts",
     "test:e2e:connected": "pnpm seed:design && playwright test --project=chromium tests/connected-discovery.next.spec.ts",
     "test:e2e:analytics": "playwright test --project=chromium --grep @analytics tests/seo-surfaces.next.spec.ts",
     "emulators": "firebase emulators:start --config ../../firebase.test.json --only firestore,storage,auth --project demo-buffalo",

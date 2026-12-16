@@ -31,8 +31,10 @@ import { isBuilderAccountDisabled } from "@/domain/builderStatus";
  *
  * Anyone but the owner sees a public builder's public projects and only the
  * lines the owner published (core.ts `publicView`). The owner sees every
- * project and every line, with `isOwner: true`. Email, members, loops and
- * agent work never leave this module.
+ * project and every line, with `isOwner: true`. Someone else on a project
+ * (its team, or added by its owners) sees that project's every line too,
+ * with their `role` and never `isOwner`. Email, members, loops and agent
+ * work never leave this module.
  */
 
 export type { RecordStage as PublicStage };
@@ -161,6 +163,22 @@ export interface ProjectPage {
   readonly builder: PublicBuilder;
   readonly project: ProjectView;
   readonly isOwner: boolean;
+  /**
+   * The reader's place on the project: "owner" on their own, "contributor" or
+   * "viewer" when someone else's project has them on it (its team, or its
+   * owners added them); null for a link's reader.
+   */
+  readonly role: MemberRole | null;
+}
+
+export type MemberRole = RecordProject["members"][string];
+
+/** Someone else's project this person is on, read as one of its people. */
+export interface ProjectYouAreOn {
+  readonly view: ProjectView;
+  readonly role: Exclude<MemberRole, "owner">;
+  /** Whose project it is: the owner whose handle its address is under. */
+  readonly owner: { readonly uid: string; readonly name: string };
 }
 
 const LINES = 60;
@@ -415,6 +433,7 @@ const factDataSchema = z.object({
 function compose(
   parts: ProjectParts,
   handle: string,
+  /** One of its people (an owner, or anyone on it): every line and source. */
   owner: boolean,
   now: Date,
   /** Opened by a link its owner sent: readable without being public. */
@@ -581,7 +600,92 @@ function byRecent(a: ProjectView, b: ProjectView) {
   );
 }
 
+/**
+ * The owner as one of their project's people sees them: name and handle,
+ * never their profile's links, contact or place.
+ */
+function ownerOnly(builder: PublicBuilder): PublicBuilder {
+  return {
+    ...builder,
+    bio: null,
+    avatarUrl: null,
+    links: { website: null, github: null, linkedin: null, twitter: null },
+    contact: null,
+    place: null,
+  };
+}
+
+function roleOf(
+  project: RecordProject,
+  uid: string | null,
+): MemberRole | undefined {
+  return uid !== null && Object.hasOwn(project.members, uid)
+    ? project.members[uid]
+    : undefined;
+}
+
+/** The first owner with a page to put the project's address under. */
+async function ownerOf(
+  db: Firestore,
+  project: RecordProject,
+): Promise<LoadedBuilder | null> {
+  for (const [uid, role] of Object.entries(project.members)) {
+    if (role !== "owner") {
+      continue;
+    }
+    const snap = await db.collection("builders").doc(uid).get();
+    const loaded = snap.exists ? toBuilder(uid, snap.data()) : null;
+    if (loaded) {
+      return loaded;
+    }
+  }
+  return null;
+}
+
 /* ---------- reads ---------- */
+
+/**
+ * Every project someone else owns that this person is on (12/15: its team,
+ * or its owners added them), with the whole record its people read, under
+ * its owner's address. Read the moment they are on it and gone the moment
+ * they are not: membership is read from the project itself every time.
+ */
+export async function readProjectsYouAreOn(
+  db: Firestore,
+  uid: string,
+  now: Date = new Date(),
+): Promise<ProjectYouAreOn[]> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", uid)
+    .limit(200)
+    .get();
+  const theirs = snap.docs.flatMap((d) => {
+    const project = parseProject(d.data());
+    const role = project ? roleOf(project, uid) : undefined;
+    return project && role && role !== "owner" ? [{ project, role }] : [];
+  });
+  const read = await Promise.all(
+    theirs.map(async ({ project, role }): Promise<ProjectYouAreOn | null> => {
+      const owner = await ownerOf(db, project);
+      if (!owner) {
+        return null;
+      }
+      const view = compose(
+        await readProjectParts(db, project),
+        owner.builder.handle,
+        true,
+        now,
+      );
+      return view
+        ? { view, role, owner: { uid: owner.uid, name: owner.builder.name } }
+        : null;
+    }),
+  );
+  return read
+    .filter((each): each is ProjectYouAreOn => each !== null)
+    .sort((a, b) => byRecent(a.view, b.view));
+}
 
 /**
  * A builder's page. Null when this reader may not see it; `movedTo` when the
@@ -641,8 +745,11 @@ export async function readProjectPage(
   if (!/^[A-Za-z0-9_-]{1,128}$/u.test(projectId)) {
     return null;
   }
+  if (viewerUid === null) {
+    return null;
+  }
   const loaded = await loadBuilder(db, handle);
-  if (!loaded || "movedTo" in loaded || !builderVisible(loaded, viewerUid)) {
+  if (!loaded || "movedTo" in loaded) {
     return null;
   }
   const snap = await projectRef(db, projectId).get();
@@ -650,14 +757,43 @@ export async function readProjectPage(
   if (!project || project.members[loaded.uid] !== "owner") {
     return null;
   }
-  const isOwner = viewerUid === loaded.uid && isOwnerOf(project, viewerUid);
+  if (builderVisible(loaded, viewerUid)) {
+    const isOwner = viewerUid === loaded.uid && isOwnerOf(project, viewerUid);
+    const view = compose(
+      await readProjectParts(db, project),
+      loaded.builder.handle,
+      isOwner,
+      now,
+    );
+    return view
+      ? {
+          builder: loaded.builder,
+          project: view,
+          isOwner,
+          role: isOwner ? "owner" : null,
+        }
+      : null;
+  }
+  // One of its people who isn't this owner: the record, never the owner's
+  // page. A co-owner opens it under their own handle instead.
+  const role = roleOf(project, viewerUid);
+  if (!role || role === "owner") {
+    return null;
+  }
   const view = compose(
     await readProjectParts(db, project),
     loaded.builder.handle,
-    isOwner,
+    true,
     now,
   );
-  return view ? { builder: loaded.builder, project: view, isOwner } : null;
+  return view
+    ? {
+        builder: ownerOnly(loaded.builder),
+        project: view,
+        isOwner: false,
+        role,
+      }
+    : null;
 }
 
 /**
@@ -690,6 +826,6 @@ export async function readSharedProject(
     true,
   );
   return view
-    ? { builder: loaded.builder, project: view, isOwner: false }
+    ? { builder: loaded.builder, project: view, isOwner: false, role: null }
     : null;
 }

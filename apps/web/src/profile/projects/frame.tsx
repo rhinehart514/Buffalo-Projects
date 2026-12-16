@@ -82,6 +82,29 @@ export interface FrameModel {
   readonly busy: boolean;
 }
 
+/**
+ * Whose project it is and the team it's in, in one quiet line, for one you
+ * are on but don't own: "Maya’s · Northside Studio". Null on your own.
+ */
+export function whoseWords(
+  item: Pick<YourProject, "role" | "ownerName" | "team">,
+  /**
+   * Under a row's name, where the room is one short line: whose alone,
+   * "Maya’s" (Peek and the project's page carry its team).
+   */
+  short = false,
+): string | null {
+  if (item.role === "owner") {
+    return null;
+  }
+  const owner = item.ownerName ?? "A teammate";
+  if (short) {
+    return `${owner}’s`;
+  }
+  const whose = `${owner}’s project`;
+  return item.team ? `${whose} · ${item.team.name}` : whose;
+}
+
 export function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });
 }
