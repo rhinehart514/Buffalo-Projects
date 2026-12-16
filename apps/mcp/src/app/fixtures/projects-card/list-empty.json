@@ -1,0 +1,9 @@
+{
+  "about": "A builder with no projects yet.",
+  "result": {
+    "json": {
+      "projects": [],
+      "next": "Start a project with buffalo.start."
+    }
+  }
+}

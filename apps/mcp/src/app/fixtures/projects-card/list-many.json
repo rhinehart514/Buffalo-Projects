@@ -1,0 +1,141 @@
+{
+  "about": "Eleven projects: eight first, the rest behind Show all.",
+  "result": {
+    "json": {
+      "projects": [
+        {
+          "project": {
+            "id": "p0",
+            "name": "Project 1",
+            "line": "A one-line description of what it is."
+          },
+          "state": {
+            "stage": "idea",
+            "activity": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p1",
+            "name": "Project 2",
+            "line": ""
+          },
+          "state": {
+            "stage": "building",
+            "activity": [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p2",
+            "name": "Project 3",
+            "line": ""
+          },
+          "state": {
+            "stage": "live",
+            "activity": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p3",
+            "name": "Project 4",
+            "line": "A one-line description of what it is."
+          },
+          "state": {
+            "stage": "used",
+            "activity": [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p4",
+            "name": "Project 5",
+            "line": ""
+          },
+          "state": {
+            "stage": "idea",
+            "activity": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p5",
+            "name": "Project 6",
+            "line": ""
+          },
+          "state": {
+            "stage": "building",
+            "activity": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p6",
+            "name": "Project 7",
+            "line": "A one-line description of what it is."
+          },
+          "state": {
+            "stage": "live",
+            "activity": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p7",
+            "name": "Project 8",
+            "line": ""
+          },
+          "state": {
+            "stage": "used",
+            "activity": [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p8",
+            "name": "Project 9",
+            "line": ""
+          },
+          "state": {
+            "stage": "idea",
+            "activity": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p9",
+            "name": "Project 10",
+            "line": "A one-line description of what it is."
+          },
+          "state": {
+            "stage": "building",
+            "activity": [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+            "sources": []
+          }
+        },
+        {
+          "project": {
+            "id": "p10",
+            "name": "Project 11",
+            "line": ""
+          },
+          "state": {
+            "stage": "live",
+            "activity": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            "sources": []
+          }
+        }
+      ]
+    }
+  }
+}

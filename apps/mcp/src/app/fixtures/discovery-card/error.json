@@ -1,0 +1,12 @@
+{
+  "about": "The search failed (isError).",
+  "result": {
+    "isError": true,
+    "content": [
+      {
+        "type": "text",
+        "text": "Search is temporarily unavailable."
+      }
+    ]
+  }
+}

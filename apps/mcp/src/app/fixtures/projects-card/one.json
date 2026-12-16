@@ -1,0 +1,67 @@
+{
+  "about": "One project after a summary line: health, now, next Stage, sources.",
+  "result": {
+    "summary": "Now: 1 waits on your person.",
+    "json": {
+      "now": [
+        {
+          "kind": "your-person",
+          "what": "Approve publishing the launch post",
+          "call": null,
+          "link": "https://buffaloprojects.com/h/h2"
+        },
+        {
+          "kind": "urgent",
+          "what": "No site connected",
+          "points": 12,
+          "call": null
+        }
+      ],
+      "brief": "",
+      "record": {
+        "project": {
+          "id": "busy-one",
+          "name": "Harbor Lights",
+          "line": "Live map of open slips at the Buffalo waterfront."
+        },
+        "state": {
+          "stage": "live",
+          "sources": [
+            {
+              "kind": "repo",
+              "label": "harbor/lights"
+            },
+            {
+              "kind": "site",
+              "label": "harborlights.app"
+            }
+          ],
+          "nextStage": {
+            "to": "used",
+            "items": [
+              {
+                "label": "A count of users",
+                "done": false
+              },
+              {
+                "label": "A public page",
+                "done": true
+              }
+            ]
+          }
+        },
+        "measures": {
+          "focus": "Worked 6 of the last 14 days.",
+          "weekEvents": [0, 0, 1, 2, 3, 0, 0, 1, 4, 2, 5, 7],
+          "health": {
+            "score": 41.6,
+            "weeks": [null, null, 20, 30, 41],
+            "funding": {
+              "meets": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

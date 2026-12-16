@@ -1,0 +1,12 @@
+{
+  "about": "The tool call failed (isError).",
+  "result": {
+    "isError": true,
+    "content": [
+      {
+        "type": "text",
+        "text": "Sign in again: this connection's key was revoked."
+      }
+    ]
+  }
+}

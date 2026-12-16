@@ -1,0 +1,88 @@
+{
+  "about": "One handoff's whole story, newest first.",
+  "result": {
+    "json": {
+      "handoff": {
+        "id": "h2",
+        "projectId": "busy-one",
+        "projectName": "Harbor Lights",
+        "ask": "Publish the launch post",
+        "detail": null,
+        "url": null,
+        "needsPerson": true,
+        "from": {
+          "kind": "agent",
+          "keyId": "k1",
+          "holderId": "u1",
+          "label": "Claude"
+        },
+        "to": {
+          "kind": "agent",
+          "keyId": "k1",
+          "holderId": "u1",
+          "label": "Claude"
+        },
+        "state": "input-required",
+        "stateWords": "Needs a person",
+        "lastMove": {
+          "state": "working",
+          "at": "2026-12-16T14:00:00.000Z",
+          "by": {
+            "kind": "agent",
+            "keyId": "k1",
+            "holderId": "u1",
+            "label": "Claude"
+          },
+          "message": null
+        },
+        "moves": 2,
+        "artifacts": [
+          {
+            "url": "https://example.com/draft",
+            "name": "The draft"
+          }
+        ],
+        "consent": {
+          "ask": "Publish it on the project's page",
+          "status": "pending",
+          "note": null
+        },
+        "turn": "yours",
+        "next": "When it is ready, ask a person to approve the last step.",
+        "link": "https://buffaloprojects.com/h/h2",
+        "createdAt": "2026-12-16T12:00:00.000Z",
+        "updatedAt": "2026-12-16T14:00:00.000Z",
+        "history": [
+          {
+            "state": "submitted",
+            "at": "2026-12-16T12:00:00.000Z",
+            "by": {
+              "kind": "person",
+              "id": "u2"
+            },
+            "message": "Can you draft it?"
+          },
+          {
+            "state": "input-required",
+            "at": "2026-12-16T14:00:00.000Z",
+            "by": {
+              "kind": "agent",
+              "keyId": "k1",
+              "holderId": "u1",
+              "label": "Claude"
+            },
+            "message": "Ready for your OK."
+          }
+        ],
+        "people": {
+          "u1": {
+            "name": "Jacob"
+          },
+          "u2": {
+            "name": "Maya"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "about": "search_events: upcoming events, one with published art.",
+  "input": {
+    "query": "startup"
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"events\":[{\"id\":\"43north-finals-2026\",\"name\":\"43North Finals 2026\",\"imagePath\":\"/events/43north-finals-2026.jpg\",\"imageAlt\":\"Founders and judges on stage beneath the 43North Finals wordmark\",\"imageSourceUrl\":\"https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg\",\"host\":\"43North\",\"venue\":\"Shea's Buffalo Theatre / Buffalo\",\"dateOrCadence\":\"2026-10-05 to 2026-10-09; Finals in early October\",\"nextDate\":\"2026-10-05\",\"audience\":\"startups investors Buffalo community\",\"type\":\"startup pitch competition\",\"checkedAt\":null,\"sourceUrl\":\"https://43north.org/founders/finals/\",\"detailUrl\":\"https://buffaloprojects.com/events/43north-finals-2026\",\"source\":{\"organization\":\"43North\"}},{\"id\":\"makeopensource\",\"name\":\"MakeOpenSource\",\"imagePath\":null,\"imageAlt\":null,\"imageSourceUrl\":null,\"host\":\"MakeOpenSource\",\"venue\":\"O'Brian Hall Room 5\",\"dateOrCadence\":\"Wednesdays at 4:00 PM during Fall/Spring semesters\",\"nextDate\":\"2026-12-16\",\"audience\":\"undergraduate and graduate programmers\",\"type\":\"student club\",\"checkedAt\":null,\"sourceUrl\":\"https://engineering.buffalo.edu/computer-science-engineering/people/professional-and-student-organizations/makeopensource.html\",\"detailUrl\":\"https://buffaloprojects.com/events/makeopensource\",\"source\":{\"organization\":\"MakeOpenSource\"}},{\"id\":\"infotech-wny-betas-2026\",\"name\":\"InfoTech WNY BETAS 2026\",\"imagePath\":null,\"imageAlt\":null,\"imageSourceUrl\":null,\"host\":\"InfoTech WNY\",\"venue\":\"The Powerhouse Buffalo\",\"dateOrCadence\":\"2026-10-28 4:00 PM to 9:00 PM\",\"nextDate\":\"2026-10-28\",\"audience\":\"technology companies and professionals\",\"type\":\"technology awards\",\"checkedAt\":null,\"sourceUrl\":\"https://infotechwny.starchapter.com/meetinginfo.php?p_or_f=f\",\"detailUrl\":\"https://buffaloprojects.com/events/infotech-wny-betas-2026\",\"source\":{\"organization\":\"InfoTech WNY\"}}],\"pagination\":{\"totalMatching\":3,\"nextOffset\":null},\"coverage\":{\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"generatedAt\":\"2026-10-23T11:30:00.000Z\"}}"
+      }
+    ],
+    "structuredContent": {
+      "events": [
+        {
+          "id": "43north-finals-2026",
+          "name": "43North Finals 2026",
+          "imagePath": "/events/43north-finals-2026.jpg",
+          "imageAlt": "Founders and judges on stage beneath the 43North Finals wordmark",
+          "imageSourceUrl": "https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg",
+          "host": "43North",
+          "venue": "Shea's Buffalo Theatre / Buffalo",
+          "dateOrCadence": "2026-10-05 to 2026-10-09; Finals in early October",
+          "nextDate": "2026-10-05",
+          "audience": "startups investors Buffalo community",
+          "type": "startup pitch competition",
+          "checkedAt": null,
+          "sourceUrl": "https://43north.org/founders/finals/",
+          "detailUrl": "https://buffaloprojects.com/events/43north-finals-2026",
+          "source": {
+            "organization": "43North"
+          }
+        },
+        {
+          "id": "makeopensource",
+          "name": "MakeOpenSource",
+          "imagePath": null,
+          "imageAlt": null,
+          "imageSourceUrl": null,
+          "host": "MakeOpenSource",
+          "venue": "O'Brian Hall Room 5",
+          "dateOrCadence": "Wednesdays at 4:00 PM during Fall/Spring semesters",
+          "nextDate": "2026-12-16",
+          "audience": "undergraduate and graduate programmers",
+          "type": "student club",
+          "checkedAt": null,
+          "sourceUrl": "https://engineering.buffalo.edu/computer-science-engineering/people/professional-and-student-organizations/makeopensource.html",
+          "detailUrl": "https://buffaloprojects.com/events/makeopensource",
+          "source": {
+            "organization": "MakeOpenSource"
+          }
+        },
+        {
+          "id": "infotech-wny-betas-2026",
+          "name": "InfoTech WNY BETAS 2026",
+          "imagePath": null,
+          "imageAlt": null,
+          "imageSourceUrl": null,
+          "host": "InfoTech WNY",
+          "venue": "The Powerhouse Buffalo",
+          "dateOrCadence": "2026-10-28 4:00 PM to 9:00 PM",
+          "nextDate": "2026-10-28",
+          "audience": "technology companies and professionals",
+          "type": "technology awards",
+          "checkedAt": null,
+          "sourceUrl": "https://infotechwny.starchapter.com/meetinginfo.php?p_or_f=f",
+          "detailUrl": "https://buffaloprojects.com/events/infotech-wny-betas-2026",
+          "source": {
+            "organization": "InfoTech WNY"
+          }
+        }
+      ],
+      "pagination": {
+        "totalMatching": 3,
+        "nextOffset": null
+      },
+      "coverage": {
+        "checkedAt": "2026-10-23T11:17:15.262Z",
+        "generatedAt": "2026-10-23T11:30:00.000Z"
+      }
+    }
+  }
+}

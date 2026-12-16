@@ -1,0 +1,84 @@
+{
+  "about": "show_buffalo_opportunities: a picked shortlist of jobs and events.",
+  "input": {
+    "jobs": [
+      "43north-jobs-43north-org-jobs:a3e68280-67ae-4e0f-864e-5af0dca04c14"
+    ],
+    "events": ["43north-finals-2026"]
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"jobs\":[{\"id\":\"43north-jobs-43north-org-jobs:a3e68280-67ae-4e0f-864e-5af0dca04c14\",\"title\":\"Commercial Operations Manager\",\"employer\":\"Centivo\",\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"freshness\":\"current\",\"applicationUrl\":\"https://jobs.ashbyhq.com/centivo/a3e68280-67ae-4e0f-864e-5af0dca04c14?utm_source=jobs.43north.org\",\"workMode\":\"remote\",\"employmentType\":\"full_time\",\"postedAt\":\"2026-09-14T00:00:00Z\",\"deadline\":null,\"location\":{\"display\":\"Buffalo, New York, United States; Remote\"},\"source\":{\"organization\":\"43North\",\"sourceUrl\":\"https://jobs.43north.org/jobs\"},\"compensation\":{\"provenance\":\"disclosed\",\"display\":\"$110,000–$120,000 per year\"},\"facts\":{\"pay\":{\"value\":{\"min\":110000,\"max\":120000,\"period\":\"year\",\"currency\":\"USD\"},\"quote\":null,\"origin\":\"source-field\"}},\"attributes\":{\"workMode\":{\"value\":\"remote\",\"basis\":\"posting\"}}}],\"events\":[{\"id\":\"43north-finals-2026\",\"name\":\"43North Finals 2026\",\"imagePath\":\"/events/43north-finals-2026.jpg\",\"imageAlt\":\"Founders and judges on stage beneath the 43North Finals wordmark\",\"imageSourceUrl\":\"https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg\",\"host\":\"43North\",\"venue\":\"Shea's Buffalo Theatre / Buffalo\",\"dateOrCadence\":\"2026-10-05 to 2026-10-09; Finals in early October\",\"nextDate\":\"2026-10-05\",\"audience\":\"startups investors Buffalo community\",\"type\":\"startup pitch competition\",\"checkedAt\":null,\"sourceUrl\":\"https://43north.org/founders/finals/\",\"detailUrl\":\"https://buffaloprojects.com/events/43north-finals-2026\",\"source\":{\"organization\":\"43North\"}}],\"unavailable\":[]}"
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": "43north-jobs-43north-org-jobs:a3e68280-67ae-4e0f-864e-5af0dca04c14",
+          "title": "Commercial Operations Manager",
+          "employer": "Centivo",
+          "checkedAt": "2026-10-23T11:17:15.262Z",
+          "freshness": "current",
+          "applicationUrl": "https://jobs.ashbyhq.com/centivo/a3e68280-67ae-4e0f-864e-5af0dca04c14?utm_source=jobs.43north.org",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "postedAt": "2026-09-14T00:00:00Z",
+          "deadline": null,
+          "location": {
+            "display": "Buffalo, New York, United States; Remote"
+          },
+          "source": {
+            "organization": "43North",
+            "sourceUrl": "https://jobs.43north.org/jobs"
+          },
+          "compensation": {
+            "provenance": "disclosed",
+            "display": "$110,000–$120,000 per year"
+          },
+          "facts": {
+            "pay": {
+              "value": {
+                "min": 110000,
+                "max": 120000,
+                "period": "year",
+                "currency": "USD"
+              },
+              "quote": null,
+              "origin": "source-field"
+            }
+          },
+          "attributes": {
+            "workMode": {
+              "value": "remote",
+              "basis": "posting"
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "43north-finals-2026",
+          "name": "43North Finals 2026",
+          "imagePath": "/events/43north-finals-2026.jpg",
+          "imageAlt": "Founders and judges on stage beneath the 43North Finals wordmark",
+          "imageSourceUrl": "https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg",
+          "host": "43North",
+          "venue": "Shea's Buffalo Theatre / Buffalo",
+          "dateOrCadence": "2026-10-05 to 2026-10-09; Finals in early October",
+          "nextDate": "2026-10-05",
+          "audience": "startups investors Buffalo community",
+          "type": "startup pitch competition",
+          "checkedAt": null,
+          "sourceUrl": "https://43north.org/founders/finals/",
+          "detailUrl": "https://buffaloprojects.com/events/43north-finals-2026",
+          "source": {
+            "organization": "43North"
+          }
+        }
+      ],
+      "unavailable": []
+    }
+  }
+}

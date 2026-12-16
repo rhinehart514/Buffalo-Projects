@@ -18,9 +18,17 @@ export const projectsHtmlOutput = resolve(
   "src/adapters/mcp/generated/projects-card-html.ts",
 );
 
-export async function buildWebDiscoveryApp({
-  outputPath = discoveryHtmlOutput,
-} = {}) {
+// The widget reads four HSL channel triplets. They are the foundations'
+// live, action, pressed and ink colors (src/styles/foundations.css).
+export const cardTokenCss = [
+  "--blue-300: 210.1 100% 52%;",
+  "--blue-500: 212.3 100% 47.6%;",
+  "--blue-900: 212.3 100% 36.1%;",
+  "--neutral-0: 240 10% 3.9%;",
+].join("\n");
+
+/** Published event art, shrunk to data URLs the discovery card embeds. */
+export async function discoveryMedia() {
   // Reuse Next's pinned, already-installed image encoder; no new dependency.
   const assetRequire = createRequire(
     new URL("../package.json", import.meta.url),
@@ -57,14 +65,14 @@ export async function buildWebDiscoveryApp({
       throw new Error(`Discovery image exceeds budget: ${path}`);
     media[path] = `data:image/webp;base64,${bytes.toString("base64")}`;
   }
-  // The widget reads four HSL channel triplets. They are the foundations'
-  // live, action, pressed and ink colors (src/styles/foundations.css).
-  const tokenCss = [
-    "--blue-300: 210.1 100% 52%;",
-    "--blue-500: 212.3 100% 47.6%;",
-    "--blue-900: 212.3 100% 36.1%;",
-    "--neutral-0: 240 10% 3.9%;",
-  ].join("\n");
+  return media;
+}
+
+export async function buildWebDiscoveryApp({
+  outputPath = discoveryHtmlOutput,
+} = {}) {
+  const media = await discoveryMedia();
+  const tokenCss = cardTokenCss;
   const webRequire = createRequire(new URL("../package.json", import.meta.url));
   const prettier = webRequire("prettier");
   const formatting = await prettier.resolveConfig(discoveryHtmlOutput);

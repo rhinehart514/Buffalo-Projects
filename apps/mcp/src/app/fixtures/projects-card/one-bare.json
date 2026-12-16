@@ -1,0 +1,20 @@
+{
+  "about": "A brand-new project: no measures, no now, no sources.",
+  "result": {
+    "json": {
+      "now": [],
+      "record": {
+        "project": {
+          "id": "new",
+          "name": "Untitled",
+          "line": null
+        },
+        "state": {
+          "stage": "idea",
+          "sources": []
+        },
+        "measures": null
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "about": "buffalo.team with no teamId: the teams you are on.",
+  "result": {
+    "json": {
+      "teams": [
+        {
+          "id": "t1",
+          "name": "469 Franklin",
+          "role": "owner"
+        },
+        {
+          "id": "t2",
+          "name": "UB Hacking organizers",
+          "role": "member"
+        }
+      ]
+    }
+  }
+}

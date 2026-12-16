@@ -1,0 +1,49 @@
+{
+  "about": "Names and lines far longer than anyone should write.",
+  "result": {
+    "json": {
+      "projects": [
+        {
+          "project": {
+            "id": "long",
+            "name": "The Western New York Regional Cooperative Open Data Infrastructure Initiative For Municipal Transparency",
+            "line": "A deliberately long line that keeps going well past where a card would like it to stop, so we can see how it wraps or truncates at chat widths, including a URL-ish token https://example.com/a/very/long/path/that/does/not/break"
+          },
+          "state": {
+            "stage": "building",
+            "activity": [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9],
+            "sources": [
+              {
+                "kind": "repo",
+                "label": "an-organization-with-a-long-name/a-repository-with-an-even-longer-name"
+              }
+            ]
+          }
+        },
+        {
+          "project": {
+            "id": "busy-one",
+            "name": "Harbor Lights",
+            "line": "Live map of open slips at the Buffalo waterfront."
+          },
+          "state": {
+            "stage": "live",
+            "activity": [0, 1, 2, 0, 0, 3, 0, 0, 1, 0, 2, 0, 4, 1],
+            "sources": [
+              {
+                "kind": "repo",
+                "label": "harbor/lights"
+              },
+              {
+                "kind": "site",
+                "label": "harborlights.app"
+              }
+            ],
+            "lastMovementAt": "2026-12-16T10:00:00.000Z",
+            "attention": []
+          }
+        }
+      ]
+    }
+  }
+}

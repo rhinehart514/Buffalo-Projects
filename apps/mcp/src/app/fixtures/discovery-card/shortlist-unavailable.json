@@ -1,0 +1,67 @@
+{
+  "about": "A shortlist where some picks are gone.",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"jobs\":[{\"id\":\"43north-jobs-43north-org-jobs:96d3d654-96d5-459b-b320-f96a6fccb8c8\",\"title\":\"Associate Consultant, Customer Energy Solutions\",\"employer\":\"E Source\",\"checkedAt\":\"2026-10-23T11:17:15.262Z\",\"freshness\":\"current\",\"applicationUrl\":\"https://jobs.ashbyhq.com/e-source/96d3d654-96d5-459b-b320-f96a6fccb8c8?utm_source=jobs.43north.org\",\"workMode\":\"remote\",\"employmentType\":\"full_time\",\"postedAt\":\"2026-10-15T00:00:00Z\",\"deadline\":null,\"location\":{\"display\":\"United States\"},\"source\":{\"organization\":\"43North\",\"sourceUrl\":\"https://jobs.43north.org/jobs\"},\"compensation\":{\"provenance\":\"disclosed\",\"display\":\"$61,000–$82,000 per year\"},\"facts\":{\"pay\":{\"value\":{\"min\":61000,\"max\":82000,\"period\":\"year\",\"currency\":\"USD\"},\"quote\":null,\"origin\":\"source-field\"}},\"attributes\":{\"workMode\":{\"value\":\"remote\",\"basis\":\"posting\"}}}],\"events\":[],\"unavailable\":[{\"kind\":\"job\",\"id\":\"gone-1\"},{\"kind\":\"event\",\"id\":\"gone-2\"}]}"
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": "43north-jobs-43north-org-jobs:96d3d654-96d5-459b-b320-f96a6fccb8c8",
+          "title": "Associate Consultant, Customer Energy Solutions",
+          "employer": "E Source",
+          "checkedAt": "2026-10-23T11:17:15.262Z",
+          "freshness": "current",
+          "applicationUrl": "https://jobs.ashbyhq.com/e-source/96d3d654-96d5-459b-b320-f96a6fccb8c8?utm_source=jobs.43north.org",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "postedAt": "2026-10-15T00:00:00Z",
+          "deadline": null,
+          "location": {
+            "display": "United States"
+          },
+          "source": {
+            "organization": "43North",
+            "sourceUrl": "https://jobs.43north.org/jobs"
+          },
+          "compensation": {
+            "provenance": "disclosed",
+            "display": "$61,000–$82,000 per year"
+          },
+          "facts": {
+            "pay": {
+              "value": {
+                "min": 61000,
+                "max": 82000,
+                "period": "year",
+                "currency": "USD"
+              },
+              "quote": null,
+              "origin": "source-field"
+            }
+          },
+          "attributes": {
+            "workMode": {
+              "value": "remote",
+              "basis": "posting"
+            }
+          }
+        }
+      ],
+      "events": [],
+      "unavailable": [
+        {
+          "kind": "job",
+          "id": "gone-1"
+        },
+        {
+          "kind": "event",
+          "id": "gone-2"
+        }
+      ]
+    }
+  }
+}
