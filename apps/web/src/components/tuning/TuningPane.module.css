@@ -1,0 +1,229 @@
+/* The tuning pane (development only): an inspector floating on shadow-float,
+   so it reads as a tool over the page rather than part of it. It is drawn in
+   the same tokens it tunes, so it changes with the page. */
+
+.corner {
+  position: fixed;
+  border: 1px solid transparent;
+  right: calc(var(--spacing) * 4);
+  bottom: calc(var(--spacing) * 4);
+  z-index: calc(var(--z-toast) + 1);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+}
+
+.pane {
+  position: fixed;
+  right: calc(var(--spacing) * 4);
+  bottom: calc(var(--spacing) * 16);
+  z-index: calc(var(--z-toast) + 1);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--container-modal), calc(100vw - var(--spacing) * 8));
+  max-height: min(720px, calc(100dvh - var(--spacing) * 24));
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-menu);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.count {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: var(--tracking-normal);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ab {
+  flex: none;
+  width: calc(var(--spacing) * 36);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(var(--spacing) * 2);
+}
+
+.groupName {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4)
+    calc(var(--spacing) * 1);
+  background: var(--color-card);
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-micro--line-height);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+}
+
+.row[data-changed] {
+  background: var(--color-hover);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+}
+
+.token {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-changed] .token {
+  color: var(--color-link);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.swatch {
+  flex: none;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  cursor: pointer;
+}
+
+.swatch::-webkit-color-swatch-wrapper {
+  padding: calc(var(--spacing) * 1);
+}
+
+.swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-tag);
+}
+
+.swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--radius-tag);
+}
+
+.slider {
+  flex: 1 1 50%;
+  min-width: 0;
+  accent-color: var(--color-action);
+}
+
+.value {
+  flex: 1 1 50%;
+  min-width: 0;
+  height: var(--size-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+.none {
+  margin: 0;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  color: var(--color-ink-3);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+}
+
+.said {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+
+/* A phone: a sheet across the foot, over the search bar. */
+@media (max-width: 639px) {
+  .corner {
+    bottom: calc(var(--spacing) * 20 + env(safe-area-inset-bottom));
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 1);
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  .pane {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 70dvh;
+    border-radius: var(--radius-menu) var(--radius-menu) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

@@ -91,6 +91,7 @@ export {
   ShareNetworkIcon as Share2,
   ScanIcon as Scan,
   ShieldCheckIcon as ShieldCheck,
+  SlidersHorizontalIcon as SlidersHorizontal,
   DeviceMobileIcon as Smartphone,
   SparkleIcon as Sparkles,
   SunIcon as Sun,

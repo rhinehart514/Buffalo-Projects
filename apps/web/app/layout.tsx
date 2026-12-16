@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import "@/styles/globals.css";
 import "@/styles/component-foundation.css";
+import { DevTuning } from "@/components/tuning/DevTuning";
 import { DoorSaid } from "@/emailDoor/DoorSaid";
 import { canvasFonts } from "@/fonts/funnel";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -112,6 +113,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </ViewTransition>
         <DoorSaid />
+        <DevTuning />
       </body>
     </html>
   );

@@ -118,5 +118,6 @@ Restore `tsconfig.json` and `next-env.d.ts` after a `NEXT_DIST_DIR` build.
 - Index: `src/components/INDEX.md`, kept complete by `index-in-sync`.
 - Values for people, read by `design-gate.json`: the root `DESIGN.md`.
 - Tokens: `src/styles/foundations.css`, mirrored in `src/tokens/foundations.ts`.
+- Tuning: in development, ` (or the corner button) opens the tuning pane (`src/components/tuning`): every token in `foundations.css` as a slider, colour or text field, set live on `:root`, with Source and Tuned to compare, and Write back to edit just those lines in the file. It is compiled out of a production build. A colour written back also needs its mirror in `src/tokens/foundations.ts`; `foundations.test.ts` fails until it matches.
 
 When corrected on something this file does not cover, add the "not X, use Y" line here in the same change. A rule broken twice becomes a lint rule or an audit check whose message names the fix.
