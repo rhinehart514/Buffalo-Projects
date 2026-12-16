@@ -53,7 +53,9 @@ export type RateLimitClass =
   | "api.mcp-ip" // 120/min per IP, before any key lookup
   // Measurement admission: whether a request is counted, never whether it is served.
   | "api.outbound-click-listing" // 1/day per IP + listing + link
-  | "api.outbound-click-visitor-day"; // counted outbound clicks per IP per day
+  | "api.outbound-click-visitor-day" // counted outbound clicks per IP per day
+  | "census.visitor-day" // 1 per connection per Buffalo day: a new visitor
+  | "census.visitor-day-views"; // counted page views per connection per day
 
 /** The identifier for classes that meter everyone together. */
 export const GLOBAL_RATE_LIMIT_KEY = "global";
@@ -291,6 +293,19 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.outbound-click-visitor-day": {
     backend: "firestore",
     limit: OUTBOUND_CLICKS_PER_VISITOR_DAY,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "census.visitor-day": {
+    backend: "firestore",
+    limit: 1,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  // A person reads a few dozen pages a day; past this a connection is a script.
+  "census.visitor-day-views": {
+    backend: "firestore",
+    limit: 300,
     window: "86400 s",
     windowSeconds: 86400,
   },
