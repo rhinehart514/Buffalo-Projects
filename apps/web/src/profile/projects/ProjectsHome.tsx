@@ -500,6 +500,15 @@ export function ProjectsHome({
           return;
         case "backBurner":
           setTyped("");
+          if (
+            yours.status === "ready" &&
+            yours.value?.projects.some(
+              (p) => p.project.id === intent.project.id && p.role !== "owner",
+            )
+          ) {
+            failed("Only its owner moves it to the back burner.");
+            return;
+          }
           void moveToBackBurner(
             intent.project.id,
             intent.project.name,
@@ -569,9 +578,11 @@ export function ProjectsHome({
   // would be blanks. The newest project and its one step stand in for it.
   // Its readings decide once held, so a source just added keeps this in
   // place until the table has the charts it read, never a row of blanks.
+  // Only your own: a teammate's project is theirs to connect.
+  const owned = projects.filter((item) => item.role === "owner");
   const unread =
-    projects.length > 0 &&
-    projects.every((item) => {
+    owned.length > 0 &&
+    owned.every((item) => {
       const held =
         readings.status === "ready"
           ? readings.value[item.project.id]
@@ -583,9 +594,9 @@ export function ProjectsHome({
   // Once a source is added, the step stays to say what it proved until
   // the person moves on to the table.
   const first =
-    (landed ? projects.find((item) => item.project.id === landed) : null) ??
+    (landed ? owned.find((item) => item.project.id === landed) : null) ??
     (unread
-      ? projects.reduce((newest, item) =>
+      ? owned.reduce((newest, item) =>
           (item.since ?? "") > (newest.since ?? "") ? item : newest,
         )
       : null);
@@ -600,6 +611,7 @@ export function ProjectsHome({
             id: item.project.id,
             name: item.project.name,
             href: item.project.path,
+            owner: item.ownerName,
           })),
           readings: readings.value,
           waiting,
@@ -897,10 +909,13 @@ export function ProjectsHome({
         ) : null}
         {uid && !reading ? (
           <TeamPanel
-            projects={all.map((item) => ({
-              id: item.project.id,
-              name: item.project.name,
-            }))}
+            // Only an owner puts a project in a team.
+            projects={all
+              .filter((item) => item.role === "owner")
+              .map((item) => ({
+                id: item.project.id,
+                name: item.project.name,
+              }))}
           />
         ) : null}
         {askingWants ? (

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FirstStep } from "./FirstStep";
-import { EditableName, projectFrame } from "./frame";
+import { EditableName, projectFrame, whoseWords } from "./frame";
 import { deleteWithUndo } from "./leaving";
 import { CrosshairProvider, measureViews } from "./measures/charts";
 import { HealthOpen } from "./measures/HealthOpen";
@@ -89,6 +89,9 @@ function failed(text: string) {
  * weeks a lane per kind of evidence, the rest of its measures, then five
  * rows of its record and its sources. Peek draws the same pieces smaller.
  * Settings (name, sources, people, sharing, facts, delete) open in a sheet.
+ * Someone on it who doesn't own it (its team, or its owners added them)
+ * reads the same record with one quiet line of whose it is, and none of the
+ * owner's controls: no settings, sharing, sources to add or lines to show.
  * Visitors never see this; they get ProjectView.
  */
 export function ProjectRoom({
@@ -99,6 +102,8 @@ export function ProjectRoom({
   owner: OwnerControls;
 }) {
   const router = useRouter();
+  // Only its owner changes it; anyone else on it reads and records.
+  const mine = page.isOwner;
   const [project, setProject] = useState(page.project);
   useEffect(() => setProject(page.project), [page.project]);
   // Its row in Your projects, from the cache every signed-in page shares.
@@ -134,7 +139,7 @@ export function ProjectRoom({
   // No source of its own yet: the idea's card, until its first source lands
   // and the person moves on to its measures.
   const [stepping, setStepping] = useState(
-    () => !page.project.sources.some((source) => !source.confirm),
+    () => mine && !page.project.sources.some((source) => !source.confirm),
   );
   const [allLines, setAllLines] = useState(false);
 
@@ -299,25 +304,26 @@ export function ProjectRoom({
     readings.again();
   };
 
-  const settingsSheet = settings ? (
-    <div data-instrument="">
-      <Sheet
-        title="Project settings"
-        onClose={() => {
-          setSettings(false);
-          setAttaching(false);
-        }}
-      >
-        <div className={room["settings"]}>
-          <section className={styles["pane"]}>
-            <h3 className={styles["paneHead"]}>Name</h3>
-            <EditableName name={project.name} onRename={rename} />
-          </section>
-          {panes}
-        </div>
-      </Sheet>
-    </div>
-  ) : null;
+  const settingsSheet =
+    settings && mine ? (
+      <div data-instrument="">
+        <Sheet
+          title="Project settings"
+          onClose={() => {
+            setSettings(false);
+            setAttaching(false);
+          }}
+        >
+          <div className={room["settings"]}>
+            <section className={styles["pane"]}>
+              <h3 className={styles["paneHead"]}>Name</h3>
+              <EditableName name={project.name} onRename={rename} />
+            </section>
+            {panes}
+          </div>
+        </Sheet>
+      </div>
+    ) : null;
   const gear = (
     <Button
       variant="ghost"
@@ -331,12 +337,20 @@ export function ProjectRoom({
   );
 
   // Share sits beside the gear; the chip by the name opens the same panel.
-  const tools = (
+  const tools = mine ? (
     <>
       {gear}
       <ShareButton projectId={project.id} name={project.name} />
     </>
-  );
+  ) : null;
+  // Whose it is and its team, when it isn't yours.
+  const whose = mine
+    ? null
+    : whoseWords({
+        role: page.role ?? "viewer",
+        ownerName: page.builder.name,
+        team: item?.value.team ?? null,
+      });
 
   // An idea is the same card /projects shows right after it starts: its
   // Stage and one question, where it lives. Measures, facts and sources
@@ -367,11 +381,24 @@ export function ProjectRoom({
       <PageBar
         crumbs={[{ label: "Projects", href: "/projects" }]}
         title={project.name}
-        purpose={measured ? "Where it stands, from what it’s connected to" : ""}
+        purpose={
+          measured && mine ? "Where it stands, from what it’s connected to" : ""
+        }
         stamp={stamp}
-        beside={<SharingChip projectId={project.id} name={project.name} />}
+        beside={
+          mine ? (
+            <SharingChip projectId={project.id} name={project.name} />
+          ) : (
+            // Whose it is stays in the bar on a phone too, where purpose hides.
+            <span className={room["whose"]}>{whose}</span>
+          )
+        }
         tools={tools}
-        action={<NextRung stage={stage} onAttach={() => openSettings(true)} />}
+        action={
+          mine ? (
+            <NextRung stage={stage} onAttach={() => openSettings(true)} />
+          ) : null
+        }
       />
       <CrosshairProvider>
         <div className={room["stack"]}>
@@ -419,11 +446,15 @@ export function ProjectRoom({
                 <section className={room["band"]}>
                   <HealthOpen
                     health={r.health}
-                    fixes={{
-                      projectId: project.id,
-                      onAdded: again,
-                      onConnect: () => openSettings(true),
-                    }}
+                    fixes={
+                      mine
+                        ? {
+                            projectId: project.id,
+                            onAdded: again,
+                            onConnect: () => openSettings(true),
+                          }
+                        : null
+                    }
                   />
                 </section>
                 <section className={room["band"]} aria-label="Twelve weeks">
@@ -472,7 +503,7 @@ export function ProjectRoom({
                 ) : allLines ? (
                   <AllLines
                     lines={project.lines}
-                    onShow={(line, to) => void show(line, to)}
+                    onShow={mine ? (line, to) => void show(line, to) : null}
                   />
                 ) : (
                   <RecordRows label="Latest facts" rows={records} />
@@ -505,12 +536,14 @@ export function ProjectRoom({
                       );
                     })}
                 </ul>
-                <WaitingSources
-                  projectId={project.id}
-                  sources={project.sources}
-                  onChecked={again}
-                  onRemove={(source) => void unlink(source)}
-                />
+                {mine ? (
+                  <WaitingSources
+                    projectId={project.id}
+                    sources={project.sources}
+                    onChecked={again}
+                    onRemove={(source) => void unlink(source)}
+                  />
+                ) : null}
               </section>
             </div>
           </div>
@@ -623,7 +656,8 @@ function AllLines({
   onShow,
 }: {
   lines: readonly PublicLine[];
-  onShow: (line: PublicLine, published: boolean) => void;
+  /** The owner's switch for each line; null for anyone else on it. */
+  onShow: ((line: PublicLine, published: boolean) => void) | null;
 }) {
   return (
     <div className={styles["days"]}>
@@ -656,7 +690,7 @@ function AllLines({
                     {sourceWord(line.source)} · {checkedAgo(line.checkedAt)}
                   </small>
                 </span>
-                {line.publishable && times === 1 ? (
+                {onShow && line.publishable && times === 1 ? (
                   <Switch
                     checked={line.published}
                     label={`Show “${line.title}” to people you share it with`}
