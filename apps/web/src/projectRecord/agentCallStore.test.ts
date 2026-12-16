@@ -73,6 +73,11 @@ describe("callTarget", () => {
     expect(
       target("buffalo.record", { projectId: "bad id!", events: [1, 2] }),
     ).toEqual({ projectId: null, teamId: null, detail: { count: 2 } });
+    expect(
+      target("buffalo.onboard", {
+        candidates: [{ repo: "ana/live" }, { repo: "ana/tool" }],
+      }),
+    ).toEqual({ projectId: null, teamId: null, detail: { count: 2 } });
     expect(target("buffalo.project", "nonsense")).toEqual({
       projectId: null,
       teamId: null,
@@ -92,6 +97,15 @@ describe("callWords", () => {
     expect(callWords("buffalo.attach", "ky", true, { kind: "site" })).toBe(
       "Attached a site to ky",
     );
+    expect(callWords("buffalo.team_ask", null, false, { kind: "start" })).toBe(
+      "Asked you to start a team",
+    );
+    expect(callWords("buffalo.team_ask", null, false, { kind: "join" })).toBe(
+      "Read a team’s join link",
+    );
+    expect(callWords("buffalo.team_ask", null, false, { kind: "put-in" })).toBe(
+      "Asked you to change a team",
+    );
     expect(callWords("buffalo.record", "zod", true, { count: 1 })).toBe(
       "Added 1 update to zod",
     );
@@ -101,6 +115,12 @@ describe("callWords", () => {
         withKey: false,
       }),
     ).toBe("Asked for a link to connect Stripe to ky");
+    expect(callWords("buffalo.onboard", null, false, { count: 3 })).toBe(
+      "Checked 3 repos and sites to bring in",
+    );
+    expect(callWords("buffalo.onboard", null, false, { count: 0 })).toBe(
+      "Read what to bring in",
+    );
     expect(callWords("buffalo.project", null, true, {})).toBe(
       "Read a project’s page",
     );

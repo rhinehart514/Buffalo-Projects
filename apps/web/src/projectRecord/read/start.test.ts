@@ -9,7 +9,7 @@ import {
   revokeAgentKey,
   verifyAgentKey,
 } from "../store";
-import { attachAndRead, startProject } from "./start";
+import { attachAndRead, planStart, startProject } from "./start";
 import { fakeWeb, json, repoAnswer, text } from "./testWeb";
 
 import { forgetAddressChecks } from "@/projectRecord/check/addressCheck";
@@ -348,5 +348,78 @@ describe("attaching through an agent", () => {
     expect(
       eventsOf(fixture.values, idea.project.id).map((event) => event.title),
     ).toContain("Add checkout");
+  });
+});
+
+describe("the plan before a start", () => {
+  it("says new, yours, taken or invalid by the rule a start uses, and writes nothing", async () => {
+    const fixture = createFirestoreFixture();
+    const mine = await startProject(
+      fixture.db,
+      agent("ana"),
+      live,
+      now,
+      deps(),
+    );
+    await startProject(
+      fixture.db,
+      personGrant("ben"),
+      { ...live, clientId: "ben", repo: "ana/tool" },
+      now,
+      deps(),
+    );
+    const idea = await startProject(
+      fixture.db,
+      agent("ana"),
+      { clientId: "idea:van", name: "Van", line: "", status: "active" },
+      now,
+    );
+    const before = JSON.stringify([...fixture.values.entries()]);
+    const plan = (input: Parameters<typeof planStart>[2]) =>
+      planStart(fixture.db, agent("ana"), input, deps());
+
+    expect(await plan({ clientId: "x", repo: "ana/fresh" })).toMatchObject({
+      status: "new",
+      wanted: [{ kind: "repo", label: "ana/fresh" }],
+    });
+    expect(
+      await plan({ clientId: "x", repo: "https://github.com/ana/live" }),
+    ).toMatchObject({
+      status: "yours",
+      project: { id: mine.project.id, name: "Live" },
+    });
+    // The same clientId is the same project, sources or not.
+    expect(await plan({ clientId: "idea:van" })).toMatchObject({
+      status: "yours",
+      project: { id: idea.project.id },
+    });
+    expect(await plan({ clientId: "x", repo: "ana/tool" })).toEqual({
+      status: "taken",
+      wanted: expect.any(Array),
+      note: "ana/tool already belongs to another project",
+    });
+    expect(await plan({ clientId: "x", repo: "not a repo" })).toEqual({
+      status: "invalid",
+      note: "Use owner/name or a repository URL",
+    });
+    expect(
+      await plan({ clientId: "x", site: "ftp://live.example.com" }),
+    ).toEqual({
+      status: "invalid",
+      note: "site: use a public http(s) address",
+    });
+    expect(JSON.stringify([...fixture.values.entries()])).toBe(before);
+  });
+
+  it("works for a key that only reads, which could never start one", async () => {
+    const fixture = createFirestoreFixture();
+    await startProject(fixture.db, agent("ana"), live, now, deps());
+    const reader = agent("ana", { scopes: ["read"] });
+    expect(
+      await planStart(fixture.db, reader, { repo: "ana/live" }, deps()),
+    ).toMatchObject({ status: "yours", project: { name: "Live" } });
+    expect(
+      await planStart(fixture.db, reader, { repo: "ana/new" }, deps()),
+    ).toMatchObject({ status: "new" });
   });
 });

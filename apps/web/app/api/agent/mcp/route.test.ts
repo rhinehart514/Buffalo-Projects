@@ -334,7 +334,9 @@ describe("/api/agent/mcp", () => {
     expect(
       instructions.indexOf("buffalo.project with no projectId"),
     ).toBeLessThan(instructions.indexOf("buffalo.project {"));
-    expect(instructions).not.toMatch(/briefVersion|loop|board|boundar/iu);
+    expect(instructions).not.toMatch(
+      /briefVersion|loop|(?<!on)board|boundar/iu,
+    );
 
     // 2. tools/list: every id an agent must pass says where it comes from.
     const listed = await reply(await post(rpc("tools/list", undefined, auth)));

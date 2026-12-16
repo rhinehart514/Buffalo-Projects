@@ -2,6 +2,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as recordStore from "@/projectRecord/store";
+import * as teamAsks from "@/teams/asks";
 import * as store from "@/teams/store";
 import * as table from "@/teams/tableStore";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
@@ -98,6 +99,10 @@ const spies = {
   write: vi.spyOn(table, "writeValue").mockResolvedValue(null),
   moveIn: vi.spyOn(table, "moveProjectIn").mockResolvedValue(undefined),
   moveOut: vi.spyOn(table, "takeProjectOut").mockResolvedValue(undefined),
+  ask: vi.spyOn(teamAsks, "askTeamChange").mockResolvedValue({
+    asked: [],
+    team: null,
+  }),
 };
 
 const base = "https://buffaloprojects.com/api/teams";
@@ -123,6 +128,8 @@ const projects = await import("../[teamId]/projects/[projectId]/route");
 const columns = await import("../[teamId]/columns/route");
 const groupings = await import("../[teamId]/groupings/route");
 const values = await import("../[teamId]/values/route");
+const teamAsk = await import("../[teamId]/asks/route");
+const looseAsk = await import("../asks/route");
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => vi.restoreAllMocks());
@@ -491,5 +498,80 @@ describe("team routes", () => {
       ).status,
     ).toBe(400);
     expect(spies.write).not.toHaveBeenCalled();
+  });
+
+  it("take a key's asks: put-in and column on a team, start and join without one", async () => {
+    spies.verifyKey.mockResolvedValue(agentGrant);
+    const onTeam = await teamAsk.POST(
+      keyed(`${base}/t1/asks`, {
+        method: "POST",
+        body: JSON.stringify({ kind: "put-in", projectIds: ["p1"] }),
+      }),
+      params({ teamId: "t1" }),
+    );
+    expect(onTeam.status).toBe(201);
+    expect(spies.ask).toHaveBeenLastCalledWith(
+      expect.anything(),
+      agentGrant,
+      "t1",
+      { kind: "put-in", projectIds: ["p1"] },
+      expect.any(Date),
+    );
+    const start = await looseAsk.POST(
+      keyed(`${base}/asks`, {
+        method: "POST",
+        body: JSON.stringify({
+          kind: "start",
+          name: " Studio ",
+          projectIds: ["p1", "p2"],
+        }),
+      }),
+    );
+    expect(start.status).toBe(201);
+    expect(spies.ask).toHaveBeenLastCalledWith(
+      expect.anything(),
+      agentGrant,
+      null,
+      { kind: "start", name: "Studio", projectIds: ["p1", "p2"] },
+      expect.any(Date),
+    );
+    spies.ask.mockResolvedValueOnce({
+      join: {
+        name: "Studio",
+        on: false,
+        link: `https://buffaloprojects.com/projects?join=${"z".repeat(32)}`,
+        note: "Give your person this link",
+      },
+    });
+    const join = await looseAsk.POST(
+      keyed(`${base}/asks`, {
+        method: "POST",
+        body: JSON.stringify({ kind: "join", link: "z".repeat(32) }),
+      }),
+    );
+    expect(join.status).toBe(200);
+    expect(await join.json()).toMatchObject({ join: { name: "Studio" } });
+    // A malformed ask never reaches the store; no route joins anyone.
+    for (const body of [
+      { kind: "start", name: "", projectIds: ["p1"] },
+      { kind: "start", name: "Studio", projectIds: [] },
+      { kind: "join", link: "" },
+      { kind: "join", link: "x".repeat(501) },
+    ]) {
+      expect(
+        (
+          await looseAsk.POST(
+            keyed(`${base}/asks`, {
+              method: "POST",
+              body: JSON.stringify(body),
+            }),
+          )
+        ).status,
+      ).toBe(400);
+    }
+    expect(spies.ask).toHaveBeenCalledTimes(3);
+    expect(spies.join).not.toHaveBeenCalled();
+    expect(spies.create).not.toHaveBeenCalled();
+    spies.verifyKey.mockResolvedValue(null);
   });
 });

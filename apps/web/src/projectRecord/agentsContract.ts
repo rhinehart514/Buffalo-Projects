@@ -99,9 +99,9 @@ export const SCOPE_WORDS = {
 /** What the store keeps of one call: the tool and which record, never its arguments' text. */
 export const agentCallDetailSchema = z
   .object({
-    /** Events sent with buffalo.record, projects with buffalo.start. */
+    /** Events sent with buffalo.record, projects with buffalo.start, candidates with buffalo.onboard. */
     count: z.number().int().min(0).max(1000).optional(),
-    /** The source kind buffalo.attach attached. */
+    /** The source kind buffalo.attach attached, or what buffalo.team_ask asked. */
     kind: z.string().max(40).optional(),
     /** The connector buffalo.connect named. */
     connector: z.string().max(40).optional(),
@@ -152,6 +152,7 @@ export type AgentCallsView = z.infer<typeof agentCallsViewSchema>;
 /** Record tools that only read. Everything else changes something. */
 const READ_TOOLS: ReadonlySet<string> = new Set([
   "buffalo.project",
+  "buffalo.onboard",
   "buffalo.funding",
   "buffalo.handoffs",
   "buffalo.team",
@@ -184,6 +185,7 @@ function whose(name: string | null): string {
 const BASE_VERB: readonly (readonly [string, string])[] = [
   ["Read ", "read "],
   ["Started ", "start "],
+  ["Checked ", "check "],
   ["Added ", "add "],
   ["Attached ", "attach "],
   ["Connected ", "connect "],
@@ -218,6 +220,10 @@ export function callWords(
       return hasProject
         ? `Read ${whose(projectName)} page`
         : "Read your projects";
+    case "buffalo.onboard":
+      return detail.count
+        ? `Checked ${count(detail.count, "repo or site", "repos and sites")} to bring in`
+        : "Read what to bring in";
     case "buffalo.start":
       return `Started ${count(detail.count, "project")}`;
     case "buffalo.record":
@@ -247,7 +253,11 @@ export function callWords(
     case "buffalo.column":
       return `Filled in a team column for ${p}`;
     case "buffalo.team_ask":
-      return "Asked you to change a team";
+      return detail.kind === "start"
+        ? "Asked you to start a team"
+        : detail.kind === "join"
+          ? "Read a team’s join link"
+          : "Asked you to change a team";
     case "buffalo.week":
       return "Read your week";
     default:
