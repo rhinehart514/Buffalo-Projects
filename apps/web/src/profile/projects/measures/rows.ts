@@ -1,18 +1,20 @@
+import { needOf } from "./needs";
 import type { MeasureKey } from "./words";
 
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 // How the Projects rows are arranged (12/14): what arrived since the last
-// look rises to the top, projects quiet fourteen days or more fold into one
-// row, and the command field's view narrows them. Pure, so tests hold it.
+// look rises to the top, then what needs the person (12/16, needs.ts),
+// projects quiet fourteen days or more fold into one row, and the command
+// field's view narrows them. Pure, so tests hold it.
 
 /** The parts of a project's readings the row rules read. */
 export type RowReading = Pick<
   ProjectReadings,
-  "sinceEvidence" | "arrived" | "reports" | "checkedAt"
+  "sinceEvidence" | "arrived" | "reports" | "checkedAt" | "quiet"
 > & {
-  readonly measures: Pick<ProjectReadings["measures"], "weekDays">;
+  readonly measures: Pick<ProjectReadings["measures"], "weekDays" | "pace">;
 };
 
 /** What the command field asked to see. */
@@ -80,7 +82,12 @@ export function arrangeRows<T extends Rowish>(
         read[a.id]?.arrived?.latest ?? "",
       ),
     );
-  const rest = inView.filter((row) => !read[row.id]?.arrived);
+  // What needs the person comes next, before what is going as usual.
+  const needs = (row: T) => needOf(row.id, read[row.id]) !== null;
+  const rest = [
+    ...inView.filter((row) => !read[row.id]?.arrived && needs(row)),
+    ...inView.filter((row) => !read[row.id]?.arrived && !needs(row)),
+  ];
   // Asked for by name or for quiet ones: nothing folds.
   if (view.kind !== "all") {
     return { shown: [...arrived, ...rest], folded: [] };

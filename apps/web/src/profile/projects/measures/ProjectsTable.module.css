@@ -151,29 +151,45 @@
   overscroll-behavior: contain;
 }
 
-/* A lead figure drawn as one face per project: seals, or hourglasses. */
-/* One line of faces: each at its own size while there is room, all
-   narrowing together when there isn't (seven fit in a phone's tile). */
-/* A row of faces stands on the lead row's floor, where its bars and lines
-   end, not in the middle of the chart's height. */
-.faces {
-  display: grid;
-  grid-auto-columns: minmax(0, max-content);
-  grid-auto-flow: column;
-  gap: calc(var(--spacing) * 1);
-  align-items: end;
-  justify-content: start;
-  min-height: 40px;
+/* What needs you (12/16): the verdict before the figures, in reading type.
+   Names are links; the reasons stay ink. Nothing needing you reads calmer. */
+.needs {
+  margin: 0;
+  padding-block: calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
 }
 
-.faces > svg {
-  width: 100%;
-  height: auto;
+.needs[data-calm] {
+  color: var(--color-ink-2);
 }
 
-@media (min-width: 640px) {
-  .faces {
-    gap: calc(var(--spacing) * 2);
+.needsLead {
+  color: var(--color-warn-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.needs[data-calm] .needsLead {
+  color: var(--color-ink);
+}
+
+.needsName {
+  border-radius: var(--radius-tag);
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+}
+
+.needsName:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .needsName:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
@@ -220,4 +236,12 @@
   font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+
+/* Under a project's name: its Stage in words, then what arrived. */
+.headNote {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
 }
