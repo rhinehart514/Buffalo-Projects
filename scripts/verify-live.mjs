@@ -241,11 +241,6 @@ export async function createRollout({
   }
 }
 
-/** While every page shows "Something fun is coming" (12/16), pages answer 503 on purpose. */
-function comingSoon(response) {
-  return response.status === 503 && response.headers.get("x-coming-soon") === "1";
-}
-
 /** The surfaces a release must not break. Each returns null or a failure. */
 export function smokeChecks(base) {
   return [
@@ -265,7 +260,6 @@ export function smokeChecks(base) {
       name: "GET /jobs",
       async run(fetcher) {
         const response = await get(fetcher, `${base}/jobs`);
-        if (comingSoon(response)) return null;
         return response.ok ? null : `answered ${response.status}`;
       },
     },
@@ -280,7 +274,6 @@ export function smokeChecks(base) {
         if (!match) return "sitemap lists no /jobs/* page";
         const page = new URL(match[1]);
         const response = await get(fetcher, `${base}${page.pathname}`);
-        if (comingSoon(response)) return null;
         return response.ok ? null : `${page.pathname} answered ${response.status}`;
       },
     },
