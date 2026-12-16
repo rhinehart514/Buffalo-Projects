@@ -908,6 +908,54 @@ export function findRingsWithoutEdge({ file, source }) {
   return findings;
 }
 
+/**
+ * A rule that sets the display face without its spacing. The body sets
+ * tabular figures for columns of numbers, and Cal Sans's tabular feature
+ * widens its word space fourfold (2px to 7.8px at 13px): "Community   Puzzle".
+ * Its own space, drawn for 32px, runs small names together: "MakeaHolidayCard!".
+ * (DESIGN.md rule 7)
+ */
+export function findDisplayWithoutSpacing({ file, source }) {
+  if (!file.endsWith(".css") || isGeneratedFile(file)) return [];
+  const root = parseCss(file, source);
+  if (!root) return [];
+  const findings = [];
+  root.walkRules((rule) => {
+    let face = null;
+    let figures = false;
+    let spacing = false;
+    rule.each((node) => {
+      if (node.type !== "decl") return;
+      if (
+        node.prop === "font-family" &&
+        /^var\(--font-display\)/u.test(node.value.trim())
+      )
+        face = node;
+      if (
+        node.prop === "font-variant-numeric" &&
+        node.value.trim() === "normal"
+      )
+        figures = true;
+      if (
+        node.prop === "word-spacing" &&
+        node.value.includes("--word-spacing-display")
+      )
+        spacing = true;
+    });
+    if (!face || (figures && spacing)) return;
+    const context = rule.selector.replace(/\s+/gu, " ").trim();
+    findings.push({
+      file,
+      line: face.source?.start?.line ?? 1,
+      name: "display face without its spacing",
+      value: context,
+      context,
+      sample: context.slice(0, 240),
+    });
+  });
+  return findings;
+}
+
 export const UI_TOKEN_FINDING_NAMES = [
   "blue gradient",
   "literal typography",
@@ -920,10 +968,13 @@ export const UI_TOKEN_FINDING_NAMES = [
   "hover outside hover media",
   "card on a line",
   "ring without an edge",
+  "display face without its spacing",
 ];
 
 /** The fix each ratcheted token finding names when it fails --check. */
 export const UI_TOKEN_FINDING_FIXES = {
+  "display face without its spacing":
+    "next to font-family: var(--font-display) add font-variant-numeric: normal and word-spacing: var(--word-spacing-display); tabular figures widen Cal Sans's word space fourfold and its own space runs names together below 32px",
   "ring without an edge":
     "put border: 1px solid transparent on the element under its shadow ring; forced-colors mode drops box-shadow and keeps the border",
   "hover outside hover media":

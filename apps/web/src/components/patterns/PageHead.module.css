@@ -191,6 +191,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
@@ -267,6 +268,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
@@ -308,6 +310,7 @@
   font-size: var(--text-number);
   letter-spacing: var(--text-number--letter-spacing);
   font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
   line-height: var(--text-number--line-height);
 }
 .figures dt {

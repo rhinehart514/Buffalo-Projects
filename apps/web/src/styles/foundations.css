@@ -325,6 +325,10 @@
      calc(35 * var(--ch)) hold from the first frame. */
   --ch: 0.663em; /* Geist */
   --ch-display: 0.614em; /* Cal Sans */
+  /* Cal Sans's own word space is 0.15em, drawn for 32px titles; at 13 and
+     15 it runs names together ("MakeaHolidayCard!"). This brings it to
+     Geist's 0.25em. */
+  --word-spacing-display: 0.1em;
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;
@@ -364,10 +368,11 @@
   }
 
   /* Names and titles keep proportional figures; tabular ones are for
-     columns of numbers. */
+     columns of numbers, and in Cal Sans they widen each word space fourfold. */
   :where(h1, h2),
   .font-display {
     font-variant-numeric: normal;
+    word-spacing: var(--word-spacing-display);
   }
 
   ::selection {
