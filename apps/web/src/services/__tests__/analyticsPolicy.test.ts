@@ -8,6 +8,10 @@ import {
   isAnalyticsHostAllowed,
 } from "../analyticsPolicy";
 import AnalyticsService from "../analyticsService";
+import type { TrackedEvent } from "../trackingPlan";
+
+/** Delivery tests use their own names; product code can only send planned events. */
+const unplanned = (name: string) => name as TrackedEvent;
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -44,7 +48,7 @@ describe("analytics environment and URL policy", () => {
     vi.stubEnv("NEXT_PUBLIC_ENABLE_ANALYTICS", "true");
     vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ID", "G-TEST");
     localStorage.setItem("buffalo-analytics-consent", "granted");
-    AnalyticsService.track("development_event");
+    AnalyticsService.track(unplanned("development_event"));
     await AnalyticsService.initialize();
     expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
   });

@@ -15,10 +15,11 @@ import {
   analyticsPrivatePath,
   isAnalyticsHostAllowed,
 } from "./analyticsPolicy";
+import type { ConversionType, TrackedEvent } from "./trackingPlan";
 
 type AnalyticsProperties = Record<string, unknown>;
 interface AnalyticsEvent {
-  name: string;
+  name: TrackedEvent;
   properties?: AnalyticsProperties;
   timestamp?: number;
 }
@@ -149,7 +150,8 @@ class AnalyticsService {
     });
   }
 
-  static track(eventName: string, properties?: AnalyticsProperties) {
+  /** Only events on the tracking plan (`trackingPlan.ts`) can be sent. */
+  static track(eventName: TrackedEvent, properties?: AnalyticsProperties) {
     if (!this.canCollect()) {
       return;
     }
@@ -224,7 +226,7 @@ class AnalyticsService {
   }
 
   static trackConversion(
-    type: string,
+    type: ConversionType,
     value?: number,
     details?: AnalyticsProperties,
   ) {

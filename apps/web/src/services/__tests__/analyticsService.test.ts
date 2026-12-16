@@ -2,6 +2,10 @@
 // @vitest-environment-options {"url":"https://buffaloprojects.com/"}
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type AnalyticsServiceClass from "../analyticsService";
+import type { TrackedEvent } from "../trackingPlan";
+
+/** Delivery tests use their own names; product code can only send planned events. */
+const unplanned = (name: string) => name as TrackedEvent;
 
 let AnalyticsService: typeof AnalyticsServiceClass;
 
@@ -61,7 +65,7 @@ describe("AnalyticsService", () => {
     localStorage.removeItem("buffalo-analytics-consent");
     removeTags();
     await freshAnalytics();
-    AnalyticsService.track("bs_sheet_open");
+    AnalyticsService.track(unplanned("bs_sheet_open"));
     await AnalyticsService.initialize();
     expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
     AnalyticsService.setConsent(true);
@@ -75,13 +79,13 @@ describe("AnalyticsService", () => {
       configurable: true,
       value: false,
     });
-    AnalyticsService.track("waiting_event");
+    AnalyticsService.track(unplanned("waiting_event"));
     AnalyticsService.setConsent(false);
     Object.defineProperty(window.navigator, "onLine", {
       configurable: true,
       value: true,
     });
-    AnalyticsService.track("denied_event");
+    AnalyticsService.track(unplanned("denied_event"));
     await AnalyticsService.initialize();
     expect(window).toHaveProperty("ga-disable-G-TEST", true);
     AnalyticsService.setConsent(true);
@@ -104,7 +108,7 @@ describe("AnalyticsService", () => {
       value: "1",
     });
     try {
-      AnalyticsService.track("private_event");
+      AnalyticsService.track(unplanned("private_event"));
       expect(sent("private_event")).toHaveLength(0);
     } finally {
       Object.defineProperty(navigator, "doNotTrack", {
@@ -174,8 +178,10 @@ describe("AnalyticsService", () => {
   });
 
   it("records a valued conversion with its currency", () => {
-    AnalyticsService.trackConversion("signup", 25, { source: "invite" });
-    expect(sent("conversion_signup")).toEqual([
+    AnalyticsService.trackConversion("cohort_interest_registered", 25, {
+      source: "invite",
+    });
+    expect(sent("conversion_cohort_interest_registered")).toEqual([
       expect.objectContaining({ value: 25, currency: "USD", source: "invite" }),
     ]);
   });
@@ -219,7 +225,7 @@ describe("AnalyticsService", () => {
     window.dataLayer = [];
     await freshAnalytics();
 
-    AnalyticsService.track("queued_event", { value: 7 });
+    AnalyticsService.track(unplanned("queued_event"), { value: 7 });
     await AnalyticsService.initialize();
 
     expect(document.querySelector('script[src*="G-TEST"]')).not.toBeNull();
@@ -234,7 +240,7 @@ describe("AnalyticsService", () => {
     window.dataLayer = [];
     await freshAnalytics();
     vi.stubEnv("NEXT_PUBLIC_ENABLE_ANALYTICS", "false");
-    AnalyticsService.track("disabled_event");
+    AnalyticsService.track(unplanned("disabled_event"));
     await AnalyticsService.initialize();
     expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
 
@@ -243,7 +249,7 @@ describe("AnalyticsService", () => {
       configurable: true,
       value: false,
     });
-    AnalyticsService.track("offline_event");
+    AnalyticsService.track(unplanned("offline_event"));
     await AnalyticsService.initialize();
     expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
     expect(sentEvents()).toHaveLength(0);
@@ -263,7 +269,7 @@ describe("AnalyticsService", () => {
       }),
     });
     expect(() =>
-      AnalyticsService.track("safe_failure", { value: 1 }),
+      AnalyticsService.track(unplanned("safe_failure"), { value: 1 }),
     ).not.toThrow();
   });
 

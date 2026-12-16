@@ -55,6 +55,8 @@ const WEB_APPLICATION_LAYERS = new Set([
   "week",
   // The release log links each day's release to the feeds it shipped.
   "releases",
+  // The visitor census reads analytics policy, the rate limiter and storage.
+  "census",
 ]);
 const WEB_DOMAIN_OWNERS = new Set([
   "domain",

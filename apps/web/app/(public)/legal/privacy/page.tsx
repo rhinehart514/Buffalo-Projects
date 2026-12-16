@@ -25,7 +25,7 @@ const SECTIONS = [
   },
   {
     heading: "Optional analytics",
-    body: "If you allow analytics cookies, Google Analytics measures public page views, visits to a job or event's original source, and successful Tuesday night signup and planning actions. These actions are counts, not revenue, job applications or event attendance. We include only selected campaign labels and remove Map search text, recovery tokens and URL fragments from these events. Analytics stays off when you decline or your browser sends a Global Privacy Control or Do Not Track signal. You can change your choice at the bottom of this page. Event-level data is retained for fourteen months; standard aggregate reports can remain available longer.",
+    body: "We count visits ourselves without cookies: each page adds one to a daily total for its section, and a visit's first page adds the name of the site that sent it (such as google.com), never the page or search you came from. To count each visitor once a day, our rate limiter briefly keeps a one-way keyed hash of your connection and that day, never the address itself, so one day's visitors can't be linked to the next. This count is off when you decline analytics or your browser sends a Global Privacy Control or Do Not Track signal. If you allow analytics cookies, Google Analytics measures public page views, visits to a job or event's original source, and successful Tuesday night signup and planning actions. These actions are counts, not revenue, job applications or event attendance. We include only selected campaign labels and remove Map search text, recovery tokens and URL fragments from these events. Analytics stays off when you decline or your browser sends a Global Privacy Control or Do Not Track signal. You can change your choice at the bottom of this page. Event-level data is retained for fourteen months; standard aggregate reports can remain available longer.",
   },
   {
     heading: "What is public",
@@ -33,7 +33,7 @@ const SECTIONS = [
   },
   {
     heading: "Third parties",
-    body: "TypeSafe processes ordinary-language Map searches. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. Vercel Web Analytics counts page views without cookies; it receives only the page path and campaign tags, and it is off for anyone who declines analytics or sends a Global Privacy Control or Do Not Track signal. We do not send these providers data for advertising.",
+    body: "TypeSafe processes ordinary-language Map searches. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, and Firebase hosts the site and provides authentication and data storage. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",

@@ -11,6 +11,7 @@ import {
 import { sendVerificationEmail } from "./sendVerificationEmail";
 
 import { say } from "@/components/patterns/Say/say";
+import AnalyticsService from "@/services/analyticsService";
 import { useAuthStore } from "@/stores/authStore";
 
 export function useSaveSearchDependencies(): SaveSearchDependencies {
@@ -32,6 +33,11 @@ export function useSaveSearchDependencies(): SaveSearchDependencies {
     navigate: (path) => router.push(path),
     request: alertsRequest,
     announce: (outcome) => {
+      if (outcome.status === "saved") {
+        AnalyticsService.track("alert_subscribed", {
+          verified: outcome.verified,
+        });
+      }
       if (outcome.status === "error") {
         say({
           look: "toast",
