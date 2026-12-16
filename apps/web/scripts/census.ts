@@ -97,6 +97,7 @@ async function main() {
           week: {
             ...week,
             landings: Object.fromEntries(week.landings),
+            campaigns: Object.fromEntries(week.campaigns),
             sections: Object.fromEntries(week.sections),
           },
           coverage,
@@ -117,6 +118,9 @@ async function main() {
   );
   console.log(`  Page views:             ${week.views}`);
   console.log(`  Visits by site:         ${top(week.landings, 6) || "none"}`);
+  console.log(
+    `  Visits by link label:   ${top(week.campaigns, 6) || "none"}  (share, mcp, alerts…)`,
+  );
   console.log(`  Sections:               ${top(week.sections, 6) || "none"}`);
   console.log(`  Automated, not counted: ${week.bots}`);
   console.log(

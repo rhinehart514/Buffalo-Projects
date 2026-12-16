@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import {
   CENSUS_ENDPOINT,
   CENSUS_WEEK_KEY,
+  campaignLabel,
   weekReturn,
   isoWeekOf,
   type CensusPing as Ping,
@@ -35,6 +36,7 @@ export function firstPing(
   pathname: string,
   referrer: string,
   origin: string,
+  search = "",
 ): Ping {
   let fromUs = false;
   try {
@@ -48,6 +50,10 @@ export function firstPing(
   const ping: Ping = { p: pathname, l: 1 };
   if (referrer) {
     ping.r = referrer;
+  }
+  const campaign = campaignLabel(search);
+  if (campaign) {
+    ping.c = campaign;
   }
   return ping;
 }
@@ -124,7 +130,12 @@ export function CensusPing() {
     }
     const ping = loaded.current
       ? { p: pathname }
-      : firstPing(pathname, document.referrer, window.location.origin);
+      : firstPing(
+          pathname,
+          document.referrer,
+          window.location.origin,
+          window.location.search,
+        );
     loaded.current = true;
     if (document.visibilityState === "visible") {
       send(ping);
