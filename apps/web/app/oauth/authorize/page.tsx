@@ -4,6 +4,7 @@ import { AuthorizeScreen } from "./screen";
 
 import { FormPage } from "@/components/patterns/FormPage";
 import { Plate } from "@/components/ui/Plate";
+import { offerClaudeDoor } from "@/lib/claudeDoor";
 import {
   OAuthError,
   parseAuthorizeRequest,
@@ -67,6 +68,13 @@ export default async function AuthorizePage({
     problem = error.message;
   }
 
+  // Claude adds idp_hint=claude when the person chose Continue with Claude
+  // in its connect dialog: that door leads, every other way stays a click off.
+  const here = `/oauth/authorize?${query.toString()}`;
+  const claudeHref = offerClaudeDoor(query.get("idp_hint") === "claude")
+    ? `/api/auth/claude?redirect=${encodeURIComponent(here)}`
+    : null;
+
   // No route group wraps /oauth, so the page draws its own main landmark.
   return (
     <main id="main-content">
@@ -75,6 +83,7 @@ export default async function AuthorizePage({
           clientName={client.name}
           returnsTo={client.returnsTo}
           query={query.toString()}
+          claudeHref={claudeHref}
         />
       ) : (
         <FormPage width="narrow" title="This sign-in link doesn’t work">

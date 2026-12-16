@@ -1002,6 +1002,7 @@ describe("buffalo.onboard", () => {
         id: z.string(),
         done: z.boolean(),
         says: z.string(),
+        choices: z.array(z.record(z.string(), z.unknown())).optional(),
         call: z
           .object({
             tool: z.string(),
@@ -1123,14 +1124,14 @@ describe("buffalo.onboard", () => {
       ["team", false],
       ["put-in", false],
     ]);
+    expect(steps[0]?.choices).toEqual([
+      { clientId: "ana/fresh", name: "ana/fresh", repo: "ana/fresh" },
+      { clientId: "ana/old", name: "ana/old", repo: "ana/old" },
+    ]);
+    // Nothing is picked for the person: sent as it is, the call is refused.
     expect(steps[0]?.call).toEqual({
       tool: "buffalo.start",
-      arguments: {
-        projects: [
-          { clientId: "ana/fresh", name: "ana/fresh", repo: "ana/fresh" },
-          { clientId: "ana/old", name: "ana/old", repo: "ana/old" },
-        ],
-      },
+      arguments: { projects: [] },
     });
     expect(steps[0]?.says).toContain("never pick for them");
     expect(steps[1]?.says).toContain(`kind: "start", name, projectIds`);
@@ -1170,8 +1171,10 @@ describe("buffalo.onboard", () => {
     ]);
     expect(steps[2]?.call).toEqual({
       tool: "buffalo.team_ask",
-      arguments: { kind: "put-in", teamId: "t1", projectIds: ["p2"] },
+      arguments: { kind: "put-in", teamId: "t1", projectIds: [] },
     });
+    expect(steps[2]?.choices).toEqual([{ id: "p2", name: "Tool" }]);
+    expect(steps[2]?.says).toContain("never pick for them");
     expect(next).toMatch(/^Next: the put-in step/u);
   });
 });

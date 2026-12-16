@@ -6,6 +6,7 @@ import { JoinFromLink } from "./People";
 import styles from "./Record.module.css";
 import { factLabel, sourceWord, STAGE } from "./words";
 
+import { Audience } from "@/components/patterns/Audience";
 import {
   DetailHead,
   DetailPage,
@@ -131,6 +132,9 @@ export function ProjectView({
       side={
         <>
           <DetailProperties>
+            <DetailProperty label="Who sees this">
+              <Audience kind="link" />
+            </DetailProperty>
             <DetailProperty label="Stage">
               <StatusWord status={stage.tone}>{stage.word}</StatusWord>
             </DetailProperty>

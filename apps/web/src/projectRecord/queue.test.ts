@@ -186,6 +186,38 @@ describe("queueOf", () => {
     ]);
   });
 
+  it("leaves a missing source on a teammate's project in its owner's court (12/15)", () => {
+    const queue = queueOf({
+      projects: [{ id: "p3", name: "Kiln", href: "/b/maya/p3", owner: "Maya" }],
+      readings: {
+        p3: reading({
+          health: {
+            urgent: [
+              {
+                why: "not-connected",
+                fact: "Nothing counts people using it yet",
+                part: "usage",
+                points: 33,
+                fills: ["analytics", "payments"],
+              },
+            ],
+          },
+        }),
+      },
+      waiting: null,
+      viewerUid: "me",
+      now: NOW,
+    });
+    expect(queue).toEqual([
+      expect.objectContaining({
+        key: "source:p3:usage",
+        holder: { kind: "person", name: "Maya" },
+        tier: 3,
+        move: { label: "Look", href: "/b/maya/p3", peek: "p3" },
+      }),
+    ]);
+  });
+
   it("clears itself when the evidence changes: the item is simply gone", () => {
     const before = queueOf({
       projects,

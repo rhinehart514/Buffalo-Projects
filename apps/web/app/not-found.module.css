@@ -46,7 +46,7 @@
 .content h1 {
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   line-height: var(--leading-tight);
   letter-spacing: var(--text-page--letter-spacing);

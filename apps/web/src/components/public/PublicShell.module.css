@@ -87,7 +87,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
   text-decoration: none;

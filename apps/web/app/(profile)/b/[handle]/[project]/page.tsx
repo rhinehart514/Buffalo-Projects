@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-/* Owner-only, like /b/[handle]: the not-found boundary opens the owner's project. */
+/* Its people only: the not-found boundary opens the project for its owner or anyone on it. */
 
 export const metadata = {
   title: "Page not found",

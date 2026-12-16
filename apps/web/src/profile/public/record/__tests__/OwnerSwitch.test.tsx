@@ -226,6 +226,40 @@ describe("OwnerSwitch", () => {
     expect(owner.project).toHaveBeenCalledWith("token", "ada", "truckmap");
   });
 
+  it("opens someone else's project for a teammate on it, with none of the owner's controls (12/15)", async () => {
+    const owner = reads({
+      project: vi.fn(async () => ({
+        ok: true as const,
+        value: {
+          ...projectPage(true),
+          isOwner: false,
+          role: "contributor" as const,
+        },
+      })),
+    });
+    render(
+      <NextRouterFrame pathname="/b/ada/truckmap">
+        <OwnerSwitch
+          handle="ada"
+          projectId="truckmap"
+          subscribeToAuth={signedInAs("bea")}
+          reads={owner}
+          pending={<p>Loading your project</p>}
+        >
+          <p>Not found</p>
+        </OwnerSwitch>
+      </NextRouterFrame>,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "TruckMap" }),
+    ).toBeVisible();
+    expect(owner.project).toHaveBeenCalledWith("token", "ada", "truckmap");
+    expect(screen.queryByText("Not found")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Project settings" }),
+    ).toBeNull();
+  });
+
   it("follows your own project's link from an old handle to its address now", async () => {
     const owner = reads();
     const router = recordingRouter();

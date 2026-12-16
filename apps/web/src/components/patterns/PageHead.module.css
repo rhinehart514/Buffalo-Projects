@@ -43,13 +43,14 @@
 }
 /* The bar is navigation, so its title is set like the trail beside it: the
    h1 base rule's Cal Sans draws a 0.155em word space, which reads as
-   "EventsinBuffalo" at 13px. */
+   "EventsinBuffalo" at 13px. Geist keeps its own word space. */
 .barTitle {
   flex: none;
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-sans);
   letter-spacing: var(--tracking-normal);
+  word-spacing: normal;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
@@ -196,7 +197,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
@@ -273,7 +274,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
@@ -315,7 +316,7 @@
   font-size: var(--text-number);
   letter-spacing: var(--text-number--letter-spacing);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   line-height: var(--text-number--line-height);
 }
 .figures dt {

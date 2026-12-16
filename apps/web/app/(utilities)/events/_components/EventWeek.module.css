@@ -170,7 +170,7 @@
 .dayHead b {
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -365,7 +365,7 @@
   background: var(--color-well);
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   color: var(--color-ink-3);
 }
@@ -580,7 +580,7 @@
   background: var(--color-well);
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   letter-spacing: var(--text-page--letter-spacing);
   color: var(--color-ink-3);
@@ -590,7 +590,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -666,7 +666,7 @@
   margin: calc(var(--spacing) * 10) 0 0;
   font-family: var(--font-display);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--font-weight-medium);
@@ -819,7 +819,7 @@
     margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4);
     font-family: var(--font-display);
     font-variant-numeric: normal;
-    word-spacing: var(--word-space-display);
+    word-spacing: var(--word-spacing-display);
     font-size: var(--text-title);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--text-title--letter-spacing);

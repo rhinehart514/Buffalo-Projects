@@ -11,6 +11,7 @@ import {
   AuthInlineButton,
   AuthSubmitButton,
 } from "@/components/auth/FocusShell";
+import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { ButtonLink } from "@/components/ui/Button";
@@ -18,6 +19,7 @@ import { recallDoorEmail } from "@/emailDoor/client";
 import { DoorMoment } from "@/emailDoor/DoorMoment";
 import { DoorTextAction, EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Github } from "@/icons";
+import { SourceMark } from "@/icons/SourceMark";
 import { authContext } from "@/lib/authContext";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
@@ -30,7 +32,12 @@ import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
-export function SignInScreen() {
+export function SignInScreen({
+  offerClaude = false,
+}: {
+  /** Continue with Claude leads: the door is set up and open to this person. */
+  offerClaude?: boolean;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const user = useAuthStore((state) => state.user);
@@ -208,6 +215,10 @@ export function SignInScreen() {
   const gitHubHref = redirect
     ? `/api/auth/github?redirect=${encodeURIComponent(redirect)}`
     : "/api/auth/github";
+  const claudeHref = redirect
+    ? `/api/auth/claude?redirect=${encodeURIComponent(redirect)}`
+    : "/api/auth/claude";
+  const claudeLeads = offerClaude && !isManagementAccess && !linkSent;
 
   if (
     user &&
@@ -255,12 +266,14 @@ export function SignInScreen() {
             ? null
             : forWeek
               ? "Save jobs and events and see what’s new for them. One email link, no password."
-              : "Continue with GitHub and your repositories line up as projects. Or use your email: one link, no password."
+              : claudeLeads
+                ? "Use your Claude account and you’re back in Claude in a moment. Or use your email: one link, no password."
+                : "Continue with GitHub and your repositories line up as projects. Or use your email: one link, no password."
       }
       aside={
         linkSent ? null : (
           <>
-            {forWeek ? (
+            {forWeek || claudeLeads ? (
               <DoorTextAction href={gitHubHref}>
                 Continue with GitHub
               </DoorTextAction>
@@ -354,7 +367,26 @@ export function SignInScreen() {
       ) : (
         <div className="flex flex-col items-start gap-3">
           {/* Claiming an Organization needs an account, not a Builder. */}
-          {isManagementAccess || linkSent || forWeek ? null : (
+          {claudeLeads ? (
+            <>
+              <ButtonLink href={claudeHref}>
+                <SourceMark source="claude" />
+                Continue with Claude
+              </ButtonLink>
+              <p className="text-control text-ink-3">
+                New here? It makes your free account. By continuing you agree to
+                our{" "}
+                <Link href="/legal/terms" className="underline">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link href="/legal/privacy" className="underline">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+            </>
+          ) : isManagementAccess || linkSent || forWeek ? null : (
             <ButtonLink href={gitHubHref}>
               <Github aria-hidden="true" />
               Continue with GitHub

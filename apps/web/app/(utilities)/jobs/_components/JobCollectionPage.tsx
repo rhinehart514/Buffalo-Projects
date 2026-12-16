@@ -37,6 +37,7 @@ import type {
 import {
   groupRoles,
   placeCount,
+  spreadEmployers,
   roleTitle,
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
@@ -216,7 +217,14 @@ function requisitionRow(
     id: group.key,
     label: `${group.title}, ${group.jobs.length} openings`,
     cells: {
-      role: `${group.title}, ${group.jobs.length} openings`,
+      role: (
+        <span className={styles["fold"]}>
+          <span>{group.title}</span>
+          <span className={styles["foldCount"]}>
+            {group.jobs.length} openings
+          </span>
+        </span>
+      ),
       employer: first.employer,
       where: first.city ?? first.location ?? "—",
       pay: sharedPay(group.jobs),
@@ -293,7 +301,8 @@ function placesRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
   const byPlace = [...group.jobs].sort(
     (left, right) =>
       place(left).localeCompare(place(right)) ||
-      storeOf(left).localeCompare(storeOf(right), "en-US", { numeric: true }),
+      storeOf(left).localeCompare(storeOf(right), "en-US", { numeric: true }) ||
+      newestFirst(left, right),
   );
   return {
     id: group.key,
@@ -318,7 +327,17 @@ function placesRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
       title: job.title,
       href: job.detailPath,
       cells: {
-        role: <Link href={job.detailPath}>{storeOf(job)}</Link>,
+        // A store names itself; a town is already in Where, so the role
+        // says when that opening was posted instead of the town twice.
+        role: (
+          <Link href={job.detailPath}>
+            {storeOf(job) !== place(job)
+              ? storeOf(job)
+              : job.postedAt
+                ? `Posted ${formatBuffaloDate(job.postedAt, { year: undefined })}`
+                : "Opening"}
+          </Link>
+        ),
         employer: "",
         where: place(job),
         pay: <Pay job={job} />,
@@ -410,7 +429,7 @@ export function JobList({
   /** When each opening new this week was first seen, in ms, by job id. */
   firstSeen?: ReadonlyMap<string, number>;
 }) {
-  const groups = groupRoles(jobs);
+  const groups = spreadEmployers(groupRoles(jobs));
   const full = groups.slice(0, fullRows);
   const rest = groups
     .slice(fullRows)

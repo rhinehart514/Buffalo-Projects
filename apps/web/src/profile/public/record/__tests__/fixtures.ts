@@ -101,6 +101,7 @@ export function projectPage(owner: boolean): ProjectPage {
   return {
     builder,
     isOwner: owner,
+    role: owner ? "owner" : null,
     project: owner
       ? view
       : { ...view, lines: view.lines.filter((line) => line.published) },

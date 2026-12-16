@@ -24,7 +24,7 @@
   line-height: var(--leading-snug);
   letter-spacing: var(--text-title--letter-spacing);
   font-variant-numeric: normal;
-  word-spacing: var(--word-space-display);
+  word-spacing: var(--word-spacing-display);
 }
 /* The town, small and last: context, not the answer. */
 .town {

@@ -35,7 +35,9 @@ import { forkInputSchema, forkProject } from "@/projectRecord/lineage";
 import {
   readBuilderPage,
   readProjectPage,
+  readProjectsYouAreOn,
   type BuilderPage,
+  type MemberRole,
   type ProjectPage,
 } from "@/projectRecord/publicRead";
 import {
@@ -67,7 +69,9 @@ import {
   type RepoCandidate,
   updateProject,
 } from "@/projectRecord/store";
+import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import { readTeam, teamsOf } from "@/teams/store";
 import { calendarDay } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
@@ -158,7 +162,7 @@ export async function readOwnPage(
   });
 }
 
-/** One of the signed-in builder's own projects, every line on it. */
+/** A project the signed-in builder is on, every line on it. */
 export async function readOwnProject(
   token: string,
   handle: string,
@@ -171,7 +175,8 @@ export async function readOwnProject(
       recordIdSchema.parse(projectId),
       subject.uid,
     );
-    return page?.isOwner ? page : null;
+    // Your own, or someone else's you are on (its record, not its controls).
+    return page && (page.isOwner || page.role !== null) ? page : null;
   });
 }
 
@@ -661,6 +666,16 @@ export interface ProjectAgent {
 
 export interface YourProject {
   readonly project: BuilderPage["projects"][number];
+  /**
+   * Your place on it: "owner" for your own; "contributor" or "viewer" on
+   * someone else's you are on (its team, or its owners added you), which
+   * reads its record and never its owner's controls.
+   */
+  readonly role: MemberRole;
+  /** Whose it is when it isn't yours: its owner's name; null on your own. */
+  readonly ownerName: string | null;
+  /** The team it is in, when you are on that team. */
+  readonly team: { readonly id: string; readonly name: string } | null;
   /** Everyone on it, the signed-in person first. */
   readonly people: readonly {
     readonly uid: string;
@@ -680,8 +695,10 @@ export interface YourProjects {
 }
 
 /**
- * The signed-in builder's projects with the people and agents on each: one
- * record that every teammate and every teammate's agent works on.
+ * Every project the signed-in builder is on, with the people and agents on
+ * each: their own, then the ones someone else owns that they are on (a
+ * team's projects, or one its owners added them to). One record that every
+ * teammate and every teammate's agent works on.
  */
 export async function readYourProjects(
   token: string,
@@ -691,10 +708,44 @@ export async function readYourProjects(
     if (!own?.handle) {
       return null;
     }
-    const page = await readBuilderPage(adminDb, own.handle, subject.uid);
+    const [page, theirs, teams] = await Promise.all([
+      readBuilderPage(adminDb, own.handle, subject.uid),
+      readProjectsYouAreOn(adminDb, subject.uid),
+      teamsOf(subject.uid, adminDb),
+    ]);
     if (!page || "movedTo" in page || !page.isOwner) {
       return null;
     }
+    const onIt = [
+      ...page.projects.map((project) => ({
+        project,
+        role: "owner" as const,
+        ownerName: null,
+      })),
+      ...theirs.map((each) => ({
+        project: each.view,
+        role: each.role,
+        ownerName: each.owner.name,
+      })),
+    ];
+    // Each project names its team only when the person is on that team.
+    const [inTeam, teamNames] = await Promise.all([
+      teamOfProjects(
+        adminDb,
+        onIt.map((each) => each.project.id),
+      ),
+      Promise.all(teams.map((member) => readTeam(member.teamId, adminDb))),
+    ]);
+    const names = new Map(
+      teamNames.flatMap((team) =>
+        team ? [[team.id, team.name] as const] : [],
+      ),
+    );
+    const teamOf = (projectId: string) => {
+      const id = inTeam.get(projectId);
+      const name = id ? names.get(id) : undefined;
+      return id && name ? { id, name } : null;
+    };
     const builders = new Map<string, Awaited<ReturnType<typeof getBuilder>>>();
     const keys = new Map<string, Awaited<ReturnType<typeof listAgentKeys>>>();
     const builderOf = async (uid: string) => {
@@ -710,7 +761,7 @@ export async function readYourProjects(
       return keys.get(uid) ?? [];
     };
     const projects = await Promise.all(
-      page.projects.map(async (project): Promise<YourProject> => {
+      onIt.map(async ({ project, role, ownerName }): Promise<YourProject> => {
         const stored = await loadProject(adminDb, project.id).catch(() => null);
         const memberIds = [
           subject.uid,
@@ -772,7 +823,15 @@ export async function readYourProjects(
           .sort((a, b) =>
             (b.lastUsedAt ?? "").localeCompare(a.lastUsedAt ?? ""),
           );
-        return { project, people, agents, since: stored?.createdAt ?? null };
+        return {
+          project,
+          role,
+          ownerName,
+          team: teamOf(project.id),
+          people,
+          agents,
+          since: stored?.createdAt ?? null,
+        };
       }),
     );
     return { handle: own.handle, name: own.name, projects };
@@ -889,7 +948,8 @@ function sidebarReadingFailed(error: Error): null {
 }
 
 /**
- * What the sidebar shows a signed-in builder: their projects, and the days
+ * What the sidebar shows a signed-in builder: every project they are on
+ * (their own, then a team's or one they were added to), and the days
  * their connected sources saw work, from the same readings as the table.
  * Empty before their Builder exists, so the card still asks for a source.
  */
@@ -901,26 +961,32 @@ export async function readYourShell(
     if (!own?.handle) {
       return shellYours(own?.name ?? null, []);
     }
-    const page = await readBuilderPage(adminDb, own.handle, subject.uid);
+    const now = new Date();
+    const [page, theirs] = await Promise.all([
+      readBuilderPage(adminDb, own.handle, subject.uid),
+      readProjectsYouAreOn(adminDb, subject.uid, now),
+    ]);
     if (!page || "movedTo" in page || !page.isOwner) {
       return null;
     }
-    const now = new Date();
     const grant = personGrant(subject.uid);
+    // Every project they are on, as Projects lists them: their own first.
     const projects = await Promise.all(
-      page.projects.map(async (project) => ({
-        id: project.id,
-        name: project.name,
-        path: project.path,
-        stage: project.stage,
-        picture: project.picture,
-        readings: await readProjectReadings(
-          adminDb,
-          grant,
-          project.id,
-          now,
-        ).catch(sidebarReadingFailed),
-      })),
+      [...page.projects, ...theirs.map((each) => each.view)].map(
+        async (project) => ({
+          id: project.id,
+          name: project.name,
+          path: project.path,
+          stage: project.stage,
+          picture: project.picture,
+          readings: await readProjectReadings(
+            adminDb,
+            grant,
+            project.id,
+            now,
+          ).catch(sidebarReadingFailed),
+        }),
+      ),
     );
     return shellYours(own.name ?? null, projects);
   });
