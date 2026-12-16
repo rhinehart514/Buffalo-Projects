@@ -9,9 +9,11 @@ const reading = (
   progressArrived = 0,
   progress = true,
   checkedAt: string | null = "2026-12-14T06:00:00Z",
+  pace: number | null = 1,
 ): RowReading => ({
   sinceEvidence,
   checkedAt,
+  quiet: sinceEvidence !== null && sinceEvidence >= 14,
   arrived: progressArrived
     ? {
         since: "2026-12-12T12:00:00Z",
@@ -22,7 +24,7 @@ const reading = (
       }
     : null,
   reports: { progress, live: false, saved: true },
-  measures: { weekDays: [sinceEvidence === 1 ? 2 : 0] },
+  measures: { weekDays: [sinceEvidence === 1 ? 2 : 0], pace: [pace] },
 });
 
 const rows = [
@@ -51,6 +53,22 @@ describe("arrangeRows", () => {
     expect(shown.map((r) => r.id)).toEqual(["c", "a", "e"]);
     expect(folded.map((r) => r.id)).toEqual(["d", "b"]);
     expect(foldLabel(folded, read)).toBe("2 quiet · 68 to 80 days");
+  });
+
+  it("puts what needs the person before what is going as usual", () => {
+    const usual = { id: "u", name: "Usual" };
+    const slow = { id: "s", name: "Slow" };
+    const nearly = { id: "n", name: "Nearly" };
+    const { shown } = arrangeRows(
+      [usual, slow, nearly],
+      {
+        u: reading(1),
+        s: reading(1, 0, true, "2026-12-14T06:00:00Z", 0.4),
+        n: reading(10),
+      },
+      { kind: "all" },
+    );
+    expect(shown.map((r) => r.id)).toEqual(["s", "n", "u"]);
   });
 
   it("never folds a project with no source that reports progress", () => {

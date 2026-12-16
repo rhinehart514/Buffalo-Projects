@@ -226,11 +226,29 @@
 
 .table thead th {
   height: var(--size-row);
-  padding-block: 0;
+  padding-block: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
   vertical-align: middle;
+}
+
+.colLabel,
+.colUnit {
+  display: block;
+  white-space: nowrap;
+}
+
+.colUnit {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+}
+
+.stageNote {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
 }
 
 .table thead th:first-child,
@@ -427,6 +445,20 @@
     var(--duration-settle) 1 both;
 }
 
+/* What arrived since the last look keeps a dot after its value until the
+   next look, so it survives being far from where the eye was. */
+.cell[data-changed] .evidenceValue::after,
+.cell[data-changed] .cellValue::after {
+  content: "";
+  display: inline-block;
+  width: calc(var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 1.5);
+  margin-left: calc(var(--spacing) * 1);
+  border-radius: 50%;
+  background: var(--color-live);
+  vertical-align: 1px;
+}
+
 @keyframes arrived {
   0%,
   40% {
@@ -449,7 +481,8 @@
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-ui);
-  text-decoration: underline dotted var(--color-line-strong);
+  /* Visible scent: this number opens what it is made of. */
+  text-decoration: underline dotted var(--color-ink-3);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   white-space: nowrap;

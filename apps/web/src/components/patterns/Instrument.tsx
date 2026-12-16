@@ -265,7 +265,10 @@ export function Figure({
             {unit ? <span className={styles["figureUnit"]}>{unit}</span> : null}
             {delta ? (
               <span className={styles["figureDelta"]}>
-                <span aria-hidden="true">{delta.text}</span>
+                {/* No change draws nothing: a bare "0" reads as a count. */}
+                {delta.same ? null : (
+                  <span aria-hidden="true">{delta.text}</span>
+                )}
                 <span className="sr-only">{delta.label}</span>
               </span>
             ) : null}
@@ -283,6 +286,8 @@ export interface FigureDelta {
   readonly text: string;
   /** Said in full: "2 more than the week before". */
   readonly label: string;
+  /** No change: said to a screen reader, never drawn. */
+  readonly same?: boolean;
 }
 
 /**
@@ -307,6 +312,7 @@ export function deltaOf(
   const sign = change > 0 ? "+" : change < 0 ? "−" : "";
   const size = Math.abs(change);
   return {
+    same: change === 0,
     text: `${sign}${size}${unit ? ` ${unit}` : ""}`,
     label:
       change === 0
@@ -361,6 +367,11 @@ export interface ChartColumn {
   readonly key: string;
   /** Three words or fewer. */
   readonly label: string;
+  /**
+   * What its number counts, under the label (12/16): "of 100", "vs. usual".
+   * Said once in the head so no cell needs words under its value.
+   */
+  readonly unit?: string;
 }
 
 /**
@@ -389,7 +400,10 @@ export function ChartTable({
             <th scope="col">{head}</th>
             {columns.map((column) => (
               <th scope="col" key={column.key}>
-                {column.label}
+                <span className={styles["colLabel"]}>{column.label}</span>
+                {column.unit ? (
+                  <span className={styles["colUnit"]}>{column.unit}</span>
+                ) : null}
               </th>
             ))}
           </tr>
@@ -539,7 +553,11 @@ export function ChartCell({
   tone?: "warn" | undefined;
   /** The value to the right of its chart: an instrument drawn at its own size. */
   side?: boolean;
-  /** Something arrived here since the last look: outlined once, then gone. */
+  /**
+   * Something arrived here since the last look: a link-blue dot after the
+   * value that stays until the next look (12/16), so a change made away from
+   * where someone was looking is still there when they get to it.
+   */
   changed?: boolean;
   /** What the value is made of: an `EvidenceTip`'s body, opened from the value. */
   evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
@@ -567,6 +585,9 @@ export function ChartCell({
               {value ?? " "}
             </span>
           )}
+          {changed ? (
+            <span className="sr-only">New since you last looked.</span>
+          ) : null}
           {children}
         </div>
       </div>
@@ -811,6 +832,14 @@ const STAGE: Readonly<
  * a signal once live, people once used, coins once paid. The word is its
  * name and its tooltip; `word` prints it beside the glyph (Peek, a record).
  */
+/**
+ * A Stage's word under a row's name (12/16): the glyph beside the name is
+ * learned from this, so nobody has to remember what a hammer means.
+ */
+export function StageWord({ stage }: { stage: StageName }) {
+  return <span className={styles["stageNote"]}>{STAGE[stage].word}</span>;
+}
+
 export function StageGlyph({
   stage,
   word = false,

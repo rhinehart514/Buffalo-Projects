@@ -58,6 +58,7 @@ import {
   SinceMark,
   SourceStamp,
   StageGlyph,
+  StageWord,
 } from "@/components/patterns/Instrument";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekNote } from "@/components/patterns/Peek";
@@ -131,19 +132,24 @@ export type Readings =
 
 const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
-/** The table's columns, in measureViews' order. */
+/**
+ * The table's columns, in measureViews' order, each with what its number
+ * counts (12/16). Sessions and When answer no decision at a glance: they
+ * stay in Peek and on the project's page.
+ */
 const COLUMNS = (
   [
-    "health",
-    "days",
-    "pace",
-    "happened",
-    "agents",
-    "sessions",
-    "when",
-    "quiet",
+    ["health", "of 100"],
+    ["days", "of the last 28"],
+    ["pace", "vs. usual"],
+    ["happened", "days of 28"],
+    ["agents", "of saved work"],
+    ["quiet", "days ago"],
   ] as const
-).map((key) => ({ key, label: FORMULAS[key].name }));
+).map(([key, unit]) => ({ key, label: FORMULAS[key].name, unit }));
+const COLUMN_KEYS: ReadonlySet<string> = new Set(
+  COLUMNS.map((column) => column.key),
+);
 
 /** What every measured project's stamp says: whose word, read when. */
 export function stampOf(
@@ -516,7 +522,16 @@ function Table({
     <>
       {/* Figures across projects say nothing the one row doesn't. */}
       {projects.length > 1 ? (
-        <Lead projects={projects} readings={readings} />
+        <Lead
+          projects={projects}
+          readings={readings}
+          onPeek={(projectId) => {
+            const item = projects.find((p) => p.project.id === projectId);
+            if (item) {
+              show(item);
+            }
+          }}
+        />
       ) : null}
       {narrowed ? <p className={styles["note"]}>{narrowed}</p> : null}
       {readings.status === "failed" ? (
@@ -733,7 +748,7 @@ function MeasuredCells({
   r: ProjectReadings;
   changed: ReadonlySet<string>;
 }) {
-  const views = measureViews(r);
+  const views = measureViews(r).filter((view) => COLUMN_KEYS.has(view.key));
   const rest = views.filter((view) => view.key !== "health");
   const nothing = rest.every((view) => view.empty);
   const cell = (view: (typeof views)[number]) =>
@@ -829,18 +844,17 @@ function ProjectHead({
       glyph={<StageGlyph stage={item.project.stage} />}
       name={name}
       note={
-        mark || link ? (
-          <>
-            {mark ? <SinceMark since={mark} /> : null}
-            {link ? (
-              <SharingChip
-                projectId={item.project.id}
-                name={item.project.name}
-                onlyShared
-              />
-            ) : null}
-          </>
-        ) : null
+        <span className={styles["headNote"]}>
+          <StageWord stage={item.project.stage} />
+          {mark ? <SinceMark since={mark} /> : null}
+          {link ? (
+            <SharingChip
+              projectId={item.project.id}
+              name={item.project.name}
+              onlyShared
+            />
+          ) : null}
+        </span>
       }
       presence={presenceOf(r)}
       marks={
