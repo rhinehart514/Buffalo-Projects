@@ -1,41 +1,342 @@
-/* The action queue (12/16): one list before any figure. Whose court leads
-   each row; overdue reads warm; what waits calmly on others reads quiet. */
+/* Needs you (12/16), drawn without a single border (Jacob, 12/16: "ban the
+   borders"). Space and weight separate things; the only edge is the lift of
+   the cards in the deck, which is what makes them a pile. */
 .queue {
+  container-type: inline-size;
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 8);
+}
+
+.layout {
   display: grid;
-  gap: calc(var(--spacing) * 2);
-  padding-block: calc(var(--spacing) * 4);
-  border-bottom: 1px solid var(--color-line);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem);
+  gap: calc(var(--spacing) * 12);
+  align-items: start;
+  max-inline-size: 72rem;
 }
 
-.lead {
+/* ---------- the left: how much is yours, every item as a line ---------- */
+
+.summary {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+
+.eyebrow {
   margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-read);
-  line-height: var(--text-read--line-height);
-}
-
-.lead b {
   color: var(--color-warn-ink);
+  font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
 }
 
-.queue[data-calm] .lead {
-  color: var(--color-ink-2);
+.headline {
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title--line-height);
 }
 
-.queue[data-calm] .lead b {
+.figure {
+  font-size: var(--text-number);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.aside {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-normal);
+}
+
+.notes {
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.index {
+  display: grid;
+  width: 100%;
+  margin: calc(var(--spacing) * 5) 0 calc(var(--spacing) * 1);
+  padding: 0;
+  list-style: none;
+}
+
+/* A line is the item said once; the one in hand is ink, the rest recede. */
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 7rem) minmax(0, 1fr) 4.5rem;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  width: 100%;
+  min-height: 36px;
+  padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 2)
+    calc(var(--spacing) * 4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-ink-3);
+  font: inherit;
+  font-size: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-snap) var(--ease-out);
+}
+
+/* The marker: a dot beside the line in hand. */
+.line::before {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--spacing) * 1);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-glyph);
+  content: "";
+  opacity: 0;
+  transform: translateY(-50%) scale(0.5);
+  transition:
+    opacity var(--duration-snap) var(--ease-out),
+    transform var(--duration-snap) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .line:hover {
+    color: var(--color-ink-2);
+  }
+}
+
+.line[aria-current] {
   color: var(--color-ink);
 }
 
-.count {
-  color: var(--color-ink-2);
+.line[aria-current]::before {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
 }
 
-/* On a wide screen the move stays within reach of the fact it acts on. */
+.line[data-overdue]::before {
+  background: var(--color-warn);
+}
+
+.lineWho {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line[aria-current] .lineWho {
+  font-weight: var(--font-weight-medium);
+}
+
+.lineWhat {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineProject {
+  font-weight: var(--font-weight-medium);
+}
+
+.lineAge {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.line[data-overdue] .lineAge {
+  color: var(--color-warn-ink);
+}
+
+/* ---------- the right: the deck ---------- */
+
+/* Every card shares one cell; the ones behind sit lower and smaller, so the
+   pile's own height says how much is left. Geometry after Sonner's stack
+   (diceui Stack on 21st.dev): 5% smaller and one 12px step lower per card. */
+.deck {
+  display: grid;
+  padding-block-end: calc(var(--deck-depth) * var(--spacing) * 3);
+  isolation: isolate;
+}
+
+.card {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-rows: auto auto 1fr auto;
+  gap: calc(var(--spacing) * 2);
+  min-height: 13.5rem;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-stack);
+  transform: translateY(calc(var(--depth) * var(--spacing) * 3))
+    scale(calc(1 - var(--depth) * 0.05));
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--duration-settle) var(--ease-out),
+    opacity var(--duration-settle) var(--ease-out);
+}
+
+.card:not([data-front]) {
+  opacity: calc(1 - var(--depth) * 0.22);
+}
+
+/* Behind the front card only the card shows, never its words. */
+.card:not([data-front]) > * {
+  visibility: hidden;
+}
+
+.card[data-leaving] {
+  opacity: 0;
+  transform: translateX(32px) rotate(2deg);
+  transition-duration: var(--duration-exit);
+}
+
+.cardHead {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.turn {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.turn[data-you] {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.cardAge {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.card[data-overdue] .cardAge {
+  color: var(--color-warn-ink);
+}
+
+.cardProject {
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.cardFact {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cardFoot {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  margin-top: calc(var(--spacing) * 3);
+}
+
+.pager {
+  display: flex;
+  gap: calc(var(--spacing) * 0.5);
+  align-items: center;
+  margin-left: auto;
+}
+
+.pagerCount {
+  margin-right: calc(var(--spacing) * 1);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.calm {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+}
+
+.title {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .line,
+  .line::before {
+    transition-property: opacity;
+  }
+
+  .card[data-leaving] {
+    transform: translateY(calc(var(--depth) * var(--spacing) * 3));
+  }
+}
+
+/* Narrow (a phone, or a tight pane): the deck leads, the lines follow. */
+@container (max-width: 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 6);
+  }
+
+  .deck {
+    order: -1;
+  }
+
+  .card {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "who age"
+      "what what";
+    row-gap: calc(var(--spacing) * 0.5);
+  }
+
+  .lineWho {
+    grid-area: who;
+  }
+
+  .lineAge {
+    grid-area: age;
+  }
+
+  .lineWhat {
+    grid-area: what;
+  }
+}
+
+/* ---------- Peek: one project's items, as rows on space ---------- */
+
 .list {
-  max-inline-size: 72rem;
   container-type: inline-size;
   display: grid;
+  gap: calc(var(--spacing) * 3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -43,12 +344,12 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) 6.5rem auto;
-  gap: calc(var(--spacing) * 3);
-  align-items: center;
-  min-height: 44px;
-  padding-block: calc(var(--spacing) * 1.5);
-  border-top: 1px solid var(--color-line);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "holder age"
+    "what what"
+    "moves moves";
+  gap: calc(var(--spacing) * 1);
 }
 
 .row[data-calm] {
@@ -57,6 +358,7 @@
 
 .holder {
   overflow: hidden;
+  grid-area: holder;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   text-overflow: ellipsis;
@@ -70,6 +372,8 @@
 
 .what {
   display: flex;
+  flex-wrap: wrap;
+  grid-area: what;
   gap: calc(var(--spacing) * 2);
   align-items: baseline;
   min-width: 0;
@@ -81,13 +385,11 @@
 }
 
 .fact {
-  overflow: hidden;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .age {
+  grid-area: age;
   color: var(--color-ink-2);
   font-family: var(--font-mono);
   font-size: var(--text-meta);
@@ -101,42 +403,12 @@
 
 .moves {
   display: flex;
+  grid-area: moves;
   gap: calc(var(--spacing) * 1);
   align-items: center;
-  justify-content: flex-end;
 }
 
-/* Narrow (a phone, or Peek): whose court and age over the fact, the moves
-   under it. */
-@container (max-width: 40rem) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "holder age"
-      "what what"
-      "moves moves";
-    gap: calc(var(--spacing) * 1);
-  }
-
-  .holder {
-    grid-area: holder;
-  }
-
-  .age {
-    grid-area: age;
-  }
-
-  .what {
-    flex-wrap: wrap;
-    grid-area: what;
-  }
-
-  .fact {
-    white-space: normal;
-  }
-
-  .moves {
-    grid-area: moves;
-    justify-content: flex-start;
-  }
+.line:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
 }
