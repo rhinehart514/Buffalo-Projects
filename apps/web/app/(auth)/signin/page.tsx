@@ -5,6 +5,8 @@ import { SignInScreen } from "./screen";
 
 import { FormPage } from "@/components/patterns/FormPage";
 import { Loader2 } from "@/icons";
+import { authReturnPath } from "@/lib/authReturnPath";
+import { isClaudeConnectorReturn, offerClaudeDoor } from "@/lib/claudeDoor";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -14,7 +16,15 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function SignInPage() {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { redirect } = await searchParams;
+  const offerClaude = offerClaudeDoor(
+    isClaudeConnectorReturn(authReturnPath([redirect].flat()[0] ?? null)),
+  );
   return (
     <Suspense
       fallback={
@@ -30,7 +40,7 @@ export default function SignInPage() {
         </FormPage>
       }
     >
-      <SignInScreen />
+      <SignInScreen offerClaude={offerClaude} />
     </Suspense>
   );
 }
