@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+/**
+ * One aggregate document per Buffalo calendar day. No address, cookie or
+ * identifier. Kept here, not in the store, so the report command can read
+ * it without loading the server's Firebase setup.
+ */
+export const CENSUS_COLLECTION = "censusDays";
+
 const counts = z.map(z.string(), z.number());
 const countsFromObject = z
   .record(z.string(), z.number())

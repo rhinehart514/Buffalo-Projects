@@ -8,6 +8,7 @@ import {
   referrerKey,
   type CensusPing,
 } from "./policy";
+import { CENSUS_COLLECTION } from "./report";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { proxyAddress } from "@/lib/http/proxyAddress";
@@ -15,9 +16,6 @@ import { checkRateLimit } from "@/lib/http/rateLimit";
 import { ipBucket } from "@/lib/ipBucket";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
-
-/** One aggregate document per Buffalo calendar day. No address, cookie or identifier. */
-export const CENSUS_COLLECTION = "censusDays";
 
 const censusKey = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
 
