@@ -5,7 +5,7 @@ description: How Buffalo Projects' web design system is structured, its conventi
 
 # Design system
 
-Paths are relative to `apps/web`. Values, the look and the layout frame are in the root `DESIGN.md`; this file is how the code is built. The pen.dev file `output/design-system/buffalo-design-system.pen` is where the system is designed (read it only through the pencil MCP). `output/` is gitignored, so the Library exists only on Jacob's machine; an agent without it works from `DESIGN.md`, `src/components/INDEX.md` and the Cosmos fixtures. Its Library band (Foundations, Atoms, Molecules, Organisms, Pages) is the intent for components and layouts: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
+Paths are relative to `apps/web`. Values, the look and the layout frame are in the root `DESIGN.md`; this file is how the code is built. The canvas is the pen.dev document `buffalo-projects.pen`: find its uri with the pencil MCP's `get_app_state` and read it only through that MCP. `output/design-system/buffalo-design-system.pen` is retired (last edited Dec 4); never read it. Start at the canvas's "Index · How this canvas is organized" frame: sections 1 to 4 are the spec, 5 is the brief, and 6 (Reference) and 7 (Archive) are not; "Status · What's done and not done" says which routes are drawn. The canvas exists only on Jacob's machine; an agent without it works from `DESIGN.md`, `src/components/INDEX.md` and the Cosmos fixtures. Its Library boards (Foundations, Atoms, Molecules, States, Coverage) is the intent for components and layouts: close the gap in code and mark the atom's Coverage row, never by editing the Library to match old code.
 
 ## Layers
 
