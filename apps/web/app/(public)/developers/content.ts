@@ -204,6 +204,10 @@ export const BUILDER_TOOLS: readonly {
     does: "Your projects with their Stage. One project: its owners’ notes, its updates, and what moves its Stage next. With since: what changed after your last read.",
   },
   {
+    name: "buffalo.now",
+    does: "The first call of a session: what waits on you and your person across every project, the facts about the project that moved most, and what is new in their week. Read only.",
+  },
+  {
     name: "buffalo.onboard",
     does: "Before anything is written: which of your repositories and sites are new, already yours, or on someone else’s project, with your projects, teams and the calls that come next. Writes nothing.",
   },

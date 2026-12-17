@@ -212,6 +212,37 @@ describe("readingsFrom", () => {
     expect(shown.lanes.sold.every((n) => n === 0)).toBe(true);
   });
 
+  it("counts work an agent reported on a source nothing was read from, for the project's people only, and says so", () => {
+    const byAgent = (daysAgo: number): RecordEvent => ({
+      ...event(daysAgo),
+      actor: { kind: "agent", keyId: "k1", holderId: "ada", label: "Claude" },
+    });
+    const told = [byAgent(0), byAgent(2), event(4, "note", "person")];
+    const own = readingsFrom([repo], told, NOW, { privateSources: true });
+    expect(own.measures.daysWorked).toBe(2);
+    expect(own.reported).toEqual({ events: 2, sourceIds: ["s1"] });
+    expect(own.focus).toBe(
+      "2 of the last 28 days had progress. Some of that was reported by your agent, not read by Buffalo Projects.",
+    );
+    // A public card and a Team's table take nobody's word.
+    const shown = readingsFrom([repo], told, NOW);
+    expect(shown.measures.daysWorked).toBe(0);
+    expect(shown.reported).toEqual({ events: 0, sourceIds: [] });
+  });
+
+  it("never counts a report on a source its own reader has read", () => {
+    const told: RecordEvent = {
+      ...event(1),
+      actor: { kind: "agent", keyId: "k1", holderId: "ada", label: "Claude" },
+    };
+    const r = readingsFrom([repo], [event(0), told], NOW, {
+      privateSources: true,
+    });
+    expect(r.measures.daysWorked).toBe(1);
+    expect(r.reported.events).toBe(0);
+    expect(r.focus).toBe("1 of the last 28 days had progress.");
+  });
+
   it("reads agent help from the commits its repositories wrote, the same evidence as the measures", () => {
     const helped = event(0, "commit", "source", { agents: ["Claude"] });
     const typed = event(1, "commit", "person", { agents: ["Codex"] });

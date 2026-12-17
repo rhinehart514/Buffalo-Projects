@@ -60,8 +60,11 @@ import { calendarDay } from "@/time/buffaloDate";
 // one plain fact that heads it. What the table, the project page and
 // buffalo.project show to the project's own people. A private source
 // (Stripe, Plausible, a private repo) counts there only when the caller asks
-// for `privateSources`; a public card and a Team's table never do. Never a
-// number someone typed.
+// for `privateSources`; a public card and a Team's table never do. For those
+// same people only, work their own agent reported on a source we never read
+// (12/17) counts too, and `reported` says how much of it there is. Stage, a
+// public page and anything a reader of ours already read never take a word
+// for it.
 
 /** The kinds of evidence the timeline draws, one lane each, in plain words. */
 export const LANES = ["made", "live", "checked", "used", "sold"] as const;
@@ -190,7 +193,26 @@ export interface ProjectReadings {
    * evidence as the measures; funding counted beside it for its own people.
    */
   readonly health: ProjectHealth;
+  /**
+   * How much of the above a person or their agent reported on a source no
+   * reader of ours has read. Always zero unless `privateSources`.
+   */
+  readonly reported: Reported;
 }
+
+/** Evidence counted on someone's word, not read by one of our readers. */
+export interface Reported {
+  readonly events: number;
+  readonly sourceIds: readonly string[];
+}
+
+/** The kinds of work a person or their agent may report on an unread source. */
+const REPORTED_KINDS: ReadonlySet<RecordEvent["kind"]> = new Set([
+  "commit",
+  "release",
+  "deploy",
+  "measure",
+]);
 
 export interface MeasureReports {
   /** Days worked, pace, sessions, when and quiet: any source but visitors. */
@@ -394,13 +416,35 @@ export function readingsFrom(
       !source.proof && (options.privateSources || source.countsPublicly),
   );
   const byId = new Map(counted.map((source) => [source.id, source]));
-  const bySource = (event: RecordEvent) => {
-    const source = byId.get(event.sourceId ?? "") ?? null;
-    return options.privateSources
-      ? readBySource(event, source)
-      : sourceStandsBehind(event, source) !== null;
-  };
+  const ownRead = (event: RecordEvent) =>
+    readBySource(event, byId.get(event.sourceId ?? "") ?? null);
+  // Sources our own reader has ever written for. What anyone reports on one
+  // of these is never counted: the reader already said it.
+  const readSources = new Set(
+    [...(options.history ?? []), ...events]
+      .filter(ownRead)
+      .map((event) => event.sourceId),
+  );
+  // Work a person or their agent reported on a source no reader of ours has
+  // read (a private repository, a tool we have no reader for): counted for
+  // the project's own people only, and never on a public page.
+  const isReported = (event: RecordEvent) =>
+    options.privateSources === true &&
+    REPORTED_KINDS.has(event.kind) &&
+    (event.actor.kind === "agent" || event.actor.kind === "person") &&
+    byId.has(event.sourceId ?? "") &&
+    !readSources.has(event.sourceId);
+  const bySource = (event: RecordEvent) =>
+    options.privateSources
+      ? ownRead(event) || isReported(event)
+      : sourceStandsBehind(event, byId.get(event.sourceId ?? "") ?? null) !==
+        null;
   const sourced = events.filter(bySource);
+  const reportedEvents = sourced.filter(isReported);
+  const reported: Reported = {
+    events: reportedEvents.length,
+    sourceIds: [...new Set(reportedEvents.flatMap((e) => e.sourceId ?? []))],
+  };
   const sourceOf: SourceOf = (event) => byId.get(event.sourceId ?? "") ?? null;
   const measures = projectMeasures(
     sourced.flatMap((event) => asMeasureEvent(event, sourceOf)),
@@ -478,15 +522,20 @@ export function readingsFrom(
     lastEvidenceAt,
     sinceEvidence,
     quiet: sinceEvidence === null || sinceEvidence >= QUIET_DAYS,
-    focus: focusLine({
-      backBurner,
-      connected,
-      measures,
-      lastEvidenceAt,
-      sinceEvidence,
-      failedCheck:
-        check?.result === "fail" && !check.simulated ? check.name : null,
-    }),
+    focus:
+      focusLine({
+        backBurner,
+        connected,
+        measures,
+        lastEvidenceAt,
+        sinceEvidence,
+        failedCheck:
+          check?.result === "fail" && !check.simulated ? check.name : null,
+      }) +
+      (reported.events > 0
+        ? " Some of that was reported by your agent, not read by Buffalo Projects."
+        : ""),
+    reported,
     agentHelp: agentHelp(sourced, now),
     checkedAt: [...(options.readAt ?? [])].sort().at(-1) ?? null,
     backBurner,
