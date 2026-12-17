@@ -13,6 +13,8 @@ import {
   type HandoffMove,
   type HandoffOutsideMove,
   type HandoffParty,
+  type HandoffRuleId,
+  type HandoffRuleTag,
   type HandoffState,
   type HandoffUpdate,
   type RecordEvent,
@@ -36,6 +38,19 @@ export const HANDOFF_ACCESS_JOB = "access-change";
  * or their own account: who asked never learns which account, if any.
  */
 export const HANDOFF_OUTSIDE_JOB = "outside";
+
+/** The job named on moves a rule makes (12/17): "rule:site-down" and the like. */
+export function ruleJob(rule: HandoffRuleId): string {
+  return `rule:${rule}`;
+}
+
+/** Whether a move was made by a rule, and which. */
+export function movedByRule(
+  move: Pick<HandoffMove, "by"> | undefined,
+  rule: HandoffRuleId,
+): boolean {
+  return move?.by.kind === "system" && move.by.job === ruleJob(rule);
+}
 
 export function partyKey(party: HandoffParty): string {
   if (party.kind === "outside") {
@@ -151,6 +166,14 @@ export function waitingOnOf(
   if (HANDOFF_TERMINAL.has(handoff.state)) {
     return [];
   }
+  // Handed back by the waited rule: it waits on who asked, nobody else.
+  if (
+    handoff.state === "input-required" &&
+    movedBy.kind === "system" &&
+    movedBy.job === ruleJob("waited")
+  ) {
+    return [askerHolder(handoff)];
+  }
   const outside = outsidePerson(handoff.to);
   if (handoff.state !== "input-required") {
     if (handoff.to.kind === "person") {
@@ -259,10 +282,171 @@ export function planHandoff(input: {
       doneWhen: create.doneWhen ?? null,
       closedBy: null,
       evidence: null,
+      rule: null,
       createdAt: at,
       updatedAt: at,
     },
     grant.actor,
+  );
+}
+
+/**
+ * A handoff a rule opens, with no person asking (12/17). Who turned the rule
+ * on stands as who asked, so it can be the same person it goes to (a team of
+ * one); the first move names the rule, and its tag keeps one open per key.
+ */
+export function planRuleHandoff(input: {
+  readonly projectId: string;
+  readonly rule: HandoffRuleTag;
+  readonly clientId: string;
+  readonly ask: string;
+  readonly detail: string;
+  readonly from: HandoffParty;
+  readonly to: HandoffParty;
+  readonly doneWhen: Handoff["doneWhen"];
+  readonly message: string;
+  readonly now: Date;
+}): Handoff {
+  const at = input.now.toISOString();
+  const by: Actor = { kind: "system", job: ruleJob(input.rule.id) };
+  return withQueryFields(
+    {
+      id: handoffId(input.projectId, input.from, input.clientId),
+      projectId: input.projectId,
+      ask: input.ask.slice(0, HANDOFF_LIMITS.ask),
+      detail: input.detail.slice(0, HANDOFF_LIMITS.detail),
+      url: null,
+      needsPerson: false,
+      from: input.from,
+      to: input.to,
+      state: "submitted",
+      history: [
+        {
+          state: "submitted",
+          at,
+          by,
+          message: input.message.slice(0, HANDOFF_LIMITS.message),
+        },
+      ],
+      artifacts: [],
+      consent: null,
+      doneWhen: input.doneWhen,
+      closedBy: null,
+      evidence: null,
+      rule: input.rule,
+      createdAt: at,
+      updatedAt: at,
+    },
+    by,
+  );
+}
+
+/**
+ * The waited rule (12/17): a handoff sat this long on someone else's move
+ * goes back to who asked, as a move naming who it waited on. Null: it does
+ * not apply (not waiting on someone else, moved since, or already handed
+ * back with no move after).
+ */
+export function waitedMove(
+  handoff: Handoff,
+  who: string,
+  days: number,
+  now: Date,
+): Handoff | null {
+  const last = handoff.history.at(-1);
+  if (
+    !handoff.open ||
+    (handoff.state !== "submitted" && handoff.state !== "working") ||
+    partyKey(handoff.from) === partyKey(handoff.to) ||
+    movedByRule(last, "waited") ||
+    now.getTime() - Date.parse(handoff.updatedAt) < days * 86_400_000 ||
+    handoff.history.length >= HANDOFF_LIMITS.history
+  ) {
+    return null;
+  }
+  const at = now.toISOString();
+  const by: Actor = { kind: "system", job: ruleJob("waited") };
+  return withQueryFields(
+    {
+      ...stripQueryFields(handoff),
+      state: "input-required",
+      history: [
+        ...handoff.history,
+        {
+          state: "input-required" as const,
+          at,
+          by,
+          message: `Waited ${days} days on ${who}`.slice(
+            0,
+            HANDOFF_LIMITS.message,
+          ),
+        },
+      ],
+      updatedAt: at,
+    },
+    by,
+  );
+}
+
+/**
+ * Closes an ask the quiet rule opened: by a source's evidence (the event
+ * named) or by a person moving the project to the back burner.
+ */
+export function closeQuietAsk(
+  handoff: Handoff,
+  close:
+    | { readonly kind: "evidence"; readonly event: RecordEvent }
+    | { readonly kind: "back-burner"; readonly by: Actor },
+  now: Date,
+): Handoff | null {
+  if (!handoff.open || handoff.rule?.id !== "quiet") {
+    return null;
+  }
+  const at = now.toISOString();
+  const evidence: HandoffEvidence | null =
+    close.kind === "evidence" && close.event.actor.kind === "source"
+      ? {
+          eventId: close.event.id,
+          sourceId: close.event.actor.sourceId,
+          title: close.event.title,
+          url: close.event.url,
+          at: close.event.at,
+        }
+      : null;
+  if (close.kind === "evidence" && !evidence) {
+    return null;
+  }
+  const by: Actor =
+    close.kind === "evidence" && close.event.actor.kind === "source"
+      ? close.event.actor
+      : close.kind === "back-burner"
+        ? close.by
+        : { kind: "system", job: ruleJob("quiet") };
+  return withQueryFields(
+    {
+      ...stripQueryFields(handoff),
+      state: "completed",
+      history: [
+        ...handoff.history,
+        {
+          state: "completed" as const,
+          at,
+          by,
+          message: (evidence
+            ? `Closed by evidence: ${evidence.title}`
+            : "Moved to the back burner"
+          ).slice(0, HANDOFF_LIMITS.message),
+        },
+      ].slice(-HANDOFF_LIMITS.history),
+      closedBy: evidence
+        ? "evidence"
+        : by.kind === "agent"
+          ? "agent"
+          : "person",
+      evidence,
+      updatedAt: at,
+    },
+    by,
   );
 }
 
@@ -714,6 +898,12 @@ export function nextFor(
             turn: "a-person",
             next: `Waiting on a person to approve "${consent.ask}". Send them ${link}; read it again with buffalo.handoffs ${ref}.`,
           };
+    }
+    if (asker && movedByRule(handoff.history.at(-1), "waited")) {
+      return {
+        turn: "yours",
+        next: `${handoff.history.at(-1)?.message ?? "It waited"}: handed back to who asked by a rule. Nudge it with ${MOVE} ${ref.slice(0, -2)}, state: "working", message }, or cancel it with state "canceled".`,
+      };
     }
     if (asker) {
       return {

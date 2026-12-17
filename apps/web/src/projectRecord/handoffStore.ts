@@ -48,8 +48,16 @@ import {
   type Closer,
   type Doer,
 } from "./doneWhen";
+import { routeKindWords } from "./handoffRules";
+import {
+  readRulesContext,
+  readSwitchboard,
+  routeTakers,
+  type SwitchboardRead,
+} from "./handoffRulesStore";
 import {
   actsAsOutside,
+  actorParty,
   actsFor,
   afterKeyRevoked,
   asksFor,
@@ -292,7 +300,7 @@ async function resolveAssignee(
   db: Firestore,
   tx: Transaction,
   project: RecordProject,
-  to: HandoffCreate["to"],
+  to: NonNullable<HandoffCreate["to"]>,
   outside: Extract<HandoffParty, { kind: "outside" }> | null,
 ): Promise<HandoffParty> {
   if (to.kind === "handle" || to.kind === "link") {
@@ -333,6 +341,39 @@ async function resolveAssignee(
   };
 }
 
+/**
+ * Who takes an ask made with no to (12/17): the first confirmed standing
+ * route for its done-when's kind whose taker can still work on the project
+ * and isn't who asks; with none, an agent's ask goes to its own person. A
+ * route only picks who: what needs a person still needs one.
+ */
+async function routedAssignee(
+  db: Firestore,
+  tx: Transaction,
+  project: RecordProject,
+  grant: ActorGrant,
+  doneWhen: DoneWhen | undefined,
+): Promise<{ party: HandoffParty; routed: string | null }> {
+  const asker = partyKey(actorParty(grant.actor));
+  const context = await readRulesContext(db, project.id, tx);
+  const takers = await routeTakers(db, tx, project, context, doneWhen);
+  const taker = takers.find(({ party }) => partyKey(party) !== asker);
+  if (taker) {
+    return { party: taker.party, routed: routeKindWords(taker.route.kind) };
+  }
+  if (grant.actor.kind === "agent") {
+    const holder = grant.actor.holderId;
+    const role = project.members[holder];
+    if (role && role !== "viewer") {
+      return { party: { kind: "person", id: holder }, routed: null };
+    }
+  }
+  throw new RecordRuleBroken(
+    "invalid",
+    'No confirmed route takes this kind of ask here: say who takes it with to { kind: "person", id } or { kind: "agent", keyId } from canHandTo',
+  );
+}
+
 /** A handoff just made, and for one outside the project, the link to pass on. */
 export type CreatedHandoff = HandoffRead & {
   /** Only when it was just made for someone outside: shown once, never stored. */
@@ -355,7 +396,7 @@ export async function createHandoff(
         : null;
   let outside: Extract<HandoffParty, { kind: "outside" }> | null = null;
   let token: string | null = null;
-  if (create.to.kind === "handle" || create.to.kind === "link") {
+  if (create.to?.kind === "handle" || create.to?.kind === "link") {
     if (!holder) {
       throw new RecordRuleBroken(
         "forbidden",
@@ -395,7 +436,13 @@ export async function createHandoff(
     if (create.doneWhen) {
       checkDoneWhen(create.doneWhen, sources);
     }
-    const to = await resolveAssignee(db, tx, project, create.to, outside);
+    const routed = create.to
+      ? {
+          party: await resolveAssignee(db, tx, project, create.to, outside),
+          routed: null,
+        }
+      : await routedAssignee(db, tx, project, grant, create.doneWhen);
+    const to = routed.party;
     const planned = planHandoff({ projectId, grant, create, to, now });
     const ref = handoffs(db).doc(planned.id);
     const [existing, open] = await Promise.all([
@@ -428,9 +475,15 @@ export async function createHandoff(
       );
     }
     tx.create(ref, planned);
+    const read = readFor(planned, grant.actor, project.name, {}, labels);
     return {
       fresh: true,
-      read: readFor(planned, grant.actor, project.name, {}, labels),
+      read: routed.routed
+        ? {
+            ...read,
+            next: `Handed by the standing route for ${routed.routed}. ${read.next}`,
+          }
+        : read,
     };
   });
   if (made.read.to.kind !== "outside") {
@@ -924,6 +977,8 @@ export async function listProjectHandoffs(
   handoffs: HandoffRead[];
   canHandTo: HandoffTarget[];
   closers: Closer[];
+  /** Rules in force here, standing routes, and routes its history suggests (12/17). */
+  switchboard: SwitchboardRead;
   people: People;
 }> {
   const snap = await projectRef(db, projectId).get();
@@ -949,7 +1004,10 @@ export async function listProjectHandoffs(
   const completed = parsed(completedSnap).map(({ handoff }) => handoff);
   const sources = sourcesOf(sourceSnap);
   const labels = new Map(sources.map((s) => [s.id, s.label]));
-  const canHandTo = await readHandoffTargets(db, grant, project, completed);
+  const [canHandTo, switchboard] = await Promise.all([
+    readHandoffTargets(db, grant, project, completed),
+    readSwitchboard(db, grant, project, completed, labels),
+  ]);
   const byId = new Map<string, Handoff>();
   for (const snap of [openSnap, allSnap]) {
     for (const { handoff } of snap ? parsed(snap) : []) {
@@ -970,7 +1028,44 @@ export async function listProjectHandoffs(
     ),
     canHandTo,
     closers: closersFor(sources, measures),
+    switchboard,
     people,
+  };
+}
+
+/** A project's rules, routes and suggested routes, on their own (12/17). */
+export async function readProjectRules(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+): Promise<
+  SwitchboardRead & { readonly projectId: string; readonly projectName: string }
+> {
+  const snap = await projectRef(db, projectId).get();
+  if (!snap.exists) {
+    throw new RecordRuleBroken("not-found", "Project is unavailable");
+  }
+  const project = recordProjectSchema.parse(snap.data());
+  authorize(grant, project, "read");
+  const [completedSnap, sourceSnap] = await Promise.all([
+    handoffs(db)
+      .where("projectId", "==", projectId)
+      .where("state", "==", "completed")
+      .limit(500)
+      .get(),
+    projectRef(db, projectId).collection(RECORD_COLLECTIONS.sources).get(),
+  ]);
+  const labels = new Map(sourcesOf(sourceSnap).map((s) => [s.id, s.label]));
+  return {
+    projectId,
+    projectName: project.name,
+    ...(await readSwitchboard(
+      db,
+      grant,
+      project,
+      parsed(completedSnap).map(({ handoff }) => handoff),
+      labels,
+    )),
   };
 }
 

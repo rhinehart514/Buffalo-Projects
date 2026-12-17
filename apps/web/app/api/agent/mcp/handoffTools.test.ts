@@ -75,7 +75,7 @@ function recordFetch(answer: Json = { handoff: { id: "h1" } }) {
 }
 
 describe("handoff tools", () => {
-  it("list three tools with honest annotations and the A2A states", async () => {
+  it("list the handoff tools with honest annotations and the A2A states", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
@@ -118,6 +118,90 @@ describe("handoff tools", () => {
       expect(states).toContain(`"${state}"`);
     }
     expect(states).not.toContain('"submitted"');
+    // Rules and routes (12/17): an agent reads them and only asks its person.
+    const rules = byName.get("buffalo.handoff_rules");
+    expect(rules?.description).toMatch(/You never turn a rule on/u);
+    expect(rules?.description).toMatch(/Nothing is ever sent/u);
+    const ruleSchema = JSON.stringify(rules?.inputSchema);
+    for (const id of ["site-down", "waited", "quiet"]) {
+      expect(ruleSchema).toContain(`"${id}"`);
+    }
+    // An agent can only ask to turn one on: off is its person's, in Settings.
+    expect(ruleSchema).toContain('"const":true');
+    expect(ruleSchema).not.toContain("removeRoute");
+    expect(
+      JSON.stringify(byName.get("buffalo.handoff")?.inputSchema),
+    ).not.toMatch(/"required":\[[^\]]*"to"/u);
+  });
+
+  it("read a project's rules, and ask the person to turn one on or confirm a route", async () => {
+    const seen = recordFetch({
+      status: "asked",
+      link: "https://buffaloprojects.com/h/h9",
+      handoffId: "h9",
+      note: "Give your person the link: it takes effect only when they approve it there",
+    });
+    const asked = await withClient(async (client) => {
+      await client.callTool({
+        name: "buffalo.handoff_rules",
+        arguments: { projectId: "p1" },
+      });
+      await client.callTool({
+        name: "buffalo.handoff_rules",
+        arguments: { projectId: "p1", rule: "site-down", on: true },
+      });
+      return client.callTool({
+        name: "buffalo.handoff_rules",
+        arguments: {
+          projectId: "p1",
+          route: { kind: "check", to: { kind: "agent", keyId: "koda01" } },
+        },
+      });
+    });
+    expect(seen).toEqual([
+      {
+        method: "GET",
+        path: "/api/projects/p1/handoff-rules",
+        auth: `Bearer ${KEY}`,
+        body: null,
+      },
+      {
+        method: "POST",
+        path: "/api/projects/p1/handoff-rules",
+        auth: `Bearer ${KEY}`,
+        body: { rule: "site-down", on: true },
+      },
+      {
+        method: "POST",
+        path: "/api/projects/p1/handoff-rules",
+        auth: `Bearer ${KEY}`,
+        body: {
+          route: { kind: "check", to: { kind: "agent", keyId: "koda01" } },
+        },
+      },
+    ]);
+    expect(JSON.stringify(asked.content)).toContain(
+      "Next: Give your person the link",
+    );
+  });
+
+  it("refuse turning a rule off or a malformed route before anything leaves the machine", async () => {
+    const seen = recordFetch();
+    const results = await withClient(async (client) => [
+      await client.callTool({
+        name: "buffalo.handoff_rules",
+        arguments: { projectId: "p1", rule: "site-down", on: false },
+      }),
+      await client.callTool({
+        name: "buffalo.handoff_rules",
+        arguments: {
+          projectId: "p1",
+          route: { kind: "everything", to: { kind: "person", id: "ana" } },
+        },
+      }),
+    ]);
+    expect(results.every((result) => result.isError)).toBe(true);
+    expect(seen).toEqual([]);
   });
 
   it("read what waits on this key, changes since a cursor, one project's, or one handoff", async () => {
