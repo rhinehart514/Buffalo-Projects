@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   A2A_TASK_STATE,
   deliveredLineSchema,
+  handleKey,
   HANDOFF_STATE_WORDS,
   HANDOFF_TERMINAL,
   handoffCreateSchema,
+  handoffOutsideMoveSchema,
   handoffSchema,
   handoffStateSchema,
   handoffUpdateSchema,
@@ -159,5 +161,26 @@ describe("the switchboard's stored shapes (12/17), readable before they are writ
         outside: true,
       }).projectId,
     ).toBeNull();
+  });
+});
+
+describe("what someone outside a project will send (12/17)", () => {
+  it("keys a handle without its @ or case", () => {
+    expect(handleKey(" @Sam-K ")).toBe("sam-k");
+  });
+
+  it("needs words for a question and a link for done", () => {
+    expect(
+      handoffOutsideMoveSchema.safeParse({ state: "input-required" }).success,
+    ).toBe(false);
+    expect(
+      handoffOutsideMoveSchema.safeParse({ state: "completed" }).success,
+    ).toBe(false);
+    expect(
+      handoffOutsideMoveSchema.safeParse({
+        state: "completed",
+        artifacts: [{ url: "https://sam.example/fix" }],
+      }).success,
+    ).toBe(true);
   });
 });
