@@ -38,6 +38,8 @@ Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `a
 
 ## Listings
 
+The connector's mark (`PUBLIC_MCP_ICONS` in `apps/web/app/mcp/serverCard.ts`: the app icon at 192 and 512 pixels) rides in `initialize`'s `serverInfo` with the site address, in the server card and in `server.json`, so a chat app draws it beside the connector and its calls.
+
 `server.json` at the repository root is the official MCP Registry entry (`io.github.rhinehart514/buffalo-projects`). The registry name is GitHub-namespaced, so it stays. `.github/workflows/mcp-registry.yml` publishes it when it changes on `main`. The registry refuses a version it already has, so bump `version` with any change.
 
 The public mirror (`rhinehart514/buffalo-projects-mcp`, written by `scripts/export-public.mjs`) is also the install source for two clients: `.claude-plugin/marketplace.json` makes it a Claude Code marketplace (`claude plugin marketplace add rhinehart514/buffalo-projects-mcp`, then `claude plugin install buffalo-projects@buffalo-projects`), and `gemini-extension.json` makes it a Gemini CLI extension (`gemini extensions install https://github.com/rhinehart514/buffalo-projects-mcp`), listed in the Gemini gallery by the repository's `gemini-cli-extension` topic. Both carry `plugins/buffalo-discovery`'s description and version and point at `/mcp`, so they sign in like any client.

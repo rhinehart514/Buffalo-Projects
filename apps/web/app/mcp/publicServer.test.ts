@@ -501,10 +501,17 @@ describe("issue 333: what the 12/10 protocol journey found", () => {
       })
     ).json();
     const card = publicMcpServerCard();
+    // The mark and the site ride in serverInfo, so a chat app draws them
+    // beside the connector and its calls.
     expect(body.result.serverInfo).toMatchObject({
       name: card.name,
       version: card.version,
+      websiteUrl: card.websiteUrl,
+      icons: card.icons,
     });
+    expect(card.icons[0]?.src).toBe(
+      "https://buffaloprojects.com/icons/icon-192.png",
+    );
     expect(card.tools).toEqual([...PUBLIC_MCP_TOOLS]);
   });
 

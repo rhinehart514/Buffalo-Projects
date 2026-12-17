@@ -4,11 +4,27 @@
   "title": "Buffalo Projects",
   "description": "Your projects and account from your agent, plus Buffalo and WNY jobs, events and funding. Sign in.",
   "websiteUrl": "https://buffaloprojects.com/developers",
+  "icons": [
+    {
+      "src": "https://buffaloprojects.com/icons/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    },
+    {
+      "src": "https://buffaloprojects.com/icons/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/rhinehart514/Buffalo-Projects",
     "source": "github"
   },
-  "version": "1.4.0",
+  "version": "1.5.0",
   "remotes": [
     {
       "type": "streamable-http",

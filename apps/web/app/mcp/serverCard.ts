@@ -9,8 +9,25 @@ import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
 export const PUBLIC_MCP_IDENTITY = {
   name: "io.github.rhinehart514/buffalo-projects",
   title: "Buffalo Projects",
-  version: "1.4.0",
+  version: "1.5.0",
 } as const;
+
+/**
+ * The mark a chat app draws beside the connector and each of its calls.
+ * PNG, because every client that draws icons must take it.
+ */
+export const PUBLIC_MCP_ICONS = [
+  {
+    src: publicPageUrl("/icons/icon-192.png"),
+    mimeType: "image/png",
+    sizes: ["192x192"],
+  },
+  {
+    src: publicPageUrl("/icons/icon-512.png"),
+    mimeType: "image/png",
+    sizes: ["512x512"],
+  },
+];
 
 export const PUBLIC_MCP_DESCRIPTION =
   "Your projects and account from your agent, plus Buffalo and WNY jobs, events and funding. Sign in.";
@@ -58,6 +75,7 @@ export function publicMcpServerCard() {
     version: PUBLIC_MCP_IDENTITY.version,
     description: PUBLIC_MCP_DESCRIPTION,
     websiteUrl: PUBLIC_SITE_URL,
+    icons: PUBLIC_MCP_ICONS,
     documentationUrl: publicPageUrl("/developers"),
     privacyPolicyUrl: publicPageUrl("/legal/privacy"),
     termsOfServiceUrl: publicPageUrl("/legal/terms"),

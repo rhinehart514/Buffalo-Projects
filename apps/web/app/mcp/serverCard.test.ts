@@ -33,12 +33,13 @@ describe("MCP server card", () => {
     expect(JSON.stringify(card)).not.toMatch(/nonprofit|formerly|adopt/iu);
   });
 
-  it("has the name, version and description server.json gives the MCP Registry", () => {
+  it("has the name, version, description and mark server.json gives the MCP Registry", () => {
     const registry = z
       .object({
         name: z.string(),
         version: z.string(),
         description: z.string(),
+        icons: z.array(z.json()),
       })
       .parse(
         JSON.parse(
@@ -57,10 +58,12 @@ describe("MCP server card", () => {
       name: card.name,
       version: card.version,
       description: card.description,
+      icons: card.icons,
     }).toEqual({
       name: registry.name,
       version: registry.version,
       description: registry.description,
+      icons: registry.icons,
     });
   });
 });

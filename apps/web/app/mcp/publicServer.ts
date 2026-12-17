@@ -6,7 +6,7 @@ import {
 } from "buffalo-projects-mcp/servers";
 
 import { describePublicMcp } from "./manifest";
-import { PUBLIC_MCP_IDENTITY } from "./serverCard";
+import { PUBLIC_MCP_ICONS, PUBLIC_MCP_IDENTITY } from "./serverCard";
 
 import { creditPublicResults } from "@/adapters/mcp/credit";
 import {
@@ -35,6 +35,7 @@ import {
   registerJobsMcpTools,
   type JobsMcpServerOptions,
 } from "@/jobs/jobsMcpService";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import {
   findWhatMatters,
   findWhatMattersInputSchema,
@@ -102,14 +103,23 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     record,
     ...organizationOptions
   } = options;
-  const server = new McpServer(PUBLIC_MCP_IDENTITY, {
-    instructions: [
-      OWN_WORK,
-      LIVE_SERVICE,
-      ...PUBLIC_INSTRUCTIONS,
-      ...(record ? ["", RECORD_INSTRUCTIONS] : []),
-    ].join("\n"),
-  });
+  const server = new McpServer(
+    // The site and the mark ride in serverInfo, so a chat app can draw them
+    // beside the connector without reading the card.
+    {
+      ...PUBLIC_MCP_IDENTITY,
+      websiteUrl: PUBLIC_SITE_URL,
+      icons: PUBLIC_MCP_ICONS,
+    },
+    {
+      instructions: [
+        OWN_WORK,
+        LIVE_SERVICE,
+        ...PUBLIC_INSTRUCTIONS,
+        ...(record ? ["", RECORD_INSTRUCTIONS] : []),
+      ].join("\n"),
+    },
+  );
   creditPublicResults(server);
   registerOrganizationMcpTools(server, organizationOptions);
   server.registerTool(
