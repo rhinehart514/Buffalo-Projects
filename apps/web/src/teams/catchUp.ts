@@ -47,9 +47,15 @@ export interface TeamCatchUp {
 }
 
 function party(
-  value: { kind: "person"; id: string } | { kind: "agent"; label: string },
+  value:
+    | { kind: "person"; id: string }
+    | { kind: "agent"; label: string }
+    | { kind: "outside"; name: string },
   names: Map<string, string>,
 ): string {
+  if (value.kind === "outside") {
+    return `${value.name} (outside the team)`;
+  }
   return value.kind === "agent"
     ? value.label
     : (names.get(value.id) ?? "Someone");

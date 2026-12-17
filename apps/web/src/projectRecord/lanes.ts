@@ -1,4 +1,4 @@
-import type { HandoffParty, HandoffState } from "@buffalo/schema";
+import type { HandoffPartyView, HandoffState } from "@buffalo/schema";
 
 import type { People } from "./contracts";
 import { ESCALATE_DAYS } from "./queue";
@@ -16,8 +16,8 @@ export interface LaneHandoff {
   readonly projectName: string;
   readonly ask: string;
   readonly state: HandoffState;
-  readonly from: HandoffParty;
-  readonly to: HandoffParty;
+  readonly from: HandoffPartyView;
+  readonly to: HandoffPartyView;
   readonly updatedAt: string;
 }
 
@@ -38,7 +38,9 @@ export type LaneWho =
       readonly label: string;
       /** The person who holds the agent's key. */
       readonly holderId: string;
-    };
+    }
+  /** Someone outside the project, by the name the asker gave. */
+  | { readonly kind: "outside"; readonly name: string };
 
 export interface Lane {
   readonly key: string;
@@ -58,15 +60,21 @@ export interface Lane {
 /** Who holds the move: an answer waits on the asker, the rest on whoever has it. */
 export function holderOf(
   handoff: Pick<LaneHandoff, "state" | "from" | "to">,
-): HandoffParty {
+): HandoffPartyView {
   return handoff.state === "input-required" ? handoff.from : handoff.to;
 }
 
-function keyOf(party: HandoffParty): string {
+function keyOf(party: HandoffPartyView): string {
+  if (party.kind === "outside") {
+    return `o:${party.name}`;
+  }
   return party.kind === "person" ? `p:${party.id}` : `a:${party.keyId}`;
 }
 
-function personOf(party: HandoffParty): string {
+function personOf(party: HandoffPartyView): string | null {
+  if (party.kind === "outside") {
+    return null;
+  }
   return party.kind === "person" ? party.id : party.holderId;
 }
 
@@ -91,28 +99,30 @@ export function lanesOf(
       projects: Set<string>;
     }
   >();
-  const laneFor = (party: HandoffParty) => {
+  const laneFor = (party: HandoffPartyView) => {
     const key = keyOf(party);
     let lane = lanes.get(key);
     if (!lane) {
       const who: LaneWho =
-        party.kind === "agent"
-          ? {
-              kind: "agent",
-              keyId: party.keyId,
-              label: party.label,
-              holderId: party.holderId,
-            }
-          : party.id === viewerUid
-            ? { kind: "you" }
-            : { kind: "person", uid: party.id };
+        party.kind === "outside"
+          ? { kind: "outside", name: party.name }
+          : party.kind === "agent"
+            ? {
+                kind: "agent",
+                keyId: party.keyId,
+                label: party.label,
+                holderId: party.holderId,
+              }
+            : party.id === viewerUid
+              ? { kind: "you" }
+              : { kind: "person", uid: party.id };
       lane = { who, holding: [], fromYou: 0, forThem: 0, projects: new Set() };
       lanes.set(key, lane);
     }
     return lane;
   };
-  const inView = (party: HandoffParty) =>
-    within === null || within.has(personOf(party));
+  const inView = (party: HandoffPartyView) =>
+    within === null || within.has(personOf(party) ?? "");
   for (const handoff of open) {
     const holder = holderOf(handoff);
     if (!inView(holder)) {
@@ -175,6 +185,9 @@ export function laneName(
   }
   if (who.kind === "person") {
     return people[who.uid]?.name ?? "A teammate";
+  }
+  if (who.kind === "outside") {
+    return `${who.name} · outside the team`;
   }
   if (who.holderId === viewerUid) {
     return `${who.label} · your agent`;

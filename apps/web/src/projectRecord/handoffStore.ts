@@ -39,6 +39,15 @@ import { readPeople } from "./people";
 
 import { getSiteUrl } from "@/utils/env";
 
+/**
+ * The people a handoff's readers may see named: never the account a handle
+ * named (12/17), so who asked can't tell whether it exists.
+ */
+function namesFor(handoff: Pick<Handoff, "involved" | "to">): string[] {
+  const outside = handoff.to.kind === "outside" ? handoff.to.personId : null;
+  return handoff.involved.filter((uid) => uid !== outside);
+}
+
 /** The short page where a person reads a handoff and approves its step. */
 export function handoffLink(id: string): string {
   return `${getSiteUrl().replace(/\/+$/u, "")}/h/${id}`;
@@ -236,7 +245,7 @@ export async function readHandoff(
       handoff.open &&
       handoff.consent?.status === "pending" &&
       handoff.holders.includes(actor.id),
-    people: await readPeople(handoff.involved),
+    people: await readPeople(namesFor(handoff)),
   };
 }
 
@@ -417,9 +426,9 @@ export interface Waiting {
 
 /** Names for every person a list of handoffs mentions, read once. */
 function peopleIn(
-  handoffs: Iterable<Pick<Handoff, "involved">>,
+  handoffs: Iterable<Pick<Handoff, "involved" | "to">>,
 ): Promise<People> {
-  return readPeople([...handoffs].flatMap((handoff) => handoff.involved));
+  return readPeople([...handoffs].flatMap(namesFor));
 }
 
 /** A cursor never passes a minute before now, so a late commit is never skipped. */
