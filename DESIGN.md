@@ -154,7 +154,9 @@ A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-
 
 ## Source
 
-`apps/web/src/styles/foundations.css` is the only place a design value is written, and the list of every token with what it is for. Its `@theme` resets Tailwind's defaults, so every class names a value from that file or does not compile. `apps/web/src/tokens/foundations.ts` mirrors the colors for email, Open Graph images, the manifest and map paint; `foundations.test.ts` fails if they drift. The front matter above is a summary for design tools; when it disagrees with `foundations.css`, the CSS wins. How the code uses these is in the `design-system` skill. Jacob's verdicts on rendered screens are the reference for taste; read them before design work.
+`apps/web/src/styles/foundations.css` is the only place a design value is written, and the list of every token with what it is for. Its `@theme` resets Tailwind's defaults, so every class names a value from that file or does not compile. `apps/web/src/tokens/foundations.ts` mirrors the colors for email, Open Graph images, the manifest and map paint; `foundations.test.ts` fails if they drift. The front matter above is a summary for design tools; when it disagrees with `foundations.css`, the CSS wins.
+
+Lead: canvas (Jacob, 2026-12-16: "get all of everything in the canvas and overriding the code"). The pen.dev canvas is the spec for every screen people see; code changes to match it. A screen or state the code has and the canvas doesn't is drawn into the canvas (imported from the running page, then designed there), never deleted for being missing. Token values reach code only through `foundations.css`, and the checks above still apply to what the canvas specifies: a canvas value off the type scale or the colour rules is fixed in the canvas before it ships. How the code uses these is in the `design-system` skill. Jacob's verdicts on rendered screens are the reference for taste; read them before design work.
 
 ## Rules
 
