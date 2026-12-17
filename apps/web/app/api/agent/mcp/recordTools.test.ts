@@ -639,7 +639,8 @@ describe("a new agent's first calls", () => {
         .record(z.string(), z.json())
         .parse(JSON.parse(first?.text ?? "{}"));
     };
-    expect((await read())["agents"]).toEqual(agents);
+    // The call log and recent events come only with agents: true.
+    expect((await read())["agents"]).toEqual({ agents: agents.agents });
     expect(paths.sort()).toEqual(["/api/agents", "/api/projects"]);
 
     connectedWith(
