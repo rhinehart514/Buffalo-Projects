@@ -237,6 +237,12 @@
   font-weight: var(--font-weight-medium);
 }
 
+.cardContext {
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
 .cardFact {
   display: -webkit-box;
   overflow: hidden;
@@ -390,6 +396,13 @@
 
 .fact {
   min-width: 0;
+}
+
+/* The rule that opened it and the evidence that closes it, under the fact. */
+.context {
+  flex-basis: 100%;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
 }
 
 .age {

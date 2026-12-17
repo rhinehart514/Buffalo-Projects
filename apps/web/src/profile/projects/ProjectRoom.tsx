@@ -18,6 +18,7 @@ import {
   useProjectReadings,
 } from "./measures/MeasuresOpen";
 import { ProjectInspector } from "./panes";
+import { ProjectHandoffs } from "./ProjectHandoffs";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
 import { WaitingSources } from "./WaitingSource";
@@ -476,6 +477,10 @@ export function ProjectRoom({
                 ) : null}
               </>
             ) : null}
+            <ProjectHandoffs
+              projectId={project.id}
+              canHand={mine || page.role === "contributor"}
+            />
             <div className={room["split"]}>
               <section className={room["part"]} aria-labelledby="facts-head">
                 <h2 id="facts-head" className={room["partHead"]}>

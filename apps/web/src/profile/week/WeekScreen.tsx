@@ -1,5 +1,6 @@
 "use client";
 
+import type { DeliveredLine } from "@buffalo/schema";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -29,6 +30,7 @@ import { BookmarkSimple, Check, X } from "@/icons";
 import { lookedLabel } from "@/jobs/SinceYouLooked";
 import { useNextSteps } from "@/next-steps/useNextSteps";
 import { useOwnerRead } from "@/profile/ownerReads";
+import { Delivered } from "@/profile/projects/Delivered";
 import { Queue } from "@/profile/projects/measures/Queue";
 import { useYourQueue } from "@/profile/projects/useYourQueue";
 import type { QueueItem } from "@/projectRecord/queue";
@@ -89,6 +91,7 @@ export function WeekScreen({ api = weekApi }: { api?: WeekApi }) {
       ready={initialized}
       onSignedOut={toSignIn}
       queue={queue.projects ? queue.items : null}
+      delivered={queue.delivered}
     />
   );
 }
@@ -100,6 +103,7 @@ export function WeekBody({
   ready,
   onSignedOut,
   queue = null,
+  delivered = [],
   now = Date.now(),
 }: {
   api: WeekApi;
@@ -108,6 +112,8 @@ export function WeekBody({
   onSignedOut: () => void;
   /** The Projects action queue, for people with projects: the weekly review of it. */
   queue?: readonly QueueItem[] | null;
+  /** What the person and their agents finished: private, newest first. */
+  delivered?: readonly DeliveredLine[];
   now?: number;
 }) {
   const read = useOwnerRead(ready ? uid : null, weekKey(api), () => api.read());
@@ -393,6 +399,7 @@ export function WeekBody({
             </ul>
           </section>
         ) : null}
+        <Delivered lines={delivered} />
         {view && view.searches.length === 0 ? (
           <Empty
             title="Nothing saved yet"

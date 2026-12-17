@@ -281,3 +281,56 @@ describe("words", () => {
     expect(ageWords(4)).toBe("4 days");
   });
 });
+
+describe("queueOf on the switchboard (12/17)", () => {
+  it("says what closes a handoff by itself, for people, without agent instructions", () => {
+    const [item] = queueOf({
+      projects,
+      readings: {},
+      waiting: {
+        waiting: [],
+        asked: [
+          handoff({
+            closesWhen:
+              "a page on lakeside answering (set url to the page's address on lakeside.example)",
+          }),
+        ],
+        people: {},
+      },
+      viewerUid: "me",
+      now: NOW,
+    });
+    expect(item?.closesOn).toBe("a page on lakeside answering");
+    const [page] = queueOf({
+      projects,
+      readings: {},
+      waiting: {
+        waiting: [],
+        asked: [
+          handoff({ closesWhen: "https://lakeside.example/rentals answering" }),
+        ],
+        people: {},
+      },
+      viewerUid: "me",
+      now: NOW,
+    });
+    expect(page?.closesOn).toBe("lakeside.example/rentals answering");
+  });
+
+  it("names someone outside by handle, or by the name a link was given", () => {
+    const outside = (handle: string | null) =>
+      queueOf({
+        projects,
+        readings: {},
+        waiting: {
+          waiting: [],
+          asked: [handoff({ to: { kind: "outside", name: "Riley", handle } })],
+          people: {},
+        },
+        viewerUid: "me",
+        now: NOW,
+      })[0]?.holder;
+    expect(outside("riley")).toEqual({ kind: "person", name: "@riley" });
+    expect(outside(null)).toEqual({ kind: "person", name: "Riley (by link)" });
+  });
+});

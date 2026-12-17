@@ -1,5 +1,6 @@
 "use client";
 
+import type { DeliveredLine } from "@buffalo/schema";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -10,11 +11,8 @@ import {
 } from "@/profile/ownerData";
 import { readWaitingOnYou } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
-import {
-  queueOf,
-  type QueueItem,
-  type QueueWaiting,
-} from "@/projectRecord/queue";
+import type { Waiting } from "@/projectRecord/handoffStore";
+import { queueOf, type QueueItem } from "@/projectRecord/queue";
 
 /**
  * What waits on the signed-in person across every project: handoffs that
@@ -25,10 +23,8 @@ import {
 export function useWaitingOnYou(
   uid: string | null,
   enabled: boolean,
-): QueueWaiting | null | undefined {
-  const [waiting, setWaiting] = useState<QueueWaiting | null | undefined>(
-    undefined,
-  );
+): Waiting | null | undefined {
+  const [waiting, setWaiting] = useState<Waiting | null | undefined>(undefined);
   useEffect(() => {
     if (!uid || !enabled) {
       return undefined;
@@ -67,6 +63,8 @@ export function useWaitingOnYou(
 export function useYourQueue(uid: string | null): {
   readonly items: readonly QueueItem[] | null;
   readonly projects: number;
+  /** What the person and their agents finished, private to them, newest first. */
+  readonly delivered: readonly DeliveredLine[];
 } {
   const projectsRead = useYourProjects(uid);
   const kept = useMemo(
@@ -119,5 +117,9 @@ export function useYourQueue(uid: string | null): {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [uid, projectsRead.value, readKey, ids.length, kept, waiting],
   );
-  return { items, projects: kept.length };
+  return {
+    items,
+    projects: kept.length,
+    delivered: waiting?.delivered ?? [],
+  };
 }

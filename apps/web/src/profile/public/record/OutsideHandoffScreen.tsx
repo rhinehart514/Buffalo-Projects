@@ -7,6 +7,9 @@ import {
 } from "@buffalo/schema";
 import { useCallback, useEffect, useState } from "react";
 
+import { capital, doneWhenShort, SHORT_DAY } from "./handoffWords";
+import { LinkBrand } from "./LinkBrand";
+
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -105,12 +108,18 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
   }
 
   if (view.status === "loading") {
-    return <p className="text-body text-ink-2">Opening…</p>;
+    return (
+      <div>
+        <LinkBrand />
+        <p className="text-body text-ink-2">Opening…</p>
+      </div>
+    );
   }
   if (view.status === "gone") {
     return (
       <div>
-        <h1 className="text-title text-ink">This link isn’t open</h1>
+        <LinkBrand />
+        <h1 className="text-page text-ink">This link isn’t open</h1>
         <p className="mt-3 text-read text-ink-2">
           It was mistyped, or whoever asked took it back.
         </p>
@@ -124,15 +133,37 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
 
   return (
     <article>
+      <LinkBrand />
       <p className="text-meta text-ink-2">
-        {handoff.askedBy} asked you ·{" "}
         <StatusWord status={TONE[handoff.state]}>
           {HANDOFF_STATE_WORDS[handoff.state]}
         </StatusWord>
       </p>
-      <h1 className="mt-2 text-title text-ink">{handoff.ask}</h1>
+      <h1 className="mt-2 text-page text-ink">{handoff.ask}</h1>
+      <dl className="mt-6 grid grid-cols-[7rem_minmax(0,1fr)] border-t border-line text-body">
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">Asked by</dt>
+        <dd className="border-b border-line py-2 text-ink">
+          {handoff.askedBy}
+          <span className="text-ink-3">
+            {" "}
+            · {SHORT_DAY.format(new Date(handoff.createdAt))}
+          </span>
+        </dd>
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">For</dt>
+        <dd className="border-b border-line py-2 text-ink">{handoff.name}</dd>
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">Done when</dt>
+        <dd className="border-b border-line py-2 text-ink">
+          {handoff.state === "completed"
+            ? handoff.closedBy === "evidence"
+              ? "A source showed it done"
+              : "Marked done with a link"
+            : handoff.closesWhen
+              ? `${capital(doneWhenShort(handoff.closesWhen))}, or you mark it done with a link`
+              : "You mark it done with a link"}
+        </dd>
+      </dl>
       {handoff.detail ? (
-        <p className="mt-4 text-read whitespace-pre-line text-ink">
+        <p className="mt-6 text-read whitespace-pre-line text-ink">
           {handoff.detail}
         </p>
       ) : null}
@@ -143,22 +174,9 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
           </a>
         </p>
       ) : null}
-      {handoff.closesWhen ? (
-        <p className="mt-4 text-body text-ink-2">
-          Closes by itself when {handoff.closesWhen}.
-        </p>
-      ) : null}
-      {handoff.state === "completed" && handoff.closedBy === "evidence" ? (
-        <p className="mt-4 text-body text-ink">
-          Closed by a source’s evidence.
-        </p>
-      ) : null}
 
       {handoff.yours ? (
-        <section
-          aria-labelledby="act"
-          className="mt-8 border-t border-line pt-6"
-        >
+        <section aria-labelledby="act" className="mt-8">
           <h2 id="act" className="font-sans text-body font-medium text-ink">
             Your answer
           </h2>
@@ -286,6 +304,12 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
         </section>
       ) : null}
 
+      {handoff.state === "input-required" ? (
+        <p className="mt-6 text-body text-ink-2">
+          Waiting on {handoff.askedBy} to answer. Come back to this link.
+        </p>
+      ) : null}
+
       {said || failed ? (
         <p
           role={failed ? "alert" : "status"}
@@ -340,8 +364,9 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
           ))}
         </ol>
       </section>
-      <p className="mt-6 text-meta text-ink-3">
-        Only you and whoever asked see this page. Nothing here is public.
+      <p className="mt-8 border-t border-line pt-4 text-meta text-ink-2">
+        Only you and whoever asked see this page. Nothing here is public, and
+        you need no account.
       </p>
     </article>
   );
