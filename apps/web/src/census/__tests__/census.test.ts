@@ -172,6 +172,7 @@ describe("census", () => {
       referrer: "google.com",
       bot: false,
       newVisitor: true,
+      campaign: null,
     });
     const stored = nestedFields(fields);
     expect(Object.keys(stored).sort()).toEqual([
@@ -270,5 +271,41 @@ describe("weekly returns", () => {
       "visitors",
       "week",
     ]);
+  });
+});
+
+describe("link labels", () => {
+  it("keeps the short label our links carry and drops anything else", () => {
+    expect(firstPing("/jobs", "", ORIGIN, "?via=mcp&q=jane")).toEqual({
+      p: "/jobs",
+      l: 1,
+      c: "mcp",
+    });
+    expect(
+      firstPing("/", "", ORIGIN, "?utm_source=alerts&utm_medium=email"),
+    ).toMatchObject({ c: "alerts" });
+    expect(firstPing("/", "", ORIGIN, "?via=jane@example.com")).toEqual({
+      p: "/",
+      l: 1,
+    });
+    expect(
+      firstPing("/", "", ORIGIN, "?via=a%20long%20sentence%20someone%20typed"),
+    ).toEqual({ p: "/", l: 1 });
+  });
+
+  it("counts a labelled visit once, on its first page only", async () => {
+    const { dependencies, writes } = deps();
+    await recordCensus(
+      { p: "/", l: 1, c: "jobs.43north.org" },
+      new Request(ORIGIN),
+      dependencies,
+    );
+    await recordCensus(
+      { p: "/jobs", c: "share" },
+      new Request(ORIGIN),
+      dependencies,
+    );
+    expect(keys(writes[0]!.fields)).toContain("campaigns.jobs_43north_org");
+    expect(keys(writes[1]!.fields).join()).not.toContain("campaigns");
   });
 });

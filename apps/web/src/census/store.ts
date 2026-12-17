@@ -43,6 +43,7 @@ export interface CensusIncrement {
   section: string;
   landing: boolean;
   referrer: string | null;
+  campaign: string | null;
   bot: boolean;
   newVisitor: boolean;
 }
@@ -67,6 +68,9 @@ export function censusFields(increment: CensusIncrement): CensusFields {
   if (increment.landing) {
     // A visit's first page names who sent it, so visits by site add up.
     fields.set(`landings.${referrerKey(increment.referrer)}`, one);
+    if (increment.campaign) {
+      fields.set(`campaigns.${increment.campaign}`, one);
+    }
     if (isGoogleSearch(increment.referrer)) {
       fields.set("googleLandings", one);
     }

@@ -41,6 +41,7 @@ export const censusDaySchema = z.object({
   googleLandings: z.number().optional(),
   sections: countsFromObject.optional(),
   landings: countsFromObject.optional(),
+  campaigns: countsFromObject.optional(),
 });
 export type CensusDay = z.infer<typeof censusDaySchema>;
 
@@ -58,6 +59,7 @@ export interface CensusWeek {
   googleLandings: number;
   bots: number;
   landings: Map<string, number>;
+  campaigns: Map<string, number>;
   sections: Map<string, number>;
 }
 
@@ -83,6 +85,7 @@ export function censusWeek(days: CensusDay[], end: string): CensusWeek {
     googleLandings: 0,
     bots: 0,
     landings: new Map(),
+    campaigns: new Map(),
     sections: new Map(),
   };
   for (const day of inWeek) {
@@ -91,6 +94,7 @@ export function censusWeek(days: CensusDay[], end: string): CensusWeek {
     week.googleLandings += day.googleLandings ?? 0;
     week.bots += day.bots ?? 0;
     add(week.landings, day.landings);
+    add(week.campaigns, day.campaigns);
     add(week.sections, day.sections);
   }
   return week;

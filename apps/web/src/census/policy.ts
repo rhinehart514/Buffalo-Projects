@@ -18,6 +18,7 @@ export const CENSUS_ENDPOINT = "/api/census";
 export const censusPingSchema = z.object({
   p: z.string().max(2048),
   w: z.enum(["new", "back", "again"]).optional(),
+  c: z.string().max(100).optional(),
   l: z.literal(1).optional(),
   r: z.string().max(2048).optional(),
   b: z.literal(1).optional(),
@@ -75,6 +76,23 @@ export interface CensusView {
   referrer: string | null;
   bot: boolean;
   week: WeekReturn | null;
+  /** The label on the link that started the visit (`via` or `utm_source`), as a map key. */
+  campaign: string | null;
+}
+
+/**
+ * The short label our own links carry: `via` (share, mcp, embed, a listing)
+ * or `utm_source` (alerts, linkedin). Only a short slug is kept; anything
+ * longer or stranger is dropped, so no free text or address gets through.
+ */
+export function campaignLabel(search: string): string | null {
+  const params = new URLSearchParams(search);
+  const label = (params.get("via") ?? params.get("utm_source") ?? "")
+    .trim()
+    .toLowerCase();
+  return /^[a-z0-9][a-z0-9._-]{0,39}$/.test(label) && !label.includes("@")
+    ? label
+    : null;
 }
 
 /** Only a hostname: never a referring path, query or search text. */
@@ -120,5 +138,12 @@ export function censusView(ping: CensusPing): CensusView {
     referrer: ping.l === 1 ? referrerHost(ping.r) : null,
     bot: ping.b === 1,
     week: ping.w ?? null,
+    campaign:
+      ping.l === 1 && ping.c
+        ? (campaignLabel(`?via=${encodeURIComponent(ping.c)}`)?.replaceAll(
+            ".",
+            "_",
+          ) ?? null)
+        : null,
   };
 }
