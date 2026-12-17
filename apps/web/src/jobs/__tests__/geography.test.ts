@@ -15,6 +15,10 @@ describe("WNY geography", () => {
   });
 
   it("does not count a WNY town name placed in another state", () => {
+    expect(isWnyLocationText("Akron OH 44308")).toBe(false);
+    expect(isOutsideNewYork("Lancaster PA")).toBe(true);
+    expect(isWnyLocationText("Jamestown NY 14701")).toBe(true);
+    expect(isWnyLocationText("Jamestown ND")).toBe(false);
     expect(isWnyLocationText("Akron, OH")).toBe(false);
     expect(isWnyLocationText("Kenmore, WA")).toBe(false);
     expect(isWnyLocationText("Akron, NY")).toBe(true);

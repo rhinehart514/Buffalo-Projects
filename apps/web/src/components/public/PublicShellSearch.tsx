@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type Ref, useTransition } from "react";
 
+import page from "./IndexSearch.module.css";
 import type { SiteSearch } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 
@@ -16,9 +17,11 @@ import { MAP_PATH } from "@/map/view";
 /**
  * The one search on the site, which searches the list you are on
  * (`siteSearchFor`): a field at the top of the sidebar on a wide screen
- * (`placement="side"`, Linear's frame, 2026-12-11), a bar at the foot of
- * the page on a phone (`placement="dock"`); the shell renders both and
- * shows the one that fits. A plain GET
+ * (`placement="side"`, Linear's frame, 2026-12-11), or the list's own
+ * filter field under its figures (`placement="page"`, through
+ * `IndexSearch`, the canvas's board, 12/17); on the map a phone keeps a
+ * bar at the foot of the page above the tab bar (`placement="dock"`). A
+ * plain GET
  * form, so it works before the page wakes up and every search is a link.
  * "/" focuses it (⌘K opens the CommandMenu). On the list it searches, it shows the search
  * already made there and keeps the chip that is on (`?show=`), so it is the
@@ -35,7 +38,7 @@ export function PublicShellSearch({
   ref,
 }: {
   search: SiteSearch;
-  placement: "side" | "dock";
+  placement: "side" | "dock" | "page";
   ref?: Ref<HTMLInputElement>;
 }) {
   const pathname = usePathname();
@@ -58,7 +61,11 @@ export function PublicShellSearch({
   }
   return (
     <div
-      className={styles[placement === "side" ? "searchSide" : "searchDock"]}
+      className={
+        placement === "page"
+          ? page["field"]
+          : styles[placement === "side" ? "searchSide" : "searchDock"]
+      }
       data-site-search={placement}
     >
       <form
@@ -66,7 +73,7 @@ export function PublicShellSearch({
         aria-label={search.label}
         action={search.action}
         method="get"
-        className={styles["search"]}
+        className={placement === "page" ? page["form"] : styles["search"]}
         aria-busy={searching || undefined}
         onSubmit={(event) => {
           event.preventDefault();
@@ -78,7 +85,9 @@ export function PublicShellSearch({
           startSearching(() => router.push(href));
         }}
       >
-        <MagnifyingGlass size={placement === "side" ? 16 : 20} aria-hidden />
+        {placement === "page" ? null : (
+          <MagnifyingGlass size={placement === "side" ? 16 : 20} aria-hidden />
+        )}
         {[...hidden].map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
@@ -97,10 +106,15 @@ export function PublicShellSearch({
           placeholder={search.placeholder}
           aria-label={search.label}
           aria-keyshortcuts="/"
+          data-shell-bar={placement === "page" ? "" : undefined}
         />
-        <span className={styles["searchKey"]} aria-hidden>
-          <Key>/</Key>
-        </span>
+        {placement === "page" ? (
+          <MagnifyingGlass size={14} aria-hidden />
+        ) : (
+          <span className={styles["searchKey"]} aria-hidden>
+            <Key>/</Key>
+          </span>
+        )}
       </form>
     </div>
   );
@@ -132,4 +146,32 @@ function searchHref(form: HTMLFormElement, action: string): string {
   }
   const query = params.toString();
   return query ? `${action}?${query}` : action;
+}
+
+/**
+ * A list's own filter field, under its figures (the canvas's board, 12/17):
+ * "Filter jobs: nurse, remote, Amherst, over $25/hr…". It searches the list
+ * at `action` as the sidebar search did; add the list's path to
+ * `OWN_SEARCH` in publicNavigation so the sidebar shows "Search Buffalo ⌘K"
+ * there instead of a second box. "/" reaches it.
+ */
+export function IndexSearch({
+  action,
+  placeholder,
+  label,
+}: {
+  /** The list it filters: "/jobs". */
+  action: string;
+  placeholder: string;
+  /** Its accessible name: "Filter Buffalo jobs". */
+  label: string;
+}) {
+  return (
+    <div className={page["section"]}>
+      <PublicShellSearch
+        search={{ action, hidden: {}, placeholder, label }}
+        placement="page"
+      />
+    </div>
+  );
 }

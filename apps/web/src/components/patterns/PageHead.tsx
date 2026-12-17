@@ -27,6 +27,7 @@ export function PageCrumbs({
   figures = [],
   purpose = null,
   beside = null,
+  filters = null,
   actions = null,
 }: {
   crumbs: readonly PageCrumb[];
@@ -38,6 +39,8 @@ export function PageCrumbs({
   figures?: readonly PageFigure[];
   /** One small control right after the title, such as who can see it. */
   beside?: ReactNode;
+  /** The list's chips after its purpose (`IndexFilters look="bar"`). */
+  filters?: ReactNode;
   actions?: ReactNode;
 }) {
   if (!crumbs.length && !actions && !title) {
@@ -66,6 +69,7 @@ export function PageCrumbs({
         {title && purpose ? (
           <p className={styles["barPurpose"]}>{purpose}</p>
         ) : null}
+        {title && filters ? filters : null}
         {title && figures.length > 0 ? (
           <dl className={styles["barFigures"]}>
             {figures.slice(0, 3).map((figure) => (

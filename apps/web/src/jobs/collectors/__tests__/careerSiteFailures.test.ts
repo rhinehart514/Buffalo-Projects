@@ -2,6 +2,12 @@ import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
+import { AUTOMATED_COLLECTOR_CONFIGS } from "../../collectorConfigs";
+import { collectDirectEmployersJobsResult } from "../directEmployers";
+import { collectExtraSpaceJobsResult } from "../extraSpace";
+import { extractJsonLdJobPostingsWithEvidence } from "../jsonld";
+import { collectLoxoJobsResult } from "../loxo";
+
 import {
   calendarDay,
   collectTargetJobsResult,
@@ -677,5 +683,267 @@ describe("TalentBrew failures and edges", () => {
         location: null,
       },
     ]);
+  });
+});
+
+describe("employer boards that replaced inaccessible sources", () => {
+  it("keeps a Rochester facility's WNY branding out of its location", () => {
+    const html = jsonLdPage(
+      JSON.stringify({
+        title: "Nurse",
+        jobLocation: {
+          name: "WNY - Breast Center",
+          address: {
+            addressLocality: "Rochester",
+            addressRegion: "New York",
+            streetAddress: "1425 Portland Avenue",
+          },
+        },
+      }),
+    );
+    expect(
+      extractJsonLdJobPostingsWithEvidence(html, "https://example.org/job/1")
+        .jobs[0]?.location,
+    ).toMatchObject({
+      raw: "Rochester, New York",
+      city: "Rochester",
+      address: "1425 Portland Avenue",
+    });
+  });
+
+  it("reads Rochester Regional Health's encoded JSON-LD type and keeps the Workday requisition", async () => {
+    const config = AUTOMATED_COLLECTOR_CONFIGS.find(
+      (c) => c.organization === "Rochester Regional Health",
+    );
+    if (config?.adapter !== "jsonld-sitemap") {
+      throw new Error("Expected the employer sitemap");
+    }
+    const url =
+      "https://careers.rochesterregional.org/career-opportunities/req_123456/nurse/";
+    const { options } = serve({
+      [config.sitemapUrl]: page(
+        "<urlset><url><loc>" + url + "</loc></url></urlset>",
+      ),
+      [url]: page(
+        jsonLdPage(
+          JSON.stringify({
+            identifier: "REQ_123456",
+            title: "Nurse",
+            hiringOrganization: { name: "Rochester Regional Health Careers" },
+            jobLocation: {
+              address: {
+                addressLocality: "Batavia",
+                addressRegion: "New York",
+              },
+            },
+          }),
+        ).replace("ld+json", "ld&#x2B;json"),
+      ),
+    });
+    const result = await collectJsonLdSitemapJobsResult(config, options);
+    expect(result.jobs).toMatchObject([
+      {
+        externalId: "REQ_123456",
+        employer: "Rochester Regional Health",
+        location: { city: "Batavia" },
+        url,
+      },
+    ]);
+  });
+
+  const boardUrl = "https://agency.example/university";
+  const config = { boardUrl, organization: "Canisius University" };
+  const card = (id: string) =>
+    '<div class="jobs-listing-card"><a class="job-title" href="/job/' +
+    id +
+    '">Role</a><a href="/job/' +
+    id +
+    '">Details</a></div>';
+  it("reads one posting per Loxo card, rejecting other clients and mismatched jobs", async () => {
+    const listing = (id: string, name: string) =>
+      page(
+        jsonLdPage(
+          JSON.stringify({
+            title: "Coach",
+            url: "https://client.example/job/" + id,
+            hiringOrganization: { name },
+          }),
+        ),
+      );
+    const { options, requested } = serve({
+      [boardUrl]: page(card("a==") + card("b") + card("c")),
+      "https://agency.example/job/a==": listing("a==", config.organization),
+      "https://agency.example/job/b": listing("b", "Another employer"),
+      "https://agency.example/job/c": listing("different", config.organization),
+    });
+    const result = await collectLoxoJobsResult(config, options);
+    expect(requested).toHaveLength(4);
+    expect(result.status).toBe("partial");
+    expect(result.jobs).toMatchObject([
+      { title: "Coach", url: "https://agency.example/job/a==" },
+    ]);
+    expect(result.detailFailures).toHaveLength(2);
+  });
+  it.each(["", card("x") + '<a rel="next">Next</a>', card("../outside")])(
+    "does not close jobs from an unreadable or incomplete board %s",
+    async (html) => {
+      const { options, requested } = serve({ [boardUrl]: page(html) });
+      expect((await collectLoxoJobsResult(config, options)).status).toBe(
+        "failed",
+      );
+      expect(requested).toEqual([boardUrl]);
+    },
+  );
+
+  const siteUrl = "https://storage.example";
+  const api = siteUrl + "/api/mcp/jobs?tool=";
+  const search = (n: number) => api + "search_jobs&page=" + n + "&pageSize=100";
+  const remoteRow = {
+    requisitionId: "A",
+    title: "Manager",
+    location: "Akron, Ohio, US",
+    applyUrl: "https://wd5.myworkday.com/extraspace/d/inst/other",
+  };
+  const localRow = {
+    requisitionId: "B",
+    title: "Technician",
+    location: "Buffalo, New York, US",
+  };
+  const response = <T>(data: T) => page(JSON.stringify(data));
+  const first = response({ page: 1, totalCount: 2, results: [remoteRow] });
+  const second = response({ page: 2, totalCount: 2, results: [localRow] });
+  const applyUrl =
+    "https://extraspace.wd5.myworkdayjobs.com/ESS_External/job/Buffalo-NY/Technician_B/apply";
+  const extraDetail = {
+    client: "Extra Space Storage",
+    requisitionId: "B",
+    applyUrl,
+    description: "IT support",
+    salaryMin: 23,
+    salaryMax: 23,
+    salRateType: "HOUR",
+  };
+  it("pages through Extra Space's national results and verifies only WNY details", async () => {
+    const { options, requested } = serve({
+      [search(1)]: first,
+      [search(2)]: second,
+      [api + "get_job&jobId=B"]: response({ result: extraDetail }),
+    });
+    const result = await collectExtraSpaceJobsResult({ siteUrl }, options);
+    expect(requested).toEqual([search(1), search(2), api + "get_job&jobId=B"]);
+    expect(result.status).toBe("complete");
+    expect(result.jobs).toMatchObject([
+      {
+        externalId: "B",
+        applicationUrl: applyUrl,
+        pay: { min: 23, period: "hour" },
+      },
+    ]);
+    expect(result.evidence).toMatchObject({
+      sourceTotal: 2,
+      outOfScopeCount: 1,
+    });
+  });
+  it("reports repeated pages and unreadable listings as incomplete", async () => {
+    for (const body of [first, page("bad")]) {
+      const { options } = serve({ [search(1)]: first, [search(2)]: body });
+      expect(
+        (await collectExtraSpaceJobsResult({ siteUrl }, options)).status,
+      ).toBe("failed");
+    }
+  });
+  it("withholds the wrong requisition without treating it as a closure", async () => {
+    const { options } = serve({
+      [search(1)]: first,
+      [search(2)]: second,
+      [api + "get_job&jobId=B"]: response({
+        result: { ...extraDetail, requisitionId: "C" },
+      }),
+    });
+    const result = await collectExtraSpaceJobsResult({ siteUrl }, options);
+    expect(result.jobs).toEqual([]);
+    expect(result.detailFailures).toMatchObject([{ externalId: "B" }]);
+  });
+});
+
+describe("DirectEmployers employer searches", () => {
+  const siteUrl = "https://dejobs.org";
+  const config = {
+    siteUrl,
+    company: "General Motors",
+    organization: "General Motors",
+  };
+  const search = (n: number) =>
+    siteUrl +
+    "/api/v1/solr/search?location=New+York&company=General+Motors&page=" +
+    n;
+  const row = {
+    guid: "A".repeat(32),
+    reqid: "JR-1234",
+    company_member: true,
+    company_exact: config.company,
+    location_exact: "Buffalo, NY",
+    state_short: "NY",
+    title_exact: "Engineer",
+    title_slug: "engineer_senior",
+    description: "Manufacturing engineer",
+    date_new: "2026-12-11",
+  };
+  const result = (n: number, more: boolean, rows: (typeof row)[], total = 3) =>
+    page(
+      JSON.stringify({
+        pagination: { page: n, has_more_pages: more, total },
+        jobs: rows,
+      }),
+    );
+  it("checks the full inventory and combines only local locations under the employer requisition", async () => {
+    const { options } = serve({
+      [search(1)]: result(1, true, [
+        row,
+        { ...row, guid: "B".repeat(32), location_exact: "Albany, NY" },
+      ]),
+      [search(2)]: result(2, false, [
+        { ...row, guid: "C".repeat(32), location_exact: "Lockport, NY" },
+      ]),
+    });
+    const collected = await collectDirectEmployersJobsResult(config, options);
+    expect(collected.status).toBe("complete");
+    expect(collected.jobs).toMatchObject([
+      {
+        externalId: row.reqid,
+        location: "Buffalo, NY; Lockport, NY",
+        url: siteUrl + "/buffalo-ny/engineer_senior/" + row.guid + "/job/",
+      },
+    ]);
+    expect(collected.jobs[0]?.postedAt).toBeUndefined();
+  });
+  it.each(
+    [
+      [{ ...row, company_exact: "Other" }],
+      [{ ...row, company_member: false }],
+      [row, row],
+      [row],
+      [],
+    ].map((rows) => ({ rows })),
+  )("rejects invalid or incomplete inventories", async ({ rows }) => {
+    const { options } = serve({ [search(1)]: result(1, false, rows) });
+    expect(
+      (await collectDirectEmployersJobsResult(config, options)).status,
+    ).not.toBe("complete");
+  });
+  it("refuses a mismatched page or an unavailable employer board", async () => {
+    for (const body of [result(2, true, [row]), page("gone", 503)]) {
+      const { options } = serve({
+        "https://example.org/api/v1/solr/search?location=New+York&page=1": body,
+      });
+      expect(
+        (
+          await collectDirectEmployersJobsResult(
+            { ...config, siteUrl: "https://example.org" },
+            options,
+          )
+        ).status,
+      ).toBe("failed");
+    }
   });
 });

@@ -36,6 +36,8 @@ export interface CollectedSourcePartition {
   authoritative: boolean;
   /** Ids of listed jobs whose detail page answered 404 or 410. */
   goneJobIds?: readonly string[];
+  /** Each returned posting was read, but a sitemap omission cannot prove closure. */
+  verifiedSitemap?: boolean;
   allowLargeIncrease?: boolean;
   /** A person reviewed a flagged drop (`--accept-drop`); publish it. */
   allowLargeDrop?: boolean;
@@ -202,17 +204,18 @@ export function retainablePreviousJobs(
   jobs: readonly PublishedJob[],
   now: Date,
 ): PublishedJob[] {
-  const checkedAt = lastCheckedAt(jobs);
-  if (
-    checkedAt === null ||
-    now.getTime() - checkedAt > MAX_RETAINED_SOURCE_AGE_MS
-  ) {
-    return [];
-  }
-  return jobs.map((job) => ({
-    ...job,
-    evidenceBasis: "retained-after-failure",
-  }));
+  return jobs
+    .filter((job) => {
+      const checkedAt = timestamp(job.checkedAt);
+      return (
+        checkedAt !== null &&
+        now.getTime() - checkedAt <= MAX_RETAINED_SOURCE_AGE_MS
+      );
+    })
+    .map((job) => ({
+      ...job,
+      evidenceBasis: "retained-after-failure",
+    }));
 }
 
 export function pruneExpiredUnattemptedJobs(
@@ -440,10 +443,28 @@ export function applyCollectedPartition(
   }
 
   const listed = previous.filter((job) => !isGone(job) && !outside(job));
-  const retained = retainablePreviousJobs(listed, now);
-  if (retained.length === 0) {
-    noteClosed(removals, listed, "evidence-too-old", now);
-  }
+  const verified =
+    partition.verifiedSitemap &&
+    partition.status === "partial" &&
+    (partition.allowLargeIncrease ||
+      !suspiciousIncrease(previous.length, safeJobs.length))
+      ? safeJobs.filter((job) => !isGone(job))
+      : [];
+  const refreshed = new Set(verified.map(jobKey));
+  const missing = listed.filter((job) => !refreshed.has(jobKey(job)));
+  // Age each omitted job independently. Today's successful details must never
+  // extend the retention window of yesterday's missing postings.
+  const retained = retainablePreviousJobs(missing, now);
+  const kept = new Set(retained.map(jobKey));
+  noteClosed(
+    removals,
+    missing.filter((job) => !kept.has(jobKey(job))),
+    "evidence-too-old",
+    now,
+  );
+  const published = verified.length
+    ? dedupePublishedJobs([...verified, ...retained])
+    : retained;
   const failure =
     dropReason ??
     partition.reason ??
@@ -453,18 +474,22 @@ export function applyCollectedPartition(
         ? "complete scan produced no publishable jobs"
         : "source count increased beyond the publication gate");
   const reason =
-    listed.length > 0 && retained.length === 0
-      ? `${failure}; dropped ${listed.length} retained postings: no successful scan in ${MAX_RETAINED_SOURCE_AGE_DAYS} days`
+    missing.length > 0 && retained.length === 0
+      ? `${failure}; dropped ${missing.length} retained postings: no successful scan in ${MAX_RETAINED_SOURCE_AGE_DAYS} days`
       : failure;
   return {
     requiresReview: dropReason !== null,
     removals,
-    jobs: retained,
+    jobs: published,
     run: {
       sourceId: partition.sourceId,
       organization: partition.organization,
       collector: partition.collector,
-      status: retained.length > 0 ? "retained" : "failed",
+      status: verified.length
+        ? "partial"
+        : retained.length > 0
+          ? "retained"
+          : "failed",
       attemptedAt: partition.attemptedAt,
       // A failed read is not evidence the source was never read: keep the
       // last success (M&T lost its date on 11/19 when its postings aged out).
@@ -475,7 +500,7 @@ export function applyCollectedPartition(
         now,
       ),
       observed: partition.observed,
-      published: retained.length,
+      published: published.length,
       previous: previous.length,
       reason,
     },
@@ -564,6 +589,9 @@ export function buildCoverage(
       .filter((job) => job.evidenceBasis === "retained-after-failure")
       .map((job) => job.sourceId),
   );
+  const incomplete = sourceRuns.filter(
+    (run) => run.status === "partial" && !retainedSourceIds.has(run.sourceId),
+  );
   const failedSourceIds = new Set(
     sourceRuns
       .filter((run) => run.status === "failed")
@@ -582,7 +610,10 @@ export function buildCoverage(
     ).length,
     sourceCount: sourceIds.size,
     healthySourceCount:
-      sourceIds.size - retainedSourceIds.size - failedSourceIds.size,
+      sourceIds.size -
+      retainedSourceIds.size -
+      failedSourceIds.size -
+      incomplete.length,
     retainedSourceCount: retainedSourceIds.size,
     failedSourceCount: failedSourceIds.size,
   };

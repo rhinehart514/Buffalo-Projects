@@ -289,10 +289,10 @@ describe("PublicShell", () => {
 
   it("gives every page one search field, and / focuses it", async () => {
     renderShell("/about");
-    // The sidebar holds it on a desktop and a bar at the foot on a phone; CSS
-    // shows one of the two, so the sidebar's comes first.
+    // The sidebar holds it; a phone reaches ⌘K from the top bar's glass, and
+    // the foot holds the tab bar instead (12/17).
     const bars = screen.getAllByRole("search", { name: "Search Buffalo jobs" });
-    expect(bars).toHaveLength(2);
+    expect(bars).toHaveLength(1);
     const bar = bars[0]!;
     expect(bar.closest("[data-site-search]")).toHaveAttribute(
       "data-site-search",
@@ -402,6 +402,37 @@ describe("PublicShell", () => {
     expect(
       screen.queryByRole("search", { name: "Search Buffalo jobs" }),
     ).toBeNull();
+  });
+
+  it("gives a phone a tab bar of Buffalo's four places, the current one marked", () => {
+    renderShell("/events/holidays");
+    const tabs = screen.getByRole("navigation", { name: "Buffalo" });
+    const links = within(tabs).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Jobs",
+      "Events",
+      "Organizations",
+      "Funding",
+    ]);
+    expect(within(tabs).getByRole("link", { name: "Events" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Search Buffalo" })).toBeTruthy();
+  });
+
+  it("keeps the map's search at a phone's foot, and no other page's", () => {
+    renderShell("/map");
+    expect(document.querySelector('[data-site-search="dock"]')).not.toBeNull();
+  });
+
+  it("asks a visitor to sign in from the sidebar's foot", () => {
+    renderShell("/jobs");
+    const card = sidebar().getByRole("region", { name: "Sign in" });
+    expect(
+      within(card).getByText("Sign in to put your projects on this board."),
+    ).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Sign in" })).toBeTruthy();
   });
 
   it("opens the same places in a sheet from the phone menu", async () => {

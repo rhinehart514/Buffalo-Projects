@@ -347,6 +347,61 @@ describe("dead job removal", () => {
     expect(result.removals.size).toBe(0);
   });
 
+  it("publishes verified Workday details without renewing or closing omitted jobs", () => {
+    const yesterday = "2026-08-09T12:00:00.000Z";
+    const prior = [
+      job("updated", { checkedAt: yesterday }),
+      job("recent", { checkedAt: yesterday }),
+      job("old", { checkedAt: "2026-07-20T12:00:00.000Z" }),
+      job("gone"),
+    ];
+    const result = applyCollectedPartition(
+      prior,
+      partition({
+        verifiedSitemap: true,
+        status: "partial",
+        observed: 2,
+        jobs: [job("updated", { title: "New title" }), job("new")],
+        goneJobIds: ["test-source:gone"],
+      }),
+      NOW,
+    );
+    expect(result.run).toMatchObject({ status: "partial", published: 3 });
+    expect(result.jobs).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          externalId: "updated",
+          title: "New title",
+          evidenceBasis: "checked-at-source",
+        }),
+        expect.objectContaining({
+          externalId: "new",
+          evidenceBasis: "checked-at-source",
+        }),
+        expect.objectContaining({
+          externalId: "recent",
+          checkedAt: yesterday,
+          evidenceBasis: "retained-after-failure",
+        }),
+      ]),
+    );
+    expect(result.removals.get("test-source:old")).toBe("evidence-too-old");
+    expect(result.removals.get("test-source:gone")).toBe("detail-gone");
+    expect(buildCoverage(result.jobs, [result.run]).healthySourceCount).toBe(0);
+    const first = applyCollectedPartition(
+      [],
+      partition({
+        verifiedSitemap: true,
+        status: "partial",
+        jobs: [job("new")],
+        observed: 1,
+      }),
+      NOW,
+    );
+    expect(first.jobs).toHaveLength(1);
+    expect(buildCoverage(first.jobs, [first.run]).healthySourceCount).toBe(0);
+  });
+
   it("drops a job whose detail page is gone without doubting the rest", () => {
     const partial = applyCollectedPartition(
       [job("gone"), job("kept")],

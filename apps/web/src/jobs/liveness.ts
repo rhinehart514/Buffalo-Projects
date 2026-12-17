@@ -1,3 +1,4 @@
+import { directEmployersStatus } from "./collectors/directEmployers";
 import { JOB_DECISION_GATES } from "./decisionGates";
 import type { PublishedJob } from "./schema";
 
@@ -151,6 +152,20 @@ async function checkJob(
   }
   let page: { text: string; url: string };
   try {
+    const status = await directEmployersStatus(
+      url,
+      job.externalId,
+      options.fetch,
+    );
+    if (status === "open") {
+      return checkResult(job, "alive", "page-open");
+    }
+    if (status === "closed") {
+      return checkResult(job, "dead", "page-closed");
+    }
+    if (status === "unknown") {
+      return checkResult(job, "unchecked", "no-verdict");
+    }
     page = await fetchTextWithStatus(url, {
       ...options.fetch,
       allowedHosts: [new URL(url).hostname],
