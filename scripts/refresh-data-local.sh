@@ -23,11 +23,19 @@ REPO_URL="${BUFFALO_REPO_URL:-https://github.com/rhinehart514/Buffalo-Projects.g
 WORKDIR="${BUFFALO_REFRESH_DIR:-$HOME/.buffalo-projects/refresh}"
 ENV_FILE="${BUFFALO_REFRESH_ENV:-$HOME/.config/buffalo-projects/refresh.env}"
 LOG_DIR="$HOME/Library/Logs/buffalo-projects"
-export PATH="/opt/homebrew/opt/node@24/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+# Node comes from mise (the repo's pinned toolchain), not Homebrew: a Homebrew
+# upgrade of simdjson broke node@24 on 2026-12-17 and the refresh died silently.
+export PATH="$HOME/.local/share/mise/installs/node/24/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/refresh-$(date +%Y-%m-%d-%H%M).log"
 exec > >(tee -a "$LOG") 2>&1
+
+if ! node -v >/dev/null 2>&1; then
+  echo "Node can't start ($(command -v node)); the refresh did not run."
+  osascript -e 'display notification "Node cannot start; the refresh did not run" with title "Buffalo Projects refresh"' >/dev/null 2>&1 || true
+  exit 1
+fi
 
 notify() {
   osascript -e "display notification \"$1\" with title \"Buffalo Projects refresh\"" >/dev/null 2>&1 || true
