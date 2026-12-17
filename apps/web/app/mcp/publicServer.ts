@@ -63,7 +63,13 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
    * A caller with a key also gets their own projects' record tools: one
    * server, so an agent connects once and reaches everything it may.
    */
-  readonly record?: boolean | { readonly canManage: boolean };
+  readonly record?:
+    | boolean
+    | {
+        readonly canManage: boolean;
+        /** How many handoffs wait on the caller's key or its person (in-band wake). */
+        readonly waitingCount?: () => Promise<number>;
+      };
 }
 
 const OWN_WORK =

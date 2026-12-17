@@ -3,7 +3,7 @@
 import {
   HANDOFF_STATE_WORDS,
   type Actor,
-  type HandoffParty,
+  type HandoffPartyView,
   type HandoffState,
 } from "@buffalo/schema";
 import { useCallback, useEffect, useState } from "react";
@@ -48,7 +48,10 @@ const TONE: Readonly<Record<HandoffState, TelemetryTone>> = {
   canceled: "idle",
 };
 
-function partyName(party: HandoffParty, people: People): string {
+function partyName(party: HandoffPartyView, people: People): string {
+  if (party.kind === "outside") {
+    return `${party.name} (outside the team)`;
+  }
   if (party.kind === "person") {
     return people[party.id]?.name ?? "Someone";
   }

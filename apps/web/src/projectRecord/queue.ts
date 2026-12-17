@@ -107,6 +107,9 @@ function holderOf(
   viewerUid: string,
   people: People,
 ): QueueHolder {
+  if (party.kind === "outside") {
+    return { kind: "person", name: `${party.name} (outside the team)` };
+  }
   if (party.kind === "agent") {
     return {
       kind: "agent",

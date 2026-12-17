@@ -30,6 +30,7 @@ const PartySchema = z.looseObject({
   keyId: text,
   holderId: text,
   label: text,
+  name: text,
 });
 const MoveSchema = z.looseObject({
   state: z.string(),
@@ -189,6 +190,8 @@ export function partyName(
   }
   if (party.kind === "person")
     return (party.id ? people[party.id]?.name : undefined) ?? "A teammate";
+  if (party.kind === "outside")
+    return `${party.name ?? "Someone"} (outside the team)`;
   return "Buffalo Projects";
 }
 

@@ -47,9 +47,14 @@ import {
   type ProjectState,
 } from "./core";
 import {
+  evidencePeople,
+  forgetDeliveredOf,
   forgetHandoffsOf,
   handBackRevokedKey,
+  planEvidence,
+  readEvidenceWaiting,
   readOpenHandoffs,
+  writeEvidence,
   writeLeavingHandoffs,
 } from "./handoffStore";
 import { proofCodeFrom, PUBLIC_KINDS, type PublicReader } from "./read/public";
@@ -750,6 +755,22 @@ export async function recordEvents(
         snap.exists ? String(snap.get("at")) : "",
       ]),
     );
+    // Only what a source's own reader writes closes a handoff (12/17).
+    const actor = grant.actor;
+    const evidence =
+      actor.kind === "source"
+        ? planEvidence(
+            await readEvidenceWaiting(
+              db,
+              tx,
+              projectId,
+              new Set([actor.sourceId]),
+            ),
+            events.filter((event) => event.sourceId === actor.sourceId),
+            now,
+          )
+        : [];
+    const evidenceNames = await evidencePeople(evidence);
 
     for (const event of events) {
       tx.create(
@@ -769,6 +790,7 @@ export async function recordEvents(
         }
       }
     }
+    writeEvidence(tx, db, evidence, project.name, evidenceNames, now);
     return inputs.map((input, index) => ({
       id: ids[index]!,
       clientId: input.clientId,
@@ -1737,6 +1759,8 @@ export async function leaveProjectRecords(
   // Handoffs they asked for or were handed go; their moves on others' stay
   // without them.
   await forgetHandoffsOf(db, uid);
+  // What they finished was theirs alone.
+  await forgetDeliveredOf(db, uid);
   return {
     keysRevoked,
     projectsLeft,

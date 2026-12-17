@@ -1,47 +1,94 @@
+import { randomBytes } from "node:crypto";
+
 import {
   agentKeySchema,
+  deliveredLineSchema,
   HANDOFF_LIMITS,
   handoffSchema,
   handoffView,
+  handleKey,
+  measureDataSchema,
+  recordEventSchema,
   recordProjectSchema,
+  recordSourceSchema,
   type Actor,
+  type AgentScope,
+  type DeliveredLine,
+  type DoneWhen,
   type Handoff,
   type HandoffAnswer,
+  type HandoffClosedBy,
   type HandoffCreate,
+  type HandoffOutsideMove,
   type HandoffParty,
   type HandoffUpdate,
   type HandoffView,
+  type RecordEvent,
   type RecordProject,
+  type RecordSource,
 } from "@buffalo/schema";
 import type {
+  DocumentReference,
   DocumentSnapshot,
   Firestore,
   QuerySnapshot,
   Transaction,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
-import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { People } from "./contracts";
-import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
+import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import {
+  closersFor,
+  deliveredLine,
+  doneEvent,
+  doneWhenWords,
+  pageOnSite,
+  type Closer,
+  type Doer,
+} from "./doneWhen";
+import {
+  actsAsOutside,
   actsFor,
   afterKeyRevoked,
   asksFor,
   afterLeaving,
   answerConsent,
+  closeOnEvidence,
+  HANDOFF_OUTSIDE_JOB,
+  moveAsOutside,
   moveHandoff,
   nextFor,
+  outsidePerson,
+  partyHolder,
+  partyKey,
   planHandoff,
   withoutMover,
   type HandoffTurn,
 } from "./handoffs";
 import { readPeople } from "./people";
+import {
+  WARM_START_DAYS,
+  warmRecordLines,
+  warmWindow,
+  type WarmStart,
+} from "./warmStart";
 
 import { getSiteUrl } from "@/utils/env";
 
+function site(): string {
+  return getSiteUrl().replace(/\/+$/u, "");
+}
+
 /** The short page where a person reads a handoff and approves its step. */
 export function handoffLink(id: string): string {
-  return `${getSiteUrl().replace(/\/+$/u, "")}/h/${id}`;
+  return `${site()}/h/${id}`;
+}
+
+/** The private page someone outside the project opens, with no account. */
+export function outsideLink(token: string): string {
+  return `${site()}/o/${token}`;
 }
 
 /** A handoff as one caller reads it: its link, whose move it is and what to call next. */
@@ -50,18 +97,88 @@ export type HandoffRead = HandoffView & {
   readonly link: string;
   readonly turn: HandoffTurn;
   readonly next: string;
+  /** What closes it by itself, in words; null when nothing does. */
+  readonly closesWhen: string | null;
+  /** True when the caller is the outside party it was handed to: it shows only the ask and its moves. */
+  readonly outside?: true;
 };
+
+/** Delivered lines, the closed history, and warm starts read this many. */
+const LAST = 3;
+
+/** The name a party goes by, from names already read. */
+function partyName(party: HandoffParty, people: People): string {
+  if (party.kind === "person") {
+    return people[party.id]?.name ?? "Someone";
+  }
+  if (party.kind === "agent") {
+    return `${party.label} (${people[party.holderId]?.name ?? "someone"}'s agent)`;
+  }
+  return `${party.name} (outside the team)`;
+}
+
+/**
+ * The people a handoff's readers may see named: never the account a handle
+ * named, so who asked can't tell whether it exists.
+ */
+function namesFor(handoff: Handoff): string[] {
+  const outside = outsidePerson(handoff.to);
+  return handoff.involved.filter((uid) => uid !== outside);
+}
+
+/**
+ * What the outside party reads: the ask, its detail, address and done-when,
+ * and the moves, each mover named only as who asked, a source, or them.
+ * Nothing of the project: no name, sources, people or other handoffs.
+ */
+function outsideView(handoff: Handoff, people: People): HandoffView {
+  const view = handoffView(handoff);
+  const hide = (actor: Actor): Actor =>
+    actor.kind === "system"
+      ? actor
+      : { kind: "system", job: actor.kind === "source" ? "source" : "asker" };
+  return {
+    ...view,
+    from: {
+      kind: "outside",
+      name: partyName(handoff.from, people),
+      handle: null,
+    },
+    history: view.history.map((move) => ({ ...move, by: hide(move.by) })),
+    consent: null,
+  };
+}
 
 function readFor(
   handoff: Handoff,
   viewer: Actor,
   projectName: string,
+  people: People = {},
+  labels: ReadonlyMap<string, string> = new Map(),
 ): HandoffRead {
   const link = handoffLink(handoff.id);
+  const outside = actsAsOutside(viewer, handoff) && !asksFor(viewer, handoff);
+  const closesWhen = handoff.doneWhen
+    ? doneWhenWords(
+        handoff.doneWhen,
+        outside ? undefined : labels.get(handoff.doneWhen.sourceId),
+      )
+    : null;
+  if (outside) {
+    return {
+      ...outsideView(handoff, people),
+      projectName: `From ${partyName(handoff.from, people)}`,
+      link,
+      closesWhen,
+      outside: true,
+      ...nextFor(handoff, viewer, link),
+    };
+  }
   return {
     ...handoffView(handoff),
     projectName,
     link,
+    closesWhen,
     ...nextFor(handoff, viewer, link),
   };
 }
@@ -69,6 +186,10 @@ function readFor(
 /** Handoffs live top-level, one document each, named by their Project. */
 function handoffs(db: Firestore) {
   return db.collection(RECORD_COLLECTIONS.handoffs);
+}
+
+function delivered(db: Firestore) {
+  return db.collection(RECORD_COLLECTIONS.delivered);
 }
 
 function parsed(snap: QuerySnapshot | { docs: DocumentSnapshot[] }) {
@@ -90,20 +211,100 @@ async function loadProjectIn(
   return recordProjectSchema.parse(snap.data());
 }
 
+function sourcesOf(snap: QuerySnapshot): RecordSource[] {
+  return snap.docs.flatMap((doc) => {
+    const source = recordSourceSchema.safeParse(doc.data()).data;
+    return source ? [source] : [];
+  });
+}
+
+/** Sources whose own reader writes deploys or releases. */
+const SHIPS: ReadonlySet<RecordSource["kind"]> = new Set([
+  "repo",
+  "deploy",
+  "channel",
+  "package",
+  "events",
+  "campaign",
+  "store",
+]);
+
+/** A done-when must name evidence one of the project's own sources can show. */
+function checkDoneWhen(doneWhen: DoneWhen, sources: readonly RecordSource[]) {
+  const source = sources.find((s) => s.id === doneWhen.sourceId && !s.proof);
+  const fits =
+    source !== undefined &&
+    (doneWhen.kind === "commit"
+      ? source.kind === "repo"
+      : doneWhen.kind === "ship"
+        ? SHIPS.has(source.kind)
+        : doneWhen.kind === "check"
+          ? source.kind === "site"
+          : doneWhen.kind === "page"
+            ? source.kind === "site" && pageOnSite(doneWhen.url, source.url)
+            : true);
+  if (!fits) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "That doneWhen isn't evidence this project's sources can show. Pass one of closers from buffalo.handoffs { projectId }",
+    );
+  }
+}
+
+const handleIndexSchema = z.object({ uid: z.string().min(1) });
+
+/** The account a handle names, or null: never said back to who asked. */
+async function personByHandle(
+  db: Firestore,
+  handle: string,
+): Promise<string | null> {
+  const snap = await db.collection("handleIndex").doc(handle).get();
+  return handleIndexSchema.safeParse(snap.data()).data?.uid ?? null;
+}
+
+/**
+ * How many handoffs to someone outside a project one person may make in a
+ * day: their own and their agents' together.
+ */
+async function assertOutsideBudget(db: Firestore, holder: string, now: Date) {
+  const since = new Date(now.getTime() - 86_400_000).toISOString();
+  const theirs = parsed(
+    await handoffs(db)
+      .where("holders", "array-contains", holder)
+      .limit(1000)
+      .get(),
+  ).filter(
+    ({ handoff }) =>
+      handoff.to.kind === "outside" &&
+      partyHolder(handoff.from) === holder &&
+      handoff.createdAt >= since,
+  );
+  if (theirs.length >= HANDOFF_LIMITS.outsidePerDay) {
+    throw new RecordRuleBroken(
+      "conflict",
+      `A person hands at most ${HANDOFF_LIMITS.outsidePerDay} asks outside their projects a day; try again tomorrow`,
+    );
+  }
+}
+
 /** Who it is handed to must be on the Project and able to work on it. */
 async function resolveAssignee(
   db: Firestore,
   tx: Transaction,
   project: RecordProject,
   to: HandoffCreate["to"],
+  outside: Extract<HandoffParty, { kind: "outside" }> | null,
 ): Promise<HandoffParty> {
+  if (to.kind === "handle" || to.kind === "link") {
+    return outside!;
+  }
   const canWork = (uid: string) =>
     Object.hasOwn(project.members, uid) && project.members[uid] !== "viewer";
   if (to.kind === "person") {
     if (!canWork(to.id)) {
       throw new RecordRuleBroken(
         "invalid",
-        "Hand it to an owner or contributor on this project",
+        'Hand it to an owner or contributor on this project, or outside it with { kind: "handle", handle } or { kind: "link", name }',
       );
     }
     return { kind: "person", id: to.id };
@@ -132,6 +333,12 @@ async function resolveAssignee(
   };
 }
 
+/** A handoff just made, and for one outside the project, the link to pass on. */
+export type CreatedHandoff = HandoffRead & {
+  /** Only when it was just made for someone outside: shown once, never stored. */
+  readonly outsideLink?: string;
+};
+
 /** Hand off work on a Project. Sending the same clientId again returns the first. */
 export async function createHandoff(
   db: Firestore,
@@ -139,11 +346,56 @@ export async function createHandoff(
   projectId: string,
   create: HandoffCreate,
   now: Date,
-): Promise<HandoffRead> {
-  return db.runTransaction(async (tx) => {
+): Promise<CreatedHandoff> {
+  const holder =
+    grant.actor.kind === "person"
+      ? grant.actor.id
+      : grant.actor.kind === "agent"
+        ? grant.actor.holderId
+        : null;
+  let outside: Extract<HandoffParty, { kind: "outside" }> | null = null;
+  let token: string | null = null;
+  if (create.to.kind === "handle" || create.to.kind === "link") {
+    if (!holder) {
+      throw new RecordRuleBroken(
+        "forbidden",
+        "Only a person or an agent hands off work",
+      );
+    }
+    await assertOutsideBudget(db, holder, now);
+    token = randomBytes(24).toString("base64url");
+    const handle =
+      create.to.kind === "handle" ? handleKey(create.to.handle) : null;
+    const personId = handle ? await personByHandle(db, handle) : null;
+    if (personId && personId === holder) {
+      throw new RecordRuleBroken("invalid", "Hand it to someone else");
+    }
+    outside = {
+      kind: "outside",
+      name: handle
+        ? `@${handle}`
+        : create.to.kind === "link"
+          ? create.to.name
+          : "",
+      handle,
+      personId,
+      linkHash: sha256(token),
+    };
+  }
+  const made = await db.runTransaction(async (tx) => {
     const project = await loadProjectIn(db, tx, projectId);
     authorize(grant, project, "record");
-    const to = await resolveAssignee(db, tx, project, create.to);
+    const sources = create.doneWhen
+      ? sourcesOf(
+          await tx.get(
+            projectRef(db, projectId).collection(RECORD_COLLECTIONS.sources),
+          ),
+        )
+      : [];
+    if (create.doneWhen) {
+      checkDoneWhen(create.doneWhen, sources);
+    }
+    const to = await resolveAssignee(db, tx, project, create.to, outside);
     const planned = planHandoff({ projectId, grant, create, to, now });
     const ref = handoffs(db).doc(planned.id);
     const [existing, open] = await Promise.all([
@@ -156,12 +408,18 @@ export async function createHandoff(
           .limit(HANDOFF_LIMITS.openPerProject),
       ),
     ]);
+    const labels = new Map(sources.map((s) => [s.id, s.label]));
     if (existing.exists) {
-      return readFor(
-        handoffSchema.parse(existing.data()),
-        grant.actor,
-        project.name,
-      );
+      return {
+        fresh: false,
+        read: readFor(
+          handoffSchema.parse(existing.data()),
+          grant.actor,
+          project.name,
+          {},
+          labels,
+        ),
+      };
     }
     if (open.docs.length >= HANDOFF_LIMITS.openPerProject) {
       throw new RecordRuleBroken(
@@ -170,8 +428,130 @@ export async function createHandoff(
       );
     }
     tx.create(ref, planned);
-    return readFor(planned, grant.actor, project.name);
+    return {
+      fresh: true,
+      read: readFor(planned, grant.actor, project.name, {}, labels),
+    };
   });
+  if (made.read.to.kind !== "outside") {
+    return made.read;
+  }
+  if (!made.fresh || !token) {
+    return {
+      ...made.read,
+      next: `Already handed to ${made.read.to.name}; its private link was shown once, when it was made. ${made.read.next}`,
+    };
+  }
+  const url = outsideLink(token);
+  const who = made.read.to.handle
+    ? `${made.read.to.name}. If @${made.read.to.handle} has a Buffalo Projects account, it also waits in their Needs you`
+    : made.read.to.name;
+  return {
+    ...made.read,
+    outsideLink: url,
+    // The same words whether or not a handle's account exists.
+    next: `Nothing is sent: pass this private link on yourself to ${who}. ${url} It is shown only now. They see only the ask, its detail, address, done-when and moves, never the project. ${made.read.next}`,
+  };
+}
+
+/** Names for the asker, the doer and whoever closed it, read before any write. */
+async function closingPeople(handoff: Handoff, closer: Actor): Promise<People> {
+  return readPeople(
+    [
+      partyHolder(handoff.from),
+      partyHolder(handoff.to),
+      closer.kind === "person" ? closer.id : null,
+      closer.kind === "agent" ? closer.holderId : null,
+    ].filter((uid): uid is string => uid !== null),
+  );
+}
+
+function doerOf(handoff: Handoff, people: People): Doer {
+  const to = handoff.to;
+  if (to.kind === "person") {
+    return {
+      holderId: to.id,
+      agent: null,
+      name: partyName(to, people),
+      outside: false,
+    };
+  }
+  if (to.kind === "agent") {
+    return {
+      holderId: to.holderId,
+      agent: { keyId: to.keyId, label: to.label },
+      name: partyName(to, people),
+      outside: false,
+    };
+  }
+  return {
+    holderId: to.personId,
+    agent: null,
+    name: `${to.name} (outside the team)`,
+    outside: true,
+  };
+}
+
+function closerName(closer: Actor, people: People): string {
+  if (closer.kind === "person") {
+    return people[closer.id]?.name ?? "someone";
+  }
+  if (closer.kind === "agent") {
+    return `agent ${closer.label}`;
+  }
+  return closer.kind === "system" && closer.job === HANDOFF_OUTSIDE_JOB
+    ? "them"
+    : "Buffalo Projects";
+}
+
+/**
+ * A handoff that just completed leaves two lines: "Done: <ask>" on its
+ * project's record, and a delivered line on the account of whoever did it.
+ * Both have ids named by the handoff, so writing them again changes nothing.
+ * Call after every read in the transaction.
+ */
+function writeClosedLines(
+  tx: Transaction,
+  db: Firestore,
+  handoff: Handoff,
+  projectName: string,
+  closer: Actor,
+  people: People,
+  now: Date,
+): void {
+  const doer = doerOf(handoff, people);
+  const event = doneEvent({
+    handoff,
+    doer,
+    closer,
+    closerName: closerName(closer, people),
+    byDoer:
+      (closer.kind === "system" && closer.job === HANDOFF_OUTSIDE_JOB) ||
+      (closer.kind === "person" && closer.id === partyHolder(handoff.to)),
+    now,
+  });
+  tx.set(
+    child(db, handoff.projectId, RECORD_COLLECTIONS.events, event.id),
+    recordEventSchema.parse(event),
+  );
+  const line = deliveredLine({
+    handoff,
+    doer,
+    projectName,
+    askedBy: partyName(handoff.from, people),
+  });
+  if (line) {
+    tx.set(delivered(db).doc(line.id), deliveredLineSchema.parse(line));
+  }
+}
+
+function justCompleted(before: Handoff, after: Handoff): boolean {
+  return after.state === "completed" && before.state !== "completed";
+}
+
+/** Whether a caller may act on what was handed to it from outside the project. */
+function outsideGrant(grant: ActorGrant): boolean {
+  return grant.scopes === "person" || grant.scopes.includes("record");
 }
 
 /** Move a handoff's state, with a message and links to what was made. */
@@ -184,8 +564,6 @@ export async function updateHandoff(
   now: Date,
 ): Promise<HandoffRead> {
   return db.runTransaction(async (tx) => {
-    const project = await loadProjectIn(db, tx, projectId);
-    authorize(grant, project, "record");
     const snap = await tx.get(handoffs(db).doc(id));
     const handoff = snap.exists
       ? handoffSchema.safeParse(snap.data()).data
@@ -196,23 +574,125 @@ export async function updateHandoff(
         "That handoff is unavailable. List this project's with buffalo.handoffs { projectId }",
       );
     }
+    const project = await loadProjectIn(db, tx, projectId);
+    // Someone outside the project reaches only what was handed to them.
+    const fromOutside =
+      actsAsOutside(grant.actor, handoff) && !asksFor(grant.actor, handoff);
+    if (fromOutside) {
+      if (!outsideGrant(grant)) {
+        throw new RecordRuleBroken("forbidden", "This key can't record");
+      }
+    } else {
+      authorize(grant, project, "record");
+    }
     const moved = moveHandoff(handoff, grant.actor, update, now);
+    const people = await readPeople(namesFor(moved));
     if (moved !== handoff) {
       tx.set(snap.ref, moved);
+      if (justCompleted(handoff, moved)) {
+        const closer: Actor = fromOutside
+          ? { kind: "system", job: HANDOFF_OUTSIDE_JOB }
+          : grant.actor;
+        writeClosedLines(tx, db, moved, project.name, closer, people, now);
+      }
     }
-    return readFor(moved, grant.actor, project.name);
+    return readFor(moved, grant.actor, project.name, people);
   });
 }
 
-/** One handoff by its id, for anyone who can read its Project. */
+/** Events in the warm start's window; more than this says "at least". */
+const WARM_EVENTS_MAX = 2_000;
+
+/**
+ * A warm start for whoever picks a handoff up: the project's sourced record
+ * over 28 days, its open handoffs and this one's moves so far.
+ */
+async function readWarmStart(
+  db: Firestore,
+  project: RecordProject,
+  handoff: Handoff,
+  people: People,
+  now: Date,
+): Promise<WarmStart> {
+  const base = projectRef(db, project.id);
+  const since = new Date(now.getTime() - WARM_START_DAYS * 86_400_000);
+  const [sourceSnap, eventSnap, openSnap] = await Promise.all([
+    base.collection(RECORD_COLLECTIONS.sources).get(),
+    base
+      .collection(RECORD_COLLECTIONS.events)
+      .where("at", ">=", since.toISOString())
+      .orderBy("at", "desc")
+      .limit(WARM_EVENTS_MAX)
+      .get(),
+    handoffs(db)
+      .where("projectId", "==", project.id)
+      .where("open", "==", true)
+      .limit(50)
+      .get(),
+  ]);
+  const sources = sourcesOf(sourceSnap);
+  const labels = new Map(sources.map((s) => [s.id, s.label]));
+  const events = eventSnap.docs.flatMap((doc) => {
+    const event = recordEventSchema.safeParse(doc.data()).data;
+    return event ? [event] : [];
+  });
+  const capped = eventSnap.docs.length >= WARM_EVENTS_MAX;
+  const open = parsed(openSnap)
+    .map(({ handoff: h }) => h)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const openNames = await readPeople(open.flatMap(namesFor));
+  const names = { ...openNames, ...people };
+  const moverName = (actor: Actor): string => {
+    if (actor.kind === "person") {
+      return names[actor.id]?.name ?? "Someone";
+    }
+    if (actor.kind === "agent") {
+      return `${actor.label} (agent)`;
+    }
+    if (actor.kind === "source") {
+      return `${labels.get(actor.sourceId) ?? "a source"} (source)`;
+    }
+    return actor.job === HANDOFF_OUTSIDE_JOB
+      ? partyName(handoff.to, names)
+      : "Buffalo Projects";
+  };
+  return {
+    project: project.name,
+    window: warmWindow(now, capped),
+    record: warmRecordLines({ sources, events, capped, now }),
+    openHandoffs: open.map((h) => ({
+      id: h.id,
+      ask: h.ask,
+      state: h.state,
+      to: partyName(h.to, names),
+      closesWhen: h.doneWhen
+        ? doneWhenWords(h.doneWhen, labels.get(h.doneWhen.sourceId))
+        : null,
+    })),
+    moves: handoff.history.map((move) => ({
+      at: move.at,
+      state: move.state,
+      by: moverName(move.by),
+      message: move.message,
+    })),
+  };
+}
+
+/**
+ * One handoff by its id, for anyone who can read its Project, with a warm
+ * start (`context`) for the agent picking it up. Someone outside the project
+ * it was handed to reads only the ask and its moves.
+ */
 export async function readHandoff(
   db: Firestore,
   grant: ActorGrant,
   id: string,
+  now: Date = new Date(),
 ): Promise<
   HandoffRead & {
     readonly canApprove: boolean;
-    readonly people: Awaited<ReturnType<typeof readPeople>>;
+    readonly people: People;
+    readonly context: WarmStart | null;
   }
 > {
   const snap = await handoffs(db).doc(id).get();
@@ -227,16 +707,35 @@ export async function readHandoff(
     throw new RecordRuleBroken("not-found", "That handoff is unavailable");
   }
   const project = recordProjectSchema.parse(projectSnap.data());
-  authorize(grant, project, "read");
   const actor = grant.actor;
+  if (actsAsOutside(actor, handoff) && !asksFor(actor, handoff)) {
+    const people = await readPeople(
+      [partyHolder(handoff.from)].filter((uid): uid is string => uid !== null),
+    );
+    return {
+      ...readFor(handoff, actor, project.name, people),
+      canApprove: false,
+      people: {},
+      context: null,
+    };
+  }
+  authorize(grant, project, "read");
+  const people = await readPeople(namesFor(handoff));
+  const context = await readWarmStart(db, project, handoff, people, now);
+  const labels = new Map<string, string>();
   return {
-    ...readFor(handoff, actor, project.name),
+    ...readFor(handoff, actor, project.name, people, labels),
+    closesWhen: handoff.doneWhen
+      ? (context.openHandoffs.find((h) => h.id === handoff.id)?.closesWhen ??
+        doneWhenWords(handoff.doneWhen))
+      : null,
     canApprove:
       actor.kind === "person" &&
       handoff.open &&
       handoff.consent?.status === "pending" &&
       handoff.holders.includes(actor.id),
-    people: await readPeople(handoff.involved),
+    people,
+    context,
   };
 }
 
@@ -264,6 +763,49 @@ export async function answerHandoff(
   });
 }
 
+/** What someone (or an agent) on a project has closed there: counts, never a score. */
+export interface ClosedHistory {
+  readonly total: number;
+  /** Closed by a source's evidence, by the done-when's kind. */
+  readonly byEvidence: Readonly<Partial<Record<DoneWhen["kind"], number>>>;
+  /** Closed by someone's word: who it was handed to, or who asked, said done. */
+  readonly byWord: number;
+  /** The last few asks finished, newest first. */
+  readonly last: readonly {
+    readonly ask: string;
+    readonly closedAt: string;
+    readonly closedBy: HandoffClosedBy | null;
+  }[];
+}
+
+function closedHistory(
+  completed: readonly Handoff[],
+  key: string,
+): ClosedHistory {
+  const theirs = completed
+    .filter((h) => partyKey(h.to) === key)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const byEvidence: Partial<Record<DoneWhen["kind"], number>> = {};
+  let byWord = 0;
+  for (const h of theirs) {
+    if (h.closedBy === "evidence" && h.doneWhen) {
+      byEvidence[h.doneWhen.kind] = (byEvidence[h.doneWhen.kind] ?? 0) + 1;
+    } else {
+      byWord += 1;
+    }
+  }
+  return {
+    total: theirs.length,
+    byEvidence,
+    byWord,
+    last: theirs.slice(0, LAST).map((h) => ({
+      ask: h.ask,
+      closedAt: h.updatedAt,
+      closedBy: h.closedBy,
+    })),
+  };
+}
+
 /** Someone a handoff can go to on a Project: a person, or an agent key that reaches it. */
 export type HandoffTarget =
   | {
@@ -271,6 +813,8 @@ export type HandoffTarget =
       readonly name: string;
       readonly role: "owner" | "contributor";
       readonly you: boolean;
+      /** What they have closed on this project. */
+      readonly closed: ClosedHistory;
     }
   | {
       readonly to: { readonly kind: "agent"; readonly keyId: string };
@@ -280,17 +824,23 @@ export type HandoffTarget =
       readonly holderId: string;
       readonly you: boolean;
       readonly lastUsedAt: string | null;
+      /** What its key may do. */
+      readonly scopes: readonly AgentScope[];
+      /** What it has closed on this project. */
+      readonly closed: ClosedHistory;
     };
 
 /**
  * Who a caller can hand work to on a Project: its owners and contributors,
- * and every live key of theirs that reaches it and can record. Names only,
- * never an email. The caller itself is marked `you`.
+ * and every live key of theirs that reaches it and can record, each with
+ * what it has closed there. Names only, never an email; no ranking. The
+ * caller itself is marked `you`.
  */
 export async function readHandoffTargets(
   db: Firestore,
   grant: ActorGrant,
   project: RecordProject,
+  completed: readonly Handoff[] = [],
 ): Promise<HandoffTarget[]> {
   const workers = Object.keys(project.members)
     .filter((uid) => project.members[uid] !== "viewer")
@@ -312,6 +862,7 @@ export async function readHandoffTargets(
     name: people[uid]?.name ?? "Someone",
     role: project.members[uid] === "owner" ? "owner" : "contributor",
     you: actor.kind === "person" && actor.id === uid,
+    closed: closedHistory(completed, `p:${uid}`),
   }));
   const agents = keys.docs
     .flatMap((doc) => {
@@ -334,14 +885,35 @@ export async function readHandoffTargets(
       holderId: key.holderId,
       you: actor.kind === "agent" && actor.keyId === key.id,
       lastUsedAt: key.lastUsedAt,
+      scopes: key.scopes.filter((scope) => scope !== "loops"),
+      closed: closedHistory(completed, `a:${key.id}`),
     });
   }
   return targets;
 }
 
+/** The latest value each source's own reader wrote per measure, for closers. */
+async function latestMeasures(db: Firestore, projectId: string) {
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.latest)
+    .limit(500)
+    .get();
+  return snap.docs.flatMap((doc) => {
+    const event = recordEventSchema.safeParse(doc.data()).data;
+    const data =
+      event?.kind === "measure" && event.actor.kind === "source"
+        ? measureDataSchema.safeParse(event.data).data
+        : undefined;
+    return event?.sourceId && data
+      ? [{ sourceId: event.sourceId, name: data.name, value: data.value }]
+      : [];
+  });
+}
+
 /**
- * A Project's handoffs, open ones first, newest first within each, and who
- * the caller can hand work to there.
+ * A Project's handoffs, open ones first, newest first within each, who the
+ * caller can hand work to there, and closers: the done-when options its
+ * sources can show, each ready to pass to buffalo.handoff.
  */
 export async function listProjectHandoffs(
   db: Firestore,
@@ -351,6 +923,7 @@ export async function listProjectHandoffs(
 ): Promise<{
   handoffs: HandoffRead[];
   canHandTo: HandoffTarget[];
+  closers: Closer[];
   people: People;
 }> {
   const snap = await projectRef(db, projectId).get();
@@ -362,14 +935,21 @@ export async function listProjectHandoffs(
   const ofProject = handoffs(db).where("projectId", "==", projectId);
   // Open ones are read on their own (a project holds at most 200), so a long
   // finished history never crowds them out; finished ones are a sample.
-  const [openSnap, allSnap, canHandTo] = await Promise.all([
-    ofProject
-      .where("open", "==", true)
-      .limit(HANDOFF_LIMITS.openPerProject)
-      .get(),
-    options.openOnly ? null : ofProject.limit(500).get(),
-    readHandoffTargets(db, grant, project),
-  ]);
+  const [openSnap, allSnap, completedSnap, sourceSnap, measures] =
+    await Promise.all([
+      ofProject
+        .where("open", "==", true)
+        .limit(HANDOFF_LIMITS.openPerProject)
+        .get(),
+      options.openOnly ? null : ofProject.limit(500).get(),
+      ofProject.where("state", "==", "completed").limit(500).get(),
+      projectRef(db, projectId).collection(RECORD_COLLECTIONS.sources).get(),
+      latestMeasures(db, projectId),
+    ]);
+  const completed = parsed(completedSnap).map(({ handoff }) => handoff);
+  const sources = sourcesOf(sourceSnap);
+  const labels = new Map(sources.map((s) => [s.id, s.label]));
+  const canHandTo = await readHandoffTargets(db, grant, project, completed);
   const byId = new Map<string, Handoff>();
   for (const snap of [openSnap, allSnap]) {
     for (const { handoff } of snap ? parsed(snap) : []) {
@@ -383,12 +963,14 @@ export async function listProjectHandoffs(
         b.createdAt.localeCompare(a.createdAt),
     )
     .slice(0, 200);
+  const people = await peopleIn(listed);
   return {
     handoffs: listed.map((handoff) =>
-      readFor(handoff, grant.actor, project.name),
+      readFor(handoff, grant.actor, project.name, people, labels),
     ),
     canHandTo,
-    people: await peopleIn(listed),
+    closers: closersFor(sources, measures),
+    people,
   };
 }
 
@@ -413,24 +995,65 @@ export interface Waiting {
   readonly cursor: string;
   /** Names for the people these handoffs mention, by uid: who asked, who has it, who moved it. */
   readonly people: People;
+  /**
+   * What you (or your agents) finished, newest first: your own private
+   * lines, each with what was asked, where, when and closed by what.
+   */
+  readonly delivered: readonly DeliveredLine[];
 }
 
-/** Names for every person a list of handoffs mentions, read once. */
-function peopleIn(
-  handoffs: Iterable<Pick<Handoff, "involved">>,
-): Promise<People> {
-  return readPeople([...handoffs].flatMap((handoff) => handoff.involved));
+/** Names for every person a list of handoffs may show, read once. */
+function peopleIn(handoffs: Iterable<Handoff>): Promise<People> {
+  return readPeople([...handoffs].flatMap(namesFor));
 }
 
 /** A cursor never passes a minute before now, so a late commit is never skipped. */
 const CURSOR_LAG_MS = 60_000;
+
+/** Delivered lines a read returns. */
+const DELIVERED_SHOWN = 20;
+
+/** A person's own delivered lines, newest first. */
+export async function readDelivered(
+  db: Firestore,
+  holderId: string,
+): Promise<DeliveredLine[]> {
+  const snap = await delivered(db)
+    .where("holderId", "==", holderId)
+    .limit(500)
+    .get();
+  return snap.docs
+    .flatMap((doc) => {
+      const line = deliveredLineSchema.safeParse(doc.data()).data;
+      return line ? [line] : [];
+    })
+    .sort((a, b) => b.closedAt.localeCompare(a.closedAt))
+    .slice(0, DELIVERED_SHOWN);
+}
+
+/** When an account is deleted, its delivered lines go with it. */
+export async function forgetDeliveredOf(
+  db: Firestore,
+  uid: string,
+): Promise<number> {
+  const snap = await delivered(db).where("holderId", "==", uid).get();
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = db.batch();
+    for (const doc of snap.docs.slice(i, i + 400)) {
+      batch.delete(doc.ref);
+    }
+    await batch.commit();
+  }
+  return snap.docs.length;
+}
 
 /**
  * What waits on a caller, and with `since`, what changed. A person's move:
  * open work handed to them, and every approval or question that needs a
  * person they stand behind. An agent's move: work handed to its key that it
  * can act on now, and questions on what it asked. Only Projects the caller
- * still reaches count.
+ * still reaches count, and work handed to them from outside their projects
+ * (by handle), which they read without the project.
  */
 export async function readWaiting(
   db: Firestore,
@@ -450,12 +1073,13 @@ export async function readWaiting(
       changed: options.since ? [] : null,
       cursor,
       people: {},
+      delivered: [],
     };
   }
   const mine = actor.kind === "person" ? `p:${actor.id}` : `a:${actor.keyId}`;
   const holder = actor.kind === "person" ? actor.id : actor.holderId;
-  const [personSnap, assignedSnap, askedSnap, involvedSnap] = await Promise.all(
-    [
+  const [personSnap, assignedSnap, askedSnap, involvedSnap, deliveredLines] =
+    await Promise.all([
       handoffs(db)
         .where("waitingOn", "array-contains", holder)
         .limit(500)
@@ -470,14 +1094,16 @@ export async function readWaiting(
             .limit(500)
             .get()
         : null,
-    ],
-  );
+      readDelivered(db, holder),
+    ]);
   const byId = new Map<string, Handoff>();
   for (const snap of [personSnap, assignedSnap, askedSnap, involvedSnap]) {
     for (const { handoff } of snap ? parsed(snap) : []) {
       byId.set(handoff.id, handoff);
     }
   }
+  const fromOutside = (h: Handoff) =>
+    actsAsOutside(actor, h) && !asksFor(actor, h);
   const projectIds = [...new Set([...byId.values()].map((h) => h.projectId))];
   const projects = projectIds.length
     ? await db.getAll(...projectIds.map((id) => projectRef(db, id)))
@@ -499,13 +1125,14 @@ export async function readWaiting(
       }
     }
   }
-  const reads = [...byId.values()]
-    .filter((h) => names.has(h.projectId))
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-    .map((h) => ({
-      handoff: h,
-      read: readFor(h, actor, names.get(h.projectId) ?? ""),
-    }));
+  const kept = [...byId.values()]
+    .filter((h) => names.has(h.projectId) || fromOutside(h))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const people = await peopleIn(kept);
+  const reads = kept.map((h) => ({
+    handoff: h,
+    read: readFor(h, actor, names.get(h.projectId) ?? "", people),
+  }));
   const party = (h: Handoff) => asksFor(actor, h) || actsFor(actor, h.to);
   const waiting = reads
     .filter(({ read }) => read.turn === "yours")
@@ -530,6 +1157,7 @@ export async function readWaiting(
               handoff,
               { kind: "person", id: holder },
               names.get(handoff.projectId) ?? "",
+              people,
             ),
           )
       : [];
@@ -557,8 +1185,284 @@ export async function readWaiting(
     forYourPerson,
     changed,
     cursor,
-    people: await peopleIn(reads.map(({ handoff }) => handoff)),
+    // Someone outside a project sees no names of its people.
+    people: Object.fromEntries(
+      Object.entries(people).filter(([uid]) =>
+        kept.some((h) => !fromOutside(h) && namesFor(h).includes(uid)),
+      ),
+    ),
+    delivered: deliveredLines,
   };
+}
+
+/**
+ * How many handoffs wait on a caller or its person: one cheap count per
+ * question, kept a few seconds, for the line every agent answer starts with.
+ */
+const WAITING_COUNT_MS = 20_000;
+const waitingCounts = new Map<string, { at: number; count: number }>();
+
+export async function countWaiting(
+  db: Firestore,
+  grant: ActorGrant,
+  now: Date = new Date(),
+): Promise<number> {
+  const actor = grant.actor;
+  if (actor.kind !== "person" && actor.kind !== "agent") {
+    return 0;
+  }
+  const holder = actor.kind === "person" ? actor.id : actor.holderId;
+  const key = actor.kind === "person" ? `p:${holder}` : `a:${actor.keyId}`;
+  const held = waitingCounts.get(key);
+  if (held && now.getTime() - held.at < WAITING_COUNT_MS) {
+    return held.count;
+  }
+  const [onPerson, onKey] = await Promise.all([
+    handoffs(db).where("waitingOn", "array-contains", holder).count().get(),
+    actor.kind === "agent"
+      ? handoffs(db)
+          .where("assignee", "==", key)
+          .where("state", "in", ["submitted", "working"])
+          .count()
+          .get()
+      : null,
+  ]);
+  const count = onPerson.data().count + (onKey?.data().count ?? 0);
+  if (waitingCounts.size > 5_000) {
+    waitingCounts.clear();
+  }
+  waitingCounts.set(key, { at: now.getTime(), count });
+  return count;
+}
+
+/* Evidence: what a source's own reader writes closes what waits on it. */
+
+/**
+ * Read inside a source's write before any write: the project's open
+ * handoffs whose done-when names one of these sources.
+ */
+export async function readEvidenceWaiting(
+  db: Firestore,
+  tx: Transaction,
+  projectId: string,
+  sourceIds: ReadonlySet<string>,
+): Promise<{ ref: DocumentReference; handoff: Handoff }[]> {
+  if (!sourceIds.size) {
+    return [];
+  }
+  return parsed(
+    await tx.get(
+      handoffs(db)
+        .where("projectId", "==", projectId)
+        .where("open", "==", true)
+        .limit(HANDOFF_LIMITS.openPerProject * 2),
+    ),
+  ).filter(
+    ({ handoff }) =>
+      handoff.doneWhen !== null && sourceIds.has(handoff.doneWhen.sourceId),
+  ) as { ref: DocumentReference; handoff: Handoff }[];
+}
+
+/** What the evidence does to each waiting handoff, oldest evidence first. Pure. */
+export function planEvidence(
+  waiting: readonly { ref: DocumentReference; handoff: Handoff }[],
+  events: readonly RecordEvent[],
+  now: Date,
+): { ref: DocumentReference; before: Handoff; after: Handoff }[] {
+  const ordered = [...events].sort((a, b) => a.at.localeCompare(b.at));
+  return waiting.flatMap(({ ref, handoff }) => {
+    for (const event of ordered) {
+      const after = closeOnEvidence(handoff, event, now);
+      if (after) {
+        return [{ ref, before: handoff, after }];
+      }
+    }
+    return [];
+  });
+}
+
+/** Names the evidence writes need, read before any write. */
+export function evidencePeople(
+  plan: readonly { after: Handoff }[],
+): Promise<People> {
+  return plan.length
+    ? readPeople(
+        plan.flatMap(({ after }) =>
+          [partyHolder(after.from), partyHolder(after.to)].filter(
+            (uid): uid is string => uid !== null,
+          ),
+        ),
+      )
+    : Promise.resolve({});
+}
+
+/** Write what the evidence did, with the lines a completed one leaves. */
+export function writeEvidence(
+  tx: Transaction,
+  db: Firestore,
+  plan: readonly { ref: DocumentReference; before: Handoff; after: Handoff }[],
+  projectName: string,
+  people: People,
+  now: Date,
+): void {
+  for (const { ref, before, after } of plan) {
+    tx.set(ref, after);
+    if (justCompleted(before, after)) {
+      const closer = after.history.at(-1)!.by;
+      writeClosedLines(tx, db, after, projectName, closer, people, now);
+    }
+  }
+}
+
+/**
+ * The pages open handoffs wait on at a site source, for its reader to check
+ * beside the site itself. At most five.
+ */
+export async function pagesWaitingOn(
+  db: Firestore,
+  projectId: string,
+  sourceId: string,
+): Promise<string[]> {
+  const open = parsed(
+    await handoffs(db)
+      .where("projectId", "==", projectId)
+      .where("open", "==", true)
+      .limit(HANDOFF_LIMITS.openPerProject)
+      .get(),
+  );
+  const urls = new Set<string>();
+  for (const { handoff } of open) {
+    if (
+      handoff.doneWhen?.kind === "page" &&
+      handoff.doneWhen.sourceId === sourceId
+    ) {
+      urls.add(handoff.doneWhen.url);
+    }
+  }
+  return [...urls].slice(0, 5);
+}
+
+/* Someone outside the project, with the private link and no account. */
+
+const tokenPattern = /^[\w-]{32}$/u;
+
+/** What the link's page shows and lets its holder do. */
+export interface OutsideLinkRead {
+  readonly id: string;
+  readonly ask: string;
+  readonly detail: string | null;
+  readonly url: string | null;
+  readonly askedBy: string;
+  readonly name: string;
+  readonly state: Handoff["state"];
+  readonly closesWhen: string | null;
+  readonly closedBy: HandoffClosedBy | null;
+  readonly artifacts: Handoff["artifacts"];
+  readonly createdAt: string;
+  readonly history: readonly {
+    readonly at: string;
+    readonly state: Handoff["state"];
+    /** "you", "asker" or "source". */
+    readonly by: "you" | "asker" | "source";
+    readonly message: string | null;
+  }[];
+  /** Whether it is theirs to move now. */
+  readonly yours: boolean;
+}
+
+async function byToken(
+  db: Firestore,
+  token: string,
+  tx?: Transaction,
+): Promise<{ ref: DocumentReference; handoff: Handoff } | null> {
+  if (!tokenPattern.test(token)) {
+    return null;
+  }
+  const query = handoffs(db).where("to.linkHash", "==", sha256(token)).limit(1);
+  const found = parsed(tx ? await tx.get(query) : await query.get())[0];
+  return found ?? null;
+}
+
+function linkRead(handoff: Handoff, people: People): OutsideLinkRead {
+  const to = handoff.to;
+  return {
+    id: handoff.id,
+    ask: handoff.ask,
+    detail: handoff.detail,
+    url: handoff.url,
+    askedBy: partyName(handoff.from, people),
+    name: to.kind === "outside" ? to.name : "",
+    state: handoff.state,
+    closesWhen: handoff.doneWhen ? doneWhenWords(handoff.doneWhen) : null,
+    closedBy: handoff.closedBy,
+    artifacts: handoff.artifacts,
+    createdAt: handoff.createdAt,
+    history: handoff.history.map((move) => ({
+      at: move.at,
+      state: move.state,
+      by:
+        move.by.kind === "system" && move.by.job === HANDOFF_OUTSIDE_JOB
+          ? "you"
+          : move.by.kind === "source"
+            ? "source"
+            : "asker",
+      message: move.message,
+    })),
+    yours:
+      handoff.open &&
+      (handoff.state === "submitted" || handoff.state === "working"),
+  };
+}
+
+/** The handoff a private link opens, or null for one that never existed or is gone. */
+export async function readByLink(
+  db: Firestore,
+  token: string,
+): Promise<OutsideLinkRead | null> {
+  const found = await byToken(db, token);
+  if (!found) {
+    return null;
+  }
+  const people = await readPeople(
+    [partyHolder(found.handoff.from)].filter(
+      (uid): uid is string => uid !== null,
+    ),
+  );
+  return linkRead(found.handoff, people);
+}
+
+/** Someone with the private link says they're on it, asks, finishes with a link, or declines. */
+export async function moveByLink(
+  db: Firestore,
+  token: string,
+  move: HandoffOutsideMove,
+  now: Date,
+): Promise<OutsideLinkRead> {
+  return db.runTransaction(async (tx) => {
+    const found = await byToken(db, token, tx);
+    if (!found) {
+      throw new RecordRuleBroken("not-found", "This link isn't open");
+    }
+    const project = await loadProjectIn(db, tx, found.handoff.projectId);
+    const moved = moveAsOutside(found.handoff, move, now);
+    const people = await closingPeople(moved, {
+      kind: "system",
+      job: HANDOFF_OUTSIDE_JOB,
+    });
+    tx.set(found.ref, moved);
+    if (justCompleted(found.handoff, moved)) {
+      writeClosedLines(
+        tx,
+        db,
+        moved,
+        project.name,
+        { kind: "system", job: HANDOFF_OUTSIDE_JOB },
+        people,
+        now,
+      );
+    }
+    return linkRead(moved, people);
+  });
 }
 
 /**

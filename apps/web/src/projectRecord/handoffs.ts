@@ -9,14 +9,18 @@ import {
   type HandoffArtifact,
   type HandoffConsent,
   type HandoffCreate,
+  type HandoffEvidence,
   type HandoffMove,
+  type HandoffOutsideMove,
   type HandoffParty,
   type HandoffState,
   type HandoffUpdate,
+  type RecordEvent,
   type RecordProject,
 } from "@buffalo/schema";
 
 import { RecordRuleBroken, sha256, type ActorGrant } from "./core";
+import { evidenceMatches } from "./doneWhen";
 
 /**
  * Pure rules for handoffs: work handed between people and agents on one
@@ -27,13 +31,51 @@ import { RecordRuleBroken, sha256, type ActorGrant } from "./core";
 /** The job named on moves the record makes itself, when access changes. */
 export const HANDOFF_ACCESS_JOB = "access-change";
 
+/**
+ * The job named on moves someone outside the project makes, from its link
+ * or their own account: who asked never learns which account, if any.
+ */
+export const HANDOFF_OUTSIDE_JOB = "outside";
+
 export function partyKey(party: HandoffParty): string {
+  if (party.kind === "outside") {
+    return `o:${party.linkHash.slice(0, 24)}`;
+  }
   return party.kind === "person" ? `p:${party.id}` : `a:${party.keyId}`;
 }
 
-/** The person standing behind a party: themselves, or a key's holder. */
-export function partyHolder(party: HandoffParty): string {
+/**
+ * The person standing behind a party: themselves, or a key's holder. Someone
+ * outside the project stands behind nothing on it: null.
+ */
+export function partyHolder(party: HandoffParty): string | null {
+  if (party.kind === "outside") {
+    return null;
+  }
   return party.kind === "person" ? party.id : party.holderId;
+}
+
+/** Who asked is always a person or a key on the project. */
+function askerHolder(handoff: Pick<Handoff, "from">): string {
+  return partyHolder(handoff.from) ?? "";
+}
+
+/** The account a handle named, when it named one. */
+export function outsidePerson(party: HandoffParty): string | null {
+  return party.kind === "outside" ? party.personId : null;
+}
+
+/** Whether a caller is the outside party a handoff was handed to, by its account. */
+export function actsAsOutside(
+  actor: Actor,
+  handoff: Pick<Handoff, "to">,
+): boolean {
+  const personId = outsidePerson(handoff.to);
+  return (
+    personId !== null &&
+    ((actor.kind === "person" && actor.id === personId) ||
+      (actor.kind === "agent" && actor.holderId === personId))
+  );
 }
 
 /** The party a caller acts as when it hands off: a person or its own key. */
@@ -60,6 +102,9 @@ export function actorParty(actor: Actor): HandoffParty {
  * itself, and the person holding a key for that key's work.
  */
 export function actsFor(actor: Actor, party: HandoffParty): boolean {
+  if (party.kind === "outside") {
+    return actsAsOutside(actor, { to: party });
+  }
   if (party.kind === "person") {
     return actor.kind === "person" && actor.id === party.id;
   }
@@ -99,18 +144,40 @@ export function handoffId(
  * behind both sides, except a person who just asked for it.
  */
 export function waitingOnOf(
-  handoff: Pick<Handoff, "from" | "to" | "state">,
+  handoff: Pick<Handoff, "from" | "to" | "state"> &
+    Partial<Pick<Handoff, "consent">>,
   movedBy: Actor,
 ): string[] {
   if (HANDOFF_TERMINAL.has(handoff.state)) {
     return [];
   }
+  const outside = outsidePerson(handoff.to);
   if (handoff.state !== "input-required") {
-    return handoff.to.kind === "person" ? [handoff.to.id] : [];
+    if (handoff.to.kind === "person") {
+      return [handoff.to.id];
+    }
+    return outside ? [outside] : [];
   }
-  const people = new Set([partyHolder(handoff.from), partyHolder(handoff.to)]);
+  const people = new Set([askerHolder(handoff)]);
+  const toHolder = partyHolder(handoff.to);
+  if (toHolder) {
+    people.add(toHolder);
+  }
+  // Someone outside answers questions, never approvals: those are the
+  // project's people's.
+  if (outside && handoff.consent?.status !== "pending") {
+    people.add(outside);
+  }
   if (movedBy.kind === "person" && people.size > 1) {
     people.delete(movedBy.id);
+  }
+  if (
+    outside &&
+    movedBy.kind === "system" &&
+    movedBy.job === HANDOFF_OUTSIDE_JOB &&
+    people.size > 1
+  ) {
+    people.delete(outside);
   }
   return [...people];
 }
@@ -120,7 +187,11 @@ function involvedIn(
   to: HandoffParty,
   history: readonly HandoffMove[],
 ): string[] {
-  const people = new Set([partyHolder(from), partyHolder(to)]);
+  const people = new Set(
+    [partyHolder(from), partyHolder(to), outsidePerson(to)].filter(
+      (uid): uid is string => uid !== null,
+    ),
+  );
   for (const move of history) {
     if (move.by.kind === "person") {
       people.add(move.by.id);
@@ -144,7 +215,14 @@ function withQueryFields(
     open: !HANDOFF_TERMINAL.has(handoff.state),
     asker: partyKey(handoff.from),
     assignee: partyKey(handoff.to),
-    holders: [...new Set([partyHolder(handoff.from), partyHolder(handoff.to)])],
+    // Only the project's people approve: someone outside is never a holder.
+    holders: [
+      ...new Set(
+        [partyHolder(handoff.from), partyHolder(handoff.to)].filter(
+          (uid): uid is string => uid !== null,
+        ),
+      ),
+    ],
     waitingOn: waitingOnOf(handoff, movedBy),
     involved: involvedIn(handoff.from, handoff.to, handoff.history),
   });
@@ -178,6 +256,9 @@ export function planHandoff(input: {
       history: [{ state: "submitted", at, by: grant.actor, message: null }],
       artifacts: [],
       consent: null,
+      doneWhen: create.doneWhen ?? null,
+      closedBy: null,
+      evidence: null,
       createdAt: at,
       updatedAt: at,
     },
@@ -252,6 +333,35 @@ export function moveHandoff(
       "Only who asked or who it is handed to moves a handoff. To ask for more work on this project, call buffalo.handoff",
     );
   }
+  if (!asker && handoff.to.kind === "outside") {
+    if (update.consent) {
+      throw new RecordRuleBroken(
+        "invalid",
+        'Approvals are for the project\'s people. Ask a question with state "input-required" and message instead',
+      );
+    }
+    if (update.state === "completed" && !update.artifacts?.length) {
+      throw new RecordRuleBroken(
+        "invalid",
+        "Marking it done needs a link to what was done: artifacts [{ url }]",
+      );
+    }
+    if (update.state === "canceled") {
+      throw new RecordRuleBroken(
+        "forbidden",
+        `Only who asked cancels a handoff. To decline it, call ${MOVE} with state "failed"`,
+      );
+    }
+    return moveAsOutside(
+      handoff,
+      {
+        state: update.state,
+        message: update.message,
+        artifacts: update.artifacts,
+      },
+      now,
+    );
+  }
   if (!handoff.open) {
     throw new RecordRuleBroken(
       "conflict",
@@ -321,9 +431,155 @@ export function moveHandoff(
       ].slice(-HANDOFF_LIMITS.history),
       artifacts: mergeArtifacts(handoff.artifacts, update.artifacts ?? []),
       consent: consentAfterMove(handoff.consent, update, actor, at),
+      closedBy:
+        update.state === "completed"
+          ? actor.kind === "agent"
+            ? "agent"
+            : "person"
+          : handoff.closedBy,
       updatedAt: at,
     },
     actor,
+  );
+}
+
+/**
+ * Someone outside the project moves what was handed to them, from its link
+ * or their own account: on it, a question, done with a link, or declined.
+ * The move names no account, so who asked learns nothing about one.
+ */
+export function moveAsOutside(
+  handoff: Handoff,
+  move: HandoffOutsideMove,
+  now: Date,
+): Handoff {
+  if (handoff.to.kind !== "outside") {
+    throw new RecordRuleBroken("forbidden", "This handoff is not yours");
+  }
+  if (!handoff.open) {
+    throw new RecordRuleBroken(
+      "conflict",
+      `This is ${HANDOFF_STATE_WORDS[handoff.state].toLowerCase()} and stays that way`,
+    );
+  }
+  if (move.state === "completed" && !move.artifacts?.length) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "Marking it done needs a link to what was done",
+    );
+  }
+  if (move.state === "input-required" && !move.message) {
+    throw new RecordRuleBroken("invalid", "A question needs its words");
+  }
+  const finishing = HANDOFF_TERMINAL.has(move.state);
+  if (handoff.history.length >= HANDOFF_LIMITS.history && !finishing) {
+    throw new RecordRuleBroken(
+      "conflict",
+      "This handoff has moved too many times; finish it or decline it",
+    );
+  }
+  const by: Actor = { kind: "system", job: HANDOFF_OUTSIDE_JOB };
+  const at = now.toISOString();
+  return withQueryFields(
+    {
+      ...stripQueryFields(handoff),
+      state: move.state,
+      history: [
+        ...handoff.history,
+        { state: move.state, at, by, message: move.message ?? null },
+      ].slice(-HANDOFF_LIMITS.history),
+      artifacts: mergeArtifacts(handoff.artifacts, move.artifacts ?? []),
+      consent: handoff.consent?.status === "pending" ? null : handoff.consent,
+      closedBy: move.state === "completed" ? "person" : handoff.closedBy,
+      updatedAt: at,
+    },
+    by,
+  );
+}
+
+/**
+ * A source wrote evidence matching what closes this handoff, after it was
+ * made: it closes itself, the move by the source naming the event. One that
+ * needs a person instead asks the project's people to confirm. Null: this
+ * event changes nothing (typed, too old, no match, or already seen).
+ */
+export function closeOnEvidence(
+  handoff: Handoff,
+  event: RecordEvent,
+  now: Date,
+): Handoff | null {
+  if (
+    !handoff.open ||
+    !handoff.doneWhen ||
+    event.actor.kind !== "source" ||
+    handoff.evidence?.eventId === event.id ||
+    event.at < handoff.createdAt ||
+    !evidenceMatches(handoff.doneWhen, event)
+  ) {
+    return null;
+  }
+  const evidence: HandoffEvidence = {
+    eventId: event.id,
+    sourceId: event.actor.sourceId,
+    title: event.title,
+    url: event.url,
+    at: event.at,
+  };
+  const at = now.toISOString();
+  const by = event.actor;
+  const named = `${event.title}${event.url ? ` (${event.url})` : ""}`;
+  if (handoff.needsPerson) {
+    const ask = `A source shows it done: ${event.title}. Confirm it's finished`;
+    return withQueryFields(
+      {
+        ...stripQueryFields(handoff),
+        state: "input-required",
+        history: [
+          ...handoff.history,
+          {
+            state: "input-required" as const,
+            at,
+            by,
+            message: `Evidence: ${named}`,
+          },
+        ].slice(-HANDOFF_LIMITS.history),
+        consent: {
+          ask: ask.slice(0, HANDOFF_LIMITS.consent),
+          status: "pending",
+          askedAt: at,
+          askedBy: by,
+          answeredAt: null,
+          answeredBy: null,
+          note: null,
+        },
+        evidence,
+        updatedAt: at,
+      },
+      by,
+    );
+  }
+  return withQueryFields(
+    {
+      ...stripQueryFields(handoff),
+      state: "completed",
+      history: [
+        ...handoff.history,
+        {
+          state: "completed" as const,
+          at,
+          by,
+          message: `Closed by evidence: ${named}`.slice(
+            0,
+            HANDOFF_LIMITS.message,
+          ),
+        },
+      ].slice(-HANDOFF_LIMITS.history),
+      consent: handoff.consent?.status === "pending" ? null : handoff.consent,
+      closedBy: "evidence",
+      evidence,
+      updatedAt: at,
+    },
+    by,
   );
 }
 
@@ -440,8 +696,11 @@ export function nextFor(
   if (!handoff.open) {
     return {
       turn: "done",
-      next: `${HANDOFF_STATE_WORDS[handoff.state]}. Nothing to do; for more work call buffalo.handoff.`,
+      next: `${HANDOFF_STATE_WORDS[handoff.state]}${closedWords(handoff)}. Nothing to do; for more work call buffalo.handoff.`,
     };
+  }
+  if (handoff.to.kind === "outside" && !asksFor(viewer, handoff)) {
+    return outsideNext(handoff, viewer, ref);
   }
   const asker = asksFor(viewer, handoff);
   const assignee = actsFor(viewer, handoff.to);
@@ -468,9 +727,15 @@ export function nextFor(
     };
   }
   if (!assignee) {
+    const who =
+      handoff.to.kind === "agent"
+        ? `Agent "${handoff.to.label}"`
+        : handoff.to.kind === "outside"
+          ? `${handoff.to.name} (outside the team, from the link you passed on)`
+          : "Who it is handed to";
     return {
       turn: "theirs",
-      next: `${handoff.to.kind === "agent" ? `Agent "${handoff.to.label}"` : "Who it is handed to"} has it (${HANDOFF_STATE_WORDS[handoff.state].toLowerCase()}). Check back with buffalo.handoffs { since: your last cursor }.`,
+      next: `${who} has it (${HANDOFF_STATE_WORDS[handoff.state].toLowerCase()}).${handoff.doneWhen ? " It closes itself when its done-when evidence arrives." : ""} Check back with buffalo.handoffs { since: your last cursor }.`,
     };
   }
   if (handoff.state === "submitted") {
@@ -499,6 +764,46 @@ export function nextFor(
   };
 }
 
+/** ", closed by evidence: <title>" and the like, for a finished one. */
+function closedWords(handoff: Handoff): string {
+  if (handoff.state !== "completed" || !handoff.closedBy) {
+    return "";
+  }
+  return handoff.closedBy === "evidence" && handoff.evidence
+    ? `, closed by evidence: ${handoff.evidence.title}`
+    : `, closed by ${handoff.closedBy === "agent" ? "an agent" : "a person"}`;
+}
+
+/** What someone outside the project, or their own agent, does next. */
+function outsideNext(
+  handoff: Handoff,
+  viewer: Actor,
+  ref: string,
+): { readonly turn: HandoffTurn; readonly next: string } {
+  if (!actsFor(viewer, handoff.to)) {
+    return {
+      turn: "a-person",
+      next: "Waiting on the project's people.",
+    };
+  }
+  const call = ref.slice(0, -2);
+  if (handoff.state === "input-required") {
+    return handoff.consent?.status === "pending"
+      ? { turn: "a-person", next: "Waiting on who asked to confirm it." }
+      : {
+          turn: "a-person",
+          next: "Waiting on who asked to answer your question.",
+        };
+  }
+  return {
+    turn: "yours",
+    next:
+      handoff.state === "submitted"
+        ? `Take it: ${MOVE} ${call}, state: "working" }. Or decline: state "failed".`
+        : `When done: ${MOVE} ${call}, state: "completed", artifacts: [{ url }] }. A question: state "input-required" with message. Can't: state "failed".`,
+  };
+}
+
 /**
  * When someone loses access to a Project, its open handoffs never wait on
  * them. Work handed to them (or to their agent) goes to an owner other than
@@ -517,7 +822,7 @@ export function afterLeaving(
   const by: Actor = { kind: "system", job: HANDOFF_ACCESS_JOB };
   const at = now.toISOString();
   const base = stripQueryFields(handoff);
-  const asker = partyHolder(handoff.from);
+  const asker = askerHolder(handoff);
   const owner =
     asker === uid
       ? undefined
@@ -621,10 +926,17 @@ export function withoutMover(handoff: Handoff, uid: string): Handoff {
       : handoff.consent.answeredBy,
     note: theirs(handoff.consent.answeredBy) ? null : handoff.consent.note,
   };
+  // A handle that named this account now names nobody: its link still works.
+  const to =
+    handoff.to.kind === "outside" && handoff.to.personId === uid
+      ? { ...handoff.to, personId: null }
+      : handoff.to;
   return handoffSchema.parse({
     ...handoff,
+    to,
     history,
     consent,
+    waitingOn: handoff.waitingOn.filter((id) => id !== uid),
     involved: handoff.involved.filter((id) => id !== uid),
   });
 }

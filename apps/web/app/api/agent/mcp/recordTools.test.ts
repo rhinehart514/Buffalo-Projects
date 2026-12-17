@@ -111,7 +111,7 @@ describe("project record tools", () => {
     );
     expect(tool?._meta).toEqual({
       ui: {
-        resourceUri: "ui://buffalo-projects/projects/v4.html",
+        resourceUri: "ui://buffalo-projects/projects/v5.html",
         visibility: ["model", "app"],
       },
     });
@@ -119,7 +119,7 @@ describe("project record tools", () => {
     expect(onboard?._meta).toEqual(tool?._meta);
     expect(handoffs).toEqual([tool?._meta, tool?._meta, tool?._meta]);
     expect(resources.map((resource) => resource.uri)).toContain(
-      "ui://buffalo-projects/projects/v4.html",
+      "ui://buffalo-projects/projects/v5.html",
     );
     const [contents] = card.contents;
     expect(contents?.mimeType).toBe("text/html;profile=mcp-app");

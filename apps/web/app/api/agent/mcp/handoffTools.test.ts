@@ -8,6 +8,7 @@ import {
   HANDOFF_PROMPT_NAME,
   HANDOFF_TOOL_NAMES,
   type Json,
+  yourMoveLine,
 } from "buffalo-projects-mcp/servers";
 
 import { createPublicMcpServer } from "../../../mcp/publicServer";
@@ -23,10 +24,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
+async function withClient<T>(
+  run: (client: Client) => Promise<T>,
+  waitingCount?: () => Promise<number>,
+): Promise<T> {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
-  const server = createPublicMcpServer({ record: true });
+  const server = createPublicMcpServer({
+    record: waitingCount ? { canManage: false, waitingCount } : true,
+  });
   const client = new Client({
     name: "handoff-protocol-test",
     version: "0.0.0",
@@ -322,5 +328,62 @@ describe("compactHandoffList", () => {
       counts: { p1: 1 },
       cursor: "2026-12-15T10:00:00.000Z",
     });
+  });
+});
+
+describe("the switchboard in the tool schemas (12/17)", () => {
+  it("take doneWhen and hand to a handle or a link, and say what reads carry", async () => {
+    const tools = await withClient(
+      async (client) => (await client.listTools()).tools,
+    );
+    const byName = new Map(tools.map((tool) => [tool.name, tool]));
+    const handoff = JSON.stringify(byName.get("buffalo.handoff")?.inputSchema);
+    for (const kind of ['"handle"', '"link"', '"person"', '"agent"']) {
+      expect(handoff).toContain(kind);
+    }
+    expect(handoff).toContain('"doneWhen"');
+    for (const kind of [
+      '"ship"',
+      '"commit"',
+      '"check"',
+      '"measure"',
+      '"page"',
+    ]) {
+      expect(handoff).toContain(kind);
+    }
+    expect(byName.get("buffalo.handoff")?.description).toMatch(
+      /outsideLink[\s\S]*nothing is sent[\s\S]*same whether or not a handle has an account/u,
+    );
+    const read = byName.get("buffalo.handoffs")?.description ?? "";
+    for (const word of [
+      "closers",
+      "delivered",
+      "context",
+      "closedBy",
+      "scopes",
+    ]) {
+      expect(read).toContain(word);
+    }
+  });
+
+  it("start every buffalo.* answer with whose move it is, only when something waits", async () => {
+    recordFetch({ waiting: [], forYourPerson: [], cursor: "c" });
+    const waiting = await withClient(
+      (client) => client.callTool({ name: "buffalo.handoffs", arguments: {} }),
+      async () => 2,
+    );
+    const first = (waiting.content as { text: string }[])[0]?.text;
+    expect(first).toBe(yourMoveLine(2));
+    expect(first).toBe("Your move: 2 handoffs (buffalo.handoffs)");
+    const none = await withClient(
+      (client) => client.callTool({ name: "buffalo.handoffs", arguments: {} }),
+      async () => 0,
+    );
+    expect(JSON.stringify(none.content)).not.toContain("Your move:");
+    const failing = await withClient(
+      (client) => client.callTool({ name: "buffalo.handoffs", arguments: {} }),
+      () => Promise.reject(new Error("down")),
+    );
+    expect(failing.isError).toBeFalsy();
   });
 });

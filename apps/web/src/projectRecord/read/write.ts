@@ -9,6 +9,8 @@ import type { EventInput, RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { RecordRuleBroken } from "../core";
+import { pageCheckName, SITE_CHECK } from "../doneWhen";
+import { pagesWaitingOn } from "../handoffStore";
 import {
   addCommitAgents,
   readProjectFacts,
@@ -65,7 +67,6 @@ const NIGHTLY_DAYS = 30;
 const OVERLAP_DAYS = 7;
 
 const EVENTS_PER_WRITE = 50;
-const SITE_CHECK = "Site answers";
 
 function clip(value: string, max = 280): string {
   const trimmed = value.replace(/\s+/gu, " ").trim();
@@ -473,6 +474,14 @@ export async function readSiteInto(
     ],
     now,
   );
+  const pages = await checkWaitingPages(
+    db,
+    grant,
+    projectId,
+    source.id,
+    now,
+    deps,
+  );
   await writeSourceFacts(db, grant, projectId, {
     sourceId: source.id,
     kind: "site",
@@ -491,7 +500,46 @@ export async function readSiteInto(
     ),
     values: {},
   });
-  return { events, read: true, name: check.name };
+  return { events: events + pages, read: true, name: check.name };
+}
+
+/**
+ * The pages open handoffs wait on at this site (a done-when "page"), each
+ * checked the way the site is and written as the site's own check. A page
+ * that answers closes what waits on it.
+ */
+async function checkWaitingPages(
+  db: Firestore,
+  grant: ReturnType<typeof sourceAdapterGrant>,
+  projectId: string,
+  sourceId: string,
+  now: Date,
+  deps: ReadDeps,
+): Promise<number> {
+  const urls = await pagesWaitingOn(db, projectId, sourceId);
+  const inputs: EventInput[] = [];
+  for (const url of urls) {
+    const result = await checkAddress(url, { ...deps.site, now: () => now });
+    const status =
+      result.status === "checked" ? (result.check.site?.status ?? null) : null;
+    const answered = status !== null && status < 400;
+    const name = pageCheckName(url);
+    inputs.push({
+      clientId: `page:${name.slice(-8)}:${answered ? "pass" : "fail"}:${day(now)}`,
+      kind: "check",
+      title: clip(
+        `Page answers: ${status === null ? "no answer" : status} at ${url}`,
+      ),
+      sourceId,
+      url,
+      data: { name, result: answered ? "pass" : "fail", simulated: false },
+    });
+  }
+  if (!inputs.length) {
+    return 0;
+  }
+  const { recorded } = await writeEvents(db, grant, projectId, inputs, now);
+  return recorded;
 }
 
 /** "Hosted on Lovable, per its address", when the address alone says so. */

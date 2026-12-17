@@ -30,6 +30,11 @@ export const RECORD_COLLECTIONS = Object.freeze({
   shareLinks: "recordShareLinks",
   /** Work handed between people and agents on a project, A2A task-shaped (12/14). */
   handoffs: "recordHandoffs",
+  /**
+   * What each person (or their agent) finished, one private line per
+   * completed handoff (12/17); deleted with their account.
+   */
+  delivered: "recordDelivered",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
