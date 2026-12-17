@@ -46,6 +46,22 @@ test("the Mac wrapper skips while another local refresh holds the lock", () => {
   }
 });
 
+test("the Mac wrapper stops loudly when its Node can't start", () => {
+  // 12/17: a Homebrew upgrade broke node@24 and every step after checkout died.
+  const bin = join(home, ".local/share/mise/installs/node/24/bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "node"), "#!/bin/sh\nexit 134\n", { mode: 0o755 });
+  const envFile = join(home, "broken-node.env");
+  writeFileSync(envFile, "TYPESAFE_API_KEY=test\n");
+  try {
+    const { status, stdout } = runLocal(envFile);
+    assert.equal(status, 1);
+    assert.match(stdout, /Node can't start/);
+  } finally {
+    rmSync(join(home, ".local"), { recursive: true, force: true });
+  }
+});
+
 test("the Mac wrapper checks out main over the last run's modified snapshots", () => {
   const remote = join(home, "remote.git");
   const seed = join(home, "seed");
