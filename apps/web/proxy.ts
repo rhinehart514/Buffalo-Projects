@@ -98,6 +98,70 @@ function hasAuthCookie(incoming: NextRequest): boolean {
 
 const MANAGE_OPERATOR_PAGE = /^\/manage\/(intelligence|actions)\/?$/u;
 
+// ============================================
+// HOLDING PAGE (temporary, 12/17)
+// ============================================
+// While Day 1 of shipping is in progress, every page answers this one page.
+// Agents and data stay up: the API, MCP, OAuth, schemas and any address with
+// a file extension (feeds, calendars, CSVs, sitemap, robots, llms.txt) pass
+// through, so the daily refresh and signed-in agents keep working. 503 with
+// Retry-After tells crawlers it is temporary. Set to false to reopen.
+const HOLDING = true;
+
+const HOLDING_PASS_THROUGH =
+  /^\/(?:api|mcp|oauth|schemas|cli|\.well-known|_next)(?:\/|$)|\.[a-z0-9]+$/iu;
+
+const HOLDING_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buffalo Projects: Day 1 of shipping is in progress</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:#fff;color:#09090B;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;padding:24px;box-sizing:border-box}
+  main{max-width:560px;text-align:center}
+  p{margin:0}
+  .name{font-size:13px;letter-spacing:.02em;color:#6A6A73;margin-bottom:20px}
+  h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:600;
+    letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+  .soon{font-size:17px;color:#52525B}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:#0A84FF;margin-right:8px;vertical-align:middle}
+  @media (prefers-reduced-motion:no-preference){
+    .dot{animation:pulse 1.6s ease-in-out infinite}
+    @keyframes pulse{50%{opacity:.35}}
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="name"><span class="dot" aria-hidden="true"></span>Buffalo Projects</p>
+  <h1>Day 1 of shipping is in progress</h1>
+  <p class="soon">See you soon.</p>
+</main>
+</body>
+</html>`;
+
+function holdingPage(pathname: string): NextResponse | null {
+  if (!HOLDING || HOLDING_PASS_THROUGH.test(pathname)) {
+    return null;
+  }
+  return applySecurityHeaders(
+    new NextResponse(HOLDING_HTML, {
+      status: 503,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "3600",
+      },
+    }),
+  );
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -271,6 +335,12 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL(`/legal${pathname}`, request.url), 308),
     );
+  }
+
+  // Old addresses above still move; wherever they land is the holding page.
+  const holding = holdingPage(pathname);
+  if (holding) {
+    return holding;
   }
 
   // ============================================
