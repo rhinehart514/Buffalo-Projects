@@ -67,8 +67,12 @@ export function ruleDetail(
   what: string,
   site: string,
 ): string {
-  const rule = ruleWords(id);
-  return `${what}\n\nOpened by a rule, not a person: "${rule.name}", turned on by ${turnedOnBy}. ${rule.says} To turn it off: ${site}${RULES_PATH}`;
+  return `${what}\n\nThe "${ruleWords(id).name}" rule opened this, turned on by ${turnedOnBy}. Turn it off in Settings: ${site}${RULES_PATH}`;
+}
+
+/** A site as a person says it: no scheme, no trailing slash. */
+export function siteWords(address: string): string {
+  return address.replace(/^https?:\/\//iu, "").replace(/\/$/u, "");
 }
 
 export function ruleMessage(id: HandoffRuleId, site: string): string {

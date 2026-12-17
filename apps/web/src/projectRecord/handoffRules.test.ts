@@ -256,7 +256,7 @@ describe("the site-down rule", () => {
     expect(asks).toHaveLength(1);
     const opened = asks[0]!;
     expect(opened).toMatchObject({
-      ask: "Get https://kiln.example answering again",
+      ask: "Get kiln.example answering again",
       state: "submitted",
       from: { kind: "person", id: "ana" },
       to: { kind: "person", id: "ana" },
@@ -264,7 +264,7 @@ describe("the site-down rule", () => {
       rule: { id: "site-down", key: `site-down:${site.id}` },
     });
     expect(opened.detail).toContain(
-      'Opened by a rule, not a person: "When a site check fails"',
+      'The "When a site check fails" rule opened this',
     );
     expect(opened.detail).toContain("/app/settings#handoff-rules");
     expect(opened.history[0]?.by).toEqual({
