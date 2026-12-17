@@ -36,13 +36,49 @@ describe("buffalo.now", () => {
           sources: [],
           measures: { health: { funding: { meets: 2, unknown: 5 } } },
         },
+        funding: {
+          programs: [
+            {
+              id: "applied",
+              name: "Applied Already",
+              deadline: "2026-12-20",
+              fit: "open",
+              status: "deadline",
+              submitted: true,
+            },
+            {
+              id: "depends",
+              name: "Depends On Facts",
+              deadline: "2026-12-22",
+              status: "deadline",
+              fit: "unknown",
+            },
+            {
+              id: "launch-ny-seed",
+              name: "Launch NY Seed",
+              deadline: "2027-01-15",
+              status: "deadline",
+              fit: "open",
+              sourceUrl: "https://example.org/seed",
+            },
+            { id: "rolling", name: "Rolling", deadline: null, fit: "open" },
+          ],
+        },
       },
     });
     expect(answer.now.map((item) => item.kind)).toEqual([
       "your-move",
       "your-person",
       "open",
+      "open",
     ]);
+    // The soonest deadline is one its facts meet and nobody applied to yet.
+    expect(answer.now[3]).toEqual({
+      kind: "open",
+      what: "Of the programs open to this project, Launch NY Seed closes soonest: 2027-01-15, by its organizer's page",
+      call: 'buffalo.funding { projectId: "p1", programId: "launch-ny-seed" }',
+      link: "https://example.org/seed",
+    });
     expect(answer.now[0]?.what).toBe("Review the pricing page (Lathe)");
     expect(answer.project).toEqual({ id: "p1", name: "Koda" });
     expect(answer.projects).toBe(2);
