@@ -244,6 +244,10 @@ export const BUILDER_TOOLS: readonly {
     does: "Move a handoff: take it, ask a question, ask a person to approve a step, done with links to what was made, failed with why, or canceled.",
   },
   {
+    name: "buffalo.handoff_rules",
+    does: "A project’s handoff rules and standing routes, and the routes its history suggests. The agent only asks its person to turn a rule on or confirm a route; nothing changes until they say yes.",
+  },
+  {
     name: "buffalo.team",
     does: "The teams your person is on, or one team’s table: its projects with their measures, the columns it defined, its saved views, what is open between its people and agents, and with since, everything recorded on its projects after it. Nothing measures a person.",
   },

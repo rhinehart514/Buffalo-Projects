@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { handoffCreateSchema, handoffView } from "@buffalo/schema";
 
 import { RecordRuleBroken } from "@/projectRecord/core";
+import * as ruleAsks from "@/projectRecord/handoffRulesAsks";
 import * as handoffStore from "@/projectRecord/handoffStore";
 import { planHandoff } from "@/projectRecord/handoffs";
 import { personGrant } from "@/projectRecord/store";
@@ -54,8 +55,11 @@ const read = vi
   .spyOn(handoffStore, "readHandoff")
   .mockResolvedValue({ ...view, canApprove: true, people: {} });
 const answer = vi.spyOn(handoffStore, "answerHandoff").mockResolvedValue(view);
-// Not a team ask: the approval comes back as it was answered.
+// Not a team ask nor a rule ask: the approval comes back as it was answered.
 vi.spyOn(teamAsks, "carryOutTeamAsk").mockImplementation(
+  async (_db, _grant, handoff) => handoff,
+);
+vi.spyOn(ruleAsks, "carryOutRuleAsk").mockImplementation(
   async (_db, _grant, handoff) => handoff,
 );
 const projectRoute = await import("./route");

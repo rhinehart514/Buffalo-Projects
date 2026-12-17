@@ -57,6 +57,17 @@ export const RECORD_COLLECTIONS = Object.freeze({
   cards: "recordCards",
   /** Which Team a project is in, one document per project, by its id; deleted with the project. */
   teamLinks: "recordTeamLinks",
+  /**
+   * Which handoff rules are on (12/17), one document per team or per project
+   * in no team; server-only. Who turned each on is removed with their account.
+   */
+  handoffRules: "recordHandoffRules",
+  /** Standing routes (12/17): asks of one kind go to one person or agent, once a person confirmed it. */
+  handoffRoutes: "recordHandoffRoutes",
+  /** What rules did on a project today, and when each key last opened, for the daily cap. */
+  handoffRuleRuns: "recordHandoffRuleRuns",
+  /** What an agent asked its person to turn on or confirm, beside the handoff that asks, by its id. */
+  handoffRuleAsks: "recordHandoffRuleAsks",
 });
 
 /** Storage helpers for the named stores beside this one (signalStore.ts, ...). */
