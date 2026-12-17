@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import board from "./IndexBoard.module.css";
 import { type IndexFilter, IndexFilters } from "./IndexFilters";
 import styles from "./IndexPage.module.css";
 
@@ -15,6 +16,7 @@ import {
 } from "@/components/patterns/PageHead";
 import { Properties, Property } from "@/components/patterns/Properties";
 import { LinkPending } from "@/components/ui/LinkPending";
+import { ChevronDown } from "@/icons";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +46,7 @@ export function IndexPage({
   stamp = null,
   actions = null,
   band = null,
+  bar = null,
   head = null,
   figures = [],
   photo = null,
@@ -69,6 +72,13 @@ export function IndexPage({
   /** The picture across the top of the page, above the crumbs: a place
    * printed in ink, with its credit (`PlaceBand`). */
   band?: ReactNode;
+  /**
+   * The board's page bar in place of the crumbs (the canvas's board,
+   * 12/17): a `PageBar` with the list's chips, its stamp and one action.
+   * With it, `head` holds the LeadRow of Figures, the IndexSearch and the
+   * LeadSentence, and the page fills the pane like a table does.
+   */
+  bar?: ReactNode;
   /** A page's own head in place of the page bar and summary: home's
    * "Buffalo, this week" headline with its numbers. Must hold the h1. */
   head?: ReactNode;
@@ -94,7 +104,10 @@ export function IndexPage({
   children: ReactNode;
 }) {
   return (
-    <div className={cn(styles["page"], "bp-system")} data-layout="index">
+    <div
+      className={cn(styles["page"], bar && board["wide"], "bp-system")}
+      data-layout="index"
+    >
       {structuredData ? (
         <script
           type="application/ld+json"
@@ -102,7 +115,8 @@ export function IndexPage({
         />
       ) : null}
       {band ? <div className={styles["band"]}>{band}</div> : null}
-      {head ? null : (
+      {bar}
+      {head || bar ? null : (
         <PageCrumbs
           crumbs={crumbs}
           title={title}
@@ -159,6 +173,13 @@ export function IndexPage({
  * One listing: the whole row opens `href`; `extra` holds its own links. A row
  * reads as a mark that says whose it is, the title, one quiet meta line, and
  * figures on the right edge.
+ *
+ * In a board group (`look="board"`, the canvas's IndexRow, 12/17) the row is
+ * one line across the pane: an `IndexTile`, the name over its meta line (an
+ * `IndexNew` in it is blue), a `middle` column (a DayStrip, a pay Tag, a
+ * time), a `right` column (one line over its `rightDetail`) and one
+ * secondary `action` at the end. On a phone the middle and right columns
+ * fall under the name.
  */
 export function IndexRow({
   href,
@@ -168,49 +189,110 @@ export function IndexRow({
   detail = null,
   side = null,
   extra = null,
+  middle = null,
+  right = null,
+  rightDetail = null,
+  action = null,
+  tags,
 }: {
   href: string;
   title: ReactNode;
-  /** A 36px tile before the title: an initial, a picture, a date. */
+  /** A 36px tile before the title (an initial, a picture, a date); on a
+   * board an `IndexTile`. */
   mark?: ReactNode;
   meta?: ReactNode;
   detail?: ReactNode;
   side?: ReactNode;
   extra?: ReactNode;
+  /** Board: the column after the name (a chart, pay, a time, Tags). */
+  middle?: ReactNode;
+  /** Board: the right column's line ("Care Coordinator · $21–27/hr"). */
+  right?: ReactNode;
+  /** Board: the quiet line under `right` ("Newest · today"). */
+  rightDetail?: ReactNode;
+  /** Board: one small secondary Button or ButtonLink ("See 82", "Apply"). */
+  action?: ReactNode;
+  /** The words IndexFilters narrows by, in `data-tags`. */
+  tags?: string | undefined;
 }) {
   return (
     <li
-      className={styles["row"]}
+      className={cn(styles["row"], board["row"])}
       data-listing=""
       data-marked={mark ? "" : undefined}
+      data-tags={tags}
     >
-      {mark ? <div className={styles["rowMark"]}>{mark}</div> : null}
-      <div className={styles["rowCopy"]}>
+      {mark ? (
+        <div className={cn(styles["rowMark"], board["mark"])}>{mark}</div>
+      ) : null}
+      <div className={cn(styles["rowCopy"], board["copy"])}>
         <Link
           href={href}
-          className={styles["rowLink"]}
+          className={cn(styles["rowLink"], board["name"])}
           transitionTypes={["nav-forward"]}
         >
           {title}
           <LinkPending />
         </Link>
-        {meta ? <span className={styles["rowMeta"]}>{meta}</span> : null}
+        {meta ? (
+          <span className={cn(styles["rowMeta"], board["meta"])}>{meta}</span>
+        ) : null}
         {detail ? <span className={styles["rowDetail"]}>{detail}</span> : null}
         {extra ? <div className={styles["rowExtra"]}>{extra}</div> : null}
       </div>
+      {middle ? <div className={board["middle"]}>{middle}</div> : null}
+      {right || rightDetail ? (
+        <div className={board["right"]}>
+          {right ? <span className={board["rightLine"]}>{right}</span> : null}
+          {rightDetail ? (
+            <span className={board["rightDetail"]}>{rightDetail}</span>
+          ) : null}
+        </div>
+      ) : null}
       {side ? <div className={styles["rowSide"]}>{side}</div> : null}
+      {action ? <div className={board["action"]}>{action}</div> : null}
     </li>
   );
 }
 
-/** A plain list of rows on one plate. */
+/**
+ * A board row's 28px tile: one line icon for what the record is (a store,
+ * a cross, a calendar), on a hairline square. Never a letter or a colour.
+ */
+export function IndexTile({ children }: { children: ReactNode }) {
+  return (
+    <span className={board["tile"]} aria-hidden>
+      {children}
+    </span>
+  );
+}
+
+/** The blue part of a board row's meta line: "· 52 new", "· today". */
+export function IndexNew({ children }: { children: ReactNode }) {
+  return <span className={board["new"]}>{children}</span>;
+}
+
+/** A plain list of rows on one plate; `look="board"` on the pane's hairlines. */
 export function IndexRows({
   label,
+  look = "plate",
   children,
 }: {
   label?: string;
+  look?: "plate" | "board";
   children: ReactNode;
 }) {
+  if (look === "board") {
+    return (
+      <div className={board["board"]}>
+        <HoverGround className={board["list"]}>
+          <ol className={board["rows"]} aria-label={label}>
+            {children}
+          </ol>
+        </HoverGround>
+      </div>
+    );
+  }
   return (
     <HoverGround className={styles["plate"]}>
       <ol className={styles["rows"]} aria-label={label}>
@@ -225,23 +307,78 @@ const VISIBLE = 8;
 /**
  * A titled group of rows. Past eight rows the rest sit behind "Show all",
  * still in the page for anyone reading the HTML.
+ *
+ * `look="board"` is the canvas's group (12/17): a head with the title, its
+ * count and how it is ordered ("Most new since Monday first") on the pane's
+ * hairlines, board rows edge to edge, and past `visible` (5) a blue
+ * "Show 175 more employers" (`moreLabel`) that opens the rest in place.
  */
 export function IndexGroup({
   id,
   title,
   count,
   rows,
+  look = "plate",
+  order = null,
+  visible,
+  moreLabel,
   children = null,
 }: {
   id: string;
   title: ReactNode;
   count?: number;
   rows: readonly ReactNode[];
+  look?: "plate" | "board";
+  /** Board: how the rows are ordered, at the head's end. */
+  order?: ReactNode;
+  /** Rows shown before the rest fold: 8, or 5 on a board. */
+  visible?: number;
+  /** Board: the fold's words for how many are left ("175 more employers"). */
+  moreLabel?: (left: number) => string;
   /** A note under the heading. */
   children?: ReactNode;
 }) {
-  const shown = rows.slice(0, VISIBLE);
-  const rest = rows.slice(VISIBLE);
+  const shownCount = visible ?? (look === "board" ? 5 : VISIBLE);
+  const shown = rows.slice(0, shownCount);
+  const rest = rows.slice(shownCount);
+  if (look === "board") {
+    return (
+      <section
+        id={id}
+        aria-labelledby={`${id}-title`}
+        className={cn(styles["group"], board["board"])}
+      >
+        <IndexGroupHead id={`${id}-title`} title={title} count={count}>
+          {order}
+        </IndexGroupHead>
+        {children ? <div className={board["note"]}>{children}</div> : null}
+        {shown.length ? (
+          <HoverGround className={board["list"]}>
+            <ol className={board["rows"]}>{shown}</ol>
+          </HoverGround>
+        ) : null}
+        {rest.length ? (
+          <details className={board["rest"]}>
+            <summary>
+              <span data-closed="">
+                Show{" "}
+                {moreLabel
+                  ? moreLabel(rest.length)
+                  : `${rest.length.toLocaleString("en-US")} more`}
+              </span>
+              <span data-open="">Show fewer</span>
+              <ChevronDown size={12} aria-hidden />
+            </summary>
+            <HoverGround className={board["list"]}>
+              <ol className={board["rows"]} start={shownCount + 1}>
+                {rest}
+              </ol>
+            </HoverGround>
+          </details>
+        ) : null}
+      </section>
+    );
+  }
   return (
     <section
       id={id}
@@ -264,13 +401,75 @@ export function IndexGroup({
             <span data-open="">Show fewer</span>
           </summary>
           <HoverGround className={styles["plate"]}>
-            <ol className={styles["rows"]} start={VISIBLE + 1}>
+            <ol className={styles["rows"]} start={shownCount + 1}>
               {rest}
             </ol>
           </HoverGround>
         </details>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * A board group's head: the title with its count, and at its end how the
+ * rows are ordered. On the pane's hairlines, edge to edge.
+ */
+export function IndexGroupHead({
+  id,
+  title,
+  count,
+  children = null,
+}: {
+  id?: string | undefined;
+  title: ReactNode;
+  count?: number | undefined;
+  /** How the rows are ordered: "Newest first". */
+  children?: ReactNode;
+}) {
+  return (
+    <div className={board["head"]}>
+      <h2 id={id} className={board["title"]}>
+        {title}
+        {count === undefined ? null : (
+          <>
+            {" "}
+            <span className={board["count"]}>
+              {count.toLocaleString("en-US")}
+            </span>
+          </>
+        )}
+      </h2>
+      {children ? <span className={board["order"]}>{children}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * A board list while it loads: rows shaped like the ones coming (a tile and
+ * three bars), still, announced once by the region that owns them.
+ */
+export function IndexRowsLoading({
+  rows = 3,
+  label,
+}: {
+  rows?: number;
+  /** Said once: "Loading jobs". */
+  label: string;
+}) {
+  return (
+    <div className={board["board"]} role="status" aria-label={label}>
+      <ol className={board["rows"]} aria-hidden>
+        {Array.from({ length: rows }, (_, row) => (
+          <li key={row} className={cn(board["row"], board["loading"])}>
+            <span className={board["tile"]} />
+            <span className={board["bar"]} data-width="name" />
+            <span className={board["bar"]} data-width="middle" />
+            <span className={board["bar"]} data-width="right" />
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

@@ -12,6 +12,7 @@ import {
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { CommandMenu, openCommandMenu } from "./CommandMenu";
+import { PhoneBar } from "./PhoneBar";
 import {
   isShellPlaceCurrent,
   isYourPlaceCurrent,
@@ -51,6 +52,7 @@ import {
   Plus,
 } from "@/icons";
 import { cn } from "@/lib/utils";
+import { MAP_PATH } from "@/map/view";
 import { useShellYours } from "@/profile/shellYoursStore";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -373,15 +375,18 @@ export function PublicShell({
   const search = siteSearchFor(pathname, counts);
   const sideSearchRef = useRef<HTMLInputElement>(null);
   const dockSearchRef = useRef<HTMLInputElement>(null);
+  // The map keeps its search bar at a phone's foot; every other list has
+  // its own field or the top bar's glass (the tab bar took the foot, 12/17).
+  const docked = search?.action === MAP_PATH;
 
   useEffect(() => {
     if (ownChrome) {
       return;
     }
     const focus = (event: KeyboardEvent) => {
-      // "/" reaches the field for this page: its own (Projects' filter),
-      // else the list search in the sidebar or the foot bar. ⌘K is the
-      // CommandMenu's, on every page.
+      // "/" reaches the field for this page: its own (Projects' filter, a
+      // list's IndexSearch), else the list search in the sidebar. ⌘K is
+      // the CommandMenu's, on every page.
       const slash =
         event.key === "/" &&
         !event.metaKey &&
@@ -454,7 +459,7 @@ export function PublicShell({
         </nav>
         {session === "out" ? (
           <div className={styles["foot"]}>
-            <Account row />
+            <SignInCard />
           </div>
         ) : null}
       </aside>
@@ -469,7 +474,16 @@ export function PublicShell({
           <span className={styles["barWord"]}>Buffalo Projects</span>
         </Link>
         <div className={styles["barEnd"]}>
-          <Account />
+          <Button
+            variant="ghost"
+            size="content"
+            data-shell-control
+            aria-label="Search Buffalo"
+            aria-haspopup="dialog"
+            onClick={openCommandMenu}
+          >
+            <MagnifyingGlass size={20} aria-hidden />
+          </Button>
           <Button
             variant="ghost"
             size="content"
@@ -486,7 +500,7 @@ export function PublicShell({
 
       <div className={styles["body"]}>
         {children}
-        {search ? (
+        {search && docked ? (
           <Suspense fallback={null}>
             <PublicShellSearch
               ref={dockSearchRef}
@@ -496,6 +510,7 @@ export function PublicShell({
           </Suspense>
         ) : null}
       </div>
+      <PhoneBar />
 
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
@@ -514,11 +529,37 @@ export function PublicShell({
                 onNavigate={() => setMenu(false)}
               />
             </nav>
+            {session === "out" ? (
+              <div className={styles["menuFoot"]}>
+                <SignInCard />
+              </div>
+            ) : null}
           </Sheet>
         ) : null}
       </div>
       <CommandMenu />
     </div>
+  );
+}
+
+/**
+ * Signed out, the sidebar's foot (the canvas's visitor sidebar, 12/17):
+ * why to sign in, in one line, and Sign in, which opens the same door as
+ * the You menu.
+ */
+function SignInCard() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-label="Sign in" className={styles["signIn"]}>
+      <p>Sign in to put your projects on this board.</p>
+      <YouMenu
+        open={open}
+        onOpenChange={setOpen}
+        trigger={<Button variant="secondary" size="sm" data-account />}
+      >
+        Sign in
+      </YouMenu>
+    </section>
   );
 }
 
