@@ -784,3 +784,295 @@ describe("outside the project", () => {
     );
   });
 });
+
+describe("outside the project: what leaks and who may finish", () => {
+  async function withHandle(db: Firestore, handle: string, uid: string) {
+    await db.collection("handleIndex").doc(handle).set({ uid });
+  }
+  const doneLines = async (db: Firestore, projectId: string) =>
+    (await eventsOf(db, projectId)).filter((e) => e.kind === "done");
+  const fix = {
+    state: "completed" as const,
+    artifacts: [{ url: "https://sam.example/fix" }],
+  };
+
+  it("an outside doer's Done line names no account, and the asker accepting leaves nothing on theirs", async () => {
+    const { db, projectId } = await setup();
+    await withHandle(db, "sam-k", "sam");
+    const real = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "handle", handle: "sam-k" }, { clientId: "a" }),
+      at(1),
+    );
+    const none = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "handle", handle: "nobody-here" }, { clientId: "b" }),
+      at(1),
+    );
+    // The asker asking a question waits the same whichever handle it was.
+    for (const made of [real, none]) {
+      await updateHandoff(
+        db,
+        ana,
+        projectId,
+        made.id,
+        { state: "input-required", message: "Still on?" },
+        at(2),
+      );
+    }
+    const waits = await readWaiting(db, ana, { now: at(3) });
+    expect(waits.waiting.filter((h) => h.id === real.id).length).toBe(
+      waits.waiting.filter((h) => h.id === none.id).length,
+    );
+    // The asker closes both at once: the Done lines read the same, name no account.
+    for (const made of [real, none]) {
+      await updateHandoff(
+        db,
+        ana,
+        projectId,
+        made.id,
+        { state: "completed" },
+        at(4),
+      );
+    }
+    const lines = await doneLines(db, projectId);
+    expect(lines).toHaveLength(2);
+    expect(lines.map((e) => e.holderId)).toEqual([null, null]);
+    expect(JSON.stringify(lines)).not.toContain('"sam"');
+    expect(await readDelivered(db, "sam")).toEqual([]);
+  });
+
+  it("writes a delivered line only when the outside account finished it itself, without the project or the evidence", async () => {
+    const { db, projectId, repo } = await setup();
+    await withHandle(db, "sam-k", "sam");
+    const sam = personGrant("sam");
+    const own = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "handle", handle: "sam-k" }, { clientId: "own" }),
+      at(1),
+    );
+    const byLink = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "handle", handle: "sam-k" }, { clientId: "link" }),
+      at(1),
+    );
+    const byEvidence = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask(
+        { kind: "handle", handle: "sam-k" },
+        { clientId: "ev", doneWhen: { kind: "commit", sourceId: repo.id } },
+      ),
+      at(1),
+    );
+    await updateHandoff(db, sam, "outside", own.id, fix, at(2));
+    // Who asked holds the link too: finishing there says nothing about the account.
+    await moveByLink(db, byLink.outsideLink!.split("/o/")[1]!, fix, at(2));
+    await sourceWrites(
+      db,
+      projectId,
+      repo,
+      [commit("s1", "Private title", 3)],
+      at(4),
+    );
+    expect((await readHandoff(db, ana, byEvidence.id, at(4))).state).toBe(
+      "completed",
+    );
+    const lines = await readDelivered(db, "sam");
+    expect(lines.map((l) => l.handoffId)).toEqual([own.id]);
+    expect(lines[0]).toMatchObject({ projectId: null, evidence: null });
+    expect((await doneLines(db, projectId)).map((e) => e.holderId)).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("shows someone outside only the ask, its words and moves: no project, source, match or evidence title", async () => {
+    const { db, projectId, repo } = await setup();
+    await withHandle(db, "sam-k", "sam");
+    const sam = personGrant("sam");
+    const made = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask(
+        { kind: "handle", handle: "sam-k" },
+        {
+          detail: "The redirect loops",
+          doneWhen: { kind: "commit", sourceId: repo.id, match: "zebra" },
+        },
+      ),
+      at(1),
+    );
+    await sourceWrites(
+      db,
+      projectId,
+      repo,
+      [commit("z1", "zebra: rotate the private key", 2)],
+      at(3),
+    );
+    const insider = await readHandoff(db, ana, made.id, at(3));
+    expect(insider.evidence?.title).toBe("zebra: rotate the private key");
+    expect(JSON.stringify(insider.history)).not.toContain("private key");
+    const seen = [
+      await readHandoff(db, sam, made.id, at(3)),
+      ...(await readWaiting(db, sam, { since: T0.toISOString(), now: at(4) }))
+        .changed!,
+      await readByLink(db, made.outsideLink!.split("/o/")[1]!),
+    ];
+    for (const view of seen) {
+      const text = JSON.stringify(view);
+      for (const secret of [
+        projectId,
+        repo.id,
+        "zebra",
+        "private key",
+        "kiln",
+      ]) {
+        expect(text).not.toContain(secret);
+      }
+    }
+    expect(seen[0]).toMatchObject({
+      ask: "Fix the login bug",
+      detail: "The redirect loops",
+      state: "completed",
+      closesWhen: "a commit",
+    });
+  });
+
+  it("an agent can't finish what needs a person, and nobody outside finishes past a pending approval", async () => {
+    const { db, projectId, repo } = await setup();
+    await withHandle(db, "sam-k", "sam");
+    const sam = personGrant("sam");
+    const samAgent = await agentOf(db, "sam");
+    const needs = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask(
+        { kind: "handle", handle: "sam-k" },
+        { clientId: "n", needsPerson: true },
+      ),
+      at(1),
+    );
+    await rejected(
+      updateHandoff(db, samAgent.grant, "outside", needs.id, fix, at(2)),
+      "forbidden",
+    );
+    expect(
+      (await updateHandoff(db, sam, "outside", needs.id, fix, at(2))).state,
+    ).toBe("completed");
+
+    const pending = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask(
+        { kind: "handle", handle: "sam-k" },
+        {
+          clientId: "p",
+          needsPerson: true,
+          doneWhen: { kind: "commit", sourceId: repo.id },
+        },
+      ),
+      at(3),
+    );
+    await sourceWrites(db, projectId, repo, [commit("p1", "Done", 4)], at(5));
+    await rejected(
+      updateHandoff(db, sam, "outside", pending.id, fix, at(6)),
+      "conflict",
+    );
+    await rejected(
+      moveByLink(db, pending.outsideLink!.split("/o/")[1]!, fix, at(6)),
+      "conflict",
+    );
+    await updateHandoff(
+      db,
+      sam,
+      "outside",
+      pending.id,
+      { state: "input-required", message: "Anything else?" },
+      at(6),
+    );
+    expect(
+      (await readHandoff(db, ana, pending.id, at(7))).consent,
+    ).toMatchObject({ status: "pending" });
+  });
+
+  it("counts asks outside in the same write, so a burst can't pass the day's limit", async () => {
+    const { db, projectId } = await setup();
+    const tries = await Promise.allSettled(
+      Array.from({ length: 25 }, (_, i) =>
+        createHandoff(
+          db,
+          ana,
+          projectId,
+          ask({ kind: "link", name: `P${i}` }, { clientId: `burst${i}` }),
+          at(1),
+        ),
+      ),
+    );
+    const made = tries.filter((t) => t.status === "fulfilled").length;
+    expect(made).toBeGreaterThan(0);
+    expect(made).toBeLessThanOrEqual(20);
+  });
+
+  it("gives the same private link back when a create is retried", async () => {
+    const { db, projectId } = await setup();
+    const first = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "link", name: "Riley" }),
+      at(1),
+    );
+    const again = await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "link", name: "Riley" }),
+      at(2),
+    );
+    expect(again.outsideLink).toBe(first.outsideLink);
+    expect(
+      await readByLink(db, again.outsideLink!.split("/o/")[1]!),
+    ).toMatchObject({ id: first.id });
+  });
+
+  it("counts your move only on projects the caller still reaches", async () => {
+    const { db, projectId } = await setup();
+    const other = await createProject(
+      db,
+      bo,
+      { name: "Elsewhere", line: "", status: "active" },
+      T0,
+    );
+    const { key, token } = await mintAgentKey(
+      db,
+      "bo",
+      { label: "scoped", scopes: ["read", "record"], projectIds: [other.id] },
+      T0,
+    );
+    expect(key.id).toBeTruthy();
+    const scoped = (await verifyAgentKey(db, token, T0))!;
+    await createHandoff(
+      db,
+      ana,
+      projectId,
+      ask({ kind: "person", id: "bo" }),
+      at(1),
+    );
+    expect((await readWaiting(db, scoped, { now: at(2) })).total).toBe(0);
+    expect(await countWaiting(db, scoped, at(2))).toBe(0);
+  });
+});

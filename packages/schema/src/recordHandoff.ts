@@ -373,7 +373,8 @@ export const deliveredLineSchema = z
       .strict()
       .nullable(),
     handoffId: id,
-    projectId: id,
+    /** Null when the work came from outside the person's projects. */
+    projectId: id.nullable(),
     /** Null when the work came from outside the person's projects. */
     projectName: z.string().max(RECORD_LIMITS.nameLength).nullable(),
     ask: z.string().max(HANDOFF_LIMITS.ask),

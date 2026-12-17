@@ -37,6 +37,12 @@ export const HANDOFF_ACCESS_JOB = "access-change";
  */
 export const HANDOFF_OUTSIDE_JOB = "outside";
 
+/**
+ * The projectId someone outside a project reads and passes back: never the
+ * project's own id.
+ */
+export const OUTSIDE_PROJECT_ID = "outside";
+
 export function partyKey(party: HandoffParty): string {
   if (party.kind === "outside") {
     return `o:${party.linkHash.slice(0, 24)}`;
@@ -346,6 +352,16 @@ export function moveHandoff(
         "Marking it done needs a link to what was done: artifacts [{ url }]",
       );
     }
+    if (
+      update.state === "completed" &&
+      handoff.needsPerson &&
+      actor.kind !== "person"
+    ) {
+      throw new RecordRuleBroken(
+        "forbidden",
+        "Finishing this is a person's step. Send your person the handoff's link",
+      );
+    }
     if (update.state === "canceled") {
       throw new RecordRuleBroken(
         "forbidden",
@@ -471,6 +487,12 @@ export function moveAsOutside(
   if (move.state === "input-required" && !move.message) {
     throw new RecordRuleBroken("invalid", "A question needs its words");
   }
+  if (move.state === "completed" && handoff.consent?.status === "pending") {
+    throw new RecordRuleBroken(
+      "conflict",
+      "The project's people are confirming it's finished; wait for their answer",
+    );
+  }
   const finishing = HANDOFF_TERMINAL.has(move.state);
   if (handoff.history.length >= HANDOFF_LIMITS.history && !finishing) {
     throw new RecordRuleBroken(
@@ -489,7 +511,8 @@ export function moveAsOutside(
         { state: move.state, at, by, message: move.message ?? null },
       ].slice(-HANDOFF_LIMITS.history),
       artifacts: mergeArtifacts(handoff.artifacts, move.artifacts ?? []),
-      consent: handoff.consent?.status === "pending" ? null : handoff.consent,
+      // An approval is the project's people's: a move from outside never withdraws it.
+      consent: handoff.consent,
       closedBy: move.state === "completed" ? "person" : handoff.closedBy,
       updatedAt: at,
     },
@@ -527,7 +550,7 @@ export function closeOnEvidence(
   };
   const at = now.toISOString();
   const by = event.actor;
-  const named = `${event.title}${event.url ? ` (${event.url})` : ""}`;
+  // The event's words stay in evidence, which only the project's people read.
   if (handoff.needsPerson) {
     const ask = `A source shows it done: ${event.title}. Confirm it's finished`;
     return withQueryFields(
@@ -540,7 +563,7 @@ export function closeOnEvidence(
             state: "input-required" as const,
             at,
             by,
-            message: `Evidence: ${named}`,
+            message: "A source shows it done",
           },
         ].slice(-HANDOFF_LIMITS.history),
         consent: {
@@ -568,10 +591,7 @@ export function closeOnEvidence(
           state: "completed" as const,
           at,
           by,
-          message: `Closed by evidence: ${named}`.slice(
-            0,
-            HANDOFF_LIMITS.message,
-          ),
+          message: "Closed by evidence",
         },
       ].slice(-HANDOFF_LIMITS.history),
       consent: handoff.consent?.status === "pending" ? null : handoff.consent,
@@ -692,14 +712,15 @@ export function nextFor(
   viewer: Actor,
   link: string,
 ): { readonly turn: HandoffTurn; readonly next: string } {
-  const ref = `{ projectId: "${handoff.projectId}", handoffId: "${handoff.id}" }`;
+  const outside = handoff.to.kind === "outside" && !asksFor(viewer, handoff);
+  const ref = `{ projectId: "${outside ? OUTSIDE_PROJECT_ID : handoff.projectId}", handoffId: "${handoff.id}" }`;
   if (!handoff.open) {
     return {
       turn: "done",
-      next: `${HANDOFF_STATE_WORDS[handoff.state]}${closedWords(handoff)}. Nothing to do; for more work call buffalo.handoff.`,
+      next: `${HANDOFF_STATE_WORDS[handoff.state]}${closedWords(handoff, outside)}. Nothing to do; for more work call buffalo.handoff.`,
     };
   }
-  if (handoff.to.kind === "outside" && !asksFor(viewer, handoff)) {
+  if (outside) {
     return outsideNext(handoff, viewer, ref);
   }
   const asker = asksFor(viewer, handoff);
@@ -765,9 +786,12 @@ export function nextFor(
 }
 
 /** ", closed by evidence: <title>" and the like, for a finished one. */
-function closedWords(handoff: Handoff): string {
+function closedWords(handoff: Handoff, outside = false): string {
   if (handoff.state !== "completed" || !handoff.closedBy) {
     return "";
+  }
+  if (handoff.closedBy === "evidence" && outside) {
+    return ", closed by evidence";
   }
   return handoff.closedBy === "evidence" && handoff.evidence
     ? `, closed by evidence: ${handoff.evidence.title}`

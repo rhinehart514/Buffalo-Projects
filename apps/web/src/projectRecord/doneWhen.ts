@@ -107,6 +107,25 @@ export function doneWhenWords(doneWhen: DoneWhen, label?: string): string {
   }
 }
 
+/**
+ * The done-when as someone outside the project reads it: the kind of
+ * evidence only, never a source, the text a title must contain, or a measure.
+ */
+export function outsideDoneWhenWords(doneWhen: DoneWhen): string {
+  switch (doneWhen.kind) {
+    case "ship":
+      return "a deploy or release";
+    case "commit":
+      return "a commit";
+    case "check":
+      return "the site check passing";
+    case "measure":
+      return "a number the project tracks reaching its goal";
+    case "page":
+      return `${doneWhen.url} answering`;
+  }
+}
+
 /** One way a project can close a handoff by itself, ready to pass as doneWhen. */
 export interface Closer {
   readonly doneWhen: DoneWhen;
@@ -246,7 +265,8 @@ export function doneEvent(input: {
     at,
     recordedAt: at,
     actor: closer,
-    holderId: doer.holderId,
+    // Never the account of someone outside: the project's people read this.
+    holderId: doer.outside ? null : doer.holderId,
     sourceId: evidence?.sourceId ?? null,
     url: evidence?.url ?? handoff.artifacts[0]?.url ?? null,
     data: {
@@ -278,8 +298,8 @@ export function deliveredLine(input: {
     holderId: doer.holderId,
     agent: doer.agent,
     handoffId: handoff.id,
-    projectId: handoff.projectId,
     // Someone outside the project never learns more of it than the ask.
+    projectId: doer.outside ? null : handoff.projectId,
     projectName: doer.outside ? null : input.projectName,
     ask: handoff.ask,
     askedBy: input.askedBy.slice(0, 120),
@@ -287,7 +307,7 @@ export function deliveredLine(input: {
     closedAt: handoff.updatedAt,
     closedBy: handoff.closedBy,
     evidence:
-      handoff.closedBy === "evidence" && handoff.evidence
+      !doer.outside && handoff.closedBy === "evidence" && handoff.evidence
         ? { title: handoff.evidence.title, url: handoff.evidence.url }
         : null,
     outside: doer.outside,

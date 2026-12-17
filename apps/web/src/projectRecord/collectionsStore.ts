@@ -35,6 +35,11 @@ export const RECORD_COLLECTIONS = Object.freeze({
    * completed handoff (12/17); deleted with their account.
    */
   delivered: "recordDelivered",
+  /**
+   * How many asks one person handed outside their projects on one day,
+   * counted in the same write; named by a hash, holding no account id.
+   */
+  outsideBudget: "recordOutsideBudget",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */

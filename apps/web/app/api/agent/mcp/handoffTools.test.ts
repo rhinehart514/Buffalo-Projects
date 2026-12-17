@@ -386,4 +386,22 @@ describe("the switchboard in the tool schemas (12/17)", () => {
     );
     expect(failing.isError).toBeFalsy();
   });
+
+  it("counts whose move it is after the call, so the line includes what the call just did", async () => {
+    recordFetch({ waiting: [], forYourPerson: [], cursor: "c" });
+    let called = false;
+    const fetched = globalThis.fetch;
+    vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      called = true;
+      return fetched(...args);
+    });
+    const answer = await withClient(
+      (client) => client.callTool({ name: "buffalo.handoffs", arguments: {} }),
+      async () => (called ? 1 : 0),
+    );
+    expect((answer.content as { text: string }[])[0]?.text).toBe(
+      yourMoveLine(1),
+    );
+  });
 });
