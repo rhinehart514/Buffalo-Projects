@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import {
   HANDOFF_TOOL_NAMES,
   RECORD_TOOL_NAMES,
+  NOW_TOOL_NAMES,
   TEAM_TOOL_NAMES,
   WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
@@ -237,6 +238,7 @@ describe("DevelopersScreen", () => {
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
+        ...NOW_TOOL_NAMES,
       ].sort(),
     );
     // The heading counts the list it heads.

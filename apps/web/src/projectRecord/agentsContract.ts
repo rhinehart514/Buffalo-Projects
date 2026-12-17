@@ -157,6 +157,7 @@ const READ_TOOLS: ReadonlySet<string> = new Set([
   "buffalo.handoffs",
   "buffalo.team",
   "buffalo.week",
+  "buffalo.now",
 ]);
 
 export function callDid(tool: string): AgentCall["did"] {
@@ -260,6 +261,8 @@ export function callWords(
           : "Asked you to change a team";
     case "buffalo.week":
       return "Read your week";
+    case "buffalo.now":
+      return "Read what needs you now";
     default:
       return `Used ${tool}`;
   }

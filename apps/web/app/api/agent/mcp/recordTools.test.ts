@@ -7,6 +7,7 @@ import { z } from "zod";
 import {
   FUNDING_TOOL_NAMES,
   HANDOFF_TOOL_NAMES,
+  NOW_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
   WEEK_TOOL_NAMES,
@@ -52,11 +53,12 @@ describe("project record tools", () => {
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
+        ...NOW_TOOL_NAMES,
       ].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(7);
-    expect(tools).toHaveLength(16);
+    expect(tools).toHaveLength(17);
     expect(
       tools.find((t) => t.name === "buffalo.week")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -432,7 +434,7 @@ describe("buffalo.project measures", () => {
     const listed = await withClient((client) => client.listTools());
     const project = listed.tools.find((t) => t.name === "buffalo.project");
     expect(project?.description).toContain("record.measures");
-    expect(project?.description).toContain("never typed numbers");
+    expect(project?.description).toContain("record.measures.reported");
     const result = await withClient((client) =>
       client.callTool({
         name: "buffalo.project",

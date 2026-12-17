@@ -74,9 +74,9 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 ## Project record tools
 
-`apps/mcp` holds sixteen `buffalo.*` tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`.
+`apps/mcp` holds seventeen `buffalo.*` tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`.
 
-- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) alike, with every public tool plus these sixteen. A token is good at either address (`sameResource`).
+- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) alike, with every public tool plus these seventeen. A token is good at either address (`sameResource`).
 - A call with no key or a revoked one, `initialize` included, answers HTTP 401 with the sign-in for the address it came to (`/.well-known/oauth-protected-resource/mcp` on `/mcp`). The MCP client opens the browser when it connects, the person says yes once, and the client retries with the key it was given. There is no accountless server and no `sign_in` tool.
 - Only signed-in calls pay for loading the live events and Organizations, which happens before the call runs.
 - `logMcpUsage` logs each call under the path it came in on; a refused call is not logged.
@@ -208,7 +208,7 @@ Each project has a brief: short notes its owners write, in sections that follow 
 
 `buffalo.connect` (`POST /api/projects/:id/connections`) connects a source Buffalo Projects then reads itself every night: Stripe (a restricted key with Read on Charges and Customers: paid charges become orders, the customer count a measure) or Plausible (a Stats API key and the site: each finished day becomes a "people reached" measure). It needs the sources scope and a project the key's person owns. The key is checked before anything is stored, an `sk_` secret key is refused, and it is kept sealed (`recordSourceSecrets`, envelope encryption, `projectRecord/connectors/seal.ts`); no answer ever carries more than its last four characters. Without a key the tool returns `connectLink`, `/sources?connect=<connector>&project=<id>`, which the person opens to paste it themselves.
 
-What the source says is written by the source's own adapter, so the charts count it (`readBySource` in `core.ts`); a number an agent records with `buffalo.record` is its claim and is never charted. A key is deleted when its source is removed, when the project is deleted, when the person who brought it leaves the project, and with their account. With no server secret to seal with, connecting refuses and nothing is stored.
+What the source says is written by the source's own adapter, so the charts count it (`readBySource` in `core.ts`); a number an agent records with `buffalo.record` for a source we read is its claim and is never charted. On a source no reader of ours has ever written for, a commit, release, deploy or measure a person or their agent records counts for the project's own people only (`isReported` in `projectRecord/readings.ts`), `record.measures.reported { events, sourceIds }` says how much, and the `unread` item in `now` carries the `buffalo.record` call that reports a repository's commits. A key is deleted when its source is removed, when the project is deleted, when the person who brought it leaves the project, and with their account. With no server secret to seal with, connecting refuses and nothing is stored.
 
 ### Changes and funding
 
@@ -219,6 +219,8 @@ Company facts are the brief's `company` section. People write them on the projec
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs a key that reaches the project; no key reads another person's record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 
 ### Your week
+
+`buffalo.now` (`apps/mcp/src/nowTool.ts`) is the first call of a session and reads only. It composes reads the other tools make (`/api/projects`, `/api/handoffs`, `/api/week`, then one project's record) into one short answer: `now` lists every handoff that is the agent's move or its person's, across projects (five, with `next` counting the rest), then the facts `nowOf` gives for one project (the one that moved most, or `projectId`); `project` names it; `week` counts saved searches, rows new since the person's last look, saved things that changed and applications (null when the key may not read the week); `next` names the calls that go deeper, and with no project it says how to start one and that `search_jobs` and `search_events` read what is open. A read that fails leaves its part out and never fails the call.
 
 `buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/week` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed). Hiding a row, answering "did you apply" and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#your-week).
 

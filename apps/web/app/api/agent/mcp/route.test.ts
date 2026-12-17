@@ -4,6 +4,7 @@
 
 import {
   HANDOFF_TOOL_NAMES,
+  NOW_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
   WEEK_TOOL_NAMES,
@@ -169,6 +170,7 @@ describe("/api/agent/mcp", () => {
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
+        ...NOW_TOOL_NAMES,
       ].sort(),
     );
   });
@@ -190,6 +192,7 @@ describe("/api/agent/mcp", () => {
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
+        ...NOW_TOOL_NAMES,
       ].sort(),
     );
   });
