@@ -564,12 +564,16 @@ describe("career-site sources in the registry", () => {
   it("paces every career site read page by page", () => {
     const hosts = active.flatMap((config) => {
       switch (config.adapter) {
+        case "direct-employers":
+        case "extra-space-careers":
         case "phenom-career-site":
         case "eightfold-career-site":
         case "talentbrew-location-pages":
         case "target-job-search":
         case "paradox-career-site":
           return [new URL(config.siteUrl).hostname];
+        case "loxo-board":
+          return [new URL(config.boardUrl).hostname];
         case "jsonld-sitemap":
           return [new URL(config.sitemapUrl).hostname];
         default:

@@ -209,30 +209,22 @@ describe("runtime job collector selection", () => {
     expect(tenants).not.toContain("geneseocsd");
   });
 
-  it("reads GM's board through its Buffalo and Lockport facets", () => {
-    const gm = workdayConfig(
-      "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
-    );
-    expect(gm).toMatchObject({
-      host: "https://generalmotors.wd5.myworkdayjobs.com",
-      tenant: "generalmotors",
-      board: "Careers_GM",
-      appliedFacets: {
-        locations: [
-          "5e70e1905c63013cbc667506b71f6914",
-          "899fdb5109a8014dc08020afb61fd238",
-        ],
-      },
+  it("limits the shared DirectEmployers search to GM", () => {
+    expect(
+      automatedConfig(
+        "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+      ),
+    ).toMatchObject({
+      adapter: "direct-employers",
+      company: "General Motors",
+      siteUrl: "https://dejobs.org",
     });
   });
 
   it("maps every store-named WNY Workday location to a WNY town", () => {
     for (const sourceId of [
       "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
-      "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
       "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
-      "rochester-regional-health-rrhs-wd5-myworkdayjobs-com-rrh",
-      "winland-foods-winlandfoods-wd1-myworkdayjobs-com-external",
     ]) {
       const config = workdayConfig(sourceId);
       const places = Object.values(config.siteLocations ?? {});

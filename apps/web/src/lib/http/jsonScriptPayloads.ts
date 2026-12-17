@@ -5,7 +5,11 @@ export function parseJsonScriptPayloads(html: string): unknown[] {
   let match: RegExpExecArray | null;
   while ((match = scriptPattern.exec(html)) !== null) {
     const attributes = match[1] ?? "";
-    if (!/\btype\s*=\s*["']application\/ld\+json["']/i.test(attributes)) {
+    if (
+      !/\btype\s*=\s*["']application\/ld(?:\+|&#x2b;|&#43;)json["']/i.test(
+        attributes,
+      )
+    ) {
       continue;
     }
     const body = (match[2] ?? "")

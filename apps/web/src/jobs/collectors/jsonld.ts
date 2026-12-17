@@ -171,11 +171,18 @@ function jsonLdLocation(value: unknown): string | RawLocation | null {
       continue;
     }
     const address = recordValue(record["address"]) ?? record;
+    const city = addressPart(address, "addressLocality");
+    const region = addressPart(address, "addressRegion");
     const location = locationInput({
-      raw: addressPart(record, "name"),
+      // "WNY - Breast Center" is a facility name in Rochester. A stated
+      // postal locality takes precedence over branding in the place name.
+      raw:
+        city && region
+          ? [city, region].join(", ")
+          : addressPart(record, "name"),
       address: addressPart(address, "streetAddress"),
-      city: addressPart(address, "addressLocality"),
-      region: addressPart(address, "addressRegion"),
+      city,
+      region,
       postalCode: addressPart(address, "postalCode"),
       country: addressPart(address, "addressCountry"),
     });

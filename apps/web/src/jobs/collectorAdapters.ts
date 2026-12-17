@@ -2,8 +2,10 @@ import { collectAdpWorkforceNowJobsResult } from "./collectors/adp";
 import { collectCivicPlusJobsResult } from "./collectors/civicplus";
 import { collectTargetJobsResult } from "./collectors/corporateJobSearch";
 import { collectCrelateJobsResult } from "./collectors/crelate";
+import { collectDirectEmployersJobsResult } from "./collectors/directEmployers";
 import { collectEightfoldJobsResult } from "./collectors/eightfold";
 import { collectErieCountyJobsResult } from "./collectors/erieCounty";
+import { collectExtraSpaceJobsResult } from "./collectors/extraSpace";
 import { collectFindlyJobsResult } from "./collectors/findly";
 import { collectGreenhouseJobsResult } from "./collectors/greenhouse";
 import {
@@ -15,6 +17,7 @@ import { collectIsolvedHireJobsResult } from "./collectors/isolved";
 import { collectJsonLdJobsResult } from "./collectors/jsonld";
 import { collectJsonLdSitemapJobsResult } from "./collectors/jsonldSitemap";
 import { collectLeverJobsResult } from "./collectors/lever";
+import { collectLoxoJobsResult } from "./collectors/loxo";
 import { collectMyCivilServiceJobsResult } from "./collectors/mycivilservice";
 import { collectNftaJobsResult } from "./collectors/nfta";
 import { collectParadoxJobsResult } from "./collectors/paradox";
@@ -54,6 +57,9 @@ export const JOB_COLLECTORS = {
   "crelate-rss": collectCrelateJobsResult,
   "workday-cxs": collectWorkdayJobsResult,
   "greenhouse-board-api": collectGreenhouseJobsResult,
+  "extra-space-careers": collectExtraSpaceJobsResult,
+  "direct-employers": collectDirectEmployersJobsResult,
+  "loxo-board": collectLoxoJobsResult,
   "lever-postings-api": collectLeverJobsResult,
   "successfactors-rss": collectSuccessFactorsRssJobsResult,
   "peopleadmin-atom": collectPeopleAdminAtomJobsResult,

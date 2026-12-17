@@ -382,6 +382,19 @@ describe("job normalization", () => {
 
   it("reads the place out of the location formats sources publish", () => {
     const cases: [string, Record<string, string | null>][] = [
+      [
+        "95 Franklin Street, Buffalo NY 14202",
+        {
+          address: "95 Franklin Street",
+          city: "Buffalo",
+          region: "NY",
+          postalCode: "14202",
+        },
+      ],
+      [
+        "3359 Broadway, Cheektowaga",
+        { address: "3359 Broadway", city: "Cheektowaga", region: null },
+      ],
       ["Buffalo, New York", { city: "Buffalo", region: "NY" }],
       [
         "Buffalo, NY, USA; Carmel, IN, USA",
