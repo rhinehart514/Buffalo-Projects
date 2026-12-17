@@ -13,6 +13,11 @@ import {
   turnOffShareLink,
   turnOnShareLink,
 } from "./shareLinks";
+import {
+  forgetHandoffsOf,
+  listProjectHandoffs,
+  updateHandoff,
+} from "./handoffStore";
 import { changeSharedBoard } from "./sharedBoardsStore";
 import { EVENT_KIND_RULES } from "@buffalo/schema";
 
@@ -23,6 +28,7 @@ import {
   createProject,
   deleteProject,
   leaveProjectRecords,
+  listEvents,
   loadProject,
   mintAgentKey,
   personGrant,
@@ -725,5 +731,159 @@ describe("what this release writes", () => {
     expect(launchOnlyWrites(values)).toEqual([]);
     await deleteProject(db, ana, id);
     expect(launchOnlyWrites(values)).toEqual([]);
+  });
+});
+
+// The next release (12/17, the switchboard) writes a "done" line when a
+// handoff closes, handoffs with doneWhen, closedBy and evidence, and
+// handoffs to someone outside the project. This release reads all of it,
+// keeps it on every write, shows no account or link hash, and lets nobody
+// type a done line.
+describe("the switchboard's records, read by this one", () => {
+  const H = "h0123456789abcdef0123456789abcdef012345";
+  const DONE = "d0123456789abcdef0123456789abcdef012345";
+  const hash = "a".repeat(64);
+
+  async function seeded() {
+    const { db } = createFirestoreFixture();
+    const project = await createProject(
+      db,
+      ana,
+      { name: "Kiln", line: "", status: "active" },
+      T0,
+    );
+    const iso = at(1).toISOString();
+    await db
+      .collection(RECORD_COLLECTIONS.projects)
+      .doc(project.id)
+      .collection(RECORD_COLLECTIONS.events)
+      .doc(DONE)
+      .set({
+        id: DONE,
+        projectId: project.id,
+        kind: "done",
+        title: "Done: Fix the login bug",
+        body: "Done by Riley (outside the team); marked done by them.",
+        at: iso,
+        recordedAt: iso,
+        actor: { kind: "system", job: "outside" },
+        holderId: null,
+        sourceId: null,
+        url: "https://riley.example/pr/9",
+        data: { handoffId: H, closedBy: "person", outside: true },
+        contentHash: hash,
+        supersedeKey: null,
+        loopId: null,
+        expiresAt: null,
+        published: false,
+      });
+    await db
+      .collection(RECORD_COLLECTIONS.handoffs)
+      .doc(H)
+      .set({
+        id: H,
+        projectId: project.id,
+        ask: "Fix the login bug",
+        detail: null,
+        url: null,
+        needsPerson: false,
+        from: { kind: "person", id: "ana" },
+        to: {
+          kind: "outside",
+          name: "@sam-k",
+          handle: "sam-k",
+          personId: "sam",
+          linkHash: hash,
+        },
+        state: "working",
+        history: [
+          { state: "submitted", at: iso, by: ana.actor, message: null },
+          {
+            state: "working",
+            at: iso,
+            by: { kind: "system", job: "outside" },
+            message: null,
+          },
+        ],
+        artifacts: [],
+        consent: null,
+        doneWhen: { kind: "commit", sourceId: "src1", match: "login" },
+        closedBy: null,
+        evidence: null,
+        createdAt: iso,
+        updatedAt: iso,
+        open: true,
+        asker: "p:ana",
+        assignee: `o:${hash.slice(0, 24)}`,
+        holders: ["ana"],
+        waitingOn: ["sam"],
+        involved: ["ana", "sam"],
+      });
+    return { db, projectId: project.id };
+  }
+
+  it("reads a project with a done line, and the handoff without its account or link hash", async () => {
+    const { db, projectId } = await seeded();
+    const { events } = await listEvents(db, ana, projectId, { limit: 50 });
+    expect(events.map((e) => e.kind)).toContain("done");
+    await readBrief(db, ana, projectId, at(2));
+    const listed = await listProjectHandoffs(db, ana, projectId, {
+      openOnly: true,
+    });
+    expect(listed.handoffs.map((h) => h.id)).toEqual([H]);
+    const text = JSON.stringify(listed);
+    expect(text).not.toContain(hash);
+    expect(text).not.toContain('"sam"');
+  });
+
+  it("keeps the new fields when it moves one, and never lets anyone type a done line", async () => {
+    const { db, projectId } = await seeded();
+    await updateHandoff(
+      db,
+      ana,
+      projectId,
+      H,
+      { state: "canceled", message: "Not needed" },
+      at(2),
+    );
+    const stored = (
+      await db.collection(RECORD_COLLECTIONS.handoffs).doc(H).get()
+    ).data();
+    expect(stored).toMatchObject({
+      state: "canceled",
+      doneWhen: { kind: "commit", match: "login" },
+      to: { kind: "outside", personId: "sam", linkHash: hash },
+    });
+    expect(EVENT_KIND_RULES.done.writers).toEqual([]);
+    await expect(
+      recordEvents(
+        db,
+        ana,
+        projectId,
+        [{ clientId: "d1", kind: "done", title: "Done: typed" }],
+        at(3),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("forgets the account a handle named when it is deleted", async () => {
+    const { db } = await seeded();
+    await forgetHandoffsOf(db, "sam");
+    const stored = (
+      await db.collection(RECORD_COLLECTIONS.handoffs).doc(H).get()
+    ).data();
+    expect(JSON.stringify(stored)).not.toContain('"sam"');
+  });
+
+  it("lets who asked leave a project with a handoff outside it", async () => {
+    const { db, projectId } = await seeded();
+    await changeProjectMembers(
+      db,
+      ana,
+      projectId,
+      { add: { bo: "owner" } },
+      at(2),
+    );
+    await expect(leaveProjectRecords(db, "ana", at(3))).resolves.toBeTruthy();
   });
 });

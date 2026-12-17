@@ -28,12 +28,25 @@ import { RecordRuleBroken, sha256, type ActorGrant } from "./core";
 export const HANDOFF_ACCESS_JOB = "access-change";
 
 export function partyKey(party: HandoffParty): string {
+  if (party.kind === "outside") {
+    return `o:${party.linkHash.slice(0, 24)}`;
+  }
   return party.kind === "person" ? `p:${party.id}` : `a:${party.keyId}`;
 }
 
-/** The person standing behind a party: themselves, or a key's holder. */
-export function partyHolder(party: HandoffParty): string {
+/**
+ * The person standing behind a party: themselves, or a key's holder. Someone
+ * outside the project stands behind nothing on it: null.
+ */
+export function partyHolder(party: HandoffParty): string | null {
+  if (party.kind === "outside") {
+    return null;
+  }
   return party.kind === "person" ? party.id : party.holderId;
+}
+
+function holdersOf(...parties: HandoffParty[]): string[] {
+  return parties.map(partyHolder).filter((uid): uid is string => uid !== null);
 }
 
 /** The party a caller acts as when it hands off: a person or its own key. */
@@ -60,6 +73,9 @@ export function actorParty(actor: Actor): HandoffParty {
  * itself, and the person holding a key for that key's work.
  */
 export function actsFor(actor: Actor, party: HandoffParty): boolean {
+  if (party.kind === "outside") {
+    return false;
+  }
   if (party.kind === "person") {
     return actor.kind === "person" && actor.id === party.id;
   }
@@ -108,7 +124,7 @@ export function waitingOnOf(
   if (handoff.state !== "input-required") {
     return handoff.to.kind === "person" ? [handoff.to.id] : [];
   }
-  const people = new Set([partyHolder(handoff.from), partyHolder(handoff.to)]);
+  const people = new Set(holdersOf(handoff.from, handoff.to));
   if (movedBy.kind === "person" && people.size > 1) {
     people.delete(movedBy.id);
   }
@@ -120,7 +136,11 @@ function involvedIn(
   to: HandoffParty,
   history: readonly HandoffMove[],
 ): string[] {
-  const people = new Set([partyHolder(from), partyHolder(to)]);
+  const people = new Set(holdersOf(from, to));
+  // The account a handle named, so deleting it finds the handoff.
+  if (to.kind === "outside" && to.personId) {
+    people.add(to.personId);
+  }
   for (const move of history) {
     if (move.by.kind === "person") {
       people.add(move.by.id);
@@ -144,7 +164,7 @@ function withQueryFields(
     open: !HANDOFF_TERMINAL.has(handoff.state),
     asker: partyKey(handoff.from),
     assignee: partyKey(handoff.to),
-    holders: [...new Set([partyHolder(handoff.from), partyHolder(handoff.to)])],
+    holders: [...new Set(holdersOf(handoff.from, handoff.to))],
     waitingOn: waitingOnOf(handoff, movedBy),
     involved: involvedIn(handoff.from, handoff.to, handoff.history),
   });
@@ -178,6 +198,9 @@ export function planHandoff(input: {
       history: [{ state: "submitted", at, by: grant.actor, message: null }],
       artifacts: [],
       consent: null,
+      doneWhen: null,
+      closedBy: null,
+      evidence: null,
       createdAt: at,
       updatedAt: at,
     },
@@ -517,7 +540,7 @@ export function afterLeaving(
   const by: Actor = { kind: "system", job: HANDOFF_ACCESS_JOB };
   const at = now.toISOString();
   const base = stripQueryFields(handoff);
-  const asker = partyHolder(handoff.from);
+  const asker = partyHolder(handoff.from) ?? "";
   const owner =
     asker === uid
       ? undefined
@@ -621,10 +644,17 @@ export function withoutMover(handoff: Handoff, uid: string): Handoff {
       : handoff.consent.answeredBy,
     note: theirs(handoff.consent.answeredBy) ? null : handoff.consent.note,
   };
+  // A handle that named this account now names nobody: its link still works.
+  const to =
+    handoff.to.kind === "outside" && handoff.to.personId === uid
+      ? { ...handoff.to, personId: null }
+      : handoff.to;
   return handoffSchema.parse({
     ...handoff,
+    to,
     history,
     consent,
+    waitingOn: handoff.waitingOn.filter((id) => id !== uid),
     involved: handoff.involved.filter((id) => id !== uid),
   });
 }
