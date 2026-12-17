@@ -6,6 +6,7 @@ import {
   leanAgents,
   leanPortfolio,
   leanRecord,
+  nowOf,
   RECENT_LIMIT,
 } from "buffalo-projects-mcp/servers";
 
@@ -111,5 +112,75 @@ describe("the first read of every project", () => {
     };
     expect(leanAgents(agents, false)).toEqual({ agents: [{ id: "a1" }] });
     expect(leanAgents(agents, true)).toEqual(agents);
+  });
+});
+
+describe("what a project's now says when little can be read", () => {
+  const idea = {
+    sources: [],
+    measures: { health: { urgent: [], funding: { meets: 10, unknown: 18 } } },
+  };
+
+  it("gives an idea with nothing built what is open to it", () => {
+    expect(nowOf("p1", idea, null)).toEqual([
+      {
+        kind: "open",
+        what: "10 funding programs are open to this project by their stated rules; 18 more depend on company facts nobody has answered yet",
+        call: 'buffalo.funding { projectId: "p1" }',
+      },
+    ]);
+  });
+
+  it("names a repo nothing was read from, and never counts its silence as no progress", () => {
+    const now = nowOf(
+      "p1",
+      {
+        sources: [
+          { id: "s1", kind: "repo", label: "Koda/app" },
+          { id: "s2", kind: "site", label: "https://koda.example" },
+        ],
+        measures: {
+          lastEvidenceAt: null,
+          sourceDays: { s1: [0, 0, 0], s2: [0, 1, 1] },
+          health: {
+            urgent: [
+              {
+                why: "not-connected",
+                fact: "Nothing counts people",
+                points: 33,
+              },
+              {
+                why: "below-the-bar",
+                fact: "Progress on 0 of the last 28 days",
+                points: 11,
+              },
+            ],
+          },
+        },
+      },
+      null,
+    );
+    expect(now.map((item) => item.kind)).toEqual(["unread", "urgent"]);
+    expect(now[0]?.what).toContain("Koda/app");
+    expect(now[0]?.what).toContain("private");
+    expect(JSON.stringify(now)).not.toContain("Progress on 0");
+  });
+
+  it("keeps progress facts once a repo has been read", () => {
+    const now = nowOf(
+      "p1",
+      {
+        sources: [{ id: "s1", kind: "repo", label: "Koda/app" }],
+        measures: {
+          lastEvidenceAt: "2026-12-01T00:00:00.000Z",
+          sourceDays: { s1: [0, 2, 0] },
+          health: {
+            urgent: [{ why: "slowing", fact: "2 days, 9 before", points: 11 }],
+          },
+        },
+      },
+      null,
+    );
+    expect(now.map((item) => item.kind)).toEqual(["urgent"]);
   });
 });
