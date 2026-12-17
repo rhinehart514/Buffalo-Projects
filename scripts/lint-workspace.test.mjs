@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { docCommandErrors, openAiDependencies, staleBaselineKeys, tsconfigLeaks } from "./lint-workspace.mjs";
+import { docCommandErrors, docPathErrors, openAiDependencies, staleBaselineKeys, tsconfigLeaks } from "./lint-workspace.mjs";
 
 test("a dev server's types folder in tsconfig fails, Next's own passes", () => {
   const include = [".next/types/**/*.ts", ".next-explore-review/types/**/*.ts", "node_modules/.cache/next-a/types/**/*.ts", "src"];
@@ -35,6 +35,14 @@ test("doc commands name scripts that exist where they run", () => {
     "docs/x.md:5: `pnpm ui:snapshot` is not a root script; write `pnpm --filter @buffalo/web ui:snapshot`",
   ]);
   assert.deepEqual(docCommandErrors("SKILL.md", "Paths are relative to `apps/web`.\n`pnpm ui:snapshot`", root, web), []);
+});
+
+test("a doc naming a source file that moved fails; a path shortened from apps/web/src passes", () => {
+  const tracked = ["apps/web/src/projectRecord/core.ts", "scripts/ship.mjs"];
+  const doc = "Pure in `projectRecord/core.ts`.\nShip with `scripts/ship.mjs`, not `projectRecord/gone.ts`.\nA folder `jobs/` or `a.json` is not checked.";
+  assert.deepEqual(docPathErrors("docs/x.md", doc, tracked), [
+    "docs/x.md:2: `projectRecord/gone.ts` names no tracked file; point it at the file's current path or drop it",
+  ]);
 });
 
 test("a baseline key naming a missing file fails", () => {

@@ -1226,13 +1226,14 @@ async function checkWebFolderRegistry(root) {
     WEB_APPLICATION_LAYERS,
     WEB_INFRASTRUCTURE,
   };
+  // A domain is one line, `- **Name**: owns <Owns>. Rules: <Rules>`; only
+  // the owns part gives a folder an owner.
+  const ownsOf = (line) =>
+    /^- \*\*[^*]+\*\*: owns (.*?)\. Rules: /u.exec(line)?.[1] ?? "";
   const owned = new Set(
     doc
       .split("\n")
-      .filter((line) => line.startsWith("|"))
-      .flatMap((line) => [
-        ...(line.split("|")[2] ?? "").matchAll(/`([^`/]+)\//gu),
-      ])
+      .flatMap((line) => [...ownsOf(line).matchAll(/`([^`/]+)\//gu)])
       .map((match) => match[1]),
   );
   for (const folder of folders) {
@@ -1251,7 +1252,7 @@ async function checkWebFolderRegistry(root) {
         violation(
           "web-folder-undocumented",
           ARCHITECTURE_DOC,
-          `apps/web/src/${folder}/ has no owner; add \`${folder}/\` to the Owns cell of its domain's row`,
+          `apps/web/src/${folder}/ has no owner; add \`${folder}/\` to the owns part of its domain's line`,
         ),
       );
     }
